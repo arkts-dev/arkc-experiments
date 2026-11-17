@@ -202,6 +202,8 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     configureModifiersAndFlags(bridgeMethod, methodDefinition);
     bridgeMethod->SetParent(const_cast<ir::ClassDefinition *>(classDefinition));
     configureModifiersAndFlags(bridgeMethod->Function(), methodDefinition->Function());
+    // The adapter implements this declaration's erased calling convention.
+    bridgeMethod->Function()->SetOriginalNode(const_cast<ir::ScriptFunction *>(baseSignature->Function()));
 
     auto *varBinder = Context()->GetChecker()->Binder();
     auto *scope = NearestScope(methodDefinition);
@@ -215,8 +217,7 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     auto *checker = Context()->GetChecker();
     auto const checkerCtx =
         checker::SavedCheckerContext(checker,
-                                     checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY |
-                                         checker::CheckerStatus::IN_BRIDGE_TEST,
+                                     checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY,
                                      classDefinition->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
@@ -229,66 +230,40 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     bridgeMethod->Function()->Signature()->AddSignatureFlag(checker::SignatureFlags::BRIDGE);
 
     auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
-    checker->CheckIdenticalOverloads(methodType, bridgeMethodType, bridgeMethod, false,
-                                     checker::TypeRelationFlag::NONE);
+    // A source overload check would conflate a concrete primitive with an
+    // erased parameter bound before primitive lowering establishes their ABIs.
     bridgeMethod->SetTsType(bridgeMethodType);
     methodType->AddCallSignature(bridgeMethod->Function()->Signature());
     methodDefinition->Id()->Variable()->SetTsType(methodType);
 
-    checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());  // avoid checking overriding, this may fail if only return type is different.
+    checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
 }
 
 void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const classDefinition,
                                                 ir::ScriptFunction *const baseFunction,
                                                 ir::MethodDefinition *const derivedMethod,
-                                                Substitutions const &substitutions) const
+                                                checker::Substitution const &baseConstraints) const
 {
     auto *const checker = Context()->GetChecker();
     auto *const relation = checker->Relation();
 
-    auto const overrides = [checker, relation, classDefinition](checker::Signature const *source,
-                                                                checker::Signature const *target) -> bool {
-        checker::SavedCheckerContext const checkerCtx(
-            checker, checker->Analyzer().State().Status() | checker::CheckerStatus::IN_BRIDGE_TEST,
-            classDefinition->TsType()->AsObjectType());
-        checker::SavedTypeRelationFlagsContext const savedFlags(relation, checker::TypeRelationFlag::BRIDGE_CHECK);
-        return checker::SignatureIsSupertypeOf(relation, const_cast<checker::Signature *>(target),
-                                               const_cast<checker::Signature *>(source));
-    };
-
     //  We are not interested in functions that either don't have type parameters at all
     //  or have type parameters that are not modified in the derived class
     ES2PANDA_ASSERT(baseFunction);
-    auto const *baseSignature1 = baseFunction->Signature()->Substitute(relation, &substitutions.baseConstraints);
+    auto const *baseSignature1 = baseFunction->Signature()->Substitute(relation, &baseConstraints);
     if (baseSignature1 == baseFunction->Signature()) {
         return;
     }
 
-    auto *baseSignature2 = baseFunction->Signature()->Substitute(relation, &substitutions.derivedSubstitutions);
-    if (baseSignature2 == baseFunction->Signature()) {
-        return;
-    }
-    baseSignature2 = baseSignature2->Substitute(relation, &substitutions.derivedConstraints);
-
     ir::ScriptFunction *derivedFunction = nullptr;
-    checker::FunctionType const *methodType = derivedMethod->Id()->Variable()->TsType()->AsFunctionType();
+    auto *methodType = derivedMethod->Id()->Variable()->TsType()->AsFunctionType();
     for (auto *signature : methodType->CallSignatures()) {
-        signature = signature->Substitute(relation, &substitutions.derivedConstraints);
-        // A special case is when the overriding function's return type is going to be unboxed.
-        if ((overrides(signature, baseSignature1) || checker->HasSameAssemblySignature(baseSignature1, signature)) &&
-            baseSignature1->ReturnType()->IsUnboxableObject() == signature->ReturnType()->IsUnboxableObject()) {
-            //  NOTE: we already have custom-implemented method with the required bridge signature.
-            //  Probably sometimes we will issue warning notification here...
+        // Ark dispatch permits covariant reference returns and contravariant
+        // reference parameters. Different descriptors alone do not require a bridge.
+        if (checker::RuntimeSignatureOverrides(relation, baseFunction->Signature(), signature)) {
             return;
         }
-
-        if (overrides(baseSignature1, signature) && overrides(baseSignature2, baseSignature1)) {
-            // This derived overload already handles the base union signature.
-            return;
-        }
-        if ((derivedFunction == nullptr && overrides(signature, baseSignature2))) {
-            //  NOTE: we don't care the possible case of mapping several derived function to the same bridge
-            //  signature. Probably sometimes we will process it correctly or issue warning notification here...
+        if (checker->Overrides(signature->Function(), baseFunction)) {
             derivedFunction = signature->Function();
         }
     }
@@ -301,11 +276,11 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
 void GenericBridgesPhase::MaybeAddGenericBridges(ir::ClassDefinition const *const classDefinition,
                                                  ir::MethodDefinition *const baseMethod,
                                                  ir::MethodDefinition *const derivedMethod,
-                                                 Substitutions const &substitutions) const
+                                                 checker::Substitution const &baseConstraints) const
 {
-    ProcessScriptFunction(classDefinition, baseMethod->Function(), derivedMethod, substitutions);
+    ProcessScriptFunction(classDefinition, baseMethod->Function(), derivedMethod, baseConstraints);
     for (auto *const overload : baseMethod->Overloads()) {
-        ProcessScriptFunction(classDefinition, overload->Function(), derivedMethod, substitutions);
+        ProcessScriptFunction(classDefinition, overload->Function(), derivedMethod, baseConstraints);
     }
 }
 
@@ -347,55 +322,30 @@ static bool HasBridgeCandidates(ir::ClassDefinition const *const classDefinition
 }
 
 void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const classDefinition,
-                                               Substitutions &substitutions,
+                                               checker::Substitution const &baseConstraints,
                                                ArenaVector<ir::AstNode *> const &items) const
 {
-    //  Collect type parameters defaults/constraints in the derived class
-    auto *checker = Context()->GetChecker();
-    substitutions.derivedConstraints = checker::Substitution {};
-
-    auto const *const classType = classDefinition->TsType()->AsObjectType();
-    auto const &typeParameters = classType->GetConstOriginalBaseType()->AsObjectType()->TypeArguments();
-    for (auto *const parameter : typeParameters) {
-        auto *const typeParameter = parameter->AsTypeParameter();
-        checker->EmplaceSubstituted(&substitutions.derivedConstraints, typeParameter,
-                                    typeParameter->GetConstraintType());
-    }
-
     for (auto *item : items) {
         if (item->IsMethodDefinition()) {
             // Skip `static`, `final` and special methods...
             auto *const method = item->AsMethodDefinition();
             auto derivedMethod = FindBridgeCandidate(classDefinition, method);
             if (derivedMethod != nullptr) {
-                MaybeAddGenericBridges(classDefinition, method, derivedMethod, substitutions);
+                MaybeAddGenericBridges(classDefinition, method, derivedMethod, baseConstraints);
             }
         }
     }
 }
 
-GenericBridgesPhase::Substitutions GenericBridgesPhase::GetSubstitutions(
-    checker::ObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const
+checker::Substitution GenericBridgesPhase::GetBaseConstraints(
+    ArenaVector<checker::Type *> const &typeParameters) const
 {
-    auto const &typeArguments = objectType->TypeArguments();
-    auto const parameterNumber = typeParameters.size();
-    ES2PANDA_ASSERT(parameterNumber == typeArguments.size());
-
-    auto *checker = Context()->GetChecker();
-    Substitutions substitutions {};
-
-    //  We need to check if the class derived from base generic class (or implementing generic interface)
-    //  has either explicit class type substitutions or type parameters with narrowing constraints.
-    for (std::size_t i = 0U; i < parameterNumber; ++i) {
-        auto *const typeParameter = typeParameters[i]->AsTypeParameter();
-        checker::Type *const typeArgument = typeArguments[i];
-
-        //  Collect type parameters defaults/constraints in the base class
-        //  and type argument substitutions in the derived class
-        checker->EmplaceSubstituted(&substitutions.derivedSubstitutions, typeParameter, typeArgument);
-        checker->EmplaceSubstituted(&substitutions.baseConstraints, typeParameter, typeParameter->GetConstraintType());
+    checker::Substitution constraints {};
+    for (auto *parameter : typeParameters) {
+        auto *typeParameter = parameter->AsTypeParameter();
+        Context()->GetChecker()->EmplaceSubstituted(&constraints, typeParameter, typeParameter->GetConstraintType());
     }
-    return substitutions;
+    return constraints;
 }
 
 static std::unordered_set<checker::ObjectType *> CollectInterfacesTransitive(checker::ObjectType *type)
@@ -425,9 +375,9 @@ void GenericBridgesPhase::ProcessInterfaces(ir::ClassDefinition *const classDefi
         if (!typeParameters.empty()) {
             auto const &interfaceBody = interfaceType->GetDeclNode()->AsTSInterfaceDeclaration()->Body()->Body();
             if (HasBridgeCandidates(classDefinition, interfaceBody)) {
-                Substitutions substitutions = GetSubstitutions(interfaceType, typeParameters);
+                auto baseConstraints = GetBaseConstraints(typeParameters);
                 ES2PANDA_ASSERT(interfaceType->GetDeclNode()->IsTSInterfaceDeclaration());
-                CreateGenericBridges(classDefinition, substitutions, interfaceBody);
+                CreateGenericBridges(classDefinition, baseConstraints, interfaceBody);
             }
         }
     }
@@ -437,23 +387,15 @@ void GenericBridgesPhase::ProcessClassWithGenericSupertype(const ir::ClassDefini
                                                            const checker::ObjectType *const superType,
                                                            const ArenaVector<checker::Type *> &typeParameters) const
 {
-    //  Check if the class derived from base generic class has either explicit class type substitutions
-    //  or type parameters with narrowing constraints.
-    Substitutions substitutions = GetSubstitutions(superType, typeParameters);
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    if (substitutions.derivedSubstitutions.empty()) {
-        return;
-    }
-
-    // If it has, then probably the generic bridges should be created.
+    auto baseConstraints = GetBaseConstraints(typeParameters);
     auto const &superClassBody = superType->GetDeclNode()->AsClassDefinition()->Body();
-    CreateGenericBridges(classDefinition, substitutions, superClassBody);
+    CreateGenericBridges(classDefinition, baseConstraints, superClassBody);
     const ArenaVector<checker::ObjectType *> &interfaces = superType->Interfaces();
     for (const checker::ObjectType *const interface : interfaces) {
-        Substitutions interfaceSubstitutions =
-            GetSubstitutions(interface, interface->GetConstOriginalBaseType()->AsObjectType()->TypeArguments());
+        auto interfaceConstraints =
+            GetBaseConstraints(interface->GetConstOriginalBaseType()->AsObjectType()->TypeArguments());
         const auto &interfaceBody = interface->GetDeclNode()->AsTSInterfaceDeclaration()->Body()->Body();
-        CreateGenericBridges(classDefinition, interfaceSubstitutions, interfaceBody);
+        CreateGenericBridges(classDefinition, interfaceConstraints, interfaceBody);
     }
 }
 

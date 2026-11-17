@@ -210,7 +210,7 @@ namespace ark::es2panda::checker {
 void Checker::ResetForRecheck()
 {
     ES2PANDA_ASSERT(root_.constraintCheckScopesCount_ == 0);
-    root_.ResetExecution(this, allocator_);
+    root_.ResetExecution(this);
     types_.ClearArrayInterning();
     stringLiteralTypes_.clear();
     // Backend registrations still describe unchanged lowered declarations.
@@ -223,5 +223,21 @@ void Checker::ResetForRecheck()
     Queries().cachedComputedAbstracts_.clear();
     Queries().constantBuiltinTypesCache_.clear();
     Queries().apparentTypes_.clear();
+    // Recheck preserves untouched dependency ASTs and their checked overrides.
+    // Discard only declarations belonging to programs that will be checked again.
+    auto invalidated = [](ir::ScriptFunction const *function) {
+        auto *program = function->Program();
+        return program != nullptr && program->IsProgramModified() && !program->IsASTLowered();
+    };
+    auto &overrides = Queries().overrides_;
+    for (auto it = overrides.begin(); it != overrides.end();) {
+        if (invalidated(it->first)) {
+            it = overrides.erase(it);
+            continue;
+        }
+        auto &bases = it->second;
+        bases.erase(std::remove_if(bases.begin(), bases.end(), invalidated), bases.end());
+        ++it;
+    }
 }
 }  // namespace ark::es2panda::checker

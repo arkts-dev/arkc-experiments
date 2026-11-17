@@ -40,4 +40,4 @@ function main() {
 
 /* @@@ label1 Error Semantic error ESE0127: No matching call signature for bar(C<*>) */
 /* @@@ label2 Error Semantic error ESE0046: Type 'C<*>' is not compatible with type 'C<Any>' at index 1 */
-/* @@@ label3 Error Semantic error ESE0318: Type '*' cannot be assigned to type 'Object' */
+/* @@@ label3 Error Semantic error ESE0318: Type 'Any' cannot be assigned to type 'Object' */

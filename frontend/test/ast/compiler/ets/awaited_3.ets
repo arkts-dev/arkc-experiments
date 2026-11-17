@@ -26,4 +26,4 @@ async function main() {
     console.log(b)
     let c: AwaitedArray = await B(b)
     console.log(c)
-}/* @@? 20:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */
+}

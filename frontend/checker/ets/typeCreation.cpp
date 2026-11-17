@@ -20,6 +20,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "checker/checker.h"
+#include "checker/typeErasure.h"
 
 #include "checker/types/ets/unionType.h"
 #include "util/helpers.h"
@@ -190,8 +191,8 @@ static void CanonicalAssemblyTypes(Checker *checker, ArenaVector<Type *> const &
             types.push_back(checker->GlobalTypeError());
             return;
         }
-        auto found = std::find_if(types.begin(), types.end(), [&type](Type *t) {
-            return GetAssemblerTypeString(type) == GetAssemblerTypeString(t);
+        auto found = std::find_if(types.begin(), types.end(), [&type, checker](Type *t) {
+            return GetRuntimeType(checker, type) == GetRuntimeType(checker, t);
         });
         if (found == types.end()) {
             types.push_back(type);
@@ -351,12 +352,16 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
         }
         type->assemblerTypeCache_ = AssemblyName(allocator, assemblyTypes);
     } else if (!normalized->IsUnionType()) {
-        type->assemblerTypeCache_ = util::UString(normalized->ToAssemblerType(), allocator).View();
+        assemblyTypes.push_back(normalized);
+        type->assemblerTypeCache_ = AssemblyName(allocator, assemblyTypes);
     } else {
         auto const &other = normalized->AsUnionType()->assemblerConstituentTypes_;
         assemblyTypes.assign(other.begin(), other.end());
         type->assemblerTypeCache_ = AssemblyName(allocator, assemblyTypes);
     }
+    // Freeze the structured view at the same publication point as its emitted name.
+    // Recursive aliases may finish later; they must not change an existing descriptor.
+    checker->Queries().runtimeUnionTypes_.emplace(type, GetRuntimeType(checker, type));
     if (needSubtypeReduction) {
         auto ut = type->GetAssemblerType().Mutf8();
         if (std::count_if(ut.begin(), ut.end(), [](char c) { return c == ','; }) > 0) {

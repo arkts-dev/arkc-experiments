@@ -60,13 +60,14 @@ public:
 
 private:
     friend class Checker;
-
-    ArrayType *RebindElement(Type *element, TypeRelation *relation);
+    friend class RuntimeTypeQuery;
 
     Type *AssemblyElementType() const
     {
         return assemblyElement_;
     }
+
+    ArrayType *RebindElement(Type *element, TypeRelation *relation);
 
     Type *const element_;
     Type *const assemblyElement_;

@@ -102,13 +102,6 @@ public:
         return ctx_->AllocNode<ir::OpaqueTypeNode>(const_cast<checker::Type *>(type), Allocator());
     }
 
-    [[nodiscard]] auto SaveContextForOverrideRelation(ObjectType const *classType) const
-    {
-        return std::pair<SavedCheckerContext, SavedTypeRelationFlagsContext>(
-            std::piecewise_construct,
-            std::forward_as_tuple(ctx_->GetChecker(), ctx_->GetChecker()->Analyzer().State().Status(), classType),
-            std::forward_as_tuple(Relation(), TypeRelationFlag::OVERRIDING_CONTEXT));
-    }
 
 private:
     public_lib::Context *ctx_;
@@ -162,12 +155,13 @@ bool IsNonIdenticalOverride(Locator const &locator, Signature const *super, Sign
     if (super->Params().size() != sub->Params().size()) {
         return false;
     }
-    auto const savedContext = locator.SaveContextForOverrideRelation(super->Owner());
-    if (checker::SignatureIsIdenticalTo(locator.Relation(), super, sub)) {
+
+    if ((checker::SignatureCanOverride(locator.Relation(), super, sub) &&
+        checker::SignatureCanOverride(locator.Relation(), sub, super))) {
         return false;
     }
 
-    return checker::SignatureIsSupertypeOf(locator.Relation(), super, sub);
+    return checker::SignatureCanOverride(locator.Relation(), super, sub);
 }
 class SignatureOverrideAnalyzer final {
 public:
@@ -184,9 +178,10 @@ public:
         std::vector<Signature const *> foundInClass;
         for (auto const *superSign : method->CallSignatures()) {
             if (IsRequiresBridgeConversion(superSign)) {
-                auto const savedContext = locator_.SaveContextForOverrideRelation(superSign->Owner());
+
                 auto const pred = [this, superSign](Signature const *sign) {
-                    return checker::SignatureIsIdenticalTo(locator_.Relation(), superSign, sign);
+                    return (checker::SignatureCanOverride(locator_.Relation(), superSign, sign) &&
+                            checker::SignatureCanOverride(locator_.Relation(), sign, superSign));
                 };
                 if (std::none_of(foundSignatures_.begin(), foundSignatures_.end(), pred)) {
                     foundInClass.push_back(superSign);
@@ -565,8 +560,7 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
     varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto const savedCtx = checker::SavedCheckerContext(checker,
-                                                       checker->Analyzer().State().Status() | checker::CheckerStatus::IN_CLASS |
-                                                           checker::CheckerStatus::IN_BRIDGE_TEST,
+                                                       checker->Analyzer().State().Status() | checker::CheckerStatus::IN_CLASS,
                                                        classDefinition->TsType()->AsObjectType());
     auto const scopeCtx = checker::ScopeContext(checker, scope);
 
@@ -580,7 +574,7 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
 
     // Check for identical overloads as in genericBridgesLowering
     checker->CheckIdenticalOverloads(originalMethodType, bridgeMethodType, bridgeMethod, false,
-                                     checker::TypeRelationFlag::NONE);
+                                     true);
 
     bridgeMethod->SetTsType(bridgeMethodType);
 

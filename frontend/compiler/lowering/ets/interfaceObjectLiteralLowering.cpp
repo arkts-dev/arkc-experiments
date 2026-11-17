@@ -101,7 +101,8 @@ static ir::MethodDefinition *CreateClassInstanceInitializer(public_lib::Context 
     return ctor;
 }
 
-static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name, const ClassBuilder &builder)
+static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name,
+                                        const ClassBuilder &builder, checker::Type *interfaceType, lexer::SourceRange const &range)
 {
     auto *allocator = checker->Allocator();
     auto *classId = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
@@ -109,7 +110,16 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
     auto *classDef = checker->ProgramAllocNode<ir::ClassDefinition>(
         allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::NONE);
 
+    classDef->SetAnonymousModifier();
+    if (interfaceType != nullptr) {
+        auto *implements = checker->ProgramAllocNode<ir::TSClassImplements>(
+            checker->ProgramAllocNode<ir::OpaqueTypeNode>(interfaceType, allocator));
+        implements->SetParent(classDef);
+        classDef->EmplaceImplements(implements);
+    }
     auto *classDecl = checker->ProgramAllocNode<ir::ClassDeclaration>(classDef, allocator);
+    classDecl->SetRange(range);
+    classDef->SetRange(range);
 
     auto *const varBinder = checker->Binder();
     auto *const program = varBinder->Program();
@@ -206,7 +216,11 @@ static ir::ClassProperty *CreateAnonClassField(public_lib::Context *ctx, ir::Met
     if (ifaceMethod->Overloads().empty() && !isSetter) {
         sourceCode << "readonly ";
     }
-    sourceCode << "@@I1 : @@T2;" << std::endl;
+    sourceCode << "@@I1";
+    if (ifaceMethod->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
+        sourceCode << "?";
+    }
+    sourceCode << " : @@T2;" << std::endl;
 
     auto field = parser->CreateFormattedClassFieldDefinition(sourceCode.str(), anonClassFieldName, fieldType);
     field->SetRange(ifaceMethod->Range());
@@ -262,7 +276,7 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     auto *field = CreateAnonClassField(ctx, copyIfaceMethod, fieldType, isSetter, anonClassFieldName);
     if (field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
         readonlyFields.emplace_back(
-            std::make_tuple(anonClassFieldName, ifaceMethod->Id()->Name(), field->TypeAnnotation()->TsType()));
+            std::make_tuple(anonClassFieldName, ifaceMethod->Id()->Name(), fieldType));
     }
     field->AddModifiers(ir::ModifierFlags::GETTER_SETTER);
     classBody.emplace_back(field);
@@ -337,7 +351,8 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
                               checker::ObjectType *interfaceType = nullptr)
 {
     FillClassBody(ctx, classBody, ifaceNode->Body()->Body(), readonlyFields, interfaceType);
-    for (auto *extendedIface : ifaceNode->TsType()->AsObjectType()->Interfaces()) {
+    auto *currentType = interfaceType != nullptr ? interfaceType : ifaceNode->TsType()->AsObjectType();
+    for (auto *extendedIface : currentType->Interfaces()) {
         auto *const subInterfaceNode = extendedIface->GetDeclNode()->AsTSInterfaceDeclaration();
         ctx->GetChecker()->Analyzer().CheckNode(subInterfaceNode);
         FillAnonClassBody(ctx, classBody, subInterfaceNode, readonlyFields, extendedIface);
@@ -383,16 +398,13 @@ ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringVi
     auto scopeCtx = checker::ScopeContext(checker, useSiteScope);
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), useSiteScope);
 
-    auto *classDecl = BuildClass(checker, className, bodyBuilder);
+    auto *classDecl = BuildClass(checker, className, bodyBuilder,
+                                 decl->IsTSInterfaceDeclaration() ? declTsType : nullptr, decl->Range());
     RefineSourceRanges(classDecl);
 
     auto *classDef = classDecl->Definition();
     auto *classType = classDef->TsType()->AsObjectType();
     classDef->SetAnonymousModifier();
-
-    auto const range = decl->Range();
-    classDecl->SetRange(range);
-    classDef->SetRange(range);
 
     // Class type params
     auto const *const typeParams = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->TypeParams()
@@ -409,13 +421,6 @@ ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringVi
 
     if (decl->IsTSInterfaceDeclaration()) {
         AnnotateGeneratedAnonClass(checker, classDef);
-        // Class implements
-        auto *classImplements =
-            ctx->AllocNode<ir::TSClassImplements>(ctx->AllocNode<ir::OpaqueTypeNode>((declTsType), allocator));
-        classImplements->SetParent(classDef);
-        classDef->EmplaceImplements(classImplements);
-        classType->RemoveObjectFlag(checker::ObjectFlags::RESOLVED_INTERFACES);
-        checker->GetInterfacesOfClass(classType);
     } else {
         classType->SetSuperType(declTsType->AsObjectType());
     }
@@ -504,8 +509,7 @@ static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelati
         return false;
     }
 
-    checker::SavedTypeRelationFlagsContext savedFlagsCtx(relation, checker::TypeRelationFlag::OVERRIDING_CONTEXT);
-    return checker::SignatureIsSupertypeOf(relation, substSig, existingSig);
+    return checker::SignatureCanOverride(relation, substSig, existingSig);
 }
 
 static void MethodsHaveBody(checker::TypeRelation *relation, ir::TSInterfaceDeclaration *interfaceDecl,
@@ -753,7 +757,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
             checker->Analyzer().CheckNode(interfaceDecl);
         }
         ReadonlyFields readonlyFields {};
-        FillAnonClassBody(ctx, classBody, interfaceDecl, readonlyFields);
+        FillAnonClassBody(ctx, classBody, interfaceDecl, readonlyFields, objectExpr->TsType()->AsObjectType());
         AddMethodsFromLiteral(ctx, classBody, objectExpr);
         classBody.emplace_back(CreateAnonClassImplCtor(ctx, readonlyFields));
     };
@@ -767,124 +771,6 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
     return classType->IsObjectType() ? classType : checker->GlobalTypeError();
 }
 
-static ArenaVector<ark::es2panda::checker::Signature *> GetInterfaceGenericSignature(checker::Checker *checker, checker::ObjectType *targetType,
-                                                                                     util::StringView name)
-{
-    if (targetType != nullptr) {
-        varbinder::LocalVariable *lv =
-            targetType->GetProperty(checker, name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                                              checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                              checker::PropertySearchFlags::SEARCH_INSTANCE_DECL |
-                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-        if (lv != nullptr && lv->TsType() != nullptr && lv->TsType()->IsFunctionType()) {
-            return lv->TsType()->AsFunctionType()->CallSignatures();
-        }
-    }
-    return ArenaVector<ark::es2panda::checker::Signature *>();
-}
-
-static bool HasMatchingObjectLiteralProperty(checker::TypeRelation *relation, ir::ObjectExpression *objectExpr,
-                                             util::StringView name, checker::Signature *signature)
-{
-    for (auto *propExpr : objectExpr->Properties()) {
-        if (!propExpr->IsProperty()) {
-            continue;
-        }
-
-        auto *key = propExpr->AsProperty()->Key();
-        if (!key->IsIdentifier() || key->AsIdentifier()->Name() != name.Utf8()) {
-            continue;
-        }
-
-        checker::SavedTypeRelationFlagsContext ctx(relation, checker::TypeRelationFlag::OVERRIDING_CONTEXT);
-        auto *valType = propExpr->AsProperty()->Value()->TsType();
-        if (valType->IsArrowType() &&
-            checker::SignatureIsSupertypeOf(relation, signature, valType->AsFunctionType()->ArrowSignature())) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-static void CheckInterface(checker::TypeRelation *relation, ir::TSInterfaceDeclaration *interfaceDecl,
-                           ir::ObjectExpression *objectExpr, InterfaceMethods &methods)
-{
-    auto checkOverriding = [&methods, objectExpr, relation](ir::MethodDefinition const *methodDef,
-                                                            checker::Signature *sig) {
-        auto *checker = relation->GetChecker();
-        auto *func = methodDef->Function();
-        auto &name = func->Id()->Name();
-        auto *signature = const_cast<checker::Signature *>(func->Signature());
-        bool hasBody = func->HasBody() || ((methodDef->Modifiers() & ir::ModifierFlags::DEFAULT) != 0U);
-        auto it = std::find_if(methods.begin(), methods.end(), [&name, signature, relation, checker](auto &item) {
-            return std::get<0>(item) == name && AreSignaturesMatching(checker, relation, std::get<1>(item), signature);
-        });
-        if (it == methods.end()) {
-            methods.emplace_back(name, signature, hasBody);
-            it = std::prev(methods.end());
-        } else if (hasBody) {
-            std::get<2>(*it) = true;
-        }
-
-        if (std::get<2>(*it)) {
-            return;
-        }
-
-        if (HasMatchingObjectLiteralProperty(relation, objectExpr, name, sig)) {
-            std::get<2>(*it) = true;
-        }
-    };
-
-    ES2PANDA_ASSERT(interfaceDecl->Body());
-    for (auto *node : interfaceDecl->Body()->Body()) {
-        if (node->IsOverloadDeclaration()) {
-            continue;
-        }
-
-        auto *methodDef = node->AsMethodDefinition();
-        auto *objType = objectExpr->TsType()->AsObjectType();
-        auto signatures = GetInterfaceGenericSignature(relation->GetChecker(), objType, methodDef->Key()->AsIdentifier()->Name());
-        for (auto *sig : signatures) {
-            if (!methodDef->Function()->IsGetterOrSetter()) {
-                checkOverriding(methodDef, sig);
-            }
-        }
-    }
-}
-
-static bool CheckInterfaceCanGenerateAnonClass(checker::Checker *checker, ir::TSInterfaceDeclaration *interfaceDecl,
-                                               ir::ObjectExpression *objectExpr)
-{
-    InterfaceMethods methods {};
-
-    // Iterate through all the implemented interfaces
-    auto const checkMethods = [&methods, objectExpr, checker](auto &&self,
-                                                              checker::ObjectType const *interfaceType) -> void {
-        CheckInterface(checker->Relation(), interfaceType->GetDeclNode()->AsTSInterfaceDeclaration(), objectExpr,
-                       methods);
-
-        for (auto const *type : interfaceType->Interfaces()) {
-            self(self, type);
-        }
-    };
-
-    checker::Type const *const iType = checker->Analyzer().CheckNode(interfaceDecl);
-    if (iType == nullptr || !iType->IsObjectType()) {
-        return false;
-    }
-
-    checkMethods(checkMethods, iType->AsObjectType());
-
-    for (auto const &[_1, _2, hasBody] : methods) {
-        if (!hasBody) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
 static checker::Type *ProcessInterfaceWithMethods(public_lib::Context *ctx, ir::TSInterfaceDeclaration *interfaceDecl,
                                                   ir::ObjectExpression *objectExpr)
 {
@@ -893,9 +779,7 @@ static checker::Type *ProcessInterfaceWithMethods(public_lib::Context *ctx, ir::
 
     if (objectExpr->HasMethodDefinition()) {
         //  If object literal has method [re-]definition(s) create unique auxilary class for it.
-        if (helperClass != nullptr || CheckInterfaceCanGenerateAnonClass(checker, interfaceDecl, objectExpr)) {
-            return GenerateAnonClassFromInterfaceWithMethods(ctx, interfaceDecl, objectExpr);
-        }
+        return GenerateAnonClassFromInterfaceWithMethods(ctx, interfaceDecl, objectExpr);
     } else {
         if (helperClass != nullptr) {
             return helperClass->Definition()->TsType();

@@ -22,15 +22,7 @@
 % if enum.flags.length <= 32 || enum.type == "int"
 enum Es2panda<%= SourceNames.public_name(name) %> {
 % enum.flags&.each_with_index do |flag, index|
-%   if enum.type == 'unsigned'
-%       if index == 0
-    <%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %> = 0U,
-%       else
-    <%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %> = 1U << <%= index - 1%>U,
-%       end
-%   else
-    <%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %> = <%= enum.all_flags_with_value[flag] %>,
-%   end
+    <%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, flag) %> = <%= enum.all_flags_with_value[flag] %><%= enum.type == 'unsigned' ? 'U' : '' %>,
 % end
 % enum.flag_unions&.each do |union_name, flags|
     <%= enum.name_to_upper_snake %>_<%= SourceNames.public_flag(name, union_name) %> = <%= flags.map { |flag| "#{enum.name_to_upper_snake}_#{SourceNames.public_flag(name, flag)}"}.join(' | ') %>,

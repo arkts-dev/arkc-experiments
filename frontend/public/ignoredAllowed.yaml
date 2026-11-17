@@ -93,8 +93,6 @@ ignored_list:
       namespace: varbinder
     - name: InsertResult
       namespace: varbinder
-    - name: RelationHolder
-      namespace: checker
     - name: auto
     - name: recursive_mutex
     - name: SmartCastArray
@@ -181,9 +179,6 @@ ignored_list:
   - type:
       name: optional
       namespace: std
-  - type:
-      name: RelationHolder
-      namespace: checker
   - type:
       name: function
       namespace: std

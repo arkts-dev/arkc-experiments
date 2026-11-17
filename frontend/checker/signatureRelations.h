@@ -30,6 +30,13 @@ class Signature;
 [[nodiscard]] bool ArrowSignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Signature *sub);
 [[nodiscard]] bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target);
 [[nodiscard]] bool SignatureIsSupertypeOf(TypeRelation *relation, Signature const *super, Signature const *sub);
+// Declaration checks name the part of a signature being compared; they never change type identity.
+[[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
+[[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
+// Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
+[[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, Signature const *base, Signature const *derived);
+[[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
+[[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature *, Signature *);
 [[nodiscard]] bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub);
 [[nodiscard]] bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> const &first,
                                                  ArenaVector<Type *> const &second);

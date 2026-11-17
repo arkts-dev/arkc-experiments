@@ -39,7 +39,6 @@ public:
         variable_ = super->Variable();
     }
 
-    [[nodiscard]] bool Identical(TypeRelation *relation, Type *other) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override

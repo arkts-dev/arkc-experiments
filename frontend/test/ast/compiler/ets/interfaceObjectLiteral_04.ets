@@ -36,3 +36,7 @@ function main() {
   let b = {name: "name", value: "value", foo(): string { return this.name!; }} as B;
   let c = {name: "name", value: "value", foo(): string { return this.name!; }} as C;
 }
+
+// Every abstract overload requires an override-compatible implementation.
+/* @@? 24:1 Error Semantic error ESE0190: interfaceObjectLiteral_04$B$ObjectLiteralgensym%%_1 is not abstract and does not override abstract method foo(a: String): String in A */
+/* @@? 31:1 Error Semantic error ESE0190: interfaceObjectLiteral_04$C$ObjectLiteralgensym%%_2 is not abstract and does not override abstract method foo(a: String): String in A */

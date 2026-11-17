@@ -34,7 +34,6 @@
 #include "ir/typeNode.h"
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
-#include "checker/ets/conversion.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
@@ -1660,50 +1659,6 @@ Type const *Checker::MaybeBoxType(Type const *type) const
 Type const *Checker::MaybeUnboxType(Type const *type) const
 {
     return MaybeUnboxType(const_cast<Type *>(type));
-}
-
-bool Checker::CheckUnboxedTypeWidenable(Type *target, Type *source)
-{
-    auto *unboxedTarget = MaybeUnboxInRelation(target);
-    if (unboxedTarget == nullptr) {
-        return false;
-    }
-    return conversion::CanWidenPrimitive(source, unboxedTarget);
-}
-
-AssignmentResult Checker::CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target)
-{
-    auto *unboxedSource = MaybeUnboxInRelation(source);
-    auto *unboxedTarget = MaybeUnboxInRelation(target);
-    return unboxedSource != nullptr && unboxedTarget != nullptr ? relation->Assign(unboxedSource, unboxedTarget)
-                                                                : AssignmentKind::REJECTED;
-}
-
-AssignmentResult Checker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target)
-{
-    auto *boxedSource = MaybeBoxInRelation(source);
-    if (boxedSource == nullptr) {
-        return AssignmentKind::REJECTED;
-    }
-    auto result = relation->Assign(boxedSource, target);
-    if (result.kind != AssignmentKind::REJECTED) {
-        return result;
-    }
-    return CheckUnboxedTypeWidenable(target, source) ? AssignmentKind::ACCEPTED : AssignmentKind::REJECTED;
-}
-
-AssignmentResult Checker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source,
-                                                                       Type *target)
-{
-    auto *unboxedSource = MaybeUnboxInRelation(source);
-    if (unboxedSource == nullptr) {
-        return AssignmentKind::REJECTED;
-    }
-    auto result = relation->Assign(unboxedSource, target);
-    if (result.kind != AssignmentKind::REJECTED) {
-        return result;
-    }
-    return CheckUnboxedTypeWidenable(target, unboxedSource) ? AssignmentKind::ACCEPTED : AssignmentKind::REJECTED;
 }
 
 // #22951 requires complete refactoring

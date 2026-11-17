@@ -523,7 +523,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/assignAnalyzer.cpp
   checker/ets/baseAnalyzer.cpp
   checker/ets/castingContext.cpp
-  checker/ets/conversion.cpp
   checker/ets/function.cpp
   checker/ets/validateHelpers.cpp
   checker/ets/typeCheckingHelpers.cpp
@@ -534,6 +533,7 @@ set(ES2PANDA_LIB_SRC
   checker/ets/utilityTypeHandlers.cpp
   checker/types/signature.cpp
   checker/types/type.cpp
+  checker/typeErasure.cpp
   checker/types/typeRelation.cpp
   checker/types/globalTypesHolder.cpp
   checker/types/ets/byteType.cpp

@@ -53,6 +53,7 @@ public:
     {
         CheckDomain(targetType);
         targetType_ = targetType;
+        targetState_ = targetType == nullptr ? TargetState::LAZY : TargetState::READY;
     }
 
     void SetRecursive(bool value = true)
@@ -107,7 +108,9 @@ private:
     const ir::AstNode *declNode_;
     bool isRecursive_;
     TypeAliasType *base_ = nullptr;
+    enum class TargetState { LAZY, RESOLVING, READY };
     Type *targetType_ = nullptr;
+    TargetState targetState_ {TargetState::LAZY};
     InstantiationMap instantiationMap_;
     ArenaVector<Type *> typeArguments_;
     mutable bool recursionCount_ = false;

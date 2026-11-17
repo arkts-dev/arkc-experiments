@@ -25,7 +25,7 @@ cases:
           let c = new A<string>('abc')
           let t = c as A<number>
       expected_out: |-
-          Warning W0326: Attempting to cast type 'A<String>' to 'A<Double>' can throw 'ClassCastError' exception at runtime
+          Warning W369037: Cast expression `as A<Double>` is type unsafe. 'ClassCastError' exception can be thrown at runtime
 
     - desc: Array element type is not preserved
       main: |-

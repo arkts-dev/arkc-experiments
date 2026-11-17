@@ -15,7 +15,6 @@
 
 #include "checker/signatureRelations.h"
 #include "checker/checker.h"
-#include "checker/ets/typeRelationContext.h"
 #include "checker/types/signature.h"
 #include "util/helpers.h"
 
@@ -98,49 +97,10 @@ bool ArrowSignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Signa
     return true;
 }
 
-static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIdentical, Signature const *super,
-                                          Signature const *sub)
-{
-    if (sub->ArgCount() != super->ArgCount()) {
-        return false;
-    }
-
-    if (sub->HasRestParameter() != super->HasRestParameter()) {
-        return false;
-    }
-
-    auto const areCompatible = [relation, checkIdentical](Type const *superT, Type const *subT) -> bool {
-        return checkIdentical ? relation->IsIdenticalTo(superT, subT) : relation->IsSupertypeOf(superT, subT);
-    };
-    if (!relation->NoReturnTypeCheck() && !areCompatible(super->ReturnType(), sub->ReturnType())) {
-        return false;
-    }
-
-    for (size_t idx = 0; idx < sub->ArgCount(); ++idx) {
-        if (!areCompatible(sub->Params()[idx]->TsType(), super->Params()[idx]->TsType())) {
-            return false;
-        }
-    }
-
-    return !sub->HasRestParameter() || relation->IsIdenticalTo(sub->RestVar()->TsType(), super->RestVar()->TsType());
-}
-
-static bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super)
-{
-    if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
-        super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        return false;
-    }
-
-    return MethodSignaturesAreCompatible(relation, !relation->IsOverridingCheck(), super, sub);
-}
-
-static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub)
+static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub, bool checkReturn)
 {
     auto *checker = relation->GetChecker();
     // Signature coverage compares types; it must not convert the caller's expression.
-    TypeRelationContext context(relation,
-                                relation->GetTypeRelationFlags() | TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
 
     auto const checkCompatibility = [relation](Type *subT, Type *superT) -> bool {
         if (subT->IsTypeError() || superT->IsTypeError()) {
@@ -151,14 +111,10 @@ static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, S
             return true;
         }
 
-        if (relation->IsAssignableTo(superT, subT)) {
-            return true;
-        }
-
-        return relation->CheckBoxedPrimitiveConversion(subT, superT).kind == AssignmentKind::ACCEPTED;
+        return relation->IsAssignableTo(superT, subT);
     };
 
-    if (!relation->NoReturnTypeCheck()) {
+    if (checkReturn) {
         if (!checkCompatibility(super->ReturnType(), sub->ReturnType())) {
             return false;
         }
@@ -195,7 +151,7 @@ static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, S
     return true;
 }
 
-static bool SignatureIsCovered(TypeRelation *relation, Signature *sub, Signature *super)
+static bool SignatureIsCovered(TypeRelation *relation, Signature *sub, Signature *super, bool checkReturn)
 {
     if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
         super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
@@ -214,7 +170,7 @@ static bool SignatureIsCovered(TypeRelation *relation, Signature *sub, Signature
         return false;
     }
 
-    return IsCoveredByDetailedCheck(relation, super, sub);
+    return IsCoveredByDetailedCheck(relation, super, sub, checkReturn);
 }
 
 bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> const &typeParameters1,
@@ -242,22 +198,100 @@ bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Sig
 {
     source->CheckDomain(relation->GetChecker()->Types());
     target->CheckDomain(relation->GetChecker()->Types());
-    return source == target || (SignatureIsSubtypeOf(relation, target, source) &&
-                                SignatureIsSubtypeOf(relation, source, target));
+    return source == target || (SignatureParametersIdentical(relation, source, target) &&
+                                relation->IsIdenticalTo(source->ReturnType(), target->ReturnType()));
 }
 
 bool SignatureIsSupertypeOf(TypeRelation *relation, Signature const *super, Signature const *sub)
 {
-    super->CheckDomain(relation->GetChecker()->Types());
-    sub->CheckDomain(relation->GetChecker()->Types());
-    return super == sub || SignatureIsSubtypeOf(relation, sub, super);
+    return SignatureIsIdenticalTo(relation, super, sub);
+}
+
+bool SignatureParametersIdentical(TypeRelation *relation, Signature const *first, Signature const *second)
+{
+    if (first->ArgCount() != second->ArgCount() || first->HasRestParameter() != second->HasRestParameter() ||
+        first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
+            second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    for (size_t i = 0; i < first->ArgCount(); ++i) {
+        if (!relation->IsIdenticalTo(first->Params()[i]->TsType(), second->Params()[i]->TsType())) {
+            return false;
+        }
+    }
+    return !first->HasRestParameter() || relation->IsIdenticalTo(first->RestVar()->TsType(), second->RestVar()->TsType());
+}
+
+bool SignatureParametersCanOverride(TypeRelation *relation, Signature const *base, Signature const *derived)
+{
+    if (base->ArgCount() != derived->ArgCount() || base->HasRestParameter() != derived->HasRestParameter() ||
+        base->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
+            derived->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    for (size_t i = 0; i < base->ArgCount(); ++i) {
+        if (!relation->IsSupertypeOf(derived->Params()[i]->TsType(), base->Params()[i]->TsType())) {
+            return false;
+        }
+    }
+    return !base->HasRestParameter() || relation->IsIdenticalTo(base->RestVar()->TsType(), derived->RestVar()->TsType());
+}
+
+bool SignatureCanOverride(TypeRelation *relation, Signature const *base, Signature const *derived)
+{
+    return SignatureParametersCanOverride(relation, base, derived) &&
+           relation->IsSupertypeOf(base->ReturnType(), derived->ReturnType());
+}
+
+bool RuntimeSignatureOverrides(TypeRelation *relation, Signature const *base, Signature const *derived)
+{
+    auto declaration = [](Signature const *signature) {
+        if (signature->HasSignatureFlag(SignatureFlags::BRIDGE)) {
+            auto *origin = signature->Function()->OriginalNode();
+            if (origin != nullptr && origin->IsScriptFunction()) {
+                return static_cast<Signature const *>(origin->AsScriptFunction()->Signature());
+            }
+        }
+        return signature;
+    };
+    base = declaration(base);
+    derived = declaration(derived);
+    if (base->ArgCount() != derived->ArgCount() || base->HasRestParameter() != derived->HasRestParameter()) {
+        return false;
+    }
+    // Bridges precede primitive lowering. Concrete boxed primitives are unboxed
+    // in method headers; type parameters retain their reference bounds. Compare
+    // the original declarations, since substituting a bound first changes that
+    // distinction. Undefined return annotations become void headers.
+    auto *checker = relation->GetChecker();
+    auto parameter = [checker](Type const *type) { return checker->MaybeUnboxType(const_cast<Type *>(type)); };
+    auto result = [&](Type const *type) { return type->IsUndefinedType() ? checker->GlobalVoidType() : parameter(type); };
+    // The VM accepts a never return for every base return type.
+    if (!derived->ReturnType()->IsNeverType() &&
+        !relation->IsRuntimeSupertypeOf(result(base->ReturnType()), result(derived->ReturnType()))) {
+        return false;
+    }
+    for (size_t i = 0; i < base->ArgCount(); ++i) {
+        if (!relation->IsRuntimeSupertypeOf(parameter(derived->Params()[i]->TsType()),
+                                             parameter(base->Params()[i]->TsType()))) {
+            return false;
+        }
+    }
+    return !base->HasRestParameter() ||
+           relation->IsRuntimeSupertypeOf(parameter(derived->RestVar()->TsType()),
+                                          parameter(base->RestVar()->TsType()));
+}
+
+bool SignatureParametersCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
+{
+    return SignatureIsCovered(relation, sub, super, false);
 }
 
 bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
 {
     super->CheckDomain(relation->GetChecker()->Types());
     sub->CheckDomain(relation->GetChecker()->Types());
-    return super == sub || SignatureIsCovered(relation, sub, super);
+    return super == sub || SignatureIsCovered(relation, sub, super, true);
 }
 
 }  // namespace ark::es2panda::checker

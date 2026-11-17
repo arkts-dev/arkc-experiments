@@ -132,25 +132,23 @@ Type *TypeAliasType::GetIdenticalTarget(TypeRelation *relation)
     }
 
     PreventRelationCaching(relation);
-    if ((relation->GetTypeRelationFlags() &
-         (TypeRelationFlag::IN_ASSIGNMENT_CONTEXT | TypeRelationFlag::IN_CASTING_CONTEXT)) == 0) {
-        return nullptr;
-    }
-
-    if (base_ == nullptr) {
+    if (targetState_ == TargetState::RESOLVING || base_ == nullptr || base_->targetType_ == nullptr ||
+        !relation->GetChecker()->ExpansionContext()->CanExpand(GetBaseType())) {
         return nullptr;
     }
 
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), GetBaseType()};
     Substitution substitution;
-    // Rebuild the substitution from the base parameters and this instance's arguments.
-    auto const &baseTypeArguments = GetBaseType()->typeArguments_;
-    ES2PANDA_ASSERT(baseTypeArguments.size() == typeArguments_.size());
-    for (size_t index = 0; index < baseTypeArguments.size(); index++) {
-        ES2PANDA_ASSERT(baseTypeArguments[index]->IsTypeParameter());
-        substitution.emplace(baseTypeArguments[index]->AsTypeParameter(), typeArguments_[index]);
+    auto const &parameters = GetBaseType()->typeArguments_;
+    ES2PANDA_ASSERT(parameters.size() == typeArguments_.size());
+    for (size_t i = 0; i < parameters.size(); ++i) {
+        substitution.emplace(parameters[i]->AsTypeParameter(), typeArguments_[i]);
     }
-    auto *target = base_->targetType_ != nullptr ? base_->targetType_->Substitute(relation, &substitution) : nullptr;
+    // Re-entry while constructing a specialization is incomplete evidence.
+    // Keep this semantic expansion separate from its already emitted view.
+    targetState_ = TargetState::RESOLVING;
+    auto *target = base_->targetType_->Substitute(relation, &substitution);
+    targetState_ = TargetState::LAZY;
     return target;
 }
 
@@ -267,6 +265,7 @@ Type *TypeAliasType::Substitute(TypeRelation *relation, const Substitution *subs
     EmplaceInstantiatedType(storedKey, copiedType);
 
     if (targetType_ != nullptr) {
+        copiedType->targetState_ = TargetState::RESOLVING;
         copiedType->SetTargetType(targetType_->Substitute(relation, substitution));
     }
 

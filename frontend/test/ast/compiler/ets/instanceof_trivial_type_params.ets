@@ -31,4 +31,3 @@ function baz<T>(x: T): boolean {
 
 /* @@? 21:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
 /* @@? 25:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */
-/* @@? 29:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */

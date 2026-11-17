@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_CASTING_CONTEXT_H
 
 #include "checker/types/typeRelation.h"
+#include "util/diagnosticEngine.h"
 
 namespace ark::es2panda::checker {
 class CastingContext final {
@@ -27,7 +28,6 @@ public:
         checker::Type *source;
         checker::Type *target;
         lexer::SourcePosition const &pos;
-        TypeRelationFlag extraFlags = TypeRelationFlag::NONE;
     };
     // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 

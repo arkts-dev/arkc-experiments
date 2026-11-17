@@ -19,22 +19,16 @@
 namespace ark::es2panda::checker {
 TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *allocator)
     : analyzer_(checker),
-      relation_(allocator->New<TypeRelation>(checker)),
-      expansion_(allocator),
-      identicalResults_(allocator),
-      assignableResults_(allocator),
-      supertypeResults_(allocator)
+      relation_(std::make_unique<TypeRelation>(checker)),
+      expansion_(allocator)
 {
 }
 
-void TypeCheckRootContext::ResetExecution(Checker *checker, ArenaAllocator *allocator)
+void TypeCheckRootContext::ResetExecution(Checker *checker)
 {
     analyzer_.Reset();
-    relation_ = allocator->New<TypeRelation>(checker);
+    relation_ = std::make_unique<TypeRelation>(checker);
     expansion_.Reset();
-    identicalResults_.Clear();
-    assignableResults_.Clear();
-    supertypeResults_.Clear();
     typeStack_.clear();
     for (auto &typeCache : cachedUtilityTypes_) {
         typeCache.clear();

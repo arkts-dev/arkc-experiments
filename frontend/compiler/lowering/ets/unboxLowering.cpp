@@ -307,10 +307,18 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
         return;
     }
 
+    // Generic adapters preserve reference slots erased from type parameters.
+    // Their checked AST uses the bound, but that concrete spelling must not
+    // change the base declaration's calling convention into a primitive slot.
+    auto *declaration = sig;
+    if (auto *origin = func->OriginalNode(); sig->HasSignatureFlag(checker::SignatureFlags::BRIDGE) &&
+        origin != nullptr && origin->IsScriptFunction()) {
+        declaration = origin->AsScriptFunction()->Signature();
+    }
     for (size_t i = 0; i < func->Signature()->Params().size(); i++) {
         auto *sigParam = func->Signature()->Params()[i];
         auto *funcParam = func->Params()[i]->AsParameterExpression();
-        if (IsUnboxingApplicable(sigParam->TsType())) {
+        if (!declaration->Params()[i]->TsType()->IsTypeParameter() && IsUnboxingApplicable(sigParam->TsType())) {
             auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sigParam->TsType());
             sigParam->SetTsType(unboxedType);
             funcParam->SetTsType(unboxedType);
@@ -330,7 +338,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
     const bool hasUndefinedReturnType = sig->ReturnType() != nullptr && sig->ReturnType()->IsUndefinedType();
     if (hasUndefinedReturnType) {
         sig->SetReturnType(uctx->checker->GlobalVoidType());
-    } else if (IsUnboxingApplicable(sig->ReturnType())) {
+    } else if (!declaration->ReturnType()->IsTypeParameter() && IsUnboxingApplicable(sig->ReturnType())) {
         sig->SetReturnType(MaybeRecursivelyUnboxType(uctx, sig->ReturnType()));
     }
 

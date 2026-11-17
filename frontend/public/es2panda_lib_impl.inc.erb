@@ -17,7 +17,7 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-non-const-parameter)
 // NOLINTBEGIN(readability-function-size, readability-magic-numbers)
 
-% Enums::enums&.each do |name, enum|
+% Enums::source_enums&.each do |name, enum|
 % if enum.flags&.length > 0
 extern "C" __attribute__((unused)) <%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %> E2pToIr<%= name %>(Es2panda<%= SourceNames.public_name(name) %> e2pFlags)
@@ -61,7 +61,7 @@ end %>::<%= name %>::<%= flag %>;
 
 %end
 
-% Enums::enums&.each do |name, enum|
+% Enums::source_enums&.each do |name, enum|
 % if enum.flags&.length > 0
 extern "C" __attribute__((unused)) Es2panda<%= SourceNames.public_name(name) %> IrToE2p<%= name %>(<%=
 enum.namespace %><%= if enum.parent_class_name then

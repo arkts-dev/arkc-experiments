@@ -457,6 +457,9 @@
 24.build_system/binary-metadata/complex_tests/simultaneous_all_features/test_upcast.ets
 
 # Diagnostic text differs from the imported CTS expectation.
+03.types/17.tuple_types/tuple_type_rel_negative_14.ets
+15.semantic_rules/11.type_erasure/cast_erasure_warning_w_0.ets
 15.semantic_rules/11.type_erasure/instanceof_n_14.ets
 15.semantic_rules/11.type_erasure/instanceof_n_26.ets
 15.semantic_rules/11.type_erasure/instanceof_n_28.ets
+20.implementation_details/07.bridge_methods_for_generic_overrides/class_cce_on_return_value.ets

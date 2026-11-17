@@ -23,9 +23,13 @@ interface  X<T extends C> {
 
 function bar(obj: object) {
     if (obj instanceof X) {
-        /* @@ label */obj.prop = obj.read();
+        let read: C = obj.read();
+        let property: C = obj.prop;
+        obj.prop = /* @@ label */obj.read();
+        obj.prop = /* @@ propertyWrite */obj.prop;
     }
 }
 
 
 /* @@@ label Error Semantic error ESE0318: Type 'C' cannot be assigned to type '*' */
+/* @@@ propertyWrite Error Semantic error ESE0318: Type 'C' cannot be assigned to type '*' */

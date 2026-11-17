@@ -32,5 +32,8 @@ function foo(a: Partial<A<beta>>): void {}
 
 
 function foa(b: Partial<B<gamma>>): void {
-	foo(b);
+	/* @@ call */foo(/* @@ argument */b);
 }
+
+/* @@@ call Error Semantic error ESE0127: No matching call signature for foo(Partial<B>) */
+/* @@@ argument Error Semantic error ESE0046: Type 'Partial<B>' is not compatible with type 'Partial<A>' at index 1 */

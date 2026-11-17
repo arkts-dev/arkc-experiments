@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,15 +13,9 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_CONVERSION_H
-#define ES2PANDA_COMPILER_CHECKER_CONVERSION_H
+function runtimeName(value: Float | Double): string {
+    return Type.of(value).toString();
+}
 
-#include "checker/types/type.h"
-#include "checker/types/typeRelation.h"
-
-namespace ark::es2panda::checker::conversion {
-[[nodiscard]] bool CanWidenPrimitive(const Type *source, const Type *target);
-[[nodiscard]] bool CanNarrowReference(TypeRelation *relation, Type *source, Type *target);
-}  // namespace ark::es2panda::checker::conversion
-
-#endif
+arktest.assertEQ(runtimeName(new Float(1.0f)), "std.core.Float");
+arktest.assertEQ(runtimeName(new Double(1.0)), "std.core.Double");

@@ -55,10 +55,8 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
             return;
         }
 
-        SavedTypeRelationFlagsContext savedCtx(Relation(), Relation()->GetTypeRelationFlags() |
-                                                               checker::TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
         if (var->HasFlag(varbinder::VariableFlags::PROTECTED) &&
-            Relation()->IsSupertypeOf(propDeclaringObjType, Analyzer().State().ContainingClass()) &&
+            Relation()->IsRuntimeSupertypeOf(propDeclaringObjType, Analyzer().State().ContainingClass()) &&
             obj->IsPropertyInherited(this, var)) {
             return;
         }

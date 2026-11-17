@@ -168,25 +168,29 @@ void UnionType::ExtractTypes(TypeRelation *relation, Type *testedType, std::vect
 {
     ES2PANDA_ASSERT(!testedType->IsPrimitiveType() && !testedType->IsUnionType());
 
-    SavedTypeRelationFlagsContext const savedFlags(relation, TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
-
     auto it = altTypes.cbegin();
     while (it != altTypes.cend()) {
         auto *constituentType = (*it);
+        // Undefined shares an emitted descriptor with never, but remains a value
+        // that fails a class test. Dispatch compatibility is not a value test.
+        if (constituentType->DefinitelyNullish() && !testedType->DefinitelyNullish()) {
+            ++it;
+            continue;
+        }
         if (constituentType->IsTypeParameter()) {
             constituentType = constituentType->AsTypeParameter()->GetConstraintType();
         }
 
-        if (relation->IsIdenticalTo(constituentType, testedType)) {
+        if (relation->IsRuntimeIdenticalTo(constituentType, testedType)) {
             // Runtime type tests erase generic arguments; retain those known from the constituent.
             consTypes.emplace_back(constituentType);
             if (!(*it)->IsTypeParameter()) {
                 it = altTypes.erase(it);
                 continue;
             }
-        } else if (relation->IsSupertypeOf(constituentType, testedType)) {
+        } else if (relation->IsRuntimeSupertypeOf(constituentType, testedType)) {
             consTypes.emplace_back(testedType);
-        } else if (relation->IsSupertypeOf(testedType, constituentType)) {
+        } else if (relation->IsRuntimeSupertypeOf(testedType, constituentType)) {
             consTypes.emplace_back(testedType);
             if (!(*it)->IsTypeParameter()) {
                 it = altTypes.erase(it);

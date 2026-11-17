@@ -647,8 +647,7 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
                                                    targetSignature->TypeParams())) {
             auto *const substSignature = checker->AdjustForTypeParameters(sourceSignature, targetSignature);
 
-            SavedTypeRelationFlagsContext savedFlagsCtx(relation, TypeRelationFlag::OVERRIDING_CONTEXT);
-            if (checker::SignatureIsSupertypeOf(relation, substSignature, sourceSignature)) {
+            if (checker::SignatureCanOverride(relation, substSignature, sourceSignature)) {
                 return true;
             }
         }

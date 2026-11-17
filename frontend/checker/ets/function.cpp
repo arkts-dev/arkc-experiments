@@ -358,7 +358,7 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
 }
 
 static Signature *MaybeSubstituteTypeParameters(
-    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, TypeRelationFlag, bool> info,
+    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos)
 {
     auto [signature, typeArguments, flags, _] = info;
@@ -465,9 +465,7 @@ static bool EnhanceSubstitutionForUnion(Checker *checker, const ArenaVector<Type
         for (auto *ac : argUn->ConstituentTypes()) {
             {
                 // Type parameters are inferred separately, here we check the equality of the base classes
-                SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(),
-                                                            TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
-                isIdenticalUpToTypeParams = checker->Relation()->IsIdenticalTo(pc, ac);
+                isIdenticalUpToTypeParams = checker->Relation()->IsRuntimeIdenticalTo(pc, ac);
             }
 
             if (!isIdenticalUpToTypeParams) {
@@ -805,9 +803,9 @@ static bool IsInvalidArgumentAsIdentifier(varbinder::Scope *scope, const ir::Ide
 }
 
 static bool CheckArrowFunctionParamIfNeeded(Checker *checker, Signature *substitutedSig,
-                                            const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags)
+                                            const ArenaVector<ir::Expression *> &arguments, CallMode flags)
 {
-    if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0 && arguments.back()->IsArrowFunctionExpression()) {
+    if (flags == CallMode::TRAILING_LAMBDA && arguments.back()->IsArrowFunctionExpression()) {
         ir::ScriptFunction *const lambda = arguments.back()->AsArrowFunctionExpression()->Function();
         auto targetParm = substitutedSig->GetSignatureInfo()->params.back()->Declaration()->Node();
         auto targetParmType = substitutedSig->GetSignatureInfo()->params.back()->TsType();
@@ -827,12 +825,12 @@ static bool HasTransferredTrailingLambda(const ArenaVector<ir::Expression *> &ar
 }
 
 bool ValidateRestParameter(Checker *checker, Signature *signature, const ArenaVector<ir::Expression *> &arguments,
-                           const lexer::SourcePosition &pos, TypeRelationFlag flags)
+                           const lexer::SourcePosition &pos, CallMode flags)
 {
     size_t const argCount = arguments.size();
     size_t compareCount = argCount;
     auto const hasRestParameter = signature->HasRestParameter();
-    if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0 && !signature->Params().empty() &&
+    if (flags == CallMode::TRAILING_LAMBDA && !signature->Params().empty() &&
         signature->Params().back()->Declaration()->Node()->AsParameterExpression()->IsOptional()) {
         compareCount = compareCount - 1;
     }
@@ -846,11 +844,10 @@ bool ValidateRestParameter(Checker *checker, Signature *signature, const ArenaVe
         return false;
     }
     if (hasRestParameter &&
-        (((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) || HasTransferredTrailingLambda(arguments))) {
+        ((flags == CallMode::TRAILING_LAMBDA) || HasTransferredTrailingLambda(arguments))) {
         return false;
     }
-    return !(argCount > signature->ArgCount() && hasRestParameter &&
-             (flags & TypeRelationFlag::IGNORE_REST_PARAM) != 0);
+    return true;
 }
 
 // NOTE(dkofanov): Mimics type inferrence for integer literals. Also relies on the implicit widening which occurs
@@ -879,8 +876,7 @@ static void InferTypeForNumberLiteral(Checker *checker, ir::NumberLiteral *argum
 static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpression *arrayExpr,
                                              Signature *substitutedSig);
 
-static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument, Signature *const substitutedSig,
-                                const TypeRelationFlag flags, const std::size_t index)
+static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument, Signature *const substitutedSig, const std::size_t index)
 {
     auto *restParamType = substitutedSig->RestVar()->TsType();
     if (restParamType->IsTupleType()) {
@@ -904,7 +900,7 @@ static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument
     auto targetType = checker->GetElementTypeOfArray(restParamType);
     auto const invocationCtx = checker::InvocationContext(
         checker->Relation(), argument, argumentType, targetType, argument->Start(),
-        {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, targetType, index + 1}}}, flags);
+        {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, targetType, index + 1}}});
 
     bool result = invocationCtx.IsInvocable();
     // Clear preferred type if invocation fails, similar to spread elements
@@ -955,8 +951,7 @@ static void PrepareComparisonTypes(Checker *checker, Type **argumentType, Type *
     }
 }
 
-static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature *substitutedSig,
-                                       TypeRelationFlag flags, [[maybe_unused]] size_t index)
+static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature *substitutedSig, [[maybe_unused]] size_t index)
 {
     auto *const restArgument = argument->AsSpreadElement()->Argument();
     Type *targetType = substitutedSig->RestVar()->TsType();
@@ -968,7 +963,7 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
     // because it may be a search of valid signature in the set of overloaded methods
     PrepareComparisonTypes(checker, &argumentType, &targetType);
     auto const invocationCtx = checker::InvocationContext(checker->Relation(), restArgument, argumentType, targetType,
-                                                          argument->Start(), {}, flags);
+                                                          argument->Start(), {});
     if (!invocationCtx.IsInvocable()) {
         if (restArgument->IsArrayExpression()) {
             checker->ModifyPreferredType(restArgument->AsArrayExpression(), nullptr);
@@ -989,8 +984,7 @@ static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type
     return std::nullopt;
 }
 
-static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, checker::Type *param,
-                                  checker::TypeRelationFlag flags)
+static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, checker::Type *param)
 {
     auto possiblePreferredType = ExtractPossiblePreferredType(param);
     if (!possiblePreferredType.has_value()) {
@@ -1021,7 +1015,7 @@ static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, 
             elemType = checker->GetElementTypeOfSpreadType(elemType);
         }
         checker::AssignmentContext assignCtx(checker->Relation(), elem, elemType, targetType, elem->Start(),
-                                             std::nullopt, flags);
+                                             std::nullopt);
         isAssignable &= assignCtx.IsAssignable();
     }
 
@@ -1034,8 +1028,7 @@ static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, 
     }
 }
 
-static void SetArrayArgumentType(Checker *checker, ir::ArrayExpression *array, checker::Type *param,
-                                 checker::TypeRelationFlag flags)
+static void SetArrayArgumentType(Checker *checker, ir::ArrayExpression *array, checker::Type *param)
 {
     // NOTE (mmartin): This needs a complete solution
     if (array->PreferredType() != nullptr) {
@@ -1044,15 +1037,14 @@ static void SetArrayArgumentType(Checker *checker, ir::ArrayExpression *array, c
 
     if (param->IsUnionType()) {
         for (checker::Type *typeOfUnion : param->AsUnionType()->ConstituentTypes()) {
-            SetArrayParameterType(checker, array, typeOfUnion, flags);
+            SetArrayParameterType(checker, array, typeOfUnion);
         }
     } else {
-        SetArrayParameterType(checker, array, param, flags);
+        SetArrayParameterType(checker, array, param);
     }
 }
 
-static void SetArrayArgumentType(Checker *checker, ir::NewArrayInstanceExpression *array, checker::Type *param,
-                                 checker::TypeRelationFlag flags)
+static void SetArrayArgumentType(Checker *checker, ir::NewArrayInstanceExpression *array, checker::Type *param)
 {
     // NOTE (mmartin): This needs a complete solution
     if (array->PreferredType() != nullptr) {
@@ -1067,13 +1059,12 @@ static void SetArrayArgumentType(Checker *checker, ir::NewArrayInstanceExpressio
 
     auto assignCtx = checker::AssignmentContext(checker->Relation(), array->TypeReference(),
                                                 checker::TypeResolver(checker).Resolve(array->TypeReference()),
-                                                elementType, array->TypeReference()->Start(), std::nullopt, flags);
+                                                elementType, array->TypeReference()->Start(), std::nullopt);
     if (assignCtx.IsAssignable()) {
         array->SetPreferredType(param);
     }
 }
-static void SetArrayArgumentType(Checker *checker, ir::NewMultiDimArrayInstanceExpression *array, checker::Type *param,
-                                 checker::TypeRelationFlag flags)
+static void SetArrayArgumentType(Checker *checker, ir::NewMultiDimArrayInstanceExpression *array, checker::Type *param)
 {
     // NOTE (mmartin): This needs a complete solution
     if (array->PreferredType() != nullptr) {
@@ -1092,16 +1083,15 @@ static void SetArrayArgumentType(Checker *checker, ir::NewMultiDimArrayInstanceE
     }
     auto assignCtx = checker::AssignmentContext(checker->Relation(), array->TypeReference(),
                                                 checker::TypeResolver(checker).Resolve(array->TypeReference()),
-                                                elementType, array->TypeReference()->Start(), std::nullopt, flags);
+                                                elementType, array->TypeReference()->Start(), std::nullopt);
     if (assignCtx.IsAssignable()) {
         array->SetPreferredType(param);
     }
 }
-static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType,
-                                           TypeRelationFlag flags, bool isRestParam = false);
+static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam = false);
 
 static bool ValidateSignatureRestParams(Checker *checker, Signature *substitutedSig,
-                                        const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags)
+                                        const ArenaVector<ir::Expression *> &arguments)
 {
     size_t const argumentCount = arguments.size();
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
@@ -1114,18 +1104,18 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature *substituted
         auto &argument = arguments[index];
         auto preferredType =
             restParamType->IsTupleType() ? restParamType : checker->GetElementTypeOfArray(restParamType);
-        if (!SetPreferredTypeBeforeValidate(checker, argument, preferredType, flags, true)) {
+        if (!SetPreferredTypeBeforeValidate(checker, argument, preferredType, true)) {
             return false;
         }
 
         if (!argument->IsSpreadElement()) {
-            if (!IsValidRestArgument(checker, argument, substitutedSig, flags, index)) {
+            if (!IsValidRestArgument(checker, argument, substitutedSig, index)) {
                 return false;
             }
             continue;
         }
 
-        if (!ValidateSpreadRestArgument(checker, argument, substitutedSig, flags, index)) {
+        if (!ValidateSpreadRestArgument(checker, argument, substitutedSig, index)) {
             return false;
         }
     }
@@ -1198,19 +1188,18 @@ static bool CheckLambdaInfer(Checker *checker, ir::AstNode *typeAnnotation,
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression *param,
-                                      ir::ArrowFunctionExpression *const arrowFuncExpr, Type *const parameterType,
-                                      TypeRelationFlag flags)
+                                      ir::ArrowFunctionExpression *const arrowFuncExpr, Type *const parameterType)
 {
     ir::AstNode *typeAnnotation = param->Ident()->TypeAnnotation();
     if (typeAnnotation->IsTypeReference()) {
         typeAnnotation = util::Helpers::DerefTypeReference(typeAnnotation);
     }
-    auto checkInvocable = [&arrowFuncExpr, &parameterType, checker](TypeRelationFlag functionFlags) {
+    auto checkInvocable = [&arrowFuncExpr, &parameterType, checker]() {
         arrowFuncExpr->SetPreferredType(parameterType);
         Type *const argumentType = checker->Analyzer().CheckNode(arrowFuncExpr);
 
         checker::InvocationContext invocationCtx(checker->Relation(), arrowFuncExpr, argumentType, parameterType,
-                                                 arrowFuncExpr->Start(), std::nullopt, functionFlags);
+                                                 arrowFuncExpr->Start(), std::nullopt);
         return invocationCtx.IsInvocable();
     };
 
@@ -1224,7 +1213,7 @@ static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression 
             return true;
         }
 
-        return CheckLambdaInfer(checker, typeAnnotation, arrowFuncExpr, nonNullishParam) && checkInvocable(flags);
+        return CheckLambdaInfer(checker, typeAnnotation, arrowFuncExpr, nonNullishParam) && checkInvocable();
     }
 
     // Preserve actual lambda types
@@ -1247,7 +1236,7 @@ static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression 
         auto *typeNode = typeAnnsOfUnion[ix];
         auto *paramNode = typeParamOfUnion[ix];
 
-        if (CheckLambdaInfer(checker, typeNode, arrowFuncExpr, paramNode) && checkInvocable(flags)) {
+        if (CheckLambdaInfer(checker, typeNode, arrowFuncExpr, paramNode) && checkInvocable()) {
             return true;
         }
 
@@ -1266,8 +1255,7 @@ static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression 
 }
 
 static bool ResolveLambdaArgumentType(Checker *checker, Signature *signature, size_t paramPosition,
-                                      std::pair<ir::Expression *, size_t> argumentInfo,
-                                      TypeRelationFlag resolutionFlags)
+                                      std::pair<ir::Expression *, size_t> argumentInfo)
 {
     auto [argument, argumentPosition] = argumentInfo;
     if (!argument->IsArrowFunctionExpression()) {
@@ -1289,7 +1277,7 @@ static bool ResolveLambdaArgumentType(Checker *checker, Signature *signature, si
         signature->GetSignatureInfo()->params[paramPosition]->Declaration()->Node()->AsParameterExpression();
     Type *const parameterType = signature->Params()[paramPosition]->TsType();
 
-    bool rc = CheckLambdaTypeAnnotation(checker, param, arrowFuncExpr, parameterType, resolutionFlags);
+    bool rc = CheckLambdaTypeAnnotation(checker, param, arrowFuncExpr, parameterType);
     if (!rc) {
         Type *const argumentType = checker->Analyzer().CheckNode(arrowFuncExpr);
         checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, parameterType, argumentPosition + 1},
@@ -1316,7 +1304,7 @@ static bool ResolveLambdaArgumentType(Checker *checker, Signature *signature, si
 }
 
 static bool TypeInference(Checker *checker, Signature *signature, const ArenaVector<ir::Expression *> &arguments,
-                          TypeRelationFlag inferenceFlags)
+                          CallMode inferenceFlags)
 {
     bool typeConsistent = true;
     auto const argumentCount = arguments.size();
@@ -1325,11 +1313,11 @@ static bool TypeInference(Checker *checker, Signature *signature, const ArenaVec
     for (size_t idx = 0U; idx < minArity; ++idx) {
         auto const &argument = arguments[idx];
 
-        if (idx == argumentCount - 1 && (inferenceFlags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) {
+        if (idx == argumentCount - 1 && inferenceFlags == CallMode::TRAILING_LAMBDA) {
             continue;
         }
 
-        const bool valid = ResolveLambdaArgumentType(checker, signature, idx, {argument, idx}, inferenceFlags);
+        const bool valid = ResolveLambdaArgumentType(checker, signature, idx, {argument, idx});
         typeConsistent &= valid;
     }
 
@@ -1396,8 +1384,7 @@ static bool TrailingLambdaTypeInference(Checker *checker, Signature *signature,
     ES2PANDA_ASSERT(arguments.back()->IsArrowFunctionExpression());
     const size_t lastParamPos = signature->GetSignatureInfo()->params.size() - 1;
 
-    return ResolveLambdaArgumentType(checker, signature, lastParamPos, {arguments.back(), arguments.size() - 1},
-                                     TypeRelationFlag::NONE);
+    return ResolveLambdaArgumentType(checker, signature, lastParamPos, {arguments.back(), arguments.size() - 1});
 }
 
 static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(Checker *checker, ir::CallExpression *callExpr);
@@ -1411,19 +1398,19 @@ Signature *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassIns
     Signature *sig = nullptr;
     if (var != nullptr && var->TsType()->IsFunctionType()) {
         sig = MatchOrderSignatures(var->TsType()->AsFunctionType()->CallSignatures(), arguments, expr,
-                                   TypeRelationFlag::NONE, "construct");
+                                   CallMode::NORMAL, "construct");
     } else {
-        sig = MatchOrderSignatures(type->ConstructSignatures(this), arguments, expr, TypeRelationFlag::NONE, "construct");
+        sig = MatchOrderSignatures(type->ConstructSignatures(this), arguments, expr, CallMode::NORMAL, "construct");
     }
     return sig;
 }
 
-static bool CheckRestParamOverload(Signature *funcSig, Signature *overloadSig, TypeRelation *relation)
+static bool CheckRestParamOverload(Signature *funcSig, Signature *overloadSig, TypeRelation *relation, bool checkReturn)
 {
     if (std::abs(static_cast<int32_t>(funcSig->ArgCount() - overloadSig->ArgCount())) != 1) {
         return true;
     }
-    if (!relation->NoReturnTypeCheck() && !relation->IsIdenticalTo(funcSig->ReturnType(), overloadSig->ReturnType())) {
+    if (checkReturn && !relation->IsIdenticalTo(funcSig->ReturnType(), overloadSig->ReturnType())) {
         return true;
     }
 
@@ -1450,7 +1437,7 @@ static bool CheckRestParamOverload(Signature *funcSig, Signature *overloadSig, T
 
 bool Checker::CheckIdenticalOverloads(FunctionType *func, FunctionType *overload,
                                       const ir::MethodDefinition *const currentFunc, bool omitSameAsm,
-                                      TypeRelationFlag relationFlags)
+                                      bool checkReturn)
 {
     // Don't necessary to check overload for invalid functions
     if (func->Name().Is(ERROR_LITERAL)) {
@@ -1458,25 +1445,23 @@ bool Checker::CheckIdenticalOverloads(FunctionType *func, FunctionType *overload
         return false;
     }
 
-    SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), relationFlags);
 
     auto *funcSig = func->CallSignatures()[0];
     auto *overloadSig = overload->CallSignatures()[0];
-    if (checker::SignatureIsIdenticalTo(Relation(), funcSig, overloadSig) &&
+    if ((checkReturn ? checker::SignatureIsIdenticalTo(Relation(), funcSig, overloadSig)
+                     : checker::SignatureParametersIdentical(Relation(), funcSig, overloadSig)) &&
         funcSig->GetSignatureInfo()->restVar == overloadSig->GetSignatureInfo()->restVar) {
         LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {overload->Name().Utf8()}, currentFunc->Start());
         return false;
     }
 
     if (funcSig->HasRestParameter() != overloadSig->HasRestParameter() &&
-        !CheckRestParamOverload(funcSig, overloadSig, Relation())) {
+        !CheckRestParamOverload(funcSig, overloadSig, Relation(), checkReturn)) {
         LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {overload->Name().Utf8()}, currentFunc->Start());
         return false;
     }
 
-    bool const returnTypeCheck = (relationFlags & TypeRelationFlag::NO_RETURN_TYPE_CHECK) ==
-                                 static_cast<std::underlying_type_t<TypeRelationFlag>>(0U);
-    if (!HasSameAssemblySignatures(func, overload, returnTypeCheck)) {
+    if (!HasSameAssemblySignatures(func, overload, checkReturn)) {
         return false;
     }
 
@@ -1516,9 +1501,7 @@ static bool IsMethodOverridesOther(Checker *checker, Signature *base, Signature 
     }
 
     if (IsOverridableIn(base)) {
-        SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK |
-                                                                             TypeRelationFlag::OVERRIDING_CONTEXT);
-        if (checker::SignatureIsSupertypeOf(checker->Relation(), base, derived)) {
+        if (checker::SignatureParametersCanOverride(checker->Relation(), base, derived)) {
             if (derived->HasSignatureFlag(SignatureFlags::STATIC)) {
                 return false;
             }
@@ -1676,10 +1659,30 @@ static bool CheckOverride(Checker *checker, Signature *signature, ObjectType *si
             return false;
         }
 
+        checker->RecordOverride(signature, it);
         isOverridingAnySignature = true;
     }
 
     return isOverridingAnySignature;
+}
+
+void Checker::RecordOverride(Signature const *derived, Signature const *base)
+{
+    // Function-valued properties can have signatures without method declarations.
+    if (!derived->HasFunction() || !base->HasFunction()) {
+        return;
+    }
+    auto &bases = Queries().overrides_[derived->Function()];
+    if (std::find(bases.begin(), bases.end(), base->Function()) == bases.end()) {
+        bases.push_back(base->Function());
+    }
+}
+
+bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const
+{
+    auto const &overrides = Queries().overrides_;
+    auto it = overrides.find(derived);
+    return it != overrides.end() && std::find(it->second.begin(), it->second.end(), base) != it->second.end();
 }
 
 static bool CheckInterfaceOverride(Checker *const checker, ObjectType *const interface, Signature *const signature)
@@ -1809,6 +1812,7 @@ static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature *c
 void Checker::CheckOverride(Signature *signature)
 {
     ES2PANDA_ASSERT(signature != nullptr);
+    Queries().overrides_.erase(signature->Function());
     auto *owner = signature->Owner();
     ES2PANDA_ASSERT(owner != nullptr);
     bool isOverriding = false;
@@ -2276,11 +2280,11 @@ static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature 
 
 Signature *Checker::FirstMatchSignatures(ArenaVector<Signature *> &signatures, ir::CallExpression *expr)
 {
-    auto typeRelationFlag =
-        IsOverloadDeclaration(expr->Callee()) ? TypeRelationFlag::OVERLOADING_CONTEXT : TypeRelationFlag::NONE;
+    auto callMode =
+        IsOverloadDeclaration(expr->Callee()) ? CallMode::OVERLOAD : CallMode::NORMAL;
 
     if (expr->TrailingBlock() == nullptr) {
-        auto *signature = MatchOrderSignatures(signatures, expr->Arguments(), expr, typeRelationFlag);
+        auto *signature = MatchOrderSignatures(signatures, expr->Arguments(), expr, callMode);
         if (signature == nullptr) {
             return nullptr;
         }
@@ -2305,7 +2309,7 @@ static void LogOverloadMismatch(Checker *checker, util::StringView callName,
                                 std::string_view signatureKind);
 
 static Signature *ValidateOrderSignature(
-    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, TypeRelationFlag, bool> info,
+    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
     const std::vector<bool> &argTypeInferenceRequired);
 
@@ -2332,7 +2336,7 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
 
 Signature *Checker::MatchOrderSignatures(ArenaVector<Signature *> &signatures,
                                          const ArenaVector<ir::Expression *> &arguments, const ir::Expression *expr,
-                                         TypeRelationFlag validateFlags, std::string_view signatureKind)
+                                         CallMode validateFlags, std::string_view signatureKind)
 {
     Signature *notVisibleSignature = nullptr;
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
@@ -2387,11 +2391,11 @@ Signature *Checker::MatchOrderSignatures(ArenaVector<Signature *> &signatures,
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags,
+                                                 const ArenaVector<ir::Expression *> &arguments, CallMode flags,
                                                  const std::vector<bool> &argTypeInferenceRequired);
 
 static Signature *ValidateOrderSignature(
-    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, TypeRelationFlag, bool> info,
+    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
     const std::vector<bool> &argTypeInferenceRequired)
 {
@@ -2424,7 +2428,7 @@ static Signature *ValidateOrderSignature(
     if (!hasRestParameter || (count >= argCount && !signature->RestVar()->TsType()->IsTupleType())) {
         return signature;
     }
-    if (!ValidateSignatureRestParams(checker, signature, arguments, flags) ||
+    if (!ValidateSignatureRestParams(checker, signature, arguments) ||
         !signatureMatchContext.ValidMatchStatus()) {
         return nullptr;
     }
@@ -2432,8 +2436,7 @@ static Signature *ValidateOrderSignature(
     return signature;
 }
 
-static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType,
-                                           TypeRelationFlag flags, bool isRestParam)
+static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
 {
     if (argument->IsObjectExpression()) {
         argument->AsObjectExpression()->SetPreferredType(paramType);
@@ -2449,15 +2452,15 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     }
 
     if (argument->IsArrayExpression()) {
-        SetArrayArgumentType(checker, argument->AsArrayExpression(), paramType, flags);
+        SetArrayArgumentType(checker, argument->AsArrayExpression(), paramType);
     }
 
     if (argument->IsNewArrayInstanceExpression()) {
-        SetArrayArgumentType(checker, argument->AsNewArrayInstanceExpression(), paramType, flags);
+        SetArrayArgumentType(checker, argument->AsNewArrayInstanceExpression(), paramType);
     }
 
     if (argument->IsNewMultiDimArrayInstanceExpression()) {
-        SetArrayArgumentType(checker, argument->AsNewMultiDimArrayInstanceExpression(), paramType, flags);
+        SetArrayArgumentType(checker, argument->AsNewMultiDimArrayInstanceExpression(), paramType);
     }
 
     return true;
@@ -2465,12 +2468,12 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
 
 static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature *substitutedSig,
                                                     ir::Expression *argument, std::size_t index,
-                                                    TypeRelationFlag flags);
+                                                    CallMode flags);
 
 static bool ValidateTypeInferenceRequiredArgument(Checker *checker, Signature *substitutedSig,
                                                   const ArenaVector<ir::Expression *> &arguments,
                                                   const std::tuple<ir::Expression *, Type *, ir::AstNode *> &argInfo,
-                                                  TypeRelationFlag flags)
+                                                  CallMode flags)
 {
     auto [argument, paramType, targetParm] = argInfo;
 
@@ -2492,11 +2495,11 @@ static bool ValidateTypeInferenceRequiredArgument(Checker *checker, Signature *s
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments, TypeRelationFlag flags,
+                                                 const ArenaVector<ir::Expression *> &arguments, CallMode flags,
                                                  const std::vector<bool> &argTypeInferenceRequired)
 {
     auto commonArity = std::min(arguments.size(), substitutedSig->ArgCount());
-    if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) {
+    if (flags == CallMode::TRAILING_LAMBDA) {
         if (commonArity == 0) {
             ES2PANDA_ASSERT(substitutedSig->GetSignatureInfo()->params.empty());
             return false;
@@ -2506,7 +2509,7 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *su
     for (size_t index = 0; index < commonArity; ++index) {
         auto &argument = arguments[index];
         auto const paramType = checker->GetNonNullishType(substitutedSig->Params()[index]->TsType());
-        if (!SetPreferredTypeBeforeValidate(checker, argument, paramType, flags)) {
+        if (!SetPreferredTypeBeforeValidate(checker, argument, paramType)) {
             return false;
         }
 
@@ -2531,13 +2534,13 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *su
 }
 
 static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature *substitutedSig,
-                                                    ir::Expression *argument, std::size_t index, TypeRelationFlag flags)
+                                                    ir::Expression *argument, std::size_t index, CallMode flags)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
 
     Type *argumentType = checker->Analyzer().CheckNode(argument);
 
-    if ((flags & TypeRelationFlag::OVERLOADING_CONTEXT) == 0) {
+    if (flags != CallMode::OVERLOAD) {
         InferMatchContext sctx {checker, util::DiagnosticType::SEMANTIC, argument->Range(), false};
         if (!CheckOptionalLambdaFunction(checker, argument, substitutedSig, index)) {
             return false;
@@ -2546,7 +2549,7 @@ static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature 
 
     auto const invocationCtx =
         checker::InvocationContext(checker->Relation(), argument, argumentType, targetType, argument->Start(),
-                                   {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}}, flags);
+                                   {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}});
 
     return invocationCtx.IsInvocable();
 }
@@ -2569,7 +2572,7 @@ static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature 
         return sig;
     }
 
-    sig = checker->MatchOrderSignatures(signatures, callExpr->Arguments(), callExpr, TypeRelationFlag::NONE);
+    sig = checker->MatchOrderSignatures(signatures, callExpr->Arguments(), callExpr, CallMode::NORMAL);
     if (sig != nullptr) {
         EnsureValidCurlyBrace(checker, callExpr);
     }
@@ -2604,7 +2607,7 @@ static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpre
         auto signature =
 
             checker->MatchOrderSignatures(sigContainLambdaWithReceiverAsParam, arguments, callExpr,
-                                          TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+                                          CallMode::TRAILING_LAMBDA);
         if (signature != nullptr && sctx.ValidMatchStatus()) {
             return signature;
         }
@@ -2615,7 +2618,7 @@ static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpre
     InferMatchContext sctx {checker, util::DiagnosticType::SEMANTIC, callExpr->Range(), false};
 
     auto signature =
-        checker->MatchOrderSignatures(normalSig, arguments, callExpr, TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+        checker->MatchOrderSignatures(normalSig, arguments, callExpr, CallMode::TRAILING_LAMBDA);
     if (!sctx.ValidMatchStatus()) {
         return nullptr;
     }

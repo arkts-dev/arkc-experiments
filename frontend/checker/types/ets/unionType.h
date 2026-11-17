@@ -88,6 +88,7 @@ public:
 
 private:
     friend class TypeRelation;
+    friend class RuntimeTypeQuery;
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     static bool EachTypeRelatedToSomeType(TypeRelation *relation, UnionType *source, UnionType *target);
     static bool TypeRelatedToSomeType(TypeRelation *relation, Type *source, UnionType *target);

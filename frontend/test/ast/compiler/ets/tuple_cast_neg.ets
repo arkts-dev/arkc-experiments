@@ -38,9 +38,9 @@ function main() {
 
 /* @@@ label1 Error Semantic error ESE0170: Type 'Tuple1<T0>' is generic but type argument were not provided. */
 /* @@@ label2 Error Semantic error ESE0318: Type 'Tuple1<Int>' cannot be assigned to type '[String]' */
-/* @@@ label2 Warning Warning W0326: Attempting to cast type '[String, Int]' to 'Tuple1<Int>' can throw 'ClassCastError' exception at runtime */
-/* @@@ label3 Warning Warning W0326: Attempting to cast type '[String]' to 'Tuple2<String,Int>' can throw 'ClassCastError' exception at runtime */
-/* @@@ label4 Warning Warning W0326: Attempting to cast type '[String, Double, Int]' to 'Tuple2<String,Int>' can throw 'ClassCastError' exception at runtime */
+/* @@@ label2 Warning Warning W369037: Cast expression `as Tuple1<Int>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
+/* @@@ label3 Warning Warning W369037: Cast expression `as Tuple2<String,Int>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
+/* @@@ label4 Warning Warning W369037: Cast expression `as Tuple2<String,Int>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
 /* @@@ label5 Warning Warning W670214: This cast can be excessive because it always succeeds */
 /* @@@ label6 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' cannot be assigned to type '[String, Int, Double, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String]' */
 /* @@@ label6 Warning Warning W369037: Cast expression `as Tuple3<String,Int,Double>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */

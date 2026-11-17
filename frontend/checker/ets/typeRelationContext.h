@@ -17,29 +17,15 @@
 #define ES2PANDA_COMPILER_CHECKER_ETS_TYPE_RELATION_CONTEXT_H
 
 #include "checker/types/typeRelation.h"
+#include "util/diagnosticEngine.h"
 
 namespace ark::es2panda::checker {
 class Checker;
 
-// Scope relation policy without giving type judgments an expression to mutate.
-class TypeRelationContext final {
-public:
-    TypeRelationContext(TypeRelation *relation, TypeRelationFlag flags);
-    ~TypeRelationContext();
-
-    NO_COPY_SEMANTIC(TypeRelationContext);
-    NO_MOVE_SEMANTIC(TypeRelationContext);
-
-private:
-    TypeRelation *relation_;
-    TypeRelationFlag flags_;
-};
-
 class AssignmentContext final {
 public:
     AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
-                      const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag = std::nullopt,
-                      TypeRelationFlag flags = TypeRelationFlag::NONE);
+                      const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag = std::nullopt);
 
     bool IsAssignable() const
     {
@@ -53,8 +39,7 @@ private:
 class InvocationContext final {
 public:
     InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
-                      const lexer::SourcePosition &pos, const std::optional<util::DiagnosticWithParams> &diag,
-                      TypeRelationFlag initialFlags = TypeRelationFlag::NONE);
+                      const lexer::SourcePosition &pos, const std::optional<util::DiagnosticWithParams> &diag);
 
     bool IsInvocable() const
     {

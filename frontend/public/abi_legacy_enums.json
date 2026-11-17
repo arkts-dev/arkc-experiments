@@ -1,0 +1,96 @@
+{
+  "TypeRelationFlag": {
+    "kind": "flags",
+    "namespace": "checker",
+    "values": [
+      ["NONE",0],
+      ["CAPTURE",1],
+      ["ETS_STRING",2],
+      ["VALUE_SET",4],
+      ["UNCHECKED",8],
+      ["SELF_REFERENCE",16],
+      ["NO_RETURN_TYPE_CHECK",32],
+      ["DIRECT_RETURN",64],
+      ["IN_ASSIGNMENT_CONTEXT",128],
+      ["IN_CASTING_CONTEXT",256],
+      ["UNCHECKED_CAST",512],
+      ["IGNORE_TYPE_PARAMETERS",1024],
+      ["CHECK_PROXY",2048],
+      ["NO_CHECK_TRAILING_LAMBDA",4096],
+      ["OVERRIDING_CONTEXT",8192],
+      ["IGNORE_REST_PARAM",16384],
+      ["STRING_TO_CHAR",32768],
+      ["OVERLOADING_CONTEXT",65536],
+      ["NO_SUBSTITUTION_NEEDED",131072],
+      ["ASSIGNMENT_CONTEXT",0],
+      ["BRIDGE_CHECK",9216],
+      ["CASTING_CONTEXT",512]
+    ]
+  },
+  "VarianceFlag": {
+    "kind": "simple",
+    "namespace": "checker",
+    "values": [
+      ["COVARIANT",0],
+      ["CONTRAVARIANT",1],
+      ["INVARIANT",2]
+    ]
+  },
+  "CheckerStatus": {
+    "kind": "flags",
+    "namespace": "checker",
+    "values": [
+      ["NO_OPTS",0],
+      ["FORCE_TUPLE",1],
+      ["IN_CONST_CONTEXT",2],
+      ["KEEP_LITERAL_TYPE",4],
+      ["IN_PARAMETER",8],
+      ["IN_CLASS",16],
+      ["IN_INTERFACE",32],
+      ["IN_ABSTRACT",64],
+      ["IN_STATIC_CONTEXT",128],
+      ["IN_CONSTRUCTOR",256],
+      ["IN_STATIC_BLOCK",512],
+      ["INNER_CLASS",1024],
+      ["EMPTY_SLOT_1",2048],
+      ["BUILTINS_INITIALIZED",4096],
+      ["IN_LAMBDA",8192],
+      ["IGNORE_VISIBILITY",16384],
+      ["IN_EXTENSION_METHOD",32768],
+      ["IN_LOCAL_CLASS",65536],
+      ["IN_INSTANCEOF_CONTEXT",131072],
+      ["IN_TEST_EXPRESSION",262144],
+      ["IN_LOOP",524288],
+      ["MEET_RETURN",1048576],
+      ["MEET_BREAK",2097152],
+      ["MEET_CONTINUE",4194304],
+      ["MEET_THROW",8388608],
+      ["IN_EXTERNAL",16777216],
+      ["IN_BRIDGE_TEST",33554432],
+      ["IN_GETTER",67108864],
+      ["IN_SETTER",134217728],
+      ["IN_EXTENSION_ACCESSOR_CHECK",268435456],
+      ["IN_TYPE_INFER",536870912],
+      ["RESTRICTED_RETURN_IN_BLOCK",1073741824]
+    ]
+  },
+  "AssignmentKind": {
+    "kind": "simple",
+    "namespace": "checker",
+    "values": [
+      ["REJECTED",0],
+      ["ACCEPTED",1],
+      ["AMBIGUOUS",2]
+    ]
+  },
+  "CastResult": {
+    "kind": "simple",
+    "namespace": "checker",
+    "values": [
+      ["INVALID",0],
+      ["AMBIGUOUS",1],
+      ["CHECKED",2],
+      ["UNCHECKED",3]
+    ]
+  }
+}

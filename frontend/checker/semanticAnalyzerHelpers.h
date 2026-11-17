@@ -43,11 +43,9 @@ void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scrip
 void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,
                                    const lexer::SourcePosition &position, const std::string &methodName);
 checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
-                                                 ir::CallExpression *expr,
-                                                 TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
+                                                 ir::CallExpression *expr);
 checker::Signature *ResolveCallForClassMethod(checker::FunctionType *functionType, checker::Checker *checker,
-                                              ir::CallExpression *expr,
-                                              TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
+                                              ir::CallExpression *expr);
 checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ExtensionFuncHelperType *type,
                                                                       checker::Checker *checker,
                                                                       ir::CallExpression *expr);

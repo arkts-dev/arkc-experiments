@@ -457,8 +457,7 @@ private:
         }
     }
 
-    bool IdenticalUptoTypeArguments(TypeRelation *relation, Type *other);
-    void SubstitutePartialTypes(TypeRelation *relation, Type *other);
+    bool IdenticalUptoTypeArguments(Type *other);
 
     varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     void CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
@@ -471,7 +470,7 @@ private:
                                                    PropertySearchFlags declFlags) const;
 
     void SetCopiedTypeProperties(TypeRelation *const relation, ObjectType *const copiedType,
-                                 std::vector<Type *> &&newTypeArgs, ObjectType *base);
+                                 std::vector<Type *> &&newTypeArgs);
     bool SubstituteTypeArgs(TypeRelation *relation, std::vector<Type *> &newTypeArgs, const Substitution *substitution);
 
 

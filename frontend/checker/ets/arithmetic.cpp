@@ -695,8 +695,7 @@ static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperand
         auto *const boxedL = checker->MaybeBoxType(typeL);
         auto *const boxedR = checker->MaybeBoxType(typeR);
         if (!checker->CheckValidEqualReferenceType(boxedL, boxedR) ||
-            (!checker->Relation()->IsCastableTo(boxedL, boxedR) &&
-             !checker->Relation()->IsCastableTo(boxedR, boxedL))) {
+            !checker->Relation()->CanCompareReferences(boxedL, boxedR)) {
             LogOperatorCannotBeApplied(checker, ops);
             return typeL;
         }
@@ -752,8 +751,7 @@ static std::optional<bool> ShouldReturnPredefinedEqualityExpressionResult(Checke
     }
 
     if (leftType->IsObjectType() && rightType->IsObjectType() &&
-        !checker->Relation()->IsCastableTo(leftType, rightType) &&
-        !checker->Relation()->IsCastableTo(rightType, leftType)) {
+        !checker->Relation()->CanCompareReferences(leftType, rightType)) {
         return false;
     }
 
@@ -1057,7 +1055,35 @@ static void ReportIfInstanceofTrivialKnown(Checker *checker, Type *lhs, Type *rh
     if (lhs == checker->GlobalAnyType() || rhs == checker->GlobalAnyType()) {
         return;
     }
-    SavedTypeRelationFlagsContext const erasedContext(checker->Relation(), TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
+    auto *relation = checker->Relation();
+    if (relation->IsSupertypeOf(rhs, lhs) && !lhs->PossiblyNullish()) {
+        checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
+                               util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_TRUE_WORD}, pos);
+        return;
+    }
+    if (!relation->CanCompareReferences(lhs, rhs)) {
+        checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
+                               util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_FALSE_WORD}, pos);
+        return;
+    }
+    // Use the same value partition as narrowing. Emitted signature types erase
+    // undefined to never and cannot determine whether a value passes instanceof.
+    std::pair<Type *, Type *> paths;
+    if (rhs->IsObjectType()) {
+        paths = checker->CheckTestObjectCondition(rhs->AsObjectType(), lhs);
+    } else if (rhs->IsArrayType()) {
+        paths = checker->CheckTestObjectCondition(rhs->AsArrayType(), lhs);
+    }
+    if (paths.first != nullptr) {
+        if (paths.second->IsNeverType()) {
+            checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
+                                   util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_TRUE_WORD}, pos);
+        } else if (paths.first->IsNeverType() && !(HasInterfaceConstituent(lhs) && HasInterfaceConstituent(rhs))) {
+            checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
+                                   util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_FALSE_WORD}, pos);
+        }
+        return;
+    }
     auto *intersectionType = checker->Analyzer().State().GetIntersectionOfTypes(lhs, rhs);
 
     if (intersectionType != nullptr && checker->Relation()->IsIdenticalTo(lhs, intersectionType)) {

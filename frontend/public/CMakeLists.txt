@@ -57,7 +57,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/checker/types/ets/enumType.h
     ${ES2PANDA_ROOT}/ir/statement.h
     ${ES2PANDA_ROOT}/ir/irnode.h
-    ${ES2PANDA_ROOT}/checker/types/typeRelation.h
     ${ES2PANDA_ROOT}/ir/visitor/AstVisitor.h
     ${ES2PANDA_ROOT}/ir/statements/classDeclaration.h
     ${ES2PANDA_ROOT}/ir/ts/tsInterfaceBody.h
@@ -340,7 +339,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/tupleType.yaml
     ${LIBGEN_DIR}/gen/headers/pathsToHeaders.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/forOfStatement.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/typeRelation.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/templateLiteral.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/identifier.yaml
     ${LIBGEN_DIR}/gen/headers/ir/opaqueTypeNode.yaml
@@ -434,6 +432,7 @@ panda_gen(
     DESTINATION ${LIBGEN_DIR}
     SOURCE ${CMAKE_CURRENT_SOURCE_DIR}
     EXTRA_DEPENDENCIES gen_yamls ${CMAKE_CURRENT_SOURCE_DIR}/enums.rb
+        ${CMAKE_CURRENT_SOURCE_DIR}/abi_legacy_enums.json
         ${CMAKE_CURRENT_SOURCE_DIR}/abi.rb ${CMAKE_CURRENT_SOURCE_DIR}/abi_slots.json
         ${CMAKE_CURRENT_SOURCE_DIR}/compat_names.rb ${CMAKE_CURRENT_SOURCE_DIR}/compat_names.json
 )

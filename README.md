@@ -100,7 +100,7 @@ The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prere
 ./apps.sh --package arktsx.chat --tests --native
 ```
 
-The apps are built against this repository’s compiler/public API, linker, runtime and stdlib. The matching checksum-pinned SDK 0.4.13 supplies Koala plugins/bindings and native assets; it is not rebuilt from source. The retained app snapshot includes the source compatibility changes and excludes unrelated server/presentation workspace members. SDK archives, package caches, generated bindings and outputs stay ignored. `build/arkui3-apps/results.json` records compile, native-packaging and host-test results separately. GUI interaction and external model/service availability are separate validation steps.
+The apps are built against this repository’s compiler/public API, linker, runtime and stdlib. The matching checksum-pinned SDK 0.4.13 supplies Koala plugins/bindings and native assets; it is not rebuilt from source. The retained app snapshot includes the source compatibility changes and excludes unrelated server/presentation workspace members. SDK archives, package caches, generated bindings and outputs stay ignored. The app harness applies a checked-in source correction for the pinned Koala compat package’s wildcard array update and records the verified original/adapted hashes in `sdk-source-compatibility.json`. `build/arkui3-apps/results.json` records compile, native-packaging and host-test results separately. GUI interaction and external model/service availability are separate validation steps.
 
 ## Coverage reports
 

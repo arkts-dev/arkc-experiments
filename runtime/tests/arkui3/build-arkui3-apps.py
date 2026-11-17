@@ -82,6 +82,29 @@ def prepare_io_test_resources(out):
         'sha256':hashlib.sha256(content).hexdigest(),
     },indent=2)+'\n')
 
+def prepare_sdk_source_compatibility(env,out):
+    # The pinned compat package writes through Array<*> after instanceof. Preserve
+    # its unknown element type inside a generic helper, as required by wildcard rules.
+    package=ROOT/'build/arkts-cache/@koalaui/compat/1.5.0-dev.78036-10034'
+    source=package/'src/arkts/observable.ts'
+    before='470c4ba0aebb5d1c6b5c4667b5f8cbb4a160aa0efc06647dfd66c30313e6294a'
+    after='238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c'
+    actual=hashlib.sha256(source.read_bytes()).hexdigest()
+    if actual==before:
+        patch=pathlib.Path(__file__).resolve().parent/'patches/koalaui-compat-wildcard-array.patch'
+        if call(['patch','--batch','--fuzz=0','-p1','--input',patch],package,env,
+                out/'logs/sdk-source-compatibility.log'):
+            raise RuntimeError('Pinned SDK source compatibility patch failed')
+    elif actual!=after:
+        raise RuntimeError('Unexpected pinned SDK observable source: '+str(source))
+    if hashlib.sha256(source.read_bytes()).hexdigest()!=after:
+        raise RuntimeError('Pinned SDK observable patch checksum mismatch')
+    (out/'sdk-source-compatibility.json').write_text(json.dumps({
+        'package':'@koalaui/compat', 'version':package.name,
+        'file':str(source.relative_to(package)), 'original_sha256':before, 'adapted_sha256':after,
+    },indent=2)+'\n')
+
+
 def prepare_native_modules(env,out,ark_build):
     # Rebuild corrected device and assembler bindings from this checkout.
     # The pinned SDK supplies their headers and native build tools.
@@ -155,6 +178,7 @@ def main():
     before=json.loads((SDK/'local-build.json').read_text())
     ark_before={name:hashlib.sha256((pathlib.Path(before['ark_build'])/name).read_bytes()).hexdigest() for name in before['ark_artifacts']}
     if call([SDK/'bin/arkts','apm','install'],REPO,env,out/'logs/install.log'): raise RuntimeError('Dependency resolution failed; see install.log')
+    prepare_sdk_source_compatibility(env,out)
     prepare_native_modules(env,out,ark_build)
     inventory=read_inventory(env,out)
     if args.package: inventory=[p for p in inventory if p['name'] in args.package]

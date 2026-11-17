@@ -23,3 +23,4 @@ function foo(): void {
 }
 
 
+/* @@@ label Error Semantic error ESE0318: Type 'Readonly<A>' cannot be assigned to type 'A' */

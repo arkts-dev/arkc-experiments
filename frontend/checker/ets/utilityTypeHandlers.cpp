@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/property.h"
@@ -374,7 +375,15 @@ Type *Checker::CreatePartialType(Type *const typeToBePartial)
     }
 
     ES2PANDA_ASSERT(typeToBePartial->IsObjectType());
-    return CreatePartialTypeClass(typeToBePartial->AsObjectType(), typeToBePartial->Variable()->Declaration()->Node());
+    auto *source = typeToBePartial->AsObjectType();
+    auto *declaration = source->Variable()->TsType()->AsObjectType();
+    auto *partial = CreatePartialTypeClass(declaration, declaration->Variable()->Declaration()->Node());
+    if (source->TypeArguments().empty() || partial->IsTypeError()) {
+        return partial;
+    }
+    ArenaVector<Type *> arguments(source->TypeArguments());
+    return InstantiateType(this, partial->AsObjectType(), std::move(arguments),
+                           source->GetDeclNode()->Start());
 }
 
 Type *Checker::CreatePartialTypeClass(ObjectType *typeToBePartial, ir::AstNode *typeDeclNode)

@@ -81,18 +81,6 @@ static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReferen
     return checker->CreateArrayType(elementType, isValueArray);
 }
 
-static checker::Type *HandlePartialType(checker::Checker *const checker, ir::TypeReferencePart *ref)
-{
-    auto *baseType = checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ref->GetIdent());
-    if (baseType != nullptr && baseType->IsObjectType() && !baseType->AsObjectType()->TypeArguments().empty()) {
-        // we treat Partial<A<T,D>> class as a different copy from A<T,D> now,
-        // but not a generic type param for Partial<>
-        ArenaVector<checker::Type *> typeArgTypes(baseType->AsObjectType()->TypeArguments());
-        baseType = checker::InstantiateType(checker, baseType->AsObjectType(), std::move(typeArgTypes), ref->Start());
-    }
-    return baseType;
-}
-
 static checker::Type *CheckPredefinedBuiltinTypes(checker::Checker *const checker, ir::TypeReferencePart *ref)
 {
     auto const ident = ref->GetIdent();
@@ -120,7 +108,7 @@ static checker::Type *CheckPredefinedBuiltinTypes(checker::Checker *const checke
         return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
     }
     if (ident->Name() == compiler::Signatures::PARTIAL_TYPE_NAME) {
-        return HandlePartialType(checker, ref);
+        return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
     }
     if (ident->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME) {
         return HandleArrayType(checker, ref, false);
@@ -320,7 +308,10 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
     }
 
     auto *object = input->AsObjectType();
-    auto *decl = object->GetDeclNode();
+    // Recheck regenerates utility declarations. Import the source declaration
+    // and reconstruct its projection instead of retaining a detached symbol.
+    bool const isPartial = object->IsPartial();
+    auto *decl = (isPartial ? object->GetOriginalBaseType() : object)->GetDeclNode();
     varbinder::Variable *binding = nullptr;
     if (decl != nullptr && decl->IsClassDefinition()) {
         binding = decl->AsClassDefinition()->Ident()->Variable();
@@ -352,6 +343,9 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
     }
     auto *result =
         arguments.empty() ? current : current->AsObjectType()->SubstituteArguments(checker->Relation(), arguments);
+    if (isPartial) {
+        result = checker->CreatePartialType(result);
+    }
     if (object->HasObjectFlag(ObjectFlags::REQUIRED)) {
         result = checker->HandleRequiredType(result);
     }

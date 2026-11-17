@@ -1072,7 +1072,7 @@ Signature *Checker::FindRelativeExtensionGetter(ir::MemberExpression *const expr
     InferMatchContext sctx {this, util::DiagnosticType::SEMANTIC, expr->Range(), false};
     Signature *signature =
 
-        MatchOrderSignatures(accessorSigs, arguments, expr, TypeRelationFlag::NONE);
+        MatchOrderSignatures(accessorSigs, arguments, expr, CallMode::NORMAL);
     if (!sctx.ValidMatchStatus() || signature == nullptr) {
         return nullptr;
     }
@@ -1098,7 +1098,7 @@ Signature *Checker::FindRelativeExtensionSetter(ir::MemberExpression *expr, Func
         arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
         signature =
 
-            MatchOrderSignatures(accessorSigs, arguments, expr, TypeRelationFlag::NONE);
+            MatchOrderSignatures(accessorSigs, arguments, expr, CallMode::NORMAL);
     } else {
         // When handle ++a.m, a.m++, is mean to check whether a.m(xx, 1) existed.
 
@@ -1107,7 +1107,7 @@ Signature *Checker::FindRelativeExtensionSetter(ir::MemberExpression *expr, Func
         arguments.emplace_back(expr);
         signature =
 
-            MatchOrderSignatures(accessorSigs, arguments, expr, TypeRelationFlag::NONE);
+            MatchOrderSignatures(accessorSigs, arguments, expr, CallMode::NORMAL);
     }
 
     if (!sctx.ValidMatchStatus() || signature == nullptr) {
@@ -1144,7 +1144,7 @@ checker::Type *Checker::GetExtensionAccessorReturnType(ir::MemberExpression *exp
             arguments.emplace_back(expr->Object());
             arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
 
-            signature = MatchOrderSignatures(candidateSig, arguments, expr, TypeRelationFlag::NONE);
+            signature = MatchOrderSignatures(candidateSig, arguments, expr, CallMode::NORMAL);
         }
 
         if (signature == nullptr) {
@@ -1263,6 +1263,10 @@ std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ArrayType *testedTyp
 // Auxiliary method to reduce the size of common 'CheckTestSmartCastConditions' function.
 std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ObjectType *testedType, Type *actualType)
 {
+    if (actualType->DefinitelyNullish()) {
+        return {GlobalNeverType(), actualType};
+    }
+
     if (actualType->IsUnionType()) {
         return actualType->AsUnionType()->GetComplimentaryType(this, testedType);
     }
@@ -1277,17 +1281,16 @@ std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ObjectType *testedTy
         auto *const objectType = actualType->AsObjectType();
 
         auto *relation = Relation();
-        SavedTypeRelationFlagsContext const savedFlags(relation, TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
 
-        if (relation->IsIdenticalTo(objectType, testedType)) {
+        if (relation->IsRuntimeIdenticalTo(objectType, testedType)) {
             return {actualType, GetGlobalTypesHolder()->GlobalNeverType()};
         }
 
-        if (relation->IsSupertypeOf(objectType, testedType)) {
+        if (relation->IsRuntimeSupertypeOf(objectType, testedType)) {
             return {testedType, actualType};
         }
 
-        if (relation->IsSupertypeOf(testedType, objectType)) {
+        if (relation->IsRuntimeSupertypeOf(testedType, objectType)) {
             return {testedType, GetGlobalTypesHolder()->GlobalNeverType()};
         }
 
@@ -2802,7 +2805,7 @@ bool Checker::ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, T
         }
         auto assignCtx =
             AssignmentContext(Relation(), currentArrayElem, currentArrayElementType, GetElementTypeOfArray(target),
-                              currentArrayElem->Start(), std::nullopt, TypeRelationFlag::NONE);
+                              currentArrayElem->Start(), std::nullopt);
         if (!assignCtx.IsAssignable()) {
             LogError(diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT,
                      {index, currentArrayElementType, GetElementTypeOfArray(target)}, currentArrayElem->Start());
@@ -3494,18 +3497,20 @@ ir::CallExpression *Checker::CreateExtensionAccessorCall(Checker *checker, ir::M
     return callExpr->AsCallExpression();
 }
 
-static VarianceFlag ComposeVariance(VarianceFlag outer, VarianceFlag inner)
+enum class Variance { COVARIANT, CONTRAVARIANT, INVARIANT };
+
+static Variance ComposeVariance(Variance outer, Variance inner)
 {
-    if (outer == VarianceFlag::INVARIANT || inner == VarianceFlag::INVARIANT) {
-        return VarianceFlag::INVARIANT;
+    if (outer == Variance::INVARIANT || inner == Variance::INVARIANT) {
+        return Variance::INVARIANT;
     }
-    if (inner == VarianceFlag::COVARIANT) {
+    if (inner == Variance::COVARIANT) {
         return outer;
     }
-    return outer == VarianceFlag::COVARIANT ? VarianceFlag::CONTRAVARIANT : VarianceFlag::COVARIANT;
+    return outer == Variance::COVARIANT ? Variance::CONTRAVARIANT : Variance::COVARIANT;
 }
 
-static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypeParameter *parameter, VarianceFlag variance,
+static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypeParameter *parameter, Variance variance,
                                    const ir::Expression *source)
 {
     auto *declaration = parameter->GetDeclNode();
@@ -3520,28 +3525,28 @@ static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypePara
         })) {
         return true;
     }
-    if (variance == VarianceFlag::INVARIANT) {
+    if (variance == Variance::INVARIANT) {
         checker->LogError(
             diagnostic::VARIANT_PARAM_INVARIAN_USE,
             {declaration->Name()->Name(), declaration->HasAnyModifier(ir::ModifierFlags::OUT) ? " 'out'" : " 'in'"},
             source->Start());
         return false;
     }
-    if (variance == VarianceFlag::COVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::OUT)) {
+    if (variance == Variance::COVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::OUT)) {
         checker->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declaration->Name()->Name()}, source->Start());
         return false;
     }
-    if (variance == VarianceFlag::CONTRAVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::IN)) {
+    if (variance == Variance::CONTRAVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::IN)) {
         checker->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declaration->Name()->Name()}, source->Start());
         return false;
     }
     return true;
 }
 
-static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, VarianceFlag variance,
+static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Variance variance,
                           const ir::Expression *source);
 
-static bool CheckSignatureVariance(Checker *checker, ObjectType *owner, Signature *signature, VarianceFlag variance,
+static bool CheckSignatureVariance(Checker *checker, ObjectType *owner, Signature *signature, Variance variance,
                                    const ir::Expression *source)
 {
     bool valid = true;
@@ -3572,12 +3577,12 @@ static bool CheckSignatureVariance(Checker *checker, ObjectType *owner, Signatur
             }
         }
         valid &= CheckVariance(checker, owner, parameter->TsType(),
-                               ComposeVariance(variance, VarianceFlag::CONTRAVARIANT), parameterSource);
+                               ComposeVariance(variance, Variance::CONTRAVARIANT), parameterSource);
     }
     return valid;
 }
 
-static bool CheckFunctionVariance(Checker *checker, ObjectType *owner, FunctionType *type, VarianceFlag variance,
+static bool CheckFunctionVariance(Checker *checker, ObjectType *owner, FunctionType *type, Variance variance,
                                   const ir::Expression *source)
 {
     if (type->IsArrowType()) {
@@ -3590,7 +3595,7 @@ static bool CheckFunctionVariance(Checker *checker, ObjectType *owner, FunctionT
     return valid;
 }
 
-static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, VarianceFlag variance,
+static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Variance variance,
                           const ir::Expression *source)
 {
     checker->Types().CheckType(type);
@@ -3618,14 +3623,14 @@ static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Varia
         const auto &arguments = object->TypeArguments();
         for (size_t i = 0; i < arguments.size(); ++i) {
             auto *parameter = parameters->Params().at(i);
-            auto position = parameter->HasAnyModifier(ir::ModifierFlags::IN)    ? VarianceFlag::CONTRAVARIANT
-                            : parameter->HasAnyModifier(ir::ModifierFlags::OUT) ? VarianceFlag::COVARIANT
-                                                                                : VarianceFlag::INVARIANT;
+            auto position = parameter->HasAnyModifier(ir::ModifierFlags::IN)    ? Variance::CONTRAVARIANT
+                            : parameter->HasAnyModifier(ir::ModifierFlags::OUT) ? Variance::COVARIANT
+                                                                                : Variance::INVARIANT;
             valid &= CheckVariance(checker, owner, arguments[i], ComposeVariance(variance, position), source);
         }
     } else if (type->IsArrayType() || type->IsTupleType() || type->IsUnionType() || type->IsNonNullishType() ||
                type->IsReadonlyType() || type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
-        auto nested = type->IsArrayType() || type->IsTupleType() ? VarianceFlag::INVARIANT : variance;
+        auto nested = type->IsArrayType() || type->IsTupleType() ? Variance::INVARIANT : variance;
         type->Iterate([&](const Type *child) {
             valid &= CheckVariance(checker, owner, const_cast<Type *>(child), nested, source);
         });
@@ -3640,7 +3645,7 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
     }
 
     auto *owner = classDef->TsType()->AsObjectType();
-    auto checkVariance = [this, owner](VarianceFlag varianceFlag, ir::Expression *expression, Type *type) {
+    auto checkVariance = [this, owner](Variance varianceFlag, ir::Expression *expression, Type *type) {
         return CheckVariance(this, owner, type, varianceFlag, expression);
     };
 
@@ -3649,8 +3654,8 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
             continue;
         }
         // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
-        checkVariance(it->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY) ? VarianceFlag::COVARIANT
-                                                                                         : VarianceFlag::INVARIANT,
+        checkVariance(it->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY) ? Variance::COVARIANT
+                                                                                         : Variance::INVARIANT,
                       it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());
     }
 
@@ -3659,15 +3664,15 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
             continue;
         }
         // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), it->AsMethodDefinition()->TsType());
+        checkVariance(Variance::COVARIANT, it->AsMethodDefinition()->Id(), it->AsMethodDefinition()->TsType());
     }
 
     if (classDef->Super() != nullptr) {
-        checkVariance(VarianceFlag::COVARIANT, classDef->Super(), classDef->Super()->TsType());
+        checkVariance(Variance::COVARIANT, classDef->Super(), classDef->Super()->TsType());
     }
 
     for (auto *implement : classDef->Implements()) {
-        checkVariance(VarianceFlag::COVARIANT, implement, implement->Expr()->TsType());
+        checkVariance(Variance::COVARIANT, implement, implement->Expr()->TsType());
     }
 }
 
@@ -3679,7 +3684,7 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
 
     auto *owner = ifaceDecl->TsType()->AsObjectType();
     auto checkVariance = [this, owner](ir::Expression *expression, Type *type) {
-        return CheckVariance(this, owner, type, VarianceFlag::COVARIANT, expression);
+        return CheckVariance(this, owner, type, Variance::COVARIANT, expression);
     };
 
     for (auto *it : ifaceDecl->Body()->Body()) {

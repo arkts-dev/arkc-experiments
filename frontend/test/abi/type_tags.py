@@ -14,6 +14,7 @@
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import tempfile
 
@@ -41,6 +42,16 @@ def main():
     code.append(enum_definition(args.generated_enums.read_text(), "enum Es2pandaGlobalTypeId"))
     for member, number in golden["GlobalTypeId"]:
         code.append(f'static_assert(GLOBAL_TYPE_ID_{member} == {number}, "C API type ID {member} changed");')
+    legacy = json.loads((args.source / "public/abi_legacy_enums.json").read_text())
+    generated = args.generated_enums.read_text()
+    idl = args.generated_enums.with_name("es2panda_lib.idl").read_text()
+    for name, definition in legacy.items():
+        code.append(enum_definition(generated, "enum Es2panda" + name))
+        prefix = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).upper()
+        for member, number in definition["values"]:
+            symbol = f"{prefix}_{member}"
+            code.append(f'static_assert({symbol} == {number}U, "C API enum {symbol} changed");')
+            assert f"i32 {symbol} = {number};" in idl, f"IDL enum {symbol} changed"
     args.work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="type-tag-abi-", dir=args.work) as directory:
         source = pathlib.Path(directory) / "types.cpp"
@@ -48,7 +59,8 @@ def main():
         result = subprocess.run([args.compiler, "-std=c++17", "-fsyntax-only", str(source)],
                                 capture_output=True, text=True, check=False)
         assert result.returncode == 0, result.stdout + result.stderr
-    print(f"Published type numbers passed ({len(golden['GlobalTypeId'])} IDs, {len(golden['TypeFlag'])} flags).")
+    print(f"Published type numbers passed ({len(golden['GlobalTypeId'])} IDs, {len(golden['TypeFlag'])} flags, "
+          f"{len(legacy)} plugin compatibility enums).")
 
 
 if __name__ == "__main__":

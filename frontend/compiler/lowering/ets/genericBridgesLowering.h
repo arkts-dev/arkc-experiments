@@ -30,12 +30,6 @@ public:
     bool PerformForProgram(parser::Program *program) override;
 
 private:
-    struct Substitutions final {
-        checker::Substitution derivedSubstitutions {};
-        checker::Substitution baseConstraints {};
-        checker::Substitution derivedConstraints {};
-    };
-
     void ProcessClassWithGenericSupertype(const ir::ClassDefinition *classDefinition,
                                           const checker::ObjectType *superType,
                                           const ArenaVector<checker::Type *> &typeParameters) const;
@@ -44,17 +38,16 @@ private:
 
     void ProcessInterfaces(ir::ClassDefinition *classDefinition) const;
 
-    Substitutions GetSubstitutions(checker::ObjectType const *const objectType,
-                                   ArenaVector<checker::Type *> const &typeParameters) const;
+    checker::Substitution GetBaseConstraints(ArenaVector<checker::Type *> const &typeParameters) const;
 
-    void CreateGenericBridges(ir::ClassDefinition const *classDefinition, Substitutions &substitutions,
+    void CreateGenericBridges(ir::ClassDefinition const *classDefinition, checker::Substitution const &baseConstraints,
                               ArenaVector<ir::AstNode *> const &items) const;
 
     void MaybeAddGenericBridges(ir::ClassDefinition const *classDefinition, ir::MethodDefinition *baseMethod,
-                                ir::MethodDefinition *derivedMethod, Substitutions const &substitutions) const;
+                                ir::MethodDefinition *derivedMethod, checker::Substitution const &baseConstraints) const;
 
     void ProcessScriptFunction(ir::ClassDefinition const *classDefinition, ir::ScriptFunction *baseFunction,
-                               ir::MethodDefinition *derivedMethod, Substitutions const &substitutions) const;
+                               ir::MethodDefinition *derivedMethod, checker::Substitution const &baseConstraints) const;
 
     void AddGenericBridge(ir::ClassDefinition const *classDefinition, ir::MethodDefinition *methodDefinition,
                           checker::Signature const *baseSignature, ir::ScriptFunction *derivedFunction) const;

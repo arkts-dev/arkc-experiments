@@ -18,6 +18,7 @@
 
 #include <array>
 #include <mutex>
+#include <memory>
 #include <tuple>
 #include <unordered_map>
 #include <unordered_set>
@@ -57,18 +58,15 @@ private:
     friend class TypeStackElement;
     friend class SavedCheckerContext;
 
-    void ResetExecution(Checker *checker, ArenaAllocator *allocator);
+    void ResetExecution(Checker *checker);
     enum UtilityType : std::uint_fast8_t { PARTIAL = 0U, READONLY, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
 
     bool checkingSource_ {false};
     SemanticAnalyzer analyzer_;
-    TypeRelation *relation_ {};
+    std::unique_ptr<TypeRelation> relation_;
     TypeExpansionContext expansion_;
     parser::Program *program_ {};
     varbinder::Scope *scope_ {};
-    RelationHolder identicalResults_;
-    RelationHolder assignableResults_;
-    RelationHolder supertypeResults_;
     std::unordered_map<const void *, Type *> typeStack_;
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};

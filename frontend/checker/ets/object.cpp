@@ -1204,31 +1204,27 @@ static bool AreOverrideCompatible(Checker *checker, Signature *const s1, Signatu
     if (s1->Function()->Id()->Name() != s2->Function()->Id()->Name()) {
         return false;
     }
-
-    SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(), TypeRelationFlag::OVERRIDING_CONTEXT);
-    return checker::SignatureIsSupertypeOf(checker->Relation(), s1, s2);
+    return checker::SignatureCanOverride(checker->Relation(), s1, s2);
 }
 
 void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature *sig, Signature *sigFunc)
 {
     bool throwError = false;
     if (AreOverrideCompatible(this, sigFunc, sig) && sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) == sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        SavedTypeRelationFlagsContext const savedFlags(Relation(), TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
         // optional property has no ABSTRACT flag, and abstract method may not has GETTER_OR_SETTER flag
         if (sig->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER) ||
             sigFunc->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER)) {
             return;
         }
         if (CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, sigFunc->Owner(), this) &&
-            (Relation()->IsSupertypeOf(sigFunc->Owner(), sig->Owner()) ||
-             Relation()->IsSupertypeOf(sig->Owner(), sigFunc->Owner()))) {
+            (Relation()->IsRuntimeSupertypeOf(sigFunc->Owner(), sig->Owner()) ||
+             Relation()->IsRuntimeSupertypeOf(sig->Owner(), sigFunc->Owner()))) {
             return;
         }
         throwError = true;
     } else if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) == sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
 
-        if ((checker::SignatureIsIdenticalTo(Relation(), sig, sigFunc) &&
+        if ((checker::SignatureParametersIdentical(Relation(), sig, sigFunc) &&
              (sig->GetSignatureInfo()->restVar == nullptr) == (sigFunc->GetSignatureInfo()->restVar == nullptr)) ||
             (HasSameAssemblySignature(sigFunc, sig))) {
             throwError = true;
@@ -1479,6 +1475,63 @@ void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionTy
     }
 }
 
+// After Recheck/Rebind, OriginalNode() may not match field->Declaration()->Node() for the same logical property.
+// Match by accessor name + ClassProperty in OriginalNode (pointer or same name with GETTER_SETTER); scan overloads.
+static bool IsSyntheticAccessorForProperty(ir::MethodDefinition *method, util::StringView propName,
+                                           ir::ClassProperty *prop)
+{
+    auto *func = method->Function();
+    if (func == nullptr || (!func->IsGetter() && !func->IsSetter())) {
+        return false;
+    }
+    if (!method->Key()->IsIdentifier() || method->Key()->AsIdentifier()->Name() != propName) {
+        return false;
+    }
+    auto *on = method->OriginalNode();
+    if (on == nullptr || !on->IsClassProperty()) {
+        return false;
+    }
+    auto *onProp = on->AsClassProperty();
+    if (onProp == prop) {
+        return true;
+    }
+    if (!onProp->Key()->IsIdentifier() || onProp->Key()->AsIdentifier()->Name() != propName) {
+        return false;
+    }
+    return (onProp->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U;
+}
+
+static bool MethodTreeHasGeneratedAccessor(ir::MethodDefinition *root, util::StringView propName,
+                                           ir::ClassProperty *prop)
+{
+    if (root == nullptr) {
+        return false;
+    }
+    if (IsSyntheticAccessorForProperty(root, propName, prop)) {
+        return true;
+    }
+    for (auto *o : root->Overloads()) {
+        if (MethodTreeHasGeneratedAccessor(o, propName, prop)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool HasGeneratedInterfaceFieldAccessors(ir::ClassDefinition *classDef, ir::ClassProperty *prop)
+{
+    if (classDef == nullptr || prop == nullptr || !prop->Key()->IsIdentifier()) {
+        return false;
+    }
+    const util::StringView propName = prop->Key()->AsIdentifier()->Name();
+    for (auto *node : classDef->Body()) {
+        if (node->IsMethodDefinition() && MethodTreeHasGeneratedAccessor(node->AsMethodDefinition(), propName, prop)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static bool IsPropertyOptional(ir::ClassProperty *prop)
 {
     if (prop->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
@@ -1512,8 +1565,9 @@ void Checker::ValidateOptionalPropOverriding(const std::vector<FunctionType *> &
             if (classProp->HasAnyModifier(ir::ModifierFlags::STATIC)) {
                 continue;
             }
-
-            if (field->Name() == prop->Name() && !IsPropertyOptional(classProp)) {
+            // Accessor-backed storage is validated through its method declarations.
+            if (field->Name() == prop->Name() && !IsPropertyOptional(classProp) &&
+                !HasGeneratedInterfaceFieldAccessors(classType->GetDeclNode()->AsClassDefinition(), classProp)) {
                 LogError(diagnostic::IFACE_INVALID_OVERRIDE,
                          {field->Name(), classType->Name(),
                           util::Helpers::GetContainingObjectName(prop->Variable()->Declaration()->Node())},
@@ -1528,7 +1582,6 @@ void Checker::ValidateAbstractMethodsToBeImplemented(std::vector<FunctionType *>
                                                      ObjectType *classType,
                                                      const std::vector<Signature *> &implementedSignatures)
 {
-    SavedTypeRelationFlagsContext savedFlagsCtx(Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
     for (auto it = abstractsToBeImplemented.begin(); it != abstractsToBeImplemented.end();) {
         bool functionOverridden = false;
         Accessor isGetSetExternal;
@@ -2742,63 +2795,6 @@ void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *class
                      field->Declaration()->Node()->Start());
         }
     }
-}
-
-// After Recheck/Rebind, OriginalNode() may not match field->Declaration()->Node() for the same logical property.
-// Match by accessor name + ClassProperty in OriginalNode (pointer or same name with GETTER_SETTER); scan overloads.
-static bool IsSyntheticAccessorForProperty(ir::MethodDefinition *method, util::StringView propName,
-                                           ir::ClassProperty *prop)
-{
-    auto *func = method->Function();
-    if (func == nullptr || (!func->IsGetter() && !func->IsSetter())) {
-        return false;
-    }
-    if (!method->Key()->IsIdentifier() || method->Key()->AsIdentifier()->Name() != propName) {
-        return false;
-    }
-    auto *on = method->OriginalNode();
-    if (on == nullptr || !on->IsClassProperty()) {
-        return false;
-    }
-    auto *onProp = on->AsClassProperty();
-    if (onProp == prop) {
-        return true;
-    }
-    if (!onProp->Key()->IsIdentifier() || onProp->Key()->AsIdentifier()->Name() != propName) {
-        return false;
-    }
-    return (onProp->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U;
-}
-
-static bool MethodTreeHasGeneratedAccessor(ir::MethodDefinition *root, util::StringView propName,
-                                           ir::ClassProperty *prop)
-{
-    if (root == nullptr) {
-        return false;
-    }
-    if (IsSyntheticAccessorForProperty(root, propName, prop)) {
-        return true;
-    }
-    for (auto *o : root->Overloads()) {
-        if (MethodTreeHasGeneratedAccessor(o, propName, prop)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool HasGeneratedInterfaceFieldAccessors(ir::ClassDefinition *classDef, ir::ClassProperty *prop)
-{
-    if (classDef == nullptr || prop == nullptr || !prop->Key()->IsIdentifier()) {
-        return false;
-    }
-    const util::StringView propName = prop->Key()->AsIdentifier()->Name();
-    for (auto *node : classDef->Body()) {
-        if (node->IsMethodDefinition() && MethodTreeHasGeneratedAccessor(node->AsMethodDefinition(), propName, prop)) {
-            return true;
-        }
-    }
-    return false;
 }
 
 void Checker::TransformProperties(ObjectType *classType)

@@ -768,8 +768,7 @@ static bool IsInitializerBlockTransfer(std::string_view str)
 static bool IsSignatureUnreachable(Checker *checker, Signature *currSig, Signature *prevSig,
                                    std::optional<lexer::SourcePosition> start_pos)
 {
-    SavedTypeRelationFlagsContext savedFlagsCtx(checker->Relation(), TypeRelationFlag::NO_RETURN_TYPE_CHECK);
-    if (checker::SignatureIsCoveredBy(checker->Relation(), currSig, prevSig)) {
+    if (checker::SignatureParametersCoveredBy(checker->Relation(), currSig, prevSig)) {
         auto start = start_pos.has_value() ? start_pos.value() : currSig->Function()->Id()->Start();
         checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING, {currSig->ToString(), prevSig->ToString()}, start);
         return true;
@@ -1631,7 +1630,7 @@ static bool CheckElement(Checker *checker, Type *const preferredType,
 
         const CastingContext castCtx(checker->Relation(), diagnostic::CAST_FAIL_UNREACHABLE, {},
                                      CastingContext::ConstructorData {currentElement, compareType, compareType,
-                                                                      currentElement->Start(), TypeRelationFlag::NONE});
+                                                                      currentElement->Start()});
 
         targetType = compareType;
     } else {
@@ -1750,8 +1749,7 @@ static bool CheckCandidateCompatibility(Checker *checker, ir::ArrayExpression *a
         if (elTy == nullptr || elTy->IsTypeError()) {
             return false;
         }
-        AssignmentContext ctx(checker->Relation(), el, elTy, candElem, arrayLiteral->Start(), std::nullopt,
-                              TypeRelationFlag::NONE);
+        AssignmentContext ctx(checker->Relation(), el, elTy, candElem, arrayLiteral->Start(), std::nullopt);
         return ctx.IsAssignable();
     });
 }
@@ -1768,7 +1766,7 @@ static bool CheckElementTypeAssignabilityToTuple(Checker *checker, TupleType *tu
         auto *elementType = *checker->Analyzer().CheckNode(element);
         auto *targetType = tupleType->GetTypeAtIndex(i);
         if (const auto ctx = AssignmentContext(checker->Relation(), element, elementType, targetType,
-                                               arrayExpr->Start(), std::nullopt, TypeRelationFlag::NONE);
+                                               arrayExpr->Start(), std::nullopt);
             !ctx.IsAssignable()) {
             return false;
         }
@@ -2017,15 +2015,11 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
         auto *expectedPrimitive = GetAppropriatePreferredType(
             ret->ReturnType(), [&](Type *tp) { return IsReturnTypeBoxedPrimitive(checker, tp, isAsyncFunc); });
 
-        // NOTE(gogabr): `CheckBoxedPrimitiveConversion` does not work when these flags are not set;
-        // Subject to further refactoring;
-        SavedTypeRelationFlagsContext trCtx(checker->Relation(), TypeRelationFlag::IN_ASSIGNMENT_CONTEXT);
-
         const auto argType = checker->Analyzer().CheckNode(ret->Argument());
         ES2PANDA_ASSERT(argType);
 
         if (expectedPrimitive != nullptr &&
-            checker->Relation()->CheckBoxedPrimitiveConversion(expectedPrimitive, argType).kind ==
+            checker->Relation()->Assign(argType, expectedPrimitive).kind ==
                 AssignmentKind::ACCEPTED) {
             returnTypes.push_back(expectedPrimitive);
         } else {
@@ -3722,6 +3716,13 @@ static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
     }
 }
 
+// A wildcard denotes an unknown writable argument. Reading it exposes only its
+// upper bound; the wildcard itself remains on parameters and assignment targets.
+static Type *WildcardReadType(Type *type)
+{
+    return type->IsWildcardType() ? type->AsWildcardType()->GetUnderlying()->GetConstraintType() : type;
+}
+
 checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 {
     Checker *checker = GetChecker();
@@ -3747,7 +3748,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     checker::TypeStackElement tse(checker, expr, {{diagnostic::CYCLIC_CALLEE, {}}}, expr->Start());
     ERROR_SANITY_CHECK(checker, !tse.HasTypeError(), return expr->SetTsType(checker->GlobalTypeError()));
 
-    checker::Type *const returnType = GetCallExpressionReturnType(checker, expr, calleeType);
+    checker::Type *const returnType = WildcardReadType(GetCallExpressionReturnType(checker, expr, calleeType));
     expr->SetTsType(returnType);
     if (returnType->IsTypeError()) {
         return returnType;
@@ -4413,7 +4414,9 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
         expr->SetTsType(accessorReturnType == nullptr ? checker->GlobalTypeError() : accessorReturnType);
         return expr->TsType();
     }
-    expr->SetTsType(type == nullptr ? checker->GlobalTypeError() : type);
+    bool const isWrite = expr->Parent()->IsAssignmentExpression() &&
+                         expr->Parent()->AsAssignmentExpression()->Left() == expr;
+    expr->SetTsType(type == nullptr ? checker->GlobalTypeError() : isWrite ? type : WildcardReadType(type));
     return expr->TsType();
 }
 
@@ -4466,7 +4469,7 @@ static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *e
                                                                 ArenaVector<checker::Signature *> &signatures,
                                                                 std::string_view const methodName)
 {
-    auto flags = checker::TypeRelationFlag::NONE;
+    auto flags = checker::CallMode::NORMAL;
     auto *exprForMatching = isSetter ? expr->Parent()->AsExpression()  // assignment expression
                                      : expr;
 
@@ -4556,7 +4559,7 @@ static void CastTupleElementFromClassMemberType(checker::Checker *checker, ir::M
     const checker::CastingContext tupleCast(
         checker->Relation(), diagnostic::CAST_FAIL_UNREACHABLE, {},
         checker::CastingContext::ConstructorData {tupleElementAccessor, storedTupleType, typeOfTuple,
-                                                  tupleElementAccessor->Start(), checker::TypeRelationFlag::NONE});
+                                                  tupleElementAccessor->Start()});
 }
 
 static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType)
@@ -4689,7 +4692,10 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
             return checker->InvalidateType(expr);
         }
 
-        return expr->SetTsType(TransformTypeForMethodReference(checker, expr, memberType));
+        memberType = TransformTypeForMethodReference(checker, expr, memberType);
+        bool const isWrite = expr->Parent()->IsAssignmentExpression() &&
+                             expr->Parent()->AsAssignmentExpression()->Left() == expr;
+        return expr->SetTsType(isWrite ? memberType : WildcardReadType(memberType));
     }
 
     if (baseType->IsUnionType()) {
@@ -6291,12 +6297,14 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
         checker->Relation(), *message, parameters,
         checker::CastingContext::ConstructorData {castExpr, sourceType, targetType, castExpr->Start()});
 
-    if (ctx.IsCastable() && !ctx.TrivialCast() && targetType->IsObjectType() &&
-        targetType->AsObjectType()->IsGeneric() && !castExpr->IsArrayExpression() &&
+    auto *targetObject = targetType->IsObjectType() ? targetType->AsObjectType()
+                       : targetType->IsTupleType() ? targetType->AsTupleType()->GetWrapperType() : nullptr;
+    if (ctx.IsCastable() && !ctx.TrivialCast() && targetObject != nullptr &&
+        targetObject->IsGeneric() && !castExpr->IsArrayExpression() &&
         !castExpr->IsObjectExpression() && !compiler::IsSyntheticIdentifier(castExpr) &&
         checker->IsCheckingSource() &&
-        std::any_of(targetType->AsObjectType()->TypeArguments().begin(),
-                    targetType->AsObjectType()->TypeArguments().end(),
+        std::any_of(targetObject->TypeArguments().begin(),
+                    targetObject->TypeArguments().end(),
                     [](Type *item) { return !item->IsTypeParameter() && !item->IsWildcardType(); })) {
         checker->LogDiagnostic(diagnostic::GENERIC_TYPE_CAST, {targetType->ToString()}, castExpr->Start());
     }

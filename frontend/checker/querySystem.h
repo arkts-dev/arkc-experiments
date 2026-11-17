@@ -17,11 +17,16 @@
 #define ES2PANDA_CHECKER_QUERY_SYSTEM_H
 
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 #include "util/ustring.h"
+
+namespace ark::es2panda::ir {
+class ScriptFunction;
+}
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -30,6 +35,7 @@ class ObjectType;
 class FunctionType;
 class TupleType;
 class ArrayType;
+class UnionType;
 class Signature;
 
 using ComputedAbstracts =
@@ -54,6 +60,7 @@ public:
 
 private:
     friend class Checker;
+    friend class RuntimeTypeQuery;
     friend class GlobalTypeContext;
     friend FunctionType *MethodToArrow(Checker *, FunctionType *);
     friend ObjectType *ArrowToFunctionalInterface(Checker *, FunctionType *);
@@ -65,9 +72,11 @@ private:
     FunctionInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     std::unordered_set<util::StringView> unionAssemblerTypes_;
+    std::unordered_map<UnionType const *, RuntimeType> runtimeUnionTypes_;
     ComputedAbstracts cachedComputedAbstracts_;
     std::unordered_map<Type *, Type *> constantBuiltinTypesCache_;
     TypeMapping apparentTypes_;
+    std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>> overrides_;
 };
 }  // namespace ark::es2panda::checker
 

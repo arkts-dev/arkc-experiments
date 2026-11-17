@@ -30,4 +30,4 @@ function foo(a: Any, b: Any) {
     }
 }
 
-/* @@@ label Error Semantic error ESE0318: Type '*' cannot be assigned to type '*' */
+/* @@@ label Error Semantic error ESE0318: Type 'Any' cannot be assigned to type '*' */

@@ -24,10 +24,12 @@ module Enums
     end
 
     def flags
-      dig(:flags) || []
+      dig(:flags) || dig(:values)&.to_h&.keys || []
     end
 
     def all_flags_with_value
+      return dig(:values).to_h.transform_keys(&:to_s) if dig(:values) && !dig(:flags)
+
       res = {}
       explicit_values = dig(:values)&.to_h&.transform_keys(&:to_s) || {}
       dig(:flags)&.each_with_index do |flag, index|
@@ -73,13 +75,24 @@ module Enums
     enums['AstNodeType'].all_flags_with_value[class_name]
   end
 
+  # Published compatibility lives here, independently of compiler declarations.
+  PUBLISHED_ENUMS = JSON.parse(File.read(File.join(__dir__, 'abi_legacy_enums.json'))).to_h do |name, definition|
+    [name, EnumData.new(OpenStruct.new(definition.merge('name' => name)))]
+  end.freeze
+
   @enums = {}
   @change_namespace = {
     'ast_verifier' => 'compiler::ast_verifier', 'verifier_invariants' => 'util::gen::verifier_invariants'
   }
 
   attr_reader :change_namespace
-  attr_reader :enums
+  def enums
+    @enums.merge(PUBLISHED_ENUMS)
+  end
+
+  def source_enums
+    @enums
+  end
 
   def wrap_data(data)
     return unless data
@@ -126,7 +139,7 @@ module Enums
                                                        'namespace' => 'varbinder', 'name' => 'DeclType' }))
   end
 
-  module_function :wrap_data, :enums, :change_namespace, :get_astnodetype_value
+  module_function :wrap_data, :enums, :source_enums, :change_namespace, :get_astnodetype_value
 end
 
 def Gen.on_require(data)

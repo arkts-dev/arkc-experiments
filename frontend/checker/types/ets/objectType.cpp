@@ -753,57 +753,14 @@ void ObjectType::ToString(std::stringstream &ss, bool precise) const
     }
 }
 
-void ObjectType::SubstitutePartialTypes(TypeRelation *relation, Type *other)
-{
-    ES2PANDA_ASSERT(IsPartial());
-
-    if ((baseType_->IsGeneric() || baseType_->IsTypeParameter()) && effectiveSubstitution_ != nullptr) {
-        auto subst = Checker::ArenaSubstitutionToSubstitution(effectiveSubstitution_);
-        if (auto *newBaseType = baseType_->Substitute(relation, &subst);
-            newBaseType->IsObjectType() && !relation->IsIdenticalTo(newBaseType, this) &&
-            !relation->IsIdenticalTo(newBaseType, baseType_)) {
-            baseType_ = newBaseType->AsObjectType();
-        }
-    }
-
-    if (other->IsObjectType() && other->AsObjectType()->IsPartial()) {
-        auto *otherPartial = other->AsObjectType();
-        if (otherPartial->baseType_ != nullptr &&
-            (otherPartial->baseType_->IsGeneric() || otherPartial->baseType_->IsTypeParameter()) &&
-            otherPartial->effectiveSubstitution_ != nullptr) {
-            auto subst = Checker::ArenaSubstitutionToSubstitution(otherPartial->effectiveSubstitution_);
-            if (auto *newBaseType = otherPartial->baseType_->Substitute(relation, &subst);
-                newBaseType->IsObjectType() && !relation->IsIdenticalTo(newBaseType, otherPartial->baseType_)) {
-                otherPartial->baseType_ = newBaseType->AsObjectType();
-            }
-        }
-    }
-}
-
-bool ObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
+bool ObjectType::IdenticalUptoTypeArguments(Type *other)
 {
     if (!other->IsObjectType() || !CheckIdenticalFlags(other->AsObjectType())) {
         return false;
     }
 
-    if (IsPartial()) {
-        SubstitutePartialTypes(relation, other);
-    }
-
-    // NOTE: (DZ) only both Partial types can be compatible.
-    if (static_cast<bool>(static_cast<std::byte>(IsPartial()) ^
-                          static_cast<std::byte>(other->AsObjectType()->IsPartial()))) {
+    if (declNode_ != other->AsObjectType()->declNode_) {
         return false;
-    }
-
-    auto *thisBase = GetOriginalBaseType();
-    auto *otherBase = other->AsObjectType()->GetOriginalBaseType();
-    if (thisBase->Variable()->Declaration()->Node() != otherBase->Variable()->Declaration()->Node()) {
-        return false;
-    }
-
-    if ((relation->IgnoreTypeParameters() && !HasObjectFlag(ObjectFlags::FUNCTIONAL)) || (this == other)) {
-        return true;
     }
 
     auto const sourceTypeArguments = other->AsObjectType()->TypeArguments();
@@ -816,18 +773,17 @@ bool ObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
 
 bool ObjectType::Identical(TypeRelation *relation, Type *other)
 {
-    auto const sameBase = IdenticalUptoTypeArguments(relation, other);
-
-    if (!sameBase || !HasTypeFlag(TypeFlag::GENERIC) || !other->IsObjectType()) {
-        return sameBase;
-    }
-
     if (HasTypeFlag(TypeFlag::READONLY) != other->HasTypeFlag(TypeFlag::READONLY)) {
         return false;
     }
-
-    if (relation->IgnoreTypeParameters()) {
+    // BigInt literals and the declared builtin have the same semantic value type.
+    if (IsBigIntType() && other->IsBigIntType()) {
         return true;
+    }
+    auto const sameBase = IdenticalUptoTypeArguments(other);
+
+    if (!sameBase || !HasTypeFlag(TypeFlag::GENERIC) || !other->IsObjectType()) {
+        return sameBase;
     }
 
     auto const otherTypeArguments = other->AsObjectType()->TypeArguments();
@@ -1052,26 +1008,28 @@ static ArenaSubstitution *ComputeEffectiveSubstitution(TypeRelation *const relat
 }
 
 void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectType *const copiedType,
-                                         std::vector<Type *> &&newTypeArgs, ObjectType *base)
+                                         std::vector<Type *> &&newTypeArgs)
 {
     ES2PANDA_ASSERT(copiedType != nullptr);
     copiedType->typeFlags_ = typeFlags_;
     copiedType->RemoveObjectFlag(ObjectFlags::INCOMPLETE_INSTANTIATION | ObjectFlags::CHECKED_INVOKE_LEGITIMACY);
     copiedType->SetVariable(variable_);
 
-    // #25295 Need to do some refactor on baseType for partial
-    if (IsPartial() && HasObjectFlag(ObjectFlags::INTERFACE)) {
-        copiedType->SetBaseType(this);
-    } else {
-        copiedType->SetBaseType(base);
+    // Member substitution belongs to the declaration being instantiated. A utility
+    // type can retain its source type as a projection origin across declarations.
+    auto *memberBase = this;
+    while (memberBase->baseType_ != nullptr && memberBase->baseType_ != memberBase &&
+           memberBase->baseType_->declNode_ == declNode_) {
+        memberBase = memberBase->baseType_;
     }
+    copiedType->SetBaseType(memberBase);
 
     auto typeArgs = ArenaVector<Type *>(relation->Allocator()->Adapter());
     for (auto *const type : newTypeArgs) {
         typeArgs.emplace_back(type);
     }
 
-    auto const &baseTypeParams = base->TypeArguments();
+    auto const &baseTypeParams = memberBase->TypeArguments();
     copiedType->effectiveSubstitution_ = ComputeEffectiveSubstitution(relation, baseTypeParams, typeArgs);
 
     copiedType->SetTypeArguments(std::move(typeArgs));
@@ -1130,7 +1088,7 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
     auto const copiedType = checker->CreateObjectType(declNode_, flags_);
-    SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs), base);
+    SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs));
     if (isExtensionFunctionType) {
         copiedType->AddObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);
     }
@@ -1305,9 +1263,9 @@ ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const
     return declNode_->AsTSInterfaceDeclaration()->TypeParams();
 }
 
-bool ObjectType::IsSameBasedGeneric(TypeRelation *relation, Type const *other) const
+bool ObjectType::IsSameBasedGeneric([[maybe_unused]] TypeRelation *relation, Type const *other) const
 {
-    return const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(relation, const_cast<Type *>(other));
+    return const_cast<ObjectType *>(this)->IdenticalUptoTypeArguments(const_cast<Type *>(other));
 }
 
 void ObjectType::Iterate(const TypeTraverser &func) const

@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_CHECKER_H
 
 #include "checker/verifiedType.h"
+#include "checker/callMode.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
 
@@ -136,7 +137,7 @@ public:
 
     [[nodiscard]] TypeRelation *Relation() const noexcept
     {
-        return root_.relation_;
+        return root_.relation_.get();
     }
 
     GlobalTypeContext &Types() noexcept
@@ -147,21 +148,6 @@ public:
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
     {
         return types_.GlobalTypes();
-    }
-
-    [[nodiscard]] RelationHolder &IdenticalResults() noexcept
-    {
-        return root_.identicalResults_;
-    }
-
-    [[nodiscard]] RelationHolder &AssignableResults() noexcept
-    {
-        return root_.assignableResults_;
-    }
-
-    [[nodiscard]] RelationHolder &SupertypeResults() noexcept
-    {
-        return root_.supertypeResults_;
     }
 
     [[nodiscard]] std::unordered_map<const void *, Type *> &TypeStack() noexcept
@@ -190,6 +176,7 @@ public:
     }
 
     friend class ObjectType;
+    friend class RuntimeTypeQuery;
     friend FunctionType *MethodToArrow(Checker *, FunctionType *);
     friend ObjectType *ArrowToFunctionalInterface(Checker *, FunctionType *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
@@ -536,20 +523,22 @@ public:
     Signature *FirstMatchSignatures(ArenaVector<Signature *> &signatures, ir::CallExpression *expr);
     Signature *MatchOrderSignatures(ArenaVector<Signature *> &signatures,
                                     const ArenaVector<ir::Expression *> &arguments, const ir::Expression *expr,
-                                    TypeRelationFlag validateFlags, std::string_view signatureKind = "call");
+                                    CallMode validateFlags, std::string_view signatureKind = "call");
 
     Signature *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
     Type *ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr);
     static Signature *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
     bool CheckIdenticalOverloads(FunctionType *func, FunctionType *overload, const ir::MethodDefinition *currentFunc,
                                  bool omitSameAsm = false,
-                                 TypeRelationFlag relationFlags = TypeRelationFlag::NO_RETURN_TYPE_CHECK);
+                                 bool checkReturn = false);
     static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,
                                          bool returnTypeCheck = true) noexcept;
     static bool HasSameAssemblySignatures(FunctionType const *const func1, FunctionType const *const func2,
                                           bool returnTypeCheck) noexcept;
     Signature *AdjustForTypeParameters(Signature *source, Signature *target);
     void CheckOverride(Signature *signature);
+    void RecordOverride(Signature const *derived, Signature const *base);
+    bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;
     [[nodiscard]] bool IsReturnTypeSubstitutable(Signature *s1, Signature *s2);
     void ValidateSignatureAccessibility(ObjectType *callee, Signature *signature, const lexer::SourcePosition &pos,
                                         const MaybeDiagnosticInfo &maybeErrorInfo = std::nullopt);
@@ -697,11 +686,7 @@ public:
     bool IsOverloadDeclaration(ir::Expression *expr);
     bool IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare);
     void SaveCapturedVariable(varbinder::Variable *var, ir::Identifier *ident);
-    [[nodiscard]] bool CheckUnboxedTypeWidenable(Type *target, Type *source);
-    [[nodiscard]] AssignmentResult CheckUnboxedTypesAssignable(TypeRelation *relation, Type *source, Type *target);
-    [[nodiscard]] AssignmentResult CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *source, Type *target);
-    [[nodiscard]] AssignmentResult CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *relation, Type *source,
-                                                                                Type *target);
+
     void CheckValidGenericTypeParameter(Type *argType, const lexer::SourcePosition &pos);
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);

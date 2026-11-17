@@ -409,8 +409,7 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
 }
 
 checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
-                                                 ir::CallExpression *expr,
-                                                 [[maybe_unused]] const TypeRelationFlag reportFlag)
+                                                 ir::CallExpression *expr)
 {
     // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
     // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
