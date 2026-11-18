@@ -36,21 +36,6 @@ public:
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
-    void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
-    {
-        ss << "short";
-    }
-
-    void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::PRIMITIVE_SHORT;
-    }
-
-    void ToDebugInfoType(std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::TYPE_DESCRIPTOR_SHORT;
-    }
-
 private:
     UType value_ {0};
 };

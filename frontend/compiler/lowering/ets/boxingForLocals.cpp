@@ -14,6 +14,7 @@
  */
 
 #include "util/helpers.h"
+#include "checker/typePrinter.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -209,7 +210,7 @@ static ir::Expression *ConvertInitExpression(public_lib::Context *ctx, ir::Expre
     }
 
     if (initType != nullptr && initType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric()) {
-        auto targetTypeStr = targetType->ToString();
+        auto targetTypeStr = checker::TypePrinter::ToString(targetType);
         if (!targetTypeStr.empty()) {
             std::string format = "@@E1.to" + targetTypeStr + "()";
             auto *arg = parser->CreateFormattedExpression(format, init);
@@ -375,7 +376,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
         res = parser->CreateFormattedExpression("@@I1.set(@@E2 as @@T3)", newVar->Name(), ass->Right(), targetType);
     } else if (rightType != nullptr && rightType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric()) {
         // Use explicit conversion for numeric types instead of implicit 'as'
-        auto targetTypeStr = targetType->ToString();
+        auto targetTypeStr = checker::TypePrinter::ToString(targetType);
         std::string format = "@@I1.set((@@E2).to" + targetTypeStr + "()) as @@T3";
         res = parser->CreateFormattedExpression(format, newVar->Name(), ass->Right(), resultType);
     } else {

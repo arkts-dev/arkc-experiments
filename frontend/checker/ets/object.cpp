@@ -14,6 +14,7 @@
  */
 
 #include "checker/signatureRelations.h"
+#include "checker/typePrinter.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
@@ -81,7 +82,6 @@
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
-
 
 enum class TypeParameterVisitState : uint8_t { WHITE, GRAY, BLACK };
 using TypeParameterSet = std::unordered_set<varbinder::Variable *>;
@@ -2135,8 +2135,8 @@ void Checker::CheckInnerClassMembers(const ObjectType *classType)
 
 namespace {
 
-bool ReportIfInvalidIntegralDimensionLiteral(Checker *const checker, ir::Expression *const expr,
-                                             Type *const expressionType)
+static bool ReportIfInvalidIntegralDimensionLiteral(Checker *const checker, ir::Expression *const expr,
+                                                    Type *const expressionType)
 {
     ES2PANDA_ASSERT(expr->IsNumberLiteral());
     lexer::Number const &num = expr->AsNumberLiteral()->Number();
@@ -2148,7 +2148,8 @@ bool ReportIfInvalidIntegralDimensionLiteral(Checker *const checker, ir::Express
         return true;
     }
     if (num.IsReal()) {
-        checker->LogError(diagnostic::INVALID_INDEX_TYPE, {expressionType->ToString()}, expr->Start());
+        checker->LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expressionType)},
+                          expr->Start());
         return false;
     }
     ES2PANDA_UNREACHABLE();
@@ -2168,7 +2169,7 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
                                                                 : ObjectFlags::BUILTIN_ARRAY_INDEX) &&
          // CC-OFFNXT(G.FMT.02-CPP) project code style
          !expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::NUMERIC_ENUM_OBJECT))) {
-        LogError(diagnostic::INVALID_INDEX_TYPE, {expressionType->ToString()}, expr->Start());
+        LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expressionType)}, expr->Start());
         return false;
     }
 
@@ -2290,7 +2291,7 @@ bool Checker::ValidateTupleIndex(const TupleType *const tuple, ir::MemberExpress
 
 namespace {
 
-bool IsNotInStruct(ir::AstNode const *node)
+static bool IsNotInStruct(ir::AstNode const *node)
 {
     for (ir::AstNode const *current = node; current != nullptr; current = current->Parent()) {
         if (current->IsClassDefinition() && current->AsClassDefinition()->IsFromStruct()) {
@@ -2300,7 +2301,7 @@ bool IsNotInStruct(ir::AstNode const *node)
     return true;
 }
 
-bool IsExpressionInClassProperty(ir::Expression const *expr)
+static bool IsExpressionInClassProperty(ir::Expression const *expr)
 {
     for (ir::AstNode const *node = expr; node != nullptr && !node->IsClassDefinition(); node = node->Parent()) {
         if (node->IsClassProperty() && IsNotInStruct(node)) {
@@ -2583,7 +2584,7 @@ varbinder::LocalVariable *Checker::ResolveOverloadReference(const ir::Identifier
 
 namespace {
 
-const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)
+static const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)
 {
     while (node != nullptr && (!node->IsMethodDefinition() || node->AsMethodDefinition()->Function() == nullptr ||
                                (!node->AsMethodDefinition()->Function()->IsGetter() &&
@@ -2593,7 +2594,8 @@ const ir::AstNode *FindEnclosingGetterOrSetterMethod(const ir::AstNode *node)
     return node;
 }
 
-varbinder::Variable *ResolveMemberAccessPropertyVariable(checker::Checker *checker, const ir::Identifier *ident, const ir::AstNode *accessorParent)
+static varbinder::Variable *ResolveMemberAccessPropertyVariable(checker::Checker *checker, const ir::Identifier *ident,
+                                                                const ir::AstNode *accessorParent)
 {
     if (ident->Variable() != nullptr) {
         return ident->Variable();

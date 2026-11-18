@@ -21,49 +21,10 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
-void UnionType::ToString(std::stringstream &ss, bool precise) const
-{
-    for (auto it = constituentTypes_.begin(); it != constituentTypes_.end(); it++) {
-        if ((*it)->IsFunctionType()) {
-            ss << "(";
-        }
-        (*it)->ToString(ss, precise);
-        if ((*it)->IsFunctionType()) {
-            ss << ")";
-        }
-        if (std::next(it) != constituentTypes_.end()) {
-            ss << "|";
-        }
-    }
-}
 
-void UnionType::ToAssemblerType(std::stringstream &ss) const
-{
-    ss << GetAssemblerType();
-}
-
-void UnionType::ToDebugInfoType(std::stringstream &ss) const
-{
-    if (assemblerConstituentTypes_.size() == 1) {
-        assemblerConstituentTypes_[0]->ToDebugInfoType(ss);
-        return;
-    }
-    ss << "{U";
-    // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t idx = 0; idx < assemblerConstituentTypes_.size(); idx++) {
-        assemblerConstituentTypes_[idx]->ToDebugInfoType(ss);
-        if (idx != assemblerConstituentTypes_.size() - 1) {
-            ss << ",";
-        }
-    }
-    ss << "}";
-}
-
-UnionType::UnionType(const GlobalTypeContext &types, ArenaAllocator *allocator, ArenaVector<Type *> &&constituentTypes,
-                     Type *normalizedType)
+UnionType::UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&constituentTypes, Type *normalizedType)
     : Type(types, TypeFlag::UNION),
       constituentTypes_(std::move(constituentTypes)),
-      assemblerConstituentTypes_(allocator->Adapter()),
       normalizedType_(normalizedType == nullptr ? this : normalizedType)
 {
     CheckDomain(normalizedType);

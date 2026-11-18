@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble the pinned development SDK around existing Ark artifacts; never rebuild Ark."""
-import argparse, hashlib, json, os, pathlib, shlex, shutil, stat, subprocess, zipfile
+import argparse, hashlib, json, os, pathlib, re, shlex, shutil, stat, subprocess, zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BASE = ROOT / 'build'
 VERSION = '0.4.13'
@@ -67,6 +67,62 @@ def adapt_static_frontend(sdk):
     if not patched:
         raise RuntimeError('Pinned SDK libarkts bindings not found')
     return patched
+
+def adapt_type_queries(sdk, build):
+    """Keep retired Type presentation slots in the pinned plugin's adapter only."""
+    source = pathlib.Path(__file__).with_name('type-query-adapter.cpp')
+    output = BASE / 'arkui3-type-query-adapter.node'
+    commands = json.loads((build / 'compile_commands.json').read_text())
+    command = next(c for c in commands if c['file'].endswith('/checker/typeErasure.cpp'))
+    args = shlex.split(command['command'])
+    flags = []
+    it = iter(args[1:])
+    for arg in it:
+        if arg == '-isystem':
+            flags.extend([arg, next(it)])
+        elif arg.startswith(('-I', '-D')):
+            flags.append(arg)
+    subprocess.run([args[0], *flags, '-I/usr/include/node', '-std=c++17', '-fPIC', '-shared', '-O2',
+                    str(source), '-L' + str(build / 'lib'), '-les2panda-lib',
+                    '-Wl,-rpath,' + str(build / 'lib'), '-o', str(output)], check=True)
+    begin_marker = '    // arkc: dedicated type query adapter'
+    end_marker = '    // arkc: end dedicated type query adapter'
+    # The SDK opens its public library lazily. Loading the core via this addon
+    # first splits legacy inline annotation state between the two DSOs. Defer the
+    # addon until a live Type is requested, after the SDK has initialized them.
+    lines = [begin_marker, '    let typeQueries;',
+             '    const getTypeQueries = () => typeQueries || (typeQueries = require(' + json.dumps(str(output)) + '));']
+    for method, mode in [('ToString', 0), ('ToStringPrecise', 1), ('ToStringAsSrc', 0),
+                         ('ToAssemblerType', 3), ('ToAssemblerTypeWithRank', 2)]:
+        lines.append(f'    instance._Type{method}Const = (_context, type) => getTypeQueries().render(type, {mode});')
+    lines += ['    instance._TypeRankConst = (_context, type) => getTypeQueries().rank(type);', end_marker]
+    adapter = '\n'.join(lines) + '\n'
+    patched = []
+    for path in sorted(sdk.rglob('libarkts.js')):
+        text = path.read_text()
+        anchor = "    interop.loadNativeModuleLibrary('NativeModule', instance);\n"
+        if anchor not in text:
+            continue
+        if begin_marker in text:
+            text = re.sub(re.escape(begin_marker) + r'.*?' + re.escape(end_marker) + r'\n',
+                          lambda _: adapter, text, flags=re.S)
+        else:
+            text = text.replace(anchor, anchor + adapter)
+        old = '''    if (typeof peer === 'string') {
+        console.warn("Expected pointer to native data, but received string");
+    }'''
+        new = '''    if (typeof peer === 'string') {
+        return peer; // arkc: dedicated query adapter returns owned JS strings
+    }'''
+        if old in text:
+            text = text.replace(old, new)
+        elif new not in text:
+            raise RuntimeError('Unexpected pinned SDK string conversion: ' + str(path))
+        path.write_text(text)
+        patched.append(str(path.relative_to(sdk)))
+    if not patched:
+        raise RuntimeError('Pinned SDK type query adapter targets not found')
+    return {'bindings': patched, 'native_adapter': str(output), 'sha256': digest(output)}
 
 def adapt_diagnostic_failure(sdk):
     """Retired diagnostic getters stay retired; SDK teardown prints diagnostics."""
@@ -250,9 +306,10 @@ def main():
     if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')
     rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
+    adapted_type_queries = adapt_type_queries(BOOT, build)
     diagnostic_probe = validate_diagnostic_failure(BOOT, build)
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
-    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe}
+    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'type_query_adapter':adapted_type_queries}
     (SDK/'local-build.json').write_text(json.dumps(manifest,indent=2)+'\n')
     tools=SDK/'build-tools'
     tools.mkdir(exist_ok=True)

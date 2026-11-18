@@ -15,6 +15,7 @@
 
 #include "checker/signatureRelations.h"
 #include "checker/checker.h"
+#include "checker/typeErasure.h"
 #include "checker/types/signature.h"
 
 namespace ark::es2panda::checker {
@@ -38,9 +39,13 @@ bool RuntimeSignatureOverrides(TypeRelation *relation, Signature const *base, Si
     // in method headers; type parameters retain their reference bounds. Compare
     // the original declarations, since substituting a bound first changes that
     // distinction. Undefined return annotations become void headers.
-    auto *checker = relation->GetChecker();
-    auto parameter = [checker](Type const *type) { return checker->MaybeUnboxType(const_cast<Type *>(type)); };
-    auto result = [&](Type const *type) { return type->IsUndefinedType() ? checker->GlobalVoidType() : parameter(type); };
+    RuntimeTypeQuery query(relation->GetChecker()->Types());
+    auto parameter = [&query](Type const *type) -> RuntimeType const & {
+        return query.Get(type, RuntimeTypeUse::DECLARATION_PARAMETER);
+    };
+    auto result = [&query](Type const *type) -> RuntimeType const & {
+        return query.Get(type, RuntimeTypeUse::DECLARATION_RETURN);
+    };
     // The VM accepts a never return for every base return type.
     if (!derived->ReturnType()->IsNeverType() &&
         !relation->IsRuntimeSubtypeOf(result(derived->ReturnType()), result(base->ReturnType()))) {

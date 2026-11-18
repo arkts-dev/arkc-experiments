@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeContext.h"
+#include "checker/typeErasure.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
@@ -35,7 +36,8 @@ public:
 GlobalTypeContext::GlobalTypeContext(ArenaAllocator *allocator)
     : allocator_(allocator),
       globalTypes_(allocator->New<GlobalTypesHolder>(*this)),
-      interners_(std::make_unique<TypeInterners>())
+      interners_(std::make_unique<TypeInterners>()),
+      runtimeTypes_(std::make_unique<RuntimeTypeStorage>(*this))
 {
 }
 
@@ -55,16 +57,15 @@ void GlobalTypeContext::CheckType(const Type *type) const
     }
 }
 
-std::pair<ArrayType *, bool> GlobalTypeContext::InternArray(Type *element, bool isValueArray, Type *assemblyElement)
+std::pair<ArrayType *, bool> GlobalTypeContext::InternArray(Type *element, bool isValueArray)
 {
     CheckType(element);
-    CheckType(assemblyElement);
     auto key = std::make_pair(element, isValueArray);
     auto found = interners_->arrays.find(key);
     if (found != interners_->arrays.end()) {
         return {found->second, false};
     }
-    auto *array = allocator_->New<ArrayType>(*this, element, isValueArray, assemblyElement);
+    auto *array = allocator_->New<ArrayType>(*this, element, isValueArray);
     ES2PANDA_ASSERT(array != nullptr);
     interners_->arrays.emplace(key, array);
     return {array, true};

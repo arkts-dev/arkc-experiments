@@ -18,54 +18,6 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
-void ArrayType::ToString(std::stringstream &ss, bool precise) const
-{
-    if (HasTypeFlag(TypeFlag::READONLY)) {
-        ss << "readonly ";
-    }
-    ss << (IsValueArray() ? "ValueArray<" : "FixedArray<");
-    bool needParens = (element_->IsUnionType() || element_->IsFunctionType());
-    if (needParens) {
-        ss << "(";
-    }
-    element_->ToString(ss, precise);
-    if (needParens) {
-        ss << ")";
-    }
-    ss << ">";
-}
-
-void ArrayType::ToAssemblerType(std::stringstream &ss) const
-{
-    AssemblyElementType()->ToAssemblerType(ss);
-}
-
-void ArrayType::ToAssemblerTypeWithRank(std::stringstream &ss) const
-{
-    AssemblyElementType()->ToAssemblerType(ss);
-
-    for (uint32_t i = Rank(); i > 0; --i) {
-        ss << "[]";
-    }
-}
-
-void ArrayType::ToDebugInfoType(std::stringstream &ss) const
-{
-    ss << "[";
-    AssemblyElementType()->ToDebugInfoType(ss);
-}
-
-uint32_t ArrayType::Rank() const
-{
-    uint32_t rank = 1;
-    const auto *iter = element_;
-    while (iter->IsArrayType() && iter->AsArrayType()->ElementType() != iter) {
-        iter = iter->AsArrayType()->ElementType();
-        rank++;
-    }
-
-    return rank;
-}
 
 ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
 {
@@ -77,8 +29,7 @@ ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
     }
 
     // The factory interns by element and representation. Qualifying a copy must not mutate that entry.
-    auto *copy = checker->Allocator()->New<ArrayType>(checker->Types(), element, source->IsValueArray(),
-                                                      canonical->AssemblyElementType());
+    auto *copy = checker->Allocator()->New<ArrayType>(checker->Types(), element, source->IsValueArray());
     copy->AddTypeFlag(source->TypeFlags());
     return copy;
 }

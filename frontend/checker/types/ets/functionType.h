@@ -24,9 +24,8 @@ namespace ark::es2panda::checker {
 
 class FunctionType final : public Type {
 public:
-    // Construct from a prepared arrow signature and its assembly name.
-    explicit FunctionType(const GlobalTypeContext &types, ArenaAllocator *allocator, Signature *arrowSignature,
-                          util::StringView assemblerName);
+    // Construct from a prepared arrow signature.
+    explicit FunctionType(const GlobalTypeContext &types, ArenaAllocator *allocator, Signature *arrowSignature);
 
     // create a "method" or "function" FunctionType
     explicit FunctionType(const GlobalTypeContext &types, util::StringView name, ArenaVector<Signature *> &&signatures);
@@ -57,7 +56,7 @@ public:
     [[nodiscard]] util::StringView Name() const
     {
         ES2PANDA_ASSERT(!IsArrowType());
-        return nameOrAsmName_;
+        return name_;
     }
 
     void AddCallSignature(Signature *signature);
@@ -123,17 +122,13 @@ public:
         return hasExtensionAccessorSignatures_;
     }
 
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToDebugInfoType(std::stringstream &ss) const override;
-
     void Iterate(const TypeTraverser &func) const override;
-    void ToString(std::stringstream &ss, bool precise) const override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     FunctionType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
 private:
     ArenaVector<Signature *> callSignatures_;
-    util::StringView const nameOrAsmName_;
+    util::StringView const name_;
     bool hasExtensionSignatures_ {};
     bool hasExtensionAccessorSignatures_ {};
 };

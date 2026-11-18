@@ -14,6 +14,7 @@
  */
 
 #include "ir/expressions/literals/numberLiteral.h"
+#include "checker/typePrinter.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/astNodeFlags.h"
 #include "ir/ets/typeReference.h"
@@ -49,13 +50,6 @@
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
-
-static std::string TypeToString(checker::Type *type)
-{
-    std::stringstream ss;
-    type->ToString(ss);
-    return ss.str();
-}
 
 static util::StringView TypeAnnotationToString(ir::TypeReference *typeAnnotation, public_lib::Context *ctx)
 {
@@ -248,7 +242,7 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
 {
     auto createInstanceOfStatement = [this, &statements, &ident, &type](ir::Expression *callExpr) {
         auto consequent = CreateStatement("@@I1 = @@E2;", ident, callExpr);
-        auto ifStatement = CreateEnumIfStatement(Context(), ident, TypeToString(type), consequent);
+        auto ifStatement = CreateEnumIfStatement(Context(), ident, checker::TypePrinter::ToString(type), consequent);
         auto prevStatement = statements.back();
         if (prevStatement != nullptr && prevStatement->IsIfStatement()) {
             prevStatement->AsIfStatement()->SetAlternate(ifStatement);

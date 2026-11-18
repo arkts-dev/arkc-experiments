@@ -25,11 +25,6 @@ class TypeError final : public Type {
 public:
     explicit TypeError(const GlobalTypeContext &types) : Type(types, TypeFlag::TYPE_ERROR) {}
 
-    void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
-    {
-        ss << ERROR_TYPE;
-    }
-
     Type *Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                       [[maybe_unused]] GlobalTypesHolder *globalTypes) override
     {

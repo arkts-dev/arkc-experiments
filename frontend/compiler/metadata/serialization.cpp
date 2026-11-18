@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsEnumMember.h"
+#include "checker/typePrinter.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/base/classProperty.h"
@@ -106,7 +107,8 @@ Offset<Vector<Offset<Metadata::TypeParamDecl>>> MetadataSerializationPhase::Buil
 Offset<Metadata::TypeParamDecl> MetadataSerializationPhase::BuildTypeParamDecl(FlatBufferBuilder &builder,
                                                                                const Type *typeParam)
 {
-    return Metadata::CreateTypeParamDecl(builder, builder.CreateSharedString(typeParam->ToString()));
+    return Metadata::CreateTypeParamDecl(builder,
+                                         builder.CreateSharedString(checker::TypePrinter::ToString(typeParam)));
 }
 
 Offset<Metadata::ClassDecl> MetadataSerializationPhase::BuildClassDecl(FlatBufferBuilder &builder,

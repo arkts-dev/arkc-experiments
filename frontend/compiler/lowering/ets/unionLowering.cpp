@@ -14,6 +14,7 @@
  */
 
 #include "ir/base/spreadElement.h"
+#include "checker/typePrinter.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -49,7 +50,7 @@ static void ReplaceAll(std::string &str, std::string_view substr, std::string_vi
 static std::string GetAccessClassName(const checker::UnionType *unionType)
 {
     std::stringstream ss;
-    unionType->ToString(ss, false);
+    checker::TypePrinter::Print(unionType, ss);
     std::string newName = util::NameMangler::CreateMangledNameForUnionProperty(ss.str());
     ReplaceAll(newName, "[]", "[$]$");
     return newName;

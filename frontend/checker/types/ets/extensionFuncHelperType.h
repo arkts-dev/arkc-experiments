@@ -41,9 +41,8 @@ public:
         return extensionFunctionType_;
     }
 
-    void ToString(std::stringstream &ss, bool precise) const override;
-
 private:
+    friend class TypePrinter;
     FunctionType *classMethodType_ {};
     FunctionType *extensionFunctionType_ {};
 };

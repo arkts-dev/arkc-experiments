@@ -227,7 +227,7 @@ public:
 
     bool IsNotBaseObject() const noexcept
     {
-        auto asmType = AssemblerName();
+        auto asmType = internalName_;
         return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE;
     }
 
@@ -243,8 +243,6 @@ public:
     {
         return name_;
     }
-
-    util::StringView AssemblerName() const;
 
     ObjectFlags GetObjectFlags() const
     {
@@ -288,7 +286,6 @@ public:
         return static_cast<checker::ObjectFlags>(flags_ & ObjectFlags::UNBOXABLE_TYPE);
     }
 
-
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
 
     varbinder::Scope *GetTypeArgumentScope() const
@@ -299,7 +296,6 @@ public:
         }
         return typeParams->Scope();
     }
-
 
     template <PropertyType TYPE>
     varbinder::LocalVariable *GetOwnProperty(Checker *checker, const util::StringView name) const
@@ -378,7 +374,6 @@ public:
     bool ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
                                     TypeRelation *relation) const;
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
-    void ToString(std::stringstream &ss, bool precise) const override;
     bool IsBoxedPrimitive() const;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
@@ -387,10 +382,6 @@ public:
     ObjectType *SubstituteArguments(TypeRelation *relation, ArenaVector<Type *> const &arguments);
     ObjectType *ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet);
     Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
-    void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override;
-    static std::string NameToDescriptor(util::StringView name);
-    void ToDebugInfoType(std::stringstream &ss) const override;
-    void ToDebugInfoSignatureType(std::stringstream &ss) const;
 
     void AddReExports(ObjectType *reExport);
     void AddReExportAlias(util::StringView const &value, util::StringView const &key);
@@ -421,6 +412,7 @@ public:
     }
 
 private:
+    friend class RuntimeTypeQuery;
     friend class TypeRelation;
     friend void ResolveMembers(Checker *checker, ObjectType const *object);
 
@@ -455,7 +447,6 @@ private:
         }
     }
 
-
     varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     void CollectInheritedOverloadDecls(Checker *checker, std::vector<varbinder::LocalVariable *> &overloadVars, util::StringView name,
                                        PropertySearchFlags flags) const;
@@ -469,7 +460,6 @@ private:
     void SetCopiedTypeProperties(TypeRelation *const relation, ObjectType *const copiedType,
                                  std::vector<Type *> &&newTypeArgs);
     bool SubstituteTypeArgs(TypeRelation *relation, std::vector<Type *> &newTypeArgs, const Substitution *substitution);
-
 
     void CacheSupertypeTransitive(ObjectType *type);
 

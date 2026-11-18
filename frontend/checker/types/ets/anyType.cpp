@@ -14,28 +14,12 @@
  */
 
 #include "anyType.h"
-#include "checker/types/ets/objectType.h"
-#include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
-void AnyType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
-{
-    ss << compiler::Signatures::ANY_TYPE_NAME;
-}
-
-void AnyType::ToAssemblerType(std::stringstream &ss) const
-{
-    ss << compiler::Signatures::ANY_ASSEMBLY_TYPE;
-}
 
 TypeFacts AnyType::GetTypeFacts() const
 {
     return TypeFacts::NONE;
-}
-
-void AnyType::ToDebugInfoType(std::stringstream &ss) const
-{
-    ss << ObjectType::NameToDescriptor(compiler::Signatures::TYPE_DESCRIPTOR_ANY);
 }
 
 Type *AnyType::Instantiate(ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

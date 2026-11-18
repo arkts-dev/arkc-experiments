@@ -14,6 +14,7 @@
  */
 
 #include "checker/types/type.h"
+#include "checker/typePrinter.h"
 #include "checker/types/ets/wildcardType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "ir/astNode.h"
@@ -49,7 +50,7 @@ void OpaqueTypeNode::Dump(ir::AstDumper *dumper) const
 void OpaqueTypeNode::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
-    dumper->Add((TsType() != nullptr ? TsType() : InputType())->ToString());
+    dumper->Add(checker::TypePrinter::ToString((TsType() != nullptr ? TsType() : InputType())));
 }
 
 void OpaqueTypeNode::CleanCheckInformation() {}

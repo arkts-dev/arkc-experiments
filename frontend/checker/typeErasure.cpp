@@ -13,102 +13,425 @@
  * limitations under the License.
  */
 
-#include "typeErasure.h"
-#include "checker/checker.h"
-#include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
+#include "checker/typeContext.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/typeRelation.h"
 #include "checker/types/ets/types.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
+#include "generated/signatures.h"
 #include <algorithm>
+#include <unordered_map>
 
 namespace ark::es2panda::checker {
-bool RuntimeType::operator==(RuntimeType const &other) const
-{
-    if (kind == Kind::INVALID || other.kind == Kind::INVALID) return false;
-    if (kind != other.kind || primitive != other.primitive || rank != other.rank ||
-        members.size() != other.members.size()) return false;
-    if (kind == Kind::NOMINAL && nominal->GetDeclNode() != other.nominal->GetDeclNode()) return false;
-    if (kind != Kind::UNION) return members == other.members;
-    return std::all_of(members.begin(), members.end(), [&](auto const &member) {
-        return std::find(other.members.begin(), other.members.end(), member) != other.members.end();
-    });
-}
+using Kind = RuntimeType::Kind;
 
-// Keep rank handling identical to Type::ToAssemblerType/ToAssemblerTypeWithRank:
-// arrays supply their own rank, while bounds and projections emit theirs.
-class RuntimeTypeQuery final {
+class RuntimeTypeStorage::Impl final {
 public:
-    explicit RuntimeTypeQuery(Checker *checker) : checker_(checker) {}
-    RuntimeType Read(Type *type, bool withRank = true)
-    {
-        using Kind = RuntimeType::Kind;
-        checker_->Types().CheckType(type);
-        if (type->IsTypeError()) return {Kind::INVALID};
-        if (type->IsTypeAliasType()) {
-            auto *alias = type->AsTypeAliasType();
-            if (alias->GetTargetType() == nullptr || std::find(aliases_.begin(), aliases_.end(), alias) != aliases_.end()) {
-                return {Kind::ANY};
-            }
-            aliases_.push_back(alias);
-            auto result = Read(alias->GetTargetType(), withRank);
-            aliases_.pop_back();
-            return result;
+    explicit Impl(GlobalTypeContext const &owner) : types(owner) {}
+    GlobalTypeContext const &types;
+    std::recursive_mutex mutex;
+    std::unordered_multimap<std::string, RuntimeType> representations;
+    std::unordered_map<Type const *, RuntimeType const *> projections;
+    std::vector<RuntimeType const *> records;
+    using ConstructorKey = std::pair<RuntimeType const *, uint32_t>;
+    struct ConstructorKeyHash {
+        size_t operator()(ConstructorKey const &key) const
+        {
+            return std::hash<RuntimeType const *> {}(key.first) ^ (std::hash<uint32_t> {}(key.second) << 1U);
         }
-        if (type->IsTypeParameter()) return Read(type->AsTypeParameter()->GetConstraintType());
-        if (type->IsWildcardType()) return Read(type->AsWildcardType()->GetUnderlying());
-        if (type->IsReadonlyType()) return Read(type->AsReadonlyType()->GetUnderlying());
-        if (type->IsNonNullishType()) return Read(type->AsNonNullishType()->GetUnderlying());
-        if (type->IsAwaitedType()) return Read(type->AsAwaitedType()->GetUnderlying());
-        if (type->IsReturnTypeUtilityType() || type->IsAnyType()) return {Kind::ANY};
-        if (type->IsNeverType() || type->IsUndefinedType()) return {Kind::NEVER};
-        if (type->IsNullType()) return {Kind::NULL_TYPE};
-        if (type->IsPrimitiveType()) return {Kind::PRIMITIVE, Checker::TypeKind(type)};
-        if (type->IsArrayType()) {
-            auto *array = type->AsArrayType();
-            auto element = Read(array->AssemblyElementType(), false);
-            auto rank = withRank ? array->Rank() : 0U;
-            if (rank == 0) return element;
-            if (element.kind == Kind::ARRAY) {
-                element.rank += rank;
-                return element;
-            }
-            RuntimeType result {Kind::ARRAY};
-            result.rank = rank;
-            result.members.push_back(std::move(element));
-            return result;
-        }
-        if (type->IsUnionType()) {
-            auto *unionType = type->AsUnionType();
-            auto const &snapshots = checker_->Queries().runtimeUnionTypes_;
-            if (auto it = snapshots.find(unionType); it != snapshots.end()) return it->second;
-            auto const &types = unionType->assemblerConstituentTypes_;
-            ES2PANDA_ASSERT(!types.empty());
-            if (types.size() == 1) return Read(types[0]);
-            RuntimeType result {Kind::UNION};
-            for (auto *member : types) result.members.push_back(Read(member));
-            return result;
-        }
-        if (type->IsTupleType()) return Read(type->AsTupleType()->GetWrapperType(), false);
-        if (type->IsFunctionType()) {
-            // CreateArrowType chooses its emitted class from exactly this arity.
-            auto *signature = type->AsFunctionType()->ArrowSignature();
-            return Read(checker_->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter()), false);
-        }
-        if (type->IsStringType()) type = checker_->GlobalBuiltinStringType();
-        if (type->IsBigIntType()) type = checker_->GlobalBuiltinBigIntType();
-        ES2PANDA_ASSERT(type->IsObjectType());
-        RuntimeType result {Kind::NOMINAL};
-        result.nominal = type->AsObjectType();
-        return result;
-    }
-private:
-    Checker *checker_;
-    std::vector<TypeAliasType *> aliases_;
+    };
+    std::unordered_map<ConstructorKey, RuntimeArrayConstructor, ConstructorKeyHash> arrayConstructors;
+    std::vector<RuntimeArrayConstructor const *> constructors;
+    // Union publication predates completion of recursive alias targets. Preserve
+    // that immutable representation across rechecks of unchanged lowered code.
+    std::unordered_map<UnionType const *, RuntimeType const *> unions;
 };
 
-RuntimeType GetRuntimeType(Checker *checker, Type const *type)
+RuntimeTypeStorage::RuntimeTypeStorage(GlobalTypeContext const &types) : impl_(std::make_unique<Impl>(types)) {}
+RuntimeTypeStorage::~RuntimeTypeStorage() = default;
+RuntimeTypeQuery::RuntimeTypeQuery(GlobalTypeContext const &types)
+    : types_(types), storage_(*types.runtimeTypes_->impl_)
 {
-    return RuntimeTypeQuery(checker).Read(const_cast<Type *>(type));
+}
+
+std::unique_lock<std::recursive_mutex> RuntimeTypeQuery::Lock() const
+{
+    return std::unique_lock<std::recursive_mutex>(storage_.mutex);
+}
+
+bool RuntimeType::operator==(RuntimeType const &other) const
+{
+    return kind != Kind::INVALID && other.kind != Kind::INVALID && kind == other.kind && name == other.name;
+}
+
+RuntimeType const &RuntimeTypeQuery::Intern(RuntimeType value, std::string const &name)
+{
+    // A record name is runtime identity, but its borrowed hierarchy belongs to a
+    // particular immutable declaration version. Rechecking can produce a new
+    // version with the same emitted name. Keep old results alive without letting
+    // them supply the hierarchy of the replacement; compound views likewise
+    // retain the exact versioned members from which they were projected.
+    auto range = storage_.representations.equal_range(name);
+    for (auto it = range.first; it != range.second; ++it) {
+        auto const &previous = it->second;
+        if (previous.kind == value.kind && previous.primitive == value.primitive && previous.rank == value.rank &&
+            previous.members == value.members &&
+            (value.kind != Kind::NOMINAL ||
+             previous.nominal->GetConstOriginalBaseType() == value.nominal->GetConstOriginalBaseType())) {
+            return previous;
+        }
+    }
+    auto it = storage_.representations.emplace(name, std::move(value));
+    it->second.name = util::UString(name, types_.Allocator()).View();
+    if (it->second.kind == Kind::UNION || it->second.kind == Kind::ARRAY)
+        storage_.records.push_back(&it->second);
+    return it->second;
+}
+
+RuntimeType const &RuntimeTypeQuery::Atom(Kind kind)
+{
+    using S = compiler::Signatures;
+    switch (kind) {
+        case Kind::ANY:
+            return Intern({kind}, std::string(S::ANY_ASSEMBLY_TYPE));
+        case Kind::NEVER:
+            return Intern({kind}, std::string(S::NEVER_ASSEMBLY_TYPE));
+        case Kind::NULL_TYPE:
+            return Intern({kind}, std::string(S::NULL_ASSEMBLY_TYPE));
+        case Kind::INVALID:
+            return Intern({kind}, ERROR_TYPE);
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+
+RuntimeType const &RuntimeTypeQuery::Array(RuntimeType const &element, uint32_t rank)
+{
+    if (element.kind == Kind::ARRAY)
+        return Array(*element.members[0], element.rank + rank);
+    RuntimeType result {Kind::ARRAY};
+    result.rank = rank;
+    result.members.push_back(&element);
+    auto name = element.name.Mutf8();
+    for (uint32_t i = 0; i < rank; ++i)
+        name += "[]";
+    return Intern(std::move(result), name);
+}
+
+RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
+{
+    if (auto it = storage_.unions.find(type); it != storage_.unions.end())
+        return *it->second;
+    auto *normalized = type->NormalizedType();
+    if (normalized != type)
+        return Read(normalized);
+    std::vector<RuntimeType const *> members;
+    auto append = [&](auto &&self, RuntimeType const &view) -> void {
+        if (view.kind == Kind::UNION) {
+            for (auto *member : view.members)
+                self(self, *member);
+        } else if (view.kind != Kind::NEVER) {
+            members.push_back(&view);
+        }
+    };
+    for (auto *member : type->ConstituentTypes())
+        append(append, Read(member));
+    if (members.empty())
+        return Atom(Kind::NEVER);
+    if (std::any_of(members.begin(), members.end(), [](auto *member) { return member->kind == Kind::INVALID; }))
+        return Atom(Kind::INVALID);
+    std::sort(members.begin(), members.end(), [](auto *a, auto *b) { return a->name < b->name; });
+    members.erase(std::unique(members.begin(), members.end(), [](auto *a, auto *b) { return *a == *b; }),
+                  members.end());
+    // Erasing parameters can expose nominal subtype redundancy that was absent
+    // from the source union. Use the relation's runtime judgment, never a second
+    // apparent-type construction/normalization of semantic types.
+    for (size_t i = 0; i < members.size();) {
+        bool redundant = false;
+        for (size_t j = 0; j < members.size(); ++j) {
+            if (i != j && TypeRelation::IsRuntimeSubtypeOf(types_, *members[i], *members[j])) {
+                redundant = true;
+                break;
+            }
+        }
+        if (redundant)
+            members.erase(members.begin() + i);
+        else
+            ++i;
+    }
+    if (members.size() == 1)
+        return *members[0];
+    std::string name = "{U";
+    for (auto *member : members) {
+        if (name.size() > 2) {
+            name += ',';
+        }
+        name += member->name.Mutf8();
+    }
+    name += '}';
+    RuntimeType result {Kind::UNION};
+    result.members = std::move(members);
+    return Intern(std::move(result), name);
+}
+
+static TypeFlag PrimitiveKind(Type const *type)
+{
+    return static_cast<TypeFlag>(type->TypeFlags() &
+                                 (TypeFlag::NUMERIC | TypeFlag::CHAR | TypeFlag::BOOLEAN | TypeFlag::VOID));
+}
+
+Type const *RuntimeTypeQuery::UnboxedType(Type const *type) const
+{
+    if (type == nullptr || !type->IsObjectType() || !type->IsUnboxableObject())
+        return type;
+    auto *globals = types_.GlobalTypes();
+    switch (type->AsObjectType()->UnboxableKind()) {
+#define UNBOXED_VIEW(flag, name) \
+    case ObjectFlags::flag:      \
+        return globals->name();
+        UNBOXED_VIEW(BUILTIN_BOOLEAN, GlobalBooleanType)
+        UNBOXED_VIEW(BUILTIN_BYTE, GlobalByteType)
+        UNBOXED_VIEW(BUILTIN_SHORT, GlobalShortType)
+        UNBOXED_VIEW(BUILTIN_CHAR, GlobalCharType)
+        UNBOXED_VIEW(BUILTIN_INT, GlobalIntType)
+        UNBOXED_VIEW(BUILTIN_LONG, GlobalLongType)
+        UNBOXED_VIEW(BUILTIN_FLOAT, GlobalFloatType)
+        UNBOXED_VIEW(BUILTIN_DOUBLE, GlobalDoubleType)
+#undef UNBOXED_VIEW
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+
+RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
+{
+    types_.CheckType(type);
+    if (type == nullptr) {
+        provisional_ = true;
+        return Atom(Kind::ANY);
+    }
+    if (auto it = storage_.projections.find(type); it != storage_.projections.end())
+        return *it->second;
+    if (std::find(active_.begin(), active_.end(), type) != active_.end()) {
+        // Recursive aliases denote potentially unbounded layouts. The recurrence
+        // is opaque in the finite runtime view; do not memoize path-local cuts.
+        provisional_ = true;
+        return Atom(Kind::ANY);
+    }
+    active_.push_back(type);
+    auto const &result = [&]() -> RuntimeType const & {
+        if (type->IsTypeError())
+            return Atom(Kind::INVALID);
+        if (type->IsTypeAliasType())
+            return Read(type->AsTypeAliasType()->targetType_);
+        if (type->IsTypeParameter())
+            return Read(type->AsTypeParameter()->GetConstraintType());
+        if (type->IsWildcardType())
+            return Read(type->AsWildcardType()->GetUnderlying());
+        if (type->IsReadonlyType())
+            return Read(type->AsReadonlyType()->GetUnderlying());
+        if (type->IsNonNullishType())
+            return Read(type->AsNonNullishType()->GetUnderlying());
+        if (type->IsAwaitedType())
+            return Read(type->AsAwaitedType()->GetUnderlying());
+        if (type->IsReturnTypeUtilityType() || type->IsAnyType())
+            return Atom(Kind::ANY);
+        if (type->IsNeverType() || type->IsUndefinedType())
+            return Atom(Kind::NEVER);
+        if (type->IsNullType())
+            return Atom(Kind::NULL_TYPE);
+        if (type->IsPrimitiveType()) {
+            RuntimeType value {Kind::PRIMITIVE};
+            value.primitive = PrimitiveKind(type);
+            using S = compiler::Signatures;
+            switch (value.primitive) {
+#define PRIMITIVE_VIEW(flag, name) \
+    case TypeFlag::flag:           \
+        return Intern(std::move(value), std::string(S::name));
+                PRIMITIVE_VIEW(BYTE, PRIMITIVE_BYTE)
+                PRIMITIVE_VIEW(SHORT, PRIMITIVE_SHORT)
+                PRIMITIVE_VIEW(INT, PRIMITIVE_INT)
+                PRIMITIVE_VIEW(LONG, PRIMITIVE_LONG)
+                PRIMITIVE_VIEW(FLOAT, PRIMITIVE_FLOAT)
+                PRIMITIVE_VIEW(DOUBLE, PRIMITIVE_DOUBLE)
+                PRIMITIVE_VIEW(CHAR, PRIMITIVE_CHAR)
+                PRIMITIVE_VIEW(BOOLEAN, PRIMITIVE_BOOLEAN)
+                PRIMITIVE_VIEW(VOID, PRIMITIVE_VOID)
+#undef PRIMITIVE_VIEW
+                default:
+                    ES2PANDA_UNREACHABLE();
+            }
+        }
+        if (type->IsArrayType()) {
+            auto *array = type->AsArrayType();
+            auto *element = array->ElementType();
+            // ValueArray is the unboxed storage form. FixedArray retains its
+            // declared element representation; nested dimensions project once.
+            if (array->IsValueArray())
+                element = UnboxedType(element);
+            return Array(Read(element), 1);
+        }
+        if (type->IsUnionType())
+            return ReadUnion(type->AsUnionType());
+        if (type->IsTupleType())
+            return Read(type->AsTupleType()->GetWrapperType());
+        if (type->IsFunctionType()) {
+            auto *function = type->AsFunctionType();
+            ES2PANDA_ASSERT(function->IsArrowType());
+            auto *signature = function->ArrowSignature();
+            return Read(types_.GlobalTypes()->GlobalFunctionBuiltinType(signature->MinArgCount(),
+                                                                        signature->HasRestParameter()));
+        }
+        // Literal and builtin object forms share the builtin declaration. Do
+        // not recurse through Read(builtin): the builtin itself also satisfies
+        // IsStringType/IsBigIntType, so that would turn it into a cycle cut (any).
+        auto *nominal = type;
+        if (type->IsStringType())
+            nominal = types_.GlobalTypes()->GlobalStringBuiltinType();
+        else if (type->IsBigIntType())
+            nominal = types_.GlobalTypes()->GlobalBigIntBuiltinType();
+        if (nominal == nullptr)
+            return Read(nullptr);
+        ES2PANDA_ASSERT(nominal->IsObjectType());
+        RuntimeType value {Kind::NOMINAL};
+        value.nominal = nominal->AsObjectType();
+        auto name = value.nominal->internalName_.Mutf8();
+        return Intern(std::move(value), name);
+    }();
+    active_.pop_back();
+    if (!provisional_)
+        storage_.projections.emplace(type, &result);
+    return result;
+}
+
+RuntimeType const &RuntimeTypeQuery::Get(Type const *type, RuntimeTypeUse use)
+{
+    auto lock = Lock();
+    types_.CheckType(type);
+    if (active_.empty())
+        provisional_ = false;
+    if (use == RuntimeTypeUse::ANNOTATION) {
+        // Annotation literal collections use VM arrays even when the declaration
+        // uses resizable Array. This wire-format context is distinct from the
+        // ordinary nominal representation of Array<T>; emission must not peel
+        // semantic types or invent a second set of rank rules itself.
+        uint32_t rank = 0;
+        auto *element = type;
+        std::vector<Type const *> seen;
+        while (element != nullptr) {
+            if (std::find(seen.begin(), seen.end(), element) != seen.end()) {
+                provisional_ = true;
+                return rank == 0 ? Atom(Kind::ANY) : Array(Atom(Kind::ANY), rank);
+            }
+            seen.push_back(element);
+            if (element->IsTypeAliasType())
+                element = element->AsTypeAliasType()->targetType_;
+            else if (element->IsTypeParameter())
+                element = element->AsTypeParameter()->GetConstraintType();
+            else if (element->IsReadonlyType())
+                element = element->AsReadonlyType()->GetUnderlying();
+            else if (element->IsArrayType()) {
+                ++rank;
+                element = element->AsArrayType()->ElementType();
+            } else if (element->IsResizableArrayType()) {
+                ++rank;
+                element = element->AsResizableArrayType()->ElementType();
+            } else
+                break;
+        }
+        auto const &base = Read(element);
+        return rank == 0 ? base : Array(base, rank);
+    }
+    if (use == RuntimeTypeUse::DECLARATION_PARAMETER || use == RuntimeTypeUse::DECLARATION_RETURN) {
+        // Inspect the declaration before erasing its bounds. A concrete Int header
+        // uses i32; T extends Int uses a reference slot. Erasing T and then unboxing
+        // the bound would silently change the calling convention and lose bridges.
+        if (use == RuntimeTypeUse::DECLARATION_RETURN && type != nullptr && type->IsUndefinedType())
+            return Read(types_.GlobalTypes()->GlobalVoidType());
+        type = UnboxedType(type);
+        use = use == RuntimeTypeUse::DECLARATION_RETURN ? RuntimeTypeUse::RETURN : RuntimeTypeUse::VALUE;
+    }
+    // never in a return position is nonreturning. Undefined is a reachable boxed
+    // value (N), while void is the unboxed no-result convention (void). Keeping
+    // that distinction preserves effects and materialization at boxing boundaries.
+    auto *declared = type;
+    if (use == RuntimeTypeUse::RETURN && declared != nullptr && declared->IsTypeAliasType()) {
+        std::vector<Type const *> aliases;
+        while (declared != nullptr && declared->IsTypeAliasType()) {
+            if (std::find(aliases.begin(), aliases.end(), declared) != aliases.end())
+                break;
+            aliases.push_back(declared);
+            declared = declared->AsTypeAliasType()->targetType_;
+        }
+    }
+    if (use == RuntimeTypeUse::RETURN && declared != nullptr && declared->IsNeverType()) {
+        return Intern({Kind::PRIMITIVE}, std::string(compiler::Signatures::NOVALUE_ASSEMBLY_TYPE));
+    }
+    return Read(type);
+}
+
+void RuntimeTypeQuery::PublishUnion(UnionType const *type)
+{
+    auto lock = Lock();
+    auto const &result = Get(type);
+    storage_.unions.emplace(type, &result);
+}
+
+std::vector<RuntimeType const *> const &RuntimeTypeQuery::Records() const
+{
+    return storage_.records;
+}
+
+RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructor(Type const *type, uint32_t dimensions)
+{
+    auto lock = Lock();
+    auto const &view = Get(type);
+    ES2PANDA_ASSERT(view.kind == Kind::ARRAY && dimensions > 0 && dimensions <= view.rank);
+    auto key = std::make_pair(&view, dimensions);
+    if (auto it = storage_.arrayConstructors.find(key); it != storage_.arrayConstructors.end())
+        return it->second;
+    // Allocation arity is operation-specific: new T[n] can allocate only the
+    // outer dimension of an array whose element is itself an array. It must
+    // never be inferred from rank or cached solely by the source array type.
+    auto name = view.name.Mutf8() + std::string(compiler::Signatures::METHOD_SEPARATOR) +
+                std::string(compiler::Signatures::CTOR) + std::string(compiler::Signatures::MANGLE_BEGIN) +
+                view.name.Mutf8() + std::string(compiler::Signatures::MANGLE_SEPARATOR);
+    for (uint32_t i = 0; i < dimensions; ++i)
+        name += std::string(compiler::Signatures::PRIMITIVE_INT) + std::string(compiler::Signatures::MANGLE_SEPARATOR);
+    name += std::string(compiler::Signatures::PRIMITIVE_VOID) + std::string(compiler::Signatures::MANGLE_SEPARATOR);
+    auto [it, inserted] =
+        storage_.arrayConstructors.try_emplace(key, RuntimeArrayConstructor {&view, dimensions, util::StringView {}});
+    if (inserted) {
+        it->second.name = util::UString(name, types_.Allocator()).View();
+        storage_.constructors.push_back(&it->second);
+    }
+    return it->second;
+}
+
+std::vector<RuntimeArrayConstructor const *> const &RuntimeTypeQuery::ArrayConstructors() const
+{
+    return storage_.constructors;
+}
+
+void RuntimeTypeQuery::Invalidate()
+{
+    auto lock = Lock();
+    storage_.projections.clear();
+}
+
+void RuntimeTypeQuery::PrintSignature(Signature const *signature, std::stringstream &ss)
+{
+    signature->CheckDomain(types_);
+    ss << compiler::Signatures::MANGLE_BEGIN;
+    for (auto *param : signature->Params())
+        ss << Get(param->TsType()).name << compiler::Signatures::MANGLE_SEPARATOR;
+    if (signature->RestVar() != nullptr)
+        ss << Get(signature->RestVar()->TsType()).name << compiler::Signatures::MANGLE_SEPARATOR;
+    // The established mangling uses the value representation, including never's
+    // N spelling. The function metadata carries the explicit return convention.
+    ss << Get(signature->ReturnType()).name << compiler::Signatures::MANGLE_SEPARATOR;
 }
 }  // namespace ark::es2panda::checker

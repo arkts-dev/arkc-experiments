@@ -19,13 +19,6 @@
 
 namespace ark::es2panda::checker {
 
-void NonNullishType::ToString(std::stringstream &ss, bool precise) const
-{
-    ss << "NonNullable<";
-    GetUnderlying()->ToString(ss, precise);
-    ss << ">";
-}
-
 Type *NonNullishType::GetConstraintOrUnderlying() const
 {
     if (underlying_->IsTypeParameter()) {
@@ -41,16 +34,6 @@ Type *NonNullishType::Substitute([[maybe_unused]] TypeRelation *relation, const 
         return this;
     }
     return relation->GetChecker()->GetNonNullishType(substituted);
-}
-
-void NonNullishType::ToAssemblerType(std::stringstream &ss) const
-{
-    GetUnderlying()->ToAssemblerTypeWithRank(ss);
-}
-
-void NonNullishType::ToDebugInfoType(std::stringstream &ss) const
-{
-    GetUnderlying()->ToDebugInfoType(ss);
 }
 
 Type *NonNullishType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

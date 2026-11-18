@@ -25,9 +25,9 @@ class GlobalTypesHolder;
 
 class UnionType final : public Type {
 public:
-    // Structural term only; CreateUnionType prepares assembly metadata before returning it.
-    explicit UnionType(const GlobalTypeContext &types, ArenaAllocator *allocator,
-                       ArenaVector<Type *> &&constituentTypes, Type *normalizedType = nullptr);
+    // Semantic constituents and their source normalization only.
+    explicit UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&constituentTypes,
+                       Type *normalizedType = nullptr);
 
     [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const noexcept
     {
@@ -35,17 +35,9 @@ public:
     }
 
     void Iterate(const TypeTraverser &func) const override;
-    void ToString(std::stringstream &ss, bool precise) const override;
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToDebugInfoType(std::stringstream &ss) const override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
-
-    const util::StringView &GetAssemblerType() const
-    {
-        return assemblerTypeCache_;
-    }
 
     template <class UnaryPredicate>
     [[nodiscard]] bool AllOfConstituentTypes(UnaryPredicate p) const noexcept
@@ -98,8 +90,6 @@ private:
         std::map<std::uint32_t, checker::ObjectType *> &numericTypes) const;
 
     ArenaVector<Type *> const constituentTypes_;
-    ArenaVector<Type *> assemblerConstituentTypes_;
-    util::StringView assemblerTypeCache_;
     Type *const normalizedType_;
 };
 }  // namespace ark::es2panda::checker

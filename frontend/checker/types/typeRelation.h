@@ -28,6 +28,8 @@ class Expression;
 
 namespace ark::es2panda::checker {
 class Signature;
+class GlobalTypeContext;
+struct RuntimeType;
 class Type;
 class Checker;
 class ObjectType;
@@ -57,6 +59,7 @@ public:
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
     bool IsRuntimeSubtypeOf(Type const *sub, Type const *super);
+    bool IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super);
 
     // Retained until the operator-policy cleanup removes comparability.
     bool CanCompareReferences(Type *first, Type *second);
@@ -67,6 +70,8 @@ public:
     }
 
 private:
+    friend class RuntimeTypeQuery;
+    static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
     bool CheckIdentity(Type *first, Type *second);
     bool CheckFunctionIdentity(Signature *first, Signature *second);
     bool CanExpandAlias(TypeAliasType *alias);

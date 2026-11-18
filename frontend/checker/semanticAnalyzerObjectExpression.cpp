@@ -14,6 +14,7 @@
  */
 
 #include "checker/signatureRelations.h"
+#include "checker/typePrinter.h"
 #include "semanticAnalyzer.h"
 #include "semanticAnalyzerHelpers.h"
 #include "checker/checker.h"
@@ -509,7 +510,8 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
             return specificType;
         }
         // Ambiguous
-        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {expr->PreferredType()->ToString()}, expr->Start());
+        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {checker::TypePrinter::ToString(expr->PreferredType())},
+                          expr->Start());
         return checker->GlobalTypeError();
     }
     expr->SetPreferredType(matchingObjectTypes.front());
@@ -651,12 +653,12 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
                 return true;
             }
         }
-        methodType += targetSignature->ToString() + " | ";
+        methodType += checker::TypePrinter::ToString(targetSignature) + " | ";
     }
 
     methodType.resize(methodType.size() - 3U);
-    checker->LogError(diagnostic::PROP_INCOMPAT, {sourceSignature->ToString(), methodType, propertyName},
-                      value->Start());
+    checker->LogError(diagnostic::PROP_INCOMPAT,
+                      {checker::TypePrinter::ToString(sourceSignature), methodType, propertyName}, value->Start());
 
     return false;
 }

@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "checker/typeErasure.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
@@ -27,7 +28,7 @@
 
 namespace ark::es2panda::compiler {
 
-static std::string TypeToString(const std::string &name)
+static std::string TypeResolveExpression(const std::string &name)
 {
     std::string src {"Type.resolve"};
     src += "(\"";
@@ -36,7 +37,7 @@ static std::string TypeToString(const std::string &name)
     return src;
 }
 
-std::string PrimitiveTypeToString(const checker::Type *type, checker::Checker *checker)
+static std::string PrimitiveReflectionExpression(const checker::Type *type, checker::Checker *checker)
 {
     switch (checker->TypeKind(type)) {
         case checker::TypeFlag::BOOLEAN:
@@ -62,7 +63,7 @@ std::string PrimitiveTypeToString(const checker::Type *type, checker::Checker *c
     }
 }
 
-std::string HandleSpecialTypes(checker::Type *type)
+static std::string SpecialReflectionExpression(checker::Type *type)
 {
     if (type->IsUndefinedType()) {
         return std::string(compiler::Signatures::UNDEFINEDTYPE_REF);
@@ -89,50 +90,22 @@ static bool IsTypeFrom(ir::Expression *callee)
            memberExpr->Property()->AsIdentifier()->Name() == compiler::Signatures::FROM;
 }
 
-std::string HandleTypeParameter(ir::Expression *param, checker::Checker *checker)
+static std::string ReflectionExpression(ir::Expression *param, checker::Checker *checker)
 {
     auto *source = param->TsType();
+    auto *primitive = checker->MaybeUnboxType(source);
+    if (primitive->IsPrimitiveType())
+        return PrimitiveReflectionExpression(primitive, checker);
+    checker::RuntimeTypeQuery query(checker->Types());
     if (source->IsObjectType()) {
-        auto *objType = source->AsObjectType();
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_BOOLEAN)) {
-            return std::string(compiler::Signatures::BOOLEANTYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_BYTE)) {
-            return std::string(compiler::Signatures::BYTETYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_CHAR)) {
-            return std::string(compiler::Signatures::CHARTYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_SHORT)) {
-            return std::string(compiler::Signatures::SHORTTYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_INT)) {
-            return std::string(compiler::Signatures::INTTYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_LONG)) {
-            return std::string(compiler::Signatures::LONGTYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_FLOAT)) {
-            return std::string(compiler::Signatures::FLOATTYPE_VAL);
-        }
-        if (objType->HasObjectFlag(checker::ObjectFlags::BUILTIN_DOUBLE)) {
-            return std::string(compiler::Signatures::DOUBLETYPE_VAL);
-        }
-        if (objType->Name() == "Void") {
-            return std::string(compiler::Signatures::VOIDTYPE_VAL);
-        }
-        return TypeToString(std::string(source->AsObjectType()->AssemblerName()));
-    }
-
-    if (source->IsPrimitiveType()) {
-        return PrimitiveTypeToString(source, checker);
+        return TypeResolveExpression(query.Get(source).name.Mutf8());
     }
 
     if (source->IsArrayType()) {
-        return TypeToString(std::string(compiler::Signatures::STD_CORE_ARRAY));
+        return TypeResolveExpression(query.Get(checker->GlobalBuiltinResizableArrayType()).name.Mutf8());
     }
 
-    return HandleSpecialTypes(source);
+    return SpecialReflectionExpression(source);
 }
 
 static ir::Expression *ReplaceTypeFrom(public_lib::Context *ctx, ir::CallExpression *ast)
@@ -159,7 +132,7 @@ static ir::Expression *ReplaceTypeFrom(public_lib::Context *ctx, ir::CallExpress
         return ast;
     }
 
-    std::string src = HandleTypeParameter(param, checker);
+    std::string src = ReflectionExpression(param, checker);
     if (src.empty()) {
         checker->LogError(diagnostic::TYPE_FROM_UNRESOLVABLE_TYPE, {}, ast->Start());
         return ast;

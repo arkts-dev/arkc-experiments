@@ -21,14 +21,10 @@
 namespace ark::es2panda::checker {
 class ArrayType final : public Type {
 public:
-    explicit ArrayType(const GlobalTypeContext &types, Type *elementType, bool isValueArray, Type *assemblyElement)
-        : Type(types, TypeFlag::ARRAY),
-          element_(elementType),
-          assemblyElement_(assemblyElement),
-          isValueArray_(isValueArray)
+    explicit ArrayType(const GlobalTypeContext &types, Type *elementType, bool isValueArray)
+        : Type(types, TypeFlag::ARRAY), element_(elementType), isValueArray_(isValueArray)
     {
         CheckDomain(elementType);
-        CheckDomain(assemblyElement);
     }
 
     Type *ElementType()
@@ -47,13 +43,7 @@ public:
     }
 
     void Iterate(const TypeTraverser &func) const override;
-    void ToString(std::stringstream &ss, bool precise) const override;
 
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToAssemblerTypeWithRank(std::stringstream &ss) const override;
-    void ToDebugInfoType(std::stringstream &ss) const override;
-
-    uint32_t Rank() const override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
@@ -61,15 +51,9 @@ private:
     friend class Checker;
     friend class RuntimeTypeQuery;
 
-    Type *AssemblyElementType() const
-    {
-        return assemblyElement_;
-    }
-
     ArrayType *RebindElement(Type *element, TypeRelation *relation);
 
     Type *const element_;
-    Type *const assemblyElement_;
     // NOTE(vpukhov): temporary state to distinguish broken FixedArrays and normal ValueArrays
     bool isValueArray_;
 };

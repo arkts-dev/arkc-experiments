@@ -1,4 +1,5 @@
 #include <type_traits>
+#include "checker/typeErasure.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
@@ -97,8 +98,8 @@
 namespace ark::es2panda::compiler {
 
 namespace {
-void NarrowSuperThisReturnIfNeeded(CodeGen *etsg, const ir::Expression *argument, const checker::Type *retType,
-                                   const ir::AstNode *node)
+static void NarrowSuperThisReturnIfNeeded(CodeGen *etsg, const ir::Expression *argument, const checker::Type *retType,
+                                          const ir::AstNode *node)
 {
     if (!argument->IsCallExpression()) {
         return;
@@ -174,7 +175,9 @@ void AstCompiler::Compile(const ir::ClassLiteral *expr) const
         etsg->SetAccumulatorType(literalType);
     }
 
-    etsg->EmitLdaType(expr, etsg->GetAccumulatorType()->AsObjectType()->AssemblerName());
+    etsg->EmitLdaType(expr, checker::RuntimeTypeQuery(etsg->GetAccumulatorType()->AsObjectType()->Domain())
+                                .Get(etsg->GetAccumulatorType()->AsObjectType())
+                                .name);
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 
@@ -490,7 +493,7 @@ static void CompileInstanceof(compiler::CodeGen *etsg, const ir::BinaryExpressio
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 
-std::map<lexer::TokenType, std::string_view> &GetBigintSignatures()
+static std::map<lexer::TokenType, std::string_view> &GetBigintSignatures()
 {
     static std::map<lexer::TokenType, std::string_view> bigintSignatures = {
         {lexer::TokenType::PUNCTUATOR_PLUS, compiler::Signatures::BUILTIN_BIGINT_OPERATOR_ADD},
@@ -615,14 +618,14 @@ void AstCompiler::Compile(const ir::BlockExpression *expr) const
     expr->Scope()->SetParent(oldParent);
 }
 
-bool IsCastCallName(util::StringView name)
+static bool IsCastCallName(util::StringView name)
 {
     return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
            name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
            name == Signatures::CHAR_CAST;
 }
 
-bool IsCastCall(checker::Signature *signature)
+static bool IsCastCall(checker::Signature *signature)
 {
     ES2PANDA_ASSERT(signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
     auto *func = signature->Function();
@@ -1349,7 +1352,10 @@ void AstCompiler::Compile(const ir::TryStatement *st) const
     compiler::LabelPair tryLabelPair(etsg->AllocLabel(), etsg->AllocLabel());
 
     for (ir::CatchClause *clause : st->CatchClauses()) {
-        tryCtx.AddNewCathTable(clause->TsType()->AsObjectType()->AssemblerName(), tryLabelPair);
+        tryCtx.AddNewCathTable(checker::RuntimeTypeQuery(clause->TsType()->AsObjectType()->Domain())
+                                   .Get(clause->TsType()->AsObjectType())
+                                   .name,
+                               tryLabelPair);
     }
 
     compiler::Label *statementEnd = etsg->AllocLabel();

@@ -23,10 +23,6 @@ class NeverType final : public Type {
 public:
     NeverType(const GlobalTypeContext &types) : Type(types, TypeFlag::NEVER) {}
 
-    void ToString(std::stringstream &ss, bool precise) const override;
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;
-
     TypeFacts GetTypeFacts() const override;
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;

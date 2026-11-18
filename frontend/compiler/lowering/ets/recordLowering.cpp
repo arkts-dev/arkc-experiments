@@ -14,6 +14,7 @@
  */
 
 #include "ir/expressions/literals/numberLiteral.h"
+#include "checker/typePrinter.h"
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
 #include "ir/opaqueTypeNode.h"
@@ -308,13 +309,6 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
     return block;
 }
 
-static std::string TypeToString(checker::Type *type)
-{
-    std::stringstream ss;
-    type->ToString(ss);
-    return ss.str();
-}
-
 static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker::Type *keyType,
                                              checker::Type *valueType, public_lib::Context *ctx)
 {
@@ -353,7 +347,7 @@ static ir::Expression *CreateBlockExpression(ir::ObjectExpression *expr, checker
     auto &properties = expr->Properties();
 
     const std::string createSrc =
-        "let @@I1 = new " + containerType + "<" + TypeToString(keyType) + "," + "@@T2" + ">()";
+        "let @@I1 = new " + containerType + "<" + checker::TypePrinter::ToString(keyType) + "," + "@@T2" + ">()";
     statements.push_back(ctx->parser->CreateFormattedStatements(createSrc, ident, valueType).front());
 
     // Build statements from properties

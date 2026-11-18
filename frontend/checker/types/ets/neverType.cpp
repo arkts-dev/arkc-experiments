@@ -15,27 +15,12 @@
 
 #include "neverType.h"
 
-#include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
-void NeverType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
-{
-    ss << "never";
-}
-
-void NeverType::ToAssemblerType(std::stringstream &ss) const
-{
-    ss << compiler::Signatures::NEVER_ASSEMBLY_TYPE;
-}
 
 TypeFacts NeverType::GetTypeFacts() const
 {
     return TypeFacts::NONE;
-}
-
-void NeverType::ToDebugInfoType(std::stringstream &ss) const
-{
-    ss << ObjectType::NameToDescriptor(compiler::Signatures::TYPE_DESCRIPTOR_NEVER);
 }
 
 Type *NeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

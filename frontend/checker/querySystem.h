@@ -17,7 +17,6 @@
 #define ES2PANDA_CHECKER_QUERY_SYSTEM_H
 
 #include "checker/typeCreation.h"
-#include "checker/typeErasure.h"
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -37,13 +36,14 @@ class TupleType;
 class ArrayType;
 class UnionType;
 class Signature;
+struct RuntimeArrayConstructor;
 
 using ComputedAbstracts =
     std::unordered_map<ObjectType *, std::pair<std::vector<FunctionType *>, std::unordered_set<ObjectType *>>>;
 using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
 template <typename T>
 using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
-using GlobalArraySignatureMap = std::unordered_map<const ArrayType *, Signature *>;
+using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature *>;
 using FunctionSignatureMap = std::unordered_map<FunctionType *, FunctionType *>;
 using FunctionInterfaceMap = std::unordered_map<FunctionType *, ObjectType *>;
 using TypeMapping = std::unordered_map<Type const *, Type *>;
@@ -71,8 +71,6 @@ private:
     FunctionSignatureMap invokeToArrowSignatures_;
     FunctionInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
-    std::unordered_set<util::StringView> unionAssemblerTypes_;
-    std::unordered_map<UnionType const *, RuntimeType> runtimeUnionTypes_;
     ComputedAbstracts cachedComputedAbstracts_;
     std::unordered_map<Type *, Type *> constantBuiltinTypesCache_;
     TypeMapping apparentTypes_;

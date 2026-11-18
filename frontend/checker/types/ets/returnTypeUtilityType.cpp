@@ -18,12 +18,6 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
-void ReturnTypeUtilityType::ToString(std::stringstream &ss, bool precise) const
-{
-    ss << "ReturnType<";
-    GetUnderlying()->ToString(ss, precise);
-    ss << ">";
-}
 
 ReturnTypeUtilityType *ReturnTypeUtilityType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                                           [[maybe_unused]] TypeRelation *relation,
@@ -42,14 +36,6 @@ Type *ReturnTypeUtilityType::Substitute([[maybe_unused]] TypeRelation *relation,
     }
 
     return checker->HandleReturnTypeUtilityType(substituted);
-}
-
-void ReturnTypeUtilityType::ToAssemblerType(std::stringstream &ss) const
-{
-    // We should only proceed here, if the underlying type is created from a valid type parameter. In that case we don't
-    // know the return type, so emit Object, to be able to handle all types.
-    ES2PANDA_ASSERT(GetUnderlying() != nullptr);
-    ss << compiler::Signatures::BUILTIN_OBJECT;
 }
 
 void ReturnTypeUtilityType::Iterate(const TypeTraverser &func) const

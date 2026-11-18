@@ -26,6 +26,7 @@ class Type;
 class ArrayType;
 class ObjectType;
 class GlobalTypesHolder;
+class RuntimeTypeStorage;
 
 // Compilation-owned semantic storage, shared by checking and lowering.
 // Rechecking resets execution and invalidates semantic caches without replacing storage.
@@ -49,9 +50,8 @@ public:
     void CheckDomain(const GlobalTypeContext &types) const;
     void CheckType(const Type *type) const;
 
-    // Structural construction only. The caller supplies the assembly element;
-    // unboxing and builtin signature checking are separate semantic operations.
-    std::pair<ArrayType *, bool> InternArray(Type *element, bool isValueArray, Type *assemblyElement);
+    // Structural construction only; representation is a runtime query.
+    std::pair<ArrayType *, bool> InternArray(Type *element, bool isValueArray);
     void ClearArrayInterning();
 
     ObjectType *FindObjectInstantiation(ObjectType *source, const std::string &key) const;
@@ -59,11 +59,14 @@ public:
 
 private:
     friend class Checker;
+    friend class RuntimeTypeQuery;
+    friend class RuntimeTypeStorage;
     class TypeInterners;
     ArenaAllocator *const allocator_;
     GlobalTypesHolder *globalTypes_;
     std::unique_ptr<TypeInterners> interners_;
     QuerySystem queries_;
+    std::unique_ptr<RuntimeTypeStorage> runtimeTypes_;
 };
 }  // namespace ark::es2panda::checker
 

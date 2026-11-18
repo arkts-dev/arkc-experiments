@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "util/helpers.h"
 #include "ir/base/overloadDeclaration.h"
 #include "ir/base/property.h"
@@ -392,9 +393,10 @@ inline static varbinder::Variable *InitNewParameterVariable(varbinder::Binder *v
     return var;
 }
 
-ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
-                                             ArenaSet<varbinder::Variable *> const &captured,
-                                             varbinder::ParamScope *paramScope, checker::Substitution *substitution)
+static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
+                                                    ArenaSet<varbinder::Variable *> const &captured,
+                                                    varbinder::ParamScope *paramScope,
+                                                    checker::Substitution *substitution)
 {
     auto allocator = ctx->allocator;
     auto checker = ctx->GetChecker();
@@ -558,9 +560,8 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     return CheckCalleeMethodCtx(ctx, info, func, method);
 }
 
-std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneTypeParameters(public_lib::Context *ctx,
-                                                                                       LambdaInfo const *info,
-                                                                                       varbinder::Scope *enclosingScope)
+static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneTypeParameters(
+    public_lib::Context *ctx, LambdaInfo const *info, varbinder::Scope *enclosingScope)
 {
     auto *oldTypeParams = (info->enclosingFunction != nullptr) ? info->enclosingFunction->TypeParams() : nullptr;
     auto [newTypeParams, subst0] = CloneTypeParamsForClass(ctx, oldTypeParams, info->enclosingFunction, enclosingScope);
@@ -621,7 +622,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     ES2PANDA_ASSERT(funcScope);
     auto *tsType =
         info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
-    funcScope->BindName(tsType->AsObjectType()->AssemblerName());
+    funcScope->BindName(checker::RuntimeTypeQuery(tsType->AsObjectType()->Domain()).Get(tsType->AsObjectType()).name);
     func->SetScope(funcScope);
     ProcessCalleeMethodBody(cmInfo->body, checker, paramScope, &substitution, varMap);
 

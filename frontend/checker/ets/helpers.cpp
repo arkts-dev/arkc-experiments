@@ -14,6 +14,7 @@
  */
 
 #include "checker/signatureRelations.h"
+#include "checker/typePrinter.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
@@ -201,8 +202,8 @@ void Checker::LogUnresolvedReferenceError(ir::Identifier *const ident)
     }
 }
 
-void ThrowErrorWithSpecificCategoryName(Checker *checker, const diagnostic::DiagnosticKind &errMsg,
-                                        std::string identCategoryName, ir::Identifier *ident)
+static void ThrowErrorWithSpecificCategoryName(Checker *checker, const diagnostic::DiagnosticKind &errMsg,
+                                               std::string identCategoryName, ir::Identifier *ident)
 {
     checker->LogError(errMsg, {identCategoryName}, ident->Start());
     ident->SetTsType(checker->GlobalTypeError());
@@ -671,7 +672,7 @@ checker::Type *Checker::FixOptionalVariableType(varbinder::Variable *const bindi
     return bindingVar->TsType();
 }
 
-checker::Type *PreferredObjectTypeFromAnnotation(checker::Type *annotationType)
+static checker::Type *PreferredObjectTypeFromAnnotation(checker::Type *annotationType)
 {
     if (!annotationType->IsUnionType()) {
         return annotationType;
@@ -2406,10 +2407,10 @@ bool Checker::CheckFunctionContainsClashingSignature(const checker::FunctionType
         if (checker::SignatureIsIdenticalTo(Relation(), it, signature) &&
             it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
             std::stringstream ss;
-            it->ToString(ss, nullptr, true);
+            checker::TypePrinter::Print(it, ss, true);
             auto sigStr1 = ss.str();
             ss.str(std::string {});  // Clear buffer
-            signature->ToString(ss, nullptr, true);
+            checker::TypePrinter::Print(signature, ss, true);
             auto sigStr2 = ss.str();
             LogError(
                 diagnostic::FUNCTION_REDECLERATION,
@@ -2552,7 +2553,7 @@ std::string Checker::GetStringFromIdentifierValue(checker::Type *caseType) const
     }
 }
 
-bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, bool checkForConst = false)
+static bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, bool checkForConst = false)
 {
     varbinder::Variable *var = nullptr;
     if (expression->IsIdentifier()) {
@@ -2570,7 +2571,7 @@ bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, bool che
             (var->Declaration()->IsReadonlyDecl() && var->HasFlag(varbinder::VariableFlags::STATIC)));
 }
 
-void CheckEnumCaseUnqualified(Checker *checker, ir::Expression const *const caseTest)
+static void CheckEnumCaseUnqualified(Checker *checker, ir::Expression const *const caseTest)
 {
     if (!caseTest->IsMemberExpression()) {
         checker->LogError(diagnostic::SWITCH_ENUM_NOT_UNQUALIFIED_ENUM_CONST, {}, caseTest->Start());
@@ -2714,7 +2715,7 @@ ObjectType *Checker::GetOriginalBaseType(Type *const object)
 void Checker::CheckValidGenericTypeParameter(Type *const argType, const lexer::SourcePosition &pos)
 {
     std::stringstream ss;
-    argType->ToString(ss);
+    checker::TypePrinter::Print(argType, ss);
     LogError(diagnostic::INVALID_TYPE_PARAM, {ss.str()}, pos);
 }
 
@@ -3122,7 +3123,8 @@ ir::MethodDefinition *Checker::GenerateDefaultGetterSetter(ir::ClassProperty *co
     return method;
 }
 
-ir::ClassProperty *GetSuperClassProp(checker::Checker *checker, ir::ClassProperty *interfaceProp, ObjectType *classType)
+static ir::ClassProperty *GetSuperClassProp(checker::Checker *checker, ir::ClassProperty *interfaceProp,
+                                            ObjectType *classType)
 {
     auto *const classProp =
         classType

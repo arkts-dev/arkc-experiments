@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -141,75 +142,6 @@ FunctionType *MethodToArrow(Checker *checker, FunctionType *type)
     return cached.emplace(type, checker->CreateArrowType(type->CallSignatures()[0])).first->second;
 }
 
-static std::string GetAssemblerTypeString(Type *type)
-{
-    std::stringstream ss;
-    type->ToAssemblerTypeWithRank(ss);
-    return ss.str();
-}
-
-static util::StringView AssemblyName(ArenaAllocator *allocator, ArenaVector<Type *> const &types)
-{
-    ES2PANDA_ASSERT(!types.empty());
-    std::stringstream ss;
-    if (types.size() == 1) {
-        types[0]->ToAssemblerTypeWithRank(ss);
-    } else {
-        ss << "{U";
-        for (size_t idx = 0; idx < types.size(); idx++) {
-            if (idx != 0) {
-                ss << ",";
-            }
-            if (types[idx]->IsNullType()) {
-                ss << compiler::Signatures::NULL_ASSEMBLY_TYPE;
-                continue;
-            }
-            types[idx]->ToAssemblerTypeWithRank(ss);
-        }
-        ss << "}";
-    }
-    return util::UString(ss.str(), allocator).View();
-}
-
-static void CanonicalAssemblyTypes(Checker *checker, ArenaVector<Type *> const &constituents,
-                                   ArenaVector<Type *> &types)
-{
-    ES2PANDA_ASSERT(constituents.size() > 1);
-    bool hasNull = false;
-    for (auto *type : constituents) {
-        ES2PANDA_ASSERT(!type->IsUnionType());
-        if (type->IsUndefinedType()) {
-            continue;
-        }
-        if (type->IsNullType() && !hasNull) {
-            hasNull = true;
-            types.push_back(type);
-            continue;
-        }
-        if (type->IsTypeError()) {
-            types.clear();
-            types.push_back(checker->GlobalTypeError());
-            return;
-        }
-        auto found = std::find_if(types.begin(), types.end(), [&type, checker](Type *t) {
-            return GetRuntimeType(checker, type) == GetRuntimeType(checker, t);
-        });
-        if (found == types.end()) {
-            types.push_back(type);
-        }
-    }
-    if (types.empty()) {
-        types.push_back(checker->GlobalObjectType());
-        return;
-    }
-    if (types.size() == 1) {
-        return;
-    }
-
-    std::sort(types.begin(), types.end(),
-              [](Type *a, Type *b) { return GetAssemblerTypeString(a) < GetAssemblerTypeString(b); });
-}
-
 static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, Type *const t2)
 {
     auto *const checker = relation->GetChecker();
@@ -334,44 +266,12 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
         std::vector<Type *> tobeNormalized(constituentTypes.begin(), constituentTypes.end());
         normalized = CreateUnionType(checker, Span<Type *const>(tobeNormalized), true);
     }
-    auto *type = allocator->New<UnionType>(checker->Types(), allocator, std::move(constituents), normalized);
+    auto *type = allocator->New<UnionType>(checker->Types(), std::move(constituents), normalized);
     ES2PANDA_ASSERT(type->constituentTypes_.size() > 1);
-    // Apparent-type queries retain their existing recursive publication schedule.
-    // Assembly preparation finishes before this operation returns; this is not
-    // yet an immutable, independently published query result.
-    auto &assemblyTypes = type->assemblerConstituentTypes_;
-    if (type->IsNormalizedUnion()) {
-        auto *apparent = checker->GetApparentType(type);
-        if (!apparent->IsUnionType()) {
-            assemblyTypes.push_back(apparent);
-        } else if (apparent != type) {
-            auto const &other = apparent->AsUnionType()->assemblerConstituentTypes_;
-            assemblyTypes.insert(assemblyTypes.begin(), other.begin(), other.end());
-        } else {
-            CanonicalAssemblyTypes(checker, type->ConstituentTypes(), assemblyTypes);
-        }
-        type->assemblerTypeCache_ = AssemblyName(allocator, assemblyTypes);
-    } else if (!normalized->IsUnionType()) {
-        assemblyTypes.push_back(normalized);
-        type->assemblerTypeCache_ = AssemblyName(allocator, assemblyTypes);
-    } else {
-        auto const &other = normalized->AsUnionType()->assemblerConstituentTypes_;
-        assemblyTypes.assign(other.begin(), other.end());
-        type->assemblerTypeCache_ = AssemblyName(allocator, assemblyTypes);
-    }
-    // Freeze the structured view at the same publication point as its emitted name.
-    // Recursive aliases may finish later; they must not change an existing descriptor.
-    checker->Queries().runtimeUnionTypes_.emplace(type, GetRuntimeType(checker, type));
-    if (needSubtypeReduction) {
-        auto ut = type->GetAssemblerType().Mutf8();
-        if (std::count_if(ut.begin(), ut.end(), [](char c) { return c == ','; }) > 0) {
-            checker->UnionAssemblerTypes().insert(type->GetAssemblerType());
-        }
-    }
+    RuntimeTypeQuery(checker->Types()).PublishUnion(type);
     cache.insert({hash, type});
     return type;
 }
-
 
 BigIntType *Checker::CreateBigIntLiteralType(util::StringView value)
 {
@@ -427,13 +327,7 @@ ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 
 ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray)
 {
-    auto [arrayType, inserted] = types_.InternArray(
-        elementType, isValueArray, isValueArray ? MaybeUnboxType(elementType) : elementType);
-    if (inserted) {
-        CreateBuiltinArraySignature(arrayType, arrayType->Rank());
-    }
-
-    return arrayType;
+    return types_.InternArray(elementType, isValueArray).first;
 }
 
 static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> const &elements)
@@ -527,9 +421,7 @@ FunctionType *Checker::CreateArrowType(Signature *signature)
 {
     signature->CheckDomain(Types());
     auto *arrowSignature = signature->ToArrowSignature();
-    auto *builtin = GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter());
-    auto assemblerName = builtin != nullptr ? builtin->AsObjectType()->AssemblerName() : util::StringView("");
-    auto type = Allocator()->New<FunctionType>(Types(), Allocator(), arrowSignature, assemblerName);
+    auto type = Allocator()->New<FunctionType>(Types(), Allocator(), arrowSignature);
     return type;
 }
 
@@ -837,51 +729,23 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags)
     return objectType;
 }
 
-std::tuple<util::StringView, SignatureInfo *> Checker::CreateBuiltinArraySignatureInfo(const ArrayType *arrayType,
-                                                                                       size_t dim)
+Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions)
 {
-    std::stringstream ss;
-    arrayType->ToAssemblerTypeWithRank(ss);
-    ss << compiler::Signatures::METHOD_SEPARATOR << compiler::Signatures::CTOR << compiler::Signatures::MANGLE_BEGIN;
-    arrayType->ToAssemblerTypeWithRank(ss);
-
+    auto const &constructor = RuntimeTypeQuery(Types()).GetArrayConstructor(arrayType, allocatedDimensions);
+    auto &cache = Queries().globalArraySignatures_;
+    if (auto it = cache.find(&constructor); it != cache.end())
+        return it->second;
     auto *info = CreateSignatureInfo();
-    ES2PANDA_ASSERT(info != nullptr);
-    info->minArgCount = dim;
-
-    for (size_t i = 0; i < dim; i++) {
-        util::UString param(std::to_string(i), Allocator());
-        auto *paramVar =
-            varbinder::Scope::CreateVar(Allocator(), param.View(), varbinder::VariableFlags::NONE, nullptr);
-        ES2PANDA_ASSERT(paramVar != nullptr);
-        paramVar->SetTsType(GlobalIntType());
-
-        info->params.push_back(paramVar);
-
-        ss << compiler::Signatures::MANGLE_SEPARATOR << compiler::Signatures::PRIMITIVE_INT;
+    info->minArgCount = allocatedDimensions;
+    for (uint32_t i = 0; i < allocatedDimensions; ++i) {
+        auto name = util::UString(std::to_string(i), Allocator()).View();
+        auto *param = varbinder::Scope::CreateVar(Allocator(), name, varbinder::VariableFlags::NONE, nullptr);
+        param->SetTsType(GlobalIntType());
+        info->params.push_back(param);
     }
-
-    ss << compiler::Signatures::MANGLE_SEPARATOR << compiler::Signatures::PRIMITIVE_VOID
-       << compiler::Signatures::MANGLE_SEPARATOR;
-    auto internalName = util::UString(ss.str(), Allocator()).View();
-
-    return {internalName, info};
-}
-
-Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, size_t dim)
-{
-    auto &globalArraySignatures = Queries().globalArraySignatures_;
-    auto res = globalArraySignatures.find(arrayType);
-    if (res != globalArraySignatures.end()) {
-        return res->second;
-    }
-
-    auto [internalName, info] = CreateBuiltinArraySignatureInfo(arrayType, dim);
     auto *signature = CreateSignature(info, GlobalUndefinedType(), ir::ScriptFunctionFlags::NONE, false);
-    ES2PANDA_ASSERT(signature != nullptr);
-    signature->SetInternalName(internalName);
-    globalArraySignatures.insert({arrayType, signature});
-
+    signature->SetInternalName(constructor.name);
+    cache.emplace(&constructor, signature);
     return signature;
 }
 

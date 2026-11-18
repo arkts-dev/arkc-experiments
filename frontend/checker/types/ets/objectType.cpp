@@ -25,7 +25,6 @@
 
 namespace ark::es2panda::checker {
 
-
 static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &flags);
 
 void ObjectType::IterateProperties(Checker *checker, const PropertyTraverser &cb) const
@@ -715,44 +714,6 @@ std::vector<const varbinder::LocalVariable *> ObjectType::ForeignProperties(Chec
     return foreignProps;
 }
 
-void ObjectType::ToString(std::stringstream &ss, bool precise) const
-{
-    if (IsPartial()) {
-        ss << "Partial" << compiler::Signatures::GENERIC_BEGIN;
-        ss << util::NameMangler::GetOriginalClassNameFromPartial(name_.Mutf8());
-        ss << compiler::Signatures::GENERIC_END;
-        return;
-    }
-
-    if (HasTypeFlag(TypeFlag::READONLY)) {
-        ss << "Readonly" << compiler::Signatures::GENERIC_BEGIN;
-    }
-    if (HasObjectFlag(ObjectFlags::REQUIRED)) {
-        ss << "Required" << compiler::Signatures::GENERIC_BEGIN;
-    }
-
-    ss << (precise ? internalName_ : name_);
-
-    if (!typeArguments_.empty()) {
-        ss << compiler::Signatures::GENERIC_BEGIN;
-        for (auto arg = typeArguments_.cbegin(); arg != typeArguments_.cend(); ++arg) {
-            (*arg)->ToString(ss, precise);
-
-            if (next(arg) != typeArguments_.cend()) {
-                ss << lexer::TokenToString(lexer::TokenType::PUNCTUATOR_COMMA);
-            }
-        }
-        ss << compiler::Signatures::GENERIC_END;
-    }
-
-    if (HasObjectFlag(ObjectFlags::REQUIRED)) {
-        ss << compiler::Signatures::GENERIC_END;
-    }
-    if (HasTypeFlag(TypeFlag::READONLY)) {
-        ss << compiler::Signatures::GENERIC_END;
-    }
-}
-
 bool ObjectType::IsBoxedPrimitive() const
 {
     if (this->IsEnumType()) {
@@ -1074,16 +1035,6 @@ void ObjectType::EnsurePropertiesInstantiated(Checker *checker) const
     ResolveMembers(checker, this);
 }
 
-std::string ObjectType::NameToDescriptor(util::StringView name)
-{
-    auto desc = std::string(compiler::Signatures::CLASS_REF_BEGIN)
-                    .append(name.Utf8())
-                    .append(std::string(compiler::Signatures::MANGLE_SEPARATOR));
-    std::replace(desc.begin(), desc.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
-                 *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
-    return desc;
-}
-
 std::uint32_t ObjectType::GetPrecedence(checker::Checker *checker, ObjectType const *type) noexcept
 {
     ES2PANDA_ASSERT(type != nullptr);
@@ -1156,28 +1107,6 @@ const ArenaVector<ObjectType *> &ObjectType::ReExports() const
 {
     EnsureReExportsInitialized();
     return *reExports_;
-}
-
-util::StringView ObjectType::AssemblerName() const
-{
-    return internalName_;
-}
-
-void ObjectType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const
-{
-    ss << AssemblerName();
-}
-
-void ObjectType::ToDebugInfoType(std::stringstream &ss) const
-{
-    ss << NameToDescriptor(AssemblerName());
-}
-
-void ObjectType::ToDebugInfoSignatureType(std::stringstream &ss) const
-{
-    ss << compiler::Signatures::GENERIC_BEGIN;
-    ss << AssemblerName();
-    ss << compiler::Signatures::GENERIC_END;
 }
 
 ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const

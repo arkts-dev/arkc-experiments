@@ -36,21 +36,6 @@ public:
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
-    void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
-    {
-        ss << "float";
-    }
-
-    void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::PRIMITIVE_FLOAT;
-    }
-
-    void ToDebugInfoType(std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::TYPE_DESCRIPTOR_FLOAT;
-    }
-
 private:
     UType value_ {0.0};
 };

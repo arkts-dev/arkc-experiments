@@ -61,7 +61,6 @@ public:
     }
 
     void Iterate(const TypeTraverser &func) const override;
-    void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override;
 };
 
 }  // namespace ark::es2panda::checker

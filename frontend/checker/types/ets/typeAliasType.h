@@ -70,15 +70,7 @@ public:
         return isRecursive_ && targetType_ == nullptr;
     }
 
-    void ToString(std::stringstream &ss, bool precise) const override;
-
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToAssemblerTypeWithRank(std::stringstream &ss) const override;
-    void ToDebugInfoType(std::stringstream &ss) const override;
-
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-    uint32_t Rank() const override;
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
@@ -86,6 +78,8 @@ public:
     void Iterate(const TypeTraverser &func) const override;
 
 private:
+    friend class TypePrinter;
+    friend class RuntimeTypeQuery;
     friend class TypeRelation;
     friend void CompleteAliasTargets(Checker *checker, TypeAliasType *alias);
 
@@ -106,7 +100,6 @@ private:
     Type *targetType_ = nullptr;
     InstantiationMap instantiationMap_;
     ArenaVector<Type *> typeArguments_;
-    mutable bool recursionCount_ = false;
 };
 }  // namespace ark::es2panda::checker
 

@@ -21,13 +21,6 @@
 
 namespace ark::es2panda::checker {
 
-void ReadonlyType::ToString(std::stringstream &ss, bool precise) const
-{
-    ss << "Readonly<";
-    GetUnderlying()->ToString(ss, precise);
-    ss << ">";
-}
-
 Type *ReadonlyType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
     auto *substituted = GetUnderlying()->Substitute(relation, substitution);
@@ -35,16 +28,6 @@ Type *ReadonlyType::Substitute([[maybe_unused]] TypeRelation *relation, const Su
         return this;
     }
     return relation->GetChecker()->GetReadonlyType(substituted);
-}
-
-void ReadonlyType::ToAssemblerType(std::stringstream &ss) const
-{
-    GetUnderlying()->ToAssemblerTypeWithRank(ss);
-}
-
-void ReadonlyType::ToDebugInfoType(std::stringstream &ss) const
-{
-    GetUnderlying()->ToDebugInfoType(ss);
 }
 
 Type *ReadonlyType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

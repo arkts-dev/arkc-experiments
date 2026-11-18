@@ -14,6 +14,8 @@
  */
 
 #include "util/helpers.h"
+#include "compiler/core/runtimeTypeEncoding.h"
+#include "checker/typeErasure.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/charLiteral.h"
@@ -187,20 +189,16 @@ private:
 
 }  // namespace detail
 
-static pandasm::Type PandasmTypeWithRank(detail::EmitterDependencies *dependencies, Emitter *emitter, checker::Type const *type)
+static pandasm::Type PandasmType(detail::EmitterDependencies *dependencies, Emitter *emitter, checker::Type const *type,
+                                 checker::RuntimeTypeUse use = checker::RuntimeTypeUse::VALUE)
 {
-    if (type->IsTypeParameter()) {
-        return PandasmTypeWithRank(dependencies, emitter, type->AsTypeParameter()->GetConstraintType());
-    }
-    if (type->IsNonNullishType()) {
-        return PandasmTypeWithRank(dependencies, emitter, type->AsNonNullishType()->GetUnderlying());
-    }
-    auto asmType = type->ToAssemblerType();
-    auto res = pandasm::Type(asmType, type->Rank());
-    if (res.IsObject() && !(res.IsArray() || res.IsUnion())) {
-        emitter->AddDependence(dependencies, asmType);
-    }
-    return res;
+    auto const &view = checker::RuntimeTypeQuery(type->Domain()).Get(type, use);
+    auto const &base = view.kind == checker::RuntimeType::Kind::ARRAY ? *view.members[0] : view;
+    auto name = base.name.Mutf8();
+    auto result = EncodeRuntimeType(view);
+    if (result.IsObject() && !(result.IsArray() || result.IsUnion()))
+        emitter->AddDependence(dependencies, name);
+    return result;
 }
 
 static std::string ToAssemblerSignature(ir::ScriptFunction const *func)
@@ -248,7 +246,7 @@ static pandasm::Function GenScriptFunction(detail::EmitterDependencies *dependen
     func.params.reserve(paramScope->Params().size());
 
     for (const auto *var : paramScope->Params()) {
-        func.params.emplace_back(PandasmTypeWithRank(dependencies, emitter, var->TsType()), EXTENSION);
+        func.params.emplace_back(PandasmType(dependencies, emitter, var->TsType()), EXTENSION);
         if (!external && var->Declaration()->Node() != nullptr && var->Declaration()->Node()->IsParameterExpression() &&
             var->Declaration()->Node()->AsParameterExpression()->HasAnnotations()) {
             func.params.back().GetOrCreateMetadata()->SetAnnotations(emitter->GenCustomAnnotations(dependencies,
@@ -258,11 +256,9 @@ static pandasm::Function GenScriptFunction(detail::EmitterDependencies *dependen
 
     if (scriptFunc->IsConstructor() || scriptFunc->IsStaticBlock()) {
         func.returnType = pandasm::Type(Signatures::PRIMITIVE_VOID, 0);
-    } else if (scriptFunc->Signature()->ReturnType()->IsNeverType()) {
-        // Only return-type `never` materializes as primitive `novalue`.
-        func.returnType = pandasm::Type(Signatures::NOVALUE_ASSEMBLY_TYPE, 0);
     } else {
-        func.returnType = PandasmTypeWithRank(dependencies, emitter, scriptFunc->Signature()->ReturnType());
+        func.returnType =
+            PandasmType(dependencies, emitter, scriptFunc->Signature()->ReturnType(), checker::RuntimeTypeUse::RETURN);
     }
 
     func.metadata->SetAccessFlags(ComputeAccessFlags(scriptFunc));
@@ -292,7 +288,6 @@ Emitter::Emitter(const public_lib::Context *context) : context_(context)
 {
     prog_ = new pandasm::Program();
 }
-
 
 Emitter::~Emitter()
 {
@@ -467,12 +462,15 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
 
         if (traverseExternals) {
             const auto *checker = Context()->GetChecker();
-            for (auto [arrType, _] : checker->GlobalArrayTypes()) {
-                GenGlobalArrayRecord(dependencies, arrType);
+            checker::RuntimeTypeQuery query(checker->Types());
+            for (auto *view : query.Records()) {
+                if (view->kind == checker::RuntimeType::Kind::ARRAY)
+                    GenGlobalArrayRecord(dependencies, *view);
+                else
+                    GenSyntheticRuntimeTypeRecord(dependencies, view->name);
             }
-            for (auto unionType : checker->UnionAssemblerTypes()) {
-                GenSyntheticRuntimeTypeRecord(dependencies, unionType);
-            }
+            for (auto *constructor : query.ArrayConstructors())
+                GenGlobalArrayConstructor(dependencies, *constructor);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::ANY_ASSEMBLY_TYPE);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::NEVER_ASSEMBLY_TYPE);
         }
@@ -635,7 +633,7 @@ void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir:
     ES2PANDA_ASSERT(prop->Id() != nullptr);
     auto type = GetPropTypeWorkaround(Context(), prop, classRecord);
     field.name = prop->Id()->Name().Mutf8();
-    field.type = PandasmTypeWithRank(dependencies, this, type);
+    field.type = PandasmType(dependencies, this, type);
     field.metadata->SetAccessFlags(TranslateModifierFlags(prop->Modifiers()));
 
     if (!external && prop->HasAnnotations()) {
@@ -651,34 +649,30 @@ void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir:
     classRecord.fieldList.emplace_back(std::move(field));
 }
 
-void Emitter::GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, const checker::ArrayType *arrayType)
+void Emitter::GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view)
 {
-    // escompat.taskpool.ThreadInfo[]. <ctor> : escompat.taskpool.ThreadInfo[]; i32; void;
-    auto name = static_cast<const checker::Type *>(arrayType)->ToAssemblerTypeWithRank();
-    if (dependencies->IsNotRequired(name)) {
+    auto name = view.name.Mutf8();
+    if (dependencies->IsNotRequired(name) || Program()->recordTable.find(name) != Program()->recordTable.end())
         return;
-    }
-    if (Program()->recordTable.find(name) != Program()->recordTable.end()) {
+    auto record = pandasm::Record(name, Program()->lang);
+    record.metadata->SetAttribute(Signatures::EXTERNAL);
+    Program()->AddToRecordTable(std::move(record));
+    Program()->arrayTypes.emplace(EncodeRuntimeType(view));
+}
+
+void Emitter::GenGlobalArrayConstructor(detail::EmitterDependencies *dependencies,
+                                        checker::RuntimeArrayConstructor const &constructor)
+{
+    auto name = constructor.name.Mutf8();
+    if (dependencies->IsNotRequired(constructor.type->name.Mutf8()) ||
+        Program()->functionInstanceTable.find(name) != Program()->functionInstanceTable.end())
         return;
-    }
-
-    auto arrayRecord = pandasm::Record(name, Program()->lang);
-    arrayRecord.metadata->SetAttribute(Signatures::EXTERNAL);
-    Program()->AddToRecordTable(std::move(arrayRecord));
-    Program()->arrayTypes.emplace(PandasmTypeWithRank(dependencies, this, arrayType));
-
-    std::vector<pandasm::Function::Parameter> params;
-    auto singatureName = name + ".<ctor>:" + name + ";";
-    params.emplace_back(pandasm::Type(name, 0), EXTENSION);
-    for (size_t i = 0; i < arrayType->Rank(); ++i) {
-        singatureName += "i32;";
-        params.emplace_back(pandasm::Type("i32", 0), EXTENSION);
-    }
-    singatureName += "void;";
-
-    auto ctor = pandasm::Function(singatureName, EXTENSION);
-    ctor.params = std::move(params);
-    ctor.returnType = pandasm::Type("void", 0);
+    auto ctor = pandasm::Function(name, EXTENSION);
+    auto const &view = *constructor.type;
+    ctor.params.emplace_back(EncodeRuntimeType(view), EXTENSION);
+    for (uint32_t i = 0; i < constructor.dimensions; ++i)
+        ctor.params.emplace_back(pandasm::Type(std::string(Signatures::PRIMITIVE_INT), 0), EXTENSION);
+    ctor.returnType = pandasm::Type(std::string(Signatures::PRIMITIVE_VOID), 0);
     ctor.metadata->SetAttribute(Signatures::CONSTRUCTOR);
     ctor.metadata->SetAttribute(Signatures::EXTERNAL);
     Program()->AddToFunctionTable(std::move(ctor));
@@ -953,14 +947,11 @@ LiteralArrayVector Emitter::CreateLiteralArray(std::string &baseName, [[maybe_un
 
 void Emitter::CreateLiteralArrayProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Field &field)
 {
-    auto *checker = Context()->GetChecker();
-    uint8_t rank = 1;
-    auto *elemType = checker->GetElementTypeOfArray(prop->TsType());
-    while (elemType->IsArrayType() || elemType->IsResizableArrayType()) {
-        ++rank;
-        elemType = checker->GetElementTypeOfArray(elemType);
-    }
-    field.type = pandasm::Type(AddDependence(dependencies, elemType->ToAssemblerType()), rank);
+    auto const &view =
+        checker::RuntimeTypeQuery(prop->TsType()->Domain()).Get(prop->TsType(), checker::RuntimeTypeUse::ANNOTATION);
+    ES2PANDA_ASSERT(view.kind == checker::RuntimeType::Kind::ARRAY);
+    AddDependence(dependencies, view.members[0]->name.Mutf8());
+    field.type = EncodeRuntimeType(view);
 
     auto value = prop->Value();
     if (value != nullptr) {
@@ -982,7 +973,7 @@ void Emitter::GenCustomAnnotationProp(detail::EmitterDependencies *dependencies,
     auto *type = prop->TsType();
     ES2PANDA_ASSERT(prop->Id() != nullptr);
     field.name = prop->Id()->Name().Mutf8();
-    field.type = PandasmTypeWithRank(dependencies, this, type);
+    field.type = PandasmType(dependencies, this, type);
     field.metadata->SetAccessFlags(TranslateModifierFlags(prop->Modifiers()));
 
     if (external) {

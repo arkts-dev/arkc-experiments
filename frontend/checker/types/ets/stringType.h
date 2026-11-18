@@ -41,20 +41,6 @@ public:
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
-    void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
-    {
-        if (IsConstantType() && !value_.Is(ERROR_LITERAL)) {
-            ss << "\"" << value_ << "\"";
-        } else {
-            ss << lexer::TokenToString(lexer::TokenType::KEYW_STRING);
-        }
-    }
-
-    void ToAssemblerType(std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::BUILTIN_STRING;
-    }
-
     util::StringView GetValue() const
     {
         return value_;

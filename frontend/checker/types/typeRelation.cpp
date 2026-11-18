@@ -242,16 +242,21 @@ TypeRelation::CastResult TypeRelation::GetCastResult(Type *source, Type *target)
 
 bool TypeRelation::IsRuntimeIdenticalTo(Type const *first, Type const *second)
 {
-    return GetRuntimeType(checker_, const_cast<Type *>(first)) == GetRuntimeType(checker_, const_cast<Type *>(second));
+    RuntimeTypeQuery query(checker_->Types());
+    return query.Get(first) == query.Get(second);
 }
 
-bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
+bool TypeRelation::IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super)
 {
-    auto relate = [&](auto &&self, RuntimeType const &target, RuntimeType const &source) -> bool {
+    RuntimeTypeQuery query(types);
+    auto lock = query.Lock();
+    std::vector<std::pair<ObjectType const *, RuntimeType const *>> hierarchyProofs;
+    auto relate = [&](auto &&self, RuntimeType const &source, RuntimeType const &target, uint32_t sourceRank,
+                      uint32_t targetRank) -> bool {
         using Kind = RuntimeType::Kind;
         if (target.kind == Kind::INVALID || source.kind == Kind::INVALID)
             return false;
-        if (target == source)
+        if (sourceRank == targetRank && target == source)
             return true;
         if (target.kind == Kind::PRIMITIVE || source.kind == Kind::PRIMITIVE)
             return false;
@@ -263,33 +268,53 @@ bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
             return false;
         if (source.kind == Kind::NEVER)
             return true;
-        if (target.kind == Kind::ARRAY) {
-            if (source.kind != Kind::ARRAY)
-                return false;
-            auto component = [](RuntimeType type) {
-                return type.rank == 1 ? type.members[0]
-                                      : RuntimeType {type.kind, type.primitive, type.nominal, type.rank - 1,
-                                                     std::move(type.members)};
-            };
-            return self(self, component(target), component(source));
-        }
         if (source.kind == Kind::UNION) {
             return std::all_of(source.members.begin(), source.members.end(),
-                               [&](auto const &member) { return self(self, target, member); });
+                               [&](auto *member) { return self(self, *member, target, member->rank, targetRank); });
         }
         if (target.kind == Kind::UNION) {
             return std::any_of(target.members.begin(), target.members.end(),
-                               [&](auto const &member) { return self(self, member, source); });
+                               [&](auto *member) { return self(self, source, *member, sourceRank, member->rank); });
+        }
+        if (target.kind == Kind::ARRAY) {
+            if (source.kind != Kind::ARRAY)
+                return false;
+            auto const &sourceElement = sourceRank == 1 ? *source.members[0] : source;
+            auto const &targetElement = targetRank == 1 ? *target.members[0] : target;
+            return self(self, sourceElement, targetElement, sourceRank == 1 ? sourceElement.rank : sourceRank - 1,
+                        targetRank == 1 ? targetElement.rank : targetRank - 1);
+        }
+        if (source.kind == Kind::ARRAY) {
+            return target.kind == Kind::NOMINAL && target == query.Get(types.GlobalTypes()->GlobalObjectType());
         }
         if (source.kind != Kind::NOMINAL)
             return false;
         auto *object = source.nominal;
-        auto extends = [&](ObjectType const *base) { return self(self, target, GetRuntimeType(checker_, base)); };
-        return (object->SuperType() != nullptr && extends(object->SuperType())) ||
-               std::any_of(object->Interfaces().begin(), object->Interfaces().end(), extends);
+        auto proof = std::make_pair(object, &target);
+        if (std::find(hierarchyProofs.begin(), hierarchyProofs.end(), proof) != hierarchyProofs.end())
+            return false;
+        hierarchyProofs.push_back(proof);
+        auto extends = [&](ObjectType const *base) {
+            auto const &view = query.Get(base);
+            return self(self, view, target, view.rank, targetRank);
+        };
+        auto result = (object->SuperType() != nullptr && extends(object->SuperType())) ||
+                      std::any_of(object->Interfaces().begin(), object->Interfaces().end(), extends);
+        hierarchyProofs.pop_back();
+        return result;
     };
-    return relate(relate, GetRuntimeType(checker_, const_cast<Type *>(super)),
-                  GetRuntimeType(checker_, const_cast<Type *>(sub)));
+    return relate(relate, sub, super, sub.rank, super.rank);
+}
+
+bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
+{
+    RuntimeTypeQuery query(checker_->Types());
+    return IsRuntimeSubtypeOf(checker_->Types(), query.Get(sub), query.Get(super));
+}
+
+bool TypeRelation::IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super)
+{
+    return IsRuntimeSubtypeOf(checker_->Types(), sub, super);
 }
 
 bool TypeRelation::CanCompareReferences(Type *first, Type *second)
@@ -307,8 +332,8 @@ bool TypeRelation::CanCompareReferences(Type *first, Type *second)
     if (IsSubtypeOf(second, first) || IsSubtypeOf(first, second) || IsRuntimeSubtypeOf(second, first) ||
         IsRuntimeSubtypeOf(first, second))
         return true;
-    auto firstRuntime = GetRuntimeType(checker_, first);
-    auto secondRuntime = GetRuntimeType(checker_, second);
+    auto const &firstRuntime = RuntimeTypeQuery(checker_->Types()).Get(first);
+    auto const &secondRuntime = RuntimeTypeQuery(checker_->Types()).Get(second);
     auto openInterface = [](RuntimeType const &interface, RuntimeType const &other) {
         return interface.kind == RuntimeType::Kind::NOMINAL && interface.nominal->IsInterface() &&
                (other.kind != RuntimeType::Kind::NOMINAL ||

@@ -35,21 +35,6 @@ public:
         return value_;
     }
 
-    void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
-    {
-        ss << "boolean";
-    }
-
-    void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::PRIMITIVE_BOOLEAN;
-    }
-
-    void ToDebugInfoType(std::stringstream &ss) const override
-    {
-        ss << compiler::Signatures::TYPE_DESCRIPTOR_BOOLEAN;
-    }
-
 private:
     UType value_ {false};
 };

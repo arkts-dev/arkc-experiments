@@ -18,12 +18,6 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
-void AwaitedType::ToString(std::stringstream &ss, bool precise) const
-{
-    ss << "Awaited<";
-    GetUnderlying()->ToString(ss, precise);
-    ss << ">";
-}
 
 AwaitedType *AwaitedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
                                       [[maybe_unused]] TypeRelation *relation,
@@ -42,16 +36,6 @@ Type *AwaitedType::Substitute([[maybe_unused]] TypeRelation *relation, const Sub
     }
 
     return checker->HandleAwaitedUtilityType(substituted);
-}
-
-void AwaitedType::ToAssemblerType(std::stringstream &ss) const
-{
-    GetUnderlying()->ToAssemblerTypeWithRank(ss);
-}
-
-void AwaitedType::ToDebugInfoType(std::stringstream &ss) const
-{
-    GetUnderlying()->ToDebugInfoType(ss);
 }
 
 void AwaitedType::Iterate(const TypeTraverser &func) const

@@ -1,4 +1,5 @@
 #include "checker/semanticAnalyzer.h"
+#include "checker/typeErasure.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -212,6 +213,7 @@ void Checker::ResetForRecheck()
     ES2PANDA_ASSERT(root_.constraintCheckScopesCount_ == 0);
     root_.ResetExecution(this);
     types_.ClearArrayInterning();
+    RuntimeTypeQuery(types_).Invalidate();
     stringLiteralTypes_.clear();
     // Backend registrations still describe unchanged lowered declarations.
     // Semantic answers are recomputed against the edited bindings.

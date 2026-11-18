@@ -15,7 +15,6 @@
 
 #include "tupleType.h"
 
-
 namespace ark::es2panda::checker {
 
 TupleType::TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper)
@@ -25,49 +24,6 @@ TupleType::TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeL
     for (auto *type : typeList_) {
         CheckDomain(type);
     }
-}
-
-void TupleType::ToString(std::stringstream &ss, bool precise) const
-{
-    if (HasTypeFlag(TypeFlag::READONLY)) {
-        ss << "readonly ";
-    }
-
-    ss << "[";
-
-    for (auto it = typeList_.begin(); it != typeList_.end(); it++) {
-        (*it)->ToString(ss, precise);
-
-        if (std::next(it) != typeList_.end()) {
-            ss << ", ";
-        }
-    }
-
-    ss << "]";
-}
-
-void TupleType::ToAssemblerType(std::stringstream &ss) const
-{
-    wrapperType_->ToAssemblerType(ss);
-}
-
-void TupleType::ToDebugInfoType(std::stringstream &ss) const
-{
-    if (HasTypeFlag(TypeFlag::READONLY)) {
-        ss << "readonly ";
-    }
-
-    ss << "[";
-
-    for (auto it = typeList_.begin(); it != typeList_.end(); it++) {
-        (*it)->ToDebugInfoType(ss);
-
-        if (std::next(it) != typeList_.end()) {
-            ss << ", ";
-        }
-    }
-
-    ss << "]";
 }
 
 Type *TupleType::GetTypeAtIndex(const TupleSizeType index) const

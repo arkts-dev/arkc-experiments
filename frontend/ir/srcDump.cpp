@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsEnumDeclaration.h"
+#include "checker/typePrinter.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -246,7 +247,7 @@ void Declgen::CollectImport(const ir::ImportDeclaration *import)
 static auto AstFromType(Declgen *dg, const checker::Type *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
-    auto typeStr = type->ToString();
+    auto typeStr = checker::TypePrinter::ToString(type);
     auto *parser = dg->GetCtx()->parser;
     return parser->CreateFormattedTypeAnnotation(typeStr);
 }

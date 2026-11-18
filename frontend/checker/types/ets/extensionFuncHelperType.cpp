@@ -27,12 +27,4 @@ namespace ark::es2panda::checker {
     in order to figure out a representation for case 3, we need the etsExtensionFuncHelperType
 */
 
-void ExtensionFuncHelperType::ToString(std::stringstream &ss, bool precise) const
-{
-    classMethodType_->ToString(ss, precise);
-    ss << " | ";
-    extensionFunctionType_->ToString(ss, precise);
-}
-
-
 }  // namespace ark::es2panda::checker

@@ -14,6 +14,7 @@
  */
 
 #include "ir/statements/forUpdateStatement.h"
+#include "checker/typePrinter.h"
 #include "ir/astNode.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
@@ -129,9 +130,9 @@ ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpress
     --maxTupleTypes;
     code += "new TupleN<";
     for (std::size_t i = 0U; i < maxTupleTypes; ++i) {
-        code += typeList[i]->ToString() + ", ";
+        code += checker::TypePrinter::ToString(typeList[i]) + ", ";
     }
-    code += typeList[maxTupleTypes]->ToString() + ">(";
+    code += checker::TypePrinter::ToString(typeList[maxTupleTypes]) + ">(";
     std::size_t j = 7U;
     for (std::size_t i = 0U; i < maxTupleTypes; ++i, j += 2U) {
         code += "@@I" + std::to_string(j) + '[' + std::to_string(i) + "] as @@T" + std::to_string(j + 1U) + ", ";

@@ -14,6 +14,8 @@
  */
 
 #include "util/helpers.h"
+#include "checker/typeErasure.h"
+#include "checker/typePrinter.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
@@ -191,8 +193,9 @@ void CodeGen::CompileAndCheck(const ir::Expression *expr)
         return;
     }
 
-    ASSERT_PRINT(false, std::string("Type mismatch after Expression::Compile: ") + accType->ToString() +
-                            " instead of " + exprType->ToString());
+    ASSERT_PRINT(false, std::string("Type mismatch after Expression::Compile: ") +
+                            checker::TypePrinter::ToString(accType) + " instead of " +
+                            checker::TypePrinter::ToString(exprType));
 }
 
 const checker::Checker *CodeGen::Checker() const noexcept
@@ -702,7 +705,7 @@ void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const
 
     LoadAccumulator(node, srcReg);
     if (target->IsArrayType() || target->IsObjectType()) {
-        if (ToAssemblerType(target) != Signatures::ANY_ASSEMBLY_TYPE) {
+        if (checker::RuntimeTypeQuery(target->Domain()).Get(target).kind != checker::RuntimeType::Kind::ANY) {
             EmitIsInstance(node, ToAssemblerType(target));
         } else {
             LoadAccumulatorBoolean(node, true);
@@ -728,7 +731,7 @@ void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const
             BranchIfUndefined(node, ifTrue);
         }
         ES2PANDA_ASSERT(!target->IsTypeAliasType());
-        if (ToAssemblerType(target) == Signatures::ANY_ASSEMBLY_TYPE) {
+        if (checker::RuntimeTypeQuery(target->Domain()).Get(target).kind == checker::RuntimeType::Kind::ANY) {
             if (!target->PossiblyUndefined()) {
                 BranchIfUndefined(node, ifFalse);
             }
@@ -2011,7 +2014,10 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
     }
     // NOTE(vpukhov): emit faster code
     bool isFinal = obj->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL);
-    auto methodSig = MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(), obj->AssemblerName().Mutf8()) + ".equals:Y;u1;");
+    auto methodSig =
+        MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(),
+                                                      checker::RuntimeTypeQuery(obj->Domain()).Get(obj).name.Mutf8()) +
+                           ".equals:Y;u1;");
     return std::make_tuple(checker->GetNonConstantType(obj), methodSig, isFinal);
 }
 
@@ -2308,7 +2314,8 @@ void CodeGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
 
     ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
     if (GetAccumulatorType()->IsReferenceType() && !GetAccumulatorType()->IsStringType()) {
-        ES2PANDA_ASSERT(GetAccumulatorType()->ToAssemblerTypeWithRank() != Signatures::ANY_ASSEMBLY_TYPE);
+        ES2PANDA_ASSERT(checker::RuntimeTypeQuery(GetAccumulatorType()->Domain()).Get(GetAccumulatorType()).kind !=
+                        checker::RuntimeType::Kind::ANY);
         if (GetAccumulatorType()->PossiblyUndefined()) {
             Label *ifUndefined = AllocLabel();
             Label *end = AllocLabel();
@@ -2738,9 +2745,8 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
 {
     ES2PANDA_ASSERT(type != nullptr && type->IsReferenceType());
 
-    std::stringstream ss;
-    type->ToAssemblerTypeWithRank(ss);
-    auto const str = ss.str();
+    auto const &view = checker::RuntimeTypeQuery(type->Domain()).Get(type);
+    auto const str = view.name.Mutf8();
     return MakeView(this, Emitter()->AddDependence(Dependencies(), str));
 }
 
@@ -2838,7 +2844,8 @@ static bool AreSignaturesEqual(const ir::MemberExpression::ComponentTypeMemberAc
     const auto first = std::get<checker::Signature *>(signatures[0].second);
     for (size_t i = 1; i < signatures.size(); ++i) {
         const auto current = std::get<checker::Signature *>(signatures[i].second);
-        if (first->Owner()->AssemblerName() != current->Owner()->AssemblerName() ||
+        if (checker::RuntimeTypeQuery(first->Owner()->Domain()).Get(first->Owner()).name !=
+                checker::RuntimeTypeQuery(current->Owner()->Domain()).Get(current->Owner()).name ||
             first->InternalName() != current->InternalName()) {
             return false;
         }

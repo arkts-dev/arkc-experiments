@@ -15,24 +15,87 @@
 
 #ifndef ES2PANDA_CHECKER_TYPE_ERASURE_H
 #define ES2PANDA_CHECKER_TYPE_ERASURE_H
-#include <cstdint>
+
+#include <memory>
+#include <mutex>
+#include <sstream>
 #include <vector>
 #include "checker/types/typeFlag.h"
+#include "util/ustring.h"
+
 namespace ark::es2panda::checker {
-class Checker;
+class GlobalTypeContext;
 class Type;
 class ObjectType;
-// A temporary projection of the emitted type. It borrows nominal identities;
-// it does not change source arguments, bounds or qualifiers.
-struct RuntimeType {
+class UnionType;
+class Signature;
+
+// Immutable, compilation-owned representation. Arrays carry one base view and
+// their actual emitted dimensions; unions contain canonical representation views.
+// These are not source types and must never establish source generic variance.
+struct RuntimeType final {
     enum class Kind { INVALID, PRIMITIVE, NOMINAL, ARRAY, UNION, ANY, NEVER, NULL_TYPE };
     Kind kind;
     TypeFlag primitive {TypeFlag::NONE};
     ObjectType const *nominal {nullptr};
     uint32_t rank {0};
-    std::vector<RuntimeType> members {};
+    std::vector<RuntimeType const *> members {};
+    util::StringView name {};
     bool operator==(RuntimeType const &other) const;
 };
-RuntimeType GetRuntimeType(Checker *checker, Type const *type);
-}
+
+struct RuntimeArrayConstructor final {
+    RuntimeType const *type;
+    uint32_t dimensions;
+    util::StringView name;
+};
+
+// RETURN describes a lowered header. DECLARATION_* project an original source
+// header before primitive lowering, without unboxing erased type-parameter bounds.
+enum class RuntimeTypeUse { VALUE, RETURN, DECLARATION_PARAMETER, DECLARATION_RETURN, ANNOTATION };
+
+class RuntimeTypeStorage final {
+public:
+    explicit RuntimeTypeStorage(GlobalTypeContext const &types);
+    ~RuntimeTypeStorage();
+    NO_COPY_SEMANTIC(RuntimeTypeStorage);
+    NO_MOVE_SEMANTIC(RuntimeTypeStorage);
+
+private:
+    friend class RuntimeTypeQuery;
+    class Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+// Borrows shared storage, never a producing checker or an active inference scope.
+// All returned references and strings remain valid until compilation destruction.
+class RuntimeTypeQuery final {
+public:
+    explicit RuntimeTypeQuery(GlobalTypeContext const &types);
+    RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
+    void PrintSignature(Signature const *signature, std::stringstream &ss);
+    void PublishUnion(UnionType const *type);
+    RuntimeArrayConstructor const &GetArrayConstructor(Type const *type, uint32_t dimensions);
+    // Enumeration requires the code-generation join barrier; Get may publish
+    // entries concurrently before that barrier. Values themselves are immutable.
+    std::vector<RuntimeType const *> const &Records() const;
+    std::vector<RuntimeArrayConstructor const *> const &ArrayConstructors() const;
+    void Invalidate();
+
+private:
+    friend class TypeRelation;
+    std::unique_lock<std::recursive_mutex> Lock() const;
+    Type const *UnboxedType(Type const *type) const;
+    RuntimeType const &Read(Type const *type);
+    RuntimeType const &ReadUnion(UnionType const *type);
+    RuntimeType const &Intern(RuntimeType value, std::string const &name);
+    RuntimeType const &Atom(RuntimeType::Kind kind);
+    RuntimeType const &Array(RuntimeType const &element, uint32_t rank);
+    GlobalTypeContext const &types_;
+    RuntimeTypeStorage::Impl &storage_;
+    std::vector<Type const *> active_ {};
+    bool provisional_ {false};
+};
+
+}  // namespace ark::es2panda::checker
 #endif

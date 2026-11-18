@@ -1,4 +1,5 @@
 #include "ir/intrinsicInfo.h"
+#include "checker/typeErasure.h"
 /**
  * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -136,9 +137,8 @@ public:
             return;
         }
 
-        auto str = intrin->Arguments()[0]->TsType()->ToAssemblerTypeWithRank();
-        auto alloc = etsg->Allocator();
-        etsg->EmitLdaType(intrin, util::StringView(std::string_view(*alloc->New<SArenaString>(str, alloc->Adapter()))));
+        auto *type = intrin->Arguments()[0]->TsType();
+        etsg->EmitLdaType(intrin, checker::RuntimeTypeQuery(type->Domain()).Get(type).name);
     }
 };
 

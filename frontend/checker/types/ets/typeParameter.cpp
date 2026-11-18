@@ -19,14 +19,6 @@
 
 namespace ark::es2panda::checker {
 
-void TypeParameter::ToString(std::stringstream &ss, bool precise) const
-{
-    if (precise) {
-        ss << static_cast<const void *>(this) << ".";
-    }
-    ss << declNode_->Name()->Name();
-}
-
 Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
@@ -55,16 +47,6 @@ Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const S
         return repl->second;
     }
     return this;
-}
-
-void TypeParameter::ToAssemblerType(std::stringstream &ss) const
-{
-    GetConstraintType()->ToAssemblerTypeWithRank(ss);
-}
-
-void TypeParameter::ToDebugInfoType(std::stringstream &ss) const
-{
-    GetConstraintType()->ToDebugInfoType(ss);
 }
 
 util::StringView const &TypeParameter::Name() const noexcept

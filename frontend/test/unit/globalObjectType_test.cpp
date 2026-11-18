@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 #include "checker/typeCreation.h"
+#include "compiler/core/runtimeTypeEncoding.h"
+#include "checker/typeErasure.h"
+#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/ets/typeRelationContext.h"
@@ -379,7 +382,8 @@ TEST_F(GlobalObjectTypeTest, RuntimeUtilityTypeKeepsItsOwnDeclaration)
     auto *partial = FindTypeAlias(checker, "Projection");
     ASSERT_NE(source, nullptr);
     ASSERT_NE(partial, nullptr);
-    EXPECT_NE(source->ToAssemblerTypeWithRank(), partial->ToAssemblerTypeWithRank());
+    EXPECT_NE(checker::RuntimeTypeQuery(source->Domain()).Get(source).name.Mutf8(),
+              checker::RuntimeTypeQuery(partial->Domain()).Get(partial).name.Mutf8());
     EXPECT_FALSE(checker->Relation()->IsRuntimeIdenticalTo(source, partial));
     EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(partial, source));
     EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(source, partial));
@@ -449,13 +453,14 @@ TEST_F(GlobalObjectTypeTest, ErasedUnionAndRecursiveAliasPreserveArrayRank)
     checker::Type *members[] {base, derived};
     auto *unionType = checker::CreateUnionType(checker, Span<checker::Type *const>(members), false);
     ASSERT_TRUE(unionType->IsUnionType());
-    EXPECT_EQ(unionType->ToAssemblerTypeWithRank(), static_cast<checker::Type *>(base)->ToAssemblerTypeWithRank());
+    EXPECT_EQ(checker::RuntimeTypeQuery(unionType->Domain()).Get(unionType).name.Mutf8(),
+              checker::RuntimeTypeQuery(base->Domain()).Get(base).name.Mutf8());
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(unionType, base));
     auto *alias = checker->CreateTypeAliasType("RecursiveArray", nullptr, true);
     alias->SetTargetType(checker->CreateArrayType(alias, false));
     auto *erased = checker->CreateArrayType(checker->GlobalAnyType(), false);
-    EXPECT_EQ(static_cast<checker::Type *>(alias)->ToAssemblerTypeWithRank(),
-              static_cast<checker::Type *>(erased)->ToAssemblerTypeWithRank());
+    EXPECT_EQ(checker::RuntimeTypeQuery(alias->Domain()).Get(alias).name.Mutf8(),
+              checker::RuntimeTypeQuery(erased->Domain()).Get(erased).name.Mutf8());
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(alias, erased));
     EXPECT_TRUE(relation->IsRuntimeSubtypeOf(alias, erased));
     EXPECT_FALSE(checker->IsAnyError());
@@ -476,7 +481,8 @@ TEST_F(GlobalObjectTypeTest, IdentitySubtypeAndAssignmentImplications)
         checker->GetReadonlyType(FindClassType(checker->Binder(), "Derived"))};
     for (auto *source : types) {
         for (auto *target : types) {
-            SCOPED_TRACE(::testing::Message() << source->ToString() << " -> " << target->ToString());
+            SCOPED_TRACE(::testing::Message()
+                         << checker::TypePrinter::ToString(source) << " -> " << checker::TypePrinter::ToString(target));
             if (relation->IsIdenticalTo(source, target)) {
                 EXPECT_TRUE(relation->IsSubtypeOf(source, target));
                 EXPECT_TRUE(relation->IsSubtypeOf(target, source));
@@ -565,7 +571,7 @@ TEST_F(GlobalObjectTypeTest, RecursiveAliasRetainsAUnionValueAlternative)
     ASSERT_TRUE(array->IsArrayType());
     auto *element = checker->GetElementTypeOfArray(array);
     ASSERT_NE(element, nullptr);
-    SCOPED_TRACE(element->ToString());
+    SCOPED_TRACE(checker::TypePrinter::ToString(element));
     EXPECT_TRUE(checker->Relation()->IsAssignableTo(checker->GlobalDoubleBuiltinType(), element));
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -578,10 +584,10 @@ TEST_F(GlobalObjectTypeTest, PublishedUnionErasureDoesNotFollowLaterAliasComplet
     auto *pending = checker->CreateTypeAliasType("Pending", nullptr, true);
     auto *type = checker::CreateUnionType(checker, {object, pending});
     ASSERT_TRUE(type->IsUnionType());
-    auto emitted = type->ToAssemblerTypeWithRank();
+    auto emitted = checker::RuntimeTypeQuery(type->Domain()).Get(type).name.Mutf8();
     EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(type, object));
     pending->SetTargetType(checker->GlobalBuiltinStringType());
-    EXPECT_EQ(type->ToAssemblerTypeWithRank(), emitted);
+    EXPECT_EQ(checker::RuntimeTypeQuery(type->Domain()).Get(type).name.Mutf8(), emitted);
     EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(type, object));
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -686,7 +692,6 @@ TEST_F(GlobalObjectTypeTest, ReturnInferenceReturnsUnionType)
             ASSERT_NE(node, nullptr);
             auto *statement = node->AsReturnStatement();
             auto *function = const_cast<ir::ScriptFunction *>(util::Helpers::GetContainingFunction(statement));
-
 
             EXPECT_TRUE(checker::ProcessReturnStatements(checker, function, statement, statement->Argument())->IsUnionType());
             EXPECT_FALSE(checker->IsAnyError());
@@ -1031,9 +1036,9 @@ TEST_F(GlobalObjectTypeTest, ProgramDependenciesSurviveSchedulerReset)
 TEST_F(GlobalObjectTypeTest, ArrayAssemblyWithoutActivePhase)
 {
     auto *element = Checker()->GlobalIntType();
-    checker::ArrayType array(Checker()->Types(), element, true, element);
+    checker::ArrayType array(Checker()->Types(), element, true);
     std::stringstream assembly;
-    array.ToAssemblerTypeWithRank(assembly);
+    assembly << checker::RuntimeTypeQuery(array.Domain()).Get(&array).name;
     EXPECT_EQ(assembly.str(), "i32[]");
 }
 
@@ -1045,16 +1050,16 @@ TEST_F(GlobalObjectTypeTest, TypeStorageOutlivesCheckingOperation)
         util::DiagnosticEngine diagnostics;
         checker::Checker operation(types, diagnostics);
         auto *element = operation.GlobalIntType();
-        auto [created, inserted] = types.InternArray(element, true, element);
+        auto [created, inserted] = types.InternArray(element, true);
         ASSERT_TRUE(inserted);
         array = created;
     }
     auto *element = types.GlobalTypes()->GlobalIntType();
-    auto [reused, inserted] = types.InternArray(element, true, element);
+    auto [reused, inserted] = types.InternArray(element, true);
     EXPECT_FALSE(inserted);
     EXPECT_EQ(reused, array);
     std::stringstream assembly;
-    array->ToAssemblerTypeWithRank(assembly);
+    assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
     EXPECT_EQ(assembly.str(), "i32[]");
 }
 
@@ -1070,10 +1075,13 @@ TEST_F(GlobalObjectTypeTest, PreparedTypesNeedOnlySemanticValues)
     EXPECT_FALSE(signature->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
     EXPECT_TRUE(source->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
 
-    checker::FunctionType function(types, allocator, signature, util::StringView("prepared.Function"));
+    checker::ObjectType functionClass(types, allocator, "Function0", "prepared.Function", nullptr,
+                                      checker::ObjectFlags::NO_OPTS);
+    types.GlobalTypes()->SetIfAbsent(checker::GlobalTypeId::FUNCTION0_CLASS, &functionClass);
+    checker::FunctionType function(types, allocator, signature);
     EXPECT_EQ(function.ArrowSignature(), signature);
     std::stringstream functionAssembly;
-    function.ToAssemblerType(functionAssembly);
+    functionAssembly << checker::RuntimeTypeQuery(types).Get(&function).name;
     EXPECT_EQ(functionAssembly.str(), "prepared.Function");
 
     checker::ObjectType wrapper(types, allocator, util::StringView("Tuple"), util::StringView("prepared.Tuple"),
@@ -1084,7 +1092,7 @@ TEST_F(GlobalObjectTypeTest, PreparedTypesNeedOnlySemanticValues)
     EXPECT_EQ(tuple.GetTypeAtIndex(0), element);
     EXPECT_EQ(tuple.GetWrapperType(), &wrapper);
     std::stringstream tupleAssembly;
-    tuple.ToAssemblerType(tupleAssembly);
+    tupleAssembly << checker::RuntimeTypeQuery(types).Get(&tuple).name;
     EXPECT_EQ(tupleAssembly.str(), "prepared.Tuple");
 
     checker::TypeAliasType alias(types, allocator, util::StringView("Alias"), nullptr);
@@ -1097,14 +1105,14 @@ TEST_F(GlobalObjectTypeTest, TypeViewsKeepIndependentInterners)
     checker::GlobalTypeContext first(Allocator());
     checker::GlobalTypeContext second(Allocator());
     auto *element = first.GlobalTypes()->GlobalIntType();
-    auto [firstArray, firstInserted] = first.InternArray(element, true, element);
+    auto [firstArray, firstInserted] = first.InternArray(element, true);
     auto *secondElement = second.GlobalTypes()->GlobalIntType();
-    auto [secondArray, secondInserted] = second.InternArray(secondElement, true, secondElement);
+    auto [secondArray, secondInserted] = second.InternArray(secondElement, true);
     EXPECT_TRUE(firstInserted);
     EXPECT_TRUE(secondInserted);
     EXPECT_NE(firstArray, secondArray);
     first.ClearArrayInterning();
-    auto [stillSecond, inserted] = second.InternArray(secondElement, true, secondElement);
+    auto [stillSecond, inserted] = second.InternArray(secondElement, true);
     EXPECT_FALSE(inserted);
     EXPECT_EQ(stillSecond, secondArray);
 }
@@ -1178,7 +1186,8 @@ TEST_F(GlobalObjectTypeTest, ExplicitDeclarationQueryNeedsNoRetainedRelation)
 {
     InitializeChecker("_.ets", "class A { value: int = 1; }\n");
     auto *source = FindClassType(Checker()->Binder(), "A")->AsObjectType();
-    checker::ObjectType representation(Checker()->Types(), Allocator(), source->Name(), source->AssemblerName(),
+    checker::ObjectType representation(Checker()->Types(), Allocator(), source->Name(),
+                                       checker::RuntimeTypeQuery(source->Domain()).Get(source).name,
                                        source->GetDeclNode(), source->GetObjectFlags());
     ASSERT_FALSE(representation.IsPropertiesInstantiated());
     checker::ResolveMembers(Checker(), &representation);
@@ -1194,9 +1203,9 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
     auto *source = FindClassType(Checker()->Binder(), "A")->AsObjectType();
     auto &types = Checker()->Types();
     util::DiagnosticEngine diagnostics;
-    auto *representation =
-        Allocator()->New<checker::ObjectType>(Checker()->Types(), Allocator(), source->Name(), source->AssemblerName(),
-                                              source->GetDeclNode(), source->GetObjectFlags());
+    auto *representation = Allocator()->New<checker::ObjectType>(
+        Checker()->Types(), Allocator(), source->Name(), checker::RuntimeTypeQuery(source->Domain()).Get(source).name,
+        source->GetDeclNode(), source->GetObjectFlags());
     checker::Checker consumer(types, diagnostics);
     consumer.Initialize(Checker()->Binder());
     ASSERT_FALSE(representation->IsPropertiesInstantiated());
@@ -1250,7 +1259,6 @@ TEST_F(GlobalObjectTypeTest, SignatureCoverageReturnsItsOwnAnswer) {
                           ->AsFunctionType()
                           ->CallSignatures()[0];
         auto *relation = checker->Relation();
-
 
         EXPECT_FALSE(checker::SignatureIsCoveredBy(relation, number, color));
         EXPECT_TRUE(checker::SignatureIsCoveredBy(relation, color, number));
@@ -1713,7 +1721,7 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
 {
     auto *checker = Checker();
     auto *element = checker->GlobalIntType();
-    auto *array = checker->Types().InternArray(element, true, element).first;
+    auto *array = checker->Types().InternArray(element, true).first;
     auto *signature = checker->CreateBuiltinArraySignature(array, 1U);
     auto *object = Allocator()->New<checker::ObjectType>(checker->Types(), Allocator(), "A", "A", nullptr,
                                                          checker::ObjectFlags::CLASS);
@@ -1729,7 +1737,7 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     EXPECT_TRUE(checker->TypeStack().empty());
     EXPECT_FALSE(checker->Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
     std::stringstream assembly;
-    array->ToAssemblerTypeWithRank(assembly);
+    assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
     EXPECT_EQ(assembly.str(), "i32[]");
 }
 
@@ -1874,16 +1882,17 @@ TEST_F(GlobalObjectTypeTest, TypeDomainsRejectForeignValuesEvenWithSharedArena)
     auto *local = Checker()->GlobalIntType();
     auto *other = foreign.GlobalTypes()->GlobalIntType();
     EXPECT_NE(&local->Domain(), &other->Domain());
-    EXPECT_DEATH(Checker()->Types().InternArray(other, false, other), "different storage domains");
-    EXPECT_DEATH(Checker()->Types().InternArray(local, false, other), "different storage domains");
-    EXPECT_DEATH((void)Allocator()->New<checker::ArrayType>(Checker()->Types(), other, false, other), "different storage domains");
+    EXPECT_DEATH(Checker()->Types().InternArray(other, false), "different storage domains");
+    EXPECT_DEATH(checker::RuntimeTypeQuery(Checker()->Types()).Get(other), "different storage domains");
+    EXPECT_DEATH((void)Allocator()->New<checker::ArrayType>(Checker()->Types(), other, false),
+                 "different storage domains");
     EXPECT_DEATH(Checker()->Relation()->IsIdenticalTo(other, other), "different storage domains");
     EXPECT_DEATH(Checker()->Relation()->IsAssignableTo(local, other), "different storage domains");
     EXPECT_DEATH(checker::CreateUnionType(Checker(), {other}), "different storage domains");
     auto *parameter = Checker()->CreateTypeParameter();
     EXPECT_DEATH(parameter->SetConstraintType(other), "different storage domains");
     EXPECT_NO_THROW(parameter->SetConstraintType(local));
-    EXPECT_NO_THROW(Checker()->Types().InternArray(local, false, local));
+    EXPECT_NO_THROW(Checker()->Types().InternArray(local, false));
 }
 
 TEST_F(GlobalObjectTypeTest, SignaturesAndBuiltinSlotsRejectForeignDomains)
@@ -1899,7 +1908,7 @@ TEST_F(GlobalObjectTypeTest, SignaturesAndBuiltinSlotsRejectForeignDomains)
     EXPECT_DEATH((void)Allocator()->New<checker::Signature>(info, other), "different storage domains");
     auto *foreignInfo = Allocator()->New<checker::SignatureInfo>(foreign);
     auto *foreignSignature = Allocator()->New<checker::Signature>(foreignInfo, other);
-    EXPECT_DEATH((void)Allocator()->New<checker::FunctionType>(types, Allocator(), foreignSignature, "foreign"),
+    EXPECT_DEATH((void)Allocator()->New<checker::FunctionType>(types, Allocator(), foreignSignature),
                  "different storage domains");
     auto *decl = Allocator()->New<varbinder::ParameterDecl>("p");
     auto *parameter = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
@@ -1979,7 +1988,6 @@ TEST_F(GlobalObjectTypeTest, EmitterDependenciesBelongToCompilationAndProgram)
     EXPECT_EQ(secondEmitter.DependenciesForProgram(program), secondDependencies);
 }
 
-
 TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
 {
     struct ImportKey : parser::CacheReference<> {
@@ -2032,7 +2040,6 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
     consumer.importCaches.reset();
     EXPECT_TRUE(lifetime.expired());
 }
-
 
 TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)
 {
@@ -2155,9 +2162,9 @@ TEST_F(GlobalObjectTypeTest, NestedIdentityReturnsItsJudgment)
     auto *checker = Checker();
     auto *integer = checker->GlobalIntType();
     auto *boolean = checker->GlobalBooleanType();
-    auto *left = Allocator()->New<checker::ArrayType>(Checker()->Types(), integer, false, integer);
-    auto *same = Allocator()->New<checker::ArrayType>(Checker()->Types(), integer, false, integer);
-    auto *different = Allocator()->New<checker::ArrayType>(Checker()->Types(), boolean, false, boolean);
+    auto *left = Allocator()->New<checker::ArrayType>(Checker()->Types(), integer, false);
+    auto *same = Allocator()->New<checker::ArrayType>(Checker()->Types(), integer, false);
+    auto *different = Allocator()->New<checker::ArrayType>(Checker()->Types(), boolean, false);
     auto *relation = checker->Relation();
 
     for (int attempt = 0; attempt < 2; ++attempt) {
@@ -2392,6 +2399,311 @@ TEST_F(GlobalObjectTypeTest, FunctionSubtypingPreservesArityAndTupleParameters)
                           checked = true;
                       });
     EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeArrayProjectionUsesResolvedElementsAndFullDimensions)
+{
+    checker::GlobalTypeContext types(Allocator());
+    checker::RuntimeTypeQuery query(types);
+    auto *integer = types.GlobalTypes()->GlobalIntType();
+    auto *inner = types.InternArray(integer, true).first;
+    checker::TypeAliasType alias(types, Allocator(), "Row", nullptr);
+    alias.SetTargetType(inner);
+    auto *matrix = types.InternArray(&alias, false).first;
+    auto const &view = query.Get(matrix);
+    EXPECT_EQ(view.rank, 2U);
+    EXPECT_EQ(view.name.Mutf8(), "i32[][]");
+    EXPECT_EQ(compiler::EncodeRuntimeType(view).GetDescriptor(), "[[I");
+    ASSERT_EQ(view.members.size(), 1U);
+    EXPECT_EQ(view.members[0], &query.Get(integer));
+    EXPECT_EQ(&view, &query.Get(matrix));
+    EXPECT_EQ(&query.Get(&alias), &query.Get(inner));
+    checker::TypeParameter parameter(types, nullptr, matrix);
+    EXPECT_EQ(&query.Get(&parameter), &view);
+    EXPECT_EQ(checker::TypePrinter::ToString(matrix), "FixedArray<ValueArray<int>>");
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeNominalIdentityDoesNotConflateSyntheticDeclarations)
+{
+    checker::GlobalTypeContext types(Allocator());
+    checker::ObjectType first(types, Allocator(), "A", "first.A", nullptr, checker::ObjectFlags::CLASS);
+    checker::ObjectType second(types, Allocator(), "A", "second.A", nullptr, checker::ObjectFlags::CLASS);
+    checker::ObjectType sameRecord(types, Allocator(), "A", "first.A", nullptr, checker::ObjectFlags::CLASS);
+    checker::RuntimeTypeQuery query(types);
+    EXPECT_FALSE(query.Get(&first) == query.Get(&second));
+    EXPECT_TRUE(query.Get(&first) == query.Get(&sameRecord));
+    EXPECT_EQ(compiler::EncodeRuntimeType(query.Get(&first)).GetDescriptor(), "Lfirst/A;");
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeProjectionInvalidationKeepsPublishedValuesAlive)
+{
+    checker::GlobalTypeContext types(Allocator());
+    checker::RuntimeTypeQuery query(types);
+    checker::TypeAliasType pending(types, Allocator(), "Pending", nullptr);
+    auto const &opaque = query.Get(&pending);
+    EXPECT_EQ(opaque.kind, checker::RuntimeType::Kind::ANY);
+    pending.SetTargetType(types.GlobalTypes()->GlobalIntType());
+    EXPECT_EQ(query.Get(&pending).primitive, checker::TypeFlag::INT);
+    checker::TypeParameter parameter(types, nullptr, types.GlobalTypes()->GlobalIntType());
+    auto const &before = query.Get(&parameter);
+    parameter.SetConstraintType(types.GlobalTypes()->GlobalLongType());
+    query.Invalidate();
+    EXPECT_EQ(query.Get(&parameter).primitive, checker::TypeFlag::LONG);
+    EXPECT_EQ(before.primitive, checker::TypeFlag::INT);
+    EXPECT_EQ(opaque.kind, checker::RuntimeType::Kind::ANY);
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeReturnProjectionDistinguishesReachableAndNonreturningResults)
+{
+    auto *checker = Checker();
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto use = checker::RuntimeTypeUse::RETURN;
+    EXPECT_EQ(query.Get(checker->GlobalVoidType(), use).name.Mutf8(), "void");
+    EXPECT_EQ(query.Get(checker->GlobalUndefinedType(), use).name.Mutf8(), "N");
+    EXPECT_EQ(query.Get(checker->GlobalNeverType(), use).name.Mutf8(), "novalue");
+    EXPECT_EQ(query.Get(checker->GlobalNeverType()).name.Mutf8(), "N");
+    checker::TypeAliasType stop(checker->Types(), Allocator(), "Stop", nullptr);
+    stop.SetTargetType(checker->GlobalNeverType());
+    EXPECT_EQ(query.Get(&stop, use).name.Mutf8(), "novalue");
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeDeclarationProjectionPreservesGenericReferenceSlots)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto parameterUse = checker::RuntimeTypeUse::DECLARATION_PARAMETER;
+    auto returnUse = checker::RuntimeTypeUse::DECLARATION_RETURN;
+    auto *boxed = checker->GlobalIntBuiltinType();
+    checker::TypeParameter parameter(checker->Types(), nullptr, boxed);
+    EXPECT_EQ(query.Get(boxed, parameterUse).name.Mutf8(), "i32");
+    EXPECT_EQ(query.Get(boxed, returnUse).name.Mutf8(), "i32");
+    EXPECT_EQ(&query.Get(&parameter, parameterUse), &query.Get(boxed));
+    EXPECT_EQ(&query.Get(&parameter, returnUse), &query.Get(boxed));
+    EXPECT_EQ(query.Get(checker->GlobalUndefinedType(), returnUse).name.Mutf8(), "void");
+    EXPECT_EQ(query.Get(checker->GlobalNeverType(), returnUse).name.Mutf8(), "novalue");
+    EXPECT_EQ(query.Get(checker->GlobalUndefinedType(), parameterUse).name.Mutf8(), "N");
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeNullIsRetainedUnlessTheErasedBoundIncludesIt)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    auto *any = checker->GlobalAnyType();
+    auto *nullType = checker->GlobalNullType();
+    checker::TypeParameter parameter(checker->Types(), nullptr, any);
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto *erased = checker::CreateUnionType(checker, {&parameter, nullType});
+    EXPECT_EQ(&query.Get(erased), &query.Get(any));
+    // Explicit nullable signatures retain Null. Collapsing it into Object would
+    // change intrinsic lookup keys, including __alloc_array's ofType parameter.
+    auto *nullableObject = checker::CreateUnionType(checker, {checker->GlobalObjectType(), nullType});
+    EXPECT_EQ(query.Get(nullableObject).kind, checker::RuntimeType::Kind::UNION);
+    EXPECT_EQ(query.Get(nullableObject).members.size(), 2U);
+    auto *specific = checker::CreateUnionType(checker, {checker->GlobalIntBuiltinType(), nullType});
+    EXPECT_EQ(query.Get(specific).kind, checker::RuntimeType::Kind::UNION);
+    EXPECT_EQ(query.Get(specific).members.size(), 2U);
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeArraySubtypeDistributesOverUnionAndIncludesObject)
+{
+    InitializeChecker("_.ets", "class A {} class B {} function main() {}\n");
+    auto *checker = Checker();
+    auto *strings = checker->CreateArrayType(checker->GlobalBuiltinStringType());
+    auto *integers = checker->CreateArrayType(checker->GlobalIntBuiltinType());
+    auto *objects = checker->CreateArrayType(checker->GlobalObjectType());
+    auto *both = checker::CreateUnionType(checker, {strings, integers});
+    EXPECT_TRUE(checker->Relation()->IsRuntimeSubtypeOf(both, objects));
+    EXPECT_TRUE(checker->Relation()->IsRuntimeSubtypeOf(both, checker->GlobalObjectType()));
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(objects, strings));
+    auto *values = checker->CreateArrayType(checker->GlobalIntType(), true);
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(values, objects));
+    checker::ObjectType marker(checker->Types(), Allocator(), "Marker", "Marker", nullptr,
+                               checker::ObjectFlags::INTERFACE);
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(strings, &marker));
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeDescriptorsAgreeWithAssemblerIncludingNestedArraysAndUnions)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto verify = [&](checker::Type const *type) {
+        auto const &view = query.Get(type);
+        auto encoded = pandasm::Type::FromName(view.name.Mutf8());
+        EXPECT_EQ(compiler::EncodeRuntimeType(view).GetDescriptor(), encoded.GetDescriptor());
+    };
+    verify(checker->GlobalIntType());
+    verify(checker->GlobalBooleanType());
+    verify(checker->GlobalVoidType());
+    verify(checker->GlobalBuiltinStringType());
+    verify(checker->GlobalAnyType());
+    verify(checker->GlobalNeverType());
+    auto *strings = checker->CreateArrayType(checker->GlobalBuiltinStringType());
+    verify(checker->CreateArrayType(strings));
+    verify(checker::CreateUnionType(checker, {strings, checker->GlobalBooleanBuiltinType()}));
+}
+
+TEST_F(GlobalObjectTypeTest, RecursiveArrayProjectionIsFiniteAndIndependentOfQueryRoot)
+{
+    checker::GlobalTypeContext types(Allocator());
+    checker::RuntimeTypeQuery query(types);
+    checker::TypeAliasType recursive(types, Allocator(), "Recursive", nullptr, true);
+    auto *array = types.InternArray(&recursive, false).first;
+    recursive.SetTargetType(array);
+    auto const &aliasView = query.Get(&recursive);
+    auto const &arrayView = query.Get(array);
+    EXPECT_EQ(aliasView.name.Mutf8(), "Y[]");
+    EXPECT_EQ(&aliasView, &arrayView);
+    EXPECT_EQ(compiler::EncodeRuntimeType(query.Get(&recursive)).GetDescriptor(), "[LY;");
+    EXPECT_EQ(recursive.GetTargetType(), array);
+    EXPECT_EQ(array->ElementType(), &recursive);
+}
+
+TEST_F(GlobalObjectTypeTest, ArrayConstructorArityIsIndependentOfRepresentationRank)
+{
+    auto *checker = Checker();
+    auto *row = checker->Types().InternArray(checker->GlobalIntType(), true).first;
+    auto *matrix = checker->Types().InternArray(row, false).first;
+    auto *outerOnly = checker->CreateBuiltinArraySignature(matrix, 1U);
+    auto *allDimensions = checker->CreateBuiltinArraySignature(matrix, 2U);
+    EXPECT_NE(outerOnly, allDimensions);
+    EXPECT_EQ(outerOnly->Params().size(), 1U);
+    EXPECT_EQ(allDimensions->Params().size(), 2U);
+    EXPECT_NE(outerOnly->InternalName(), allDimensions->InternalName());
+    EXPECT_EQ(checker->CreateBuiltinArraySignature(matrix, 1U), outerOnly);
+    checker::RuntimeTypeQuery query(checker->Types());
+    EXPECT_EQ(query.Get(matrix).rank, 2U);
+    EXPECT_EQ(query.GetArrayConstructor(matrix, 1U).type, &query.Get(matrix));
+    EXPECT_EQ(query.GetArrayConstructor(matrix, 2U).type, &query.Get(matrix));
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeProjectionDoesNotReuseAnEarlierDeclarationHierarchy)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    auto &types = checker->Types();
+    auto flags = checker::ObjectFlags::CLASS;
+    auto *parent = Allocator()->New<checker::ObjectType>(types, Allocator(), "P", "P", nullptr, flags);
+    auto *replacementParent = Allocator()->New<checker::ObjectType>(types, Allocator(), "Q", "Q", nullptr, flags);
+    auto *before = Allocator()->New<checker::ObjectType>(types, Allocator(), "A", "A", nullptr, flags);
+    auto *after = Allocator()->New<checker::ObjectType>(types, Allocator(), "A", "A", nullptr, flags);
+    parent->SetSuperType(checker->GlobalObjectType());
+    replacementParent->SetSuperType(checker->GlobalObjectType());
+    before->SetSuperType(parent);
+    after->SetSuperType(replacementParent);
+    checker::RuntimeTypeQuery query(types);
+    auto const &published = query.Get(before);
+    EXPECT_TRUE(checker->Relation()->IsRuntimeSubtypeOf(before, parent));
+    query.Invalidate();
+    auto const &replacement = query.Get(after);
+    EXPECT_NE(&published, &replacement);
+    EXPECT_TRUE(published == replacement);
+    EXPECT_TRUE(checker->Relation()->IsRuntimeSubtypeOf(after, replacementParent));
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(after, parent));
+    EXPECT_EQ(published.nominal, before);
+}
+
+TEST_F(GlobalObjectTypeTest, AnnotationCollectionProjectionHasAnExplicitWireFormatContext)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    auto *row = checker->CreateResizableArrayType(checker->GlobalBuiltinStringType());
+    auto *matrix = checker->CreateResizableArrayType(row);
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto const &ordinary = query.Get(matrix);
+    EXPECT_EQ(ordinary.kind, checker::RuntimeType::Kind::NOMINAL);
+    auto const &annotation = query.Get(matrix, checker::RuntimeTypeUse::ANNOTATION);
+    EXPECT_EQ(annotation.kind, checker::RuntimeType::Kind::ARRAY);
+    EXPECT_EQ(annotation.rank, 2U);
+    EXPECT_EQ(annotation.members[0], &query.Get(checker->GlobalBuiltinStringType()));
+    EXPECT_EQ(compiler::EncodeRuntimeType(annotation).GetDescriptor(), "[[Lstd/core/String;");
+    EXPECT_EQ(query.Get(matrix).kind, checker::RuntimeType::Kind::NOMINAL);
+}
+
+TEST_F(GlobalObjectTypeTest, BuiltinAndLiteralRuntimeViewsDoNotBecomeRecursionCuts)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto const &string = query.Get(checker->GlobalBuiltinStringType());
+    auto const &bigint = query.Get(checker->GlobalBuiltinBigIntType());
+    EXPECT_EQ(string.kind, checker::RuntimeType::Kind::NOMINAL);
+    EXPECT_EQ(bigint.kind, checker::RuntimeType::Kind::NOMINAL);
+    EXPECT_FALSE(string == bigint);
+    EXPECT_EQ(&query.Get(checker->CreateStringLiteralType("literal")), &string);
+    EXPECT_EQ(&query.Get(checker->CreateBigIntLiteralType("1")), &bigint);
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeUnionOfUndefinedBoundsRetainsUndefinedRepresentation)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    auto *left = checker->CreateTypeParameter();
+    auto *right = checker->CreateTypeParameter();
+    left->SetConstraintType(checker->GlobalUndefinedType());
+    right->SetConstraintType(checker->GlobalUndefinedType());
+    auto *source = checker::CreateUnionType(checker, {left, right});
+    ASSERT_TRUE(source->IsUnionType());
+    checker::RuntimeTypeQuery query(checker->Types());
+    EXPECT_EQ(query.Get(source).name.Mutf8(), "N");
+    EXPECT_EQ(compiler::EncodeRuntimeType(query.Get(checker->GlobalNeverType(), checker::RuntimeTypeUse::RETURN))
+                  .GetDescriptor(),
+              "X");
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeQueriesPublishOnceDuringParallelCodeGeneration)
+{
+    checker::GlobalTypeContext types(Allocator());
+    auto *row = types.InternArray(types.GlobalTypes()->GlobalIntType(), true).first;
+    auto *matrix = types.InternArray(row, false).first;
+    std::array<checker::RuntimeType const *, 8> views {};
+    std::array<checker::RuntimeArrayConstructor const *, 8> constructors {};
+    std::vector<std::thread> workers;
+    for (size_t i = 0; i < views.size(); ++i) {
+        workers.emplace_back([&, i]() {
+            checker::RuntimeTypeQuery query(types);
+            for (size_t repeat = 0; repeat < 100; ++repeat) {
+                views[i] = &query.Get(matrix);
+                constructors[i] = &query.GetArrayConstructor(matrix, 1U);
+            }
+        });
+    }
+    for (auto &worker : workers)
+        worker.join();
+    for (size_t i = 0; i < views.size(); ++i) {
+        EXPECT_EQ(views[i], views[0]);
+        EXPECT_EQ(constructors[i], constructors[0]);
+    }
+    EXPECT_EQ(views[0]->name.Mutf8(), "i32[][]");
+    EXPECT_EQ(constructors[0]->dimensions, 1U);
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeHierarchyQueriesTerminateOnUnpublishedInheritanceCycles)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    auto &types = checker->Types();
+    auto flags = checker::ObjectFlags::CLASS;
+    auto *first = Allocator()->New<checker::ObjectType>(types, Allocator(), "A", "A", nullptr, flags);
+    auto *second = Allocator()->New<checker::ObjectType>(types, Allocator(), "B", "B", nullptr, flags);
+    auto *other = Allocator()->New<checker::ObjectType>(types, Allocator(), "C", "C", nullptr, flags);
+    first->SetSuperType(second);
+    second->SetSuperType(first);
+    EXPECT_FALSE(checker->Relation()->IsRuntimeSubtypeOf(first, other));
+}
+
+TEST_F(GlobalObjectTypeTest, TypePrinterDistinguishesLiteralRepresentationsFromNominalBuiltins)
+{
+    InitializeChecker("_.ets", "function main() {}\n");
+    auto *checker = Checker();
+    auto *string = checker->GlobalBuiltinStringType();
+    auto *bigint = checker->GlobalBuiltinBigIntType();
+    EXPECT_EQ(checker::TypePrinter::ToString(string), string->Name().Utf8());
+    EXPECT_EQ(checker::TypePrinter::ToString(bigint), bigint->Name().Utf8());
+    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalStringLiteralType()), "string");
+    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalBigIntLiteralType()), "bigint");
+    EXPECT_EQ(checker::TypePrinter::ToString(checker->CreateStringLiteralType("literal")), "\"literal\"");
 }
 
 }  // namespace ark::es2panda

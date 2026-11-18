@@ -18,10 +18,6 @@
 #include "checker/checker.h"
 
 namespace ark::es2panda::checker {
-void WildcardType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
-{
-    ss << "*";
-}
 
 Type *WildcardType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                                 [[maybe_unused]] GlobalTypesHolder *globalTypes)

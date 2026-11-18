@@ -14,6 +14,7 @@
  */
 
 #include "util/helpers.h"
+#include "checker/typePrinter.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
@@ -284,7 +285,7 @@ void ScriptFunction::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
         return;
     }
 
-    auto typeStr = Signature()->ReturnType()->ToString();
+    auto typeStr = checker::TypePrinter::ToString(Signature()->ReturnType());
     dumper->Add(": ");
     dumper->Add(typeStr);
 

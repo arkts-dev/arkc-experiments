@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "ir/expressions/unaryExpression.h"
 #include "util/helpers.h"
@@ -1114,9 +1115,9 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expr
             break;
         }
         case BinaryExpressionValidity::RHS_ERR: {
-            std::string rightTypeName = rightType->ToString();
-        rightTypeName.erase(std::remove(rightTypeName.begin(), rightTypeName.end(), '\0'), rightTypeName.end());
-        LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {rightTypeName}, right->Start());
+            std::string rightTypeName = checker::TypePrinter::ToString(rightType);
+            rightTypeName.erase(std::remove(rightTypeName.begin(), rightTypeName.end(), '\0'), rightTypeName.end());
+            LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {rightTypeName}, right->Start());
             break;
         }
         default:

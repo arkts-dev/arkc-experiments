@@ -23,7 +23,7 @@
 namespace ark::es2panda::checker {
 
 FunctionType::FunctionType(const GlobalTypeContext &types, util::StringView name, ArenaVector<Signature *> &&signatures)
-    : Type(types, TypeFlag::FUNCTION | TypeFlag::METHOD), callSignatures_(std::move(signatures)), nameOrAsmName_(name)
+    : Type(types, TypeFlag::FUNCTION | TypeFlag::METHOD), callSignatures_(std::move(signatures)), name_(name)
 {
     auto flag = TypeFlag::NONE;
     for (auto *sig : callSignatures_) {
@@ -39,11 +39,8 @@ FunctionType::FunctionType(const GlobalTypeContext &types, util::StringView name
     AddTypeFlag(flag);
 }
 
-FunctionType::FunctionType(const GlobalTypeContext &types, ArenaAllocator *allocator, Signature *arrowSignature,
-                           util::StringView assemblerName)
-    : Type(types, TypeFlag::FUNCTION),
-      callSignatures_({{arrowSignature}, allocator->Adapter()}),
-      nameOrAsmName_(assemblerName)
+FunctionType::FunctionType(const GlobalTypeContext &types, ArenaAllocator *allocator, Signature *arrowSignature)
+    : Type(types, TypeFlag::FUNCTION), callSignatures_({{arrowSignature}, allocator->Adapter()})
 {
     arrowSignature->CheckDomain(types);
 }
@@ -64,13 +61,6 @@ void FunctionType::AddCallSignature(Signature *signature)
     callSignatures_.push_back(signature);
 }
 
-void FunctionType::ToString(std::stringstream &ss, bool precise) const
-{
-    ss << "(";
-    callSignatures_[0]->ToString(ss, nullptr, false, precise);
-    ss << ")";
-}
-
 Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     auto checker = relation->GetChecker();
@@ -82,7 +72,7 @@ Type *FunctionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relatio
     for (auto *const signature : callSignatures_) {
         signatures.emplace_back(signature->Copy(allocator, relation, globalTypes));
     }
-    auto *copy = allocator->New<FunctionType>(Domain(), nameOrAsmName_, std::move(signatures));
+    auto *copy = allocator->New<FunctionType>(Domain(), name_, std::move(signatures));
     copy->SetVariable(Variable());
     return copy;
 }
@@ -114,23 +104,6 @@ FunctionType *FunctionType::Substitute(TypeRelation *relation, const Substitutio
     }
 
     return this;
-}
-
-void FunctionType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) const
-{
-    ss << nameOrAsmName_;
-}
-
-// #22952: some function types are still in AST
-static std::string FunctionAssemblyTypeFromArity(uint32_t arity)
-{
-    return "std.core.Function" + std::to_string(arity);
-}
-
-void FunctionType::ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const
-{
-    ES2PANDA_ASSERT(IsArrowType());
-    ss << FunctionAssemblyTypeFromArity(ArrowSignature()->MinArgCount());
 }
 
 void FunctionType::Iterate(const TypeTraverser &func) const

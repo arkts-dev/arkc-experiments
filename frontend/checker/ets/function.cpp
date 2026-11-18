@@ -14,6 +14,8 @@
  */
 
 #include "checker/signatureRelations.h"
+#include "checker/typeErasure.h"
+#include "checker/typePrinter.h"
 #include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "ir/ets/newArrayInstanceExpression.h"
@@ -1424,7 +1426,7 @@ void Checker::LogSignatureMismatch(ArenaVector<Signature *> const &signatures,
             auto const &argument = arguments[index];
             Type const *const argumentType = Analyzer().CheckNode(argument);
             if (argumentType != nullptr && !ContainsTypeError(argumentType)) {
-                msg += argumentType->ToString();
+                msg += checker::TypePrinter::ToString(argumentType);
             } else {
                 //  NOTE (DZ): extra cases for some specific nodes can be added here (as for
                 //  'ArrowFunctionExpression')
@@ -1522,7 +1524,6 @@ bool Checker::CheckIdenticalOverloads(FunctionType *func, FunctionType *overload
         ES2PANDA_ASSERT(IsAnyError());
         return false;
     }
-
 
     auto *funcSig = func->CallSignatures()[0];
     auto *overloadSig = overload->CallSignatures()[0];
@@ -2311,8 +2312,12 @@ size_t &Checker::ConstraintCheckScopesCount()
 bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,
                                        bool returnTypeCheck) noexcept
 {
+    // Compare emitted signature keys, including error-recovery spellings. This
+    // collision check is not a relation proof: invalid types never prove one.
+    RuntimeTypeQuery query(sig1->Domain());
+    sig2->CheckDomain(sig1->Domain());
     if (returnTypeCheck) {
-        if (sig1->ReturnType()->ToAssemblerTypeWithRank() != sig2->ReturnType()->ToAssemblerTypeWithRank()) {
+        if (query.Get(sig1->ReturnType()).name != query.Get(sig2->ReturnType()).name) {
             return false;
         }
     }
@@ -2322,8 +2327,7 @@ bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature co
     }
 
     for (size_t ix = 0U; ix < sig1->Params().size(); ++ix) {
-        if (sig1->Params()[ix]->TsType()->ToAssemblerTypeWithRank() !=
-            sig2->Params()[ix]->TsType()->ToAssemblerTypeWithRank()) {
+        if (query.Get(sig1->Params()[ix]->TsType()).name != query.Get(sig2->Params()[ix]->TsType()).name) {
             return false;
         }
     }
@@ -2337,7 +2341,7 @@ bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature co
         return false;
     }
 
-    return (rv1->TsType()->ToAssemblerTypeWithRank() == rv2->TsType()->ToAssemblerTypeWithRank());
+    return query.Get(rv1->TsType()).name == query.Get(rv2->TsType()).name;
 }
 
 bool Checker::HasSameAssemblySignatures(FunctionType const *const func1, FunctionType const *const func2,
@@ -2407,7 +2411,9 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
         return expr->AsCallExpression()->Callee()->TsType()->AsFunctionType()->Name();
     }
     if (expr->IsNewClassInstanceExpression() && expr->AsNewClassInstanceExpression()->TsType()->IsObjectType()) {
-        return expr->AsNewClassInstanceExpression()->TsType()->AsObjectType()->AssemblerName();
+        return checker::RuntimeTypeQuery(expr->AsNewClassInstanceExpression()->TsType()->AsObjectType()->Domain())
+            .Get(expr->AsNewClassInstanceExpression()->TsType()->AsObjectType())
+            .name;
     }
     return util::StringView("");
 }
@@ -2720,7 +2726,7 @@ static void LogOverloadMismatch(Checker *checker, util::StringView callName,
         auto const &argument = arguments[index];
         Type const *const argumentType = checker->Analyzer().CheckNode(argument);
         if (argumentType != nullptr && !ContainsTypeError(argumentType)) {
-            msg += argumentType->ToString();
+            msg += checker::TypePrinter::ToString(argumentType);
         } else {
             //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')
             msg += argument->ToString();

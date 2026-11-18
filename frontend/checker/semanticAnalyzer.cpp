@@ -1,4 +1,6 @@
 #include "checker/signatureRelations.h"
+#include "checker/typeErasure.h"
+#include "checker/typePrinter.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "ir/astNodeMapping.h"
@@ -307,7 +309,7 @@ static bool IsExpressionInClassPropertyInitializer(const ir::Expression *expr)
 static void LogNonExportedTypeError(Checker *checker, checker::Type const *type, ir::AstNode const *decl)
 {
     if (!util::Helpers::IsExported(decl) && !util::Helpers::IsStdLib(decl->Program())) {
-        checker->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {type->ToString()}, decl->Start());
+        checker->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {checker::TypePrinter::ToString(type)}, decl->Start());
     }
 }
 
@@ -793,7 +795,8 @@ static bool IsSignatureUnreachable(Checker *checker, Signature *currSig, Signatu
 {
     if (checker::SignatureParametersCoveredBy(checker->Relation(), currSig, prevSig)) {
         auto start = start_pos.has_value() ? start_pos.value() : currSig->Function()->Id()->Start();
-        checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING, {currSig->ToString(), prevSig->ToString()}, start);
+        checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
+                          {checker::TypePrinter::ToString(currSig), checker::TypePrinter::ToString(prevSig)}, start);
         return true;
     }
     return false;
@@ -1385,7 +1388,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
 
     if (type != nullptr && type->IsArrayType()) {
         if (expr->GetArguments().empty()) {
-            checker->LogError(diagnostic::MISSING_ARRAY_SIZE, {type->ToString()}, expr->Start());
+            checker->LogError(diagnostic::MISSING_ARRAY_SIZE, {checker::TypePrinter::ToString(type)}, expr->Start());
             return expr->SetTsType(checker->GlobalTypeError());
         }
         if (expr->GetArguments().size() > 1) {
@@ -1948,7 +1951,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
         }
         if (IsTypeNotPreservedByErasure(elementType) && !IsInitForSyntheticVariable(expr) && !isInsideCallArg) {
             return checker->TypeError(expr, diagnostic::TYPE_NOT_PRESERVED_BY_ERASURE_FOR_FIXED_ARRAY,
-                                      {elementType->ToString()}, expr->Start());
+                                      {checker::TypePrinter::ToString(elementType)}, expr->Start());
         }
     }
 
@@ -1973,11 +1976,8 @@ checker::Type *NodeChecker::Check(ir::ArrayExpression *expr)
     }
 
     expr->SetTsType(preferredType);
-    if (!preferredType->IsResizableArrayType() && !preferredType->IsTupleType()) {
-        ES2PANDA_ASSERT(preferredType->IsArrayType());
-        const auto *const arrayType = preferredType->AsArrayType();
-        checker->CreateBuiltinArraySignature(arrayType, arrayType->Rank());
-    }
+    ES2PANDA_ASSERT(preferredType->IsResizableArrayType() || preferredType->IsTupleType() ||
+                    preferredType->IsArrayType());
     return expr->TsType();
 }
 
@@ -3141,7 +3141,8 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
     return initType;
 }
 
-checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *dstrNode, ir::Expression *initializer)
+static checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *dstrNode,
+                                                   ir::Expression *initializer)
 {
     if (initializer == nullptr) {
         return checker->GlobalTypeError();
@@ -3684,14 +3685,6 @@ static checker::Type *GetCallExpressionReturnType(Checker *checker, ir::CallExpr
     }
 
     auto *const signature = expr->Signature();
-    if (signature->RestVar() != nullptr && signature->RestVar()->TsType()->IsArrayType()) {
-        auto originalArray =
-            signature->RestVar()->TsType()->AsArrayType();  // NOTE(vpukhov): no idea why it is copied currently
-        auto *const arrayType =
-            checker->CreateArrayType(originalArray->ElementType(), originalArray->IsValueArray())->AsArrayType();
-        checker->CreateBuiltinArraySignature(arrayType, arrayType->Rank());
-    }
-
     if (!signature->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE) ||
         (signature->HasSignatureFlag(checker::SignatureFlags::CONSTRUCTOR))) {
         return returnType;
@@ -4113,8 +4106,10 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
     return expr->TsType();
 }
 
-std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *baseType, ir::MemberExpression *expr,
-                                                                 util::StringView const &aliasName, Checker *checker)
+static std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *baseType,
+                                                                        ir::MemberExpression *expr,
+                                                                        util::StringView const &aliasName,
+                                                                        Checker *checker)
 {
     std::pair<ObjectType *, util::StringView> ret {};
 
@@ -4412,7 +4407,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
     auto *const objType = checker->GetApparentType(expr->Object()->TsType());
     ES2PANDA_ASSERT(objType != nullptr);
     if (type != nullptr && objType->IsObjectType() &&
-        objType->ToAssemblerName().str() == compiler::Signatures::BUILTIN_RECORD) {
+        checker::RuntimeTypeQuery(objType->Domain()).Get(objType).name == compiler::Signatures::BUILTIN_RECORD) {
         type = AdjustRecordReturnType(type, objType);
     }
 
@@ -6093,7 +6088,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
 }
 
 // Helper function extracted from 'NodeChecker::Check(ir::VariableDeclarator *st)' to reduce its size.
-checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::Identifier *ident, ir::Expression *init)
+static checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::Identifier *ident, ir::Expression *init)
 {
     TypeRelation *relation = checker->Relation();
 
@@ -6222,8 +6217,8 @@ checker::Type *NodeChecker::Check(ir::TSArrayType *node)
     checker->Analyzer().CheckNode(node->elementType_);
     node->SetTsType(checker::TypeResolver(checker).Resolve(node));
 
-    const auto *arrayType = node->TsType()->AsArrayType();
-    checker->CreateBuiltinArraySignature(arrayType, arrayType->Rank());
+    ES2PANDA_ASSERT(node->TsType()->IsArrayType());
+
     return node->TsType();
 }
 
@@ -6342,7 +6337,8 @@ static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression 
         std::any_of(targetObject->TypeArguments().begin(),
                     targetObject->TypeArguments().end(),
                     [](Type *item) { return !item->IsTypeParameter() && !item->IsWildcardType(); })) {
-        checker->LogDiagnostic(diagnostic::GENERIC_TYPE_CAST, {targetType->ToString()}, castExpr->Start());
+        checker->LogDiagnostic(diagnostic::GENERIC_TYPE_CAST, {checker::TypePrinter::ToString(targetType)},
+                               castExpr->Start());
     }
 
     return ctx;
@@ -6382,13 +6378,6 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
 
     const checker::CastingContext ctx = CheckTSAsExpressionCastable(castExpr, sourceType, targetType, checker);
     expr->isUncheckedCast_ = ctx.UncheckedCast();
-
-    // Make sure the array type symbol gets created for the assembler to be able to emit checkcast.
-    // Because it might not exist, if this particular array type was never created explicitly.
-    if (!expr->isUncheckedCast_ && targetType->IsArrayType()) {
-        const auto *const targetArrayType = targetType->AsArrayType();
-        checker->CreateBuiltinArraySignature(targetArrayType, targetArrayType->Rank());
-    }
 
     return expr->SetTsType(targetType);
 }
@@ -6660,8 +6649,6 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
 
     return expr->SetTsType(substitutedType);
 }
-
-
 
 }  // namespace ark::es2panda::checker
 

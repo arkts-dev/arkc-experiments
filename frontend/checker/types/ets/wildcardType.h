@@ -39,13 +39,7 @@ public:
         return tparam_;
     }
 
-    void ToString(std::stringstream &ss, bool precise) const override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-    void ToAssemblerType(std::stringstream &ss) const override
-    {
-        ss << "wildcard";
-    }
 
 private:
     TypeParameter *const tparam_;

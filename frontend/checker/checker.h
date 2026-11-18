@@ -144,6 +144,11 @@ public:
         return types_;
     }
 
+    GlobalTypeContext const &Types() const noexcept
+    {
+        return types_;
+    }
+
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
     {
         return types_.GlobalTypes();
@@ -233,8 +238,6 @@ private:
     varbinder::Binder *varbinder_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
-
-
 public:
     [[nodiscard]] static TypeFlag TypeKind(const Type *const type) noexcept;
 
@@ -284,19 +287,6 @@ public:
     size_t GlobalBuiltinFunctionTypeVariadicThreshold() const;
 
     [[nodiscard]] ObjectType *GlobalBuiltinTupleType(size_t nargs) const;
-
-    GlobalArraySignatureMap &GlobalArrayTypes();
-    const GlobalArraySignatureMap &GlobalArrayTypes() const;
-
-    const auto &UnionAssemblerTypes() const
-    {
-        return Queries().unionAssemblerTypes_;
-    }
-
-    auto &UnionAssemblerTypes()
-    {
-        return Queries().unionAssemblerTypes_;
-    }
 
     Type *GlobalTypeError() const;
     [[nodiscard]] Type *InvalidateType(ir::Typed<ir::AstNode> *node);
@@ -433,9 +423,7 @@ public:
 
     ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags);
     ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
-    std::tuple<util::StringView, SignatureInfo *> CreateBuiltinArraySignatureInfo(const ArrayType *arrayType,
-                                                                                  size_t dim);
-    Signature *CreateBuiltinArraySignature(const ArrayType *arrayType, size_t dim);
+    Signature *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
     ObjectType *CreatePromiseOf(Type *type);
 
     Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func);
@@ -836,7 +824,6 @@ public:
 
     std::vector<ConstraintCheckRecord> &PendingConstraintCheckRecords();
     size_t &ConstraintCheckScopesCount();
-
 
     using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> &)>;
     using ClassInitializerBuilder =

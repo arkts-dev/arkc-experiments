@@ -265,17 +265,12 @@ public:
         return IsExtensionFunction() && HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER);
     }
 
-    void ToAssemblerType(std::stringstream &ss) const;
-
     [[nodiscard]] util::StringView InternalName() const;
 
     [[nodiscard]] Signature *Copy(ArenaAllocator *allocator, TypeRelation *relation,
                                   GlobalTypesHolder *globalTypes) const;
     [[nodiscard]] Signature *Substitute(TypeRelation *relation, const Substitution *substitution);
 
-    void ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod = false,
-                  bool precise = false) const;
-    std::string ToString() const;
     [[nodiscard]] Signature *ToArrowSignature();
     friend class ExtensionFuncHelperType;
 

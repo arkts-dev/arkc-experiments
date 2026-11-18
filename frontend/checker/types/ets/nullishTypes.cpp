@@ -14,44 +14,13 @@
  */
 
 #include "nullishTypes.h"
-#include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
-
-void NullType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
-{
-    ss << "null";
-}
-
-void NullType::ToAssemblerType(std::stringstream &ss) const
-{
-    ss << compiler::Signatures::NULL_ASSEMBLY_TYPE;
-}
-
-void NullType::ToDebugInfoType(std::stringstream &ss) const
-{
-    ss << ObjectType::NameToDescriptor(compiler::Signatures::NULL_ASSEMBLY_TYPE);
-}
 
 Type *NullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return allocator->New<NullType>(Domain());
-}
-
-void UndefinedType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
-{
-    ss << "undefined";
-}
-
-void UndefinedType::ToAssemblerType(std::stringstream &ss) const
-{
-    ss << compiler::Signatures::NEVER_ASSEMBLY_TYPE;
-}
-
-void UndefinedType::ToDebugInfoType(std::stringstream &ss) const
-{
-    ss << ObjectType::NameToDescriptor(compiler::Signatures::BUILTIN_OBJECT);
 }
 
 Type *UndefinedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,

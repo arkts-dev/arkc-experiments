@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
@@ -389,7 +390,7 @@ static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)  ///
     uctx->handled.insert(ast);
 }
 
-std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
+static std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
 {
     if (unboxedType->IsBooleanType()) {
         return Signatures::BOOLEAN_CAST;
@@ -475,7 +476,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     auto *boxedToType = uctx->checker->MaybeBoxType(toType)->AsObjectType();
     auto *boxedExprType = uctx->checker->MaybeBoxType(exprType)->AsObjectType();
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
-    auto name = util::UString("to" + boxedToType->ToStringAsSrc(), allocator).View();
+    auto name = util::UString("to" + checker::TypePrinter::ToString(boxedToType), allocator).View();
 
     auto *memberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedExprType, allocator),

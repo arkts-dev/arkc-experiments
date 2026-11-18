@@ -14,6 +14,7 @@
  */
 
 #include "diagnostic.h"
+#include "checker/typePrinter.h"
 #include <iomanip>
 #include <memory>
 #include <sstream>
@@ -48,17 +49,17 @@ std::string Format(const DiagnosticMessageElement &elem)
     }
     if (std::holds_alternative<AsSrc>(elem)) {
         std::stringstream ss;
-        std::get<AsSrc>(elem).GetType()->ToStringAsSrc(ss);
+        checker::TypePrinter::Print(std::get<AsSrc>(elem).GetType(), ss);
         return ss.str();
     }
     if (std::holds_alternative<const checker::Type *const>(elem)) {
         std::stringstream ss;
-        std::get<const checker::Type *const>(elem)->ToString(ss);
+        checker::TypePrinter::Print(std::get<const checker::Type *const>(elem), ss);
         return ss.str();
     }
     if (std::holds_alternative<const checker::Signature *const>(elem)) {
         std::stringstream ss;
-        std::get<const checker::Signature *const>(elem)->ToString(ss, nullptr, true);
+        checker::TypePrinter::Print(std::get<const checker::Signature *const>(elem), ss, true);
         return ss.str();
     }
     ES2PANDA_UNREACHABLE();
@@ -72,7 +73,7 @@ std::string Format(const DiagnosticMessageParams &list)
     return ss.str();
 }
 
-std::vector<std::string> FormatParams(const DiagnosticMessageParams &list)
+static std::vector<std::string> FormatParams(const DiagnosticMessageParams &list)
 {
     std::vector<std::string> params;
     params.reserve(list.size());
@@ -181,7 +182,7 @@ const char *DiagnosticTypeToString(DiagnosticType type)
     }
 }
 
-const char *DiagnosticTypePrefixSymbol(DiagnosticType type)
+static const char *DiagnosticTypePrefixSymbol(DiagnosticType type)
 {
     switch (type) {
         case DiagnosticType::FATAL:

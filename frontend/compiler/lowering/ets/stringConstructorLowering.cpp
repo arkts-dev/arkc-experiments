@@ -14,6 +14,7 @@
  */
 
 #include "ir/astNode.h"
+#include "checker/typePrinter.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/literals/stringLiteral.h"
@@ -122,7 +123,8 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
     // Create BlockExpression
     ir::Expression *blockExpr = nullptr;
     if (argType->IsObjectType() && argType->AsObjectType()->IsBoxedPrimitive()) {
-        blockExpr = parser->CreateFormattedExpression(FORMAT_TO_STRING_PRIMITIVE_EXPRESSION, argType->ToString(), arg);
+        blockExpr = parser->CreateFormattedExpression(FORMAT_TO_STRING_PRIMITIVE_EXPRESSION,
+                                                      checker::TypePrinter::ToString(argType), arg);
     } else if (argType->PossiblyNull() && !argType->PossiblyUndefined()) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_NULL_EXPRESSION, tmpIdentName, arg, tmpIdentName,
                                                       tmpIdentName);

@@ -34,75 +34,6 @@ TypeAliasType::TypeAliasType(const GlobalTypeContext &types, ArenaAllocator *all
 {
 }
 
-void TypeAliasType::ToString(std::stringstream &ss, bool precise) const
-{
-    if (!isRecursive_) {
-        targetType_->ToString(ss, precise);
-        return;
-    }
-
-    if (precise) {
-        ToAssemblerType(ss);
-    } else {
-        ss << name_;
-    }
-
-    if (!typeArguments_.empty()) {
-        ss << compiler::Signatures::GENERIC_BEGIN;
-        for (auto arg = typeArguments_.cbegin(); arg != typeArguments_.cend(); ++arg) {
-            (*arg)->ToString(ss, precise);
-
-            if (next(arg) != typeArguments_.cend()) {
-                ss << lexer::TokenToString(lexer::TokenType::PUNCTUATOR_COMMA);
-            }
-        }
-        ss << compiler::Signatures::GENERIC_END;
-    }
-}
-
-void TypeAliasType::ToAssemblerType(std::stringstream &ss) const
-{
-    if (targetType_ == nullptr || recursionCount_) {
-        ss << compiler::Signatures::ANY_ASSEMBLY_TYPE;
-        return;
-    }
-
-    recursionCount_ = true;
-    targetType_->ToAssemblerType(ss);
-    recursionCount_ = false;
-}
-
-void TypeAliasType::ToAssemblerTypeWithRank(std::stringstream &ss) const
-{
-    if (targetType_ == nullptr || recursionCount_) {
-        ss << compiler::Signatures::ANY_ASSEMBLY_TYPE;
-        return;
-    }
-
-    recursionCount_ = true;
-    targetType_->ToAssemblerTypeWithRank(ss);
-    recursionCount_ = false;
-}
-
-void TypeAliasType::ToDebugInfoType(std::stringstream &ss) const
-{
-    if (isRecursive_) {
-        ss << name_;
-        return;
-    }
-
-    targetType_->ToDebugInfoType(ss);
-}
-
-uint32_t TypeAliasType::Rank() const
-{
-    if (isRecursive_) {
-        return 0;
-    }
-
-    return targetType_->Rank();
-}
-
 Type *TypeAliasType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
 {
     return targetType_->Instantiate(allocator, relation, globalTypes);
@@ -155,9 +86,8 @@ static std::string HashTypeArguments(const std::vector<Type *> &typeArgs)
 {
     std::stringstream ss;
     for (auto *arg : typeArgs) {
-        arg->ToString(ss, true);
-        ss << compiler::Signatures::MANGLE_SEPARATOR;
-        // Type-parameter names can collide, so retain the pointer component of the existing key.
+        // Applied arguments are immutable identities. Source spelling and runtime
+        // erasure are not semantic cache keys (and recursive targets may be pending).
         ss << arg << compiler::Signatures::MANGLE_SEPARATOR;
     }
     return ss.str();

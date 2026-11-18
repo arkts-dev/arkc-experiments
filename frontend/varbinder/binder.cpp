@@ -14,6 +14,7 @@
  */
 
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "checker/typeErasure.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/property.h"
 #include "ir/ets/module.h"
@@ -648,8 +649,8 @@ void Binder::ThrowRedeclarationError(const lexer::SourcePosition &pos, const Var
     }
 }
 
-void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variable *importedVar,
-                     varbinder::Variable *variable)
+static void AddOverloadFlag(ArenaAllocator *allocator, bool isStdLib, varbinder::Variable *importedVar,
+                            varbinder::Variable *variable)
 {
     auto *const currentNode = variable->Declaration()->Node()->AsMethodDefinition();
     auto *const method = importedVar->Declaration()->Node()->AsMethodDefinition();
@@ -1373,7 +1374,7 @@ void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
         }
     }
 
-    signature->ToAssemblerType(ss);
+    checker::RuntimeTypeQuery(signature->Domain()).PrintSignature(signature, ss);
     auto newName = ss.str();
     if (funcScope->InternalName().Utf8() == newName) {
         return;

@@ -626,16 +626,6 @@ ObjectType *Checker::GlobalBuiltinBoxType(Type *contents)
     }
 }
 
-GlobalArraySignatureMap &Checker::GlobalArrayTypes()
-{
-    return Queries().globalArraySignatures_;
-}
-
-const GlobalArraySignatureMap &Checker::GlobalArrayTypes() const
-{
-    return Queries().globalArraySignatures_;
-}
-
 Type *Checker::GlobalTypeError() const
 {
     return GetGlobalTypesHolder()->GlobalTypeError();

@@ -22,6 +22,7 @@
 //
 
 #include "ir/ts/tsNonNullExpression.h"
+#include "checker/typePrinter.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/updateExpression.h"
@@ -193,7 +194,7 @@ static std::string GetCastString(checker::Checker *checker, ir::Expression *expr
 {
     auto type = expr->TsType();
     if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
-        return ".to" + type->ToString() + "()";
+        return ".to" + checker::TypePrinter::ToString(type) + "()";
     }
 
     vec.push_back(CreateProxyTypeNode(checker, expr));
@@ -205,7 +206,7 @@ static std::string GetCastString(ir::Expression *expr)
 {
     auto type = expr->TsType();
     if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
-        return ".to" + type->ToString() + "()";
+        return ".to" + checker::TypePrinter::ToString(type) + "()";
     }
     return "";
 }

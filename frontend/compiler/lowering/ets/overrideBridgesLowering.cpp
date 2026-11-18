@@ -14,6 +14,7 @@
  */
 
 #include "checker/signatureRelations.h"
+#include "checker/typePrinter.h"
 #include "checker/declarations.h"
 #include "ir/astNodeFlags.h"
 #include "ir/opaqueTypeNode.h"
@@ -108,19 +109,19 @@ private:
 };
 
 template <auto GetGlobalType>
-bool IsTypeEqualToGlobal(Locator const &locator, Type const *type)
+static bool IsTypeEqualToGlobal(Locator const &locator, Type const *type)
 {
     return locator.Relation()->IsIdenticalTo(type, (locator.Checker()->*GetGlobalType)());
 }
 
-bool IsBridgeCandidateType(Type const *type)
+static bool IsBridgeCandidateType(Type const *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
 
     return type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive();
 }
 
-bool RequiresBridgeConversion(Locator const &locator, Type const *sourceType, Type const *targetType)
+static bool RequiresBridgeConversion(Locator const &locator, Type const *sourceType, Type const *targetType)
 {
     ES2PANDA_ASSERT(sourceType != nullptr);
     ES2PANDA_ASSERT(targetType != nullptr);
@@ -141,7 +142,7 @@ bool RequiresBridgeConversion(Locator const &locator, Type const *sourceType, Ty
     return false;
 }
 
-bool IsNonIdenticalOverride(Locator const &locator, Signature const *super, Signature const *sub)
+static bool IsNonIdenticalOverride(Locator const &locator, Signature const *super, Signature const *sub)
 {
     ES2PANDA_ASSERT(super != nullptr);
     ES2PANDA_ASSERT(sub != nullptr);
@@ -229,7 +230,8 @@ private:
 using MethodDefinitionHandler = std::function<bool(ir::MethodDefinition *)>;
 
 // Iterate over non-static, non-private instance methods in class definition
-void ForEachByMethod(ir::ClassDefinition *classDefinition, ArenaAllocator *allocator, MethodDefinitionHandler func)
+static void ForEachByMethod(ir::ClassDefinition *classDefinition, ArenaAllocator *allocator,
+                            MethodDefinitionHandler func)
 {
     // Copy method pointers to avoid iterator invalidation when bridges are added
     ArenaVector<ir::MethodDefinition *> methods(allocator->Adapter());
@@ -442,16 +444,17 @@ private:
 };
 
 // for LOG(DEBUG)
-[[maybe_unused]] std::ostream &operator<<(std::ostream &s, ir::MethodDefinition const &method)
+[[maybe_unused]] static std::ostream &operator<<(std::ostream &s, ir::MethodDefinition const &method)
 {
     s << method.Id()->Name();
     std::stringstream ss;
-    method.Function()->Signature()->ToString(ss, nullptr, true);
+    checker::TypePrinter::Print(method.Function()->Signature(), ss, true);
     return s << ss.rdbuf();
 }
 
-bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator, ir::ClassDefinition const *classDefinition,
-                              ir::MethodDefinition const *originalMethod, checker::Signature const *superSign)
+static bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator,
+                                     ir::ClassDefinition const *classDefinition,
+                                     ir::MethodDefinition const *originalMethod, checker::Signature const *superSign)
 {
     auto const &methodName = superSign->Function()->Id()->Name();
     for (auto const *member : classDefinition->Body()) {
@@ -500,8 +503,8 @@ bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator, ir::Class
     return bridgeMethodDefinition->AsMethodDefinition();
 }
 
-void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassDefinition const *classDefinition,
-                           checker::Signature const *subSign)
+static void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassDefinition const *classDefinition,
+                                  checker::Signature const *subSign)
 {
     auto const configureModifiersAndFlags = [](auto *target, auto *source) {
         target->AddModifiers(source->Modifiers());
@@ -544,8 +547,8 @@ void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassDefiniti
     bridgeMethod->Function()->AddModifiers(ir::ModifierFlags::PUBLIC);
 }
 
-void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDefinition,
-                            ir::MethodDefinition *bridgeMethod, ir::MethodDefinition *originalMethod)
+static void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDefinition,
+                                   ir::MethodDefinition *bridgeMethod, ir::MethodDefinition *originalMethod)
 {
     ES2PANDA_ASSERT(originalMethod != nullptr);
 
@@ -587,8 +590,9 @@ void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *classDe
                          << *bridgeMethod << "` for `" << *originalMethod << "`";
 }
 
-void CreateBridge(Locator const &locator, ir::ClassDefinition *classDefinition, ir::MethodDefinition *originalMethod,
-                  checker::Signature const *superSign, checker::Signature const *subSign)
+static void CreateBridge(Locator const &locator, ir::ClassDefinition *classDefinition,
+                         ir::MethodDefinition *originalMethod, checker::Signature const *superSign,
+                         checker::Signature const *subSign)
 {
     if (ShouldSkipBridgeCreation(locator, classDefinition, originalMethod, superSign)) {
         return;
@@ -602,8 +606,8 @@ void CreateBridge(Locator const &locator, ir::ClassDefinition *classDefinition, 
     InitializeBridgeMethod(locator, classDefinition, bridgeMethod, originalMethod);
 }
 
-void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const *subType, Signature const *subSign,
-                                std::function<void(Signature const *)> func)
+static void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const *subType, Signature const *subSign,
+                                       std::function<void(Signature const *)> func)
 {
     ES2PANDA_ASSERT(subSign->Function() != nullptr);
     SignatureOverrideAnalyzer analyzer(locator, subSign);
@@ -650,8 +654,8 @@ void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const *subTyp
 }
 
 // Process all signatures of a method and create bridges for overridden methods
-void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ObjectType *clsType,
-                     [[maybe_unused]] ir::MethodDefinition *methodDef, FunctionType *method)
+static void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ObjectType *clsType,
+                            [[maybe_unused]] ir::MethodDefinition *methodDef, FunctionType *method)
 {
     for (auto const *const subSign : method->CallSignatures()) {
         if (subSign->HasSignatureFlag(checker::SignatureFlags::BRIDGE)) {
@@ -666,7 +670,7 @@ void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinitio
 }
 
 // Process a single method definition for override bridge creation
-void Process(Locator const &locator, ir::ClassDefinition *classDefinition, ir::MethodDefinition *method)
+static void Process(Locator const &locator, ir::ClassDefinition *classDefinition, ir::MethodDefinition *method)
 {
     ES2PANDA_ASSERT(classDefinition != nullptr);
     ES2PANDA_ASSERT(classDefinition->TsType() != nullptr);
@@ -682,7 +686,7 @@ void Process(Locator const &locator, ir::ClassDefinition *classDefinition, ir::M
 
 // Process all methods in a class definition for override bridge creation
 // Returns the class definition for chaining
-ir::ClassDefinition *Process(Locator const &locator, ir::ClassDefinition *classDefinition)
+static ir::ClassDefinition *Process(Locator const &locator, ir::ClassDefinition *classDefinition)
 {
     ForEachByMethod(classDefinition, locator.Allocator(), [&locator, classDefinition](ir::MethodDefinition *method) {
         auto const &name = method->Id()->Name();

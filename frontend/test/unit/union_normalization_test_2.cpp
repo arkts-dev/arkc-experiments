@@ -394,9 +394,8 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     std::array<checker::ArrayType *, 6> fixed {};
     std::array<checker::ArrayType *, 6> value {};
     for (std::size_t i = 0; i < fixed.size(); ++i) {
-        fixed[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], false, elements[i / 2U]);
-        value[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], true,
-                                                        Checker()->MaybeUnboxType(elements[i / 2U]));
+        fixed[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], false);
+        value[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], true);
         if (i % 2U != 0U) {
             fixed[i]->AddTypeFlag(checker::TypeFlag::READONLY);
             value[i]->AddTypeFlag(checker::TypeFlag::READONLY);
@@ -417,7 +416,7 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     EXPECT_TRUE(relation->IsSubtypeOf(fixed[0], fixed[3]));
     EXPECT_TRUE(relation->IsSubtypeOf(fixed[3], fixed[5]));
     EXPECT_TRUE(relation->IsSubtypeOf(fixed[0], fixed[5]));
-    auto *sameLeaf = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[0], false, elements[0]);
+    auto *sameLeaf = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[0], false);
     EXPECT_TRUE(relation->IsIdenticalTo(fixed[0], sameLeaf));
     checkPair(sameLeaf, fixed[0], true);
 }
@@ -432,8 +431,7 @@ TEST_F(UnionNormalizationTest, ArrayCopiesDoNotQualifyInternedTypes)
     checker::Substitution substitution {{parameter->GetOriginal(), element}};
     for (bool value : {false, true}) {
         auto *canonical = checker->CreateArrayType(element, value);
-        auto *generic = Allocator()->New<checker::ArrayType>(Checker()->Types(), parameter, value,
-                                                             value ? checker->MaybeUnboxType(parameter) : parameter);
+        auto *generic = Allocator()->New<checker::ArrayType>(Checker()->Types(), parameter, value);
         generic->AddTypeFlag(checker::TypeFlag::READONLY);
         auto *substituted = generic->Substitute(relation, &substitution)->AsArrayType();
         EXPECT_EQ(substituted->ElementType(), element);

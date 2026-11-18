@@ -17,18 +17,6 @@
 
 namespace ark::es2panda::checker {
 
-void ResizableArrayType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const
-{
-    if (ElementType() != nullptr) {
-        if (HasTypeFlag(TypeFlag::READONLY)) {
-            ss << "readonly ";
-        }
-        ss << "Array<";
-        ElementType()->ToString(ss, precise);
-        ss << ">";
-    }
-}
-
 void ResizableArrayType::Iterate(const TypeTraverser &func) const
 {
     func(ElementType());

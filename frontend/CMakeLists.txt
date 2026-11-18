@@ -285,6 +285,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/regSpiller.cpp
   compiler/core/astCompiler.cpp
   compiler/core/emitterRecords.cpp
+  compiler/core/runtimeTypeEncoding.cpp
   compiler/core/codeGenExpressions.cpp
   compiler/core/functionCompiler.cpp
   compiler/core/targetTypeContext.cpp
@@ -533,6 +534,7 @@ set(ES2PANDA_LIB_SRC
   checker/ets/utilityTypeHandlers.cpp
   checker/types/signature.cpp
   checker/types/type.cpp
+  checker/typePrinter.cpp
   checker/typeErasure.cpp
   checker/types/typeRelation.cpp
   checker/types/globalTypesHolder.cpp

@@ -25,20 +25,12 @@ class NullType final : public Type {
 public:
     NullType(const GlobalTypeContext &types) : Type(types, TypeFlag::NULL_TYPE) {}
 
-    void ToString(std::stringstream &ss, bool precise) const override;
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;
-
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 
 class UndefinedType final : public Type {
 public:
     UndefinedType(const GlobalTypeContext &types) : Type(types, TypeFlag::UNDEFINED) {}
-
-    void ToString(std::stringstream &ss, bool precise) const override;
-    void ToAssemblerType(std::stringstream &ss) const override;
-    void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };

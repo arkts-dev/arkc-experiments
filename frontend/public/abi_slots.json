@@ -2351,7 +2351,7 @@
   ["TypeVariable","0e77622c0fdf7b7e90ebd3f5239fd2b63f6f64f568287224b887665043ac6d3e"],
   ["TypeVariableConst","c9787e8b1d31cbfbc6c19926b39b588d192a52157e3ca41599c8ad7c3aad3523","retired"],
   ["TypeIsLambdaObjectConst","37c2a4bb4742ca1692ff761259ca83a35128eae13619b54121ed656244754550","retired"],
-  ["TypeToStringConst","69c314a7d79c1a17f1c3a255a8655c8f9d3286ee0aa8a83d170b6c13a8f194db"],
+  ["TypeToStringConst","69c314a7d79c1a17f1c3a255a8655c8f9d3286ee0aa8a83d170b6c13a8f194db","retired"],
   ["TypeToStringPreciseConst","b2a2a67f0da0f472c2e104d675e1b935394f883e3f286b8af035cb99e2021c49","retired"],
   ["TypeToStringAsSrcConst","2e26093bcd71b45219ad5f06e305755eb20e2d3ee55c57a886072890011ae2ea","retired"],
   ["TypeGetTypeFactsConst","dd3d1f59f98ed798c718c1d6e8ce6d4cce33d91e63b2bfec553d05adeed7b39b","retired"],

@@ -166,24 +166,6 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
     return result;
 }
 
-void Signature::ToAssemblerType(std::stringstream &ss) const
-{
-    ss << compiler::Signatures::MANGLE_BEGIN;
-
-    for (const auto *param : signatureInfo_->params) {
-        param->TsType()->ToAssemblerTypeWithRank(ss);
-        ss << compiler::Signatures::MANGLE_SEPARATOR;
-    }
-
-    if (signatureInfo_->restVar != nullptr) {
-        signatureInfo_->restVar->TsType()->ToAssemblerTypeWithRank(ss);
-        ss << compiler::Signatures::MANGLE_SEPARATOR;
-    }
-
-    returnType_->ToAssemblerTypeWithRank(ss);
-    ss << compiler::Signatures::MANGLE_SEPARATOR;
-}
-
 Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) const
 {
     CheckDomain(relation->GetChecker()->Types());
@@ -208,73 +190,6 @@ Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, Gl
     copiedSignature->ownerVar_ = ownerVar_;
 
     return copiedSignature;
-}
-
-void Signature::ToString(std::stringstream &ss, const varbinder::Variable *variable, bool printAsMethod,
-                         bool precise) const
-{
-    if (!signatureInfo_->typeParams.empty()) {
-        ss << "<";
-        for (auto it = signatureInfo_->typeParams.begin(); it != signatureInfo_->typeParams.end(); ++it) {
-            (*it)->ToString(ss, precise);
-            if (std::next(it) != signatureInfo_->typeParams.end()) {
-                ss << ", ";
-            }
-        }
-        ss << ">";
-    }
-
-    ss << "(";
-    size_t pidx = 1;
-
-    for (auto it = signatureInfo_->params.begin(); it != signatureInfo_->params.end(); it++) {
-        ss << (!this->HasFunction()
-                   ? "p" + std::to_string(pidx++)
-                   : (!(*it)->Name().StartsWith(compiler::GENSYM_CORE) ? (*it)->Name().Utf8() : compiler::DUMMY_ID));
-
-        if ((*it)->HasFlag(varbinder::VariableFlags::OPTIONAL)) {
-            ss << "?";
-        }
-
-        ss << ": ";
-
-        (*it)->TsType()->ToString(ss, precise);
-
-        if (std::next(it) != signatureInfo_->params.end()) {
-            ss << ", ";
-        }
-    }
-
-    if (signatureInfo_->restVar != nullptr) {
-        if (!signatureInfo_->params.empty()) {
-            ss << ", ";
-        }
-
-        ss << "...";
-        ss << (!this->HasFunction() ? "p" + std::to_string(pidx++)
-               : !signatureInfo_->restVar->Name().StartsWith(compiler::GENSYM_CORE)
-                   ? signatureInfo_->restVar->Name().Utf8()
-                   : compiler::DUMMY_ID);
-        ss << ": ";
-        signatureInfo_->restVar->TsType()->ToString(ss, precise);
-    }
-
-    ss << ")";
-
-    if (printAsMethod || (variable != nullptr && variable->HasFlag(varbinder::VariableFlags::METHOD))) {
-        ss << ": ";
-    } else {
-        ss << " => ";
-    }
-
-    returnType_->ToString(ss, precise);
-}
-
-std::string Signature::ToString() const
-{
-    std::stringstream ss;
-    ToString(ss, nullptr);
-    return ss.str();
 }
 
 Signature *Signature::ToArrowSignature()

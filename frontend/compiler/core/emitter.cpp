@@ -14,6 +14,8 @@
  */
 
 #include "ir/statements/variableDeclarator.h"
+#include "compiler/core/runtimeTypeEncoding.h"
+#include "checker/typeErasure.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "emitter.h"
@@ -207,10 +209,10 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
 
     {
         ES2PANDA_ASSERT(var->AsLocalVariable()->TsType() != nullptr);
-        std::stringstream ss;
-        var->AsLocalVariable()->TsType()->ToDebugInfoType(ss);
-        variableDebug.signature = ss.str();
-        variableDebug.signatureType = ss.str();  // NOTE: Handle typeParams, either class or interface
+        auto descriptor =
+            EncodeRuntimeType(checker::RuntimeTypeQuery(var->TsType()->Domain()).Get(var->TsType())).GetDescriptor();
+        variableDebug.signature = descriptor;
+        variableDebug.signatureType = std::move(descriptor);  // NOTE: Handle typeParams, either class or interface
     }
 
     uint32_t idx = reg.GetIndex();
@@ -356,8 +358,6 @@ void FunctionEmitter::GenVariablesDebugInfo(pandasm::Function *func)
 
 // Emitter
 
-
-
 void Emitter::AddProgramElementImpl(ProgramElement *programElement)
 {
     prog_->strings.insert(programElement->Strings().begin(), programElement->Strings().end());
@@ -366,7 +366,6 @@ void Emitter::AddProgramElementImpl(ProgramElement *programElement)
     for (const auto &buff : programElement->BuffStorage()) {
         AddLiteralBuffer(buff, newLiteralBufferIndex++);
     }
-
 
     literalBufferIndex_ = newLiteralBufferIndex;
 

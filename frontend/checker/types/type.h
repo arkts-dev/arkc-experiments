@@ -195,48 +195,9 @@ public:
         return variable_;
     }
 
-    std::stringstream ToAssemblerName() const
-    {
-        std::stringstream ss;
-        ToAssemblerType(ss);
-        return ss;
-    }
-
     bool IsLambdaObject(Checker *checker) const;
-    virtual void ToString(std::stringstream &ss, bool precise) const = 0;
-    void ToString(std::stringstream &ss) const;
-    [[nodiscard]] std::string ToString() const;
-    [[nodiscard]] std::string ToStringPrecise() const;
-
-    virtual void ToStringAsSrc(std::stringstream &ss) const;
-    std::string ToStringAsSrc() const;
 
     virtual TypeFacts GetTypeFacts() const;
-    virtual void ToAssemblerType([[maybe_unused]] std::stringstream &ss) const {};
-    virtual void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const {};
-    virtual void ToAssemblerTypeWithRank([[maybe_unused]] std::stringstream &ss) const
-    {
-        ToAssemblerType(ss);
-    }
-
-    std::string ToAssemblerType() const
-    {
-        std::stringstream ss;
-        ToAssemblerType(ss);
-        return ss.str();
-    }
-
-    std::string ToAssemblerTypeWithRank() const
-    {
-        std::stringstream ss;
-        ToAssemblerTypeWithRank(ss);
-        return ss.str();
-    }
-
-    virtual uint32_t Rank() const
-    {
-        return 0;
-    }
 
     virtual void Iterate([[maybe_unused]] const TypeTraverser &func) const {};
 
