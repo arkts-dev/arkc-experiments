@@ -23,7 +23,6 @@ class Signature;
 class ArrayType;
 class AwaitedType;
 class ExtensionFuncHelperType;
-class FunctionType;
 class NonNullishType;
 class ObjectType;
 class ReadonlyType;
@@ -46,7 +45,6 @@ private:
     static void PrintArrayType(ArrayType const *type, std::stringstream &ss);
     static void PrintAwaitedType(AwaitedType const *type, std::stringstream &ss);
     static void PrintExtensionFuncHelperType(ExtensionFuncHelperType const *type, std::stringstream &ss);
-    static void PrintFunctionType(FunctionType const *type, std::stringstream &ss);
     static void PrintNonNullishType(NonNullishType const *type, std::stringstream &ss);
     static void PrintObjectType(ObjectType const *type, std::stringstream &ss);
     static void PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss);

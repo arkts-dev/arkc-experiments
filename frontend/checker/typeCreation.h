@@ -24,13 +24,13 @@ class TypeAliasType;
 class Checker;
 void CompleteAliasTargets(Checker *checker, TypeAliasType *alias);
 class Type;
-class FunctionType;
+class MethodType;
+class ArrowType;
 class ObjectType;
 
 // Semantic conversions preserve the current specialization cache and checking effects.
-ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type);
-ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type, size_t arity);
-FunctionType *MethodToArrow(Checker *checker, FunctionType *type);
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type);
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity);
 
 // Semantic union formation, including reduction and backend preparation.
 // Preserves the current relation effects and compilation-local cache policy.

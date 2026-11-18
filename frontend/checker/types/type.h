@@ -102,8 +102,6 @@ public:
     bool IsStringType() const;
     bool IsBoxedCharType() const;
     bool IsBigIntType() const;
-    bool IsArrowType() const;
-    bool IsMethodType() const;
     bool IsPrimitiveType() const;
     bool IsReferenceType() const;
     bool IsUnboxableObject() const;

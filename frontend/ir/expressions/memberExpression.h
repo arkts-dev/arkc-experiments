@@ -30,7 +30,7 @@ class AstCompiler;
 namespace ark::es2panda::checker {
 class ObjectType;
 class Signature;
-class FunctionType;
+class MethodType;
 class NodeChecker;
 }  // namespace ark::es2panda::checker
 
@@ -67,7 +67,7 @@ public:
     MemberExpression &operator=(const MemberExpression &) = delete;
     NO_MOVE_SEMANTIC(MemberExpression);
 
-    using MemberAccessor = std::variant<checker::Signature *, varbinder::LocalVariable *>;
+    using MemberAccessor = std::variant<checker::Signature const *, varbinder::LocalVariable *>;
     using ComponentTypeMemberAccessors = ArenaVector<std::pair<checker::Type *, MemberAccessor>>;
 
     explicit MemberExpression(Expression *object, Expression *property, MemberExpressionKind kind, bool computed,
@@ -163,12 +163,12 @@ public:
         return objType_;
     }
 
-    [[nodiscard]] checker::FunctionType *ExtensionAccessorType() const
+    [[nodiscard]] checker::MethodType *ExtensionAccessorType() const
     {
         return extensionAccessorType_;
     }
 
-    void SetExtensionAccessorType(checker::FunctionType *eAccessorType)
+    void SetExtensionAccessorType(checker::MethodType *eAccessorType)
     {
         ES2PANDA_ASSERT(HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR));
         extensionAccessorType_ = eAccessorType;
@@ -246,7 +246,7 @@ private:
     bool ignoreBox_ {false};
     EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::ObjectType> objType_ {};
-    EPtr<checker::FunctionType> extensionAccessorType_ {};
+    EPtr<checker::MethodType> extensionAccessorType_ {};
     std::optional<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
 };
 }  // namespace ark::es2panda::ir

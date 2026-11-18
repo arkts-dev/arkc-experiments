@@ -126,7 +126,7 @@ static checker::ObjectType *GetIteratorMethodReturnType(checker::Checker *checke
                                              checker::PropertySearchFlags::SEARCH_IN_INTERFACES |
                                              checker::PropertySearchFlags::SEARCH_IN_BASE);
     ES2PANDA_ASSERT(itor != nullptr);
-    auto const &sigs = itor->TsType()->AsFunctionType()->CallSignatures();
+    auto const &sigs = itor->TsType()->AsMethodType()->CallSignatures();
     checker::ObjectType *itorReturnType = nullptr;
     for (auto &sig : sigs) {
         if (sig->Params().empty()) {

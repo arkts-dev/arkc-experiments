@@ -34,8 +34,8 @@ class Signature;
 // Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
 [[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, Signature const *base, Signature const *derived);
 [[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
-[[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature *, Signature *);
-[[nodiscard]] bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub);
+[[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature const *, Signature const *);
+[[nodiscard]] bool SignatureIsCoveredBy(TypeRelation *relation, Signature const *super, Signature const *sub);
 [[nodiscard]] bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> const &first,
                                                  ArenaVector<Type *> const &second);
 }  // namespace ark::es2panda::checker

@@ -27,7 +27,7 @@ using ENUMBITOPS_OPERATORS;
 enum class TypeFlag : uint64_t {
     NONE = 0,
     AWAITED = 1ULL << 23ULL,                  //  Awaited type
-    FUNCTION = 1ULL << 26ULL,                 // x: (a) => b
+    ARROW = 1ULL << 26ULL,                 // x: (a) => b
     READONLY = 1ULL << 29ULL,                 // type assigned to a readonly property
     CONSTANT = 1ULL << 30ULL,                 // type for constant expressions containing the associated constant value
     BYTE = 1ULL << 31ULL,                     // x: byte

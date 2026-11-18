@@ -68,17 +68,17 @@ public:
         return dimensions_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature const *Signature() noexcept
     {
         return signature_;
     }
 
-    [[nodiscard]] const checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature const *Signature() const noexcept
     {
         return signature_;
     }
 
-    void SetSignature(checker::Signature *signature) noexcept
+    void SetSignature(checker::Signature const *signature) noexcept
     {
         signature_ = signature;
     }
@@ -108,7 +108,7 @@ public:
 private:
     ir::TypeNode *typeReference_;
     ArenaVector<ir::Expression *> dimensions_;
-    checker::Signature *signature_ {};
+    checker::Signature const *signature_ {};
 };
 }  // namespace ark::es2panda::ir
 

@@ -82,12 +82,12 @@ public:
         }
     }
 
-    [[nodiscard]] checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature const *Signature() const noexcept
     {
         return signature_;
     }
 
-    void SetSignature(checker::Signature *const signature) noexcept
+    void SetSignature(checker::Signature const *const signature) noexcept
     {
         signature_ = signature;
     }
@@ -120,7 +120,7 @@ public:
 private:
     ir::Expression *typeReference_;
     ArenaVector<ir::Expression *> arguments_;
-    checker::Signature *signature_ {};
+    checker::Signature const *signature_ {};
 };
 }  // namespace ark::es2panda::ir
 

@@ -92,7 +92,7 @@ static ir::ClassDefinition *GetUnionAccessClass(public_lib::Context *ctx, varbin
     return classDef;
 }
 
-static ir::ParameterExpression *CloneParamAndProcessType(public_lib::Context *ctx, checker::Signature *signature,
+static ir::ParameterExpression *CloneParamAndProcessType(public_lib::Context *ctx, checker::Signature const *signature,
                                                          ir::ParameterExpression *declParam, size_t index)
 {
     auto *allocator = ctx->Allocator();
@@ -129,8 +129,8 @@ static ir::ParameterExpression *CloneParamAndProcessType(public_lib::Context *ct
     return newParam;
 }
 
-static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedAccessMethod(
-    public_lib::Context *ctx, varbinder::Binder *varbinder, ir::MemberExpression *expr, checker::Signature *signature)
+static std::tuple<varbinder::LocalVariable *, checker::Signature const *> CreateNamedAccessMethod(
+    public_lib::Context *ctx, varbinder::Binder *varbinder, ir::MemberExpression *expr, checker::Signature const *signature)
 {
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
@@ -138,7 +138,7 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
     ES2PANDA_ASSERT(apparentType != nullptr);
     auto unionType = apparentType->AsUnionType();
     auto *const accessClass = GetUnionAccessClass(ctx, varbinder, GetAccessClassName(unionType));
-    auto methodName = expr->TsType()->AsFunctionType()->Name();
+    auto methodName = expr->TsType()->AsMethodType()->Name();
 
     // Create method name for synthetic class
     auto *methodIdent = ctx->AllocNode<ir::Identifier>(methodName, allocator);
@@ -187,7 +187,7 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
         CheckLoweredNode(varbinder, checker, method);
     }
     ES2PANDA_ASSERT(method->Id() != nullptr && method->TsType() != nullptr);
-    return {method->Id()->Variable()->AsLocalVariable(), method->TsType()->AsFunctionType()->CallSignatures().front()};
+    return {method->Id()->Variable()->AsLocalVariable(), method->TsType()->AsMethodType()->CallSignatures().front()};
 }
 
 static varbinder::LocalVariable *CreateNamedAccessProperty(public_lib::Context *ctx, varbinder::Binder *varbinder,

@@ -92,5 +92,34 @@
       ["CHECKED",2],
       ["UNCHECKED",3]
     ]
+  },
+  "SignatureFlags": {
+    "kind": "flags",
+    "namespace": "checker",
+    "values": [
+      ["NO_OPTS",0],
+      ["ABSTRACT",1],
+      ["CALL",2],
+      ["CONSTRUCT",4],
+      ["PUBLIC",8],
+      ["PROTECTED",16],
+      ["PRIVATE",32],
+      ["STATIC",64],
+      ["FINAL",128],
+      ["CONSTRUCTOR",256],
+      ["PROXY",512],
+      ["NEED_RETURN_TYPE",1024],
+      ["INFERRED_RETURN_TYPE",2048],
+      ["THIS_RETURN_TYPE",4096],
+      ["GETTER",8192],
+      ["SETTER",16384],
+      ["THROWS",32768],
+      ["RETHROWS",65536],
+      ["EXTENSION_FUNCTION",131072],
+      ["BRIDGE",262144],
+      ["DEFAULT",524288],
+      ["GETTER_OR_SETTER",24576],
+      ["THROWING",98304]
+    ]
   }
 }

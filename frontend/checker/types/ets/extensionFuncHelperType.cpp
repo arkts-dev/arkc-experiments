@@ -15,7 +15,7 @@
 
 #include "extensionFuncHelperType.h"
 
-#include "functionType.h"
+#include "methodType.h"
 
 namespace ark::es2panda::checker {
 /*

@@ -257,6 +257,12 @@ namespace <%= namespaceName %> {
 %>);
 %       end   # Updater
 %     end    # Constructor
+% if namespaceName == 'ir' && className == 'ScriptFunction'
+    // Legacy handle adaptation belongs to the plugin, not the semantic record.
+    checker.Signature Signature(es2panda_Context context);
+% elsif namespaceName == 'checker' && className == 'Type'
+    checker.Type Clone(es2panda_Context context);
+% end
 %     classData.class_methods&.each_with_index do |method_info, index|
 % next unless Es2pandaLibApi.abi_enabled?(className + method_info["overload_name"])
 

@@ -121,43 +121,24 @@ static bool IsInAnnotationContext(ir::AstNode *node)
 
 }  // namespace
 
-using SeenTypes = std::vector<checker::Type *>;  // Long recursion chains are unlikely, use vector
-static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen = nullptr);
-static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t,
-                                                         SeenTypes *alreadySeen);
+static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t);
 
-static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Type *t,
-                                                SeenTypes *alreadySeen = nullptr)
+static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Type *t)
 {
     if (TypeIsBoxedPrimitive(t)) {
         return uctx->checker->MaybeUnboxType(t);
     }
-    return NormalizeType(uctx, t, alreadySeen);
+    return NormalizeType(uctx, t);
 }
 
-static checker::Type *MaybeRecursivelyUnboxTypeParameter(UnboxContext *uctx, checker::Type *t,
-                                                         SeenTypes *alreadySeen)
-{
-    /* Any recursion involves type parameters */
-    if (std::find(alreadySeen->begin(), alreadySeen->end(), t) != alreadySeen->end()) {
-        return t;
-    }
-    alreadySeen->push_back(t);
-
-    auto typeParameter = t->AsTypeParameter();
-    auto constraintType = typeParameter->GetConstraintType();
-    typeParameter->SetConstraintType(MaybeRecursivelyUnboxReferenceType(uctx, constraintType, alreadySeen));
-    return t;
-}
-
-static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen)
+static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker::Type *t)
 {
     bool anyChange = false;
     auto *srcTup = t->AsTupleType();
 
     std::vector<checker::Type *> newTps;
     for (auto *e : srcTup->GetTupleTypesList()) {
-        auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e, alreadySeen);
+        auto *newE = NormalizeType(uctx, e);
         newTps.push_back(newE);
         anyChange |= (newE != e);
     }
@@ -167,55 +148,56 @@ static checker::Type *MaybeRecursivelyUnboxTupleType(UnboxContext *uctx, checker
                : t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen)
+static checker::Type *MaybeRecursivelyUnboxUnionType(UnboxContext *uctx, checker::Type *t)
 {
     bool anyChange = false;
     auto *srcUnion = t->AsUnionType();
     std::vector<checker::Type *> newTps;
     for (auto *e : srcUnion->ConstituentTypes()) {
-        auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e, alreadySeen);
+        auto *newE = NormalizeType(uctx, e);
         newTps.push_back(newE);
         anyChange |= (newE != e);
     }
     return anyChange ? checker::CreateUnionType(uctx->checker, std::move(newTps)) : t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t, SeenTypes *alreadySeen)
+static checker::Type *MaybeRecursivelyUnboxObjectType(UnboxContext *uctx, checker::Type *t)
 {
     bool anyChange = false;
 
     auto *objTp = t->AsObjectType();
     ArenaVector<checker::Type *> newTps {uctx->allocator->Adapter()};
     for (auto *e : objTp->TypeArguments()) {
-        auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, e, alreadySeen);
+        auto *newE = NormalizeType(uctx, e);
         newTps.push_back(newE);
         anyChange |= (newE != e);
     }
     return anyChange ? objTp->GetOriginalBaseType()->SubstituteArguments(uctx->checker->Relation(), newTps) : t;
 }
 
-static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t,
-                                                         SeenTypes *alreadySeen)
+static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t)
 {
     if (t == nullptr) {
         return t;
     }
 
     if (t->IsTypeParameter()) {
-        return MaybeRecursivelyUnboxTypeParameter(uctx, t, alreadySeen);
+        // Semantic bounds are stable declaration facts. Erasure reads them
+        // through RuntimeTypeQuery; lowering must not normalize them in place.
+        return t;
     }
 
     if (t->IsTupleType()) {
-        return MaybeRecursivelyUnboxTupleType(uctx, t, alreadySeen);
+        return MaybeRecursivelyUnboxTupleType(uctx, t);
     }
 
     if (t->IsArrayType()) {
         auto *srcArr = t->AsArrayType();
         checker::Type *newE = nullptr;
         if (srcArr->IsValueArray()) {
-            newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType(), alreadySeen);
+            newE = MaybeRecursivelyUnboxType(uctx, srcArr->ElementType());
         } else {
-            newE = MaybeRecursivelyUnboxReferenceType(uctx, srcArr->ElementType(), alreadySeen);
+            newE = NormalizeType(uctx, srcArr->ElementType());
             if (newE->IsPrimitiveType()) {
                 newE = uctx->checker->MaybeBoxType(newE);
             }
@@ -225,30 +207,19 @@ static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, che
 
     if (t->IsResizableArrayType()) {
         auto *srcArr = t->AsResizableArrayType();
-        auto *newE = MaybeRecursivelyUnboxReferenceType(uctx, srcArr->ElementType(), alreadySeen);
+        auto *newE = NormalizeType(uctx, srcArr->ElementType());
         return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateResizableArrayType(newE);
     }
 
     if (t->IsUnionType()) {
-        return MaybeRecursivelyUnboxUnionType(uctx, t, alreadySeen);
+        return MaybeRecursivelyUnboxUnionType(uctx, t);
     }
 
     if (t->IsObjectType()) {
-        return MaybeRecursivelyUnboxObjectType(uctx, t, alreadySeen);
+        return MaybeRecursivelyUnboxObjectType(uctx, t);
     }
 
     return t;
-}
-
-// We should never see an array of boxed primitives, even as a component of some bigger type construction
-static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *tp, SeenTypes *alreadySeen)
-{
-    if (alreadySeen == nullptr) {
-        SeenTypes newAlreadySeen {};
-        return MaybeRecursivelyUnboxReferenceType(uctx, tp, &newAlreadySeen);
-    }
-
-    return MaybeRecursivelyUnboxReferenceType(uctx, tp, alreadySeen);
 }
 
 static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
@@ -289,61 +260,54 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
 
 static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *func)
 {
-    auto *sig = func->Signature();
-    if (sig == nullptr) {
+    auto *source = func->Signature();
+    if (source == nullptr) {
         return;
     }
-
-    // Special case for primitive `valueOf` functions -- should still return boxed values (used in codegen)
-    if (func->Parent()->Parent()->IsMethodDefinition() &&
+    // This builtin is the boxing entry point; its result remains a reference.
+    const bool boxingFactory = func->Parent()->Parent()->IsMethodDefinition() &&
         func->Parent()->Parent()->AsMethodDefinition()->Id()->Name() == "valueOf" &&
-        util::Helpers::GetContainingObjectType(func)->AsObjectType()->IsBoxedPrimitive() && sig->Params().size() == 1) {
-        auto *boxed = func->Parent()->Parent()->Parent()->AsTyped()->TsType();
-        auto *unboxed = MaybeRecursivelyUnboxType(uctx, boxed);
+        util::Helpers::GetContainingObjectType(func)->AsObjectType()->IsBoxedPrimitive() && source->ArgCount() == 1;
 
-        ES2PANDA_ASSERT(sig->ReturnType() == boxed);
-
-        sig->Params()[0]->SetTsType(unboxed);
-        uctx->varbinder->BuildFunctionName(func);
-        return;
-    }
-
-    // Generic adapters preserve reference slots erased from type parameters.
-    // Their checked AST uses the bound, but that concrete spelling must not
-    // change the base declaration's calling convention into a primitive slot.
-    auto *declaration = sig;
-    if (auto *origin = func->OriginalNode(); sig->HasSignatureFlag(checker::SignatureFlags::BRIDGE) &&
+    auto *declaration = source;
+    if (auto *origin = func->OriginalNode(); source->HasSignatureFlag(checker::SignatureFlags::BRIDGE) &&
         origin != nullptr && origin->IsScriptFunction()) {
         declaration = origin->AsScriptFunction()->Signature();
     }
-    for (size_t i = 0; i < func->Signature()->Params().size(); i++) {
-        auto *sigParam = func->Signature()->Params()[i];
-        auto *funcParam = func->Params()[i]->AsParameterExpression();
-        if (!declaration->Params()[i]->TsType()->IsTypeParameter() && IsUnboxingApplicable(sigParam->TsType())) {
-            auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sigParam->TsType());
-            sigParam->SetTsType(unboxedType);
-            funcParam->SetTsType(unboxedType);
-            funcParam->Ident()->SetTsType(unboxedType);
-            funcParam->Variable()->SetTsType(unboxedType);
-        }
+    auto *lowered = source->MapTypes(
+        [&](checker::Type *type, size_t index) {
+            if (boxingFactory || index == source->ArgCount()) {
+                return MaybeRecursivelyUnboxType(uctx, type);
+            }
+            // Generic adapters keep reference slots originating in a parameter,
+            // even when their checked AST spells that parameter's concrete bound.
+            return !declaration->Params()[index]->TsType()->IsTypeParameter() && IsUnboxingApplicable(type)
+                       ? MaybeRecursivelyUnboxType(uctx, type) : type;
+        },
+        [&](checker::Type *type) {
+            if (boxingFactory) {
+                return type;
+            }
+            if (type->IsUndefinedType()) {
+                return static_cast<checker::Type *>(uctx->checker->GlobalVoidType());
+            }
+            return !declaration->ReturnType()->IsTypeParameter() && IsUnboxingApplicable(type)
+                       ? MaybeRecursivelyUnboxType(uctx, type) : type;
+        });
+    func->SetSignature(lowered);
+    for (size_t index = 0; index < lowered->ArgCount(); ++index) {
+        auto *parameter = func->Params()[index]->AsParameterExpression();
+        auto *type = lowered->Params()[index]->TsType();
+        parameter->SetTsType(type);
+        parameter->Ident()->SetTsType(type);
+        parameter->Variable()->SetTsType(type);
     }
-    if (sig->RestVar() != nullptr) {
-        auto *funcRestParam = func->Params()[func->Params().size() - 1]->AsParameterExpression();
-        ES2PANDA_ASSERT(funcRestParam != nullptr && funcRestParam->IsRestParameter());
-
-        auto *unboxedType = MaybeRecursivelyUnboxType(uctx, sig->RestVar()->TsType());
-        sig->RestVar()->SetTsType(unboxedType);
-        funcRestParam->Ident()->SetTsType(unboxedType);
-        funcRestParam->Ident()->Variable()->SetTsType(unboxedType);
+    if (lowered->RestVar() != nullptr) {
+        auto *parameter = func->Params().back()->AsParameterExpression();
+        ES2PANDA_ASSERT(parameter->IsRestParameter());
+        parameter->Ident()->SetTsType(lowered->RestVar()->TsType());
+        parameter->Variable()->SetTsType(lowered->RestVar()->TsType());
     }
-    const bool hasUndefinedReturnType = sig->ReturnType() != nullptr && sig->ReturnType()->IsUndefinedType();
-    if (hasUndefinedReturnType) {
-        sig->SetReturnType(uctx->checker->GlobalVoidType());
-    } else if (!declaration->ReturnType()->IsTypeParameter() && IsUnboxingApplicable(sig->ReturnType())) {
-        sig->SetReturnType(MaybeRecursivelyUnboxType(uctx, sig->ReturnType()));
-    }
-
-    // Signature may have changed, so need to change internal name.
     uctx->varbinder->BuildFunctionName(func);
 }
 
@@ -420,6 +384,35 @@ static std::string_view GetUnboxerMethodName(const checker::Type *unboxedType)
     ES2PANDA_UNREACHABLE();
 }
 
+// Primitive adapters name a unique physical implementation. Declaration groups
+// retain their source signatures; the lowered prototype belongs to the function.
+static checker::Signature const *PrimitiveImplementation(
+    UnboxContext *uctx, Span<checker::Signature const *const> declarations,
+    std::initializer_list<checker::Type *> parameters, checker::Type *resultType = nullptr)
+{
+    checker::Signature const *selected = nullptr;
+    for (auto *source : declarations) {
+        auto *function = source->Function();
+        HandleDeclarationNode(uctx, function);
+        auto *prototype = function->Signature();
+        if (prototype->ArgCount() != parameters.size() || prototype->HasRestParameter()) {
+            continue;
+        }
+        bool const same =
+            (resultType == nullptr || uctx->checker->Relation()->IsIdenticalTo(prototype->ReturnType(), resultType)) &&
+            std::equal(prototype->Params().begin(), prototype->Params().end(), parameters.begin(),
+                       [uctx](auto *actual, auto *expected) {
+                           return uctx->checker->Relation()->IsIdenticalTo(actual->TsType(), expected);
+                       });
+        if (same) {
+            ES2PANDA_ASSERT(selected == nullptr);
+            selected = prototype;
+        }
+    }
+    ES2PANDA_ASSERT(selected != nullptr);
+    return selected;
+}
+
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
     auto *boxedType = expr->TsType();
@@ -461,7 +454,8 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     mexpr->SetTsType(methodVar->TsType());
     mexpr->SetObjectType(boxedType->AsObjectType());
     call->SetTsType(unboxedType);
-    call->SetSignature(methodVar->TsType()->AsFunctionType()->CallSignatures()[0]);
+    call->SetSignature(PrimitiveImplementation(uctx,
+        Span<checker::Signature const *const>(methodVar->TsType()->AsMethodType()->CallSignatures()), {}, unboxedType));
 
     return call;
 }
@@ -499,7 +493,8 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     memberExpr->SetTsType(methodVar->TsType());
     memberExpr->SetObjectType(boxedExprType);
     call->SetTsType(toType);
-    call->SetSignature(methodVar->TsType()->AsFunctionType()->CallSignatures()[0]);
+    call->SetSignature(PrimitiveImplementation(uctx,
+        Span<checker::Signature const *const>(methodVar->TsType()->AsMethodType()->CallSignatures()), {exprType}, toType));
     return call;
 }
 
@@ -550,20 +545,9 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator), std::move(args));
     constrCall->SetParent(parent);
 
-    auto &constructSignatures = boxedType->AsObjectType()->ConstructSignatures(uctx->checker);
-    checker::Signature *signature = nullptr;
-    for (auto *sig : constructSignatures) {
-        if (sig->Params().size() == 1 && sig->Params()[0]->TsType() == unboxedType) {
-            signature = sig;
-            break;
-        }
-    }
+    auto const &constructors = boxedType->AsObjectType()->ConstructSignatures(uctx->checker);
+    auto *signature = PrimitiveImplementation(uctx, Span<checker::Signature const *const>(constructors), {unboxedType});
     ES2PANDA_ASSERT(signature != nullptr);
-
-    /* Ensure that the constructor signature is updated to accept an unboxed value */
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    auto *constructor = signature->Function();
-    HandleDeclarationNode(uctx, constructor);
     constrCall->SetTsType(boxedType);
     constrCall->SetSignature(signature);
 
@@ -815,7 +799,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     return expr;
 }
 
-static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func, checker::Signature *callSig,
+static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func, checker::Signature const *callSig,
                                     ArenaVector<ir::Expression *> &arguments)
 {
     // NOLINTNEXTLINE(modernize-loop-convert)
@@ -832,7 +816,6 @@ static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func
         } else {
             auto *origSigType = func->Signature()->Params()[i]->TsType();
             if (origSigType->IsPrimitiveType()) {
-                callSig->Params()[i]->SetTsType(origSigType);
                 arguments[i] = AdjustType(uctx, arg, origSigType);
             } else {
                 arguments[i] = AdjustType(uctx, arg, callSig->Params()[i]->TsType());
@@ -841,13 +824,18 @@ static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func
     }
 }
 
-static void NormalizeCallSigReturn(UnboxContext *uctx, checker::Signature *callSig, ir::ScriptFunction *func)
+static checker::Signature const *LowerCallSignature(UnboxContext *uctx, checker::Signature const *source,
+                                                    ir::ScriptFunction *function)
 {
-    if (func->Signature()->ReturnType()->IsPrimitiveType()) {
-        callSig->SetReturnType(func->Signature()->ReturnType());
-    } else {
-        callSig->SetReturnType(NormalizeType(uctx, callSig->ReturnType()));
-    }
+    auto *declaration = function->Signature();
+    return source->MapTypes(
+        [&](checker::Type *type, size_t index) {
+            return index < declaration->ArgCount() && declaration->Params()[index]->TsType()->IsPrimitiveType()
+                       ? declaration->Params()[index]->TsType() : type;
+        },
+        [&](checker::Type *type) {
+            return declaration->ReturnType()->IsPrimitiveType() ? declaration->ReturnType() : NormalizeType(uctx, type);
+        });
 }
 
 static void SetThisReturnCallType(UnboxContext *uctx, ir::CallExpression *call)
@@ -858,7 +846,7 @@ static void SetThisReturnCallType(UnboxContext *uctx, ir::CallExpression *call)
             return false;
         };
         auto *calleeObject = callee->AsMemberExpression()->Object();
-        return (calleeObject)->TsType()->IsFunctionType() ||  // NOTE(gogabr): How can this happen after lambdaLowering?
+        return (calleeObject)->TsType()->IsArrowType() ||  // NOTE(gogabr): How can this happen after lambdaLowering?
                (calleeObject->TsType()->IsObjectType() &&
                 calleeObject->TsType()->AsObjectType()->HasObjectFlag(checker::ObjectFlags::FUNCTIONAL));
     }();
@@ -985,8 +973,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         auto *func = call->Signature()->Function();
 
         HandleDeclarationNode(uctx_, func);
+        call->SetSignature(LowerCallSignature(uctx_, call->Signature(), func));
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->Arguments());
-        NormalizeCallSigReturn(uctx_, call->Signature(), func);
 
         if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
             SetThisReturnCallType(uctx_, call);
@@ -999,6 +987,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         auto *func = call->Signature()->Function();
         HandleDeclarationNode(uctx_, func);
+        call->SetSignature(LowerCallSignature(uctx_, call->Signature(), func));
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
 
         call->SetTsType(call->GetTypeRef()->TsType());
@@ -1208,16 +1197,18 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             bool needSetter =
                 expr->Parent()->IsAssignmentExpression() && expr == expr->Parent()->AsAssignmentExpression()->Left();
             if (!needSetter) {
-                if (auto *getterSig = propType->AsFunctionType()->FindGetter(); getterSig != nullptr) {
+                if (auto *getterSig = propType->AsMethodType()->FindGetter(); getterSig != nullptr) {
                     HandleDeclarationNode(uctx_, getterSig->Function());
-                    propType = getterSig->ReturnType();
+                    auto *slot = getterSig->Function()->Signature()->ReturnType();
+                    propType = slot->IsPrimitiveType() ? slot : getterSig->ReturnType();
                 }
                 return propType;
             }
-            checker::Signature *setterSig = propType->AsFunctionType()->FindSetter();
+            checker::Signature const *setterSig = propType->AsMethodType()->FindSetter();
             if (setterSig != nullptr) {
                 HandleDeclarationNode(uctx_, setterSig->Function());
-                propType = setterSig->Params()[0]->TsType();
+                auto *slot = setterSig->Function()->Signature()->Params()[0]->TsType();
+                propType = slot->IsPrimitiveType() ? slot : setterSig->Params()[0]->TsType();
                 return propType;
             }
 
@@ -1229,10 +1220,11 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             if (var == nullptr) {
                 return propType;
             }
-            setterSig = var->TsType()->AsFunctionType()->FindSetter();
+            setterSig = var->TsType()->AsMethodType()->FindSetter();
             if (setterSig != nullptr) {
                 HandleDeclarationNode(uctx_, setterSig->Function());
-                propType = setterSig->Params()[0]->TsType();
+                auto *slot = setterSig->Function()->Signature()->Params()[0]->TsType();
+                propType = slot->IsPrimitiveType() ? slot : setterSig->Params()[0]->TsType();
                 return propType;
             }
         } else if (expr->IsMemberExpression() && expr->AsMemberExpression()->Property()->Variable() != nullptr) {
@@ -1257,6 +1249,10 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         /* Special handling for getters/setters. */
         if (propType->IsMethodType()) {
+            // Method groups are declaration metadata; only accessor uses produce a value here.
+            if (!propType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+                return;
+            }
             propType = GetHandledGetterSetterType(mexpr, propType);
         } else if (mexpr->Property()->Variable() != nullptr) {
             /* Adjustment needed for Readonly<T> types and possibly some other cases */
@@ -1481,6 +1477,14 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void HandleVariableRef(ir::Expression *expr)
     {
+        // A named member's property identifier is declaration syntax. The member
+        // visitor handles the value or accessor use after visiting its receiver.
+        if (expr->Parent() != nullptr && expr->Parent()->IsMemberExpression()) {
+            auto *member = expr->Parent()->AsMemberExpression();
+            if (!member->IsComputed() && member->Property() == expr) {
+                return;
+            }
+        }
         auto *var = expr->Variable();
         if (var == nullptr || var->TsType() == nullptr || expr->TsType() == nullptr ||
             var->Declaration() == nullptr) {  // lambda invoke function
@@ -1493,12 +1497,17 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         if (declNode->IsClassDeclaration() || declNode->IsTSEnumDeclaration() || declNode->IsTSInterfaceDeclaration()) {
             return;
         }
-        if (expr->Variable()->TsType()->IsPrimitiveType()) {
-            expr->SetTsType(expr->Variable()->TsType());
+        auto *bindingType = var->TsType();
+        if (bindingType->IsMethodType()) {
+            if (bindingType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+                expr->SetTsType(GetHandledGetterSetterType(expr, bindingType));
+            }
+            return;
+        }
+        if (bindingType->IsPrimitiveType()) {
+            expr->SetTsType(bindingType);
         } else if (expr->TsType()->IsPrimitiveType()) {
             expr->SetTsType(uctx_->checker->MaybeBoxType(expr->TsType()));
-        } else if (expr->Variable()->TsType()->IsMethodType()) {
-            expr->SetTsType(GetHandledGetterSetterType(expr, expr->Variable()->TsType()));
         } else {
             expr->SetTsType(NormalizeType(uctx_, expr->TsType()));
         }

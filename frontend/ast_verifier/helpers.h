@@ -31,9 +31,9 @@ bool IsStringType(const ir::AstNode *ast);
 const checker::Type *GetClassDefinitionType(const ir::AstNode *ast);
 const checker::Type *GetTSInterfaceDeclarationType(const ir::AstNode *ast);
 bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                  checker::Signature *signature);
+                                  checker::Signature const *signature);
 bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                        checker::Signature *signature);
+                                        checker::Signature const *signature);
 bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
                                     const ir::AstNode *propVarDeclNodeParent, const varbinder::LocalVariable *propVar);
 bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast);

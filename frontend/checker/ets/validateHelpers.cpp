@@ -131,7 +131,10 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
         ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
         std::ignore = TypeError(ident->Variable(), diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
     }
-    if (type->IsFunctionType()) {
+    if (type->IsArrowType()) {
+        return;
+    }
+    if (type->IsMethodType()) {
         return;
     }
 
@@ -187,7 +190,7 @@ void Checker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *co
     }
 
     if (assignmentExpr->Right() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
-        !type->IsFunctionType() && resovledType != nullptr &&
+        !type->IsMethodType() && resovledType != nullptr &&
         !resovledType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
         WrongContextErrorClassifyByType(ident);
         return;
@@ -202,7 +205,10 @@ bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Ty
 
     bool isInstanceOfKeyword = binaryExpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF;
     if (isInstanceOfKeyword && binaryExpr->Left() == ident) {
-        if (!IsReferenceType(type)) {
+        // Declaration metadata becomes an arrow at the identifier value boundary.
+        // Validate that resulting value there, rather than treating MethodType as
+        // a runtime reference representation here.
+        if (!type->IsMethodType() && !IsReferenceType(type)) {
             std::ignore =
                 TypeError(ident->Variable(), diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
         }
@@ -212,7 +218,7 @@ bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Ty
     if (binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-        if ((resolved != nullptr) && (!resolved->Declaration()->PossibleTDZ() && !type->IsFunctionType())) {
+        if ((resolved != nullptr) && (!resolved->Declaration()->PossibleTDZ() && !type->IsMethodType())) {
             WrongContextErrorClassifyByType(ident);
         }
         isFinished = true;
@@ -236,7 +242,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
     bool isValidResolved =
         resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !IsVariableGetterSetter(resolved) &&
-        !(resolvedType->IsFunctionType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
+        !(resolvedType->IsMethodType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
 

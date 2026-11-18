@@ -57,7 +57,7 @@ static bool IsBuiltinStringConstruction(public_lib::Context *const ctx,
            checker->Relation()->IsIdenticalTo(constructedType, checker->GlobalBuiltinStringType());
 }
 
-static bool IsBuiltinStringCopyConstructor(public_lib::Context *const ctx, const checker::Signature *signature)
+static bool IsBuiltinStringCopyConstructor(public_lib::Context *const ctx, checker::Signature const *signature)
 {
     ES2PANDA_ASSERT(signature != nullptr);
     auto *checker = ctx->GetChecker();
@@ -65,7 +65,7 @@ static bool IsBuiltinStringCopyConstructor(public_lib::Context *const ctx, const
            checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), checker->GlobalBuiltinStringType());
 }
 
-static bool IsBuiltinStringCharArrayConstructor(const checker::Signature *signature, bool valueArray)
+static bool IsBuiltinStringCharArrayConstructor(checker::Signature const *signature, bool valueArray)
 {
     ES2PANDA_ASSERT(signature != nullptr);
     if (signature->Params().size() != 1) {
@@ -82,12 +82,12 @@ static bool IsBuiltinStringCharArrayConstructor(const checker::Signature *signat
     return paramType->AsArrayType()->IsValueArray() == valueArray;
 }
 
-static bool IsBuiltinStringCharValueArrayConstructor(const checker::Signature *signature)
+static bool IsBuiltinStringCharValueArrayConstructor(checker::Signature const *signature)
 {
     return IsBuiltinStringCharArrayConstructor(signature, true);
 }
 
-static bool IsBuiltinStringCharFixedArrayConstructor(const checker::Signature *signature)
+static bool IsBuiltinStringCharFixedArrayConstructor(checker::Signature const *signature)
 {
     return IsBuiltinStringCharArrayConstructor(signature, false);
 }

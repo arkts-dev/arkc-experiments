@@ -25,11 +25,11 @@
 
 namespace ark::es2panda::compiler {
 
-static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature *signature,
+static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature const *signature,
                                ArenaVector<ir::Expression *> &arguments);
 
 static void TransformArgumentsForTrailingLambda(public_lib::Context *ctx, ir::CallExpression *callExpr,
-                                                checker::Signature *sig)
+                                                checker::Signature const *sig)
 {
     ES2PANDA_ASSERT(!callExpr->Arguments().empty());
     auto lastArg = callExpr->Arguments().back();
@@ -40,7 +40,7 @@ static void TransformArgumentsForTrailingLambda(public_lib::Context *ctx, ir::Ca
     callExpr->Arguments().push_back(lastArg);
 }
 
-static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature *signature,
+static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature const *signature,
                                ArenaVector<ir::Expression *> &arguments)
 {
     if (signature->ArgCount() < arguments.size()) {

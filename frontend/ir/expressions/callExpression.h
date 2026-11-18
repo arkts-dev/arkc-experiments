@@ -102,17 +102,17 @@ public:
         return trailingLambdaInfo_.hasTrailingComma;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature const *Signature() noexcept
     {
         return signature_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature const *Signature() const noexcept
     {
         return signature_;
     }
 
-    void SetSignature(checker::Signature *const signature) noexcept
+    void SetSignature(checker::Signature const *const signature) noexcept
     {
         signature_ = signature;
     }
@@ -196,7 +196,7 @@ protected:
     EPtr<Expression> callee_;
     EPtr<TSTypeParameterInstantiation> typeParams_;
     ArenaVector<Expression *> arguments_;
-    EPtr<checker::Signature> signature_ {};
+    EPtr<const checker::Signature> signature_ {};
     // for trailing lambda feature in ets
     TrailingLambdaInfo trailingLambdaInfo_ {};
     EPtr<checker::Type> uncheckedType_ {};

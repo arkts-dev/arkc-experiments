@@ -17,15 +17,45 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
 #include "type.h"
+#include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::varbinder {
 class LocalVariable;
+class Decl;
 }
 namespace ark::es2panda::ir {
 class ScriptFunction;
 }
 
 namespace ark::es2panda::checker {
+
+// A signature captures parameter types independently of mutable binder variables.
+// The binding supplies declaration identity and diagnostic names only.
+class SignatureParameter final {
+public:
+    explicit SignatureParameter(varbinder::LocalVariable *binding);
+    SignatureParameter(SignatureParameter const &source, Type *type);
+
+    Type *TsType() const noexcept
+    {
+        return type_;
+    }
+    varbinder::Decl *Declaration() const noexcept;
+    util::StringView const &Name() const;
+    bool HasFlag(varbinder::VariableFlags flag) const noexcept
+    {
+        return (flags_ & flag) != 0U;
+    }
+    varbinder::VariableFlags Flags() const noexcept
+    {
+        return flags_;
+    }
+
+private:
+    varbinder::LocalVariable *const binding_;
+    Type *const type_;
+    const varbinder::VariableFlags flags_;
+};
 
 class SignatureInfo final {
 public:
@@ -40,13 +70,14 @@ public:
     SignatureInfo() = delete;
     ~SignatureInfo() = default;
     NO_COPY_SEMANTIC(SignatureInfo);
-    NO_MOVE_SEMANTIC(SignatureInfo);
+    SignatureInfo(SignatureInfo &&) = default;
+    SignatureInfo &operator=(SignatureInfo &&) = delete;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ArenaVector<Type *> typeParams;
     uint32_t minArgCount {};
-    EPtr<varbinder::LocalVariable> restVar {};
-    ArenaVector<varbinder::LocalVariable *> params;
+    EPtr<const SignatureParameter> restVar {};
+    ArenaVector<const SignatureParameter *> params;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
@@ -58,8 +89,6 @@ using ENUMBITOPS_OPERATORS;
 enum class SignatureFlags : uint32_t {
     NO_OPTS = 0U,
     ABSTRACT = 1U << 0U,
-    CALL = 1U << 1U,
-    CONSTRUCT = 1U << 2U,
     PUBLIC = 1U << 3U,
     PROTECTED = 1U << 4U,
     PRIVATE = 1U << 5U,
@@ -91,7 +120,9 @@ namespace ark::es2panda::checker {
 
 class Signature final {
 public:
-    Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func = nullptr);
+    Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func = nullptr,
+              SignatureFlags flags = SignatureFlags::NO_OPTS, ObjectType *owner = nullptr,
+              varbinder::Variable *ownerVar = nullptr, util::StringView internalName = util::StringView {});
 
     const GlobalTypeContext &Domain() const
     {
@@ -109,37 +140,17 @@ public:
         return signatureInfo_;
     }
 
-    [[nodiscard]] SignatureInfo *GetSignatureInfo() noexcept
-    {
-        return signatureInfo_;
-    }
-
     [[nodiscard]] const ArenaVector<Type *> &TypeParams() const noexcept
     {
         return signatureInfo_->typeParams;
     }
 
-    [[nodiscard]] ArenaVector<Type *> &TypeParams() noexcept
-    {
-        return signatureInfo_->typeParams;
-    }
-
-    [[nodiscard]] const ArenaVector<varbinder::LocalVariable *> &Params() const noexcept
+    [[nodiscard]] const ArenaVector<const SignatureParameter *> &Params() const noexcept
     {
         return signatureInfo_->params;
     }
 
-    [[nodiscard]] ArenaVector<varbinder::LocalVariable *> &Params() noexcept
-    {
-        return signatureInfo_->params;
-    }
-
-    [[nodiscard]] const Type *ReturnType() const noexcept
-    {
-        return returnType_;
-    }
-
-    [[nodiscard]] Type *ReturnType() noexcept
+    [[nodiscard]] Type *ReturnType() const noexcept
     {
         return returnType_;
     }
@@ -154,58 +165,35 @@ public:
         return signatureInfo_->params.size();
     }
 
-    void SetReturnType(Type *type) noexcept;
-
-    void SetOwner(ObjectType *owner) noexcept;
-
-    void SetOwnerVar(varbinder::Variable *owner) noexcept
-    {
-        ownerVar_ = owner;
-    }
+    [[nodiscard]] Signature const *WithReturnType(Type *type) const;
+    [[nodiscard]] Signature const *WithFlags(SignatureFlags flags) const;
+    [[nodiscard]] Signature const *BindReceiver(Type *receiver) const;
+    [[nodiscard]] Signature const *MapTypes(
+        const std::function<Type *(Type *, size_t)> &parameters,
+        const std::function<Type *(Type *)> &result) const;
 
     [[nodiscard]] bool HasFunction() const noexcept
     {
         return func_ != nullptr;
     }
 
-    [[nodiscard]] ir::ScriptFunction *Function() noexcept
+    [[nodiscard]] ir::ScriptFunction *Function() const noexcept
     {
         ES2PANDA_ASSERT(HasFunction());
         return func_;
     }
 
-    [[nodiscard]] const ir::ScriptFunction *Function() const noexcept
-    {
-        ES2PANDA_ASSERT(HasFunction());
-        return func_;
-    }
-
-    void SetInternalName(util::StringView internalName)
-    {
-        internalName_ = internalName;
-    }
-
-    [[nodiscard]] ObjectType *Owner()
+    [[nodiscard]] ObjectType *Owner() const noexcept
     {
         return ownerObj_;
     }
 
-    [[nodiscard]] const ObjectType *Owner() const noexcept
-    {
-        return ownerObj_;
-    }
-
-    [[nodiscard]] varbinder::Variable *OwnerVar() noexcept
+    [[nodiscard]] varbinder::Variable *OwnerVar() const noexcept
     {
         return ownerVar_;
     }
 
-    [[nodiscard]] const varbinder::LocalVariable *RestVar() const noexcept
-    {
-        return signatureInfo_->restVar;
-    }
-
-    [[nodiscard]] varbinder::LocalVariable *RestVar() noexcept
+    [[nodiscard]] const SignatureParameter *RestVar() const noexcept
     {
         return signatureInfo_->restVar;
     }
@@ -228,16 +216,6 @@ public:
         return flags_;
     }
 
-    void AddSignatureFlag(SignatureFlags const flag) noexcept
-    {
-        flags_ |= flag;
-    }
-
-    void RemoveSignatureFlag(SignatureFlags const flag) noexcept
-    {
-        flags_ &= ~flag;
-    }
-
     [[nodiscard]] bool HasSignatureFlag(SignatureFlags const flag) const noexcept
     {
         return (flags_ & flag) != 0U;
@@ -247,8 +225,6 @@ public:
     {
         return signatureInfo_->restVar != nullptr;
     }
-
-    void SetRestVar(varbinder::LocalVariable *restVar);
 
     [[nodiscard]] bool IsFinal() const noexcept
     {
@@ -267,21 +243,24 @@ public:
 
     [[nodiscard]] util::StringView InternalName() const;
 
-    [[nodiscard]] Signature *Copy(ArenaAllocator *allocator, TypeRelation *relation,
-                                  GlobalTypesHolder *globalTypes) const;
-    [[nodiscard]] Signature *Substitute(TypeRelation *relation, const Substitution *substitution);
+    [[nodiscard]] Signature const *Substitute(TypeRelation *relation, const Substitution *substitution) const;
+    [[nodiscard]] Signature const *ApplyTypeArguments(TypeRelation *relation, const Substitution *substitution) const;
 
-    [[nodiscard]] Signature *ToArrowSignature();
     friend class ExtensionFuncHelperType;
 
 private:
-    EPtr<checker::SignatureInfo> const signatureInfo_;
-    EPtr<Type> returnType_;
+    friend class ArrowType;
+    friend class ark::es2panda::EAllocator;
+    Signature(SignatureInfo const *shape, Type *returnType, ir::ScriptFunction *function, SignatureFlags flags,
+              ObjectType *owner, varbinder::Variable *ownerVar, util::StringView internalName);
+
+    EPtr<const checker::SignatureInfo> const signatureInfo_;
+    EPtr<Type> const returnType_;
     EPtr<ir::ScriptFunction> const func_ {};
-    SignatureFlags flags_ {SignatureFlags::NO_OPTS};
-    util::StringView internalName_ {};
-    EPtr<ObjectType> ownerObj_ {};
-    EPtr<varbinder::Variable> ownerVar_ {};
+    const SignatureFlags flags_;
+    const util::StringView internalName_;
+    EPtr<ObjectType> const ownerObj_;
+    EPtr<varbinder::Variable> const ownerVar_;
 };
 }  // namespace ark::es2panda::checker
 

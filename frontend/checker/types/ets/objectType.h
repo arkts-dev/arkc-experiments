@@ -55,13 +55,13 @@ public:
     {
     }
 
-    void AddConstructSignature(Signature *signature)
+    void AddConstructSignature(Signature const *signature)
     {
         constructSignatures_.push_back(signature);
         propertiesInstantiated_ = true;
     }
 
-    void AddConstructSignature(const ArenaVector<Signature *> &signatures) const
+    void AddConstructSignature(const ArenaVector<Signature const *> &signatures) const
     {
         constructSignatures_.insert(constructSignatures_.end(), signatures.begin(), signatures.end());
         propertiesInstantiated_ = true;
@@ -132,13 +132,13 @@ public:
         return typeArguments_;
     }
 
-    const ArenaVector<Signature *> &ConstructSignatures(Checker *checker) const
+    const ArenaVector<Signature const *> &ConstructSignatures(Checker *checker) const
     {
         EnsurePropertiesInstantiated(checker);
         return constructSignatures_;
     }
 
-    ArenaVector<Signature *> &ConstructSignatures(Checker *checker)
+    ArenaVector<Signature const *> &ConstructSignatures(Checker *checker)
     {
         EnsurePropertiesInstantiated(checker);
         return constructSignatures_;
@@ -235,7 +235,7 @@ public:
 
     bool IsPropertyOfAscendant(Checker *checker, const varbinder::Variable *var) const;
 
-    bool IsSignatureInherited(Signature *signature);
+    bool IsSignatureInherited(Signature const *signature);
 
     bool IsDescendantOf(const ObjectType *ascendant) const;
 
@@ -274,7 +274,7 @@ public:
         return superType_ != nullptr && superType_->IsObjectType() && superType_->HasObjectFlag(ObjectFlags::STRING);
     }
 
-    FunctionType *GetFunctionalInterfaceInvokeType(Checker *checker) const;
+    MethodType *GetFunctionalInterfaceInvokeType(Checker *checker) const;
 
     ObjectFlags BuiltInKind() const
     {
@@ -358,20 +358,20 @@ public:
     std::vector<varbinder::LocalVariable *> Overloads(Checker *checker) const;
     varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
                                                                    PropertySearchFlags flags) const;
-    varbinder::LocalVariable *CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature *> &signatures,
+    varbinder::LocalVariable *CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature const *> &signatures,
                                                                 const util::StringView &name,
                                                                 PropertySearchFlags flags) const;
-    void AddSignatureFromFunction(std::vector<Signature *> &signatures, PropertySearchFlags flags, Checker *checker,
+    void AddSignatureFromFunction(std::vector<Signature const *> &signatures, PropertySearchFlags flags, Checker *checker,
                                   varbinder::LocalVariable *found) const;
-    void AddSignatureFromOverload(Checker *checker, std::vector<Signature *> &signatures, PropertySearchFlags flags,
+    void AddSignatureFromOverload(Checker *checker, std::vector<Signature const *> &signatures, PropertySearchFlags flags,
                                   varbinder::LocalVariable *found) const;
-    void CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature *> &signatures, PropertySearchFlags flags,
+    void CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature const *> &signatures, PropertySearchFlags flags,
                                                   varbinder::LocalVariable *overloadVar, bool skipSameNameItem) const;
-    void CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature *> &signatures, const util::StringView &name,
+    void CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature const *> &signatures, const util::StringView &name,
                                             PropertySearchFlags flags,
                                             const std::vector<varbinder::LocalVariable *> &overloadVars) const;
-    void AddSignatureFromConstructor(std::vector<Signature *> &signatures, varbinder::LocalVariable *found) const;
-    bool ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
+    void AddSignatureFromConstructor(std::vector<Signature const *> &signatures, varbinder::LocalVariable *found) const;
+    bool ReplaceArgumentInSignature(std::vector<Signature const *> &signatures, Signature const *sigToInsert,
                                     TypeRelation *relation) const;
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     bool IsBoxedPrimitive() const;
@@ -453,7 +453,7 @@ private:
     varbinder::LocalVariable *SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     varbinder::LocalVariable *SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
-    void CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature *> &signatures, util::StringView name,
+    void CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature const *> &signatures, util::StringView name,
                                                    PropertySearchFlags methodFlags,
                                                    PropertySearchFlags declFlags) const;
 
@@ -482,7 +482,7 @@ private:
     // for lazy properties instantiation
     EPtr<const ArenaSubstitution> effectiveSubstitution_ = nullptr;
     mutable bool propertiesInstantiated_ = false;
-    mutable ArenaVector<Signature *> constructSignatures_;
+    mutable ArenaVector<Signature const *> constructSignatures_;
     mutable PropertyHolder properties_ {};
 };
 }  // namespace ark::es2panda::checker

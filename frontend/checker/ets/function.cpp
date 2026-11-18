@@ -14,6 +14,7 @@
  */
 
 #include "checker/signatureRelations.h"
+#include "checker/declarations.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "checker/typeCreation.h"
@@ -146,7 +147,7 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
     return {GetArgumentType(checker, arg), false};
 }
 
-static Substitution RenameParameters(Checker *checker, Signature *signature)
+static Substitution RenameParameters(Checker *checker, Signature const *signature)
 {
     auto res = Substitution {};
     for (auto *tp : signature->TypeParams()) {
@@ -288,7 +289,7 @@ static void DiscardProvisionalArgumentTypes(ArenaVector<ir::Expression *> const 
 // Inference can bind R to a still-local T before T is determined by another
 // argument. Resolve those dependencies here; optimistic relation answers used
 // to hide them and allowed temporary parameters to escape the call.
-static bool ResolveInferredArguments(Checker *checker, Signature *signature, Substitution *substitution,
+static bool ResolveInferredArguments(Checker *checker, Signature const *signature, Substitution *substitution,
                                      lexer::SourcePosition const &pos)
 {
     auto const &parameters = signature->TypeParams();
@@ -336,7 +337,7 @@ static bool CheckTypeParamsConstraint(Checker *checker, const Substitution *subs
     return true;
 }
 
-static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker *checker, Signature *signature,
+static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
                                                                          const ArenaVector<ir::Expression *> &arguments,
                                                                          const lexer::SourcePosition &pos)
 {
@@ -351,7 +352,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
 
     auto const &sigArgs = signature->Params();
     auto noNeverArg = std::all_of(sigArgs.begin(), sigArgs.end(),
-                                  [](varbinder::LocalVariable *param) { return !param->TsType()->IsNeverType(); });
+                                  [](SignatureParameter const *param) { return !param->TsType()->IsNeverType(); });
     if (substitution.size() == sigParams.size()) {
         if (!ResolveInferredArguments(checker, sigRenamed, &substitution, pos) ||
             !CheckTypeParamsConstraint(checker, &substitution, pos) || !inference.Check(substitution)) {
@@ -394,7 +395,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
 }
 
-static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker *checker, Signature *signature,
+static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
                                                                          const ArenaVector<ir::TypeNode *> &params,
                                                                          const lexer::SourcePosition &pos)
 {
@@ -439,21 +440,18 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
     return substitution;
 }
 
-static Signature *MaybeSubstituteTypeParameters(
-    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
+static std::optional<Substitution> BuildSignatureSubstitution(
+    Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos)
 {
     auto [signature, typeArguments, flags, _] = info;
-    if (typeArguments == nullptr && signature->GetSignatureInfo()->typeParams.empty()) {
-        return signature;
+    if (typeArguments == nullptr && signature->TypeParams().empty()) {
+        return Substitution {};
     }
 
-    const std::optional<Substitution> substitution =
-        (typeArguments != nullptr)
-            ? BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), pos)
-            : BuildImplicitSubstitutionForArguments(checker, signature, arguments, pos);
-
-    return (!substitution.has_value()) ? nullptr : signature->Substitute(checker->Relation(), &substitution.value());
+    return (typeArguments != nullptr)
+               ? BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), pos)
+               : BuildImplicitSubstitutionForArguments(checker, signature, arguments, pos);
 }
 
 static varbinder::Scope *NodeScope(ir::AstNode *ast)
@@ -606,18 +604,18 @@ static bool EnhanceSubstitutionTypeParameter(Checker *checker, TypeParameter *pa
 }
 
 static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                           FunctionType *paramType, Type *argumentType, Substitution *substitution)
+                                           ArrowType *paramType, Type *argumentType, Substitution *substitution)
 {
     auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
         return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
     };
 
-    if (!argumentType->IsFunctionType()) {
+    if (!argumentType->IsArrowType()) {
         return true;
     }
 
     auto *paramSig = paramType->ArrowSignature();
-    auto *argSig = argumentType->AsFunctionType()->ArrowSignature();
+    auto *argSig = argumentType->AsArrowType()->ArrowSignature();
 
     if (paramSig->MinArgCount() < argSig->MinArgCount()) {
         return false;
@@ -764,8 +762,8 @@ static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type 
             return EnhanceSubstitutionTypeParameter(checker, paramType->AsTypeParameter(), argumentType, substitution);
         }
     }
-    if (paramType->IsFunctionType()) {
-        return EnhanceSubstitutionForFunction(checker, typeParams, paramType->AsFunctionType(), argumentType,
+    if (paramType->IsArrowType()) {
+        return EnhanceSubstitutionForFunction(checker, typeParams, paramType->AsArrowType(), argumentType,
                                               substitution);
     }
     if (paramType->IsUnionType()) {
@@ -856,13 +854,13 @@ static bool CheckLambdaAssignable(Checker *checker, ir::Expression *expr, Type *
         return false;
     }
 
-    auto *calleeType = paramType->AsFunctionType();
+    auto *calleeType = paramType->AsArrowType();
     const size_t restVarCount = calleeType->ArrowSignature()->RestVar() != nullptr ? 1 : 0;
     return lambda->Params().size() <= calleeType->ArrowSignature()->Params().size() + restVarCount;
 }
 
 // #22952: remove optional arrow leftovers
-static bool CheckOptionalLambdaFunction(Checker *checker, ir::Expression *argument, Signature *substitutedSig,
+static bool CheckOptionalLambdaFunction(Checker *checker, ir::Expression *argument, Signature const *substitutedSig,
                                         size_t index)
 {
     auto param = substitutedSig->Params()[index]->Declaration()->Node()->AsParameterExpression();
@@ -884,7 +882,7 @@ static bool IsInvalidArgumentAsIdentifier(varbinder::Scope *scope, const ir::Ide
                                      varbinder::VariableFlags::TYPE_ALIAS));
 }
 
-static bool CheckArrowFunctionParamIfNeeded(Checker *checker, Signature *substitutedSig,
+static bool CheckArrowFunctionParamIfNeeded(Checker *checker, Signature const *substitutedSig,
                                             const ArenaVector<ir::Expression *> &arguments, CallMode flags)
 {
     if (flags == CallMode::TRAILING_LAMBDA && arguments.back()->IsArrowFunctionExpression()) {
@@ -906,7 +904,7 @@ static bool HasTransferredTrailingLambda(const ArenaVector<ir::Expression *> &ar
            arguments.back()->AsArrowFunctionExpression()->Function()->IsTrailingLambda();
 }
 
-bool ValidateRestParameter(Checker *checker, Signature *signature, const ArenaVector<ir::Expression *> &arguments,
+bool ValidateRestParameter(Checker *checker, Signature const *signature, const ArenaVector<ir::Expression *> &arguments,
                            const lexer::SourcePosition &pos, CallMode flags)
 {
     size_t const argCount = arguments.size();
@@ -956,9 +954,9 @@ static void InferTypeForNumberLiteral(Checker *checker, ir::NumberLiteral *argum
 }
 
 static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpression *arrayExpr,
-                                             Signature *substitutedSig);
+                                             Signature const *substitutedSig);
 
-static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument, Signature *const substitutedSig, const std::size_t index)
+static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument, Signature const *const substitutedSig, const std::size_t index)
 {
     auto *restParamType = substitutedSig->RestVar()->TsType();
     if (restParamType->IsTupleType()) {
@@ -994,7 +992,7 @@ static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument
 }
 
 static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpression *arrayExpr,
-                                             Signature *substitutedSig)
+                                             Signature const *substitutedSig)
 {
     auto *const restVarType = substitutedSig->RestVar()->TsType();
     if (!restVarType->IsArrayType() && !restVarType->IsResizableArrayType()) {
@@ -1033,7 +1031,7 @@ static void PrepareComparisonTypes(Checker *checker, Type **argumentType, Type *
     }
 }
 
-static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature *substitutedSig, [[maybe_unused]] size_t index)
+static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature const *substitutedSig, [[maybe_unused]] size_t index)
 {
     auto *const restArgument = argument->AsSpreadElement()->Argument();
     Type *targetType = substitutedSig->RestVar()->TsType();
@@ -1172,7 +1170,7 @@ static void SetArrayArgumentType(Checker *checker, ir::NewMultiDimArrayInstanceE
 }
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam = false);
 
-static bool ValidateSignatureRestParams(Checker *checker, Signature *substitutedSig,
+static bool ValidateSignatureRestParams(Checker *checker, Signature const *substitutedSig,
                                         const ArenaVector<ir::Expression *> &arguments)
 {
     size_t const argumentCount = arguments.size();
@@ -1205,7 +1203,7 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature *substituted
     return true;
 }
 
-bool IsSignatureAccessible(Signature *sig, ObjectType *containingClass, TypeRelation *relation)
+bool IsSignatureAccessible(Signature const *sig, ObjectType *containingClass, TypeRelation *relation)
 {
     // NOTE(vivienvoros): this check can be removed if signature is implicitly declared as public according to the
     // spec.
@@ -1261,7 +1259,7 @@ static bool CheckLambdaInfer(Checker *checker, ir::AstNode *typeAnnotation,
     }
 
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    checker->InferTypesForLambda(lambda, subParameterType->AsFunctionType()->ArrowSignature());
+    checker->InferTypesForLambda(lambda, subParameterType->AsArrowType()->ArrowSignature());
 
     return true;
 }
@@ -1288,7 +1286,7 @@ static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression 
         // #22952: infer optional parameter heuristics
         auto nonNullishParam = param->IsOptional() ? checker->GetNonNullishType(parameterType) : parameterType;
         ES2PANDA_ASSERT(nonNullishParam != nullptr);
-        if (!nonNullishParam->IsFunctionType()) {
+        if (!nonNullishParam->IsArrowType()) {
             checker->Analyzer().CheckNode(arrowFuncExpr);
             return true;
         }
@@ -1334,7 +1332,7 @@ static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression 
     return false;
 }
 
-static bool ResolveLambdaArgumentType(Checker *checker, Signature *signature, size_t paramPosition,
+static bool ResolveLambdaArgumentType(Checker *checker, Signature const *signature, size_t paramPosition,
                                       std::pair<ir::Expression *, size_t> argumentInfo)
 {
     auto [argument, argumentPosition] = argumentInfo;
@@ -1383,7 +1381,7 @@ static bool ResolveLambdaArgumentType(Checker *checker, Signature *signature, si
     return typeValid;
 }
 
-static bool TypeInference(Checker *checker, Signature *signature, const ArenaVector<ir::Expression *> &arguments,
+static bool TypeInference(Checker *checker, Signature const *signature, const ArenaVector<ir::Expression *> &arguments,
                           CallMode inferenceFlags)
 {
     bool typeConsistent = true;
@@ -1404,11 +1402,11 @@ static bool TypeInference(Checker *checker, Signature *signature, const ArenaVec
     return typeConsistent;
 }
 
-void Checker::LogSignatureMismatch(ArenaVector<Signature *> const &signatures,
+void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
                                    const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                    std::string_view signatureKind)
 {
-    if (!arguments.empty() && !signatures.empty()) {
+    if (!arguments.empty() && !signatures.Empty()) {
         std::string msg {};
         auto someSignature = signatures[0];
 
@@ -1455,7 +1453,7 @@ static bool IsLastParameterLambdaWithReceiver(Signature const *sig)
            params.back()->AsParameterExpression()->TypeAnnotation()->AsFunctionType()->IsExtensionFunction();
 }
 
-static bool TrailingLambdaTypeInference(Checker *checker, Signature *signature,
+static bool TrailingLambdaTypeInference(Checker *checker, Signature const *signature,
                                         const ArenaVector<ir::Expression *> &arguments)
 {
     if (arguments.empty() || signature->GetSignatureInfo()->params.empty()) {
@@ -1467,25 +1465,27 @@ static bool TrailingLambdaTypeInference(Checker *checker, Signature *signature,
     return ResolveLambdaArgumentType(checker, signature, lastParamPos, {arguments.back(), arguments.size() - 1});
 }
 
-static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(Checker *checker, ir::CallExpression *callExpr);
-static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callExpr, Signature *sig);
+static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(
+    Checker *checker, ir::CallExpression *callExpr, const ArenaVector<ir::Expression *> &arguments);
+static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callExpr, Signature const *sig,
+                                    size_t suppliedArgumentCount);
 static void EnsureValidCurlyBrace(Checker *checker, ir::CallExpression *callExpr);
 
-Signature *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
+Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
     auto *var = type->GetProperty(this, compiler::Signatures::CONSTRUCTOR_NAME, PropertySearchFlags::SEARCH_STATIC_METHOD);
-    Signature *sig = nullptr;
-    if (var != nullptr && var->TsType()->IsFunctionType()) {
-        sig = MatchOrderSignatures(var->TsType()->AsFunctionType()->CallSignatures(), arguments, expr,
+    Signature const *sig = nullptr;
+    if (var != nullptr && var->TsType()->IsMethodType()) {
+        sig = MatchOrderSignatures(Span<Signature const *const>(var->TsType()->AsMethodType()->CallSignatures()), arguments, expr,
                                    CallMode::NORMAL, "construct");
     } else {
-        sig = MatchOrderSignatures(type->ConstructSignatures(this), arguments, expr, CallMode::NORMAL, "construct");
+        sig = MatchOrderSignatures(Span<Signature const *const>(type->ConstructSignatures(this)), arguments, expr, CallMode::NORMAL, "construct");
     }
     return sig;
 }
 
-static bool CheckRestParamOverload(Signature *funcSig, Signature *overloadSig, TypeRelation *relation, bool checkReturn)
+static bool CheckRestParamOverload(Signature const *funcSig, Signature const *overloadSig, TypeRelation *relation, bool checkReturn)
 {
     if (std::abs(static_cast<int32_t>(funcSig->ArgCount() - overloadSig->ArgCount())) != 1) {
         return true;
@@ -1500,7 +1500,7 @@ static bool CheckRestParamOverload(Signature *funcSig, Signature *overloadSig, T
         }
     }
 
-    auto isLastParamIdentical = [relation](Signature *withRest, Signature *withArray) {
+    auto isLastParamIdentical = [relation](Signature const *withRest, Signature const *withArray) {
         if (withArray->Params().empty()) {
             return false;
         }
@@ -1515,7 +1515,7 @@ static bool CheckRestParamOverload(Signature *funcSig, Signature *overloadSig, T
     return true;
 }
 
-bool Checker::CheckIdenticalOverloads(FunctionType *func, FunctionType *overload,
+bool Checker::CheckIdenticalOverloads(MethodType *func, MethodType *overload,
                                       const ir::MethodDefinition *const currentFunc, bool omitSameAsm,
                                       bool checkReturn)
 {
@@ -1552,7 +1552,7 @@ bool Checker::CheckIdenticalOverloads(FunctionType *func, FunctionType *overload
     return true;
 }
 
-static bool IsOverridableIn(Signature *signature)
+static bool IsOverridableIn(Signature const *signature)
 {
     if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
         return false;
@@ -1565,7 +1565,7 @@ static bool IsOverridableIn(Signature *signature)
     return signature->HasSignatureFlag(SignatureFlags::PROTECTED);
 }
 
-static bool IsMethodOverridesOther(Checker *checker, Signature *base, Signature *derived)
+static bool IsMethodOverridesOther(Checker *checker, Signature const *base, Signature const *derived)
 {
     if (derived->Function()->IsConstructor()) {
         return false;
@@ -1601,7 +1601,7 @@ enum class OverrideErrorCode {
     OVERRIDDEN_WEAKER,
 };
 
-static OverrideErrorCode CheckOverride(Checker *checker, Signature *signature, Signature *other)
+static OverrideErrorCode CheckOverride(Checker *checker, Signature const *signature, Signature const *other)
 {
     if (other->HasSignatureFlag(SignatureFlags::STATIC)) {
         ES2PANDA_ASSERT(signature->HasSignatureFlag(SignatureFlags::STATIC));
@@ -1624,7 +1624,7 @@ static OverrideErrorCode CheckOverride(Checker *checker, Signature *signature, S
     return OverrideErrorCode::NO_ERROR;
 }
 
-Signature *Checker::AdjustForTypeParameters(Signature *source, Signature *target)
+Signature const *Checker::AdjustForTypeParameters(Signature const *source, Signature const *target)
 {
     auto &sourceTypeParams = source->GetSignatureInfo()->typeParams;
     auto &targetTypeParams = target->GetSignatureInfo()->typeParams;
@@ -1644,7 +1644,7 @@ Signature *Checker::AdjustForTypeParameters(Signature *source, Signature *target
     return target->Substitute(Relation(), &substitution);
 }
 
-static void ReportOverrideError(Checker *checker, Signature *signature, Signature *overriddenSignature,
+static void ReportOverrideError(Checker *checker, Signature const *signature, Signature const *overriddenSignature,
                                 const OverrideErrorCode &errorCode)
 {
     switch (errorCode) {
@@ -1694,7 +1694,7 @@ static void ReportOverrideError(Checker *checker, Signature *signature, Signatur
     }
 }
 
-static bool CheckOverride(Checker *checker, Signature *signature, ObjectType *site)
+static bool CheckOverride(Checker *checker, Signature const *signature, ObjectType *site)
 {
     PropertySearchFlags flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
@@ -1705,7 +1705,7 @@ static bool CheckOverride(Checker *checker, Signature *signature, ObjectType *si
         return isOverridingAnySignature;
     }
 
-    for (auto *it : target->TsType()->AsFunctionType()->CallSignatures()) {
+    for (auto *it : target->TsType()->AsMethodType()->CallSignatures()) {
         bool typeParamError = false;
         if (!checker::CheckTypeParameterConstraints(checker->Relation(), signature->TypeParams(), it->TypeParams())) {
             typeParamError = true;
@@ -1764,7 +1764,7 @@ bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction co
     return it != overrides.end() && std::find(it->second.begin(), it->second.end(), base) != it->second.end();
 }
 
-static bool CheckInterfaceOverride(Checker *const checker, ObjectType *const interface, Signature *const signature)
+static bool CheckInterfaceOverride(Checker *const checker, ObjectType *const interface, Signature const *const signature)
 {
     bool isOverriding = CheckOverride(checker, signature, interface);
 
@@ -1776,8 +1776,8 @@ static bool CheckInterfaceOverride(Checker *const checker, ObjectType *const int
 }
 
 static bool HasMultipleOverridesOfSameSuperInterfaceMethod(Checker *const checker, ObjectType *const interface,
-                                                           Signature *const first, Signature *const second,
-                                                           Signature **const conflictingSuperMethod)
+                                                           Signature const *const first, Signature const *const second,
+                                                           Signature const **const conflictingSuperMethod)
 {
     PropertySearchFlags const flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
@@ -1792,7 +1792,7 @@ static bool HasMultipleOverridesOfSameSuperInterfaceMethod(Checker *const checke
         return false;
     }
 
-    for (auto *const base : target->TsType()->AsFunctionType()->CallSignatures()) {
+    for (auto *const base : target->TsType()->AsMethodType()->CallSignatures()) {
         auto *const firstSubst = checker->AdjustForTypeParameters(first, base);
         auto *const secondSubst = checker->AdjustForTypeParameters(second, base);
         if (firstSubst == nullptr || secondSubst == nullptr) {
@@ -1817,7 +1817,7 @@ static bool HasMultipleOverridesOfSameSuperInterfaceMethod(Checker *const checke
     return false;
 }
 
-static bool ShouldSkipOverrideConflictCandidate(Signature *const current, Signature *const other)
+static bool ShouldSkipOverrideConflictCandidate(Signature const *const current, Signature const *const other)
 {
     auto const currentPos = current->Function()->Start();
     auto const otherPos = other->Function()->Start();
@@ -1830,10 +1830,10 @@ static bool ShouldSkipOverrideConflictCandidate(Signature *const current, Signat
     return other < current;
 }
 
-static Signature *FindConflictingSuperInterfaceMethod(Checker *const checker, ObjectType *const owner,
-                                                      Signature *const signature, Signature *const other)
+static Signature const *FindConflictingSuperInterfaceMethod(Checker *const checker, ObjectType *const owner,
+                                                      Signature const *const signature, Signature const *const other)
 {
-    Signature *conflictingSuperMethod = nullptr;
+    Signature const *conflictingSuperMethod = nullptr;
     for (auto *const superInterface : owner->Interfaces()) {
         if (HasMultipleOverridesOfSameSuperInterfaceMethod(checker, superInterface, signature, other,
                                                            &conflictingSuperMethod)) {
@@ -1843,8 +1843,8 @@ static Signature *FindConflictingSuperInterfaceMethod(Checker *const checker, Ob
     return nullptr;
 }
 
-static void ReportMultipleInterfaceOverrideConflict(Checker *const checker, Signature *const signature,
-                                                    Signature *const other, Signature *const conflictingSuperMethod)
+static void ReportMultipleInterfaceOverrideConflict(Checker *const checker, Signature const *const signature,
+                                                    Signature const *const other, Signature const *const conflictingSuperMethod)
 {
     checker->LogError(diagnostic::CONFLICTING_INTERFACE_OVERRIDE_OF_SAME_SUPER_METHOD,
                       {signature->Function()->Id()->Name(), signature, signature->Owner(), signature->Owner(),
@@ -1854,7 +1854,7 @@ static void ReportMultipleInterfaceOverrideConflict(Checker *const checker, Sign
                       signature->Function()->Start());
 }
 
-static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature *const signature)
+static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature const *const signature)
 {
     auto *const owner = signature->Owner();
     ES2PANDA_ASSERT(owner != nullptr);
@@ -1869,7 +1869,7 @@ static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature *c
         return false;
     }
 
-    for (auto *const other : target->TsType()->AsFunctionType()->CallSignatures()) {
+    for (auto *const other : target->TsType()->AsMethodType()->CallSignatures()) {
         if (other == signature || other->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) != signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
@@ -1888,7 +1888,7 @@ static bool CheckMultipleInterfaceOverrides(Checker *const checker, Signature *c
     return false;
 }
 
-void Checker::CheckOverride(Signature *signature)
+void Checker::CheckOverride(Signature const *signature)
 {
     ES2PANDA_ASSERT(signature != nullptr);
     Queries().overrides_.erase(signature->Function());
@@ -1927,13 +1927,13 @@ void Checker::CheckOverride(Signature *signature)
     }
 }
 
-Signature *Checker::GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef)
+Signature const *Checker::GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef)
 {
     if (methodDef->TsType()->IsTypeError()) {
         return nullptr;
     }
-    ES2PANDA_ASSERT_POS(methodDef->TsType() && methodDef->TsType()->IsFunctionType(), methodDef->Start());
-    for (auto *it : methodDef->TsType()->AsFunctionType()->CallSignatures()) {
+    ES2PANDA_ASSERT_POS(methodDef->TsType() && methodDef->TsType()->IsMethodType(), methodDef->Start());
+    for (auto *it : methodDef->TsType()->AsMethodType()->CallSignatures()) {
         if (it->Function() == methodDef->Function()) {
             return it;
         }
@@ -1942,7 +1942,7 @@ Signature *Checker::GetSignatureFromMethodDefinition(const ir::MethodDefinition 
     return nullptr;
 }
 
-static bool NeedToVerifySignatureVisibility(Checker *checker, Signature *signature, const lexer::SourcePosition &pos)
+static bool NeedToVerifySignatureVisibility(Checker *checker, Signature const *signature, const lexer::SourcePosition &pos)
 {
     if (signature == nullptr) {
         checker->LogError(diagnostic::SIG_UNAVAILABLE, {}, pos);
@@ -1954,7 +1954,7 @@ static bool NeedToVerifySignatureVisibility(Checker *checker, Signature *signatu
             signature->HasSignatureFlag(SignatureFlags::PROTECTED));
 }
 
-void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature *signature, const lexer::SourcePosition &pos,
+void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, const lexer::SourcePosition &pos,
                                              const MaybeDiagnosticInfo &maybeErrorInfo)
 {
     if (!NeedToVerifySignatureVisibility(this, signature, pos)) {
@@ -2005,13 +2005,10 @@ void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature *sign
     LogError(diagnostic, diagnosticParams, pos);
 }
 
-bool Checker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const s2)
+bool Checker::IsReturnTypeSubstitutable(Signature const *const s1, Signature const *const s2)
 {
-    if (s2->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE)) {
-        Analyzer().CheckNode(s2->Function()->Parent()->Parent());
-    }
-    auto *const r1 = s1->ReturnType();
-    auto *const r2 = s2->ReturnType();
+    auto *const r1 = ResolveInferredReturnType(this, s1)->ReturnType();
+    auto *const r2 = ResolveInferredReturnType(this, s2)->ReturnType();
 
     // A method declaration d1 with return type R1 is return-type-substitutable for another method d2 with return
     // type R2 if any of the following is true:
@@ -2025,7 +2022,7 @@ bool Checker::IsReturnTypeSubstitutable(Signature *const s1, Signature *const s2
         return Relation()->IsIdenticalTo(r2, r1);
     }
 
-    auto const hasThisReturnType = [](Signature *s) {
+    auto const hasThisReturnType = [](Signature const *s) {
         auto *retAnn = s->Function()->ReturnTypeAnnotation();
         return retAnn != nullptr && retAnn->IsTSThisType();
     };
@@ -2178,7 +2175,7 @@ static void MoveTrailingBlockToEnclosingBlockStatement(ir::CallExpression *callE
     }
 }
 
-static ir::ScriptFunction *CreateLambdaFunction(Checker *checker, ir::BlockStatement *trailingBlock, Signature *sig)
+static ir::ScriptFunction *CreateLambdaFunction(Checker *checker, ir::BlockStatement *trailingBlock, Signature const *sig)
 {
     auto *funcParamScope = varbinder::LexicalScope<varbinder::FunctionParamScope>(checker->Binder()).GetScope();
     auto paramCtx =
@@ -2232,7 +2229,8 @@ static ir::ScriptFunction *CreateLambdaFunction(Checker *checker, ir::BlockState
     return funcNode;
 }
 
-static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callExpr, Signature *sig)
+static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callExpr, Signature const *sig,
+                                    size_t suppliedArgumentCount)
 {
     auto *trailingBlock = callExpr->TrailingBlock();
     ES2PANDA_ASSERT(trailingBlock != nullptr);
@@ -2246,7 +2244,7 @@ static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callE
     arrowFuncNode->SetRange(trailingBlock->Range());
     arrowFuncNode->SetParent(callExpr);
     // Add the undefined parameter before the trailinglambda parameter if need.
-    auto missingArgs = sig->Params().size() - callExpr->Arguments().size();
+    auto missingArgs = sig->Params().size() - suppliedArgumentCount;
     for (size_t i = 0; i < missingArgs - 1; ++i) {
         auto undefArg = checker->Allocator()->New<ir::UndefinedLiteral>();
         ES2PANDA_ASSERT(undefArg != nullptr);
@@ -2257,7 +2255,8 @@ static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callE
     callExpr->Arguments().push_back(arrowFuncNode);
 }
 
-static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(Checker *checker, ir::CallExpression *callExpr)
+static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(
+    Checker *checker, ir::CallExpression *callExpr, const ArenaVector<ir::Expression *> &arguments)
 {
     auto funcCtx = varbinder::LexicalScope<varbinder::FunctionScope>(checker->Binder());
     auto *funcScope = funcCtx.GetScope();
@@ -2280,7 +2279,7 @@ static ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(Checker *check
     ES2PANDA_ASSERT(arrowFuncNode != nullptr);
     arrowFuncNode->SetParent(callExpr);
 
-    ArenaVector<ir::Expression *> fakeArguments = callExpr->Arguments();
+    ArenaVector<ir::Expression *> fakeArguments = arguments;
     fakeArguments.push_back(arrowFuncNode);
     return fakeArguments;
 }
@@ -2344,7 +2343,7 @@ bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature co
     return query.Get(rv1->TsType()).name == query.Get(rv2->TsType()).name;
 }
 
-bool Checker::HasSameAssemblySignatures(FunctionType const *const func1, FunctionType const *const func2,
+bool Checker::HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
                                         bool returnTypeCheck) noexcept
 {
     for (auto const *sig1 : func1->CallSignatures()) {
@@ -2357,23 +2356,25 @@ bool Checker::HasSameAssemblySignatures(FunctionType const *const func1, Functio
     return false;
 }
 
-static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature *> &signatures,
-                                        ir::CallExpression *callExpr);
+static Signature const *ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
+                                             const ArenaVector<ir::Expression *> &suppliedArguments,
+                                             ir::CallExpression *callExpr);
 
-Signature *Checker::FirstMatchSignatures(ArenaVector<Signature *> &signatures, ir::CallExpression *expr)
+Signature const *Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
+                                              const ArenaVector<ir::Expression *> &arguments, ir::CallExpression *expr)
 {
     auto callMode =
         IsOverloadDeclaration(expr->Callee()) ? CallMode::OVERLOAD : CallMode::NORMAL;
 
     if (expr->TrailingBlock() == nullptr) {
-        auto *signature = MatchOrderSignatures(signatures, expr->Arguments(), expr, callMode);
+        auto *signature = MatchOrderSignatures(signatures, arguments, expr, callMode);
         if (signature == nullptr) {
             return nullptr;
         }
         return signature;
     }
 
-    return ResolveTrailingLambda(this, signatures, expr);
+    return ResolveTrailingLambda(this, signatures, arguments, expr);
 }
 
 static void CleanArgumentsInformation(const ArenaVector<ir::Expression *> &arguments)
@@ -2390,8 +2391,8 @@ static void LogOverloadMismatch(Checker *checker, util::StringView callName,
                                 const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                 std::string_view signatureKind);
 
-static Signature *ValidateOrderSignature(
-    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
+static Signature const *ValidateOrderSignature(
+    Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
     const std::vector<bool> &argTypeInferenceRequired);
 
@@ -2406,9 +2407,9 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
         }
         return util::StringView("");
     }
-    if (expr->IsCallExpression() && expr->AsCallExpression()->Callee()->TsType()->IsFunctionType() &&
+    if (expr->IsCallExpression() && expr->AsCallExpression()->Callee()->TsType()->IsMethodType() &&
         !expr->AsCallExpression()->Callee()->TsType()->IsArrowType()) {
-        return expr->AsCallExpression()->Callee()->TsType()->AsFunctionType()->Name();
+        return expr->AsCallExpression()->Callee()->TsType()->AsMethodType()->Name();
     }
     if (expr->IsNewClassInstanceExpression() && expr->AsNewClassInstanceExpression()->TsType()->IsObjectType()) {
         return checker::RuntimeTypeQuery(expr->AsNewClassInstanceExpression()->TsType()->AsObjectType()->Domain())
@@ -2418,18 +2419,18 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
     return util::StringView("");
 }
 
-Signature *Checker::MatchOrderSignatures(ArenaVector<Signature *> &signatures,
+Signature const *Checker::MatchOrderSignatures(Span<Signature const *const> signatures,
                                          const ArenaVector<ir::Expression *> &arguments, const ir::Expression *expr,
                                          CallMode validateFlags, std::string_view signatureKind)
 {
-    Signature *notVisibleSignature = nullptr;
+    Signature const *notVisibleSignature = nullptr;
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
 
     const ir::TSTypeParameterInstantiation *typeArguments =
         expr->IsCallExpression() ? expr->AsCallExpression()->TypeParams() : nullptr;
 
     const lexer::SourcePosition &pos = expr->Start();
-    auto const signaturesNumber = signatures.size();
+    auto const signaturesNumber = signatures.Size();
 
     for (std::size_t i = 0U; i < signaturesNumber;) {
         auto *sig = signatures[i];
@@ -2467,19 +2468,19 @@ Signature *Checker::MatchOrderSignatures(ArenaVector<Signature *> &signatures,
         if (!name.Empty()) {
             LogOverloadMismatch(this, name, arguments, pos, signatureKind);
         } else {
-            LogSignatureMismatch(signatures, arguments, pos, signatureKind);
+            LogSignatureMismatch(Span<Signature const *const>(signatures), arguments, pos, signatureKind);
         }
     }
 
     return nullptr;
 }
 
-static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *substitutedSig,
+static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
                                                  const ArenaVector<ir::Expression *> &arguments, CallMode flags,
                                                  const std::vector<bool> &argTypeInferenceRequired);
 
-static Signature *ValidateOrderSignature(
-    Checker *checker, std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
+static Signature const *ValidateOrderSignature(
+    Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
     const std::vector<bool> &argTypeInferenceRequired)
 {
@@ -2488,10 +2489,11 @@ static Signature *ValidateOrderSignature(
     // When considering overload variants, if the current signature is not matched, do not log TypeError
     InferMatchContext signatureMatchContext(checker, util::DiagnosticType::SEMANTIC, range, reportErrors);
 
-    Signature *const signature = MaybeSubstituteTypeParameters(checker, info, arguments, range.start);
-    if (signature == nullptr) {
+    auto substitution = BuildSignatureSubstitution(checker, info, arguments, range.start);
+    if (!substitution.has_value()) {
         return nullptr;
     }
+    auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &substitution.value());
 
     size_t const argCount = arguments.size();
     auto const hasRestParameter = signature->RestVar() != nullptr;
@@ -2509,15 +2511,17 @@ static Signature *ValidateOrderSignature(
     }
 
     // Check rest parameter(s) if any exists
-    if (!hasRestParameter || (count >= argCount && !signature->RestVar()->TsType()->IsTupleType())) {
-        return signature;
-    }
-    if (!ValidateSignatureRestParams(checker, signature, arguments) ||
-        !signatureMatchContext.ValidMatchStatus()) {
+    if (hasRestParameter && (count < argCount || signature->RestVar()->TsType()->IsTupleType()) &&
+        (!ValidateSignatureRestParams(checker, signature, arguments) || !signatureMatchContext.ValidMatchStatus())) {
         return nullptr;
     }
 
-    return signature;
+    // Return inference belongs to the applicable declaration, not every overload
+    // considered along the way. Completing an inapplicable recursive overload
+    // would incorrectly diagnose a cycle before its parameters reject the call.
+    auto *completed = ResolveInferredReturnType(checker, baseSignature);
+    return completed == baseSignature ? signature
+                                     : completed->ApplyTypeArguments(checker->Relation(), &substitution.value());
 }
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
@@ -2550,11 +2554,11 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     return true;
 }
 
-static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature *substitutedSig,
+static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature const *substitutedSig,
                                                     ir::Expression *argument, std::size_t index,
                                                     CallMode flags);
 
-static bool ValidateTypeInferenceRequiredArgument(Checker *checker, Signature *substitutedSig,
+static bool ValidateTypeInferenceRequiredArgument(Checker *checker, Signature const *substitutedSig,
                                                   const ArenaVector<ir::Expression *> &arguments,
                                                   const std::tuple<ir::Expression *, Type *, ir::AstNode *> &argInfo,
                                                   CallMode flags)
@@ -2578,7 +2582,7 @@ static bool ValidateTypeInferenceRequiredArgument(Checker *checker, Signature *s
     return false;
 }
 
-static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *substitutedSig,
+static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
                                                  const ArenaVector<ir::Expression *> &arguments, CallMode flags,
                                                  const std::vector<bool> &argTypeInferenceRequired)
 {
@@ -2617,7 +2621,7 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature *su
     return CheckArrowFunctionParamIfNeeded(checker, substitutedSig, arguments, flags);
 }
 
-static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature *substitutedSig,
+static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature const *substitutedSig,
                                                     ir::Expression *argument, std::size_t index, CallMode flags)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
@@ -2638,25 +2642,32 @@ static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature 
     return invocationCtx.IsInvocable();
 }
 
-static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
-                                                 ArenaVector<Signature *> const &signatures,
+static Signature const *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
+                                                 Span<Signature const *const> signatures,
                                                  ArenaVector<ir::Expression *> &arguments);
 
-static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature *> &signatures,
-                                        ir::CallExpression *callExpr)
+static Signature const *ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
+                                             const ArenaVector<ir::Expression *> &suppliedArguments,
+                                             ir::CallExpression *callExpr)
 {
-    auto arguments = ExtendArgumentsWithFakeLamda(checker, callExpr);
+    auto arguments = ExtendArgumentsWithFakeLamda(checker, callExpr, suppliedArguments);
 
     auto sig = ResolvePotentialTrailingLambda(checker, callExpr, signatures, arguments);
     if (sig != nullptr) {
-        TransformTraillingLambda(checker, callExpr, sig);
-
-        TrailingLambdaTypeInference(checker, sig, callExpr->Arguments());
+        // Selection uses the explicit argument view, which may include an extension
+        // receiver. Keep that view while the existing trailing-lambda transform
+        // appends the real lambda and any omitted optional arguments.
+        auto const suppliedCount = arguments.size() - 1U;
+        auto const originalCount = callExpr->Arguments().size();
+        arguments.pop_back();
+        TransformTraillingLambda(checker, callExpr, sig, suppliedCount);
+        arguments.insert(arguments.end(), callExpr->Arguments().begin() + originalCount, callExpr->Arguments().end());
+        TrailingLambdaTypeInference(checker, sig, arguments);
         callExpr->SetIsTrailingCall(true);
         return sig;
     }
 
-    sig = checker->MatchOrderSignatures(signatures, callExpr->Arguments(), callExpr, CallMode::NORMAL);
+    sig = checker->MatchOrderSignatures(signatures, suppliedArguments, callExpr, CallMode::NORMAL);
     if (sig != nullptr) {
         EnsureValidCurlyBrace(checker, callExpr);
     }
@@ -2664,13 +2675,13 @@ static Signature *ResolveTrailingLambda(Checker *checker, ArenaVector<Signature 
     return sig;
 }
 
-static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
-                                                 ArenaVector<Signature *> const &signatures,
+static Signature const *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
+                                                 Span<Signature const *const> signatures,
                                                  ArenaVector<ir::Expression *> &arguments)
 {
     auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
-    ArenaVector<Signature *> normalSig(checker->Allocator()->Adapter());
-    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(checker->Allocator()->Adapter());
+    ArenaVector<Signature const *> normalSig(checker->Allocator()->Adapter());
+    ArenaVector<Signature const *> sigContainLambdaWithReceiverAsParam(checker->Allocator()->Adapter());
     for (auto sig : signatures) {
         if (!sig->HasFunction()) {
             continue;
@@ -2690,7 +2701,7 @@ static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpre
 
         auto signature =
 
-            checker->MatchOrderSignatures(sigContainLambdaWithReceiverAsParam, arguments, callExpr,
+            checker->MatchOrderSignatures(Span<Signature const *const>(sigContainLambdaWithReceiverAsParam), arguments, callExpr,
                                           CallMode::TRAILING_LAMBDA);
         if (signature != nullptr && sctx.ValidMatchStatus()) {
             return signature;
@@ -2702,7 +2713,7 @@ static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpre
     InferMatchContext sctx {checker, util::DiagnosticType::SEMANTIC, callExpr->Range(), false};
 
     auto signature =
-        checker->MatchOrderSignatures(normalSig, arguments, callExpr, CallMode::TRAILING_LAMBDA);
+        checker->MatchOrderSignatures(Span<Signature const *const>(normalSig), arguments, callExpr, CallMode::TRAILING_LAMBDA);
     if (!sctx.ValidMatchStatus()) {
         return nullptr;
     }
@@ -2710,7 +2721,7 @@ static Signature *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpre
 }
 
 std::optional<Substitution> Checker::CheckTypeParamsAndBuildSubstitutionIfValid(
-    Signature *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos)
+    Signature const *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos)
 {
     return BuildExplicitSubstitutionForArguments(this, signature, params, pos);
 }

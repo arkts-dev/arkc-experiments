@@ -59,16 +59,28 @@ AssignedVariables CheckerContext::GetReassignedVariablesInNode(const ir::AstNode
 }
 
 CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ObjectType const *containingClass,
-                               Signature *containingSignature)
+                               Signature const *containingSignature)
     : parent_(checker),
       status_(newStatus),
       capturedVars_(parent_->Allocator()->Adapter()),
       smartCasts_(parent_->Allocator()->Adapter()),
       containingClass_(containingClass),
-      containingSignature_(containingSignature),
+      containingFunction_(containingSignature != nullptr ? containingSignature->Function() : nullptr),
       testSmartCasts_(parent_->Allocator()->Adapter()),
       breakSmartCasts_(parent_->Allocator()->Adapter())
 {
+}
+
+Signature const *CheckerContext::ContainingSignature() const noexcept
+{
+    // Control-flow snapshots retain the function identity, not an obsolete
+    // signature version from before return inference advanced.
+    return containingFunction_ != nullptr ? containingFunction_->Signature() : nullptr;
+}
+
+void CheckerContext::SetContainingSignature(Signature const *signature) noexcept
+{
+    containingFunction_ = signature != nullptr ? signature->Function() : nullptr;
 }
 
 void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
@@ -334,8 +346,11 @@ void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *con
     auto const *const variable = identifier->Variable();
     ES2PANDA_ASSERT(variable != nullptr);
 
-    //  Smart cast for extended conditional check can be applied only to the variables of reference types.
-    if (auto const *const variableType = variable->TsType(); !variableType->IsReferenceType()) {
+    // Method bindings identify declarations, including accessors; they are not
+    // stored values that a condition can narrow. A bound method value already
+    // has its own ArrowType on the expression (or on a value variable).
+    auto const *const variableType = variable->TsType();
+    if (variableType->IsMethodType() || !variableType->IsReferenceType()) {
         return;
     }
 

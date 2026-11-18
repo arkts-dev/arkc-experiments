@@ -145,7 +145,7 @@ const checker::Type *GetTSInterfaceDeclarationType(const ir::AstNode *ast)
 }
 
 bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                  checker::Signature *signature)
+                                  checker::Signature const *signature)
 {
     // Check if the method is used where it is declared
     if (IsContainedIn<const ir::AstNode>(ast, ownerSignDeclNode)) {
@@ -167,7 +167,7 @@ bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *own
 }
 
 bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                        checker::Signature *signature)
+                                        checker::Signature const *signature)
 {
     // Check if the method is used where it is declared
     if (IsContainedIn<const ir::AstNode>(ast, ownerSignDeclNode)) {

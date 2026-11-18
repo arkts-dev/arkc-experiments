@@ -625,7 +625,7 @@ static bool IsCastCallName(util::StringView name)
            name == Signatures::CHAR_CAST;
 }
 
-static bool IsCastCall(checker::Signature *signature)
+static bool IsCastCall(checker::Signature const *signature)
 {
     ES2PANDA_ASSERT(signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
     auto *func = signature->Function();
@@ -635,7 +635,7 @@ static bool IsCastCall(checker::Signature *signature)
 }
 
 void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg,
-                           checker::Signature *signature) const
+                           checker::Signature const *signature) const
 {
     CodeGen *etsg = GetCodeGen();
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
@@ -680,7 +680,7 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
     compiler::VReg calleeReg = etsg->AllocReg();
 
     auto const callee = expr->Callee();
-    checker::Signature *const signature = expr->Signature();
+    checker::Signature const *const signature = expr->Signature();
 
     ES2PANDA_ASSERT(signature != nullptr);
 
@@ -754,7 +754,9 @@ bool AstCompiler::HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg
 {
     if (auto const *const variable = expr->Variable(); checker::Checker::IsVariableStatic(variable)) {
         if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            checker::Signature *sig = varType->AsFunctionType()->FindGetter();
+            auto const *source = varType->AsMethodType()->FindGetter();
+            ES2PANDA_ASSERT(source != nullptr);
+            auto const *sig = source->Function()->Signature();
             ES2PANDA_ASSERT(sig != nullptr);
             etsg->CallExact(expr, sig->InternalName());
             etsg->SetAccumulatorType(expr->TsType());
@@ -872,10 +874,14 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     const checker::Type *const variableType = expr->PropVar()->TsType();
     ES2PANDA_ASSERT(variableType != nullptr);
     if (variableType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+        auto const *source = variableType->AsMethodType()->FindGetter();
+        ES2PANDA_ASSERT(source != nullptr);
+        auto const *signature = source->Function()->Signature();
+        ES2PANDA_ASSERT(signature != nullptr);
         if (expr->Object()->IsSuperExpression()) {
-            etsg->CallExact(expr, variableType->AsFunctionType()->FindGetter()->InternalName(), objReg);
+            etsg->CallExact(expr, signature->InternalName(), objReg);
         } else {
-            etsg->CallVirtual(expr, variableType->AsFunctionType()->FindGetter(), objReg);
+            etsg->CallVirtual(expr, signature, objReg);
         }
     } else if (objectType->IsUnionType()) {
         etsg->LoadPropertyByName(expr, objReg, checker::Checker::FormNamedAccessMetadata(expr->PropVar()));
@@ -918,7 +924,9 @@ bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeG
         auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
 
         if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            checker::Signature *sig = varType->AsFunctionType()->FindGetter();
+            auto const *source = varType->AsMethodType()->FindGetter();
+            ES2PANDA_ASSERT(source != nullptr);
+            auto const *sig = source->Function()->Signature();
             ES2PANDA_ASSERT(sig != nullptr);
             etsg->CallExact(expr, sig->InternalName());
             etsg->SetAccumulatorType(expr->TsType());
@@ -1502,7 +1510,7 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
     switch (checker::Checker::TypeKind(targetType)) {
         case checker::TypeFlag::ARRAY:
         case checker::TypeFlag::TUPLE:
-        case checker::TypeFlag::FUNCTION:
+        case checker::TypeFlag::ARROW:
         case checker::TypeFlag::OBJECT:
         case checker::TypeFlag::TYPE_PARAMETER:
         case checker::TypeFlag::NONNULLISH:

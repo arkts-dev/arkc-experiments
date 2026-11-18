@@ -30,17 +30,17 @@
 
 namespace ark::es2panda::compiler {
 
-static checker::Signature *ResolveImplicitSuperCtorSig(checker::Checker *checker, checker::ObjectType *superType)
+static checker::Signature const *ResolveImplicitSuperCtorSig(checker::Checker *checker, checker::ObjectType *superType)
 {
     const auto &superTypeCtorSigs = superType->ConstructSignatures(checker);
     auto anyZeroMinArg = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
-                                      [](const checker::Signature *sig) { return sig->MinArgCount() == 0; });
+                                      [](checker::Signature const *sig) { return sig->MinArgCount() == 0; });
     if (anyZeroMinArg == superTypeCtorSigs.end()) {
         return nullptr;
     }
 
     auto exactZeroArg = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
-                                     [](const checker::Signature *sig) { return sig->ArgCount() == 0; });
+                                     [](checker::Signature const *sig) { return sig->ArgCount() == 0; });
     return exactZeroArg != superTypeCtorSigs.end() ? *exactZeroArg : *anyZeroMinArg;
 }
 
@@ -77,7 +77,7 @@ static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction 
 }
 
 static void InsertImplicitSuperCall(public_lib::Context *ctx, ir::ScriptFunction *func,
-                                    checker::Signature *superCtorSig)
+                                    checker::Signature const *superCtorSig)
 {
     auto *body = func->Body()->AsBlockStatement();
 

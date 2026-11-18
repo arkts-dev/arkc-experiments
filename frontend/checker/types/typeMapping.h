@@ -34,7 +34,8 @@
     _(TypeFlag::UNDEFINED, UndefinedType)                       \
     _(TypeFlag::ANY, AnyType)                                   \
     _(TypeFlag::NEVER, NeverType)                               \
-    _(TypeFlag::FUNCTION, FunctionType)                         \
+    _(TypeFlag::ARROW, ArrowType)                           \
+    _(TypeFlag::METHOD, MethodType)                         \
     _(TypeFlag::OBJECT, ObjectType)                             \
     _(TypeFlag::ARRAY, ArrayType)                               \
     _(TypeFlag::UNION, UnionType)                               \

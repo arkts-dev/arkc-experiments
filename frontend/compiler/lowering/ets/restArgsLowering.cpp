@@ -308,7 +308,7 @@ static bool HasMaterializedSpreadArgument(const ArenaVector<ir::Expression *> &a
     });
 }
 
-bool ShouldSkipParamCheck(checker::Signature *signature, const ArenaVector<ir::Expression *> &args)
+bool ShouldSkipParamCheck(checker::Signature const *signature, const ArenaVector<ir::Expression *> &args)
 {
     if (signature == nullptr || signature->Params().empty() || !signature->HasRestParameter() ||
         signature->RestVar() == nullptr) {
@@ -329,7 +329,7 @@ bool ShouldSkipParamCheck(checker::Signature *signature, const ArenaVector<ir::E
     return args.size() < signature->Params().size() && hasOptional;
 }
 
-static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
+static bool ShouldProcessRestParameters(checker::Signature const *signature, const ArenaVector<ir::Expression *> &arguments)
 {
     if (signature == nullptr || !signature->HasRestParameter()) {
         return false;
@@ -488,7 +488,7 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
 }
 
 static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, ir::CallExpression *originalCall,
-                                                 checker::Signature *signature, ir::Expression *restArgsArray,
+                                                 checker::Signature const *signature, ir::Expression *restArgsArray,
                                                  const CheckedInitializers &initializers)
 
 {
@@ -534,7 +534,7 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
 
 static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_lib::Context *context,
                                                                          ir::NewClassInstanceExpression *originalCall,
-                                                                         checker::Signature *signature,
+                                                                         checker::Signature const *signature,
                                                                          ir::Expression *restArgsArray,
                                                                          const CheckedInitializers &initializers = {})
 {
@@ -569,7 +569,7 @@ static bool IsDelegatingConstructorCall(ir::NewClassInstanceExpression *expr)
 static ir::NewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::NewClassInstanceExpression *expr,
                                                                           public_lib::Context *context)
 {
-    checker::Signature *signature = expr->Signature();
+    checker::Signature const *signature = expr->Signature();
     if (!ShouldProcessRestParameters(signature, expr->GetArguments())) {
         return expr;
     }
@@ -594,7 +594,7 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
     }
 
     bool isArrowType = calleeType->IsArrowType();
-    checker::Signature *signature = callExpr->Signature();
+    checker::Signature const *signature = callExpr->Signature();
     if (signature == nullptr) {
         return callExpr;
     }
@@ -662,7 +662,7 @@ static bool ShouldTransformCallWithSpreadTuple(ir::CallExpression *callExpr)
 
 static ir::BlockExpression *CreateTupleRestArgsBlockExpression(public_lib::Context *context,
                                                                ir::SpreadElement *spreadElement,
-                                                               checker::Signature *signature)
+                                                               checker::Signature const *signature)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser;

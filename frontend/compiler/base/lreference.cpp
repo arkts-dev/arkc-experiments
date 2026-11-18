@@ -204,7 +204,10 @@ void LReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
 void LReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) const
 {
     ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    const auto *sig = memberExpr->PropVar()->TsType()->AsFunctionType()->FindSetter();
+    auto const *source = memberExpr->PropVar()->TsType()->AsMethodType()->FindSetter();
+    ES2PANDA_ASSERT(source != nullptr);
+    auto const *sig = source->Function()->Signature();
+    ES2PANDA_ASSERT(sig != nullptr);
     ES2PANDA_ASSERT(sig->Function() != nullptr);
 
     auto argReg = etsg_->AllocReg();
@@ -224,7 +227,10 @@ void LReference::SetValue() const
         auto ident = Node()->AsIdentifier();
         // Top-level accessor
         if (ident->Variable()->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            const auto *sig = ident->Variable()->TsType()->AsFunctionType()->FindSetter();
+            auto const *source = ident->Variable()->TsType()->AsMethodType()->FindSetter();
+            ES2PANDA_ASSERT(source != nullptr);
+            auto const *sig = source->Function()->Signature();
+            ES2PANDA_ASSERT(sig != nullptr);
             ES2PANDA_ASSERT(sig->Function() != nullptr);
             auto argReg = etsg_->AllocReg();
             etsg_->StoreAccumulator(Node(), argReg);

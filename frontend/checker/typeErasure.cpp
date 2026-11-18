@@ -278,9 +278,8 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
             return ReadUnion(type->AsUnionType());
         if (type->IsTupleType())
             return Read(type->AsTupleType()->GetWrapperType());
-        if (type->IsFunctionType()) {
-            auto *function = type->AsFunctionType();
-            ES2PANDA_ASSERT(function->IsArrowType());
+        if (type->IsArrowType()) {
+            auto *function = type->AsArrowType();
             auto *signature = function->ArrowSignature();
             return Read(types_.GlobalTypes()->GlobalFunctionBuiltinType(signature->MinArgCount(),
                                                                         signature->HasRestParameter()));

@@ -52,7 +52,8 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ets/resolvedImportDeclaration.h
     ${ES2PANDA_ROOT}/ir/ts/tsArrayType.h
     ${ES2PANDA_ROOT}/ir/module/importDefaultSpecifier.h
-    ${ES2PANDA_ROOT}/checker/types/ets/functionType.h
+    ${ES2PANDA_ROOT}/checker/types/ets/arrowType.h
+    ${ES2PANDA_ROOT}/checker/types/ets/methodType.h
     ${ES2PANDA_ROOT}/ir/base/classDefinition.h
     ${ES2PANDA_ROOT}/checker/types/ets/enumType.h
     ${ES2PANDA_ROOT}/ir/statement.h
@@ -255,7 +256,8 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/statements/variableDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literals/undefinedLiteral.yaml
     ${LIBGEN_DIR}/gen/headers/allEnums.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/ets/functionType.yaml
+    ${LIBGEN_DIR}/gen/headers/checker/types/ets/arrowType.yaml
+    ${LIBGEN_DIR}/gen/headers/checker/types/ets/methodType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/memberExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsClassImplements.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/unionType.yaml
@@ -435,6 +437,7 @@ panda_gen(
         ${CMAKE_CURRENT_SOURCE_DIR}/abi_legacy_enums.json
         ${CMAKE_CURRENT_SOURCE_DIR}/abi.rb ${CMAKE_CURRENT_SOURCE_DIR}/abi_slots.json
         ${CMAKE_CURRENT_SOURCE_DIR}/compat_names.rb ${CMAKE_CURRENT_SOURCE_DIR}/compat_names.json
+        ${CMAKE_CURRENT_SOURCE_DIR}/compat_enum_members.json
 )
 
 set(HEADERS_PARSER_SOURCES

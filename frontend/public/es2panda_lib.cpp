@@ -697,6 +697,39 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
+// The SDK uses this legacy slot when turning checked types into opaque AST
+// annotations. Keep its container-copy behavior here; declaration groups and
+// arrow values share immutable signature records instead of implementing a
+// generic semantic-type copy operation.
+extern "C" es2panda_Type *TypeClone(es2panda_Context *context, es2panda_Type *classInstance)
+{
+    auto *checker = reinterpret_cast<Context *>(context)->GetChecker();
+    auto *type = reinterpret_cast<checker::Type *>(classInstance);
+    checker->Types().CheckType(type);
+    checker::Type *copy;
+    if (type->IsArrowType()) {
+        copy = checker->CreateArrowType(type->AsArrowType()->ArrowSignature());
+    } else if (type->IsMethodType()) {
+        auto *method = type->AsMethodType();
+        auto signatures = method->CallSignatures();
+        copy = checker->Allocator()->New<checker::MethodType>(checker->Types(), method->Name(), std::move(signatures));
+    } else {
+        return reinterpret_cast<es2panda_Type *>(type->Clone(checker));
+    }
+    copy->AddTypeFlag(type->TypeFlags());
+    copy->SetVariable(type->Variable());
+    return reinterpret_cast<es2panda_Type *>(copy);
+}
+
+// The legacy C handle carries no const qualifier. It remains an observation of
+// an immutable semantic record; no mutable C++ signature escapes this boundary.
+extern "C" es2panda_Signature *ScriptFunctionSignature([[maybe_unused]] es2panda_Context *context,
+                                                      es2panda_AstNode *classInstance)
+{
+    auto const *function = reinterpret_cast<ir::AstNode const *>(classInstance)->AsScriptFunction();
+    return const_cast<es2panda_Signature *>(reinterpret_cast<es2panda_Signature const *>(function->Signature()));
+}
+
 extern "C" bool AstNodeIsStaticConst([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance)
 {
     auto *node = reinterpret_cast<const ir::AstNode *>(classInstance);

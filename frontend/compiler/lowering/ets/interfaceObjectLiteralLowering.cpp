@@ -333,10 +333,10 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
             auto prop = currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ctx->GetChecker(), ifaceMethod->Id()->Name());
             auto funcType = (prop != nullptr) ? prop->TsType() : nullptr;
             if (funcType != nullptr) {
-                ES2PANDA_ASSERT(funcType->IsFunctionType() && (funcType->AsFunctionType()->FindGetter() != nullptr ||
-                                                               funcType->AsFunctionType()->FindSetter() != nullptr));
+                ES2PANDA_ASSERT(funcType->IsMethodType() && (funcType->AsMethodType()->FindGetter() != nullptr ||
+                                                               funcType->AsMethodType()->FindSetter() != nullptr));
                 auto *sig =
-                    isSetter ? funcType->AsFunctionType()->FindSetter() : funcType->AsFunctionType()->FindGetter();
+                    isSetter ? funcType->AsMethodType()->FindSetter() : funcType->AsMethodType()->FindGetter();
                 copyIfaceMethod->Function()->SetSignature(sig);
             }
         }
@@ -480,11 +480,11 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
     abstractClassNode->SetAnonClass(classDecl);
 }
 
-using InterfaceMethod = std::tuple<util::StringView, checker::Signature *, bool>;
+using InterfaceMethod = std::tuple<util::StringView, checker::Signature const *, bool>;
 using InterfaceMethods = std::vector<InterfaceMethod>;
 
 static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelation *relation,
-                                  checker::Signature *existingSig, checker::Signature *newSig)
+                                  checker::Signature const *existingSig, checker::Signature const *newSig)
 {
     // Direct comparison first
     if (checker::SignatureIsIdenticalTo(relation, existingSig, newSig)) {
@@ -522,7 +522,7 @@ static void MethodsHaveBody(checker::TypeRelation *relation, ir::TSInterfaceDecl
         auto *checker = relation->GetChecker();
         auto const *const function = methodDef->Function();
         auto const &name = function->Id()->Name();
-        auto *const signature = const_cast<checker::Signature *>(function->Signature());
+        auto *const signature = const_cast<checker::Signature const *>(function->Signature());
         auto const hasBody = function->HasBody() || (methodDef->Modifiers() & ir::ModifierFlags::DEFAULT) != 0;
 
         auto const hasMatchingMethod = [&name, signature, relation, checker](InterfaceMethod const &item) -> bool {
@@ -893,7 +893,7 @@ static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker,
 {
     auto constructorSigs = classDef->TsType()->AsObjectType()->ConstructSignatures(checker);
     if (auto res = std::find_if(constructorSigs.cbegin(), constructorSigs.cend(),
-                                [](checker::Signature *sig) -> bool { return sig->MinArgCount() == 0; });
+                                [](checker::Signature const *sig) -> bool { return sig->MinArgCount() == 0; });
         res == constructorSigs.cend()) {
         return false;
     }

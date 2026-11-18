@@ -29,23 +29,48 @@ SignatureInfo::SignatureInfo(const GlobalTypeContext &types)
 {
 }
 
-SignatureInfo::SignatureInfo(const SignatureInfo *other) : SignatureInfo(other->Domain())
+SignatureParameter::SignatureParameter(varbinder::LocalVariable *binding)
+    : binding_(binding), type_(binding->TsType()), flags_(binding->Flags())
 {
-    auto *allocator = domain_.Allocator();
-    typeParams = other->typeParams;
-    minArgCount = other->minArgCount;
-    for (auto *parameter : other->params) {
-        params.push_back(parameter->Copy(allocator, parameter->Declaration()));
-        params.back()->SetTsType(parameter->TsType());
-    }
-    if (other->restVar != nullptr) {
-        restVar = other->restVar->Copy(allocator, other->restVar->Declaration());
-        restVar->SetTsType(other->restVar->TsType());
-    }
+    ES2PANDA_ASSERT(type_ != nullptr);
 }
 
-Signature::Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func)
-    : signatureInfo_(signatureInfo), returnType_(returnType), func_(func)
+SignatureParameter::SignatureParameter(SignatureParameter const &source, Type *type)
+    : binding_(source.binding_), type_(type), flags_(source.flags_)
+{
+    ES2PANDA_ASSERT(type_ != nullptr);
+}
+
+varbinder::Decl *SignatureParameter::Declaration() const noexcept
+{
+    return binding_->Declaration();
+}
+
+util::StringView const &SignatureParameter::Name() const
+{
+    return binding_->Name();
+}
+
+SignatureInfo::SignatureInfo(const SignatureInfo *other) : SignatureInfo(other->Domain())
+{
+    typeParams = other->typeParams;
+    minArgCount = other->minArgCount;
+    params = other->params;
+    restVar = other->restVar;
+}
+
+Signature::Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func, SignatureFlags flags,
+                     ObjectType *owner, varbinder::Variable *ownerVar, util::StringView internalName)
+    : signatureInfo_(signatureInfo->Domain().Allocator()->New<SignatureInfo>(std::move(*signatureInfo))),
+      returnType_(returnType), func_(func), flags_(flags), internalName_(internalName), ownerObj_(owner), ownerVar_(ownerVar)
+{
+    CheckDomain(Domain());
+}
+
+Signature::Signature(SignatureInfo const *shape, Type *returnType, ir::ScriptFunction *function, SignatureFlags flags,
+                     ObjectType *owner, varbinder::Variable *ownerVar, util::StringView internalName)
+    : signatureInfo_(shape), returnType_(returnType), func_(function), flags_(flags), internalName_(internalName),
+      ownerObj_(owner), ownerVar_(ownerVar)
 {
     CheckDomain(Domain());
 }
@@ -66,24 +91,66 @@ void Signature::CheckDomain(const GlobalTypeContext &types) const
     }
 }
 
-void Signature::SetReturnType(Type *type) noexcept
+Signature const *Signature::WithReturnType(Type *type) const
 {
-    Domain().CheckType(type);
-    returnType_ = type;
-}
-
-void Signature::SetOwner(ObjectType *owner) noexcept
-{
-    Domain().CheckType(owner);
-    ownerObj_ = owner;
-}
-
-void Signature::SetRestVar(varbinder::LocalVariable *restVar)
-{
-    if (restVar != nullptr) {
-        Domain().CheckType(restVar->TsType());
+    if (type == returnType_) {
+        return this;
     }
-    signatureInfo_->restVar = restVar;
+    auto *result = Domain().Allocator()->New<Signature>(signatureInfo_, type, func_, flags_, ownerObj_, ownerVar_, internalName_);
+    return result;
+}
+
+Signature const *Signature::WithFlags(SignatureFlags flags) const
+{
+    if (flags == flags_) {
+        return this;
+    }
+    return Domain().Allocator()->New<Signature>(signatureInfo_, returnType_, func_, flags, ownerObj_, ownerVar_, internalName_);
+}
+
+Signature const *Signature::BindReceiver(Type *receiver) const
+{
+    if (!HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
+        return this;
+    }
+    auto flags = flags_;
+    flags &= ~SignatureFlags::THIS_RETURN_TYPE;
+    auto *result = Domain().Allocator()->New<Signature>(signatureInfo_, receiver, func_, flags, ownerObj_, ownerVar_, internalName_);
+    return result;
+}
+
+Signature const *Signature::MapTypes(const std::function<Type *(Type *, size_t)> &parameters,
+                                     const std::function<Type *(Type *)> &result) const
+{
+    auto *allocator = Domain().Allocator();
+    SignatureInfo *info = nullptr;
+    auto replace = [&](SignatureParameter const *parameter, size_t index) {
+        auto *type = parameters(parameter->TsType(), index);
+        if (type == parameter->TsType()) {
+            return parameter;
+        }
+        if (info == nullptr) {
+            info = allocator->New<SignatureInfo>(signatureInfo_);
+        }
+        return static_cast<SignatureParameter const *>(allocator->New<SignatureParameter>(*parameter, type));
+    };
+    for (size_t index = 0; index < Params().size(); ++index) {
+        auto *parameter = replace(Params()[index], index);
+        if (info != nullptr) {
+            info->params[index] = parameter;
+        }
+    }
+    if (RestVar() != nullptr) {
+        auto *parameter = replace(RestVar(), Params().size());
+        if (info != nullptr) {
+            info->restVar = parameter;
+        }
+    }
+    auto *returnType = result(ReturnType());
+    if (info != nullptr) {
+        return allocator->New<Signature>(info, returnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
+    }
+    return WithReturnType(returnType);
 }
 
 util::StringView Signature::InternalName() const
@@ -91,7 +158,19 @@ util::StringView Signature::InternalName() const
     return internalName_.Empty() && func_ != nullptr ? func_->Scope()->InternalName() : internalName_;
 }
 
-Signature *Signature::Substitute(TypeRelation *relation, const Substitution *substitution)
+Signature const *Signature::ApplyTypeArguments(TypeRelation *relation, const Substitution *substitution) const
+{
+    auto *applied = Substitute(relation, substitution);
+    if (applied->TypeParams().empty()) {
+        return applied;
+    }
+    auto *info = Domain().Allocator()->New<SignatureInfo>(applied->GetSignatureInfo());
+    info->typeParams.clear();
+    return Domain().Allocator()->New<Signature>(info, applied->ReturnType(), applied->func_, applied->flags_,
+                                               applied->ownerObj_, applied->ownerVar_, applied->internalName_);
+}
+
+Signature const *Signature::Substitute(TypeRelation *relation, const Substitution *substitution) const
 {
     CheckDomain(relation->GetChecker()->Types());
     if (substitution == nullptr || substitution->empty()) {
@@ -130,8 +209,7 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
         auto *newParamType = param->TsType()->Substitute(relation, substitution);
         if (newParamType != param->TsType()) {
             ensureSigInfo();
-            auto *newParam = param->Copy(allocator, param->Declaration());
-            newParam->SetTsType(newParamType);
+            auto *newParam = allocator->New<SignatureParameter>(*param, newParamType);
             newSigInfo->params.push_back(newParam);
         } else if (newSigInfo != nullptr) {
             newSigInfo->params.push_back(param);
@@ -143,8 +221,7 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
         auto *newRestType = signatureInfo_->restVar->TsType()->Substitute(relation, substitution);
         if (newRestType != signatureInfo_->restVar->TsType()) {
             ensureSigInfo();
-            auto *newRestVar = signatureInfo_->restVar->Copy(allocator, signatureInfo_->restVar->Declaration());
-            newRestVar->SetTsType(newRestType);
+            auto *newRestVar = allocator->New<SignatureParameter>(*signatureInfo_->restVar, newRestType);
             newSigInfo->restVar = newRestVar;
         } else if (newSigInfo != nullptr) {
             newSigInfo->restVar = &*signatureInfo_->restVar;
@@ -156,58 +233,10 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
         return this;
     }
 
-    auto *result =
-        allocator->New<Signature>(newSigInfo == nullptr ? &*signatureInfo_ : newSigInfo, newReturnType, func_);
-    ES2PANDA_ASSERT(result != nullptr);
-    result->flags_ = flags_;
-    result->internalName_ = internalName_;
-    result->ownerObj_ = ownerObj_;
-    result->ownerVar_ = ownerVar_;
-    return result;
-}
-
-Signature *Signature::Copy(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) const
-{
-    CheckDomain(relation->GetChecker()->Types());
-    SignatureInfo *copiedInfo = allocator->New<SignatureInfo>(signatureInfo_);
-    ES2PANDA_ASSERT(copiedInfo != nullptr);
-    for (size_t idx = 0U; idx < signatureInfo_->params.size(); ++idx) {
-        auto *const paramType = signatureInfo_->params[idx]->TsType();
-        if (paramType->HasTypeFlag(TypeFlag::GENERIC) && paramType->IsObjectType()) {
-            copiedInfo->params[idx]->SetTsType(paramType->Instantiate(allocator, relation, globalTypes));
-            auto originalTypeArgs = paramType->AsObjectType()->GetOriginalBaseType()->TypeArguments();
-            copiedInfo->params[idx]->TsType()->AsObjectType()->SetTypeArguments(std::move(originalTypeArgs));
-        } else {
-            copiedInfo->params[idx]->SetTsType(Checker::TryToInstantiate(paramType, allocator, relation, globalTypes));
-        }
+    if (newSigInfo == nullptr) {
+        return allocator->New<Signature>(signatureInfo_, newReturnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
     }
-
-    auto *const copiedSignature = allocator->New<Signature>(copiedInfo, returnType_, func_);
-    ES2PANDA_ASSERT(copiedSignature != nullptr);
-    copiedSignature->flags_ = flags_;
-    copiedSignature->internalName_ = internalName_;
-    copiedSignature->ownerObj_ = ownerObj_;
-    copiedSignature->ownerVar_ = ownerVar_;
-
-    return copiedSignature;
-}
-
-Signature *Signature::ToArrowSignature()
-{
-    auto *allocator = Domain().Allocator();
-    auto *sigInfo = allocator->New<SignatureInfo>(signatureInfo_);
-    ES2PANDA_ASSERT(sigInfo != nullptr);
-    Type *retType = returnType_;
-
-    auto *resultSig = allocator->New<Signature>(sigInfo, retType);
-    ES2PANDA_ASSERT(resultSig != nullptr);
-    resultSig->flags_ = flags_;
-    // Whatever the original function. now we already know the return type.
-    resultSig->flags_ &= ~SignatureFlags::NEED_RETURN_TYPE;
-    resultSig->SetOwner(Owner());
-    resultSig->SetOwnerVar(OwnerVar());
-    ES2PANDA_ASSERT(!resultSig->HasFunction());
-    return resultSig;
+    return allocator->New<Signature>(newSigInfo, newReturnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
 }
 
 }  // namespace ark::es2panda::checker

@@ -251,7 +251,7 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
         return checker->Allocator()->New<WildcardType>(checker->Types(), parameter);
     }
     if (input->IsArrowType()) {
-        auto *signature = input->AsFunctionType()->ArrowSignature();
+        auto *signature = input->AsArrowType()->ArrowSignature();
         auto *info = checker->Allocator()->New<SignatureInfo>(signature->GetSignatureInfo());
         bool changed = false;
         auto import = [&](Type *type) {
@@ -262,18 +262,18 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
         for (auto *&parameter : info->typeParams) {
             parameter = import(parameter);
         }
-        for (auto *parameter : info->params) {
-            parameter->SetTsType(import(parameter->TsType()));
+        for (auto *&parameter : info->params) {
+            parameter = checker->Allocator()->New<SignatureParameter>(*parameter, import(parameter->TsType()));
         }
         if (info->restVar != nullptr) {
-            info->restVar->SetTsType(import(info->restVar->TsType()));
+            info->restVar = checker->Allocator()->New<SignatureParameter>(
+                *info->restVar, import(info->restVar->TsType()));
         }
         auto *returnType = import(signature->ReturnType());
         if (!changed) {
             return input;
         }
-        auto *result = checker->Allocator()->New<Signature>(info, returnType);
-        result->AddSignatureFlag(signature->Flags());
+        auto *result = checker->Allocator()->New<Signature>(info, returnType, nullptr, signature->Flags());
         return checker->CreateArrowType(result);
     }
     if (input->IsArrayType()) {

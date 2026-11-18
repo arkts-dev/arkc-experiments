@@ -24,6 +24,7 @@
 #include "util/enumbitops.h"
 
 namespace ark::es2panda::ir {
+class ScriptFunction;
 class ArrowFunctionExpression;
 class AstNode;
 class LoopStatement;
@@ -124,7 +125,7 @@ public:
     }
 
     explicit CheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
-                            Signature *containingSignature);
+                            Signature const *containingSignature);
 
     CheckerContext() = delete;
     ~CheckerContext() = default;
@@ -152,10 +153,7 @@ public:
         return const_cast<ObjectType *>(containingClass_);
     }
 
-    [[nodiscard]] Signature *ContainingSignature() const noexcept
-    {
-        return containingSignature_;
-    }
+    [[nodiscard]] Signature const *ContainingSignature() const noexcept;
 
     [[nodiscard]] CheckerStatus &Status() noexcept
     {
@@ -167,10 +165,7 @@ public:
         return containingOverloadDeclaration_;
     }
 
-    void SetContainingSignature(Signature *containingSignature) noexcept
-    {
-        containingSignature_ = containingSignature;
-    }
+    void SetContainingSignature(Signature const *containingSignature) noexcept;
 
     void SetContainingClass(ObjectType *containingClass) noexcept
     {
@@ -283,7 +278,7 @@ private:
     SmartCastMap smartCasts_;
     const ObjectType *containingClass_ {nullptr};
     ir::ArrowFunctionExpression *containingLambda_ {nullptr};
-    Signature *containingSignature_ {nullptr};
+    ir::ScriptFunction *containingFunction_ {nullptr};
     varbinder::Variable *containingOverloadDeclaration_ {nullptr};
 
     lexer::TokenType operatorType_ = lexer::TokenType::EOS;

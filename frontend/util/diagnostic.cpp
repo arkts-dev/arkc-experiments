@@ -57,9 +57,9 @@ std::string Format(const DiagnosticMessageElement &elem)
         checker::TypePrinter::Print(std::get<const checker::Type *const>(elem), ss);
         return ss.str();
     }
-    if (std::holds_alternative<const checker::Signature *const>(elem)) {
+    if (std::holds_alternative<checker::Signature const *const>(elem)) {
         std::stringstream ss;
-        checker::TypePrinter::Print(std::get<const checker::Signature *const>(elem), ss, true);
+        checker::TypePrinter::Print(std::get<checker::Signature const *const>(elem), ss, true);
         return ss.str();
     }
     ES2PANDA_UNREACHABLE();

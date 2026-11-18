@@ -568,7 +568,7 @@ void CodeGen::LoadPropertyByName([[maybe_unused]] const ir::AstNode *const node,
     SetAccumulatorType(propType);
 }
 
-void CodeGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature *const signature,
+void CodeGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature const *const signature,
                                      const VReg thisReg)
 {
     RegScope rs(this);
@@ -644,7 +644,7 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
             //  Call default constructor for boxed primitive types.
             auto const dummyArgs = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
             auto const &signatures = type->AsObjectType()->ConstructSignatures(checker);
-            auto const it = std::find_if(signatures.cbegin(), signatures.cend(), [](checker::Signature *signature) {
+            auto const it = std::find_if(signatures.cbegin(), signatures.cend(), [](checker::Signature const *signature) {
                 return signature->ArgCount() == 0U && !signature->HasRestParameter();
             });
             if (it != signatures.cend()) {
@@ -2841,9 +2841,9 @@ void CodeGen::LoadAccumulatorNumber(const ir::AstNode *node, T number, checker::
 
 static bool AreSignaturesEqual(const ir::MemberExpression::ComponentTypeMemberAccessors &signatures)
 {
-    const auto first = std::get<checker::Signature *>(signatures[0].second);
+    const auto first = std::get<checker::Signature const *>(signatures[0].second);
     for (size_t i = 1; i < signatures.size(); ++i) {
-        const auto current = std::get<checker::Signature *>(signatures[i].second);
+        const auto current = std::get<checker::Signature const *>(signatures[i].second);
         if (checker::RuntimeTypeQuery(first->Owner()->Domain()).Get(first->Owner()).name !=
                 checker::RuntimeTypeQuery(current->Owner()->Domain()).Get(current->Owner()).name ||
             first->InternalName() != current->InternalName()) {
@@ -2870,7 +2870,7 @@ void CodeGen::CallByName(const ir::AstNode *const node,
     ES2PANDA_ASSERT(node->IsCallExpression());
 
     if (AreSignaturesEqual(signatures)) {
-        CallVirtual(node, std::get<checker::Signature *>(signatures[0].second), arg0, arguments);
+        CallVirtual(node, std::get<checker::Signature const *>(signatures[0].second), arg0, arguments);
         return;
     }
 
@@ -2881,7 +2881,7 @@ void CodeGen::CallByName(const ir::AstNode *const node,
     for (size_t i = 0; i < signatures.size(); ++i) {
         const auto constituentType = signatures[i].first;
         ES2PANDA_ASSERT(constituentType != nullptr);
-        const auto constituentTypeSignature = std::get<checker::Signature *>(signatures[i].second);
+        const auto constituentTypeSignature = std::get<checker::Signature const *>(signatures[i].second);
         ES2PANDA_ASSERT(constituentTypeSignature != nullptr);
 
         nextIsInstanceLabel = AllocLabel();

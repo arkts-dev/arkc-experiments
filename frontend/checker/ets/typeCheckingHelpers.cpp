@@ -15,6 +15,7 @@
 
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
+#include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/functionType.h"
@@ -304,20 +305,9 @@ bool Type::PossiblyValueTyped() const
 bool Type::PossiblyValueTypedExceptNullish() const
 {
     return MatchConstituentOrConstraint(this, [](const Type *t) {
-        return t->IsAnyType() || t->IsFunctionType() ||
+        return t->IsAnyType() || t->IsArrowType() ||
                (t->IsObjectType() && IsValueTypedObjectType(t->AsObjectType()));
     });
-}
-
-bool Type::IsArrowType() const
-{
-    // Arrow types (in form `(p: A) => B`) will be isolated from Methods
-    return IsFunctionType() && !IsMethodType();
-}
-
-bool Type::IsMethodType() const
-{
-    return HasTypeFlag(TypeFlag::METHOD);
 }
 
 [[maybe_unused]] static bool IsSaneReferenceType(Type const *type)
@@ -325,7 +315,7 @@ bool Type::IsMethodType() const
     static constexpr TypeFlag SANE_REFERENCE_TYPE =
         TypeFlag::TYPE_ERROR | TypeFlag::NULL_TYPE | TypeFlag::UNDEFINED | TypeFlag::OBJECT | TypeFlag::TYPE_PARAMETER |
         TypeFlag::NONNULLISH | TypeFlag::REQUIRED_TYPE_PARAMETER | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION |
-        TypeFlag::ARRAY | TypeFlag::FUNCTION | TypeFlag::TUPLE | TypeFlag::ENUM |
+        TypeFlag::ARRAY | TypeFlag::ARROW | TypeFlag::TUPLE | TypeFlag::ENUM |
         TypeFlag::READONLY_TYPE | TypeFlag::AWAITED | TypeFlag::RETURN_TYPE_UTILITY | TypeFlag::WILDCARD;
 
     // Issues
@@ -391,11 +381,11 @@ Type *Checker::GetNonConstantType(Type *type)
 
 Type *Checker::GetTypeOfSetterGetter(varbinder::Variable *const var)
 {
-    auto *propType = var->TsType()->AsFunctionType();
+    auto *propType = var->TsType()->AsMethodType();
     if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
         auto *getter = propType->FindGetter();
         ES2PANDA_ASSERT(getter != nullptr);
-        ResolveInferredReturnType(this, getter);
+        getter = ResolveInferredReturnType(this, getter);
         return getter->ReturnType();
     }
 
@@ -410,18 +400,15 @@ Type *Checker::GetTypeOfSetterGetter(varbinder::Variable *const var)
 Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
 {
     auto *overloadDeclaration = var->Declaration()->Node()->AsOverloadDeclaration();
-    std::vector<Signature *> signatures;
-    FunctionType *syntheticFunctionType = Allocator()->New<FunctionType>(
-        Types(), overloadDeclaration->Id()->Name(), ArenaVector<Signature *> {Allocator()->Adapter()});
-
+    std::vector<Signature const *> signatures;
     for (auto *overloadFunction : overloadDeclaration->OverloadedList()) {
         Type *functionType = Analyzer().CheckNode(overloadFunction);
         if (functionType->IsTypeError()) {
             overloadDeclaration->SetTsType(GetGlobalTypesHolder()->GlobalTypeError());
             return GetGlobalTypesHolder()->GlobalTypeError();
         }
-        ES2PANDA_ASSERT(functionType->IsFunctionType());
-        for (auto *signature : functionType->AsFunctionType()->CallSignatures()) {
+        ES2PANDA_ASSERT(functionType->IsMethodType());
+        for (auto *signature : functionType->AsMethodType()->CallSignatures()) {
             if (std::find(signatures.begin(), signatures.end(), signature) != signatures.end()) {
                 continue;
             }
@@ -429,9 +416,9 @@ Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
         }
     }
 
-    for (auto &s : signatures) {
-        syntheticFunctionType->AddCallSignature(s);
-    }
+    auto *syntheticFunctionType = Allocator()->New<MethodType>(
+        Types(), overloadDeclaration->Id()->Name(),
+        ArenaVector<Signature const *>(signatures.begin(), signatures.end(), Allocator()->Adapter()));
 
     syntheticFunctionType->SetVariable(var);
     var->SetTsType(syntheticFunctionType);
@@ -616,7 +603,7 @@ Type *Checker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *con
     }
 
     if (IsVariableGetterSetter(prop)) {
-        auto *method = prop->TsType()->AsFunctionType();
+        auto *method = prop->TsType()->AsMethodType();
         if (!method->HasTypeFlag(checker::TypeFlag::GETTER)) {
             return nullptr;
         }
@@ -647,19 +634,27 @@ Type *Checker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *con
 }
 
 // Determine if substituted method cast requires cast from erased type
-Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature *sig)
+Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature const *sig)
 {
     ES2PANDA_ASSERT(sig != nullptr);
     ES2PANDA_ASSERT(sig->HasFunction());
     ES2PANDA_ASSERT(sig);
-    if (sig->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        return sig->ReturnType();
-    }
-    auto *const baseSig = sig->Function() != nullptr ? sig->Function()->Signature() : nullptr;
+    auto *const baseSig = sig->Function()->Signature();
     if (baseSig == nullptr || baseSig == sig) {
         return nullptr;
     }
 
+    // An unchecked guard narrows a returned reference. Primitive and void slots
+    // require representation adaptation by lowering, never a reference guard.
+    // Specializations may retain their boxed source spelling after lowering has
+    // replaced the declaration's immutable signature with a primitive prototype.
+    auto const &slot = RuntimeTypeQuery(Types()).Get(baseSig->ReturnType(), RuntimeTypeUse::RETURN);
+    if (slot.kind == RuntimeType::Kind::PRIMITIVE || slot.kind == RuntimeType::Kind::NEVER) {
+        return nullptr;
+    }
+    if (sig->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
+        return sig->ReturnType();
+    }
     return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
 }
 
@@ -1661,7 +1656,7 @@ Type const *Checker::MaybeUnboxType(Type const *type) const
 // #22951 requires complete refactoring
 bool Checker::IsExtensionFunctionType(const checker::Type *type)
 {
-    if (type == nullptr || (!type->IsFunctionType() && !type->IsObjectType())) {
+    if (type == nullptr) {
         return false;
     }
 
@@ -1669,26 +1664,18 @@ bool Checker::IsExtensionFunctionType(const checker::Type *type)
         return type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);
     }
 
-    if (type->IsArrowType()) {
-        // Lambda-with-receiver stays callable via f(receiver), but never binds as receiver.member().
-        return false;
-    }
-
-    return type->AsFunctionType()->IsExtensionFunctionType();
+    // An arrow with a receiver is still a value; it never participates in member lookup.
+    return type->IsMethodType() && type->AsMethodType()->IsExtensionFunctionType();
 }
 
 // #22951 requires complete refactoring
 bool Checker::IsExtensionAccessorFunctionType(const checker::Type *type)
 {
-    if (type == nullptr || !type->IsFunctionType()) {
+    if (type == nullptr || !type->IsMethodType()) {
         return false;
     }
 
-    if (type->IsArrowType()) {
-        return type->AsFunctionType()->ArrowSignature()->IsExtensionAccessor();
-    }
-
-    return type->AsFunctionType()->IsExtensionAccessorType();
+    return type->AsMethodType()->IsExtensionAccessorType();
 }
 
 void Checker::CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions,

@@ -263,8 +263,8 @@ Type *Checker::HandleAwaitedUtilityType(Type *typeToBeAwaited)
 
 Type *Checker::HandleReturnTypeUtilityType(Type *baseType)
 {
-    if (baseType->IsFunctionType()) {
-        auto *const funcTypeSig = baseType->AsFunctionType()->ArrowSignature();
+    if (baseType->IsArrowType()) {
+        auto *const funcTypeSig = baseType->AsArrowType()->ArrowSignature();
         return funcTypeSig->ReturnType();
     }
 
@@ -479,8 +479,8 @@ ir::ClassProperty *Checker::CreateNullishPropertyFromAccessor(ir::MethodDefiniti
         return CreateNullishProperty(prop, newClassDefinition);
     }
 
-    ES2PANDA_ASSERT(accessor->TsType()->IsFunctionType());
-    auto callSign = accessor->TsType()->AsFunctionType()->CallSignatures()[0];
+    ES2PANDA_ASSERT(accessor->TsType()->IsMethodType());
+    auto callSign = accessor->TsType()->AsMethodType()->CallSignatures()[0];
 
     ES2PANDA_ASSERT(accessor->Function() != nullptr);
     auto tsType = accessor->Function()->IsGetter() ? callSign->ReturnType() : callSign->Params()[0]->TsType();
@@ -1015,17 +1015,59 @@ Type *Checker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *const 
     return partialType;
 }
 
+static ir::MethodDefinition *CreatePartialConstructor(Checker *checker, ObjectType *owner,
+                                                     varbinder::ClassScope *classScope,
+                                                     varbinder::RecordTable *recordTable)
+{
+    auto *allocator = checker->Allocator();
+    const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->Binder(), classScope);
+    auto *paramScope = allocator->New<varbinder::FunctionParamScope>(allocator, classScope);
+    auto *functionScope = allocator->New<varbinder::FunctionScope>(allocator, paramScope);
+    functionScope->BindParamScope(paramScope);
+    paramScope->BindFunctionScope(functionScope);
+    const auto paramCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(checker->Binder(), paramScope);
+
+    auto *body = checker->ProgramAllocNode<ir::BlockStatement>(allocator,
+        ArenaVector<ir::Statement *>(allocator->Adapter()));
+    ES2PANDA_ASSERT(body != nullptr);
+    body->SetScope(functionScope);
+    auto *id = checker->ProgramAllocNode<ir::Identifier>(compiler::Signatures::CONSTRUCTOR_NAME, allocator);
+    auto *function = checker->ProgramAllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {
+            body, ir::FunctionSignature(nullptr, ArenaVector<ir::Expression *>(allocator->Adapter()), nullptr),
+            ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION, ir::ModifierFlags::PUBLIC});
+    ES2PANDA_ASSERT(function != nullptr);
+    function->SetScope(functionScope);
+    functionScope->BindNode(function);
+    paramScope->BindNode(function);
+    function->SetIdent(id);
+    checker->Binder()->AddFunctionThisParam(function);
+    functionScope->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->SetTsType(owner);
+
+    // Signature ownership follows the generated declaration and is fixed at construction.
+    auto *signature = checker->CreateSignature(checker->CreateSignatureInfo(), checker->GlobalUndefinedType(),
+                                               function, SignatureFlags::NO_OPTS, owner);
+    function->SetSignature(signature);
+    checker->Binder()->BuildInternalNameWithCustomRecordTable(function, recordTable);
+    checker->Binder()->BuildFunctionName(function);
+    if (!recordTable->IsExternal()) {
+        checker->Binder()->FunctionScopes().push_back(functionScope);
+    }
+    auto *functionExpression = checker->ProgramAllocNode<ir::FunctionExpression>(function);
+    auto *constructor = checker->ProgramAllocNode<ir::MethodDefinition>(
+        ir::MethodDefinitionKind::CONSTRUCTOR, id->Clone(allocator, classScope->Node()), functionExpression,
+        ir::ModifierFlags::NONE, allocator, false);
+    constructor->SetTsType(allocator->New<MethodType>(
+        checker->Types(), id->Name(), ArenaVector<Signature const *> {{signature}, allocator->Adapter()}));
+    return constructor;
+}
+
 void Checker::CreateConstructorForPartialType(ir::ClassDefinition *const partialClassDef,
                                               checker::ObjectType *const partialType,
                                               varbinder::RecordTable *const recordTable)
 {
-    // Create scopes
     auto *const scope = partialClassDef->Scope()->AsClassScope();
-    const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(Binder(), scope);
-
-    // Create ctor
-
-    auto *const ctor = CreateNonStaticClassInitializer(classCtx.GetScope(), recordTable);
+    auto *const ctor = CreatePartialConstructor(this, partialType, scope, recordTable);
     auto *const ctorFunc = ctor->Function();
     if (partialClassDef->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         ctorFunc->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
@@ -1033,9 +1075,8 @@ void Checker::CreateConstructorForPartialType(ir::ClassDefinition *const partial
     auto *const ctorId = ctor->Function()->Id();
 
     // Handle bindings, create method decl for ctor
-    ctorFunc->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->SetTsType(partialType);
     partialType->AddConstructSignature(ctorFunc->Signature());
-    ctorFunc->Signature()->SetOwner(partialType);
+    ES2PANDA_ASSERT(ctorFunc->Signature()->Owner() == partialType);
     ctor->SetParent(partialClassDef);
     ctorId->SetVariable(Allocator()->New<varbinder::LocalVariable>(
         Allocator()->New<varbinder::MethodDecl>(ctorId->Name()), varbinder::VariableFlags::METHOD));
@@ -1152,78 +1193,6 @@ Type *Checker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialClass
     return partialType;
 }
 
-std::pair<ir::ScriptFunction *, ir::Identifier *> Checker::CreateScriptFunctionForConstructor(
-    varbinder::FunctionScope *const scope)
-{
-    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-    ArenaVector<ir::Expression *> params(Allocator()->Adapter());
-
-    ir::ScriptFunction *func {};
-    ir::Identifier *id {};
-
-    auto *const body = ProgramAllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
-    ES2PANDA_ASSERT(body != nullptr);
-    body->SetScope(scope);
-
-    id = ProgramAllocNode<ir::Identifier>(util::UString(std::string("constructor"), Allocator()).View(), Allocator());
-    auto funcSignature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
-
-    func = ProgramAllocNode<ir::ScriptFunction>(
-        Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature),
-                                                             ir::ScriptFunctionFlags::CONSTRUCTOR |
-                                                                 ir::ScriptFunctionFlags::EXPRESSION,
-                                                             ir::ModifierFlags::PUBLIC});
-    ES2PANDA_ASSERT(func != nullptr);
-    func->SetScope(scope);
-    scope->BindNode(func);
-    func->SetIdent(id);
-    Binder()->AddFunctionThisParam(func);
-
-    return std::make_pair(func, id);
-}
-
-ir::MethodDefinition *Checker::CreateNonStaticClassInitializer(varbinder::ClassScope *classScope,
-                                                               varbinder::RecordTable *const recordTable)
-{
-    const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(Binder(), classScope);
-
-    auto *paramScope = Allocator()->New<varbinder::FunctionParamScope>(Allocator(), classScope);
-    auto *const functionScope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
-    functionScope->BindParamScope(paramScope);
-    paramScope->BindFunctionScope(functionScope);
-
-    const auto funcParamCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(Binder(), paramScope);
-
-    auto [func, id] = CreateScriptFunctionForConstructor(functionScope);
-
-    paramScope->BindNode(func);
-    functionScope->BindNode(func);
-
-    auto *const signatureInfo = CreateSignatureInfo();
-    auto *const signature = CreateSignature(signatureInfo, GlobalUndefinedType(), func);
-    func->SetSignature(signature);
-
-    Binder()->BuildInternalNameWithCustomRecordTable(func, recordTable);
-    Binder()->BuildFunctionName(func);
-    if (!recordTable->IsExternal()) {
-        Binder()->FunctionScopes().push_back(functionScope);
-    }
-
-    auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
-    auto *const ctor =
-
-        ProgramAllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
-
-                                               id->Clone(Allocator(), classScope->Node()), funcExpr,
-                                               ir::ModifierFlags::NONE, Allocator(), false);
-
-    auto *const funcType = Allocator()->New<FunctionType>(
-        Types(), id->Name(), ArenaVector<Signature *> {{signature}, Allocator()->Adapter()});
-    ctor->SetTsType(funcType);
-
-    return ctor;
-}
-
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 // Readonly utility type
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1296,7 +1265,7 @@ Type *Checker::GetReadonlyType(Type *type)
     if (type->IsUnionType()) {
         std::vector<Type *> unionTypes;
         for (auto *t : type->AsUnionType()->ConstituentTypes()) {
-            unionTypes.emplace_back(t->IsObjectType() ? GetReadonlyType(t) : t->Clone(this));
+            unionTypes.emplace_back(t->IsObjectType() ? GetReadonlyType(t) : t);
         }
         return cacheType(checker::CreateUnionType(this, std::move(unionTypes)));
     }

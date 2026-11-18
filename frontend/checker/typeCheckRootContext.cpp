@@ -30,6 +30,7 @@ void TypeCheckRootContext::ResetExecution(Checker *checker)
     relation_ = std::make_unique<TypeRelation>(checker);
     expansion_.Reset();
     typeStack_.clear();
+    bodyCheck_ = nullptr;
     for (auto &typeCache : cachedUtilityTypes_) {
         typeCache.clear();
     }

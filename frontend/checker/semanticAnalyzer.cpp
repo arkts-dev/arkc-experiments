@@ -754,7 +754,7 @@ static void CheckAsyncFunctionReturnType(Checker *checker, ir::ScriptFunction *s
 
     if (!asyncFuncReturnType->IsObjectType() || !checker->IsPromiseType(asyncFuncReturnType->AsObjectType())) {
         checker->LogError(diagnostic::ASYNC_FUNCTION_RETURN_TYPE, {}, scriptFunc->Start());
-        scriptFunc->Signature()->SetReturnType(checker->GlobalTypeError());
+        scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(checker->GlobalTypeError()));
         return;
     }
 }
@@ -762,16 +762,16 @@ static void CheckAsyncFunctionReturnType(Checker *checker, ir::ScriptFunction *s
 //  Extracted from 'NodeChecker::Check(ir::MethodDefinition *node)' to reduce its size
 static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDefinition *method) noexcept
 {
-    auto *const methodType = method->TsType();
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
     // Don't check overriding for synthetic functional classes.
     if ((method->Parent()->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
-        checker->CheckOverride(methodType->AsFunctionType()->FindSignature(method->Function()));
+        checker->CheckOverride(method->Function()->Signature());
     }
 
     for (auto *overload : method->Overloads()) {
         checker->Analyzer().CheckNode(overload);
     }
+    auto *const methodType = method->TsType();
 
     if (!method->HasAnyModifier(ir::ModifierFlags::PRIVATE) && method->Function() != nullptr && util::Helpers::IsExported(method) &&
         method->Id()->Name().Utf8().find("lambda_invoke-") == std::string_view::npos) {
@@ -790,7 +790,7 @@ static bool IsInitializerBlockTransfer(std::string_view str)
 }
 
 // CC-OFFNXT(G.NAM.03-CPP) project code style
-static bool IsSignatureUnreachable(Checker *checker, Signature *currSig, Signature *prevSig,
+static bool IsSignatureUnreachable(Checker *checker, Signature const *currSig, Signature const *prevSig,
                                    std::optional<lexer::SourcePosition> start_pos)
 {
     if (checker::SignatureParametersCoveredBy(checker->Relation(), currSig, prevSig)) {
@@ -806,11 +806,11 @@ static Type *CheckUnreachableSignatureInFunctionType(
     Checker *checker, Type *type,
     std::optional<lexer::SourcePosition> start_pos = std::optional<lexer::SourcePosition>())
 {
-    if (type == nullptr || !type->IsFunctionType()) {
+    if (type == nullptr || !type->IsMethodType()) {
         return type;
     }
 
-    auto &signatures = type->AsFunctionType()->CallSignatures();
+    auto &signatures = type->AsMethodType()->CallSignatures();
     for (size_t j = 1; j < signatures.size(); ++j) {
         for (size_t i = 0; i < j; ++i) {
             auto *currSig = signatures[j];
@@ -986,9 +986,9 @@ static void CheckOverloadSameNameMethod(Checker *const checker, ir::OverloadDecl
     }
 
     auto *methodOwner = static_cast<checker::ObjectType *>(nullptr);
-    if (sameNameMethod->TsType() != nullptr && sameNameMethod->TsType()->IsFunctionType() &&
-        !sameNameMethod->TsType()->AsFunctionType()->CallSignatures().empty()) {
-        methodOwner = sameNameMethod->TsType()->AsFunctionType()->CallSignatures().front()->Owner();
+    if (sameNameMethod->TsType() != nullptr && sameNameMethod->TsType()->IsMethodType() &&
+        !sameNameMethod->TsType()->AsMethodType()->CallSignatures().empty()) {
+        methodOwner = sameNameMethod->TsType()->AsMethodType()->CallSignatures().front()->Owner();
         if (sameNameMethod->HasFlag(varbinder::VariableFlags::PRIVATE) && methodOwner != objectType->AsObjectType()) {
             return;
         }
@@ -1147,18 +1147,17 @@ checker::Type *NodeChecker::Check(ir::FunctionType *node)
                            : checker::ComposeReturnType(checker, node->ReturnType(), node->HasAnyModifier(ir::ModifierFlags::ASYNC));
 
     auto *const signature =
-        checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction());
+        checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction(),
+                                 checker->Analyzer().State().ContainingClass());
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(GetChecker()->IsAnyError());
         return node->SetTsType(checker->GlobalTypeError());
     }
 
-    signature->SetOwner(checker->Analyzer().State().ContainingClass());
-
     return node->SetTsType(checker->CreateArrowType(signature));
 }
 
-static Signature *ValidateParameterlessConstructor(Checker *checker, Signature *signature,
+static Signature const *ValidateParameterlessConstructor(Checker *checker, Signature const *signature,
                                                    const lexer::SourcePosition &pos, bool throwError)
 {
     if (signature->MinArgCount() != 0) {
@@ -1170,7 +1169,7 @@ static Signature *ValidateParameterlessConstructor(Checker *checker, Signature *
     return signature;
 }
 
-static Signature *CollectParameterlessConstructor(Checker *checker, ArenaVector<Signature *> &signatures,
+static Signature const *CollectParameterlessConstructor(Checker *checker, ArenaVector<Signature const *> &signatures,
                                                   const lexer::SourcePosition &pos)
 {
     // We are able to provide more specific error messages.
@@ -1247,7 +1246,7 @@ static bool IsTypeNotPreservedByErasure(checker::Type const *elementType, bool i
     if (elementType->IsArrayType() || elementType->IsReadonlyArrayType()) {
         return false;
     }
-    if (elementType->IsFunctionType()) {
+    if (elementType->IsArrowType()) {
         return true;
     }
     if (elementType->IsUnionType()) {
@@ -1301,7 +1300,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
             checker->LogError(diagnostic::TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
             return false;
         }
-        if (elementType->IsFunctionType() && newArrayInstanceExpr->IsNewClassInstanceExpression()) {
+        if (elementType->IsArrowType() && newArrayInstanceExpr->IsNewClassInstanceExpression()) {
             return true;
         }
         if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), elementType)) {
@@ -1352,7 +1351,7 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
  * Object literals do not get checked in the process of call resolution; we need to check them separately
  * afterwards.
  */
-static void CheckObjectLiteralArguments(Checker *checker, Signature *signature,
+static void CheckObjectLiteralArguments(Checker *checker, Signature const *signature,
                                         ArenaVector<ir::Expression *> const &arguments)
 {
     for (uint32_t index = 0; index < arguments.size(); index++) {
@@ -2191,7 +2190,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
         !(sig->ReturnType()->IsObjectType() && checker->IsPromiseType(sig->ReturnType()));
     if (isUnderInference || isReturnUndefined || isAsyncReturnNonPromise) {
         Type *computedRetType = DoReturnTypeInference(checker, expr->Function());
-        sig->SetReturnType(computedRetType);
+        expr->Function()->SetSignature(sig->WithReturnType(computedRetType));
         expr->Function()->Body()->IterateRecursively([&](ir::AstNode *child) {
             if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == expr->Function()) {
                 ApplyReturnType(checker, child->AsReturnStatement(), computedRetType);
@@ -2205,24 +2204,20 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     ES2PANDA_ASSERT(preferredType->IsUnionType() || preferredType->IsArrowType());
 
     if (preferredType->IsArrowType()) {
-        ES2PANDA_ASSERT(preferredType->IsFunctionType());
-        if (!preferredType->AsFunctionType()->CallSignaturesOfMethodOrArrow().empty()) {
-            checker->TryInferTypeForLambdaTypeAlias(expr, preferredType->AsFunctionType());
-            checker::BuildFunctionSignature(checker, expr->Function(), false);
-            CheckArrowFunctionAfterSignatureBuild(checker, expr);
-            return true;
-        }
-        return false;
+        checker->TryInferTypeForLambdaTypeAlias(expr, preferredType->AsArrowType());
+        checker::BuildFunctionSignature(checker, expr->Function());
+        CheckArrowFunctionAfterSignatureBuild(checker, expr);
+        return true;
     }
 
     ES2PANDA_ASSERT(preferredType->IsUnionType());
     for (auto &ct : preferredType->AsUnionType()->ConstituentTypes()) {
-        if (!ct->IsArrowType() || ct->AsFunctionType()->CallSignaturesOfMethodOrArrow().empty()) {
+        if (!ct->IsArrowType()) {
             continue;
         }
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
-        checker->TryInferTypeForLambdaTypeAlias(expr, ct->AsFunctionType());
-        checker::BuildFunctionSignature(checker, expr->Function(), false);
+        checker->TryInferTypeForLambdaTypeAlias(expr, ct->AsArrowType());
+        checker::BuildFunctionSignature(checker, expr->Function());
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             return true;
@@ -2231,7 +2226,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     }
 
     // Note: no matching preferred type, but the signature still need to be created.
-    checker::BuildFunctionSignature(checker, expr->Function(), false);
+    checker::BuildFunctionSignature(checker, expr->Function());
     return false;
 }
 
@@ -2279,7 +2274,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         (expr->PreferredType()->IsArrowType() || expr->PreferredType()->IsUnionType())) {
         bodyChecked = TryInferPreferredType(expr, expr->PreferredType(), checker);
     } else {
-        checker::BuildFunctionSignature(checker, expr->Function(), false);
+        checker::BuildFunctionSignature(checker, expr->Function());
     }
 
     if (expr->Function()->Signature() == nullptr || util::Helpers::IsErrorPlaceHolder(expr->Function()->Id())) {
@@ -2384,7 +2379,7 @@ static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *pro
 {
     if (property->TsType() != nullptr && !property->TsType()->IsTypeError()) {
         if (property->TsType()->IsMethodType()) {
-            auto funcType = property->TsType()->AsFunctionType();
+            auto funcType = property->TsType()->AsMethodType();
             property = !property->HasFlag(varbinder::VariableFlags::OVERLOAD)
                            ? funcType->CallSignatures()[0]->OwnerVar()
                            : property;
@@ -2568,7 +2563,7 @@ static bool IsInitializedProperty(const ir::ClassDefinition *classDefinition, co
     return false;
 }
 
-static ir::ClassProperty *FindClassProperty(const ObjectType *const objectType, const FunctionType *propType)
+static ir::ClassProperty *FindClassProperty(const ObjectType *const objectType, const MethodType *propType)
 {
     auto propName = propType->Name();
 
@@ -2587,7 +2582,7 @@ static ir::ClassProperty *FindClassProperty(const ObjectType *const objectType, 
 }
 
 static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpression *const memberExpr,
-                                     const FunctionType *propType, const lexer::SourcePosition sourcePos)
+                                     const MethodType *propType, const lexer::SourcePosition sourcePos)
 {
     ir::ClassProperty *classProp = nullptr;
     ObjectType *currentObj = memberExpr->ObjType();
@@ -2614,11 +2609,11 @@ static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpressio
     }
 }
 
-static FunctionType *ResolveAccessorTypeByFlag(Checker *checker, ir::MemberExpression *const memberExpr,
-                                               FunctionType *propType, FunctionType *funcType,
+static MethodType *ResolveAccessorTypeByFlag(Checker *checker, ir::MemberExpression *const memberExpr,
+                                               MethodType *propType, MethodType *funcType,
                                                PropertySearchFlags searchFlag)
 {
-    FunctionType *finalRes = nullptr;
+    MethodType *finalRes = nullptr;
     auto const &sourcePos = memberExpr->Property()->Start();
     if ((searchFlag & PropertySearchFlags::IS_GETTER) != 0) {
         if (propType != nullptr && propType->HasTypeFlag(TypeFlag::GETTER)) {
@@ -2667,16 +2662,16 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
                                                      varbinder::LocalVariable *const oAcc,
                                                      varbinder::Variable *const eAcc, PropertySearchFlags searchFlag)
 {
-    if ((eAcc != nullptr && !eAcc->TsType()->IsFunctionType()) ||
-        (oAcc != nullptr && !oAcc->TsType()->IsFunctionType())) {
+    if ((eAcc != nullptr && !eAcc->TsType()->IsMethodType()) ||
+        (oAcc != nullptr && !oAcc->TsType()->IsMethodType())) {
         memberExpr->SetTsType(checker->GlobalTypeError());
         return {};
     }
-    auto *funcType = eAcc != nullptr ? eAcc->TsType()->AsFunctionType() : nullptr;
-    auto *propType = oAcc != nullptr ? oAcc->TsType()->AsFunctionType() : nullptr;
+    auto *funcType = eAcc != nullptr ? eAcc->TsType()->AsMethodType() : nullptr;
+    auto *propType = oAcc != nullptr ? oAcc->TsType()->AsMethodType() : nullptr;
     searchFlag = memberExpr->Parent()->IsUpdateExpression() ? searchFlag | PropertySearchFlags::IS_SETTER : searchFlag;
 
-    FunctionType *finalRes = ResolveAccessorTypeByFlag(checker, memberExpr, propType, funcType, searchFlag);
+    MethodType *finalRes = ResolveAccessorTypeByFlag(checker, memberExpr, propType, funcType, searchFlag);
 
     if (oAcc != nullptr && oAcc->Declaration() != nullptr && oAcc->Declaration()->Node() != nullptr) {
         auto node = oAcc->Declaration()->Node();
@@ -2716,12 +2711,12 @@ static bool IsExtensionAccessorCallUse(checker::Checker *checker, const ir::Memb
 static ResolvedKind DecideResolvedKind(Type *typeOfGlobalFunctionVar)
 {
     ES2PANDA_ASSERT(typeOfGlobalFunctionVar != nullptr);
-    ES2PANDA_ASSERT(typeOfGlobalFunctionVar->IsObjectType() || typeOfGlobalFunctionVar->IsFunctionType());
+    ES2PANDA_ASSERT(typeOfGlobalFunctionVar->IsObjectType() || typeOfGlobalFunctionVar->IsMethodType());
     if (typeOfGlobalFunctionVar->IsObjectType()) {
         return ResolvedKind::EXTENSION_FUNCTION;
     }
 
-    if (typeOfGlobalFunctionVar->AsFunctionType()->IsExtensionAccessorType()) {
+    if (typeOfGlobalFunctionVar->AsMethodType()->IsExtensionAccessorType()) {
         return ResolvedKind::EXTENSION_ACCESSOR;
     }
 
@@ -2795,7 +2790,7 @@ static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariabl
         return nullptr;
     }
     if (property->TsType() != nullptr && property->TsType()->IsMethodType()) {
-        auto *funcType = property->TsType()->AsFunctionType();
+        auto *funcType = property->TsType()->AsMethodType();
         if (funcType->CallSignatures().empty()) {
             return nullptr;
         }
@@ -2932,7 +2927,7 @@ static bool IsInvalidMethodAssignment(const ir::AssignmentExpression *const expr
     auto left = expr->Left();
     if (auto const *methodType = ResolveMethodDefinition(left, checker);
         methodType != nullptr && methodType->IsMethodType()) {
-        auto const callSigs = methodType->AsFunctionType()->CallSignatures();
+        auto const callSigs = methodType->AsMethodType()->CallSignatures();
         for (auto callSig : callSigs) {
             if (callSig->HasSignatureFlag(SignatureFlags::SETTER)) {
                 return false;
@@ -3345,7 +3340,7 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
         if (auto *preferredType = GetAppropriatePreferredType(leftType, [](Type *tp) { return tp->IsArrowType(); });
             preferredType != nullptr) {
             checker->TryInferTypeForLambdaTypeAlias(expr->Right()->AsArrowFunctionExpression(),
-                                                    preferredType->AsFunctionType());
+                                                    preferredType->AsArrowType());
         } else {
             // Try infer the type from the UnionType.
             expr->Right()->SetPreferredType(leftType);
@@ -3482,7 +3477,7 @@ static bool LambdaIsField(ir::CallExpression *expr)
     return me->PropVar() != nullptr;
 }
 
-static checker::Signature *ResolveSignature(Checker *checker, ir::CallExpression *expr, checker::Type *calleeType)
+static checker::Signature const *ResolveSignature(Checker *checker, ir::CallExpression *expr, checker::Type *calleeType)
 {
     if (calleeType->IsExtensionFuncHelperType()) {
         auto *signature = ResolveCallForExtensionFuncHelperType(calleeType->AsExtensionFuncHelperType(), checker, expr);
@@ -3501,10 +3496,13 @@ static checker::Signature *ResolveSignature(Checker *checker, ir::CallExpression
         return signature;
     }
 
-    auto &signatures = expr->IsConstructorCall() ? calleeType->AsObjectType()->ConstructSignatures(checker)
-                                                 : calleeType->AsFunctionType()->CallSignaturesOfMethodOrArrow();
-
-    return checker->FirstMatchSignatures(signatures, expr);
+    if (calleeType->IsArrowType()) {
+        auto *signature = calleeType->AsArrowType()->ArrowSignature();
+        return checker->FirstMatchSignatures({&signature, 1}, expr->Arguments(), expr);
+    }
+    auto const &signatures = expr->IsConstructorCall() ? calleeType->AsObjectType()->ConstructSignatures(checker)
+                                                       : calleeType->AsMethodType()->CallSignatures();
+    return checker->FirstMatchSignatures(Span<Signature const *const>(signatures), expr->Arguments(), expr);
 }
 
 static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpression *expr, Type *calleeType)
@@ -3554,10 +3552,10 @@ static bool CalleeIsBuiltinArrayStaticCreate(ir::CallExpression *expr)
 static void EmitBuiltinArrayCreateMismatch(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
     static constexpr std::string_view SIG_KIND_CALL = "call";
-    if (!calleeType->IsFunctionType()) {
+    if (!calleeType->IsMethodType()) {
         return;
     }
-    checker->LogSignatureMismatch(calleeType->AsFunctionType()->CallSignaturesOfMethodOrArrow(), expr->Arguments(),
+    checker->LogSignatureMismatch(Span<Signature const *const>(calleeType->AsMethodType()->CallSignatures()), expr->Arguments(),
                                   expr->Start(), SIG_KIND_CALL);
 }
 
@@ -3567,7 +3565,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         return checker->GlobalTypeError();
     }
 
-    if (!calleeType->IsFunctionType() && !expr->IsConstructorCall() && !calleeType->IsExtensionFuncHelperType()) {
+    if (!calleeType->IsArrowType() && !calleeType->IsMethodType() && !expr->IsConstructorCall() && !calleeType->IsExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
         return checker->GlobalTypeError();
     }
@@ -3579,7 +3577,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         }
     }
 
-    Signature *const signature = ResolveSignature(checker, expr, calleeType);
+    auto *signature = ResolveSignature(checker, expr, calleeType);
 
     if (signature == nullptr) {
         if (CalleeIsBuiltinArrayStaticCreate(expr)) {
@@ -3595,15 +3593,12 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
     }
 
-    expr->SetSignature(signature);
-
-    // #22951: this type should not be encoded as a signature flag
     if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        if (signature->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION)) {
-            return expr->Arguments()[0]->TsType();
-        }
-        return ResolveThisTypeForThisReturnCall(checker, expr, calleeType);
+        auto *receiver = signature->IsExtensionFunction() ? expr->Arguments().front()->TsType()
+                                                         : ResolveThisTypeForThisReturnCall(checker, expr, calleeType);
+        signature = signature->BindReceiver(receiver);
     }
+    expr->SetSignature(signature);
     return signature->ReturnType();
 }
 
@@ -3676,41 +3671,6 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
     }
 }
 
-static checker::Type *GetCallExpressionReturnType(Checker *checker, ir::CallExpression *expr, checker::Type *calleeType)
-{
-    checker::Type *returnType = GetReturnType(checker, expr, calleeType);
-
-    if (returnType->IsTypeError()) {
-        return checker->GlobalTypeError();
-    }
-
-    auto *const signature = expr->Signature();
-    if (!signature->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE) ||
-        (signature->HasSignatureFlag(checker::SignatureFlags::CONSTRUCTOR))) {
-        return returnType;
-    }
-
-    if (!signature->HasFunction()) {
-        return checker->GlobalTypeError();
-    }
-
-    checker::ResolveInferredReturnType(checker, signature);
-
-    auto *const baseSig = signature->Function() != nullptr ? signature->Function()->Signature() : nullptr;
-    if (baseSig == nullptr || signature == baseSig) {
-        return signature->ReturnType();
-    }
-
-    // Generic calls may hold a substituted signature copy. Re-resolve after lazy
-    // return type inference so the call sees the updated instantiated return type.
-    auto *updatedSignature = ResolveSignature(checker, expr, calleeType);
-    if (updatedSignature == nullptr) {
-        return checker->GlobalTypeError();
-    }
-    expr->SetSignature(updatedSignature);
-    return updatedSignature->ReturnType();
-}
-
 static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
 {
     if (!expr->Callee()->IsMemberExpression() || !checker->IsOverloadDeclaration(expr->Callee())) {
@@ -3762,7 +3722,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     checker::TypeStackElement tse(checker, expr, {{diagnostic::CYCLIC_CALLEE, {}}}, expr->Start());
     ERROR_SANITY_CHECK(checker, !tse.HasTypeError(), return expr->SetTsType(checker->GlobalTypeError()));
 
-    checker::Type *const returnType = WildcardReadType(GetCallExpressionReturnType(checker, expr, calleeType));
+    checker::Type *const returnType = WildcardReadType(GetReturnType(checker, expr, calleeType));
     expr->SetTsType(returnType);
     if (returnType->IsTypeError()) {
         return returnType;
@@ -3924,11 +3884,16 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 
 static bool HasGenericTypeParams(const checker::Type *type)
 {
-    if (type == nullptr || type->IsTypeError() || !type->IsFunctionType()) {
+    if (type == nullptr || type->IsTypeError()) {
         return false;
     }
-    auto *functionType = type->AsFunctionType();
-    auto &sigs = functionType->CallSignaturesOfMethodOrArrow();
+    if (type->IsArrowType()) {
+        return !type->AsArrowType()->ArrowSignature()->TypeParams().empty();
+    }
+    if (!type->IsMethodType()) {
+        return false;
+    }
+    auto &sigs = type->AsMethodType()->CallSignatures();
     for (auto *sig : sigs) {
         if (!sig->TypeParams().empty()) {
             return true;
@@ -4001,7 +3966,7 @@ static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, T
     }
 
     ES2PANDA_ASSERT(type->IsMethodType());
-    const auto *funcType = type->AsFunctionType();
+    const auto *funcType = type->AsMethodType();
     for (auto *sig : funcType->CallSignatures()) {
         if (sig->Function() != nullptr && sig->Function()->IsGetter()) {
             return sig->ReturnType();
@@ -4014,7 +3979,7 @@ static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, T
 // Validates method reference usage and converts method types to arrow function types when valid.
 static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, Type *methodType)
 {
-    auto *functionType = methodType->AsFunctionType();
+    auto *functionType = methodType->AsMethodType();
     auto &signatures = functionType->CallSignatures();
 
     auto getUseSite = [use]() {
@@ -4033,27 +3998,20 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
         }
     }
 
-    auto it = signatures.begin();
-    while (it != signatures.end()) {
-        if ((*it)->HasSignatureFlag(SignatureFlags::ABSTRACT) &&
-            !(*it)->Owner()->GetDeclNode()->IsTSInterfaceDeclaration()) {
-            it = signatures.erase(it);
-        } else {
-            ++it;
-        }
-    }
-
-    if (signatures.size() > 1U) {
+    if (signatures.size() != 1U) {
         checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, getUseSite());
         return checker->GlobalTypeError();
     }
-
-    checker::ResolveInferredReturnType(checker, signatures[0]);
-    if (signatures[0]->ReturnType()->IsTypeError()) {
+    auto *selected = signatures.front();
+    selected = checker::ResolveInferredReturnType(checker, selected);
+    if (selected->ReturnType()->IsTypeError()) {
         return checker->GlobalTypeError();
     }
-    auto *otherFuncType = checker::MethodToArrow(checker, functionType);
-    return otherFuncType == nullptr ? checker->GlobalTypeError() : otherFuncType;
+    // A bound method's 'this' result describes its captured receiver, not the
+    // global object or the functional interface used to represent an arrow.
+    auto *receiver = use->IsMemberExpression() ? use->AsMemberExpression()->Object()->TsType()
+                                              : checker->Analyzer().State().ContainingClass();
+    return checker->CreateArrowType(selected->BindReceiver(receiver));
 }
 
 // Method-reference handling: generic rules, call-site behavior, and performs arrow conversion.
@@ -4197,10 +4155,10 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
                 return {resolveRes[0].variable->TsType(), nullptr};
             }
 
-            if (classMethodType->IsFunctionType()) {
-                ES2PANDA_ASSERT(extensionMethodType->IsFunctionType());
-                resolvedType = checker->CreateExtensionFuncHelperType(classMethodType->AsFunctionType(),
-                                                                      extensionMethodType->AsFunctionType());
+            if (classMethodType->IsMethodType()) {
+                ES2PANDA_ASSERT(extensionMethodType->IsMethodType());
+                resolvedType = checker->CreateExtensionFuncHelperType(classMethodType->AsMethodType(),
+                                                                      extensionMethodType->AsMethodType());
             }
             return {resolvedType, nullptr};
         }
@@ -4224,11 +4182,12 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
         return;
     }
 
-    const auto memberFunctionType = memberType->AsFunctionType();
+    const auto memberFunctionType = memberType->AsMethodType();
     if (expr->Parent()->IsCallExpression() && memberType->IsMethodType()) {
         const auto parentCallExpression = expr->Parent()->AsCallExpression();
         const auto memberTypeSignature =
-            checker->FirstMatchSignatures(memberFunctionType->CallSignatures(), parentCallExpression);
+            checker->FirstMatchSignatures(Span<Signature const *const>(memberFunctionType->CallSignatures()),
+                                          parentCallExpression->Arguments(), parentCallExpression);
         if (memberTypeSignature != nullptr) {
             expr->AddComponentTypeMemberAccessor(type, memberTypeSignature);
         } else {
@@ -4248,13 +4207,13 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
 static bool haveDifferentSignatures(checker::Checker *checker,
                                     const ir::MemberExpression::ComponentTypeMemberAccessors &typeSignatures)
 {
-    if (typeSignatures.size() < 2U || !std::holds_alternative<checker::Signature *>(typeSignatures[0].second)) {
+    if (typeSignatures.size() < 2U || !std::holds_alternative<checker::Signature const *>(typeSignatures[0].second)) {
         return false;
     }
 
-    const auto first = std::get<checker::Signature *>(typeSignatures[0].second);
+    const auto first = std::get<checker::Signature const *>(typeSignatures[0].second);
     for (size_t i = 1; i < typeSignatures.size(); ++i) {
-        const auto current = std::get<checker::Signature *>(typeSignatures[i].second);
+        const auto current = std::get<checker::Signature const *>(typeSignatures[i].second);
         if (!checker::SignatureIsIdenticalTo(checker->Relation(), first, current)) {
             return true;
         }
@@ -4280,7 +4239,7 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
             return;
         }
 
-        if (memberType->IsMethodType() && memberType->AsFunctionType()->CallSignatures().size() > 1U) {
+        if (memberType->IsMethodType() && memberType->AsMethodType()->CallSignatures().size() > 1U) {
             if (!expr->Parent()->IsCallExpression() || expr->Parent()->AsCallExpression()->Callee() != expr) {
                 checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, expr->Start());
                 commonPropType = checker->GlobalTypeError();
@@ -4309,14 +4268,14 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
             return;
         }
 
-        if (!commonPropType->IsFunctionType() || !memberType->IsFunctionType()) {
+        if (!commonPropType->IsMethodType() || !memberType->IsMethodType()) {
             checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
             commonPropType = checker->GlobalTypeError();
             return;
         }
 
-        auto newType = checker->IntersectSignatureSets(commonPropType->AsFunctionType(), memberType->AsFunctionType());
-        if (newType->AsFunctionType()->CallSignatures().empty()) {
+        auto newType = checker->IntersectSignatureSets(commonPropType->AsMethodType(), memberType->AsMethodType());
+        if (newType->AsMethodType()->CallSignatures().empty()) {
             checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
             commonPropType = checker->GlobalTypeError();
             return;
@@ -4392,9 +4351,14 @@ static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type 
             return recordValueType;
         }
 
-        if (type->IsFunctionType() && !type->IsArrowType() &&
-            type->AsFunctionType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
-            type->AsFunctionType()->CallSignatures()[0]->SetReturnType(recordValueType);
+        if (type->IsMethodType() &&
+            type->AsMethodType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
+            auto *method = type->AsMethodType();
+            auto signatures = method->CallSignatures();
+            for (auto *&signature : signatures) {
+                signature = signature->WithReturnType(recordValueType);
+            }
+            return method->WithSignatures(std::move(signatures));
         }
     }
 
@@ -4482,15 +4446,15 @@ static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
 
 static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *expr, bool isSetter,
                                                                 ArenaVector<ir::Expression *> &arguments,
-                                                                ArenaVector<checker::Signature *> &signatures,
+                                                                const ArenaVector<checker::Signature const *> &signatures,
                                                                 std::string_view const methodName)
 {
     auto flags = checker::CallMode::NORMAL;
     auto *exprForMatching = isSetter ? expr->Parent()->AsExpression()  // assignment expression
                                      : expr;
 
-    checker::Signature *signature =
-        checker->MatchOrderSignatures(signatures, arguments, exprForMatching, flags, "indexing");
+    checker::Signature const *signature =
+        checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, exprForMatching, flags, "indexing");
     if (signature == nullptr) {
         if (isSetter) {
             expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
@@ -4561,7 +4525,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         value->SetParent(expr);
         arguments.emplace_back(value);
     }
-    auto &signatures = checker->GetTypeOfVariable(method)->AsFunctionType()->CallSignatures();
+    auto &signatures = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
 
     return ResolveIndexType(checker, expr, isSetter, arguments, signatures, methodName);
 }
@@ -4698,7 +4662,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
     }
 
-    if (baseType->IsFunctionType()) {
+    if (baseType->IsArrowType()) {
         return ResolveMemberType(checker, expr, checker->GlobalBuiltinFunctionType(), expr->uncheckedType_);
     }
 
@@ -4872,7 +4836,7 @@ static checker::Type *GetTypeOfStringType(checker::Type *argType, Checker *check
     if (argType->IsBigIntType()) {
         return checker->CreateStringLiteralType("bigint");
     }
-    if (argType->IsFunctionType()) {
+    if (argType->IsArrowType()) {
         return checker->CreateStringLiteralType("function");
     }
     if (argType->IsNumericEnumType()) {
@@ -6612,7 +6576,7 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
     if (exprType->IsTypeError()) {
         expr->SetTsType(exprType);
     }
-    if (!exprType->IsFunctionType()) {
+    if (!exprType->IsArrowType()) {
         return exprType;
     }
 
@@ -6620,15 +6584,9 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
     // as inference from the context of a function reference is not implemented yet. This will need to be changed when
     // the selection of the overloaded target signature is implemented based on the type inference from the context.
 
-    auto *funcType = exprType->AsFunctionType();
-    if (funcType->CallSignaturesOfMethodOrArrow().size() != 1) {
-        checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, expr->Start());
-        return checker->GlobalBuiltinErrorType();
-    }
+    auto *callSig = exprType->AsArrowType()->ArrowSignature();
 
-    auto *callSig = funcType->CallSignaturesOfMethodOrArrow().front();
-
-    if (funcType->CallSignaturesOfMethodOrArrow().front()->TypeParams().empty()) {
+    if (callSig->TypeParams().empty()) {
         checker->LogError(diagnostic::TYPE_ARGS_FOR_NON_GENERIC_SIGNATURE, {callSig, std::to_string(expr->TypeParams()->Params().size())},
                           expr->Start());
         return checker->GlobalBuiltinErrorType();
@@ -6640,14 +6598,8 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
         return checker->GlobalBuiltinErrorType();
     }
 
-    auto *const substitutedType = exprType->Substitute(checker->Relation(), &newSub.value());
-    auto *const substitutedSig = substitutedType->AsFunctionType()->CallSignaturesOfMethodOrArrow().front();
-
-    // After substituted the actual type arguments into the signatures, they are not generic anymore, remove the
-    // type params
-    substitutedSig->TypeParams().clear();
-
-    return expr->SetTsType(substitutedType);
+    auto *applied = callSig->ApplyTypeArguments(checker->Relation(), &newSub.value());
+    return expr->SetTsType(checker->CreateArrowType(applied));
 }
 
 }  // namespace ark::es2panda::checker

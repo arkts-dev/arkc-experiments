@@ -42,7 +42,7 @@
 #include "checker/checkerContext.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/enumType.h"
-#include "checker/types/ets/functionType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/nonNullishType.h"
@@ -334,7 +334,7 @@ static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbind
             return true;
         }
 
-        auto *functionType = var->TsType()->AsFunctionType();
+        auto *functionType = var->TsType()->AsMethodType();
         auto getter = functionType->FindGetter();
         auto setter = functionType->FindSetter();
         if (getter == nullptr && setter == nullptr) {
@@ -362,10 +362,10 @@ static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbind
         readonlyCheck(child, false, parent->Declaration()->Type() == varbinder::DeclType::READONLY, parent);
     bool checkParent =
         readonlyCheck(parent, true, child->Declaration()->Type() == varbinder::DeclType::READONLY, child);
-    return checkChild && checkParent && (child->TsType()->IsFunctionType() || parent->TsType()->IsFunctionType());
+    return checkChild && checkParent && (child->TsType()->IsMethodType() || parent->TsType()->IsMethodType());
 }
 
-bool Checker::ReportInterfaceAccessorTypeMismatchIfNeeded(FunctionType *propType, util::StringView propName,
+bool Checker::ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, util::StringView propName,
                                                           const lexer::SourcePosition &errorPos)
 {
     if (propType == nullptr) {
@@ -431,8 +431,8 @@ static bool CheckFunctionDecl(varbinder::LocalVariable *child, varbinder::LocalV
         return true;
     }
 
-    const auto *childType = child->TsType()->AsFunctionType();
-    const auto *parentType = parent->TsType()->AsFunctionType();
+    const auto *childType = child->TsType()->AsMethodType();
+    const auto *parentType = parent->TsType()->AsMethodType();
     bool childIsField = (childType->FindGetter() != nullptr) || (childType->FindSetter() != nullptr);
     bool parentIsField = (parentType->FindGetter() != nullptr) || (parentType->FindSetter() != nullptr);
     return childIsField == parentIsField;
@@ -993,7 +993,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
 
     // Skip this check if the builtins are not initialized.
     // They will be initialized in different order,
-    // and it is possible that the FunctionType interface is not yet created.
+    // and it is possible that the MethodType interface is not yet created.
     if (builtinsInitialized) {  // NOTE(vpukhov): #31391
         CheckInterfaceFunctions(interfaceType);
         CheckInheritedExplicitOverloadRedeclarationRequirement(interfaceType);
@@ -1058,9 +1058,9 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     return classType;
 }
 
-std::vector<Signature *> Checker::CollectAbstractSignaturesFromObject(const ObjectType *objType)
+std::vector<Signature const *> Checker::CollectAbstractSignaturesFromObject(const ObjectType *objType)
 {
-    std::vector<Signature *> abstracts;
+    std::vector<Signature const *> abstracts;
     for (const auto &prop : objType->Methods(this)) {
         if (prop->Declaration()->Node()->IsOverloadDeclaration()) {
             continue;
@@ -1068,11 +1068,11 @@ std::vector<Signature *> Checker::CollectAbstractSignaturesFromObject(const Obje
 
         GetTypeOfVariable(prop);
 
-        if (!prop->TsType()->IsFunctionType()) {
+        if (!prop->TsType()->IsMethodType()) {
             continue;
         }
 
-        for (auto *sig : prop->TsType()->AsFunctionType()->CallSignatures()) {
+        for (auto *sig : prop->TsType()->AsMethodType()->CallSignatures()) {
             if (sig->HasSignatureFlag(SignatureFlags::ABSTRACT) && !sig->HasSignatureFlag(SignatureFlags::PRIVATE)) {
                 abstracts.push_back(sig);
             }
@@ -1082,17 +1082,17 @@ std::vector<Signature *> Checker::CollectAbstractSignaturesFromObject(const Obje
     return abstracts;
 }
 
-void Checker::CreateFunctionTypesFromAbstracts(const std::vector<Signature *> &abstracts,
-                                               std::vector<FunctionType *> *target)
+void Checker::CreateFunctionTypesFromAbstracts(const std::vector<Signature const *> &abstracts,
+                                               std::vector<MethodType *> *target)
 {
     for (auto *it : abstracts) {
         auto name = it->Function()->Id()->Name();
         auto *found = FindFunctionInVectorGivenByName(name, *target);
         if (found != nullptr) {
-            found->AddCallSignature(it);
+            *std::find(target->begin(), target->end(), found) = found->WithAddedSignature(it);
         } else {
             target->push_back(
-                Allocator()->New<FunctionType>(Types(), name, ArenaVector<Signature *> {{it}, Allocator()->Adapter()}));
+                Allocator()->New<MethodType>(Types(), name, ArenaVector<Signature const *> {{it}, Allocator()->Adapter()}));
         }
     }
 }
@@ -1109,7 +1109,7 @@ void Checker::ComputeAbstractsFromInterface(ObjectType *interfaceType)
         ComputeAbstractsFromInterface(it);
     }
 
-    std::vector<FunctionType *> merged;
+    std::vector<MethodType *> merged;
     CreateFunctionTypesFromAbstracts(CollectAbstractSignaturesFromObject(interfaceType), &merged);
     std::unordered_set<ObjectType *> abstractInheritanceTarget;
 
@@ -1131,9 +1131,9 @@ void Checker::ComputeAbstractsFromInterface(ObjectType *interfaceType)
     cachedComputedAbstracts.insert({interfaceType, {merged, abstractInheritanceTarget}});
 }
 
-std::vector<FunctionType *> &Checker::GetAbstractsForClass(ObjectType *classType)
+std::vector<MethodType *> &Checker::GetAbstractsForClass(ObjectType *classType)
 {
-    std::vector<FunctionType *> merged;
+    std::vector<MethodType *> merged;
     CreateFunctionTypesFromAbstracts(CollectAbstractSignaturesFromObject(classType), &merged);
 
     std::unordered_set<ObjectType *> abstractInheritanceTarget;
@@ -1195,7 +1195,7 @@ void Checker::GetInterfacesOfClass(ObjectType *type, ArenaVector<ObjectType *> &
     }
 }
 
-static bool AreOverrideCompatible(Checker *checker, Signature *const s1, Signature *const s2)
+static bool AreOverrideCompatible(Checker *checker, Signature const *const s1, Signature const *const s2)
 {
     // Two functions, methods or constructors M and N have the same signature if
     // their names and type parameters (if any) are the same, and their formal parameter
@@ -1207,7 +1207,7 @@ static bool AreOverrideCompatible(Checker *checker, Signature *const s1, Signatu
     return checker::SignatureCanOverride(checker->Relation(), s1, s2);
 }
 
-void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature *sig, Signature *sigFunc)
+void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature const *sig, Signature const *sigFunc)
 {
     bool throwError = false;
     if (AreOverrideCompatible(this, sigFunc, sig) && sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) == sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
@@ -1246,8 +1246,8 @@ void Checker::CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature
     }
 }
 
-void Checker::CheckFunctionRedeclarationInInterface(ObjectType *classType, ArenaVector<Signature *> &similarSignatures,
-                                                    Signature *sigFunc)
+void Checker::CheckFunctionRedeclarationInInterface(ObjectType *classType, ArenaVector<Signature const *> &similarSignatures,
+                                                    Signature const *sigFunc)
 {
     for (auto *const sig : similarSignatures) {
         if (sig == sigFunc) {
@@ -1279,25 +1279,29 @@ void Checker::CheckFunctionRedeclarationInInterface(ObjectType *classType, Arena
     similarSignatures.push_back(sigFunc);
 }
 
-static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *method, FunctionType *funcType,
-                                                      ArenaVector<Signature *> &similarSignatures,
+static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *method, MethodType *funcType,
+                                                      ArenaVector<Signature const *> &similarSignatures,
                                                       ObjectType *classType, Checker *checker)
 {
     ir::ScriptFunction *func = method->Function();
     ES2PANDA_ASSERT(func != nullptr);
-    if (!func->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && !func->IsSetter() && !func->IsGetter()) {
-        auto *sigFunc = funcType->FindSignature(func);
-        checker->CheckFunctionRedeclarationInInterface(classType, similarSignatures, sigFunc);
-    } else if (!classType->IsPartial() && classType->IsInterface() && !func->IsExternal()) {
-        auto *sigFunc = funcType->FindSignature(func);
-        checker->CheckFunctionRedeclarationInInterface(classType, similarSignatures, sigFunc);
+    if ((func->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || func->IsSetter() || func->IsGetter()) &&
+        (classType->IsPartial() || !classType->IsInterface() || func->IsExternal())) {
+        return;
+    }
+    // Inspect every application of this declaration in the inherited view. Its
+    // ScriptFunction signature alone would discard substituted owner arguments.
+    for (auto *signature : funcType->CallSignatures()) {
+        if (signature->Function() == func) {
+            checker->CheckFunctionRedeclarationInInterface(classType, similarSignatures, signature);
+        }
     }
 }
 
 void Checker::CheckInterfaceFunctions(ObjectType *classType)
 {
     ArenaVector<ObjectType *> interfaces(Allocator()->Adapter());
-    ArenaVector<Signature *> similarSignatures(Allocator()->Adapter());
+    ArenaVector<Signature const *> similarSignatures(Allocator()->Adapter());
     interfaces.emplace_back(classType);
     GetInterfacesOfClass(classType, interfaces);
 
@@ -1312,7 +1316,7 @@ void Checker::CheckInterfaceFunctions(ObjectType *classType)
             if (prop->TsType()->IsTypeError()) {
                 continue;
             }
-            auto *funcType = prop->TsType()->AsFunctionType();
+            auto *funcType = prop->TsType()->AsMethodType();
             CallRedeclarationCheckForCorrectSignature(node, funcType, similarSignatures, classType, this);
             for (auto *const &overload : node->Overloads()) {
                 CallRedeclarationCheckForCorrectSignature(overload, funcType, similarSignatures, classType, this);
@@ -1323,9 +1327,9 @@ void Checker::CheckInterfaceFunctions(ObjectType *classType)
 
 /// Traverse the interface inheritance tree and collects implemented methods
 void Checker::CollectImplementedMethodsFromInterfaces(ObjectType *classType,
-                                                      std::vector<Signature *> *implementedSignatures,
-                                                      std::vector<FunctionType *> *optionalProps,
-                                                      const std::vector<FunctionType *> &abstractsToBeImplemented)
+                                                      std::vector<Signature const *> *implementedSignatures,
+                                                      std::vector<MethodType *> *optionalProps,
+                                                      const std::vector<MethodType *> &abstractsToBeImplemented)
 {
     std::vector<ObjectType *> collectedInterfaces;
 
@@ -1352,22 +1356,20 @@ void Checker::CollectImplementedMethodsFromInterfaces(ObjectType *classType,
     }
 }
 
-void Checker::ValidateAbstractSignature(std::vector<FunctionType *>::iterator &it,
-                                        std::vector<FunctionType *> &abstractsToBeImplemented,
-                                        const std::vector<Signature *> &implementedSignatures, bool &functionOverridden,
+void Checker::ValidateAbstractSignature(std::vector<MethodType *>::iterator &it,
+                                        std::vector<MethodType *> &abstractsToBeImplemented,
+                                        const std::vector<Signature const *> &implementedSignatures, bool &functionOverridden,
                                         Accessor &isGetSetExternal)
 {
-    for (auto abstractSignature = (*it)->CallSignatures().begin();
-         abstractSignature != (*it)->CallSignatures().end();) {
+    auto remaining = (*it)->CallSignatures();
+    for (auto abstractSignature = remaining.begin(); abstractSignature != remaining.end();) {
         bool foundSignature = false;
         isGetSetExternal.isGetter = (*abstractSignature)->HasSignatureFlag(SignatureFlags::GETTER);
         isGetSetExternal.isSetter = (*abstractSignature)->HasSignatureFlag(SignatureFlags::SETTER);
         isGetSetExternal.isExternal = (*abstractSignature)->Function()->IsExternal();
         for (auto *const implemented : implementedSignatures) {
-            if (implemented->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
-                Analyzer().CheckNode(implemented->OwnerVar()->Declaration()->Node());
-            }
-            Signature *substImplemented = AdjustForTypeParameters(*abstractSignature, implemented);
+            auto *completed = ResolveInferredReturnType(this, implemented);
+            Signature const *substImplemented = AdjustForTypeParameters(*abstractSignature, completed);
 
             if (substImplemented == nullptr) {
                 continue;
@@ -1378,8 +1380,8 @@ void Checker::ValidateAbstractSignature(std::vector<FunctionType *>::iterator &i
                 continue;
             }
 
-            if ((*it)->CallSignatures().size() > 1) {
-                abstractSignature = (*it)->CallSignatures().erase(abstractSignature);
+            if (remaining.size() > 1) {
+                abstractSignature = remaining.erase(abstractSignature);
                 foundSignature = true;
             } else {
                 it = abstractsToBeImplemented.erase(it);
@@ -1397,10 +1399,13 @@ void Checker::ValidateAbstractSignature(std::vector<FunctionType *>::iterator &i
             ++abstractSignature;
         }
     }
+    if (!functionOverridden && remaining.size() != (*it)->CallSignatures().size()) {
+        *it = (*it)->WithSignatures(std::move(remaining));
+    }
 }
 
-void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<FunctionType *>::iterator &it,
-                                            std::vector<FunctionType *> &abstractsToBeImplemented,
+void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<MethodType *>::iterator &it,
+                                            std::vector<MethodType *> &abstractsToBeImplemented,
                                             bool &functionOverridden, const Accessor &isGetSet)
 {
     auto superClassType = classType->SuperType();
@@ -1445,8 +1450,8 @@ void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<F
     }
 }
 
-void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionType *>::iterator &it,
-                                                          std::vector<FunctionType *> &abstractsToBeImplemented,
+void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<MethodType *>::iterator &it,
+                                                          std::vector<MethodType *> &abstractsToBeImplemented,
                                                           ObjectType *classType, bool &functionOverridden,
                                                           const Accessor &isGetSetExternal)
 {
@@ -1553,7 +1558,7 @@ static bool IsPropertyOptional(ir::ClassProperty *prop)
     return false;
 }
 
-void Checker::ValidateOptionalPropOverriding(const std::vector<FunctionType *> &optionalProps, ObjectType *classType)
+void Checker::ValidateOptionalPropOverriding(const std::vector<MethodType *> &optionalProps, ObjectType *classType)
 {
     if (optionalProps.empty()) {
         return;
@@ -1578,9 +1583,9 @@ void Checker::ValidateOptionalPropOverriding(const std::vector<FunctionType *> &
     }
 }
 
-void Checker::ValidateAbstractMethodsToBeImplemented(std::vector<FunctionType *> &abstractsToBeImplemented,
+void Checker::ValidateAbstractMethodsToBeImplemented(std::vector<MethodType *> &abstractsToBeImplemented,
                                                      ObjectType *classType,
-                                                     const std::vector<Signature *> &implementedSignatures)
+                                                     const std::vector<Signature const *> &implementedSignatures)
 {
     for (auto it = abstractsToBeImplemented.begin(); it != abstractsToBeImplemented.end();) {
         bool functionOverridden = false;
@@ -1613,7 +1618,7 @@ void Checker::ValidateAbstractMethodsToBeImplemented(std::vector<FunctionType *>
     }
 }
 
-void Checker::MaybeReportErrorsForOverridingValidation(std::vector<FunctionType *> &abstractsToBeImplemented,
+void Checker::MaybeReportErrorsForOverridingValidation(std::vector<MethodType *> &abstractsToBeImplemented,
                                                        ObjectType *classType, const lexer::SourcePosition &pos,
                                                        bool reportError)
 {
@@ -1678,9 +1683,9 @@ void Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosit
     }
 
     auto &abstractsToBeImplemented = GetAbstractsForClass(classType);
-    std::vector<Signature *> implementedSignatures;
+    std::vector<Signature const *> implementedSignatures;
     // Collect optional properties in interface to ensure correct overriding.
-    std::vector<FunctionType *> optionalProps;
+    std::vector<MethodType *> optionalProps;
     // Since interfaces can define function bodies we have to collect the implemented ones first
     CollectImplementedMethodsFromInterfaces(classType, &implementedSignatures, &optionalProps,
                                             abstractsToBeImplemented);
@@ -1701,12 +1706,12 @@ void Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosit
     MaybeReportErrorsForOverridingValidation(abstractsToBeImplemented, classType, pos, throwError);
 }
 
-void Checker::AddOptionalProps(std::vector<FunctionType *> *optionalProps, varbinder::LocalVariable *function)
+void Checker::AddOptionalProps(std::vector<MethodType *> *optionalProps, varbinder::LocalVariable *function)
 {
-    if (!function->TsType()->IsFunctionType()) {
+    if (!function->TsType()->IsMethodType()) {
         return;
     }
-    auto functionType = function->TsType()->AsFunctionType();
+    auto functionType = function->TsType()->AsMethodType();
     for (auto signature : functionType->CallSignatures()) {
         if (signature->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
@@ -1720,14 +1725,14 @@ void Checker::AddOptionalProps(std::vector<FunctionType *> *optionalProps, varbi
     }
 }
 
-void Checker::AddImplementedSignature(std::vector<Signature *> *implementedSignatures,
-                                      varbinder::LocalVariable *function, FunctionType *it)
+void Checker::AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,
+                                      varbinder::LocalVariable *function, MethodType *it)
 {
-    if (!function->TsType()->IsFunctionType()) {
+    if (!function->TsType()->IsMethodType()) {
         return;
     }
 
-    for (auto signature : function->TsType()->AsFunctionType()->CallSignatures()) {
+    for (auto signature : function->TsType()->AsMethodType()->CallSignatures()) {
         if (signature->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             continue;
         }
@@ -1902,7 +1907,7 @@ static bool IsConstructorCall(const ir::Statement *stmt)
     return callee->IsThisExpression() || callee->IsSuperExpression();
 }
 
-void Checker::CheckImplicitSuper(ObjectType *classType, Signature *ctorSig)
+void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig)
 {
     if (classType == GlobalObjectType()) {
         return;
@@ -1933,7 +1938,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature *ctorSig)
     // There is no super expression
     const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures(this);
     const auto superTypeCtorSig = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
-                                               [](const Signature *sig) { return sig->MinArgCount() == 0; });
+                                               [](Signature const *sig) { return sig->MinArgCount() == 0; });
     // Super type has no parameterless ctor
     if (superTypeCtorSig == superTypeCtorSigs.end()) {
         LogError(diagnostic::CTOR_MISSING_SUPER_CALL, {}, ctorSig->Function()->Start());
@@ -1941,7 +1946,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature *ctorSig)
     ctorSig->Function()->AddFlag(ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED);
 }
 
-void Checker::CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature *ctorSig)
+void Checker::CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature const *ctorSig)
 {
     if (classType == GlobalObjectType()) {
         return;
@@ -2062,11 +2067,11 @@ void Checker::CheckConstFieldInitialized(const ObjectType *classType, varbinder:
 {
     const bool classVarStatic = classVar->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC);
     for (const auto &prop : classType->Methods(this)) {
-        if (!prop->TsType()->IsFunctionType()) {
+        if (!prop->TsType()->IsMethodType()) {
             continue;
         }
 
-        const auto &callSigs = prop->TsType()->AsFunctionType()->CallSignatures();
+        const auto &callSigs = prop->TsType()->AsMethodType()->CallSignatures();
         for (const auto *signature : callSigs) {
             if ((signature->Function()->IsConstructor() && !classVarStatic) ||
                 (signature->Function()->IsStaticBlock() && classVarStatic)) {
@@ -2098,7 +2103,7 @@ void Checker::FindAssignments(const ir::AstNode *node, const varbinder::LocalVar
         [this, classVar, &initialized](ir::AstNode *childNode) { FindAssignment(childNode, classVar, initialized); });
 }
 
-void Checker::CheckConstFieldInitialized(const Signature *signature, varbinder::LocalVariable *classVar)
+void Checker::CheckConstFieldInitialized(Signature const *signature, varbinder::LocalVariable *classVar)
 {
     bool initialized = false;
     const auto &stmts = signature->Function()->Body()->AsBlockStatement()->Statements();
@@ -2366,7 +2371,7 @@ static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view 
         auto *sig = checker->Analyzer().State().ContainingSignature();
         ES2PANDA_ASSERT(sig->Function()->Body() && sig->Function()->Body()->IsBlockStatement());
 
-        if (!sig->HasSignatureFlag(SignatureFlags::CONSTRUCT)) {
+        if (!sig->HasSignatureFlag(SignatureFlags::CONSTRUCTOR)) {
             checker->LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
             return false;
         }
@@ -2384,7 +2389,7 @@ static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view 
 static bool CheckReferenceBeforeCtorCall(const ir::Expression *node, std::string_view msg, Checker *checker)
 {
     auto *sig = checker->Analyzer().State().ContainingSignature();
-    if (sig == nullptr || !sig->HasSignatureFlag(SignatureFlags::CONSTRUCT) || sig->Function()->Body() == nullptr ||
+    if (sig == nullptr || !sig->HasSignatureFlag(SignatureFlags::CONSTRUCTOR) || sig->Function()->Body() == nullptr ||
         !sig->Function()->Body()->IsBlockStatement()) {
         return true;
     }
@@ -2477,7 +2482,7 @@ bool Checker::CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr)
     return CheckReferenceBeforeCtorCall(expr, "super", this);
 }
 
-void Checker::CheckCyclicConstructorCall(Signature *signature)
+void Checker::CheckCyclicConstructorCall(Signature const *signature)
 {
     ES2PANDA_ASSERT(signature->Function());
 
@@ -2546,20 +2551,6 @@ ObjectType *Checker::CheckExceptionOrErrorType(checker::Type *type, const lexer:
     }
 
     return type->AsObjectType();
-}
-
-Type *Checker::TryToInstantiate(Type *const type, ArenaAllocator *const allocator, TypeRelation *const relation,
-                                GlobalTypesHolder *const globalTypes)
-{
-    // NOTE: Handle generic functions
-    auto *returnType = type;
-    const bool isIncomplete =
-        type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::INCOMPLETE_INSTANTIATION);
-    if (const bool isFunctionType = type->IsFunctionType(); isFunctionType || isIncomplete) {
-        returnType = type->Instantiate(allocator, relation, globalTypes);
-    }
-
-    return returnType;
 }
 
 varbinder::LocalVariable *Checker::ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
@@ -2663,17 +2654,17 @@ void Checker::CheckSuperclassAccessibleDefaultCtor(ObjectType *classType, Object
     // constructor without parameters (see Accessible).
     bool hasParamlessCtor =
         std::any_of(classType->ConstructSignatures(this).begin(), classType->ConstructSignatures(this).end(),
-                    [](Signature *sig) { return sig->MinArgCount() == 0; });
+                    [](Signature const *sig) { return sig->MinArgCount() == 0; });
 
     bool superHasParamlessCtor =
         std::any_of(superType->ConstructSignatures(this).begin(), superType->ConstructSignatures(this).end(),
-                    [](Signature *sig) { return sig->MinArgCount() == 0; });
+                    [](Signature const *sig) { return sig->MinArgCount() == 0; });
     if (!hasParamlessCtor || !superHasParamlessCtor) {
         return;
     }
     bool hasAccessibleParamlessCtor = std::any_of(
         superType->ConstructSignatures(this).begin(), superType->ConstructSignatures(this).end(),
-        [](Signature *sig) { return sig->MinArgCount() == 0 && !sig->HasSignatureFlag(SignatureFlags::PRIVATE); });
+        [](Signature const *sig) { return sig->MinArgCount() == 0 && !sig->HasSignatureFlag(SignatureFlags::PRIVATE); });
     if (!hasAccessibleParamlessCtor) {
         LogError(diagnostic::EXTENDING_CLASS_WITH_PRIVATE_CTOR, {superType->Name()}, classDef->Super()->Start());
     }
@@ -2787,11 +2778,11 @@ void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *class
         }
 
         ES2PANDA_ASSERT(propertyFound->TsType() != nullptr);
-        if (!propertyFound->TsType()->IsFunctionType()) {
+        if (!propertyFound->TsType()->IsMethodType()) {
             continue;
         }
 
-        auto setter = propertyFound->TsType()->AsFunctionType()->FindSetter();
+        auto setter = propertyFound->TsType()->AsMethodType()->FindSetter();
         if (setter != nullptr) {
             LogError(diagnostic::INTERFACE_PROPERTY_REQUIRES_SETTER, {interface->Name(), field->Name()},
                      field->Declaration()->Node()->Start());
@@ -2831,7 +2822,7 @@ void Checker::TransformProperties(ObjectType *classType)
 void Checker::CheckGetterSetterProperties(ObjectType *classType)
 {
     auto const checkGetterSetter = [this](varbinder::LocalVariable *var, util::StringView name) {
-        auto const *type = var->TsType()->AsFunctionType();
+        auto const *type = var->TsType()->AsMethodType();
         auto const *sigGetter = type->FindGetter();
         auto const *sigSetter = type->FindSetter();
 

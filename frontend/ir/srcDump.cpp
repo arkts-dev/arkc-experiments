@@ -254,26 +254,31 @@ static auto AstFromType(Declgen *dg, const checker::Type *type)
 
 static std::string DumpImplicitImportsOfSpecifier(Declgen *dg, ImportSpecifier *specifier)
 {
-    auto type = specifier->Imported()->Variable()->TsType();
-    // NOTE: should be generalized, now only return type of a function is introduced.
-    // Also a check for predefined types is needed.
-    if (!type->IsFunctionType()) {
-        return "";
-    }
-
-    auto rettype = type->AsFunctionType()->CallSignatures()[0]->ReturnType();
-    if (!rettype->IsObjectType()) {
-        return "";
-    }
-    auto ast = AstFromType(dg, type->AsObjectType());
-    std::string str;
-    ast->IterateRecursively([&str](ir::AstNode *node) {
-        if (node->IsIdentifier()) {
-            str += ", ";
-            str += node->AsIdentifier()->Name().Utf8();
+    auto *type = specifier->Imported()->Variable()->TsType();
+    std::string imports;
+    auto appendReturnImports = [dg, &imports](checker::Signature const *signature) {
+        auto *result = signature->ReturnType();
+        if (!result->IsObjectType()) {
+            return;
         }
-    });
-    return str;
+        auto *ast = AstFromType(dg, result->AsObjectType());
+        ast->IterateRecursively([&imports](ir::AstNode *node) {
+            if (node->IsIdentifier()) {
+                imports += ", ";
+                imports += node->AsIdentifier()->Name().Utf8();
+            }
+        });
+    };
+    // Declaration overloads and function-valued imports have distinct types.
+    // Every exported overload may introduce a return type used by the declaration.
+    if (type->IsMethodType()) {
+        for (auto *signature : type->AsMethodType()->CallSignatures()) {
+            appendReturnImports(signature);
+        }
+    } else if (type->IsArrowType()) {
+        appendReturnImports(type->AsArrowType()->ArrowSignature());
+    }
+    return imports;
 }
 
 [[maybe_unused]] static std::string DumpImport(Declgen *dg, const ImportDeclaration *import)

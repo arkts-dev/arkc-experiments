@@ -182,7 +182,7 @@ static void GenerateArgsForAnonymousClassType(checker::Checker *checker, const c
                                               std::map<util::StringView, ir::Expression *> &ctorArgumentsMap)
 {
     if (isAnonymous) {
-        checker::Signature *sig = classType->ConstructSignatures(checker).front();
+        checker::Signature const *sig = classType->ConstructSignatures(checker).front();
         for (auto param : sig->Params()) {
             ES2PANDA_ASSERT(param->Declaration() != nullptr);
             ctorArgumentsMap.emplace(param->Declaration()->Name(), nullptr);

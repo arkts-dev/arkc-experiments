@@ -57,8 +57,16 @@ void TypePrinter::Print(Type const *type, std::stringstream &ss)
         PrintExtensionFuncHelperType(type->AsExtensionFuncHelperType(), ss);
         return;
     }
-    if (type->IsFunctionType()) {
-        PrintFunctionType(type->AsFunctionType(), ss);
+    if (type->IsArrowType()) {
+        ss << "(";
+        Print(type->AsArrowType()->ArrowSignature(), ss);
+        ss << ")";
+        return;
+    }
+    if (type->IsMethodType()) {
+        ss << "(";
+        Print(type->AsMethodType()->CallSignatures().front(), ss);
+        ss << ")";
         return;
     }
     if (type->IsNonNullishType()) {
@@ -172,7 +180,7 @@ void TypePrinter::PrintArrayType(ArrayType const *type, std::stringstream &ss)
         ss << "readonly ";
     }
     ss << (type->IsValueArray() ? "ValueArray<" : "FixedArray<");
-    bool needParens = (type->ElementType()->IsUnionType() || type->ElementType()->IsFunctionType());
+    bool needParens = (type->ElementType()->IsUnionType() || type->ElementType()->IsArrowType());
     if (needParens) {
         ss << "(";
     }
@@ -193,12 +201,6 @@ void TypePrinter::PrintExtensionFuncHelperType(ExtensionFuncHelperType const *ty
     Print(type->classMethodType_, ss);
     ss << " | ";
     Print(type->extensionFunctionType_, ss);
-}
-void TypePrinter::PrintFunctionType(FunctionType const *type, std::stringstream &ss)
-{
-    ss << "(";
-    Print(type->CallSignaturesOfMethodOrArrow()[0], ss);
-    ss << ")";
 }
 void TypePrinter::PrintNonNullishType(NonNullishType const *type, std::stringstream &ss)
 {
@@ -320,11 +322,11 @@ void TypePrinter::PrintTypeParameter(TypeParameter const *type, std::stringstrea
 void TypePrinter::PrintUnionType(UnionType const *type, std::stringstream &ss)
 {
     for (auto it = type->ConstituentTypes().begin(); it != type->ConstituentTypes().end(); it++) {
-        if ((*it)->IsFunctionType()) {
+        if ((*it)->IsArrowType()) {
             ss << "(";
         }
         Print((*it), ss);
-        if ((*it)->IsFunctionType()) {
+        if ((*it)->IsArrowType()) {
             ss << ")";
         }
         if (std::next(it) != type->ConstituentTypes().end()) {

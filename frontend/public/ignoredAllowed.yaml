@@ -34,6 +34,10 @@ ignored_list:
       - name: Parser
       - name: Program
       - name: NumberLiteral
+      - name: Signature
+      - name: SignatureParameter
+      - name: ArrowType
+      - name: MethodType
       - name: VerifiedType
       - name: ImportPathManager
 
@@ -41,8 +45,17 @@ ignored_list:
   # Which methods should not be generated
   methods:
 
+    # Legacy copy adaptation is implemented at the plugin boundary.
+    members:
+      Type: [Clone]
+
     # For classes listed below methods will not be generated
     call_class:
+      # Semantic signatures are immutable internal records; expose only the supported return query.
+      - name: Signature
+      - name: SignatureParameter
+      - name: ArrowType
+      - name: MethodType
       # Builtin storage is internal; its C API entries are retired.
       - name: GlobalTypesHolder
       # Array syntax accessors are internal; its C API entries are retired.
@@ -212,6 +225,8 @@ ignored_list:
 # Despite the ignored_list section, the following will be generated
 # Format: [{<class_name>: [<method_name_1, method_name_2, ...]>}, ...]
 allowed_list:
+  Signature:
+    - ReturnType
   Program:
     - AbsoluteName
     - RelativeFilePath
@@ -225,6 +240,8 @@ allowed_list:
     - BuildImportDeclaration
   template_types:
   - FunctionType
+  - ArrowType
+  - MethodType
   - ResolvedImportDeclaration
   - string
   - ObjectType

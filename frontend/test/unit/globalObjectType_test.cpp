@@ -51,10 +51,12 @@
 #include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
+#include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/util.h"
 #include "es2panda.h"
 #include "util/eheap.h"
 #include "public/public.h"
+#include "public/es2panda_lib.h"
 #include "util/arktsconfig.h"
 #include "util/generateBin.h"
 #include "varbinder/binder.h"
@@ -566,7 +568,7 @@ TEST_F(GlobalObjectTypeTest, RecursiveAliasRetainsAUnionValueAlternative)
     )");
     auto *checker = Checker();
     auto *owner = FindClassType(checker->Binder(), "AliasUse")->AsObjectType();
-    auto *method = owner->InstanceMethods(checker).at("accept")->TsType()->AsFunctionType();
+    auto *method = owner->InstanceMethods(checker).at("accept")->TsType()->AsMethodType();
     auto *array = checker->GetApparentType(method->CallSignatures()[0]->Params()[0]->TsType());
     ASSERT_TRUE(array->IsArrayType());
     auto *element = checker->GetElementTypeOfArray(array);
@@ -1069,17 +1071,16 @@ TEST_F(GlobalObjectTypeTest, PreparedTypesNeedOnlySemanticValues)
     checker::GlobalTypeContext types(allocator);
     auto *element = types.GlobalTypes()->GlobalIntType();
     auto *info = allocator->New<checker::SignatureInfo>(types);
-    auto *source = allocator->New<checker::Signature>(info, element);
-    source->AddSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
-    auto *signature = source->ToArrowSignature();
-    EXPECT_FALSE(signature->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
-    EXPECT_TRUE(source->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
+    auto *source = allocator->New<checker::Signature>(info, element, nullptr,
+                                                       checker::SignatureFlags::NEED_RETURN_TYPE);
 
     checker::ObjectType functionClass(types, allocator, "Function0", "prepared.Function", nullptr,
                                       checker::ObjectFlags::NO_OPTS);
     types.GlobalTypes()->SetIfAbsent(checker::GlobalTypeId::FUNCTION0_CLASS, &functionClass);
-    checker::FunctionType function(types, allocator, signature);
-    EXPECT_EQ(function.ArrowSignature(), signature);
+    checker::ArrowType function(types, source);
+    EXPECT_EQ(function.ArrowSignature()->ReturnType(), element);
+    EXPECT_FALSE(function.ArrowSignature()->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
+    EXPECT_TRUE(source->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
     std::stringstream functionAssembly;
     functionAssembly << checker::RuntimeTypeQuery(types).Get(&function).name;
     EXPECT_EQ(functionAssembly.str(), "prepared.Function");
@@ -1158,8 +1159,13 @@ TEST_F(GlobalObjectTypeTest, SharedTypeViewHasIndependentCheckingRoots)
     }
     EXPECT_TRUE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
     EXPECT_FALSE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
-    first.TypeStack().emplace(&first, first.GlobalIntType());
-    EXPECT_TRUE(second.TypeStack().empty());
+    checker::TypeStackElement firstEntry(&first, &first, std::nullopt, lexer::SourcePosition {}, true);
+    ASSERT_FALSE(firstEntry.HasTypeError());
+    firstEntry.SetElementType(first.GlobalIntType());
+    checker::TypeStackElement secondEntry(&second, &first, std::nullopt, lexer::SourcePosition {}, true);
+    ASSERT_FALSE(secondEntry.HasTypeError());
+    EXPECT_EQ(secondEntry.GetElementType(), nullptr);
+    EXPECT_EQ(firstEntry.GetElementType(), first.GlobalIntType());
     first.ConstraintCheckScopesCount() = 1;
     EXPECT_EQ(second.ConstraintCheckScopesCount(), 0U);
 }
@@ -1216,7 +1222,7 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
     EXPECT_TRUE(representation->IsPropertiesInstantiated());
 }
 
-TEST_F(GlobalObjectTypeTest, ConversionCacheUsesExplicitCheckingOperation)
+TEST_F(GlobalObjectTypeTest, ArrowConstructionUsesExplicitCheckingOperation)
 {
     InitializeChecker("_.ets", "class A {}\n");
     checker::GlobalTypeContext types(Allocator());
@@ -1227,13 +1233,11 @@ TEST_F(GlobalObjectTypeTest, ConversionCacheUsesExplicitCheckingOperation)
     operation.Initialize(Checker()->Binder());
     auto *info = Allocator()->New<checker::SignatureInfo>(types);
     auto *signature = Allocator()->New<checker::Signature>(info, operation.GlobalIntType());
-    checker::FunctionType method(types, util::StringView("method"),
-                                 ArenaVector<checker::Signature *> {{signature}, Allocator()->Adapter()});
-    auto *arrow = checker::MethodToArrow(&operation, &method);
+    auto *arrow = operation.CreateArrowType(signature);
     ASSERT_NE(arrow, nullptr);
     EXPECT_EQ(arrow->ArrowSignature()->ReturnType(), operation.GlobalIntType());
-    EXPECT_EQ(checker::MethodToArrow(&operation, &method), arrow);
-    EXPECT_DEATH(checker::MethodToArrow(Checker(), &method), "different storage domains");
+    EXPECT_EQ(&arrow->Domain(), &types);
+    EXPECT_DEATH(Checker()->CreateArrowType(signature), "different storage domains");
 }
 
 TEST_F(GlobalObjectTypeTest, SignatureCoverageReturnsItsOwnAnswer) {
@@ -1252,11 +1256,11 @@ TEST_F(GlobalObjectTypeTest, SignatureCoverageReturnsItsOwnAnswer) {
         auto &methods = type->InstanceMethods(checker);
         auto *number = methods.at("number")
                            ->TsType()
-                           ->AsFunctionType()
+                           ->AsMethodType()
                            ->CallSignatures()[0];
         auto *color = methods.at("color")
                           ->TsType()
-                          ->AsFunctionType()
+                          ->AsMethodType()
                           ->CallSignatures()[0];
         auto *relation = checker->Relation();
 
@@ -1304,9 +1308,9 @@ TEST_F(GlobalObjectTypeTest, RecheckRetainsOverridesForUnchangedPrograms)
     )");
     auto *checker = Checker();
     auto *owner = FindClassType(checker->Binder(), "StringConsumer")->AsObjectType();
-    auto *derived = owner->InstanceMethods(checker).at("consume")->TsType()->AsFunctionType()->CallSignatures()[0];
+    auto *derived = owner->InstanceMethods(checker).at("consume")->TsType()->AsMethodType()->CallSignatures()[0];
     auto *base = owner->Interfaces()[0]->InstanceMethods(checker).at("consume")
-                     ->TsType()->AsFunctionType()->CallSignatures()[0];
+                     ->TsType()->AsMethodType()->CallSignatures()[0];
     auto *program = checker->Binder()->Program();
     ASSERT_NE(program, nullptr);
     ASSERT_EQ(derived->Function()->Program(), program);
@@ -1347,7 +1351,7 @@ TEST_F(GlobalObjectTypeTest, RecheckResolvesOpaqueNominalInput)
                           auto *checker = context->GetChecker();
                           auto *program = context->parserProgram;
                           auto *before = FindClassType(program->Binder(), "OpaqueItem")->AsObjectType();
-                          auto *input = before->Clone(checker);
+                          auto *input = before;
                           auto *oldBinding = input->Variable();
                           auto *annotation = checker->Allocator()->New<ir::OpaqueTypeNode>(input, checker->Allocator());
                           ir::ScriptFunction *function = nullptr;
@@ -1407,7 +1411,7 @@ TEST_F(GlobalObjectTypeTest, RecheckResolvesCompoundOpaqueInputs)
             });
             ASSERT_EQ(functions.size(), 10U);
             for (auto *function : functions) {
-                auto *input = function->Signature()->ReturnType()->Clone(checker);
+                auto *input = function->Signature()->ReturnType();
                 auto *annotation = checker->Allocator()->New<ir::OpaqueTypeNode>(input, checker->Allocator());
                 function->SetReturnTypeAnnotation(annotation);
                 annotation->SetParent(function);
@@ -1521,7 +1525,7 @@ TEST_F(GlobalObjectTypeTest, PropertySpecializationDoesNotRebindSharedTypes)
                           EXPECT_EQ(fieldType->Variable(), fieldBinding);
                           EXPECT_EQ(methodType->Variable(), methodBinding);
                           EXPECT_EQ(specializedGeneric->TsType()->Variable(), genericBinding);
-                          auto *signature = specializedGeneric->TsType()->AsFunctionType()->CallSignatures()[0];
+                          auto *signature = specializedGeneric->TsType()->AsMethodType()->CallSignatures()[0];
                           EXPECT_EQ(signature->Params()[0]->TsType(), checker->GlobalBuiltinStringType());
                           EXPECT_EQ(signature->ReturnType(), checker->GlobalBuiltinStringType());
                           checked = true;
@@ -1605,11 +1609,11 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationChecksOnlyInferredBodies)
             EXPECT_EQ(label->TsType(), nullptr);
             EXPECT_EQ(label->Value()->TsType(), nullptr);
             varbinder::LocalVariable *echo = specialized->InstanceMethods(checker).at("echo");
-            auto *signature = echo->TsType()->AsFunctionType()->CallSignatures()[0];
+            auto *signature = echo->TsType()->AsMethodType()->CallSignatures()[0];
             EXPECT_EQ(field->TsType(), checker->GlobalBuiltinStringType());
             EXPECT_EQ(signature->Params()[0]->TsType(), checker->GlobalBuiltinStringType());
             EXPECT_EQ(signature->ReturnType(), checker->GlobalBuiltinStringType());
-            auto *inferred = specialized->InstanceMethods(checker).at("inferred")->TsType()->AsFunctionType();
+            auto *inferred = specialized->InstanceMethods(checker).at("inferred")->TsType()->AsMethodType();
             EXPECT_EQ(inferred->CallSignatures()[0]->ReturnType(), checker->GlobalBuiltinStringType());
             EXPECT_TRUE(inferred->CallSignatures()[0]->Function()->WasChecked());
             EXPECT_FALSE(specialized->ConstructSignatures(checker).empty());
@@ -1726,7 +1730,9 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     auto *object = Allocator()->New<checker::ObjectType>(checker->Types(), Allocator(), "A", "A", nullptr,
                                                          checker::ObjectFlags::CLASS);
     checker->Types().CacheObjectInstantiation(object, "stale", object);
-    checker->TypeStack().emplace(element, element);
+    checker::TypeStackElement entry(checker, element, std::nullopt, lexer::SourcePosition {}, true);
+    ASSERT_FALSE(entry.HasTypeError());
+    entry.SetElementType(element);
     checker->Analyzer().AddStatus(checker::CheckerStatus::IN_CLASS);
 
     checker->ResetForRecheck();
@@ -1734,7 +1740,7 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     EXPECT_EQ(checker->GlobalIntType(), element);
     EXPECT_EQ(checker->CreateBuiltinArraySignature(array, 1U), signature);
     EXPECT_EQ(checker->Types().FindObjectInstantiation(object, "stale"), nullptr);
-    EXPECT_TRUE(checker->TypeStack().empty());
+    EXPECT_EQ(entry.GetElementType(), nullptr);
     EXPECT_FALSE(checker->Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
     std::stringstream assembly;
     assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
@@ -1840,39 +1846,147 @@ TEST_F(GlobalObjectTypeTest, LoopAssignmentInvalidatesConditionNarrowing)
     EXPECT_TRUE(Checker()->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, ArrowTypesKeepIndependentSignatureState)
+TEST_F(GlobalObjectTypeTest, LoweringReplacesSignaturesWithoutEditingSharedRecords)
+{
+    bool lowered = false;
+    InitializeChecker("signature_views.ets", R"(
+        class Bounded<T extends int> { identity(value: T): T { return value; } }
+        function numeric(value: int): int { return value + 1; }
+        function reference(value: string): string { return value; }
+        function main(): void { numeric(1); reference("value"); }
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto findFunction = [root](std::string_view name) {
+            auto *node = root->FindChild([name](ir::AstNode *candidate) {
+                return candidate->IsScriptFunction() && candidate->AsScriptFunction()->Id() != nullptr &&
+                       candidate->AsScriptFunction()->Id()->Name().Utf8() == name;
+            });
+            return node == nullptr ? nullptr : node->AsScriptFunction();
+        };
+        auto *numeric = findFunction("numeric");
+        auto *reference = findFunction("reference");
+        auto *identity = findFunction("identity");
+        ASSERT_NE(numeric, nullptr);
+        ASSERT_NE(reference, nullptr);
+        ASSERT_NE(identity, nullptr);
+        auto *source = numeric->Signature();
+        auto *parameter = source->Params()[0];
+        auto *sourceParameterType = parameter->TsType();
+        auto *sourceResultType = source->ReturnType();
+        auto *referenceSource = reference->Signature();
+        auto *typeParameter = identity->Signature()->Params()[0]->TsType()->AsTypeParameter();
+        auto *bound = typeParameter->GetConstraintType();
+        compiler::UnboxPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        EXPECT_NE(numeric->Signature(), source);
+        EXPECT_EQ(source->Params()[0], parameter);
+        EXPECT_EQ(parameter->TsType(), sourceParameterType);
+        EXPECT_EQ(source->ReturnType(), sourceResultType);
+        EXPECT_TRUE(sourceParameterType->IsObjectType());
+        EXPECT_TRUE(sourceResultType->IsObjectType());
+        EXPECT_TRUE(numeric->Signature()->Params()[0]->TsType()->IsIntType());
+        EXPECT_TRUE(numeric->Signature()->ReturnType()->IsIntType());
+        EXPECT_EQ(context->GetChecker()->GuaranteedTypeForUncheckedCallReturn(source), nullptr);
+        EXPECT_EQ(reference->Signature(), referenceSource);
+        EXPECT_EQ(typeParameter->GetConstraintType(), bound);
+        EXPECT_TRUE(bound->IsObjectType());
+        lowered = true;
+    });
+    EXPECT_TRUE(lowered);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, LegacyCloneProducesCheckedArrowAnnotations)
+{
+    bool checked = false;
+    InitializeChecker("legacy_arrow_annotation.ets", R"(
+        function consume(callback: (value: int) => int): int { return callback(1); }
+    )", [&](public_lib::Context *context) {
+        auto *declaration = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
+            return node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
+                   node->AsScriptFunction()->Id()->Name().Is("consume");
+        });
+        ASSERT_NE(declaration, nullptr);
+        auto *function = declaration->AsScriptFunction();
+        auto *arrow = function->Signature()->Params()[0]->TsType();
+        ASSERT_TRUE(arrow->IsArrowType());
+        auto const *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+        ASSERT_NE(api, nullptr);
+        auto *apiContext = reinterpret_cast<es2panda_Context *>(context);
+        auto *copy = api->TypeClone(apiContext, reinterpret_cast<es2panda_Type *>(arrow));
+        ASSERT_NE(copy, nullptr);
+        auto *node = reinterpret_cast<ir::AstNode *>(api->CreateOpaqueTypeNode(apiContext, copy));
+        ASSERT_NE(node, nullptr);
+        auto *resolved = checker::TypeResolver(context->GetChecker()).Resolve(node->AsOpaqueTypeNode());
+        EXPECT_TRUE(context->GetChecker()->Relation()->IsIdenticalTo(arrow, resolved));
+
+        auto *method = function->Id()->Variable()->TsType()->AsMethodType();
+        auto *methodCopy = reinterpret_cast<checker::Type *>(
+            api->TypeClone(apiContext, reinterpret_cast<es2panda_Type *>(method)));
+        ASSERT_NE(methodCopy, nullptr);
+        ASSERT_TRUE(methodCopy->IsMethodType());
+        EXPECT_EQ(methodCopy->AsMethodType()->CallSignatures(), method->CallSignatures());
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, PublishedSignaturesIgnoreLaterBindingEdits)
 {
     InitializeChecker("_.ets", "");
     auto *checker = Checker();
-    auto makeSignature = [&](util::StringView name, checker::ObjectType *owner) {
-        auto *info = Allocator()->New<checker::SignatureInfo>(checker->Types());
-        auto *decl = Allocator()->New<varbinder::ParameterDecl>(name);
-        auto *parameter = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
-        parameter->SetTsType(checker->GlobalIntType());
-        info->params.push_back(parameter);
-        info->minArgCount = 1;
-        auto *signature = Allocator()->New<checker::Signature>(info, checker->GlobalIntType());
-        signature->SetOwner(owner);
-        return signature;
-    };
-    auto *firstSource = makeSignature("first", checker->GlobalObjectType());
-    auto *secondSource = makeSignature("second", checker->GlobalBuiltinStringType());
-    auto *first = checker->CreateArrowType(firstSource);
-    auto *second = checker->CreateArrowType(secondSource);
-    auto *firstSignature = first->ArrowSignature();
-    auto *secondSignature = second->ArrowSignature();
-    EXPECT_EQ(firstSignature->Owner(), firstSource->Owner());
-    EXPECT_EQ(secondSignature->Owner(), secondSource->Owner());
-    EXPECT_EQ(secondSignature->Params()[0]->Declaration(), secondSource->Params()[0]->Declaration());
-    EXPECT_NE(firstSignature->Params()[0], secondSignature->Params()[0]);
-    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(first, second));
+    auto *info = Allocator()->New<checker::SignatureInfo>(checker->Types());
+    auto *decl = Allocator()->New<varbinder::ParameterDecl>("p");
+    auto *binding = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+    binding->SetTsType(checker->GlobalIntType());
+    info->params.push_back(Allocator()->New<checker::SignatureParameter>(binding));
+    info->minArgCount = 1;
+    auto *source = Allocator()->New<checker::Signature>(info, checker->GlobalIntType());
+    auto *first = checker->CreateArrowType(source);
+    auto *second = checker->CreateArrowType(source);
+    auto *relation = checker->Relation();
+    EXPECT_TRUE(relation->IsIdenticalTo(first, second));
+    EXPECT_EQ(first->ArrowSignature()->Params()[0], source->Params()[0]);
 
-    firstSignature->SetReturnType(checker->GlobalBooleanType());
-    firstSignature->Params()[0]->SetTsType(checker->GlobalBooleanType());
-    EXPECT_EQ(secondSignature->ReturnType(), checker->GlobalIntType());
-    EXPECT_EQ(secondSignature->Params()[0]->TsType(), checker->GlobalIntType());
-    EXPECT_EQ(firstSource->ReturnType(), checker->GlobalIntType());
-    EXPECT_EQ(firstSource->Params()[0]->TsType(), checker->GlobalIntType());
+    // Both binder state and the consumed construction builder can change without
+    // retargeting a published signature or invalidating a cached relation answer.
+    binding->SetTsType(checker->GlobalBooleanType());
+    info->params.clear();
+    info->minArgCount = 0;
+    EXPECT_EQ(source->Params().size(), 1U);
+    EXPECT_EQ(source->MinArgCount(), 1U);
+    EXPECT_EQ(source->Params()[0]->TsType(), checker->GlobalIntType());
+    EXPECT_EQ(first->ArrowSignature()->Params()[0]->TsType(), checker->GlobalIntType());
+    EXPECT_TRUE(relation->IsIdenticalTo(first, second));
+    EXPECT_EQ(source->WithReturnType(source->ReturnType()), source);
+
+    auto *specialized = source->MapTypes(
+        [&](auto *, size_t) { return checker->GlobalBooleanType(); },
+        [&](auto *) { return checker->GlobalBooleanType(); });
+    auto *different = checker->CreateArrowType(specialized);
+    EXPECT_FALSE(relation->IsIdenticalTo(first, different));
+    EXPECT_EQ(source->ReturnType(), checker->GlobalIntType());
+    EXPECT_EQ(second->ArrowSignature()->ReturnType(), checker->GlobalIntType());
+}
+
+TEST_F(GlobalObjectTypeTest, MethodGroupsShareStableSignaturesWithoutSharingAnEditableArray)
+{
+    InitializeChecker("_.ets", "");
+    auto *checker = Checker();
+    auto *info = Allocator()->New<checker::SignatureInfo>(checker->Types());
+    auto *first = Allocator()->New<checker::Signature>(info, checker->GlobalIntType());
+    auto *second = first->WithReturnType(checker->GlobalBooleanType());
+    checker::MethodType group(checker->Types(), "method",
+                              ArenaVector<checker::Signature const *> {{first}, Allocator()->Adapter()});
+    auto *extended = group.WithAddedSignature(second);
+    ASSERT_EQ(group.CallSignatures().size(), 1U);
+    ASSERT_EQ(extended->CallSignatures().size(), 2U);
+    EXPECT_EQ(group.CallSignatures()[0], first);
+    EXPECT_EQ(extended->CallSignatures()[0], first);
+    EXPECT_EQ(extended->CallSignatures()[1], second);
+    EXPECT_FALSE(group.IsArrowType());
+    EXPECT_FALSE(checker->CreateArrowType(first)->IsMethodType());
 }
 
 TEST_F(GlobalObjectTypeTest, TypeDomainsRejectForeignValuesEvenWithSharedArena)
@@ -1903,32 +2017,24 @@ TEST_F(GlobalObjectTypeTest, SignaturesAndBuiltinSlotsRejectForeignDomains)
     auto *local = Checker()->GlobalIntType();
     auto *other = foreign.GlobalTypes()->GlobalIntType();
     auto *info = Allocator()->New<checker::SignatureInfo>(types);
+    auto *decl = Allocator()->New<varbinder::ParameterDecl>("p");
+    auto *binding = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+    binding->SetTsType(local);
+    info->params.push_back(Allocator()->New<checker::SignatureParameter>(binding));
     auto *signature = Allocator()->New<checker::Signature>(info, local);
-    EXPECT_DEATH(signature->SetReturnType(other), "different storage domains");
+    EXPECT_DEATH((void)signature->WithReturnType(other), "different storage domains");
     EXPECT_DEATH((void)Allocator()->New<checker::Signature>(info, other), "different storage domains");
     auto *foreignInfo = Allocator()->New<checker::SignatureInfo>(foreign);
     auto *foreignSignature = Allocator()->New<checker::Signature>(foreignInfo, other);
-    EXPECT_DEATH((void)Allocator()->New<checker::FunctionType>(types, Allocator(), foreignSignature),
+    EXPECT_DEATH((void)Allocator()->New<checker::ArrowType>(types, foreignSignature),
                  "different storage domains");
-    auto *decl = Allocator()->New<varbinder::ParameterDecl>("p");
-    auto *parameter = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
-    parameter->SetTsType(local);
-    info->params.push_back(parameter);
-    EXPECT_DEATH(
-        {
-            parameter->SetTsType(other);
-            signature->CheckDomain(types);
-        },
-        "different storage domains");
+    binding->SetTsType(other);
+    // Semantic shape no longer follows later edits to the parameter binding.
+    EXPECT_NO_FATAL_FAILURE(signature->CheckDomain(types));
+    EXPECT_EQ(signature->Params()[0]->TsType(), local);
+    info->params.push_back(Allocator()->New<checker::SignatureParameter>(binding));
+    EXPECT_DEATH((void)Allocator()->New<checker::Signature>(info, local), "different storage domains");
     EXPECT_DEATH(types.GlobalTypes()->SetIfAbsent(checker::GlobalTypeId::INT, other), "different storage domains");
-    auto *copy = signature->ToArrowSignature();
-    ASSERT_EQ(copy->Params().size(), 1U);
-    EXPECT_NE(copy->Params()[0], parameter);
-    EXPECT_EQ(copy->Params()[0]->TsType(), local);
-    copy->Params()[0]->SetTsType(Checker()->GlobalBooleanType());
-    EXPECT_EQ(parameter->TsType(), local);
-    EXPECT_EQ(&copy->Domain(), &types);
-    EXPECT_EQ(signature->ReturnType(), local);
     EXPECT_EQ(types.GlobalTypes()->GlobalIntType(), local);
 }
 
@@ -2226,7 +2332,7 @@ TEST_F(GlobalObjectTypeTest, FunctionIdentityDistinguishesOptionalParameters)
         auto *decl = Allocator()->New<varbinder::ParameterDecl>("p");
         auto *param = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
         param->SetTsType(checker->GlobalIntBuiltinType());
-        info->params.push_back(param);
+        info->params.push_back(Allocator()->New<checker::SignatureParameter>(param));
         info->minArgCount = minimum;
         return checker->CreateArrowType(Allocator()->New<checker::Signature>(info, checker->GlobalIntBuiltinType()));
     };
@@ -2387,9 +2493,9 @@ TEST_F(GlobalObjectTypeTest, FunctionSubtypingPreservesArityAndTupleParameters)
                           auto *tuple = FindTypeAlias(checker, "TupleCallback");
                           auto *empty = FindTypeAlias(checker, "EmptyCallback");
                           auto *integer = FindTypeAlias(checker, "IntegerCallback");
-                          ASSERT_TRUE(tuple->IsFunctionType());
-                          ASSERT_TRUE(empty->IsFunctionType());
-                          ASSERT_TRUE(integer->IsFunctionType());
+                          ASSERT_TRUE(tuple->IsArrowType());
+                          ASSERT_TRUE(empty->IsArrowType());
+                          ASSERT_TRUE(integer->IsArrowType());
                           auto *relation = checker->Relation();
                           for (int attempt = 0; attempt < 2; ++attempt) {
                               EXPECT_FALSE(relation->IsSubtypeOf(tuple, empty));

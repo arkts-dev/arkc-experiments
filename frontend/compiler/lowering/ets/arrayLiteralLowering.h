@@ -28,10 +28,10 @@ public:
 
 private:
     ArenaVector<ir::Statement *> GenerateDefaultCallToConstructor(ir::Identifier *arraySymbol, checker::Type *eleType,
-                                                                  checker::Signature *sig);
+                                                                  checker::Signature const *sig);
     ir::Statement *CreateNestedArrayCreationStatement(ArenaVector<ir::Identifier *> &identDims, size_t currentDim,
                                                       checker::Type *type, ir::Expression *expr,
-                                                      checker::Signature *sig);
+                                                      checker::Signature const *sig);
     ir::AstNode *TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray);
     ir::AstNode *TryTransformNewArrayExprToRefArray(ir::NewArrayInstanceExpression *newExpr);
     ArenaVector<ir::Identifier *> TransformDimVectorToIdentVector(ArenaVector<ir::Expression *> &dimVector,

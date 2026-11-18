@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_CHECKER_DECLARATIONS_H
 #define ES2PANDA_CHECKER_DECLARATIONS_H
 
+#include <vector>
 #include "ir/astNodeForwards.h"
 #include "ir/astNodeFlags.h"
 #include "util/eheap.h"
@@ -29,23 +30,49 @@ namespace ark::es2panda::checker {
 class Checker;
 class Type;
 class ObjectType;
-class FunctionType;
+class MethodType;
 class Signature;
 class SignatureInfo;
+
+// A checking execution owns recursive return assumptions; semantic signatures
+// remain immutable, and no assumption survives completion of its body.
+class FunctionBodyCheck final {
+public:
+    FunctionBodyCheck(Checker *checker, ir::ScriptFunction *function);
+    ~FunctionBodyCheck();
+    NO_COPY_SEMANTIC(FunctionBodyCheck);
+    NO_MOVE_SEMANTIC(FunctionBodyCheck);
+
+    bool HasTypeError() const noexcept
+    {
+        return !entered_;
+    }
+
+    static Signature const *AssumeActiveReturn(Checker *checker, ir::ScriptFunction *function);
+    void ValidateReturnType();
+
+private:
+    Checker *const checker_;
+    ir::ScriptFunction *const function_;
+    FunctionBodyCheck *const previous_;
+    std::vector<Signature const *> assumptions_;
+    bool entered_ {false};
+};
 
 // Declaration interpretation borrows the current environment. Signature construction
 // preserves the existing inference schedule and does not complete function bodies.
 // Checker still supplies inference, diagnostics and storage; those lifetimes are
 // not owned by this module.
-Signature *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
+Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                             varbinder::Variable *nameVar);
 Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isAsync);
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params);
-void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, bool isConstructSig = false);
-FunctionType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
+void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func);
+MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
 Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
-void ResolveInferredReturnType(Checker *checker, Signature *signature);
+[[nodiscard]] Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature);
+void PublishInferredFunctionSignature(ir::ScriptFunction *function, Signature const *header);
 void ResolveDeclaredMembers(Checker *checker, const Type *type);
 void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags);
 

@@ -41,7 +41,7 @@ std::string_view ArrayLiteralLowering::Name() const
 
 ArenaVector<ir::Statement *> ArrayLiteralLowering::GenerateDefaultCallToConstructor(ir::Identifier *arraySymbol,
                                                                                     checker::Type *eleType,
-                                                                                    checker::Signature *sig)
+                                                                                    checker::Signature const *sig)
 {
     std::stringstream ss;
     std::vector<ir::AstNode *> newStmts;
@@ -250,7 +250,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::NewArr
 
 ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVector<ir::Identifier *> &identDims,
                                                                         size_t currentDim, checker::Type *type,
-                                                                        ir::Expression *expr, checker::Signature *sig)
+                                                                        ir::Expression *expr, checker::Signature const *sig)
 {
     auto *genSymIdent = Gensym(Context());
     auto *arraySymbol = Gensym(Context());

@@ -73,7 +73,7 @@ private:
     friend class RuntimeTypeQuery;
     static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
     bool CheckIdentity(Type *first, Type *second);
-    bool CheckFunctionIdentity(Signature *first, Signature *second);
+    bool CheckFunctionIdentity(Signature const *first, Signature const *second);
     bool CanExpandAlias(TypeAliasType *alias);
     AssignmentResult CheckImplicitConversion(Type *source, Type *target);
     bool CheckSubtype(Type *sub, Type *super);

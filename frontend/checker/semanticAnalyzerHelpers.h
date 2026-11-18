@@ -33,25 +33,20 @@ checker::Type *GetSetterType(varbinder::Variable *var, Checker *checker);
 [[nodiscard]] checker::Type *ReturnTypeForStatement(const ir::Statement *st);
 void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
                                                        ir::ScriptFunction *extensionFunc,
-                                                       checker::Signature *signature);
+                                                       checker::Signature const *signature);
 void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
-                                      ir::ScriptFunction *extensionFunc, checker::Signature *signature);
+                                      ir::ScriptFunction *extensionFunc, checker::Signature const *signature);
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);
 void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,
                                    const lexer::SourcePosition &position, const std::string &methodName);
-checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
+checker::Signature const *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
                                                  ir::CallExpression *expr);
-checker::Signature *ResolveCallForClassMethod(checker::FunctionType *functionType, checker::Checker *checker,
-                                              ir::CallExpression *expr);
-checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ExtensionFuncHelperType *type,
-                                                                      checker::Checker *checker,
-                                                                      ir::CallExpression *expr);
-checker::Signature *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
+checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
                                                           checker::Checker *checker, ir::CallExpression *expr);
-ArenaVector<checker::Signature *> GetUnionTypeSignatures(Checker *checker, checker::UnionType *etsUnionType);
+ArenaVector<checker::Signature const *> GetUnionTypeSignatures(Checker *checker, checker::UnionType *etsUnionType);
 void ProcessExclamationMark(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::AstNode *left);

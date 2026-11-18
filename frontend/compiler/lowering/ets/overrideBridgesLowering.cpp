@@ -31,7 +31,7 @@
 #include <vector>
 
 #include "checker/checker.h"
-#include "checker/types/ets/functionType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
@@ -147,10 +147,10 @@ static bool IsNonIdenticalOverride(Locator const &locator, Signature const *supe
     ES2PANDA_ASSERT(super != nullptr);
     ES2PANDA_ASSERT(sub != nullptr);
     using SF = SignatureFlags;
-    if ((super->Flags() & (SF::CONSTRUCT | SF::PRIVATE | SF::STATIC | SF::FINAL)) != 0U) {
+    if ((super->Flags() & (SF::CONSTRUCTOR | SF::PRIVATE | SF::STATIC | SF::FINAL)) != 0U) {
         return false;
     }
-    if ((sub->Flags() & (SF::CONSTRUCT | SF::PRIVATE | SF::STATIC)) != 0U) {
+    if ((sub->Flags() & (SF::CONSTRUCTOR | SF::PRIVATE | SF::STATIC)) != 0U) {
         return false;
     }
     if (super->Params().size() != sub->Params().size()) {
@@ -174,7 +174,7 @@ public:
     DEFAULT_COPY_SEMANTIC(SignatureOverrideAnalyzer);
     DEFAULT_MOVE_SEMANTIC(SignatureOverrideAnalyzer);
 
-    void Process(FunctionType const *method)
+    void Process(MethodType const *method)
     {
         std::vector<Signature const *> foundInClass;
         for (auto const *superSign : method->CallSignatures()) {
@@ -373,7 +373,7 @@ private:
     }
 
     // Generate parameter conversion expression
-    void AppendParamConversion(std::ostream &out, varbinder::Variable const *superParam, Type const *subParamType)
+    void AppendParamConversion(std::ostream &out, checker::SignatureParameter const *superParam, Type const *subParamType)
     {
         auto const *superParamType = superParam->TsType();
         if (RequiresBridgeConversion(locator_, superParamType, subParamType)) {
@@ -466,10 +466,10 @@ static bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator,
             continue;
         }
         auto const *methodType = method->TsType();
-        if (methodType == nullptr || !methodType->IsFunctionType()) {
+        if (methodType == nullptr || !methodType->IsMethodType()) {
             continue;
         }
-        auto const *funcType = methodType->AsFunctionType();
+        auto const *funcType = methodType->AsMethodType();
         for (auto const *sign : funcType->CallSignatures()) {
             if (Checker::HasSameAssemblySignature(sign, superSign)) {
                 return true;
@@ -478,8 +478,8 @@ static bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator,
     }
 
     auto const *originalMethodType = originalMethod->TsType();
-    if (originalMethodType != nullptr && originalMethodType->IsFunctionType()) {
-        for (auto const *existing : originalMethodType->AsFunctionType()->CallSignatures()) {
+    if (originalMethodType != nullptr && originalMethodType->IsMethodType()) {
+        for (auto const *existing : originalMethodType->AsMethodType()->CallSignatures()) {
             if (Checker::HasSameAssemblySignature(existing, superSign)) {
                 return true;
             }
@@ -522,10 +522,10 @@ static void ConfigureBridgeMethod(ir::MethodDefinition *bridgeMethod, ir::ClassD
             continue;
         }
         auto const *methodType = method->TsType();
-        if (methodType == nullptr || !methodType->IsFunctionType()) {
+        if (methodType == nullptr || !methodType->IsMethodType()) {
             continue;
         }
-        auto const *funcType = methodType->AsFunctionType();
+        auto const *funcType = methodType->AsMethodType();
         for (auto *sign : funcType->CallSignatures()) {
             if (sign->HasSignatureFlag(checker::SignatureFlags::BRIDGE)) {
                 continue;
@@ -568,12 +568,15 @@ static void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *
     auto const scopeCtx = checker::ScopeContext(checker, scope);
 
     checker::BuildFunctionSignature(checker, bridgeMethod->Function());
-    bridgeMethod->Function()->Signature()->AddSignatureFlag(checker::SignatureFlags::BRIDGE);
+    auto *signature = bridgeMethod->Function()->Signature();
+    auto flags = signature->Flags();
+    flags |= checker::SignatureFlags::BRIDGE;
+    bridgeMethod->Function()->SetSignature(signature->WithFlags(flags));
 
     auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
 
     // Get original method type
-    auto *originalMethodType = const_cast<checker::FunctionType *>(originalMethod->TsType()->AsFunctionType());
+    auto *originalMethodType = const_cast<checker::MethodType *>(originalMethod->TsType()->AsMethodType());
 
     // Check for identical overloads as in genericBridgesLowering
     checker->CheckIdenticalOverloads(originalMethodType, bridgeMethodType, bridgeMethod, false,
@@ -584,7 +587,9 @@ static void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *
     checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
 
     // Add bridge signature to original method's type
-    originalMethodType->AddCallSignature(bridgeMethod->Function()->Signature());
+    auto *extended = originalMethodType->WithAddedSignature(bridgeMethod->Function()->Signature());
+    const_cast<ir::MethodDefinition *>(originalMethod)->SetTsType(extended);
+    originalMethod->Id()->Variable()->SetTsType(extended);
 
     LOG(DEBUG, ES2PANDA) << "[CreateOverrideBridges] Bridge created: `" << classDefinition->Ident()->Name() << "."
                          << *bridgeMethod << "` for `" << *originalMethod << "`";
@@ -619,10 +624,10 @@ static void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const 
         if (it == type->InstanceMethods(locator.Checker()).end()) {
             return;
         }
-        if (!it->second->TsType()->IsFunctionType()) {
+        if (!it->second->TsType()->IsMethodType()) {
             return;
         }
-        analyzer.Process(it->second->TsType()->AsFunctionType());
+        analyzer.Process(it->second->TsType()->AsMethodType());
     };
 
     // Helper lambda to process interface methods from a type's interfaces
@@ -655,7 +660,7 @@ static void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const 
 
 // Process all signatures of a method and create bridges for overridden methods
 static void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ObjectType *clsType,
-                            [[maybe_unused]] ir::MethodDefinition *methodDef, FunctionType *method)
+                            [[maybe_unused]] ir::MethodDefinition *methodDef, MethodType *method)
 {
     for (auto const *const subSign : method->CallSignatures()) {
         if (subSign->HasSignatureFlag(checker::SignatureFlags::BRIDGE)) {
@@ -678,10 +683,10 @@ static void Process(Locator const &locator, ir::ClassDefinition *classDefinition
 
     ES2PANDA_ASSERT(method != nullptr);
     ES2PANDA_ASSERT(method->TsType() != nullptr);
-    ES2PANDA_ASSERT(method->TsType()->IsFunctionType());
+    ES2PANDA_ASSERT(method->TsType()->IsMethodType());
 
     ProcessFunction(locator, classDefinition, classDefinition->TsType()->AsObjectType(), method,
-                    method->TsType()->AsFunctionType());
+                    method->TsType()->AsMethodType());
 }
 
 // Process all methods in a class definition for override bridge creation

@@ -49,7 +49,7 @@ struct ConfigImpl final {
 
 using ComputedAbstracts =
     ArenaUnorderedMap<checker::ObjectType *,
-                      std::pair<ArenaVector<checker::FunctionType *>, ArenaUnorderedSet<checker::ObjectType *>>>;
+                      std::pair<ArenaVector<checker::MethodType *>, ArenaUnorderedSet<checker::ObjectType *>>>;
 
 struct Context final {
     Context() = default;

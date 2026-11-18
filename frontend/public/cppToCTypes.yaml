@@ -3590,7 +3590,7 @@ change_types:
     cast:
       expression: "\
         auto es2pandaGlobalSignature = reinterpret_cast<checker::Signature *>(globalSignature);\n
-        auto es2pandaMemberProxyType = reinterpret_cast<checker::FunctionType *>(memberProxyType);\n
+        auto es2pandaMemberProxyType = reinterpret_cast<checker::MethodType *>(memberProxyType);\n
         "
       reverse_cast:
         start: >-

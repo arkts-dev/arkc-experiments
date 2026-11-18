@@ -108,7 +108,7 @@ using MaybeDiagnosticInfo =
 using AstNodePtr = ir::AstNode *;
 using TypePtr = Type *;
 
-bool IsSignatureAccessible(Signature *sig, ObjectType *containingClass, TypeRelation *relation);
+bool IsSignatureAccessible(Signature const *sig, ObjectType *containingClass, TypeRelation *relation);
 
 class Checker final {
 public:
@@ -154,11 +154,6 @@ public:
         return types_.GlobalTypes();
     }
 
-    [[nodiscard]] std::unordered_map<const void *, Type *> &TypeStack() noexcept
-    {
-        return root_.typeStack_;
-    }
-
     void LogError(const diagnostic::DiagnosticKind &diagnostic,
                   const util::DiagnosticMessageParams &diagnosticParams = {});
     void LogError(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
@@ -181,12 +176,12 @@ public:
 
     friend class ObjectType;
     friend class RuntimeTypeQuery;
-    friend FunctionType *MethodToArrow(Checker *, FunctionType *);
-    friend ObjectType *ArrowToFunctionalInterface(Checker *, FunctionType *);
+    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     friend struct public_lib::Context;
     friend class ScopeContext;
     friend class TypeStackElement;
+    friend class FunctionBodyCheck;
     friend class SavedCheckerContext;
 
     varbinder::Binder *Binder() const;
@@ -305,7 +300,7 @@ public:
     Type *GetTypeFromVariableDeclaration(varbinder::Variable *const var);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type *substituted);
-    Type *GuaranteedTypeForUncheckedCallReturn(Signature *sig);
+    Type *GuaranteedTypeForUncheckedCallReturn(Signature const *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
     Type *GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExpression, UnionType *etsUnionType);
 
@@ -327,37 +322,37 @@ public:
     void CreateTypeForClassOrInterfaceTypeParameters(ObjectType *type);
     TypeParameter *SetUpParameterType(ir::TSTypeParameter *param);
     void GetInterfacesOfClass(ObjectType *type, ArenaVector<ObjectType *> &interfaces);
-    void CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature *sig, Signature *sigFunc);
-    void CheckFunctionRedeclarationInInterface(ObjectType *classType, ArenaVector<Signature *> &similarSignatures,
-                                               Signature *sigFunc);
-    void ValidateAbstractMethodsToBeImplemented(std::vector<FunctionType *> &abstractsToBeImplemented,
+    void CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature const *sig, Signature const *sigFunc);
+    void CheckFunctionRedeclarationInInterface(ObjectType *classType, ArenaVector<Signature const *> &similarSignatures,
+                                               Signature const *sigFunc);
+    void ValidateAbstractMethodsToBeImplemented(std::vector<MethodType *> &abstractsToBeImplemented,
                                                 ObjectType *classType,
-                                                const std::vector<Signature *> &implementedSignatures);
-    void ValidateOptionalPropOverriding(const std::vector<FunctionType *> &optionalProps, ObjectType *classType);
-    void ApplyModifiersAndRemoveImplementedAbstracts(std::vector<FunctionType *>::iterator &it,
-                                                     std::vector<FunctionType *> &abstractsToBeImplemented,
+                                                const std::vector<Signature const *> &implementedSignatures);
+    void ValidateOptionalPropOverriding(const std::vector<MethodType *> &optionalProps, ObjectType *classType);
+    void ApplyModifiersAndRemoveImplementedAbstracts(std::vector<MethodType *>::iterator &it,
+                                                     std::vector<MethodType *> &abstractsToBeImplemented,
                                                      ObjectType *classType, bool &functionOverridden,
                                                      const Accessor &isGetSetExternal);
-    void ValidateAbstractSignature(std::vector<FunctionType *>::iterator &it,
-                                   std::vector<FunctionType *> &abstractsToBeImplemented,
-                                   const std::vector<Signature *> &implementedSignatures, bool &functionOverridden,
+    void ValidateAbstractSignature(std::vector<MethodType *>::iterator &it,
+                                   std::vector<MethodType *> &abstractsToBeImplemented,
+                                   const std::vector<Signature const *> &implementedSignatures, bool &functionOverridden,
                                    Accessor &isGetSetExternal);
-    void ValidateNonOverriddenFunction(ObjectType *classType, std::vector<FunctionType *>::iterator &it,
-                                       std::vector<FunctionType *> &abstractsToBeImplemented, bool &functionOverridden,
+    void ValidateNonOverriddenFunction(ObjectType *classType, std::vector<MethodType *>::iterator &it,
+                                       std::vector<MethodType *> &abstractsToBeImplemented, bool &functionOverridden,
                                        const Accessor &isGetSet);
-    void MaybeReportErrorsForOverridingValidation(std::vector<FunctionType *> &abstractsToBeImplemented,
+    void MaybeReportErrorsForOverridingValidation(std::vector<MethodType *> &abstractsToBeImplemented,
                                                   ObjectType *classType, const lexer::SourcePosition &pos,
                                                   bool reportError);
     void AddAccessorFlagsForOptionalPropInterface(ObjectType *classType, ObjectType *interfaceType,
                                                   ir::MethodDefinition *ifaceMethod);
     void ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos);
     void CheckInterfaceFunctions(ObjectType *classType);
-    void CollectImplementedMethodsFromInterfaces(ObjectType *classType, std::vector<Signature *> *implementedSignatures,
-                                                 std::vector<FunctionType *> *optionalProps,
-                                                 const std::vector<FunctionType *> &abstractsToBeImplemented);
-    void AddImplementedSignature(std::vector<Signature *> *implementedSignatures, varbinder::LocalVariable *function,
-                                 FunctionType *it);
-    void AddOptionalProps(std::vector<FunctionType *> *optionalPropSignatures, varbinder::LocalVariable *function);
+    void CollectImplementedMethodsFromInterfaces(ObjectType *classType, std::vector<Signature const *> *implementedSignatures,
+                                                 std::vector<MethodType *> *optionalProps,
+                                                 const std::vector<MethodType *> &abstractsToBeImplemented);
+    void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures, varbinder::LocalVariable *function,
+                                 MethodType *it);
+    void AddOptionalProps(std::vector<MethodType *> *optionalPropSignatures, varbinder::LocalVariable *function);
     void CheckInnerClassMembers(const ObjectType *classType);
     void CheckLocalClass(ir::ClassDefinition *classDef, CheckerStatus &checkerStatus);
     void CheckClassDefinition(ir::ClassDefinition *classDef);
@@ -369,26 +364,26 @@ public:
     void FindAssignments(const ir::AstNode *node, const varbinder::LocalVariable *classVar, bool &initialized);
     void CheckConstFields(const ObjectType *classType);
     void CheckConstFieldInitialized(const ObjectType *classType, varbinder::LocalVariable *classVar);
-    void CheckConstFieldInitialized(const Signature *signature, varbinder::LocalVariable *classVar);
+    void CheckConstFieldInitialized(Signature const *signature, varbinder::LocalVariable *classVar);
     void ComputeAbstractsFromInterface(ObjectType *interfaceType);
-    std::vector<FunctionType *> &GetAbstractsForClass(ObjectType *classType);
-    std::vector<Signature *> CollectAbstractSignaturesFromObject(const ObjectType *objType);
-    void CreateFunctionTypesFromAbstracts(const std::vector<Signature *> &abstracts,
-                                          std::vector<FunctionType *> *target);
-    void CheckCyclicConstructorCall(Signature *signature);
+    std::vector<MethodType *> &GetAbstractsForClass(ObjectType *classType);
+    std::vector<Signature const *> CollectAbstractSignaturesFromObject(const ObjectType *objType);
+    void CreateFunctionTypesFromAbstracts(const std::vector<Signature const *> &abstracts,
+                                          std::vector<MethodType *> *target);
+    void CheckCyclicConstructorCall(Signature const *signature);
     varbinder::LocalVariable *ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
                                                        PropertySearchFlags searchFlags);
     void WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr);
 
-    void CheckImplicitSuper(ObjectType *classType, Signature *ctorSig);
-    void CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature *ctorSig);
+    void CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig);
+    void CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature const *ctorSig);
     void CheckExpressionsInConstructor(const ArenaVector<const ir::Expression *> &arguments);
     ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionInConstructor(const ir::Expression *arg);
     bool CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr);
     void CheckSuperclassAccessibleDefaultCtor(ObjectType *classType, ObjectType *superType,
                                               ir::ClassDefinition *classDef);
     void CheckValidInheritance(ObjectType *classType, ir::ClassDefinition *classDef);
-    bool ReportInterfaceAccessorTypeMismatchIfNeeded(FunctionType *propType, util::StringView propName,
+    bool ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, util::StringView propName,
                                                      const lexer::SourcePosition &errorPos);
     void CheckProperties(ObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                          varbinder::LocalVariable *found, ObjectType *interfaceFound);
@@ -416,18 +411,21 @@ public:
     Type *CreateUnionFromKeyofType(ObjectType *const type);
     TupleType *CreateTupleType(const ArenaVector<Type *> &typeList);
     TypeAliasType *CreateTypeAliasType(util::StringView name, const ir::AstNode *declNode, bool isRecursive = false);
-    FunctionType *CreateArrowType(Signature *signature);
-    ExtensionFuncHelperType *CreateExtensionFuncHelperType(FunctionType *classMethodType,
-                                                           FunctionType *extensionFunctionType);
+    ArrowType *CreateArrowType(Signature const *signature);
+    ExtensionFuncHelperType *CreateExtensionFuncHelperType(MethodType *classMethodType,
+                                                           MethodType *extensionFunctionType);
     TypeParameter *CreateTypeParameter();
 
     ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags);
     ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
-    Signature *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
+    Signature const *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
     ObjectType *CreatePromiseOf(Type *type);
 
-    Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func);
-    Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff, bool hasReceiver);
+    Signature const *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func,
+                               SignatureFlags extraFlags = SignatureFlags::NO_OPTS, ObjectType *owner = nullptr,
+                               varbinder::Variable *ownerVar = nullptr);
+    Signature const *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff, bool hasReceiver,
+                               ObjectType *owner = nullptr, util::StringView internalName = util::StringView {});
     SignatureInfo *CreateSignatureInfo();
 
     // Arithmetic
@@ -481,8 +479,8 @@ public:
 
     // Function
     static bool NeedTypeInference(const ir::ScriptFunction *lambda);
-    void InferTypesForLambda(ir::ScriptFunction *lambda, Signature *signature);
-    void TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, FunctionType *calleeType);
+    void InferTypesForLambda(ir::ScriptFunction *lambda, Signature const *signature);
+    void TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, ArrowType *calleeType);
 
     ArenaSubstitution *NewArenaSubstitution()
     {
@@ -500,32 +498,33 @@ public:
     bool PrecheckTypeParameterConstraintCycles(ir::TSTypeParameterDeclaration const *typeParams);
     bool ValidateTypeParameterConstraints(ir::TSTypeParameterDeclaration const *typeParams);
     [[nodiscard]] std::optional<Substitution> CheckTypeParamsAndBuildSubstitutionIfValid(
-        Signature *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos);
+        Signature const *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos);
     void AssignTypeParameterConstraints(ir::TSTypeParameterDeclaration const *typeParams);
-    void LogSignatureMismatch(ArenaVector<Signature *> const &signatures,
+    void LogSignatureMismatch(Span<Signature const *const> signatures,
                               const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                               std::string_view signatureKind);
-    Signature *FirstMatchSignatures(ArenaVector<Signature *> &signatures, ir::CallExpression *expr);
-    Signature *MatchOrderSignatures(ArenaVector<Signature *> &signatures,
+    Signature const *FirstMatchSignatures(Span<Signature const *const> signatures,
+                                          const ArenaVector<ir::Expression *> &arguments, ir::CallExpression *expr);
+    Signature const *MatchOrderSignatures(Span<Signature const *const> signatures,
                                     const ArenaVector<ir::Expression *> &arguments, const ir::Expression *expr,
                                     CallMode validateFlags, std::string_view signatureKind = "call");
 
-    Signature *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
+    Signature const *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
     Type *ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr);
-    static Signature *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
-    bool CheckIdenticalOverloads(FunctionType *func, FunctionType *overload, const ir::MethodDefinition *currentFunc,
+    static Signature const *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
+    bool CheckIdenticalOverloads(MethodType *func, MethodType *overload, const ir::MethodDefinition *currentFunc,
                                  bool omitSameAsm = false,
                                  bool checkReturn = false);
     static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,
                                          bool returnTypeCheck = true) noexcept;
-    static bool HasSameAssemblySignatures(FunctionType const *const func1, FunctionType const *const func2,
+    static bool HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
                                           bool returnTypeCheck) noexcept;
-    Signature *AdjustForTypeParameters(Signature *source, Signature *target);
-    void CheckOverride(Signature *signature);
+    Signature const *AdjustForTypeParameters(Signature const *source, Signature const *target);
+    void CheckOverride(Signature const *signature);
     void RecordOverride(Signature const *derived, Signature const *base);
     bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;
-    [[nodiscard]] bool IsReturnTypeSubstitutable(Signature *s1, Signature *s2);
-    void ValidateSignatureAccessibility(ObjectType *callee, Signature *signature, const lexer::SourcePosition &pos,
+    [[nodiscard]] bool IsReturnTypeSubstitutable(Signature const *s1, Signature const *s2);
+    void ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, const lexer::SourcePosition &pos,
                                         const MaybeDiagnosticInfo &maybeErrorInfo = std::nullopt);
 
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
@@ -626,13 +625,13 @@ public:
     void ConcatConstantString(util::UString &target, Type *type);
     Type *HandleStringConcatenation(Type *leftType, Type *rightType);
     Type *ResolveIdentifier(ir::Identifier *ident);
-    FunctionType *FindFunctionInVectorGivenByName(util::StringView name, std::vector<FunctionType *> &list);
-    void MergeComputedAbstracts(std::vector<FunctionType *> &merged, std::vector<FunctionType *> &current);
-    void MergeSignatures(FunctionType *target, FunctionType *source);
+    MethodType *FindFunctionInVectorGivenByName(util::StringView name, std::vector<MethodType *> &list);
+    void MergeComputedAbstracts(std::vector<MethodType *> &merged, std::vector<MethodType *> &current);
+    MethodType *MergeSignatures(MethodType *target, MethodType *source);
     ir::AstNode *FindAncestorGivenByType(ir::AstNode *node, ir::AstNodeType type, const ir::AstNode *endNode = nullptr);
-    util::StringView GetContainingObjectNameFromSignature(Signature *signature);
-    bool IsFunctionContainsSignature(FunctionType *funcType, Signature *signature);
-    bool CheckFunctionContainsClashingSignature(const FunctionType *funcType, Signature *signature);
+    util::StringView GetContainingObjectNameFromSignature(Signature const *signature);
+    bool IsFunctionContainsSignature(MethodType *funcType, Signature const *signature);
+    bool CheckFunctionContainsClashingSignature(const MethodType *funcType, Signature const *signature);
     static bool IsReferenceType(const Type *type)
     {
         return type->IsReferenceType();
@@ -709,8 +708,8 @@ public:
     bool CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType);
     ir::CallExpression *CreateExtensionAccessorCall(Checker *checker, ir::MemberExpression *expr,
                                                     ArenaVector<ir::Expression *> &&args);
-    Signature *FindRelativeExtensionGetter(ir::MemberExpression *const expr, FunctionType *funcType);
-    Signature *FindRelativeExtensionSetter(ir::MemberExpression *const expr, FunctionType *funcType);
+    Signature const *FindRelativeExtensionGetter(ir::MemberExpression *const expr, MethodType *funcType);
+    Signature const *FindRelativeExtensionSetter(ir::MemberExpression *const expr, MethodType *funcType);
     Type *GetExtensionAccessorReturnType(ir::MemberExpression *expr);
     // Utility type handler functions
     std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(const ir::TSTypeParameterInstantiation *typeParams,
@@ -749,10 +748,6 @@ public:
     ir::ClassDefinition *CreateClassPrototype(util::StringView name, parser::Program *classDeclProgram);
     varbinder::Variable *SearchNamesInMultiplePrograms(const std::set<const parser::Program *> &programs,
                                                        const std::set<util::StringView> &classNamesToFind);
-    std::pair<ir::ScriptFunction *, ir::Identifier *> CreateScriptFunctionForConstructor(
-        varbinder::FunctionScope *scope);
-    ir::MethodDefinition *CreateNonStaticClassInitializer(varbinder::ClassScope *classScope,
-                                                          varbinder::RecordTable *recordTable);
     bool SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType);
     // Readonly
     Type *GetReadonlyType(Type *type);
@@ -788,15 +783,13 @@ public:
     // Exception
     ObjectType *CheckExceptionOrErrorType(checker::Type *type, lexer::SourcePosition pos);
 
-    static Type *TryToInstantiate(Type *type, ArenaAllocator *allocator, TypeRelation *relation,
-                                  GlobalTypesHolder *globalTypes);
 
     // Extension function
     void HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr);
 
     // Static invoke
     void CheckInvokeMethodsLegitimacy(ObjectType *classType);
-    bool IsClassStaticMethod(checker::ObjectType *objType, checker::Signature *signature);
+    bool IsClassStaticMethod(checker::ObjectType *objType, checker::Signature const *signature);
 
     // Covariant and contravariant
     void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
@@ -841,9 +834,9 @@ public:
 
     // This helper finds the intersection of two callSignatures sets
     // The result is stored in callSignatures of newly created
-    // FunctionType
-    checker::FunctionType *IntersectSignatureSets(const checker::FunctionType *left,
-                                                  const checker::FunctionType *right);
+    // MethodType
+    checker::MethodType *IntersectSignatureSets(const checker::MethodType *left,
+                                                  const checker::MethodType *right);
 
     ComputedAbstracts &GetCachedComputedAbstracts()
     {
@@ -913,7 +906,8 @@ private:
 
     bool IsExceptionOrErrorType(checker::Type *type);
 
-    std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;};
+    std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;
+};
 
 class TypeStackElement final {
 public:
@@ -1033,7 +1027,7 @@ public:
     }
 
     explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
-                                 Signature *containingSignature)
+                                 Signature const *containingSignature)
         : checker_(checker), prev_(std::move(checker->root_.analyzer_.State()))
     {
         const bool inExternal = (prev_.Status() & CheckerStatus::IN_EXTERNAL) != 0;

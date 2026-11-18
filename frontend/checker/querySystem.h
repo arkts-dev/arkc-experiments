@@ -31,7 +31,8 @@ namespace ark::es2panda::checker {
 class Checker;
 class Type;
 class ObjectType;
-class FunctionType;
+class MethodType;
+class ArrowType;
 class TupleType;
 class ArrayType;
 class UnionType;
@@ -39,13 +40,12 @@ class Signature;
 struct RuntimeArrayConstructor;
 
 using ComputedAbstracts =
-    std::unordered_map<ObjectType *, std::pair<std::vector<FunctionType *>, std::unordered_set<ObjectType *>>>;
+    std::unordered_map<ObjectType *, std::pair<std::vector<MethodType *>, std::unordered_set<ObjectType *>>>;
 using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_map<std::string, ObjectType *>>;
 template <typename T>
 using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
-using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature *>;
-using FunctionSignatureMap = std::unordered_map<FunctionType *, FunctionType *>;
-using FunctionInterfaceMap = std::unordered_map<FunctionType *, ObjectType *>;
+using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature const *>;
+using ArrowInterfaceMap = std::unordered_map<ArrowType *, ObjectType *>;
 using TypeMapping = std::unordered_map<Type const *, Type *>;
 
 // Compilation-owned semantic caches and backend registrations. Recheck clears
@@ -62,14 +62,12 @@ private:
     friend class Checker;
     friend class RuntimeTypeQuery;
     friend class GlobalTypeContext;
-    friend FunctionType *MethodToArrow(Checker *, FunctionType *);
-    friend ObjectType *ArrowToFunctionalInterface(Checker *, FunctionType *);
+    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
     ObjectInstantiationMap objectInstantiationMap_;
     TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;
     TypeInstantiationCacheMap<Type> unionInstantiationCacheMap_;
-    FunctionSignatureMap invokeToArrowSignatures_;
-    FunctionInterfaceMap arrowToFuncInterfaces_;
+    ArrowInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;
     std::unordered_map<Type *, Type *> constantBuiltinTypesCache_;

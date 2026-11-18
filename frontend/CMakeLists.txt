@@ -550,7 +550,8 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/booleanType.cpp
   checker/types/ets/enumType.cpp
   checker/types/ets/extensionFuncHelperType.cpp
-  checker/types/ets/functionType.cpp
+  checker/types/ets/arrowType.cpp
+  checker/types/ets/methodType.cpp
   checker/types/ets/nonNullishType.cpp
   checker/types/ets/neverType.cpp
   checker/types/ets/readonlyType.cpp

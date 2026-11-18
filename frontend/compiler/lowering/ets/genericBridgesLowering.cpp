@@ -224,16 +224,20 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     //  Note: we need to create and set function/method type here because the general method `BuildMethodSignature(...)`
     //  is not suitable for this case. Moreover, we have to save and restore proper type for `methodDefinition` because
     //  call to `BuildFunctionSignature(...)` breaks it!
-    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsFunctionType();
+    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsMethodType();
 
     checker::BuildFunctionSignature(checker, bridgeMethod->Function());
-    bridgeMethod->Function()->Signature()->AddSignatureFlag(checker::SignatureFlags::BRIDGE);
+    auto *signature = bridgeMethod->Function()->Signature();
+    auto flags = signature->Flags();
+    flags |= checker::SignatureFlags::BRIDGE;
+    bridgeMethod->Function()->SetSignature(signature->WithFlags(flags));
 
     auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
     // A source overload check would conflate a concrete primitive with an
     // erased parameter bound before primitive lowering establishes their ABIs.
     bridgeMethod->SetTsType(bridgeMethodType);
-    methodType->AddCallSignature(bridgeMethod->Function()->Signature());
+    methodType = methodType->WithAddedSignature(bridgeMethod->Function()->Signature());
+    methodDefinition->SetTsType(methodType);
     methodDefinition->Id()->Variable()->SetTsType(methodType);
 
     checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
@@ -256,7 +260,7 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
     }
 
     ir::ScriptFunction *derivedFunction = nullptr;
-    auto *methodType = derivedMethod->Id()->Variable()->TsType()->AsFunctionType();
+    auto *methodType = derivedMethod->Id()->Variable()->TsType()->AsMethodType();
     for (auto *signature : methodType->CallSignatures()) {
         // Ark dispatch permits covariant reference returns and contravariant
         // reference parameters. Different descriptors alone do not require a bridge.

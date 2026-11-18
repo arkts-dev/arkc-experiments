@@ -907,6 +907,7 @@ module Es2pandaLibApi
 
     def check_no_gen_method(method)
       return true if Es2pandaLibApi.allowed_info[class_name]&.include?(method.name)
+      return false if Es2pandaLibApi.ignored_info.dig('methods', 'members', class_name)&.include?(method.name)
       return false unless method['template'].nil?
 
       Es2pandaLibApi.ignored_info['postfix_contains']&.each do |postfix|

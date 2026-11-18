@@ -95,7 +95,7 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
 static bool HasParameterlessConstructor(checker::ObjectType *objType, Checker *checker,
                                         const lexer::SourcePosition &pos)
 {
-    for (checker::Signature *sig : objType->ConstructSignatures(checker)) {
+    for (checker::Signature const *sig : objType->ConstructSignatures(checker)) {
         if (sig->MinArgCount() == 0) {
             checker->ValidateSignatureAccessibility(objType, sig, pos);
             return true;
@@ -215,7 +215,7 @@ static bool IsMethodOnlyAccessors(checker::Type *propertyType)
         return false;
     }
 
-    auto methodType = propertyType->AsFunctionType();
+    auto methodType = propertyType->AsMethodType();
     for (auto *sig : methodType->CallSignatures()) {
         if (!sig->HasSignatureFlag(checker::SignatureFlags::GETTER) &&
             !sig->HasSignatureFlag(checker::SignatureFlags::SETTER)) {
@@ -628,7 +628,7 @@ static std::optional<util::StringView> GetNameForProperty(Checker *checker, ir::
 static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view const propertyName,
                                        Type const *const propertyType, ir::Expression *const value)
 {
-    ES2PANDA_ASSERT(propertyType->IsMethodType() && !propertyType->AsFunctionType()->CallSignatures().empty());
+    ES2PANDA_ASSERT(propertyType->IsMethodType() && !propertyType->AsMethodType()->CallSignatures().empty());
 
     Type *const valueType = value->TsType();
     if (!valueType->IsArrowType()) {
@@ -637,10 +637,10 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
     }
 
     auto *const relation = checker->Relation();
-    auto *const sourceSignature = valueType->AsFunctionType()->CallSignaturesOfMethodOrArrow()[0U];
+    auto *const sourceSignature = valueType->AsArrowType()->ArrowSignature();
     std::string methodType {};
 
-    for (auto *const targetSignature : propertyType->AsFunctionType()->CallSignatures()) {
+    for (auto *const targetSignature : propertyType->AsMethodType()->CallSignatures()) {
         if (propertyName != targetSignature->Function()->Id()->Name().Utf8()) {
             continue;
         }
@@ -677,8 +677,8 @@ static bool ReportInterfaceAccessorMismatchIfNeeded(Checker *const checker, ir::
     }
 
     auto *const lvType = lv->TsType();
-    if (lvType != nullptr && lvType->IsFunctionType() &&
-        checker->ReportInterfaceAccessorTypeMismatchIfNeeded(lvType->AsFunctionType(), propertyName,
+    if (lvType != nullptr && lvType->IsMethodType() &&
+        checker->ReportInterfaceAccessorTypeMismatchIfNeeded(lvType->AsMethodType(), propertyName,
                                                              propExpr->Start())) {
         propExpr->SetTsType(checker->GlobalTypeError());
         return true;

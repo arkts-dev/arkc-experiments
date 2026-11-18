@@ -470,7 +470,7 @@ public:
     {
         CallImpl<InitobjShort, Initobj, InitobjRange>(node, signature, arguments);
     }
-    bool IsDevirtualizedSignature(const checker::Signature *signature)
+    bool IsDevirtualizedSignature(checker::Signature const *signature)
     {
         ES2PANDA_ASSERT(signature != nullptr && !signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
         return signature->HasSignatureFlag(checker::SignatureFlags::FINAL | checker::SignatureFlags::PRIVATE |
@@ -487,13 +487,13 @@ public:
         Ra().Emit<EtsIstrue>(node, reg);
     }
 
-    void CallExact(const ir::AstNode *node, checker::Signature *signature,
+    void CallExact(const ir::AstNode *node, checker::Signature const *signature,
                    const ArenaVector<ir::Expression *> &arguments)
     {
         CallImpl<CallShort, Call, CallRange>(node, signature, arguments);
     }
 
-    void CallExact(const ir::AstNode *const node, const checker::Signature *signature, const VReg arg0,
+    void CallExact(const ir::AstNode *const node, checker::Signature const *signature, const VReg arg0,
                    const ArenaVector<ir::Expression *> &arguments)
     {
         CallArgStart<CallShort, Call, CallRange>(node, signature, arg0, arguments);
@@ -534,7 +534,7 @@ public:
     void CallByName(const ir::AstNode *const node, const ir::MemberExpression::ComponentTypeMemberAccessors &signatures,
                     const VReg arg0, const ArenaVector<ir::Expression *> &arguments);
 
-    void CallVirtual(const ir::AstNode *const node, const checker::Signature *signature, const VReg athis,
+    void CallVirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg athis,
                      const ArenaVector<ir::Expression *> &arguments)
     {
         ES2PANDA_ASSERT(!signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
@@ -546,7 +546,7 @@ public:
         }
     }
 
-    void CallVirtual(const ir::AstNode *const node, const checker::Signature *signature, const VReg athis)
+    void CallVirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg athis)
     {
         if (IsDevirtualizedSignature(signature)) {
             CallExactDevirtual(node, signature->InternalName(), athis);
@@ -555,7 +555,7 @@ public:
         }
     }
 
-    void CallVirtual(const ir::AstNode *const node, const checker::Signature *signature, const VReg athis,
+    void CallVirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg athis,
                      const VReg arg0)
     {
         if (IsDevirtualizedSignature(signature)) {
@@ -576,7 +576,7 @@ public:
     }
 
     // until a lowering for implicit super is available
-    void CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature *const signature, const VReg thisReg);
+    void CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature const *const signature, const VReg thisReg);
 
     void CreateBigIntObject(const ir::AstNode *node, VReg arg0,
                             std::string_view signature = Signatures::BUILTIN_BIGINT_CTOR);
@@ -722,7 +722,7 @@ private:
     ApplyConversionAndStoreAccumulator(arguments[idx], arg##idx, paramType##idx)
 
     template <typename Short, typename General, typename Range>
-    void CallArgStart(const ir::AstNode *const node, const checker::Signature *signature, const VReg argStart,
+    void CallArgStart(const ir::AstNode *const node, checker::Signature const *signature, const VReg argStart,
                       const ArenaVector<ir::Expression *> &arguments)
     {
         RegScope rs(this);
@@ -763,7 +763,7 @@ private:
     }
 
     template <typename Short, typename General, typename Range>
-    void CallArgStartDevirtual(const ir::AstNode *const node, const checker::Signature *signature, const VReg argStart,
+    void CallArgStartDevirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg argStart,
                                const ArenaVector<ir::Expression *> &arguments)
     {
         RegScope rs(this);

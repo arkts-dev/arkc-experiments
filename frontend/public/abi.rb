@@ -50,6 +50,12 @@ module Es2pandaLibApi
     ast_variables&.each do |entry|
       add.call("VariableIs#{entry[1]}", 'bool ', 'es2panda_Variable *variable') unless entry[1] == 'Variable'
     end
+    # The pinned SDK uses a mutable opaque handle for this read-only query.
+    # Keep that historical C shape in the adapter; semantic signatures stay const.
+    add.call('ScriptFunctionSignature', 'es2panda_Signature *',
+             'es2panda_Context *context, es2panda_AstNode *classInstance')
+    add.call('TypeClone', 'es2panda_Type *',
+             'es2panda_Context *context, es2panda_Type *classInstance')
     add.call('AstNodeName', 'char const *', 'es2panda_AstNode *ast')
     add.call('AstNodeIsStaticConst', 'bool ',
              'es2panda_Context *context, es2panda_AstNode *classInstance')
@@ -86,6 +92,9 @@ module Es2pandaLibApi
 
   # Retired exports are omitted from every binding surface and keep null ABI slots.
   def abi_enabled?(name)
+    # Semantic arrows and declaration overload sets are internal; the plugin does not expose them.
+    return false if %w[TypeIsArrowType TypeIsMethodType].include?(name)
+
     return true if (@active_export_aliases ||= abi_export_aliases(abi_registry)).key?(name)
 
     @retired_exports ||= abi_registry.filter_map { |entry| SourceNames.source_symbol(entry[0]) if entry[2] == 'retired' }.to_set

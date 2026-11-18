@@ -352,7 +352,7 @@ void Checker::CheckWarnings(parser::Program *program, const util::Options &optio
     }
 }
 
-bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signature *signature)
+bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signature const *signature)
 {
     return objType->HasObjectFlag(checker::ObjectFlags::CLASS) &&
            signature->HasSignatureFlag(checker::SignatureFlags::STATIC);

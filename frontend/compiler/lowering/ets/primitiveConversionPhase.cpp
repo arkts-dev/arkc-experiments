@@ -68,7 +68,7 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
     }
 
     auto *checker = ctx->GetChecker();
-    auto *staticSig = staticMethodVar->TsType()->AsFunctionType()->CallSignatures()[0];
+    auto *staticSig = staticMethodVar->TsType()->AsMethodType()->CallSignatures()[0];
     if (staticSig->Params().size() != 1 ||
         !checker->Relation()->IsIdenticalTo(staticSig->Params()[0]->TsType(), calleeObjType) ||
         !checker->Relation()->IsIdenticalTo(staticSig->ReturnType(), call->TsType())) {

@@ -48,9 +48,8 @@ static ir::CallExpression *MethodMapping(public_lib::Context *ctx, ir::CallExpre
     varbinder::LocalVariable *syntheticVariable = allocator->New<varbinder::LocalVariable>(
         varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD);
     ident->SetVariable(syntheticVariable);
-    checker::FunctionType *funcType = allocator->New<checker::FunctionType>(
-        ctx->GetChecker()->Types(), methodDef->Id()->Name(), ArenaVector<checker::Signature *> {allocator->Adapter()});
-    funcType->AddCallSignature(signature);
+    checker::MethodType *funcType = allocator->New<checker::MethodType>(
+        ctx->GetChecker()->Types(), methodDef->Id()->Name(), ArenaVector<checker::Signature const *> {{signature}, allocator->Adapter()});
     syntheticVariable->SetTsType(funcType);
 
     return callExpression;

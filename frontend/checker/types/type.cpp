@@ -61,7 +61,7 @@ bool Type::IsLambdaObject(Checker *checker) const
                            AsObjectType()->HasObjectFlag(checker::ObjectFlags::CLASS))) {
         auto *invoke = AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
             checker, compiler::Signatures::STATIC_INVOKE_METHOD);
-        if (invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsFunctionType()) {
+        if (invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsMethodType()) {
             return true;
         }
     }

@@ -76,12 +76,12 @@ public:
         return initializer_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature const *Signature() const noexcept
     {
         return defaultConstructorSignature_;
     }
 
-    [[nodiscard]] checker::Signature *Signature() noexcept
+    [[nodiscard]] checker::Signature const *Signature() noexcept
     {
         return defaultConstructorSignature_;
     }
@@ -94,7 +94,7 @@ public:
         }
     }
 
-    void SetSignature(checker::Signature *signature) noexcept
+    void SetSignature(checker::Signature const *signature) noexcept
     {
         defaultConstructorSignature_ = signature;
     }
@@ -124,7 +124,7 @@ private:
     ir::TypeNode *typeReference_;
     ir::Expression *dimension_;
     ir::Expression *initializer_;
-    checker::Signature *defaultConstructorSignature_ {};
+    checker::Signature const *defaultConstructorSignature_ {};
 };
 }  // namespace ark::es2panda::ir
 

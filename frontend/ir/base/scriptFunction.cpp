@@ -39,9 +39,9 @@ void ScriptFunction::SetBody(AstNode *body)
     this->AsMutable<ScriptFunction>()->body_ = body;
 }
 
-void ScriptFunction::SetSignature(checker::Signature *signature)
+void ScriptFunction::SetSignature(checker::Signature const *signature)
 {
-    this->AsMutable<ScriptFunction>()->signature_ = signature;
+    signature_ = signature;
 }
 
 void ScriptFunction::SetScope(varbinder::FunctionScope *scope)

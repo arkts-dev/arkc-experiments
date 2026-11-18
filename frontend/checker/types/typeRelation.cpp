@@ -40,7 +40,7 @@ namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);
 static bool CanCastPrimitive(TypeRelation *relation, Type *source, Type *target);
 static bool CanCastUnboxedPrimitive(Type const *source, Type const *target);
-static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature *sub, Signature *super);
+static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super);
 // A subquery may still rely on an active recursive proof assumption or an unfinished alias.
 // Propagate that dependency to enclosing queries without disabling unrelated cache entries.
 class TypeRelation::CacheScope final {
@@ -447,11 +447,11 @@ bool TypeRelation::CheckIdentity(Type *first, Type *second)
     if (first->IsReturnTypeUtilityType())
         return second->IsReturnTypeUtilityType() && IsIdenticalTo(first->AsReturnTypeUtilityType()->GetUnderlying(),
                                                                   second->AsReturnTypeUtilityType()->GetUnderlying());
-    if (first->IsFunctionType()) {
+    if (first->IsArrowType()) {
         ES2PANDA_ASSERT(!first->IsMethodType());
         ES2PANDA_ASSERT(!second->IsMethodType());
-        return second->IsFunctionType() && CheckFunctionIdentity(first->AsFunctionType()->ArrowSignature(),
-                                                                 second->AsFunctionType()->ArrowSignature());
+        return second->IsArrowType() && CheckFunctionIdentity(first->AsArrowType()->ArrowSignature(),
+                                                                 second->AsArrowType()->ArrowSignature());
     }
     if (first->IsStringType()) {
         return second->IsStringType() && first->IsConstantType() == second->IsConstantType() &&
@@ -472,7 +472,7 @@ bool TypeRelation::CheckIdentity(Type *first, Type *second)
     return (first->TypeFlags() & ATOMIC) != 0 && (first->TypeFlags() & ATOMIC) == (second->TypeFlags() & ATOMIC);
 }
 
-bool TypeRelation::CheckFunctionIdentity(Signature *first, Signature *second)
+bool TypeRelation::CheckFunctionIdentity(Signature const *first, Signature const *second)
 {
     // Function values are instantiated by expression checking. Parameters of
     // enclosing declarations retain their own identities; a relation must not
@@ -782,26 +782,26 @@ bool TypeRelation::CheckSubtype(Type *sub, Type *super)
     }
     if (super->IsExtensionFuncHelperType()) {
         auto *helper = super->AsExtensionFuncHelperType();
-        return sub->IsFunctionType() &&
+        return sub->IsArrowType() &&
                (IsSubtypeOf(sub, helper->ClassMethodType()) || IsSubtypeOf(sub, helper->ExtensionMethodType()));
     }
-    if (super->IsFunctionType() || sub->IsFunctionType()) {
+    if (super->IsArrowType() || sub->IsArrowType()) {
         ES2PANDA_ASSERT(!super->IsMethodType());
         ES2PANDA_ASSERT(!sub->IsMethodType());
-        if (super->IsFunctionType()) {
-            Signature *source = sub->IsFunctionType() ? sub->AsFunctionType()->ArrowSignature() : nullptr;
+        if (super->IsArrowType()) {
+            Signature const *source = sub->IsArrowType() ? sub->AsArrowType()->ArrowSignature() : nullptr;
             if (sub->IsObjectType() && sub->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
                 source = sub->AsObjectType()->GetFunctionalInterfaceInvokeType(checker_)->CallSignatures()[0];
             }
             if (source != nullptr &&
-                FunctionSignatureIsSubtypeOf(this, source, super->AsFunctionType()->ArrowSignature())) {
+                FunctionSignatureIsSubtypeOf(this, source, super->AsArrowType()->ArrowSignature())) {
                 return true;
             }
         }
-        if (sub->IsFunctionType()) {
+        if (sub->IsArrowType()) {
             if (super->IsObjectType() && super->AsObjectType()->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
                 auto *target = super->AsObjectType()->GetFunctionalInterfaceInvokeType(checker_)->CallSignatures()[0];
-                return FunctionSignatureIsSubtypeOf(this, sub->AsFunctionType()->ArrowSignature(), target);
+                return FunctionSignatureIsSubtypeOf(this, sub->AsArrowType()->ArrowSignature(), target);
             }
             return IsSubtypeOf(checker_->GlobalBuiltinFunctionType(), super);
         }
@@ -809,9 +809,9 @@ bool TypeRelation::CheckSubtype(Type *sub, Type *super)
     return sub->IsObjectType() && CheckObjectSubtype(sub->AsObjectType(), super);
 }
 
-static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature *sub, Signature *super)
+static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super)
 {
-    auto minimumArity = [](Signature *signature) {
+    auto minimumArity = [](Signature const *signature) {
         auto *rest = signature->RestVar();
         return rest != nullptr && rest->TsType()->IsTupleType()
                    ? signature->ArgCount() + rest->TsType()->AsTupleType()->GetTupleSize()
@@ -825,7 +825,7 @@ static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature *sub,
             return false;
         }
     }
-    auto restElement = [&](Signature *signature, size_t index) -> Type * {
+    auto restElement = [&](Signature const *signature, size_t index) -> Type * {
         auto *rest = signature->RestVar()->TsType();
         if (rest->IsTupleType()) {
             auto *tuple = rest->AsTupleType();
@@ -861,7 +861,7 @@ static bool FunctionSignatureIsSubtypeOf(TypeRelation *relation, Signature *sub,
     return relation->IsSubtypeOf(sub->ReturnType(), super->ReturnType());
 }
 
-static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, Signature *sub, bool checkReturn)
+static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature const *super, Signature const *sub, bool checkReturn)
 {
     auto *checker = relation->GetChecker();
     // Signature coverage compares types; it must not convert the caller's expression.
@@ -915,7 +915,7 @@ static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature *super, S
     return true;
 }
 
-static bool SignatureIsCovered(TypeRelation *relation, Signature *sub, Signature *super, bool checkReturn)
+static bool SignatureIsCovered(TypeRelation *relation, Signature const *sub, Signature const *super, bool checkReturn)
 {
     if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
         super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
@@ -1003,12 +1003,12 @@ bool SignatureCanOverride(TypeRelation *relation, Signature const *base, Signatu
            relation->IsSubtypeOf(derived->ReturnType(), base->ReturnType());
 }
 
-bool SignatureParametersCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
+bool SignatureParametersCoveredBy(TypeRelation *relation, Signature const *super, Signature const *sub)
 {
     return SignatureIsCovered(relation, sub, super, false);
 }
 
-bool SignatureIsCoveredBy(TypeRelation *relation, Signature *super, Signature *sub)
+bool SignatureIsCoveredBy(TypeRelation *relation, Signature const *super, Signature const *sub)
 {
     super->CheckDomain(relation->GetChecker()->Types());
     sub->CheckDomain(relation->GetChecker()->Types());

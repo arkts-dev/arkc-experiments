@@ -15,6 +15,7 @@
 
 #include "ir/expressions/conditionalExpression.h"
 #include "checker/signatureRelations.h"
+#include "checker/declarations.h"
 #include "checker/typeCreation.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/astNodeHelpers.h"
@@ -68,8 +69,8 @@ checker::Type *GetSetterType(varbinder::Variable *const var, Checker *checker)
         return nullptr;
     }
 
-    if (var->TsType()->IsFunctionType()) {
-        auto *funcType = var->TsType()->AsFunctionType();
+    if (var->TsType()->IsMethodType()) {
+        auto *funcType = var->TsType()->AsMethodType();
         if (funcType->HasTypeFlag(checker::TypeFlag::SETTER)) {
             auto *setter = funcType->FindSetter();
             ES2PANDA_ASSERT(setter != nullptr && setter->Params().size() == 1);
@@ -106,7 +107,7 @@ static bool IsValidReceiverParameter(Type *const thisType)
 }
 
 void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
-                                                       ir::ScriptFunction *extensionFunc, checker::Signature *signature)
+                                                       ir::ScriptFunction *extensionFunc, checker::Signature const *signature)
 {
     const auto methodName = extensionFunc->Id()->Name();
 
@@ -127,12 +128,11 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
     if (methodVariable->TsType()->IsTypeError()) {
         return;
     }
-    const auto *const funcType = methodVariable->TsType()->AsFunctionType();
+    const auto *const funcType = methodVariable->TsType()->AsMethodType();
     for (auto *funcSignature : funcType->CallSignatures()) {
         ES2PANDA_ASSERT(signature != nullptr);
-        signature->SetReturnType(funcSignature->ReturnType());
-        if (!checker::SignatureIsIdenticalTo(checker->Relation(), signature, funcSignature) &&
-            !checker->HasSameAssemblySignature(signature, funcSignature)) {
+        if (!checker::SignatureParametersIdentical(checker->Relation(), signature, funcSignature) &&
+            !checker->HasSameAssemblySignature(signature, funcSignature, false)) {
             continue;
         }
 
@@ -151,7 +151,7 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
 }
 
 void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
-                                      ir::ScriptFunction *extensionFunc, checker::Signature *signature)
+                                      ir::ScriptFunction *extensionFunc, checker::Signature const *signature)
 {
     if (objType == nullptr) {
         return;
@@ -220,7 +220,7 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
         ES2PANDA_ASSERT(originalExtensionSigInfo != nullptr);
         originalExtensionSigInfo->minArgCount -= 1U;
         originalExtensionSigInfo->params.erase(originalExtensionSigInfo->params.begin());
-        checker::Signature *originalExtensionSignature =
+        checker::Signature const *originalExtensionSignature =
             checker->CreateSignature(originalExtensionSigInfo, extensionFunc->Signature()->ReturnType(), extensionFunc);
 
         // The shadowing check is only relevant for classes and interfaces,
@@ -268,12 +268,13 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         return;
     }
 
-    checker::TypeStackElement body {checker, scriptFunc,
-                                   {{diagnostic::CIRCULAR_DEPENDENCY, {scriptFunc->Id()->Name()}}},
-                                   scriptFunc->Id()->Start()};
+    auto *const headerSignature = scriptFunc->Signature();
+    FunctionBodyCheck body {checker, scriptFunc};
     if (body.HasTypeError()) {
-        scriptFunc->Signature()->SetReturnType(checker->GlobalTypeError());
-        scriptFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
+        auto flags = scriptFunc->Signature()->Flags();
+        flags &= ~SignatureFlags::NEED_RETURN_TYPE;
+        scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(checker->GlobalTypeError())->WithFlags(flags));
+        PublishInferredFunctionSignature(scriptFunc, headerSignature);
         return;
     }
 
@@ -310,9 +311,10 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
             const auto oldReturnType = scriptFunc->Signature()->ReturnType();
             const auto newReturnType =
                 checker::CreateUnionType(checker, {checker->CreatePromiseOf(oldReturnType), oldReturnType});
-            scriptFunc->Signature()->SetReturnType(newReturnType);
+            scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(newReturnType));
         }
 
+        body.ValidateReturnType();
         scriptFunc->Body()->IterateRecursively([scriptFunc](ir::AstNode *child) {
             if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == scriptFunc) {
                 child->AsReturnStatement()->SetReturnType(scriptFunc->Signature()->ReturnType());
@@ -320,6 +322,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         });
     }
 
+    PublishInferredFunctionSignature(scriptFunc, headerSignature);
     checker->Analyzer().State().SetContainingSignature(nullptr);
 }
 
@@ -392,7 +395,7 @@ void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptF
     checker->LogError(diagnostic::RETURN_ISNT_ITERATOR, {scriptFunc->Id()->Name()}, position);
 }
 
-static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallExpression *expr, Signature *signature)
+static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallExpression *expr, Signature const *signature)
 {
     ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
     auto *memberExpr = expr->Callee()->AsMemberExpression();
@@ -409,29 +412,29 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
     checker->Analyzer().CheckNode(expr->Callee());
 }
 
-checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
+checker::Signature const *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
                                                  ir::CallExpression *expr)
 {
     // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
     // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
     // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
     auto &signatures = expr->IsConstructorCall() ? functionType->AsObjectType()->ConstructSignatures(checker)
-                                                 : functionType->AsFunctionType()->CallSignaturesOfMethodOrArrow();
+                                                 : functionType->AsMethodType()->CallSignatures();
     if (expr->Callee()->IsMemberExpression()) {
-        // when handle extension function as MethodCall, we temporarily transfer the expr node from `a.foo(...)` to
-        // `foo(a, ...)` and resolve the call. If we find the suitable signature, then switch the expr node to
-        // function call.
+        // Match the explicit receiver argument without modifying the call or
+        // any candidate declaration. Adapt the selected call only after resolution.
         auto *memberExpr = expr->Callee()->AsMemberExpression();
-        expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
-        ArenaVector<Signature *> extSignatures(checker->Allocator()->Adapter());
+        ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
+        arguments.push_back(memberExpr->Object());
+        arguments.insert(arguments.end(), expr->Arguments().begin(), expr->Arguments().end());
+        ArenaVector<Signature const *> extSignatures(checker->Allocator()->Adapter());
         for (auto *sig : signatures) {
             if (sig->HasSignatureFlag(checker::SignatureFlags::EXTENSION_FUNCTION)) {
                 extSignatures.push_back(sig);
             }
         }
-        auto *signature = checker->FirstMatchSignatures(extSignatures, expr);
+        auto *signature = checker->FirstMatchSignatures(Span<Signature const *const>(extSignatures), arguments, expr);
         if (signature == nullptr) {
-            expr->Arguments().erase(expr->Arguments().begin());
             return nullptr;
         }
 
@@ -439,125 +442,60 @@ checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, ch
         return signature;
     }
 
-    return checker->FirstMatchSignatures(signatures, expr);
+    return checker->FirstMatchSignatures(Span<Signature const *const>(signatures), expr->Arguments(), expr);
 }
 
-checker::Signature *ResolveCallForClassMethod(checker::ExtensionFuncHelperType *type, checker::Checker *checker,
-                                              ir::CallExpression *expr)
+checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
+                                                              checker::Checker *checker, ir::CallExpression *expr)
 {
     ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
-    auto signature = checker->FirstMatchSignatures(type->ClassMethodType()->CallSignatures(), expr);
-    if (signature != nullptr) {
-        auto *memberExpr = expr->Callee()->AsMemberExpression();
-        auto *var = type->ClassMethodType()->Variable();
-        memberExpr->Property()->AsIdentifier()->SetVariable(var);
-    }
-    return signature;
-}
-
-checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::ExtensionFuncHelperType *type,
-                                                                      checker::Checker *checker,
-                                                                      ir::CallExpression *expr)
-{
-    // We try to find the most suitable signature for a.foo(...) both in ExtensionFunctionType and ClassMethodType.
-    // So we temporarily transfer expr node from `a.foo(...)` to `a.foo(a, ...)`.
-    // For allCallSignatures in ClassMethodType, temporarily insert the dummyReceiver into their signatureInfo,
-    // otherwise we can't get the most suitable classMethod signature if all the extensionFunction signature mismatched.
-    ArenaVector<Signature *> signatures(checker->Allocator()->Adapter());
-    auto const &classMethodSignatures = type->ClassMethodType()->CallSignatures();
-    auto const &extensionMethodSignatures = type->ExtensionMethodType()->CallSignaturesOfMethodOrArrow();
-
-    signatures.insert(signatures.end(), classMethodSignatures.cbegin(), classMethodSignatures.cend());
-    signatures.insert(signatures.end(), extensionMethodSignatures.cbegin(), extensionMethodSignatures.cend());
-
-    auto *memberExpr = expr->Callee()->AsMemberExpression();
-    auto *dummyReceiver = memberExpr->Object();
-    auto *dummyReceiverVar = extensionMethodSignatures[0]->Params()[0];
-    expr->Arguments().insert(expr->Arguments().begin(), dummyReceiver);
-    const bool typeParamsNeeded = dummyReceiverVar->TsType()->IsObjectType();
-
-    for (auto *methodCallSig : classMethodSignatures) {
-        methodCallSig->GetSignatureInfo()->minArgCount++;
-        auto &paramsVar = methodCallSig->Params();
-        paramsVar.insert(paramsVar.begin(), dummyReceiverVar);
-        auto &params = methodCallSig->Function()->ParamsForUpdate();
-        params.insert(params.begin(), dummyReceiver);
-        if (typeParamsNeeded) {
-            auto &typeParams = methodCallSig->TypeParams();
-            typeParams.insert(typeParams.end(), dummyReceiverVar->TsType()->AsObjectType()->TypeArguments().begin(),
-                              dummyReceiverVar->TsType()->AsObjectType()->TypeArguments().end());
-        }
-    }
-
-    auto *signature = checker->FirstMatchSignatures(signatures, expr);
-
-    for (auto *methodCallSig : classMethodSignatures) {
-        methodCallSig->GetSignatureInfo()->minArgCount--;
-        auto &paramsVar = methodCallSig->Params();
-        paramsVar.erase(paramsVar.begin());
-        auto &params = methodCallSig->Function()->ParamsForUpdate();
-        params.erase(params.begin());
-        if (typeParamsNeeded) {
-            auto &typeParams = methodCallSig->TypeParams();
-            typeParams.resize(typeParams.size() - dummyReceiverVar->TsType()->AsObjectType()->TypeArguments().size());
-        }
-    }
-    expr->Arguments().erase(expr->Arguments().begin());
-
-    if (signature != nullptr) {
-        if (signature->Owner()->GetDeclNode()->IsClassDefinition() &&
-            signature->Owner()->GetDeclNode()->AsClassDefinition()->IsGlobal()) {
-            SwitchMethodCallToFunctionCall(checker, expr, signature);
-        } else {
-            auto *var = type->ClassMethodType()->Variable();
-            memberExpr->Property()->AsIdentifier()->SetVariable(var);
-        }
-    }
-    return signature;
-}
-
-checker::Signature *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
-                                                          checker::Checker *checker, ir::CallExpression *expr)
-{
-    ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
-    auto *calleeObj = expr->Callee()->AsMemberExpression()->Object();
-    ERROR_SANITY_CHECK(checker, calleeObj->TsType()->IsObjectType(), return nullptr);
-    bool isCalleeObjGlobal = calleeObj->TsType()->AsObjectType()->GetDeclNode()->IsClassDefinition() &&
-                             calleeObj->TsType()->AsObjectType()->GetDeclNode()->AsClassDefinition()->IsGlobal();
-    // for callExpr `a.foo`, there are 3 situations:
-    // 1.`a.foo` is private method call of class A;
-    // 2.`a.foo` is extension function of `A`(function with receiver `A`)
-    // 3.`a.foo` is public method call of class A;
-    Signature *signature = nullptr;
-    if (checker->IsTypeIdenticalTo(checker->Analyzer().State().ContainingClass(), calleeObj->TsType()) || isCalleeObjGlobal) {
-        // When called `a.foo` in `a.anotherFunc`, we should find signature through private or protected method firstly.
-        signature = ResolveCallForClassMethod(type, checker, expr);
-        if (signature != nullptr) {
+    auto *member = expr->Callee()->AsMemberExpression();
+    // Methods precede extensions, but an inaccessible or inapplicable method
+    // must not prevent an extension from matching. Each group sees its actual
+    // argument list: a method has an implicit receiver, an extension an explicit
+    // first argument. Never insert dummy parameters or receiver type arguments
+    // into shared signatures (or their source declarations) to combine the groups.
+    util::DiagnosticStorage methodErrors;
+    {
+        InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
+        auto const firstDiagnostic = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).size();
+        auto const &methods = type->ClassMethodType()->CallSignatures();
+        auto *signature = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
+        if (signature != nullptr && context.ValidMatchStatus()) {
+            member->Property()->AsIdentifier()->SetVariable(type->ClassMethodType()->Variable());
             return signature;
         }
+        // A failed method must not pollute a successful extension call. Retain
+        // its local diagnostics until we know that both candidate sets failed.
+        auto const &diagnostics = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
+        std::copy_if(diagnostics.begin() + firstDiagnostic, diagnostics.end(), std::back_inserter(methodErrors),
+                     [&context](auto const &diagnostic) { return context.IsErrorInRange(*diagnostic); });
     }
-
-    signature = GetMostSpecificSigFromExtensionFuncAndClassMethod(type, checker, expr);
+    // Contextual inference from a rejected method must not constrain extensions.
+    for (auto *argument : expr->Arguments()) {
+        argument->CleanCheckInformation();
+    }
+    auto *signature = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
     if (signature == nullptr) {
-        checker->LogSignatureMismatch(type->ExtensionMethodType()->CallSignaturesOfMethodOrArrow(), expr->Arguments(),
-                                      expr->Start(), "call");
+        for (auto &diagnostic : methodErrors) {
+            checker->DiagnosticEngine().InsertLog(std::move(diagnostic));
+        }
+        checker->LogSignatureMismatch(Span<Signature const *const>(type->ExtensionMethodType()->CallSignatures()),
+                                      expr->Arguments(), expr->Start(), "call");
     }
-
     return signature;
 }
 
-ArenaVector<checker::Signature *> GetUnionTypeSignatures(Checker *checker, checker::UnionType *etsUnionType)
+ArenaVector<checker::Signature const *> GetUnionTypeSignatures(Checker *checker, checker::UnionType *etsUnionType)
 {
-    ArenaVector<checker::Signature *> callSignatures(checker->Allocator()->Adapter());
+    ArenaVector<checker::Signature const *> callSignatures(checker->Allocator()->Adapter());
 
     for (auto *constituentType : etsUnionType->ConstituentTypes()) {
-        if (constituentType->IsFunctionType()) {
-            ArenaVector<checker::Signature *> tmpCallSignatures(checker->Allocator()->Adapter());
-            tmpCallSignatures = constituentType->AsFunctionType()->CallSignatures();
-            callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
+        if (constituentType->IsArrowType()) {
+            callSignatures.push_back(constituentType->AsArrowType()->ArrowSignature());
         }
         if (constituentType->IsUnionType()) {
-            ArenaVector<checker::Signature *> tmpCallSignatures(checker->Allocator()->Adapter());
+            ArenaVector<checker::Signature const *> tmpCallSignatures(checker->Allocator()->Adapter());
             tmpCallSignatures = GetUnionTypeSignatures(checker, constituentType->AsUnionType());
             callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
         }
@@ -779,10 +717,12 @@ checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingF
     const auto funcReturnType = containingFunc->IsAsyncFunc()
                                     ? checker->CreatePromiseOf(checker->UnwrapPromiseType(baseFuncReturnType))
                                     : baseFuncReturnType;
-    containingFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
+    auto flags = containingFunc->Signature()->Flags();
+    flags &= ~SignatureFlags::NEED_RETURN_TYPE;
 
     ES2PANDA_ASSERT(funcReturnType != nullptr);
     if (funcReturnType->IsTypeError()) {
+        containingFunc->SetSignature(containingFunc->Signature()->WithReturnType(funcReturnType)->WithFlags(flags));
         return funcReturnType;
     }
 
@@ -794,13 +734,13 @@ checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingF
     ```
     */
 
-    containingFunc->Signature()->SetReturnType(funcReturnType);
     if (stArgument != nullptr && stArgument->IsIdentifier() && stArgument->OriginalNode() != nullptr &&
         stArgument->OriginalNode()->IsThisExpression() && containingFunc->IsMethod()) {
-        containingFunc->Signature()->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
+        flags |= SignatureFlags::THIS_RETURN_TYPE;
     } else {
-        containingFunc->Signature()->AddSignatureFlag(checker::SignatureFlags::INFERRED_RETURN_TYPE);
+        flags |= SignatureFlags::INFERRED_RETURN_TYPE;
     }
+    containingFunc->SetSignature(containingFunc->Signature()->WithReturnType(funcReturnType)->WithFlags(flags));
     checker->Binder()->BuildFunctionName(containingFunc);
 
     if (stArgument != nullptr) {

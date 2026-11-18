@@ -220,7 +220,6 @@ void Checker::ResetForRecheck()
     Queries().objectInstantiationMap_.clear();
     Queries().tupleInstantiationCacheMap_.clear();
     Queries().unionInstantiationCacheMap_.clear();
-    Queries().invokeToArrowSignatures_.clear();
     Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
     Queries().constantBuiltinTypesCache_.clear();

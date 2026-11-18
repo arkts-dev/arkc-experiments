@@ -831,8 +831,8 @@ static Type *CheckBinaryOperatorEqual(Checker *checker, BinaryArithmOperands con
     auto *const appL = checker->GetApparentType(typeL);
     auto *const appR = checker->GetApparentType(typeR);
     auto isPrimitiveLikeRef = [](Type *tp) { return tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive(); };
-    if ((appL->IsFunctionType() && (!appR->IsReferenceType() || isPrimitiveLikeRef(appR))) ||
-        (appR->IsFunctionType() && (!appL->IsReferenceType() || isPrimitiveLikeRef(appL)))) {
+    if ((appL->IsArrowType() && (!appR->IsReferenceType() || isPrimitiveLikeRef(appR))) ||
+        (appR->IsArrowType() && (!appL->IsReferenceType() || isPrimitiveLikeRef(appL)))) {
         LogOperatorCannotBeApplied(checker, ops);
         return typeL;
     }
@@ -1004,8 +1004,8 @@ static bool IsTypeRetainedAfterErasure(const Type *const typeToCheck)
         return false;
     }
 
-    if (typeToCheck->IsFunctionType()) {
-        auto *callSig = typeToCheck->AsFunctionType()->CallSignaturesOfMethodOrArrow().front();
+    if (typeToCheck->IsArrowType()) {
+        auto *callSig = typeToCheck->AsArrowType()->ArrowSignature();
         bool isSigRetained = IsTypeRetainedAfterErasure(callSig->ReturnType());
         for (const auto *param : callSig->Params()) {
             isSigRetained &= IsTypeRetainedAfterErasure(param->TsType());

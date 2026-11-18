@@ -35,7 +35,7 @@
 #include "checker/typeCreation.h"
 #include "checker/types/type.h"
 #include "checker/types/ets/enumType.h"
-#include "checker/types/ets/functionType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -161,7 +161,7 @@ static ir::CallExpression *CreateCallInstanceEnumExpression(public_lib::Context 
                                                 checker::PropertySearchFlags::SEARCH_IN_BASE |
                                                 checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
     ES2PANDA_ASSERT(methodVar != nullptr);
-    auto *methodType = methodVar->TsType()->AsFunctionType();
+    auto *methodType = methodVar->TsType()->AsMethodType();
     ES2PANDA_ASSERT(methodType->CallSignatures().size() == 1);
     auto *signature = methodType->CallSignatures().front();
     ES2PANDA_ASSERT(signature->Params().empty() && signature->RestVar() == nullptr);

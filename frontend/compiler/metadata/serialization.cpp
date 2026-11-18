@@ -83,10 +83,10 @@ Metadata::BuiltinTypeKind MetadataSerializationPhase::GetBuiltinTypeKind(const T
 }
 
 Offset<Vector<Offset<Metadata::ValueParamDecl>>> MetadataSerializationPhase::BuildValueParams(
-    FlatBufferBuilder &builder, const ArenaVector<varbinder::LocalVariable *> &astValueParams)
+    FlatBufferBuilder &builder, const ArenaVector<checker::SignatureParameter const *> &parameters)
 {
     std::vector<Offset<Metadata::ValueParamDecl>> valueParams;
-    for (const auto &param : astValueParams) {
+    for (auto const *param : parameters) {
         const auto paramName = builder.CreateSharedString(std::string(param->Name()));
         const auto [preturnTypeKind, preturnTypeOff] = BuildType(builder, param->TsType());
         valueParams.emplace_back(Metadata::CreateValueParamDecl(builder, paramName, preturnTypeKind, preturnTypeOff));

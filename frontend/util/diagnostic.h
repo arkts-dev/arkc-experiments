@@ -152,7 +152,7 @@ private:
 
 using DiagnosticMessageElement =
     std::variant<std::string, std::string_view, const char *const, StringView, size_t, lexer::TokenType, AsSrc,
-                 const checker::Type *const, const checker::Signature *const>;
+                 const checker::Type *const, checker::Signature const *const>;
 using DiagnosticMessageParams = std::vector<DiagnosticMessageElement>;
 
 struct DiagnosticWithParams final {

@@ -26,7 +26,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include <vector>
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/functionType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
@@ -39,32 +39,22 @@
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::checker {
-Signature *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
+Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                             varbinder::Variable *nameVar)
 {
-    auto *signature = checker->CreateSignature(signatureInfo, returnType, func);
-    if (signature == nullptr) {  // #23134
-        ES2PANDA_ASSERT(checker->IsAnyError());
-        return nullptr;
-    }
-    signature->SetOwner(checker->Analyzer().State().ContainingClass());
-    signature->SetOwnerVar(nameVar);
-
+    auto *owner = checker->Analyzer().State().ContainingClass();
+    auto flags = SignatureFlags::NO_OPTS;
     const auto *returnTypeAnnotation = func->ReturnTypeAnnotation();
     if (returnTypeAnnotation == nullptr && func->HasReturnStatement()) {
-        signature->AddSignatureFlag(SignatureFlags::NEED_RETURN_TYPE);
+        flags |= SignatureFlags::NEED_RETURN_TYPE;
     }
-
     if (returnTypeAnnotation != nullptr && returnTypeAnnotation->IsTSThisType()) {
-        // #22951: the original signature retains the arbitrary this type
-        // (sometimes GLOBAL_CLASS_NAME). should be resolved woth proper `this` functions support
-        signature->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
+        flags |= SignatureFlags::THIS_RETURN_TYPE;
     }
-
-    if (signature->Owner() != nullptr && signature->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL)) {
-        signature->AddSignatureFlag(SignatureFlags::FINAL);
+    if (owner != nullptr && owner->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL)) {
+        flags |= SignatureFlags::FINAL;
     }
-    return signature;
+    return checker->CreateSignature(signatureInfo, returnType, func, flags, owner, nameVar);
 }
 
 Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isAsync)
@@ -113,7 +103,7 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, i
         return true;
     }
 
-    sigInfo->params.push_back(variable);
+    sigInfo->params.push_back(checker->Allocator()->New<SignatureParameter>(variable));
     if (!param->IsOptional()) {
         ++sigInfo->minArgCount;
     }
@@ -199,11 +189,12 @@ static bool FinalizeRestParameter(Checker *checker, SignatureInfo *signatureInfo
         restParamType = checker->GlobalTypeError();
     }
 
-    signatureInfo->restVar = SetupSignatureParameter(lastParam, restParamType);
+    signatureInfo->restVar = checker->Allocator()->New<SignatureParameter>(
+        SetupSignatureParameter(lastParam, restParamType));
     ES2PANDA_ASSERT(signatureInfo->restVar != nullptr);
 
     size_t nOpt =
-        std::count_if(signatureInfo->params.begin(), signatureInfo->params.end(), [](varbinder::LocalVariable *var) {
+        std::count_if(signatureInfo->params.begin(), signatureInfo->params.end(), [](SignatureParameter const *var) {
             return var->Declaration()->Node()->AsParameterExpression()->IsOptional();
         });
     if (signatureInfo->restVar->TsType()->IsTupleType()) {
@@ -251,7 +242,7 @@ static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
     }
 }
 
-void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, bool isConstructSig)
+void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func)
 {
     ES2PANDA_ASSERT(func != nullptr);
     bool isArrow = func->IsArrow();
@@ -286,12 +277,6 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, bool isC
 
     func->SetSignature(signature);
 
-    if (isConstructSig) {
-        signature->AddSignatureFlag(SignatureFlags::CONSTRUCT);
-    } else {
-        signature->AddSignatureFlag(SignatureFlags::CALL);
-    }
-
     if (funcName.Is(compiler::Signatures::MAIN) &&
         func->Scope()->Name().Utf8().find(compiler::Signatures::GLOBAL_CLASS) != std::string::npos) {
         func->AddFlag(ir::ScriptFunctionFlags::ENTRY_POINT);
@@ -303,24 +288,24 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, bool isC
     checker->Binder()->BuildFunctionName(func);
 }
 
-checker::FunctionType *BuildMethodType(Checker *checker, ir::ScriptFunction *func)
+checker::MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func)
 {
     ES2PANDA_ASSERT(!func->IsArrow());
     ES2PANDA_ASSERT(func != nullptr);
     auto *ident = func->Id();
-    FunctionType *funcType = checker->Allocator()->New<FunctionType>(
+    MethodType *funcType = checker->Allocator()->New<MethodType>(
         checker->Types(), ident->Name(),
-        ArenaVector<Signature *> {{func->Signature()}, checker->Allocator()->Adapter()});
+        ArenaVector<Signature const *> {{func->Signature()}, checker->Allocator()->Adapter()});
     funcType->SetVariable(ident->Variable());
     return funcType;
 }
 
 // Note: checker function is extracted to reduce the size of `BuildMethodSignature`
-static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *method, FunctionType *funcType)
+static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *method, MethodType *&funcType)
 {
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
         currentFunc->Function()->Id()->SetVariable(currentFunc->Id()->Variable());
-        BuildFunctionSignature(checker, currentFunc->Function(), method->IsConstructor());
+        BuildFunctionSignature(checker, currentFunc->Function());
         if (currentFunc->Function()->Signature() == nullptr) {
             auto *methodId = method->Id();
             ES2PANDA_ASSERT(methodId != nullptr);
@@ -336,7 +321,7 @@ static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *met
         }
 
         auto overloadSig = currentFunc->Function()->Signature();
-        funcType->AddCallSignature(overloadSig);
+        funcType = funcType->WithAddedSignature(overloadSig);
     }
     return true;
 }
@@ -348,7 +333,7 @@ checker::Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *meth
     }
     auto *methodId = method->Id();
     method->Function()->Id()->SetVariable(methodId->Variable());
-    BuildFunctionSignature(checker, method->Function(), method->IsConstructor());
+    BuildFunctionSignature(checker, method->Function());
     if (method->Function()->Signature() == nullptr) {
         return methodId->Variable()->SetTsType(checker->GlobalTypeError());
     }
@@ -435,8 +420,8 @@ static void ResolveDeclaredMethodsOfObject(Checker *checker, const ObjectType *t
             it->SetTsType(funcType);
             method->SetTsType(funcType);
 
-            if (method->IsConstructor() && funcType->IsFunctionType()) {
-                type->AddConstructSignature(funcType->AsFunctionType()->CallSignatures());
+            if (method->IsConstructor() && funcType->IsMethodType()) {
+                type->AddConstructSignature(funcType->AsMethodType()->CallSignatures());
                 continue;
             }
 
@@ -550,39 +535,181 @@ static checker::SavedCheckerContext ReconstructOwnerClassContext(Checker *checke
     return SavedCheckerContext(checker, status, owner);
 }
 
-void ResolveInferredReturnType(Checker *checker, Signature *signature)
+static MethodType *ReplaceDeclarationSignature(MethodType *method, Signature const *header, Signature const *completed)
 {
-    if (!signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) || !signature->HasFunction()) {
+    auto const &original = method->CallSignatures();
+    if (std::find(original.begin(), original.end(), header) == original.end()) {
+        return method;
+    }
+    auto signatures = original;
+    for (auto *&signature : signatures) {
+        if (signature == header) {
+            signature = completed;
+        }
+    }
+    return method->WithSignatures(std::move(signatures));
+}
+
+void PublishInferredFunctionSignature(ir::ScriptFunction *function, Signature const *header)
+{
+    auto *completed = function->Signature();
+    if (completed == header || function->IsArrow()) {
         return;
     }
-    auto *owner = util::Helpers::GetContainingObjectType(signature->Function());
-    SavedCheckerContext savedCtx(ReconstructOwnerClassContext(checker, owner));
+    auto *variable = function->Id()->Variable();
+    auto *group = variable != nullptr && variable->TsType() != nullptr && variable->TsType()->IsMethodType()
+                      ? variable->TsType()->AsMethodType()
+                      : nullptr;
+    auto *updated = group != nullptr ? ReplaceDeclarationSignature(group, header, completed) : nullptr;
+    auto updateDeclaration = [header, completed, group, updated](ir::AstNode *node) {
+        if (node != nullptr && node->IsMethodDefinition()) {
+            auto *method = node->AsMethodDefinition();
+            if (method->TsType() != nullptr && method->TsType()->IsMethodType()) {
+                auto *original = method->TsType()->AsMethodType();
+                method->SetTsType(original == group ? updated : ReplaceDeclarationSignature(original, header, completed));
+            }
+        }
+    };
+    if (group != nullptr) {
+        variable->SetTsType(updated);
+        // An overload's name binding belongs to the root declaration, whose
+        // group also owns this header. Replace that group's record as well as
+        // the overload node's own record; neither group is editable in place.
+        updateDeclaration(variable->Declaration()->Node());
+    }
+    auto *parent = function->Parent();
+    if (parent != nullptr && parent->IsFunctionExpression()) {
+        parent = parent->Parent();
+    }
+    updateDeclaration(parent);
+}
 
-    ir::AstNode *methodDef = signature->Function();
+FunctionBodyCheck::FunctionBodyCheck(Checker *checker, ir::ScriptFunction *function)
+    : checker_(checker), function_(function), previous_(checker->root_.bodyCheck_)
+{
+    for (auto *body = previous_; body != nullptr; body = body->previous_) {
+        if (body->function_ == function) {
+            checker->LogError(diagnostic::CIRCULAR_DEPENDENCY, {function->Id()->Name()}, function->Id()->Start());
+            return;
+        }
+    }
+    checker->root_.bodyCheck_ = this;
+    entered_ = true;
+}
+
+FunctionBodyCheck::~FunctionBodyCheck()
+{
+    if (entered_) {
+        ES2PANDA_ASSERT(checker_->root_.bodyCheck_ == this);
+        checker_->root_.bodyCheck_ = previous_;
+    }
+}
+
+Signature const *FunctionBodyCheck::AssumeActiveReturn(Checker *checker, ir::ScriptFunction *function)
+{
+    auto *signature = function->Signature();
+    if (signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
+        return nullptr;
+    }
+    for (auto *body = checker->root_.bodyCheck_; body != nullptr; body = body->previous_) {
+        if (body->function_ != function) {
+            continue;
+        }
+        /*
+         * Completing a body is different from knowing enough to type a recursive
+         * call. For example, a graph walk may return its Set parameter before
+         * recursively visiting its children, or a factorial may return 1 before
+         * using its own result. Demanding a completed body for those calls would
+         * incorrectly re-enter that same body and report a circular dependency.
+         *
+         * The first inferred return is NOT proof that the final result is stable:
+         * a later return can widen it. Borrow the current immutable signature as
+         * an explicit upper-bound assumption, recorded only in this body check.
+         * Before publishing completion, prove that the final result is a subtype
+         * of EVERY borrowed result, and preserve any receiver-dependent 'this'
+         * contract. Then earlier call/value types remain sound without mutation
+         * or a recheck. If the proof fails, require an explicit return annotation;
+         * do not silently widen types already used by recursive callers. Cycles
+         * reached before any inferred return still need an annotation as before.
+         */
+        if (std::find(body->assumptions_.begin(), body->assumptions_.end(), signature) == body->assumptions_.end()) {
+            body->assumptions_.push_back(signature);
+        }
+        return signature;
+    }
+    return nullptr;
+}
+
+void FunctionBodyCheck::ValidateReturnType()
+{
+    auto *completed = function_->Signature();
+    if (completed->ReturnType()->IsTypeError()) {
+        return;
+    }
+    for (auto *assumption : assumptions_) {
+        if (checker_->Relation()->IsSubtypeOf(completed->ReturnType(), assumption->ReturnType()) &&
+            (!assumption->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE) ||
+             completed->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE))) {
+            continue;
+        }
+        checker_->LogError(diagnostic::RECURSIVE_RETURN_TYPE, {function_->Id()->Name()}, function_->Id()->Start());
+        function_->SetSignature(completed->WithReturnType(checker_->GlobalTypeError()));
+        return;
+    }
+}
+
+Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature)
+{
+    if (!signature->HasFunction()) {
+        return signature;
+    }
+    auto *function = signature->Function();
+    if (function->WasChecked()) {
+        return signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) ? function->Signature() : signature;
+    }
+    if (function->ReturnTypeAnnotation() != nullptr || !function->HasReturnStatement() || function->IsConstructor() ||
+        !function->HasBody()) {
+        return signature;
+    }
+    if (auto *recursive = FunctionBodyCheck::AssumeActiveReturn(checker, function); recursive != nullptr) {
+        return recursive;
+    }
+    // NEED_RETURN_TYPE only described the first return encountered. It cannot
+    // establish completion: later returns may widen the result. Always complete
+    // the declaration before publishing a value signature. The body query's
+    // existing cycle guard requires an annotation when inference is recursive.
+    // The declaration header already records its owner. The enclosing AST type
+    // may still be unpublished when a derived class requests this body's result.
+    auto *owner = function->Signature()->Owner();
+    SavedCheckerContext savedCtx(ReconstructOwnerClassContext(checker, owner));
+    ir::AstNode *methodDef = function;
     while (!methodDef->IsMethodDefinition()) {
         methodDef = methodDef->Parent();
         ES2PANDA_ASSERT(methodDef != nullptr);
     }
-    ES2PANDA_ASSERT(methodDef->IsMethodDefinition());
-    auto *function = signature->Function();
     if (function->IsGetter() || function->IsSetter()) {
         checker->Analyzer().AddStatus(function->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER);
     }
     DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
-    if (signature->Function()->Signature()->ReturnType()->IsTypeError()) {
-        signature->SetReturnType(checker->GlobalTypeError());
-        signature->RemoveSignatureFlag(SignatureFlags::NEED_RETURN_TYPE);
-    }
+    return function->Signature();
 }
 
 static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalVariable *prop, TypeRelation *relation,
                                                                const Substitution *substitution)
 {
     auto *const checker = relation->GetChecker();
-    auto *const varType = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
+    Type *varType = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
     if (varType->IsMethodType()) {
-        for (auto *signature : varType->AsFunctionType()->CallSignatures()) {
-            ResolveInferredReturnType(checker, signature);
+        auto *method = varType->AsMethodType();
+        auto signatures = method->CallSignatures();
+        bool changed = false;
+        for (auto *&signature : signatures) {
+            auto *completed = ResolveInferredReturnType(checker, signature);
+            changed |= completed != signature;
+            signature = completed;
+        }
+        if (changed) {
+            varType = method->WithSignatures(std::move(signatures));
         }
     }
     auto *const copiedPropType = SubstituteVariableType(relation, substitution, varType);

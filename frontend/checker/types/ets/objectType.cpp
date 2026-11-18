@@ -21,7 +21,7 @@
 
 #include "checker/checker.h"
 #include "checker/declarations.h"
-#include "checker/types/ets/functionType.h"
+#include "checker/types/ets/methodType.h"
 
 namespace ark::es2panda::checker {
 
@@ -198,7 +198,7 @@ static PropertySearchFlags ComputeOverloadMethodFlags(PropertySearchFlags flags)
          PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::IGNORE_ABSTRACT));
 }
 
-void ObjectType::CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature *> &signatures, util::StringView name,
+void ObjectType::CollectPrecedingMethodsBeforeOverloadDecl(Checker *checker, std::vector<Signature const *> &signatures, util::StringView name,
                                                            PropertySearchFlags methodFlags,
                                                            PropertySearchFlags declFlags) const
 {
@@ -253,7 +253,7 @@ bool ObjectType::IsPropertyOfAscendant(Checker *checker, const varbinder::Variab
     return this->SuperType()->IsPropertyOfAscendant(checker, var);
 }
 
-bool ObjectType::IsSignatureInherited(Signature *signature)
+bool ObjectType::IsSignatureInherited(Signature const *signature)
 {
     if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
         return signature->Owner() == this;
@@ -279,7 +279,7 @@ bool ObjectType::IsDescendantOf(const ObjectType *ascendant) const
     return this->SuperType()->IsDescendantOf(ascendant);
 }
 
-static bool HasAccessor(const PropertySearchFlags &flags, const FunctionType *funcType)
+static bool HasAccessor(const PropertySearchFlags &flags, const MethodType *funcType)
 {
     if ((flags & (PropertySearchFlags::IS_GETTER | PropertySearchFlags::IS_SETTER)) != 0) {
         return true;
@@ -287,7 +287,7 @@ static bool HasAccessor(const PropertySearchFlags &flags, const FunctionType *fu
     return funcType->HasTypeFlag(TypeFlag::GETTER) || funcType->HasTypeFlag(TypeFlag::SETTER);
 }
 
-static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, const FunctionType *funcType,
+static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, const MethodType *funcType,
                                              const PropertySearchFlags &flags)
 {
     if (!HasAccessor(flags, funcType) || res->Declaration() != nullptr) {
@@ -295,7 +295,7 @@ static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, cons
     }
 
     auto frontGetter = std::find_if(funcType->CallSignatures().begin(), funcType->CallSignatures().end(),
-                                    [](Signature *sig) { return sig->Function()->IsGetter(); });
+                                    [](Signature const *sig) { return sig->Function()->IsGetter(); });
     auto var = frontGetter == funcType->CallSignatures().end() ? funcType->CallSignatures().front()->OwnerVar()
                                                                : (*frontGetter)->OwnerVar();
     auto decl = var->Declaration();
@@ -339,14 +339,14 @@ static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &fl
     return syntheticFlags;
 }
 
-void ObjectType::CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature *> &signatures, const util::StringView &name,
+void ObjectType::CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature const *> &signatures, const util::StringView &name,
                                                     PropertySearchFlags flags,
                                                     const std::vector<varbinder::LocalVariable *> &overloadVars) const
 {
     auto methodFlags = ComputeOverloadMethodFlags(flags);
     auto declFlags = UpdateOverloadDeclarationSearchFlags(flags);
 
-    std::vector<Signature *> sameNameSignatures;
+    std::vector<Signature const *> sameNameSignatures;
     CollectPrecedingMethodsBeforeOverloadDecl(checker, sameNameSignatures, name, methodFlags, declFlags);
     bool skipSameNameItem = !sameNameSignatures.empty();
     for (auto *sig : sameNameSignatures) {
@@ -362,7 +362,7 @@ void ObjectType::CollectInheritedOverloadSignatures(Checker *checker, std::vecto
 varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
                                                                            PropertySearchFlags flags) const
 {
-    std::vector<Signature *> signatures;
+    std::vector<Signature const *> signatures;
     auto *overloadDeclaration = SearchFieldsDecls(checker, name, UpdateOverloadDeclarationSearchFlags(flags));
     std::vector<varbinder::LocalVariable *> inheritedOverloadVars;
     if (overloadDeclaration == nullptr) {
@@ -390,12 +390,9 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
         res->Reset(inheritedDecl->Declaration(), res->Flags());
     }
     ES2PANDA_ASSERT(checker != nullptr);
-    auto *funcType =
-        Allocator()->New<FunctionType>(checker->Types(), name, ArenaVector<Signature *> {Allocator()->Adapter()});
+    auto *funcType = Allocator()->New<MethodType>(
+        checker->Types(), name, ArenaVector<Signature const *>(signatures.begin(), signatures.end(), Allocator()->Adapter()));
     ES2PANDA_ASSERT(funcType != nullptr);
-    for (auto &s : signatures) {
-        funcType->AddCallSignature(s);
-    }
     ES2PANDA_ASSERT(res != nullptr);
     res->SetTsType(funcType);
     funcType->SetVariable(res);
@@ -405,7 +402,7 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     return res;
 }
 
-bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatures, Signature *sigToInsert,
+bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature const *> &signatures, Signature const *sigToInsert,
                                             TypeRelation *relation) const
 {
     for (auto *&sigToReplace : signatures) {
@@ -427,14 +424,14 @@ bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatures
     return false;
 }
 
-void ObjectType::AddSignatureFromFunction(std::vector<Signature *> &signatures, PropertySearchFlags flags,
+void ObjectType::AddSignatureFromFunction(std::vector<Signature const *> &signatures, PropertySearchFlags flags,
                                           Checker *checker, varbinder::LocalVariable *found) const
 {
-    if (found == nullptr || !found->TsType()->IsFunctionType()) {
+    if (found == nullptr || !found->TsType()->IsMethodType()) {
         return;
     }
 
-    for (auto *it : found->TsType()->AsFunctionType()->CallSignatures()) {
+    for (auto *it : found->TsType()->AsMethodType()->CallSignatures()) {
         if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
             continue;
         }
@@ -448,7 +445,7 @@ void ObjectType::AddSignatureFromFunction(std::vector<Signature *> &signatures, 
     }
 }
 
-void ObjectType::AddSignatureFromOverload(Checker *checker, std::vector<Signature *> &signatures, PropertySearchFlags flags,
+void ObjectType::AddSignatureFromOverload(Checker *checker, std::vector<Signature const *> &signatures, PropertySearchFlags flags,
                                           varbinder::LocalVariable *found) const
 {
     if (found == nullptr || !found->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
@@ -458,7 +455,7 @@ void ObjectType::AddSignatureFromOverload(Checker *checker, std::vector<Signatur
     CollectSignaturesFromOverloadDeclaration(checker, signatures, flags, found, false);
 }
 
-void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature *> &signatures,
+void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std::vector<Signature const *> &signatures,
                                                           PropertySearchFlags flags,
                                                           varbinder::LocalVariable *overloadVar,
                                                           bool skipSameNameItem) const
@@ -479,7 +476,7 @@ void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std:
     }
 
     auto methodFlags = ComputeOverloadMethodFlags(flags);
-    std::vector<Signature *> methodSignatures;
+    std::vector<Signature const *> methodSignatures;
 
     for (auto *method : overloadDeclaration->OverloadedList()) {
         methodSignatures.clear();
@@ -498,7 +495,7 @@ void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std:
     }
 }
 
-void ObjectType::AddSignatureFromConstructor(std::vector<Signature *> &signatures,
+void ObjectType::AddSignatureFromConstructor(std::vector<Signature const *> &signatures,
                                              varbinder::LocalVariable *found) const
 {
     auto *overloadDeclaration = found->Declaration()->Node()->AsOverloadDeclaration();
@@ -507,10 +504,10 @@ void ObjectType::AddSignatureFromConstructor(std::vector<Signature *> &signature
 
         // Constructor will lowering to multiple Constructor if have rest parameters or optional parameters.
         // Need to modify RestTupleConstructionPhase.
-        std::vector<Signature *> matches;
+        std::vector<Signature const *> matches;
         std::copy_if(
             constructSignatures_.begin(), constructSignatures_.end(), std::back_inserter(matches),
-            [orderConstructorName](Signature *sig) { return sig->Function()->Id()->Name() == orderConstructorName; });
+            [orderConstructorName](Signature const *sig) { return sig->Function()->Id()->Name() == orderConstructorName; });
 
         if (!matches.empty()) {
             std::copy(matches.begin(), matches.end(), std::back_inserter(signatures));
@@ -518,7 +515,7 @@ void ObjectType::AddSignatureFromConstructor(std::vector<Signature *> &signature
     }
 }
 
-varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature *> &signatures,
+varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature const *> &signatures,
                                                                         const util::StringView &name,
                                                                         PropertySearchFlags flags) const
 {
@@ -723,7 +720,7 @@ bool ObjectType::IsBoxedPrimitive() const
     return this->IsUnboxableObject();
 }
 
-FunctionType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) const
+MethodType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) const
 {
     ES2PANDA_ASSERT(HasObjectFlag(ObjectFlags::FUNCTIONAL));
 
@@ -745,8 +742,8 @@ FunctionType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) con
     auto *invoke = GetProperty(checker, util::StringView(invokeName),
                                PropertySearchFlags::SEARCH_INSTANCE_METHOD | PropertySearchFlags::SEARCH_IN_INTERFACES |
                                    PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
-    ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsFunctionType());
-    return invoke->TsType()->AsFunctionType();
+    ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsMethodType());
+    return invoke->TsType()->AsMethodType();
 }
 
 Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
@@ -800,20 +797,12 @@ Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
     return nullptr;
 }
 
-Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *const relation,
-                              GlobalTypesHolder *const globalTypes)
+Type *ObjectType::Instantiate([[maybe_unused]] ArenaAllocator *const allocator, TypeRelation *const relation,
+                              [[maybe_unused]] GlobalTypesHolder *const globalTypes)
 {
     auto *const checker = relation->GetChecker();
     EnsurePropertiesInstantiated(checker);
     std::lock_guard guard {*checker->Mutex()};
-    auto *const base = GetOriginalBaseType();
-
-    // Qualifying a clone must never mutate its published source. At the
-    // recursion limit, still copy the outer object and borrow its immutable
-    // arguments; both forms preserve their original semantic identities.
-    bool const expandArguments = checker->ExpansionContext()->CanExpand(base);
-    TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), base};
-
     auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
     ES2PANDA_ASSERT(relation != nullptr);
 
@@ -847,12 +836,8 @@ Type *ObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *con
         }
     }
 
-    if (!typeArguments_.empty()) {
-        for (auto *const typeArgument : typeArguments_) {
-            copiedType->typeArguments_.emplace_back(
-                expandArguments ? typeArgument->Instantiate(allocator, relation, globalTypes) : typeArgument);
-        }
-    }
+    // Applying a utility view does not create fresh generic arguments or binders.
+    copiedType->typeArguments_ = typeArguments_;
     copiedType->effectiveSubstitution_ = effectiveSubstitution_;
 
     return copiedType;

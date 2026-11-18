@@ -34,6 +34,8 @@ namespace ark::es2panda::varbinder {
 class Scope;
 }
 namespace ark::es2panda::checker {
+class FunctionBodyCheck;
+
 struct ConstraintCheckRecord {
     const ArenaVector<Type *> *typeParams;
     Substitution substitution;
@@ -42,7 +44,7 @@ struct ConstraintCheckRecord {
 };
 
 // Owns the current checking execution. Deferred constraints still span
-// declarations; per-body inference roots are not implemented yet. Recheck
+// declarations; recursive return assumptions belong to the active body stack. Recheck
 // discards this execution state without retaining earlier checkers.
 // Shared type/query storage is owned separately by GlobalTypeContext.
 class TypeCheckRootContext final {
@@ -55,6 +57,7 @@ private:
     friend class Checker;
     friend class ScopeContext;
     friend class TypeStackElement;
+    friend class FunctionBodyCheck;
     friend class SavedCheckerContext;
 
     void ResetExecution(Checker *checker);
@@ -67,6 +70,7 @@ private:
     parser::Program *program_ {};
     varbinder::Scope *scope_ {};
     std::unordered_map<const void *, Type *> typeStack_;
+    FunctionBodyCheck *bodyCheck_ {nullptr};
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     size_t constraintCheckScopesCount_ {0};

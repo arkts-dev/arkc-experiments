@@ -312,8 +312,8 @@ void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
         return;
     }
 
-    ES2PANDA_ASSERT(methodDef->TsType() && methodDef->TsType()->IsFunctionType());
-    auto *signature = methodDef->TsType()->AsFunctionType()->FindSignature(func);
+    ES2PANDA_ASSERT(methodDef->TsType() && methodDef->TsType()->IsMethodType());
+    auto *signature = func->Signature();
     ES2PANDA_ASSERT(signature != nullptr);
     auto *returnType = signature->ReturnType();
 
@@ -328,8 +328,8 @@ void AliveAnalyzer::AnalyzeArrFuncExp(const ir::ArrowFunctionExpression *arrFunc
         return;
     }
 
-    ES2PANDA_ASSERT(arrFuncExp->TsType()->IsFunctionType());
-    auto *returnType = arrFuncExp->TsType()->AsFunctionType()->ArrowSignature()->ReturnType();
+    ES2PANDA_ASSERT(arrFuncExp->TsType()->IsArrowType());
+    auto *returnType = arrFuncExp->TsType()->AsArrowType()->ArrowSignature()->ReturnType();
 
     AnalyzeFuncDef(func, returnType, arrFuncExp->Start(), true);
 }

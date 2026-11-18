@@ -37,26 +37,9 @@
 #include <compiler/lowering/phase.h>
 
 namespace ark::es2panda::checker {
-// #22951: proper this type implementation
-static void HackThisParameterInExtensionFunctionInvoke(checker::Checker *checker, ObjectType *interface,
-                                                       std::string &invokeName)
+static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signature const *signature, size_t arity)
 {
-    auto *property = interface->AsObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
-        checker, util::StringView(invokeName));
-    ES2PANDA_ASSERT(property != nullptr);
-    auto *tsType = property->TsType();
-    ES2PANDA_ASSERT(tsType != nullptr);
-    auto &callSigsOfInvoke0 = tsType->AsFunctionType()->CallSignatures();
-    for (auto sig : callSigsOfInvoke0) {
-        sig->AddSignatureFlag(SignatureFlags::THIS_RETURN_TYPE);
-    }
-}
-
-static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signature *signature, size_t arity)
-{
-    // #22951: remove flags that affect ObjectType::Substitute
-    bool isExtensionHack = signature->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION);
-
+    const bool hasReceiver = signature->IsExtensionFunction();
     if (signature->RestVar() != nullptr) {
         auto sigParamsSize = signature->Params().size();
         auto nPosParams = arity < sigParamsSize ? arity : sigParamsSize;
@@ -76,7 +59,7 @@ static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signa
                                 : checker->GlobalAnyType();
         substitution.emplace(functionN->TypeArguments()[nPosParams]->AsTypeParameter(), elementType);
         substitution.emplace(functionN->TypeArguments()[nPosParams + 1]->AsTypeParameter(), signature->ReturnType());
-        auto result = functionN->Substitute(checker->Relation(), &substitution, true, isExtensionHack);
+        auto result = functionN->Substitute(checker->Relation(), &substitution, true, hasReceiver);
         result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
         return result;
     }
@@ -93,18 +76,13 @@ static ObjectType *FunctionTypeToFunctionalInterfaceType(Checker *checker, Signa
         substitution.emplace(funcIface->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
     }
     substitution.emplace(funcIface->TypeArguments()[arity]->AsTypeParameter(), signature->ReturnType());
-    auto result = funcIface->Substitute(checker->Relation(), &substitution, true, isExtensionHack);
-
-    if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        auto invokeName = checker->FunctionalInterfaceInvokeName(arity, false);
-        HackThisParameterInExtensionFunctionInvoke(checker, result, invokeName);
-    }
+    auto result = funcIface->Substitute(checker->Relation(), &substitution, true, hasReceiver);
 
     result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
     return result;
 }
 
-ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type)
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type)
 {
     checker->Types().CheckType(type);
     auto &cached = checker->Queries().arrowToFuncInterfaces_;
@@ -114,32 +92,18 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type)
         return found->second;
     }
     return cached
-        .emplace(type, FunctionTypeToFunctionalInterfaceType(checker, type->ArrowSignature(),
+        .emplace(type, ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(),
                                                              type->ArrowSignature()->MinArgCount()))
         .first->second;
 }
 
-ObjectType *ArrowToFunctionalInterface(Checker *checker, FunctionType *type, size_t arity)
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity)
 {
     checker->Types().CheckType(type);
     if (LIKELY(arity == type->ArrowSignature()->MinArgCount())) {
         return ArrowToFunctionalInterface(checker, type);
     }
-    return FunctionTypeToFunctionalInterfaceType(checker, type->ArrowSignature(), arity);
-}
-
-FunctionType *MethodToArrow(Checker *checker, FunctionType *type)
-{
-    checker->Types().CheckType(type);
-    auto &cached = checker->Queries().invokeToArrowSignatures_;
-
-    auto found = cached.find(type);
-    if (LIKELY(found != cached.end())) {
-        return found->second;
-    }
-
-    ERROR_SANITY_CHECK(checker, !type->IsArrowType() && type->CallSignatures().size() == 1, return nullptr);
-    return cached.emplace(type, checker->CreateArrowType(type->CallSignatures()[0])).first->second;
+    return ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(), arity);
 }
 
 static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, Type *const t2)
@@ -354,7 +318,7 @@ Type *TupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe
     ArenaVector<Type *> copiedElements(checker->Allocator()->Adapter());
     copiedElements.reserve(GetTupleTypesList().size());
     for (auto t : GetTupleTypesList()) {
-        copiedElements.push_back(t->Instantiate(allocator, relation, globalTypes));
+        copiedElements.push_back(t);
     }
     auto *wrapper = PrepareTupleWrapper(checker, copiedElements);
     auto *const tupleType = allocator->New<TupleType>(checker->Types(), std::move(copiedElements), wrapper);
@@ -417,12 +381,10 @@ TypeAliasType *Checker::CreateTypeAliasType(util::StringView name, const ir::Ast
     return Allocator()->New<TypeAliasType>(Types(), Allocator(), name, declNode, isRecursive);
 }
 
-FunctionType *Checker::CreateArrowType(Signature *signature)
+ArrowType *Checker::CreateArrowType(Signature const *signature)
 {
     signature->CheckDomain(Types());
-    auto *arrowSignature = signature->ToArrowSignature();
-    auto type = Allocator()->New<FunctionType>(Types(), Allocator(), arrowSignature);
-    return type;
+    return Allocator()->New<ArrowType>(Types(), signature);
 }
 
 static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir::ScriptFunctionFlags inFunctionFlags)
@@ -455,37 +417,36 @@ static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir:
     return outFlags;
 }
 
-Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func)
+Signature const *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func,
+                                     SignatureFlags extraFlags, ObjectType *owner, varbinder::Variable *ownerVar)
 {
     if (info == nullptr) {  // #23134
         ES2PANDA_ASSERT(IsAnyError());
         return nullptr;
     }
     Types().CheckDomain(info->Domain());
-    auto signature = Allocator()->New<Signature>(info, returnType, func);
-    auto convertedFlag = ConvertToSignatureFlags(func->Modifiers(), func->Flags());
-    ES2PANDA_ASSERT(signature != nullptr);
-    func->HasReceiver() ? signature->AddSignatureFlag(SignatureFlags::EXTENSION_FUNCTION | convertedFlag)
-                        : signature->AddSignatureFlag(convertedFlag);
-    return signature;
+    auto flags = ConvertToSignatureFlags(func->Modifiers(), func->Flags());
+    flags |= extraFlags;
+    if (func->HasReceiver()) {
+        flags |= SignatureFlags::EXTENSION_FUNCTION;
+    }
+    return Allocator()->New<Signature>(info, returnType, func, flags, owner, ownerVar);
 }
 
-Signature *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff,
-                                    bool hasReceiver)
+Signature const *Checker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff,
+                                    bool hasReceiver, ObjectType *owner, util::StringView internalName)
 {
     if (info == nullptr) {  // #23134
         ES2PANDA_ASSERT(IsAnyError());
         return nullptr;
     }
     Types().CheckDomain(info->Domain());
-    auto signature = Allocator()->New<Signature>(info, returnType, nullptr);
-    ES2PANDA_ASSERT(signature != nullptr);
-    signature->AddSignatureFlag(ConvertToSignatureFlags(ir::ModifierFlags::NONE, sff));
-    // synthetic arrow type signature flags
-    auto extraFlags = SignatureFlags::ABSTRACT | SignatureFlags::CALL | SignatureFlags::PUBLIC;
-    hasReceiver ? signature->AddSignatureFlag(SignatureFlags::EXTENSION_FUNCTION | extraFlags)
-                : signature->AddSignatureFlag(extraFlags);
-    return signature;
+    auto flags = ConvertToSignatureFlags(ir::ModifierFlags::NONE, sff);
+    flags |= SignatureFlags::ABSTRACT | SignatureFlags::PUBLIC;
+    if (hasReceiver) {
+        flags |= SignatureFlags::EXTENSION_FUNCTION;
+    }
+    return Allocator()->New<Signature>(info, returnType, nullptr, flags, owner, nullptr, internalName);
 }
 
 SignatureInfo *Checker::CreateSignatureInfo()
@@ -498,8 +459,8 @@ TypeParameter *Checker::CreateTypeParameter()
     return Allocator()->New<TypeParameter>(Types());
 }
 
-ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(FunctionType *classMethodType,
-                                                                FunctionType *extensionFunctionType)
+ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(MethodType *classMethodType,
+                                                                MethodType *extensionFunctionType)
 {
     return Allocator()->New<ExtensionFuncHelperType>(Types(), classMethodType, extensionFunctionType);
 }
@@ -729,7 +690,7 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags)
     return objectType;
 }
 
-Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions)
+Signature const *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions)
 {
     auto const &constructor = RuntimeTypeQuery(Types()).GetArrayConstructor(arrayType, allocatedDimensions);
     auto &cache = Queries().globalArraySignatures_;
@@ -741,10 +702,10 @@ Signature *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, uint
         auto name = util::UString(std::to_string(i), Allocator()).View();
         auto *param = varbinder::Scope::CreateVar(Allocator(), name, varbinder::VariableFlags::NONE, nullptr);
         param->SetTsType(GlobalIntType());
-        info->params.push_back(param);
+        info->params.push_back(Allocator()->New<SignatureParameter>(param));
     }
-    auto *signature = CreateSignature(info, GlobalUndefinedType(), ir::ScriptFunctionFlags::NONE, false);
-    signature->SetInternalName(constructor.name);
+    auto *signature = CreateSignature(info, GlobalUndefinedType(), ir::ScriptFunctionFlags::NONE, false,
+                                      nullptr, constructor.name);
     cache.emplace(&constructor, signature);
     return signature;
 }

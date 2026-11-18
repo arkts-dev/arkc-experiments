@@ -33,11 +33,12 @@ def main():
     args = parser.parse_args()
     rename = json.loads((args.source / "public/compat_names.json").read_text())
     golden = json.loads((args.source / "public/abi_type_tags.json").read_text())
+    enum_members = json.loads((args.source / "public/compat_enum_members.json").read_text())
     code = ["#include <cstddef>", "#include <cstdint>"]
     for name, file in [("GlobalTypeId", "globalTypesHolder.h"), ("TypeFlag", "typeFlag.h")]:
         code.append(enum_definition((args.source / "checker/types" / file).read_text(), "enum class " + name))
         for published_member, number in golden[name]:
-            member = rename.get(published_member, published_member)
+            member = enum_members.get(name, {}).get(published_member, rename.get(published_member, published_member))
             code.append(f'static_assert(static_cast<uint64_t>({name}::{member}) == {number}ULL, "{name}::{member} changed");')
     code.append(enum_definition(args.generated_enums.read_text(), "enum Es2pandaGlobalTypeId"))
     for member, number in golden["GlobalTypeId"]:

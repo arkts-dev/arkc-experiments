@@ -1355,6 +1355,10 @@ semantic:
   id: 312
   message: "Type {} recursively references itself as a base type."
 
+- name: RECURSIVE_RETURN_TYPE
+  id: 292623
+  message: "An explicit return type is required for recursive function '{}'."
+
 - name: REDEFINITION
   id: 349
   message: "{} '{}' is already defined."

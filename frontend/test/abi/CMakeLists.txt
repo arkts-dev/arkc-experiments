@@ -27,6 +27,7 @@ add_custom_target(es2panda-api-abi-test
         gen_api ${CMAKE_CURRENT_SOURCE_DIR}/ast_tags.py ${ES2PANDA_ROOT}/public/abi_ast_node_tags.json
         ${CMAKE_CURRENT_SOURCE_DIR}/type_tags.py ${ES2PANDA_ROOT}/public/abi_type_tags.json
         ${ES2PANDA_ROOT}/public/abi_legacy_enums.json
+        ${ES2PANDA_ROOT}/public/compat_enum_members.json
     VERBATIM
 )
 add_dependencies(es2panda_tests es2panda-api-abi-test)

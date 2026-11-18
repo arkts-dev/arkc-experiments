@@ -79,7 +79,7 @@ static void TryHandleExtensionAccessor(checker::Checker *checker, ir::MemberExpr
         if (IsMemberExprExtensionAccessor(rightExpr)) {
             SwitchType(rightExpr->AsMemberExpression());
             checker::Type *tsType = rightExpr->AsMemberExpression()->TsType();
-            checker::FunctionType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
+            checker::MethodType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
             auto *copyedRight = rightExpr->Clone(checker->Allocator(), nullptr);
             copyedRight->AsMemberExpression()->SetTsType(tsType);
             copyedRight->AsMemberExpression()->SetExtensionAccessorType(eAccType);

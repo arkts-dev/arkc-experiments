@@ -64,14 +64,9 @@ public:
         return AsMutable<ScriptFunction>()->id_;
     }
 
-    [[nodiscard]] const checker::Signature *Signature() const noexcept
+    [[nodiscard]] checker::Signature const *Signature() const noexcept
     {
-        return AsMutable<ScriptFunction>()->signature_;
-    }
-
-    [[nodiscard]] checker::Signature *Signature() noexcept
-    {
-        return AsMutable<ScriptFunction>()->signature_;
+        return signature_;
     }
 
     [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
@@ -292,7 +287,7 @@ public:
 
     void SetIdent(Identifier *id) noexcept;
 
-    void SetSignature(checker::Signature *signature);
+    void SetSignature(checker::Signature const *signature);
 
     void AddFlag(ir::ScriptFunctionFlags flags) noexcept
     {
@@ -398,7 +393,7 @@ private:
     EPtr<AstNode> body_;
     EPtr<varbinder::FunctionScope> scope_ {nullptr};
     ir::ScriptFunctionFlags funcFlags_;
-    EPtr<checker::Signature> signature_ {};
+    EPtr<const checker::Signature> signature_ {};
     EPtr<checker::Type> preferredReturnType_ {};
     EPtr<ScriptFunction> asyncPairFunction_;
 

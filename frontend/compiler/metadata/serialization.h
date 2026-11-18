@@ -20,6 +20,10 @@
 #include "schemaMetadataGenerated.h"
 #include "ir/statements/annotationDeclaration.h"
 
+namespace ark::es2panda::checker {
+class SignatureParameter;
+}
+
 namespace ark::es2panda::compiler {
 
 using flatbuffers::Offset, flatbuffers::Vector, flatbuffers::FlatBufferBuilder;
@@ -51,7 +55,7 @@ private:
     static Offset<Metadata::TypeParamDecl> BuildTypeParamDecl(FlatBufferBuilder &builder,
                                                               const checker::Type *typeParam);
     static Offset<Vector<Offset<Metadata::ValueParamDecl>>> BuildValueParams(
-        FlatBufferBuilder &builder, const ArenaVector<varbinder::LocalVariable *> &astValueParams);
+        FlatBufferBuilder &builder, const ArenaVector<checker::SignatureParameter const *> &parameters);
     static Metadata::BuiltinTypeKind GetBuiltinTypeKind(const checker::Type *etsType);
     static Offset<Metadata::AnnotationDecl> BuildAnnotationDecl(FlatBufferBuilder &builder,
                                                                 const ir::AnnotationDeclaration *astDecl);
