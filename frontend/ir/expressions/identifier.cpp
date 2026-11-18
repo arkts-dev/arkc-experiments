@@ -38,6 +38,7 @@ Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, 
 {
     name_ = other.name_;
     flags_ = other.flags_;
+    accessors_ = other.accessors_;
 }
 
 Identifier::Identifier(ArenaAllocator *const allocator) : Identifier(ERROR_LITERAL, allocator)

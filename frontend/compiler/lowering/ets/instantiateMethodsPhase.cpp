@@ -47,7 +47,7 @@ static void InstantiateTypeHierarchyMembers(checker::Checker *checker, std::unor
     (void)objTp->InstanceMethods(checker);
 }
 
-void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<const checker::ObjectType *> *alreadySeen,
+static void InstantiatePropertiesReferredFromChild(checker::Checker *checker, std::unordered_set<const checker::ObjectType *> *alreadySeen,
                                             ir::AstNode *child)
 {
     if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {

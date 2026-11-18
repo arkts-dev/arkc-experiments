@@ -1797,58 +1797,6 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     return constructorCall;
 }
 
-static bool IsVariableOriginalAccessor(const varbinder::Variable *var)
-{
-    return checker::Checker::IsVariableGetterSetter(var) && !(checker::Checker::IsVariableExtensionAccessor(var));
-}
-
-static varbinder::Variable *GetNodeOrPropertyVariable(ir::AstNode const *node)
-{
-    if (auto *const variable = node->Variable(); variable != nullptr) {
-        return variable;
-    }
-
-    if (!node->IsMemberExpression()) {
-        return nullptr;
-    }
-
-    auto *const memberExpr = node->AsMemberExpression();
-    if (!memberExpr->HasMemberKind(ir::MemberExpressionKind::PROPERTY_ACCESS)) {
-        return nullptr;
-    }
-
-    return memberExpr->Property()->Variable();
-}
-
-static bool IsFunctionOrMethodCall(checker::Checker *checker, ir::CallExpression const *node)
-{
-    auto const *callee = node->Callee();
-    if (callee->TsType() != nullptr && callee->TsType()->IsExtensionFuncHelperType()) {
-        return true;
-    }
-
-    // NOTE: Skip if invoke pattern Union.<method>()
-    // Not skip if invoke pattern Union.<field>() where field is of ArrowType
-    if (callee->IsMemberExpression()) {
-        auto me = callee->AsMemberExpression();
-        ES2PANDA_ASSERT(me->TsType() != nullptr);
-        if (me->Object()->TsType() != nullptr && checker->GetApparentType(me->Object()->TsType())->IsUnionType() &&
-            me->TsType()->IsMethodType()) {
-            return true;
-        }
-    }
-
-    auto *const var = GetNodeOrPropertyVariable(callee);
-    return var != nullptr && !IsVariableOriginalAccessor(var) && (var->Flags() & varbinder::VariableFlags::METHOD) != 0;
-}
-
-static bool IsTypeErrorCall(ir::CallExpression const *node)
-{
-    auto const *callee = node->Callee();
-    ES2PANDA_ASSERT(callee->TsType() != nullptr);
-    return callee->TsType()->IsTypeError();
-}
-
 static ir::AstNode *TransformTupleSpread(public_lib::Context *ctx, ir::CallExpression *call)
 {
     auto *allocator = ctx->allocator;
@@ -1936,11 +1884,6 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     call->SetSignature(callSig);
 
     return TransformTupleSpread(ctx, call);
-}
-
-static bool IsRedirectingConstructorCall(ir::CallExpression *expr)
-{
-    return expr->Callee()->IsThisExpression() || expr->Callee()->IsSuperExpression();
 }
 
 static bool IsInCalleePosition(const ir::Expression *expr)
@@ -2031,79 +1974,6 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
     return node;
 }
 
-static void SetLoweredType(ir::AstNode *node, checker::Type *loweredType)
-{
-    if (node == nullptr) {
-        return;
-    }
-
-    if (node->IsTyped()) {
-        node->AsTyped()->SetTsType(loweredType);
-    }
-
-    if (node->Variable() != nullptr) {
-        node->Variable()->SetTsType(loweredType);
-    }
-
-    if (node->IsMemberExpression()) {
-        auto *const memberExpr = node->AsMemberExpression();
-        if (memberExpr->HasMemberKind(ir::MemberExpressionKind::PROPERTY_ACCESS)) {
-            SetLoweredType(memberExpr->Property(), loweredType);
-        }
-        return;
-    }
-
-    if (node->IsSpreadElement()) {
-        SetLoweredType(node->AsSpreadElement()->Argument(), loweredType);
-        return;
-    }
-
-    if (node->IsClassProperty()) {
-        SetLoweredType(node->AsClassProperty()->Key(), loweredType);
-    }
-}
-
-static bool IsLowerableBindingOwner(ir::AstNode *node)
-{
-    return GetNodeOrPropertyVariable(node) != nullptr;
-}
-
-static bool CanSetLoweredTypeOnAnnotationParent(ir::AstNode *node)
-{
-    return IsLowerableBindingOwner(node) || node->IsSpreadElement() || node->IsClassProperty();
-}
-
-static void SetLoweredTypeAnnotationOwnerType(ir::AstNode *typeAnnotation, checker::Type *loweredType)
-{
-    auto *const parent = typeAnnotation->Parent();
-    if (parent == nullptr || !CanSetLoweredTypeOnAnnotationParent(parent)) {
-        return;
-    }
-
-    SetLoweredType(parent, loweredType);
-}
-
-static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode *node)
-{
-    if (!node->IsExpression() || !node->AsExpression()->IsTypeNode()) {
-        return node;
-    }
-
-    auto type = node->AsExpression()->AsTypeNode()->TsType();
-    if (type == nullptr || !type->IsArrowType()) {
-        return node;
-    }
-
-    auto allocator = ctx->allocator;
-    auto checker = ctx->GetChecker();
-    auto *functionalInterface = checker::ArrowToFunctionalInterface(checker, type->AsArrowType());
-
-    SetLoweredTypeAnnotationOwnerType(node, functionalInterface);
-    auto newTypeNode = allocator->New<ir::OpaqueTypeNode>(functionalInterface, allocator);
-    newTypeNode->SetParent(node->Parent());
-    return newTypeNode;
-}
-
 bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 {
     auto *varBinder = Context()->GetChecker()->Binder();
@@ -2120,13 +1990,20 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
     program->Ast()->TransformChildrenRecursivelyPostorder(
         [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); });
 
-    program->Ast()->TransformChildrenRecursivelyPreorder(
-        [ctx = Context()](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); });
+    // Arrow annotations and their checked bindings keep their semantic shape.
+    // RuntimeTypeQuery supplies the functional-interface representation; changing
+    // only annotations here would leave immutable declaration signatures stale.
 
     auto insertInvokeIfNeeded = [ctx = Context()](ir::AstNode *node) {
-        if (node->IsCallExpression() && !IsFunctionOrMethodCall(ctx->GetChecker(), node->AsCallExpression()) &&
-            !IsRedirectingConstructorCall(node->AsCallExpression()) && !IsTypeErrorCall(node->AsCallExpression())) {
-            return InsertInvokeCall(ctx, node->AsCallExpression());
+        if (node->IsCallExpression()) {
+            auto *callee = node->AsCallExpression()->Callee();
+            auto *type = callee->TsType();
+            // Only arrow values need functional-interface invocation. A checked
+            // declaration reference, including a lowered accessor call, retains
+            // MethodType regardless of the original declaration's accessor kind.
+            if (type != nullptr && ctx->GetChecker()->GetApparentType(type)->IsArrowType()) {
+                return InsertInvokeCall(ctx, node->AsCallExpression());
+            }
         }
         return node;
     };

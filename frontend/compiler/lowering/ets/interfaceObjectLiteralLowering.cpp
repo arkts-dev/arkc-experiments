@@ -312,7 +312,6 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
         if (!ifaceMethod->Function()->IsGetterOrSetter()) {
             continue;
         }
-        bool isSetter = ifaceMethod->Function()->IsSetter();
 
         auto iter = std::find_if(classBody.begin(), classBody.end(), [ifaceMethod](ir::AstNode *ast) -> bool {
             if (ast->IsClassProperty()) {
@@ -333,10 +332,15 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &
             auto prop = currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ctx->GetChecker(), ifaceMethod->Id()->Name());
             auto funcType = (prop != nullptr) ? prop->TsType() : nullptr;
             if (funcType != nullptr) {
-                ES2PANDA_ASSERT(funcType->IsMethodType() && (funcType->AsMethodType()->FindGetter() != nullptr ||
-                                                               funcType->AsMethodType()->FindSetter() != nullptr));
-                auto *sig =
-                    isSetter ? funcType->AsMethodType()->FindSetter() : funcType->AsMethodType()->FindGetter();
+                ES2PANDA_ASSERT(funcType->IsMethodType());
+                checker::Signature const *sig = nullptr;
+                for (auto *candidate : funcType->AsMethodType()->CallSignatures()) {
+                    if (candidate->Function() == ifaceMethod->Function()) {
+                        ES2PANDA_ASSERT(sig == nullptr);
+                        sig = candidate;
+                    }
+                }
+                ES2PANDA_ASSERT(sig != nullptr);
                 copyIfaceMethod->Function()->SetSignature(sig);
             }
         }

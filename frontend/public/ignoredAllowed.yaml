@@ -48,6 +48,8 @@ ignored_list:
     # Legacy copy adaptation is implemented at the plugin boundary.
     members:
       Type: [Clone]
+      Identifier: [Accessors, SetAccessors]
+      MemberExpression: [Accessors, SetAccessors]
 
     # For classes listed below methods will not be generated
     call_class:

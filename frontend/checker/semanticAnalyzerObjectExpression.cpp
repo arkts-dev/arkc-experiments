@@ -18,6 +18,7 @@
 #include "semanticAnalyzer.h"
 #include "semanticAnalyzerHelpers.h"
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/typeRelation.h"
 #include "checker/types/ets/objectTypeConstants.h"
@@ -737,8 +738,12 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
 
     auto *propType = checker->GetTypeOfVariable(lv);
 
-    if (auto *setterType = GetSetterType(lv, checker); setterType != nullptr) {
-        propType = setterType;
+    if (Checker::IsVariableGetterSetter(lv)) {
+        auto *value = propExpr->AsProperty()->Value();
+        auto *setter = ResolveOrdinarySetter(checker, lv->TsType()->AsMethodType(), value, propExpr);
+        if (setter != nullptr && setter->Params().size() == 1U) {
+            propType = setter->Params()[0]->TsType();
+        }
     }
 
     propExpr->SetTsType(propType);

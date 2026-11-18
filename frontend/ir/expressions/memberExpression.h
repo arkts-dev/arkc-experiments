@@ -34,6 +34,10 @@ class MethodType;
 class NodeChecker;
 }  // namespace ark::es2panda::checker
 
+namespace ark::es2panda::checker {
+class AccessorResolution;
+}
+
 namespace ark::es2panda::ir {
 
 using ENUMBITOPS_OPERATORS;
@@ -44,7 +48,6 @@ enum class MemberExpressionKind : uint8_t {
     PROPERTY_ACCESS = 1U << 1U,
     GETTER = 1U << 2U,
     SETTER = 1U << 3U,
-    EXTENSION_ACCESSOR = 1U << 4U,
 };
 
 }  // namespace ark::es2panda::ir
@@ -158,20 +161,19 @@ public:
         kind_ &= ~kind;
     }
 
+    checker::AccessorResolution const *Accessors() const noexcept
+    {
+        return accessors_;
+    }
+
+    void SetAccessors(checker::AccessorResolution const *accessors) noexcept
+    {
+        accessors_ = accessors;
+    }
+
     [[nodiscard]] checker::ObjectType *ObjType() const noexcept
     {
         return objType_;
-    }
-
-    [[nodiscard]] checker::MethodType *ExtensionAccessorType() const
-    {
-        return extensionAccessorType_;
-    }
-
-    void SetExtensionAccessorType(checker::MethodType *eAccessorType)
-    {
-        ES2PANDA_ASSERT(HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR));
-        extensionAccessorType_ = eAccessorType;
     }
 
     void SetPropVar(varbinder::LocalVariable *propVar) noexcept
@@ -224,7 +226,7 @@ public:
         AstNode::CleanUp();
         uncheckedType_ = nullptr;
         objType_ = nullptr;
-        extensionAccessorType_ = nullptr;
+        accessors_ = nullptr;
     }
 
 protected:
@@ -233,20 +235,20 @@ protected:
         kind_ = other.kind_;
         computed_ = other.computed_;
         ignoreBox_ = other.ignoreBox_;
-        // Note! Probably, we need to do 'Instantiate(...)' but we haven't access to 'Relation()' here...
         uncheckedType_ = other.uncheckedType_;
         objType_ = other.objType_;
+        accessors_ = other.accessors_;
     }
 
 private:
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
     MemberExpressionKind kind_;
+    EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     bool computed_;
     bool ignoreBox_ {false};
     EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::ObjectType> objType_ {};
-    EPtr<checker::MethodType> extensionAccessorType_ {};
     std::optional<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
 };
 }  // namespace ark::es2panda::ir

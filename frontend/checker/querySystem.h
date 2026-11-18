@@ -70,7 +70,6 @@ private:
     ArrowInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;
-    std::unordered_map<Type *, Type *> constantBuiltinTypesCache_;
     TypeMapping apparentTypes_;
     std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>> overrides_;
 };

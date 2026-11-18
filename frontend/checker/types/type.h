@@ -38,7 +38,6 @@ class EnumType;
 TYPE_MAPPING(DECLARE_TYPENAMES)
 #undef DECLARE_TYPENAMES
 class StringType;
-class BigIntType;
 class ResizableArrayType;
 
 using Substitution = std::map<TypeParameter *, Type *>;
@@ -118,20 +117,14 @@ public:
 
     StringType *AsStringType()
     {
-        ES2PANDA_ASSERT(IsObjectType());
+        ES2PANDA_ASSERT(IsStringType() && IsConstantType());
         return reinterpret_cast<StringType *>(this);
     }
 
     const StringType *AsStringType() const
     {
-        ES2PANDA_ASSERT(IsObjectType());
+        ES2PANDA_ASSERT(IsStringType() && IsConstantType());
         return reinterpret_cast<const StringType *>(this);
-    }
-
-    const BigIntType *AsBigIntType() const
-    {
-        ES2PANDA_ASSERT(IsObjectType());
-        return reinterpret_cast<const BigIntType *>(this);
     }
 
     ResizableArrayType *AsResizableArrayType()

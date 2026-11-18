@@ -44,7 +44,7 @@ ir::Identifier *CreateSpreadTempResizableArray(public_lib::Context *ctx, checker
     auto *const checker = ctx->GetChecker();
     auto *const parser = ctx->parser;
     auto *const tempArrayIdent = Gensym(ctx);
-    auto *const tempArrayType = checker->CreateResizableArrayType(checker->GetNonConstantType(elementType));
+    auto *const tempArrayType = checker->CreateResizableArrayType(checker->WidenStringLiterals(elementType));
     tempArrayIdent->SetTsType(tempArrayType);
     statements.emplace_back(parser->CreateFormattedStatement(
         "let @@I1: Array<@@T2> = @@E3;", tempArrayIdent, CreateOpaqueTypeNode(ctx, elementType),
@@ -251,7 +251,7 @@ private:
         std::vector<checker::Type *> elementTypes;
         elementTypes.reserve(arrayTypes.size());
         for (auto *const arrayType : arrayTypes) {
-            elementTypes.emplace_back(checker_->GetNonConstantType(checker_->GetElementTypeOfArray(arrayType)));
+            elementTypes.emplace_back(checker_->WidenStringLiterals(checker_->GetElementTypeOfArray(arrayType)));
         }
 
         checker::Type *elementType = elementTypes.front();
@@ -260,7 +260,7 @@ private:
             elementType = unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType;
         }
 
-        return checker_->CreateArrayType(checker_->GetNonConstantType(elementType), false);
+        return checker_->CreateArrayType(checker_->WidenStringLiterals(elementType), false);
     }
 
     void AddUnionConstituentToBuckets(std::vector<checker::Type *> &fixedArrayTypes,

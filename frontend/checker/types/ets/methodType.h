@@ -41,35 +41,6 @@ public:
     MethodType *WithAddedSignature(Signature const *signature);
     MethodType *WithSignatures(ArenaVector<Signature const *> &&signatures);
 
-    template <class UnaryPredicate>
-    Signature const *FindSpecificSignature(UnaryPredicate predicate) const noexcept
-    {
-        auto const it = std::find_if(CallSignatures().cbegin(), CallSignatures().cend(), predicate);
-        return it != CallSignatures().cend() ? *it : nullptr;
-    }
-
-    [[nodiscard]] Signature const *FindGetter() const noexcept
-    {
-        return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsGetter(); });
-    }
-
-    [[nodiscard]] Signature const *FindSetter() const noexcept
-    {
-        return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsSetter(); });
-    }
-
-    [[nodiscard]] ArenaVector<Signature const *> CollectExtensionAccessorSigs(ArenaAllocator *allocator)
-    {
-        ES2PANDA_ASSERT(IsExtensionAccessorType());
-        ArenaVector<Signature const *> accessorSigs {allocator->Adapter()};
-        for (auto s : CallSignatures()) {
-            if (s->IsExtensionAccessor()) {
-                accessorSigs.push_back(s);
-            }
-        }
-        return accessorSigs;
-    }
-
     bool IsExtensionFunctionType() const;
     bool IsExtensionAccessorType() const;
 

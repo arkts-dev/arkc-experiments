@@ -17,13 +17,13 @@
 #include "checker/typePrinter.h"
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
-#include "ir/opaqueTypeNode.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/statement.h"
 #include "recordLowering.h"
+#include "ir/opaqueTypeNode.h"  // IWYU pragma: keep; required by CreateOpaqueTypeNode instantiation.
 
 #include <cmath>
 #include <limits>
@@ -121,33 +121,6 @@ static void AddKeyOrReportCollision(KeySetType &keySet, KeyType const &key, ir::
     keySet.insert(key);
 }
 
-static KeyType TypeToKey(checker::Type *type)
-{
-    if (type->IsByteType()) {
-        return static_cast<double>(type->AsByteType()->GetValue());
-    }
-    if (type->IsShortType()) {
-        return static_cast<double>(type->AsShortType()->GetValue());
-    }
-    if (type->IsIntType()) {
-        return static_cast<double>(type->AsIntType()->GetValue());
-    }
-    if (type->IsLongType()) {
-        return static_cast<double>(type->AsLongType()->GetValue());
-    }
-    if (type->IsFloatType()) {
-        return static_cast<double>(type->AsFloatType()->GetValue());
-    }
-    if (type->IsDoubleType()) {
-        return type->AsDoubleType()->GetValue();
-    }
-    if (type->IsStringType()) {
-        return type->AsStringType()->GetValue();
-    }
-    ES2PANDA_UNREACHABLE();
-    return {};
-}
-
 static std::optional<util::StringView> ComputeMemberExpressionKey(ir::Expression *key, public_lib::Context *ctx)
 {
     auto *memberExpr = key->AsMemberExpression();
@@ -225,7 +198,7 @@ static void CheckLiteralsCompleteness(KeySetType &keySet, ir::ObjectExpression *
         return;
     }
     for (auto &ct : keyType->AsUnionType()->ConstituentTypes()) {
-        if (ct->IsConstantType() && !ContainsEquivalentKey(keySet, TypeToKey(ct))) {
+        if (ct->IsStringType() && ct->IsConstantType() && !ContainsEquivalentKey(keySet, ct->AsStringType()->GetValue())) {
             ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_NOT_COVERING_UNION, {}, expr->Start());
         }
     }

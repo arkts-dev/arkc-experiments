@@ -60,6 +60,7 @@
 #include "generated/tokenType.h"
 #include "ir/visitor/IterateAstVisitor.h"
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/typeFlag.h"
 #include "checker/types/globalTypesHolder.h"
@@ -1193,45 +1194,24 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     checker::Type *GetHandledGetterSetterType(ir::Expression *expr, checker::Type *propType)
     {
-        if (propType->IsMethodType()) {
-            bool needSetter =
-                expr->Parent()->IsAssignmentExpression() && expr == expr->Parent()->AsAssignmentExpression()->Left();
-            if (!needSetter) {
-                if (auto *getterSig = propType->AsMethodType()->FindGetter(); getterSig != nullptr) {
-                    HandleDeclarationNode(uctx_, getterSig->Function());
-                    auto *slot = getterSig->Function()->Signature()->ReturnType();
-                    propType = slot->IsPrimitiveType() ? slot : getterSig->ReturnType();
-                }
-                return propType;
+        if (!propType->IsMethodType()) {
+            if (expr->IsMemberExpression() && expr->AsMemberExpression()->Property()->Variable() != nullptr) {
+                expr->AsMemberExpression()->Property()->Variable()->SetTsType(propType);
             }
-            checker::Signature const *setterSig = propType->AsMethodType()->FindSetter();
-            if (setterSig != nullptr) {
-                HandleDeclarationNode(uctx_, setterSig->Function());
-                auto *slot = setterSig->Function()->Signature()->Params()[0]->TsType();
-                propType = slot->IsPrimitiveType() ? slot : setterSig->Params()[0]->TsType();
-                return propType;
-            }
-
-            util::StringView methodName = propType->Variable()->Declaration()->Name();
-            auto *objType = expr->AsMemberExpression()->Object()->TsType()->AsObjectType();
-            auto *var = objType->GetProperty(uctx_->checker, methodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                                             checker::PropertySearchFlags::SEARCH_IN_BASE |
-                                                             checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-            if (var == nullptr) {
-                return propType;
-            }
-            setterSig = var->TsType()->AsMethodType()->FindSetter();
-            if (setterSig != nullptr) {
-                HandleDeclarationNode(uctx_, setterSig->Function());
-                auto *slot = setterSig->Function()->Signature()->Params()[0]->TsType();
-                propType = slot->IsPrimitiveType() ? slot : setterSig->Params()[0]->TsType();
-                return propType;
-            }
-        } else if (expr->IsMemberExpression() && expr->AsMemberExpression()->Property()->Variable() != nullptr) {
-            /* Adjustment needed for Readonly<T> types and possibly some other cases */
-            expr->AsMemberExpression()->Property()->Variable()->SetTsType(propType);
+            return propType;
         }
-        return propType;
+        auto *accessors = expr->IsMemberExpression() ? expr->AsMemberExpression()->Accessors()
+                                                   : expr->AsIdentifier()->Accessors();
+        ES2PANDA_ASSERT(accessors != nullptr);
+        bool writes = expr->Parent()->IsAssignmentExpression() &&
+                      expr->Parent()->AsAssignmentExpression()->Left() == expr;
+        auto *signature = writes ? accessors->Setter() : accessors->Getter();
+        ES2PANDA_ASSERT(signature != nullptr && !signature->IsExtensionAccessor());
+        HandleDeclarationNode(uctx_, signature->Function());
+        auto *current = signature->Function()->Signature();
+        auto *slot = writes ? current->Params()[0]->TsType() : current->ReturnType();
+        auto *semantic = writes ? signature->Params()[0]->TsType() : signature->ReturnType();
+        return slot->IsPrimitiveType() ? slot : semantic;
     }
 
     bool HandleDeclarationIfNeeded(ir::MemberExpression *mexpr, varbinder::Variable *var)
@@ -1499,6 +1479,11 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
         auto *bindingType = var->TsType();
         if (bindingType->IsMethodType()) {
+            // Declaration references (including lowered accessor callees) do
+            // not evaluate the property. Only checked value uses have a slot.
+            if (expr->TsType()->IsMethodType() || expr->IsTSQualifiedName()) {
+                return;
+            }
             if (bindingType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
                 expr->SetTsType(GetHandledGetterSetterType(expr, bindingType));
             }

@@ -18,6 +18,7 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/expression.h"
+#include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/statement.h"
 #include "assignAnalyzer.h"
 
@@ -977,13 +978,11 @@ void AssignAnalyzer::AnalyzeCond(const ir::AstNode *node, const ir::AstNode *cur
     ES2PANDA_ASSERT(node->IsExpression());
     const ir::Expression *expr = node->AsExpression();
 
-    if (auto etype = expr->TsType();
-        etype != nullptr && etype->IsBooleanType() && etype->HasTypeFlag(TypeFlag::CONSTANT)) {
-        const BooleanType *condType = etype->AsBooleanType();
+    if (expr->IsBooleanLiteral()) {
         if (inits_.IsReset()) {
             Merge();
         }
-        if (condType->GetValue()) {
+        if (expr->AsBooleanLiteral()->Value()) {
             initsWhenFalse_ = inits_;
             initsWhenFalse_.InclRange(firstAdr_, nextAdr_);
             uninitsWhenFalse_ = uninits_;

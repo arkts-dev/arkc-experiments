@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/astNode.h"
@@ -204,7 +205,8 @@ void LReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
 void LReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) const
 {
     ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    auto const *source = memberExpr->PropVar()->TsType()->AsMethodType()->FindSetter();
+    ES2PANDA_ASSERT(memberExpr->Accessors() != nullptr);
+    auto const *source = memberExpr->Accessors()->Setter();
     ES2PANDA_ASSERT(source != nullptr);
     auto const *sig = source->Function()->Signature();
     ES2PANDA_ASSERT(sig != nullptr);
@@ -227,7 +229,8 @@ void LReference::SetValue() const
         auto ident = Node()->AsIdentifier();
         // Top-level accessor
         if (ident->Variable()->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            auto const *source = ident->Variable()->TsType()->AsMethodType()->FindSetter();
+            ES2PANDA_ASSERT(ident->Accessors() != nullptr);
+            auto const *source = ident->Accessors()->Setter();
             ES2PANDA_ASSERT(source != nullptr);
             auto const *sig = source->Function()->Signature();
             ES2PANDA_ASSERT(sig != nullptr);

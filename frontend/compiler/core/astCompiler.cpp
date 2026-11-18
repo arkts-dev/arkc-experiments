@@ -90,6 +90,7 @@
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "public/public.h"
@@ -754,7 +755,8 @@ bool AstCompiler::HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg
 {
     if (auto const *const variable = expr->Variable(); checker::Checker::IsVariableStatic(variable)) {
         if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            auto const *source = varType->AsMethodType()->FindGetter();
+            ES2PANDA_ASSERT(expr->Accessors() != nullptr);
+            auto const *source = expr->Accessors()->Getter();
             ES2PANDA_ASSERT(source != nullptr);
             auto const *sig = source->Function()->Signature();
             ES2PANDA_ASSERT(sig != nullptr);
@@ -874,7 +876,8 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     const checker::Type *const variableType = expr->PropVar()->TsType();
     ES2PANDA_ASSERT(variableType != nullptr);
     if (variableType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-        auto const *source = variableType->AsMethodType()->FindGetter();
+        ES2PANDA_ASSERT(expr->Accessors() != nullptr);
+        auto const *source = expr->Accessors()->Getter();
         ES2PANDA_ASSERT(source != nullptr);
         auto const *signature = source->Function()->Signature();
         ES2PANDA_ASSERT(signature != nullptr);
@@ -924,7 +927,8 @@ bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeG
         auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
 
         if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-            auto const *source = varType->AsMethodType()->FindGetter();
+            ES2PANDA_ASSERT(expr->Accessors() != nullptr);
+            auto const *source = expr->Accessors()->Getter();
             ES2PANDA_ASSERT(source != nullptr);
             auto const *sig = source->Function()->Signature();
             ES2PANDA_ASSERT(sig != nullptr);

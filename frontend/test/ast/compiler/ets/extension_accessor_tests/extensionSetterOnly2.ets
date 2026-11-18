@@ -39,5 +39,4 @@ new A().field = 1.23
 /* @@? 32:9 Error Semantic error ESE0211: Cannot read from this property because it is writeonly. */
 /* @@? 33:9 Error Semantic error ESE0211: Cannot read from this property because it is writeonly. */
 /* @@? 34:11 Error Semantic error ESE0211: Cannot read from this property because it is writeonly. */
-/* @@? 36:9 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
 /* @@? 36:17 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 2 */

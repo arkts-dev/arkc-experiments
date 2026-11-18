@@ -49,6 +49,7 @@
 #include "compiler/core/programElement.h"
 #include "compiler/lowering/phase.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
+#include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -64,7 +65,6 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
-#include "checker/types/ets/bigIntType.h"
 #include "test/utils/checker_test.h"
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
@@ -542,11 +542,100 @@ TEST_F(GlobalObjectTypeTest, NullishComparabilityDoesNotPermitUninhabitableCasts
     EXPECT_FALSE(checker->IsAnyError());
 }
 
+TEST_F(GlobalObjectTypeTest, LambdaConversionKeepsSourceArrowShapeConsistent)
+{
+    bool checked = false;
+    InitializeChecker("arrow_annotation_projection.ets", R"(
+        function keep(callback: (value: int) => int): (value: int) => int {
+            return callback;
+        }
+    )", [&](public_lib::Context *context) {
+        auto *node = context->parserProgram->Ast()->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsScriptFunction() && candidate->AsScriptFunction()->Id() != nullptr &&
+                   candidate->AsScriptFunction()->Id()->Name().Is("keep");
+        });
+        ASSERT_NE(node, nullptr);
+        auto *function = node->AsScriptFunction();
+        auto *signature = function->Signature();
+        ASSERT_TRUE(signature->Params()[0]->TsType()->IsArrowType());
+        ASSERT_TRUE(signature->ReturnType()->IsArrowType());
+        compiler::LambdaConversionPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(context->parserProgram->Ast());
+        EXPECT_EQ(function->Signature(), signature);
+        EXPECT_EQ(function->Params()[0]->AsParameterExpression()->Ident()->TypeAnnotation()->TsType(),
+                  signature->Params()[0]->TsType());
+        EXPECT_EQ(function->Params()[0]->AsParameterExpression()->Ident()->Variable()->TsType(),
+                  signature->Params()[0]->TsType());
+        EXPECT_EQ(function->ReturnTypeAnnotation()->TsType(), signature->ReturnType());
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
+TEST_F(GlobalObjectTypeTest, ScalarLiteralsShareCanonicalSemanticTypes)
+{
+    InitializeChecker("scalar_literal_types.ets", R"(
+        function main(): void {
+            let first: int = 1;
+            let second: int = 2;
+            let yes = true;
+            let no = false;
+            let a = c'a';
+            let b = c'b';
+            let bigFirst = 1n;
+            let bigSecond = 2n;
+        }
+    )", [&](public_lib::Context *context) {
+        auto *checker = context->GetChecker();
+        std::array<checker::Type *, 4U> canonical {
+            checker->GlobalIntBuiltinType(), checker->GlobalBooleanBuiltinType(),
+            checker->GlobalCharBuiltinType(), checker->GlobalBigIntType()};
+        std::array<size_t, 4U> counts {};
+        context->parserProgram->Ast()->IterateRecursivelyPreorder([&](ir::AstNode *node) {
+            size_t index;
+            switch (node->Type()) {
+                case ir::AstNodeType::NUMBER_LITERAL:
+                    index = 0U;
+                    break;
+                case ir::AstNodeType::BOOLEAN_LITERAL:
+                    index = 1U;
+                    break;
+                case ir::AstNodeType::CHAR_LITERAL:
+                    index = 2U;
+                    break;
+                case ir::AstNodeType::BIGINT_LITERAL:
+                    index = 3U;
+                    break;
+                default: return;
+            }
+            auto *type = node->AsExpression()->TsType();
+            ASSERT_NE(type, nullptr);
+            EXPECT_EQ(type, canonical[index]);
+            EXPECT_FALSE(type->IsConstantType());
+            ++counts[index];
+        });
+        for (auto count : counts) {
+            EXPECT_EQ(count, 2U);
+        }
+    });
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
 TEST_F(GlobalObjectTypeTest, BigIntLiteralsShareTheBuiltinValueType)
 {
-    InitializeChecker("bigint_identity.ets", "");
+    checker::Type *literal = nullptr;
+    InitializeChecker("bigint_identity.ets", "function main() { let value = 1n; }", [&](public_lib::Context *context) {
+        auto *node = context->parserProgram->Ast()->FindChild([](ir::AstNode *candidate) {
+            return candidate->IsBigIntLiteral();
+        });
+        ASSERT_NE(node, nullptr);
+        literal = node->AsExpression()->TsType();
+    });
     auto *checker = Checker();
-    auto *literal = checker->CreateBigIntLiteralType("1");
+    ASSERT_NE(literal, nullptr);
+    EXPECT_EQ(literal, checker->GlobalBigIntType());
     auto *builtin = checker->GlobalBuiltinBigIntType();
     auto *relation = checker->Relation();
     EXPECT_TRUE(relation->IsIdenticalTo(literal, builtin));
@@ -2738,7 +2827,7 @@ TEST_F(GlobalObjectTypeTest, BuiltinAndLiteralRuntimeViewsDoNotBecomeRecursionCu
     EXPECT_EQ(bigint.kind, checker::RuntimeType::Kind::NOMINAL);
     EXPECT_FALSE(string == bigint);
     EXPECT_EQ(&query.Get(checker->CreateStringLiteralType("literal")), &string);
-    EXPECT_EQ(&query.Get(checker->CreateBigIntLiteralType("1")), &bigint);
+    EXPECT_EQ(&query.Get(checker->GlobalBigIntType()), &bigint);
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeUnionOfUndefinedBoundsRetainsUndefinedRepresentation)
@@ -2807,8 +2896,8 @@ TEST_F(GlobalObjectTypeTest, TypePrinterDistinguishesLiteralRepresentationsFromN
     auto *bigint = checker->GlobalBuiltinBigIntType();
     EXPECT_EQ(checker::TypePrinter::ToString(string), string->Name().Utf8());
     EXPECT_EQ(checker::TypePrinter::ToString(bigint), bigint->Name().Utf8());
-    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalStringLiteralType()), "string");
-    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalBigIntLiteralType()), "bigint");
+    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalStringLiteralType()), "String");
+    EXPECT_EQ(checker::TypePrinter::ToString(checker->GetGlobalTypesHolder()->GlobalBigIntLiteralType()), "BigInt");
     EXPECT_EQ(checker::TypePrinter::ToString(checker->CreateStringLiteralType("literal")), "\"literal\"");
 }
 

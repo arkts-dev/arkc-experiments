@@ -121,5 +121,17 @@
       ["GETTER_OR_SETTER",24576],
       ["THROWING",98304]
     ]
+  },
+  "MemberExpressionKind": {
+    "kind": "flags",
+    "namespace": "ir",
+    "values": [
+      ["NONE",0],
+      ["ELEMENT_ACCESS",1],
+      ["PROPERTY_ACCESS",2],
+      ["GETTER",4],
+      ["SETTER",8],
+      ["EXTENSION_ACCESSOR",16]
+    ]
   }
 }

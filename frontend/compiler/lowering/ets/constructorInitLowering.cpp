@@ -66,10 +66,6 @@ static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction 
         ownerType->GetDeclNode()->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         newStatus = checker::CheckerStatus::IN_ABSTRACT;
     }
-    if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
-    }
-
     auto *scope = NearestScope(stmt);
     auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, ownerType->AsObjectType(), func->Signature());
     auto scopeCtx = checker::ScopeContext(checker, scope);

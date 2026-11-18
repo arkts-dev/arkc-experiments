@@ -71,6 +71,7 @@
 #include "ir/typeNode.h"
 #include <utility>
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 
 #include "checker/types/globalTypesHolder.h"
 #include "checker/checkerContext.h"
@@ -353,7 +354,7 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
     switch (expr->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION: {
             if (expr->Parent()->AsCallExpression()->Callee() == expr) {
-                return PropertySearchFlags::SEARCH_ALL;
+                return PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::IS_GETTER;
             }
             break;
         }
@@ -370,7 +371,9 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
         case ir::AstNodeType::MEMBER_EXPRESSION: {
             return PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL | GETTER_FLAGS;
         }
-        case ir::AstNodeType::UPDATE_EXPRESSION:
+        case ir::AstNodeType::UPDATE_EXPRESSION: {
+            return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS | SETTER_FLAGS;
+        }
         case ir::AstNodeType::UNARY_EXPRESSION:
         case ir::AstNodeType::BINARY_EXPRESSION: {
             return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS;
@@ -395,27 +398,55 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
     return PropertySearchFlags::SEARCH_FIELD | FUNCTIONAL_FLAGS | GETTER_FLAGS;
 }
 
-void Checker::ValidateAccessorIdentifier(ir::Identifier *ident)
+static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident)
 {
-    if (!IsVariableGetterSetter(ident->Variable())) {
-        return;
-    }
-
-    auto searchFlag = GetInitialSearchFlags(ident);
-    auto propType = ident->Variable()->TsType()->AsMethodType();
-    if ((searchFlag & PropertySearchFlags::IS_GETTER) != 0) {
-        if (propType->FindGetter() == nullptr) {
-            LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, ident->Start());
-            return;
+    auto *variable = ident->Variable();
+    if (variable->TsType() == nullptr) {
+        auto *type = checker->GetTypeOfVariable(variable);
+        if (variable->TsType() == nullptr) {
+            return type;
         }
     }
-
-    if ((searchFlag & PropertySearchFlags::IS_SETTER) != 0) {
-        if (propType->FindSetter() == nullptr) {
-            LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
-            return;
+    auto *bindingType = variable->TsType();
+    if (!bindingType->IsMethodType() ||
+        (!HasOrdinaryAccessor(bindingType->AsMethodType(), AccessorKind::GETTER) &&
+         !HasOrdinaryAccessor(bindingType->AsMethodType(), AccessorKind::SETTER))) {
+        return checker->GetTypeOfVariable(variable);
+    }
+    auto flags = GetInitialSearchFlags(ident);
+    auto *method = ident->Variable()->TsType()->AsMethodType();
+    Signature const *getter = nullptr;
+    Signature const *setter = nullptr;
+    if ((flags & PropertySearchFlags::IS_GETTER) != 0) {
+        getter = ResolveOrdinaryGetter(checker, method, ident->Start());
+        if (getter == nullptr && !HasOrdinaryAccessor(method, AccessorKind::GETTER)) {
+            checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, ident->Start());
         }
     }
+    if (getter != nullptr) {
+        ident->SetTsType(getter->ReturnType());
+    }
+    if ((flags & PropertySearchFlags::IS_SETTER) != 0) {
+        auto *parent = ident->Parent();
+        auto *value = parent->IsAssignmentExpression() &&
+                              parent->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION
+                          ? parent->AsAssignmentExpression()->Right()
+                          : ident;
+        setter = ResolveOrdinarySetter(checker, method, value, parent->AsExpression());
+        if (setter == nullptr && !HasOrdinaryAccessor(method, AccessorKind::SETTER)) {
+            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
+        }
+    }
+    if (getter != nullptr && setter != nullptr && setter->Params().size() == 1U &&
+        !checker->Relation()->IsAssignableTo(getter->ReturnType(), setter->Params()[0]->TsType())) {
+        checker->LogError(diagnostic::INVALID_ASSIGNMNENT_2,
+                          {getter->ReturnType(), setter->Params()[0]->TsType()}, ident->Start());
+    }
+    ident->SetAccessors(checker->Allocator()->New<AccessorResolution>(getter, setter));
+    if (getter != nullptr) {
+        return getter->ReturnType();
+    }
+    return setter != nullptr && setter->Params().size() == 1U ? setter->Params()[0]->TsType() : checker->GlobalTypeError();
 }
 
 Type *Checker::ResolveIdentifier(ir::Identifier *ident)
@@ -423,7 +454,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     auto *resolved = ident->Variable();
     if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
         SaveCapturedVariable(resolved, ident);
-        return GetTypeOfVariable(resolved);
+        return GetIdentifierReferenceType(this, ident);
     }
 
     const auto options = varbinder::ResolveBindingOptions::ALL_VARIABLES |
@@ -451,11 +482,10 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
 
     ValidateResolvedIdentifier(ident);
 
-    ValidateAccessorIdentifier(ident);
     ValidatePropertyAccess(resolved, Analyzer().State().ContainingClass(), ident);
     SaveCapturedVariable(resolved, ident);
 
-    return GetTypeOfVariable(resolved);
+    return GetIdentifierReferenceType(this, ident);
 }
 
 Type *Checker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotion)
@@ -590,7 +620,7 @@ checker::Type *Checker::CheckArrayElements(ir::ArrayExpression *init)
         return GetGlobalTypesHolder()->GlobalTypeError();
     }
     for (auto *&elementType : elementTypes) {
-        elementType = GetNonConstantType(elementType);
+        elementType = WidenStringLiterals(elementType);
     }
 
     auto const allNumericLiterals =
@@ -991,134 +1021,10 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
 
         // NOTE: need to be done by smart casts
         auto needWidening = !IsOmitConstInit(flags) && typeAnnotation == nullptr && NeedWidening(init);
-        bindingVar->SetTsType(needWidening ? GetNonConstantType(initType) : initType);
+        bindingVar->SetTsType(needWidening ? WidenStringLiterals(initType) : initType);
     }
 
     return FixOptionalVariableType(bindingVar, flags);
-}
-
-static checker::Type *ResolveGetter(checker::Checker *checker, ir::MemberExpression *const expr, MethodType *funcType)
-{
-    auto signature = checker->FindRelativeExtensionGetter(expr, funcType);
-    if (signature != nullptr) {
-        return signature->ReturnType();
-    }
-
-    PropertySearchFlags flags = PropertySearchFlags::SEARCH_INSTANCE_METHOD | PropertySearchFlags::SEARCH_IN_BASE |
-                                PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::IS_GETTER;
-    auto objType = expr->ObjType();
-    auto searchName = objType->GetReExportAliasValue(expr->Property()->AsIdentifier()->Name());
-    auto *prop = objType->GetProperty(checker, searchName, flags);
-    if (prop == nullptr || prop->TsType() == nullptr ||
-        !prop->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
-        return nullptr;
-    }
-    auto *propType = prop->TsType()->AsMethodType();
-    auto originalGetter = propType->FindGetter();
-    if (originalGetter == nullptr) {
-        return nullptr;
-    }
-
-    checker->ValidateSignatureAccessibility(objType, originalGetter, expr->Start());
-    return originalGetter->ReturnType();
-}
-
-Signature const *Checker::FindRelativeExtensionGetter(ir::MemberExpression *const expr, MethodType *funcType)
-{
-    ES2PANDA_ASSERT(expr->ObjType() != nullptr);
-    ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
-    ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
-    // Resolve against the current accessor signatures; a name and receiver do not identify their candidate set.
-    ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
-    arguments.insert(arguments.begin(), expr->Object());
-    auto accessorSigs = funcType->CollectExtensionAccessorSigs(Allocator());
-
-    InferMatchContext sctx {this, util::DiagnosticType::SEMANTIC, expr->Range(), false};
-    Signature const *signature =
-
-        MatchOrderSignatures(Span<Signature const *const>(accessorSigs), arguments, expr, CallMode::NORMAL);
-    if (!sctx.ValidMatchStatus() || signature == nullptr) {
-        return nullptr;
-    }
-
-    return signature;
-}
-
-Signature const *Checker::FindRelativeExtensionSetter(ir::MemberExpression *expr, MethodType *funcType)
-{
-    ES2PANDA_ASSERT(expr->ObjType() != nullptr);
-    ES2PANDA_ASSERT(funcType != nullptr && funcType->IsExtensionAccessorType());
-    ES2PANDA_ASSERT(expr->Property()->AsIdentifier()->Name() == funcType->Name());
-    ES2PANDA_ASSERT(expr->Parent()->IsAssignmentExpression() || expr->Parent()->IsUpdateExpression());
-    // Setter selection also depends on the right-hand expression or getter result.
-    Signature const *signature = nullptr;
-    ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
-    arguments.insert(arguments.begin(), expr->Object());
-    auto accessorSigs = funcType->CollectExtensionAccessorSigs(Allocator());
-
-    InferMatchContext sctx {this, util::DiagnosticType::SEMANTIC, expr->Range(), false};
-
-    if (expr->Parent()->IsAssignmentExpression()) {
-        arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
-        signature =
-
-            MatchOrderSignatures(Span<Signature const *const>(accessorSigs), arguments, expr, CallMode::NORMAL);
-    } else {
-        // When handle ++a.m, a.m++, is mean to check whether a.m(xx, 1) existed.
-
-        Type *getterReturnType = ResolveGetter(this, expr, funcType);
-        expr->SetTsType(getterReturnType);
-        arguments.emplace_back(expr);
-        signature =
-
-            MatchOrderSignatures(Span<Signature const *const>(accessorSigs), arguments, expr, CallMode::NORMAL);
-    }
-
-    if (!sctx.ValidMatchStatus() || signature == nullptr) {
-        return nullptr;
-    }
-
-    return signature;
-}
-
-// Note: extension accessor looks same as member expression in checker phase, but its return type is MethodType,
-// we need to get type of extension accessor in checker. For getter, its type is the return type of the function.
-// and for setter, it was a member expression set as left child of an assignment expression, we temporarily set its
-// type the same as the right child type. Further work will be done in lowering.
-checker::Type *Checker::GetExtensionAccessorReturnType(ir::MemberExpression *expr)
-{
-    ES2PANDA_ASSERT(IsExtensionFunctionType(expr->TsType()));
-
-    auto eAccType = expr->TsType()->AsMethodType();
-    auto assignExpr = expr->Parent();
-    bool isExtensionSetterLike =
-        assignExpr->IsAssignmentExpression() && (assignExpr->AsAssignmentExpression()->Left() == expr);
-    if (isExtensionSetterLike) {
-        if (!assignExpr->Parent()->IsExpressionStatement()) {
-            LogError(diagnostic::EXTENSION_GETTER_INVALID_CTX, {}, assignExpr->Start());
-            return GlobalTypeError();
-        }
-
-        auto signature = FindRelativeExtensionSetter(expr, eAccType);
-        if (signature != nullptr && !expr->Parent()->IsUpdateExpression()) {
-            // for a.m += otherExpr, we need to validateSignature again.
-            ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
-            ArenaVector<Signature const *> candidateSig(Allocator()->Adapter());
-            candidateSig.emplace_back(signature);
-            arguments.emplace_back(expr->Object());
-            arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
-
-            signature = MatchOrderSignatures(Span<Signature const *const>(candidateSig), arguments, expr, CallMode::NORMAL);
-        }
-
-        if (signature == nullptr) {
-            LogError(diagnostic::MISSING_EXTENSION_ACCESSOR, {}, expr->Start());
-            return GlobalTypeError();
-        }
-    }
-    expr->SetExtensionAccessorType(eAccType);
-
-    return ResolveGetter(this, expr, eAccType);
 }
 
 //==============================================================================//
@@ -1932,10 +1838,10 @@ const checker::Type *Checker::GetElementTypeOfArray(const checker::Type *type) c
 Type *Checker::NormalizeSpreadType(Type *type)
 {
     while (type != nullptr && type->IsTypeAliasType()) {
-        type = GetNonConstantType(type->AsTypeAliasType()->GetTargetType());
+        type = WidenStringLiterals(type->AsTypeAliasType()->GetTargetType());
     }
 
-    return type == nullptr ? GlobalTypeError() : GetNonConstantType(type);
+    return type == nullptr ? GlobalTypeError() : WidenStringLiterals(type);
 }
 
 static PropertySearchFlags BuildIteratorMethodSearchFlags(ObjectType *sourceType)
@@ -2299,71 +2205,20 @@ Type *Checker::GetElementTypeOfSpreadType(Type *type)
     }
 
     auto *const unionType = checker::CreateUnionType(this, std::move(elementTypes));
-    return GetNonConstantType(unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType);
-}
-
-void Checker::ConcatConstantString(util::UString &target, Type *type)
-{
-    switch (TypeKind(type)) {
-        case TypeFlag::OBJECT: {
-            if (!type->IsStringType()) {
-                break;
-            }
-            target.Append(type->AsStringType()->GetValue());
-            break;
-        }
-        case TypeFlag::BOOLEAN: {
-            target.Append(type->AsBooleanType()->GetValue() ? "true" : "false");
-            break;
-        }
-        case TypeFlag::BYTE: {
-            target.Append(std::to_string(type->AsByteType()->GetValue()));
-            break;
-        }
-        case TypeFlag::CHAR: {
-            std::string s(1, type->AsCharType()->GetValue());
-            target.Append(s);
-            break;
-        }
-        case TypeFlag::SHORT: {
-            target.Append(std::to_string(type->AsShortType()->GetValue()));
-            break;
-        }
-        case TypeFlag::INT: {
-            target.Append(std::to_string(type->AsIntType()->GetValue()));
-            break;
-        }
-        case TypeFlag::LONG: {
-            target.Append(std::to_string(type->AsLongType()->GetValue()));
-            break;
-        }
-        case TypeFlag::FLOAT: {
-            target.Append(std::to_string(type->AsFloatType()->GetValue()));
-            break;
-        }
-        case TypeFlag::DOUBLE: {
-            target.Append(std::to_string(type->AsDoubleType()->GetValue()));
-            break;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
+    return WidenStringLiterals(unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType);
 }
 
 Type *Checker::HandleStringConcatenation(Type *leftType, Type *rightType)
 {
     ES2PANDA_ASSERT(leftType->IsStringType() || rightType->IsStringType());
 
-    if (!leftType->HasTypeFlag(checker::TypeFlag::CONSTANT) || !rightType->HasTypeFlag(checker::TypeFlag::CONSTANT) ||
-        leftType->IsBigIntType() || rightType->IsBigIntType()) {
+    // Only genuine string literal types encode a value. A numeric or boolean
+    // expression's type cannot prove its value, even if its operands are literals.
+    if (!leftType->IsConstantType() || !rightType->IsConstantType()) {
         return GlobalBuiltinStringType();
     }
-
-    util::UString concatenated(Allocator());
-    ConcatConstantString(concatenated, leftType);
-    ConcatConstantString(concatenated, rightType);
-
+    util::UString concatenated(leftType->AsStringType()->GetValue(), Allocator());
+    concatenated.Append(rightType->AsStringType()->GetValue());
     return CreateStringLiteralType(concatenated.View());
 }
 
@@ -2493,7 +2348,7 @@ varbinder::VariableFlags Checker::GetAccessFlagFromNode(const ir::AstNode *node)
 Type *Checker::CheckSwitchDiscriminant(ir::Expression *discriminant)
 {
     Type *discriminantType = Analyzer().CheckNode(discriminant);
-    discriminantType = GetNonConstantType(discriminantType);
+    discriminantType = WidenStringLiterals(discriminantType);
     ES2PANDA_ASSERT(discriminantType != nullptr);
 
     return discriminantType;
@@ -2505,45 +2360,7 @@ Type *Checker::MaybeBoxExpression(ir::Expression *expr)
     return promoted;
 }
 
-void Checker::CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases)
-{
-    CheckItemCasesConstant(cases);
-}
-
-std::string Checker::GetStringFromIdentifierValue(checker::Type *caseType) const
-{
-    if (caseType->IsStringType()) {
-        return std::string(caseType->AsStringType()->GetValue());
-    }
-    const auto identifierTypeKind = Checker::TypeKind(caseType);
-    switch (identifierTypeKind) {
-        case TypeFlag::BYTE: {
-            return std::to_string(caseType->AsByteType()->GetValue());
-        }
-        case TypeFlag::SHORT: {
-            return std::to_string(caseType->AsShortType()->GetValue());
-        }
-        case TypeFlag::CHAR: {
-            return std::to_string(caseType->AsCharType()->GetValue());
-        }
-        case TypeFlag::INT: {
-            return std::to_string(caseType->AsIntType()->GetValue());
-        }
-        case TypeFlag::LONG: {
-            return std::to_string(caseType->AsLongType()->GetValue());
-        }
-        case TypeFlag::OBJECT: {
-            Binder()->ThrowError(caseType->AsObjectType()->Variable()->Declaration()->Node()->Start(),
-                                 diagnostic::NOT_IMPLEMENTED);
-            return "error";
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
-static bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, bool checkForConst = false)
+static bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression)
 {
     varbinder::Variable *var = nullptr;
     if (expression->IsIdentifier()) {
@@ -2556,8 +2373,7 @@ static bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, b
         return false;
     }
     ES2PANDA_ASSERT(var->TsType() != nullptr);
-    bool isConst = checkForConst ? (var->TsType()->HasTypeFlag(checker::TypeFlag::CONSTANT)) : true;
-    return ((var->Declaration()->IsConstDecl() && isConst) ||
+    return (var->Declaration()->IsConstDecl() ||
             (var->Declaration()->IsReadonlyDecl() && var->HasFlag(varbinder::VariableFlags::STATIC)));
 }
 
@@ -2586,7 +2402,7 @@ static void CheckEnumCaseUnqualified(Checker *checker, ir::Expression const *con
     }
 }
 
-void Checker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> const &cases)
+void Checker::CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases)
 {
     for (auto &it : cases) {
         auto *caseTest = it->Test();
@@ -2610,22 +2426,6 @@ void Checker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> cons
             }
         }
     }
-}
-
-bool Checker::CompareIdentifiersValuesAreDifferent(ir::Expression *compareValue, const std::string &caseValue)
-{
-    checker::Type *compareCaseType = compareValue->TsType();
-
-    if (compareCaseType->HasTypeFlag(TypeFlag::TYPE_ERROR)) {
-        return true;
-    }
-
-    if (IsConstantMemberOrIdentifierExpression(compareValue)) {
-        const auto compareCaseValue = GetStringFromIdentifierValue(compareCaseType);
-        return caseValue != compareCaseValue;
-    }
-
-    return caseValue != compareValue->ToString();
 }
 
 bool Checker::IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare)
@@ -3411,22 +3211,6 @@ Checker::NamedAccessMeta Checker::FormNamedAccessMetadata(varbinder::Variable co
     return {owner->TsType()->AsObjectType(), field->TsType(), fieldId->Name()};
 }
 
-ir::CallExpression *Checker::CreateExtensionAccessorCall(Checker *checker, ir::MemberExpression *expr,
-                                                         ArenaVector<ir::Expression *> &&args)
-{
-    ir::Expression *callExpr = nullptr;
-    if (expr->Object()->IsNewClassInstanceExpression()) {
-        args.insert(args.begin(), expr->Object());
-        callExpr =
-
-            checker->ProgramAllocNode<ir::CallExpression>(expr->Property(), std::move(args), nullptr, false, false);
-    } else {
-        callExpr = checker->ProgramAllocNode<ir::CallExpression>(expr, std::move(args), nullptr, false, false);
-    }
-    ES2PANDA_ASSERT(callExpr != nullptr);
-    callExpr->SetRange(expr->Range());
-    return callExpr->AsCallExpression();
-}
 
 enum class Variance { COVARIANT, CONTRAVARIANT, INVARIANT };
 

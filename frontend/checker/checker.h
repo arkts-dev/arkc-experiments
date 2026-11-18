@@ -72,11 +72,6 @@ class GlobalTypesHolder;
 class SemanticAnalyzer;
 class SavedCheckerContext;
 
-using StringLiteralPool = std::unordered_map<util::StringView, Type *>;
-using NumberLiteralPool = std::unordered_map<double, Type *>;
-using FunctionParamsResolveResult = std::variant<std::vector<varbinder::LocalVariable *> &, bool>;
-using TypeOrNode = std::variant<Type *, ir::AstNode *>;
-using IndexInfoTypePair = std::pair<Type *, Type *>;
 using PropertyMap = std::unordered_map<util::StringView, varbinder::LocalVariable *>;
 using ArgRange = std::pair<uint32_t, uint32_t>;
 
@@ -393,10 +388,8 @@ public:
     void ComputeApparentType(Type *type);
     [[nodiscard]] Type *GetApparentType(Type *type);
     [[nodiscard]] Type const *GetApparentType(Type const *type) const;
-    Type *GetConstantBuiltinType(Type *type);
 
     // Type creation
-    BigIntType *CreateBigIntLiteralType(util::StringView value);
     StringType *CreateStringLiteralType(util::StringView value);
     ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
     ResizableArrayType *CreateResizableArrayType(Type *element);
@@ -565,7 +558,7 @@ public:
     static ir::TypeNode *ResolveTypeNodeForTypeArg(const ir::TSTypeAliasDeclaration *typeAliasNode,
                                                    const ir::TSTypeParameterInstantiation *typeParams, size_t idx);
     Type *GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, const lexer::SourcePosition &pos);
-    Type *GetNonConstantType(Type *type);
+    Type *WidenStringLiterals(Type *type);
     checker::Type *GetElementTypeOfArray(checker::Type *type) const;
     const checker::Type *GetElementTypeOfArray(const checker::Type *type) const;
     Type *GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::Expression *expr, bool reportDiagnostics);
@@ -622,7 +615,6 @@ public:
     Type *RemoveUndefinedType(Type *type);
     std::pair<Type *, Type *> RemoveNullishTypes(Type *type);
 
-    void ConcatConstantString(util::UString &target, Type *type);
     Type *HandleStringConcatenation(Type *leftType, Type *rightType);
     Type *ResolveIdentifier(ir::Identifier *ident);
     MethodType *FindFunctionInVectorGivenByName(util::StringView name, std::vector<MethodType *> &list);
@@ -648,8 +640,6 @@ public:
     Type const *MaybeBoxType(Type const *type) const;
     Type const *MaybeUnboxType(Type const *type) const;
     void CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases);
-    std::string GetStringFromIdentifierValue(checker::Type *caseType) const;
-    bool CompareIdentifiersValuesAreDifferent(ir::Expression *compareValue, const std::string &caseValue);
     varbinder::Variable *FindVariableInFunctionScope(
         util::StringView name, const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
     std::pair<varbinder::Variable *, const ObjectType *> FindVariableInClassOrEnclosing(util::StringView name,
@@ -685,7 +675,6 @@ public:
     static ObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
     bool IsExtensionFunctionType(const checker::Type *type);
-    bool IsExtensionAccessorFunctionType(const checker::Type *type);
     bool IsArrayExprSizeValidForTuple(const ir::ArrayExpression *arrayExpr, const TupleType *tuple);
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *SelectGlobalIntegerTypeForNumeric(Type *type) const;
@@ -706,11 +695,6 @@ public:
                                                   checker::ObjectType *lastObjectType, ir::Identifier *ident,
                                                   std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
     bool CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType);
-    ir::CallExpression *CreateExtensionAccessorCall(Checker *checker, ir::MemberExpression *expr,
-                                                    ArenaVector<ir::Expression *> &&args);
-    Signature const *FindRelativeExtensionGetter(ir::MemberExpression *const expr, MethodType *funcType);
-    Signature const *FindRelativeExtensionSetter(ir::MemberExpression *const expr, MethodType *funcType);
-    Type *GetExtensionAccessorReturnType(ir::MemberExpression *expr);
     // Utility type handler functions
     std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(const ir::TSTypeParameterInstantiation *typeParams,
                                                               const std::string_view &utilityTypeName);
@@ -851,12 +835,9 @@ private:
     void ValidateMemberIdentifier(ir::Identifier *const ident);
     void ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type);
     bool ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type);
-    void ValidateAccessorIdentifier(ir::Identifier *ident);
-    Type *GetTypeOfSetterGetter([[maybe_unused]] varbinder::Variable *var);
     SavedCheckerContext CreateSavedCheckerContext(varbinder::Variable *const var);
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                    checker::Type *annotationType, varbinder::Variable *const bindingVar);
-    void CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> const &cases);
 
     void CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations);
 

@@ -610,7 +610,6 @@ private:
 
     util::StringView AssemblerReference(checker::Signature const *sig);
 
-    void LoadConstantObject(const ir::Expression *node, const checker::Type *type);
     void CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VReg builder);
     void StringBuilderAppend(const ir::AstNode *node, VReg builder);
     void AppendString(const ir::Expression *binExpr, VReg builder);

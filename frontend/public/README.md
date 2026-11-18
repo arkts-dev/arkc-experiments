@@ -478,7 +478,6 @@ All the types/classes listed below are represented in the IDL without any change
 - ast_type_additional_children:
     - `StringType`
     - `EnumType`
-    - `BigIntType`
 - ast_variables:
     - `Variable`
     - `LocalVariable`

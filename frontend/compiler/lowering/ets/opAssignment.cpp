@@ -82,16 +82,6 @@ static lexer::TokenType CombinedOpToOp(const lexer::TokenType combinedOp)
     ES2PANDA_UNREACHABLE();
 }
 
-static ir::OpaqueTypeNode *CreateProxyTypeNode(checker::Checker *checker, ir::Expression *expr)
-{
-    auto *lcType = expr->TsType();
-    if (checker->IsExtensionFunctionType(lcType) && expr->IsMemberExpression() &&
-        expr->AsMemberExpression()->HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR)) {
-        lcType = expr->AsMemberExpression()->ExtensionAccessorType();
-    }
-    return checker->AllocNode<ir::OpaqueTypeNode>(lcType, checker->Allocator());
-}
-
 static std::string GenFormatForExpression(ir::Expression *expr, size_t ix1, size_t ix2)
 {
     std::string res = "@@I" + std::to_string(ix1);
@@ -197,7 +187,7 @@ static std::string GetCastString(checker::Checker *checker, ir::Expression *expr
         return ".to" + checker::TypePrinter::ToString(type) + "()";
     }
 
-    vec.push_back(CreateProxyTypeNode(checker, expr));
+    vec.push_back(checker->AllocNode<ir::OpaqueTypeNode>(expr->TsType(), checker->Allocator()));
 
     return " as @@T" + std::to_string(placeholderOffset + vec.size());
 }

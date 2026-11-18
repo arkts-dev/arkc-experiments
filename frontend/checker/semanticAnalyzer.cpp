@@ -16,6 +16,7 @@
 #include "ir/intrinsicInfo.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -137,6 +138,13 @@
 #include "ir/ets/destructuring.h"
 
 namespace ark::es2panda::checker {
+
+static checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st)
+{
+    ES2PANDA_ASSERT(st->IsStatement());
+    return nullptr;
+}
+
 bool SemanticAnalyzer::DeferArgumentCheck(Type const *source, Type const *target,
                                           std::function<bool(Substitution const &)> check)
 {
@@ -1618,7 +1626,7 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
 static Type *GetArrayElementType(Checker *checker, Type *preferredType)
 {
     if (preferredType->IsArrayType()) {
-        return checker->GetNonConstantType(checker->GetElementTypeOfArray(preferredType));
+        return checker->WidenStringLiterals(checker->GetElementTypeOfArray(preferredType));
     }
     ES2PANDA_ASSERT(preferredType->IsResizableArrayType());
     return preferredType->AsResizableArrayType()->ElementType();
@@ -1692,7 +1700,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
     // will be present on the type)
     auto *un = checker::CreateUnionType(checker, std::move(arrayExpressionElementTypes));
     return checker->CreateResizableArrayType(
-        checker->GetNonConstantType(un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un));
+        checker->WidenStringLiterals(un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un));
 }
 
 static bool CheckArrayExpressionElements(Checker *checker, ir::ArrayExpression *arrayExpr)
@@ -2043,7 +2051,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
             checker->Relation()->GetAssignmentResult(argType, expectedPrimitive) == AssignmentResult::ACCEPTED) {
             returnTypes.push_back(expectedPrimitive);
         } else {
-            const auto argTypeNonConst = checker->GetNonConstantType(argType);
+            const auto argTypeNonConst = checker->WidenStringLiterals(argType);
             ES2PANDA_ASSERT(argTypeNonConst);
             returnTypes.push_back(argTypeNonConst);
         }
@@ -2609,52 +2617,114 @@ static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpressio
     }
 }
 
-static MethodType *ResolveAccessorTypeByFlag(Checker *checker, ir::MemberExpression *const memberExpr,
-                                               MethodType *propType, MethodType *funcType,
-                                               PropertySearchFlags searchFlag)
+static ir::Expression *AccessorWriteValue(ir::Expression *reference)
 {
-    MethodType *finalRes = nullptr;
-    auto const &sourcePos = memberExpr->Property()->Start();
-    if ((searchFlag & PropertySearchFlags::IS_GETTER) != 0) {
-        if (propType != nullptr && propType->HasTypeFlag(TypeFlag::GETTER)) {
-            checker->ValidateSignatureAccessibility(memberExpr->ObjType(), propType->FindGetter(), sourcePos);
-            finalRes = propType;
-        }
+    auto *parent = reference->Parent();
+    if (parent->IsAssignmentExpression() &&
+        parent->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        return parent->AsAssignmentExpression()->Right();
+    }
+    // Compound/update operations narrow the computed result back to their read
+    // type before writing. Match that actual checked read, without fabricating
+    // arguments or mutating a candidate signature.
+    ES2PANDA_ASSERT(reference->TsType() != nullptr);
+    return reference;
+}
 
-        if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
-
-            checker->FindRelativeExtensionGetter(memberExpr, funcType) != nullptr) {
-            finalRes = funcType;
-        }
-
-        if (finalRes == nullptr) {
-            checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, sourcePos);
-            return finalRes;
+static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExpression *expression,
+                                                   MethodType const *method, AccessorKind kind, bool reportErrors = false)
+{
+    if (method == nullptr) {
+        return nullptr;
+    }
+    auto flag = kind == AccessorKind::GETTER ? SignatureFlags::GETTER : SignatureFlags::SETTER;
+    ArenaVector<Signature const *> candidates(checker->Allocator()->Adapter());
+    for (auto *signature : method->CallSignatures()) {
+        if (signature->IsExtensionAccessor() && signature->HasSignatureFlag(flag)) {
+            candidates.push_back(signature);
         }
     }
+    if (candidates.empty()) {
+        return nullptr;
+    }
+    ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
+    arguments.push_back(expression->Object());
+    if (kind == AccessorKind::SETTER) {
+        arguments.push_back(AccessorWriteValue(expression));
+    }
+    auto *use = kind == AccessorKind::SETTER ? expression->Parent()->AsExpression() : expression;
+    // Overload rollback must cover the assigned operand too. A property-name
+    // range excludes the RHS and would retain errors from rejected candidates.
+    InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, use->Range(), reportErrors};
+    auto *signature = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,
+                                                   CallMode::NORMAL);
+    return context.ValidMatchStatus() ? signature : nullptr;
+}
 
-    if ((searchFlag & PropertySearchFlags::IS_SETTER) != 0) {
-        finalRes = nullptr;
-        if (propType != nullptr) {
-            ValidateReadonlyProperty(checker, memberExpr, propType, sourcePos);
-            if (propType->FindSetter() != nullptr) {
-                checker->ValidateSignatureAccessibility(memberExpr->ObjType(), propType->FindSetter(), sourcePos);
-                finalRes = propType;
+static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression *expression, MethodType *ordinary,
+                                         MethodType *extensions, PropertySearchFlags flags)
+{
+    auto const &position = expression->Property()->Start();
+    Signature const *getter = nullptr;
+    Signature const *setter = nullptr;
+    if ((flags & PropertySearchFlags::IS_GETTER) != 0) {
+        getter = ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::GETTER);
+        if (getter == nullptr && ordinary != nullptr) {
+            getter = ResolveOrdinaryGetter(checker, ordinary, position);
+        }
+        if (getter == nullptr) {
+            if (ordinary == nullptr || !HasOrdinaryAccessor(ordinary, AccessorKind::GETTER)) {
+                checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, position);
             }
+            return nullptr;
         }
-
-        if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
-
-            checker->FindRelativeExtensionSetter(memberExpr, funcType) != nullptr) {
-            finalRes = funcType;
-        }
-
-        if (finalRes == nullptr) {
-            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
-        }
+        checker->ValidateSignatureAccessibility(expression->ObjType(), getter, position);
+        // The read is available before resolving the write half of a compound
+        // use. This is expression checking metadata, never a signature mutation.
+        expression->SetTsType(getter->ReturnType());
     }
-
-    return finalRes;
+    if ((flags & PropertySearchFlags::IS_SETTER) != 0) {
+        bool const hasOrdinarySetter = ordinary != nullptr && HasOrdinaryAccessor(ordinary, AccessorKind::SETTER);
+        setter = ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::SETTER, !hasOrdinarySetter);
+        if (setter == nullptr && ordinary != nullptr) {
+            ValidateReadonlyProperty(checker, expression, ordinary, position);
+            setter = ResolveOrdinarySetter(checker, ordinary, AccessorWriteValue(expression),
+                                            expression->Parent()->AsExpression());
+        }
+        if (setter == nullptr) {
+            bool const hasExtensionSetter = extensions != nullptr &&
+                std::any_of(extensions->CallSignatures().begin(), extensions->CallSignatures().end(), [](auto *signature) {
+                    return signature->IsExtensionAccessor() && signature->HasSignatureFlag(SignatureFlags::SETTER);
+                });
+            // An inapplicable setter has an argument diagnostic. It does not
+            // make the property readonly, and a fallback probe must not retain
+            // diagnostics from an extension that the ordinary operation replaces.
+            if (!hasOrdinarySetter && !hasExtensionSetter) {
+                checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, position);
+            }
+            return nullptr;
+        }
+        checker->ValidateSignatureAccessibility(expression->ObjType(), setter, position);
+    }
+    if (setter != nullptr && setter->IsExtensionAccessor() && expression->Parent()->IsAssignmentExpression() &&
+        !expression->Parent()->Parent()->IsExpressionStatement()) {
+        checker->LogError(diagnostic::EXTENSION_GETTER_INVALID_CTX, {}, expression->Parent()->Start());
+    }
+    if (getter != nullptr && getter->IsExtensionAccessor() && expression->Parent()->IsCallExpression() &&
+        expression->Parent()->AsCallExpression()->Callee() == expression) {
+        checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expression->Start());
+        return nullptr;
+    }
+    if (getter != nullptr && setter != nullptr &&
+        !checker->Relation()->IsAssignableTo(getter->ReturnType(), setter->Params().back()->TsType())) {
+        checker->LogError(diagnostic::INVALID_ASSIGNMNENT_2,
+                          {getter->ReturnType(), setter->Params().back()->TsType()}, expression->Start());
+    }
+    expression->SetAccessors(checker->Allocator()->New<AccessorResolution>(getter, setter));
+    // The binding records where the property name came from. The operation
+    // itself is already resolved above, including mixed ordinary/extension uses.
+    auto *operation = setter != nullptr ? setter : getter;
+    return operation != nullptr && operation->IsExtensionAccessor() ? extensions : ordinary;
 }
 
 // Note: Need to validate extension Accessor and original Accessor.
@@ -2669,9 +2739,7 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
     }
     auto *funcType = eAcc != nullptr ? eAcc->TsType()->AsMethodType() : nullptr;
     auto *propType = oAcc != nullptr ? oAcc->TsType()->AsMethodType() : nullptr;
-    searchFlag = memberExpr->Parent()->IsUpdateExpression() ? searchFlag | PropertySearchFlags::IS_SETTER : searchFlag;
-
-    MethodType *finalRes = ResolveAccessorTypeByFlag(checker, memberExpr, propType, funcType, searchFlag);
+    MethodType *finalRes = ResolveMemberAccessors(checker, memberExpr, propType, funcType, searchFlag);
 
     if (oAcc != nullptr && oAcc->Declaration() != nullptr && oAcc->Declaration()->Node() != nullptr) {
         auto node = oAcc->Declaration()->Node();
@@ -2700,11 +2768,10 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
     return resolveRes;
 }
 
-static bool IsExtensionAccessorCallUse(checker::Checker *checker, const ir::MemberExpression *const memberExpr,
+static bool IsExtensionAccessorCallUse(const ir::MemberExpression *const memberExpr,
                                        ResolvedKind resolvedKind)
 {
     return resolvedKind == ResolvedKind::EXTENSION_ACCESSOR &&
-           !checker->Analyzer().HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) &&
            memberExpr->Parent()->IsCallExpression() && memberExpr->Parent()->AsCallExpression()->Callee() == memberExpr;
 }
 
@@ -2859,6 +2926,12 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
     }
 
     const bool preferClassPropertyAccessor = prop != nullptr && checker->IsVariableGetterSetterClassProperty(prop);
+    // A generated property can resolve to its physical backing field. Only
+    // method bindings represent accessor operations; preserve an actual field.
+    if (preferClassPropertyAccessor && checker->IsVariableGetterSetter(prop) &&
+        (searchFlag & (PropertySearchFlags::IS_GETTER | PropertySearchFlags::IS_SETTER)) != 0) {
+        return ValidateAccessor(checker, const_cast<ir::MemberExpression *>(memberExpr), prop, nullptr, searchFlag);
+    }
     // Note: validate originalAccessor and extensionAccessor.
     if ((checker->IsVariableGetterSetter(prop) || checker->IsVariableExtensionAccessor(globalFunctionVar)) &&
         ((searchFlag & PropertySearchFlags::IS_GETTER) != 0 || (searchFlag & PropertySearchFlags::IS_SETTER) != 0) &&
@@ -2870,7 +2943,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
     std::vector<MemberResolution> resolveRes {};
     if (globalFunctionVar != nullptr && !preferClassPropertyAccessor) {
         ResolvedKind resolvedKind = DecideResolvedKind(globalFunctionVar->TsType());
-        if (IsExtensionAccessorCallUse(checker, memberExpr, resolvedKind)) {
+        if (IsExtensionAccessorCallUse(memberExpr, resolvedKind)) {
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, memberExpr->Start());
             return resolveRes;
         }
@@ -3242,8 +3315,12 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 
     checker->InferLambdaInAssignmentExpression(expr);
 
-    if (auto setterType = GetSetterType(expr->target_, checker); setterType != nullptr) {
-        leftType = setterType;
+    auto *accessors = expr->Left()->IsIdentifier() ? expr->Left()->AsIdentifier()->Accessors()
+                      : expr->Left()->IsMemberExpression() ? expr->Left()->AsMemberExpression()->Accessors()
+                                                          : nullptr;
+    if (accessors != nullptr && accessors->Setter() != nullptr &&
+        expr->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        leftType = accessors->Setter()->Params().back()->TsType();
         expr->Left()->SetTsType(leftType);
     }
 
@@ -3488,8 +3565,10 @@ static checker::Signature const *ResolveSignature(Checker *checker, ir::CallExpr
     // then it can only be called like a lambda without receiver.
     if (checker->IsExtensionFunctionType(calleeType) && !LambdaIsField(expr)) {
         auto *signature = ResolveCallExtensionFunction(calleeType, checker, expr);
+        auto *accessors = expr->Callee()->IsIdentifier() ? expr->Callee()->AsIdentifier()->Accessors() : nullptr;
         if (signature != nullptr && signature->IsExtensionAccessor() &&
-            !checker->Analyzer().HasStatus(CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
+            (accessors == nullptr ||
+             (accessors->Getter() != signature && accessors->Setter() != signature))) {
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expr->Start());
             return nullptr;
         }
@@ -4134,13 +4213,22 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
             if (resolveRes[0].kind == ResolvedKind::PROPERTY) {
                 auto var = resolveRes[0].variable->AsLocalVariable();
                 checker->ValidatePropertyAccess(var, expr->ObjType(), expr->Property());
+                auto *accessors = expr->Accessors();
+                if (accessors != nullptr) {
+                    auto *getter = accessors->Getter();
+                    auto *setter = accessors->Setter();
+                    auto *type = getter != nullptr ? getter->ReturnType() : setter->Params().back()->TsType();
+                    return {type, var};
+                }
                 return {checker->GetTypeOfVariable(var), var};
             }
 
             if (resolveRes[0].kind == ResolvedKind::EXTENSION_ACCESSOR) {
-                auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
-                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
-                return {resolveRes[0].variable->TsType(), nullptr};
+                auto *accessors = expr->Accessors();
+                ES2PANDA_ASSERT(accessors != nullptr);
+                auto *getter = accessors->Getter();
+                auto *setter = accessors->Setter();
+                return {getter != nullptr ? getter->ReturnType() : setter->Params().back()->TsType(), nullptr};
             }
 
             return {checker->GetTypeOfVariable(resolveRes[0].variable), nullptr};
@@ -4150,8 +4238,6 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
             auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0].variable);
             auto *resolvedType = extensionMethodType;
             if (classMethodType->IsArrowType()) {
-                auto *callee = const_cast<ir::Expression *>(expr->AsExpression());
-                callee->AsMemberExpression()->AddMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
                 return {resolveRes[0].variable->TsType(), nullptr};
             }
 
@@ -4375,24 +4461,20 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
         type = AdjustRecordReturnType(type, objType);
     }
 
-    if (expr->PropVar() != nullptr) {  // access erased property type
+    if (objType->IsUnionType()) {
+        uncheckedType = checker->GuaranteedTypeForUnionFieldAccess(expr, objType->AsUnionType());
+    } else if (auto *accessors = expr->Accessors(); accessors != nullptr && accessors->Getter() != nullptr) {
+        uncheckedType = checker->GuaranteedTypeForUncheckedCallReturn(accessors->Getter());
+    } else if (expr->PropVar() != nullptr && !Checker::IsVariableGetterSetter(expr->PropVar())) {
         uncheckedType = checker->GuaranteedTypeForUncheckedPropertyAccess(expr->PropVar());
-    } else if (expr->IsComputed() && objType->IsArrayType()) {  // access erased array or tuple type
+    } else if (expr->IsComputed() && objType->IsArrayType()) {
         uncheckedType = checker->GuaranteedTypeForUncheckedCast(objType->AsArrayType()->ElementType(), type);
     } else if (expr->IsComputed() && objType->IsTupleType()) {
         if (!checker->ValidateTupleIndex(objType->AsTupleType(), expr, false)) {
-            // error recovery
             return checker->InvalidateType(expr);
         }
         uncheckedType =
             checker->GetApparentType(checker->MaybeBoxType(GetTypeOfTupleElement(checker, expr, objType)));
-    } else if (objType->IsUnionType()) {
-        uncheckedType = checker->GuaranteedTypeForUnionFieldAccess(expr, objType->AsUnionType());
-    } else if (checker->IsExtensionAccessorFunctionType(type)) {
-        expr->SetTsType(type);
-        checker::Type *accessorReturnType = checker->GetExtensionAccessorReturnType(expr);
-        expr->SetTsType(accessorReturnType == nullptr ? checker->GlobalTypeError() : accessorReturnType);
-        return expr->TsType();
     }
     bool const isWrite = expr->Parent()->IsAssignmentExpression() &&
                          expr->Parent()->AsAssignmentExpression()->Left() == expr;
@@ -4606,7 +4688,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     if (expr->Object()->IsSuperExpression() && IsExpressionInClassPropertyInitializer(expr)) {
         checker->LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, expr->Object()->Start());
     }
-    auto *baseType = checker->GetNonConstantType(checker->GetApparentType(checker->Analyzer().CheckNode(expr->Object())));
+    auto *baseType = checker->WidenStringLiterals(checker->GetApparentType(checker->Analyzer().CheckNode(expr->Object())));
     //  Note: don't use possible smart cast to null-like types.
     //        Such situation should be correctly resolved in the subsequent lowering.
     ES2PANDA_ASSERT(baseType != nullptr);
@@ -4627,10 +4709,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     }
 
     if (!checker->CheckNonNullish(expr->Object())) {
-        auto *invalidType = checker->Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)
-                                ? checker->GlobalUnionUndefinedNull()
-                                : checker->InvalidateType(expr);
-        return invalidType;
+        return checker->InvalidateType(expr);
     }
 
     if (expr->IsComputed()) {
@@ -4959,7 +5038,7 @@ checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::BigIntLiteral *expr)
 {
     Checker *checker = GetChecker();
-    expr->SetTsType(checker->CreateBigIntLiteralType(expr->Str()));
+    expr->SetTsType(checker->GlobalBigIntType());
     return expr->TsType();
 }
 
@@ -4967,7 +5046,7 @@ checker::Type *NodeChecker::Check(ir::BooleanLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
-        expr->SetTsType(checker->GetConstantBuiltinType(checker->GlobalBooleanBuiltinType()));
+        expr->SetTsType(checker->GlobalBooleanBuiltinType());
     }
     return expr->TsType();
 }
@@ -4976,7 +5055,7 @@ checker::Type *NodeChecker::Check(ir::CharLiteral *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() == nullptr) {
-        expr->SetTsType(checker->GetConstantBuiltinType(checker->GlobalCharBuiltinType()));
+        expr->SetTsType(checker->GlobalCharBuiltinType());
     }
     return expr->TsType();
 }
@@ -5055,7 +5134,7 @@ checker::Type *NodeChecker::Check(ir::NumberLiteral *expr)
         return checker->GlobalTypeError();
     }
 
-    return expr->SetTsType(checker->GetConstantBuiltinType(type));
+    return expr->SetTsType(type);
 }
 
 checker::Type *NodeChecker::Check(ir::StringLiteral *expr)
@@ -5473,7 +5552,7 @@ static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *stat
         } else if (it->IsArrayType()) {
             // Literal types may be interned, and Clone can return the same type.
             // Widen the iteration result without changing published type facts.
-            types.emplace_back(checker->GetNonConstantType(it->AsArrayType()->ElementType()));
+            types.emplace_back(checker->WidenStringLiterals(it->AsArrayType()->ElementType()));
         } else if (it->IsTupleType()) {
             types.emplace_back(checker->GlobalAnyType());
         } else {

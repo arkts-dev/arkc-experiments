@@ -97,7 +97,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/statements/tryStatement.h
     ${ES2PANDA_ROOT}/ir/ts/tsQualifiedName.h
     ${ES2PANDA_ROOT}/checker/types/typeMapping.h
-    ${ES2PANDA_ROOT}/checker/types/ets/bigIntType.h
     ${ES2PANDA_ROOT}/ir/expressions/arrayExpression.h
     ${ES2PANDA_ROOT}/ir/ets/genericInstantiatedNode.h
     ${ES2PANDA_ROOT}/ir/ets/unionType.h
@@ -278,7 +277,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/ets/tuple.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/stringLiteralType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/tryStatement.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/ets/bigIntType.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/globalTypesHolder.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/longType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/astNode.yaml

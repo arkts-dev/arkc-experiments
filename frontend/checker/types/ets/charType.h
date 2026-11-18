@@ -24,20 +24,8 @@ public:
     using UType = char16_t;
 
     CharType(const GlobalTypeContext &types) : Type(types, TypeFlag::CHAR) {}
-    explicit CharType(const GlobalTypeContext &types, UType value)
-        : Type(types, TypeFlag::CHAR | TypeFlag::CONSTANT), value_(value)
-    {
-    }
-
-    UType GetValue() const
-    {
-        return value_;
-    }
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-private:
-    UType value_ {'\0'};
 };
 }  // namespace ark::es2panda::checker
 

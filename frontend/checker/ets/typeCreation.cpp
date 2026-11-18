@@ -237,11 +237,6 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
     return type;
 }
 
-BigIntType *Checker::CreateBigIntLiteralType(util::StringView value)
-{
-    return Allocator()->New<BigIntType>(Types(), Allocator(), GlobalBuiltinBigIntType(), value);
-}
-
 StringType *Checker::CreateStringLiteralType(util::StringView value)
 {
     auto valueString = std::string(value);
@@ -503,13 +498,11 @@ static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *de
 
 static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    auto *const allocator = checker->Allocator();
     auto stringFlags = ObjectFlags::BUILTIN_STRING | ObjectFlags::STRING;
     auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
     auto *stringObj =
         checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING,
-                                                 allocator->New<StringType>(checker->Types(), allocator, stringObj));
+    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING, stringObj);
     return stringObj;
 }
 
@@ -518,9 +511,7 @@ static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *de
     auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BIGINT);
     auto *bigIntObj =
         checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(
-        GlobalTypeId::BIG_INT,
-        checker->Allocator()->New<BigIntType>(checker->Types(), checker->Allocator(), bigIntObj));
+    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT, bigIntObj);
     return bigIntObj;
 }
 

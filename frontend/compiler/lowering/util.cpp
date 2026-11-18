@@ -157,6 +157,9 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
         }
         if (nn->IsIdentifier()) {
             nn->AsIdentifier()->SetVariable(nullptr);
+            nn->AsIdentifier()->SetAccessors(nullptr);
+        } else if (nn->IsMemberExpression()) {
+            nn->AsMemberExpression()->SetAccessors(nullptr);
         }
         if (!nn->IsTypeReference() && !nn->IsLabelledStatement()) {
             nn->Iterate([&](ir::AstNode *child) { doNode(child); });
@@ -448,9 +451,6 @@ bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
     auto *containingClass = ContainingClass(node);
     checker::CheckerStatus newStatus =
         (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
-    if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
-    }
     auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
@@ -574,10 +574,6 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
         } else {
             newStatus = checker::CheckerStatus::IN_CLASS;
         }
-    }
-
-    if ((checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
     }
 
     auto checkerCtx = checker::SavedCheckerContext(

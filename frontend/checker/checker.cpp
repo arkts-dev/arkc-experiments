@@ -222,7 +222,6 @@ void Checker::ResetForRecheck()
     Queries().unionInstantiationCacheMap_.clear();
     Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
-    Queries().constantBuiltinTypesCache_.clear();
     Queries().apparentTypes_.clear();
     // Recheck preserves untouched dependency ASTs and their checked overrides.
     // Discard only declarations belonging to programs that will be checked again.

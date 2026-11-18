@@ -101,10 +101,10 @@ static void LogOperatorCannotBeApplied(Checker *checker, BinaryArithmOperands co
 static inline void RepairTypeErrorsInOperands(Checker *checker, Type **left, Type **right)
 {
     if (IsTypeError(*left)) {
-        *left = checker->GetNonConstantType(*right);
+        *left = checker->WidenStringLiterals(*right);
     }
     if (IsTypeError(*right)) {
-        *right = checker->GetNonConstantType(*left);
+        *right = checker->WidenStringLiterals(*left);
     }
 }
 
@@ -576,7 +576,7 @@ checker::Type *Checker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Exp
     }
 
     if (IsTypeIdenticalTo(leftType, rightType)) {
-        return GetNonConstantType(leftType);
+        return WidenStringLiterals(leftType);
     }
 
     return checker::CreateUnionType(this, {MaybeBoxExpression(left), MaybeBoxExpression(right)});
@@ -659,8 +659,8 @@ bool Checker::CheckValidEqualReferenceType(checker::Type *const leftType, checke
     // Equality expression can only be applied to String and String, and BigInt and BigInt
     if (leftType->IsStringType() || rightType->IsStringType() || leftType->IsBigIntType() ||
         rightType->IsBigIntType()) {
-        auto *const nonConstLhs = GetNonConstantType(leftType);
-        auto *const nonConstRhs = GetNonConstantType(rightType);
+        auto *const nonConstLhs = WidenStringLiterals(leftType);
+        auto *const nonConstRhs = WidenStringLiterals(rightType);
         if (!Relation()->IsIdenticalTo(nonConstLhs, nonConstRhs) &&
             !Relation()->IsIdenticalTo(nonConstRhs, nonConstLhs)) {
             return false;
@@ -777,10 +777,6 @@ static std::optional<bool> EvaluateEqualityExpressionResult(Checker *checker, ir
         return std::nullopt;
     }
 
-    if (leftType->IsConstantType() && rightType->IsConstantType()) {
-        return checker->Relation()->IsIdenticalTo(leftType, rightType);
-    }
-
     return ShouldReturnPredefinedEqualityExpressionResult(checker, left, right, leftType, rightType);
 }
 
@@ -838,9 +834,6 @@ static Type *CheckBinaryOperatorEqual(Checker *checker, BinaryArithmOperands con
     }
 
     if (reducedL->IsBooleanType() && reducedR->IsBooleanType()) {
-        if (reducedL->IsConstantType() && reducedR->IsConstantType()) {
-            return checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType();
-        }
         if (checker->CheckIfNumeric(typeL) && checker->CheckIfNumeric(typeR) && typeL->IsUnboxableObject() &&
             typeR->IsUnboxableObject()) {
             return typeL;
@@ -940,8 +933,8 @@ static bool CharRelationalOperandIsValid(Checker *checker, Type *leftType, Type 
 static bool CheckCharRelationalError(Checker *checker, Type *leftType, Type *rightType, const RelationalContext &ctx)
 {
     if (!CharRelationalOperandIsValid(checker, leftType, rightType)) {
-        LogOperatorCannotBeApplied(checker, ctx.op, checker->GetNonConstantType(leftType),
-                                   checker->GetNonConstantType(rightType), ctx.pos);
+        LogOperatorCannotBeApplied(checker, ctx.op, checker->WidenStringLiterals(leftType),
+                                   checker->WidenStringLiterals(rightType), ctx.pos);
         return true;
     }
     return false;
@@ -1131,11 +1124,11 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expr
 }
 
 template <typename T>
-static void ConvertNumberLiteralTo(Checker *checker, ir::NumberLiteral *lit, Type *toType)
+static void ConvertNumberLiteralTo(ir::NumberLiteral *lit, Type *toType)
 {
     auto &number = lit->Number();
     number.SetValue(number.GetValueAndCastTo<T>());
-    lit->SetTsType(checker->GetConstantBuiltinType(toType));
+    lit->SetTsType(toType);
 }
 
 template <typename From, typename To>
@@ -1156,11 +1149,11 @@ static void ConvertIntegerNumberLiteral(Checker *checker, ir::NumberLiteral *lit
                                         ObjectType *toType)
 {
     if (toType->HasObjectFlag(ObjectFlags::BUILTIN_LONG)) {
-        ConvertNumberLiteralTo<int64_t>(checker, lit, checker->GlobalLongBuiltinType());
+        ConvertNumberLiteralTo<int64_t>(lit, checker->GlobalLongBuiltinType());
     } else if (toType->HasObjectFlag(ObjectFlags::BUILTIN_INT)) {
         if (!fromType->HasObjectFlag(ObjectFlags::BUILTIN_LONG) ||
             CheckNumberLiteralValue<int64_t, int32_t>(checker, lit)) {
-            ConvertNumberLiteralTo<int32_t>(checker, lit, checker->GlobalIntBuiltinType());
+            ConvertNumberLiteralTo<int32_t>(lit, checker->GlobalIntBuiltinType());
         }
     } else if (toType->HasObjectFlag(ObjectFlags::BUILTIN_SHORT)) {
         if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_LONG) &&
@@ -1171,7 +1164,7 @@ static void ConvertIntegerNumberLiteral(Checker *checker, ir::NumberLiteral *lit
             !CheckNumberLiteralValue<int32_t, int16_t>(checker, lit)) {
             return;
         }
-        ConvertNumberLiteralTo<int16_t>(checker, lit, checker->GlobalShortBuiltinType());
+        ConvertNumberLiteralTo<int16_t>(lit, checker->GlobalShortBuiltinType());
     } else if (toType->HasObjectFlag(ObjectFlags::BUILTIN_BYTE)) {
         if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_LONG) &&
             !CheckNumberLiteralValue<int64_t, int8_t>(checker, lit)) {
@@ -1185,7 +1178,7 @@ static void ConvertIntegerNumberLiteral(Checker *checker, ir::NumberLiteral *lit
             !CheckNumberLiteralValue<int16_t, int8_t>(checker, lit)) {
             return;
         }
-        ConvertNumberLiteralTo<int8_t>(checker, lit, checker->GlobalByteBuiltinType());
+        ConvertNumberLiteralTo<int8_t>(lit, checker->GlobalByteBuiltinType());
     }
 }
 
@@ -1196,14 +1189,14 @@ static void ConvertNumberLiteral(Checker *checker, ir::NumberLiteral *lit, Objec
     if (auto *fromType = lit->TsType()->AsObjectType(); !checker->Relation()->IsIdenticalTo(fromType, toType)) {
         switch (static_cast<ObjectFlags>(toType->GetObjectFlags() & ObjectFlags::BUILTIN_NUMERIC)) {
             case ObjectFlags::BUILTIN_DOUBLE:
-                ConvertNumberLiteralTo<double>(checker, lit, checker->GlobalDoubleBuiltinType());
+                ConvertNumberLiteralTo<double>(lit, checker->GlobalDoubleBuiltinType());
                 break;
 
             case ObjectFlags::BUILTIN_FLOAT:
                 if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_DOUBLE)) {
                     checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {fromType, toType}, lit->Start());
                 } else {
-                    ConvertNumberLiteralTo<float>(checker, lit, checker->GlobalFloatBuiltinType());
+                    ConvertNumberLiteralTo<float>(lit, checker->GlobalFloatBuiltinType());
                 }
                 break;
 
@@ -1431,10 +1424,10 @@ static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenT
 static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, BinaryOperatorContext op)
 {
     if (op.leftType->IsUnionType()) {
-        op.leftType = checker->GetNonConstantType(op.leftType);
+        op.leftType = checker->WidenStringLiterals(op.leftType);
     }
     if (op.rightType->IsUnionType()) {
-        op.rightType = checker->GetNonConstantType(op.rightType);
+        op.rightType = checker->WidenStringLiterals(op.rightType);
     }
     CheckEnumInOperatorContext(op.expr, op.operationType, op.left, op.right, checker);
 

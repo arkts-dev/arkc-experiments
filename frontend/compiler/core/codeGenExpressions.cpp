@@ -17,14 +17,13 @@
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "ir/ets/module.h"
-#include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/astNode.h"
 #include "ir/base/templateElement.h"
 #include <cmath>
 #include <utility>
-#include "codeGen-inl.h"
+#include "codeGen-inl.h"  // IWYU pragma: keep; MoveImmediateToRegister template definitions.
 
 #include "assembler/mangling.h"
 #include "compiler/core/emitter.h"
@@ -49,7 +48,7 @@
 #include "compiler/base/lreference.h"
 #include "compiler/base/catchTable.h"
 #include "compiler/core/controlFlowContext.h"
-#include "libarkbase/macros.h"
+#include "libarkbase/compat/macros.h"
 #include "util/es2pandaMacros.h"
 #include "varbinder/binder.h"
 #include "varbinder/variable.h"
@@ -659,7 +658,7 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
     }
 
     if (type->IsBooleanType()) {
-        LoadAccumulatorBoolean(node, type->AsBooleanType()->GetValue());
+        LoadAccumulatorBoolean(node, false);
     } else {
         const auto ttctx = TargetTypeContext(this, type);
         LoadAccumulatorInt(node, 0);
@@ -797,21 +796,6 @@ void CodeGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *u
         }
     }
     SetAccumulatorType(target);
-}
-
-void CodeGen::LoadConstantObject(const ir::Expression *node, const checker::Type *type)
-{
-    if (type->IsBigIntType()) {
-        LoadAccumulatorBigInt(node, type->AsObjectType()->AsBigIntType()->GetValue());
-        const VReg value = AllocReg();
-        StoreAccumulator(node, value);
-        CreateBigIntObject(node, value);
-    } else if (type->IsStringType()) {
-        LoadAccumulatorString(node, type->AsObjectType()->AsStringType()->GetValue());
-        SetAccumulatorType(node->TsType());
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
 }
 
 void CodeGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType)
@@ -1022,12 +1006,6 @@ void CodeGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
     auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
     switch (typeKind) {
         case checker::TypeFlag::CHAR: {
-            if (node->IsCharLiteral()) {
-                auto type = node->AsCharLiteral()->TsType();
-                if (type->TypeFlags() == (checker::TypeFlag::CONSTANT | checker::TypeFlag::BYTE)) {
-                    SetAccumulatorType(type);
-                }
-            }
             return;
         }
         case checker::TypeFlag::BOOLEAN: {
@@ -1959,7 +1937,7 @@ void CodeGen::HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs,
         Ra().Emit<JneObj>(node, rhs, ifFalse);
     } else {
         auto *checker = const_cast<checker::Checker *>(Checker());
-        auto ltype = checker->GetNonConstantType(const_cast<checker::Type *>(GetVRegType(lhs)));
+        auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
         ES2PANDA_ASSERT(ltype != nullptr);
         LoadAccumulator(node, ltype->DefinitelyNullish() ? rhs : lhs);
         BranchIfNotNullish(node, ifFalse);
@@ -2018,15 +1996,15 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
         MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(),
                                                       checker::RuntimeTypeQuery(obj->Domain()).Get(obj).name.Mutf8()) +
                            ".equals:Y;u1;");
-    return std::make_tuple(checker->GetNonConstantType(obj), methodSig, isFinal);
+    return std::make_tuple(checker->WidenStringLiterals(obj), methodSig, isFinal);
 }
 
 template <bool IS_STRICT>
 void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse)
 {
     auto *checker = const_cast<checker::Checker *>(Checker());
-    auto ltype = checker->GetNonConstantType(const_cast<checker::Type *>(GetVRegType(lhs)));
-    auto rtype = checker->GetNonConstantType(const_cast<checker::Type *>(GetVRegType(rhs)));
+    auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
+    auto rtype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(rhs)));
     ES2PANDA_ASSERT(ltype != nullptr && rtype != nullptr);
     if (ltype->DefinitelyNullish() || rtype->DefinitelyNullish()) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);

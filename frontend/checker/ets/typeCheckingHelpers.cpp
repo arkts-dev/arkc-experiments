@@ -34,6 +34,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 #include "checker/checkerContext.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/objectType.h"
@@ -82,10 +83,6 @@ bool Checker::CheckNonNullish(ir::Expression const *expr)
 {
     if (!expr->TsType()->PossiblyNullish()) {
         return true;
-    }
-
-    if (Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
-        return false;
     }
 
     LogError(diagnostic::POSSIBLY_NULLISH, {}, expr->Start());
@@ -345,56 +342,44 @@ bool Type::IsUnboxableObject() const
     return (IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::UNBOXABLE_TYPE)) || IsUndefinedType();
 }
 
-Type *Checker::GetNonConstantType(Type *type)
+Type *Checker::WidenStringLiterals(Type *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
-
-    if (type->IsUnionType()) {
-        std::vector<Type *> nonConstTypes;
-        for (auto *ct : type->AsUnionType()->ConstituentTypes()) {
-            nonConstTypes.emplace_back(GetNonConstantType(ct));
-        }
-        return checker::CreateUnionType(this, std::move(nonConstTypes));
-    }
-
-    if (!type->HasTypeFlag(TypeFlag::CONSTANT)) {
-        return type;
-    }
-
-    if (type->IsStringType()) {
+    if (type->IsConstantType()) {
+        ES2PANDA_ASSERT(type->IsStringType());
         return GlobalBuiltinStringType();
     }
-
-    if (type->IsBigIntType()) {
-        return GlobalBigIntType();
+    if (!type->IsUnionType()) {
+        return type;
     }
-
-    // Avoid circular dependencies for base object types
-    if (type->IsObjectType() && !type->HasTypeFlag(TypeFlag::GENERIC)) {
-        return type->AsObjectType()->GetBaseType();
+    std::vector<Type *> widened;
+    bool changed = false;
+    for (auto *part : type->AsUnionType()->ConstituentTypes()) {
+        auto *result = WidenStringLiterals(part);
+        widened.push_back(result);
+        changed |= result != part;
     }
-
-    auto *clone = type->Clone(this);
-    clone->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
-    return clone;
+    return changed ? checker::CreateUnionType(this, std::move(widened)) : type;
 }
 
-Type *Checker::GetTypeOfSetterGetter(varbinder::Variable *const var)
+static Type *GetAccessorPropertyType(Checker *checker, varbinder::Variable const *var)
 {
-    auto *propType = var->TsType()->AsMethodType();
-    if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
-        auto *getter = propType->FindGetter();
-        ES2PANDA_ASSERT(getter != nullptr);
-        getter = ResolveInferredReturnType(this, getter);
-        return getter->ReturnType();
+    auto *method = var->TsType()->AsMethodType();
+    if (HasOrdinaryAccessor(method, AccessorKind::GETTER)) {
+        auto *getter = ResolveOrdinaryGetter(checker, method, var->Declaration()->Node()->Start());
+        return getter != nullptr ? getter->ReturnType() : checker->GlobalTypeError();
     }
-
-    if (propType->FindSetter()->Params().empty()) {
-        var->SetTsType(GlobalTypeError());
-        return GlobalTypeError();
+    // A declaration-only query has no assigned expression with which to choose
+    // an overload. Its write domain is the union of its setter parameter types;
+    // actual writes select and record their own operation independently.
+    std::vector<Type *> inputs;
+    for (auto *signature : method->CallSignatures()) {
+        if (signature->HasSignatureFlag(SignatureFlags::SETTER) && !signature->IsExtensionAccessor() &&
+            signature->Params().size() == 1U && signature->RestVar() == nullptr) {
+            inputs.push_back(signature->Params()[0]->TsType());
+        }
     }
-
-    return propType->FindSetter()->Params()[0]->TsType();
+    return inputs.empty() ? checker->GlobalTypeError() : checker::CreateUnionType(checker, std::move(inputs));
 }
 
 Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
@@ -564,7 +549,7 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
     }
 
     if (IsVariableGetterSetter(var)) {
-        return GetTypeOfSetterGetter(var);
+        return GetAccessorPropertyType(this, var);
     }
 
     if (var->TsType() != nullptr) {
@@ -602,14 +587,7 @@ Type *Checker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *con
         return nullptr;
     }
 
-    if (IsVariableGetterSetter(prop)) {
-        auto *method = prop->TsType()->AsMethodType();
-        if (!method->HasTypeFlag(checker::TypeFlag::GETTER)) {
-            return nullptr;
-        }
-
-        return GuaranteedTypeForUncheckedCallReturn(method->FindGetter());
-    }
+    ES2PANDA_ASSERT(!IsVariableGetterSetter(prop));
     if (prop->Declaration() == nullptr || prop->Declaration()->Node() == nullptr) {
         return nullptr;
     }
@@ -683,7 +661,14 @@ Type *Checker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExp
             return nullptr;
         }
 
-        auto *fieldType = GuaranteedTypeForUncheckedPropertyAccess(fieldVar);
+        Type *fieldType;
+        if (IsVariableGetterSetter(fieldVar)) {
+            auto *getter = ResolveOrdinaryGetter(this, fieldVar->TsType()->AsMethodType(),
+                                                   memberExpression->Start());
+            fieldType = getter != nullptr ? GuaranteedTypeForUncheckedCallReturn(getter) : nullptr;
+        } else {
+            fieldType = GuaranteedTypeForUncheckedPropertyAccess(fieldVar);
+        }
         if (fieldType != nullptr) {
             apparentTypes.push_back(fieldType);
         }
@@ -1666,16 +1651,6 @@ bool Checker::IsExtensionFunctionType(const checker::Type *type)
 
     // An arrow with a receiver is still a value; it never participates in member lookup.
     return type->IsMethodType() && type->AsMethodType()->IsExtensionFunctionType();
-}
-
-// #22951 requires complete refactoring
-bool Checker::IsExtensionAccessorFunctionType(const checker::Type *type)
-{
-    if (type == nullptr || !type->IsMethodType()) {
-        return false;
-    }
-
-    return type->AsMethodType()->IsExtensionAccessorType();
 }
 
 void Checker::CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions,

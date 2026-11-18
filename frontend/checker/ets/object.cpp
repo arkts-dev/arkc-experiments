@@ -39,9 +39,9 @@
 #include <iterator>
 #include <string_view>
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 #include "checker/checkerContext.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/types/ets/enumType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
@@ -335,13 +335,13 @@ static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbind
         }
 
         auto *functionType = var->TsType()->AsMethodType();
-        auto getter = functionType->FindGetter();
-        auto setter = functionType->FindSetter();
-        if (getter == nullptr && setter == nullptr) {
+        bool getter = HasOrdinaryAccessor(functionType, AccessorKind::GETTER);
+        bool setter = HasOrdinaryAccessor(functionType, AccessorKind::SETTER);
+        if (!getter && !setter) {
             return false;
         }
 
-        if (!isParent && setter == nullptr && !isReadonly) {
+        if (!isParent && !setter && !isReadonly) {
             // Accessor-only rules apply when the counterpart is also an accessor (method type). A getter-only member
             // may override a plain field (e.g. subclass getter over super field that implements an interface accessor).
             if (counterpart->TsType() == nullptr || !counterpart->TsType()->IsMethodType()) {
@@ -350,7 +350,7 @@ static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbind
             return false;
         }
 
-        if (isParent && setter != nullptr && isReadonly) {
+        if (isParent && setter && isReadonly) {
             return false;
         }
 
@@ -372,24 +372,30 @@ bool Checker::ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, 
         return false;
     }
 
-    auto *const getter = propType->FindGetter();
-    auto *const setter = propType->FindSetter();
-    if (getter == nullptr || setter == nullptr || setter->Params().empty()) {
-        return false;
+    // This validates one declaration's paired property types. An inherited
+    // broader setter can coexist with a narrower setter as an overload; it is
+    // not the write half of the descendant's getter declaration.
+    for (auto *getter : propType->CallSignatures()) {
+        if (!getter->HasSignatureFlag(SignatureFlags::GETTER) || getter->IsExtensionAccessor() ||
+            getter->Owner() == nullptr || getter->Owner()->GetDeclNode() == nullptr) {
+            continue;
+        }
+        getter = ResolveInferredReturnType(this, getter);
+        for (auto *setter : propType->CallSignatures()) {
+            if (!setter->HasSignatureFlag(SignatureFlags::SETTER) || setter->IsExtensionAccessor() ||
+                setter->Params().size() != 1U || setter->Owner() == nullptr ||
+                getter->Owner()->GetDeclNode() != setter->Owner()->GetDeclNode()) {
+                continue;
+            }
+            auto *getterType = getter->ReturnType();
+            auto *setterType = setter->Params()[0]->TsType();
+            if (!Relation()->IsIdenticalTo(getterType, setterType)) {
+                LogError(diagnostic::PROP_INCOMPAT, {getterType, setterType, propName}, errorPos);
+                return true;
+            }
+        }
     }
-
-    auto *const getterType = getter->ReturnType();
-    auto *const setterType = setter->Params().front()->TsType();
-    if (getterType == nullptr || setterType == nullptr) {
-        return false;
-    }
-
-    if (Relation()->IsIdenticalTo(getterType, setterType)) {
-        return false;
-    }
-
-    LogError(diagnostic::PROP_INCOMPAT, {getterType, setterType, propName}, errorPos);
-    return true;
+    return false;
 }
 
 static bool CheckOverloadDecl(varbinder::LocalVariable *child, varbinder::LocalVariable *parent)
@@ -433,8 +439,10 @@ static bool CheckFunctionDecl(varbinder::LocalVariable *child, varbinder::LocalV
 
     const auto *childType = child->TsType()->AsMethodType();
     const auto *parentType = parent->TsType()->AsMethodType();
-    bool childIsField = (childType->FindGetter() != nullptr) || (childType->FindSetter() != nullptr);
-    bool parentIsField = (parentType->FindGetter() != nullptr) || (parentType->FindSetter() != nullptr);
+    bool childIsField = HasOrdinaryAccessor(childType, AccessorKind::GETTER) ||
+                        HasOrdinaryAccessor(childType, AccessorKind::SETTER);
+    bool parentIsField = HasOrdinaryAccessor(parentType, AccessorKind::GETTER) ||
+                         HasOrdinaryAccessor(parentType, AccessorKind::SETTER);
     return childIsField == parentIsField;
 }
 
@@ -2182,7 +2190,7 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
         expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
 
-    if (!relaxed || !expressionType->IsConstantType() || !expr->IsNumberLiteral()) {
+    if (!relaxed || !expr->IsNumberLiteral()) {
         return true;
     }
 
@@ -2212,7 +2220,7 @@ bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t
                expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::NUMERIC_ENUM_OBJECT)) {
         expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
-    if (!expressionType->IsConstantType() || !expr->IsNumberLiteral()) {
+    if (!expr->IsNumberLiteral()) {
         return true;
     }
     ES2PANDA_ASSERT(expr->IsNumberLiteral());
@@ -2237,33 +2245,7 @@ std::optional<std::size_t> Checker::GetTupleElementAccessValue(const ir::Express
         ES2PANDA_UNREACHABLE();
     }
 
-    // Below code should be unreachable after removing primitives
-    // #29100: constantExpressionLowering may fail in some cases, and result in the `type` to be Object.
-    auto type = expr->TsType();
-
-    ES2PANDA_ASSERT(type->HasTypeFlag(TypeFlag::CONSTANT | TypeFlag::CONVERTIBLE_TO_NUMERIC));
-
-    switch (TypeKind(type)) {
-        case TypeFlag::BYTE: {
-            return type->AsByteType()->GetValue();
-        }
-        case TypeFlag::SHORT: {
-            return type->AsShortType()->GetValue();
-        }
-        case TypeFlag::INT: {
-            return type->AsIntType()->GetValue();
-        }
-        case TypeFlag::LONG: {
-            if (auto val = type->AsLongType()->GetValue();
-                val <= std::numeric_limits<int32_t>::max() && val >= std::numeric_limits<int32_t>::min()) {
-                return static_cast<std::size_t>(val);
-            }
-            return std::nullopt;
-        }
-        default: {
-            return std::nullopt;
-        }
-    }
+    return std::nullopt;
 }
 
 bool Checker::ValidateTupleIndex(const TupleType *const tuple, ir::MemberExpression *const expr, const bool reportError)
@@ -2782,8 +2764,7 @@ void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *class
             continue;
         }
 
-        auto setter = propertyFound->TsType()->AsMethodType()->FindSetter();
-        if (setter != nullptr) {
+        if (HasOrdinaryAccessor(propertyFound->TsType()->AsMethodType(), AccessorKind::SETTER)) {
             LogError(diagnostic::INTERFACE_PROPERTY_REQUIRES_SETTER, {interface->Name(), field->Name()},
                      field->Declaration()->Node()->Start());
         }
@@ -2823,19 +2804,23 @@ void Checker::CheckGetterSetterProperties(ObjectType *classType)
 {
     auto const checkGetterSetter = [this](varbinder::LocalVariable *var, util::StringView name) {
         auto const *type = var->TsType()->AsMethodType();
-        auto const *sigGetter = type->FindGetter();
-        auto const *sigSetter = type->FindSetter();
+        bool hasGetter = false;
+        bool hasSetter = false;
 
         for (auto const *sig : type->CallSignatures()) {
             if (!sig->Function()->IsGetter() && !sig->Function()->IsSetter()) {
                 LogError(diagnostic::METHOD_ACCESSOR_COLLISION, {name}, sig->Function()->Start());
                 return;
             }
-            // #31254 Check duplicate accessor for extension accessor
-            if (sig != sigGetter && sig != sigSetter && !sig->IsExtensionAccessor()) {
+            if (sig->IsExtensionAccessor()) {
+                continue;
+            }
+            auto &seen = sig->HasSignatureFlag(SignatureFlags::GETTER) ? hasGetter : hasSetter;
+            if (seen) {
                 LogError(diagnostic::DUPLICATE_ACCESSOR, {}, sig->Function()->Start());
                 return;
             }
+            seen = true;
         }
     };
 
@@ -2956,23 +2941,6 @@ Type const *Checker::GetApparentType(Type const *type) const
 void Checker::ComputeApparentType(Type *type)
 {
     [[maybe_unused]] auto x = GetApparentType(type);
-}
-
-Type *Checker::GetConstantBuiltinType(Type *type)
-{
-    ES2PANDA_ASSERT(type->IsObjectType() && type->AsObjectType()->HasObjectFlag(ObjectFlags::UNBOXABLE_TYPE));
-
-    auto &cache = Queries().constantBuiltinTypesCache_;
-    if (auto it = cache.find(type); it != cache.end()) {
-        auto res = it->second;
-        ES2PANDA_ASSERT(res->IsConstantType());
-        return res;
-    }
-
-    auto cloned = type->Clone(this);
-    cloned->AddTypeFlag(TypeFlag::CONSTANT);
-    cache.insert({type, cloned});
-    return cloned;
 }
 
 void Checker::CheckInvokeMethodsLegitimacy(ObjectType *const classType)

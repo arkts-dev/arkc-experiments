@@ -271,7 +271,7 @@ public:
 
     bool IsStringLiteralType() const
     {
-        return superType_ != nullptr && superType_->IsObjectType() && superType_->HasObjectFlag(ObjectFlags::STRING);
+        return IsStringType() && IsConstantType();
     }
 
     MethodType *GetFunctionalInterfaceInvokeType(Checker *checker) const;

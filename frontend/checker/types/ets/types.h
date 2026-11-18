@@ -30,7 +30,6 @@
 #include "unionType.h"
 #include "voidType.h"
 #include "stringType.h"
-#include "bigIntType.h"
 #include "objectType.h"
 #include "typeAliasType.h"
 #include "arrayType.h"

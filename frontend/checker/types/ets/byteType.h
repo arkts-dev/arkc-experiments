@@ -24,20 +24,8 @@ public:
     using UType = int8_t;
 
     ByteType(const GlobalTypeContext &types) : Type(types, TypeFlag::BYTE) {}
-    explicit ByteType(const GlobalTypeContext &types, UType value)
-        : Type(types, TypeFlag::BYTE | TypeFlag::CONSTANT), value_(value)
-    {
-    }
-
-    UType GetValue() const
-    {
-        return value_;
-    }
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-private:
-    UType value_ {0};
 };
 }  // namespace ark::es2panda::checker
 

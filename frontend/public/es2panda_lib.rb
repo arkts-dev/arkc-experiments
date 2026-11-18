@@ -1308,7 +1308,6 @@ module Es2pandaLibApi
     %w[
       StringType
       EnumType
-      BigIntType
     ]
   end
 

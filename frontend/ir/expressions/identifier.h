@@ -25,6 +25,10 @@ namespace ark::es2panda::varbinder {
 class Variable;
 }  // namespace ark::es2panda::varbinder
 
+namespace ark::es2panda::checker {
+class AccessorResolution;
+}
+
 namespace ark::es2panda::ir {
 
 using ENUMBITOPS_OPERATORS;
@@ -74,6 +78,16 @@ public:
     [[nodiscard]] util::StringView &Name() noexcept
     {
         return AsMutable<Identifier>()->name_;
+    }
+
+    checker::AccessorResolution const *Accessors() const noexcept
+    {
+        return accessors_;
+    }
+
+    void SetAccessors(checker::AccessorResolution const *accessors) noexcept
+    {
+        accessors_ = accessors;
     }
 
     void SetName(const util::StringView &newName) noexcept;
@@ -188,6 +202,12 @@ public:
 
     std::string ToString() const override;
 
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+        accessors_ = nullptr;
+    }
+
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
@@ -219,6 +239,7 @@ private:
     bool CheckDefinitions(const ir::AstNode *parent) const;
     bool IsDeclaration() const;
 
+    EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     util::StringView name_;
     IdentifierFlags flags_ {IdentifierFlags::NONE};
 };

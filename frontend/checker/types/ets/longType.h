@@ -24,20 +24,8 @@ public:
     using UType = int64_t;
 
     LongType(const GlobalTypeContext &types) : Type(types, TypeFlag::LONG) {}
-    explicit LongType(const GlobalTypeContext &types, UType value)
-        : Type(types, TypeFlag::LONG | TypeFlag::CONSTANT), value_(value)
-    {
-    }
-
-    UType GetValue() const
-    {
-        return value_;
-    }
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-private:
-    UType value_ {0};
 };
 }  // namespace ark::es2panda::checker
 

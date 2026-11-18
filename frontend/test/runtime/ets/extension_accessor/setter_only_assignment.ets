@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,17 @@
  * limitations under the License.
  */
 
-#include "bigIntType.h"
-
-namespace ark::es2panda::checker {
-Type *BigIntType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                              [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+class SetterOnlyCell {
+    stored: int = 0;
 }
-}  // namespace ark::es2panda::checker
+
+set value(this: SetterOnlyCell, next: int) { this.stored = next; }
+
+function main(): void {
+    let receiver = new SetterOnlyCell();
+    receiver.value = 7;
+    arktest.assertEQ(receiver.stored, 7);
+    receiver.value = 9;
+    arktest.assertEQ(receiver.stored, 9);
+    new SetterOnlyCell().value = 11;
+}

@@ -21,13 +21,6 @@
 namespace ark::es2panda::checker {
 class StringType final : public ObjectType {
 public:
-    explicit StringType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super)
-        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
-                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER)
-    {
-        SetSuperType(super);
-    }
-
     explicit StringType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super,
                         util::StringView value)
         : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
@@ -47,7 +40,7 @@ public:
     }
 
 private:
-    util::StringView value_ {};
+    util::StringView const value_;
 };
 }  // namespace ark::es2panda::checker
 

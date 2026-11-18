@@ -507,6 +507,7 @@ set(ES2PANDA_LIB_SRC
   parser/program/program.cpp
   parser/statementParser.cpp
   public/public.cpp
+  checker/accessorResolution.cpp
   checker/declarations.cpp
   checker/signatureRelations.cpp
   checker/typeCheckRootContext.cpp
@@ -559,7 +560,6 @@ set(ES2PANDA_LIB_SRC
   checker/types/ets/nullishTypes.cpp
   checker/types/ets/objectType.cpp
   checker/types/ets/stringType.cpp
-  checker/types/ets/bigIntType.cpp
   checker/types/ets/tupleType.cpp
   checker/types/ets/typeAliasType.cpp
   checker/types/ets/typeParameter.cpp

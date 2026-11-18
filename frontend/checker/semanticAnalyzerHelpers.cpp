@@ -16,6 +16,7 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "checker/signatureRelations.h"
 #include "checker/declarations.h"
+#include "checker/accessorResolution.h"
 #include "checker/typeCreation.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/astNodeHelpers.h"
@@ -61,32 +62,6 @@ void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *typ
         checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument->Start());
     }
 }
-
-// In assignment expression or object literal, we need the type of the setter instead of the type of the getter
-checker::Type *GetSetterType(varbinder::Variable *const var, Checker *checker)
-{
-    if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
-        return nullptr;
-    }
-
-    if (var->TsType()->IsMethodType()) {
-        auto *funcType = var->TsType()->AsMethodType();
-        if (funcType->HasTypeFlag(checker::TypeFlag::SETTER)) {
-            auto *setter = funcType->FindSetter();
-            ES2PANDA_ASSERT(setter != nullptr && setter->Params().size() == 1);
-            return setter->Params()[0]->TsType();
-        }
-    }
-
-    return nullptr;
-}
-
-checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st)
-{
-    ES2PANDA_ASSERT(st->IsStatement());
-    return nullptr;
-}
-
 
 static bool IsValidReceiverParameter(Type *const thisType)
 {
@@ -415,6 +390,17 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
 checker::Signature const *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
                                                  ir::CallExpression *expr)
 {
+    if (expr->Callee()->IsIdentifier()) {
+        if (auto *accessors = expr->Callee()->AsIdentifier()->Accessors(); accessors != nullptr) {
+            // Lowering supplied the checked declaration choice, then constructed
+            // an ordinary static call with real receiver/value operands. Run the
+            // normal argument checking against that exact immutable signature.
+            auto *selected = accessors->Getter() != nullptr ? accessors->Getter() : accessors->Setter();
+            ES2PANDA_ASSERT(selected != nullptr && selected->IsExtensionAccessor());
+            ES2PANDA_ASSERT(accessors->Getter() == nullptr || accessors->Setter() == nullptr);
+            return checker->FirstMatchSignatures({&selected, 1U}, expr->Arguments(), expr);
+        }
+    }
     // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
     // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
     // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
@@ -575,7 +561,7 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
         checker->LogError(diagnostic::ITERATOR_TYPE_ABSENT, {}, left->Start());
         return checker->GlobalTypeError();
     }
-    return checker->GetNonConstantType(iterType);
+    return checker->WidenStringLiterals(iterType);
 }
 
 void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker, ir::ScriptFunction *containingFunc,
@@ -706,7 +692,7 @@ checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingF
 
     //  First (or single) return statement in the function:
     const auto baseFuncReturnType =
-        stArgument ? checker->GetNormalizedType(checker->GetNonConstantType(checker->Analyzer().CheckNode(stArgument)))
+        stArgument ? checker->GetNormalizedType(checker->WidenStringLiterals(checker->Analyzer().CheckNode(stArgument)))
                    : checker->GlobalUndefinedType();
     /**
      * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules, and
@@ -785,7 +771,7 @@ checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *con
             checker->SetArrayPreferredTypeForNestedMemberExpressions(stArgument->AsMemberExpression(), funcReturnType);
         }
 
-        argumentType = checker->GetNonConstantType(checker->Analyzer().CheckNode(stArgument));
+        argumentType = checker->WidenStringLiterals(checker->Analyzer().CheckNode(stArgument));
     }
 
     CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);
@@ -870,9 +856,7 @@ std::tuple<bool, bool> IsConstantTestValue(ir::Expression const *expr)
     } else if (expr->IsNumberLiteral()) {
         auto num = expr->AsNumberLiteral()->Number();
         return {true, !num.IsZero()};
-    } else if (expr->TsType()->IsEnumType() && expr->TsType()->IsConstantType()) {
-        // NOTE(gogabr): Should handle enum constants
-        return {false, false};
+
     }
     return {false, false};
 }

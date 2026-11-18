@@ -21,22 +21,10 @@
 namespace ark::es2panda::checker {
 class BooleanType final : public Type {
 public:
-    using UType = bool;
     BooleanType(const GlobalTypeContext &types) : Type(types, TypeFlag::BOOLEAN) {}
-    explicit BooleanType(const GlobalTypeContext &types, UType value)
-        : Type(types, TypeFlag::BOOLEAN | TypeFlag::CONSTANT), value_(value)
-    {
-    }
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
-    UType GetValue() const
-    {
-        return value_;
-    }
-
-private:
-    UType value_ {false};
 };
 }  // namespace ark::es2panda::checker
 

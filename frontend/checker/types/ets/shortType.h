@@ -24,20 +24,8 @@ public:
     using UType = int16_t;
 
     ShortType(const GlobalTypeContext &types) : Type(types, TypeFlag::SHORT) {}
-    explicit ShortType(const GlobalTypeContext &types, UType value)
-        : Type(types, TypeFlag::SHORT | TypeFlag::CONSTANT), value_(value)
-    {
-    }
-
-    UType GetValue() const
-    {
-        return value_;
-    }
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-private:
-    UType value_ {0};
 };
 }  // namespace ark::es2panda::checker
 

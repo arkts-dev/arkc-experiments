@@ -24,20 +24,8 @@ public:
     using UType = float;
 
     FloatType(const GlobalTypeContext &types) : Type(types, TypeFlag::FLOAT) {}
-    explicit FloatType(const GlobalTypeContext &types, UType value)
-        : Type(types, TypeFlag::FLOAT | TypeFlag::CONSTANT), value_(value)
-    {
-    }
-
-    UType GetValue() const
-    {
-        return value_;
-    }
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
-
-private:
-    UType value_ {0.0};
 };
 }  // namespace ark::es2panda::checker
 

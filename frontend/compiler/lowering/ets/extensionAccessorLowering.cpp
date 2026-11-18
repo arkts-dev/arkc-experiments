@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,129 +13,80 @@
  * limitations under the License.
  */
 
-#include "ir/statements/expressionStatement.h"
-#include "ir/astNode.h"
-#include "ir/expression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/memberExpression.h"
 #include "extensionAccessorLowering.h"
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
 
-static ir::AstNode *CheckAndReturnNode(checker::Checker *checker, ir::AstNode *node);
-
-static bool ResolveAssignmentExpressionToExtensionAccessorCall(ir::AssignmentExpression *assignExpr,
-                                                               ir::MemberExpression *expr)
+static ir::CallExpression *CreateAccessorCall(public_lib::Context *context, ir::MemberExpression *member,
+                                             checker::Signature const *signature, ir::Expression *value,
+                                             ir::AstNode *replaced)
 {
-    auto *curParent = assignExpr->Parent()->AsExpressionStatement();
-    ir::AstNode *callExpr = nullptr;
-    if (expr->Object()->IsNewClassInstanceExpression()) {
-        callExpr = assignExpr->Left()->AsMemberExpression()->Property()->Parent();
-    } else {
-        callExpr = assignExpr->Left()->AsMemberExpression()->Parent();
+    ES2PANDA_ASSERT(signature != nullptr && signature->IsExtensionAccessor());
+    auto *binding = signature->OwnerVar();
+    ES2PANDA_ASSERT(binding != nullptr && binding->TsType()->IsMethodType());
+    auto *allocator = context->Allocator();
+    // This is a reference to the declaration selected by source checking. A
+    // property-name clone has the property's value type and can bypass normal
+    // identifier checking without ever acquiring a declaration binding.
+    auto *callee = allocator->New<ir::Identifier>(binding->Name(), allocator);
+    callee->SetVariable(binding);
+    callee->SetRange(member->Property()->Range());
+    callee->SetAccessors(allocator->New<checker::AccessorResolution>(value == nullptr ? signature : nullptr,
+                                                                  value != nullptr ? signature : nullptr));
+    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
+    arguments.push_back(member->Object());
+    if (value != nullptr) {
+        arguments.push_back(value);
     }
-    curParent->SetExpression(callExpr->AsExpression());
-    callExpr->SetParent(curParent);
-    callExpr->SetRange(curParent->Range());
-    return true;
+    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, callee, std::move(arguments), nullptr,
+                                                                       false, false);
+    call->SetRange(replaced->Range());
+    call->SetParent(replaced->Parent());
+    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), call);
+    return call;
 }
-
-static bool IsMemberExprExtensionAccessor(ir::AstNode *node)
-{
-    return node->IsMemberExpression() &&
-           node->AsMemberExpression()->HasMemberKind(ir::MemberExpressionKind::EXTENSION_ACCESSOR);
-}
-
-static bool IsAssignExprExtensionSetter(ir::AstNode *node)
-{
-    return node->IsAssignmentExpression() &&
-           node->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
-           IsMemberExprExtensionAccessor(node->AsAssignmentExpression()->Left());
-}
-
-// Note: In check phase, extension accessor 'a.m' get its type from returnType of Signature. In this lowering, `a.m` is
-// lowered to 'a.m()', so its Type should be switched to the functionType of extension accessor, and in the reCheck,
-// `a.m` will not be checked again
-static void SwitchType(ir::MemberExpression *expr)
-{
-    expr->SetTsType(expr->ExtensionAccessorType());
-}
-
-static void TryHandleExtensionAccessor(checker::Checker *checker, ir::MemberExpression *expr)
-{
-    checker::SavedCheckerContextStatus ccStatusHelper(&checker->Analyzer().State(),
-                                                      checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
-    SwitchType(expr);
-    auto oldParent = expr->Parent();
-    if (IsAssignExprExtensionSetter(oldParent) && expr == oldParent->AsAssignmentExpression()->Left()) {
-        auto *assignExpr = oldParent->AsAssignmentExpression();
-        auto *callExpr = checker->CreateExtensionAccessorCall(
-            checker, expr, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
-
-        auto *rightExpr = assignExpr->AsAssignmentExpression()->Right();
-        if (IsMemberExprExtensionAccessor(rightExpr)) {
-            SwitchType(rightExpr->AsMemberExpression());
-            checker::Type *tsType = rightExpr->AsMemberExpression()->TsType();
-            checker::MethodType *eAccType = rightExpr->AsMemberExpression()->ExtensionAccessorType();
-            auto *copyedRight = rightExpr->Clone(checker->Allocator(), nullptr);
-            copyedRight->AsMemberExpression()->SetTsType(tsType);
-            copyedRight->AsMemberExpression()->SetExtensionAccessorType(eAccType);
-            copyedRight->AsMemberExpression()->Object()->SetTsType(rightExpr->AsMemberExpression()->Object()->TsType());
-            rightExpr =
-                checker->CreateExtensionAccessorCall(checker, copyedRight->AsMemberExpression(),
-                                                     ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
-        }
-        rightExpr->SetParent(callExpr);
-        callExpr->AsCallExpression()->Arguments().emplace_back(rightExpr);
-        if (!ResolveAssignmentExpressionToExtensionAccessorCall(assignExpr, expr)) {
-            return;
-        };
-        CheckLoweredNode(checker->Binder(), checker, callExpr);
-        return;
-    }
-
-    auto *callExpr = checker->CreateExtensionAccessorCall(
-        checker, expr, ArenaVector<ir::Expression *>(checker->Allocator()->Adapter()));
-    callExpr->SetParent(oldParent);
-    CheckLoweredNode(checker->Binder(), checker, callExpr);
-}
-
-static ir::AstNode *CheckAndReturnNode(checker::Checker *checker, ir::AstNode *node)
-{
-    if (!IsAssignExprExtensionSetter(node) && !IsMemberExprExtensionAccessor(node)) {
-        return node;
-    }
-
-    if (IsAssignExprExtensionSetter(node)) {
-        node->SetParent(nullptr);
-        if (node->AsAssignmentExpression()->Left()->AsMemberExpression()->Object()->IsNewClassInstanceExpression()) {
-            return node->AsAssignmentExpression()->Left()->AsMemberExpression()->Property()->Parent();
-        }
-        return node->AsAssignmentExpression()->Left()->Parent();
-    }
-
-    auto *oldParent = node->Parent();
-    TryHandleExtensionAccessor(checker, node->AsMemberExpression());
-    if (IsAssignExprExtensionSetter(oldParent) && (node == oldParent->AsAssignmentExpression()->Left())) {
-        return node;
-    }
-
-    if (node->AsMemberExpression()->Object()->IsNewClassInstanceExpression()) {
-        return node->AsMemberExpression()->Property()->Parent();
-    }
-    return node->Parent();
-}
-
-using AstNodePtr = ir::AstNode *;
 
 bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
 {
-    checker::Checker *const checker = Context()->GetChecker();
-    program->Ast()->TransformChildrenRecursively(
-        [&checker](ir::AstNode *const node) -> AstNodePtr { return CheckAndReturnNode(checker, node); });
+    auto *context = Context();
+    program->Ast()->TransformChildrenRecursively([context](ir::AstNode *node) -> ir::AstNode * {
+        if (node->IsAssignmentExpression()) {
+            auto *assignment = node->AsAssignmentExpression();
+            if (assignment->Left()->IsMemberExpression()) {
+                auto *member = assignment->Left()->AsMemberExpression();
+                auto *accessors = member->Accessors();
+                if (accessors != nullptr && accessors->Setter() != nullptr &&
+                    accessors->Setter()->IsExtensionAccessor()) {
+                    // OpAssignmentLowering already expanded compound operations,
+                    // preserving evaluation order and a single receiver evaluation.
+                    ES2PANDA_ASSERT(assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+                    return CreateAccessorCall(context, member, accessors->Setter(), assignment->Right(), assignment);
+                }
+            }
+            return node;
+        }
+        if (!node->IsMemberExpression()) {
+            return node;
+        }
+        auto *member = node->AsMemberExpression();
+        auto *parent = member->Parent();
+        if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member) {
+            return node;
+        }
+        auto *accessors = member->Accessors();
+        if (accessors != nullptr && accessors->Getter() != nullptr && accessors->Getter()->IsExtensionAccessor()) {
+            return CreateAccessorCall(context, member, accessors->Getter(), nullptr, member);
+        }
+        return node;
+    });
     return true;
 }
 
