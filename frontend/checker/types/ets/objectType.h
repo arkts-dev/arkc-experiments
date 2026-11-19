@@ -408,8 +408,6 @@ private:
     EPtr<ObjectType> enclosingType_ {};
     EPtr<ObjectType> const baseType_;
 
-    // for lazy properties instantiation
-    EPtr<const ArenaSubstitution> effectiveSubstitution_ = nullptr;
 };
 }  // namespace ark::es2panda::checker
 

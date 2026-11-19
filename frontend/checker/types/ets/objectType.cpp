@@ -801,36 +801,16 @@ bool ObjectType::SubstituteTypeArgs(TypeRelation *const relation, std::vector<Ty
     return anyChange;
 }
 
-static ArenaSubstitution *ComputeEffectiveSubstitution(TypeRelation *const relation,
-                                                       const ArenaVector<Type *> &baseTypeParams,
-                                                       ArenaVector<Type *> &newTypeArgs)
-{
-    ES2PANDA_ASSERT(baseTypeParams.size() == newTypeArgs.size());
-    auto *const checker = relation->GetChecker();
-    auto *effectiveSubstitution = checker->NewArenaSubstitution();
-
-    for (size_t ix = 0; ix < baseTypeParams.size(); ix++) {
-        checker->EmplaceSubstituted(effectiveSubstitution, baseTypeParams[ix]->AsTypeParameter(), newTypeArgs[ix]);
-    }
-
-    return effectiveSubstitution;
-}
-
 void ObjectType::InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,
                                        std::vector<Type *> &&newTypeArgs)
 {
     ES2PANDA_ASSERT(copiedType != nullptr);
     copiedType->SetVariable(variable_);
 
-    auto *memberBase = copiedType->GetBaseType();
-
     auto typeArgs = ArenaVector<Type *>(relation->GetChecker()->Allocator()->Adapter());
     for (auto *const type : newTypeArgs) {
         typeArgs.emplace_back(type);
     }
-
-    auto const &baseTypeParams = memberBase->TypeArguments();
-    copiedType->effectiveSubstitution_ = ComputeEffectiveSubstitution(relation, baseTypeParams, typeArgs);
 
     copiedType->SetTypeArguments(std::move(typeArgs));
 }
@@ -902,8 +882,7 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
         ConstructObjectHeader(checker, declaration, copiedType, *substitution);
     } else {
         auto headerSubstitution = *substitution;
-        for (auto const &[parameter, argument] :
-             Checker::ArenaSubstitutionToSubstitution(copiedType->effectiveSubstitution_)) {
+        for (auto const &[parameter, argument] : BuildApplicationSubstitution(copiedType)) {
             headerSubstitution.insert_or_assign(parameter, argument);
         }
         ConstructObjectHeader(checker, declaration, copiedType, headerSubstitution);

@@ -13,29 +13,59 @@
  * limitations under the License.
  */
 
-#include "checker/typeResolver.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/expressions/conditionalExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsEnumDeclaration.h"
-#include "ir/astNodeFlags.h"
-#include "ir/typeNode.h"
 #include "enumType.h"
 
 #include "checker/checker.h"
-#include "checker/types/ets/unionType.h"
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
 
-void EnumType::SetEnumType(ir::TypeNode *typeNode, Checker *checker) noexcept
+static ArenaMap<util::StringView, size_t> BuildMemberOrdinals(ir::ClassDefinition *declaration,
+                                                              ArenaAllocator *allocator)
 {
-    ES2PANDA_ASSERT(typeNode != nullptr);
-    ES2PANDA_ASSERT(checker != nullptr);
+    ArenaMap<util::StringView, size_t> ordinals(allocator->Adapter());
+    size_t ordinal = 0;
+    for (auto *member : declaration->OrigEnumDecl()->Members()) {
+        ordinals.insert({member->AsTSEnumMember()->Name(), ordinal++});
+    }
+    return ordinals;
+}
 
-    checker->Analyzer().CheckNode(typeNode);
-    enumType_ = checker::TypeResolver(checker).Resolve(typeNode);
+static ArenaVector<ir::Expression *> BuildMemberValues(ir::ClassDefinition *declaration, ArenaAllocator *allocator)
+{
+    ArenaVector<ir::Expression *> values(allocator->Adapter());
+    auto const &members = declaration->OrigEnumDecl()->Members();
+    for (auto *member : members) {
+        auto name = member->AsTSEnumMember()->Name();
+        for (auto *element : declaration->Body()) {
+            if (ir::AsClassElement(element)->Key()->AsIdentifier()->Name() == name) {
+                values.push_back(
+                    ir::AsClassElement(element)->Value()->AsNewClassInstanceExpression()->GetArguments()[1]);
+                break;
+            }
+        }
+    }
+    ES2PANDA_ASSERT(values.size() == members.size());
+    for ([[maybe_unused]] auto *value : values) {
+        ES2PANDA_ASSERT(value->IsStringLiteral() || value->IsNumberLiteral());
+    }
+    return values;
+}
+
+EnumType::EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
+                   util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
+                   UtilityProjection const *projection, bool readonly, ObjectType *base, Type *annotatedType)
+    : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag, projection, readonly,
+                 (flag & ObjectFlags::NUMERIC_ENUM_OBJECT) != 0 ? TypeFlag::NUMERIC_ENUM : TypeFlag::STRING_ENUM, base),
+      enumType_(annotatedType),
+      memberNameToOrdinal_(BuildMemberOrdinals(declNode->AsClassDefinition(), allocator)),
+      membersValues_(BuildMemberValues(declNode->AsClassDefinition(), allocator))
+{
+    CheckDomain(annotatedType);
 }
 
 Type *EnumType::Underlying() const
@@ -67,27 +97,4 @@ Type *EnumType::Underlying() const
     auto underlyingUnboxed = checker->MaybeUnboxType(Underlying());
     return underlyingUnboxed->IsDoubleType() || underlyingUnboxed->IsFloatType();
 }
-void EnumType::InitElementsShortcuts(ir::ClassDefinition *declNode)
-{
-    ArenaVector<util::StringView> membersNames(Allocator()->Adapter());
-    for (auto item : declNode->OrigEnumDecl()->Members()) {
-        membersNames.push_back(item->AsTSEnumMember()->Name());
-    }
-    for (auto name : membersNames) {
-        for (auto elem : declNode->Body()) {
-            if (ir::AsClassElement(elem)->Key()->AsIdentifier()->Name() == name) {
-                membersValues_.push_back(
-                    ir::AsClassElement(elem)->Value()->AsNewClassInstanceExpression()->GetArguments()[1]);
-                break;
-            }
-        }
-    }
-    auto membersValues = Span {membersValues_};
-    ES2PANDA_ASSERT(membersValues.size() == membersNames.size());
-    for (size_t i = 0; i < membersNames.size(); i++) {
-        memberNameToOrdinal_.insert({membersNames[i], i});
-        ES2PANDA_ASSERT(membersValues[i]->IsStringLiteral() || membersValues[i]->IsNumberLiteral());
-    }
-}
-
 }  // namespace ark::es2panda::checker

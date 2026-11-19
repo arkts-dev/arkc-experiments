@@ -76,6 +76,9 @@ Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
 void PublishDeclarationSignature(ir::ScriptFunction *function, Signature const *header);
 void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags);
 
+// Derive an applied declaration mapping from its immutable base and arguments.
+// Utility projections retain the carrier argument domain and require no remapping.
+Substitution BuildApplicationSubstitution(ObjectType const *object);
 void ResolveMembers(Checker *checker, ObjectType const *object);
 void ConstructObjectHeader(Checker *checker, ObjectType *source, ObjectType *result, Substitution const &substitution);
 void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source);

@@ -2464,25 +2464,11 @@ ir::BlockStatement *Checker::FindFinalizerOfTryStatement(ir::AstNode *startFrom,
     return nullptr;
 }
 
-Substitution Checker::ArenaSubstitutionToSubstitution(const ArenaSubstitution *orig)
-{
-    Substitution copied {};
-    std::copy(orig->begin(), orig->end(), std::inserter(copied, copied.end()));
-    return copied;
-}
-
 void Checker::EmplaceSubstituted(Substitution *substitution, TypeParameter *tparam, Type *typeArg)
 {
     // *only* reference type may be substituted, no exceptions
     ES2PANDA_ASSERT(typeArg->IsReferenceType());
     ES2PANDA_ASSERT(substitution != nullptr);
-    substitution->emplace(tparam, typeArg);
-}
-
-void Checker::EmplaceSubstituted(ArenaSubstitution *substitution, TypeParameter *tparam, Type *typeArg)
-{
-    // *only* reference type may be substituted, no exceptions
-    ES2PANDA_ASSERT(typeArg->IsReferenceType());
     substitution->emplace(tparam, typeArg);
 }
 

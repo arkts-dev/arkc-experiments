@@ -43,8 +43,8 @@ public:
 
 private:
     friend class TypePrinter;
-    MethodType *classMethodType_ {};
-    MethodType *extensionFunctionType_ {};
+    MethodType *const classMethodType_;
+    MethodType *const extensionFunctionType_;
 };
 }  // namespace ark::es2panda::checker
 

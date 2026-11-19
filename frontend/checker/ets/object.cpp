@@ -939,9 +939,8 @@ TypeParameter *Checker::SetUpParameterType(ir::TSTypeParameter *const param)
     auto variance = param->HasAnyModifier(ir::ModifierFlags::OUT)  ? TypeParameter::Variance::OUT
                     : param->HasAnyModifier(ir::ModifierFlags::IN) ? TypeParameter::Variance::IN
                                                                    : TypeParameter::Variance::INVARIANT;
-    auto *const paramType = Allocator()->New<TypeParameter>(Types(), false, variance);
+    auto *const paramType = Allocator()->New<TypeParameter>(Types(), param, false, variance);
     ES2PANDA_ASSERT(paramType != nullptr);
-    paramType->SetDeclNode(param);
     paramType->SetVariable(param->Variable());
     // Publish the binder identity before resolving recursive bounds. Missing
     // bounds remain a construction dependency; never store a provisional Any

@@ -478,14 +478,7 @@ public:
     void InferTypesForLambda(ir::ScriptFunction *lambda, Signature const *signature);
     void TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, ArrowType *calleeType);
 
-    ArenaSubstitution *NewArenaSubstitution()
-    {
-        return Allocator()->New<ArenaSubstitution>(Allocator()->Adapter());
-    }
-
-    static Substitution ArenaSubstitutionToSubstitution(const ArenaSubstitution *orig);
     void EmplaceSubstituted(Substitution *substitution, TypeParameter *tparam, Type *typeArg);
-    void EmplaceSubstituted(ArenaSubstitution *substitution, TypeParameter *tparam, Type *typeArg);
 
     [[nodiscard]] bool EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParams, Type *paramType,
                                                   Type *argumentType, Substitution *substitution);

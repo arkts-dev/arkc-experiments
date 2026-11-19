@@ -3,6 +3,7 @@
 - `docs/frontend-onboarding.md`: frontend onboarding, workflow, rules, and test strategy.
 - `docs/cheatsheet.md`: practical compile/run/disasm cheat sheet.
 - [Type judgments and erased dispatch](type-judgments.md): source relations, conversions and Ark bridge contracts.
+- [Mutable state in semantic types](type-mutability.md): complete writable-field inventory, construction lifetimes, and const-state cleanup.
 - `docs/lowering-phases.md`: lowering phase overview and examples.
 - `docs/import_export.md`: import/export and module handling design notes.
 - `AGENTS.md`: repository-wide frontend guardrails for spec alignment and review gates.

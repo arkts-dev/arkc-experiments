@@ -41,7 +41,6 @@ class StringType;
 class ResizableArrayType;
 
 using Substitution = std::map<TypeParameter *, Type *>;
-using ArenaSubstitution = ArenaMap<TypeParameter *, Type *>;
 using TypeTraverser = std::function<void(Type const *)>;
 using TypePredicate = std::function<bool(Type const *)>;
 

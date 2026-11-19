@@ -24,9 +24,12 @@ class TypeParameter final : public Type {
 public:
     enum class Variance { INVARIANT, IN, OUT };
 
-    explicit TypeParameter(const GlobalTypeContext &types, bool allowUnsafeVariance = false,
-                           Variance variance = Variance::INVARIANT)
-        : Type(types, TypeFlag::TYPE_PARAMETER), allowUnsafeVariance_(allowUnsafeVariance), variance_(variance)
+    explicit TypeParameter(const GlobalTypeContext &types, ir::TSTypeParameter *declaration = nullptr,
+                           bool allowUnsafeVariance = false, Variance variance = Variance::INVARIANT)
+        : Type(types, TypeFlag::TYPE_PARAMETER),
+          declNode_(declaration),
+          allowUnsafeVariance_(allowUnsafeVariance),
+          variance_(variance)
     {
     }
 
@@ -45,12 +48,6 @@ public:
     {
         CheckDomain(original);
         SetVariable(original->Variable());
-    }
-
-    void SetDeclNode(ir::TSTypeParameter *decl) noexcept
-    {
-        ES2PANDA_ASSERT(original_ == nullptr && declNode_ == nullptr);
-        declNode_ = decl;
     }
 
     [[nodiscard]] ir::TSTypeParameter *GetDeclNode() const noexcept
@@ -107,7 +104,7 @@ public:
 
 private:
     TypeParameter *const original_ {};
-    ir::TSTypeParameter *declNode_ {};
+    ir::TSTypeParameter *const declNode_ {};
     Type *default_ {};
     Type *constraint_ {};
     bool const allowUnsafeVariance_ = false;

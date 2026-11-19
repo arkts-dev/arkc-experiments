@@ -845,6 +845,23 @@ private:
     bool const entered_;
 };
 
+Substitution BuildApplicationSubstitution(ObjectType const *object)
+{
+    Substitution substitution;
+    auto *base = object->GetBaseType();
+    if (base == nullptr || base == object || object->GetUtilityProjection() != nullptr) {
+        return substitution;
+    }
+    auto const &parameters = base->TypeArguments();
+    auto const &arguments = object->TypeArguments();
+    ES2PANDA_ASSERT(parameters.size() == arguments.size());
+    for (size_t index = 0; index < parameters.size(); ++index) {
+        ES2PANDA_ASSERT(arguments[index]->IsReferenceType());
+        substitution.emplace(parameters[index]->AsTypeParameter(), arguments[index]);
+    }
+    return substitution;
+}
+
 void ResolveMembers(Checker *checker, ObjectType const *object)
 {
     ObjectMemberQuery query(checker);
@@ -882,12 +899,10 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
             ResolveDeclaredMembers(checker, object);
             return true;
         }
-        auto subst = object->effectiveSubstitution_ == nullptr
-                         ? Substitution {}
-                         : Checker::ArenaSubstitutionToSubstitution(object->effectiveSubstitution_);
         if (!query.IsComplete(base)) {
             return false;
         }
+        auto subst = BuildApplicationSubstitution(object);
         ArenaVector<Signature const *> constructors(checker->Allocator()->Adapter());
         for (auto *signature : base->ConstructSignatures(checker)) {
             constructors.push_back(signature->Substitute(relation, &subst));

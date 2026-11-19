@@ -78,8 +78,6 @@ public:
         return enumType_;
     }
 
-    void SetEnumType(ir::TypeNode *typeNode, Checker *checker) noexcept;
-
     [[nodiscard]] const Type *EnumAnnotedType() const noexcept
     {
         return enumType_;
@@ -91,28 +89,15 @@ public:
 
 
 protected:
-
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
     explicit EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags const flag,
-                      UtilityProjection const *projection, bool readonly, ObjectType *base)
-        : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag, projection, readonly,
-                     (flag & ObjectFlags::NUMERIC_ENUM_OBJECT) != 0 ? TypeFlag::NUMERIC_ENUM : TypeFlag::STRING_ENUM,
-                     base),
-          memberNameToOrdinal_(allocator->Adapter())
-    {
-        InitElementsShortcuts(declNode->AsClassDefinition());
-    }
+                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags flag,
+                      UtilityProjection const *projection, bool readonly, ObjectType *base, Type *annotatedType);
 
-    Type *enumType_ {nullptr};  // NOLINT(misc-non-private-member-variables-in-classes)
+    Type *const enumType_;  // NOLINT(misc-non-private-member-variables-in-classes)
 
 private:
-    void InitElementsShortcuts(ir::ClassDefinition *declNode);
-
-private:
-    ArenaMap<util::StringView, size_t> memberNameToOrdinal_;
-    ArenaVector<ir::Expression *> membersValues_;
+    ArenaMap<util::StringView, size_t> const memberNameToOrdinal_;
+    ArenaVector<ir::Expression *> const membersValues_;
 };
 
 class NumericEnumType final : public EnumType {
@@ -120,9 +105,11 @@ public:
     explicit NumericEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                              util::StringView internalName, ir::AstNode *declNode,
                              UtilityProjection const *projection = nullptr, bool readonly = false,
-                             ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr)
+                             ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr,
+                             Type *annotatedType = nullptr)
         : EnumType(types, allocator, name, internalName, declNode,
-                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), projection, readonly, base)
+                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), projection, readonly, base,
+                   annotatedType)
     {
     }
 
@@ -142,9 +129,11 @@ public:
     explicit StringEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                             util::StringView internalName, ir::AstNode *declNode,
                             UtilityProjection const *projection = nullptr, bool readonly = false,
-                            ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr)
+                            ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr,
+                            Type *annotatedType = nullptr)
         : EnumType(types, allocator, name, internalName, declNode,
-                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), projection, readonly, base)
+                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), projection, readonly, base,
+                   annotatedType)
     {
     }
 

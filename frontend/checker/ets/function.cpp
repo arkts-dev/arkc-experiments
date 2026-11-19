@@ -153,9 +153,8 @@ static Substitution RenameParameters(Checker *checker, Signature const *signatur
     for (auto *tp : signature->TypeParams()) {
         auto *tpar = tp->AsTypeParameter();
         // Fresh variables belong to this call, not to the declaration's identity.
-        auto *newTpar = checker->Allocator()->New<TypeParameter>(checker->Types(), tpar->AllowsUnsafeVariance(),
-                                                                 tpar->GetVariance());
-        newTpar->SetDeclNode(tpar->GetDeclNode());
+        auto *newTpar = checker->Allocator()->New<TypeParameter>(checker->Types(), tpar->GetDeclNode(),
+                                                                 tpar->AllowsUnsafeVariance(), tpar->GetVariance());
         newTpar->SetVariable(tpar->Variable());
         res.emplace(tpar, newTpar);
     }

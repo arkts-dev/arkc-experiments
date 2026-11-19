@@ -14,7 +14,8 @@
  */
 
 #include "checker/typeCreation.h"
-#include "ir/ets/module.h"
+#include "checker/typeResolver.h"
+#include "ir/typeNode.h"
 #include "checker/typeErasure.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/astNode.h"
@@ -22,7 +23,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "checker/checker.h"
-#include "checker/typeErasure.h"
 
 #include "checker/types/ets/unionType.h"
 #include "util/helpers.h"
@@ -735,20 +735,22 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
+        auto *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
+        Type *annotatedType = nullptr;
+        if (auto *annotation = originalDecl->TypeAnnotation(); annotation != nullptr) {
+            Analyzer().CheckNode(annotation);
+            annotatedType = checker::TypeResolver(this).Resolve(annotation);
+        }
         EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
             enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode, projection,
-                                                         readonly, flags, base);
+                                                         readonly, flags, base, annotatedType);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
             enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode, projection,
-                                                        readonly, flags, base);
+                                                        readonly, flags, base, annotatedType);
         }
 
-        ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
-        if (originalDecl->TypeAnnotation() != nullptr) {
-            enumObject->SetEnumType(originalDecl->TypeAnnotation(), this);
-        }
         return enumObject;
     }
 

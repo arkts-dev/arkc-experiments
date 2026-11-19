@@ -658,6 +658,12 @@
 10.interfaces/06.interface_inheritance/multiple_interface/handle_interface_constant_conflicts/handle_interface_constant_conflicts_case_22_n.ets
 10.interfaces/06.interface_inheritance/multiple_interface/verify_override_conflict_method/verify_override_conflict_method_case_14_n.ets
 
+# Optional interface signatures do not add overloads to the implementing class.
+# D.draw(x: Any) requires an argument; this positive case incorrectly calls c.draw().
+# The committed patch (3) compiler rejects the same call. Frontend coverage:
+# required_method_implementation_arity.ets.
+10.interfaces/06.interface_inheritance/multi_layer_interface/type_system/type_system_23.ets
+
 # Diagnostic text differs from the imported CTS expectation.
 03.types/17.tuple_types/tuple_type_rel_negative_14.ets
 15.semantic_rules/11.type_erasure/cast_erasure_warning_w_0.ets

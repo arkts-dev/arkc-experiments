@@ -196,9 +196,8 @@ static void FillNewTypeParamVectors(ArenaAllocator *allocator, std::vector<check
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParam->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam =
-            allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), oldTypeParam->AllowsUnsafeVariance());
-        newTypeParam->SetDeclNode(newTypeParamNode);
+        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), newTypeParamNode,
+                                                                    oldTypeParam->AllowsUnsafeVariance());
 
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         newTypeParamDecl->BindNode(newTypeParamNode);
@@ -288,14 +287,13 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParamNode->Name()->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam =
-            allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), oldTypeParam->AllowsUnsafeVariance());
+        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), newTypeParamNode,
+                                                                    oldTypeParam->AllowsUnsafeVariance());
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
         ES2PANDA_ASSERT(newTypeParam != nullptr && newScope != nullptr && newTypeParamDecl != nullptr &&
                         newTypeParamVar != nullptr);
-        newTypeParam->SetDeclNode(newTypeParamNode);
 
         newTypeParamDecl->BindNode(newTypeParamNode);
         newTypeParamVar->SetTsType(newTypeParam);
@@ -346,8 +344,8 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
 
-        auto *newTypeParam =
-            allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), oldTypeParam->AllowsUnsafeVariance());
+        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), newTypeParamNode,
+                                                                    oldTypeParam->AllowsUnsafeVariance());
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
@@ -355,7 +353,6 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         ES2PANDA_ASSERT(newTypeParam != nullptr && newScope != nullptr && newTypeParamDecl != nullptr &&
                         newTypeParamVar != nullptr);
 
-        newTypeParam->SetDeclNode(newTypeParamNode);
         newTypeParamDecl->BindNode(newTypeParamNode);
         newTypeParamVar->SetTsType(newTypeParam);
         newScope->InsertBinding(newTypeParamId->Name(), newTypeParamVar);
