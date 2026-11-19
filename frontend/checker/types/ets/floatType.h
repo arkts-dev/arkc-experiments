@@ -25,7 +25,6 @@ public:
 
     FloatType(const GlobalTypeContext &types) : Type(types, TypeFlag::FLOAT) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 }  // namespace ark::es2panda::checker
 

@@ -20,8 +20,8 @@
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/variableDeclaration.h"
-#include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceHeritage.h"
+#include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -75,13 +75,12 @@
 #include "scopesInitPhase.h"
 #include "compiler/lowering/scopesInit/savedBindingsCtx.h"
 #include "compiler/lowering/util.h"
-#include "varbinder/tsBinding.h"
 #include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::compiler {
 
 template <typename T>
-varbinder::LexicalScope<T> LexicalScopeCreateOrEnter(varbinder::Binder *varBinder, ir::AstNode *ast)
+static varbinder::LexicalScope<T> LexicalScopeCreateOrEnter(varbinder::Binder *varBinder, ir::AstNode *ast)
 {
     if (ast != nullptr && ast->Scope() != nullptr) {
         return varbinder::LexicalScope<T>::Enter(varBinder, reinterpret_cast<T *>(ast->Scope()));
@@ -90,8 +89,8 @@ varbinder::LexicalScope<T> LexicalScopeCreateOrEnter(varbinder::Binder *varBinde
 }
 
 template <typename T, typename... Args>
-T *AddOrGetDecl(varbinder::Binder *varBinder, util::StringView name, ir::AstNode *ast, const lexer::SourcePosition &pos,
-                Args &&...args)
+static T *AddOrGetDecl(varbinder::Binder *varBinder, util::StringView name, ir::AstNode *ast,
+                       const lexer::SourcePosition &pos, Args &&...args)
 {
     if (name.Is(ERROR_LITERAL)) {
         return nullptr;
@@ -721,7 +720,7 @@ void ScopesInitPhase::VisitImportSpecifier(ir::ImportSpecifier *importSpec)
 }
 
 //  Auxiliary method to avoid extra nested levels and too large function size
-void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *variable) noexcept
+static void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *variable) noexcept
 {
     auto *currentNode = variable->Declaration()->Node();
     currentNode->AsMethodDefinition()->AddOverload(overload);
@@ -746,8 +745,10 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
             ? varbinder::ResolveBindingOptions::STATIC_VARIABLES | varbinder::ResolveBindingOptions::STATIC_DECLARATION
             : varbinder::ResolveBindingOptions::VARIABLES | varbinder::ResolveBindingOptions::DECLARATION;
     auto variable = clsScope->FindLocal(methodName->Name(), options);
-    if (variable != nullptr &&
-        (variable->Declaration()->Node()->Modifiers() & ir::ModifierFlags::GETTER_SETTER) == 0U) {
+    auto *previous = variable == nullptr ? nullptr : variable->Declaration()->Node();
+    bool accessor = previous != nullptr && previous->IsMethodDefinition() &&
+                    previous->AsMethodDefinition()->Function()->IsGetterOrSetter();
+    if (previous != nullptr && !accessor && !previous->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
         Binder()->ThrowRedeclaration(methodName->Start(), methodName->Name(), variable->Declaration()->Type());
     }
 

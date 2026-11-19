@@ -39,7 +39,6 @@ public:
         return tparam_;
     }
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
 private:
     TypeParameter *const tparam_;

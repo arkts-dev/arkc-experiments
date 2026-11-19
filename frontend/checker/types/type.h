@@ -117,13 +117,13 @@ public:
 
     StringType *AsStringType()
     {
-        ES2PANDA_ASSERT(IsStringType() && IsConstantType());
+        ES2PANDA_ASSERT(IsStringType() && IsStringLiteralType());
         return reinterpret_cast<StringType *>(this);
     }
 
     const StringType *AsStringType() const
     {
-        ES2PANDA_ASSERT(IsStringType() && IsConstantType());
+        ES2PANDA_ASSERT(IsStringType() && IsStringLiteralType());
         return reinterpret_cast<const StringType *>(this);
     }
 
@@ -141,9 +141,9 @@ public:
 
     [[nodiscard]] bool IsBuiltinNumeric() const noexcept;
 
-    bool IsConstantType() const
+    bool IsStringLiteralType() const
     {
-        return HasTypeFlag(checker::TypeFlag::CONSTANT);
+        return HasTypeFlag(checker::TypeFlag::STRING_LITERAL);
     }
 
     bool IsAnyArrayOrTupleType() const
@@ -161,18 +161,9 @@ public:
         return (typeFlags_ & typeFlag) != 0;
     }
 
-    void AddTypeFlag(TypeFlag typeFlag)
-    {
-        typeFlags_ |= typeFlag;
-    }
-
-    void RemoveTypeFlag(TypeFlag typeFlag)
-    {
-        typeFlags_ &= ~typeFlag;
-    }
-
     void SetVariable(varbinder::Variable *variable)
     {
+        ES2PANDA_ASSERT(variable_ == nullptr || variable_ == variable);
         variable_ = variable;
     }
 
@@ -234,8 +225,6 @@ public:
 
     // Return the identity judgment explicitly. Recursive checks may still use relation execution state.
     virtual Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar);
-    virtual Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
-    [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
 protected:
@@ -243,7 +232,7 @@ protected:
     friend class TypeRelation;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    TypeFlag typeFlags_;
+    TypeFlag const typeFlags_;
     const GlobalTypeContext &domain_;
     EPtr<varbinder::Variable> variable_ {};  // Variable associated with the type if any
     // NOLINTEND(misc-non-private-member-variables-in-classes)

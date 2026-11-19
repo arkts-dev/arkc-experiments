@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,18 +13,17 @@
  * limitations under the License.
  */
 
-#include "anyType.h"
-
-namespace ark::es2panda::checker {
-
-TypeFacts AnyType::GetTypeFacts() const
-{
-    return TypeFacts::NONE;
+interface EarlyPartialContract {
+    value: int | undefined;
 }
-
-Type *AnyType::Instantiate(ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                           [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return allocator->New<AnyType>(Domain());
+class EarlyPartialAccessor implements EarlyPartialContract {
+    storage: int | undefined;
+    get value(): int | undefined { return this.storage; }
+    set value(value: int | undefined) { this.storage = value; }
 }
-}  // namespace ark::es2panda::checker
+function main(): void {
+    let value: Partial<EarlyPartialAccessor> = {value: 3};
+    arktest.assertEQ(value.value, 3);
+    value.value = 9;
+    arktest.assertEQ(value.value, 9);
+}

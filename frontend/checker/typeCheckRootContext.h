@@ -35,6 +35,13 @@ class Scope;
 }
 namespace ark::es2panda::checker {
 class FunctionBodyCheck;
+class AliasTargetConstruction;
+
+struct PendingObjectHeader {
+    ObjectType *source;
+    ObjectType *result;
+    Substitution substitution;
+};
 
 struct ConstraintCheckRecord {
     const ArenaVector<Type *> *typeParams;
@@ -58,10 +65,13 @@ private:
     friend class ScopeContext;
     friend class TypeStackElement;
     friend class FunctionBodyCheck;
+    friend class AliasTargetConstruction;
+    friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
+    friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
     friend class SavedCheckerContext;
 
     void ResetExecution(Checker *checker);
-    enum UtilityType : std::uint_fast8_t { PARTIAL = 0U, READONLY, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
+    enum UtilityType : std::uint_fast8_t { READONLY = 0U, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
 
     bool checkingSource_ {false};
     SemanticAnalyzer analyzer_;
@@ -70,7 +80,10 @@ private:
     parser::Program *program_ {};
     varbinder::Scope *scope_ {};
     std::unordered_map<const void *, Type *> typeStack_;
+    std::vector<PendingObjectHeader> pendingObjectHeaders_;
     FunctionBodyCheck *bodyCheck_ {nullptr};
+    AliasTargetConstruction *aliasTargetConstruction_ {nullptr};
+    bool *apparentTypeIncomplete_ {nullptr};
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     size_t constraintCheckScopesCount_ {0};

@@ -23,7 +23,6 @@ class BooleanType final : public Type {
 public:
     BooleanType(const GlobalTypeContext &types) : Type(types, TypeFlag::BOOLEAN) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
 };
 }  // namespace ark::es2panda::checker

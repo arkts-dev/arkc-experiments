@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021 - 2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
-#include "voidType.h"
-
-namespace ark::es2panda::checker {
-Type *VoidType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+type FirstLink<T> = FixedArray<SecondLink<T> | T>;
+type SecondLink<T> = Array<FirstLink<T> | T | string>;
+class RecursiveAliasUse {
+    accept(value: FirstLink<number>): void {}
+    marker(): int { return 1; }
 }
-}  // namespace ark::es2panda::checker
+function main(): void {
+    arktest.assertEQ(new RecursiveAliasUse().marker(), 1);
+}

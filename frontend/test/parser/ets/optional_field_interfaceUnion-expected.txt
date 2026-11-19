@@ -69,12 +69,12 @@
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 4,
+                                  "column": 13,
                                   "program": "optional_field_interfaceUnion.ets"
                                 },
                                 "end": {
                                   "line": 18,
-                                  "column": 37,
+                                  "column": 19,
                                   "program": "optional_field_interfaceUnion.ets"
                                 }
                               }
@@ -82,12 +82,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 4,
+                                "column": 13,
                                 "program": "optional_field_interfaceUnion.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 37,
+                                "column": 19,
                                 "program": "optional_field_interfaceUnion.ets"
                               }
                             }
@@ -95,12 +95,12 @@
                           "loc": {
                             "start": {
                               "line": 18,
-                              "column": 4,
+                              "column": 13,
                               "program": "optional_field_interfaceUnion.ets"
                             },
                             "end": {
                               "line": 18,
-                              "column": 37,
+                              "column": 19,
                               "program": "optional_field_interfaceUnion.ets"
                             }
                           }
@@ -115,12 +115,12 @@
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 4,
+                                  "column": 22,
                                   "program": "optional_field_interfaceUnion.ets"
                                 },
                                 "end": {
                                   "line": 18,
-                                  "column": 37,
+                                  "column": 28,
                                   "program": "optional_field_interfaceUnion.ets"
                                 }
                               }
@@ -128,12 +128,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 4,
+                                "column": 22,
                                 "program": "optional_field_interfaceUnion.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 37,
+                                "column": 28,
                                 "program": "optional_field_interfaceUnion.ets"
                               }
                             }
@@ -141,12 +141,12 @@
                           "loc": {
                             "start": {
                               "line": 18,
-                              "column": 4,
+                              "column": 22,
                               "program": "optional_field_interfaceUnion.ets"
                             },
                             "end": {
                               "line": 18,
-                              "column": 37,
+                              "column": 28,
                               "program": "optional_field_interfaceUnion.ets"
                             }
                           }
@@ -161,7 +161,7 @@
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 4,
+                                  "column": 31,
                                   "program": "optional_field_interfaceUnion.ets"
                                 },
                                 "end": {
@@ -174,7 +174,7 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 4,
+                                "column": 31,
                                 "program": "optional_field_interfaceUnion.ets"
                               },
                               "end": {
@@ -187,7 +187,7 @@
                           "loc": {
                             "start": {
                               "line": 18,
-                              "column": 4,
+                              "column": 31,
                               "program": "optional_field_interfaceUnion.ets"
                             },
                             "end": {
@@ -201,7 +201,7 @@
                       "loc": {
                         "start": {
                           "line": 18,
-                          "column": 4,
+                          "column": 13,
                           "program": "optional_field_interfaceUnion.ets"
                         },
                         "end": {
@@ -383,12 +383,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 18,
-                                            "column": 4,
+                                            "column": 13,
                                             "program": "optional_field_interfaceUnion.ets"
                                           },
                                           "end": {
                                             "line": 18,
-                                            "column": 37,
+                                            "column": 19,
                                             "program": "optional_field_interfaceUnion.ets"
                                           }
                                         }
@@ -396,12 +396,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 18,
-                                          "column": 4,
+                                          "column": 13,
                                           "program": "optional_field_interfaceUnion.ets"
                                         },
                                         "end": {
                                           "line": 18,
-                                          "column": 37,
+                                          "column": 19,
                                           "program": "optional_field_interfaceUnion.ets"
                                         }
                                       }
@@ -409,12 +409,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 18,
-                                        "column": 4,
+                                        "column": 13,
                                         "program": "optional_field_interfaceUnion.ets"
                                       },
                                       "end": {
                                         "line": 18,
-                                        "column": 37,
+                                        "column": 19,
                                         "program": "optional_field_interfaceUnion.ets"
                                       }
                                     }
@@ -429,12 +429,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 18,
-                                            "column": 4,
+                                            "column": 22,
                                             "program": "optional_field_interfaceUnion.ets"
                                           },
                                           "end": {
                                             "line": 18,
-                                            "column": 37,
+                                            "column": 28,
                                             "program": "optional_field_interfaceUnion.ets"
                                           }
                                         }
@@ -442,12 +442,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 18,
-                                          "column": 4,
+                                          "column": 22,
                                           "program": "optional_field_interfaceUnion.ets"
                                         },
                                         "end": {
                                           "line": 18,
-                                          "column": 37,
+                                          "column": 28,
                                           "program": "optional_field_interfaceUnion.ets"
                                         }
                                       }
@@ -455,12 +455,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 18,
-                                        "column": 4,
+                                        "column": 22,
                                         "program": "optional_field_interfaceUnion.ets"
                                       },
                                       "end": {
                                         "line": 18,
-                                        "column": 37,
+                                        "column": 28,
                                         "program": "optional_field_interfaceUnion.ets"
                                       }
                                     }
@@ -475,7 +475,7 @@
                                         "loc": {
                                           "start": {
                                             "line": 18,
-                                            "column": 4,
+                                            "column": 31,
                                             "program": "optional_field_interfaceUnion.ets"
                                           },
                                           "end": {
@@ -488,7 +488,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 18,
-                                          "column": 4,
+                                          "column": 31,
                                           "program": "optional_field_interfaceUnion.ets"
                                         },
                                         "end": {
@@ -501,7 +501,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 18,
-                                        "column": 4,
+                                        "column": 31,
                                         "program": "optional_field_interfaceUnion.ets"
                                       },
                                       "end": {
@@ -515,7 +515,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 18,
-                                    "column": 4,
+                                    "column": 13,
                                     "program": "optional_field_interfaceUnion.ets"
                                   },
                                   "end": {

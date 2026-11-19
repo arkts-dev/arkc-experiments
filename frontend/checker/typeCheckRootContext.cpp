@@ -26,10 +26,12 @@ TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *all
 
 void TypeCheckRootContext::ResetExecution(Checker *checker)
 {
+    ES2PANDA_ASSERT(apparentTypeIncomplete_ == nullptr && aliasTargetConstruction_ == nullptr);
     analyzer_.Reset();
     relation_ = std::make_unique<TypeRelation>(checker);
     expansion_.Reset();
     typeStack_.clear();
+    pendingObjectHeaders_.clear();
     bodyCheck_ = nullptr;
     for (auto &typeCache : cachedUtilityTypes_) {
         typeCache.clear();

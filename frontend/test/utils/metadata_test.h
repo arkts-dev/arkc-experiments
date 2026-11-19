@@ -54,25 +54,28 @@ protected:
     template <bool METADATA_EMITTING_ENABLED = true, bool METADATA_READING_ENABLED = true>
     static void Compile(const std::string &sourceFilePath, const std::string &abcPath)
     {
-        const auto filename = fs::path(sourceFilePath).filename();
         std::ifstream file(sourceFilePath);
         std::string sourceCode((std::istreambuf_iterator(file)), std::istreambuf_iterator<char>());
 
         auto diagnosticEngine = util::DiagnosticEngine();
         auto options = std::make_unique<util::Options>(workingDir, diagnosticEngine);
         const auto outputParam = "--output=" + abcPath;
-        std::vector args = {{"--extension=ets", outputParam.c_str(), sourceFilePath.c_str()}};
+        const auto configParam = "--arktsconfig=" + workingDir + configName;
+        std::vector<char const *> args {"--extension=ets", outputParam.c_str(), configParam.c_str(),
+                                        sourceFilePath.c_str()};
         if constexpr (METADATA_EMITTING_ENABLED) {
             args.emplace_back("--emit-metadata");
         }
         if constexpr (METADATA_READING_ENABLED) {
             args.emplace_back("--read-metadata");
         }
-        EXPECT_EQ(options->Parse(Span(&(*args.cbegin()), args.size())), true)
+        ASSERT_EQ(options->Parse(Span(&(*args.cbegin()), args.size())), true)
             << "Compilation options are failed to parse";
 
         Compiler compiler(options->GetThread(), {});
-        auto programs = compiler.Compile(SourceFile(filename.c_str(), sourceCode), *options.get(), diagnosticEngine);
+        auto programs = compiler.Compile(SourceFile(sourceFilePath, sourceCode), *options.get(), diagnosticEngine);
+        ASSERT_NE(programs.find(abcPath), programs.end());
+        ASSERT_NE(programs.at(abcPath), nullptr);
         auto report = [&diagnosticEngine](const diagnostic::DiagnosticKind &kind,
                                           const util::DiagnosticMessageParams &params) {
             diagnosticEngine.LogDiagnostic(kind, params);
@@ -120,7 +123,8 @@ private:
         std::ostringstream rawConfig;
         rawConfig << configFile.rdbuf();
 
-        auto config = std::regex_replace(rawConfig.str(), std::regex(R"(\.\/plugins\/ets)"), "../plugins/ets");
+        auto config =
+            std::regex_replace(rawConfig.str(), std::regex(R"("baseUrl":\s*"\.\.")"), R"("baseUrl": "../..")");
         configFile.seekp(0, std::ios::beg);
         configFile << config << std::endl;
         configFile.close();

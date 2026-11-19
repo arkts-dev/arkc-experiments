@@ -26,20 +26,54 @@
 
 namespace ark::es2panda::checker {
 class Checker;
-using PropertyProcesser = std::function<varbinder::LocalVariable *(varbinder::LocalVariable *, Type *)>;
-
-inline constexpr auto *PARTIAL_CLASS_PREFIX = "%%partial-";
 
 class ObjectType : public Type {
 public:
     using PropertyMap = ArenaUnorderedMap<util::StringView, EPtr<varbinder::LocalVariable>>;
-    using InstantiationMap = ArenaUnorderedMap<util::StringView, EPtr<ObjectType>>;
     using PropertyTraverser = std::function<void(const varbinder::LocalVariable *)>;
-    using PropertyHolder = std::array<EPtr<PropertyMap>, static_cast<size_t>(PropertyType::COUNT)>;
+
+    // The source of a utility projection is semantic, while baseType_ always
+    // stays within the runtime declaration. Effects are applied in this order:
+    // remove nullish values, then add optionality. Readonly is the type qualifier.
+    struct UtilityProjection final {
+        ObjectType *const source;
+        bool const removeNullish;
+        bool const optional;
+    };
+
+    bool IsHeaderComplete() const
+    {
+        return (headerState_ & ObjectFlags::RESOLVED_HEADER) == static_cast<uint64_t>(ObjectFlags::RESOLVED_HEADER);
+    }
+
+    bool IsRequired() const
+    {
+        return projection_ != nullptr && projection_->removeNullish && !projection_->optional;
+    }
+
+    UtilityProjection const *GetUtilityProjection() const
+    {
+        return projection_;
+    }
+
+    ir::AstNode *PartialSourceDeclaration() const
+    {
+        if (declNode_ == nullptr) {
+            return nullptr;
+        }
+        return declNode_->IsClassDefinition()          ? declNode_->AsClassDefinition()->PartialSource()
+               : declNode_->IsTSInterfaceDeclaration() ? declNode_->AsTSInterfaceDeclaration()->PartialSource()
+                                                       : nullptr;
+    }
 
     explicit ObjectType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                        util::StringView internalName, ir::AstNode *declNode, ObjectFlags flags)
-        : Type(types, TypeFlag::OBJECT),
+                        util::StringView internalName, ir::AstNode *declNode, ObjectFlags flags,
+                        UtilityProjection const *projection = nullptr, bool readonly = false,
+                        TypeFlag variant = TypeFlag::NONE, ObjectType *base = nullptr)
+        : Type(types, static_cast<TypeFlag>(TypeFlag::OBJECT | variant |
+                                            ((readonly || (flags & ObjectFlags::BUILTIN_READONLY_ARRAY) != 0)
+                                                 ? TypeFlag::READONLY
+                                                 : TypeFlag::NONE))),
           allocator_(allocator),
           name_(name),
           internalName_(internalName),
@@ -47,24 +81,14 @@ public:
           interfaces_(nullptr),
           reExports_(nullptr),
           reExportAlias_(nullptr),
-          flags_(flags),
+          flags_(static_cast<ObjectFlags>(flags & ~ObjectFlags::RESOLVED_HEADER)),
+          headerState_(static_cast<ObjectFlags>(flags & ObjectFlags::RESOLVED_HEADER)),
+          projection_(projection),
           typeArguments_(allocator->Adapter()),
-          transitiveSupertypes_(nullptr),
-          constructSignatures_(allocator->Adapter()),
-          properties_ {}  // NOLINT(modernize-use-default-member-init)
+          baseType_(base)
     {
-    }
-
-    void AddConstructSignature(Signature const *signature)
-    {
-        constructSignatures_.push_back(signature);
-        propertiesInstantiated_ = true;
-    }
-
-    void AddConstructSignature(const ArenaVector<Signature const *> &signatures) const
-    {
-        constructSignatures_.insert(constructSignatures_.end(), signatures.begin(), signatures.end());
-        propertiesInstantiated_ = true;
+        CheckDomain(base);
+        ES2PANDA_ASSERT(base == nullptr || base->GetDeclNode() == declNode);
     }
 
     void AddInterface(ObjectType *interfaceType);
@@ -72,6 +96,7 @@ public:
 
     void SetTypeArguments(ArenaVector<Type *> &&typeArgs)
     {
+        ES2PANDA_ASSERT(!HasObjectFlag(ObjectFlags::RESOLVED_TYPE_PARAMS) && typeArguments_.empty());
         for (auto const &t : typeArgs) {
             CheckDomain(t);
             ES2PANDA_ASSERT(t->IsReferenceType());
@@ -82,49 +107,39 @@ public:
     void SetEnclosingType(ObjectType *enclosingType)
     {
         CheckDomain(enclosingType);
+        ES2PANDA_ASSERT(!IsHeaderComplete() || enclosingType_ == enclosingType);
+        ES2PANDA_ASSERT(enclosingType_ == nullptr || enclosingType_ == enclosingType);
         enclosingType_ = enclosingType;
     }
 
-    PropertyMap &InstanceMethods(Checker *checker) const
+    const PropertyMap &InstanceMethods(Checker *checker) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(PropertyType::INSTANCE_METHOD);
-        return *properties_[static_cast<size_t>(PropertyType::INSTANCE_METHOD)];
+        return Properties(checker, PropertyType::INSTANCE_METHOD);
     }
 
-    PropertyMap &InstanceFields(Checker *checker) const
+    const PropertyMap &InstanceFields(Checker *checker) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(PropertyType::INSTANCE_FIELD);
-        return *properties_[static_cast<size_t>(PropertyType::INSTANCE_FIELD)];
+        return Properties(checker, PropertyType::INSTANCE_FIELD);
     }
 
-    PropertyMap &InstanceDecls(Checker *checker) const
+    const PropertyMap &InstanceDecls(Checker *checker) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(PropertyType::INSTANCE_DECL);
-        return *properties_[static_cast<size_t>(PropertyType::INSTANCE_DECL)];
+        return Properties(checker, PropertyType::INSTANCE_DECL);
     }
 
-    PropertyMap &StaticMethods(Checker *checker) const
+    const PropertyMap &StaticMethods(Checker *checker) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(PropertyType::STATIC_METHOD);
-        return *properties_[static_cast<size_t>(PropertyType::STATIC_METHOD)];
+        return Properties(checker, PropertyType::STATIC_METHOD);
     }
 
-    PropertyMap &StaticFields(Checker *checker) const
+    const PropertyMap &StaticFields(Checker *checker) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(PropertyType::STATIC_FIELD);
-        return *properties_[static_cast<size_t>(PropertyType::STATIC_FIELD)];
+        return Properties(checker, PropertyType::STATIC_FIELD);
     }
 
-    PropertyMap &StaticDecls(Checker *checker) const
+    const PropertyMap &StaticDecls(Checker *checker) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(PropertyType::STATIC_DECL);
-        return *properties_[static_cast<size_t>(PropertyType::STATIC_DECL)];
+        return Properties(checker, PropertyType::STATIC_DECL);
     }
 
     const ArenaVector<Type *> &TypeArguments() const
@@ -132,17 +147,7 @@ public:
         return typeArguments_;
     }
 
-    const ArenaVector<Signature const *> &ConstructSignatures(Checker *checker) const
-    {
-        EnsurePropertiesInstantiated(checker);
-        return constructSignatures_;
-    }
-
-    ArenaVector<Signature const *> &ConstructSignatures(Checker *checker)
-    {
-        EnsurePropertiesInstantiated(checker);
-        return constructSignatures_;
-    }
+    const ArenaVector<Signature const *> &ConstructSignatures(Checker *checker) const;
 
     const ArenaVector<ObjectType *> &Interfaces() const
     {
@@ -183,19 +188,13 @@ public:
 
     ObjectType *OutermostClass()
     {
-        auto *iter = &*enclosingType_;
+        ObjectType *iter = enclosingType_;
 
         while (iter != nullptr && iter->EnclosingType() != nullptr) {
             iter = iter->EnclosingType();
         }
 
         return iter;
-    }
-
-    void SetBaseType(ObjectType *baseType)
-    {
-        CheckDomain(baseType);
-        baseType_ = baseType;
     }
 
     ObjectType *GetBaseType() noexcept
@@ -208,11 +207,6 @@ public:
         return baseType_;
     }
 
-    const ArenaSet<ObjectType *> &TransitiveSupertypes() const noexcept
-    {
-        return *transitiveSupertypes_;
-    }
-
     ObjectType const *GetConstOriginalBaseType() const noexcept;
 
     ObjectType *GetOriginalBaseType() const noexcept
@@ -220,10 +214,7 @@ public:
         return const_cast<ObjectType *>(GetConstOriginalBaseType());
     }
 
-    bool IsGlobalObjectType() const noexcept
-    {
-        return superType_ == nullptr && !IsNotBaseObject();
-    }
+    bool IsGlobalObjectType() const noexcept;
 
     bool IsNotBaseObject() const noexcept
     {
@@ -246,22 +237,18 @@ public:
 
     ObjectFlags GetObjectFlags() const
     {
-        return flags_;
+        return static_cast<ObjectFlags>(flags_ | headerState_);
     }
 
-    void AddObjectFlag(ObjectFlags flag)
+    void MarkHeaderResolved(ObjectFlags facts)
     {
-        flags_ |= flag;
-    }
-
-    void RemoveObjectFlag(ObjectFlags flag)
-    {
-        flags_ &= ~flag;
+        ES2PANDA_ASSERT((facts & ~ObjectFlags::RESOLVED_HEADER) == 0U);
+        headerState_ |= facts;
     }
 
     bool HasObjectFlag(ObjectFlags flag) const
     {
-        return (flags_ & flag) != 0;
+        return ((flags_ | headerState_) & flag) != 0;
     }
 
     bool IsInterface() const
@@ -269,12 +256,7 @@ public:
         return HasObjectFlag(ObjectFlags::INTERFACE);
     }
 
-    bool IsStringLiteralType() const
-    {
-        return IsStringType() && IsConstantType();
-    }
-
-    MethodType *GetFunctionalInterfaceInvokeType(Checker *checker) const;
+    Signature const *GetFunctionalInterfaceInvokeSignature(Checker *checker) const;
 
     ObjectFlags BuiltInKind() const
     {
@@ -300,43 +282,12 @@ public:
     template <PropertyType TYPE>
     varbinder::LocalVariable *GetOwnProperty(Checker *checker, const util::StringView name) const
     {
-        EnsurePropertiesInstantiated(checker);
-        EnsurePropertyMapInitialized(TYPE);
-        auto found = properties_[static_cast<size_t>(TYPE)]->find(name);
-        if (found != properties_[static_cast<size_t>(TYPE)]->end()) {
+        auto const &properties = Properties(checker, TYPE);
+        auto found = properties.find(name);
+        if (found != properties.end()) {
             return found->second;
         }
         return nullptr;
-    }
-
-    template <PropertyType TYPE>
-    void AddProperty(varbinder::LocalVariable *prop) const
-    {
-        EnsurePropertyMapInitialized(TYPE);
-        properties_[static_cast<size_t>(TYPE)]->emplace(prop->Name(), prop);
-        propertiesInstantiated_ = true;
-    }
-
-    template <PropertyType TYPE>
-    void AddProperty(varbinder::LocalVariable *prop, util::StringView localName) const
-    {
-        util::StringView nameToAccess = prop->Name();
-
-        if (!localName.Empty()) {
-            nameToAccess = localName;
-        }
-
-        EnsurePropertyMapInitialized(TYPE);
-        properties_[static_cast<size_t>(TYPE)]->emplace(nameToAccess, prop);
-        propertiesInstantiated_ = true;
-    }
-
-    template <PropertyType TYPE>
-    void RemoveProperty(varbinder::LocalVariable *prop)
-    {
-        EnsurePropertyMapInitialized(TYPE);
-        properties_[static_cast<size_t>(TYPE)]->erase(prop->Name());
-        propertiesInstantiated_ = true;
     }
 
     [[nodiscard]] bool IsGeneric() const noexcept
@@ -346,7 +297,10 @@ public:
 
     [[nodiscard]] bool IsPartial() const noexcept
     {
-        return name_.StartsWith(PARTIAL_CLASS_PREFIX);
+        return declNode_ != nullptr &&
+               ((declNode_->IsClassDefinition() && declNode_->AsClassDefinition()->PartialSource() != nullptr) ||
+                (declNode_->IsTSInterfaceDeclaration() &&
+                 declNode_->AsTSInterfaceDeclaration()->PartialSource() != nullptr));
     }
     std::vector<const varbinder::LocalVariable *> ForeignProperties(Checker *checker) const;
     varbinder::LocalVariable *GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
@@ -370,15 +324,11 @@ public:
     void CollectInheritedOverloadSignatures(Checker *checker, std::vector<Signature const *> &signatures, const util::StringView &name,
                                             PropertySearchFlags flags,
                                             const std::vector<varbinder::LocalVariable *> &overloadVars) const;
-    void AddSignatureFromConstructor(std::vector<Signature const *> &signatures, varbinder::LocalVariable *found) const;
-    bool ReplaceArgumentInSignature(std::vector<Signature const *> &signatures, Signature const *sigToInsert,
-                                    TypeRelation *relation) const;
+    void AddSignatureFromConstructor(Checker *checker, std::vector<Signature const *> &signatures,
+                                     varbinder::LocalVariable *found) const;
     void IterateProperties(Checker *checker, const PropertyTraverser &cb) const;
     bool IsBoxedPrimitive() const;
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
-    ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
-                           bool isExtensionFunctionType = false);
     ObjectType *SubstituteArguments(TypeRelation *relation, ArenaVector<Type *> const &arguments);
     ObjectType *ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet);
     Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
@@ -399,32 +349,13 @@ public:
 
     [[nodiscard]] static std::uint32_t GetPrecedence(checker::Checker *checker, ObjectType const *type) noexcept;
 
-    bool IsPropertiesInstantiated() const
-    {
-        return propertiesInstantiated_;
-    }
-
-    void EnsureTransitiveSupertypesInitialized() const
-    {
-        if (transitiveSupertypes_ == nullptr) {
-            transitiveSupertypes_ = allocator_->New<ArenaSet<ObjectType *>>(allocator_->Adapter());
-        }
-    }
-
 private:
+    friend class Checker;
     friend class RuntimeTypeQuery;
     friend class TypeRelation;
     friend void ResolveMembers(Checker *checker, ObjectType const *object);
 
-    /* Properties and construct signatures are instantiated lazily. */
-    void EnsurePropertiesInstantiated(Checker *checker) const;
-    void EnsurePropertyMapInitialized(PropertyType type) const
-    {
-        auto index = static_cast<size_t>(type);
-        if (properties_[index] == nullptr) {
-            properties_[index] = allocator_->New<PropertyMap>(allocator_->Adapter());
-        }
-    }
+    const PropertyMap &Properties(Checker *checker, PropertyType kind) const;
 
     void EnsureInterfacesInitialized() const
     {
@@ -457,33 +388,28 @@ private:
                                                    PropertySearchFlags methodFlags,
                                                    PropertySearchFlags declFlags) const;
 
-    void SetCopiedTypeProperties(TypeRelation *const relation, ObjectType *const copiedType,
-                                 std::vector<Type *> &&newTypeArgs);
+    void InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,
+                               std::vector<Type *> &&newTypeArgs);
     bool SubstituteTypeArgs(TypeRelation *relation, std::vector<Type *> &newTypeArgs, const Substitution *substitution);
 
-    void CacheSupertypeTransitive(ObjectType *type);
 
     ArenaAllocator *const allocator_;
     util::StringView const name_;
     util::StringView const internalName_;
     EPtr<ir::AstNode> const declNode_;
-    mutable EPtr<ArenaVector<ObjectType *>> interfaces_;
+    mutable EPtr<const ArenaVector<ObjectType *>> interfaces_;
     mutable EPtr<ArenaVector<ObjectType *>> reExports_;
     mutable EPtr<ArenaMap<util::StringView, util::StringView>> reExportAlias_;
-    ObjectFlags flags_;
+    ObjectFlags const flags_;
+    ObjectFlags headerState_;
+    UtilityProjection const *const projection_;
     ArenaVector<Type *> typeArguments_;
     EPtr<ObjectType> superType_ {};
     EPtr<ObjectType> enclosingType_ {};
-    EPtr<ObjectType> baseType_ {};
-
-    // optimized subtyping
-    mutable EPtr<ArenaSet<ObjectType *>> transitiveSupertypes_;
+    EPtr<ObjectType> const baseType_;
 
     // for lazy properties instantiation
     EPtr<const ArenaSubstitution> effectiveSubstitution_ = nullptr;
-    mutable bool propertiesInstantiated_ = false;
-    mutable ArenaVector<Signature const *> constructSignatures_;
-    mutable PropertyHolder properties_ {};
 };
 }  // namespace ark::es2panda::checker
 

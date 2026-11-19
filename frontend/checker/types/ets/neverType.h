@@ -23,9 +23,7 @@ class NeverType final : public Type {
 public:
     NeverType(const GlobalTypeContext &types) : Type(types, TypeFlag::NEVER) {}
 
-    TypeFacts GetTypeFacts() const override;
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 }  // namespace ark::es2panda::checker
 

@@ -15,9 +15,12 @@
 
 #include "checker/signatureRelations.h"
 #include "checker/declarations.h"
+#include "checker/ets/typeRelationContext.h"
+#include "checker/typeResolver.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -101,8 +104,9 @@ static ir::MethodDefinition *CreateClassInstanceInitializer(public_lib::Context 
     return ctor;
 }
 
-static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name,
-                                        const ClassBuilder &builder, checker::Type *interfaceType, lexer::SourceRange const &range)
+static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name, const ClassBuilder &builder,
+                                        checker::Type *interfaceType, checker::Type *superType,
+                                        checker::ObjectType *templateSource, lexer::SourceRange const &range)
 {
     auto *allocator = checker->Allocator();
     auto *classId = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
@@ -111,6 +115,14 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
         allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::NONE);
 
     classDef->SetAnonymousModifier();
+    if (templateSource != nullptr && templateSource->GetTypeParams() != nullptr) {
+        auto *parameters = templateSource->GetTypeParams()->Clone(allocator, classDef);
+        ClearTypesVariablesAndScopes(parameters);
+        classDef->SetTypeParams(parameters);
+    }
+    if (superType != nullptr) {
+        classDef->SetSuper(checker->ProgramAllocNode<ir::OpaqueTypeNode>(superType, allocator));
+    }
     if (interfaceType != nullptr) {
         auto *implements = checker->ProgramAllocNode<ir::TSClassImplements>(
             checker->ProgramAllocNode<ir::OpaqueTypeNode>(interfaceType, allocator));
@@ -138,7 +150,36 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
     compiler::ScopesInitPhase::RunExternalNode(classDecl, varBinder);
     varBinder->ResolveReference(classDecl);
 
+    // Remapping can instantiate inherited utility views of fresh parameters.
+    // Validate those obligations only after normal header checking publishes
+    // their bounds, as in Partial declaration construction.
+    checker::ConstraintCheckScope construction(checker);
+    if (classDef->TypeParams() != nullptr) {
+        // The carrier has its own ordinary generic declaration. Remap only the
+        // semantic inputs supplied by its source; do not graft source binders
+        // onto an already checked class or mutate its completed type arguments.
+        checker::Substitution substitution;
+        auto const &sourceArguments = templateSource->TypeArguments();
+        auto const &parameters = classDef->TypeParams()->Params();
+        ES2PANDA_ASSERT(sourceArguments.size() == parameters.size());
+        for (size_t index = 0; index < parameters.size(); ++index) {
+            substitution.emplace(sourceArguments[index]->AsTypeParameter()->GetOriginal(),
+                                 checker->SetUpParameterType(parameters[index]));
+        }
+        classDef->TransformChildrenRecursively([&](ir::AstNode *node) -> ir::AstNode * {
+            if (!node->IsOpaqueTypeNode()) {
+                return node;
+            }
+            auto *input = checker::TypeResolver(checker).Resolve(node->AsOpaqueTypeNode());
+            auto *replacement = checker->ProgramAllocNode<ir::OpaqueTypeNode>(
+                input->Substitute(checker->Relation(), &substitution), allocator);
+            replacement->SetParent(node->Parent());
+            replacement->SetRange(node->Range());
+            return replacement;
+        });
+    }
     checker->Analyzer().CheckNode(classDecl);
+    construction.TryCheckConstraints();
 
     return classDecl;
 }
@@ -390,43 +431,29 @@ static void AnnotateGeneratedAnonClass(checker::Checker *checker, ir::ClassDefin
     CheckLoweredNode(checker->Binder(), checker, annoUsage);
 }
 
-ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringView const className,
-                                        ir::AstNode const *const decl,
-                                        const checker::Checker::ClassBuilder &bodyBuilder, checker::Type *declTsType,
-                                        varbinder::Scope *useSiteScope)
+static ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringView const className,
+                                               ir::AstNode const *const decl,
+                                               const checker::Checker::ClassBuilder &bodyBuilder,
+                                               checker::Type *declTsType, varbinder::Scope *useSiteScope)
 {
     ES2PANDA_ASSERT(decl != nullptr && (decl->IsTSInterfaceDeclaration() || decl->IsClassDefinition()));
     auto *checker = ctx->GetChecker();
-    auto *allocator = ctx->Allocator();
 
     auto scopeCtx = checker::ScopeContext(checker, useSiteScope);
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), useSiteScope);
 
-    auto *classDecl = BuildClass(checker, className, bodyBuilder,
-                                 decl->IsTSInterfaceDeclaration() ? declTsType : nullptr, decl->Range());
+    auto *source = declTsType->AsObjectType();
+    auto *templateSource = source == source->GetOriginalBaseType() ? source : nullptr;
+    auto *classDecl =
+        BuildClass(checker, className, bodyBuilder, decl->IsTSInterfaceDeclaration() ? declTsType : nullptr,
+                   decl->IsClassDefinition() ? declTsType : nullptr, templateSource, decl->Range());
     RefineSourceRanges(classDecl);
 
     auto *classDef = classDecl->Definition();
-    auto *classType = classDef->TsType()->AsObjectType();
     classDef->SetAnonymousModifier();
-
-    // Class type params
-    auto const *const typeParams = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->TypeParams()
-                                                                    : decl->AsClassDefinition()->TypeParams();
-    if (typeParams != nullptr) {
-        ArenaVector<checker::Type *> typeArgs(allocator->Adapter());
-        for (auto const *const param : typeParams->Params()) {
-            auto const *const var = param->Name()->Variable();
-            ES2PANDA_ASSERT(var != nullptr && var->TsType()->IsTypeParameter());
-            typeArgs.emplace_back(var->TsType());
-        }
-        classType->SetTypeArguments(std::move(typeArgs));
-    }
 
     if (decl->IsTSInterfaceDeclaration()) {
         AnnotateGeneratedAnonClass(checker, classDef);
-    } else {
-        classType->SetSuperType(declTsType->AsObjectType());
     }
 
     return classDecl;
@@ -876,7 +903,7 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
         return;
     }
 
-    if (!targetType->TypeArguments().empty()) {
+    if (!resultType->AsObjectType()->TypeArguments().empty()) {
         ArenaVector<checker::Type *> typeArgTypes(targetType->TypeArguments());
         resultType =
             checker::InstantiateType(checker, resultType->AsObjectType(), std::move(typeArgTypes), objExpr->Start());
@@ -901,13 +928,14 @@ static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker,
         res == constructorSigs.cend()) {
         return false;
     }
-    for (auto it : classDef->Body()) {
-        if (it->IsMethodDefinition() && it->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-            return false;
-        }
-    }
-
-    return true;
+    // This lowering runs after overriding validation. A declaration with no own
+    // abstract methods may still inherit an unimplemented contract; the checked
+    // worklist includes those contracts and removes methods already implemented.
+    // Only a field-only carrier can be generated here. Object literals supplying
+    // methods use the per-expression implementation path instead.
+    // Retained opaque types may outlive a recheck cache. Request completed
+    // validation, rather than assuming a parent worklist was already populated.
+    return checker->ValidateOverriding(classDef->TsType()->AsObjectType(), classDef->Start()).empty();
 }
 
 static void TransformInterfaceDecl(public_lib::Context *ctx, parser::Program *program,

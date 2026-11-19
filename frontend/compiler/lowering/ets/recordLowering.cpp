@@ -198,7 +198,7 @@ static void CheckLiteralsCompleteness(KeySetType &keySet, ir::ObjectExpression *
         return;
     }
     for (auto &ct : keyType->AsUnionType()->ConstituentTypes()) {
-        if (ct->IsStringType() && ct->IsConstantType() && !ContainsEquivalentKey(keySet, ct->AsStringType()->GetValue())) {
+        if (ct->IsStringLiteralType() && !ContainsEquivalentKey(keySet, ct->AsStringType()->GetValue())) {
             ctx->GetChecker()->LogError(diagnostic::OBJ_LIT_NOT_COVERING_UNION, {}, expr->Start());
         }
     }

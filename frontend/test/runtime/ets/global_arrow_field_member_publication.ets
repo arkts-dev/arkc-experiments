@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,19 +13,6 @@
  * limitations under the License.
  */
 
-#include "neverType.h"
 
-
-namespace ark::es2panda::checker {
-
-TypeFacts NeverType::GetTypeFacts() const
-{
-    return TypeFacts::NONE;
-}
-
-Type *NeverType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return allocator->New<NeverType>(Domain());
-}
-}  // namespace ark::es2panda::checker
+const callback: () => int = () => 7;
+function main(): void { arktest.assertEQ(callback(), 7); }

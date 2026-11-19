@@ -21,7 +21,6 @@ interface Preferences {
     delenager.Preferences.Core yncCallback): void;
 }
 
-/* @@? 16:9 Error Semantic error ESE0308: Circular dependency detected for identifier: D */
 /* @@? 17:5 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
 /* @@? 17:9 Error Semantic error ESE0371: Cannot find type 'W'. */
 /* @@? 17:23 Error Semantic error ESE0070: 'f9' type does not exist. */
@@ -29,7 +28,6 @@ interface Preferences {
 /* @@? 17:26 Error Syntax error ESY0227: Unexpected token '2'. */
 /* @@? 17:27 Error Syntax error ESY0265: Newline is not allowed in strings */
 /* @@? 17:27 Error Syntax error ESY0227: Unexpected token ';'. */
-/* @@? 19:1 Error Semantic error ESE0308: Circular dependency detected for identifier: Preferences */
 /* @@? 20:24 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
 /* @@? 20:24 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 20:24 Error Syntax error ESY0224: Identifier expected, got 'void'. */

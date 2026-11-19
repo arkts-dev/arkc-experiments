@@ -101,14 +101,11 @@ enum class SignatureFlags : uint32_t {
     THIS_RETURN_TYPE = 1U << 13U,
     GETTER = 1U << 14U,
     SETTER = 1U << 15U,
-    THROWS = 1U << 16U,
-    RETHROWS = 1U << 17U,
     EXTENSION_FUNCTION = 1U << 18U,
     BRIDGE = 1U << 20U,
     DEFAULT = 1U << 21U,
 
     GETTER_OR_SETTER = GETTER | SETTER,
-    THROWING = THROWS | RETHROWS,
 };
 
 }  // namespace ark::es2panda::checker
@@ -167,7 +164,6 @@ public:
 
     [[nodiscard]] Signature const *WithReturnType(Type *type) const;
     [[nodiscard]] Signature const *WithFlags(SignatureFlags flags) const;
-    [[nodiscard]] Signature const *BindReceiver(Type *receiver) const;
     [[nodiscard]] Signature const *MapTypes(
         const std::function<Type *(Type *, size_t)> &parameters,
         const std::function<Type *(Type *)> &result) const;

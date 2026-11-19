@@ -228,7 +228,15 @@ static void CheckInstantiationConstraints(Checker *checker, ConstraintCheckRecor
         }
         auto *parameter = type->AsTypeParameter();
         auto *argument = parameter->Substitute(relation, &record.substitution);
-        auto *constraint = parameter->GetConstraintType()->Substitute(relation, &record.substitution);
+        auto *bound = parameter->GetConstraintType();
+        if (bound == nullptr) {
+            // Invalid declarations can leave their bounds unpublished. The
+            // declaration diagnostic remains authoritative; there is no bound
+            // to validate and no provisional Any to publish or dereference.
+            ES2PANDA_ASSERT(checker->IsAnyError());
+            continue;
+        }
+        auto *constraint = bound->Substitute(relation, &record.substitution);
         auto const pos = record.parameterPositions.empty() ? record.position : record.parameterPositions.at(index);
         CheckInstantiationArgument(checker, argument, constraint, pos);
     }

@@ -23,7 +23,6 @@ class VoidType final : public Type {
 public:
     VoidType(const GlobalTypeContext &types) : Type(types, TypeFlag::VOID) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
 private:
 };

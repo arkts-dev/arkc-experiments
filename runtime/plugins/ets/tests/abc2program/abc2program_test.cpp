@@ -13,14 +13,19 @@
  * limitations under the License.
  */
 
+#include "abc2program_driver.h"
+
 #include <array>
 #include <cstdlib>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-#include <string>
+#include <set>
 #include <sstream>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
-#include "abc2program_driver.h"
 
 namespace ark::abc2program {
 
@@ -356,6 +361,7 @@ TEST_F(Abc2ProgramTypeTest, Type)
         "Type.ETSGLOBAL._cctor_ void",
         "Type.ETSGLOBAL.addOuter i32 i64 f32 f64 std.core.String",
         "Type.ETSGLOBAL.main void",
+        "std.core.%%partial-Object._ctor_ std.core.%%partial-Object void",
         "std.core.Object._ctor_ std.core.Object void",
     };
     std::set<std::string> existingType {};

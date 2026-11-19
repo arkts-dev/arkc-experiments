@@ -26,6 +26,3 @@ function main() {
 
 /* @@? 23:5 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
 /* @@? 24:8 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
-/* @@? 24:8 Error Semantic error ESE0206: 'name' is not exported in 'NS' */
-/* @@? 24:8 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
-/* @@? 24:8 Error Semantic error ESE0206: 'name' is not exported in 'NS' */

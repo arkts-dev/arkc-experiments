@@ -36,6 +36,10 @@ public:
         return signatures_;
     }
 
+    bool HasGetter() const;
+    bool HasSetter() const;
+    bool IsAccessor() const;
+
     void Iterate(const TypeTraverser &func) const override;
 
     MethodType *WithAddedSignature(Signature const *signature);

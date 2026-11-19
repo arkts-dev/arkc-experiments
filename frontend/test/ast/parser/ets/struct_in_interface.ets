@@ -23,7 +23,7 @@ interface A {
 /* @@? 17:16 Error Syntax error ESY0180: Interface member initialization is prohibited. */
 /* @@? 17:18 Error Syntax error ESY0224: Identifier expected, got 'string literal'. */
 /* @@? 17:18 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:5 Error Semantic error ESE0371: Cannot find type 'B'. */
+/* @@? 18:12 Error Semantic error ESE0371: Cannot find type 'B'. */
 /* @@? 18:14 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
 /* @@? 18:14 Error Syntax error ESY0228: Unexpected token, expected ','. */
 /* @@? 19:20 Error Syntax error ESY0180: Interface member initialization is prohibited. */

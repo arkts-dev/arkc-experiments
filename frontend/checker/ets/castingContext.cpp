@@ -20,8 +20,7 @@
 
 namespace ark::es2panda::checker {
 static void ReportInvalidCast(TypeRelation *relation, const diagnostic::DiagnosticKind &kind,
-                              const util::DiagnosticMessageParams &params,
-                              const CastingContext::ConstructorData &data)
+                              const util::DiagnosticMessageParams &params, const CastingContext::ConstructorData &data)
 {
     auto *source = data.source;
     auto *target = data.target;
@@ -48,13 +47,17 @@ CastingContext::CastingContext(TypeRelation *relation, const diagnostic::Diagnos
     } else if (!castable_) {
         ReportInvalidCast(relation, diagKind, list, data);
     } else if (trivialCast_) {
-        if (!data.node->IsArrayExpression() && !data.node->IsObjectExpression() && !data.node->IsLiteral() &&
-            relation->GetChecker()->IsCheckingSource() &&
+        auto *assertion = data.node->Parent();
+        // Generated representation adapters still undergo the ordinary cast
+        // check; their explicit origin distinguishes them from written source
+        // assertions for this optional diagnostic.
+        bool generated = assertion != nullptr && assertion->IsTSAsExpression() && assertion->OriginalNode() != nullptr;
+        if (!generated && !data.node->IsArrayExpression() && !data.node->IsObjectExpression() &&
+            !data.node->IsLiteral() && relation->GetChecker()->IsCheckingSource() &&
             !compiler::IsSyntheticIdentifier(data.node)) {
             relation->GetChecker()->LogError(diagnostic::TRIVIAL_CAST, {}, data.pos);
         }
     }
-
 }
 
 bool CastingContext::UncheckedCast() const noexcept

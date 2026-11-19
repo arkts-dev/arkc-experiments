@@ -14,17 +14,16 @@
  */
 
 #include "checker/typePrinter.h"
+#include <algorithm>
 #include "checker/types/ets/types.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
-#include "checker/types/typeError.h"
 #include "checker/types/signature.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
-#include "util/nameMangler.h"
 #include "compiler/lowering/util.h"
 namespace ark::es2panda::checker {
 std::string TypePrinter::ToString(Type const *type)
@@ -41,138 +40,161 @@ std::string TypePrinter::ToString(Signature const *signature)
 }
 void TypePrinter::Print(Type const *type, std::stringstream &ss)
 {
-    if (type->IsTypeError()) {
-        ss << ERROR_TYPE;
+    TypePrinter {}.PrintImpl(type, ss);
+}
+
+void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool printAsMethod)
+{
+    TypePrinter {}.PrintImpl(signature, ss, printAsMethod);
+}
+
+void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
+{
+    if (std::find(active_.begin(), active_.end(), type) != active_.end()) {
+        ss << "...";
         return;
     }
-    if (type->IsArrayType()) {
-        PrintArrayType(type->AsArrayType(), ss);
-        return;
-    }
-    if (type->IsAwaitedType()) {
-        PrintAwaitedType(type->AsAwaitedType(), ss);
-        return;
-    }
-    if (type->IsExtensionFuncHelperType()) {
-        PrintExtensionFuncHelperType(type->AsExtensionFuncHelperType(), ss);
-        return;
-    }
-    if (type->IsArrowType()) {
-        ss << "(";
-        Print(type->AsArrowType()->ArrowSignature(), ss);
-        ss << ")";
-        return;
-    }
-    if (type->IsMethodType()) {
-        ss << "(";
-        Print(type->AsMethodType()->CallSignatures().front(), ss);
-        ss << ")";
-        return;
-    }
-    if (type->IsNonNullishType()) {
-        PrintNonNullishType(type->AsNonNullishType(), ss);
-        return;
-    }
-    if (type->IsResizableArrayType()) {
-        PrintResizableArrayType(type->AsResizableArrayType(), ss);
-        return;
-    }
-    // The family predicates also match nominal builtins. Only literal
-    // representations carry literal payloads and use keyword spelling.
-    if (type->IsStringType() && type->AsObjectType()->IsStringLiteralType()) {
-        PrintStringType(type->AsStringType(), ss);
-        return;
-    }
-    if (type->IsBigIntType() && type->AsObjectType()->SuperType() != nullptr &&
-        type->AsObjectType()->SuperType()->IsBigIntType()) {
-        ss << "bigint";
-        return;
-    }
-    if (type->IsObjectType()) {
-        PrintObjectType(type->AsObjectType(), ss);
-        return;
-    }
-    if (type->IsReadonlyType()) {
-        PrintReadonlyType(type->AsReadonlyType(), ss);
-        return;
-    }
-    if (type->IsReturnTypeUtilityType()) {
-        PrintReturnTypeUtilityType(type->AsReturnTypeUtilityType(), ss);
-        return;
-    }
-    if (type->IsTupleType()) {
-        PrintTupleType(type->AsTupleType(), ss);
-        return;
-    }
-    if (type->IsTypeAliasType()) {
-        PrintTypeAliasType(type->AsTypeAliasType(), ss);
-        return;
-    }
-    if (type->IsTypeParameter()) {
-        PrintTypeParameter(type->AsTypeParameter(), ss);
-        return;
-    }
-    if (type->IsUnionType()) {
-        PrintUnionType(type->AsUnionType(), ss);
-        return;
-    }
-    if (type->IsAnyType()) {
-        ss << compiler::Signatures::ANY_TYPE_NAME;
-        return;
-    }
-    if (type->IsBooleanType()) {
-        ss << "boolean";
-        return;
-    }
-    if (type->IsByteType()) {
-        ss << "byte";
-        return;
-    }
-    if (type->IsCharType()) {
-        ss << "char";
-        return;
-    }
-    if (type->IsDoubleType()) {
-        ss << "double";
-        return;
-    }
-    if (type->IsFloatType()) {
-        ss << "float";
-        return;
-    }
-    if (type->IsIntType()) {
-        ss << "int";
-        return;
-    }
-    if (type->IsLongType()) {
-        ss << "long";
-        return;
-    }
-    if (type->IsNeverType()) {
-        ss << "never";
-        return;
-    }
-    if (type->IsNullType()) {
-        ss << "null";
-        return;
-    }
-    if (type->IsUndefinedType()) {
-        ss << "undefined";
-        return;
-    }
-    if (type->IsShortType()) {
-        ss << "short";
-        return;
-    }
-    if (type->IsVoidType()) {
-        ss << "void";
-        return;
-    }
-    if (type->IsWildcardType()) {
-        ss << "*";
-        return;
-    }
-    ES2PANDA_UNREACHABLE();
+    active_.push_back(type);
+    auto print = [&]() {
+        if (type->IsTypeError()) {
+            ss << ERROR_TYPE;
+            return;
+        }
+        if (type->IsArrayType()) {
+            PrintArrayType(type->AsArrayType(), ss);
+            return;
+        }
+        if (type->IsAwaitedType()) {
+            PrintAwaitedType(type->AsAwaitedType(), ss);
+            return;
+        }
+        if (type->IsExtensionFuncHelperType()) {
+            PrintExtensionFuncHelperType(type->AsExtensionFuncHelperType(), ss);
+            return;
+        }
+        if (type->IsArrowType()) {
+            ss << "(";
+            PrintImpl(type->AsArrowType()->ArrowSignature(), ss);
+            ss << ")";
+            return;
+        }
+        if (type->IsMethodType()) {
+            ss << "(";
+            PrintImpl(type->AsMethodType()->CallSignatures().front(), ss);
+            ss << ")";
+            return;
+        }
+        if (type->IsNonNullishType()) {
+            PrintNonNullishType(type->AsNonNullishType(), ss);
+            return;
+        }
+        if (type->IsObjectType() && type->AsObjectType()->GetUtilityProjection() != nullptr) {
+            PrintObjectType(type->AsObjectType(), ss);
+            return;
+        }
+        if (type->IsResizableArrayType()) {
+            PrintResizableArrayType(type->AsResizableArrayType(), ss);
+            return;
+        }
+        // The family predicates also match nominal builtins. Only literal
+        // representations carry literal payloads and use keyword spelling.
+        if (type->IsStringType() && type->AsObjectType()->IsStringLiteralType()) {
+            PrintStringType(type->AsStringType(), ss);
+            return;
+        }
+        if (type->IsBigIntType() && type->AsObjectType()->SuperType() != nullptr &&
+            type->AsObjectType()->SuperType()->IsBigIntType()) {
+            ss << "bigint";
+            return;
+        }
+        if (type->IsObjectType()) {
+            PrintObjectType(type->AsObjectType(), ss);
+            return;
+        }
+        if (type->IsReadonlyType()) {
+            PrintReadonlyType(type->AsReadonlyType(), ss);
+            return;
+        }
+        if (type->IsReturnTypeUtilityType()) {
+            PrintReturnTypeUtilityType(type->AsReturnTypeUtilityType(), ss);
+            return;
+        }
+        if (type->IsTupleType()) {
+            PrintTupleType(type->AsTupleType(), ss);
+            return;
+        }
+        if (type->IsTypeAliasType()) {
+            PrintTypeAliasType(type->AsTypeAliasType(), ss);
+            return;
+        }
+        if (type->IsTypeParameter()) {
+            PrintTypeParameter(type->AsTypeParameter(), ss);
+            return;
+        }
+        if (type->IsUnionType()) {
+            PrintUnionType(type->AsUnionType(), ss);
+            return;
+        }
+        if (type->IsAnyType()) {
+            ss << compiler::Signatures::ANY_TYPE_NAME;
+            return;
+        }
+        if (type->IsBooleanType()) {
+            ss << "boolean";
+            return;
+        }
+        if (type->IsByteType()) {
+            ss << "byte";
+            return;
+        }
+        if (type->IsCharType()) {
+            ss << "char";
+            return;
+        }
+        if (type->IsDoubleType()) {
+            ss << "double";
+            return;
+        }
+        if (type->IsFloatType()) {
+            ss << "float";
+            return;
+        }
+        if (type->IsIntType()) {
+            ss << "int";
+            return;
+        }
+        if (type->IsLongType()) {
+            ss << "long";
+            return;
+        }
+        if (type->IsNeverType()) {
+            ss << "never";
+            return;
+        }
+        if (type->IsNullType()) {
+            ss << "null";
+            return;
+        }
+        if (type->IsUndefinedType()) {
+            ss << "undefined";
+            return;
+        }
+        if (type->IsShortType()) {
+            ss << "short";
+            return;
+        }
+        if (type->IsVoidType()) {
+            ss << "void";
+            return;
+        }
+        if (type->IsWildcardType()) {
+            ss << "*";
+            return;
+        }
+        ES2PANDA_UNREACHABLE();
+    };
+    print();
+    active_.pop_back();
 }
 void TypePrinter::PrintArrayType(ArrayType const *type, std::stringstream &ss)
 {
@@ -184,7 +206,7 @@ void TypePrinter::PrintArrayType(ArrayType const *type, std::stringstream &ss)
     if (needParens) {
         ss << "(";
     }
-    Print(type->ElementType(), ss);
+    PrintImpl(type->ElementType(), ss);
     if (needParens) {
         ss << ")";
     }
@@ -193,62 +215,71 @@ void TypePrinter::PrintArrayType(ArrayType const *type, std::stringstream &ss)
 void TypePrinter::PrintAwaitedType(AwaitedType const *type, std::stringstream &ss)
 {
     ss << "Awaited<";
-    Print(type->GetUnderlying(), ss);
+    PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }
 void TypePrinter::PrintExtensionFuncHelperType(ExtensionFuncHelperType const *type, std::stringstream &ss)
 {
-    Print(type->classMethodType_, ss);
+    PrintImpl(type->classMethodType_, ss);
     ss << " | ";
-    Print(type->extensionFunctionType_, ss);
+    PrintImpl(type->extensionFunctionType_, ss);
 }
 void TypePrinter::PrintNonNullishType(NonNullishType const *type, std::stringstream &ss)
 {
     ss << "NonNullable<";
-    Print(type->GetUnderlying(), ss);
+    PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }
 void TypePrinter::PrintObjectType(ObjectType const *type, std::stringstream &ss)
 {
-    if (type->IsPartial()) {
-        ss << "Partial" << compiler::Signatures::GENERIC_BEGIN;
-        ss << util::NameMangler::GetOriginalClassNameFromPartial(type->Name().Mutf8());
-        ss << compiler::Signatures::GENERIC_END;
-        return;
+    bool readonly = type->HasTypeFlag(TypeFlag::READONLY);
+    if (readonly) {
+        ss << "Readonly<";
     }
-
-    if (type->HasTypeFlag(TypeFlag::READONLY)) {
-        ss << "Readonly" << compiler::Signatures::GENERIC_BEGIN;
-    }
-    if (type->HasObjectFlag(ObjectFlags::REQUIRED)) {
-        ss << "Required" << compiler::Signatures::GENERIC_BEGIN;
-    }
-
-    ss << type->Name();
-
-    if (!type->TypeArguments().empty()) {
-        ss << compiler::Signatures::GENERIC_BEGIN;
-        for (auto arg = type->TypeArguments().cbegin(); arg != type->TypeArguments().cend(); ++arg) {
-            Print((*arg), ss);
-
-            if (next(arg) != type->TypeArguments().cend()) {
-                ss << lexer::TokenToString(lexer::TokenType::PUNCTUATOR_COMMA);
-            }
+    if (auto *projection = type->GetUtilityProjection(); projection != nullptr) {
+        if (type->IsPartial() && projection->optional && projection->removeNullish) {
+            ss << "Partial<Required<";
+            PrintImpl(projection->source, ss);
+            ss << ">>";
+        } else {
+            if (projection->removeNullish)
+                ss << "Required<";
+            if (type->IsPartial())
+                ss << "Partial<";
+            PrintImpl(projection->source, ss);
+            if (type->IsPartial())
+                ss << ">";
+            if (projection->removeNullish)
+                ss << ">";
         }
-        ss << compiler::Signatures::GENERIC_END;
+    } else {
+        if (type->IsPartial()) {
+            ss << "Partial<";
+            auto *source = type->PartialSourceDeclaration();
+            ss << (source->IsClassDefinition() ? source->AsClassDefinition()->Ident()->Name()
+                                               : source->AsTSInterfaceDeclaration()->Id()->Name());
+        } else {
+            ss << type->Name();
+        }
+        if (!type->TypeArguments().empty()) {
+            ss << "<";
+            for (auto argument = type->TypeArguments().begin(); argument != type->TypeArguments().end(); ++argument) {
+                if (argument != type->TypeArguments().begin())
+                    ss << ",";
+                PrintImpl(*argument, ss);
+            }
+            ss << ">";
+        }
+        if (type->IsPartial())
+            ss << ">";
     }
-
-    if (type->HasObjectFlag(ObjectFlags::REQUIRED)) {
-        ss << compiler::Signatures::GENERIC_END;
-    }
-    if (type->HasTypeFlag(TypeFlag::READONLY)) {
-        ss << compiler::Signatures::GENERIC_END;
-    }
+    if (readonly)
+        ss << ">";
 }
 void TypePrinter::PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss)
 {
     ss << "Readonly<";
-    Print(type->GetUnderlying(), ss);
+    PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }
 void TypePrinter::PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss)
@@ -258,23 +289,27 @@ void TypePrinter::PrintResizableArrayType(ResizableArrayType const *type, std::s
             ss << "readonly ";
         }
         ss << "Array<";
-        Print(type->ElementType(), ss);
+        PrintImpl(type->ElementType(), ss);
         ss << ">";
     }
 }
 void TypePrinter::PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, std::stringstream &ss)
 {
     ss << "ReturnType<";
-    Print(type->GetUnderlying(), ss);
+    PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }
 void TypePrinter::PrintStringType(StringType const *type, std::stringstream &ss)
 {
-    if (type->IsConstantType() && !type->GetValue().Is(ERROR_LITERAL)) {
+    if (type->HasTypeFlag(TypeFlag::READONLY))
+        ss << "Readonly<";
+    if (type->IsStringLiteralType() && !type->GetValue().Is(ERROR_LITERAL)) {
         ss << "\"" << type->GetValue() << "\"";
     } else {
         ss << lexer::TokenToString(lexer::TokenType::KEYW_STRING);
     }
+    if (type->HasTypeFlag(TypeFlag::READONLY))
+        ss << ">";
 }
 void TypePrinter::PrintTupleType(TupleType const *type, std::stringstream &ss)
 {
@@ -285,7 +320,7 @@ void TypePrinter::PrintTupleType(TupleType const *type, std::stringstream &ss)
     ss << "[";
 
     for (auto it = type->GetTupleTypesList().begin(); it != type->GetTupleTypesList().end(); it++) {
-        Print((*it), ss);
+        PrintImpl((*it), ss);
 
         if (std::next(it) != type->GetTupleTypesList().end()) {
             ss << ", ";
@@ -296,8 +331,8 @@ void TypePrinter::PrintTupleType(TupleType const *type, std::stringstream &ss)
 }
 void TypePrinter::PrintTypeAliasType(TypeAliasType const *type, std::stringstream &ss)
 {
-    if (!type->isRecursive_ && type->targetType_ != nullptr) {
-        Print(type->targetType_, ss);
+    if (!type->IsRecursive() && type->targetType_ != nullptr) {
+        PrintImpl(type->targetType_, ss);
         return;
     }
 
@@ -306,7 +341,7 @@ void TypePrinter::PrintTypeAliasType(TypeAliasType const *type, std::stringstrea
     if (!type->typeArguments_.empty()) {
         ss << compiler::Signatures::GENERIC_BEGIN;
         for (auto arg = type->typeArguments_.cbegin(); arg != type->typeArguments_.cend(); ++arg) {
-            Print((*arg), ss);
+            PrintImpl((*arg), ss);
 
             if (next(arg) != type->typeArguments_.cend()) {
                 ss << lexer::TokenToString(lexer::TokenType::PUNCTUATOR_COMMA);
@@ -325,7 +360,7 @@ void TypePrinter::PrintUnionType(UnionType const *type, std::stringstream &ss)
         if ((*it)->IsArrowType()) {
             ss << "(";
         }
-        Print((*it), ss);
+        PrintImpl((*it), ss);
         if ((*it)->IsArrowType()) {
             ss << ")";
         }
@@ -334,12 +369,12 @@ void TypePrinter::PrintUnionType(UnionType const *type, std::stringstream &ss)
         }
     }
 }
-void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool printAsMethod)
+void TypePrinter::PrintImpl(Signature const *signature, std::stringstream &ss, bool printAsMethod)
 {
     if (!signature->TypeParams().empty()) {
         ss << "<";
         for (auto it = signature->TypeParams().begin(); it != signature->TypeParams().end(); ++it) {
-            Print((*it), ss);
+            PrintImpl((*it), ss);
             if (std::next(it) != signature->TypeParams().end()) {
                 ss << ", ";
             }
@@ -361,7 +396,7 @@ void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool 
 
         ss << ": ";
 
-        Print((*it)->TsType(), ss);
+        PrintImpl((*it)->TsType(), ss);
 
         if (std::next(it) != signature->Params().end()) {
             ss << ", ";
@@ -378,7 +413,7 @@ void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool 
                : !signature->RestVar()->Name().StartsWith(compiler::GENSYM_CORE) ? signature->RestVar()->Name().Utf8()
                                                                                  : compiler::DUMMY_ID);
         ss << ": ";
-        Print(signature->RestVar()->TsType(), ss);
+        PrintImpl(signature->RestVar()->TsType(), ss);
     }
 
     ss << ")";
@@ -389,7 +424,7 @@ void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool 
         ss << " => ";
     }
 
-    Print(signature->ReturnType(), ss);
+    PrintImpl(signature->ReturnType(), ss);
 }
 
 }  // namespace ark::es2panda::checker

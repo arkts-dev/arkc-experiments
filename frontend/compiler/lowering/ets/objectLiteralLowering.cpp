@@ -116,7 +116,7 @@ static bool CheckReadonlyAndUpdateCtorArgs(const ir::Identifier *key, ir::Expres
 {
     ES2PANDA_ASSERT(key != nullptr);
     auto varType = (key->Variable() != nullptr) ? key->Variable()->TsType() : nullptr;
-    if (varType == nullptr || varType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+    if (varType == nullptr || (varType->IsMethodType() && varType->AsMethodType()->HasSetter())) {
         return false;
     }
 

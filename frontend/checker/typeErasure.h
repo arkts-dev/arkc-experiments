@@ -73,8 +73,8 @@ class RuntimeTypeQuery final {
 public:
     explicit RuntimeTypeQuery(GlobalTypeContext const &types);
     RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
+    RuntimeType const &GetArrayElement(Type const *array);
     void PrintSignature(Signature const *signature, std::stringstream &ss);
-    void PublishUnion(UnionType const *type);
     RuntimeArrayConstructor const &GetArrayConstructor(Type const *type, uint32_t dimensions);
     // Enumeration requires the code-generation join barrier; Get may publish
     // entries concurrently before that barrier. Values themselves are immutable.
@@ -88,6 +88,10 @@ private:
     Type const *UnboxedType(Type const *type) const;
     RuntimeType const &Read(Type const *type);
     RuntimeType const &ReadUnion(UnionType const *type);
+    RuntimeType const &ReadArrayElement(Type const *type);
+    bool HasLayoutCycle(Type const *type, Type const *reference);
+    RuntimeType const &ReferenceUpperBound(Type const *type);
+    RuntimeType const &Union(std::vector<RuntimeType const *> members);
     RuntimeType const &Intern(RuntimeType value, std::string const &name);
     RuntimeType const &Atom(RuntimeType::Kind kind);
     RuntimeType const &Array(RuntimeType const &element, uint32_t rank);

@@ -22,74 +22,96 @@
 namespace ark::es2panda::checker {
 class TypeParameter final : public Type {
 public:
-    explicit TypeParameter(const GlobalTypeContext &types) : Type(types, TypeFlag::TYPE_PARAMETER) {}
-    explicit TypeParameter(const GlobalTypeContext &types, Type *defaultType, Type *constraintType)
+    enum class Variance { INVARIANT, IN, OUT };
+
+    explicit TypeParameter(const GlobalTypeContext &types, bool allowUnsafeVariance = false,
+                           Variance variance = Variance::INVARIANT)
+        : Type(types, TypeFlag::TYPE_PARAMETER), allowUnsafeVariance_(allowUnsafeVariance), variance_(variance)
+    {
+    }
+
+    TypeParameter(const GlobalTypeContext &types, Type *defaultType, Type *constraintType)
         : Type(types, TypeFlag::TYPE_PARAMETER), default_(defaultType), constraint_(constraintType)
     {
         CheckDomain(defaultType);
         CheckDomain(constraintType);
     }
 
+    // A variance annotation changes the use, never the declaration's bounds.
+    TypeParameter(const GlobalTypeContext &types, TypeParameter *original, bool allowUnsafeVariance)
+        : Type(types, TypeFlag::TYPE_PARAMETER),
+          original_(original->GetOriginal()),
+          allowUnsafeVariance_(allowUnsafeVariance)
+    {
+        CheckDomain(original);
+        SetVariable(original->Variable());
+    }
+
     void SetDeclNode(ir::TSTypeParameter *decl) noexcept
     {
+        ES2PANDA_ASSERT(original_ == nullptr && declNode_ == nullptr);
         declNode_ = decl;
     }
 
     [[nodiscard]] ir::TSTypeParameter *GetDeclNode() const noexcept
     {
-        return declNode_;
+        return GetOriginal()->declNode_;
     }
 
-    [[nodiscard]] TypeParameter *GetOriginal() const
+    [[nodiscard]] TypeParameter *GetOriginal() const noexcept
     {
         return original_ == nullptr ? const_cast<TypeParameter *>(this) : original_;
     }
 
     [[nodiscard]] util::StringView const &Name() const noexcept;
 
+    // Only the declaration/fresh-binder construction owner can publish bounds.
+    // Views always read that same authority; completed facts cannot be replaced.
     void SetDefaultType(Type *type) noexcept
     {
+        ES2PANDA_ASSERT(original_ == nullptr && default_ == nullptr);
         CheckDomain(type);
         default_ = type;
     }
 
     [[nodiscard]] Type *GetDefaultType() const noexcept
     {
-        return default_;
+        return GetOriginal()->default_;
     }
 
     void SetConstraintType(Type *type) noexcept
     {
+        ES2PANDA_ASSERT(original_ == nullptr && constraint_ == nullptr && type != nullptr);
         CheckDomain(type);
         constraint_ = type;
     }
 
-    [[nodiscard]] Type *GetConstraintType() const
+    // nullptr means construction has not published a bound. It is not Any.
+    [[nodiscard]] Type *GetConstraintType() const noexcept
     {
-        ES2PANDA_ASSERT(constraint_ != nullptr);
-        return constraint_;
+        return GetOriginal()->constraint_;
     }
 
-    void SetAllowUnsafeVariance(const bool value)
+    Variance GetVariance() const noexcept
     {
-        allowUnsafeVariance_ = value;
+        return GetOriginal()->variance_;
     }
 
-    [[nodiscard]] bool DoAllowUnsafeVariance()
+    [[nodiscard]] bool AllowsUnsafeVariance() const noexcept
     {
         return allowUnsafeVariance_;
     }
 
     void Iterate(const TypeTraverser &func) const override;
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
 private:
-    TypeParameter *original_ {};
+    TypeParameter *const original_ {};
     ir::TSTypeParameter *declNode_ {};
     Type *default_ {};
     Type *constraint_ {};
-    bool allowUnsafeVariance_ = false;
+    bool const allowUnsafeVariance_ = false;
+    Variance const variance_ = Variance::INVARIANT;
 };
 }  // namespace ark::es2panda::checker
 

@@ -39,8 +39,6 @@ ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstN
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range);
 [[nodiscard]] bool IsSyntheticIdentifier(const ir::AstNode *node) noexcept;
 
-// Rerun varbinder on the node.
-varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinder, ir::AstNode *node);
 // Rerun varbinder and checker on the node; false means processing stopped before completion.
 bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker,
              ir::AstNode *node);
@@ -48,7 +46,6 @@ bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
 // NOTE: used to get the declaration from identifier in Plugin API
 ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node);
 // NOTE: used to get the declaration name in Plugin API
-std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node);
 // NOTE: used to get the license string from the input root node.
 
 // Checked initializers are attached only after binding the generated declarations.
@@ -66,7 +63,6 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
                       const CheckedInitializers &initializers = {});
 
 bool IsAnonymousClassType(const checker::Type *type);
-bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node);
 ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,
                                               checker::Type *arrayType);
 

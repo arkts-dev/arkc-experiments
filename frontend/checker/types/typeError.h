@@ -25,11 +25,6 @@ class TypeError final : public Type {
 public:
     explicit TypeError(const GlobalTypeContext &types) : Type(types, TypeFlag::TYPE_ERROR) {}
 
-    Type *Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                      [[maybe_unused]] GlobalTypesHolder *globalTypes) override
-    {
-        return this;
-    }
 };
 
 }  // namespace ark::es2panda::checker

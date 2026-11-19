@@ -15,29 +15,33 @@
 
 #include "checker/typeContext.h"
 #include "checker/typeErasure.h"
+#include "checker/objectMembers.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 
 #include <unordered_map>
+#include <tuple>
 
 namespace ark::es2panda::checker {
 class GlobalTypeContext::TypeInterners final {
 public:
     struct ArrayKeyHash final {
-        size_t operator()(const std::pair<Type *, bool> &key) const
+        size_t operator()(const std::tuple<Type *, bool, bool> &key) const
         {
-            return std::hash<Type *> {}(key.first) ^ (std::hash<bool> {}(key.second) << 1ULL);
+            return std::hash<Type *> {}(std::get<0>(key)) ^ (std::hash<bool> {}(std::get<1>(key)) << 1ULL) ^
+                   (std::hash<bool> {}(std::get<2>(key)) << 2ULL);
         }
     };
-    std::unordered_map<std::pair<Type *, bool>, ArrayType *, ArrayKeyHash> arrays;
+    std::unordered_map<std::tuple<Type *, bool, bool>, ArrayType *, ArrayKeyHash> arrays;
 };
 
 GlobalTypeContext::GlobalTypeContext(ArenaAllocator *allocator)
     : allocator_(allocator),
       globalTypes_(allocator->New<GlobalTypesHolder>(*this)),
       interners_(std::make_unique<TypeInterners>()),
-      runtimeTypes_(std::make_unique<RuntimeTypeStorage>(*this))
+      runtimeTypes_(std::make_unique<RuntimeTypeStorage>(*this)),
+      objectMembers_(std::make_unique<ObjectMemberStorage>(allocator))
 {
 }
 
@@ -57,15 +61,15 @@ void GlobalTypeContext::CheckType(const Type *type) const
     }
 }
 
-std::pair<ArrayType *, bool> GlobalTypeContext::InternArray(Type *element, bool isValueArray)
+std::pair<ArrayType *, bool> GlobalTypeContext::InternArray(Type *element, bool isValueArray, bool readonly)
 {
     CheckType(element);
-    auto key = std::make_pair(element, isValueArray);
+    auto key = std::make_tuple(element, isValueArray, readonly);
     auto found = interners_->arrays.find(key);
     if (found != interners_->arrays.end()) {
         return {found->second, false};
     }
-    auto *array = allocator_->New<ArrayType>(*this, element, isValueArray);
+    auto *array = allocator_->New<ArrayType>(*this, element, isValueArray, readonly);
     ES2PANDA_ASSERT(array != nullptr);
     interners_->arrays.emplace(key, array);
     return {array, true};

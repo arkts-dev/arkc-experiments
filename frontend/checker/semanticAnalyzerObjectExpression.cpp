@@ -22,7 +22,6 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/typeRelation.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "checker/types/typeError.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
@@ -842,7 +841,7 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
         }
     }
 
-    if (objType->HasObjectFlag(ObjectFlags::REQUIRED)) {
+    if (objType->IsRequired()) {
         checker->ValidateObjectLiteralForRequiredType(objType, expr);
     }
 }

@@ -177,6 +177,9 @@ public:
     friend class ScopeContext;
     friend class TypeStackElement;
     friend class FunctionBodyCheck;
+    friend class AliasTargetConstruction;
+    friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
+    friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
     friend class SavedCheckerContext;
 
     varbinder::Binder *Binder() const;
@@ -202,6 +205,8 @@ public:
     [[nodiscard]] bool IsAnyError();
 
 private:
+    ObjectType *CreateObjectUtilityView(ObjectType *source, ObjectType *carrier, bool removeNullish, bool optional,
+                                        bool readonly);
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);
 
@@ -244,7 +249,6 @@ public:
     Type *GlobalUndefinedType() const;
     Type *GlobalAnyType() const;
     Type *GlobalNeverType() const;
-    Type *GlobalStringLiteralType() const;
     Type *GlobalBigIntType() const;
 
     Type *GlobalByteBuiltinType() const;
@@ -340,7 +344,7 @@ public:
                                                   bool reportError);
     void AddAccessorFlagsForOptionalPropInterface(ObjectType *classType, ObjectType *interfaceType,
                                                   ir::MethodDefinition *ifaceMethod);
-    void ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos);
+    std::vector<MethodType *> const &ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos);
     void CheckInterfaceFunctions(ObjectType *classType);
     void CollectImplementedMethodsFromInterfaces(ObjectType *classType, std::vector<Signature const *> *implementedSignatures,
                                                  std::vector<MethodType *> *optionalProps,
@@ -361,7 +365,6 @@ public:
     void CheckConstFieldInitialized(const ObjectType *classType, varbinder::LocalVariable *classVar);
     void CheckConstFieldInitialized(Signature const *signature, varbinder::LocalVariable *classVar);
     void ComputeAbstractsFromInterface(ObjectType *interfaceType);
-    std::vector<MethodType *> &GetAbstractsForClass(ObjectType *classType);
     std::vector<Signature const *> CollectAbstractSignaturesFromObject(const ObjectType *objType);
     void CreateFunctionTypesFromAbstracts(const std::vector<Signature const *> &abstracts,
                                           std::vector<MethodType *> *target);
@@ -383,7 +386,6 @@ public:
     void CheckProperties(ObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                          varbinder::LocalVariable *found, ObjectType *interfaceFound);
     void CheckReadonlyClassPropertyInImplementedInterface(ObjectType *classType, varbinder::LocalVariable *field);
-    void TransformProperties(ObjectType *classType);
     void CheckGetterSetterProperties(ObjectType *classType);
     void ComputeApparentType(Type *type);
     [[nodiscard]] Type *GetApparentType(Type *type);
@@ -393,7 +395,7 @@ public:
     StringType *CreateStringLiteralType(util::StringView value);
     ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
     ResizableArrayType *CreateResizableArrayType(Type *element);
-    ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false);
+    ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false, bool readonly = false);
 
     TupleType *CreateTupleType(Span<Type *const> elements, bool readonly);
     TupleType *CreateTupleType(std::vector<Type *> &&elements, bool readonly)
@@ -407,9 +409,10 @@ public:
     ArrowType *CreateArrowType(Signature const *signature);
     ExtensionFuncHelperType *CreateExtensionFuncHelperType(MethodType *classMethodType,
                                                            MethodType *extensionFunctionType);
-    TypeParameter *CreateTypeParameter();
 
-    ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags);
+    ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
+                                 ObjectType::UtilityProjection const *projection = nullptr, bool readonly = false,
+                                 ObjectType *base = nullptr);
     ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
     Signature const *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
     ObjectType *CreatePromiseOf(Type *type);
@@ -671,23 +674,13 @@ public:
     void CheckInterfaceMethodOverloadDeclaration(Checker *checker, ir::OverloadDeclaration *node) const;
     void CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType *objectType);
 
-    ObjectType *GetRelevantArgumentedTypeFromChild(ObjectType *child, ObjectType *target);
     static ObjectType *GetOriginalBaseType(Type *object);
     void SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType);
-    bool IsExtensionFunctionType(const checker::Type *type);
     bool IsArrayExprSizeValidForTuple(const ir::ArrayExpression *arrayExpr, const TupleType *tuple);
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *SelectGlobalIntegerTypeForNumeric(Type *type) const;
 
     ir::Expression *GenerateImplicitInstantiateArg(const std::string &className);
-    void GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
-                                  ir::ClassProperty *field, varbinder::FunctionParamScope *paramScope, bool isSetter);
-    static ir::MethodDefinition *GenerateDefaultGetterSetter(ir::ClassProperty *property, ir::ClassProperty *field,
-                                                             varbinder::ClassScope *scope, bool isSetter,
-                                                             Checker *checker);
-    void GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ObjectType *classType);
-    void SetupGetterSetterFlags(ir::ClassProperty *originalProp, ObjectType *classType, ir::MethodDefinition *getter,
-                                ir::MethodDefinition *setter, const bool inExternal);
     [[nodiscard]] bool IsInGeneratedSetterForReadonlyProperty();
     Type *GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident,
                                        std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
@@ -702,36 +695,6 @@ public:
                                          const ir::Identifier *const ident);
     // Partial
     Type *CreatePartialType(Type *typeToBePartial);
-    Type *HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDecl, ObjectType *typeToBePartial);
-
-    ir::ClassProperty *CreateNullishProperty(ir::ClassProperty *prop, ir::ClassDefinition *newClassDefinition);
-    ir::ClassProperty *CreateNullishProperty(ir::ClassProperty *const prop,
-                                             ir::TSInterfaceDeclaration *const newTSInterfaceDefinition);
-    ir::MethodDefinition *CreateNullishAccessor(ir::MethodDefinition *const accessor,
-                                                ir::TSInterfaceDeclaration *interface);
-    ir::ClassProperty *CreateNullishPropertyFromAccessor(ir::MethodDefinition *const accessor,
-                                                         ir::ClassDefinition *newClassDefinition);
-    void CreatePartialClassDeclaration(ir::ClassDefinition *newClassDefinition, ir::ClassDefinition *classDef);
-    ir::TypeReference *BuildSuperPartialTypeReference(Type *superPartialType,
-                                                      ir::TSTypeParameterInstantiation *superPartialRefTypeParams);
-    ir::TSInterfaceDeclaration *CreateInterfaceProto(util::StringView name, parser::Program *const interfaceDeclProgram,
-                                                     const ir::TSInterfaceDeclaration *interfaceDecl);
-    ir::TSTypeParameterInstantiation *CreateNewSuperPartialRefTypeParamsDecl(
-        ArenaMap<ir::TSTypeParameter *, ir::TSTypeParameter *> *likeSubstitution, const Type *const superPartialType,
-        ir::Expression *superRef);
-    ir::TSTypeParameterDeclaration *ProcessTypeParamAndGenSubstitution(
-        ir::TSTypeParameterDeclaration const *const thisTypeParams,
-        ArenaMap<ir::TSTypeParameter *, ir::TSTypeParameter *> *likeSubstitution,
-        ir::TSTypeParameterDeclaration *newTypeParams);
-    ir::AstNode *CreateGetterOrSetterBodyForOptional(bool isSetter, bool isOptional);
-    Type *CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *const interfaceDecl,
-                                         ObjectType *const typeToBePartial,
-                                         ir::TSInterfaceDeclaration *partialInterface);
-    void CreatePartialTypeInterfaceMethods(ir::TSInterfaceDeclaration *const interfaceDecl,
-                                           ir::TSInterfaceDeclaration *partialInterface);
-    ir::ClassDefinition *CreateClassPrototype(util::StringView name, parser::Program *classDeclProgram);
-    varbinder::Variable *SearchNamesInMultiplePrograms(const std::set<const parser::Program *> &programs,
-                                                       const std::set<util::StringView> &classNamesToFind);
     bool SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType);
     // Readonly
     Type *GetReadonlyType(Type *type);
@@ -822,12 +785,8 @@ public:
     checker::MethodType *IntersectSignatureSets(const checker::MethodType *left,
                                                   const checker::MethodType *right);
 
-    ComputedAbstracts &GetCachedComputedAbstracts()
-    {
-        return Queries().cachedComputedAbstracts_;
-    }
-
 private:
+    ComputedAbstracts::mapped_type ComputeAbstractsForClass(ObjectType *classType);
     std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);
     void NotResolvedError(ir::Identifier *const ident, const varbinder::Variable *classVar,
                           const ObjectType *classType);
@@ -867,13 +826,6 @@ private:
     void CreateTransformedCallee(ir::Identifier *ident, ir::Identifier *classId, ir::Identifier *methodId,
                                  ir::CallExpression *callExpr);
     bool TryTransformingToStaticInvoke(ir::Identifier *ident, const Type *resolvedType);
-
-    // Partial
-    Type *CreatePartialTypeClass(ObjectType *typeToBePartial, ir::AstNode *typeDeclNode);
-    Type *CreatePartialTypeClassDef(ir::ClassDefinition *partialClassDef, ir::ClassDefinition *classDef,
-                                    ObjectType *typeToBePartial, varbinder::RecordTable *recordTableToUse);
-    void CreateConstructorForPartialType(ir::ClassDefinition *partialClassDef, checker::ObjectType *partialType,
-                                         varbinder::RecordTable *recordTable);
 
     // Check type alias for recursive cases
     bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
@@ -1081,29 +1033,6 @@ private:
     util::DiagnosticStorage validUpdatedDiagnostics_;
 };
 
-class SignatureCollectContext final {
-public:
-    explicit SignatureCollectContext(Checker *checker, varbinder::LocalVariable *overloadDeclaration,
-                                     bool isCreateSyntheticVar = false);
-
-    bool IsOverloadDeclarationCall()
-    {
-        return checker_->Analyzer().State().ContainingOverloadDeclaration() != nullptr;
-    }
-
-    varbinder::LocalVariable *CreateSyntheticVar(ArenaAllocator *const allocator);
-
-    ~SignatureCollectContext();
-
-    NO_COPY_SEMANTIC(SignatureCollectContext);
-    NO_MOVE_SEMANTIC(SignatureCollectContext);
-
-private:
-    Checker *checker_;
-    bool isCreateSyntheticVar_;
-    varbinder::LocalVariable *preOverloadDeclaration_;
-    varbinder::LocalVariable *syntheticVar_ = nullptr;
-};
 }  // namespace ark::es2panda::checker
 
 #endif /* CHECKER_H */

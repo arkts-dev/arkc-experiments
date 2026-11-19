@@ -19,20 +19,29 @@
 #include "libarkbase/utils/span.h"
 #include <vector>
 
+namespace ark::es2panda::ir {
+class AstNode;
+}
+
 namespace ark::es2panda::checker {
 class TypeAliasType;
 class Checker;
 void CompleteAliasTargets(Checker *checker, TypeAliasType *alias);
+void CompleteAliasTarget(Checker *checker, TypeAliasType *instance);
 class Type;
 class MethodType;
 class ArrowType;
 class ObjectType;
 
+// Reserve a bound declaration identity before resolving its recursive header.
+// Header and body checking remain with the normal declaration checker.
+ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration);
+
 // Semantic conversions preserve the current specialization cache and checking effects.
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type);
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity);
 
-// Semantic union formation, including reduction and backend preparation.
+// Semantic union formation, including normalization and reduction.
 // Preserves the current relation effects and compilation-local cache policy.
 Type *CreateUnionType(Checker *checker, Span<Type *const> constituents, bool reduceSubtypes = false);
 

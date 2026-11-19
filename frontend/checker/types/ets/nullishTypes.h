@@ -25,14 +25,12 @@ class NullType final : public Type {
 public:
     NullType(const GlobalTypeContext &types) : Type(types, TypeFlag::NULL_TYPE) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 
 class UndefinedType final : public Type {
 public:
     UndefinedType(const GlobalTypeContext &types) : Type(types, TypeFlag::UNDEFINED) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 
 }  // namespace ark::es2panda::checker

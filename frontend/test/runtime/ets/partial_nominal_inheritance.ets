@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,18 @@
  * limitations under the License.
  */
 
-#include "charType.h"
 
-namespace ark::es2panda::checker {
-Type *CharType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+interface Item<T> { value: T }
+class Base<T> {}
+class Derived<T> extends Base<T> implements Item<T> {
+    value: T;
+    constructor(value: T) { super(); this.value = value; }
 }
-}  // namespace ark::es2panda::checker
+function read(value: Partial<Item<string>>): string | undefined { return value.value; }
+function main(): void {
+    let value: Partial<Derived<string>> = {};
+    value.value = "inherited";
+    arktest.assertEQ(read(value), "inherited");
+    let parent: Partial<Base<string>> = value;
+    arktest.assertTrue(parent != null);
+}

@@ -346,6 +346,8 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/restArgsLowering.cpp
   compiler/lowering/ets/packageImplicitImport.cpp
   compiler/lowering/ets/partialExportClassGen.cpp
+  compiler/lowering/ets/partialTypeConstruction.cpp
+  compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/promiseVoid.cpp
   compiler/lowering/ets/objectLiteralLowering.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
@@ -537,37 +539,24 @@ set(ES2PANDA_LIB_SRC
   checker/types/type.cpp
   checker/typePrinter.cpp
   checker/typeErasure.cpp
+  checker/objectMembers.cpp
+  checker/objectHeaderConstruction.cpp
   checker/types/typeRelation.cpp
   checker/types/globalTypesHolder.cpp
-  checker/types/ets/byteType.cpp
-  checker/types/ets/charType.cpp
-  checker/types/ets/doubleType.cpp
-  checker/types/ets/floatType.cpp
-  checker/types/ets/intType.cpp
-  checker/types/ets/longType.cpp
-  checker/types/ets/shortType.cpp
-  checker/types/ets/anyType.cpp
   checker/types/ets/arrayType.cpp
-  checker/types/ets/booleanType.cpp
   checker/types/ets/enumType.cpp
-  checker/types/ets/extensionFuncHelperType.cpp
   checker/types/ets/arrowType.cpp
   checker/types/ets/methodType.cpp
   checker/types/ets/nonNullishType.cpp
-  checker/types/ets/neverType.cpp
   checker/types/ets/readonlyType.cpp
   checker/types/ets/resizableArrayType.cpp
-  checker/types/ets/nullishTypes.cpp
   checker/types/ets/objectType.cpp
-  checker/types/ets/stringType.cpp
   checker/types/ets/tupleType.cpp
   checker/types/ets/typeAliasType.cpp
   checker/types/ets/typeParameter.cpp
   checker/types/ets/returnTypeUtilityType.cpp
   checker/types/ets/awaitedType.cpp
   checker/types/ets/unionType.cpp
-  checker/types/ets/voidType.cpp
-  checker/types/ets/wildcardType.cpp
   util/arktsconfig.cpp
   util/dtoa_helper.cpp
   util/diagnostic.cpp

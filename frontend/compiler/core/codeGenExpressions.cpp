@@ -188,7 +188,7 @@ void CodeGen::CompileAndCheck(const ir::Expression *expr)
 
     ES2PANDA_ASSERT(accType != nullptr);
     if (accType->IsPrimitiveType() &&
-        ((accType->TypeFlags() ^ exprType->TypeFlags()) & ~checker::TypeFlag::CONSTANT) == 0) {
+        ((accType->TypeFlags() ^ exprType->TypeFlags()) & ~checker::TypeFlag::STRING_LITERAL) == 0) {
         return;
     }
 
@@ -856,6 +856,16 @@ void CodeGen::ApplyConversion(const ir::AstNode *node, const checker::Type *targ
     auto ttctx = TargetTypeContext(this, targetType);
 
     ApplyConversionCast(node, targetType);
+    auto *source = GetAccumulatorType();
+    checker::RuntimeTypeQuery query(Checker()->Types());
+    if (source != nullptr && query.Get(source).kind == checker::RuntimeType::Kind::ARRAY &&
+        query.Get(targetType).kind == checker::RuntimeType::Kind::ARRAY &&
+        !Checker()->Relation()->IsRuntimeSubtypeOf(source, targetType)) {
+        // Source subtyping does not imply descriptor subtyping after recursive
+        // array erasure. Guard every assignment/call/return boundary using the
+        // same runtime query; do not feed an incompatible register to the VM.
+        CheckedReferenceNarrowing(node, targetType);
+    }
 }
 
 void CodeGen::ApplyCast(const ir::AstNode *node, const checker::Type *targetType)
@@ -1260,7 +1270,7 @@ void CodeGen::CastToReftype(const ir::AstNode *const node, const checker::Type *
         return;
     }
 
-    ES2PANDA_ASSERT(!targetType->IsTypeParameter() && !targetType->HasTypeFlag(checker::TypeFlag::PARTIAL_TYPE_PARAMETER));
+    ES2PANDA_ASSERT(!targetType->IsTypeParameter());
     CheckedReferenceNarrowing(node, targetType);
     SetAccumulatorType(targetType);
 }
@@ -2091,7 +2101,7 @@ void CodeGen::LoadAccumulatorBoolean(const ir::AstNode *node, bool value)
 void CodeGen::LoadAccumulatorString(const ir::AstNode *node, util::StringView str)
 {
     Sa().Emit<LdaStr>(node, str);
-    SetAccumulatorType(Checker()->GlobalStringLiteralType());
+    SetAccumulatorType(Checker()->GlobalBuiltinStringType());
 }
 
 void CodeGen::LoadAccumulatorBigInt(const ir::AstNode *node, util::StringView str)

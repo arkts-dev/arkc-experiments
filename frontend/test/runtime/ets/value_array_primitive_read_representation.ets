@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021 - 2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-#include "floatType.h"
 
-namespace ark::es2panda::checker {
-Type *FloatType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+function read(values: ValueArray<Float>): Float { return values[0]; }
+function boxed(values: ValueArray<Float>): Object { return values[0]; }
+function main(): void {
+    let values: ValueArray<Float> = [1.25f, 2.5f];
+    arktest.assertEQ(read(values), 1.25f);
+    arktest.assertTrue(boxed(values) instanceof Float);
 }
-}  // namespace ark::es2panda::checker

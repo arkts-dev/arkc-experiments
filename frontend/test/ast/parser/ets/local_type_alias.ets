@@ -46,7 +46,7 @@ interface I{
 /* @@? 31:7 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 31:12 Error Syntax error ESY0318: Class cannot be used as object. */
 /* @@? 34:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 39:4 Error Semantic error ESE0371: Cannot find type 'a'. */
+/* @@? 39:9 Error Semantic error ESE0371: Cannot find type 'a'. */
 /* @@? 39:11 Error Syntax error ESY0180: Interface member initialization is prohibited. */
 /* @@? 39:13 Error Syntax error ESY0224: Identifier expected, got 'identification literal'. */
 /* @@? 39:13 Error Syntax error ESY0228: Unexpected token, expected ','. */

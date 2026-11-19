@@ -24,6 +24,7 @@
 #include "generated/signatures.h"
 #include <algorithm>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace ark::es2panda::checker {
 using Kind = RuntimeType::Kind;
@@ -35,6 +36,8 @@ public:
     std::recursive_mutex mutex;
     std::unordered_multimap<std::string, RuntimeType> representations;
     std::unordered_map<Type const *, RuntimeType const *> projections;
+    std::unordered_map<Type const *, bool> referenceCycles;
+    std::unordered_map<Type const *, bool> layoutCycles;
     std::vector<RuntimeType const *> records;
     using ConstructorKey = std::pair<RuntimeType const *, uint32_t>;
     struct ConstructorKeyHash {
@@ -45,9 +48,6 @@ public:
     };
     std::unordered_map<ConstructorKey, RuntimeArrayConstructor, ConstructorKeyHash> arrayConstructors;
     std::vector<RuntimeArrayConstructor const *> constructors;
-    // Union publication predates completion of recursive alias targets. Preserve
-    // that immutable representation across rechecks of unchanged lowered code.
-    std::unordered_map<UnionType const *, RuntimeType const *> unions;
 };
 
 RuntimeTypeStorage::RuntimeTypeStorage(GlobalTypeContext const &types) : impl_(std::make_unique<Impl>(types)) {}
@@ -123,8 +123,6 @@ RuntimeType const &RuntimeTypeQuery::Array(RuntimeType const &element, uint32_t 
 
 RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
 {
-    if (auto it = storage_.unions.find(type); it != storage_.unions.end())
-        return *it->second;
     auto *normalized = type->NormalizedType();
     if (normalized != type)
         return Read(normalized);
@@ -139,6 +137,11 @@ RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
     };
     for (auto *member : type->ConstituentTypes())
         append(append, Read(member));
+    return Union(std::move(members));
+}
+
+RuntimeType const &RuntimeTypeQuery::Union(std::vector<RuntimeType const *> members)
+{
     if (members.empty())
         return Atom(Kind::NEVER);
     if (std::any_of(members.begin(), members.end(), [](auto *member) { return member->kind == Kind::INVALID; }))
@@ -204,6 +207,189 @@ Type const *RuntimeTypeQuery::UnboxedType(Type const *type) const
         default:
             ES2PANDA_UNREACHABLE();
     }
+}
+
+// Layout references have immutable declaration/application identities. Variance
+// annotations share a parameter's original binder; they do not change a cycle.
+// This comparison only identifies references, not general source type equality.
+bool RuntimeTypeQuery::HasLayoutCycle(Type const *type, Type const *reference)
+{
+    auto &cache = reference != nullptr ? storage_.referenceCycles : storage_.layoutCycles;
+    if (auto found = cache.find(type); found != cache.end()) {
+        return found->second;
+    }
+    auto sameReference = [](Type const *left, Type const *right) {
+        if (left == right) {
+            return true;
+        }
+        if (left->IsTypeParameter() && right->IsTypeParameter()) {
+            return left->AsTypeParameter()->GetOriginal() == right->AsTypeParameter()->GetOriginal();
+        }
+        if (!left->IsTypeAliasType() || !right->IsTypeAliasType()) {
+            return false;
+        }
+        auto *first = left->AsTypeAliasType();
+        auto *second = right->AsTypeAliasType();
+        auto *firstBase = first->base_ == nullptr ? first : first->base_;
+        auto *secondBase = second->base_ == nullptr ? second : second->base_;
+        auto const &firstArgs = first->typeArguments_;
+        auto const &secondArgs = second->typeArguments_;
+        return firstBase == secondBase && firstArgs.size() == secondArgs.size() &&
+               std::equal(firstArgs.begin(), firstArgs.end(), secondArgs.begin(), [](auto *a, auto *b) {
+                   return a == b || (a->IsTypeParameter() && b->IsTypeParameter() &&
+                                     a->AsTypeParameter()->GetOriginal() == b->AsTypeParameter()->GetOriginal());
+               });
+    };
+    std::vector<Type const *> active;
+    std::unordered_set<Type const *> finished;
+    bool incomplete = false;
+    auto visit = [&](auto &&self, Type const *current, bool first = false) -> bool {
+        if (current == nullptr) {
+            incomplete = true;
+            return false;
+        }
+        if (!first && reference != nullptr && sameReference(current, reference)) {
+            return true;
+        }
+        if (std::any_of(active.begin(), active.end(), [&](auto *entry) { return sameReference(entry, current); })) {
+            return reference == nullptr;
+        }
+        if (finished.count(current) != 0) {
+            return false;
+        }
+        active.push_back(current);
+        bool cycle = [&]() {
+            if (current->IsTypeAliasType()) {
+                return self(self, current->AsTypeAliasType()->targetType_);
+            }
+            if (current->IsTypeParameter()) {
+                return self(self, current->AsTypeParameter()->GetConstraintType());
+            }
+            if (current->IsArrayType()) {
+                return self(self, current->AsArrayType()->ElementType());
+            }
+            if (current->IsUnionType()) {
+                auto const &members = current->AsUnionType()->ConstituentTypes();
+                return std::any_of(members.begin(), members.end(), [&](auto *member) { return self(self, member); });
+            }
+            if (current->IsReadonlyType()) {
+                return self(self, current->AsReadonlyType()->GetUnderlying());
+            }
+            if (current->IsNonNullishType()) {
+                return self(self, current->AsNonNullishType()->GetUnderlying());
+            }
+            if (current->IsWildcardType()) {
+                return self(self, current->AsWildcardType()->GetUnderlying());
+            }
+            if (current->IsAwaitedType()) {
+                return self(self, current->AsAwaitedType()->GetUnderlying());
+            }
+            // Nominal generic arguments and arrow signatures do not occur in
+            // their runtime class layout. Following them invents false cycles.
+            return false;
+        }();
+        active.pop_back();
+        finished.insert(current);
+        return cycle;
+    };
+    bool cycle = visit(visit, type, true);
+    if (cycle || !incomplete) {
+        cache.emplace(type, cycle);
+    } else {
+        provisional_ = true;
+    }
+    return cycle;
+}
+
+// Recursive layouts need a finite reference carrier, not a query-stack-dependent
+// truncation. Follow aliases, bounds and unions, but stop at value constructors:
+// arrays and objects are non-null references regardless of their contents. A
+// recurrence adds no new leaf. Missing bounds remain provisional and contribute
+// Any; they must not turn an unfinished nullable type into a non-null Object.
+RuntimeType const &RuntimeTypeQuery::ReferenceUpperBound(Type const *type)
+{
+    std::vector<Type const *> seen;
+    std::vector<RuntimeType const *> members;
+    auto append = [&](auto &&self, Type const *current, bool nonNullish = false) -> void {
+        if (current == nullptr) {
+            members.push_back(&Read(nullptr));
+            return;
+        }
+        if (std::find(seen.begin(), seen.end(), current) != seen.end()) {
+            return;
+        }
+        seen.push_back(current);
+        if (current->IsTypeAliasType()) {
+            self(self, current->AsTypeAliasType()->GetTargetType(), nonNullish);
+        } else if (current->IsTypeParameter()) {
+            self(self, current->AsTypeParameter()->GetConstraintType(), nonNullish);
+        } else if (current->IsUnionType()) {
+            for (auto *member : current->AsUnionType()->ConstituentTypes()) {
+                self(self, member, nonNullish);
+            }
+        } else if (current->IsNonNullishType()) {
+            self(self, current->AsNonNullishType()->GetUnderlying(), true);
+        } else if (current->IsReadonlyType()) {
+            self(self, current->AsReadonlyType()->GetUnderlying(), nonNullish);
+        } else if (current->IsWildcardType()) {
+            self(self, current->AsWildcardType()->GetUnderlying(), nonNullish);
+        } else if (current->IsAwaitedType()) {
+            self(self, current->AsAwaitedType()->GetUnderlying(), nonNullish);
+        } else if (current->IsAnyType() && !nonNullish) {
+            members.push_back(&Atom(Kind::ANY));
+        } else if (current->IsNullType()) {
+            if (!nonNullish) {
+                members.push_back(&Atom(Kind::NULL_TYPE));
+            }
+        } else if (!current->IsUndefinedType() && !current->IsNeverType()) {
+            members.push_back(&Read(types_.GlobalTypes()->GlobalObjectType()));
+        }
+        seen.pop_back();
+    };
+    append(append, type);
+    return Union(std::move(members));
+}
+
+RuntimeType const &RuntimeTypeQuery::ReadArrayElement(Type const *type)
+{
+    if (type == nullptr) {
+        return Read(type);
+    }
+    // Choose a finite reference upper bound from the completed layout graph,
+    // never from which query happened to run first.
+    // Array constructors themselves remain explicit, preserving nested ranks.
+    if (type->IsTypeAliasType()) {
+        return HasLayoutCycle(type, type) ? ReferenceUpperBound(type)
+                                          : ReadArrayElement(type->AsTypeAliasType()->targetType_);
+    }
+    if (type->IsTypeParameter()) {
+        return HasLayoutCycle(type, type) ? ReferenceUpperBound(type)
+                                          : ReadArrayElement(type->AsTypeParameter()->GetConstraintType());
+    }
+    if (type->IsUnionType() && HasLayoutCycle(type, nullptr)) {
+        return ReferenceUpperBound(type);
+    }
+    if (type->IsReadonlyType()) {
+        return ReadArrayElement(type->AsReadonlyType()->GetUnderlying());
+    }
+    if (type->IsNonNullishType()) {
+        return ReadArrayElement(type->AsNonNullishType()->GetUnderlying());
+    }
+    if (type->IsWildcardType()) {
+        return ReadArrayElement(type->AsWildcardType()->GetUnderlying());
+    }
+    if (type->IsAwaitedType()) {
+        return ReadArrayElement(type->AsAwaitedType()->GetUnderlying());
+    }
+    return Read(type);
+}
+
+RuntimeType const &RuntimeTypeQuery::GetArrayElement(Type const *array)
+{
+    auto lock = Lock();
+    auto const &layout = Get(array);
+    ES2PANDA_ASSERT(layout.kind == Kind::ARRAY);
+    return layout.rank == 1U ? *layout.members[0] : Array(*layout.members[0], layout.rank - 1U);
 }
 
 RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
@@ -272,7 +458,7 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
             // declared element representation; nested dimensions project once.
             if (array->IsValueArray())
                 element = UnboxedType(element);
-            return Array(Read(element), 1);
+            return Array(ReadArrayElement(element), 1);
         }
         if (type->IsUnionType())
             return ReadUnion(type->AsUnionType());
@@ -297,6 +483,9 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         ES2PANDA_ASSERT(nominal->IsObjectType());
         RuntimeType value {Kind::NOMINAL};
         value.nominal = nominal->AsObjectType();
+        if (!value.nominal->IsHeaderComplete()) {
+            provisional_ = true;
+        }
         auto name = value.nominal->internalName_.Mutf8();
         return Intern(std::move(value), name);
     }();
@@ -372,13 +561,6 @@ RuntimeType const &RuntimeTypeQuery::Get(Type const *type, RuntimeTypeUse use)
     return Read(type);
 }
 
-void RuntimeTypeQuery::PublishUnion(UnionType const *type)
-{
-    auto lock = Lock();
-    auto const &result = Get(type);
-    storage_.unions.emplace(type, &result);
-}
-
 std::vector<RuntimeType const *> const &RuntimeTypeQuery::Records() const
 {
     return storage_.records;
@@ -419,6 +601,8 @@ void RuntimeTypeQuery::Invalidate()
 {
     auto lock = Lock();
     storage_.projections.clear();
+    storage_.referenceCycles.clear();
+    storage_.layoutCycles.clear();
 }
 
 void RuntimeTypeQuery::PrintSignature(Signature const *signature, std::stringstream &ss)

@@ -31,16 +31,12 @@ enum class ObjectFlags : std::uint64_t {
     GLOBAL = 1U << 4U,
     ENUM = 1U << 5U,
     FUNCTIONAL = 1U << 6U,
+    FUNCTIONAL_REFERENCE = 1ULL << 37U,
     RESOLVED_INTERFACES = 1U << 7U,
     RESOLVED_SUPER = 1U << 8U,
     RESOLVED_TYPE_PARAMS = 1U << 9U,
     STRING = 1U << 10U,
-    INCOMPLETE_INSTANTIATION = 1U << 11U,
     INNER = 1U << 12U,
-    // Bit 13 is retired; keep subsequent public flag values stable.
-    CHECKED_INVOKE_LEGITIMACY = 1U << 15U,
-    REQUIRED = 1U << 16U,
-    READONLY = 1U << 17U,
 
     BUILTIN_BIGINT = 1U << 22U,
     BUILTIN_STRING = 1U << 23U,
@@ -57,10 +53,6 @@ enum class ObjectFlags : std::uint64_t {
 
     NUMERIC_ENUM_OBJECT = 1ULL << 34U,
     STRING_ENUM_OBJECT = 1ULL << 35U,
-
-    EXTENSION_FUNCTION = 1ULL << 36U,
-    FUNCTIONAL_REFERENCE = 1ULL << 37U,
-    // Bit 38 is retired.
 
     ENUM_OBJECT = NUMERIC_ENUM_OBJECT | STRING_ENUM_OBJECT,
 

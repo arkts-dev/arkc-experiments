@@ -98,23 +98,6 @@
 
 namespace ark::es2panda::compiler {
 
-namespace {
-static void NarrowSuperThisReturnIfNeeded(CodeGen *etsg, const ir::Expression *argument, const checker::Type *retType,
-                                          const ir::AstNode *node)
-{
-    if (!argument->IsCallExpression()) {
-        return;
-    }
-    auto *call = argument->AsCallExpression();
-    const auto *callee = call->Callee();
-    if (!callee->IsMemberExpression() || !callee->AsMemberExpression()->Object()->IsSuperExpression() ||
-        !call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
-        return;
-    }
-    etsg->CheckedReferenceNarrowing(node, etsg->Checker()->MaybeBoxType(retType));
-}
-}  // namespace
-
 void AstCompiler::Compile(const ir::CatchClause *st) const
 {
     CodeGen *etsg = GetCodeGen();
@@ -754,7 +737,8 @@ void AstCompiler::Compile(const ir::ConditionalExpression *expr) const
 bool AstCompiler::HandleTopLevelGetter(const ir::Identifier *expr, CodeGen *etsg) const
 {
     if (auto const *const variable = expr->Variable(); checker::Checker::IsVariableStatic(variable)) {
-        if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+        if (auto const *const varType = variable->TsType();
+            (varType->IsMethodType() && varType->AsMethodType()->IsAccessor())) {
             ES2PANDA_ASSERT(expr->Accessors() != nullptr);
             auto const *source = expr->Accessors()->Getter();
             ES2PANDA_ASSERT(source != nullptr);
@@ -875,7 +859,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     ES2PANDA_ASSERT(expr->PropVar()->TsType() != nullptr);
     const checker::Type *const variableType = expr->PropVar()->TsType();
     ES2PANDA_ASSERT(variableType != nullptr);
-    if (variableType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+    if ((variableType->IsMethodType() && variableType->AsMethodType()->IsAccessor())) {
         ES2PANDA_ASSERT(expr->Accessors() != nullptr);
         auto const *source = expr->Accessors()->Getter();
         ES2PANDA_ASSERT(source != nullptr);
@@ -926,7 +910,8 @@ bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeG
     if (auto const *const variable = expr->PropVar(); checker::Checker::IsVariableStatic(variable)) {
         auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
 
-        if (auto const *const varType = variable->TsType(); varType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+        if (auto const *const varType = variable->TsType();
+            (varType->IsMethodType() && varType->AsMethodType()->IsAccessor())) {
             ES2PANDA_ASSERT(expr->Accessors() != nullptr);
             auto const *source = expr->Accessors()->Getter();
             ES2PANDA_ASSERT(source != nullptr);
@@ -989,7 +974,7 @@ void AstCompiler::Compile([[maybe_unused]] const ir::TypeofExpression *expr) con
     CodeGen *etsg = GetCodeGen();
     ir::Expression *arg = expr->Argument();
     etsg->Compile(arg);
-    if (expr->TsType()->IsStringType() && expr->TsType()->HasTypeFlag(checker::TypeFlag::CONSTANT)) {
+    if (expr->TsType()->IsStringType() && expr->TsType()->HasTypeFlag(checker::TypeFlag::STRING_LITERAL)) {
         etsg->LoadAccumulatorString(expr, expr->TsType()->AsStringType()->GetValue());
         return;
     }
@@ -1287,7 +1272,6 @@ void AstCompiler::Compile(const ir::ReturnStatement *st) const
     }
     auto ttctx = compiler::TargetTypeContext(etsg, st->ReturnType());
     etsg->Compile(argument);
-    NarrowSuperThisReturnIfNeeded(etsg, argument, st->ReturnType(), argument);
     etsg->ApplyConversion(argument, st->ReturnType());
     if (etsg->ExtendWithFinalizer(st->Parent(), st)) {
         return;

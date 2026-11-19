@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021 - 2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,15 @@
  * limitations under the License.
  */
 
-#include "byteType.h"
-
-namespace ark::es2panda::checker {
-Type *ByteType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+export abstract class PartialBoundBase {}
+export abstract class PartialBoundDelegate<T extends PartialBoundBase> {
+    abstract load(): T;
 }
-}  // namespace ark::es2panda::checker
+export abstract class PartialBoundChild<T extends PartialBoundBase> extends PartialBoundDelegate<T> {
+    abstract loadAsync(): Promise<T>;
+}
+class ConcretePartialBound extends PartialBoundBase {}
+function main(): void {
+    let value: Partial<PartialBoundChild<ConcretePartialBound>> = {};
+    arktest.assertNE(value, null);
+}

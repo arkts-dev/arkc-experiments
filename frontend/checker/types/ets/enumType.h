@@ -95,8 +95,11 @@ protected:
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
     explicit EnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags const flag)
-        : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag),
+                      util::StringView internalName, ir::AstNode *declNode, ObjectFlags const flag,
+                      UtilityProjection const *projection, bool readonly, ObjectType *base)
+        : ObjectType(types, allocator, name, internalName, declNode, ObjectFlags::CLASS | flag, projection, readonly,
+                     (flag & ObjectFlags::NUMERIC_ENUM_OBJECT) != 0 ? TypeFlag::NUMERIC_ENUM : TypeFlag::STRING_ENUM,
+                     base),
           memberNameToOrdinal_(allocator->Adapter())
     {
         InitElementsShortcuts(declNode->AsClassDefinition());
@@ -115,10 +118,12 @@ private:
 class NumericEnumType final : public EnumType {
 public:
     explicit NumericEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                             util::StringView internalName, ir::AstNode *declNode)
-        : EnumType(types, allocator, name, internalName, declNode, ObjectFlags::NUMERIC_ENUM_OBJECT)
+                             util::StringView internalName, ir::AstNode *declNode,
+                             UtilityProjection const *projection = nullptr, bool readonly = false,
+                             ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr)
+        : EnumType(types, allocator, name, internalName, declNode,
+                   static_cast<ObjectFlags>(flags | ObjectFlags::NUMERIC_ENUM_OBJECT), projection, readonly, base)
     {
-        AddTypeFlag(checker::TypeFlag::NUMERIC_ENUM);
     }
 
     NO_COPY_SEMANTIC(NumericEnumType);
@@ -135,10 +140,12 @@ public:
 class StringEnumType final : public EnumType {
 public:
     explicit StringEnumType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                            util::StringView internalName, ir::AstNode *declNode)
-        : EnumType(types, allocator, name, internalName, declNode, ObjectFlags::STRING_ENUM_OBJECT)
+                            util::StringView internalName, ir::AstNode *declNode,
+                            UtilityProjection const *projection = nullptr, bool readonly = false,
+                            ObjectFlags flags = ObjectFlags::NO_OPTS, ObjectType *base = nullptr)
+        : EnumType(types, allocator, name, internalName, declNode,
+                   static_cast<ObjectFlags>(flags | ObjectFlags::STRING_ENUM_OBJECT), projection, readonly, base)
     {
-        AddTypeFlag(checker::TypeFlag::STRING_ENUM);
     }
 
     NO_COPY_SEMANTIC(StringEnumType);

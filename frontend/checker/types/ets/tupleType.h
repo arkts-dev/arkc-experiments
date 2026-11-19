@@ -32,7 +32,8 @@ public:
     NO_MOVE_SEMANTIC(TupleType);
 
     // Generic wrapper substitution is performed before structural construction.
-    explicit TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper);
+    explicit TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper,
+                       bool readonly = false);
 
     [[nodiscard]] TupleSizeType GetTupleSize() const noexcept
     {
@@ -55,11 +56,10 @@ public:
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
 private:
     const ArenaVector<Type *> typeList_;
-    ObjectType *wrapperType_;
+    ObjectType *const wrapperType_;
 };
 
 }  // namespace ark::es2panda::checker

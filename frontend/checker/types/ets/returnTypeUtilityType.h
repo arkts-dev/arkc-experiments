@@ -40,8 +40,6 @@ public:
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
-    ReturnTypeUtilityType *Instantiate(ArenaAllocator *allocator, TypeRelation *relation,
-                                       GlobalTypesHolder *globalTypes) override;
 
     void Iterate(const TypeTraverser &func) const override;
 

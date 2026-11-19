@@ -215,16 +215,10 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto *checker = Context()->GetChecker();
-    auto const checkerCtx =
-        checker::SavedCheckerContext(checker,
-                                     checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY,
-                                     classDefinition->TsType()->AsObjectType());
+    auto const checkerCtx = checker::SavedCheckerContext(
+        checker, checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY,
+        classDefinition->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, scope);
-
-    //  Note: we need to create and set function/method type here because the general method `BuildMethodSignature(...)`
-    //  is not suitable for this case. Moreover, we have to save and restore proper type for `methodDefinition` because
-    //  call to `BuildFunctionSignature(...)` breaks it!
-    auto *methodType = methodDefinition->Id()->Variable()->TsType()->AsMethodType();
 
     checker::BuildFunctionSignature(checker, bridgeMethod->Function());
     auto *signature = bridgeMethod->Function()->Signature();
@@ -236,11 +230,20 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     // A source overload check would conflate a concrete primitive with an
     // erased parameter bound before primitive lowering establishes their ABIs.
     bridgeMethod->SetTsType(bridgeMethodType);
-    methodType = methodType->WithAddedSignature(bridgeMethod->Function()->Signature());
-    methodDefinition->SetTsType(methodType);
-    methodDefinition->Id()->Variable()->SetTsType(methodType);
 
     checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
+}
+
+static bool HasRuntimeBridge(ir::MethodDefinition const *method, checker::Signature const *base,
+                             checker::TypeRelation *relation)
+{
+    auto *signature = method->Function()->Signature();
+    if (signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::BRIDGE) &&
+        checker::RuntimeSignatureOverrides(relation, base, signature)) {
+        return true;
+    }
+    return std::any_of(method->Overloads().begin(), method->Overloads().end(),
+                       [&](auto *overload) { return HasRuntimeBridge(overload, base, relation); });
 }
 
 void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const classDefinition,
@@ -251,9 +254,14 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
     auto *const checker = Context()->GetChecker();
     auto *const relation = checker->Relation();
 
+    ES2PANDA_ASSERT(baseFunction != nullptr && baseFunction->Signature() != nullptr);
+    if (baseFunction->Signature()->HasSignatureFlag(checker::SignatureFlags::BRIDGE) ||
+        HasRuntimeBridge(derivedMethod, baseFunction->Signature(), relation)) {
+        return;
+    }
+
     //  We are not interested in functions that either don't have type parameters at all
     //  or have type parameters that are not modified in the derived class
-    ES2PANDA_ASSERT(baseFunction);
     auto const *baseSignature1 = baseFunction->Signature()->Substitute(relation, &baseConstraints);
     if (baseSignature1 == baseFunction->Signature()) {
         return;
@@ -297,14 +305,16 @@ static ir::MethodDefinition *FindBridgeCandidate(ir::ClassDefinition const *cons
     bool const isSpecialMethodKind =
         (baseMethod->Kind() != ir::MethodDefinitionKind::METHOD &&
          baseMethod->Kind() != ir::MethodDefinitionKind::GET && baseMethod->Kind() != ir::MethodDefinitionKind::SET);
-    if (isSpecialMethodKind || baseMethod->HasAnyModifier(ir::ModifierFlags::STATIC) || baseMethod->HasAnyModifier(ir::ModifierFlags::FINAL) ||
+    if (isSpecialMethodKind || baseMethod->HasAnyModifier(ir::ModifierFlags::STATIC) ||
+        baseMethod->HasAnyModifier(ir::ModifierFlags::FINAL) ||
         baseMethod->Id()->Name().Utf8().find("lambda_invoke-") != std::string_view::npos) {
         return nullptr;
     }
 
     // Check if the derived class has any possible overrides of this method
     auto isOverridePred = [&name = baseMethod->Id()->Name()](ir::AstNode const *node) -> bool {
-        return node->IsMethodDefinition() && !node->HasAnyModifier(ir::ModifierFlags::STATIC) && node->AsMethodDefinition()->Id()->Name() == name;
+        return node->IsMethodDefinition() && !node->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+               node->AsMethodDefinition()->Id()->Name() == name;
     };
     auto it = std::find_if(classBody.cbegin(), classBody.end(), isOverridePred);
     return it == classBody.cend() ? nullptr : (*it)->AsMethodDefinition();
@@ -341,8 +351,7 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
     }
 }
 
-checker::Substitution GenericBridgesPhase::GetBaseConstraints(
-    ArenaVector<checker::Type *> const &typeParameters) const
+checker::Substitution GenericBridgesPhase::GetBaseConstraints(ArenaVector<checker::Type *> const &typeParameters) const
 {
     checker::Substitution constraints {};
     for (auto *parameter : typeParameters) {

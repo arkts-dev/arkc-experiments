@@ -223,7 +223,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 5,
+                          "column": 12,
                           "program": "repeat.ets"
                         },
                         "end": {
@@ -236,7 +236,7 @@
                     "loc": {
                       "start": {
                         "line": 20,
-                        "column": 5,
+                        "column": 12,
                         "program": "repeat.ets"
                       },
                       "end": {
@@ -249,7 +249,7 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 5,
+                      "column": 12,
                       "program": "repeat.ets"
                     },
                     "end": {
@@ -348,7 +348,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 20,
-                                    "column": 5,
+                                    "column": 12,
                                     "program": "repeat.ets"
                                   },
                                   "end": {
@@ -361,7 +361,7 @@
                               "loc": {
                                 "start": {
                                   "line": 20,
-                                  "column": 5,
+                                  "column": 12,
                                   "program": "repeat.ets"
                                 },
                                 "end": {
@@ -374,7 +374,7 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 5,
+                                "column": 12,
                                 "program": "repeat.ets"
                               },
                               "end": {

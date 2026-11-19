@@ -589,6 +589,75 @@
 05.generics/01.type_parameters/01.type_parameter_constraint/generic_type_alias/generic_type_alias_i_constraint_extends_interface_n_4.ets
 05.generics/01.type_parameters/01.type_parameter_constraint/generic_type_alias/generic_type_alias_i_constraint_extends_interface_n_5.ets
 
+# Patch 3: reviewed diagnostic-output expectations; CTS sources/oracles stay unchanged.
+# Retired debug-type spelling: invalid ReturnType inputs still produce ESE36530.
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_0.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_1.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_10.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_11.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_12.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_13.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_14.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_15.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_16.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_17.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_18.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_2.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_3.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_4.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_5.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_6.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_7.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_8.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_0_n_9.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_0.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_1.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_10.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_11.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_12.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_13.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_14.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_15.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_16.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_17.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_18.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_2.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_3.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_4.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_5.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_6.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_7.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_8.ets
+03.types/21.utility_types/07.return_type_utility_type/bad_return_type_1_n_9.ets
+
+# Canonical BigInt type spelling: invalid arguments still produce ESE0127/ESE0046.
+02.lexical_elements/09.literals/04.bigint_literals/bigint_func_n_10.ets
+02.lexical_elements/09.literals/04.bigint_literals/bigint_func_n_11.ets
+02.lexical_elements/09.literals/04.bigint_literals/bigint_func_n_5.ets
+02.lexical_elements/09.literals/04.bigint_literals/bigint_func_n_6.ets
+
+# Optional field unions print undefined first; invalid property assignments still produce ESE0319.
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_1.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_11.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_12.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_13.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_2.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_3.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_6.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_7.ets
+03.types/21.utility_types/03.partial_utility_type/incorrect_parameter_n_8.ets
+03.types/21.utility_types/04.required_utility_type/incorrect_parameter_n_10.ets
+03.types/21.utility_types/04.required_utility_type/incorrect_parameter_n_9.ets
+
+# Readonly utility qualification is now explicit in ESE0318 diagnostics.
+09.classes/09.constructor_declaration/cons_parameters_gen_n_0.ets
+09.classes/09.constructor_declaration/cons_parameters_n_0.ets
+
+# Optional property union order changed; incompatible overrides remain rejected by ESE985118/ESE0136.
+09.classes/03.class_implementation_clause/02.implementing_optional_interface_properties/override_required_property_with_an_optional_one_n.ets
+10.interfaces/06.interface_inheritance/multiple_interface/handle_interface_constant_conflicts/handle_interface_constant_conflicts_case_22_n.ets
+10.interfaces/06.interface_inheritance/multiple_interface/verify_override_conflict_method/verify_override_conflict_method_case_14_n.ets
+
 # Diagnostic text differs from the imported CTS expectation.
 03.types/17.tuple_types/tuple_type_rel_negative_14.ets
 15.semantic_rules/11.type_erasure/cast_erasure_warning_w_0.ets

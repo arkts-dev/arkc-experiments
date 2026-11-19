@@ -29,30 +29,20 @@
 namespace ark::es2panda::checker {
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);
-void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
-                                                       ir::ScriptFunction *extensionFunc,
-                                                       checker::Signature const *signature);
-void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
-                                      ir::ScriptFunction *extensionFunc, checker::Signature const *signature);
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);
-void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,
-                                   const lexer::SourcePosition &position, const std::string &methodName);
-checker::Signature const *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
-                                                 ir::CallExpression *expr);
+checker::Signature const *ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
+                                                       ir::CallExpression *expr);
 checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
                                                           checker::Checker *checker, ir::CallExpression *expr);
-ArenaVector<checker::Signature const *> GetUnionTypeSignatures(Checker *checker, checker::UnionType *etsUnionType);
-void ProcessExclamationMark(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::AstNode *left);
 void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker, ir::ScriptFunction *containingFunc,
                                  ir::ReturnStatement *st);
 bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
                      ir::Expression *stArgument, ir::ScriptFunction *containingFunc);
-bool HasSingleReturnStatement(const ir::AstNode *node);
 checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingFunc, ir::Expression *stArgument);
 bool IsArrayExpressionValidInitializerForType(Checker *checker, const Type *arrayExprPreferredType);
 checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *containingFunc, ir::ReturnStatement *st,

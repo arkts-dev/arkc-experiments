@@ -14,26 +14,34 @@
  */
 
 #include "checker/types/ets/methodType.h"
-#include "checker/checker.h"
+#include "checker/typeContext.h"
 
 namespace ark::es2panda::checker {
 
-static TypeFlag AccessorFlags(const ArenaVector<Signature const *> &signatures)
-{
-    auto flags = TypeFlag::METHOD;
-    for (auto *signature : signatures) {
-        flags |= signature->HasSignatureFlag(SignatureFlags::GETTER) ? TypeFlag::GETTER : TypeFlag::NONE;
-        flags |= signature->HasSignatureFlag(SignatureFlags::SETTER) ? TypeFlag::SETTER : TypeFlag::NONE;
-    }
-    return flags;
-}
-
-MethodType::MethodType(const GlobalTypeContext &types, util::StringView name, ArenaVector<Signature const *> &&signatures)
-    : Type(types, AccessorFlags(signatures)), name_(name), signatures_(std::move(signatures))
+MethodType::MethodType(const GlobalTypeContext &types, util::StringView name,
+                       ArenaVector<Signature const *> &&signatures)
+    : Type(types, TypeFlag::METHOD), name_(name), signatures_(std::move(signatures))
 {
     for (auto *signature : signatures_) {
         signature->CheckDomain(types);
     }
+}
+
+bool MethodType::HasGetter() const
+{
+    return std::any_of(signatures_.begin(), signatures_.end(),
+                       [](auto *signature) { return signature->HasSignatureFlag(SignatureFlags::GETTER); });
+}
+
+bool MethodType::HasSetter() const
+{
+    return std::any_of(signatures_.begin(), signatures_.end(),
+                       [](auto *signature) { return signature->HasSignatureFlag(SignatureFlags::SETTER); });
+}
+
+bool MethodType::IsAccessor() const
+{
+    return HasGetter() || HasSetter();
 }
 
 void MethodType::Iterate(const TypeTraverser &func) const

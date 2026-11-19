@@ -17,4 +17,4 @@ declare interface IterableInterface  {
   [Symbol.iterator]: Iterable
 }
 
-/* @@? 17:3 Error Semantic error ESE0170: Type 'Iterable<T>' is generic but type argument were not provided. */
+/* @@? 17:22 Error Semantic error ESE0170: Type 'Iterable<T>' is generic but type argument were not provided. */

@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "ir/ets/module.h"
 #include "checker/typeErasure.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/astNode.h"
@@ -30,16 +31,13 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
-#include "checker/types/typeError.h"
 #include "ir/statements/annotationDeclaration.h"
-#include "util/perfMetrics.h"
 
 #include <compiler/lowering/phase.h>
 
 namespace ark::es2panda::checker {
 static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signature const *signature, size_t arity)
 {
-    const bool hasReceiver = signature->IsExtensionFunction();
     if (signature->RestVar() != nullptr) {
         auto sigParamsSize = signature->Params().size();
         auto nPosParams = arity < sigParamsSize ? arity : sigParamsSize;
@@ -59,8 +57,7 @@ static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signatu
                                 : checker->GlobalAnyType();
         substitution.emplace(functionN->TypeArguments()[nPosParams]->AsTypeParameter(), elementType);
         substitution.emplace(functionN->TypeArguments()[nPosParams + 1]->AsTypeParameter(), signature->ReturnType());
-        auto result = functionN->Substitute(checker->Relation(), &substitution, true, hasReceiver);
-        result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
+        auto result = functionN->Substitute(checker->Relation(), &substitution);
         return result;
     }
 
@@ -76,9 +73,8 @@ static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signatu
         substitution.emplace(funcIface->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
     }
     substitution.emplace(funcIface->TypeArguments()[arity]->AsTypeParameter(), signature->ReturnType());
-    auto result = funcIface->Substitute(checker->Relation(), &substitution, true, hasReceiver);
+    auto result = funcIface->Substitute(checker->Relation(), &substitution);
 
-    result->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL);
     return result;
 }
 
@@ -135,11 +131,11 @@ static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, 
         return std::nullopt;
     }
 
-    if (t1->IsConstantType() && t2->IsConstantType()) {
+    if (t1->IsStringLiteralType() && t2->IsStringLiteralType()) {
         // type identical situation had been excluded before.
         return std::nullopt;
     }
-    return t1->IsConstantType() ? t2 : t1;
+    return t1->IsStringLiteralType() ? t2 : t1;
 }
 
 static std::optional<Type *> MergeSubTypes(TypeRelation *relation, Type *const t1, Type *const t2)
@@ -232,7 +228,6 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool
     }
     auto *type = allocator->New<UnionType>(checker->Types(), std::move(constituents), normalized);
     ES2PANDA_ASSERT(type->constituentTypes_.size() > 1);
-    RuntimeTypeQuery(checker->Types()).PublishUnion(type);
     cache.insert({hash, type});
     return type;
 }
@@ -284,9 +279,9 @@ ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
     return arrayType->Substitute(Relation(), &substitution)->AsResizableArrayType();
 }
 
-ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray)
+ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray, bool readonly)
 {
-    return types_.InternArray(elementType, isValueArray).first;
+    return types_.InternArray(elementType, isValueArray, readonly).first;
 }
 
 static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> const &elements)
@@ -304,22 +299,6 @@ static ObjectType *PrepareTupleWrapper(Checker *checker, ArenaVector<Type *> con
     }
 
     return type->Substitute(checker->Relation(), &substitution);
-}
-
-Type *TupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                             [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    auto *const checker = relation->GetChecker();
-    ArenaVector<Type *> copiedElements(checker->Allocator()->Adapter());
-    copiedElements.reserve(GetTupleTypesList().size());
-    for (auto t : GetTupleTypesList()) {
-        copiedElements.push_back(t);
-    }
-    auto *wrapper = PrepareTupleWrapper(checker, copiedElements);
-    auto *const tupleType = allocator->New<TupleType>(checker->Types(), std::move(copiedElements), wrapper);
-    ES2PANDA_ASSERT(tupleType != nullptr);
-    tupleType->typeFlags_ = typeFlags_;
-    return tupleType;
 }
 
 TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
@@ -340,34 +319,85 @@ TupleType *Checker::CreateTupleType(Span<Type *const> elements, bool readonly)
     copiedTypes.assign(elements.begin(), elements.end());
 
     auto *wrapper = PrepareTupleWrapper(this, copiedTypes);
-    auto type = Allocator()->New<TupleType>(Types(), std::move(copiedTypes), wrapper);
-    if (readonly) {
-        type->AddTypeFlag(TypeFlag::READONLY);
-    }
+    auto type = Allocator()->New<TupleType>(Types(), std::move(copiedTypes), wrapper, readonly);
     cache.insert({hash, type});
     return type;
 }
 
-// Recursive alias references can create specializations before the declaration
-// target exists. Finish those at declaration publication, not inside identity.
+// Construction ownership is per applied alias identity, independently of the
+// declaration expansion-depth limit. Substitution can revisit this same cached
+// instance while computing its target. That reference must remain recursive;
+// it must not publish an inner target and then let the outer owner overwrite it.
+class AliasTargetConstruction final {
+public:
+    AliasTargetConstruction(Checker *checker, TypeAliasType *instance)
+        : checker_(checker), instance_(instance), previous_(checker->root_.aliasTargetConstruction_)
+    {
+        for (auto *active = previous_; active != nullptr; active = active->previous_) {
+            if (active->instance_ == instance_) {
+                return;
+            }
+        }
+        checker_->root_.aliasTargetConstruction_ = this;
+        entered_ = true;
+    }
+
+    ~AliasTargetConstruction()
+    {
+        if (entered_) {
+            ES2PANDA_ASSERT(checker_->root_.aliasTargetConstruction_ == this);
+            checker_->root_.aliasTargetConstruction_ = previous_;
+        }
+    }
+    NO_COPY_SEMANTIC(AliasTargetConstruction);
+    NO_MOVE_SEMANTIC(AliasTargetConstruction);
+
+    bool Entered() const noexcept
+    {
+        return entered_;
+    }
+
+private:
+    Checker *const checker_;
+    TypeAliasType *const instance_;
+    AliasTargetConstruction *const previous_;
+    bool entered_ {false};
+};
+
+void CompleteAliasTarget(Checker *checker, TypeAliasType *instance)
+{
+    auto *base = instance->GetBaseType();
+    if (instance->targetType_ != nullptr || base->targetType_ == nullptr ||
+        !checker->ExpansionContext()->CanExpand(base)) {
+        return;
+    }
+    AliasTargetConstruction construction(checker, instance);
+    if (!construction.Entered()) {
+        return;
+    }
+    TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), base};
+    Substitution substitution;
+    ES2PANDA_ASSERT(base->typeArguments_.size() == instance->typeArguments_.size());
+    for (size_t index = 0; index < base->typeArguments_.size(); ++index) {
+        substitution.emplace(base->typeArguments_[index]->AsTypeParameter(), instance->typeArguments_[index]);
+    }
+    instance->SetTargetType(base->targetType_->Substitute(checker->Relation(), &substitution));
+}
+
+// References can precede their declaration target. Finish them at publication;
+// relation queries only observe the completed target or an explicit dependency.
 void CompleteAliasTargets(Checker *checker, TypeAliasType *alias)
 {
     ES2PANDA_ASSERT(alias->targetType_ != nullptr);
     std::vector<TypeAliasType *> pending;
     for (auto const &[key, instance] : alias->instantiationMap_) {
-        if (instance->targetType_ == nullptr)
+        (void)key;
+        if (instance->targetType_ == nullptr) {
             pending.push_back(instance);
-    }
-    TypeExpansionContext::Scope expansion {*checker->ExpansionContext(), alias};
-    for (auto *instance : pending) {
-        if (instance->targetType_ != nullptr)
-            continue;
-        Substitution substitution;
-        ES2PANDA_ASSERT(alias->typeArguments_.size() == instance->typeArguments_.size());
-        for (size_t i = 0; i < alias->typeArguments_.size(); ++i) {
-            substitution.emplace(alias->typeArguments_[i]->AsTypeParameter(), instance->typeArguments_[i]);
         }
-        instance->SetTargetType(alias->targetType_->Substitute(checker->Relation(), &substitution));
+    }
+    for (auto *instance : pending) {
+        CompleteAliasTarget(checker, instance);
     }
 }
 
@@ -449,11 +479,6 @@ SignatureInfo *Checker::CreateSignatureInfo()
     return Allocator()->New<SignatureInfo>(Types());
 }
 
-TypeParameter *Checker::CreateTypeParameter()
-{
-    return Allocator()->New<TypeParameter>(Types());
-}
-
 ExtensionFuncHelperType *Checker::CreateExtensionFuncHelperType(MethodType *classMethodType,
                                                                 MethodType *extensionFunctionType)
 {
@@ -502,7 +527,6 @@ static ObjectType *InitializeStringBuiltinType(Checker *checker, ir::AstNode *de
     auto *stringType = CreateBuiltinObjectType(checker, declNode, flags, stringFlags);
     auto *stringObj =
         checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING_BUILTIN, stringType)->AsObjectType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::STRING, stringObj);
     return stringObj;
 }
 
@@ -511,7 +535,6 @@ static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *de
     auto *bigIntType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_BIGINT);
     auto *bigIntObj =
         checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT_BUILTIN, bigIntType)->AsObjectType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::BIG_INT, bigIntObj);
     return bigIntObj;
 }
 
@@ -629,11 +652,54 @@ static ObjectType *InitializeSimpleGlobalBuiltinObjectType(Checker *checker, Glo
 static ObjectType *InitializeGlobalBuiltinObjectType(Checker *checker, GlobalTypeId globalId, ir::AstNode *declNode,
                                                      ObjectFlags flags)
 {
+    if ((globalId >= GlobalTypeId::FUNCTION0_CLASS && globalId <= GlobalTypeId::FUNCTIONN_CLASS) ||
+        (globalId >= GlobalTypeId::FUNCTIONR0_CLASS && globalId <= GlobalTypeId::FUNCTIONR16_CLASS)) {
+        flags |= ObjectFlags::FUNCTIONAL;
+    }
     auto *const complexType = InitializeComplexGlobalBuiltinObjectType(checker, globalId, declNode, flags);
     if (complexType != nullptr) {
         return complexType;
     }
     return InitializeSimpleGlobalBuiltinObjectType(checker, globalId, declNode, flags);
+}
+
+// Lexical ownership is a declaration fact. Resolving a top-level class while
+// checking another class must not make that caller its enclosing class.
+static ObjectType *LexicalObjectOwner(Checker *checker, ir::AstNode *declaration)
+{
+    auto *source = declaration->IsClassDefinition() ? declaration->AsClassDefinition()->PartialSource()
+                                                    : declaration->AsTSInterfaceDeclaration()->PartialSource();
+    auto *origin = source == nullptr ? declaration : source;
+    for (auto *node = origin->Parent(); node != nullptr; node = node->Parent()) {
+        if (node->IsClassDefinition() && node->AsClassDefinition()->IsGlobal()) {
+            return nullptr;
+        }
+        if (node->IsClassDefinition() || node->IsTSInterfaceDeclaration()) {
+            return ReserveObjectDeclaration(checker, node);
+        }
+        if (node->IsModule()) {
+            // A module carrier is not a lexical class enclosing its top-level
+            // declarations; sharing it would grant protected access to unrelated classes.
+            return nullptr;
+        }
+    }
+    return nullptr;
+}
+
+ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
+{
+    auto *variable = declaration->IsClassDefinition() ? declaration->AsClassDefinition()->Ident()->Variable()
+                                                      : declaration->AsTSInterfaceDeclaration()->Id()->Variable();
+    ES2PANDA_ASSERT(variable != nullptr);
+    if (auto *existing = variable->TsType(); existing != nullptr) {
+        return existing->IsObjectType() ? existing->AsObjectType() : nullptr;
+    }
+    auto flags = declaration->IsClassDefinition() ? ObjectFlags::CLASS : ObjectFlags::INTERFACE;
+    auto *type = checker->CreateObjectTypeOrBuiltin(declaration, flags);
+    type->SetVariable(variable);
+    variable->SetTsType(type);
+    type->SetEnclosingType(LexicalObjectOwner(checker, declaration));
+    return type;
 }
 
 ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags)
@@ -649,18 +715,34 @@ ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlag
     return InitializeGlobalBuiltinObjectType(this, globalId.value(), declNode, flags);
 }
 
-ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags)
+ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
+                                      ObjectType::UtilityProjection const *projection, bool readonly, ObjectType *base)
 {
     auto *allocator = Allocator();
+    if (declNode->HasAnyModifier(ir::ModifierFlags::ABSTRACT))
+        flags |= ObjectFlags::ABSTRACT;
+    if (declNode->IsClassDefinition()) {
+        auto *definition = declNode->AsClassDefinition();
+        if (definition->IsInner())
+            flags |= ObjectFlags::INNER;
+        if (definition->IsModule())
+            flags |= ObjectFlags::GLOBAL;
+    }
+    if (declNode->IsClassDefinition() &&
+        declNode->AsClassDefinition()->FunctionalReferenceReferencedMethod() != nullptr) {
+        flags |= ObjectFlags::FUNCTIONAL_REFERENCE;
+    }
 
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
         EnumType *enumObject = nullptr;
         if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
-            enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode);
+            enumObject = allocator->New<NumericEnumType>(Types(), allocator, name, internalName, declNode, projection,
+                                                         readonly, flags, base);
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode);
+            enumObject = allocator->New<StringEnumType>(Types(), allocator, name, internalName, declNode, projection,
+                                                        readonly, flags, base);
         }
 
         ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
@@ -672,11 +754,13 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags)
 
     ObjectType *objectType = nullptr;
     if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType = allocator->New<ResizableArrayType>(Types(), allocator, name, declNode, flags);
+        objectType =
+            allocator->New<ResizableArrayType>(Types(), allocator, name, declNode, flags, projection, readonly, base);
         return objectType;
     }
 
-    objectType = allocator->New<ObjectType>(Types(), allocator, name, internalName, declNode, flags);
+    objectType = allocator->New<ObjectType>(Types(), allocator, name, internalName, declNode, flags, projection,
+                                            readonly, TypeFlag::NONE, base);
 
     return objectType;
 }

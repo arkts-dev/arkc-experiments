@@ -19,4 +19,4 @@ function foo (x: readonly int[]) {
     x1 = /* @@ label */x
 }
 
-/* @@@ label Error Semantic error ESE0318: Type 'ReadonlyArray<Int>' cannot be assigned to type 'Array<Int>' */
+/* @@@ label Error Semantic error ESE0318: Type 'Readonly<ReadonlyArray<Int>>' cannot be assigned to type 'Array<Int>' */

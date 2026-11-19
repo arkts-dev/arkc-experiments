@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021 - 2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,13 @@
  * limitations under the License.
  */
 
-#include "doubleType.h"
 
-namespace ark::es2panda::checker {
-Type *DoubleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                              [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+interface BindingIdentity<T> { value?: T }
+function read(value: BindingIdentity<string>): string | undefined { return value.value; }
+function write(value: BindingIdentity<string>, next: string): void { value.value = next; }
+function main(): void {
+    let value: BindingIdentity<string> = {};
+    arktest.assertEQ(read(value), undefined);
+    write(value, "published");
+    arktest.assertEQ(read(value), "published");
 }
-}  // namespace ark::es2panda::checker

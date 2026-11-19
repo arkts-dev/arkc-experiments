@@ -36,6 +36,7 @@ ignored_list:
       - name: NumberLiteral
       - name: Signature
       - name: SignatureParameter
+      - name: TypeParameter
       - name: ArrowType
       - name: MethodType
       - name: VerifiedType
@@ -47,7 +48,11 @@ ignored_list:
 
     # Legacy copy adaptation is implemented at the plugin boundary.
     members:
-      Type: [Clone]
+      Type: [Clone, IsStringLiteralType]
+      ObjectType: [GetUtilityProjection, PartialSourceDeclaration, IsRequired, IsHeaderComplete, MarkHeaderResolved, GetFunctionalInterfaceInvokeSignature]
+      UtilityProjection: [source, removeNullish, optional]
+      ClassDefinition: [PartialSource, SetPartialSource]
+      TSInterfaceDeclaration: [PartialSource, SetPartialSource]
       Identifier: [Accessors, SetAccessors]
       MemberExpression: [Accessors, SetAccessors]
 
@@ -58,6 +63,8 @@ ignored_list:
       - name: SignatureParameter
       - name: ArrowType
       - name: MethodType
+      # Parameter construction and bound publication are internal; all slots are retired.
+      - name: TypeParameter
       # Builtin storage is internal; its C API entries are retired.
       - name: GlobalTypesHolder
       # Array syntax accessors are internal; its C API entries are retired.

@@ -32,13 +32,16 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 #include "deserialization.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "schemaMetadataGenerated.h"
+#include "generated/signatures.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "flatbuffers/flatbuffers.h"
 
-#include <string>
 
 namespace ark::es2panda::compiler {
 
@@ -101,14 +104,28 @@ void MetadataDeserializationPhase::SetupGlobalClass(parser::Program *program) co
 }
 
 ir::ClassDefinition *MetadataDeserializationPhase::CreateClass(parser::Program *program,
-                                                               const util::StringView className) const
+                                                               util::StringView className) const
 {
-    const auto classDef = Context()->GetChecker()->CreateClassPrototype(className, program);
-
-    classDef->SetInternalName(classDef->Ident()->Name());
-    classDef->Parent()->AddModifiers(ir::ModifierFlags::EXPORT);
-    program->GlobalScope()->InsertBinding(classDef->Ident()->Name(), classDef->Variable());
-    return classDef;
+    auto *context = Context();
+    auto *allocator = context->Allocator();
+    auto *definition = context->AllocNode<ir::ClassDefinition>(
+        allocator, context->AllocNode<ir::Identifier>(className, allocator),
+        static_cast<ir::ClassDefinitionModifiers>(ir::ClassDefinitionModifiers::DECLARATION |
+                                                  ir::ClassDefinitionModifiers::CLASS_DECL),
+        ir::ModifierFlags::DECLARE);
+    definition->SetInternalName(className);
+    auto *declaration = context->AllocNode<ir::ClassDeclaration>(definition, allocator);
+    declaration->AddModifiers(ir::ModifierFlags::EXPORT | ir::ModifierFlags::DECLARE);
+    declaration->SetParent(program->Ast());
+    program->Ast()->AddStatement(declaration);
+    // Imported classes have the same lexical declaration owner as parsed
+    // top-level classes. A second hand-built global scope leaves identifiers
+    // unbound when utility construction later runs the ordinary binder.
+    auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(
+        context->GetChecker()->Binder(), program->GlobalClass()->Scope()->AsClassScope());
+    ScopesInitPhase::RunExternalNode(declaration, program);
+    program->GlobalScope()->InsertBinding(className, definition->Ident()->Variable());
+    return definition;
 }
 
 ir::ClassProperty *MetadataDeserializationPhase::CreateField(const ir::ClassDefinition *classDef,
@@ -170,15 +187,24 @@ TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
 
     for (const auto &fbTypeParam : *fbTypeParams) {
         auto id = Context()->AllocNode<ir::Identifier>(fbTypeParam->name()->string_view(), Context()->Allocator());
-        auto typeParam = Context()->AllocNode<ir::TSTypeParameter>(id, nullptr, nullptr, allocator);
+        auto modifiers = fbTypeParam->variance() == Metadata::TypeParamVariance_OUT  ? ir::ModifierFlags::OUT
+                         : fbTypeParam->variance() == Metadata::TypeParamVariance_IN ? ir::ModifierFlags::IN
+                                                                                     : ir::ModifierFlags::NONE;
+        auto *constraint = fbTypeParam->constraint_type() == Metadata::Type_NONE
+                               ? nullptr
+                               : CreateType(fbTypeParam->constraint(), fbTypeParam->constraint_type());
+        auto *defaultType = fbTypeParam->default_type_type() == Metadata::Type_NONE
+                                ? nullptr
+                                : CreateType(fbTypeParam->default_type(), fbTypeParam->default_type_type());
+        auto typeParam = Context()->AllocNode<ir::TSTypeParameter>(id, constraint, defaultType, modifiers, allocator);
         const auto binderTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(id->Name());
         binderTypeParamDecl->BindNode(typeParam);
         typeParams.emplace_back(typeParam);
         id->SetVariable(typeParamScope->AddDecl(allocator, binderTypeParamDecl));
     }
 
-    auto typeParamsDecl =
-        Context()->AllocNode<ir::TSTypeParameterDeclaration>(std::move(typeParams), typeParams.size());
+    auto count = typeParams.size();
+    auto typeParamsDecl = Context()->AllocNode<ir::TSTypeParameterDeclaration>(std::move(typeParams), count);
     typeParamsDecl->SetScope(typeParamScope);
 
     return {typeParamsDecl, typeParamScope};
@@ -261,14 +287,69 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, const M
                 return ctx->AllocNode<ir::TypeReference>(ctx->AllocNode<ir::TypeReferencePart>(id, allocator),
                                                          allocator);
             }
-            return CreateBuiltinType(builtinTypeKind);
+            util::StringView name;
+            switch (builtinTypeKind) {
+                case Metadata::BuiltinTypeKind_any:
+                    name = Signatures::ANY_TYPE_NAME;
+                    break;
+                case Metadata::BuiltinTypeKind_never:
+                    name = Signatures::NEVER_TYPE_NAME;
+                    break;
+                case Metadata::BuiltinTypeKind_null:
+                    name = Signatures::NULL_LITERAL;
+                    break;
+                default:
+                    return CreateBuiltinType(builtinTypeKind);
+            }
+            return ctx->AllocNode<ir::TypeReference>(
+                ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(name, allocator), allocator),
+                allocator);
         }
         case Metadata::Type_Ref: {
-            const auto fqname = static_cast<const Metadata::TypeRef *>(type)->fqname()->string_view();
-            // Currently resolution for restored AST by metadata is performed, so no need to use fqnames
+            auto *reference = static_cast<const Metadata::TypeRef *>(type);
+            auto fqname = reference->fqname()->string_view();
             auto name = fqname.substr(fqname.find_last_of(".") + 1);
-            auto id = ctx->AllocNode<ir::Identifier>(name, allocator);
-            return ctx->AllocNode<ir::TypeReference>(ctx->AllocNode<ir::TypeReferencePart>(id, allocator), allocator);
+            ArenaVector<ir::TypeNode *> arguments(allocator->Adapter());
+            if (reference->arguments() != nullptr) {
+                ES2PANDA_ASSERT(reference->arguments_type() != nullptr &&
+                                reference->arguments()->size() == reference->arguments_type()->size());
+                for (size_t index = 0; index < reference->arguments()->size(); ++index) {
+                    arguments.push_back(
+                        CreateType(reference->arguments()->Get(index),
+                                   static_cast<Metadata::Type>(reference->arguments_type()->Get(index))));
+                }
+            }
+            auto *parameters =
+                arguments.empty() ? nullptr : ctx->AllocNode<ir::TSTypeParameterInstantiation>(std::move(arguments));
+            ir::TypeNode *result = ctx->AllocNode<ir::TypeReference>(
+                ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(name, allocator), parameters,
+                                                      nullptr, allocator),
+                allocator);
+            if (reference->utilities() != nullptr) {
+                for (auto utility : *reference->utilities()) {
+                    util::StringView utilityName;
+                    switch (utility) {
+                        case Metadata::UtilityKind_Partial:
+                            utilityName = Signatures::PARTIAL_TYPE_NAME;
+                            break;
+                        case Metadata::UtilityKind_Required:
+                            utilityName = Signatures::REQUIRED_TYPE_NAME;
+                            break;
+                        case Metadata::UtilityKind_Readonly:
+                            utilityName = Signatures::READONLY_TYPE_NAME;
+                            break;
+                        default:
+                            ES2PANDA_UNREACHABLE();
+                    }
+                    auto *argument = ctx->AllocNode<ir::TSTypeParameterInstantiation>(
+                        ArenaVector<ir::TypeNode *>({result}, allocator->Adapter()));
+                    result = ctx->AllocNode<ir::TypeReference>(
+                        ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(utilityName, allocator),
+                                                              argument, nullptr, allocator),
+                        allocator);
+                }
+            }
+            return result;
         }
         case Metadata::Type_Union: {
             const auto unionType = static_cast<const Metadata::UnionType *>(type);
@@ -307,6 +388,18 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
         const auto isGlobalClass = classDecl->name()->string_view() == "ETSGLOBAL";
         const auto classDef =
             isGlobalClass ? program->GlobalClass() : CreateClass(program, classDecl->name()->string_view());
+
+        if (classDecl->type_params() != nullptr && classDecl->type_params()->size() != 0U) {
+            auto [parameters, scope] = CreateTypeParams(classDecl->type_params(), classDef->Scope()->Parent());
+            classDef->SetTypeParams(parameters);
+            parameters->SetParent(classDef);
+            classDef->Scope()->SetParent(scope);
+        }
+        if (classDecl->extended_class_type() != Metadata::Type_NONE) {
+            auto *base = CreateType(classDecl->extended_class(), classDecl->extended_class_type());
+            base->SetParent(classDef);
+            classDef->SetSuper(base);
+        }
 
         for (const auto methodDecl : *classDecl->methods()) {
             const auto methodName = methodDecl->name()->string_view();

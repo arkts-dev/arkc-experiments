@@ -445,7 +445,7 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods(uctx->checker)[methodId->Name()];
+    auto *methodVar = &*boxedType->AsObjectType()->InstanceMethods(uctx->checker).at(methodId->Name());
     methodId->SetVariable(methodVar);
 
     /* Ensure that calleeMethod's signature is updated to return an unboxed value */
@@ -484,7 +484,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
 
     BindLoweredNode(uctx->varbinder, call);
 
-    auto *methodVar = &*boxedExprType->StaticMethods(uctx->checker)[name];
+    auto *methodVar = &*boxedExprType->StaticMethods(uctx->checker).at(name);
     memberExpr->Property()->SetVariable(methodVar);
 
     /* Ensure that calleeMethod's signature is updated to accept an unboxed value */
@@ -839,36 +839,6 @@ static checker::Signature const *LowerCallSignature(UnboxContext *uctx, checker:
         });
 }
 
-static void SetThisReturnCallType(UnboxContext *uctx, ir::CallExpression *call)
-{
-    auto *callee = call->Callee();
-    auto isFuncRefCall = [&callee]() {
-        if (!callee->IsMemberExpression()) {
-            return false;
-        };
-        auto *calleeObject = callee->AsMemberExpression()->Object();
-        return (calleeObject)->TsType()->IsArrowType() ||  // NOTE(gogabr): How can this happen after lambdaLowering?
-               (calleeObject->TsType()->IsObjectType() &&
-                calleeObject->TsType()->AsObjectType()->HasObjectFlag(checker::ObjectFlags::FUNCTIONAL));
-    }();
-    if (callee->IsMemberExpression() && !isFuncRefCall) {
-        auto *obj = callee->AsMemberExpression()->Object();
-        if (obj->IsSuperExpression()) {
-            auto *derived = uctx->checker->Analyzer().State().ContainingClass();
-            call->SetTsType(derived != nullptr ? static_cast<checker::Type *>(derived) : obj->TsType());
-        } else {
-            call->SetTsType(obj->TsType());
-        }
-    } else {
-        // Either a functional reference call, or
-        // function with receiver called in a "normal", "function-like" way:
-        // function f(x: this) : this { return this }
-        // f(new A)
-        ES2PANDA_ASSERT(!call->Arguments().empty());
-        call->SetTsType(call->Arguments()[0]->TsType());
-    }
-}
-
 static void HandleForOfStatement([[maybe_unused]] UnboxContext *uctx, [[maybe_unused]] ir::ForOfStatement *forOf)
 {
     ES2PANDA_UNREACHABLE();
@@ -978,7 +948,9 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->Arguments());
 
         if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
-            SetThisReturnCallType(uctx_, call);
+            // Checking already bound the receiver, including super calls. The
+            // lowering context is not a second authority for that result type.
+            call->SetTsType(call->Signature()->ReturnType());
         } else if (auto *returnType = call->Signature()->ReturnType(); returnType->IsPrimitiveType()) {
             call->SetTsType(returnType);
         }
@@ -1163,15 +1135,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         ES2PANDA_ASSERT(mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS);
 
-        auto *propDeclNode = DeclarationFromIdentifier(mexpr->Property()->AsIdentifier());
-        ES2PANDA_ASSERT(propDeclNode != nullptr);
-        if (propDeclNode->IsMethodDefinition()) {
-            return propDeclNode->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::STATIC);
-        }
-        if (propDeclNode->IsClassProperty()) {
-            return propDeclNode->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC);
-        }
-        return propDeclNode->IsTSEnumMember();
+        return checker::Checker::IsVariableStatic(mexpr->PropVar());
     }
 
     static int GetNumberLiteral(ir::Expression *expr)  // NOTE(gogabr): should use code from ConstantExpressionLowering
@@ -1230,7 +1194,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         /* Special handling for getters/setters. */
         if (propType->IsMethodType()) {
             // Method groups are declaration metadata; only accessor uses produce a value here.
-            if (!propType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+            if (!(propType->IsMethodType() && propType->AsMethodType()->IsAccessor())) {
                 return;
             }
             propType = GetHandledGetterSetterType(mexpr, propType);
@@ -1484,7 +1448,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             if (expr->TsType()->IsMethodType() || expr->IsTSQualifiedName()) {
                 return;
             }
-            if (bindingType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+            if ((bindingType->IsMethodType() && bindingType->AsMethodType()->IsAccessor())) {
                 expr->SetTsType(GetHandledGetterSetterType(expr, bindingType));
             }
             return;
@@ -1606,7 +1570,8 @@ static void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
         HandleStaticMethodDeclaration(tp, uctx);
     };
 
-    for (auto tpix = (size_t)checker::GlobalTypeId::BOOLEAN; tpix < (size_t)checker::GlobalTypeId::BIG_INT; tpix++) {
+    for (auto tpix = static_cast<size_t>(checker::GlobalTypeId::OBJECT_BUILTIN);
+         tpix <= static_cast<size_t>(checker::GlobalTypeId::BIG_INT_BUILTIN); ++tpix) {
         setUpType(checker->GetGlobalTypesHolder()->GlobalTypes().at(tpix));
     }
 }

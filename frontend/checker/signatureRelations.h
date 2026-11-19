@@ -35,7 +35,6 @@ class Signature;
 [[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, Signature const *base, Signature const *derived);
 [[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 [[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature const *, Signature const *);
-[[nodiscard]] bool SignatureIsCoveredBy(TypeRelation *relation, Signature const *super, Signature const *sub);
 [[nodiscard]] bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> const &first,
                                                  ArenaVector<Type *> const &second);
 }  // namespace ark::es2panda::checker

@@ -36,7 +36,6 @@
 #include "checker/types/globalTypesHolder.h"
 #include "ir/base/scriptFunction.h"
 #include "util/helpers.h"
-#include "checker/types/ets/tupleType.h"
 
 namespace ark::es2panda::checker {
 
@@ -208,18 +207,6 @@ static constexpr std::string_view BUILTINS_TO_INIT[] = {
 };
 // clang-format on
 
-static void IntializeFunctionInterfaces(GlobalTypesHolder *typeHolder)
-{
-    auto const getItf = [typeHolder](size_t arity, bool hasRest) {
-        return typeHolder->GlobalFunctionBuiltinType(arity, hasRest)->AsObjectType();
-    };
-
-    for (size_t arity = 0; arity <= typeHolder->VariadicFunctionTypeThreshold(); arity++) {
-        getItf(arity, false)->AddObjectFlag(ObjectFlags::FUNCTIONAL);
-        getItf(arity, true)->AddObjectFlag(ObjectFlags::FUNCTIONAL);
-    }
-}
-
 void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
 {
     if (Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
@@ -237,7 +224,6 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
         InitBuiltin(this, sig);
     }
 
-    IntializeFunctionInterfaces(GetGlobalTypesHolder());
 
     for (const auto &[name, var] : varMap) {
         (void)name;
@@ -361,9 +347,8 @@ bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signatu
 [[nodiscard]] TypeFlag Checker::TypeKind(const Type *const type) noexcept
 {
     // These types were not present in the _TYPE list. Some of them are omitted intentionally, other are just bugs
-    static constexpr auto TO_CLEAR = TypeFlag::CONSTANT | TypeFlag::GENERIC | TypeFlag::NUMERIC_ENUM |
-                                     TypeFlag::STRING_ENUM | TypeFlag::READONLY | TypeFlag::TYPE_ALIAS |
-                                     TypeFlag::TYPE_ERROR;
+    static constexpr auto TO_CLEAR = TypeFlag::STRING_LITERAL | TypeFlag::NUMERIC_ENUM | TypeFlag::STRING_ENUM |
+                                     TypeFlag::READONLY | TypeFlag::TYPE_ALIAS | TypeFlag::TYPE_ERROR;
 
     CHECK_NOT_NULL(type);
     auto res = static_cast<checker::TypeFlag>(type->TypeFlags() & ~(TO_CLEAR));
@@ -488,11 +473,6 @@ Type *Checker::GlobalAnyType() const
 Type *Checker::GlobalNeverType() const
 {
     return GetGlobalTypesHolder()->GlobalNeverType();
-}
-
-Type *Checker::GlobalStringLiteralType() const
-{
-    return GetGlobalTypesHolder()->GlobalStringLiteralType();
 }
 
 Type *Checker::GlobalBigIntType() const

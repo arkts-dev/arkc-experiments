@@ -34,6 +34,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "checker/checker.h"
+#include "parser/program/program.h"
 #include "checker/accessorResolution.h"
 #include "checker/checkerContext.h"
 #include "checker/types/globalTypesHolder.h"
@@ -216,6 +217,10 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
 template <typename Pred, typename Trv>
 static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
 {
+    // A bound under construction has not excluded any possibility. Do not
+    // fabricate Any on the logical parameter or dereference an absent bound.
+    if (type == nullptr)
+        return true;
     auto const traverse = [&pred, &trv](const Type *ttype) { return MatchConstituentOrConstraint(ttype, pred, trv); };
     if (pred(type)) {
         return true;
@@ -311,9 +316,9 @@ bool Type::PossiblyValueTypedExceptNullish() const
 {
     static constexpr TypeFlag SANE_REFERENCE_TYPE =
         TypeFlag::TYPE_ERROR | TypeFlag::NULL_TYPE | TypeFlag::UNDEFINED | TypeFlag::OBJECT | TypeFlag::TYPE_PARAMETER |
-        TypeFlag::NONNULLISH | TypeFlag::REQUIRED_TYPE_PARAMETER | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION |
-        TypeFlag::ARRAY | TypeFlag::ARROW | TypeFlag::TUPLE | TypeFlag::ENUM |
-        TypeFlag::READONLY_TYPE | TypeFlag::AWAITED | TypeFlag::RETURN_TYPE_UTILITY | TypeFlag::WILDCARD;
+        TypeFlag::NONNULLISH | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION | TypeFlag::ARRAY | TypeFlag::ARROW |
+        TypeFlag::TUPLE | TypeFlag::ENUM | TypeFlag::READONLY_TYPE | TypeFlag::AWAITED | TypeFlag::RETURN_TYPE_UTILITY |
+        TypeFlag::WILDCARD;
 
     // Issues
     if (type->IsTypeAliasType()) {  // NOTE(vpukhov): #20561
@@ -345,7 +350,7 @@ bool Type::IsUnboxableObject() const
 Type *Checker::WidenStringLiterals(Type *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
-    if (type->IsConstantType()) {
+    if (type->IsStringLiteralType()) {
         ES2PANDA_ASSERT(type->IsStringType());
         return GlobalBuiltinStringType();
     }
@@ -366,7 +371,10 @@ static Type *GetAccessorPropertyType(Checker *checker, varbinder::Variable const
 {
     auto *method = var->TsType()->AsMethodType();
     if (HasOrdinaryAccessor(method, AccessorKind::GETTER)) {
-        auto *getter = ResolveOrdinaryGetter(checker, method, var->Declaration()->Node()->Start());
+        auto *getter = ResolveOrdinaryGetter(checker, method,
+                                             var->Declaration() != nullptr && var->Declaration()->Node() != nullptr
+                                                 ? var->Declaration()->Node()->Start()
+                                                 : checker->Binder()->Program()->Ast()->Start());
         return getter != nullptr ? getter->ReturnType() : checker->GlobalTypeError();
     }
     // A declaration-only query has no assigned expression with which to choose
@@ -430,7 +438,7 @@ SavedCheckerContext Checker::CreateSavedCheckerContext(varbinder::Variable *cons
             Type *containingClass {};
             if (classDef->TsType() == nullptr) {
                 containingClass = BuildBasicClassProperties(classDef);
-                checker::ResolveDeclaredMembers(this, containingClass);
+                checker::ResolveMembers(this, containingClass->AsObjectType());
             } else {
                 containingClass = classDef->TsType()->AsObjectType();
             }
@@ -630,9 +638,8 @@ Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature const *sig)
     if (slot.kind == RuntimeType::Kind::PRIMITIVE || slot.kind == RuntimeType::Kind::NEVER) {
         return nullptr;
     }
-    if (sig->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        return sig->ReturnType();
-    }
+    // Receiver binding can refine the source result without changing the
+    // declaration return slot. Guard from that slot, as for generic substitution.
     return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
 }
 
@@ -789,7 +796,7 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
     auto *typeAliasType = tse.GetElementType();
 
     if (typeAliasType != nullptr) {
-        typeAliasType->AsTypeAliasType()->SetRecursive();
+        typeAliasType->AsTypeAliasType()->MarkRecursive();
         return var->SetTsType(typeAliasType);
     }
 
@@ -1638,21 +1645,6 @@ Type const *Checker::MaybeUnboxType(Type const *type) const
     return MaybeUnboxType(const_cast<Type *>(type));
 }
 
-// #22951 requires complete refactoring
-bool Checker::IsExtensionFunctionType(const checker::Type *type)
-{
-    if (type == nullptr) {
-        return false;
-    }
-
-    if (type->IsObjectType()) {
-        return type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);
-    }
-
-    // An arrow with a receiver is still a value; it never participates in member lookup.
-    return type->IsMethodType() && type->AsMethodType()->IsExtensionFunctionType();
-}
-
 void Checker::CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions,
                                        ir::CatchClause *catchClause, checker::Type *clauseType)
 {
@@ -1784,7 +1776,7 @@ static std::unordered_set<util::StringView> CollectInstanceOverloadDeclsTransiti
     ObjectType *classType, ir::OverloadDeclaration *currOverloadDecl)
 {
     std::unordered_set<util::StringView> transitivePropNames;
-    for (auto const t : classType->TransitiveSupertypes()) {
+    for (auto const t : CollectSupertypes(classType)) {
         for (auto const p : t->InstanceDecls(checker)) {
             auto *node = p.second->Declaration()->Node();
             if (!node->IsOverloadDeclaration()) {
@@ -1809,10 +1801,9 @@ void Checker::CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType 
         return decl && decl->Node() && decl->Node()->IsOverloadDeclaration();
     };
 
-    std::unordered_map<util::StringView, std::vector<ObjectType *>> inheritedOverloads;
+    std::unordered_map<util::StringView, std::vector<ObjectType const *>> inheritedOverloads;
 
-    objectType->EnsureTransitiveSupertypesInitialized();
-    for (auto *superType : objectType->TransitiveSupertypes()) {
+    for (auto *superType : CollectSupertypes(objectType)) {
         for (auto const [propName, prop] : superType->InstanceDecls(this)) {
             if (isOverloadDecl(prop)) {
                 inheritedOverloads[propName].push_back(superType);
@@ -1835,8 +1826,8 @@ void Checker::CheckInheritedExplicitOverloadRedeclarationRequirement(ObjectType 
             continue;
         }
 
-        auto independentCount = std::count_if(types.begin(), types.end(), [&](ObjectType *typeA) {
-            return !std::any_of(types.begin(), types.end(), [&](ObjectType *typeB) {
+        auto independentCount = std::count_if(types.begin(), types.end(), [&](ObjectType const *typeA) {
+            return !std::any_of(types.begin(), types.end(), [&](ObjectType const *typeB) {
                 return typeA != typeB && Relation()->IsSubtypeOf(typeB, typeA);
             });
         });

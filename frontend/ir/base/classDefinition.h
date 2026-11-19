@@ -507,7 +507,20 @@ protected:
         }
     }
 
+public:
+    AstNode *PartialSource() const
+    {
+        return partialSource_;
+    }
+
+    void SetPartialSource(AstNode *source)
+    {
+        ES2PANDA_ASSERT(partialSource_ == nullptr && source != nullptr);
+        partialSource_ = source;
+    }
+
 private:
+    EPtr<AstNode> partialSource_ {};
     void SetSuperClass(Expression *superClass);
 
     [[nodiscard]] Expression *SuperClass()

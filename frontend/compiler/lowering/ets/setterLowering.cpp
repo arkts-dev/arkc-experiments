@@ -50,7 +50,7 @@ static bool IsSetterCallOrSetExpression(const ir::Expression *const expr)
                                                       : expr->AsIdentifier()->Variable();
     if (checker::Checker::IsVariableGetterSetter(variable)) {
         ES2PANDA_ASSERT(variable != nullptr && variable->TsType() != nullptr);
-        return variable->TsType()->HasTypeFlag(checker::TypeFlag::SETTER);
+        return variable->TsType()->IsMethodType() && variable->TsType()->AsMethodType()->HasSetter();
     }
 
     if (expr->IsIdentifier()) {

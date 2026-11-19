@@ -44,6 +44,6 @@ interface I{
 /* @@? 29:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 32:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
 /* @@? 37:4 Error Syntax error ESY0224: Identifier expected, got 'enum'. */
-/* @@? 37:9 Error Semantic error ESE0371: Cannot find type 'E1'. */
+/* @@? 37:12 Error Semantic error ESE0371: Cannot find type 'E1'. */
 /* @@? 37:11 Error Syntax error ESY0119: Interface fields must have type annotation. */
 /* @@? 38:1 Error Syntax error ESY0227: Unexpected token '}'. */

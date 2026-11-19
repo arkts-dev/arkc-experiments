@@ -40,7 +40,6 @@ public:
 
     void Iterate(const TypeTraverser &func) const override;
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
 private:
     Type *const underlying_;

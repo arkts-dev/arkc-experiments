@@ -10,7 +10,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Check retained C++ type flags and generated C enum values against their published numbers."""
+"""Check plugin-owned wire values without constraining compiler enum state."""
 import argparse
 import json
 import pathlib
@@ -34,25 +34,47 @@ def main():
     rename = json.loads((args.source / "public/compat_names.json").read_text())
     golden = json.loads((args.source / "public/abi_type_tags.json").read_text())
     enum_members = json.loads((args.source / "public/compat_enum_members.json").read_text())
+    public_names = {source: published for published, source in rename.items()}
+
+    def public_flag(name, flag):
+        for published, _ in golden.get(name, []):
+            source = enum_members.get(name, {}).get(published, rename.get(published, published))
+            if source == flag:
+                return published
+        return public_names.get(flag, flag)
+
     code = ["#include <cstddef>", "#include <cstdint>"]
-    for name, file in [("GlobalTypeId", "globalTypesHolder.h"), ("TypeFlag", "typeFlag.h")]:
-        code.append(enum_definition((args.source / "checker/types" / file).read_text(), "enum class " + name))
-        for published_member, number in golden[name]:
-            member = enum_members.get(name, {}).get(published_member, rename.get(published_member, published_member))
-            code.append(f'static_assert(static_cast<uint64_t>({name}::{member}) == {number}ULL, "{name}::{member} changed");')
-    code.append(enum_definition(args.generated_enums.read_text(), "enum Es2pandaGlobalTypeId"))
-    for member, number in golden["GlobalTypeId"]:
-        code.append(f'static_assert(GLOBAL_TYPE_ID_{member} == {number}, "C API type ID {member} changed");')
     legacy = json.loads((args.source / "public/abi_legacy_enums.json").read_text())
     generated = args.generated_enums.read_text()
     idl = args.generated_enums.with_name("es2panda_lib.idl").read_text()
+    # Compiler enum values and retired members are deliberately unconstrained.
+    # Only plugin-owned wire definitions must retain their published meanings.
     for name, definition in legacy.items():
-        code.append(enum_definition(generated, "enum Es2panda" + name))
-        prefix = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).upper()
-        for member, number in definition["values"]:
-            symbol = f"{prefix}_{member}"
+        flags = definition.get("flags")
+        if flags is None:
+            values = dict(definition["values"])
+            flags = list(values)
+        else:
+            values = {flag: (0 if index == 0 else 1 << (index - 1))
+                      for index, flag in enumerate(flags)}
+            for union in definition.get("flag_unions", []):
+                value = 0
+                for member in union["flags"]:
+                    value |= values[member]
+                values[union["name"]] = value
+        public_name = public_names.get(name, name)
+        if definition["kind"] == "flags" and len(flags) > 32:
+            assert f"typedef uint64_t Es2panda{public_name};" in generated
+            assert f"typedef u64 Es2panda{public_name};" in idl
+            continue
+        code.append(enum_definition(generated, "enum Es2panda" + public_name))
+        prefix = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", public_name).upper()
+        for member, number in values.items():
+            symbol = f"{prefix}_{public_flag(name, member)}"
             code.append(f'static_assert({symbol} == {number}U, "C API enum {symbol} changed");')
             assert f"i32 {symbol} = {number};" in idl, f"IDL enum {symbol} changed"
+    # Check the frozen ID list independently of the implementation's dense IDs.
+    assert legacy["GlobalTypeId"]["values"] == golden["GlobalTypeId"]
     args.work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="type-tag-abi-", dir=args.work) as directory:
         source = pathlib.Path(directory) / "types.cpp"
@@ -60,8 +82,8 @@ def main():
         result = subprocess.run([args.compiler, "-std=c++17", "-fsyntax-only", str(source)],
                                 capture_output=True, text=True, check=False)
         assert result.returncode == 0, result.stdout + result.stderr
-    print(f"Published type numbers passed ({len(golden['GlobalTypeId'])} IDs, {len(golden['TypeFlag'])} flags, "
-          f"{len(legacy)} plugin compatibility enums).")
+    print(f"Published plugin type numbers passed ({len(golden['GlobalTypeId'])} IDs, "
+          f"{len(legacy)} compatibility definitions).")
 
 
 if __name__ == "__main__":

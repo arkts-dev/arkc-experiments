@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,17 @@
  * limitations under the License.
  */
 
-#include "stringType.h"
 
-namespace ark::es2panda::checker {
-Type *StringType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                              [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+namespace PartialNamespaceOne {
+    class Hidden {}
+    export class Box { private hidden: Hidden | undefined; value: string | undefined; }
+    export function make(): Partial<Box> { return { value: "left" }; }
 }
-
-}  // namespace ark::es2panda::checker
+namespace PartialNamespaceTwo {
+    export class Box { value: int | undefined; }
+    export function make(): Partial<Box> { return { value: 19 }; }
+}
+function main(): void {
+    arktest.assertEQ(PartialNamespaceOne.make().value, "left");
+    arktest.assertEQ(PartialNamespaceTwo.make().value, 19);
+}

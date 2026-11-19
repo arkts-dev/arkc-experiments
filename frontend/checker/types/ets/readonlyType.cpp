@@ -30,12 +30,6 @@ Type *ReadonlyType::Substitute([[maybe_unused]] TypeRelation *relation, const Su
     return relation->GetChecker()->GetReadonlyType(substituted);
 }
 
-Type *ReadonlyType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                                [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return allocator->New<ReadonlyType>(Domain(), GetUnderlying());
-}
-
 void ReadonlyType::Iterate(const TypeTraverser &func) const
 {
     func(tparam_);

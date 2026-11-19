@@ -58,7 +58,7 @@
                   "loc": {
                     "start": {
                       "line": 19,
-                      "column": 5,
+                      "column": 9,
                       "program": "test_interface.ets"
                     },
                     "end": {
@@ -152,7 +152,7 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 5,
+                                "column": 9,
                                 "program": "test_interface.ets"
                               },
                               "end": {
@@ -295,7 +295,7 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 5,
+                      "column": 10,
                       "program": "test_interface.ets"
                     },
                     "end": {
@@ -389,7 +389,7 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 5,
+                                "column": 10,
                                 "program": "test_interface.ets"
                               },
                               "end": {

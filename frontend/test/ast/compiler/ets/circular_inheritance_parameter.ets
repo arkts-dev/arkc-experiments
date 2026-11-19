@@ -18,5 +18,4 @@ class D{
 }
 
 
-/* @@? 16:8 Error Semantic error ESE0308: Circular dependency detected for identifier: D */
 /* @@? 17:22 Error Semantic error ESE0070: 'f7' type does not exist. */

@@ -15,6 +15,7 @@
 
 #include "util/helpers.h"
 #include "checker/typePrinter.h"
+#include "checker/declarations.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astNode.h"
@@ -23,14 +24,12 @@
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/annotationUsage.h"
-#include "ir/statements/returnStatement.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 #include "scriptFunction.h"
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
-#include "libarkbase/mem/arena_allocator.h"
 
 namespace ark::es2panda::ir {
 
@@ -41,7 +40,11 @@ void ScriptFunction::SetBody(AstNode *body)
 
 void ScriptFunction::SetSignature(checker::Signature const *signature)
 {
+    checker::Signature const *previous = signature_;
     signature_ = signature;
+    if (WasChecked() && previous != nullptr && signature != nullptr && !IsArrow()) {
+        checker::PublishDeclarationSignature(this, previous);
+    }
 }
 
 void ScriptFunction::SetScope(varbinder::FunctionScope *scope)

@@ -14,27 +14,12 @@
  */
 
 #include "typeParameter.h"
+#include "checker/typeContext.h"
 
-#include "checker/checker.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::checker {
-
-Type *TypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                                 [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    auto *const checker = relation->GetChecker();
-
-    auto *const copiedType = checker->CreateTypeParameter();
-    ES2PANDA_ASSERT(copiedType != nullptr);
-    copiedType->original_ = GetOriginal();
-    copiedType->AddTypeFlag(TypeFlag::GENERIC);
-    copiedType->SetDeclNode(GetDeclNode());
-    copiedType->SetDefaultType(GetDefaultType());
-    copiedType->SetConstraintType(GetConstraintType());
-    copiedType->SetVariable(Variable());
-    copiedType->SetAllowUnsafeVariance(DoAllowUnsafeVariance());
-    return copiedType;
-}
 
 Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
@@ -44,7 +29,18 @@ Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const S
 
     if (auto repl = substitution->find(GetOriginal()); repl != substitution->end()) {
         ES2PANDA_ASSERT(repl->second->IsReferenceType());
-        return repl->second;
+        auto *replacement = repl->second;
+        // This annotation belongs to a use of the logical parameter. Even an
+        // identity substitution must retain that use; returning its declaration
+        // here silently loses the variance exemption in FunctionR rest inputs.
+        if (replacement == GetOriginal()) {
+            return this;
+        }
+        if (AllowsUnsafeVariance() && replacement->IsTypeParameter() &&
+            !replacement->AsTypeParameter()->AllowsUnsafeVariance()) {
+            return Domain().Allocator()->New<TypeParameter>(Domain(), replacement->AsTypeParameter(), true);
+        }
+        return replacement;
     }
     return this;
 }
@@ -56,7 +52,7 @@ util::StringView const &TypeParameter::Name() const noexcept
 
 void TypeParameter::Iterate(const TypeTraverser &func) const
 {
-    func(constraint_);
-    func(default_);
+    func(GetConstraintType());
+    func(GetDefaultType());
 }
 }  // namespace ark::es2panda::checker

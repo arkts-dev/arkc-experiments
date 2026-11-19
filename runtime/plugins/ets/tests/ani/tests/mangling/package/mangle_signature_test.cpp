@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-#include <string_view>
 #include "ani.h"
 #include "ani_gtest.h"
 #include "plugins/ets/runtime/ani/ani_mangle.h"
 #include "plugins/ets/runtime/types/ets_array.h"
+
+#include <string_view>
 
 namespace ark::ets::ani::testing {
 
@@ -29,7 +30,7 @@ static constexpr std::string_view FOO_UNION_SIGNATURE =
     "X{C{mangle_signature_test.B}E{mangle_signature_test.E}C{mangle_signature_test.%%partial-A}}";
 static constexpr std::string_view NAMESPACE_FOO_UNION_SIGNATURE =
     "X{A{c}C{std.core.Double}C{std.core.String}}:"
-    "X{C{mangle_signature_test.rls.B}E{mangle_signature_test.rls.E}C{mangle_signature_test.%%partial-A}}";
+    "X{C{mangle_signature_test.rls.B}E{mangle_signature_test.rls.E}C{mangle_signature_test.rls.%%partial-A}}";
 // type F = <T extends A, V extends T | string>(u: T | V | A | number): FixedArray<T> | null | V
 static constexpr std::string_view FOO1_UNION_SIGNATURE =
     "X{C{mangle_signature_test.A}C{std.core.String}C{std.core.Double}}:"
@@ -627,7 +628,7 @@ TEST_F(MangleSignatureTest, Namespace_FindFunction)
     const char *signature =
         "dC{mangle_signature_test.rls.A}C{mangle_signature_test.rls.B}:E{mangle_signature_test.rls.E}";
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", signature, &fn), ANI_OK);
-    EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", "C{mangle_signature_test.%%partial-A}C{std.core.Array}:", &fn),
+    EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", "C{mangle_signature_test.rls.%%partial-A}C{std.core.Array}:", &fn),
               ANI_OK);
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo", NAMESPACE_FOO_UNION_SIGNATURE.data(), &fn), ANI_OK);
     EXPECT_EQ(env_->Namespace_FindFunction(ns, "foo1", NAMESPACE_FOO1_UNION_SIGNATURE.data(), &fn), ANI_OK);

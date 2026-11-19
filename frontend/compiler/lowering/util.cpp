@@ -30,10 +30,10 @@
 #include "util.h"
 
 #include "checker/checkerContext.h"
-#include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/expressions/identifier.h"
 #include "checker/checker.h"
+#include "checker/accessorResolution.h"
 #include "checker/semanticAnalyzer.h"
 #include "parser/program/program.h"
 #include "util/ustring.h"
@@ -212,12 +212,10 @@ static void ResetGlobalClass(parser::Program *prog)
 static bool IsGeneratedForUtilityType(ir::AstNode const *ast)
 {
     if (ast->IsClassDeclaration()) {
-        auto &name = ast->AsClassDeclaration()->Definition()->Ident()->Name();
-        return name.StartsWith(checker::PARTIAL_CLASS_PREFIX);
+        return ast->AsClassDeclaration()->Definition()->PartialSource() != nullptr;
     }
     if (ast->IsTSInterfaceDeclaration()) {
-        auto &name = ast->AsTSInterfaceDeclaration()->Id()->Name();
-        return name.StartsWith(checker::PARTIAL_CLASS_PREFIX);
+        return ast->AsTSInterfaceDeclaration()->PartialSource() != nullptr;
     }
     return false;
 }
@@ -242,7 +240,7 @@ static void ClearHelper(parser::Program *prog)
 }
 
 // Rerun varbinder on the node. (First clear typesVariables and scopes)
-varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinder, ir::AstNode *node)
+static varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinder, ir::AstNode *node)
 {
     if (node->IsProgram()) {
         auto program = node->AsModule()->Program();
@@ -458,39 +456,6 @@ bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
     return true;
 }
 
-// NOTE: used to get the declaration name in Plugin API
-std::optional<std::string> GetNameOfDeclaration(const ir::AstNode *node)
-{
-    if (node == nullptr) {
-        return std::nullopt;
-    }
-    switch (node->Type()) {
-        case ir::AstNodeType::IDENTIFIER:
-            return std::string(node->AsIdentifier()->Name().Utf8());
-        case ir::AstNodeType::METHOD_DEFINITION:
-            return std::string(node->AsMethodDefinition()->Id()->Name().Utf8());
-        case ir::AstNodeType::FUNCTION_DECLARATION:
-            return std::string(node->AsFunctionDeclaration()->Function()->Id()->Name().Utf8());
-        case ir::AstNodeType::FUNCTION_EXPRESSION:
-            return std::string(node->AsFunctionExpression()->Function()->Id()->Name().Utf8());
-        case ir::AstNodeType::CLASS_DEFINITION:
-            return std::string(node->AsClassDefinition()->Ident()->Name().Utf8());
-        case ir::AstNodeType::CLASS_PROPERTY:
-            return std::string(node->AsClassProperty()->Id()->Name().Utf8());
-        case ir::AstNodeType::TS_INTERFACE_DECLARATION:
-            return std::string(node->AsTSInterfaceDeclaration()->Id()->Name().Utf8());
-        case ir::AstNodeType::VARIABLE_DECLARATION:
-            if (node->AsVariableDeclaration()->Declarators()[0]->Id()->IsIdentifier()) {
-                ir::Identifier *ident = node->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier();
-                return std::string(ident->Name().Utf8());
-            } else {
-                return std::nullopt;
-            }
-        default:
-            return std::nullopt;
-    }
-}
-
 // NOTE: used to get the declaration from identifier in Plugin API
 ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
 {
@@ -519,6 +484,23 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
                 }
             }
         }
+    }
+    auto *accessors = callee->IsIdentifier()         ? callee->AsIdentifier()->Accessors()
+                      : callee->IsMemberExpression() ? callee->AsMemberExpression()->Accessors()
+                                                     : nullptr;
+    if (accessors != nullptr) {
+        auto declaration = [](checker::Signature const *signature) -> ir::AstNode * {
+            if (signature == nullptr || !signature->HasFunction()) {
+                return nullptr;
+            }
+            auto *result = signature->Function()->Parent();
+            return result != nullptr && result->IsFunctionExpression() ? result->Parent() : result;
+        };
+        auto *read = declaration(accessors->Getter());
+        auto *write = declaration(accessors->Setter());
+        // This legacy single-result query cannot describe two distinct checked
+        // operations. Preserve ambiguity instead of inventing a declaration.
+        return read != nullptr && write != nullptr && read != write ? nullptr : read != nullptr ? read : write;
     }
     auto decl = idVar->Declaration();
     if (decl == nullptr) {
@@ -592,11 +574,6 @@ bool IsAnonymousClassType(const checker::Type *type)
 
     auto declNode = type->AsObjectType()->GetDeclNode();
     return declNode != nullptr && declNode->IsClassDefinition() && declNode->AsClassDefinition()->IsAnonymous();
-}
-
-bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node)
-{
-    return node != nullptr && node->IsClassDefinition() && node->AsClassDefinition()->IsEnumTransformed();
 }
 
 ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,

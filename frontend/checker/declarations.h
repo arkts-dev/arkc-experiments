@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_DECLARATIONS_H
 
 #include <vector>
+#include "checker/types/type.h"
 #include "ir/astNodeForwards.h"
 #include "ir/astNodeFlags.h"
 #include "util/eheap.h"
@@ -72,11 +73,16 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func);
 MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
 Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
 [[nodiscard]] Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature);
-void PublishInferredFunctionSignature(ir::ScriptFunction *function, Signature const *header);
-void ResolveDeclaredMembers(Checker *checker, const Type *type);
+void PublishDeclarationSignature(ir::ScriptFunction *function, Signature const *header);
 void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags);
 
 void ResolveMembers(Checker *checker, ObjectType const *object);
+void ConstructObjectHeader(Checker *checker, ObjectType *source, ObjectType *result, Substitution const &substitution);
+void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source);
+
+// Traverse actual applied edges; do not snapshot an ancestor's unfinished graph.
+std::vector<ObjectType const *> CollectSupertypes(ObjectType const *type);
+bool IsDerivedFromDeclaration(ObjectType const *type, ir::AstNode const *declaration);
 
 Type *InstantiateType(Checker *checker, ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                       const lexer::SourcePosition &pos);

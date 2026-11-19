@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/objectMembers.h"
 #include "checker/typeErasure.h"
 #include "util/helpers.h"
 #include "ir/base/overloadDeclaration.h"
@@ -195,7 +196,8 @@ static void FillNewTypeParamVectors(ArenaAllocator *allocator, std::vector<check
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParam->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain());
+        auto *newTypeParam =
+            allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), oldTypeParam->AllowsUnsafeVariance());
         newTypeParam->SetDeclNode(newTypeParamNode);
 
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
@@ -286,7 +288,8 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         auto *newTypeParamId = allocator->New<ir::Identifier>(oldTypeParamNode->Name()->Name(), allocator);
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
-        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain());
+        auto *newTypeParam =
+            allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), oldTypeParam->AllowsUnsafeVariance());
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
@@ -343,7 +346,8 @@ static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneT
         auto *newTypeParamNode = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, newTypeParamId,
                                                                                           nullptr, nullptr, allocator);
 
-        auto *newTypeParam = allocator->New<checker::TypeParameter>(oldTypeParam->Domain());
+        auto *newTypeParam =
+            allocator->New<checker::TypeParameter>(oldTypeParam->Domain(), oldTypeParam->AllowsUnsafeVariance());
         auto *newTypeParamDecl = allocator->New<varbinder::TypeParameterDecl>(newTypeParamId->Name());
         auto *newTypeParamVar =
             allocator->New<varbinder::LocalVariable>(newTypeParamDecl, varbinder::VariableFlags::TYPE_PARAMETER);
@@ -552,9 +556,11 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     if (info->callReceiver != nullptr) {
         auto paramScopeCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(varBinder, paramScope);
         varBinder->AddMandatoryParam(varbinder::Binder::MANDATORY_PARAM_THIS);
-        objType->AddProperty<checker::PropertyType::INSTANCE_METHOD>(var->AsLocalVariable());
+        checker::ObjectMemberQuery(ctx->GetChecker())
+            .Insert(objType, checker::PropertyType::INSTANCE_METHOD, var->AsLocalVariable());
     } else {
-        objType->AddProperty<checker::PropertyType::STATIC_METHOD>(var->AsLocalVariable());
+        checker::ObjectMemberQuery(ctx->GetChecker())
+            .Insert(objType, checker::PropertyType::STATIC_METHOD, var->AsLocalVariable());
     }
 
     return CheckCalleeMethodCtx(ctx, info, func, method);
@@ -1757,17 +1763,13 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
                     (funcRef->IsMemberExpression() &&
                      funcRef->AsMemberExpression()->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS &&
                      funcRef->AsMemberExpression()->Property()->IsIdentifier()));
-    varbinder::Variable *var;
-    if (funcRef->IsIdentifier()) {
-        var = funcRef->AsIdentifier()->Variable();
-    } else {
-        auto *mexpr = funcRef->AsMemberExpression();
-        var = mexpr->PropVar();
-        ES2PANDA_ASSERT(var != nullptr);
-    }
-
-    ES2PANDA_ASSERT(var->Declaration()->Node()->IsMethodDefinition());
-    auto *method = var->Declaration()->Node()->AsMethodDefinition();
+    // The checked arrow retains the selected source operation's identity. The
+    // lookup group may be synthetic and has no single declaration to borrow.
+    auto *selected = funcRef->TsType()->AsArrowType()->ArrowSignature();
+    auto *binding = selected->OwnerVar();
+    ES2PANDA_ASSERT(binding != nullptr && binding->Declaration() != nullptr &&
+                    binding->Declaration()->Node()->IsMethodDefinition());
+    auto *method = binding->Declaration()->Node()->AsMethodDefinition();
 
     if (method->HasAnyModifier(ir::ModifierFlags::PRIVATE) || method->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
         // Direct reference to method will be impossible from the lambda class, so replace func ref with a lambda
@@ -1790,9 +1792,6 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     auto *lambdaClass = CreateLambdaClass(ctx, funcRefType->AsArrowType(), method, &info);
     auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
     ES2PANDA_ASSERT(constructorCall);
-    if (constructorCall->TsType()->IsObjectType()) {
-        constructorCall->TsType()->AsObjectType()->AddObjectFlag(checker::ObjectFlags::FUNCTIONAL_REFERENCE);
-    }
 
     return constructorCall;
 }
@@ -1859,7 +1858,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     ES2PANDA_ASSERT(ifaceType != nullptr);
 
     /* Pull out substituted call signature */
-    checker::Signature const *callSig = ifaceType->GetFunctionalInterfaceInvokeType(checker)->CallSignatures()[0];
+    checker::Signature const *callSig = ifaceType->GetFunctionalInterfaceInvokeSignature(checker);
     ES2PANDA_ASSERT(callSig != nullptr);
     util::StringView invokeMethodName = callSig->Function()->Id()->Name();
 
@@ -1903,12 +1902,13 @@ static bool IsEnumFunctionCall(const ir::Identifier *const id)
     return false;
 }
 
-[[nodiscard]] static bool IsValidFunctionDeclVar(const varbinder::Variable *const var) noexcept
+[[nodiscard]] static bool IsMethodReferenceBinding(const varbinder::Variable *const var) noexcept
 {
-    // If a function is accessor or defined in object literal, then no need to build lambda class.
-    return var != nullptr && var->Declaration() != nullptr && var->Declaration()->IsFunctionDecl() &&
-           var->Declaration()->Node()->IsMethodDefinition() &&
-           !var->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER);
+    // A synthetic method group deliberately has no borrowed declaration. Its
+    // checked method shape identifies a reference; arrow-valued fields and
+    // accessor results are already values and need no method adapter.
+    return var != nullptr && var->TsType() != nullptr && var->TsType()->IsMethodType() &&
+           !var->TsType()->AsMethodType()->IsAccessor();
 }
 
 static bool IsOverloadedName(const ir::Expression *const expr)
@@ -1935,7 +1935,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
         // We are running this lowering only for  files
         // so it is correct to pass  extension here to isReference()
         return (id->IsReference() && id->TsType() != nullptr && id->TsType()->IsArrowType() &&
-                !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var) &&
+                !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsMethodReferenceBinding(var) &&
                 !IsOverloadedName(id));
     }
 
@@ -1945,7 +1945,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
             mexpr->TsType()->IsArrowType() && mexpr->Object()->TsType()->IsObjectType() &&
             mexpr->PropVar() != nullptr) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
-            return IsValidFunctionDeclVar(mexpr->PropVar()) && !IsInCalleePosition(mexpr) && !IsOverloadedName(mexpr);
+            return IsMethodReferenceBinding(mexpr->PropVar()) && !IsInCalleePosition(mexpr) && !IsOverloadedName(mexpr);
         }
     }
 

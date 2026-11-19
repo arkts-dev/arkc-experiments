@@ -77,7 +77,9 @@ module Enums
 
   # Published compatibility lives here, independently of compiler declarations.
   PUBLISHED_ENUMS = JSON.parse(File.read(File.join(__dir__, 'abi_legacy_enums.json'))).to_h do |name, definition|
-    [name, EnumData.new(OpenStruct.new(definition.merge('name' => name)))]
+    record = definition.merge('name' => name)
+    record['flag_unions'] = definition.fetch('flag_unions', []).map { |union| OpenStruct.new(union) }
+    [name, EnumData.new(OpenStruct.new(record))]
   end.freeze
 
   @enums = {}
@@ -88,6 +90,17 @@ module Enums
   attr_reader :change_namespace
   def enums
     @enums.merge(PUBLISHED_ENUMS)
+  end
+
+  # Wire flags belong to the published enum, independently of core enum size,
+  # member order, bit positions, and removed compiler-only states.
+  def public_flag_value(name, source_flag)
+    public_name = SourceNames.public_flag(name, source_flag)
+    values = enums.fetch(name).all_flags_with_value
+    member = values.keys.find { |flag| SourceNames.public_flag(name, flag) == public_name }
+    raise "Unpublished flag #{name}::#{source_flag}" unless member
+
+    values.fetch(member)
   end
 
   def source_enums
@@ -139,7 +152,7 @@ module Enums
                                                        'namespace' => 'varbinder', 'name' => 'DeclType' }))
   end
 
-  module_function :wrap_data, :enums, :source_enums, :change_namespace, :get_astnodetype_value
+  module_function :wrap_data, :enums, :source_enums, :change_namespace, :get_astnodetype_value, :public_flag_value
 end
 
 def Gen.on_require(data)

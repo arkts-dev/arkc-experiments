@@ -358,11 +358,15 @@ TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
     EXPECT_EQ(array->ElementType(), firstElement);
     EXPECT_EQ(constArray->ElementType(), firstElement);
 
-    array->SetTypeArguments(ArenaVector<checker::Type *>({secondElement}, Allocator()->Adapter()));
-    EXPECT_EQ(array->ElementType(), secondElement);
-    EXPECT_EQ(constArray->ElementType(), secondElement);
+    auto *other = Allocator()->New<checker::ResizableArrayType>(Checker()->Types(), Allocator(), "", nullptr,
+                                                                checker::ObjectFlags::CLASS |
+                                                                    checker::ObjectFlags::BUILTIN_ARRAY);
+    other->SetTypeArguments(ArenaVector<checker::Type *>({secondElement}, Allocator()->Adapter()));
+    EXPECT_EQ(array->ElementType(), firstElement);
+    EXPECT_EQ(constArray->ElementType(), firstElement);
+    EXPECT_EQ(other->ElementType(), secondElement);
     checker::Type const *visited = nullptr;
-    array->Iterate([&visited](checker::Type const *type) { visited = type; });
+    other->Iterate([&visited](checker::Type const *type) { visited = type; });
     EXPECT_EQ(visited, secondElement);
 
     auto *generic = checker->GlobalBuiltinResizableArrayType()->AsResizableArrayType();
@@ -394,12 +398,8 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     std::array<checker::ArrayType *, 6> fixed {};
     std::array<checker::ArrayType *, 6> value {};
     for (std::size_t i = 0; i < fixed.size(); ++i) {
-        fixed[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], false);
-        value[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], true);
-        if (i % 2U != 0U) {
-            fixed[i]->AddTypeFlag(checker::TypeFlag::READONLY);
-            value[i]->AddTypeFlag(checker::TypeFlag::READONLY);
-        }
+        fixed[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], false, i % 2U != 0U);
+        value[i] = Allocator()->New<checker::ArrayType>(Checker()->Types(), elements[i / 2U], true, i % 2U != 0U);
     }
     for (std::size_t source = 0; source < fixed.size(); ++source) {
         for (std::size_t target = 0; target < fixed.size(); ++target) {
@@ -421,7 +421,7 @@ TEST_F(UnionNormalizationTest, FixedAndValueArrayQualifierLaws)
     checkPair(sameLeaf, fixed[0], true);
 }
 
-TEST_F(UnionNormalizationTest, ArrayCopiesDoNotQualifyInternedTypes)
+TEST_F(UnionNormalizationTest, ArrayConstructionDoesNotQualifyInternedTypes)
 {
     InitializeChecker("array_copy_qualifiers.ets", "function main() {}");
     auto *checker = Checker();
@@ -431,15 +431,14 @@ TEST_F(UnionNormalizationTest, ArrayCopiesDoNotQualifyInternedTypes)
     checker::Substitution substitution {{parameter->GetOriginal(), element}};
     for (bool value : {false, true}) {
         auto *canonical = checker->CreateArrayType(element, value);
-        auto *generic = Allocator()->New<checker::ArrayType>(Checker()->Types(), parameter, value);
-        generic->AddTypeFlag(checker::TypeFlag::READONLY);
+        auto *generic = Allocator()->New<checker::ArrayType>(Checker()->Types(), parameter, value, true);
         auto *substituted = generic->Substitute(relation, &substitution)->AsArrayType();
         EXPECT_EQ(substituted->ElementType(), element);
         EXPECT_TRUE(substituted->HasTypeFlag(checker::TypeFlag::READONLY));
         EXPECT_FALSE(canonical->HasTypeFlag(checker::TypeFlag::READONLY));
         EXPECT_NE(substituted, canonical);
 
-        auto *copy = substituted->Instantiate(Allocator(), relation, checker->GetGlobalTypesHolder())->AsArrayType();
+        auto *copy = checker->GetReadonlyType(canonical)->AsArrayType();
         EXPECT_TRUE(copy->HasTypeFlag(checker::TypeFlag::READONLY));
         auto *canonicalCopy = checker->CreateArrayType(copy->ElementType(), value);
         EXPECT_FALSE(canonicalCopy->HasTypeFlag(checker::TypeFlag::READONLY));

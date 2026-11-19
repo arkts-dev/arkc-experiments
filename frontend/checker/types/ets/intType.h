@@ -25,7 +25,6 @@ public:
 
     IntType(const GlobalTypeContext &types) : Type(types, TypeFlag::INT) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 }  // namespace ark::es2panda::checker
 

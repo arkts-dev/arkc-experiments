@@ -26,7 +26,6 @@
 #include <ostream>
 #include <sstream>
 #include <string_view>
-#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -103,7 +102,6 @@ public:
         return ctx_->AllocNode<ir::OpaqueTypeNode>(const_cast<checker::Type *>(type), Allocator());
     }
 
-
 private:
     public_lib::Context *ctx_;
 };
@@ -158,7 +156,7 @@ static bool IsNonIdenticalOverride(Locator const &locator, Signature const *supe
     }
 
     if ((checker::SignatureCanOverride(locator.Relation(), super, sub) &&
-        checker::SignatureCanOverride(locator.Relation(), sub, super))) {
+         checker::SignatureCanOverride(locator.Relation(), sub, super))) {
         return false;
     }
 
@@ -179,7 +177,6 @@ public:
         std::vector<Signature const *> foundInClass;
         for (auto const *superSign : method->CallSignatures()) {
             if (IsRequiresBridgeConversion(superSign)) {
-
                 auto const pred = [this, superSign](Signature const *sign) {
                     return (checker::SignatureCanOverride(locator_.Relation(), superSign, sign) &&
                             checker::SignatureCanOverride(locator_.Relation(), sign, superSign));
@@ -240,8 +237,8 @@ static void ForEachByMethod(ir::ClassDefinition *classDefinition, ArenaAllocator
             continue;
         }
         auto *method = member->AsMethodDefinition();
-        if ((!method->IsMethod() && !method->IsGetter() && !method->IsSetter()) || method->HasAnyModifier(ir::ModifierFlags::STATIC) ||
-            method->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
+        if ((!method->IsMethod() && !method->IsGetter() && !method->IsSetter()) ||
+            method->HasAnyModifier(ir::ModifierFlags::STATIC) || method->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
             continue;
         }
         methods.push_back(method);
@@ -373,7 +370,8 @@ private:
     }
 
     // Generate parameter conversion expression
-    void AppendParamConversion(std::ostream &out, checker::SignatureParameter const *superParam, Type const *subParamType)
+    void AppendParamConversion(std::ostream &out, checker::SignatureParameter const *superParam,
+                               Type const *subParamType)
     {
         auto const *superParamType = superParam->TsType();
         if (RequiresBridgeConversion(locator_, superParamType, subParamType)) {
@@ -452,46 +450,31 @@ private:
     return s << ss.rdbuf();
 }
 
-static bool ShouldSkipBridgeCreation([[maybe_unused]] Locator const &locator,
-                                     ir::ClassDefinition const *classDefinition,
-                                     ir::MethodDefinition const *originalMethod, checker::Signature const *superSign)
+static bool HasAssemblySignature(ir::MethodDefinition const *method, checker::Signature const *target)
 {
-    auto const &methodName = superSign->Function()->Id()->Name();
-    for (auto const *member : classDefinition->Body()) {
-        if (!member->IsMethodDefinition()) {
-            continue;
-        }
-        auto const *method = member->AsMethodDefinition();
-        if (method->Id()->Name() != methodName) {
-            continue;
-        }
-        auto const *methodType = method->TsType();
-        if (methodType == nullptr || !methodType->IsMethodType()) {
-            continue;
-        }
-        auto const *funcType = methodType->AsMethodType();
-        for (auto const *sign : funcType->CallSignatures()) {
-            if (Checker::HasSameAssemblySignature(sign, superSign)) {
-                return true;
-            }
-        }
+    auto *signature = method->Function()->Signature();
+    if (signature != nullptr && Checker::HasSameAssemblySignature(signature, target)) {
+        return true;
     }
+    return std::any_of(method->Overloads().begin(), method->Overloads().end(),
+                       [target](auto *overload) { return HasAssemblySignature(overload, target); });
+}
 
-    auto const *originalMethodType = originalMethod->TsType();
-    if (originalMethodType != nullptr && originalMethodType->IsMethodType()) {
-        for (auto const *existing : originalMethodType->AsMethodType()->CallSignatures()) {
-            if (Checker::HasSameAssemblySignature(existing, superSign)) {
-                return true;
-            }
-        }
+static bool ShouldSkipBridgeCreation(ir::ClassDefinition const *definition, checker::Signature const *target)
+{
+    for (auto *member : definition->Body()) {
+        if (member->IsMethodDefinition() &&
+            member->AsMethodDefinition()->Id()->Name() == target->Function()->Id()->Name() &&
+            HasAssemblySignature(member->AsMethodDefinition(), target))
+            return true;
     }
-
     return false;
 }
 
-[[nodiscard]] ir::MethodDefinition *BuildBridgeMethod(Locator const &locator, ir::ClassDefinition *classDefinition,
-                                                      checker::Signature const *superSign,
-                                                      checker::Signature const *subSign)
+[[nodiscard]] static ir::MethodDefinition *BuildBridgeMethod(Locator const &locator,
+                                                             ir::ClassDefinition *classDefinition,
+                                                             checker::Signature const *superSign,
+                                                             checker::Signature const *subSign)
 {
     std::ostringstream sourceCode;
     BridgeMethodBuilder builder(locator, superSign, subSign, classDefinition);
@@ -562,9 +545,9 @@ static void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *
     varbinder::BoundContext boundCtx {varBinder->GetRecordTable(), classDefinition, true};
     varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
-    auto const savedCtx = checker::SavedCheckerContext(checker,
-                                                       checker->Analyzer().State().Status() | checker::CheckerStatus::IN_CLASS,
-                                                       classDefinition->TsType()->AsObjectType());
+    auto const savedCtx =
+        checker::SavedCheckerContext(checker, checker->Analyzer().State().Status() | checker::CheckerStatus::IN_CLASS,
+                                     classDefinition->TsType()->AsObjectType());
     auto const scopeCtx = checker::ScopeContext(checker, scope);
 
     checker::BuildFunctionSignature(checker, bridgeMethod->Function());
@@ -575,21 +558,9 @@ static void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *
 
     auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
 
-    // Get original method type
-    auto *originalMethodType = const_cast<checker::MethodType *>(originalMethod->TsType()->AsMethodType());
-
-    // Check for identical overloads as in genericBridgesLowering
-    checker->CheckIdenticalOverloads(originalMethodType, bridgeMethodType, bridgeMethod, false,
-                                     true);
-
     bridgeMethod->SetTsType(bridgeMethodType);
 
     checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
-
-    // Add bridge signature to original method's type
-    auto *extended = originalMethodType->WithAddedSignature(bridgeMethod->Function()->Signature());
-    const_cast<ir::MethodDefinition *>(originalMethod)->SetTsType(extended);
-    originalMethod->Id()->Variable()->SetTsType(extended);
 
     LOG(DEBUG, ES2PANDA) << "[CreateOverrideBridges] Bridge created: `" << classDefinition->Ident()->Name() << "."
                          << *bridgeMethod << "` for `" << *originalMethod << "`";
@@ -599,7 +570,7 @@ static void CreateBridge(Locator const &locator, ir::ClassDefinition *classDefin
                          ir::MethodDefinition *originalMethod, checker::Signature const *superSign,
                          checker::Signature const *subSign)
 {
-    if (ShouldSkipBridgeCreation(locator, classDefinition, originalMethod, superSign)) {
+    if (ShouldSkipBridgeCreation(classDefinition, superSign)) {
         return;
     }
 

@@ -17,8 +17,10 @@
 
 namespace ark::es2panda::checker {
 
-TupleType::TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper)
-    : Type(types, checker::TypeFlag::TUPLE), typeList_(std::move(typeList)), wrapperType_(wrapper)
+TupleType::TupleType(const GlobalTypeContext &types, ArenaVector<Type *> &&typeList, ObjectType *wrapper, bool readonly)
+    : Type(types, static_cast<TypeFlag>(TypeFlag::TUPLE | (readonly ? TypeFlag::READONLY : TypeFlag::NONE))),
+      typeList_(std::move(typeList)),
+      wrapperType_(wrapper)
 {
     CheckDomain(wrapper);
     for (auto *type : typeList_) {

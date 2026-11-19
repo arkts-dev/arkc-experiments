@@ -33,16 +33,6 @@ UnionType::UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&const
     }
 }
 
-Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
-{
-    auto *const checker = relation->GetChecker();
-    std::vector<Type *> copiedConstituents;
-    for (auto *it : constituentTypes_) {
-        copiedConstituents.emplace_back(it->Instantiate(allocator, relation, globalTypes));
-    }
-    return checker::CreateUnionType(checker, std::move(copiedConstituents));
-}
-
 Type *UnionType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     auto *const checker = relation->GetChecker();

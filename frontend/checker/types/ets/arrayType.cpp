@@ -19,28 +19,6 @@
 
 namespace ark::es2panda::checker {
 
-ArrayType *ArrayType::RebindElement(Type *element, TypeRelation *relation)
-{
-    auto *source = this;
-    auto *checker = relation->GetChecker();
-    auto *canonical = checker->CreateArrayType(element, source->IsValueArray());
-    if (canonical->TypeFlags() == source->TypeFlags()) {
-        return canonical;
-    }
-
-    // The factory interns by element and representation. Qualifying a copy must not mutate that entry.
-    auto *copy = checker->Allocator()->New<ArrayType>(checker->Types(), element, source->IsValueArray());
-    copy->AddTypeFlag(source->TypeFlags());
-    return copy;
-}
-
-Type *ArrayType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
-{
-    auto *elementType = element_->Instantiate(allocator, relation, globalTypes);
-
-    return RebindElement(elementType, relation);
-}
-
 Type *ArrayType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     if (substitution == nullptr || substitution->empty()) {
@@ -54,7 +32,7 @@ Type *ArrayType::Substitute(TypeRelation *relation, const Substitution *substitu
     }
 
     // NOTE(vpukhov): ValueArrays should not be generic
-    return RebindElement(resultElt, relation);
+    return relation->GetChecker()->CreateArrayType(resultElt, IsValueArray(), HasTypeFlag(TypeFlag::READONLY));
 }
 
 void ArrayType::Iterate(const TypeTraverser &func) const

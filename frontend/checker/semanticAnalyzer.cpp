@@ -323,7 +323,8 @@ static void LogNonExportedTypeError(Checker *checker, checker::Type const *type,
 
 static void CheckPartialTypeExport(Checker *checker, checker::ObjectType const *partialType)
 {
-    auto *baseType = partialType->GetBaseType();
+    auto *sourceDecl = partialType->PartialSourceDeclaration();
+    auto *baseType = sourceDecl == nullptr ? nullptr : checker->Analyzer().CheckNode(sourceDecl)->AsObjectType();
     if (baseType == nullptr || baseType->HasObjectFlag(ObjectFlags::BUILTIN_TYPE)) {
         return;
     }
@@ -1177,8 +1178,9 @@ static Signature const *ValidateParameterlessConstructor(Checker *checker, Signa
     return signature;
 }
 
-static Signature const *CollectParameterlessConstructor(Checker *checker, ArenaVector<Signature const *> &signatures,
-                                                  const lexer::SourcePosition &pos)
+static Signature const *CollectParameterlessConstructor(Checker *checker,
+                                                        ArenaVector<Signature const *> const &signatures,
+                                                        const lexer::SourcePosition &pos)
 {
     // We are able to provide more specific error messages.
     bool throwError = signatures.size() == 1;
@@ -1346,8 +1348,7 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
         return checker->GlobalTypeError();
     }
 
-    if (calleeObj->HasObjectFlag(ObjectFlags::REQUIRED) &&
-        !expr->HasAstNodeFlags(ir::AstNodeFlags::ALLOW_REQUIRED_INSTANTIATION)) {
+    if (calleeObj->IsRequired() && !expr->HasAstNodeFlags(ir::AstNodeFlags::ALLOW_REQUIRED_INSTANTIATION)) {
         checker->LogError(diagnostic::NONLITERAL_INSTANTIATION, {}, expr->GetTypeRef()->Start());
         return checker->GlobalTypeError();
     }
@@ -2484,7 +2485,8 @@ static varbinder::Variable *ResolveInstanceExtension(Checker *checker, const ir:
         return nullptr;
     }
 
-    if (!checker->IsExtensionFunctionType(checker->GetTypeOfVariable(globalFunctionVar))) {
+    auto *type = checker->GetTypeOfVariable(globalFunctionVar);
+    if (!type->IsMethodType() || !type->AsMethodType()->IsExtensionFunctionType()) {
         return nullptr;
     }
 
@@ -2741,9 +2743,20 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
     auto *propType = oAcc != nullptr ? oAcc->TsType()->AsMethodType() : nullptr;
     MethodType *finalRes = ResolveMemberAccessors(checker, memberExpr, propType, funcType, searchFlag);
 
-    if (oAcc != nullptr && oAcc->Declaration() != nullptr && oAcc->Declaration()->Node() != nullptr) {
-        auto node = oAcc->Declaration()->Node();
-        auto parent = node->Parent();
+    auto *accessors = memberExpr->Accessors();
+    for (auto *operation :
+         {accessors == nullptr ? nullptr : accessors->Getter(), accessors == nullptr ? nullptr : accessors->Setter()}) {
+        if (operation == nullptr || operation->IsExtensionAccessor() || !operation->HasFunction()) {
+            continue;
+        }
+        auto *node = operation->Function()->Parent();
+        if (node != nullptr && node->IsFunctionExpression()) {
+            node = node->Parent();
+        }
+        if (node == nullptr) {
+            continue;
+        }
+        auto *parent = operation->Owner() == nullptr ? nullptr : operation->Owner()->GetDeclNode();
         bool isExported = ir::IsExported(node) || ir::IsDefaultExported(node);
         if (parent != nullptr && parent->IsClassDefinition() && parent->AsClassDefinition()->IsNamespaceTransformed() &&
             !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
@@ -3563,8 +3576,8 @@ static checker::Signature const *ResolveSignature(Checker *checker, ir::CallExpr
 
     // when a lambda with receiver is a class field or interface property,
     // then it can only be called like a lambda without receiver.
-    if (checker->IsExtensionFunctionType(calleeType) && !LambdaIsField(expr)) {
-        auto *signature = ResolveCallExtensionFunction(calleeType, checker, expr);
+    if (calleeType->IsMethodType() && calleeType->AsMethodType()->IsExtensionFunctionType() && !LambdaIsField(expr)) {
+        auto *signature = ResolveCallExtensionFunction(calleeType->AsMethodType(), checker, expr);
         auto *accessors = expr->Callee()->IsIdentifier() ? expr->Callee()->AsIdentifier()->Accessors() : nullptr;
         if (signature != nullptr && signature->IsExtensionAccessor() &&
             (accessors == nullptr ||
@@ -3675,7 +3688,8 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
         auto *receiver = signature->IsExtensionFunction() ? expr->Arguments().front()->TsType()
                                                          : ResolveThisTypeForThisReturnCall(checker, expr, calleeType);
-        signature = signature->BindReceiver(receiver);
+        // A direct call retains its declaration's receiver-return contract.
+        signature = signature->WithReturnType(receiver);
     }
     expr->SetSignature(signature);
     return signature->ReturnType();
@@ -3737,14 +3751,12 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
     }
     auto baseType = memberExpr->Object()->TsType();
     auto *baseTypeObj = baseType->IsObjectType() ? baseType->AsObjectType() : nullptr;
-    if (baseTypeObj != nullptr &&
-        (baseTypeObj->HasObjectFlag(ObjectFlags::READONLY) ||
-         (baseTypeObj->HasTypeFlag(TypeFlag::READONLY) && !baseType->IsAnyArrayOrTupleType()))) {
+    if (baseTypeObj != nullptr && baseTypeObj->HasTypeFlag(TypeFlag::READONLY) && !baseType->IsAnyArrayOrTupleType()) {
         checker->LogError(diagnostic::READONLY_CALL, {}, expr->Start());
         expr->SetTsType(checker->GlobalTypeError());
     }
     // NOTE(fantianqi): #33001 Need remove method (even any getter or setter) of Required<T>
-    if (baseTypeObj != nullptr && (baseTypeObj->HasObjectFlag(ObjectFlags::REQUIRED))) {
+    if (baseTypeObj != nullptr && (baseTypeObj->IsRequired())) {
         checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
         expr->SetTsType(checker->GlobalTypeError());
     }
@@ -4044,12 +4056,14 @@ static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, T
         }
     }
 
-    ES2PANDA_ASSERT(type->IsMethodType());
-    const auto *funcType = type->AsMethodType();
-    for (auto *sig : funcType->CallSignatures()) {
-        if (sig->Function() != nullptr && sig->Function()->IsGetter()) {
-            return sig->ReturnType();
-        }
+    if (type->AsMethodType()->IsAccessor()) {
+        auto *accessors =
+            expr->IsIdentifier() ? expr->AsIdentifier()->Accessors() : expr->AsMemberExpression()->Accessors();
+        // Property checking selected the actual read operation. An overload
+        // collection or its first getter cannot replace that selection.
+        ES2PANDA_ASSERT(accessors != nullptr || checker->IsAnyError());
+        auto *getter = accessors == nullptr ? nullptr : accessors->Getter();
+        return getter == nullptr ? checker->GlobalTypeError() : getter->ReturnType();
     }
 
     return nullptr;
@@ -4090,7 +4104,12 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
     // global object or the functional interface used to represent an arrow.
     auto *receiver = use->IsMemberExpression() ? use->AsMemberExpression()->Object()->TsType()
                                               : checker->Analyzer().State().ContainingClass();
-    return checker->CreateArrowType(selected->BindReceiver(receiver));
+    if (selected->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
+        auto flags = selected->Flags();
+        flags &= ~SignatureFlags::THIS_RETURN_TYPE;
+        selected = selected->WithReturnType(receiver)->WithFlags(flags);
+    }
+    return checker->CreateArrowType(selected);
 }
 
 // Method-reference handling: generic rules, call-site behavior, and performs arrow conversion.
@@ -4181,15 +4200,15 @@ static checker::Type *GetTypeOfTupleElement(checker::Checker *checker, ir::Membe
     return idxIfAny.has_value() ? baseType->AsTupleType()->GetTypeAtIndex(*idxIfAny) : nullptr;
 }
 
-static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<MemberResolution> &resolveRes)
+static bool CheckRequiredCallError(ir::MemberExpression const *expression)
 {
-    for (auto const &res : resolveRes) {
-        auto *var = res.variable;
-        if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
-            continue;
-        }
-        auto *parentNode = var->Declaration()->Node()->Parent();
-        if (parentNode != nullptr && parentNode->IsClassDefinition()) {
+    auto *accessors = expression->Accessors();
+    if (accessors == nullptr) {
+        return false;
+    }
+    for (auto *operation : {accessors->Getter(), accessors->Setter()}) {
+        auto *owner = operation == nullptr ? nullptr : operation->Owner();
+        if (owner != nullptr && owner->GetDeclNode() != nullptr && owner->GetDeclNode()->IsClassDefinition()) {
             return true;
         }
     }
@@ -4199,8 +4218,7 @@ static bool CheckRequiredCallError(checker::Checker *checker, const std::vector<
 static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(Checker *checker, ir::MemberExpression *expr)
 {
     auto resolveRes = ResolveMemberReference(checker, expr, expr->ObjType());
-    if (expr->ObjType() != nullptr && expr->ObjType()->HasObjectFlag(checker::ObjectFlags::REQUIRED) &&
-        CheckRequiredCallError(checker, resolveRes)) {
+    if (expr->ObjType() != nullptr && expr->ObjType()->IsRequired() && CheckRequiredCallError(expr)) {
         checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
         return {checker->GlobalTypeError(), nullptr};
     }
@@ -4283,8 +4301,8 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
         return;
     }
 
-    if (memberFunctionType->HasTypeFlag(checker::TypeFlag::GETTER) ||
-        memberFunctionType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+    if ((memberFunctionType->IsMethodType() && memberFunctionType->AsMethodType()->HasGetter()) ||
+        (memberFunctionType->IsMethodType() && memberFunctionType->AsMethodType()->HasSetter())) {
         ES2PANDA_ASSERT(memberFunctionType->CallSignatures().size() == 1);
         expr->AddComponentTypeMemberAccessor(type, prop);
     }
@@ -4422,7 +4440,7 @@ static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type 
     auto *recordValueType = objType->AsObjectType()->TypeArguments()[1];
 
     auto const isStringLiteralOrConstantUnion = [](checker::Type *recordKey) {
-        if (recordKey->IsStringType() && recordKey->IsConstantType()) {
+        if (recordKey->IsStringLiteralType()) {
             return true;
         }
         if (!recordKey->IsUnionType()) {
@@ -4430,7 +4448,7 @@ static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type 
         }
         auto constituentTypes = recordKey->AsUnionType()->ConstituentTypes();
         return std::all_of(constituentTypes.begin(), constituentTypes.end(),
-                           [](auto *it) { return it->IsStringType() && it->IsConstantType(); });
+                           [](auto *it) { return it->IsStringLiteralType(); });
     };
     if (isStringLiteralOrConstantUnion(recordKeyType)) {
         if (type->IsUnionType()) {
@@ -4468,7 +4486,16 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
     } else if (expr->PropVar() != nullptr && !Checker::IsVariableGetterSetter(expr->PropVar())) {
         uncheckedType = checker->GuaranteedTypeForUncheckedPropertyAccess(expr->PropVar());
     } else if (expr->IsComputed() && objType->IsArrayType()) {
-        uncheckedType = checker->GuaranteedTypeForUncheckedCast(objType->AsArrayType()->ElementType(), type);
+        auto *element = objType->AsArrayType()->ElementType();
+        RuntimeTypeQuery query(objType->Domain());
+        auto const &slot = query.GetArrayElement(objType);
+        // A recursive descriptor may use a wider reference carrier. Reads still
+        // need the source element's guard after writes through a broader view.
+        if (slot.kind != RuntimeType::Kind::PRIMITIVE &&
+            !checker->Relation()->IsRuntimeSubtypeOf(slot, query.Get(element))) {
+            element = checker->GlobalAnyType();
+        }
+        uncheckedType = checker->GuaranteedTypeForUncheckedCast(element, type);
     } else if (expr->IsComputed() && objType->IsTupleType()) {
         if (!checker->ValidateTupleIndex(objType->AsTupleType(), expr, false)) {
             return checker->InvalidateType(expr);
@@ -4572,7 +4599,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
     // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
 
-    if (expr->ObjType()->HasTypeFlag(checker::TypeFlag::GENERIC)) {
+    if (!expr->ObjType()->TypeArguments().empty()) {
         searchFlag |= checker::PropertySearchFlags::SEARCH_ALL;
     }
 

@@ -153,12 +153,10 @@ static Substitution RenameParameters(Checker *checker, Signature const *signatur
     for (auto *tp : signature->TypeParams()) {
         auto *tpar = tp->AsTypeParameter();
         // Fresh variables belong to this call, not to the declaration's identity.
-        auto *newTpar = checker->CreateTypeParameter();
+        auto *newTpar = checker->Allocator()->New<TypeParameter>(checker->Types(), tpar->AllowsUnsafeVariance(),
+                                                                 tpar->GetVariance());
         newTpar->SetDeclNode(tpar->GetDeclNode());
         newTpar->SetVariable(tpar->Variable());
-        newTpar->SetConstraintType(tpar->GetConstraintType());
-        newTpar->SetDefaultType(tpar->GetDefaultType());
-        newTpar->SetAllowUnsafeVariance(tpar->DoAllowUnsafeVariance());
         res.emplace(tpar, newTpar);
     }
 
@@ -317,16 +315,36 @@ static bool ResolveInferredArguments(Checker *checker, Signature const *signatur
     return false;
 }
 
-static bool CheckTypeParamsConstraint(Checker *checker, const Substitution *substitution,
-                                      const lexer::SourcePosition &pos)
+static bool CompleteInferredConstraints(Checker *checker, Substitution *substitution, const lexer::SourcePosition &pos)
 {
+    // An inferred upper parameter must contain the arguments constrained below
+    // it. For <T extends D, D>(x: T, y: D), x and y supply lower bounds for D;
+    // two distinct string literal arguments therefore infer their union for D,
+    // rather than requiring the first literal to be the second one. These are
+    // call-local candidates. Propagate only direct parameter bounds and then
+    // prove every declared constraint normally, including D's own upper bound.
+    // An acyclic chain of N parameters reaches its fixed point within N passes.
+    for (size_t pass = 0; pass < substitution->size(); ++pass) {
+        bool changed = false;
+        for (auto const &[parameter, argument] : *substitution) {
+            auto *bound = parameter->GetConstraintType();
+            if (bound == nullptr || !bound->IsTypeParameter()) {
+                continue;
+            }
+            auto upper = substitution->find(bound->AsTypeParameter()->GetOriginal());
+            if (upper == substitution->end() || checker->Relation()->IsSubtypeOf(argument, upper->second)) {
+                continue;
+            }
+            upper->second = checker::CreateUnionType(checker, {upper->second, argument});
+            changed = true;
+        }
+        if (!changed) {
+            break;
+        }
+    }
     for (auto it = substitution->begin(); it != substitution->end(); ++it) {
         auto *constraintType = it->second;
         auto *typeParameter = it->first->AsTypeParameter();
-
-        while (typeParameter->GetConstraintType() && typeParameter->GetConstraintType()->IsTypeParameter()) {
-            typeParameter = typeParameter->GetConstraintType()->AsTypeParameter();
-        }
 
         if (!IsCompatibleTypeArgument(checker, typeParameter, constraintType, substitution)) {
             checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING,
@@ -355,7 +373,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
                                   [](SignatureParameter const *param) { return !param->TsType()->IsNeverType(); });
     if (substitution.size() == sigParams.size()) {
         if (!ResolveInferredArguments(checker, sigRenamed, &substitution, pos) ||
-            !CheckTypeParamsConstraint(checker, &substitution, pos) || !inference.Check(substitution)) {
+            !CompleteInferredConstraints(checker, &substitution, pos) || !inference.Check(substitution)) {
             return std::nullopt;
         }
         DiscardProvisionalArgumentTypes(arguments, sigParams);
@@ -388,7 +406,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     }
 
     if (!ResolveInferredArguments(checker, sigRenamed, &substitution, pos) ||
-        !CheckTypeParamsConstraint(checker, &substitution, pos) || !inference.Check(substitution)) {
+        !CompleteInferredConstraints(checker, &substitution, pos) || !inference.Check(substitution)) {
         return std::nullopt;
     }
     DiscardProvisionalArgumentTypes(arguments, sigParams);
@@ -500,7 +518,12 @@ static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam,
         return true;
     }
     ES2PANDA_ASSERT(Checker::IsReferenceType(typeArgument));
-    auto constraint = typeParam->GetConstraintType()->Substitute(checker->Relation(), substitution);
+    auto *bound = typeParam->GetConstraintType();
+    if (bound == nullptr) {
+        // An unfinished or invalid binder cannot prove an inference candidate.
+        return false;
+    }
+    auto *constraint = bound->Substitute(checker->Relation(), substitution);
     return checker->Relation()->IsSubtypeOf(typeArgument->Substitute(checker->Relation(), substitution), constraint);
 }
 
@@ -580,8 +603,8 @@ static bool EnhanceSubstitutionForNonNullish(Checker *checker, const ArenaVector
     return EnhanceSubstitutionForType(checker, typeParams, paramType->GetUnderlying(), argumentType, substitution);
 }
 
-static bool EnhanceSubstitutionTypeParameter(Checker *checker, TypeParameter *paramType, Type *argumentType,
-                                             Substitution *substitution)
+static bool EnhanceSubstitutionTypeParameter(Checker *checker, ArenaVector<Type *> const &parameters,
+                                             TypeParameter *paramType, Type *argumentType, Substitution *substitution)
 {
     auto *const originalTparam = paramType->GetOriginal();
     if (argumentType->IsTypeParameter() && argumentType->AsTypeParameter()->GetOriginal() == originalTparam) {
@@ -593,10 +616,20 @@ static bool EnhanceSubstitutionTypeParameter(Checker *checker, TypeParameter *pa
         return false;
     }
 
-    // #23068 substitution happens before the constraint check, should be restored
+    auto *bound = paramType->GetConstraintType();
+    if (bound == nullptr) {
+        return false;
+    }
     auto trialSubstitution = *substitution;
     checker->EmplaceSubstituted(&trialSubstitution, originalTparam, argumentType);
-    if (!IsCompatibleTypeArgument(checker, paramType, argumentType, &trialSubstitution)) {
+    // A dependent bound may mention another parameter of THIS call that has
+    // not been inferred yet: in <T extends D, D>(x: T, y: D), checking x cannot
+    // prove String <: D before y determines D. Keep the candidate local to the
+    // inference operation. CompleteInferredConstraints proves every original
+    // bound with the complete substitution before any call is accepted; neither
+    // the parameter state nor TypeRelation receives an optimistic subtype fact.
+    if (!ContainsLocalParameter(bound, parameters) &&
+        !IsCompatibleTypeArgument(checker, paramType, argumentType, &trialSubstitution)) {
         return false;
     }
     checker->EmplaceSubstituted(substitution, originalTparam, argumentType);
@@ -759,7 +792,8 @@ static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type 
         auto *const originalTparam = paramType->AsTypeParameter()->GetOriginal();
         if (std::find(typeParams.begin(), typeParams.end(), originalTparam) != typeParams.end() &&
             substitution->count(originalTparam) == 0) {
-            return EnhanceSubstitutionTypeParameter(checker, paramType->AsTypeParameter(), argumentType, substitution);
+            return EnhanceSubstitutionTypeParameter(checker, typeParams, paramType->AsTypeParameter(), argumentType,
+                                                    substitution);
         }
     }
     if (paramType->IsArrowType()) {

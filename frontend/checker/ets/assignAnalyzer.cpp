@@ -56,10 +56,8 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
-#include "ir/expressions/typeofExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -1486,7 +1484,7 @@ static bool IsDefaultValueType(const Type *type, bool isNonReadonlyField)
     }
 
     if (type->PossiblyUndefined()) {
-        if (!type->HasTypeFlag(checker::TypeFlag::GENERIC)) {
+        if (!type->IsTypeParameter() && (!type->IsObjectType() || type->AsObjectType()->GetTypeParams() == nullptr)) {
             return true;
         }
         if (!CHECK_GENERIC_NON_READONLY_PROPERTIES && isNonReadonlyField) {

@@ -21,8 +21,6 @@
 #include "checker/types/ets/methodType.h"
 
 #include <algorithm>
-#include <unordered_set>
-#include <vector>
 
 namespace ark::es2panda::checker {
 
@@ -44,38 +42,6 @@ bool HasOrdinaryAccessor(MethodType const *method, AccessorKind kind)
     return std::any_of(method->CallSignatures().begin(), method->CallSignatures().end(), [kind](auto *signature) {
         return IsOrdinaryAccessor(signature, kind);
     });
-}
-
-// Signature owners identify their declarations. In a generic hierarchy, the
-// owner of B<TB>.member is the open declaration B<TB>, while an inherited
-// A<TA>.member still names the open declaration A<TA>. These open applications
-// are not source subtypes of each other: B inherits A<TB>, not A<TA>. Using source
-// subtyping of those owners would reject a valid override solely because its
-// binders differ. Compare declaration ancestry here; the specialized parameter
-// and result types are checked independently below. This is neither erased
-// runtime subtyping nor a relaxation of generic source variance.
-static bool InheritsAccessorDeclaration(ObjectType const *owner, ir::AstNode const *declaration)
-{
-    std::vector<ObjectType const *> pending {owner};
-    std::unordered_set<ir::AstNode const *> visited;
-    while (!pending.empty()) {
-        auto *current = pending.back();
-        pending.pop_back();
-        auto *currentDeclaration = current->GetDeclNode();
-        if (currentDeclaration == declaration) {
-            return true;
-        }
-        if (!visited.insert(currentDeclaration).second) {
-            continue;
-        }
-        if (current->SuperType() != nullptr) {
-            pending.push_back(current->SuperType());
-        }
-        for (auto *interface : current->Interfaces()) {
-            pending.push_back(interface);
-        }
-    }
-    return false;
 }
 
 static bool CoversGetterContract(Checker *checker, Signature const *candidate, Signature const *contract)
@@ -101,7 +67,7 @@ static bool CoversGetterContract(Checker *checker, Signature const *candidate, S
     // body. That body still represents a property contract, not a competing user
     // implementation. The result check above must discharge every inherited
     // contract before one generated getter can represent their common read.
-    return InheritsAccessorDeclaration(candidateOwner, contractOwner->GetDeclNode()) ||
+    return IsDerivedFromDeclaration(candidateOwner, contractOwner->GetDeclNode()) ||
            contract->HasSignatureFlag(SignatureFlags::ABSTRACT) ||
            (contract->HasFunction() && contract->Function()->IsInterfaceProperty());
 }
@@ -149,7 +115,7 @@ static bool SetterOverrides(Checker *checker, Signature const *candidate, Signat
     auto *baseOwner = base->Owner();
     return owner != nullptr && baseOwner != nullptr && owner->GetDeclNode() != nullptr &&
            baseOwner->GetDeclNode() != nullptr && owner->GetDeclNode() != baseOwner->GetDeclNode() &&
-           InheritsAccessorDeclaration(owner, baseOwner->GetDeclNode()) &&
+           IsDerivedFromDeclaration(owner, baseOwner->GetDeclNode()) &&
            SignatureParametersCanOverride(checker->Relation(), base, candidate);
 }
 

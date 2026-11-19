@@ -207,7 +207,7 @@ static Type *TryConvertToComparablePrimitiveType(Checker *checker, Type *type)
     }
 
     if (type->IsStringEnumType()) {
-        return checker->GlobalStringLiteralType();
+        return checker->GlobalBuiltinStringType();
     }
     return checker->MaybeUnboxInRelation(type);
 }
@@ -411,7 +411,7 @@ static checker::Type *CheckBinaryOperatorPlusForEnums(Checker *checker, checker:
     }
     if ((leftType->IsStringEnumType() && (rightType->IsStringType() || rightType->IsStringEnumType())) ||
         (rightType->IsStringEnumType() && (leftType->IsStringType() || leftType->IsStringEnumType()))) {
-        return checker->GlobalStringLiteralType();
+        return checker->GlobalBuiltinStringType();
     }
     return nullptr;
 }
@@ -652,7 +652,10 @@ bool Checker::CheckValidEqualReferenceType(checker::Type *const leftType, checke
 
     // NOTE (mxlgv): Skip for generic. Required implementation of the specification section:
     // 7.25.6 Reference Equality Based on Actual Type (Type Parameter Equality Operators)
-    if (leftType->HasTypeFlag(TypeFlag::GENERIC) || rightType->HasTypeFlag(TypeFlag::GENERIC)) {
+    auto isParameterized = [](Type const *type) {
+        return type->IsTypeParameter() || (type->IsObjectType() && !type->AsObjectType()->TypeArguments().empty());
+    };
+    if (isParameterized(leftType) || isParameterized(rightType)) {
         return true;
     }
 

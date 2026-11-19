@@ -244,7 +244,7 @@ public:
         etsg->Compile(size);
         etsg->Compile(initializer);
 
-        auto createVar = intrin->TsType()->AsObjectType()->StaticMethods(etsg->Context()->GetChecker())["create"];
+        auto createVar = intrin->TsType()->AsObjectType()->StaticMethods(etsg->Context()->GetChecker()).at("create");
         ArenaVector<ir::Expression *> args(etsg->Context()->Allocator()->Adapter());
         args.emplace_back(size);
         args.emplace_back(initializer);

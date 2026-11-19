@@ -36,12 +36,6 @@ Type *NonNullishType::Substitute([[maybe_unused]] TypeRelation *relation, const 
     return relation->GetChecker()->GetNonNullishType(substituted);
 }
 
-Type *NonNullishType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return allocator->New<NonNullishType>(Domain(), GetUnderlying());
-}
-
 void NonNullishType::Iterate(const TypeTraverser &func) const
 {
     func(underlying_);

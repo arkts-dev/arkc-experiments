@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_TYPE_PRINTER_H
 #include <sstream>
 #include <string>
+#include <vector>
 namespace ark::es2panda::checker {
 class Type;
 class Signature;
@@ -42,19 +43,23 @@ public:
     static std::string ToString(Signature const *signature);
 
 private:
-    static void PrintArrayType(ArrayType const *type, std::stringstream &ss);
-    static void PrintAwaitedType(AwaitedType const *type, std::stringstream &ss);
-    static void PrintExtensionFuncHelperType(ExtensionFuncHelperType const *type, std::stringstream &ss);
-    static void PrintNonNullishType(NonNullishType const *type, std::stringstream &ss);
-    static void PrintObjectType(ObjectType const *type, std::stringstream &ss);
-    static void PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss);
-    static void PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss);
-    static void PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, std::stringstream &ss);
-    static void PrintStringType(StringType const *type, std::stringstream &ss);
-    static void PrintTupleType(TupleType const *type, std::stringstream &ss);
-    static void PrintTypeAliasType(TypeAliasType const *type, std::stringstream &ss);
-    static void PrintTypeParameter(TypeParameter const *type, std::stringstream &ss);
-    static void PrintUnionType(UnionType const *type, std::stringstream &ss);
+    void PrintImpl(Type const *type, std::stringstream &ss);
+    void PrintImpl(Signature const *signature, std::stringstream &ss, bool printAsMethod = false);
+    std::vector<Type const *> active_;
+
+    void PrintArrayType(ArrayType const *type, std::stringstream &ss);
+    void PrintAwaitedType(AwaitedType const *type, std::stringstream &ss);
+    void PrintExtensionFuncHelperType(ExtensionFuncHelperType const *type, std::stringstream &ss);
+    void PrintNonNullishType(NonNullishType const *type, std::stringstream &ss);
+    void PrintObjectType(ObjectType const *type, std::stringstream &ss);
+    void PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss);
+    void PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss);
+    void PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, std::stringstream &ss);
+    void PrintStringType(StringType const *type, std::stringstream &ss);
+    void PrintTupleType(TupleType const *type, std::stringstream &ss);
+    void PrintTypeAliasType(TypeAliasType const *type, std::stringstream &ss);
+    void PrintTypeParameter(TypeParameter const *type, std::stringstream &ss);
+    void PrintUnionType(UnionType const *type, std::stringstream &ss);
 };
 }  // namespace ark::es2panda::checker
 #endif

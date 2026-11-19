@@ -108,17 +108,6 @@ Signature const *Signature::WithFlags(SignatureFlags flags) const
     return Domain().Allocator()->New<Signature>(signatureInfo_, returnType_, func_, flags, ownerObj_, ownerVar_, internalName_);
 }
 
-Signature const *Signature::BindReceiver(Type *receiver) const
-{
-    if (!HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        return this;
-    }
-    auto flags = flags_;
-    flags &= ~SignatureFlags::THIS_RETURN_TYPE;
-    auto *result = Domain().Allocator()->New<Signature>(signatureInfo_, receiver, func_, flags, ownerObj_, ownerVar_, internalName_);
-    return result;
-}
-
 Signature const *Signature::MapTypes(const std::function<Type *(Type *, size_t)> &parameters,
                                      const std::function<Type *(Type *)> &result) const
 {

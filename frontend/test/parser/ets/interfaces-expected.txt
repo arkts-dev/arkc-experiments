@@ -58,7 +58,7 @@
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 3,
+                      "column": 8,
                       "program": "interfaces.ets"
                     },
                     "end": {
@@ -152,7 +152,7 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 3,
+                                "column": 8,
                                 "program": "interfaces.ets"
                               },
                               "end": {
@@ -295,7 +295,7 @@
                   "loc": {
                     "start": {
                       "line": 18,
-                      "column": 3,
+                      "column": 8,
                       "program": "interfaces.ets"
                     },
                     "end": {
@@ -389,7 +389,7 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 3,
+                                "column": 8,
                                 "program": "interfaces.ets"
                               },
                               "end": {

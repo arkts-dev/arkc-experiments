@@ -208,11 +208,6 @@ Type *GlobalTypesHolder::GlobalBooleanType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOOLEAN));
 }
 
-Type *GlobalTypesHolder::GlobalStringLiteralType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING));
-}
-
 Type *GlobalTypesHolder::GlobalVoidType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::VOID));
@@ -406,11 +401,6 @@ Type *GlobalTypesHolder::GlobalStringBuiltinType()
 Type *GlobalTypesHolder::GlobalBigIntBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BIG_INT_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalBigIntLiteralType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BIG_INT));
 }
 
 Type *GlobalTypesHolder::GlobalStringBuilderBuiltinType()

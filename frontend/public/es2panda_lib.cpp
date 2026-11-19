@@ -76,7 +76,7 @@ struct TokenTypeToStr final {
     char const *str;
 };
 
-__attribute__((unused)) lexer::TokenType StrToToken(TokenTypeToStr const *table, char const *str)
+[[maybe_unused]] static lexer::TokenType StrToToken(TokenTypeToStr const *table, char const *str)
 {
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     for (auto *tp = table; tp->str != nullptr; tp++) {
@@ -87,7 +87,7 @@ __attribute__((unused)) lexer::TokenType StrToToken(TokenTypeToStr const *table,
     ES2PANDA_UNREACHABLE();
 }
 
-__attribute__((unused)) char const *TokenToStr(TokenTypeToStr const *table, lexer::TokenType token)
+[[maybe_unused]] static char const *TokenToStr(TokenTypeToStr const *table, lexer::TokenType token)
 {
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     for (auto *tp = table; tp->str != nullptr; tp++) {
@@ -98,7 +98,7 @@ __attribute__((unused)) char const *TokenToStr(TokenTypeToStr const *table, lexe
     ES2PANDA_UNREACHABLE();
 }
 
-char *StringViewToCString(ArenaAllocator *allocator, std::string_view const utf8)
+static char *StringViewToCString(ArenaAllocator *allocator, std::string_view const utf8)
 {
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
     if (!utf8.empty() && (utf8.back() == '\0')) {
@@ -115,12 +115,12 @@ char *StringViewToCString(ArenaAllocator *allocator, std::string_view const utf8
     // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
 }
 
-__attribute__((unused)) char *StringViewToCString(ArenaAllocator *allocator, util::StringView const sv)
+[[maybe_unused]] static char *StringViewToCString(ArenaAllocator *allocator, util::StringView const sv)
 {
     return StringViewToCString(allocator, sv.Utf8());
 }
 
-__attribute__((unused)) char *StdStringToCString(ArenaAllocator *allocator, std::string str)
+[[maybe_unused]] static char *StdStringToCString(ArenaAllocator *allocator, std::string str)
 {
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
     char *res = reinterpret_cast<char *>(allocator->Alloc(str.length() + 1));
@@ -130,13 +130,13 @@ __attribute__((unused)) char *StdStringToCString(ArenaAllocator *allocator, std:
     // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
 }
 
-__attribute__((unused)) char *UStringToCString(ArenaAllocator *allocator, util::UString const sv)
+[[maybe_unused]] static char *UStringToCString(ArenaAllocator *allocator, util::UString const sv)
 {
     return StringViewToCString(allocator, sv.View());
 }
 
-__attribute__((unused)) es2panda_variantDoubleCharArrayBool
-EnumMemberResultToEs2pandaVariant(ArenaAllocator *allocator, varbinder::EnumMemberResult variant)
+[[maybe_unused]] static es2panda_variantDoubleCharArrayBool EnumMemberResultToEs2pandaVariant(
+    ArenaAllocator *allocator, varbinder::EnumMemberResult variant)
 {
     // NOLINTBEGIN(cppcoreguidelines-pro-type-union-access)
     // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
@@ -160,7 +160,7 @@ EnumMemberResultToEs2pandaVariant(ArenaAllocator *allocator, varbinder::EnumMemb
     // NOLINTEND(cppcoreguidelines-pro-type-union-access)
 }
 
-__attribute__((unused)) char const *ArenaStrdup(ArenaAllocator *allocator, char const *src)
+[[maybe_unused]] static char const *ArenaStrdup(ArenaAllocator *allocator, char const *src)
 {
     size_t len = strlen(src);
     char *res = reinterpret_cast<char *>(allocator->Alloc(len + 1));
@@ -288,8 +288,8 @@ static Context *InitContext(es2panda_Config *config)
     return res;
 }
 
-__attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *config, std::string &&source,
-                                                               const char *fileName)
+[[maybe_unused]] static es2panda_Context *CreateContext(es2panda_Config *config, std::string &&source,
+                                                        const char *fileName)
 {
     auto res = InitContext(config);
     if (res->state == ES2PANDA_STATE_ERROR) {
@@ -307,7 +307,7 @@ __attribute__((unused)) static es2panda_Context *CreateContext(es2panda_Config *
     return reinterpret_cast<es2panda_Context *>(res);
 }
 
-__attribute__((unused)) static std::stringstream ReadFile(char const *sourceFileName, Context *&res)
+[[maybe_unused]] static std::stringstream ReadFile(char const *sourceFileName, Context *&res)
 {
     std::ifstream inputStream;
     inputStream.open(sourceFileName);
@@ -367,7 +367,7 @@ extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExte
     return CreateContextSimultaneousMode(config, fileNamesCount, fileNames);
 }
 
-__attribute__((unused)) static Context *Parse(Context *ctx)
+[[maybe_unused]] static Context *Parse(Context *ctx)
 {
     if (ctx->state != ES2PANDA_STATE_NEW) {
         ctx->state = ES2PANDA_STATE_ERROR;
@@ -391,7 +391,7 @@ __attribute__((unused)) static Context *Parse(Context *ctx)
     return ctx;
 }
 
-__attribute__((unused)) static Context *Bind(Context *ctx)
+[[maybe_unused]] static Context *Bind(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_PARSED) {
         ctx = Parse(ctx);
@@ -414,7 +414,7 @@ __attribute__((unused)) static Context *Bind(Context *ctx)
     return ctx;
 }
 
-__attribute__((unused)) static Context *Check(Context *ctx)
+[[maybe_unused]] static Context *Check(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_PARSED) {
         ctx = Parse(ctx);
@@ -458,7 +458,7 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     ctx->eheapScope = nullptr;
 }
 
-__attribute__((unused)) static Context *Lower(Context *ctx)
+[[maybe_unused]] static Context *Lower(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_CHECKED) {
         ctx = Check(ctx);
@@ -487,7 +487,7 @@ __attribute__((unused)) static Context *Lower(Context *ctx)
     return ctx;
 }
 
-__attribute__((unused)) static Context *GenerateAsm(Context *ctx)
+[[maybe_unused]] static Context *GenerateAsm(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_LOWERED) {
         ctx = Lower(ctx);
@@ -529,7 +529,7 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
     return ctx;
 }
 
-__attribute__((unused)) Context *GenerateBin(Context *ctx)
+[[maybe_unused]] static Context *GenerateBin(Context *ctx)
 {
     if (ctx->state < ES2PANDA_STATE_ASM_GENERATED) {
         ctx = GenerateAsm(ctx);
@@ -655,7 +655,7 @@ extern "C" void AstNodeForEach(es2panda_AstNode *ast, void (*func)(es2panda_AstN
 }
 
 template <typename T>
-es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
+static es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
 {
     auto number = ark::es2panda::lexer::Number(value);
     auto allocator = reinterpret_cast<Context *>(ctx)->allocator;
@@ -663,7 +663,7 @@ es2panda_AstNode *CreateNumberLiteral(es2panda_Context *ctx, T value)
     return reinterpret_cast<es2panda_AstNode *>(node);
 }
 
-const es2panda_DiagnosticStorage *GetDiagnostics(es2panda_Context *context, size_t etype)
+static const es2panda_DiagnosticStorage *GetDiagnostics(es2panda_Context *context, size_t etype)
 {
     auto ctx = reinterpret_cast<Context *>(context);
     auto type = static_cast<util::DiagnosticType>(etype);
@@ -690,41 +690,26 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
         }
     }
     const bool completed = compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
-    context->state = completed && !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED
-                                                                        : ES2PANDA_STATE_ERROR;
+    context->state =
+        completed && !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
     return;
 }
 
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
-// The SDK uses this legacy slot when turning checked types into opaque AST
-// annotations. Keep its container-copy behavior here; declaration groups and
-// arrow values share immutable signature records instead of implementing a
-// generic semantic-type copy operation.
+// Opaque annotations retain semantic terms. The legacy clone slot shares the
+// term; compiler-owned type construction is not a plugin copy operation.
 extern "C" es2panda_Type *TypeClone(es2panda_Context *context, es2panda_Type *classInstance)
 {
     auto *checker = reinterpret_cast<Context *>(context)->GetChecker();
-    auto *type = reinterpret_cast<checker::Type *>(classInstance);
-    checker->Types().CheckType(type);
-    checker::Type *copy;
-    if (type->IsArrowType()) {
-        copy = checker->CreateArrowType(type->AsArrowType()->ArrowSignature());
-    } else if (type->IsMethodType()) {
-        auto *method = type->AsMethodType();
-        auto signatures = method->CallSignatures();
-        copy = checker->Allocator()->New<checker::MethodType>(checker->Types(), method->Name(), std::move(signatures));
-    } else {
-        return reinterpret_cast<es2panda_Type *>(type->Clone(checker));
-    }
-    copy->AddTypeFlag(type->TypeFlags());
-    copy->SetVariable(type->Variable());
-    return reinterpret_cast<es2panda_Type *>(copy);
+    checker->Types().CheckType(reinterpret_cast<checker::Type *>(classInstance));
+    return classInstance;
 }
 
 // The legacy C handle carries no const qualifier. It remains an observation of
 // an immutable semantic record; no mutable C++ signature escapes this boundary.
 extern "C" es2panda_Signature *ScriptFunctionSignature([[maybe_unused]] es2panda_Context *context,
-                                                      es2panda_AstNode *classInstance)
+                                                       es2panda_AstNode *classInstance)
 {
     auto const *function = reinterpret_cast<ir::AstNode const *>(classInstance)->AsScriptFunction();
     return const_cast<es2panda_Signature *>(reinterpret_cast<es2panda_Signature const *>(function->Signature()));
@@ -742,7 +727,6 @@ extern "C" char *AstNodeDumpEtsSrcConst(es2panda_Context *context, es2panda_AstN
     auto *node = reinterpret_cast<const ir::AstNode *>(classInstance);
     return StdStringToCString(allocator, ir::SrcDumper::DumpEtsSrc(node));
 }
-
 
 extern "C" es2panda_AstNode *DeclarationFromIdentifier([[maybe_unused]] es2panda_Context *ctx, es2panda_AstNode *node)
 {
@@ -776,7 +760,7 @@ static bool HandleMultiFileModeTemplate(
 }
 
 // #28937 Will be removed after binary import support is fully implemented.
-__attribute__((unused)) static bool HandleMultiFileMode(Context *ctxImpl, const std::string &outputPath)
+[[maybe_unused]] static bool HandleMultiFileMode(Context *ctxImpl, const std::string &outputPath)
 {
     if (util::StringView(outputPath).EndsWith(ETSCACHE_SUFFIX)) {
         auto findPathFunc = [](const std::string &path) -> std::pair<bool, const std::string> {

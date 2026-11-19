@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021 - 2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,17 @@
  * limitations under the License.
  */
 
-#include "longType.h"
 
-namespace ark::es2panda::checker {
-Type *LongType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                            [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return this;
+export abstract class AbstractRoot {
+    abstract value(): int;
 }
-}  // namespace ark::es2panda::checker
+// Exported abstract descendants must not receive a field-only carrier while an
+// inherited method is missing, even though their own body is empty.
+export abstract class AbstractChild extends AbstractRoot {}
+export abstract class ImplementedChild extends AbstractRoot {
+    value(): int { return 17; }
+}
+function main(): void {
+    const implemented: ImplementedChild = {};
+    arktest.assertEQ(implemented.value(), 17);
+}

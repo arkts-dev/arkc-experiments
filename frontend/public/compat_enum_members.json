@@ -1,5 +1,6 @@
 {
   "TypeFlag": {
-    "FUNCTION": "ARROW"
+    "FUNCTION": "ARROW",
+    "CONSTANT": "STRING_LITERAL"
   }
 }

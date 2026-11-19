@@ -186,11 +186,10 @@ static checker::Type *HandleUnsafeVarianceModifier(checker::Checker *checker, ch
 {
     if (baseType->IsTypeParameter() &&
         annotation->GetBaseName()->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE)) {
-        auto *const annotatedType =
-            baseType->Instantiate(checker->Allocator(), checker->Relation(), checker->GetGlobalTypesHolder())
-                ->AsTypeParameter();
-        annotatedType->SetAllowUnsafeVariance(true);
-        return annotatedType;
+        auto *parameter = baseType->AsTypeParameter();
+        return parameter->AllowsUnsafeVariance()
+                   ? parameter
+                   : checker->Allocator()->New<TypeParameter>(checker->Types(), parameter, true);
     }
 
     return baseType;
@@ -226,11 +225,11 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
         if (current == parameter->GetOriginal()) {
             return input;
         }
-        if (current->DoAllowUnsafeVariance() != parameter->DoAllowUnsafeVariance()) {
-            current = current->Clone(checker)->AsTypeParameter();
-            current->SetAllowUnsafeVariance(parameter->DoAllowUnsafeVariance());
+        if (current->AllowsUnsafeVariance() != parameter->AllowsUnsafeVariance()) {
+            current =
+                checker->Allocator()->New<TypeParameter>(checker->Types(), current, parameter->AllowsUnsafeVariance());
         }
-        return input->HasTypeFlag(TypeFlag::REQUIRED_TYPE_PARAMETER) ? checker->HandleRequiredType(current) : current;
+        return current;
     }
     if (input->IsNonNullishType()) {
         return checker->GetNonNullishType(ImportOpaqueType(checker, input->AsNonNullishType()->GetUnderlying()));
@@ -308,10 +307,20 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
     }
 
     auto *object = input->AsObjectType();
+    if (auto *projection = object->GetUtilityProjection(); projection != nullptr) {
+        Type *result = ImportOpaqueType(checker, projection->source);
+        if (projection->removeNullish)
+            result = checker->HandleRequiredType(result);
+        if (projection->optional)
+            result = checker->CreatePartialType(result);
+        if (input->HasTypeFlag(TypeFlag::READONLY))
+            result = checker->GetReadonlyType(result);
+        return result;
+    }
     // Recheck regenerates utility declarations. Import the source declaration
     // and reconstruct its projection instead of retaining a detached symbol.
     bool const isPartial = object->IsPartial();
-    auto *decl = (isPartial ? object->GetOriginalBaseType() : object)->GetDeclNode();
+    auto *decl = isPartial ? object->PartialSourceDeclaration() : object->GetDeclNode();
     varbinder::Variable *binding = nullptr;
     if (decl != nullptr && decl->IsClassDefinition()) {
         binding = decl->AsClassDefinition()->Ident()->Variable();
@@ -346,7 +355,7 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
     if (isPartial) {
         result = checker->CreatePartialType(result);
     }
-    if (object->HasObjectFlag(ObjectFlags::REQUIRED)) {
+    if (object->IsRequired()) {
         result = checker->HandleRequiredType(result);
     }
     if (input->HasTypeFlag(TypeFlag::READONLY)) {

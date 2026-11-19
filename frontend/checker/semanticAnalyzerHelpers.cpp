@@ -49,6 +49,9 @@
 
 namespace ark::es2panda::checker {
 
+static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *function,
+                                          lexer::SourcePosition const &position, std::string const &methodName);
+
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type)
 {
     statement->SetReturnType(type);
@@ -81,8 +84,9 @@ static bool IsValidReceiverParameter(Type *const thisType)
     return thisObjectType->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE);
 }
 
-void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
-                                                       ir::ScriptFunction *extensionFunc, checker::Signature const *signature)
+static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
+                                                              ir::ScriptFunction *extensionFunc,
+                                                              checker::Signature const *signature)
 {
     const auto methodName = extensionFunc->Id()->Name();
 
@@ -125,8 +129,8 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker
     }
 }
 
-void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
-                                      ir::ScriptFunction *extensionFunc, checker::Signature const *signature)
+static void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
+                                             ir::ScriptFunction *extensionFunc, checker::Signature const *signature)
 {
     if (objType == nullptr) {
         return;
@@ -249,7 +253,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         auto flags = scriptFunc->Signature()->Flags();
         flags &= ~SignatureFlags::NEED_RETURN_TYPE;
         scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(checker->GlobalTypeError())->WithFlags(flags));
-        PublishInferredFunctionSignature(scriptFunc, headerSignature);
+        PublishDeclarationSignature(scriptFunc, headerSignature);
         return;
     }
 
@@ -297,7 +301,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         });
     }
 
-    PublishInferredFunctionSignature(scriptFunc, headerSignature);
+    PublishDeclarationSignature(scriptFunc, headerSignature);
     checker->Analyzer().State().SetContainingSignature(nullptr);
 }
 
@@ -345,9 +349,9 @@ static bool HasIteratorInterface(ObjectType const *const objectType)
     return hasIteratorInterfaceImpl(objectType, hasIteratorInterfaceImpl);
 }
 
-void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,
-                                   const lexer::SourcePosition &position,
-                                   [[maybe_unused]] const std::string &methodName)
+static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,
+                                          const lexer::SourcePosition &position,
+                                          [[maybe_unused]] const std::string &methodName)
 {
     const auto *returnType = scriptFunc->Signature()->ReturnType();
 
@@ -387,8 +391,8 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
     checker->Analyzer().CheckNode(expr->Callee());
 }
 
-checker::Signature const *ResolveCallExtensionFunction(checker::Type *functionType, checker::Checker *checker,
-                                                 ir::CallExpression *expr)
+checker::Signature const *ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
+                                                       ir::CallExpression *expr)
 {
     if (expr->Callee()->IsIdentifier()) {
         if (auto *accessors = expr->Callee()->AsIdentifier()->Accessors(); accessors != nullptr) {
@@ -404,8 +408,7 @@ checker::Signature const *ResolveCallExtensionFunction(checker::Type *functionTy
     // We have to ways to call ExtensionFunction `function foo(this: A, ...)`:
     // 1. Make ExtensionFunction as FunctionCall: `foo(a,...);`
     // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
-    auto &signatures = expr->IsConstructorCall() ? functionType->AsObjectType()->ConstructSignatures(checker)
-                                                 : functionType->AsMethodType()->CallSignatures();
+    auto const &signatures = functionType->CallSignatures();
     if (expr->Callee()->IsMemberExpression()) {
         // Match the explicit receiver argument without modifying the call or
         // any candidate declaration. Adapt the selected call only after resolution.
@@ -472,25 +475,7 @@ checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::Extensi
     return signature;
 }
 
-ArenaVector<checker::Signature const *> GetUnionTypeSignatures(Checker *checker, checker::UnionType *etsUnionType)
-{
-    ArenaVector<checker::Signature const *> callSignatures(checker->Allocator()->Adapter());
-
-    for (auto *constituentType : etsUnionType->ConstituentTypes()) {
-        if (constituentType->IsArrowType()) {
-            callSignatures.push_back(constituentType->AsArrowType()->ArrowSignature());
-        }
-        if (constituentType->IsUnionType()) {
-            ArenaVector<checker::Signature const *> tmpCallSignatures(checker->Allocator()->Adapter());
-            tmpCallSignatures = GetUnionTypeSignatures(checker, constituentType->AsUnionType());
-            callSignatures.insert(callSignatures.end(), tmpCallSignatures.begin(), tmpCallSignatures.end());
-        }
-    }
-
-    return callSignatures;
-}
-
-void ProcessExclamationMark(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
+static void ProcessExclamationMark(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
 {
     FORWARD_VALUE_ON_TYPE_ERROR(checker, operandType, expr, EMPTY_VALUE);
 
@@ -671,18 +656,6 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
 
     checker->LogError(diagnostic::ARROW_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
     return false;
-}
-
-bool HasSingleReturnStatement(const ir::AstNode *node)
-{
-    auto count = 0;
-    node->Iterate([&count](const ir::AstNode *child) {
-        if (child->IsReturnStatement()) {
-            count++;
-        }
-        count += HasSingleReturnStatement(child) ? 1 : 0;
-    });
-    return count == 1;
 }
 
 checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingFunc, ir::Expression *stArgument)

@@ -19,7 +19,6 @@ class Racer {
 
 
 /* @@? 17:9 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
-/* @@? 17:16 Error Semantic error ESE0398: Default type of type parameter has circular dependency. */
 /* @@? 17:22 Error Semantic error ESE0070: 'f' type does not exist. */
 /* @@? 17:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 17:24 Error Syntax error ESY0228: Unexpected token, expected '('. */

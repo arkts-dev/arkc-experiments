@@ -28,6 +28,7 @@
 #include "interfacePropertyDeclarations.h"
 
 #include "checker/checker.h"
+#include "compiler/lowering/ets/partialTypeConstruction.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -35,14 +36,11 @@
 #include "ir/astNodeFlags.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/base/classProperty.h"
 #include "ir/ets/unionType.h"
 #include "ir/ets/nullishTypes.h"
-#include "ir/visitor/AstVisitor.h"
 
 namespace ark::es2panda::compiler {
 
@@ -83,41 +81,6 @@ void InterfacePropertyDeclarationsPhase::TransformOptionalFieldTypeAnnotation(ir
     }
 }
 
-ir::FunctionSignature InterfacePropertyDeclarationsPhase::GenerateGetterOrSetterSignature(
-    ir::ClassProperty *const field, bool isSetter, varbinder::FunctionParamScope *paramScope)
-{
-    TransformOptionalFieldTypeAnnotation(field, true);
-    ArenaVector<ir::Expression *> params(Context()->Allocator()->Adapter());
-    auto *varbinder = Context()->parserProgram->Binder();
-
-    if (isSetter) {
-        auto paramIdent = field->Key()->AsIdentifier()->Clone(Context()->Allocator(), nullptr);
-        ES2PANDA_ASSERT(paramIdent != nullptr);
-        paramIdent->SetTsTypeAnnotation(field->TypeAnnotation()->Clone(Context()->Allocator(), nullptr));
-        paramIdent->TypeAnnotation()->SetParent(paramIdent);
-
-        ClearTypesVariablesAndScopes(paramIdent);
-        auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, paramScope);
-        ScopesInitPhase::RunExternalNode(paramIdent, varbinder);
-
-        auto *const paramExpression =
-            Context()->AllocNode<ir::ParameterExpression>(paramIdent, false, Context()->Allocator());
-        ES2PANDA_ASSERT(paramExpression != nullptr);
-        paramExpression->SetRange(paramIdent->Range());
-        auto [paramVar, node] = paramScope->AddParamDecl(Context()->Allocator(), varbinder, paramExpression);
-        if (node != nullptr) {
-            varbinder->ThrowRedeclaration(node->Start(), paramVar->Name(), paramVar->Declaration()->Type());
-        }
-
-        paramIdent->SetVariable(paramVar);
-        paramExpression->SetVariable(paramVar);
-
-        params.push_back(paramExpression);
-    }
-
-    return ir::FunctionSignature(nullptr, std::move(params), isSetter ? nullptr : field->TypeAnnotation());
-}
-
 static ir::ModifierFlags GetFlags(bool isOptional, bool isDeclare)
 {
     auto flags = ir::ModifierFlags::PUBLIC;
@@ -134,94 +97,54 @@ static ir::ModifierFlags GetFlags(bool isOptional, bool isDeclare)
     return flags;
 }
 
-ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GetMethodDefinition(bool isSetter, ir::ModifierFlags flags,
-                                                                              ir::Identifier *methodIdent,
-                                                                              ir::FunctionExpression *funcExpr,
-                                                                              ir::ClassProperty *const field)
-{
-    auto *method = Context()->AllocNode<ir::MethodDefinition>(
-        isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET, methodIdent, funcExpr, flags,
-        Context()->Allocator(), false);
-
-    method->Id()->SetMutator();
-    method->SetRange(field->Range());
-    method->SetParent(field->Parent());
-    method->Function()->SetIdent(method->Id()->Clone(Context()->Allocator(), nullptr));
-    method->Function()->AddModifiers(method->Modifiers());
-    return method;
-}
-
-static ir::ScriptFunctionFlags GetScriptFunctionFlags(bool isSetter)
-{
-    auto flags = ir::ScriptFunctionFlags::INTERFACE_PROPERTY | ir::ScriptFunctionFlags::METHOD;
-    if (isSetter) {
-        flags |= ir::ScriptFunctionFlags::SETTER;
-    } else {
-        flags |= ir::ScriptFunctionFlags::GETTER;
-    }
-    return flags;
-}
-
-ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter(ir::ClassProperty *const field,
+ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter(ir::ClassProperty *field,
                                                                                  bool isSetter, bool isOptional,
                                                                                  bool isDeclare)
 {
-    auto ctx = Context();
-    auto classScope = NearestScope(field);
-    auto *varbinder = ctx->parserProgram->Binder();
-    auto *paramScope = ctx->Allocator()->New<varbinder::FunctionParamScope>(ctx->Allocator(), classScope);
-    auto *functionScope = ctx->Allocator()->New<varbinder::FunctionScope>(ctx->Allocator(), paramScope);
-    ES2PANDA_ASSERT(functionScope != nullptr);
-
-    functionScope->BindParamScope(paramScope);
-    paramScope->BindFunctionScope(functionScope);
-
+    auto *allocator = Context()->Allocator();
     auto flags = GetFlags(isOptional, isDeclare);
-
-    ir::FunctionSignature signature = GenerateGetterOrSetterSignature(field, isSetter, paramScope);
-
-    auto scriptFunctionFlags = GetScriptFunctionFlags(isSetter);
-    auto *func = ctx->AllocNode<ir::ScriptFunction>(
-        ctx->Allocator(),
-        ir::ScriptFunction::ScriptFunctionData {
-            ctx->GetChecker()->CreateGetterOrSetterBodyForOptional(isSetter, isOptional && !isDeclare),
-            std::move(signature), scriptFunctionFlags, flags});
-
-    func->SetRange(field->Range());
-
-    // Since optional prop has default body, need to set scope.
-    if (isOptional && !isDeclare) {
-        auto funcCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, classScope);
-        ScopesInitPhase::RunExternalNode(func, varbinder);
-    } else {
-        func->SetScope(functionScope);
+    auto functionFlags = ir::ScriptFunctionFlags::INTERFACE_PROPERTY | ir::ScriptFunctionFlags::METHOD |
+                         (isSetter ? ir::ScriptFunctionFlags::SETTER : ir::ScriptFunctionFlags::GETTER);
+    ArenaVector<ir::Expression *> parameters(allocator->Adapter());
+    auto *annotation = field->TypeAnnotation()->Clone(allocator, nullptr);
+    ClearTypesVariablesAndScopes(annotation);
+    ir::TypeNode *resultType = annotation;
+    if (isSetter) {
+        auto *identifier = Context()->AllocNode<ir::Identifier>(field->Id()->Name(), allocator);
+        identifier->SetTypeAnnotation(annotation);
+        parameters.push_back(Context()->AllocNode<ir::ParameterExpression>(identifier, false, allocator));
+        resultType = nullptr;
     }
-    paramScope->BindNode(func);
-    functionScope->BindNode(func);
-    auto *funcExpr = Context()->AllocNode<ir::FunctionExpression>(func);
-    SetSourceRangesRecursively(funcExpr, func->Range());
-
-    auto const &name = field->Key()->AsIdentifier()->Name();
-    auto methodIdent = Context()->AllocNode<ir::Identifier>(name, Context()->Allocator());
-    auto *decl = Context()->Allocator()->New<varbinder::VarDecl>(name);
-    auto var = functionScope->AddDecl(Context()->Allocator(), decl);
-    ES2PANDA_ASSERT(var != nullptr);
-    methodIdent->SetVariable(var);
-    methodIdent->SetRange(field->Key()->Range());
-
-    auto method = GetMethodDefinition(isSetter, flags, methodIdent, funcExpr, field);
-    decl->BindNode(method);
-
+    auto *function = Context()->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {
+                       CreateInterfacePropertyBody(Context()->GetChecker(), isSetter, isOptional && !isDeclare),
+                       ir::FunctionSignature(nullptr, std::move(parameters), resultType), functionFlags, flags});
+    auto *method = Context()->AllocNode<ir::MethodDefinition>(
+        isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET,
+        Context()->AllocNode<ir::Identifier>(field->Id()->Name(), allocator),
+        Context()->AllocNode<ir::FunctionExpression>(function), flags, allocator, false);
+    method->Id()->SetMutator();
+    function->SetIdent(Context()->AllocNode<ir::Identifier>(field->Id()->Name(), allocator));
+    method->SetParent(field->Parent());
     if (field->HasAnnotations()) {
-        ArenaVector<ir::AnnotationUsage *> functionAnnotations(Context()->Allocator()->Adapter());
+        ArenaVector<ir::AnnotationUsage *> annotations(allocator->Adapter());
         for (auto *annotationUsage : field->Annotations()) {
-            auto annoClone = annotationUsage->Clone(Context()->Allocator(), method)->AsAnnotationUsage();
-            ScopesInitPhase::RunExternalNode(annoClone, varbinder);
-            functionAnnotations.emplace_back(annoClone);
+            auto *copy = annotationUsage->Clone(allocator, function)->AsAnnotationUsage();
+            ClearTypesVariablesAndScopes(copy);
+            annotations.push_back(copy);
         }
-        method->Function()->SetAnnotations(std::move(functionAnnotations));
+        function->SetAnnotations(std::move(annotations));
     }
-
+    auto range = field->Range();
+    for (auto *annotationUsage : field->Annotations()) {
+        if (annotationUsage->Start().index < range.start.index)
+            range.start = annotationUsage->Start();
+    }
+    method->SetRange(range);
+    function->SetRange(range);
+    method->Id()->SetRange(field->Id()->Range());
+    function->Id()->SetRange(field->Id()->Range());
+    RefineSourceRanges(method);
     return method;
 }
 
@@ -249,16 +172,6 @@ void InterfacePropertyDeclarationsPhase::HandleInternalGetterOrSetterMethod(ir::
     if (method->Kind() == ir::MethodDefinitionKind::GET || method->Kind() == ir::MethodDefinitionKind::SET) {
         GetPropCollector().InsertInterfaceProperty(method->Key()->ToString());
     }
-}
-
-//  Extracted form 'UpdateInterfaceProperties(...)' to reduce its size.
-static void AddOverload(ir::MethodDefinition *method, ir::MethodDefinition *overload, varbinder::Variable *variable)
-{
-    method->AddOverload(overload);
-    overload->SetParent(method);
-    ES2PANDA_ASSERT(overload->Function());
-    overload->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
-    overload->Function()->Id()->SetVariable(variable);
 }
 
 static void UpdateNewInterface(ir::TSInterfaceBody *newInterface, ir::TSInterfaceBody *const interface)
@@ -290,42 +203,27 @@ ir::Expression *InterfacePropertyDeclarationsPhase::UpdateInterfaceProperties(ir
             HandleInternalGetterOrSetterMethod(prop);
             continue;
         }
-        auto *originProp = prop->Clone(Context()->allocator, nullptr);
-        bool isOptional = prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::OPTIONAL);
-        bool isDeclare = interface->Parent()->HasAnyModifier(ir::ModifierFlags::DECLARE);
-        ir::MethodDefinition *getter = GenerateGetterOrSetter(prop->AsClassProperty(), false, isOptional, isDeclare);
-        getter->SetOriginalNode(originProp);
-
-        auto methodScope = scope->AsClassScope()->InstanceMethodScope();
-        auto name = getter->Key()->AsIdentifier()->Name();
-
-        auto *decl = Context()->Allocator()->New<varbinder::FunctionDecl>(Context()->Allocator(), name, getter);
-        auto *variable = methodScope->AddDecl(Context()->Allocator(), decl);
-
-        if (variable == nullptr) {
-            auto prevDecl = methodScope->FindDecl(name);
-            ES2PANDA_ASSERT(prevDecl->IsFunctionDecl());
-
-            auto *const method = prevDecl->Node()->AsMethodDefinition();
-            auto *const var = methodScope->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
-
-            AddOverload(method, getter, var);
-
-            if (!prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-                auto setter = GenerateGetterOrSetter(prop->AsClassProperty(), true, isOptional, isDeclare);
-                AddOverload(method, setter, var);
-            }
-            continue;
+        auto *field = prop->AsClassProperty();
+        auto *origin = field->Clone(Context()->Allocator(), nullptr);
+        bool optional = field->HasAnyModifier(ir::ModifierFlags::OPTIONAL);
+        bool ambient = interface->Parent()->HasAnyModifier(ir::ModifierFlags::DECLARE);
+        TransformOptionalFieldTypeAnnotation(field, true);
+        auto *binder = Context()->parserProgram->Binder();
+        auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(binder, scope->AsClassScope());
+        // The property syntax is replaced by ordinary methods. Let the normal
+        // binder choose one declaration identity for both operations and their
+        // function identifiers; a second hand-built local binding is incorrect.
+        scope->AsClassScope()->InstanceFieldScope()->EraseBinding(field->Id()->Name());
+        for (bool setter : {false, true}) {
+            if (setter && field->HasAnyModifier(ir::ModifierFlags::READONLY))
+                continue;
+            auto *method = GenerateGetterOrSetter(field, setter, optional, ambient);
+            method->SetOriginalNode(origin);
+            method->Function()->SetOriginalNode(origin);
+            ScopesInitPhase::RunExternalNode(method, binder);
+            if (method->Parent() == interface)
+                newPropertyList.push_back(method);
         }
-
-        getter->Function()->Id()->SetVariable(variable);
-        newPropertyList.emplace_back(getter);
-
-        if (!prop->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-            auto setter = GenerateGetterOrSetter(prop->AsClassProperty(), true, isOptional, isDeclare);
-            AddOverload(getter, setter, variable);
-        }
-        scope->AsClassScope()->InstanceFieldScope()->EraseBinding(name);
     }
 
     auto newInterface = Context()->AllocNode<ir::TSInterfaceBody>(std::move(newPropertyList));

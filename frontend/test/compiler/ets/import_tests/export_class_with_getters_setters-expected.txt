@@ -214,7 +214,7 @@
                       "loc": {
                         "start": {
                           "line": 19,
-                          "column": 3,
+                          "column": 9,
                           "program": "export_class_with_getters_setters.ets"
                         },
                         "end": {
@@ -227,7 +227,7 @@
                     "loc": {
                       "start": {
                         "line": 19,
-                        "column": 3,
+                        "column": 9,
                         "program": "export_class_with_getters_setters.ets"
                       },
                       "end": {
@@ -240,7 +240,7 @@
                   "loc": {
                     "start": {
                       "line": 19,
-                      "column": 3,
+                      "column": 9,
                       "program": "export_class_with_getters_setters.ets"
                     },
                     "end": {
@@ -339,7 +339,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 3,
+                                    "column": 9,
                                     "program": "export_class_with_getters_setters.ets"
                                   },
                                   "end": {
@@ -352,7 +352,7 @@
                               "loc": {
                                 "start": {
                                   "line": 19,
-                                  "column": 3,
+                                  "column": 9,
                                   "program": "export_class_with_getters_setters.ets"
                                 },
                                 "end": {
@@ -365,7 +365,7 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 3,
+                                "column": 9,
                                 "program": "export_class_with_getters_setters.ets"
                               },
                               "end": {

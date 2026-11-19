@@ -21,11 +21,21 @@
 
 #include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/objectMembers.h"
 #include "checker/types/ets/methodType.h"
 
 namespace ark::es2panda::checker {
 
 static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &flags);
+
+bool ObjectType::IsGlobalObjectType() const noexcept
+{
+    // An unfinished class or parentless interface is not the root Object.
+    // Its header can still gain a parent, so using absence of a parent here
+    // would make readonly subtype answers depend on construction order.
+    auto *root = Domain().GlobalTypes()->GlobalObjectType();
+    return root != nullptr && GetConstOriginalBaseType() == root->AsObjectType()->GetConstOriginalBaseType();
+}
 
 void ObjectType::IterateProperties(Checker *checker, const PropertyTraverser &cb) const
 {
@@ -38,33 +48,19 @@ void ObjectType::AddInterface(ObjectType *interfaceType)
     CheckDomain(interfaceType);
     EnsureInterfacesInitialized();
     if (std::find(interfaces_->begin(), interfaces_->end(), interfaceType) == interfaces_->end()) {
-        interfaces_->emplace_back(interfaceType);
-        CacheSupertypeTransitive(interfaceType);
+        ES2PANDA_ASSERT(!HasObjectFlag(ObjectFlags::RESOLVED_INTERFACES));
+        auto *updated = allocator_->New<ArenaVector<ObjectType *>>(*interfaces_);
+        updated->push_back(interfaceType);
+        interfaces_ = updated;
     }
 }
 
 void ObjectType::SetSuperType(ObjectType *super)
 {
     CheckDomain(super);
+    ES2PANDA_ASSERT(!IsHeaderComplete() || superType_ == super);
+    ES2PANDA_ASSERT(superType_ == nullptr || superType_ == super);
     superType_ = super;
-    if (super == nullptr) {
-        return;
-    }
-    CacheSupertypeTransitive(super);
-}
-
-void ObjectType::CacheSupertypeTransitive(ObjectType *type)
-{
-    EnsureTransitiveSupertypesInitialized();
-    auto const insertType = [this](ObjectType *t) {
-        return transitiveSupertypes_->insert(t->GetOriginalBaseType()).second;
-    };
-    if (insertType(type)) {
-        type->EnsureTransitiveSupertypesInitialized();
-        for (auto &t : *type->transitiveSupertypes_) {
-            insertType(t);
-        }
-    }
 }
 
 varbinder::LocalVariable *ObjectType::SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const
@@ -279,32 +275,6 @@ bool ObjectType::IsDescendantOf(const ObjectType *ascendant) const
     return this->SuperType()->IsDescendantOf(ascendant);
 }
 
-static bool HasAccessor(const PropertySearchFlags &flags, const MethodType *funcType)
-{
-    if ((flags & (PropertySearchFlags::IS_GETTER | PropertySearchFlags::IS_SETTER)) != 0) {
-        return true;
-    }
-    return funcType->HasTypeFlag(TypeFlag::GETTER) || funcType->HasTypeFlag(TypeFlag::SETTER);
-}
-
-static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, const MethodType *funcType,
-                                             const PropertySearchFlags &flags)
-{
-    if (!HasAccessor(flags, funcType) || res->Declaration() != nullptr) {
-        return;
-    }
-
-    auto frontGetter = std::find_if(funcType->CallSignatures().begin(), funcType->CallSignatures().end(),
-                                    [](Signature const *sig) { return sig->Function()->IsGetter(); });
-    auto var = frontGetter == funcType->CallSignatures().end() ? funcType->CallSignatures().front()->OwnerVar()
-                                                               : (*frontGetter)->OwnerVar();
-    auto decl = var->Declaration();
-    if (decl == nullptr || decl->Node() == nullptr) {
-        return;
-    }
-    res->Reset(decl, var->Flags());
-}
-
 static PropertySearchFlags UpdateOverloadDeclarationSearchFlags(const PropertySearchFlags &flags)
 {
     if ((flags & PropertySearchFlags::IGNORE_OVERLOAD) != 0) {
@@ -370,14 +340,13 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     }
     auto *inheritedDecl = inheritedOverloadVars.empty() ? nullptr : inheritedOverloadVars.front();
     auto *effectiveDecl = (overloadDeclaration != nullptr) ? overloadDeclaration : inheritedDecl;
-    SignatureCollectContext sigCtx {checker, effectiveDecl, true};
 
     if (Checker::IsVariableOverloadDeclaration(overloadDeclaration)) {
         CollectSignaturesFromOverloadDeclaration(checker, signatures, flags, overloadDeclaration, false);
     } else if (inheritedDecl != nullptr) {
         CollectInheritedOverloadSignatures(checker, signatures, name, flags, inheritedOverloadVars);
     } else {
-        auto syntheticFlags = sigCtx.IsOverloadDeclarationCall() ? UpdateOverloadDeclarationSearchFlags(flags) : flags;
+        auto syntheticFlags = effectiveDecl != nullptr ? UpdateOverloadDeclarationSearchFlags(flags) : flags;
         CollectSignaturesForSyntheticType(checker, signatures, name, syntheticFlags);
     }
 
@@ -385,9 +354,13 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
         return nullptr;
     }
 
-    varbinder::LocalVariable *res = sigCtx.CreateSyntheticVar(allocator_);
-    if (inheritedDecl != nullptr) {
-        res->Reset(inheritedDecl->Declaration(), res->Flags());
+    auto variableFlags = varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD;
+    if (effectiveDecl != nullptr) {
+        variableFlags |= varbinder::VariableFlags::OVERLOAD;
+    }
+    auto *res = allocator_->New<varbinder::LocalVariable>(variableFlags);
+    if (effectiveDecl != nullptr) {
+        res->Reset(effectiveDecl->Declaration(), res->Flags());
     }
     ES2PANDA_ASSERT(checker != nullptr);
     auto *funcType = Allocator()->New<MethodType>(
@@ -397,25 +370,28 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     res->SetTsType(funcType);
     funcType->SetVariable(res);
 
-    UpdateDeclarationForGetterSetter(res, funcType, flags);
 
     return res;
 }
 
-bool ObjectType::ReplaceArgumentInSignature(std::vector<Signature const *> &signatures, Signature const *sigToInsert,
-                                            TypeRelation *relation) const
+// Override selection follows declaration ancestry and Ark parameter/result variance.
+// Covariant results do not introduce another source overload of the same method.
+static bool MergeOverriddenSignature(std::vector<Signature const *> &signatures, Signature const *sigToInsert,
+                                     TypeRelation *relation)
 {
     for (auto *&sigToReplace : signatures) {
-        if (sigToReplace->ArgCount() != sigToInsert->ArgCount()) {
+        // Distinct overloads declared by the same owner never override each other.
+        if (sigToReplace->Owner()->GetDeclNode() == sigToInsert->Owner()->GetDeclNode() ||
+            sigToReplace->ArgCount() != sigToInsert->ArgCount()) {
             continue;
         }
-        if (relation->IsSubtypeOf(sigToReplace->Owner(), sigToInsert->Owner()) &&
-            checker::SignatureIsIdenticalTo(relation, sigToInsert, sigToReplace)) {
+        if (IsDerivedFromDeclaration(sigToReplace->Owner(), sigToInsert->Owner()->GetDeclNode()) &&
+            checker::SignatureCanOverride(relation, sigToInsert, sigToReplace)) {
             // Already overridden by a subtype's signature
             return true;
         }
-        if (relation->IsSubtypeOf(sigToInsert->Owner(), sigToReplace->Owner()) &&
-            checker::SignatureIsIdenticalTo(relation, sigToReplace, sigToInsert)) {
+        if (IsDerivedFromDeclaration(sigToInsert->Owner(), sigToReplace->Owner()->GetDeclNode()) &&
+            checker::SignatureCanOverride(relation, sigToReplace, sigToInsert)) {
             sigToReplace = sigToInsert;
             return true;
         }
@@ -438,7 +414,7 @@ void ObjectType::AddSignatureFromFunction(std::vector<Signature const *> &signat
         if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) && it->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
             continue;
         }
-        if (ReplaceArgumentInSignature(signatures, it, checker->Relation())) {
+        if (MergeOverriddenSignature(signatures, it, checker->Relation())) {
             continue;
         }
         signatures.emplace_back(it);
@@ -471,7 +447,7 @@ void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std:
     }
 
     if (overloadDeclaration->IsConstructorOverloadDeclaration()) {
-        AddSignatureFromConstructor(signatures, overloadVar);
+        AddSignatureFromConstructor(checker, signatures, overloadVar);
         return;
     }
 
@@ -495,7 +471,7 @@ void ObjectType::CollectSignaturesFromOverloadDeclaration(Checker *checker, std:
     }
 }
 
-void ObjectType::AddSignatureFromConstructor(std::vector<Signature const *> &signatures,
+void ObjectType::AddSignatureFromConstructor(Checker *checker, std::vector<Signature const *> &signatures,
                                              varbinder::LocalVariable *found) const
 {
     auto *overloadDeclaration = found->Declaration()->Node()->AsOverloadDeclaration();
@@ -505,9 +481,10 @@ void ObjectType::AddSignatureFromConstructor(std::vector<Signature const *> &sig
         // Constructor will lowering to multiple Constructor if have rest parameters or optional parameters.
         // Need to modify RestTupleConstructionPhase.
         std::vector<Signature const *> matches;
-        std::copy_if(
-            constructSignatures_.begin(), constructSignatures_.end(), std::back_inserter(matches),
-            [orderConstructorName](Signature const *sig) { return sig->Function()->Id()->Name() == orderConstructorName; });
+        std::copy_if(ConstructSignatures(checker).begin(), ConstructSignatures(checker).end(),
+                     std::back_inserter(matches), [orderConstructorName](Signature const *sig) {
+                         return sig->Function()->Id()->Name() == orderConstructorName;
+                     });
 
         if (!matches.empty()) {
             std::copy(matches.begin(), matches.end(), std::back_inserter(signatures));
@@ -559,14 +536,10 @@ varbinder::LocalVariable *ObjectType::CollectSignaturesForSyntheticType(Checker 
 
 void ObjectType::ForEachAllOwnProperties(Checker *checker, const PropertyTraverser &cb) const
 {
-    EnsurePropertiesInstantiated(checker);
     for (size_t i = 0; i < static_cast<size_t>(PropertyType::COUNT); ++i) {
-        if (properties_[i] != nullptr) {
-            PropertyMap &map = *properties_[i];
-            for (const auto &[_, prop] : map) {
-                (void)_;
-                cb(prop);
-            }
+        for (const auto &[name, property] : Properties(checker, static_cast<PropertyType>(i))) {
+            (void)name;
+            cb(property);
         }
     }
 }
@@ -685,7 +658,6 @@ std::vector<const varbinder::LocalVariable *> ObjectType::ForeignProperties(Chec
     std::unordered_set<util::StringView> ownInstanceProps;
     std::unordered_set<util::StringView> ownStaticProps;
 
-    EnsurePropertiesInstantiated(checker);
     ownInstanceProps.reserve(static_cast<size_t>(PropertyType::COUNT));
     ownStaticProps.reserve(static_cast<size_t>(PropertyType::COUNT));
 
@@ -720,7 +692,7 @@ bool ObjectType::IsBoxedPrimitive() const
     return this->IsUnboxableObject();
 }
 
-MethodType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) const
+Signature const *ObjectType::GetFunctionalInterfaceInvokeSignature(Checker *checker) const
 {
     ES2PANDA_ASSERT(HasObjectFlag(ObjectFlags::FUNCTIONAL));
 
@@ -743,7 +715,11 @@ MethodType *ObjectType::GetFunctionalInterfaceInvokeType(Checker *checker) const
                                PropertySearchFlags::SEARCH_INSTANCE_METHOD | PropertySearchFlags::SEARCH_IN_INTERFACES |
                                    PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
     ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsMethodType());
-    return invoke->TsType()->AsMethodType();
+    auto const &signatures = invoke->TsType()->AsMethodType()->CallSignatures();
+    // The selected builtin invoke operation has one declared shape. There is no
+    // overload selection here: each arity/rest form has its own operation name.
+    ES2PANDA_ASSERT(signatures.size() == 1U);
+    return signatures.front();
 }
 
 Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
@@ -797,52 +773,6 @@ Type *ObjectType::AsSuper(Checker *checker, varbinder::Variable *sourceVar)
     return nullptr;
 }
 
-Type *ObjectType::Instantiate([[maybe_unused]] ArenaAllocator *const allocator, TypeRelation *const relation,
-                              [[maybe_unused]] GlobalTypesHolder *const globalTypes)
-{
-    auto *const checker = relation->GetChecker();
-    EnsurePropertiesInstantiated(checker);
-    std::lock_guard guard {*checker->Mutex()};
-    auto *const copiedType = checker->CreateObjectType(declNode_, flags_);
-    ES2PANDA_ASSERT(relation != nullptr);
-
-    ES2PANDA_ASSERT(copiedType->internalName_ == internalName_);
-    ES2PANDA_ASSERT(copiedType->name_ == name_);
-    ES2PANDA_ASSERT(copiedType != nullptr);
-
-    copiedType->typeFlags_ = typeFlags_;
-    copiedType->RemoveObjectFlag(ObjectFlags::INCOMPLETE_INSTANTIATION | ObjectFlags::CHECKED_INVOKE_LEGITIMACY);
-
-    copiedType->SetVariable(variable_);
-    copiedType->SetSuperType(superType_);
-    copiedType->SetBaseType(this);
-    copiedType->SetEnclosingType(enclosingType_);
-
-    if (interfaces_ != nullptr && !interfaces_->empty()) {
-        for (auto *const it : *interfaces_) {
-            copiedType->AddInterface(it);
-        }
-    }
-
-    if (reExports_ != nullptr && !reExports_->empty()) {
-        for (auto *const it : *reExports_) {
-            copiedType->AddReExports(it);
-        }
-    }
-
-    if (reExportAlias_ != nullptr && !reExportAlias_->empty()) {
-        for (auto const &item : *reExportAlias_) {
-            copiedType->AddReExportAlias(item.first, item.second);
-        }
-    }
-
-    // Applying a utility view does not create fresh generic arguments or binders.
-    copiedType->typeArguments_ = typeArguments_;
-    copiedType->effectiveSubstitution_ = effectiveSubstitution_;
-
-    return copiedType;
-}
-
 ObjectType const *ObjectType::GetConstOriginalBaseType() const noexcept
 {
     if (auto *baseIter = GetBaseType(); baseIter != nullptr) {
@@ -886,22 +816,13 @@ static ArenaSubstitution *ComputeEffectiveSubstitution(TypeRelation *const relat
     return effectiveSubstitution;
 }
 
-void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectType *const copiedType,
-                                         std::vector<Type *> &&newTypeArgs)
+void ObjectType::InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,
+                                       std::vector<Type *> &&newTypeArgs)
 {
     ES2PANDA_ASSERT(copiedType != nullptr);
-    copiedType->typeFlags_ = typeFlags_;
-    copiedType->RemoveObjectFlag(ObjectFlags::INCOMPLETE_INSTANTIATION | ObjectFlags::CHECKED_INVOKE_LEGITIMACY);
     copiedType->SetVariable(variable_);
 
-    // Member substitution belongs to the declaration being instantiated. A utility
-    // type can retain its source type as a projection origin across declarations.
-    auto *memberBase = this;
-    while (memberBase->baseType_ != nullptr && memberBase->baseType_ != memberBase &&
-           memberBase->baseType_->declNode_ == declNode_) {
-        memberBase = memberBase->baseType_;
-    }
-    copiedType->SetBaseType(memberBase);
+    auto *memberBase = copiedType->GetBaseType();
 
     auto typeArgs = ArenaVector<Type *>(relation->GetChecker()->Allocator()->Adapter());
     for (auto *const type : newTypeArgs) {
@@ -912,52 +833,57 @@ void ObjectType::SetCopiedTypeProperties(TypeRelation *const relation, ObjectTyp
     copiedType->effectiveSubstitution_ = ComputeEffectiveSubstitution(relation, baseTypeParams, typeArgs);
 
     copiedType->SetTypeArguments(std::move(typeArgs));
-    ES2PANDA_ASSERT(relation);
-    ES2PANDA_ASSERT(relation != nullptr);
 }
 
-static std::string GetHashFromTArgs(std::vector<Type *> &targs, const bool isReadonly, const bool extensionFuncFlag)
+static std::string TypeArgumentKey(std::vector<Type *> const &arguments)
 {
-    std::stringstream ss;
-    if (extensionFuncFlag) {
-        ss << "@efn";
-    }
-    if (isReadonly) {
-        ss << "@rdo";
-    }
-    for (auto t : targs) {
-        ss << ":" << t;
-    }
-    return ss.str();
+    std::stringstream key;
+    for (auto *argument : arguments)
+        key << ':' << argument;
+    return key.str();
 }
 
-// #22951: remove isExtensionFunctionType flag
-ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *substitution, bool cache,
-                                   bool isExtensionFunctionType)
+ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     if (substitution == nullptr || substitution->empty()) {
         return this;
     }
 
+    if (projection_ != nullptr) {
+        auto *checker = relation->GetChecker();
+        auto *source = projection_->source->Substitute(relation, substitution);
+        if (source == projection_->source) {
+            return this;
+        }
+        Type *result = source;
+        if (projection_->removeNullish) {
+            result = checker->HandleRequiredType(result);
+        }
+        if (IsPartial()) {
+            result = checker->CreatePartialType(result);
+            if (projection_->removeNullish && !projection_->optional) {
+                result = checker->HandleRequiredType(result);
+            }
+        }
+        if (HasTypeFlag(TypeFlag::READONLY)) {
+            result = checker->GetReadonlyType(result);
+        }
+        return result->AsObjectType();
+    }
     auto *const base = GetOriginalBaseType();
 
     std::vector<Type *> newTypeArgs {};
     const bool anyChange = SubstituteTypeArgs(relation, newTypeArgs, substitution);
-    // Lambda types can capture type params in their bodies, normal classes cannot.
-    // NOTE: gogabr. determine precise conditions where we do not need to copy.
-    // Perhaps keep track of captured type parameters for each type.
-    if (!anyChange && !HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
+    if (!anyChange) {
         return this;
     }
 
     auto checker = relation->GetChecker();
 
-    auto const cacheSource = UNLIKELY(IsPartial()) ? this : GetOriginalBaseType();
-    auto hash = GetHashFromTArgs(newTypeArgs, HasTypeFlag(TypeFlag::READONLY), isExtensionFunctionType);
-    if (cache) {
-        if (auto *inst = checker->Types().FindObjectInstantiation(cacheSource, hash); inst != nullptr) {
-            return inst;
-        }
+    auto *cacheSource = base;
+    auto hash = TypeArgumentKey(newTypeArgs);
+    if (auto *instance = checker->Types().FindObjectInstantiation(cacheSource, hash); instance != nullptr) {
+        return instance;
     }
 
     if (!relation->GetChecker()->ExpansionContext()->CanExpand(base)) {
@@ -965,31 +891,24 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
     }
     TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
-    auto const copiedType = checker->CreateObjectType(declNode_, flags_);
-    SetCopiedTypeProperties(relation, copiedType, std::move(newTypeArgs));
-    if (isExtensionFunctionType) {
-        copiedType->AddObjectFlag(checker::ObjectFlags::EXTENSION_FUNCTION);
-    }
+    auto flags = static_cast<ObjectFlags>(flags_ & ~ObjectFlags::RESOLVED_HEADER);
+    auto const copiedType = checker->CreateObjectType(declNode_, flags, nullptr, false, base);
+    InitializeApplication(relation, copiedType, std::move(newTypeArgs));
 
-    if (cache) {
-        checker->Types().CacheObjectInstantiation(cacheSource, hash, copiedType);
-    }
+    checker->Types().CacheObjectInstantiation(cacheSource, hash, copiedType);
 
-    if (superType_ != nullptr) {
-        copiedType->SetSuperType(superType_->Substitute(relation, substitution)->AsObjectType());
+    auto *declaration = copiedType->GetBaseType();
+    if (declaration == this) {
+        ConstructObjectHeader(checker, declaration, copiedType, *substitution);
+    } else {
+        auto headerSubstitution = *substitution;
+        for (auto const &[parameter, argument] :
+             Checker::ArenaSubstitutionToSubstitution(copiedType->effectiveSubstitution_)) {
+            headerSubstitution.insert_or_assign(parameter, argument);
+        }
+        ConstructObjectHeader(checker, declaration, copiedType, headerSubstitution);
     }
-    EnsureInterfacesInitialized();
-    for (auto *itf : *interfaces_) {
-        auto *newItf = itf->Substitute(relation, substitution)->AsObjectType();
-        copiedType->AddInterface(newItf);
-    }
-
     return copiedType;
-}
-
-ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *substitution)
-{
-    return Substitute(relation, substitution, true);
 }
 
 ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<Type *> const &arguments)
@@ -1011,13 +930,14 @@ ObjectType *ObjectType::SubstituteArguments(TypeRelation *relation, ArenaVector<
     return Substitute(relation, &substitution);
 }
 
-void ObjectType::EnsurePropertiesInstantiated(Checker *checker) const
+ObjectType::PropertyMap const &ObjectType::Properties(Checker *checker, PropertyType kind) const
 {
-    if (propertiesInstantiated_) {
-        return;
-    }
-    ES2PANDA_ASSERT(checker != nullptr);
-    ResolveMembers(checker, this);
+    return ObjectMemberQuery(checker).Properties(this, kind);
+}
+
+ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *checker) const
+{
+    return ObjectMemberQuery(checker).Constructors(this);
 }
 
 std::uint32_t ObjectType::GetPrecedence(checker::Checker *checker, ObjectType const *type) noexcept
@@ -1096,16 +1016,16 @@ const ArenaVector<ObjectType *> &ObjectType::ReExports() const
 
 ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const
 {
-    if (HasObjectFlag(ObjectFlags::ENUM) || !HasTypeFlag(TypeFlag::GENERIC)) {
+    if (HasObjectFlag(ObjectFlags::ENUM) || declNode_ == nullptr) {
         return nullptr;
     }
 
     if (HasObjectFlag(ObjectFlags::CLASS)) {
-        ES2PANDA_ASSERT(declNode_->IsClassDefinition() && declNode_->AsClassDefinition()->TypeParams());
+        ES2PANDA_ASSERT(declNode_->IsClassDefinition());
         return declNode_->AsClassDefinition()->TypeParams();
     }
 
-    ES2PANDA_ASSERT(declNode_->IsTSInterfaceDeclaration() && declNode_->AsTSInterfaceDeclaration()->TypeParams());
+    ES2PANDA_ASSERT(declNode_->IsTSInterfaceDeclaration());
     return declNode_->AsTSInterfaceDeclaration()->TypeParams();
 }
 

@@ -55,14 +55,9 @@
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/expressions/superExpression.h"
-#include "ir/expressions/thisExpression.h"
 #include "ir/opaqueTypeNode.h"
-#include "ir/statement.h"
-#include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/statements/returnStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -71,6 +66,7 @@
 #include "ir/typeNode.h"
 #include <utility>
 #include "checker/checker.h"
+#include "checker/objectMembers.h"
 #include "checker/accessorResolution.h"
 
 #include "checker/types/globalTypesHolder.h"
@@ -162,26 +158,40 @@ varbinder::Variable *Checker::FindVariableInGlobal(const ir::Identifier *const i
 bool Checker::IsVariableStatic(const varbinder::Variable *var)
 {
     CHECK_NOT_NULL(var);
-    if (var->HasFlag(varbinder::VariableFlags::METHOD)) {
-        return var->TsType()->IsMethodType() &&
-               var->TsType()->AsMethodType()->CallSignatures()[0]->HasSignatureFlag(SignatureFlags::STATIC);
+    if (var->HasFlag(varbinder::VariableFlags::METHOD) && var->TsType() != nullptr) {
+        return var->TsType()->IsMethodType() && !var->TsType()->AsMethodType()->CallSignatures().empty() &&
+               std::all_of(var->TsType()->AsMethodType()->CallSignatures().begin(),
+                           var->TsType()->AsMethodType()->CallSignatures().end(),
+                           [](auto *signature) { return signature->HasSignatureFlag(SignatureFlags::STATIC); });
     }
     return var->HasFlag(varbinder::VariableFlags::STATIC);
 }
 
 bool Checker::IsVariableGetterSetter(const varbinder::Variable *var)
 {
-    return var != nullptr && var->TsType() != nullptr && var->TsType()->HasTypeFlag(TypeFlag::GETTER_SETTER);
+    return var != nullptr && var->TsType() != nullptr && var->TsType()->IsMethodType() &&
+           var->TsType()->AsMethodType()->IsAccessor();
 }
 
 bool Checker::IsVariableGetterSetterClassProperty(const varbinder::Variable *var)
 {
-    if (var == nullptr || var->Declaration() == nullptr) {
+    if (var == nullptr) {
         return false;
     }
-    auto *node = var->Declaration()->Node();
-    return node != nullptr && node->IsClassProperty() &&
-           (node->AsClassProperty()->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U;
+    auto isProperty = [](varbinder::Decl const *declaration) {
+        auto *node = declaration == nullptr ? nullptr : declaration->Node();
+        return node != nullptr && node->IsClassProperty() && node->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER);
+    };
+    if (var->Declaration() != nullptr) {
+        return isProperty(var->Declaration());
+    }
+    if (!IsVariableGetterSetter(var)) {
+        return false;
+    }
+    auto const &signatures = var->TsType()->AsMethodType()->CallSignatures();
+    return !signatures.empty() && std::all_of(signatures.begin(), signatures.end(), [&](auto *signature) {
+        return signature->OwnerVar() != nullptr && isProperty(signature->OwnerVar()->Declaration());
+    });
 }
 
 bool Checker::IsVariableOverloadDeclaration(const varbinder::Variable *var)
@@ -1639,7 +1649,9 @@ static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable
 
     SavedCheckerContext scc(checker, checker->Analyzer().State().Status(), classDef->TsType()->AsObjectType());
     auto funcType = checker::BuildMethodSignature(checker, method);
-    funcType->SetVariable(var);
+    if (!funcType->IsTypeError()) {
+        funcType->SetVariable(var);
+    }
     var->SetTsType(funcType);
     method->SetTsType(funcType);
 }
@@ -1667,7 +1679,7 @@ void Checker::BindingsModuleObjectAddProperty(checker::ObjectType *moduleObjType
             }
             auto propNames = FindPropNameForNamespaceImport(var->AsLocalVariable()->Name(), importPath);
             for (auto &propName : propNames) {
-                moduleObjType->AddProperty<TYPE>(var->AsLocalVariable(), propName);
+                ObjectMemberQuery(this).Insert(moduleObjType, TYPE, var->AsLocalVariable(), propName);
             }
         }
     }
@@ -1848,7 +1860,7 @@ static PropertySearchFlags BuildIteratorMethodSearchFlags(ObjectType *sourceType
 {
     auto searchFlags = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_IN_BASE |
                        PropertySearchFlags::SEARCH_IN_INTERFACES;
-    if (sourceType->HasTypeFlag(TypeFlag::GENERIC)) {
+    if (!sourceType->TypeArguments().empty()) {
         searchFlags |= PropertySearchFlags::SEARCH_ALL;
     }
     return searchFlags;
@@ -2214,7 +2226,7 @@ Type *Checker::HandleStringConcatenation(Type *leftType, Type *rightType)
 
     // Only genuine string literal types encode a value. A numeric or boolean
     // expression's type cannot prove its value, even if its operands are literals.
-    if (!leftType->IsConstantType() || !rightType->IsConstantType()) {
+    if (!leftType->IsStringLiteralType() || !rightType->IsStringLiteralType()) {
         return GlobalBuiltinStringType();
     }
     util::UString concatenated(leftType->AsStringType()->GetValue(), Allocator());
@@ -2452,25 +2464,6 @@ ir::BlockStatement *Checker::FindFinalizerOfTryStatement(ir::AstNode *startFrom,
     return nullptr;
 }
 
-ObjectType *Checker::GetRelevantArgumentedTypeFromChild(ObjectType *const child, ObjectType *const target)
-{
-    if (child->GetDeclNode() == target->GetDeclNode()) {
-        auto *relevantType = CreateObjectType(child->GetDeclNode(), child->GetObjectFlags());
-
-        ArenaVector<Type *> params = child->TypeArguments();
-        ES2PANDA_ASSERT(relevantType != nullptr);
-        relevantType->SetTypeArguments(std::move(params));
-        relevantType->SetEnclosingType(child->EnclosingType());
-        relevantType->SetSuperType(child->SuperType());
-
-        return relevantType;
-    }
-
-    ES2PANDA_ASSERT(child->SuperType() != nullptr);
-
-    return GetRelevantArgumentedTypeFromChild(child->SuperType(), target);
-}
-
 Substitution Checker::ArenaSubstitutionToSubstitution(const ArenaSubstitution *orig)
 {
     Substitution copied {};
@@ -2691,347 +2684,6 @@ ir::Expression *Checker::GenerateImplicitInstantiateArg(const std::string &class
     return argExpr;
 }
 
-static bool IsInterfaceObjectLiteralClass(const ir::ClassDefinition *classDef)
-{
-    if (classDef == nullptr || !classDef->HasAnnotations()) {
-        return false;
-    }
-
-    auto isInterfaceObjectLiteralAnno = [](ir::AnnotationUsage *annotation) -> bool {
-        if (annotation == nullptr || annotation->Expr() == nullptr) {
-            return false;
-        }
-        auto *expr = annotation->Expr();
-        if (expr->IsCallExpression()) {
-            expr = expr->AsCallExpression()->Callee();
-        }
-        return expr != nullptr && expr->IsIdentifier() &&
-               expr->AsIdentifier()->Name() == compiler::Signatures::INTERFACE_OBJ_LITERAL;
-    };
-    for (auto *annotation : classDef->Annotations()) {
-        if (isInterfaceObjectLiteralAnno(annotation)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void ReInitScopesForTypeAnnotation(Checker *checker, ir::TypeNode *typeAnno, varbinder::Scope *paramScope)
-{
-    if (typeAnno != nullptr) {
-        compiler::ClearTypesVariablesAndScopes(typeAnno);
-        auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), paramScope);
-        compiler::ScopesInitPhase::RunExternalNode(typeAnno, checker->Binder());
-    }
-}
-
-static void SetTypeAnnotationForSetterParam(Checker *checker, ir::Identifier *paramIdent, ir::ClassProperty *field,
-                                            varbinder::FunctionParamScope *paramScope)
-{
-    ir::TypeNode *typeAnnotation = nullptr;
-    if (field->TypeAnnotation() != nullptr) {
-        typeAnnotation = field->TypeAnnotation()->Clone(checker->Allocator(), paramIdent);
-    } else {
-        ES2PANDA_ASSERT(field->TsType() != nullptr);
-        typeAnnotation =
-
-            checker->Allocator()->New<ir::OpaqueTypeNode>(field->TsType(), checker->Allocator());
-    }
-    paramIdent->SetTypeAnnotation(typeAnnotation);
-    ReInitScopesForTypeAnnotation(checker, typeAnnotation, paramScope);
-}
-
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-void Checker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, ArenaVector<ir::Expression *> &params,
-                                       ir::ClassProperty *const field, varbinder::FunctionParamScope *paramScope,
-                                       bool isSetter)
-{
-    auto *classDef = field->Parent()->AsClassDefinition();
-
-    ir::Expression *baseExpression;
-    if ((field->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U) {
-        baseExpression = Allocator()->New<ir::SuperExpression>();
-    } else {
-        baseExpression = Allocator()->New<ir::ThisExpression>();
-    }
-    baseExpression->SetParent(classDef);
-    baseExpression->SetTsType(classDef->TsType());
-
-    auto *memberExpression =
-
-        ProgramAllocNode<ir::MemberExpression>(baseExpression,
-
-                                               field->Key()->AsIdentifier()->Clone(Allocator(), nullptr),
-                                               ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    memberExpression->SetTsType(field->TsType());
-    memberExpression->SetPropVar(field->Key()->Variable()->AsLocalVariable());
-    memberExpression->SetRange(classDef->Range());
-    if (memberExpression->ObjType() == nullptr && classDef->TsType() != nullptr) {
-        memberExpression->SetObjectType(classDef->TsType()->AsObjectType());
-    }
-
-    if (!isSetter) {
-        stmts.push_back(ProgramAllocNode<ir::ReturnStatement>(memberExpression));
-        return;
-    }
-
-    auto *paramIdent = field->Key()->AsIdentifier()->Clone(Allocator(), nullptr);
-
-    SetTypeAnnotationForSetterParam(this, paramIdent, field, paramScope);
-
-    auto *paramExpression = ProgramAllocNode<ir::ParameterExpression>(paramIdent, false, Allocator());
-    paramExpression->SetRange(paramIdent->Range());
-
-    auto [paramVar, node] = paramScope->AddParamDecl(Allocator(), Binder(), paramExpression);
-    if (node != nullptr) {
-        Binder()->ThrowRedeclaration(node->Start(), paramVar->Name(), paramVar->Declaration()->Type());
-    }
-
-    paramIdent->SetVariable(paramVar);
-    paramExpression->SetVariable(paramVar);
-    params.push_back(paramExpression);
-
-    auto ident = ProgramAllocNode<ir::Identifier>(paramExpression->Ident()->Name(), Allocator());
-    ident->SetVariable(paramExpression->Variable());
-    ident->SetTsTypeAnnotation(nullptr);
-    auto *assignmentExpression =
-
-        ProgramAllocNode<ir::AssignmentExpression>(memberExpression, ident, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-    ident->SetParent(assignmentExpression);
-    assignmentExpression->SetTsType(paramVar->TsType());
-
-    assignmentExpression->SetRange({field->Start(), field->End()});
-
-    stmts.push_back(ProgramAllocNode<ir::ExpressionStatement>(assignmentExpression));
-
-    stmts.push_back(Allocator()->New<ir::ReturnStatement>(nullptr));
-}
-
-static ir::BlockStatement *GenGetterSetterBodyHelper(Checker *checker, ArenaVector<ir::Statement *> &stmts,
-                                                     ir::ClassProperty *const property,
-                                                     varbinder::FunctionScope *functionScope)
-{
-    if (property->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        return nullptr;
-    }
-    auto *body = checker->ProgramAllocNode<ir::BlockStatement>(checker->Allocator(), std::move(stmts));
-    ES2PANDA_ASSERT(body != nullptr);
-    body->SetScope(functionScope);
-    return body;
-}
-
-// Need to avoid codecheck
-static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::ModifierFlags> GenGetterSetterScriptFunc(
-    ir::ClassProperty *const property, ir::ClassProperty *const field, varbinder::ClassScope *classScope, bool isSetter,
-    Checker *checker)
-{
-    auto *paramScope = checker->Allocator()->New<varbinder::FunctionParamScope>(checker->Allocator(), classScope);
-    auto *functionScope = checker->Allocator()->New<varbinder::FunctionScope>(checker->Allocator(), paramScope);
-
-    functionScope->BindParamScope(paramScope);
-    paramScope->BindFunctionScope(functionScope);
-    auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->Binder(), classScope);
-
-    ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
-    ArenaVector<ir::Statement *> stmts(checker->Allocator()->Adapter());
-
-    checker->GenerateGetterSetterBody(stmts, params, field, paramScope, isSetter);
-
-    auto funcFlags = isSetter ? ir::ScriptFunctionFlags::SETTER
-                              : ir::ScriptFunctionFlags::GETTER | ir::ScriptFunctionFlags::HAS_RETURN;
-    auto *returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
-                              ? nullptr
-
-                              : field->TypeAnnotation()->Clone(checker->Allocator(), nullptr);
-    ReInitScopesForTypeAnnotation(checker, returnTypeAnn, paramScope);
-
-    ir::ModifierFlags modifierFlag =
-        (ir::ModifierFlags::PUBLIC |
-         static_cast<ir::ModifierFlags>(property->Modifiers() & ir::ModifierFlags::DECLARE) |
-         (isSetter ? ir::ModifierFlags::SETTER : ir::ModifierFlags::GETTER));
-
-    auto *func = checker->ProgramAllocNode<ir::ScriptFunction>(
-        checker->Allocator(),
-
-        ir::ScriptFunction::ScriptFunctionData {GenGetterSetterBodyHelper(checker, stmts, property, functionScope),
-                                                ir::FunctionSignature(nullptr, std::move(params), returnTypeAnn),
-                                                funcFlags, modifierFlag});
-    paramScope->BindNode(func);
-    func->SetOriginalNode(field);
-    return {func, functionScope, modifierFlag};
-}
-
-ir::MethodDefinition *Checker::GenerateDefaultGetterSetter(ir::ClassProperty *const property,
-                                                           ir::ClassProperty *const field,
-                                                           varbinder::ClassScope *classScope, bool isSetter,
-                                                           Checker *checker)
-{
-    auto [func, functionScope, modifierFlag] =
-
-        GenGetterSetterScriptFunc(property, field, classScope, isSetter, checker);
-    func->SetRange(field->Range());
-    func->SetScope(functionScope);
-
-    auto *methodIdent = property->Key()->AsIdentifier()->Clone(checker->Allocator(), nullptr);
-
-    auto *funcExpr = checker->ProgramAllocNode<ir::FunctionExpression>(func);
-    CHECK_NOT_NULL(funcExpr);
-    funcExpr->SetRange(func->Range());
-    func->AddFlag(ir::ScriptFunctionFlags::METHOD);
-
-    auto *method = checker->ProgramAllocNode<ir::MethodDefinition>(
-        isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET, methodIdent, funcExpr, modifierFlag,
-        checker->Allocator(), false);
-    auto *decl = checker->Allocator()->New<varbinder::FunctionDecl>(checker->Allocator(),
-                                                                    property->Key()->AsIdentifier()->Name(), method);
-    auto *var = checker->Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
-    CHECK_NOT_NULL(var);
-    var->AddFlag(varbinder::VariableFlags::METHOD);
-
-    methodIdent->SetVariable(var);
-
-    auto *methodId = method->Id();
-    CHECK_NOT_NULL(methodId);
-    methodId->SetMutator();
-    method->SetRange(field->Range());
-    auto *methodFunc = method->Function();
-    CHECK_NOT_NULL(methodFunc);
-
-    methodFunc->SetIdent(methodId->Clone(checker->Allocator(), nullptr));
-    methodFunc->AddModifiers(method->Modifiers());
-    method->SetVariable(var);
-    method->SetParent(field->Parent());
-
-    functionScope->BindNode(func);
-
-    checker->Binder()->ResolveMethodDefinition(method);
-    method->Function()->ClearFlag(ir::ScriptFunctionFlags::EXTERNAL);
-
-    functionScope->BindName(classScope->Node()->AsClassDefinition()->InternalName());
-    checker->Analyzer().CheckNode(method);
-
-    return method;
-}
-
-static ir::ClassProperty *GetSuperClassProp(checker::Checker *checker, ir::ClassProperty *interfaceProp,
-                                            ObjectType *classType)
-{
-    auto *const classProp =
-        classType
-            ->GetProperty(checker, interfaceProp->Key()->AsIdentifier()->Name(),
-                          PropertySearchFlags::SEARCH_INSTANCE_FIELD | PropertySearchFlags::SEARCH_IN_BASE)
-            ->Declaration()
-            ->Node()
-            ->AsClassProperty();
-    classProp->AddModifiers(ir::ModifierFlags::SUPER_OWNER);
-    return classProp;
-}
-
-void Checker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ObjectType *classType,
-                                     ir::MethodDefinition *getter, ir::MethodDefinition *setter, const bool inExternal)
-{
-    auto getProgram = [](ir::AstNode *node) { return node->Range().start.Program(); };
-
-    auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
-    for (auto &method : {getter, setter}) {
-        if (method == nullptr) {
-            continue;
-        }
-
-        const auto mflag = method == getter ? ir::ModifierFlags::GETTER : ir::ModifierFlags::SETTER;
-        const auto tflag = method == getter ? TypeFlag::GETTER : TypeFlag::SETTER;
-
-        method->TsType()->AddTypeFlag(tflag);
-        method->Variable()->SetTsType(method->TsType());
-        auto *func = method->Function();
-        ES2PANDA_ASSERT(func != nullptr);
-        if (((originalProp->Modifiers() & mflag) != 0U)) {
-            func->AddModifiers(ir::ModifierFlags::OVERRIDE);
-        }
-
-        if (inExternal && !getProgram(originalProp)->IsBuiltSimultaneously()) {
-            func->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
-        }
-
-        if (originalProp->HasAnyModifier(ir::ModifierFlags::DECLARE)) {  // NOTE(vpukhov): #28197 DECLARE flag should not be read from the method
-            method->AddModifiers(ir::ModifierFlags::DECLARE);
-            func->AddModifiers(ir::ModifierFlags::DECLARE);
-        }
-        this->CheckOverride(func->Signature());
-        method->SetParent(classDef);
-        classType->AddProperty<checker::PropertyType::INSTANCE_METHOD>(method->Variable()->AsLocalVariable());
-    }
-}
-
-void Checker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ObjectType *classType)
-{
-    auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
-
-    originalProp->ClearModifiers(ir::ModifierFlags::OVERRIDE);
-    auto isSuperClassProp = (originalProp->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U;
-
-    auto *const classProp = isSuperClassProp ? GetSuperClassProp(this, originalProp, classType) : originalProp;
-    if (!isSuperClassProp) {
-        classType->AddProperty<PropertyType::INSTANCE_FIELD>(classProp->Key()->Variable()->AsLocalVariable());
-    }
-    if (IsInterfaceObjectLiteralClass(classDef)) {
-        return;
-    }
-
-    auto *interfaceProp = originalProp->Clone(Allocator(), originalProp->Parent());
-    interfaceProp->SetRange(originalProp->Range());
-    interfaceProp->ClearModifiers(ir::ModifierFlags::GETTER_SETTER);
-
-    auto *const scope = Scope()->AsClassScope();
-
-    auto classCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(Binder(), scope);
-    ReInitScopesForTypeAnnotation(this, interfaceProp->TypeAnnotation(), scope);
-
-    ir::MethodDefinition *getter = GenerateDefaultGetterSetter(interfaceProp, classProp, scope, false, this);
-    getter->SetOriginalNode(classProp);
-    classDef->EmplaceBody(getter);
-
-    const auto &name = getter->Key()->AsIdentifier()->Name();
-
-    ir::MethodDefinition *setter =
-
-        GenerateDefaultGetterSetter(interfaceProp, classProp, Scope()->AsClassScope(), true, this);
-    setter->SetOriginalNode(classProp);
-
-    if (classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-        setter->ClearModifiers(ir::ModifierFlags::PUBLIC | ir::ModifierFlags::PROTECTED);
-        setter->AddModifiers(ir::ModifierFlags::PRIVATE);
-    }
-
-    auto *const methodScope = scope->InstanceMethodScope();
-    auto *const decl = Allocator()->New<varbinder::FunctionDecl>(Allocator(), name, getter);
-
-    auto *var = methodScope->AddDecl(Allocator(), decl);
-    if (var == nullptr) {
-        auto *const prevDecl = methodScope->FindDecl(name);
-        for (const auto &method : {getter, setter}) {
-            if (method != nullptr) {
-                prevDecl->Node()->AsMethodDefinition()->AddOverload(method);
-            }
-        }
-        var = methodScope->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
-        var->AddFlag(varbinder::VariableFlags::METHOD);
-    }
-
-    getter->Function()->Id()->SetVariable(var);
-
-    SetupGetterSetterFlags(originalProp, classType, getter, setter, Analyzer().HasStatus(CheckerStatus::IN_EXTERNAL));
-
-    if (setter != nullptr && !setter->TsType()->IsTypeError()) {
-        auto *combined = getter->Variable()->TsType()->AsMethodType()->WithAddedSignature(
-            setter->TsType()->AsMethodType()->CallSignatures()[0]);
-        getter->Variable()->SetTsType(combined);
-        getter->SetTsType(combined);
-        getter->AddOverload(setter);
-        setter->SetParent(getter);
-    }
-}
-
 void Checker::CreateTransformedCallee(ir::Identifier *ident, ir::Identifier *classId, ir::Identifier *methodId,
                                       ir::CallExpression *callExpr)
 {
@@ -3118,7 +2770,7 @@ bool Checker::TryTransformingToStaticInvoke(ir::Identifier *const ident, const T
     return true;
 }
 
-static void AddImportNamespacePropertyToObjectType(ir::ReExportDeclaration *reExportDecl,
+static void AddImportNamespacePropertyToObjectType(Checker *checker, ir::ReExportDeclaration *reExportDecl,
                                                    checker::ObjectType *lastObjectType)
 {
     for (auto &import : reExportDecl->GetResolvedImportDeclarations()->Specifiers()) {
@@ -3126,7 +2778,8 @@ static void AddImportNamespacePropertyToObjectType(ir::ReExportDeclaration *reEx
             auto *local = import->AsImportNamespaceSpecifier()->Local();
             if (local != nullptr && local->Variable() != nullptr) {
                 auto *var = local->Variable()->AsLocalVariable();
-                lastObjectType->AddProperty<checker::PropertyType::STATIC_FIELD>(var, local->Name());
+                ObjectMemberQuery(checker).Insert(lastObjectType, checker::PropertyType::STATIC_FIELD, var,
+                                                  local->Name());
                 var->SetTsType(lastObjectType);
             }
         }
@@ -3147,7 +2800,7 @@ void Checker::ImportNamespaceObjectTypeAddReExportType(ir::ResolvedImportDeclara
         }
         ES2PANDA_ASSERT(lastObjectType != nullptr);
         lastObjectType->AddReExports(reExportType->AsObjectType());
-        AddImportNamespacePropertyToObjectType(item, lastObjectType);
+        AddImportNamespacePropertyToObjectType(this, item, lastObjectType);
         for (auto node : importDecl->Specifiers()) {
             if (node->IsImportSpecifier()) {
                 auto specifier = node->AsImportSpecifier();
@@ -3229,8 +2882,8 @@ static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypePara
                                    const ir::Expression *source)
 {
     auto *declaration = parameter->GetDeclNode();
-    if (!declaration->HasAnyModifier(ir::ModifierFlags::IN | ir::ModifierFlags::OUT) ||
-        parameter->DoAllowUnsafeVariance()) {
+    auto declaredVariance = parameter->GetVariance();
+    if (declaredVariance == TypeParameter::Variance::INVARIANT || parameter->AllowsUnsafeVariance()) {
         return true;
     }
     const auto &parameters = owner->TypeArguments();
@@ -3243,15 +2896,15 @@ static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypePara
     if (variance == Variance::INVARIANT) {
         checker->LogError(
             diagnostic::VARIANT_PARAM_INVARIAN_USE,
-            {declaration->Name()->Name(), declaration->HasAnyModifier(ir::ModifierFlags::OUT) ? " 'out'" : " 'in'"},
+            {declaration->Name()->Name(), declaredVariance == TypeParameter::Variance::OUT ? " 'out'" : " 'in'"},
             source->Start());
         return false;
     }
-    if (variance == Variance::COVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::OUT)) {
+    if (variance == Variance::COVARIANT && declaredVariance != TypeParameter::Variance::OUT) {
         checker->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declaration->Name()->Name()}, source->Start());
         return false;
     }
-    if (variance == Variance::CONTRAVARIANT && !declaration->HasAnyModifier(ir::ModifierFlags::IN)) {
+    if (variance == Variance::CONTRAVARIANT && declaredVariance != TypeParameter::Variance::IN) {
         checker->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declaration->Name()->Name()}, source->Start());
         return false;
     }
@@ -3324,7 +2977,8 @@ static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Varia
     if (type->IsObjectType()) {
         auto *object = type->AsObjectType();
         if (object->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
-            return CheckVariance(checker, owner, object->GetFunctionalInterfaceInvokeType(checker), variance, source);
+            return CheckSignatureVariance(checker, owner, object->GetFunctionalInterfaceInvokeSignature(checker),
+                                          variance, source);
         }
         auto *declaration = object->GetDeclNode();
         auto *parameters = declaration != nullptr && declaration->IsClassDefinition()

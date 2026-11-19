@@ -28,18 +28,14 @@ public:
                      ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER)
     {
         SetSuperType(super);
-        if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
-            AddTypeFlag(TypeFlag::READONLY);
-        }
     }
 
     explicit ResizableArrayType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                                ir::AstNode *declNode, ObjectFlags flags)
-        : ObjectType(types, allocator, name, compiler::Signatures::BUILTIN_ARRAY, declNode, flags)
+                                ir::AstNode *declNode, ObjectFlags flags, UtilityProjection const *projection = nullptr,
+                                bool readonly = false, ObjectType *base = nullptr)
+        : ObjectType(types, allocator, name, compiler::Signatures::BUILTIN_ARRAY, declNode, flags, projection, readonly,
+                     TypeFlag::NONE, base)
     {
-        if (HasObjectFlag(ObjectFlags::BUILTIN_READONLY_ARRAY)) {
-            AddTypeFlag(TypeFlag::READONLY);
-        }
     }
 
     NO_COPY_SEMANTIC(ResizableArrayType);

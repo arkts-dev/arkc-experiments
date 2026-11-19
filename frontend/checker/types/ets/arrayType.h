@@ -21,8 +21,10 @@
 namespace ark::es2panda::checker {
 class ArrayType final : public Type {
 public:
-    explicit ArrayType(const GlobalTypeContext &types, Type *elementType, bool isValueArray)
-        : Type(types, TypeFlag::ARRAY), element_(elementType), isValueArray_(isValueArray)
+    explicit ArrayType(const GlobalTypeContext &types, Type *elementType, bool isValueArray, bool readonly = false)
+        : Type(types, static_cast<TypeFlag>(TypeFlag::ARRAY | (readonly ? TypeFlag::READONLY : TypeFlag::NONE))),
+          element_(elementType),
+          isValueArray_(isValueArray)
     {
         CheckDomain(elementType);
     }
@@ -44,18 +46,16 @@ public:
 
     void Iterate(const TypeTraverser &func) const override;
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
 private:
     friend class Checker;
     friend class RuntimeTypeQuery;
 
-    ArrayType *RebindElement(Type *element, TypeRelation *relation);
 
     Type *const element_;
     // NOTE(vpukhov): temporary state to distinguish broken FixedArrays and normal ValueArrays
-    bool isValueArray_;
+    bool const isValueArray_;
 };
 }  // namespace ark::es2panda::checker
 

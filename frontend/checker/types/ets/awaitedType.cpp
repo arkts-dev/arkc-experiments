@@ -19,14 +19,6 @@
 
 namespace ark::es2panda::checker {
 
-AwaitedType *AwaitedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator,
-                                      [[maybe_unused]] TypeRelation *relation,
-                                      [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return allocator->New<AwaitedType>(
-        Domain(), GetUnderlying()->Instantiate(allocator, relation, globalTypes)->AsTypeParameter());
-}
-
 Type *AwaitedType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
     auto *substituted = GetUnderlying()->Substitute(relation, substitution);

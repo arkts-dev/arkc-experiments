@@ -25,7 +25,6 @@ public:
 
     CharType(const GlobalTypeContext &types) : Type(types, TypeFlag::CHAR) {}
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 }  // namespace ark::es2panda::checker
 

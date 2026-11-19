@@ -123,12 +123,6 @@ private:
 
     void TransformOptionalFieldTypeAnnotation(ir::ClassProperty *const field, bool isInterface = false);
 
-    ir::FunctionSignature GenerateGetterOrSetterSignature(ir::ClassProperty *const field, bool isSetter,
-                                                          varbinder::FunctionParamScope *paramScope);
-
-    ir::MethodDefinition *GetMethodDefinition(bool isSetter, ir::ModifierFlags flags, ir::Identifier *methodIdent,
-                                              ir::FunctionExpression *funcExpr, ir::ClassProperty *const field);
-
     ir::MethodDefinition *GenerateGetterOrSetter(ir::ClassProperty *const field, bool isSetter, bool isOptional,
                                                  bool isDeclare);
 

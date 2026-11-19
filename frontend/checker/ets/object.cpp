@@ -39,6 +39,8 @@
 #include <iterator>
 #include <string_view>
 #include "checker/checker.h"
+#include "checker/objectMembers.h"
+#include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "checker/accessorResolution.h"
 #include "checker/checkerContext.h"
 #include "checker/ets/typeRelationContext.h"
@@ -48,7 +50,6 @@
 #include "checker/types/ets/nonNullishType.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/signature.h"
-#include "compiler/lowering/phase.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
 #include "ir/base/classProperty.h"
@@ -504,7 +505,7 @@ static bool CheckObjectTypeAndSuperType(Checker *checker, ObjectType *type)
     }
 
     if (classDef->Super() == nullptr || !classDef->Super()->IsTypeNode()) {
-        type->AddObjectFlag(ObjectFlags::RESOLVED_SUPER);
+        type->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
         if (type != checker->GlobalObjectType() && !type->IsNotBaseObject()) {
             type->SetSuperType(checker->GlobalObjectType());
         }
@@ -544,7 +545,7 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
 
     TypeStackElement tse(checker, type, {{diagnostic::CYCLIC_INHERITANCE, {type->Name()}}}, classDef->Ident()->Start());
     if (tse.HasTypeError()) {
-        type->AddObjectFlag(ObjectFlags::RESOLVED_SUPER);
+        type->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
         return false;
     }
 
@@ -578,7 +579,7 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
         superObj = checker->GlobalObjectType();
     }
     type->SetSuperType(superObj);
-    type->AddObjectFlag(ObjectFlags::RESOLVED_SUPER);
+    type->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
     return true;
 }
 
@@ -683,7 +684,7 @@ void Checker::GetInterfacesOfClass(ObjectType *type)
         ValidateImplementedInterface(type, checker::TypeResolver(this).Resolve(it->Expr()->AsTypeNode()), &extendsSet,
                                      it->Start(), true);
     }
-    type->AddObjectFlag(ObjectFlags::RESOLVED_INTERFACES);
+    type->MarkHeaderResolved(ObjectFlags::RESOLVED_INTERFACES);
 }
 
 void Checker::GetInterfacesOfInterface(ObjectType *type)
@@ -693,10 +694,12 @@ void Checker::GetInterfacesOfInterface(ObjectType *type)
     }
 
     auto *declNode = type->GetDeclNode()->AsTSInterfaceDeclaration();
+    if (declNode->TsType() != nullptr && declNode->TsType()->IsTypeError()) {
+        return;
+    }
 
     TypeStackElement tse(this, type, {{diagnostic::CYCLIC_INHERITANCE, {type->Name()}}}, declNode->Id()->Start());
     if (tse.HasTypeError()) {
-        type->AddObjectFlag(ObjectFlags::RESOLVED_INTERFACES);
         declNode->SetTsType(GlobalTypeError());
         return;
     }
@@ -706,7 +709,9 @@ void Checker::GetInterfacesOfInterface(ObjectType *type)
         ValidateImplementedInterface(type, checker::TypeResolver(this).Resolve(it->Expr()->AsTypeNode()), &extendsSet,
                                      it->Start(), false);
     }
-    type->AddObjectFlag(ObjectFlags::RESOLVED_INTERFACES);
+    if (declNode->TsType() == nullptr || !declNode->TsType()->IsTypeError()) {
+        type->MarkHeaderResolved(ObjectFlags::RESOLVED_INTERFACES);
+    }
 }
 
 ArenaVector<ObjectType *> const &Checker::GetInterfaces(ObjectType *type)
@@ -891,6 +896,9 @@ void Checker::SetUpDefaultTypeDependenciesIfNeeded(ir::TSTypeParameter *const pa
 void Checker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
 {
     TypeParameter *const paramType = param->Name()->Variable()->TsType()->AsTypeParameter();
+    if (paramType->GetConstraintType() != nullptr) {
+        return;
+    }
     auto *const typeParamDecl = param->Parent()->AsTSTypeParameterDeclaration();
     auto *const paramScope = typeParamDecl->Scope();
     auto const localTypeParams = CollectLocalTypeParameters(typeParamDecl);
@@ -928,26 +936,33 @@ TypeParameter *Checker::SetUpParameterType(ir::TSTypeParameter *const param)
         return var->TsType()->AsTypeParameter();
     }
 
-    auto *const paramType = CreateTypeParameter();
+    auto variance = param->HasAnyModifier(ir::ModifierFlags::OUT)  ? TypeParameter::Variance::OUT
+                    : param->HasAnyModifier(ir::ModifierFlags::IN) ? TypeParameter::Variance::IN
+                                                                   : TypeParameter::Variance::INVARIANT;
+    auto *const paramType = Allocator()->New<TypeParameter>(Types(), false, variance);
     ES2PANDA_ASSERT(paramType != nullptr);
-    paramType->AddTypeFlag(TypeFlag::GENERIC);
     paramType->SetDeclNode(param);
     paramType->SetVariable(param->Variable());
-    // NOTE: #15026 recursive type parameter workaround
-    paramType->SetConstraintType(GlobalAnyType());
+    // Publish the binder identity before resolving recursive bounds. Missing
+    // bounds remain a construction dependency; never store a provisional Any
+    // that can escape into a completed relation or runtime projection cache.
     var->SetTsType(paramType);
     return paramType;
 }
 
 void Checker::CreateTypeForClassOrInterfaceTypeParameters(ObjectType *type)
 {
-    if (type->HasObjectFlag(ObjectFlags::RESOLVED_TYPE_PARAMS)) {
+    if (type->HasObjectFlag(ObjectFlags::RESOLVED_TYPE_PARAMS) || !type->TypeArguments().empty()) {
         return;
     }
 
     ir::TSTypeParameterDeclaration *typeParams = type->GetDeclNode()->IsClassDefinition()
                                                      ? type->GetDeclNode()->AsClassDefinition()->TypeParams()
                                                      : type->GetDeclNode()->AsTSInterfaceDeclaration()->TypeParams();
+    if (typeParams == nullptr) {
+        type->MarkHeaderResolved(ObjectFlags::RESOLVED_TYPE_PARAMS);
+        return;
+    }
     auto [typeParamTypes, ok] = CreateUnconstrainedTypeParameters(typeParams);
     type->SetTypeArguments(std::move(typeParamTypes));
     if (ok) {
@@ -956,8 +971,7 @@ void Checker::CreateTypeForClassOrInterfaceTypeParameters(ObjectType *type)
     if (ok) {
         AssignTypeParameterConstraints(typeParams);
     }
-    type->AddObjectFlag(ObjectFlags::RESOLVED_TYPE_PARAMS);
-    type->AddObjectFlag(ObjectFlags::INCOMPLETE_INSTANTIATION);
+    type->MarkHeaderResolved(ObjectFlags::RESOLVED_TYPE_PARAMS);
 }
 
 Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl)
@@ -968,14 +982,8 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
         return GlobalTypeError();
     }
 
-    checker::ObjectType *interfaceType {};
-    if (var->TsType() == nullptr) {
-        interfaceType = CreateObjectTypeOrBuiltin(interfaceDecl, checker::ObjectFlags::INTERFACE);
-        interfaceType->SetVariable(var);
-        var->SetTsType(interfaceType);
-    } else if (var->TsType()->IsObjectType()) {
-        interfaceType = var->TsType()->AsObjectType();
-    } else {
+    auto *interfaceType = ReserveObjectDeclaration(this, interfaceDecl);
+    if (interfaceType == nullptr) {
         ES2PANDA_ASSERT(IsAnyError());
         return GlobalTypeError();
     }
@@ -984,18 +992,15 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     // Save before we mess with savedContext.
     bool builtinsInitialized = Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED);
 
-    auto *enclosingClass = Analyzer().State().ContainingClass();
-    interfaceType->SetEnclosingType(enclosingClass);
     CheckerStatus newStatus = CheckerStatus::IN_INTERFACE;
     auto savedContext = checker::SavedCheckerContext(this, newStatus, interfaceType);
     ConstraintCheckScope ctScope(this);
-    if (interfaceDecl->TypeParams() != nullptr) {
-        interfaceType->AddTypeFlag(TypeFlag::GENERIC);
-        CreateTypeForClassOrInterfaceTypeParameters(interfaceType);
-    }
+    CreateTypeForClassOrInterfaceTypeParameters(interfaceType);
 
     GetInterfaces(interfaceType);
     interfaceType->SetSuperType(GlobalObjectType());
+    interfaceType->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
+    CompleteObjectHeaderApplications(this, interfaceType);
 
     ctScope.TryCheckConstraints();
 
@@ -1023,17 +1028,8 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
         return GlobalTypeError();
     }
 
-    checker::ObjectType *classType {};
-    if (var->TsType() == nullptr) {
-        classType = CreateObjectTypeOrBuiltin(classDef, checker::ObjectFlags::CLASS);
-        classType->SetVariable(var);
-        var->SetTsType(classType);
-        if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-            classType->AddObjectFlag(checker::ObjectFlags::ABSTRACT);
-        }
-    } else if (var->TsType()->IsObjectType()) {
-        classType = var->TsType()->AsObjectType();
-    } else {
+    auto *classType = ReserveObjectDeclaration(this, classDef);
+    if (classType == nullptr) {
         ES2PANDA_ASSERT(IsAnyError());
         return GlobalTypeError();
     }
@@ -1041,26 +1037,19 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     classDef->SetTsType(classType);  // NOTE(vpukhov): #31391 type is set
 
     ConstraintCheckScope ctScope(this);
-    if (classDef->TypeParams() != nullptr) {
-        classType->AddTypeFlag(TypeFlag::GENERIC);
-        CreateTypeForClassOrInterfaceTypeParameters(classType);
-    }
+    CreateTypeForClassOrInterfaceTypeParameters(classType);
 
-    auto *enclosingClass = Analyzer().State().ContainingClass();
-    classType->SetEnclosingType(enclosingClass);
     CheckerStatus newStatus = CheckerStatus::IN_CLASS;
 
     if (classDef->IsInner()) {
         newStatus |= CheckerStatus::INNER_CLASS;
-        classType->AddObjectFlag(checker::ObjectFlags::INNER);
     }
 
     auto savedContext = checker::SavedCheckerContext(this, newStatus, classType);
 
-    if (!classType->HasObjectFlag(ObjectFlags::RESOLVED_SUPER)) {
-        GetSuperType(classType);
-        GetInterfaces(classType);
-    }
+    GetSuperType(classType);
+    GetInterfaces(classType);
+    CompleteObjectHeaderApplications(this, classType);
     ctScope.TryCheckConstraints();
     CheckClassAnnotations(classDef);
     return classType;
@@ -1107,7 +1096,7 @@ void Checker::CreateFunctionTypesFromAbstracts(const std::vector<Signature const
 
 void Checker::ComputeAbstractsFromInterface(ObjectType *interfaceType)
 {
-    auto &cachedComputedAbstracts = GetCachedComputedAbstracts();
+    auto &cachedComputedAbstracts = Queries().cachedComputedAbstracts_;
     auto cached = cachedComputedAbstracts.find(interfaceType);
     if (cached != cachedComputedAbstracts.end()) {
         return;
@@ -1139,15 +1128,15 @@ void Checker::ComputeAbstractsFromInterface(ObjectType *interfaceType)
     cachedComputedAbstracts.insert({interfaceType, {merged, abstractInheritanceTarget}});
 }
 
-std::vector<MethodType *> &Checker::GetAbstractsForClass(ObjectType *classType)
+ComputedAbstracts::mapped_type Checker::ComputeAbstractsForClass(ObjectType *classType)
 {
     std::vector<MethodType *> merged;
     CreateFunctionTypesFromAbstracts(CollectAbstractSignaturesFromObject(classType), &merged);
 
     std::unordered_set<ObjectType *> abstractInheritanceTarget;
     if (classType->SuperType() != nullptr) {
-        auto base = GetCachedComputedAbstracts().find(classType->SuperType());
-        ES2PANDA_ASSERT(base != GetCachedComputedAbstracts().end());
+        auto base = Queries().cachedComputedAbstracts_.find(classType->SuperType());
+        ES2PANDA_ASSERT(base != Queries().cachedComputedAbstracts_.end());
         MergeComputedAbstracts(merged, base->second.first);
 
         abstractInheritanceTarget.insert(base->first);
@@ -1158,8 +1147,8 @@ std::vector<MethodType *> &Checker::GetAbstractsForClass(ObjectType *classType)
 
     for (auto *it : classType->Interfaces()) {
         ComputeAbstractsFromInterface(it);
-        auto found = GetCachedComputedAbstracts().find(it);
-        ES2PANDA_ASSERT(found != GetCachedComputedAbstracts().end());
+        auto found = Queries().cachedComputedAbstracts_.find(it);
+        ES2PANDA_ASSERT(found != Queries().cachedComputedAbstracts_.end());
 
         if (!abstractInheritanceTarget.insert(found->first).second) {
             continue;
@@ -1172,7 +1161,7 @@ std::vector<MethodType *> &Checker::GetAbstractsForClass(ObjectType *classType)
         }
     }
 
-    return GetCachedComputedAbstracts().insert({classType, {merged, abstractInheritanceTarget}}).first->second.first;
+    return {std::move(merged), std::move(abstractInheritanceTarget)};
 }
 
 static bool DoObjectImplementInterface(const ObjectType *interfaceType, const ObjectType *target,
@@ -1431,24 +1420,8 @@ void Checker::ValidateNonOverriddenFunction(ObjectType *classType, std::vector<M
                 break;
             }
 
-            auto *newProp =
-                field->Declaration()->Node()->Clone(Allocator(), classType->GetDeclNode())->AsClassProperty();
-            newProp->AddModifiers(ir::ModifierFlags::SUPER_OWNER);
-            newProp->AddModifiers(isGetSet.isGetter && isGetSet.isSetter ? ir::ModifierFlags::GETTER_SETTER
-                                 : isGetSet.isGetter                    ? ir::ModifierFlags::GETTER
-                                                                        : ir::ModifierFlags::SETTER);
-            auto *newFieldDecl = Allocator()->New<varbinder::LetDecl>(newProp->Key()->AsIdentifier()->Name());
-            newFieldDecl->BindNode(newProp);
-
-            auto newFieldVar = classType->GetDeclNode()
-                                   ->Scope()
-                                   ->AsClassScope()
-                                   ->InstanceFieldScope()
-                                   ->AddDecl(Allocator(), newFieldDecl)
-                                   ->AsLocalVariable();
-            newFieldVar->AddFlag(varbinder::VariableFlags::PROPERTY);
-            newFieldVar->AddFlag(varbinder::VariableFlags::PUBLIC);
-            classType->AddProperty<PropertyType::INSTANCE_FIELD>(newFieldVar);
+            compiler::MaterializeInheritedFieldAccessors(this, classType, superClassType, field, isGetSet.isGetter,
+                                                         isGetSet.isSetter);
             it = abstractsToBeImplemented.erase(it);
             functionOverridden = true;
             break;
@@ -1488,63 +1461,6 @@ void Checker::ApplyModifiersAndRemoveImplementedAbstracts(std::vector<MethodType
     }
 }
 
-// After Recheck/Rebind, OriginalNode() may not match field->Declaration()->Node() for the same logical property.
-// Match by accessor name + ClassProperty in OriginalNode (pointer or same name with GETTER_SETTER); scan overloads.
-static bool IsSyntheticAccessorForProperty(ir::MethodDefinition *method, util::StringView propName,
-                                           ir::ClassProperty *prop)
-{
-    auto *func = method->Function();
-    if (func == nullptr || (!func->IsGetter() && !func->IsSetter())) {
-        return false;
-    }
-    if (!method->Key()->IsIdentifier() || method->Key()->AsIdentifier()->Name() != propName) {
-        return false;
-    }
-    auto *on = method->OriginalNode();
-    if (on == nullptr || !on->IsClassProperty()) {
-        return false;
-    }
-    auto *onProp = on->AsClassProperty();
-    if (onProp == prop) {
-        return true;
-    }
-    if (!onProp->Key()->IsIdentifier() || onProp->Key()->AsIdentifier()->Name() != propName) {
-        return false;
-    }
-    return (onProp->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U;
-}
-
-static bool MethodTreeHasGeneratedAccessor(ir::MethodDefinition *root, util::StringView propName,
-                                           ir::ClassProperty *prop)
-{
-    if (root == nullptr) {
-        return false;
-    }
-    if (IsSyntheticAccessorForProperty(root, propName, prop)) {
-        return true;
-    }
-    for (auto *o : root->Overloads()) {
-        if (MethodTreeHasGeneratedAccessor(o, propName, prop)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool HasGeneratedInterfaceFieldAccessors(ir::ClassDefinition *classDef, ir::ClassProperty *prop)
-{
-    if (classDef == nullptr || prop == nullptr || !prop->Key()->IsIdentifier()) {
-        return false;
-    }
-    const util::StringView propName = prop->Key()->AsIdentifier()->Name();
-    for (auto *node : classDef->Body()) {
-        if (node->IsMethodDefinition() && MethodTreeHasGeneratedAccessor(node->AsMethodDefinition(), propName, prop)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static bool IsPropertyOptional(ir::ClassProperty *prop)
 {
     if (prop->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
@@ -1580,7 +1496,7 @@ void Checker::ValidateOptionalPropOverriding(const std::vector<MethodType *> &op
             }
             // Accessor-backed storage is validated through its method declarations.
             if (field->Name() == prop->Name() && !IsPropertyOptional(classProp) &&
-                !HasGeneratedInterfaceFieldAccessors(classType->GetDeclNode()->AsClassDefinition(), classProp)) {
+                !compiler::HasInterfaceFieldAccessors(classType->GetDeclNode()->AsClassDefinition(), classProp)) {
                 LogError(diagnostic::IFACE_INVALID_OVERRIDE,
                          {field->Name(), classType->Name(),
                           util::Helpers::GetContainingObjectName(prop->Variable()->Declaration()->Node())},
@@ -1675,10 +1591,11 @@ void Checker::AddAccessorFlagsForOptionalPropInterface(ObjectType *classType, Ob
     }
 }
 
-void Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos)
+std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos)
 {
-    if (GetCachedComputedAbstracts().find(classType) != GetCachedComputedAbstracts().end()) {
-        return;
+    if (auto found = Queries().cachedComputedAbstracts_.find(classType);
+        found != Queries().cachedComputedAbstracts_.end()) {
+        return found->second.first;
     }
 
     bool throwError = true;
@@ -1690,7 +1607,10 @@ void Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosit
         ValidateOverriding(classType->SuperType(), classType->SuperType()->GetDeclNode()->Start());
     }
 
-    auto &abstractsToBeImplemented = GetAbstractsForClass(classType);
+    // Publish only the completed result; a worklist under validation is not a
+    // cached answer for another query or a lowering after recheck.
+    auto computed = ComputeAbstractsForClass(classType);
+    auto &abstractsToBeImplemented = computed.first;
     std::vector<Signature const *> implementedSignatures;
     // Collect optional properties in interface to ensure correct overriding.
     std::vector<MethodType *> optionalProps;
@@ -1712,6 +1632,7 @@ void Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosit
     ValidateAbstractMethodsToBeImplemented(abstractsToBeImplemented, classType, implementedSignatures);
     ValidateOptionalPropOverriding(optionalProps, classType);
     MaybeReportErrorsForOverridingValidation(abstractsToBeImplemented, classType, pos, throwError);
+    return Queries().cachedComputedAbstracts_.emplace(classType, std::move(computed)).first->second.first;
 }
 
 void Checker::AddOptionalProps(std::vector<MethodType *> *optionalProps, varbinder::LocalVariable *function)
@@ -1801,26 +1722,21 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     }
 
     auto newStatus = checker::CheckerStatus::IN_CLASS;
-    if (Analyzer().State().ContainingClass() != classType) {
-        classType->SetEnclosingType(Analyzer().State().ContainingClass());
-    }
-
     if (classDef->IsInner()) {
         newStatus |= CheckerStatus::INNER_CLASS;
-        classType->AddObjectFlag(checker::ObjectFlags::INNER);
     }
 
-    classDef->IsModule() ? classType->AddObjectFlag(checker::ObjectFlags::GLOBAL)
-                         : CheckLocalClass(classDef, newStatus);
+    if (!classDef->IsModule()) {
+        CheckLocalClass(classDef, newStatus);
+    }
 
     checker::ScopeContext scopeCtx(this, classDef->Scope());
     auto savedContext = SavedCheckerContext(this, newStatus, classType);
 
-    checker::ResolveDeclaredMembers(this, classType);
+    checker::ResolveMembers(this, classType);
 
     if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
         Analyzer().AddStatus(checker::CheckerStatus::IN_ABSTRACT);
-        classType->AddObjectFlag(checker::ObjectFlags::ABSTRACT);
     }
 
     if (classDef->HasAnyModifier(ir::ModifierFlags::STATIC) && !Analyzer().State().ContainingClass()->HasObjectFlag(ObjectFlags::GLOBAL)) {
@@ -1833,7 +1749,7 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
         ValidateOverriding(classType, classDef->Start());
     }
 
-    TransformProperties(classType);
+    compiler::MaterializeInterfaceFieldAccessors(this, classType);
     CheckClassElement(classDef);
 
     if (classType->SuperType() == nullptr) {
@@ -2538,6 +2454,10 @@ ObjectType *Checker::CheckExceptionOrErrorType(checker::Type *type, const lexer:
 varbinder::LocalVariable *Checker::ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
                                                             PropertySearchFlags searchFlags)
 {
+    // An explicit overload list names declarations, not a synthetic collection
+    // of same-named signatures. Keep the actual binding for provenance and
+    // accessibility; no first signature can stand in for its declaration.
+    searchFlags |= PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
     auto *var = objType->GetProperty(this, ident->Name(), searchFlags);
     if (var == nullptr) {
         return nullptr;
@@ -2618,7 +2538,7 @@ void Checker::WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const
 static std::unordered_set<util::StringView> CollectInstancePropsTransitive(checker::Checker *checker, ObjectType *classType)
 {
     std::unordered_set<util::StringView> transitivePropNames;
-    for (auto const t : classType->TransitiveSupertypes()) {
+    for (auto const t : CollectSupertypes(classType)) {
         for (auto const p : t->InstanceMethods(checker)) {
             transitivePropNames.insert(p.first);
         }
@@ -2771,35 +2691,6 @@ void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *class
     }
 }
 
-void Checker::TransformProperties(ObjectType *classType)
-{
-    auto propertyList = classType->Fields(this);
-    auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
-
-    for (auto *const field : propertyList) {
-        ES2PANDA_ASSERT(field->Declaration()->Node()->IsClassProperty());
-        auto *const originalProp = field->Declaration()->Node()->AsClassProperty();
-
-        if ((originalProp->Modifiers() & ir::ModifierFlags::GETTER_SETTER) == 0U) {
-            continue;
-        }
-
-        // Recheck may run checker again for the same class. If accessors for this property were already generated,
-        // skip transforming it again to keep class body/method scope stable.
-        if (HasGeneratedInterfaceFieldAccessors(classDef, originalProp)) {
-            continue;
-        }
-
-        if (!field->HasFlag(varbinder::VariableFlags::PUBLIC)) {
-            LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Declaration()->Node()->Start());
-        }
-        CheckReadonlyClassPropertyInImplementedInterface(classType, field);
-        classType->RemoveProperty<checker::PropertyType::INSTANCE_FIELD>(field);
-
-        GenerateGetterSetterPropertyAndMethod(originalProp, classType);
-    }
-}
-
 void Checker::CheckGetterSetterProperties(ObjectType *classType)
 {
     auto const checkGetterSetter = [this](varbinder::LocalVariable *var, util::StringView name) {
@@ -2840,10 +2731,10 @@ void Checker::CheckGetterSetterProperties(ObjectType *classType)
 static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
 {
     if (type->IsReadonlyType()) {
-        return checker->GetApparentType(type->AsReadonlyType()->GetUnderlying()->GetConstraintType());
+        return checker->GetApparentType(type->AsReadonlyType()->GetUnderlying());
     }
     if (type->IsAwaitedType()) {
-        return checker->GetApparentType(type->AsAwaitedType()->GetUnderlying()->GetConstraintType());
+        return checker->GetApparentType(type->AsAwaitedType()->GetUnderlying());
     }
     if (type->IsReturnTypeUtilityType()) {
         // When a ReturnType<T> was created for a type parameter, we don't know the return type of it when emitting the
@@ -2851,7 +2742,7 @@ static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
         return checker->GlobalAnyType();
     }
     if (type->IsNonNullishType()) {
-        auto *underlying = type->AsNonNullishType()->GetConstraintOrUnderlying();
+        auto *underlying = type->AsNonNullishType()->GetUnderlying();
 
         return checker->GetApparentType(underlying);
     }
@@ -2860,7 +2751,7 @@ static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
 
 static Type *ResolveApparentNonNullishForCache(Checker *checker, NonNullishType *nonNullishType)
 {
-    auto *underlying = nonNullishType->GetConstraintOrUnderlying();
+    auto *underlying = nonNullishType->GetUnderlying();
 
     return checker->GetNonNullishType(checker->GetApparentType(underlying));
 }
@@ -2881,7 +2772,43 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
     return un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un;
 }
 
-// This function computes effective runtime view of type
+// An apparent query can be requested while a recursive bound/alias is still
+// being constructed. Its temporary result is usable only within that operation:
+// propagate the actual missing dependency through callers, never memoize it as
+// a completed fact about the parameter or an enclosing union/utility view.
+class ApparentTypeQueryScope final {
+public:
+    explicit ApparentTypeQueryScope(bool *&active) : active_(active), previous_(active)
+    {
+        active_ = &incomplete_;
+    }
+    ~ApparentTypeQueryScope()
+    {
+        ES2PANDA_ASSERT(active_ == &incomplete_);
+        active_ = previous_;
+        if (previous_ != nullptr) {
+            *previous_ = *previous_ || incomplete_;
+        }
+    }
+    NO_COPY_SEMANTIC(ApparentTypeQueryScope);
+    NO_MOVE_SEMANTIC(ApparentTypeQueryScope);
+    void MarkIncomplete() noexcept
+    {
+        incomplete_ = true;
+    }
+
+    bool IsIncomplete() const noexcept
+    {
+        return incomplete_;
+    }
+
+private:
+    bool *&active_;
+    bool *const previous_;
+    bool incomplete_ {false};
+};
+
+// Compute the apparent semantic view; runtime descriptors use RuntimeTypeQuery.
 Type *Checker::GetApparentType(Type *type)
 {
     Types().CheckType(type);
@@ -2891,7 +2818,11 @@ Type *Checker::GetApparentType(Type *type)
         return it->second;
     }
 
-    auto cached = [&apparentTypes, type](Type *res) {
+    ApparentTypeQueryScope query(root_.apparentTypeIncomplete_);
+    auto cached = [&apparentTypes, type, &query](Type *res) {
+        if (query.IsIncomplete()) {
+            return res;
+        }
         if (type != res) {
             apparentTypes.insert({type, res});
         }
@@ -2900,19 +2831,24 @@ Type *Checker::GetApparentType(Type *type)
 
     ES2PANDA_ASSERT(type != nullptr);
     if (type->IsTypeParameter()) {
-        return cached(GetApparentType(type->AsTypeParameter()->GetConstraintType()));
+        auto *constraint = type->AsTypeParameter()->GetConstraintType();
+        if (constraint == nullptr) {
+            query.MarkIncomplete();
+            return GlobalAnyType();
+        }
+        return cached(GetApparentType(constraint));
     }
 
     if (type->IsWildcardType()) {
-        return cached(GetApparentType(type->AsWildcardType()->GetUnderlying()->GetConstraintType()));
+        return cached(GetApparentType(type->AsWildcardType()->GetUnderlying()));
     }
 
     if (type->IsTypeAliasType()) {
-        //  For the recursive type aliases its target type is not ready at the moment of union type creation
-        //  (and assemblyLUB type constructing).
+        // A recursive target may still be under construction.
         if (auto *targetType = type->AsTypeAliasType()->GetTargetType(); targetType != nullptr) {
             return cached(GetApparentType(targetType));
         }
+        query.MarkIncomplete();
         return type;
     }
     if (type->IsNonNullishType()) {
@@ -2923,8 +2859,9 @@ Type *Checker::GetApparentType(Type *type)
         return cached(type);
     }
 
-    if (type->IsStringType()) {
-        return GlobalBuiltinStringType();
+    if (type->IsStringLiteralType()) {
+        auto *base = GlobalBuiltinStringType();
+        return cached(type->HasTypeFlag(TypeFlag::READONLY) ? GetReadonlyType(base) : base);
     }
     if (type->IsUnionType()) {
         return cached(ResolveApparentUnionForCache(this, type->AsUnionType()));
@@ -2945,17 +2882,12 @@ void Checker::ComputeApparentType(Type *type)
 
 void Checker::CheckInvokeMethodsLegitimacy(ObjectType *const classType)
 {
-    if (classType->HasObjectFlag(ObjectFlags::CHECKED_INVOKE_LEGITIMACY)) {
-        return;
-    }
-
     auto searchFlag = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
                       PropertySearchFlags::SEARCH_STATIC_METHOD |
                       PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
 
     auto *const invokeMethod = classType->GetProperty(this, compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
     if (invokeMethod == nullptr) {
-        classType->AddObjectFlag(ObjectFlags::CHECKED_INVOKE_LEGITIMACY);
         return;
     }
 
@@ -2966,7 +2898,6 @@ void Checker::CheckInvokeMethodsLegitimacy(ObjectType *const classType)
                   classType->Name()},
                  classType->GetDeclNode()->Start());
     }
-    classType->AddObjectFlag(ObjectFlags::CHECKED_INVOKE_LEGITIMACY);
 }
 
 }  // namespace ark::es2panda::checker

@@ -21,12 +21,25 @@
 #include "util/eheap.h"
 #include "checker/querySystem.h"
 
+namespace ark::es2panda::ir {
+class AstNode;
+}
+namespace ark::es2panda::checker {
+class Type;
+class ObjectType;
+class Checker;
+}  // namespace ark::es2panda::checker
+namespace ark::es2panda::compiler {
+checker::Type *BuildPartialTypeDeclaration(checker::Checker *, checker::ObjectType *, ir::AstNode *);
+}
+
 namespace ark::es2panda::checker {
 class Type;
 class ArrayType;
 class ObjectType;
 class GlobalTypesHolder;
 class RuntimeTypeStorage;
+class ObjectMemberStorage;
 
 // Compilation-owned semantic storage, shared by checking and lowering.
 // Rechecking resets execution and invalidates semantic caches without replacing storage.
@@ -51,7 +64,7 @@ public:
     void CheckType(const Type *type) const;
 
     // Structural construction only; representation is a runtime query.
-    std::pair<ArrayType *, bool> InternArray(Type *element, bool isValueArray);
+    std::pair<ArrayType *, bool> InternArray(Type *element, bool isValueArray, bool readonly = false);
     void ClearArrayInterning();
 
     ObjectType *FindObjectInstantiation(ObjectType *source, const std::string &key) const;
@@ -60,13 +73,20 @@ public:
 private:
     friend class Checker;
     friend class RuntimeTypeQuery;
+    friend class ObjectMemberQuery;
+    friend Type *compiler::BuildPartialTypeDeclaration(Checker *, ObjectType *, ir::AstNode *);
     friend class RuntimeTypeStorage;
     class TypeInterners;
     ArenaAllocator *const allocator_;
     GlobalTypesHolder *globalTypes_;
     std::unique_ptr<TypeInterners> interners_;
     QuerySystem queries_;
+    // Generated declarations survive precisely when their source declarations
+    // survive recheck. Their construction lifetime differs from memoized type
+    // applications, which recheck discards even for unchanged dependencies.
+    std::unordered_map<ObjectType *, ObjectType *> partialDeclarations_;
     std::unique_ptr<RuntimeTypeStorage> runtimeTypes_;
+    std::unique_ptr<ObjectMemberStorage> objectMembers_;
 };
 }  // namespace ark::es2panda::checker
 

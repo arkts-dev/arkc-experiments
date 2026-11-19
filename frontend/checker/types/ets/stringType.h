@@ -22,17 +22,16 @@ namespace ark::es2panda::checker {
 class StringType final : public ObjectType {
 public:
     explicit StringType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super,
-                        util::StringView value)
+                        util::StringView value, bool readonly = false)
         : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
-                     ObjectFlags::CLASS | ObjectFlags::STRING | ObjectFlags::RESOLVED_SUPER),
+                     ObjectFlags::CLASS | ObjectFlags::STRING, nullptr, readonly, TypeFlag::STRING_LITERAL),
           value_(value)
     {
         SetSuperType(super);
-        AddTypeFlag(TypeFlag::CONSTANT);
+        MarkHeaderResolved(ObjectFlags::RESOLVED_HEADER);
         variable_ = super->Variable();
     }
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     util::StringView GetValue() const
     {

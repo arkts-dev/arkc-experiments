@@ -78,17 +78,6 @@ Type *Type::AsSuper([[maybe_unused]] Checker *checker, [[maybe_unused]] varbinde
     return nullptr;
 }
 
-Type *Type::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[maybe_unused]] TypeRelation *relation,
-                        [[maybe_unused]] GlobalTypesHolder *globalTypes)
-{
-    return nullptr;
-}
-
-Type *Type::Clone(Checker *const checker)
-{
-    return Instantiate(checker->Allocator(), checker->Relation(), checker->GetGlobalTypesHolder());
-}
-
 Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] const Substitution *substitution)
 {
     return this;

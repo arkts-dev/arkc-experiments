@@ -1,5 +1,6 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeErasure.h"
+#include "checker/objectMembers.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,9 +19,8 @@
 #include "ir/ets/module.h"
 #include "varbinder/variable.h"
 #include "checker.h"
-
-#include "public/public.h"
-#include "checker/types/globalTypesHolder.h"
+#include "varbinder/binder.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::checker {
 Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine)
@@ -176,35 +176,6 @@ bool InferMatchContext::IsErrorInRange(const util::DiagnosticBase &errorLog) con
 
     return ctxStart <= errorIndex && errorIndex <= ctxEnd;
 }
-SignatureCollectContext::SignatureCollectContext(Checker *checker, varbinder::LocalVariable *overloadDeclaration,
-                                                 bool isCreateSyntheticVar)
-    : checker_(checker), isCreateSyntheticVar_(isCreateSyntheticVar)
-{
-    preOverloadDeclaration_ = checker_->Analyzer().State().ContainingOverloadDeclaration() != nullptr
-                                  ? checker_->Analyzer().State().ContainingOverloadDeclaration()->AsLocalVariable()
-                                  : nullptr;
-    checker_->Analyzer().State().SetContainingOverloadDeclaration(overloadDeclaration);
-}
-
-varbinder::LocalVariable *SignatureCollectContext::CreateSyntheticVar(ArenaAllocator *const allocator)
-{
-    varbinder::VariableFlags variableFlags =
-        IsOverloadDeclarationCall() ? varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD |
-                                          varbinder::VariableFlags::OVERLOAD
-                                    : varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD;
-    varbinder::LocalVariable *syntheticVar = allocator->New<varbinder::LocalVariable>(variableFlags);
-    return syntheticVar;
-}
-
-SignatureCollectContext::~SignatureCollectContext()
-{
-    if (isCreateSyntheticVar_ && syntheticVar_ != nullptr) {
-        syntheticVar_->Reset(checker_->Analyzer().State().ContainingOverloadDeclaration()->Declaration(),
-                             syntheticVar_->Flags());
-        checker_->Analyzer().State().SetContainingOverloadDeclaration(preOverloadDeclaration_);
-    }
-}
-
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
@@ -214,10 +185,19 @@ void Checker::ResetForRecheck()
     root_.ResetExecution(this);
     types_.ClearArrayInterning();
     RuntimeTypeQuery(types_).Invalidate();
+    ObjectMemberQuery(this).Invalidate();
     stringLiteralTypes_.clear();
     // Backend registrations still describe unchanged lowered declarations.
     // Semantic answers are recomputed against the edited bindings.
     Queries().objectInstantiationMap_.clear();
+    for (auto it = types_.partialDeclarations_.begin(); it != types_.partialDeclarations_.end();) {
+        auto *program = it->first->GetDeclNode()->Program();
+        if (program != nullptr && program->IsProgramModified() && !program->IsASTLowered()) {
+            it = types_.partialDeclarations_.erase(it);
+        } else {
+            ++it;
+        }
+    }
     Queries().tupleInstantiationCacheMap_.clear();
     Queries().unionInstantiationCacheMap_.clear();
     Queries().arrowToFuncInterfaces_.clear();

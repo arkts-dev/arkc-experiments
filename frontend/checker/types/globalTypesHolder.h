@@ -20,8 +20,7 @@
 
 namespace ark::es2panda::checker {
 enum class GlobalTypeId : std::size_t {
-    // IDs 0 through 22 are retired.
-    BYTE = 23,
+    BYTE,
     SHORT,
     INT,
     LONG,
@@ -29,15 +28,13 @@ enum class GlobalTypeId : std::size_t {
     DOUBLE,
     CHAR,
     BOOLEAN,
-    STRING,
     VOID,
     OBJECT_BUILTIN,
     NULL_TYPE,
     UNDEFINED,
     UNION_UNDEFINED_NULL,
     ANY,
-    // ID 38 is retired.
-    NEVER = 39,
+    NEVER,
     UNION_UNDEFINED_NULL_OBJECT,
     BOOLEAN_BUILTIN,
     BYTE_BUILTIN,
@@ -91,7 +88,6 @@ enum class GlobalTypeId : std::size_t {
     FLOAT_BOX_BUILTIN,
     DOUBLE_BOX_BUILTIN,
     BIG_INT_BUILTIN,
-    BIG_INT,
     ARRAY,
     READONLY_ARRAY,
 
@@ -209,7 +205,6 @@ public:
     Type *GlobalDoubleType();
     Type *GlobalCharType();
     Type *GlobalBooleanType();
-    Type *GlobalStringLiteralType();
     Type *GlobalVoidType();
     Type *GlobalObjectType();
     Type *GlobalNullType();
@@ -242,7 +237,6 @@ public:
     [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept;
     Type *GlobalStringBuiltinType();
     Type *GlobalBigIntBuiltinType();
-    Type *GlobalBigIntLiteralType();
     Type *GlobalStringBuilderBuiltinType();
     Type *GlobalTypeBuiltinType();
     Type *GlobalTypesBuiltinType();

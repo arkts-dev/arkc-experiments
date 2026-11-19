@@ -22,9 +22,7 @@ class AnyType final : public Type {
 public:
     AnyType(const GlobalTypeContext &types) : Type(types, TypeFlag::ANY) {}
 
-    TypeFacts GetTypeFacts() const override;
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 };
 }  // namespace ark::es2panda::checker
 

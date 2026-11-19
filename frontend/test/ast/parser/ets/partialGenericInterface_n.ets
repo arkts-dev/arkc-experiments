@@ -35,5 +35,5 @@ function foa(b: Partial<B<gamma>>): void {
 	/* @@ label */foo(/* @@ label1 */b, b);
 }
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(Partial<B>, Partial<B>) */
-/* @@@ label1 Error Semantic error ESE0046: Type 'Partial<B>' is not compatible with type 'Partial<inter>' at index 1 */
+/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(Partial<B<gamma>>, Partial<B<gamma>>) */
+/* @@@ label1 Error Semantic error ESE0046: Type 'Partial<B<gamma>>' is not compatible with type 'Partial<inter<alpha>>' at index 1 */

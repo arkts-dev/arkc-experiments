@@ -107,8 +107,18 @@ Offset<Vector<Offset<Metadata::TypeParamDecl>>> MetadataSerializationPhase::Buil
 Offset<Metadata::TypeParamDecl> MetadataSerializationPhase::BuildTypeParamDecl(FlatBufferBuilder &builder,
                                                                                const Type *typeParam)
 {
-    return Metadata::CreateTypeParamDecl(builder,
-                                         builder.CreateSharedString(checker::TypePrinter::ToString(typeParam)));
+    auto const *parameter = typeParam->AsTypeParameter();
+    auto variance = parameter->GetVariance() == checker::TypeParameter::Variance::OUT ? Metadata::TypeParamVariance_OUT
+                    : parameter->GetVariance() == checker::TypeParameter::Variance::IN
+                        ? Metadata::TypeParamVariance_IN
+                        : Metadata::TypeParamVariance_INV;
+    auto optionalType = [&](Type const *value) {
+        return value == nullptr ? std::make_pair(Metadata::Type_NONE, Offset<> {}) : BuildType(builder, value);
+    };
+    auto [constraintKind, constraint] = optionalType(parameter->GetConstraintType());
+    auto [defaultKind, defaultType] = optionalType(parameter->GetDefaultType());
+    return Metadata::CreateTypeParamDecl(builder, builder.CreateSharedString(std::string(parameter->Name())), variance,
+                                         constraintKind, constraint, defaultKind, defaultType);
 }
 
 Offset<Metadata::ClassDecl> MetadataSerializationPhase::BuildClassDecl(FlatBufferBuilder &builder,
@@ -117,7 +127,12 @@ Offset<Metadata::ClassDecl> MetadataSerializationPhase::BuildClassDecl(FlatBuffe
     const auto className = builder.CreateSharedString(astDecl->Ident()->ToString());
     const auto methods = BuildClassMethods(builder, astDecl);
     const auto fields = BuildClassProperties(builder, astDecl);
-    return Metadata::CreateClassDecl(builder, className, methods, fields);
+    auto const *type = astDecl->TsType()->AsObjectType();
+    auto parameters = BuildTypeParams(builder, type->TypeArguments());
+    auto [baseKind, base] = astDecl->Super() == nullptr || type->SuperType() == nullptr
+                                ? std::make_pair(Metadata::Type_NONE, Offset<> {})
+                                : BuildType(builder, type->SuperType());
+    return Metadata::CreateClassDecl(builder, className, methods, fields, 0, parameters, baseKind, base);
 }
 
 Offset<Metadata::AnnotationDecl> MetadataSerializationPhase::BuildAnnotationDecl(
@@ -194,10 +209,38 @@ Offset<> MetadataSerializationPhase::BuildUnionType(FlatBufferBuilder &builder, 
 
 Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type)
 {
-    // Non-class type references are not supported yet
-    ES2PANDA_ASSERT(type->GetDeclNode()->IsClassDefinition());
-    const auto declNode = type->GetDeclNode()->AsClassDefinition();
-    return Metadata::CreateTypeRef(builder, builder.CreateSharedString(std::string(declNode->InternalName()))).Union();
+    auto *projection = type->GetUtilityProjection();
+    auto *origin = projection == nullptr ? type : projection->source;
+    auto *declaration = origin->GetDeclNode();
+    if (origin->IsPartial())
+        declaration = origin->PartialSourceDeclaration();
+    // Non-class type references remain outside this metadata format's supported
+    // declaration surface. Utilities are encoded as operations on a source
+    // declaration, never by interpreting the generated carrier's name.
+    ES2PANDA_ASSERT(declaration->IsClassDefinition());
+    std::vector<int8_t> utilities;
+    bool partial = type->IsPartial();
+    bool required = projection != nullptr && projection->removeNullish;
+    bool optional = projection == nullptr ? partial : projection->optional;
+    if (required && (!partial || optional))
+        utilities.push_back(Metadata::UtilityKind_Required);
+    if (partial)
+        utilities.push_back(Metadata::UtilityKind_Partial);
+    if (required && partial && !optional)
+        utilities.push_back(Metadata::UtilityKind_Required);
+    if (type->HasTypeFlag(checker::TypeFlag::READONLY))
+        utilities.push_back(Metadata::UtilityKind_Readonly);
+    std::vector<uint8_t> argumentKinds;
+    std::vector<Offset<>> arguments;
+    for (auto *argument : origin->TypeArguments()) {
+        auto [kind, value] = BuildType(builder, argument);
+        argumentKinds.push_back(kind);
+        arguments.push_back(value);
+    }
+    return Metadata::CreateTypeRef(
+               builder, builder.CreateSharedString(std::string(declaration->AsClassDefinition()->InternalName())),
+               builder.CreateVector(argumentKinds), builder.CreateVector(arguments), builder.CreateVector(utilities))
+        .Union();
 }
 
 Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &builder,
@@ -284,6 +327,12 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
                                                   std::vector<Offset<Metadata::AnnotationDecl>> &annotations,
                                                   std::vector<Offset<Metadata::EnumDecl>> &enums)
 {
+    // Utility references retain their source and operation order. The consumer
+    // constructs the ordinary checked carrier from that source declaration;
+    // serializing its generated AST again would create a second declaration.
+    if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->PartialSource() != nullptr) {
+        return;
+    }
     if (stmt.IsClassDeclaration() && stmt.AsClassDeclaration()->Definition()->IsGlobal()) {
         classes.emplace_back(BuildClassDecl(builder, stmt.AsClassDeclaration()->Definition()));
         return;

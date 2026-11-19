@@ -150,8 +150,12 @@ table BuiltinType {
     type_args:[Type];
 }
 
+enum UtilityKind : byte { Partial, Required, Readonly }
+
 table TypeRef {
     fqname:string (required);
+    arguments:[Type];
+    utilities:[UtilityKind];
 }
 
 table FunctionTypeParam {

@@ -26,7 +26,7 @@ public:
     using InstantiationMap = ArenaUnorderedMap<util::StringView, TypeAliasType *>;
 
     explicit TypeAliasType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
-                           const ir::AstNode *declNode, bool isRecursive = false);
+                           const ir::AstNode *declNode, bool isRecursive = false, TypeAliasType *base = nullptr);
 
     util::StringView TypeName()
     {
@@ -45,32 +45,35 @@ public:
 
     const Type *GetTargetType() const
     {
-        ES2PANDA_ASSERT(targetType_ != nullptr);
         return targetType_;
     }
 
     void SetTargetType(Type *targetType)
     {
+        ES2PANDA_ASSERT(targetType_ == nullptr && targetType != nullptr);
         CheckDomain(targetType);
         targetType_ = targetType;
     }
 
-    void SetRecursive(bool value = true)
+    void MarkRecursive()
     {
-        isRecursive_ = value;
+        if (base_ != nullptr) {
+            base_->MarkRecursive();
+        } else {
+            isRecursive_ = true;
+        }
     }
 
     bool IsRecursive() const
     {
-        return isRecursive_;
+        return base_ == nullptr ? isRecursive_ : base_->IsRecursive();
     }
 
     bool IsUnresolvedRecursive() const
     {
-        return isRecursive_ && targetType_ == nullptr;
+        return IsRecursive() && targetType_ == nullptr;
     }
 
-    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
@@ -82,6 +85,7 @@ private:
     friend class RuntimeTypeQuery;
     friend class TypeRelation;
     friend void CompleteAliasTargets(Checker *checker, TypeAliasType *alias);
+    friend void CompleteAliasTarget(Checker *checker, TypeAliasType *instance);
 
     TypeAliasType *GetBaseType()
     {
@@ -93,10 +97,10 @@ private:
     bool SubstituteTypeArgs(TypeRelation *const relation, std::vector<Type *> &newTypeArgs,
                             const Substitution *const substitution);
 
-    util::StringView name_;
-    const ir::AstNode *declNode_;
+    util::StringView const name_;
+    const ir::AstNode *const declNode_;
     bool isRecursive_;
-    TypeAliasType *base_ = nullptr;
+    TypeAliasType *const base_;
     Type *targetType_ = nullptr;
     InstantiationMap instantiationMap_;
     ArenaVector<Type *> typeArguments_;

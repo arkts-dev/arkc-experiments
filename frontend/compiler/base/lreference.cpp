@@ -22,7 +22,6 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variableFlags.h"
 #include "compiler/core/codeGen.h"
-#include "checker/types/ets/tupleType.h"
 #include "ir/base/spreadElement.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classDefinition.h"
@@ -228,7 +227,7 @@ void LReference::SetValue() const
     if (Kind() != ReferenceKind::MEMBER) {
         auto ident = Node()->AsIdentifier();
         // Top-level accessor
-        if (ident->Variable()->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+        if (checker::Checker::IsVariableGetterSetter(ident->Variable())) {
             ES2PANDA_ASSERT(ident->Accessors() != nullptr);
             auto const *source = ident->Accessors()->Setter();
             ES2PANDA_ASSERT(source != nullptr);
@@ -258,7 +257,7 @@ void LReference::SetValue() const
     }
 
     ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    if (memberExpr->PropVar()->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+    if (checker::Checker::IsVariableGetterSetter(memberExpr->PropVar())) {
         SetValueGetterSetter(memberExpr);
         return;
     }

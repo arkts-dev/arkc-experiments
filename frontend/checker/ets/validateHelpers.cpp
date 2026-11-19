@@ -179,19 +179,20 @@ void Checker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *co
     auto const resovledType = resolved->TsType();
     const auto *const assignmentExpr = ident->Parent()->AsAssignmentExpression();
     if (assignmentExpr->Left() == ident && resovledType != nullptr &&
-        resovledType->HasTypeFlag(checker::TypeFlag::GETTER) && !resovledType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+        (resovledType->IsMethodType() && resovledType->AsMethodType()->HasGetter()) &&
+        !(resovledType->IsMethodType() && resovledType->AsMethodType()->HasSetter())) {
         LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
         return;
     }
     if (assignmentExpr->Left() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
-        resovledType != nullptr && !resovledType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+        resovledType != nullptr && !(resovledType->IsMethodType() && resovledType->AsMethodType()->IsAccessor())) {
         WrongContextErrorClassifyByType(ident);
         return;
     }
 
     if (assignmentExpr->Right() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
         !type->IsMethodType() && resovledType != nullptr &&
-        !resovledType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+        !(resovledType->IsMethodType() && resovledType->AsMethodType()->IsAccessor())) {
         WrongContextErrorClassifyByType(ident);
         return;
     }
