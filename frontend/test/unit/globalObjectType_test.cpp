@@ -65,6 +65,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/extensionFuncHelperType.h"
 #include "test/utils/checker_test.h"
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
@@ -1869,6 +1870,53 @@ TEST_F(GlobalObjectTypeTest, RecheckDoesNotRetargetExistingTypeParameters)
             EXPECT_EQ(replacement->Substitute(checker->Relation(), &substitution), replacement);
             checked = true;
         });
+    EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, ExtensionCallCandidatesStaySeparateFromArrowValues)
+{
+    bool checked = false;
+    InitializeChecker("_.ets", R"(
+class ConstRelationReceiver {
+    pick(value: int): int { return value + 1; }
+}
+function pick(this: ConstRelationReceiver, value: string): string { return value + "!"; }
+function probe(receiver: ConstRelationReceiver): void {
+    receiver.pick(1);
+    receiver.pick("yes");
+    const arrow = (value: int): int => receiver.pick(value);
+    arrow(2);
+}
+    )", [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        auto *candidateNode = root->FindChild([](ir::AstNode *node) {
+            return node->IsMemberExpression() && node->AsMemberExpression()->TsType() != nullptr &&
+                   node->AsMemberExpression()->TsType()->IsExtensionFuncHelperType();
+        });
+        auto *arrowNode = root->FindChild([](ir::AstNode *node) {
+            return node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
+                   node->AsVariableDeclarator()->Id()->AsIdentifier()->Name().Is("arrow");
+        });
+        ASSERT_NE(candidateNode, nullptr);
+        ASSERT_NE(arrowNode, nullptr);
+        auto *helper = candidateNode->AsMemberExpression()->TsType()->AsExtensionFuncHelperType();
+        checker::Type const *arrow = arrowNode->AsVariableDeclarator()->Init()->TsType();
+        ASSERT_TRUE(arrow->IsArrowType());
+        ASSERT_NE(helper->ClassMethodType(), nullptr);
+        ASSERT_NE(helper->ExtensionMethodType(), nullptr);
+        EXPECT_NE(helper->ClassMethodType(), helper->ExtensionMethodType());
+        EXPECT_FALSE(helper->ClassMethodType()->IsExtensionFunctionType());
+        EXPECT_TRUE(helper->ExtensionMethodType()->IsExtensionFunctionType());
+        ASSERT_TRUE(candidateNode->Parent()->IsCallExpression());
+        auto const *call = candidateNode->Parent()->AsCallExpression();
+        EXPECT_EQ(call->Callee(), candidateNode);
+        ASSERT_NE(call->Signature(), nullptr);
+        EXPECT_FALSE(call->Signature()->HasSignatureFlag(checker::SignatureFlags::EXTENSION_FUNCTION));
+        auto *checker = context->GetChecker();
+        EXPECT_TRUE(checker->Relation()->IsSubtypeOf(arrow, checker->GlobalBuiltinFunctionType()));
+        EXPECT_TRUE(checker->Relation()->IsAssignableTo(arrow, checker->GlobalBuiltinFunctionType()));
+        checked = true;
+    });
     EXPECT_TRUE(checked);
 }
 

@@ -34,7 +34,7 @@ public:
 
     class Scope final {
     public:
-        Scope(TypeExpansionContext &context, Type *type) : context_(context), type_(type)
+        Scope(TypeExpansionContext &context, Type const *type) : context_(context), type_(type)
         {
             context_.Enter(type_);
         }
@@ -47,7 +47,7 @@ public:
 
     private:
         TypeExpansionContext &context_;
-        Type *type_;
+        Type const *const type_;
     };
 
     void Reset()
@@ -56,7 +56,7 @@ public:
         depths_.clear();
     }
 
-    bool CanExpand(Type *const type)
+    bool CanExpand(Type const *const type)
     {
         // This limitation makes sure that no type can be instantiated in infinite recursion. When declaring generic
         // classes with recursive types, so the generic class itself, we need to allow 2 depth of recursion, to make it
@@ -70,7 +70,7 @@ public:
     }
 
 private:
-    void Enter(Type *const type)
+    void Enter(Type const *const type)
     {
         std::lock_guard<std::mutex> lock(mtx_);
         if (const auto foundType = depths_.find(type); foundType != depths_.end()) {
@@ -81,7 +81,7 @@ private:
         depths_.insert({type, 1});
     }
 
-    void Leave(Type *const type)
+    void Leave(Type const *const type)
     {
         std::lock_guard<std::mutex> lock(mtx_);
         const auto foundType = depths_.find(type);
@@ -98,7 +98,7 @@ private:
     }
 
     std::mutex mtx_;
-    ArenaMap<Type *, int8_t> depths_;
+    ArenaMap<Type const *, int8_t> depths_;
 };
 }  // namespace ark::es2panda::checker
 

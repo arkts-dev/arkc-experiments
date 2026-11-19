@@ -139,7 +139,7 @@ private:
 
 class AsSrc final {
 public:
-    explicit AsSrc(const checker::Type *type) : type_(const_cast<checker::Type *>(type)) {}
+    explicit AsSrc(const checker::Type *type) : type_(type) {}
 
     const checker::Type *GetType() const
     {
@@ -147,7 +147,7 @@ public:
     }
 
 private:
-    checker::Type *type_;
+    checker::Type const *type_;
 };
 
 using DiagnosticMessageElement =

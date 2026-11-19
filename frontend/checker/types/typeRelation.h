@@ -18,13 +18,8 @@
 
 #include <functional>
 #include <utility>
-#include <vector>
 #include "libarkbase/utils/hash.h"
 #include "util/eheap.h"
-
-namespace ark::es2panda::ir {
-class Expression;
-}  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
 class Signature;
@@ -33,7 +28,6 @@ struct RuntimeType;
 class Type;
 class Checker;
 class ObjectType;
-class UnionType;
 class TypeAliasType;
 
 enum class AssignmentResult { REJECTED, ACCEPTED, AMBIGUOUS };
@@ -41,25 +35,29 @@ enum class AssignmentResult { REJECTED, ACCEPTED, AMBIGUOUS };
 class TypeRelation final {
 public:
     explicit TypeRelation(Checker *checker);
+    NO_COPY_SEMANTIC(TypeRelation);
+    NO_MOVE_SEMANTIC(TypeRelation);
 
     // REJECTED denotes an unsupported value conversion, never predicted cast failure.
     // Target erasure is computed separately and compared with ordinary judgments.
     enum class CastResult { REJECTED, ACCEPTED };
 
-    // Source type judgments. None of these operations applies expression
-    // conversions, performs inference, or constructs semantic types.
+    // Source value-type judgments. Method overload groups and extension-call
+    // candidates belong to declaration/call operations, outside this domain.
+    // These operations neither apply expression conversions nor perform
+    // inference or construct semantic types.
     bool IsIdenticalTo(Type const *first, Type const *second);
     bool IsSubtypeOf(Type const *sub, Type const *super);
-    bool IsAssignableTo(Type *source, Type *target)
+    bool IsAssignableTo(Type const *source, Type const *target)
     {
         return GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED;
     }
 
-    AssignmentResult GetAssignmentResult(Type *source, Type *target);
+    AssignmentResult GetAssignmentResult(Type const *source, Type const *target);
     // Assertion admission policy, not a "castable" algebraic relation. The legacy
     // scalar/enum representation restrictions are explicit in its implementation;
     // possible success and target-erasure analysis are separate questions.
-    CastResult GetCastResult(Type *source, Type *target);
+    CastResult GetCastResult(Type const *source, Type const *target);
 
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
@@ -74,15 +72,14 @@ public:
 private:
     friend class RuntimeTypeQuery;
     static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
-    bool CheckIdentity(Type *first, Type *second);
+    bool CheckIdentity(Type const *first, Type const *second);
     bool CheckFunctionIdentity(Signature const *first, Signature const *second);
-    bool CanExpandAlias(TypeAliasType *alias);
-    AssignmentResult CheckImplicitConversion(Type *source, Type *target);
-    bool CheckSubtype(Type *sub, Type *super);
-    bool CheckObjectSubtype(ObjectType *sub, Type *super);
+    bool CanExpandAlias(TypeAliasType const *alias) const;
+    AssignmentResult CheckImplicitConversion(Type const *source, Type const *target);
+    bool CheckSubtype(Type const *sub, Type const *super);
+    bool CheckObjectSubtype(ObjectType const *sub, Type const *super);
     class CacheScope;
     void PreventCaching() const;
-    bool CanCrossPrimitiveReferenceBoundary(Type *super, Type *sub);
 
     using TypePair = std::pair<Type const *, Type const *>;
     struct TypePairHash {
@@ -96,7 +93,7 @@ private:
     bool IsIdenticalRelationInProgress(TypePair types) const;
 
     CacheScope *cacheScope_ {nullptr};
-    Checker *checker_;
+    Checker *const checker_;
     Cache identicalResults_;
     AssignmentCache assignableResults_;
     Cache subtypeResults_;
@@ -106,4 +103,4 @@ private:
 };
 }  // namespace ark::es2panda::checker
 
-#endif /* TYPESCRIPT_TYPES_TYPE_RELATION_H */
+#endif  // ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H

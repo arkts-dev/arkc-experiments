@@ -19,6 +19,10 @@
 #include "checker/types/typeRelation.h"
 #include "util/diagnosticEngine.h"
 
+namespace ark::es2panda::ir {
+class Expression;
+}  // namespace ark::es2panda::ir
+
 namespace ark::es2panda::checker {
 class Checker;
 

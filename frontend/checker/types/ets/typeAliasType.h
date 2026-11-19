@@ -28,7 +28,7 @@ public:
     explicit TypeAliasType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                            const ir::AstNode *declNode, bool isRecursive = false, TypeAliasType *base = nullptr);
 
-    util::StringView TypeName()
+    util::StringView TypeName() const
     {
         return name_;
     }
@@ -88,6 +88,11 @@ private:
     friend void CompleteAliasTarget(Checker *checker, TypeAliasType *instance);
 
     TypeAliasType *GetBaseType()
+    {
+        return base_ == nullptr ? this : base_;
+    }
+
+    TypeAliasType const *GetBaseType() const
     {
         return base_ == nullptr ? this : base_;
     }

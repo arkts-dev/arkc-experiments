@@ -16,16 +16,16 @@
 #ifndef ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 #define ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 
-#include "util/eheap.h"
+#include "libarkbase/utils/span.h"
 
 namespace ark::es2panda::checker {
 class Type;
 class TypeRelation;
 class Signature;
 
-// Signature judgments borrow the current relation environment. These entry
-// points retain partial relation effects; failure
-// does not imply rollback of checking, conversions or inference.
+// Signature judgments borrow read-only type terms and relation proof state.
+// They neither convert expressions nor perform inference. Failed proofs may
+// populate completed caches; they do not change source signatures.
 // Arrow functions may ignore extra arguments supplied by their caller.
 [[nodiscard]] bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target);
 // Declaration checks name the part of a signature being compared; they never change type identity.
@@ -34,8 +34,10 @@ class Signature;
 // Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
 [[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, Signature const *base, Signature const *derived);
 [[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
+// LEGACY overload-domain approximation: assignment-compatible parameters and
+// optional/rest counts are not a normalized inclusion proof for callable domains.
 [[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature const *, Signature const *);
-[[nodiscard]] bool CheckTypeParameterConstraints(TypeRelation *relation, ArenaVector<Type *> const &first,
-                                                 ArenaVector<Type *> const &second);
+[[nodiscard]] bool CheckTypeParameterConstraints(TypeRelation *relation, Span<Type const *const> first,
+                                                 Span<Type const *const> second);
 }  // namespace ark::es2panda::checker
 #endif

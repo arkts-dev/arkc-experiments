@@ -1000,7 +1000,7 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(const ir::Expression *c
 {
     ES2PANDA_ASSERT(test != nullptr);
 
-    auto *const testType = const_cast<Type *>(test->TsType());
+    auto const *const testType = test->TsType();
     if (testType == nullptr) {
         return std::nullopt;
     }

@@ -525,13 +525,14 @@ static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelati
     // For generic methods, type parameters from different interfaces are distinct objects.
     // Use CheckTypeParameterConstraints + AdjustForTypeParameters to handle this,
     // following the same pattern as CheckOverride and IsMethodPropertyAssignable.
-    auto &existingTypeParams = existingSig->TypeParams();
-    auto &newTypeParams = newSig->TypeParams();
+    auto const &existingTypeParams = existingSig->TypeParams();
+    auto const &newTypeParams = newSig->TypeParams();
     if (existingTypeParams.empty() || newTypeParams.empty()) {
         return false;
     }
 
-    if (!checker::CheckTypeParameterConstraints(relation, existingTypeParams, newTypeParams)) {
+    if (!checker::CheckTypeParameterConstraints(relation, Span<checker::Type const *const>(existingTypeParams),
+                                               Span<checker::Type const *const>(newTypeParams))) {
         return false;
     }
 

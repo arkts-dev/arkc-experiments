@@ -1972,6 +1972,8 @@ void CodeGen::HandlePossiblyNullishEquality(const ir::AstNode *node, VReg lhs, V
     SetAccumulatorType(nullptr);
 }
 
+// LEGACY equality representation views select value dispatch. These factories
+// are not source intersections or cast-admission proofs.
 static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> SelectLooseObjComparator(
     CodeGen *etsg, checker::Type *lhs, checker::Type *rhs)
 {
@@ -2010,11 +2012,7 @@ void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Labe
     ES2PANDA_ASSERT(ltype != nullptr && rtype != nullptr);
     if (ltype->DefinitelyNullish() || rtype->DefinitelyNullish()) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
-    } else if (auto spec = SelectLooseObjComparator(  // try to select specific type
-                                                      // CC-OFFNXT(G.FMT.06-CPP) project code style
-                   this, const_cast<checker::Type *>(ltype),
-                   const_cast<checker::Type *>(rtype));  // CC-OFF(G.FMT.02) project code style
-               spec.has_value()) {                       // CC-OFF(G.FMT.02-CPP) project code style
+    } else if (auto spec = SelectLooseObjComparator(this, ltype, rtype); spec.has_value()) {
         auto &[assumeType, methodSig, isDevirtual] = *spec;
         auto ifTrue = AllocLabel();
         if (ltype->PossiblyNullish() || rtype->PossiblyNullish()) {

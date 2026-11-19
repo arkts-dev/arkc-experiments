@@ -1822,10 +1822,12 @@ Type *Checker::ResolveReferencedType(varbinder::LocalVariable *refVar, const ir:
     }
 }
 
-checker::Type *Checker::GetElementTypeOfArray(checker::Type *type) const
+template <class T>
+static T *GetArrayElementType(Checker const *checker, T *type)
 {
+    ES2PANDA_ASSERT(type != nullptr);
     if (type->IsTypeError()) {
-        return GlobalTypeError();
+        return checker->GlobalTypeError();
     }
     if (type->IsArrayType()) {
         return type->AsArrayType()->ElementType();
@@ -1841,9 +1843,14 @@ checker::Type *Checker::GetElementTypeOfArray(checker::Type *type) const
     ES2PANDA_UNREACHABLE();
 }
 
-const checker::Type *Checker::GetElementTypeOfArray(const checker::Type *type) const
+Type *Checker::GetElementTypeOfArray(Type *type) const
 {
-    return GetElementTypeOfArray(const_cast<Type *>(type));
+    return GetArrayElementType(this, type);
+}
+
+Type const *Checker::GetElementTypeOfArray(Type const *type) const
+{
+    return GetArrayElementType(this, type);
 }
 
 Type *Checker::NormalizeSpreadType(Type *type)
@@ -2863,7 +2870,7 @@ static Variance ComposeVariance(Variance outer, Variance inner)
     return outer == Variance::COVARIANT ? Variance::CONTRAVARIANT : Variance::COVARIANT;
 }
 
-static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypeParameter *parameter, Variance variance,
+static bool CheckParameterVariance(Checker *checker, ObjectType const *owner, TypeParameter const *parameter, Variance variance,
                                    const ir::Expression *source)
 {
     auto *declaration = parameter->GetDeclNode();
@@ -2872,7 +2879,7 @@ static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypePara
         return true;
     }
     const auto &parameters = owner->TypeArguments();
-    if (std::none_of(parameters.begin(), parameters.end(), [parameter](Type *candidate) {
+    if (std::none_of(parameters.begin(), parameters.end(), [parameter](Type const *candidate) {
             return candidate->AsTypeParameter()->GetOriginal()->GetDeclNode() ==
                    parameter->GetOriginal()->GetDeclNode();
         })) {
@@ -2896,10 +2903,10 @@ static bool CheckParameterVariance(Checker *checker, ObjectType *owner, TypePara
     return true;
 }
 
-static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Variance variance,
+static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
                           const ir::Expression *source);
 
-static bool CheckSignatureVariance(Checker *checker, ObjectType *owner, Signature const *signature, Variance variance,
+static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Signature const *signature, Variance variance,
                                    const ir::Expression *source)
 {
     bool valid = true;
@@ -2935,7 +2942,7 @@ static bool CheckSignatureVariance(Checker *checker, ObjectType *owner, Signatur
     return valid;
 }
 
-static bool CheckFunctionVariance(Checker *checker, ObjectType *owner, MethodType *type, Variance variance,
+static bool CheckFunctionVariance(Checker *checker, ObjectType const *owner, MethodType const *type, Variance variance,
                                   const ir::Expression *source)
 {
     bool valid = true;
@@ -2945,7 +2952,7 @@ static bool CheckFunctionVariance(Checker *checker, ObjectType *owner, MethodTyp
     return valid;
 }
 
-static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Variance variance,
+static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
                           const ir::Expression *source)
 {
     checker->Types().CheckType(type);
@@ -2986,7 +2993,7 @@ static bool CheckVariance(Checker *checker, ObjectType *owner, Type *type, Varia
                type->IsReadonlyType() || type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
         auto nested = type->IsArrayType() || type->IsTupleType() ? Variance::INVARIANT : variance;
         type->Iterate([&](const Type *child) {
-            valid &= CheckVariance(checker, owner, const_cast<Type *>(child), nested, source);
+            valid &= CheckVariance(checker, owner, child, nested, source);
         });
     }
     return valid;

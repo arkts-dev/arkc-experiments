@@ -1575,75 +1575,87 @@ Type *Checker::MaybeBoxInRelation(Type *type)
     return type != nullptr && (type->IsPrimitiveType() || type->IsUnboxableObject()) ? MaybeBoxType(type) : nullptr;
 }
 
-Type *Checker::MaybeBoxType(Type *type) const
+template <class T>
+static T *MaybeBoxTypeImpl(Checker const *checker, T *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
     if (!type->IsPrimitiveType()) {
         return type;
     }
-    switch (TypeKind(type)) {
+    switch (Checker::TypeKind(type)) {
         case TypeFlag::BOOLEAN:
-            return GlobalBooleanBuiltinType();
+            return checker->GlobalBooleanBuiltinType();
         case TypeFlag::BYTE:
-            return GlobalByteBuiltinType();
+            return checker->GlobalByteBuiltinType();
         case TypeFlag::SHORT:
-            return GlobalShortBuiltinType();
+            return checker->GlobalShortBuiltinType();
         case TypeFlag::CHAR:
-            return GlobalCharBuiltinType();
+            return checker->GlobalCharBuiltinType();
         case TypeFlag::INT:
-            return GlobalIntBuiltinType();
+            return checker->GlobalIntBuiltinType();
         case TypeFlag::LONG:
-            return GlobalLongBuiltinType();
+            return checker->GlobalLongBuiltinType();
         case TypeFlag::FLOAT:
-            return GlobalFloatBuiltinType();
+            return checker->GlobalFloatBuiltinType();
         case TypeFlag::DOUBLE:
-            return GlobalDoubleBuiltinType();
+            return checker->GlobalDoubleBuiltinType();
         case TypeFlag::VOID:
-            return GlobalUndefinedType();
+            return checker->GlobalUndefinedType();
         default:
             ES2PANDA_UNREACHABLE();
     }
 }
 
-Type *Checker::MaybeUnboxType(Type *type) const
+template <class T>
+static T *MaybeUnboxTypeImpl(Checker const *checker, T *type)
 {
     ES2PANDA_ASSERT(type != nullptr);
     if (!type->IsUnboxableObject()) {
         return type;
     }
     if (type->IsUndefinedType()) {
-        return GlobalUndefinedType();
+        return checker->GlobalUndefinedType();
     }
     switch (type->AsObjectType()->UnboxableKind()) {
         case ObjectFlags::BUILTIN_BOOLEAN:
-            return GlobalBooleanType();
+            return checker->GlobalBooleanType();
         case ObjectFlags::BUILTIN_BYTE:
-            return GlobalByteType();
+            return checker->GlobalByteType();
         case ObjectFlags::BUILTIN_SHORT:
-            return GlobalShortType();
+            return checker->GlobalShortType();
         case ObjectFlags::BUILTIN_CHAR:
-            return GlobalCharType();
+            return checker->GlobalCharType();
         case ObjectFlags::BUILTIN_INT:
-            return GlobalIntType();
+            return checker->GlobalIntType();
         case ObjectFlags::BUILTIN_LONG:
-            return GlobalLongType();
+            return checker->GlobalLongType();
         case ObjectFlags::BUILTIN_FLOAT:
-            return GlobalFloatType();
+            return checker->GlobalFloatType();
         case ObjectFlags::BUILTIN_DOUBLE:
-            return GlobalDoubleType();
+            return checker->GlobalDoubleType();
         default:
             ES2PANDA_UNREACHABLE();
     }
 }
 
+Type *Checker::MaybeBoxType(Type *type) const
+{
+    return MaybeBoxTypeImpl(this, type);
+}
+
 Type const *Checker::MaybeBoxType(Type const *type) const
 {
-    return MaybeBoxType(const_cast<Type *>(type));
+    return MaybeBoxTypeImpl(this, type);
+}
+
+Type *Checker::MaybeUnboxType(Type *type) const
+{
+    return MaybeUnboxTypeImpl(this, type);
 }
 
 Type const *Checker::MaybeUnboxType(Type const *type) const
 {
-    return MaybeUnboxType(const_cast<Type *>(type));
+    return MaybeUnboxTypeImpl(this, type);
 }
 
 void Checker::CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions,

@@ -645,8 +645,8 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
             continue;
         }
 
-        if (checker::CheckTypeParameterConstraints(relation, sourceSignature->TypeParams(),
-                                                   targetSignature->TypeParams())) {
+        if (checker::CheckTypeParameterConstraints(relation, Span<Type const *const>(sourceSignature->TypeParams()),
+                                                   Span<Type const *const>(targetSignature->TypeParams()))) {
             auto *const substSignature = checker->AdjustForTypeParameters(sourceSignature, targetSignature);
 
             if (checker::SignatureCanOverride(relation, substSignature, sourceSignature)) {
