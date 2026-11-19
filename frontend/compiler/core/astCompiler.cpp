@@ -359,7 +359,6 @@ void AstCompiler::Compile(const ir::AssignmentExpression *expr) const
 void AstCompiler::Compile([[maybe_unused]] const ir::AwaitExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
-    static constexpr bool IS_UNCHECKED_CAST = false;
     compiler::RegScope rs(etsg);
     compiler::VReg argumentReg = etsg->AllocReg();
     etsg->Compile(expr->Argument());
@@ -372,7 +371,7 @@ void AstCompiler::Compile([[maybe_unused]] const ir::AwaitExpression *expr) cons
         etsg->CallVirtual(expr->Argument(), compiler::Signatures::BUILTIN_PROMISE_AWAIT_RESOLUTION, argumentReg);
     }
 
-    etsg->CastToReftype(expr->Argument(), expr->TsType(), IS_UNCHECKED_CAST);
+    etsg->CheckedReferenceNarrowing(expr->Argument(), expr->TsType());
     etsg->SetAccumulatorType(expr->TsType());
 }
 
@@ -440,17 +439,22 @@ static void CompileLogical(compiler::CodeGen *etsg, const ir::BinaryExpression *
         etsg->LoadAccumulatorUndefined(expr->Left());
     }
     etsg->StoreAccumulator(expr->Left(), orgValue);
-    etsg->ApplyConversionAndStoreAccumulator(expr->Left(), endValue, expr->OperationType());
+    auto *rightLabel = etsg->AllocLabel();
     auto *endLabel = etsg->AllocLabel();
 
-    etsg->LoadAccumulator(expr, orgValue);
     if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-        etsg->BranchConditionalIfFalse(expr->Left(), endLabel);
+        etsg->BranchConditionalIfTrue(expr->Left(), rightLabel);
     } else {
         ES2PANDA_ASSERT(expr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR);
-        etsg->BranchConditionalIfTrue(expr->Left(), endLabel);
+        etsg->BranchConditionalIfFalse(expr->Left(), rightLabel);
     }
 
+    // Convert only the selected value. A discarded nullish operand of || is
+    // allowed even when the resulting expression has a non-nullish Object type.
+    etsg->LoadAccumulator(expr, orgValue);
+    etsg->ApplyConversionAndStoreAccumulator(expr->Left(), endValue, expr->OperationType());
+    etsg->JumpTo(expr, endLabel);
+    etsg->SetLabel(expr, rightLabel);
     etsg->CompileAndCheck(expr->Right());
     etsg->ApplyConversionAndStoreAccumulator(expr->Right(), endValue, expr->OperationType());
     etsg->SetLabel(expr, endLabel);
@@ -463,7 +467,7 @@ static void CompileLogical(compiler::CodeGen *etsg, const ir::BinaryExpression *
 static void CompileInstanceof(compiler::CodeGen *etsg, const ir::BinaryExpression *expr)
 {
     ES2PANDA_ASSERT(expr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF);
-    auto ttctx = compiler::TargetTypeContext(etsg, expr->OperationType());
+    auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
     compiler::RegScope rs(etsg);
     auto lhs = etsg->AllocReg();
 
@@ -471,7 +475,7 @@ static void CompileInstanceof(compiler::CodeGen *etsg, const ir::BinaryExpressio
     if (expr->Left()->TsType()->IsVoidType()) {
         etsg->LoadAccumulatorUndefined(expr->Left());
     }
-    etsg->ApplyConversionAndStoreAccumulator(expr->Left(), lhs, expr->OperationType());
+    etsg->StoreAccumulator(expr->Left(), lhs);
 
     etsg->IsInstance(expr, lhs, expr->Right()->TsType());
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
@@ -778,9 +782,9 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
         etsg->SetAccumulatorType(expr->Variable()->TsType());
         //  In case when smart cast type of identifier differs from initial variable type perform cast if required
         if (!checker->Relation()->IsSubtypeOf(etsg->GetAccumulatorType(), smartType)) {
-            etsg->CastToReftype(expr, smartType, false);
+            etsg->CheckedReferenceNarrowing(expr, smartType);
         } else if (smartType->IsUndefinedType()) {  // #31356
-            etsg->CastToReftype(expr, smartType, false);
+            etsg->CheckedReferenceNarrowing(expr, smartType);
         }
     } else if (smartType->IsPrimitiveType()) {
         etsg->ApplyConversionCast(expr, smartType);
@@ -879,7 +883,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
     etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
 
     if (expr->TsType()->IsUndefinedType()) {
-        etsg->CastToReftype(expr, expr->TsType(), false);
+        etsg->CheckedReferenceNarrowing(expr, expr->TsType());
     }
 
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
@@ -1485,8 +1489,7 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
 
     if (expr->Expr()->TsType()->IsVoidType()) {
         etsg->LoadAccumulatorUndefined(expr);
-        etsg->SetAccumulatorType(targetType);
-        return;
+        etsg->SetAccumulatorType(etsg->Checker()->GlobalUndefinedType());
     }
 
     if (etsg->Checker()->GetApparentType(expr->Expr()->TsType())->IsNeverType()) {
@@ -1508,7 +1511,7 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
         case checker::TypeFlag::NEVER:
         case checker::TypeFlag::UNDEFINED:
         case checker::TypeFlag::VOID: {
-            etsg->CastToReftype(expr, targetType, expr->isUncheckedCast_);
+            etsg->CheckedReferenceNarrowing(expr, targetType);
             break;
         }
         default: {

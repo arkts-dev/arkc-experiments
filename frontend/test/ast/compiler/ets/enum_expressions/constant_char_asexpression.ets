@@ -38,19 +38,19 @@ function main() {
 }
 
 
-/* @@? 19:29 Warning Warning W0326: Attempting to cast type 'Char' to 'Byte' can throw 'ClassCastError' exception at runtime */
+
 /* @@? 21:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
 /* @@? 22:5 Error Semantic error ESE0127: No matching call signature for assertEQ(..., Int) */
 /* @@? 22:22 Error Semantic error ESE0143: Unresolved reference TestEnum1 */
-/* @@? 24:30 Warning Warning W0326: Attempting to cast type 'Char' to 'Short' can throw 'ClassCastError' exception at runtime */
+
 /* @@? 26:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
 /* @@? 27:5 Error Semantic error ESE0127: No matching call signature for assertEQ(..., Int) */
 /* @@? 27:22 Error Semantic error ESE0143: Unresolved reference TestEnum2 */
-/* @@? 29:28 Warning Warning W0326: Attempting to cast type 'Char' to 'Int' can throw 'ClassCastError' exception at runtime */
+
 /* @@? 31:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
 /* @@? 32:5 Error Semantic error ESE0127: No matching call signature for assertEQ(..., Int) */
 /* @@? 32:22 Error Semantic error ESE0143: Unresolved reference TestEnum3 */
-/* @@? 34:29 Warning Warning W0326: Attempting to cast type 'Char' to 'Long' can throw 'ClassCastError' exception at runtime */
+
 /* @@? 36:5 Error Syntax error ESY0040: Illegal start of ENUM expression. */
 /* @@? 37:5 Error Semantic error ESE0127: No matching call signature for assertEQ(..., Int) */
 /* @@? 37:22 Error Semantic error ESE0143: Unresolved reference TestEnum4 */

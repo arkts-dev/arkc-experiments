@@ -30,6 +30,3 @@ function bar(x: B | C): boolean {
 function baz(x: B | D): boolean {
     return x instanceof A | C
 }
-
-/* @@? 23:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
-/* @@? 27:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */

@@ -20,6 +20,3 @@ function main(): void {
   let int_a: FixedArray<int> = [1,2,3];
   let Int_a: FixedArray<Int> = /* @@ label */int_a as FixedArray<Int>;
 }
-
-
-/* @@@ label Warning Warning W670214: This cast can be excessive because it always succeeds */

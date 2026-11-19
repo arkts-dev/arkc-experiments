@@ -16,4 +16,4 @@
 function main(): void {
   let int_a: int[] = [1,2,3];
   let Int_a: Int[] = int_a as Int[];
-}/* @@? 18:22 Warning Warning W670214: This cast can be excessive because it always succeeds */
+}

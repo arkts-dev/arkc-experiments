@@ -15,7 +15,7 @@
 
 class A {
   f(b: object) {
-    b instanceof B
+    b instanceof C
     let c: B = {v: 1}
     return c
   }

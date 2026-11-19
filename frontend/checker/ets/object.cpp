@@ -16,6 +16,7 @@
 #include "checker/signatureRelations.h"
 #include "checker/typePrinter.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
 #include "ir/base/property.h"
@@ -48,7 +49,6 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/nonNullishType.h"
-#include "checker/types/ets/awaitedType.h"
 #include "checker/types/signature.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
@@ -2732,9 +2732,6 @@ static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
     if (type->IsReadonlyType()) {
         return checker->GetApparentType(type->AsReadonlyType()->GetUnderlying());
     }
-    if (type->IsAwaitedType()) {
-        return checker->GetApparentType(type->AsAwaitedType()->GetUnderlying());
-    }
     if (type->IsReturnTypeUtilityType()) {
         // When a ReturnType<T> was created for a type parameter, we don't know the return type of it when emitting the
         // functions. Using any type makes it possible to accept every possible type here in the bytecode.
@@ -2840,6 +2837,18 @@ Type *Checker::GetApparentType(Type *type)
 
     if (type->IsWildcardType()) {
         return cached(GetApparentType(type->AsWildcardType()->GetUnderlying()));
+    }
+    if (type->IsAwaitedType()) {
+        std::vector<Type *> values;
+        VisitAwaitedConstituents(Types(), type, [&](Type const *value) {
+            if (value == nullptr) {
+                query.MarkIncomplete();
+                values.push_back(GlobalAnyType());
+            } else {
+                values.push_back(GetApparentType(const_cast<Type *>(value)));
+            }
+        });
+        return cached(checker::CreateUnionType(this, std::move(values)));
     }
 
     if (type->IsTypeAliasType()) {

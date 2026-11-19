@@ -24,9 +24,3 @@ function main(): void {
 
   let Long_a: FixedArray<FixedArray<Long>> = /* @@ label */Int_a as FixedArray<FixedArray<Long>>;
 }
-
-
-/* @@? 18:45 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 19:50 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 22:25 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@@ label Warning Warning W0326: Attempting to cast type 'FixedArray<FixedArray<Int>>' to 'FixedArray<FixedArray<Long>>' can throw 'ClassCastError' exception at runtime */

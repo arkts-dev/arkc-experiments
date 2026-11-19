@@ -384,70 +384,6 @@ void CheckerContext::CheckUnarySmartCastCondition(ir::UnaryExpression const *con
     }
 }
 
-Type *CheckerContext::CreateWildcardSubstitutedType(Type *testedType) const
-{
-    auto const substituteWildcardType = [this](ObjectType *const objectType) {
-        auto *substitutedType = objectType->GetOriginalBaseType();
-
-        auto const &typeArguments = substitutedType->TypeArguments();
-        auto const typeArgumentsNumber = typeArguments.size();
-
-        auto const *const typeParamsDecl = substitutedType->GetTypeParams();
-        ES2PANDA_ASSERT(!typeArguments.empty() && typeParamsDecl != nullptr);
-
-        auto const &typeParameters = typeParamsDecl->Params();
-        ES2PANDA_ASSERT(typeParameters.size() == typeArgumentsNumber);
-
-        auto substitution = Substitution {};
-        for (std::size_t idx = 0U; idx < typeArgumentsNumber; ++idx) {
-            auto *typeArgument = typeArguments[idx]->AsTypeParameter();
-            auto *typeParameter = typeParameters[idx];
-
-            Type *type = nullptr;
-            if (typeParameter->HasAnyModifier(ir::ModifierFlags::OUT)) {
-                type = typeArgument->GetConstraintType();
-            } else if (typeParameter->HasAnyModifier(ir::ModifierFlags::IN)) {
-                type = parent_->GetGlobalTypesHolder()->GlobalNeverType();
-            } else {
-                //  We cannot cache wildcard types and should always create the unique instance because of
-                //  address comparison ('type1 == type2') in 'Relation->IsIdenticalTo(type1, type2)' method.
-                type = parent_->Allocator()->New<WildcardType>(parent_->Types(), typeArgument);
-            }
-
-            substitution.emplace(typeArgument, type);
-        }
-
-        return substitutedType->Substitute(parent_->Relation(), &substitution);
-    };
-
-    auto const processUnionType = [substituteWildcardType, this](UnionType *const unionType) {
-        bool wildcardSubstituted = false;
-        std::vector<Type *> unionTypes {};
-
-        for (auto *type : unionType->ConstituentTypes()) {
-            if (type->IsObjectType() && type->AsObjectType()->IsGeneric()) {
-                Type *newType = substituteWildcardType(type->AsObjectType());
-                wildcardSubstituted |= newType != type;
-                unionTypes.emplace_back(newType);
-            } else {
-                unionTypes.emplace_back(type);
-            }
-        }
-
-        return wildcardSubstituted ? checker::CreateUnionType(parent_, std::move(unionTypes)) : unionType;
-    };
-
-    if (testedType->IsObjectType() && testedType->AsObjectType()->IsGeneric()) {
-        testedType = substituteWildcardType(testedType->AsObjectType());
-    } else if (testedType->IsUnionType() && testedType->AsUnionType()->AnyOfConstituentTypes([](Type *type) {
-                   return type->IsObjectType() && type->AsObjectType()->IsGeneric();
-               })) {
-        testedType = processUnionType(testedType->AsUnionType());
-    }
-
-    return testedType;
-}
-
 void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const binaryExpression) noexcept
 {
     if (!IsInTestExpression() || !IsInValidChain(binaryExpression->Parent())) {
@@ -464,9 +400,6 @@ void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const b
         if (testedType->IsTypeError()) {
             return;
         }
-
-        // Use special wildcard instantiation for generic types in case of 'instanceof' check
-        testedType = CreateWildcardSubstitutedType(testedType);
 
         const auto variable = binaryExpression->Left()->AsIdentifier()->Variable();
         ES2PANDA_ASSERT(testCondition_.variable == nullptr);

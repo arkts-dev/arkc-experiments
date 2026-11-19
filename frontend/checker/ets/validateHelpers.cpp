@@ -57,7 +57,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
             return;
         }
 
-        std::ignore = TypeError(var, diagnostic::PROP_INVISIBLE, {var->Name()}, expr->Start());
+        LogError(diagnostic::PROP_INVISIBLE, {var->Name()}, expr->Start());
     }
 }
 
@@ -100,22 +100,22 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident->Variable(), diagnostic::CLASS_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::CLASS_AS_OBJ, {ident->ToString()}, ident->Start());
     }
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::INTERFACE) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident->Variable(), diagnostic::INTERFACE_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::INTERFACE_AS_OBJ, {ident->ToString()}, ident->Start());
     }
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::ENUM_LITERAL) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident->Variable(), diagnostic::ENUM_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::ENUM_AS_OBJ, {ident->ToString()}, ident->Start());
     }
 
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::NAMESPACE) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
-        std::ignore = TypeError(ident->Variable(), diagnostic::NAMESPACE_AS_OBJ, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::NAMESPACE_AS_OBJ, {ident->ToString()}, ident->Start());
     }
 
     if (callExpr->Callee() != ident && callExpr->Callee() != ident->Parent()) {
@@ -129,7 +129,7 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
     }
     if (ident->Variable()->Declaration()->Node() != nullptr &&
         ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
-        std::ignore = TypeError(ident->Variable(), diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
     }
     if (type->IsArrowType()) {
         return;
@@ -142,7 +142,9 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
         return;
     }
 
-    std::ignore = TypeError(ident->Variable(), diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
+    // Invalid uses must not poison the shared declaration type: unreachable optional-call
+    // branches are checked with diagnostics suppressed, then removed by lowering.
+    std::ignore = TypeError(ident, diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
 }
 
 void Checker::ValidateNewClassInstanceIdentifier(ir::Identifier *const ident)
@@ -211,7 +213,7 @@ bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Ty
         // a runtime reference representation here.
         if (!type->IsMethodType() && !IsReferenceType(type)) {
             std::ignore =
-                TypeError(ident->Variable(), diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
+                TypeError(ident, diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
         }
         isFinished = true;
     }
@@ -297,19 +299,19 @@ void Checker::ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Ex
         const bool isRepeatWriteInStaticInitBlock = variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
                                                     variable->HasFlag(varbinder::VariableFlags::INITIALIZED);
         if ((inCtorOrStaticBlock && !fieldAllowsExtraWriteInCtorOrStatic) || isRepeatWriteInStaticInitBlock) {
-            std::ignore = TypeError(variable, diagnostic::FIELD_REASSIGNMENT, {fieldType, variable->Name()},
+            std::ignore = TypeError(expr, diagnostic::FIELD_REASSIGNMENT, {fieldType, variable->Name()},
                                     variable->Declaration()->Node()->Start());
             return;
         }
         if (Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR)) {
             if (variable->HasFlag(varbinder::VariableFlags::STATIC) && isReadonlyVariable) {
                 std::ignore =
-                    TypeError(variable, diagnostic::FIELD_ASSIGN_TO_READONLY, {variable->Name()}, expr->Start());
+                    TypeError(expr, diagnostic::FIELD_ASSIGN_TO_READONLY, {variable->Name()}, expr->Start());
             }
         } else if (!Analyzer().HasStatus(CheckerStatus::IN_STATIC_BLOCK)) {
             const auto &diagKind =
                 isConstVariable ? diagnostic::FIELD_ASSIGN_TO_CONST : diagnostic::FIELD_ASSIGN_TO_READONLY;
-            std::ignore = TypeError(variable, diagKind, {variable->Name()}, expr->Start());
+            std::ignore = TypeError(expr, diagKind, {variable->Name()}, expr->Start());
         }
         if (variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK)) {
             variable->AddFlag(varbinder::VariableFlags::INITIALIZED);

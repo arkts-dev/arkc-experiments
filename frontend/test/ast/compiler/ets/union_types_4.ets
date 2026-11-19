@@ -31,7 +31,7 @@ function main() {
 }
 
 
-/* @@? 25:23 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 27:25 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 29:23 Warning Warning W670214: This cast can be excessive because it always succeeds */
+
+
+
 /* @@@ label Error Semantic error ESE0318: Type 'B' cannot be assigned to type 'String|Short|A' */

@@ -21,6 +21,3 @@ function main(): void {
   let b : B = new B();
   let c = /* @@ label */a === b;
 }
-
-
-/* @@@ label Warning Warning W65001: The equality expression is always false. */

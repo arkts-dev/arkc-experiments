@@ -19,7 +19,7 @@ function sum(...numbers: [number, number, number]): number {
 
 /* @@ label */sum(10, 20, 30, 40)
 
-/* @@@ label1 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@@ label2 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@@ label3 Warning Warning W670214: This cast can be excessive because it always succeeds */
+
+
+
 /* @@@ label Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int, Int) */

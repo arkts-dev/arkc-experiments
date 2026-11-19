@@ -34,7 +34,3 @@ function baz(x: string | undefined): boolean {
 function quz(x: string | int): boolean {
     return x instanceof Object
 }
-
-/* @@? 20:16 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
-/* @@? 27:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */
-/* @@? 35:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */

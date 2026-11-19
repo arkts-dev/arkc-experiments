@@ -31,7 +31,7 @@ function main() {
 }
 
 /* @@? 18:1 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 21:9 Warning Warning W65001: The equality expression is always false. */
+
 /* @@? 21:13 Error Semantic error ESE0087: Property 'var_one' does not exist on type '%%partial-I' */
 /* @@? 22:13 Error Semantic error ESE0087: Property 'var_one' does not exist on type '%%partial-I' */
 /* @@? 27:18 Error Semantic error ESE0065: type I has no property named var_one */

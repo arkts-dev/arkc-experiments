@@ -23,4 +23,3 @@ class A {
     }
     current : C | undefined
 }
-/* @@? 22:13 Warning Warning W65001: The equality expression is always false. */

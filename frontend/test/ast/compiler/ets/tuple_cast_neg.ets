@@ -35,12 +35,10 @@ function main() {
   t21 = /* @@ label6 */t as Tuple3<String, Int, number>;
 }
 
-
-/* @@@ label1 Error Semantic error ESE0170: Type 'Tuple1<T0>' is generic but type argument were not provided. */
-/* @@@ label2 Error Semantic error ESE0318: Type 'Tuple1<Int>' cannot be assigned to type '[String]' */
-/* @@@ label2 Warning Warning W369037: Cast expression `as Tuple1<Int>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label3 Warning Warning W369037: Cast expression `as Tuple2<String,Int>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label4 Warning Warning W369037: Cast expression `as Tuple2<String,Int>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label5 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@@ label6 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' cannot be assigned to type '[String, Int, Double, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String]' */
-/* @@@ label6 Warning Warning W369037: Cast expression `as Tuple3<String,Int,Double>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
+/* @@? 26:29 Error Semantic error ESE0170: Type 'Tuple1<T0>' is generic but type argument were not provided. */
+/* @@? 28:23 Error Semantic error ESE0318: Type 'Tuple1<Int>' cannot be assigned to type '[String]' */
+/* @@? 28:23 Warning Warning W369037: Unchecked cast from '[String, Int]' to 'Tuple1<Int>'. */
+/* @@? 30:23 Warning Warning W369037: Unchecked cast from '[String]' to 'Tuple2<String,Int>'. */
+/* @@? 32:23 Warning Warning W369037: Unchecked cast from '[String, Double, Int]' to 'Tuple2<String,Int>'. */
+/* @@? 35:24 Error Semantic error ESE0318: Type 'Tuple3<String,Int,Double>' cannot be assigned to type '[String, Int, Double, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String, Int, String, Double, String]' */
+/* @@? 35:24 Warning Warning W369037: Unchecked cast from 'Tuple' to 'Tuple3<String,Int,Double>'. */

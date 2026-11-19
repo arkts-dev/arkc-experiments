@@ -24,5 +24,4 @@ function main() {
     }
 }
 
-
-/* @@@ label Error Semantic error ESE0105: Operator '==' cannot be applied to types '"a"|"b"|"c"' and '"d"'. */
+/* @@? 17:12 Warning Warning W369037: Unchecked cast from 'Object' to 'T'. */

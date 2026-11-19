@@ -73,14 +73,6 @@ warning:
   id: 20000
   message: "The source file '{}' is empty."
 
-- name: EQUALITY_EXPRESSION_ALWAYS_FALSE
-  id: 65001
-  message: "The equality expression is always false."
-
-- name: EQUALITY_EXPRESSION_ALWAYS_TRUE
-  id: 65000
-  message: "The equality expression is always true."
-
 - name: ERROR_NO_ENUM_MIXED_TYPES
   id: 2501
   message: "Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the
@@ -111,10 +103,6 @@ warning:
   id: 22
   message: "Function {} with this assembly signature already declared."
 
-- name: GENERIC_TYPE_CAST
-  id: 369037
-  message: "Cast expression `as {}` is type unsafe. 'ClassCastError' exception can be thrown at runtime"
-
 - name: GEN_STDLIB_DECLS
   id: 2002
   message: "A 'stdlib' source '{}' is resolved to a '.d.ets' file in '--gen-stdlib' mode. Please use '--arktsconfig=<panda_src>/plugins/ets/stdlib/stdconfig.json'"
@@ -143,17 +131,9 @@ warning:
   strict: true
   softlist: ["ambient_context_and_missing_type_annotation"]
 
-- name: INSTANCEOF_ALWAYS_KNOWN
-  id: 1001506
-  message: "the value of the instanceof expression is known at compile-time as {}"
-
 - name: INTERFACE_METHOD_COLLISION
   id: 90187
   message: "Method '{}' is declared in {} and {} interfaces."
-
-- name: INVALID_CAST
-  id: 326
-  message: "Attempting to cast type '{}' to '{}' can throw 'ClassCastError' exception at runtime"
 
 - name: MAYBE_FALLTHROUGH
   id: 20
@@ -176,10 +156,6 @@ warning:
 - name: NO_OHMURL
   id: 11
   message: "'ohmUrl' for module '{}' wasn't specified"
-
-- name: NULLISH_CAST_TO_NONNULLISH
-  id: 304
-  message: "Possible cast of 'null' or 'undefined' to non-nullish type can throw 'ClassCastError' exception at runtime"
 
 - name: NULLISH_COALESCING_ALWAYS_LEFT
   id: 971874
@@ -245,9 +221,9 @@ warning:
   id: 10
   message: "The instance field initializer expression cannot use the {}."
 
-- name: TRIVIAL_CAST
-  id: 670214
-  message: "This cast can be excessive because it always succeeds"
+- name: UNCHECKED_CAST
+  id: 369037
+  message: "Unchecked cast from '{}' to '{}'."
 
 - name: UNREACHABLE_STMT
   id: 26
@@ -275,9 +251,15 @@ graveyard:
 - 30
 - 125
 - 153
+- 304
+- 326
 - 11567
 - 49710
 - 59220
+- 65000
+- 65001
 - 122948
+- 670214
 - 696291
+- 1001506
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

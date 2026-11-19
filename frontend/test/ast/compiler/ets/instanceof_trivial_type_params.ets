@@ -28,6 +28,3 @@ function bar<T extends C>(x: T): boolean {
 function baz<T>(x: T): boolean {
     return x instanceof A
 }
-
-/* @@? 21:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
-/* @@? 25:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */

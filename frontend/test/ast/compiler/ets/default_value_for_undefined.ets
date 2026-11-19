@@ -38,7 +38,3 @@ function main() {
         arktest.assertEQ(s2, "");
     }
 }
-
-
-/* @@@ label1 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
-/* @@@ label2 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */

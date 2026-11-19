@@ -35,6 +35,3 @@ function main() {
     foo(false);
     foo(undefined);
 }
-
-
-/* @@@ label Warning Warning W65001: The equality expression is always false. */

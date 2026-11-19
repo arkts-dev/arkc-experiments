@@ -94,7 +94,7 @@ bool Checker::IsOverloadDeclaration(ir::Expression *expr)
 }
 
 static Type *GetParamTypeForArgument(Signature const *signature, Checker *checker, const SignatureInfo *sigInfo,
-                                     size_t argIndex)
+                                     size_t argIndex, bool spread)
 {
     auto maybeRestParam = argIndex >= signature->ArgCount();
     if (!maybeRestParam) {
@@ -110,6 +110,11 @@ static Type *GetParamTypeForArgument(Signature const *signature, Checker *checke
         return checker->GetElementTypeOfArray(restType);
     }
 
+    if (restType->IsTupleType() && !spread) {
+        auto *tuple = restType->AsTupleType();
+        auto offset = argIndex - signature->ArgCount();
+        return offset < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(offset) : nullptr;
+    }
     return restType;
 }
 
@@ -209,7 +214,7 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
                 continue;
             }
 
-            Type *paramType = GetParamTypeForArgument(signature, checker, sigInfo, ix);
+            Type *paramType = GetParamTypeForArgument(signature, checker, sigInfo, ix, arg->IsSpreadElement());
             if (paramType == nullptr) {
                 continue;
             }
@@ -992,11 +997,19 @@ static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpressi
 static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument, Signature const *const substitutedSig, const std::size_t index)
 {
     auto *restParamType = substitutedSig->RestVar()->TsType();
+    Type *targetType = nullptr;
     if (restParamType->IsTupleType()) {
-        return false;
+        auto *tuple = restParamType->AsTupleType();
+        auto offset = index - substitutedSig->ArgCount();
+        if (offset >= tuple->GetTupleSize()) {
+            return false;
+        }
+        targetType = tuple->GetTypeAtIndex(offset);
+    } else {
+        targetType = checker->GetElementTypeOfArray(restParamType);
     }
     if (argument->IsObjectExpression()) {
-        argument->SetPreferredType(checker->GetElementTypeOfArray(restParamType));
+        argument->SetPreferredType(targetType);
         // Object literals should be checked separately afterwards after call resolution
         return true;
     }
@@ -1010,7 +1023,6 @@ static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument
 
     const auto argumentType = checker->Analyzer().CheckNode(argument);
 
-    auto targetType = checker->GetElementTypeOfArray(restParamType);
     auto const invocationCtx = checker::InvocationContext(
         checker->Relation(), argument, argumentType, targetType, argument->Start(),
         {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, targetType, index + 1}}});
@@ -1209,14 +1221,26 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
     size_t const argumentCount = arguments.size();
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
     auto restParamType = substitutedSig->RestVar()->TsType();
-    if (argumentCount == commonArity && restParamType->IsTupleType()) {
-        return false;
+    if (restParamType->IsTupleType()) {
+        // A fixed rest tuple describes positional parameters, just as it does
+        // in arrow subtyping and the generated invoke adapter. A single tuple
+        // spread supplies the same positions through the existing spread path.
+        bool tupleSpread = argumentCount == commonArity + 1U && arguments.back()->IsSpreadElement();
+        bool hasSpread = std::any_of(arguments.begin() + commonArity, arguments.end(),
+                                     [](auto *argument) { return argument->IsSpreadElement(); });
+        if ((!tupleSpread && hasSpread) ||
+            (!tupleSpread && argumentCount - commonArity != restParamType->AsTupleType()->GetTupleSize())) {
+            return false;
+        }
     }
 
     for (size_t index = commonArity; index < argumentCount; ++index) {
         auto &argument = arguments[index];
-        auto preferredType =
-            restParamType->IsTupleType() ? restParamType : checker->GetElementTypeOfArray(restParamType);
+        auto *preferredType = restParamType->IsTupleType()
+                                  ? (argument->IsSpreadElement()
+                                         ? restParamType
+                                         : restParamType->AsTupleType()->GetTypeAtIndex(index - commonArity))
+                                  : checker->GetElementTypeOfArray(restParamType);
         if (!SetPreferredTypeBeforeValidate(checker, argument, preferredType, true)) {
             return false;
         }

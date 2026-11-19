@@ -58,4 +58,3 @@ function main() : int
 /* @@? 41:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
 /* @@? 42:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
 /* @@? 43:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
-/* @@? 50:23 Warning Warning W65000: The equality expression is always true. */

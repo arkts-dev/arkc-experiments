@@ -798,8 +798,28 @@ void CodeGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *u
     SetAccumulatorType(target);
 }
 
+// LEGACY numeric/void operand adaptation. The target may be an operation's
+// representation hint, so this helper must not assert reference membership.
+// Source assertions and concrete reference assignment/call/return boundaries
+// perform their own runtime checks.
 void CodeGen::ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType)
 {
+    if (targetType == nullptr) {
+        return;
+    }
+
+    auto *accType = GetAccumulatorType();
+    if (accType != nullptr && accType->IsVoidType()) {
+        auto *checker = const_cast<checker::Checker *>(Checker());
+        if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), targetType) ||
+            targetType->IsBooleanType()) {
+            LoadAccumulatorUndefined(node);
+            return;
+        }
+    }
+
+    auto ttctx = TargetTypeContext(this, targetType);
+
     switch (checker::Checker::TypeKind(targetType)) {
         case checker::TypeFlag::DOUBLE: {
             CastToDouble(node);
@@ -843,27 +863,14 @@ void CodeGen::ApplyConversion(const ir::AstNode *node, const checker::Type *targ
         return;
     }
 
-    auto *accType = GetAccumulatorType();
-    if (accType != nullptr && accType->IsVoidType()) {
-        auto *checker = const_cast<checker::Checker *>(Checker());
-        if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), targetType) ||
-            targetType->IsBooleanType()) {
-            LoadAccumulatorUndefined(node);
-            return;
-        }
-    }
-
-    auto ttctx = TargetTypeContext(this, targetType);
-
     ApplyConversionCast(node, targetType);
     auto *source = GetAccumulatorType();
-    checker::RuntimeTypeQuery query(Checker()->Types());
-    if (source != nullptr && query.Get(source).kind == checker::RuntimeType::Kind::ARRAY &&
-        query.Get(targetType).kind == checker::RuntimeType::Kind::ARRAY &&
+    if (source != nullptr && source != targetType && source->IsReferenceType() && targetType->IsReferenceType() &&
         !Checker()->Relation()->IsRuntimeSubtypeOf(source, targetType)) {
-        // Source subtyping does not imply descriptor subtyping after recursive
-        // array erasure. Guard every assignment/call/return boundary using the
-        // same runtime query; do not feed an incompatible register to the VM.
+        // A source subtype can still have a wider bytecode representation, e.g.
+        // NonNullable<T> with an Any bound, or a recursive erased array. Establish
+        // the target representation at assignment/call/return boundaries instead
+        // of passing an incompatible register to the VM. This guard changes no value.
         CheckedReferenceNarrowing(node, targetType);
     }
 }
@@ -1258,21 +1265,6 @@ void CodeGen::CastToInt(const ir::AstNode *node)
     }
 
     SetAccumulatorType(Checker()->GlobalIntType());
-}
-
-void CodeGen::CastToReftype(const ir::AstNode *const node, const checker::Type *const targetType, const bool unchecked)
-{
-    ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
-    ES2PANDA_ASSERT(GetAccumulatorType()->IsReferenceType());
-
-    if (!unchecked) {
-        CheckedReferenceNarrowing(node, targetType);
-        return;
-    }
-
-    ES2PANDA_ASSERT(!targetType->IsTypeParameter());
-    CheckedReferenceNarrowing(node, targetType);
-    SetAccumulatorType(targetType);
 }
 
 void CodeGen::ToBinaryResult(const ir::AstNode *node, Label *ifFalse)
@@ -2242,7 +2234,12 @@ void CodeGen::ToString(const ir::Expression *node, VReg arg)
             return;
         }
 
-        if (Checker()->Relation()->IsSubtypeOf(regType, Checker()->GlobalObjectType())) {
+        // A source-level non-nullish fact does not necessarily give the bytecode
+        // value an Object representation: a generic value may still have type Y.
+        // The Object receiver ABI requires both the value fact and runtime view.
+        auto *object = Checker()->GlobalObjectType();
+        if (Checker()->Relation()->IsSubtypeOf(regType, object) &&
+            Checker()->Relation()->IsRuntimeSubtypeOf(regType, object)) {
             CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
         } else {
             Emitter()->AddDependence(Dependencies(), Signatures::BUILTIN_RUNTIME_TO_STRING_STUB.data());

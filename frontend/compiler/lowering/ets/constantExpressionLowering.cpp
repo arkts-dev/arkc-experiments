@@ -50,12 +50,10 @@
 #include <limits>
 
 #include "checker/checker.h"
-#include "checker/types/typeError.h"
 #include "compiler/lowering/util.h"
 #include "ir/expression.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/ts/tsAsExpression.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "util/helpers.h"
 #include "libarkbase/utils/small_vector.h"
 
@@ -840,23 +838,20 @@ private:
     }
 
     ir::Literal *PerformRelationOperation(const ir::CharLiteral *left, const ir::CharLiteral *right,
-                                          lexer::TokenType opType, const ir::BinaryExpression *expr)
+                                          lexer::TokenType opType)
     {
         auto leftVal = left->Char();
         auto rightVal = right->Char();
         bool res {};
-        bool reportEqualityDiagnostic = false;
         switch (opType) {
             case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
             case lexer::TokenType::PUNCTUATOR_EQUAL: {
                 res = leftVal == rightVal;
-                reportEqualityDiagnostic = true;
                 break;
             }
             case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
             case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
                 res = leftVal != rightVal;
-                reportEqualityDiagnostic = true;
                 break;
             }
             case lexer::TokenType::PUNCTUATOR_GREATER_THAN: {
@@ -879,22 +874,13 @@ private:
                 return nullptr;
             }
         }
-        auto *result = CreateBooleanLiteral(res);
-
-        if (reportEqualityDiagnostic) {
-            LogError(res ? diagnostic::EQUALITY_EXPRESSION_ALWAYS_TRUE : diagnostic::EQUALITY_EXPRESSION_ALWAYS_FALSE,
-                     {}, expr->Start());
-        }
-
-        return result;
+        return CreateBooleanLiteral(res);
     }
 
     template <typename InputType>
-    auto PerformRelationOperation(InputType left, InputType right, lexer::TokenType opType,
-                                  const ir::BinaryExpression *expr)
+    auto PerformRelationOperation(InputType left, InputType right, lexer::TokenType opType)
     {
         bool res {};
-        bool reportEqualityDiagnostic = false;
         switch (opType) {
             case lexer::TokenType::PUNCTUATOR_GREATER_THAN: {
                 res = left > right;
@@ -915,26 +901,18 @@ private:
             case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
             case lexer::TokenType::PUNCTUATOR_EQUAL: {
                 res = left == right;
-                reportEqualityDiagnostic = true;
                 break;
             }
             case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
             case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
                 res = left != right;
-                reportEqualityDiagnostic = true;
                 break;
             }
             default: {
                 ES2PANDA_UNREACHABLE();
             }
         }
-        auto *result = CreateBooleanLiteral(res);
-        if (reportEqualityDiagnostic) {
-            LogError(res ? diagnostic::EQUALITY_EXPRESSION_ALWAYS_TRUE : diagnostic::EQUALITY_EXPRESSION_ALWAYS_FALSE,
-                     {}, expr->Start());
-        }
-
-        return result;
+        return CreateBooleanLiteral(res);
     }
 
     ir::Literal *HandleNumericalRelationalExpression(const ir::BinaryExpression *expr, const ir::NumberLiteral *left,
@@ -944,27 +922,27 @@ private:
         switch (std::max(left->Number().GetTypeRank(), right->Number().GetTypeRank())) {
             case TypeRank::DOUBLE: {
                 return PerformRelationOperation(ExtractFromLiteral<double>(left), ExtractFromLiteral<double>(right),
-                                                opType, expr);
+                                                opType);
             }
             case TypeRank::FLOAT: {
                 return PerformRelationOperation(ExtractFromLiteral<float>(left), ExtractFromLiteral<float>(right),
-                                                opType, expr);
+                                                opType);
             }
             case TypeRank::INT64: {
                 return PerformRelationOperation(ExtractFromLiteral<int64_t>(left), ExtractFromLiteral<int64_t>(right),
-                                                opType, expr);
+                                                opType);
             }
             case TypeRank::INT32: {
                 return PerformRelationOperation(ExtractFromLiteral<int32_t>(left), ExtractFromLiteral<int32_t>(right),
-                                                opType, expr);
+                                                opType);
             }
             case TypeRank::INT16: {
                 return PerformRelationOperation(ExtractFromLiteral<int16_t>(left), ExtractFromLiteral<int16_t>(right),
-                                                opType, expr);
+                                                opType);
             }
             case TypeRank::INT8: {
                 return PerformRelationOperation(ExtractFromLiteral<int8_t>(left), ExtractFromLiteral<int8_t>(right),
-                                                opType, expr);
+                                                opType);
             }
             default: {
                 ES2PANDA_UNREACHABLE();
@@ -978,16 +956,15 @@ private:
         auto opType = expr->OperatorType();
 
         if (left->IsStringLiteral() && right->IsStringLiteral()) {
-            return PerformRelationOperation(left->AsStringLiteral()->Str(), right->AsStringLiteral()->Str(), opType,
-                                            expr);
+            return PerformRelationOperation(left->AsStringLiteral()->Str(), right->AsStringLiteral()->Str(), opType);
         }
 
         if (left->IsBooleanLiteral() && right->IsBooleanLiteral()) {
-            return PerformRelationOperation(GetVal<bool>(left), GetVal<bool>(right), opType, expr);
+            return PerformRelationOperation(GetVal<bool>(left), GetVal<bool>(right), opType);
         }
 
         if (left->IsCharLiteral() && right->IsCharLiteral()) {
-            auto res = PerformRelationOperation(left->AsCharLiteral(), right->AsCharLiteral(), opType, expr);
+            auto res = PerformRelationOperation(left->AsCharLiteral(), right->AsCharLiteral(), opType);
             if (res != nullptr) {
                 return res;
             }
@@ -995,14 +972,12 @@ private:
 
         if (left->IsCharLiteral() && right->IsNumberLiteral()) {
             auto leftVal = static_cast<double>(left->AsCharLiteral()->Char());
-            return PerformRelationOperation(leftVal, ExtractFromLiteral<double>(right->AsNumberLiteral()), opType,
-                                            expr);
+            return PerformRelationOperation(leftVal, ExtractFromLiteral<double>(right->AsNumberLiteral()), opType);
         }
 
         if (left->IsNumberLiteral() && right->IsCharLiteral()) {
             auto rightVal = static_cast<double>(right->AsCharLiteral()->Char());
-            return PerformRelationOperation(ExtractFromLiteral<double>(left->AsNumberLiteral()), rightVal, opType,
-                                            expr);
+            return PerformRelationOperation(ExtractFromLiteral<double>(left->AsNumberLiteral()), rightVal, opType);
         }
 
         LogError(diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION, {}, expr->Start());
@@ -1175,7 +1150,7 @@ private:
             auto rightBig = ParseBigIntLiteral(right->AsBigIntLiteral()->Str());
             if (leftBig.has_value() && rightBig.has_value()) {
                 const auto cmp = CompareBigInt(*leftBig, *rightBig);
-                return PerformRelationOperation(cmp, 0, expr->OperatorType(), expr);
+                return PerformRelationOperation(cmp, 0, expr->OperatorType());
             }
         }
 

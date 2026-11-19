@@ -245,7 +245,6 @@ public:
 
     [[nodiscard]] SmartCastArray CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept;
 
-    checker::Type *GetIntersectionOfTypes(checker::Type *type1, checker::Type *type2) const noexcept;
     checker::Type *GetUnionOfTypes(checker::Type *type1, checker::Type *type2) const noexcept;
     void MergeSmartTypesForLogicalAnd(SmartCastTuple &newSmartCastTypes);
     void InvalidateNecessarySmartCastsInLogicalAnd(std::optional<SmartCastTuple> &newSmartCastTypes);
@@ -283,7 +282,6 @@ private:
     void ClearTestSmartCasts() noexcept;
     [[nodiscard]] std::optional<SmartCastTuple> ResolveSmartCastTypes();
     [[nodiscard]] bool CheckTestOrSmartCastCondition(SmartCastTuple const &types);
-    [[nodiscard]] Type *CreateWildcardSubstitutedType(Type *testedType) const;
 };
 
 class SavedCheckerContextStatus final {

@@ -23,6 +23,3 @@ async function main() {
     arktest.assertTrue(v1 instanceof string)
     arktest.assertTrue(v2 instanceof PromiseLike)
 }
-
-/* @@? 23:24 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
-/* @@? 24:24 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */

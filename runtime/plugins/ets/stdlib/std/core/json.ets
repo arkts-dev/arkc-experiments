@@ -2820,7 +2820,7 @@ class UnifiedJsonParser {
     private static parseUnicodeEscape(src: string, index: int, length: int, decoded: ValueArray<char>,
         decodedOffset: int): int {
         const codePoint = UnifiedJsonParser.parseUnicodeEscapeCodePoint(src, index, length)
-        decoded[decodedOffset] = codePoint as Char
+        decoded[decodedOffset] = Int.toChar(codePoint)
         return 4
     }
 

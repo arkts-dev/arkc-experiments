@@ -19,6 +19,7 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "util/helpers.h"
 #include "checker/checker.h"
+#include "checker/typeErasure.h"
 #include "checker/types/typeError.h"
 #include "ir/typeNode.h"
 #include "ir/base/spreadElement.h"
@@ -936,12 +937,10 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
 static Type *ValidateTypeArguments(Checker *checker, ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                    const lexer::SourcePosition &pos)
 {
-    if (checker->Analyzer().HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT)) {
-        if (typeArgs != nullptr) {
-            checker->LogError(diagnostic::INSTANCEOF_ERASED, {type->Name()}, pos);
-        } else {
-            return type;
-        }
+    if (checker->Analyzer().HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT) && typeArgs == nullptr) {
+        // Omitted arguments in a class test name its erased application. Use
+        // the same construction as cast erasure, not a second wildcard mapper.
+        return checker->RemoveUndefinedType(EffectiveTypeQuery(checker).Get(type));
     }
     if (!checker->CheckNumberOfTypeArguments(type, typeArgs, pos)) {
         return checker->GlobalTypeError();

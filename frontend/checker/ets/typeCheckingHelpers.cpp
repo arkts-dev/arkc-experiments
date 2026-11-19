@@ -887,7 +887,8 @@ Type *Checker::GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, 
     if ((var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsClassDefinition() ||
          var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsTSInterfaceDeclaration()) &&
         Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
-        return TypeError(var, diagnostic::STATIC_REF_TO_NONSTATIC, {var->Name()}, pos);
+        LogError(diagnostic::STATIC_REF_TO_NONSTATIC, {var->Name()}, pos);
+        return GlobalTypeError();
     }
 
     return var->TsType();

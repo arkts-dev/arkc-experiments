@@ -19,13 +19,6 @@
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/expression.h"
-namespace ark::es2panda::checker {
-class NodeChecker;
-}  // namespace ark::es2panda::checker
-
-namespace ark::es2panda::compiler {
-class AstCompiler;
-}  // namespace ark::es2panda::compiler
 namespace ark::es2panda::ir {
 class TSAsExpression final : public AnnotatedExpression {
 public:
@@ -39,10 +32,6 @@ public:
         : AnnotatedExpression(AstNodeType::TS_AS_EXPRESSION, typeAnnotation), expression_(expression), isConst_(isConst)
     {
     }
-    // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::NodeChecker;
-    friend class compiler::AstCompiler;
-
     [[nodiscard]] const Expression *Expr() const noexcept
     {
         return expression_;
@@ -58,11 +47,6 @@ public:
 
     [[nodiscard]] TSAsExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void SetUncheckedCast(bool isUncheckedCast) noexcept
-    {
-        isUncheckedCast_ = isUncheckedCast;
-    }
-
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -76,7 +60,6 @@ public:
 
 private:
     Expression *expression_;
-    bool isUncheckedCast_ {true};
     bool isConst_;
 };
 }  // namespace ark::es2panda::ir

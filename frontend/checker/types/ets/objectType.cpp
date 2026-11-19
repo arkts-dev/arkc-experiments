@@ -919,43 +919,6 @@ ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *c
     return ObjectMemberQuery(checker).Constructors(this);
 }
 
-std::uint32_t ObjectType::GetPrecedence(checker::Checker *checker, ObjectType const *type) noexcept
-{
-    ES2PANDA_ASSERT(type != nullptr);
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_BYTE)) {
-        return 1U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_CHAR)) {
-        return 2U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_SHORT)) {
-        return 3U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_INT)) {
-        return 4U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_LONG)) {
-        return 5U;
-    }
-    if (checker->Relation()->IsIdenticalTo(const_cast<ObjectType *>(type),
-                                           checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType())) {
-        return 5U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_FLOAT)) {
-        return 6U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_DOUBLE)) {
-        return 7U;
-    }
-    if (checker->Relation()->IsIdenticalTo(const_cast<ObjectType *>(type),
-                                           checker->GetGlobalTypesHolder()->GlobalFloatingBuiltinType())) {
-        return 7U;
-    }
-    if (type->HasObjectFlag(ObjectFlags::BUILTIN_BIGINT)) {
-        return 8U;
-    }
-    return 0U;
-}
 void ObjectType::AddReExports(ObjectType *reExport)
 {
     EnsureReExportsInitialized();

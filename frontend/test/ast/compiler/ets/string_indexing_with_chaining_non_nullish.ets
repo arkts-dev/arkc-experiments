@@ -15,6 +15,3 @@
 
 let str = "";
 let first: string = /* @@ label */str?.[0] || "";
-
-
-/* @@@ label Warning Warning W0015: Operand of the optional-chaining expression is always non-nullish. */

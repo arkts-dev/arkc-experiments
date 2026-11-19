@@ -1205,14 +1205,18 @@ static bool HasBareTypeParameter(checker::Type const *elementType)
     return elementType->TypeExpressionContains([](checker::Type const *tp) { return tp->IsTypeParameter(); });
 }
 
-static bool IsTypeNotPreservedByErasure(checker::Type const *elementType, bool isFirstCall = true);
+// LEGACY fixed-array allocation/default-element policy, not an erasure query.
+// This constructor-nesting heuristic does not compute E(T) or prove type
+// preservation. Keep it outside TypeRelation until allocation rules are audited;
+// assertion diagnostics must use EffectiveTypeQuery and ordinary judgments.
+static bool ViolatesLegacyArrayElementPolicy(checker::Type const *elementType, bool isFirstCall = true);
 
-// Generic helper: returns true if any child type satisfies the erasure check.
+// Apply the legacy allocation restriction to nested type arguments.
 template <typename Container>
-static bool AnyChildNotPreserved(const Container &children, bool isFirstCall)
+static bool AnyLegacyArrayElementRestriction(const Container &children, bool isFirstCall)
 {
     for (auto *child : children) {
-        if (IsTypeNotPreservedByErasure(child, isFirstCall)) {
+        if (ViolatesLegacyArrayElementPolicy(child, isFirstCall)) {
             return true;
         }
     }
@@ -1220,7 +1224,7 @@ static bool AnyChildNotPreserved(const Container &children, bool isFirstCall)
 }
 
 // Top-level union: reject only when type params are mixed with concrete types.
-static bool CheckTopLevelUnion(checker::Type const *elementType)
+static bool CheckLegacyArrayElementUnion(checker::Type const *elementType)
 {
     bool hasTypeParam = false;
     bool hasConcrete = false;
@@ -1232,7 +1236,7 @@ static bool CheckTopLevelUnion(checker::Type const *elementType)
             hasTypeParam = true;
         } else {
             hasConcrete = true;
-            if (IsTypeNotPreservedByErasure(ct)) {
+            if (ViolatesLegacyArrayElementPolicy(ct)) {
                 hasTypeParam = true;
             }
         }
@@ -1240,16 +1244,13 @@ static bool CheckTopLevelUnion(checker::Type const *elementType)
     return hasTypeParam && hasConcrete;
 }
 
-// Returns true if the element type is not preserved by type erasure.
+// Classifies an element under the legacy allocation restriction.
 // `isFirstCall` is true when checking the FixedArray element type itself;
 // it is false when recursing into an erased position inside an erasing structure
 // (where a concrete leaf type means the parent structure is not preserved).
-static bool IsTypeNotPreservedByErasure(checker::Type const *elementType, bool isFirstCall)
+static bool ViolatesLegacyArrayElementPolicy(checker::Type const *elementType, bool isFirstCall)
 {
-    // Bare type parameters (T, U) are preserved by FixedArray — the Effective
-    // Type of T is its constraint, but FixedArray stores that effective type
-    // directly.  Unlike generic type instantiations (G<T>) where the erasure
-    // loses the type argument structure, a bare T has no structure to lose.
+    // Preserve the historical allocation classification of parameters and arrays.
     if (elementType->IsTypeParameter()) {
         return false;
     }
@@ -1260,14 +1261,14 @@ static bool IsTypeNotPreservedByErasure(checker::Type const *elementType, bool i
         return true;
     }
     if (elementType->IsUnionType()) {
-        return isFirstCall ? CheckTopLevelUnion(elementType)
-                           : AnyChildNotPreserved(elementType->AsUnionType()->ConstituentTypes(), false);
+        return isFirstCall ? CheckLegacyArrayElementUnion(elementType)
+                           : AnyLegacyArrayElementRestriction(elementType->AsUnionType()->ConstituentTypes(), false);
     }
     if (elementType->IsTupleType()) {
-        return AnyChildNotPreserved(elementType->AsTupleType()->GetTupleTypesList(), false);
+        return AnyLegacyArrayElementRestriction(elementType->AsTupleType()->GetTupleTypesList(), false);
     }
     if (elementType->IsObjectType() && !elementType->AsObjectType()->TypeArguments().empty()) {
-        return AnyChildNotPreserved(elementType->AsObjectType()->TypeArguments(), false);
+        return AnyLegacyArrayElementRestriction(elementType->AsObjectType()->TypeArguments(), false);
     }
     // Leaf type: preserved on the first call; concrete at an erased position.
     return !isFirstCall;
@@ -1282,7 +1283,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
     ES2PANDA_ASSERT(elementType != nullptr);
     ES2PANDA_ASSERT(!elementType->IsPrimitiveType());
 
-    if (IsTypeNotPreservedByErasure(elementType)) {
+    if (ViolatesLegacyArrayElementPolicy(elementType)) {
         checker->LogError(diagnostic::TYPE_NOT_PRESERVED_BY_ERASURE_FOR_FIXED_ARRAY, {elementType},
                           newArrayInstanceExpr->Start());
         return false;
@@ -1662,10 +1663,6 @@ static bool CheckElement(Checker *checker, Type *const preferredType,
             return false;
         }
 
-        const CastingContext castCtx(checker->Relation(), diagnostic::CAST_FAIL_UNREACHABLE, {},
-                                     CastingContext::ConstructorData {currentElement, compareType, compareType,
-                                                                      currentElement->Start()});
-
         targetType = compareType;
     } else {
         targetType = GetArrayElementType(checker, preferredType);
@@ -1957,7 +1954,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
                 break;
             }
         }
-        if (IsTypeNotPreservedByErasure(elementType) && !IsInitForSyntheticVariable(expr) && !isInsideCallArg) {
+        if (ViolatesLegacyArrayElementPolicy(elementType) && !IsInitForSyntheticVariable(expr) && !isInsideCallArg) {
             return checker->TypeError(expr, diagnostic::TYPE_NOT_PRESERVED_BY_ERASURE_FOR_FIXED_ARRAY,
                                       {checker::TypePrinter::ToString(elementType)}, expr->Start());
         }
@@ -1987,16 +1984,6 @@ checker::Type *NodeChecker::Check(ir::ArrayExpression *expr)
     ES2PANDA_ASSERT(preferredType->IsResizableArrayType() || preferredType->IsTupleType() ||
                     preferredType->IsArrayType());
     return expr->TsType();
-}
-
-static bool IsReturnTypeBoxedPrimitive(checker::Checker *checker, Type *tp, bool isAsyncFunc)
-{
-    if (isAsyncFunc && tp->IsObjectType()) {
-        ES2PANDA_ASSERT(checker->IsPromiseType(tp));
-        // Unwrap Promise for the async functions
-        tp = checker->PromiseTypeArg(tp->AsObjectType());
-    }
-    return tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive();
 }
 
 static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction *func)
@@ -2036,14 +2023,11 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
             return;
         }
 
-        /*
-         * Account for possible implicit conversions;
-         * For async functions, unwrap the promise type to try and match numerics, since:
-         * 16.3.1: An asynchronous function with the return type Promise<T> can explicitly return a Promise<T> instance
-         * (in this case, the returned value is returned “as is”) or a value of type T;
-         */
-        auto *expectedPrimitive = GetAppropriatePreferredType(
-            ret->ReturnType(), [&](Type *tp) { return IsReturnTypeBoxedPrimitive(checker, tp, isAsyncFunc); });
+        // LEGACY contextual numeric preference, not a cast or intersection proof.
+        // Async operand targets already include their payload alternatives.
+        auto *expectedPrimitive = GetAppropriatePreferredType(ret->ReturnType(), [](Type *type) {
+            return type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive();
+        });
 
         const auto argType = checker->Analyzer().CheckNode(ret->Argument());
         ES2PANDA_ASSERT(argType);
@@ -2200,9 +2184,10 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     if (isUnderInference || isReturnUndefined || isAsyncReturnNonPromise) {
         Type *computedRetType = DoReturnTypeInference(checker, expr->Function());
         expr->Function()->SetSignature(sig->WithReturnType(computedRetType));
+        auto *operandType = GetReturnOperandType(checker, expr->Function(), computedRetType);
         expr->Function()->Body()->IterateRecursively([&](ir::AstNode *child) {
             if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == expr->Function()) {
-                ApplyReturnType(checker, child->AsReturnStatement(), computedRetType);
+                ApplyReturnType(checker, child->AsReturnStatement(), operandType);
             }
         });
     }
@@ -2324,12 +2309,12 @@ static bool IsInvalidArrayMemberAssignment(const ir::AssignmentExpression *const
 }
 
 static checker::Type *GetSmartType(Checker *checker, ir::Identifier *ident, varbinder::Variable const *variable,
-                                   checker::Type *sourceType, checker::Type *targetType, std::optional<double> value)
+                                   checker::Type *sourceType, checker::Type *targetType)
 {
     checker::Type *smartType = targetType;
 
     //  Now try to define the actual type of Identifier so that smart cast can be used in further checker processing
-    smartType = checker->ResolveSmartType(sourceType, targetType, value);
+    smartType = checker->ResolveLegacySmartType(sourceType, targetType);
 
     //  Add/Remove/Modify smart cast for identifier
     //  (excluding the variables defined at top-level scope or captured in lambda-functions!)
@@ -2366,10 +2351,7 @@ static checker::Type *GetSmartTypeForAssignment(Checker *checker, ir::Assignment
 
     auto *smartType = rightType;
     if (expr->Left()->IsIdentifier() && expr->Target() != nullptr) {
-        auto const value = expr->Right()->IsNumberLiteral()
-                               ? std::make_optional(expr->Right()->AsNumberLiteral()->Number().GetDouble())
-                               : std::nullopt;
-        smartType = GetSmartType(checker, expr->Left()->AsIdentifier(), expr->Target(), rightType, leftType, value);
+        smartType = GetSmartType(checker, expr->Left()->AsIdentifier(), expr->Target(), rightType, leftType);
     }
     return smartType;
 }
@@ -3211,8 +3193,7 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
                 checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {initElementType, targetType}, dstrElement->Start());
             } else if (dstrElement->IsIdentifier() && dstrElement->Variable() != nullptr) {
                 //  Now try to define the actual type of target so that smart cast can be used in further processing
-                GetSmartType(checker, dstrElement->AsIdentifier(), dstrElement->Variable(), initElementType, targetType,
-                             std::nullopt);
+                GetSmartType(checker, dstrElement->AsIdentifier(), dstrElement->Variable(), initElementType, targetType);
             }
         }
     } else {
@@ -4639,18 +4620,6 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     return ResolveIndexType(checker, expr, isSetter, arguments, signatures, methodName);
 }
 
-static void CastTupleElementFromClassMemberType(checker::Checker *checker, ir::MemberExpression *tupleElementAccessor,
-                                                checker::Type *baseType)
-{
-    auto *typeOfTuple = GetTypeOfTupleElement(checker, tupleElementAccessor, baseType);
-    auto *storedTupleType = checker->MaybeBoxType(typeOfTuple);
-
-    const checker::CastingContext tupleCast(
-        checker->Relation(), diagnostic::CAST_FAIL_UNREACHABLE, {},
-        checker::CastingContext::ConstructorData {tupleElementAccessor, storedTupleType, typeOfTuple,
-                                                  tupleElementAccessor->Start()});
-}
-
 static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType)
 {
     if (baseType->IsArrayType()) {
@@ -4683,7 +4652,6 @@ static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression
             return storedTupleType;
         }
 
-        CastTupleElementFromClassMemberType(checker, expr, baseType);
 
         // NOTE: apply capture conversion on expr type
         auto *res = GetTypeOfTupleElement(checker, expr, baseType);
@@ -5560,7 +5528,7 @@ static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir:
     const auto variable = ident->Variable();
     if (variable != nullptr) {
         // Set smart type for variable of 'for-of' statement
-        const auto smartType = checker->ResolveSmartType(elemType, variable->TsType());
+        const auto smartType = checker->ResolveLegacySmartType(elemType, variable->TsType());
         checker->Analyzer().State().SetSmartCast(variable, smartType);
     }
 
@@ -5868,41 +5836,7 @@ static bool CheckReturnStatementArgumentType(ir::ReturnStatement *st, ir::Script
 {
     CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);
 
-    checker::Type *preferredType = funcReturnType;
-    // NOTE(knazarov): if false, funcReturnType is either invalid or under inference;
-    // In first case, CTE will be thrown down the line;
-    // In second case, no action is needed;
-    if (containingFunc->IsAsyncFunc() && checker->IsPromiseType(funcReturnType)) {
-        ES2PANDA_ASSERT(funcReturnType->IsObjectType() || funcReturnType->IsUnionType());
-        /**
-         * Set PREFERRED type for the return statement to Promise<T> | T, as stated in spec;
-         *
-         * 16.3.1: An asynchronous function with the return type Promise<T> can explicitly return a Promise<T> instance
-         * (in this case, the returned value is returned "as is") or a value of type T, which is then automatically
-         * boxed in an instance of Promise<T>. Both options are allowed to be the expression of the return statement
-         * inside the async function body. T here is a subtype of Type Any.
-         */
-        if (funcReturnType->IsObjectType()) {
-            preferredType = checker::CreateUnionType(
-                checker, {funcReturnType, checker->PromiseTypeArg(funcReturnType->AsObjectType())});
-        } else {
-            /**
-             * NOTE(knazarov): Since PREFERRED return type can be union (Promise<T1> | Promise<T2> <: Promise<Any>), we
-             * should unwrap it to the union of possible arguments (here, and ONLY here!); DO NOT implement such
-             * unwrapping anywhere else;
-             */
-            // Check that we are indeed checking against PREFERRED return type; Otherwise, should not be a union;
-            ES2PANDA_ASSERT(containingFunc->ReturnTypeAnnotation() == nullptr);
-            ES2PANDA_ASSERT(funcReturnType == containingFunc->GetPreferredReturnType());
-            std::vector<Type *> constituentTypes = {};
-            for (const auto &ct : funcReturnType->AsUnionType()->ConstituentTypes()) {
-                ES2PANDA_ASSERT(ct->IsObjectType() && checker->IsPromiseType(ct));
-                constituentTypes.push_back(ct);
-                constituentTypes.push_back(checker->PromiseTypeArg(ct->AsObjectType()));
-            }
-            preferredType = checker::CreateUnionType(checker, std::move(constituentTypes));
-        }
-    }
+    auto *preferredType = GetReturnOperandType(checker, containingFunc, funcReturnType);
 
     if (st->Argument()->IsMemberExpression()) {
         checker->SetArrayPreferredTypeForNestedMemberExpressions(st->Argument()->AsMemberExpression(), preferredType);
@@ -5983,7 +5917,8 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
         return ReturnTypeForStatement(st);
     }
 
-    const auto functionRetType = GetFunctionReturnType(st, containingFunc, checker);
+    const auto functionRetType = GetReturnOperandType(
+        checker, containingFunc, GetFunctionReturnType(st, containingFunc, checker));
     if (!st->ReturnType() || !checker->Relation()->IsSubtypeOf(st->ReturnType(), functionRetType)) {
         ApplyReturnType(checker, st, functionRetType);
     }
@@ -5992,7 +5927,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
 }
 
 static void CheckSwitchCase(Checker *checker, ir::SwitchCaseStatement *statement, checker::Type *comparedExprType,
-                            ir::Expression *node, bool &isDefaultCase)
+                            bool &isDefaultCase)
 {
     auto *relation = checker->Relation();
     if (statement->Test() != nullptr) {
@@ -6007,7 +5942,7 @@ static void CheckSwitchCase(Checker *checker, ir::SwitchCaseStatement *statement
         } else {
             const checker::AssignmentContext ctx {
                 checker->Relation(),
-                node,
+                statement->Test(),
                 caseType,
                 comparedExprType,
                 statement->Test()->Start(),
@@ -6043,7 +5978,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 
     for (auto &it : st->Cases()) {
         checker->Analyzer().State().EnterPath();
-        CheckSwitchCase(checker, it, comparedExprType, st->Discriminant(), hasDefaultCase);
+        CheckSwitchCase(checker, it, comparedExprType, hasDefaultCase);
         bool const caseTerminated = checker->Analyzer().State().ExitPath();
 
         if (it != st->Cases().back()) {
@@ -6166,20 +6101,15 @@ static checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::I
     Type *initType = nullptr;
     Type *undefinedType = checker->GlobalUndefinedType();
 
-    std::optional<double> value = {};
-
     if (init != nullptr) {
         initType = init->TsType();
-        if (init->IsNumberLiteral()) {
-            value = std::make_optional(init->AsNumberLiteral()->Number().GetDouble());
-        }
     } else if (variableType != nullptr && relation->IsSubtypeOf(undefinedType, variableType)) {
         // For type 'undefined' and all its supertypes the default value is 'undefined'
         initType = undefinedType;
     }
 
     if (initType != nullptr) {
-        smartType = checker->ResolveSmartType(initType, variableType, value);
+        smartType = checker->ResolveLegacySmartType(initType, variableType);
         //  Set smart type for identifier if it differs from annotated type
         //  Top-level and captured variables are not processed here!
         if (!relation->IsIdenticalTo(variableType, smartType)) {
@@ -6336,82 +6266,31 @@ static bool ValueFitsTargetType(ir::TSAsExpression *expr)
     return true;
 }
 
-//  Extracted from 'NodeChecker::Check(ir::TSAsExpression *expr)' function to reduce its size
-static bool CheckTSAsExpressionInvalidCast(ir::TSAsExpression *expr, checker::Type *sourceType,
-                                           checker::Type *targetType, Checker *checker)
+static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Type *source, Type *target)
 {
-    if (sourceType->DefinitelyNullish() && !targetType->PossiblyNullish()) {
-        checker->LogError(diagnostic::NULLISH_CAST_TO_NONNULLISH, expr->Expr()->Start());
-        expr->SetTsType(targetType);
-        return false;
-    }
-
-    if (expr->Expr()->IsLiteral() && sourceType->IsBuiltinNumeric()) {
-        if (targetType->IsTypeParameter()) {
-            checker->LogError(diagnostic::INVALID_CAST, {sourceType, targetType}, expr->Expr()->Start());
-            expr->SetTsType(targetType);
-            return false;
-        } else if (targetType->IsUnionType() && targetType->AsUnionType()->AllOfConstituentTypes(
-                                                    // CC-OFFNXT(G.FMT.06-CPP) project code style
-                                                    [](Type *type) { return type->IsTypeParameter(); })) {
-            checker->LogError(diagnostic::INVALID_CAST, {sourceType, targetType}, expr->Expr()->Start());
-            expr->SetTsType(targetType);
-            return false;
+    auto result = checker->Relation()->GetCastResult(source, target);
+    if (result == TypeRelation::CastResult::REJECTED) {
+        if ((source->IsStringEnumType() && target->IsStringType()) ||
+            (source->IsNumericEnumType() && (target->HasTypeFlag(TypeFlag::NUMERIC) || target->IsBuiltinNumeric()))) {
+            checker->LogError(diagnostic::ENUM_CONVERSION_ERROR_TO, {source, target, target}, expression->Start());
+        } else if ((target->IsStringEnumType() && source->IsStringType()) ||
+                   (target->IsNumericEnumType() && (source->IsIntType() || source->IsBuiltinNumeric()))) {
+            checker->LogError(diagnostic::ENUM_CONVERSION_ERROR_FROM, {source, target}, expression->Start());
+        } else if (source->IsBuiltinNumeric() && target->IsBuiltinNumeric()) {
+            checker->LogError(diagnostic::IMPROPER_NUMERIC_CAST, {source, target}, expression->Start());
+        } else {
+            checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {source, target}, expression->Start());
+        }
+    } else if (checker->IsCheckingSource() && !checker->Relation()->IsSubtypeOf(source, target) &&
+               !checker->Relation()->IsSubtypeOf(EffectiveTypeQuery(checker).Get(target),
+                                                  checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()}))) {
+        auto *assertion = expression->Parent();
+        bool generated = assertion != nullptr && assertion->OriginalNode() != nullptr;
+        if (!generated && !compiler::IsSyntheticIdentifier(expression)) {
+            checker->LogDiagnostic(diagnostic::UNCHECKED_CAST, {source, target},
+                                   expression->Start());
         }
     }
-
-    if (!ValueFitsTargetType(expr)) {
-        checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
-                          {expr->Expr()->AsNumberLiteral()->ToString(),
-                           DiagnosticSourceSpelling(expr->TypeAnnotation())},
-                          expr->Expr()->Start());
-        expr->SetTsType(targetType);
-        return false;
-    }
-
-    return true;
-}
-
-//  Extracted from 'NodeChecker::Check(ir::TSAsExpression *expr)' function to reduce its size
-static checker::CastingContext const CheckTSAsExpressionCastable(ir::Expression *castExpr, checker::Type *sourceType,
-                                                                 checker::Type *targetType, Checker *checker)
-{
-    diagnostic::DiagnosticKind const *message = &diagnostic::INVALID_CAST;
-    util::DiagnosticMessageParams parameters = {sourceType, targetType};
-    if (sourceType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric()) {
-        message = &diagnostic::IMPROPER_NUMERIC_CAST;
-    } else if (castExpr->IsArrayExpression() || castExpr->IsObjectExpression() || castExpr->IsNumberLiteral() ||
-               castExpr->IsStringLiteral()) {
-        message = &diagnostic::INVALID_LITERAL_CAST;
-        char const *literalType = "array";
-        if (castExpr->IsObjectExpression()) {
-            literalType = "object";
-        } else if (castExpr->IsNumberLiteral()) {
-            literalType = "number";
-        } else if (castExpr->IsStringLiteral()) {
-            literalType = "string";
-        }
-        parameters = util::DiagnosticMessageParams {literalType, targetType};
-    }
-
-    const checker::CastingContext ctx(
-        checker->Relation(), *message, parameters,
-        checker::CastingContext::ConstructorData {castExpr, sourceType, targetType, castExpr->Start()});
-
-    auto *targetObject = targetType->IsObjectType() ? targetType->AsObjectType()
-                       : targetType->IsTupleType() ? targetType->AsTupleType()->GetWrapperType() : nullptr;
-    if (ctx.IsCastable() && !ctx.TrivialCast() && targetObject != nullptr &&
-        targetObject->IsGeneric() && !castExpr->IsArrayExpression() &&
-        !castExpr->IsObjectExpression() && !compiler::IsSyntheticIdentifier(castExpr) &&
-        checker->IsCheckingSource() &&
-        std::any_of(targetObject->TypeArguments().begin(),
-                    targetObject->TypeArguments().end(),
-                    [](Type *item) { return !item->IsTypeParameter() && !item->IsWildcardType(); })) {
-        checker->LogDiagnostic(diagnostic::GENERIC_TYPE_CAST, {checker::TypePrinter::ToString(targetType)},
-                               castExpr->Start());
-    }
-
-    return ctx;
 }
 
 checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
@@ -6435,19 +6314,12 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     }
     FORWARD_TYPE_ERROR(checker, sourceType, expr);
 
-    if (!CheckTSAsExpressionInvalidCast(expr, sourceType, targetType, checker)) {
-        return expr->TsType();
+    if (!ValueFitsTargetType(expr)) {
+        checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
+                          {castExpr->AsNumberLiteral()->ToString(), DiagnosticSourceSpelling(expr->TypeAnnotation())},
+                          castExpr->Start());
     }
-
-    if (castExpr->IsArrayExpression() && targetType->IsObjectType() && targetType->AsObjectType()->IsInterface() &&
-        GetPreferredTypeFromArraySupertypes(checker, targetType) == nullptr) {
-        checker->LogError(diagnostic::NOT_A_SUPERINTERFACE_OF_ARRAY, {DiagnosticSourceSpelling(castExpr), targetType, targetType},
-                          expr->Start());
-        return expr->SetTsType(targetType);
-    }
-
-    const checker::CastingContext ctx = CheckTSAsExpressionCastable(castExpr, sourceType, targetType, checker);
-    expr->isUncheckedCast_ = ctx.UncheckedCast();
+    CheckTypeAssertion(checker, castExpr, sourceType, targetType);
 
     return expr->SetTsType(targetType);
 }

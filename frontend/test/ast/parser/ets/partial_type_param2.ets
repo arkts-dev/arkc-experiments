@@ -37,5 +37,3 @@ function main() {
 }
 
 /* @@? 21:37 Error Semantic error ESE124644: T in Partial<T> must be a class or an interface type. */
-/* @@? 24:9 Warning Warning W65001: The equality expression is always false. */
-/* @@? 27:9 Warning Warning W65001: The equality expression is always false. */

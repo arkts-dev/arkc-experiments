@@ -26,5 +26,3 @@ function main() {
     arktest.assertEQ(u1.fld[0], 42.0)
     arktest.assertEQ(u2.fld[1], 'b')
 }
-/* @@? 26:22 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 27:22 Warning Warning W670214: This cast can be excessive because it always succeeds */

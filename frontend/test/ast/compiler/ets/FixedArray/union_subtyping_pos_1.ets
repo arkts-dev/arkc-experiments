@@ -35,4 +35,3 @@ function main() {
     ac = b
     assertFixedArrayOfA(ac)
 }
-/* @@? 27:32 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */

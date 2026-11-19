@@ -19,4 +19,3 @@ await this instanceof int
 
 
 /* @@? 17:28 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
-/* @@? 17:28 Warning Warning W670214: This cast can be excessive because it always succeeds */

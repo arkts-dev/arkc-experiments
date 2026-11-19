@@ -14,11 +14,9 @@
  */
 
 #include "checker/typeCreation.h"
-#include <algorithm>
-#include <iterator>
 
 #include "unionType.h"
-#include "checker/checker.h"
+#include "checker/types/typeRelation.h"
 
 namespace ark::es2panda::checker {
 
@@ -41,156 +39,6 @@ Type *UnionType::Substitute(TypeRelation *relation, const Substitution *substitu
         substitutedConstituents.emplace_back(ctype->Substitute(relation, substitution));
     }
     return checker::CreateUnionType(checker, std::move(substitutedConstituents));
-}
-
-// Assignment compatibility must have been established before selecting a constituent;
-//  thus the required assignable type (or corresponding supertype) always exists.
-checker::Type *UnionType::GetAssignableType(checker::Checker *checker, checker::Type *sourceType,
-                                            [[maybe_unused]] std::optional<double> value) const
-{
-    for (auto *ctype : ConstituentTypes()) {
-        if (checker->Relation()->IsSubtypeOf(sourceType, ctype)) {
-            return ctype;
-        }
-    }
-
-    if (!sourceType->IsBuiltinNumeric()) {
-        return nullptr;
-    }
-
-    // NOTE (DZ): we still keep 'numericTypes` collection for possible processing cases like 'let x: short|double = 1`
-    //            Waiting for complete clearness in spec - now return the highest type in such a case or type itself.
-    //            Maybe 'value' will be used for this purpose
-    std::map<std::uint32_t, checker::ObjectType *> numericTypes {};
-    auto *objectType = sourceType->AsObjectType();
-    if (auto *assignableType = GetAssignableBuiltinType(checker, objectType, numericTypes); assignableType != nullptr) {
-        return assignableType;
-    }
-
-    if (!numericTypes.empty()) {
-        return (*std::prev(numericTypes.end())).second;
-    }
-    return nullptr;
-}
-
-checker::Type *UnionType::GetAssignableBuiltinType(checker::Checker *checker, checker::ObjectType *sourceType,
-                                                   std::map<std::uint32_t, checker::ObjectType *> &numericTypes) const
-{
-    for (auto *constituentType : constituentTypes_) {
-        if (!constituentType->IsObjectType() && !constituentType->IsTupleType()) {
-            continue;
-        }
-
-        ObjectType *objectType = constituentType->AsObjectType();
-        if (!objectType->IsBuiltinNumeric()) {
-            continue;
-        }
-
-        if (checker->Relation()->IsIdenticalTo(objectType, sourceType)) {
-            return sourceType;
-        }
-
-        numericTypes.emplace(ObjectType::GetPrecedence(checker, objectType), objectType);
-    }
-
-    return nullptr;
-}
-
-void UnionType::ExtractTypes(TypeRelation *relation, Type *testedType, std::vector<Type *> &consTypes,
-                             std::vector<Type *> &altTypes) noexcept
-{
-    ES2PANDA_ASSERT(!testedType->IsPrimitiveType() && !testedType->IsUnionType());
-
-    auto it = altTypes.cbegin();
-    while (it != altTypes.cend()) {
-        auto *constituentType = (*it);
-        // Undefined shares an emitted descriptor with never, but remains a value
-        // that fails a class test. Dispatch compatibility is not a value test.
-        if (constituentType->DefinitelyNullish() && !testedType->DefinitelyNullish()) {
-            ++it;
-            continue;
-        }
-        if (constituentType->IsTypeParameter()) {
-            constituentType = constituentType->AsTypeParameter()->GetConstraintType();
-        }
-
-        if (relation->IsRuntimeIdenticalTo(constituentType, testedType)) {
-            // Runtime type tests erase generic arguments; retain those known from the constituent.
-            consTypes.emplace_back(constituentType);
-            if (!(*it)->IsTypeParameter()) {
-                it = altTypes.erase(it);
-                continue;
-            }
-        } else if (relation->IsRuntimeSubtypeOf(testedType, constituentType)) {
-            consTypes.emplace_back(testedType);
-        } else if (relation->IsRuntimeSubtypeOf(constituentType, testedType)) {
-            consTypes.emplace_back(testedType);
-            if (!(*it)->IsTypeParameter()) {
-                it = altTypes.erase(it);
-                continue;
-            }
-        }
-
-        ++it;
-    }
-}
-
-//  Returns pair <consequent_path_type, alternative_path_type>
-std::pair<Type *, Type *> UnionType::GetComplimentaryType(Checker *const checker, Type *sourceType)
-{
-    std::vector<Type *> consTypes {};
-    std::vector<Type *> altTypes {constituentTypes_.begin(), constituentTypes_.end()};
-
-    if (sourceType->IsUnionType()) {
-        for (auto *constituentType : sourceType->AsUnionType()->ConstituentTypes()) {
-            ExtractTypes(checker->Relation(), constituentType, consTypes, altTypes);
-        }
-    } else {
-        ExtractTypes(checker->Relation(), sourceType, consTypes, altTypes);
-    }
-
-    if (consTypes.empty()) {
-        return std::make_pair(checker->GetGlobalTypesHolder()->GlobalNeverType(), this);
-    }
-
-    // remove possibly identical types
-    std::sort(consTypes.begin(), consTypes.end());
-    auto last = std::unique(consTypes.begin(), consTypes.end());
-    consTypes.erase(last, consTypes.end());
-
-    auto *consequentType =
-        (consTypes.size() == 1U) ? consTypes[0U] : checker::CreateUnionType(checker, std::move(consTypes));
-
-    checker::Type *alternateType;
-    if (auto const size = altTypes.size(); size == 0U) {
-        alternateType = checker->GetGlobalTypesHolder()->GlobalNeverType();
-    } else if (size == 1U) {
-        alternateType = altTypes[0U];
-    } else {
-        alternateType = checker::CreateUnionType(checker, std::move(altTypes));
-    }
-
-    return std::make_pair(consequentType, alternateType);
-}
-
-bool UnionType::IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept
-{
-    // NOTE(aakmaev): replace this func with intersection type when it will be implemented
-    for (auto *ct : constituentTypes_) {
-        if (type->IsUnionType() && type->AsUnionType()->IsOverlapWith(relation, ct)) {
-            return true;
-        }
-        if (type->IsObjectType() && ct->IsObjectType()) {
-            if (type->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_NUMERIC) &&
-                ct->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_NUMERIC)) {
-                return true;
-            }
-        }
-        if (relation->IsSubtypeOf(type, ct) || relation->IsSubtypeOf(ct, type)) {
-            return true;
-        }
-    }
-    return false;
 }
 
 void UnionType::Iterate(const TypeTraverser &func) const

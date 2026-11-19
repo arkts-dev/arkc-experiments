@@ -19,7 +19,6 @@
 #include "checker/types/type.h"
 #include "varbinder/binder.h"
 #include "checker/checker.h"
-#include "checker/ets/castingContext.h"
 #include "checker/ets/typeRelationContext.h"
 #include "util/helpers.h"
 
@@ -30,6 +29,7 @@ namespace ark::es2panda::checker {
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
+Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType);
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);

@@ -23,7 +23,7 @@ function main() {
 
 
 /* @@? 16:35 Error Semantic error ESE124644: T in Partial<T> must be a class or an interface type. */
-/* @@@ label Warning Warning W65001: The equality expression is always false. */
+
 /* @@? 21:3 Error Semantic error ESE655063: Generic function genericFunc requires explicit type arguments when used as a value. */
 /* @@? 21:15 Error Semantic error ESE0062: need to specify target type for class composite */
 /* @@? 21:38 Error Semantic error ESE0062: need to specify target type for class composite */

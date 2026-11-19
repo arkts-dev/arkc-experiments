@@ -14,6 +14,7 @@
  */
 
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "ir/expressions/unaryExpression.h"
@@ -23,20 +24,15 @@
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "arithmetic.h"
 
-#include <algorithm>
 #include <optional>
-#include <string>
 
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeError.h"
-#include "ir/ets/unionType.h"
 #include "lexer/token/token.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::checker {
 
@@ -69,14 +65,6 @@ struct RelationalContext final {
     lexer::SourcePosition pos;
 };
 
-enum class BinaryExpressionValidity {
-    NO_ERR = 0U,
-    LHS_ERR = 1U << 0U,
-    RHS_ERR = 1U << 1U,
-    EITHER_ERR = 1U << 2U,
-    // NOLINTNEXTLINE(hicpp-signed-bitwise)
-    BOTH_ERR = LHS_ERR | RHS_ERR,
-};
 
 static BinaryArithmOperands GetBinaryOperands(Checker *checker, ir::BinaryExpression *expr)
 {
@@ -91,11 +79,6 @@ static void LogOperatorCannotBeApplied(Checker *checker, lexer::TokenType op, Ty
                                        lexer::SourcePosition pos)
 {
     checker->LogError(diagnostic::BINOP_INVALID_TYPE, {TokenToString(op), typeL, typeR}, pos);
-}
-
-static void LogOperatorCannotBeApplied(Checker *checker, BinaryArithmOperands const &ops)
-{
-    LogOperatorCannotBeApplied(checker, ops.expr->OperatorType(), ops.typeL, ops.typeR, ops.expr->Start());
 }
 
 static inline void RepairTypeErrorsInOperands(Checker *checker, Type **left, Type **right)
@@ -582,25 +565,6 @@ checker::Type *Checker::CheckBinaryOperatorLogical(ir::Expression *left, ir::Exp
     return checker::CreateUnionType(this, {MaybeBoxExpression(left), MaybeBoxExpression(right)});
 }
 
-static bool ContainsNumbers(Checker *checker, Type *tp)
-{
-    auto isSubtypeOfNumeric = [checker](Type *tp2) {
-        return checker->Relation()->IsSubtypeOf(tp2, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType());
-    };
-    if (isSubtypeOfNumeric(tp)) {
-        return true;
-    }
-    if (tp->IsUnionType()) {
-        for (auto *constituent : tp->AsUnionType()->ConstituentTypes()) {
-            if (isSubtypeOfNumeric(constituent)) {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, Type *rightType)
 {
     auto *ul = checker->MaybeUnboxType(checker->GetApparentType(leftType));
@@ -611,243 +575,24 @@ static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, 
     return ul->IsBigIntType() != ur->IsBigIntType();
 }
 
-// CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++]) solid logic
-// NOTE: code inside this function follows the broken logic
-bool Checker::CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType)
-{
-    auto isRelaxedType {[&](checker::Type *const type) -> bool {
-        return (type->IsObjectType() && type->AsObjectType()->IsGlobalObjectType()) || type->IsAnyType() ||
-               type->IsNullType() || type->IsUndefinedType();
-    }};
-
-    // Equality expression is always allowed for *magic types*
-    if (isRelaxedType(leftType) || isRelaxedType(rightType)) {
-        return true;
-    }
-
-    if (HasBigIntNonBigIntEqualityPairing(this, leftType, rightType)) {
-        return true;
-    }
-
-    // Any two types that can be numeric are comparable
-    if (ContainsNumbers(this, leftType) && ContainsNumbers(this, rightType)) {
-        return true;
-    }
-
-    // Boolean and any type that can be numeric or char are not comparable
-    if ((FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) ||
-         FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalCharBuiltinType())) &&
-        FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalBooleanBuiltinType())) {
-        return false;
-    }
-
-    // NOTE (mxlgv): Skip for unions. Required implementation of the specification section:
-    // 7.25.6 Reference Equality Based on Actual Type (Union Equality Operators)
-    if (leftType->IsUnionType()) {
-        return leftType->AsUnionType()->IsOverlapWith(Relation(), rightType);
-    }
-    if (rightType->IsUnionType()) {
-        return rightType->AsUnionType()->IsOverlapWith(Relation(), leftType);
-    }
-
-    // NOTE (mxlgv): Skip for generic. Required implementation of the specification section:
-    // 7.25.6 Reference Equality Based on Actual Type (Type Parameter Equality Operators)
-    auto isParameterized = [](Type const *type) {
-        return type->IsTypeParameter() || (type->IsObjectType() && !type->AsObjectType()->TypeArguments().empty());
-    };
-    if (isParameterized(leftType) || isParameterized(rightType)) {
-        return true;
-    }
-
-    // Equality expression can only be applied to String and String, and BigInt and BigInt
-    if (leftType->IsStringType() || rightType->IsStringType() || leftType->IsBigIntType() ||
-        rightType->IsBigIntType()) {
-        auto *const nonConstLhs = WidenStringLiterals(leftType);
-        auto *const nonConstRhs = WidenStringLiterals(rightType);
-        if (!Relation()->IsIdenticalTo(nonConstLhs, nonConstRhs) &&
-            !Relation()->IsIdenticalTo(nonConstRhs, nonConstLhs)) {
-            return false;
-        }
-    }
-
-    if (FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) &&
-        (leftType->IsEnumType() || rightType->IsEnumType())) {
-        return true;
-    }
-
-    // 7.24.5 Enumeration Relational Operators
-    return leftType->IsEnumType() == rightType->IsEnumType();
-}
-
-static Type *HandelReferenceBinaryEquality(Checker *checker, BinaryArithmOperands const &ops)
+static Type *GetEqualityOperandType(Checker *checker, BinaryArithmOperands const &ops)
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
-    if ((typeR->IsNullType() && typeL->IsPrimitiveType()) || (typeL->IsNullType() && typeR->IsPrimitiveType())) {
-        return checker::CreateUnionType(checker, {typeL, typeR});
-    }
-
-    if (typeL->IsReferenceType() && typeR->IsReferenceType()) {
-        if (!checker->CheckValidEqualReferenceType(typeL, typeR)) {
-            LogOperatorCannotBeApplied(checker, ops);
-            return typeL;
-        }
-        return checker::CreateUnionType(checker, {typeL, typeR});
-    }
-
-    if ((reducedL->IsReferenceType() || reducedR->IsReferenceType()) &&
-        !(typeL->IsNullType() || typeL->IsUndefinedType()) && !(typeR->IsNullType() || typeR->IsUndefinedType())) {
-        auto *const boxedL = checker->MaybeBoxType(typeL);
-        auto *const boxedR = checker->MaybeBoxType(typeR);
-        if (!checker->CheckValidEqualReferenceType(boxedL, boxedR) ||
-            !checker->Relation()->CanCompareReferences(boxedL, boxedR)) {
-            LogOperatorCannotBeApplied(checker, ops);
-            return typeL;
-        }
-
-        return checker::CreateUnionType(
-            checker, {checker->MaybeBoxExpression(expr->Left()), checker->MaybeBoxExpression(expr->Right())});
-    }
-
-    return nullptr;
-}
-
-static bool IsStaticallyDistinctReference(const ir::Expression *left, const ir::Expression *right)
-{
-    if (left->IsNewClassInstanceExpression() && right->IsNewClassInstanceExpression()) {
-        return true;
-    }
-
-    auto isScriptFunctionReference = [](const ir::Expression *expr) {
-        if (!expr->IsIdentifier()) {
-            return false;
-        }
-
-        auto *var = expr->Variable();
-        if (var == nullptr || var->Declaration() == nullptr) {
-            return false;
-        }
-
-        return var->Declaration()->IsFunctionDecl();
-    };
-    if (isScriptFunctionReference(left) && isScriptFunctionReference(right) && left->Variable() != right->Variable()) {
-        return true;
-    }
-
-    return false;
-}
-
-static std::optional<bool> ShouldReturnPredefinedEqualityExpressionResult(Checker *checker, const ir::Expression *left,
-                                                                          const ir::Expression *right,
-                                                                          checker::Type *leftType,
-                                                                          checker::Type *rightType)
-{
-    if (IsStaticallyDistinctReference(left, right)) {
-        return false;
-    }
-
-    if ((leftType->DefinitelyNullish() && !rightType->PossiblyNullish()) ||
-        (rightType->DefinitelyNullish() && !leftType->PossiblyNullish())) {
-        return false;
-    }
-
-    if (leftType->DefinitelyNullish() && rightType->DefinitelyNullish()) {
-        return true;
-    }
-
-    if (leftType->IsObjectType() && rightType->IsObjectType() &&
-        !checker->Relation()->CanCompareReferences(leftType, rightType)) {
-        return false;
-    }
-
-    return std::nullopt;
-}
-
-static std::optional<bool> EvaluateEqualityExpressionResult(Checker *checker, ir::Expression *left,
-                                                            ir::Expression *right, checker::Type *leftType,
-                                                            checker::Type *rightType)
-{
-    if (IsTypeError(leftType) || IsTypeError(rightType)) {
-        return std::nullopt;
-    }
-
-    if (HasBigIntNonBigIntEqualityPairing(checker, leftType, rightType)) {
-        return false;
-    }
-
-    leftType = checker->MaybeUnboxType(checker->GetApparentType(leftType));
-    rightType = checker->MaybeUnboxType(checker->GetApparentType(rightType));
-    if (leftType->IsEnumType() && rightType->IsEnumType() && !checker->Relation()->IsIdenticalTo(leftType, rightType)) {
-        return std::nullopt;
-    }
-
-    return ShouldReturnPredefinedEqualityExpressionResult(checker, left, right, leftType, rightType);
-}
-
-static void MaybeLogCompileTimeEqualityWarning(Checker *checker, const BinaryArithmOperands &ops,
-                                               lexer::TokenType operationType, const lexer::SourcePosition &pos)
-{
-    ir::Expression *left = ops.expr->Left();
-    ir::Expression *right = ops.expr->Right();
-    auto result = EvaluateEqualityExpressionResult(checker, left, right, ops.typeL, ops.typeR);
-    if (!result.has_value()) {
-        return;
-    }
-
-    auto value = *result;
-    if (operationType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
-        operationType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
-        value = !value;
-    }
-
-    //  Check that equality expression was synthetically generated from optional chaining expression
-    //  via Optional Lowering (that is structural lowering thus we don't have types on that phase)
-    bool isOptionalChaining =
-        left->IsIdentifier() && left->AsIdentifier()->Name().StartsWith(compiler::GENSYM_CORE) &&
-        util::Helpers::FindAncestorGivenByType(ops.expr, ir::AstNodeType::CONDITIONAL_EXPRESSION) != nullptr;
-    if (isOptionalChaining) {
-        auto blockExpression = util::Helpers::FindAncestorGivenByType(ops.expr, ir::AstNodeType::BLOCK_EXPRESSION);
-        if (blockExpression == nullptr || blockExpression->OriginalNode() == nullptr ||
-            !blockExpression->OriginalNode()->IsChainExpression()) {
-            isOptionalChaining = false;
-        }
-    }
-
-    if (isOptionalChaining) {
-        checker->LogDiagnostic(value ? diagnostic::NULLISH_OPERAND : diagnostic::NON_NULLISH_OPERAND,
-                               {"optional-chaining"}, pos);
-    } else {
-        checker->LogDiagnostic(
-            value ? diagnostic::EQUALITY_EXPRESSION_ALWAYS_TRUE : diagnostic::EQUALITY_EXPRESSION_ALWAYS_FALSE, pos);
-    }
-}
-
-static Type *CheckBinaryOperatorEqual(Checker *checker, BinaryArithmOperands const &ops)
-{
-    [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
-
     ERROR_TYPE_CHECK(checker, typeL, return checker->GlobalTypeError());
-
-    auto *const appL = checker->GetApparentType(typeL);
-    auto *const appR = checker->GetApparentType(typeR);
-    auto isPrimitiveLikeRef = [](Type *tp) { return tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive(); };
-    if ((appL->IsArrowType() && (!appR->IsReferenceType() || isPrimitiveLikeRef(appR))) ||
-        (appR->IsArrowType() && (!appL->IsReferenceType() || isPrimitiveLikeRef(appL)))) {
-        LogOperatorCannotBeApplied(checker, ops);
-        return typeL;
-    }
+    ERROR_TYPE_CHECK(checker, typeR, return checker->GlobalTypeError());
 
     if (reducedL->IsBooleanType() && reducedR->IsBooleanType()) {
-        if (checker->CheckIfNumeric(typeL) && checker->CheckIfNumeric(typeR) && typeL->IsUnboxableObject() &&
-            typeR->IsUnboxableObject()) {
-            return typeL;
-        }
         return reducedL;
     }
-
-    return HandelReferenceBinaryEquality(checker, ops);
+    // Equality has no overlap/admission gate. This is a representation hint;
+    // unboxing selects numeric or Boolean value comparison only for matching
+    // operand families. Other values use the existing reference equality path.
+    return checker::CreateUnionType(checker, {checker->MaybeBoxType(typeL), checker->MaybeBoxType(typeR)});
 }
 
-// Satisfying the Chinese checker
+// LEGACY ORDERING POLICY, not a comparability/intersection relation. These
+// existing operator-admission rules remain separate from equality and casts;
+// their enum/primitive policy still needs its own language-level review.
 static bool NonNumericTypesAreAppropriateForComparison(Checker *checker, Type *leftType, Type *rightType)
 {
     leftType = checker->MaybeUnboxType(leftType);
@@ -992,138 +737,24 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperatorLessGreater(ir::Expressio
             promotedType->IsEnumType() ? promotedType->AsEnumType()->Underlying() : promotedType};
 }
 
-static bool IsTypeRetainedAfterErasure(const Type *const typeToCheck)
-{
-    // NOTE (smartin): #30480 - Many checks are missing from this function, to be able to merge this patch in time.
-    // These must be added.
-    if (typeToCheck->IsTypeParameter()) {
-        return false;
-    }
-
-    if (typeToCheck->IsArrowType()) {
-        auto *callSig = typeToCheck->AsArrowType()->ArrowSignature();
-        bool isSigRetained = IsTypeRetainedAfterErasure(callSig->ReturnType());
-        for (const auto *param : callSig->Params()) {
-            isSigRetained &= IsTypeRetainedAfterErasure(param->TsType());
-        }
-
-        return isSigRetained;
-    }
-
-    if (typeToCheck->IsUnionType()) {
-        return typeToCheck->AsUnionType()->AllOfConstituentTypes(IsTypeRetainedAfterErasure);
-    }
-
-    return true;
-}
-
-static BinaryExpressionValidity AreTypesValidInInstanceofExpression(const ir::Expression *const right,
-                                                                    const Type *const rightType)
-{
-    // NOTE (smartin): #30480 - many checks were removed intentionally, to be able to merge the fix in time, these will
-    // need to be added
-    bool isRightExprStringLiteral = right->IsStringLiteralType();
-    if (right->IsUnionType()) {
-        const auto &unionTypeTypes = right->AsUnionType()->Types();
-        isRightExprStringLiteral |= std::any_of(unionTypeTypes.begin(), unionTypeTypes.end(),
-                                                [](auto *type) { return type->IsStringLiteralType(); });
-    }
-    const bool isRightTypeRetained = IsTypeRetainedAfterErasure(rightType) && !isRightExprStringLiteral;
-    return isRightTypeRetained ? BinaryExpressionValidity::NO_ERR : BinaryExpressionValidity::RHS_ERR;
-}
-
-constexpr std::string_view INSTANCEOF_ALWAYS_TRUE_WORD = "true";
-constexpr std::string_view INSTANCEOF_ALWAYS_FALSE_WORD = "false";
-
-static bool HasInterfaceConstituent(Type *t)
-{
-    if (t->IsUnionType()) {
-        return t->AsUnionType()->AnyOfConstituentTypes(
-            [](Type *ct) { return ct->IsObjectType() && ct->AsObjectType()->IsInterface(); });
-    }
-    return t->IsObjectType() && t->AsObjectType()->IsInterface();
-}
-
-static void ReportIfInstanceofTrivialKnown(Checker *checker, Type *lhs, Type *rhs, lexer::SourcePosition pos)
-{
-    if (lhs == nullptr || rhs == nullptr || lhs->IsTypeError() || rhs->IsTypeError()) {
-        return;
-    }
-    if (lhs == checker->GlobalAnyType() || rhs == checker->GlobalAnyType()) {
-        return;
-    }
-    auto *relation = checker->Relation();
-    if (relation->IsSubtypeOf(lhs, rhs) && !lhs->PossiblyNullish()) {
-        checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
-                               util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_TRUE_WORD}, pos);
-        return;
-    }
-    if (!relation->CanCompareReferences(lhs, rhs)) {
-        checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
-                               util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_FALSE_WORD}, pos);
-        return;
-    }
-    // Use the same value partition as narrowing. Emitted signature types erase
-    // undefined to never and cannot determine whether a value passes instanceof.
-    std::pair<Type *, Type *> paths;
-    if (rhs->IsObjectType()) {
-        paths = checker->CheckTestObjectCondition(rhs->AsObjectType(), lhs);
-    } else if (rhs->IsArrayType()) {
-        paths = checker->CheckTestObjectCondition(rhs->AsArrayType(), lhs);
-    }
-    if (paths.first != nullptr) {
-        if (paths.second->IsNeverType()) {
-            checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
-                                   util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_TRUE_WORD}, pos);
-        } else if (paths.first->IsNeverType() && !(HasInterfaceConstituent(lhs) && HasInterfaceConstituent(rhs))) {
-            checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
-                                   util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_FALSE_WORD}, pos);
-        }
-        return;
-    }
-    auto *intersectionType = checker->Analyzer().State().GetIntersectionOfTypes(lhs, rhs);
-
-    if (intersectionType != nullptr && checker->Relation()->IsIdenticalTo(lhs, intersectionType)) {
-        checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
-                               util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_TRUE_WORD}, pos);
-        return;
-    }
-
-    if (intersectionType == nullptr) {
-        if (HasInterfaceConstituent(lhs) && HasInterfaceConstituent(rhs)) {
-            return;
-        }
-        checker->LogDiagnostic(diagnostic::INSTANCEOF_ALWAYS_KNOWN,
-                               util::DiagnosticMessageParams {INSTANCEOF_ALWAYS_FALSE_WORD}, pos);
-    }
-}
-
-std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expression *right, checker::Type *leftType,
-                                                                  checker::Type *rightType, lexer::SourcePosition pos)
+std::tuple<Type *, Type *> Checker::CheckBinaryOperatorInstanceOf(const ir::Expression *right, Type *leftType,
+                                                                 Type *rightType, lexer::SourcePosition)
 {
     RepairTypeErrorsInOperands(this, &leftType, &rightType);
     ERROR_TYPE_CHECK(this, leftType, return std::make_tuple(GlobalBooleanBuiltinType(), GlobalTypeError()));
 
-    const BinaryExpressionValidity exprValidity = AreTypesValidInInstanceofExpression(right, rightType);
-    switch (exprValidity) {
-        case BinaryExpressionValidity::NO_ERR: {
-            ReportIfInstanceofTrivialKnown(this, leftType, rightType, pos);
-            break;
-        }
-        case BinaryExpressionValidity::RHS_ERR: {
-            std::string rightTypeName = checker::TypePrinter::ToString(rightType);
-            rightTypeName.erase(std::remove(rightTypeName.begin(), rightTypeName.end(), '\0'), rightTypeName.end());
-            LogError(diagnostic::INVALID_INSTANCEOF_RHS_TYPE, {rightTypeName}, right->Start());
-            break;
-        }
-        default:
-            ES2PANDA_UNREACHABLE();
+    // instanceof promises a predicate for the written type. Unlike an unchecked
+    // assertion, it cannot silently test only an erased restriction.
+    // A source subtype already establishes every target restriction, including
+    // erased generic arguments. Otherwise the runtime check must establish them.
+    bool retained = Relation()->IsSubtypeOf(leftType, rightType) ||
+                    Relation()->IsSubtypeOf(EffectiveTypeQuery(this).Get(rightType),
+                                            checker::CreateUnionType(this, {rightType, GlobalUndefinedType()}));
+    if (!retained) {
+        LogError(diagnostic::ERASED_TYPE_TEST, {rightType}, right->Start());
     }
-
     Analyzer().RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
-
-    return {GlobalBooleanBuiltinType(),
-            exprValidity == BinaryExpressionValidity::NO_ERR ? GlobalObjectType() : leftType};
+    return {GlobalBooleanBuiltinType(), retained ? GlobalObjectType() : leftType};
 }
 
 template <typename T>
@@ -1317,17 +948,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL: {
-            if (auto res = CheckBinaryOperatorEqual(checker, opsRepaired); res != nullptr) {
-                bool canEmitWarning = true;
-                if (opsRepaired.typeL->IsReferenceType() && opsRepaired.typeR->IsReferenceType()) {
-                    canEmitWarning = checker->CheckValidEqualReferenceType(opsRepaired.typeL, opsRepaired.typeR);
-                }
-                if (canEmitWarning) {
-                    MaybeLogCompileTimeEqualityWarning(checker, opsRepaired, op.operationType, pos);
-                }
-                return {checker->GetGlobalTypesHolder()->GlobalBooleanBuiltinType(), res};
-            }
-            [[fallthrough]];
+            return {checker->GlobalBooleanBuiltinType(), GetEqualityOperandType(checker, opsRepaired)};
         }
         case lexer::TokenType::PUNCTUATOR_LESS_THAN:
         case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
@@ -1449,22 +1070,8 @@ static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, Bi
 
 static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(Checker *checker, Type *leftType, Type *rightType,
                                                                       lexer::TokenType operationType,
-                                                                      lexer::SourcePosition pos)
+                                                                      lexer::SourcePosition)
 {
-    if (HasBigIntNonBigIntEqualityPairing(checker, leftType, rightType)) {
-        switch (operationType) {
-            case lexer::TokenType::PUNCTUATOR_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-                checker->LogDiagnostic(diagnostic::EQUALITY_EXPRESSION_ALWAYS_FALSE, pos);
-                break;
-            case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
-                checker->LogDiagnostic(diagnostic::EQUALITY_EXPRESSION_ALWAYS_TRUE, pos);
-                break;
-            default:
-                break;
-        }
-    }
     switch (operationType) {
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
         case lexer::TokenType::PUNCTUATOR_LESS_THAN:

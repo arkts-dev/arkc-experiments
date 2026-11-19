@@ -25,5 +25,5 @@ function main() {
     arktest.assertEQ((/* @@ label2 */v as NumFunc)(), 3.14);
 }
 
-/* @@@ label1 Error Semantic error ESE0318: Type '(() => Double)' cannot be assigned to type 'String|Double' */
-/* @@@ label2 Warning Warning W0326: Attempting to cast type 'String|Double' to '(() => Double)' can throw 'ClassCastError' exception at runtime */
+/* @@? 24:32 Error Semantic error ESE0318: Type '(() => Double)' cannot be assigned to type 'String|Double' */
+/* @@? 25:38 Warning Warning W369037: Unchecked cast from 'String|Double' to '(() => Double)'. */

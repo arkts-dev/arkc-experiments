@@ -73,6 +73,7 @@ public:
 private:
     friend class Checker;
     friend class RuntimeTypeQuery;
+    friend class EffectiveTypeQuery;
     friend class ObjectMemberQuery;
     friend Type *compiler::BuildPartialTypeDeclaration(Checker *, ObjectType *, ir::AstNode *);
     friend class RuntimeTypeStorage;

@@ -33,7 +33,6 @@
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/ts/tsAsExpression.h"
-#include "ir/typeNode.h"
 #include <checker/checker.h>
 #include <cstddef>
 #include <iterator>
@@ -566,10 +565,38 @@ static bool IsDelegatingConstructorCall(ir::NewClassInstanceExpression *expr)
     return expr->GetTypeRef()->IsThisExpression() || expr->GetTypeRef()->IsSuperExpression();
 }
 
+// Direct tuple-rest calls must pass a tuple object to the declaration. Arrow
+// calls use the separate FunctionR invocation ABI and are handled by lambda
+// lowering. Pack source arguments through a normal checked tuple expression;
+// merely selecting a tuple-rest signature leaves scalar arguments in tuple slots.
+static ir::SpreadElement *PackTupleRestArguments(public_lib::Context *context,
+                                               checker::Signature const *signature,
+                                               const ArenaVector<ir::Expression *> &arguments)
+{
+    if (signature == nullptr || !signature->HasRestParameter() ||
+        !signature->RestVar()->TsType()->IsTupleType() ||
+        std::any_of(arguments.begin(), arguments.end(), [](auto *arg) { return arg->IsSpreadElement(); })) {
+        return nullptr;
+    }
+    ES2PANDA_ASSERT(arguments.size() >= signature->ArgCount());
+    auto *allocator = context->allocator;
+    ArenaVector<ir::Expression *> elements(arguments.begin() + signature->ArgCount(), arguments.end(),
+                                           allocator->Adapter());
+    PreserveRestArgSmartTypes(context, elements);
+    auto *tuple = context->AllocNode<ir::ArrayExpression>(std::move(elements), allocator);
+    auto *type = context->AllocNode<ir::OpaqueTypeNode>(signature->RestVar()->TsType(), allocator);
+    auto *assertion = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(allocator, tuple, type, false);
+    return util::NodeAllocator::ForceSetParent<ir::SpreadElement>(allocator, ir::AstNodeType::SPREAD_ELEMENT, allocator,
+                                                                assertion);
+}
+
 static ir::NewClassInstanceExpression *TransformCallConstructWithRestArgs(ir::NewClassInstanceExpression *expr,
                                                                           public_lib::Context *context)
 {
     checker::Signature const *signature = expr->Signature();
+    if (auto *tuple = PackTupleRestArguments(context, signature, expr->GetArguments()); tuple != nullptr) {
+        return RebuildNewClassInstanceExpression(context, expr, signature, tuple);
+    }
     if (!ShouldProcessRestParameters(signature, expr->GetArguments())) {
         return expr;
     }
@@ -599,6 +626,11 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
+    if (!isArrowType) {
+        if (auto *tuple = PackTupleRestArguments(context, signature, callExpr->Arguments()); tuple != nullptr) {
+            return RebuildCallExpression(context, callExpr, signature, tuple, {});
+        }
+    }
     bool hasSpreadArg = std::any_of(callExpr->Arguments().begin(), callExpr->Arguments().end(),
                                     [](ir::Expression *arg) { return arg->IsSpreadElement(); });
     if (isArrowType && !hasSpreadArg) {

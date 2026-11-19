@@ -143,8 +143,79 @@ export interface Function0<out R>
 }
 
 export abstract class LambdaR0<in PR, out R>
-    implements FunctionR0<PR, R> {
+    implements FunctionR0<PR, R>, Function0<R> {
     abstract invokeR0(...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke0(): R {
+        return this.invokeR0(
+            ...([] as FixedArray<Any>))
+    }
+    final invoke1(p1: Any): R {
+        return this.invokeR0(
+            ...([p1] as FixedArray<Any>))
+    }
+    final invoke2(p1: Any, p2: Any): R {
+        return this.invokeR0(
+            ...([p1, p2] as FixedArray<Any>))
+    }
+    final invoke3(p1: Any, p2: Any, p3: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3] as FixedArray<Any>))
+    }
+    final invoke4(p1: Any, p2: Any, p3: Any, p4: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4] as FixedArray<Any>))
+    }
+    final invoke5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5] as FixedArray<Any>))
+    }
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR0(
+            ...([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         return this.invokeR0(...r)
     }
@@ -335,71 +406,138 @@ export interface Function1<in P1, out R>
 }
 
 export abstract class LambdaR1<in P1, in PR, out R>
-    implements FunctionR1<P1, PR, R> {
+    implements FunctionR1<P1, PR, R>, Function1<P1, R> {
     abstract invokeR1(p1: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke1(p1: Any): R {
+        return this.invokeR1(p1,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke2(p1: Any, p2: Any): R {
+        return this.invokeR1(p1,
+            ...([p2] as FixedArray<Any>))
+    }
+    final invoke3(p1: Any, p2: Any, p3: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3] as FixedArray<Any>))
+    }
+    final invoke4(p1: Any, p2: Any, p3: Any, p4: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4] as FixedArray<Any>))
+    }
+    final invoke5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5] as FixedArray<Any>))
+    }
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR1(p1,
+            ...([p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 1) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR1(r[0], 
+        return this.invokeR1(r[0],
             ...Runtime.removeFrontElementsStub(r, 1))
     }
     final invokeR2(p1: Any, p2: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2]))
     }
     final invokeR3(p1: Any, p2: Any, p3: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3]))
     }
     final invokeR4(p1: Any, p2: Any, p3: Any, p4: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4]))
     }
     final invokeR5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5]))
     }
     final invokeR6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6]))
     }
     final invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7]))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR1(p1, 
+        return this.invokeR1(p1,
             ...Runtime.addFrontElementsStub(r, [p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -519,67 +657,130 @@ export interface Function2<in P1, in P2, out R>
 }
 
 export abstract class LambdaR2<in P1, in P2, in PR, out R>
-    implements FunctionR2<P1, P2, PR, R> {
+    implements FunctionR2<P1, P2, PR, R>, Function2<P1, P2, R> {
     abstract invokeR2(p1: Any, p2: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke2(p1: Any, p2: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke3(p1: Any, p2: Any, p3: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3] as FixedArray<Any>))
+    }
+    final invoke4(p1: Any, p2: Any, p3: Any, p4: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4] as FixedArray<Any>))
+    }
+    final invoke5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5] as FixedArray<Any>))
+    }
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR2(p1, p2,
+            ...([p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 2) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR2(r[0], r[1], 
+        return this.invokeR2(r[0], r[1],
             ...Runtime.removeFrontElementsStub(r, 2))
     }
     final invokeR3(p1: Any, p2: Any, p3: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3]))
     }
     final invokeR4(p1: Any, p2: Any, p3: Any, p4: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4]))
     }
     final invokeR5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5]))
     }
     final invokeR6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6]))
     }
     final invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7]))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR2(p1, p2, 
+        return this.invokeR2(p1, p2,
             ...Runtime.addFrontElementsStub(r, [p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -693,63 +894,122 @@ export interface Function3<in P1, in P2, in P3, out R>
 }
 
 export abstract class LambdaR3<in P1, in P2, in P3, in PR, out R>
-    implements FunctionR3<P1, P2, P3, PR, R> {
+    implements FunctionR3<P1, P2, P3, PR, R>, Function3<P1, P2, P3, R> {
     abstract invokeR3(p1: Any, p2: Any, p3: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke3(p1: Any, p2: Any, p3: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke4(p1: Any, p2: Any, p3: Any, p4: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4] as FixedArray<Any>))
+    }
+    final invoke5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5] as FixedArray<Any>))
+    }
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR3(p1, p2, p3,
+            ...([p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 3) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR3(r[0], r[1], r[2], 
+        return this.invokeR3(r[0], r[1], r[2],
             ...Runtime.removeFrontElementsStub(r, 3))
     }
     final invokeR4(p1: Any, p2: Any, p3: Any, p4: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4]))
     }
     final invokeR5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5]))
     }
     final invokeR6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6]))
     }
     final invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7]))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR3(p1, p2, p3, 
+        return this.invokeR3(p1, p2, p3,
             ...Runtime.addFrontElementsStub(r, [p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -857,59 +1117,114 @@ export interface Function4<in P1, in P2, in P3, in P4, out R>
 }
 
 export abstract class LambdaR4<in P1, in P2, in P3, in P4, in PR, out R>
-    implements FunctionR4<P1, P2, P3, P4, PR, R> {
+    implements FunctionR4<P1, P2, P3, P4, PR, R>, Function4<P1, P2, P3, P4, R> {
     abstract invokeR4(p1: Any, p2: Any, p3: Any, p4: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke4(p1: Any, p2: Any, p3: Any, p4: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5] as FixedArray<Any>))
+    }
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR4(p1, p2, p3, p4,
+            ...([p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 4) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR4(r[0], r[1], r[2], r[3], 
+        return this.invokeR4(r[0], r[1], r[2], r[3],
             ...Runtime.removeFrontElementsStub(r, 4))
     }
     final invokeR5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5]))
     }
     final invokeR6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6]))
     }
     final invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7]))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR4(p1, p2, p3, p4, 
+        return this.invokeR4(p1, p2, p3, p4,
             ...Runtime.addFrontElementsStub(r, [p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1011,55 +1326,106 @@ export interface Function5<in P1, in P2, in P3, in P4, in P5, out R>
 }
 
 export abstract class LambdaR5<in P1, in P2, in P3, in P4, in P5, in PR, out R>
-    implements FunctionR5<P1, P2, P3, P4, P5, PR, R> {
+    implements FunctionR5<P1, P2, P3, P4, P5, PR, R>, Function5<P1, P2, P3, P4, P5, R> {
     abstract invokeR5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke5(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR5(p1, p2, p3, p4, p5,
+            ...([p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 5) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR5(r[0], r[1], r[2], r[3], r[4], 
+        return this.invokeR5(r[0], r[1], r[2], r[3], r[4],
             ...Runtime.removeFrontElementsStub(r, 5))
     }
     final invokeR6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6]))
     }
     final invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7]))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR5(p1, p2, p3, p4, p5, 
+        return this.invokeR5(p1, p2, p3, p4, p5,
             ...Runtime.addFrontElementsStub(r, [p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1155,51 +1521,98 @@ export interface Function6<in P1, in P2, in P3, in P4, in P5, in P6, out R>
 }
 
 export abstract class LambdaR6<in P1, in P2, in P3, in P4, in P5, in P6, in PR, out R>
-    implements FunctionR6<P1, P2, P3, P4, P5, P6, PR, R> {
+    implements FunctionR6<P1, P2, P3, P4, P5, P6, PR, R>, Function6<P1, P2, P3, P4, P5, P6, R> {
     abstract invokeR6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke6(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
+            ...([p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 6) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR6(r[0], r[1], r[2], r[3], r[4], r[5], 
+        return this.invokeR6(r[0], r[1], r[2], r[3], r[4], r[5],
             ...Runtime.removeFrontElementsStub(r, 6))
     }
     final invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7]))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR6(p1, p2, p3, p4, p5, p6, 
+        return this.invokeR6(p1, p2, p3, p4, p5, p6,
             ...Runtime.addFrontElementsStub(r, [p7, p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1289,47 +1702,90 @@ export interface Function7<in P1, in P2, in P3, in P4, in P5, in P6, in P7, out 
 }
 
 export abstract class LambdaR7<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in PR, out R>
-    implements FunctionR7<P1, P2, P3, P4, P5, P6, P7, PR, R> {
+    implements FunctionR7<P1, P2, P3, P4, P5, P6, P7, PR, R>, Function7<P1, P2, P3, P4, P5, P6, P7, R> {
     abstract invokeR7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke7(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
+            ...([p8, p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 7) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR7(r[0], r[1], r[2], r[3], r[4], r[5], r[6], 
+        return this.invokeR7(r[0], r[1], r[2], r[3], r[4], r[5], r[6],
             ...Runtime.removeFrontElementsStub(r, 7))
     }
     final invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8]))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7, 
+        return this.invokeR7(p1, p2, p3, p4, p5, p6, p7,
             ...Runtime.addFrontElementsStub(r, [p8, p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1413,43 +1869,82 @@ export interface Function8<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P
 }
 
 export abstract class LambdaR8<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in PR, out R>
-    implements FunctionR8<P1, P2, P3, P4, P5, P6, P7, P8, PR, R> {
+    implements FunctionR8<P1, P2, P3, P4, P5, P6, P7, P8, PR, R>, Function8<P1, P2, P3, P4, P5, P6, P7, P8, R> {
     abstract invokeR8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke8(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
+            ...([p9, p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 8) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR8(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], 
+        return this.invokeR8(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7],
             ...Runtime.removeFrontElementsStub(r, 8))
     }
     final invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9]))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8, 
+        return this.invokeR8(p1, p2, p3, p4, p5, p6, p7, p8,
             ...Runtime.addFrontElementsStub(r, [p9, p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1527,39 +2022,74 @@ export interface Function9<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P
 }
 
 export abstract class LambdaR9<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in PR, out R>
-    implements FunctionR9<P1, P2, P3, P4, P5, P6, P7, P8, P9, PR, R> {
+    implements FunctionR9<P1, P2, P3, P4, P5, P6, P7, P8, P9, PR, R>, Function9<P1, P2, P3, P4, P5, P6, P7, P8, P9, R> {
     abstract invokeR9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke9(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10, p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10, p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10, p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10, p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10, p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
+            ...([p10, p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 9) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR9(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], 
+        return this.invokeR9(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],
             ...Runtime.removeFrontElementsStub(r, 9))
     }
     final invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10]))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10, p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10, p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10, p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10, p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10, p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9, 
+        return this.invokeR9(p1, p2, p3, p4, p5, p6, p7, p8, p9,
             ...Runtime.addFrontElementsStub(r, [p10, p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1631,35 +2161,66 @@ export interface Function10<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR10<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in PR, out R>
-    implements FunctionR10<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, PR, R> {
+    implements FunctionR10<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, PR, R>, Function10<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, R> {
     abstract invokeR10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke10(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([p11] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([p11, p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([p11, p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([p11, p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([p11, p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
+            ...([p11, p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 10) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR10(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], 
+        return this.invokeR10(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9],
             ...Runtime.removeFrontElementsStub(r, 10))
     }
     final invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, 
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
             ...Runtime.addFrontElementsStub(r, [p11]))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, 
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
             ...Runtime.addFrontElementsStub(r, [p11, p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, 
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
             ...Runtime.addFrontElementsStub(r, [p11, p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, 
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
             ...Runtime.addFrontElementsStub(r, [p11, p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, 
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
             ...Runtime.addFrontElementsStub(r, [p11, p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, 
+        return this.invokeR10(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10,
             ...Runtime.addFrontElementsStub(r, [p11, p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1725,31 +2286,58 @@ export interface Function11<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR11<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in P11, in PR, out R>
-    implements FunctionR11<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, PR, R> {
+    implements FunctionR11<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, PR, R>, Function11<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, R> {
     abstract invokeR11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke11(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any): R {
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
+            ...([p12] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
+            ...([p12, p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
+            ...([p12, p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
+            ...([p12, p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
+            ...([p12, p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 11) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR11(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], 
+        return this.invokeR11(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10],
             ...Runtime.removeFrontElementsStub(r, 11))
     }
     final invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, 
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
             ...Runtime.addFrontElementsStub(r, [p12]))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, 
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
             ...Runtime.addFrontElementsStub(r, [p12, p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, 
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
             ...Runtime.addFrontElementsStub(r, [p12, p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, 
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
             ...Runtime.addFrontElementsStub(r, [p12, p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, 
+        return this.invokeR11(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11,
             ...Runtime.addFrontElementsStub(r, [p12, p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1809,27 +2397,50 @@ export interface Function12<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR12<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in P11, in P12, in PR, out R>
-    implements FunctionR12<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, PR, R> {
+    implements FunctionR12<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, PR, R>, Function12<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, R> {
     abstract invokeR12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke12(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any): R {
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
+            ...([p13] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
+            ...([p13, p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
+            ...([p13, p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
+            ...([p13, p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 12) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR12(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], 
+        return this.invokeR12(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11],
             ...Runtime.removeFrontElementsStub(r, 12))
     }
     final invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, 
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
             ...Runtime.addFrontElementsStub(r, [p13]))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, 
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
             ...Runtime.addFrontElementsStub(r, [p13, p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, 
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
             ...Runtime.addFrontElementsStub(r, [p13, p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, 
+        return this.invokeR12(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12,
             ...Runtime.addFrontElementsStub(r, [p13, p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1883,23 +2494,42 @@ export interface Function13<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR13<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in P11, in P12, in P13, in PR, out R>
-    implements FunctionR13<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, PR, R> {
+    implements FunctionR13<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, PR, R>, Function13<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, R> {
     abstract invokeR13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke13(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any): R {
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
+            ...([p14] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
+            ...([p14, p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
+            ...([p14, p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 13) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR13(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], 
+        return this.invokeR13(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12],
             ...Runtime.removeFrontElementsStub(r, 13))
     }
     final invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, 
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
             ...Runtime.addFrontElementsStub(r, [p14]))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, 
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
             ...Runtime.addFrontElementsStub(r, [p14, p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, 
+        return this.invokeR13(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
             ...Runtime.addFrontElementsStub(r, [p14, p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -1947,19 +2577,34 @@ export interface Function14<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR14<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in P11, in P12, in P13, in P14, in PR, out R>
-    implements FunctionR14<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, PR, R> {
+    implements FunctionR14<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, PR, R>, Function14<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, R> {
     abstract invokeR14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke14(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any): R {
+        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14,
+            ...([p15] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14,
+            ...([p15, p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 14) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR14(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], 
+        return this.invokeR14(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13],
             ...Runtime.removeFrontElementsStub(r, 14))
     }
     final invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, 
+        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14,
             ...Runtime.addFrontElementsStub(r, [p15]))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, 
+        return this.invokeR14(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14,
             ...Runtime.addFrontElementsStub(r, [p15, p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -2001,15 +2646,26 @@ export interface Function15<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR15<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in P11, in P12, in P13, in P14, in P15, in PR, out R>
-    implements FunctionR15<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, PR, R> {
+    implements FunctionR15<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, PR, R>, Function15<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, R> {
     abstract invokeR15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke15(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any): R {
+        return this.invokeR15(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15,
+            ...([] as FixedArray<Any>))
+    }
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR15(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15,
+            ...([p16] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 15) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR15(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], r[14], 
+        return this.invokeR15(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], r[14],
             ...Runtime.removeFrontElementsStub(r, 15))
     }
     final invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R {
-        return this.invokeR15(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, 
+        return this.invokeR15(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15,
             ...Runtime.addFrontElementsStub(r, [p16]))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }
@@ -2045,11 +2701,18 @@ export interface Function16<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in 
 }
 
 export abstract class LambdaR16<in P1, in P2, in P3, in P4, in P5, in P6, in P7, in P8, in P9, in P10, in P11, in P12, in P13, in P14, in P15, in P16, in PR, out R>
-    implements FunctionR16<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, PR, R> {
+    implements FunctionR16<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, PR, R>, Function16<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15, P16, R> {
     abstract invokeR16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any, ...r: FixedArray<Any>): R;
+    // Structural arrow subtyping permits a rest function at a fixed-arity boundary.
+    // Implement the corresponding VM interfaces on the same object: a checkcast
+    // cannot supply missing invocation methods, and wrapping would change identity.
+    final invoke16(p1: Any, p2: Any, p3: Any, p4: Any, p5: Any, p6: Any, p7: Any, p8: Any, p9: Any, p10: Any, p11: Any, p12: Any, p13: Any, p14: Any, p15: Any, p16: Any): R {
+        return this.invokeR16(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16,
+            ...([] as FixedArray<Any>))
+    }
     final unsafeCall(...r: FixedArray<Any>): Any {
         if (r.length < 16) { return Runtime.lambdaUnsafeCallStub(this, r) }
-        return this.invokeR16(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], r[14], r[15], 
+        return this.invokeR16(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12], r[13], r[14], r[15],
             ...Runtime.removeFrontElementsStub(r, 16))
     }
     get name(): string { return getFunctionObjectNameFromAnnotation(this as Object) }

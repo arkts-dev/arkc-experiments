@@ -811,7 +811,10 @@ static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func
             auto *restVar = callSig->RestVar();
             if (restVar != nullptr &&
                 !arg->IsSpreadElement()) {  // NOTE(gogabr) should we try to unbox spread elements?
-                auto *restElemType = uctx->checker->GetElementTypeOfArray(restVar->TsType());
+                auto *restType = restVar->TsType();
+                auto *restElemType = restType->IsTupleType()
+                                         ? restType->AsTupleType()->GetTypeAtIndex(i - callSig->ArgCount())
+                                         : uctx->checker->GetElementTypeOfArray(restType);
                 arguments[i] = AdjustType(uctx, arg, restElemType);
             }
         } else {
@@ -1021,11 +1024,17 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         auto *leftTp = bexpr->Left()->TsType();
         auto *rightTp = bexpr->Right()->TsType();
 
+        auto *newLeftTp = uctx_->checker->MaybeUnboxType(leftTp);
+        auto *newRightTp = uctx_->checker->MaybeUnboxType(rightTp);
+        constexpr auto NUMERIC = checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR;
+        auto const numericPair = newLeftTp->HasTypeFlag(NUMERIC) && newRightTp->HasTypeFlag(NUMERIC);
+        auto const booleanPair = newLeftTp->IsBooleanType() && newRightTp->IsBooleanType();
+
         checker::Type *opType = nullptr;
-        if ((leftTp->IsPrimitiveType() || TypeIsBoxedPrimitive(leftTp)) &&
-            (rightTp->IsPrimitiveType() || TypeIsBoxedPrimitive(rightTp))) {
-            auto *newLeftTp = uctx_->checker->MaybeUnboxType(leftTp);
-            auto *newRightTp = uctx_->checker->MaybeUnboxType(rightTp);
+        // Primitive representation alone does not imply a numeric conversion.
+        // In particular Boolean/number and void/value equality must not look up
+        // nonexistent Boolean.toInt or void.toInt conversion intrinsics.
+        if (numericPair || booleanPair) {
             bexpr->SetLeft(AdjustType(uctx_, bexpr->Left(), newLeftTp));
             bexpr->SetRight(AdjustType(uctx_, bexpr->Right(), newRightTp));
 
@@ -1314,9 +1323,10 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
                                                     primExprType->IsPrimitiveType() && !primTargetType->IsVoidType() &&
                                                     !primExprType->IsVoidType() &&
                                                     (primTargetType->IsBooleanType() != primExprType->IsBooleanType());
-                if (isBooleanPrimitiveCast) {
-                    // Keep boolean/non-boolean primitive casts as reference casts so forbidden conversions
-                    // such as byte as Boolean fail with ClassCastError instead of becoming primitive conversions.
+                if (isBooleanPrimitiveCast || primExprType->IsVoidType()) {
+                    // These assertions require a reference check. In particular,
+                    // void must be evaluated and materialized as undefined, never
+                    // treated as a primitive boolean/number accumulator value.
                     auto *boxedExprType = uctx_->checker->MaybeBoxType(exprType);
                     auto *boxedTargetType = uctx_->checker->MaybeBoxType(targetType);
                     asExpr->SetExpr(AdjustType(uctx_, asExpr->Expr(), boxedExprType));

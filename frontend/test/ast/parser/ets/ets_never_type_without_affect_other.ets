@@ -27,6 +27,6 @@ function foo(): number {
 }
 
 
-/* @@? 18:9 Warning Warning W65001: The equality expression is always false. */
+
 /* @@? 23:17 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
 /* @@? 26:12 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */

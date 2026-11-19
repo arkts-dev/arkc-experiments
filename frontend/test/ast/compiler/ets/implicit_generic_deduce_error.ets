@@ -27,5 +27,6 @@ function main() {
     bar(arr);
 }
 
+/* @@? 17:12 Warning Warning W369037: Unchecked cast from 'Any' to 'Array<E>'. */
 /* @@? 21:15 Error Semantic error ESE0127: No matching call signature for foo(Any) */
 /* @@? 21:15 Error Semantic error ESE8745: Type parameter 'E' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */

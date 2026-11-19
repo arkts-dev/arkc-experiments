@@ -21,5 +21,4 @@ console.log(combinedArr)
 console.log(combinedArr.length);
 combinedArr[3]
 
-
-/* @@@ label Warning Warning W369037: Cast expression `as Array<Double>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
+/* @@? 18:46 Warning Warning W369037: Unchecked cast from 'Array<Int>' to 'Array<Double>'. */

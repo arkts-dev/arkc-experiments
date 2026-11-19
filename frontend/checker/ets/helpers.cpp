@@ -15,6 +15,7 @@
 
 #include "checker/signatureRelations.h"
 #include "checker/typePrinter.h"
+#include "checker/typeErasure.h"
 #include "checker/typeCreation.h"
 #include "checker/declarations.h"
 #include "checker/typeResolver.h"
@@ -1061,8 +1062,7 @@ static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceT
     return sourceType;
 }
 
-checker::Type *Checker::ResolveSmartType(checker::Type *sourceType, checker::Type *targetType,
-                                         std::optional<double> value)
+checker::Type *Checker::ResolveLegacySmartType(checker::Type *sourceType, checker::Type *targetType)
 {
     //  For left-hand variable of primitive type leave it as is.
     ES2PANDA_ASSERT(!targetType->IsPrimitiveType() && !sourceType->IsPrimitiveType());
@@ -1077,19 +1077,31 @@ checker::Type *Checker::ResolveSmartType(checker::Type *sourceType, checker::Typ
         return sourceType;
     }
 
-    //  In case of Union left-hand type we try to select the proper type from the Union
-    if (targetType->IsUnionType()) {
-        auto *constituentType = targetType->AsUnionType()->GetAssignableType(this, sourceType, value);
-        if (constituentType != nullptr) {
-            return MaybeReadonlyType(this, sourceType, constituentType);
-        }
-    }
-
     // General case - return more specific subtype
     if (Relation()->IsSubtypeOf(sourceType, targetType)) {
         return MaybeReadonlyType(this, sourceType, targetType);
     }
 
+    // LEGACY assignment-flow selection: the stored value has undergone the
+    // accepted assignment conversion. For Int -> Long | undefined, retaining
+    // Int is false and retaining the full union loses the established Long fact.
+    // Select only a unique accepted conversion destination; this is not an
+    // intersection or a proof that the original source was already its subtype.
+    if (targetType->IsUnionType() &&
+        Relation()->GetAssignmentResult(sourceType, targetType) == AssignmentResult::ACCEPTED) {
+        Type *convertedType = nullptr;
+        for (auto *member : targetType->AsUnionType()->ConstituentTypes()) {
+            if (Relation()->GetAssignmentResult(sourceType, member) == AssignmentResult::ACCEPTED) {
+                if (convertedType != nullptr) {
+                    return targetType;
+                }
+                convertedType = member;
+            }
+        }
+        if (convertedType != nullptr) {
+            return MaybeReadonlyType(this, convertedType, targetType);
+        }
+    }
     return targetType;
 }
 
@@ -1111,86 +1123,138 @@ std::pair<Type *, Type *> Checker::CheckTestNullishCondition(Type *testedType, T
     return {GlobalUnionUndefinedNull(), GetNonNullishType(actualType)};
 }
 
-// Auxiliary method to reduce the size of common 'CheckTestSmartCastConditions' function.
-std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ArrayType *testedType, Type *actualType)
+// LEGACY SMART-CAST APPROXIMATION: this is not intersection/type-refinement algebra.
+// Body flow stores only one Type* for each binding/path. Independent nominal,
+// symbolic and access facts cannot all be represented in that slot. The code
+// below selects an established view and may forget other facts; it does not
+// promise that its result is a subtype of every input. Absence of a subtype
+// path is never evidence of disjointness. Readonly is propagated conservatively,
+// which can restrict a branch more than an eventual precise flow computer would.
+// The existing nullish/typeof tests, boolean path merges and invalidation rules
+// remain legacy machinery and still require a full overhaul. Keep these helpers
+// local to body checking: they must not become plausible-looking TypeRelation
+// judgments or be reused as cast-admission/overlap/intersection predicates.
+// Structural expansion only. A recursive source reference stays an atomic fact.
+static void CollectLegacyTypeTestMembers(Type *type, std::vector<Type *> &members, std::vector<Type *> &active)
 {
-    if (actualType->IsUnionType()) {
-        return actualType->AsUnionType()->GetComplimentaryType(this, testedType);
+    if (std::find(active.begin(), active.end(), type) != active.end()) {
+        members.push_back(type);
+        return;
     }
-
-    // Both testing and actual (smart) types are arrays. Set types according to their relation.
-    // NOTE: probably the rules of type extraction should be modified later on!
-    if (actualType->IsArrayType()) {
-        auto *const arrayType = actualType->AsArrayType();
-
-        if (Relation()->IsIdenticalTo(arrayType, testedType)) {
-            return {testedType, GetGlobalTypesHolder()->GlobalNeverType()};
+    active.push_back(type);
+    if (type->IsTypeAliasType() && type->AsTypeAliasType()->GetTargetType() != nullptr) {
+        CollectLegacyTypeTestMembers(type->AsTypeAliasType()->GetTargetType(), members, active);
+    } else if (type->IsUnionType()) {
+        for (auto *member : type->AsUnionType()->ConstituentTypes()) {
+            CollectLegacyTypeTestMembers(member, members, active);
         }
-
-        if (Relation()->IsSubtypeOf(testedType, arrayType)) {
-            return {testedType, actualType};
-        }
-
-        if (Relation()->IsSubtypeOf(arrayType, testedType)) {
-            return {testedType, actualType};
-        }
-    } else if (actualType->IsObjectType() && actualType->AsObjectType()->IsGlobalObjectType()) {
-        return {testedType, actualType};
+    } else {
+        members.push_back(type);
     }
-
-    return {GetGlobalTypesHolder()->GlobalNeverType(), actualType};
+    active.pop_back();
 }
 
-// Auxiliary method to reduce the size of common 'CheckTestSmartCastConditions' function.
-std::pair<Type *, Type *> Checker::CheckTestObjectCondition(ObjectType *testedType, Type *actualType)
+
+static bool HasLegacyReadonlyAccess(Checker *checker, Type *type)
 {
-    if (actualType->DefinitelyNullish()) {
-        return {GlobalNeverType(), actualType};
-    }
-
-    if (actualType->IsUnionType()) {
-        return actualType->AsUnionType()->GetComplimentaryType(this, testedType);
-    }
-
-    if (actualType->IsArrowType()) {
-        return {actualType, actualType};
-    }
-
-    // Both testing and actual (smart) types are objects. Set types according to their relation.
-    // NOTE: probably the rules of type extraction should be modified later on!
-    if (actualType->IsObjectType()) {
-        auto *const objectType = actualType->AsObjectType();
-
-        auto *relation = Relation();
-
-        if (relation->IsRuntimeIdenticalTo(objectType, testedType)) {
-            return {actualType, GetGlobalTypesHolder()->GlobalNeverType()};
+    std::vector<Type const *> seen;
+    auto visit = [&](auto &&self, Type const *value) -> bool {
+        if (value == nullptr) {
+            return true;  // An unfinished bound cannot establish writable access.
         }
-
-        if (relation->IsRuntimeSubtypeOf(testedType, objectType)) {
-            return {testedType, actualType};
+        if (value->HasTypeFlag(TypeFlag::READONLY)) {
+            return true;
         }
-
-        if (relation->IsRuntimeSubtypeOf(objectType, testedType)) {
-            return {testedType, GetGlobalTypesHolder()->GlobalNeverType()};
+        if (std::find(seen.begin(), seen.end(), value) != seen.end()) {
+            return false;
         }
-
-        return {GetGlobalTypesHolder()->GlobalNeverType(), actualType};
-    }
-
-    return {testedType, actualType};
+        seen.push_back(value);
+        if (value->IsTypeAliasType()) {
+            return self(self, value->AsTypeAliasType()->GetTargetType());
+        }
+        if (value->IsTypeParameter()) {
+            return self(self, value->AsTypeParameter()->GetConstraintType());
+        }
+        if (value->IsWildcardType()) {
+            return self(self, value->AsWildcardType()->GetUnderlying());
+        }
+        if (value->IsNonNullishType()) {
+            return self(self, value->AsNonNullishType()->GetUnderlying());
+        }
+        if (value->IsUnionType()) {
+            return value->AsUnionType()->AnyOfConstituentTypes([&](auto *member) { return self(self, member); });
+        }
+        if (value->IsAwaitedType()) {
+            bool readonly = false;
+            VisitAwaitedConstituents(checker->Types(), value, [&](auto *member) { readonly |= self(self, member); });
+            return readonly;
+        }
+        return false;
+    };
+    return visit(visit, type);
 }
 
-// Simple and conservative implementation unless smartcasts are not rewritten completely
-static std::pair<Type *, Type *> ComputeConditionalSubtypes(TypeRelation *relation, Type *condition, Type *actual)
+static Type *SelectLegacyFlowFact(Checker *checker, Type *known, Type *tested)
 {
-    if (relation->IsSubtypeOf(actual, condition)) {
-        if (relation->IsIdenticalTo(condition, actual)) {
-            return {condition, relation->GetChecker()->GetGlobalTypesHolder()->GlobalNeverType()};
-        }
-        return {actual, actual};
+    if (known == nullptr || tested == nullptr) {
+        return known == nullptr ? tested : known;
     }
-    return {condition, actual};
+    if (checker->Relation()->IsSubtypeOf(known, tested)) {
+        return known;
+    }
+    return HasLegacyReadonlyAccess(checker, known) ? checker->GetReadonlyType(tested) : tested;
+}
+
+static std::pair<Type *, Type *> ComputeLegacyTypeTestPaths(Checker *checker, Type *source, Type *target)
+{
+    auto *relation = checker->Relation();
+    std::vector<Type *> values;
+    std::vector<Type *> tests;
+    std::vector<Type *> active;
+    std::vector<Type *> consequent;
+    std::vector<Type *> relatedConsequent;
+    std::vector<Type *> alternate;
+    CollectLegacyTypeTestMembers(source, values, active);
+    CollectLegacyTypeTestMembers(target, tests, active);
+    for (auto *value : values) {
+        if (value->IsNeverType()) {
+            continue;
+        }
+        bool covered = false;
+        for (auto *test : tests) {
+            if (test->IsNeverType() || (value->DefinitelyNullish() && test->DefinitelyNotNullish())) {
+                continue;
+            }
+            // Runtime signature compatibility treats undefined as an empty slot;
+            // value predicates must keep that value on the false path instead.
+            bool retained = relation->IsSubtypeOf(value, test) ||
+                            (!value->PossiblyNullish() && relation->IsRuntimeSubtypeOf(value, test));
+            auto *fact = retained ? value : test;
+            if (HasLegacyReadonlyAccess(checker, value)) {
+                fact = checker->GetReadonlyType(fact);
+            }
+            fact = target->DefinitelyNotNullish() ? checker->GetNonNullishType(fact) : fact;
+            consequent.push_back(fact);
+            if (retained || relation->IsSubtypeOf(test, value) || relation->IsRuntimeSubtypeOf(test, value)) {
+                relatedConsequent.push_back(fact);
+            }
+            covered |= retained;
+        }
+        if (!covered) {
+            alternate.push_back(value);
+        }
+    }
+    // LEGACY union narrowing keeps the historically related source alternatives
+    // when any exist. Speculative target views must not contaminate an existing
+    // Locale alternative with readonly from an unrelated ReadonlyArray alternative.
+    // This is NOT a proof that other alternatives cannot also match: carrier
+    // relatedness is an incomplete heuristic, not an intersection computer. A full
+    // flow overhaul must retain independent facts instead of inheriting this policy.
+    if (!relatedConsequent.empty()) {
+        consequent = std::move(relatedConsequent);
+    }
+    return {checker::CreateUnionType(checker, std::move(consequent)),
+            checker::CreateUnionType(checker, std::move(alternate))};
 }
 
 checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, checker::Type *const type2) const noexcept
@@ -1205,65 +1269,6 @@ checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, check
     }
 
     return checker::CreateUnionType(parent_, {type1, type2});
-}
-
-static std::optional<checker::Type *> GetIntersectionOfTypeAndTypeSetIfExist(Checker *checker, checker::Type *type,
-                                                                             const std::vector<Type *> &typeSet)
-{
-    for (auto *const typeOfTypeSet : typeSet) {
-        if (checker->Relation()->IsSubtypeOf(typeOfTypeSet, type)) {
-            return std::make_optional(typeOfTypeSet);
-        }
-
-        if (checker->Relation()->IsSubtypeOf(type, typeOfTypeSet)) {
-            return std::make_optional(type);
-        }
-    }
-
-    return std::nullopt;
-}
-
-// The method name 'intersection' may be misleading. The function does not create a theoretically correct
-// intersection type from 2 arbitrary types, instead does an intersection operation on the type set of 2 (possibly)
-// union types. Currently this is good enough, and the correct implementation with type algebra will be in the complete
-// smart type rework with CFG.
-checker::Type *CheckerContext::GetIntersectionOfTypes(checker::Type *const type1,
-                                                      checker::Type *const type2) const noexcept
-{
-    if (type1 == nullptr || type2 == nullptr) {
-        return type1 == nullptr ? type2 : type1;
-    }
-
-    auto *const checker = parent_;
-
-    if (checker->Relation()->IsIdenticalTo(type1, type2)) {
-        return type1;
-    }
-
-    std::vector<Type *> typeSet1;
-    std::vector<Type *> typeSet2;
-    std::vector<Type *> intersection;
-
-    if (type1->IsUnionType()) {
-        typeSet1 = ArenaVectorToStdVector(type1->AsUnionType()->ConstituentTypes());
-    } else {
-        typeSet1.push_back(type1);
-    }
-
-    if (type2->IsUnionType()) {
-        typeSet2 = ArenaVectorToStdVector(type2->AsUnionType()->ConstituentTypes());
-    } else {
-        typeSet2.push_back(type2);
-    }
-
-    for (auto *const typeOfTypeSet1 : typeSet1) {
-        auto possibleIntersectionType = GetIntersectionOfTypeAndTypeSetIfExist(checker, typeOfTypeSet1, typeSet2);
-        if (possibleIntersectionType.has_value()) {
-            intersection.emplace_back(*possibleIntersectionType);
-        }
-    }
-
-    return checker::CreateUnionType(checker, std::move(intersection));
 }
 
 static constexpr std::size_t const VARIABLE_POSITION = 0UL;
@@ -1283,7 +1288,7 @@ void CheckerContext::MergeSmartTypesForLogicalAnd(SmartCastTuple &newSmartCastTy
     auto *newConsequentType = std::get<CONSEQUENT_TYPE_POSITION>(newSmartCastTypes);
     auto *newAlternateType = std::get<ALTERNATE_TYPE_POSITION>(newSmartCastTypes);
     auto [currentConsequentType, currentAlternateType] = testSmartCasts_.at(variable);
-    auto *const mergedConsequentType = GetIntersectionOfTypes(currentConsequentType, newConsequentType);
+    auto *const mergedConsequentType = SelectLegacyFlowFact(parent_, currentConsequentType, newConsequentType);
     auto *const mergedAlternateType = GetUnionOfTypes(currentAlternateType, newAlternateType);
     testSmartCasts_[variable] = {mergedConsequentType, mergedAlternateType};
 }
@@ -1403,15 +1408,9 @@ std::optional<SmartCastTuple> CheckerContext::ResolveSmartCastTypes()
         // In case of testing for 'null' and/or 'undefined' remove corresponding null-like types.
         std::tie(consequentType, alternateType) =
             checker->CheckTestNullishCondition(testCondition_.testedType, smartType, testCondition_.strict);
-    } else if (testCondition_.testedType->IsObjectType()) {
-        auto *const testedType = testCondition_.testedType->AsObjectType();
-        std::tie(consequentType, alternateType) = checker->CheckTestObjectCondition(testedType, smartType);
-    } else if (testCondition_.testedType->IsArrayType()) {
-        auto *const testedType = testCondition_.testedType->AsArrayType();
-        std::tie(consequentType, alternateType) = checker->CheckTestObjectCondition(testedType, smartType);
-    } else if (testCondition_.strict) {
+    } else {
         std::tie(consequentType, alternateType) =
-            ComputeConditionalSubtypes(checker->Relation(), testCondition_.testedType, smartType);
+            ComputeLegacyTypeTestPaths(checker, smartType, testCondition_.testedType);
     }
 
     return !testCondition_.negate
@@ -1452,7 +1451,7 @@ bool CheckerContext::CheckTestOrSmartCastCondition(SmartCastTuple const &types)
         if (auto *const alternateTypeOld = it->second.second; alternateTypeOld != nullptr) {
             if (alternateTypeNew != nullptr &&
                 !parent_->Relation()->IsIdenticalTo(alternateTypeOld, alternateTypeNew)) {
-                it->second.second = checker::CreateUnionType(parent_, {alternateTypeOld, alternateTypeNew});
+                it->second.second = SelectLegacyFlowFact(parent_, alternateTypeOld, alternateTypeNew);
             }
         } else {
             it->second.second = alternateTypeNew;

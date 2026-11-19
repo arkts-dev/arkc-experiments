@@ -331,3 +331,7 @@ std/core/EAWorker_out_of_coro_creation.ets
 std/core/DateTest.ets
 std/concurrency/message_basic_interface.ets
 spec/15.Semantic_Rules/Compatibility_Features/Extended_Conditional_Expressions/string/expr/string-expression-assert.ets
+
+# Patch4: reference equality executes without a compile-time overlap/comparability gate.
+# This negative compile-only test still requires the removed diagnostic.
+spec/03.types/References_Types/unions/union_compare_n_09.ets

@@ -15,6 +15,5 @@
 
 function foo<X extends short, Y extends short>(/* @@ label1 */v: X = /* @@ label2 */1 as (X | Y)){}
 
-
-/* @@@ label1 Error Semantic error ESE0318: Type 'X|Y' cannot be assigned to type 'X' */
-/* @@@ label2 Warning Warning W0326: Attempting to cast type 'Int' to 'X|Y' can throw 'ClassCastError' exception at runtime */
+/* @@? 16:63 Error Semantic error ESE0318: Type 'X|Y' cannot be assigned to type 'X' */
+/* @@? 16:85 Warning Warning W369037: Unchecked cast from 'Int' to 'X|Y'. */

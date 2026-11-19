@@ -22,9 +22,9 @@ function sum(a: int, ...numbers: [number, number, number]): number {
 /* @@ label3 */sum(11,12,13)
 /* @@ label4 */sum(11,12,13,15,16)
 
-/* @@? 17:12 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 17:25 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 17:38 Warning Warning W670214: This cast can be excessive because it always succeeds */
+
+
+
 /* @@@ label1 Error Semantic error ESE0127: No matching call signature for sum() */
 /* @@@ label2 Error Semantic error ESE0127: No matching call signature for sum(Int) */
 /* @@@ label3 Error Semantic error ESE0127: No matching call signature for sum(Int, Int, Int) */

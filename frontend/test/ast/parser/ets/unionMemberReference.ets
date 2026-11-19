@@ -26,4 +26,3 @@ declare const x: AType | BType;
 (x as AType | BType).f;
 
 /* @@? 26:1 Error Semantic error ESE186623: Union member method reference is not supported now */
-/* @@? 26:2 Warning Warning W670214: This cast can be excessive because it always succeeds */

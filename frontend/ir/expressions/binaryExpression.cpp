@@ -68,11 +68,12 @@ void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg l
     if (operator_ == lexer::TokenType::KEYW_INSTANCEOF) {
         etsg->StoreAccumulator(left_, lhs);
     } else {
-        etsg->ApplyConversionAndStoreAccumulator(left_, lhs, operationType_);
+        etsg->ApplyConversionCast(left_, operationType_);
+        etsg->StoreAccumulator(left_, lhs);
     }
 
     etsg->Compile(right_);
-    etsg->ApplyConversion(right_, operationType_);
+    etsg->ApplyConversionCast(right_, operationType_);
 }
 
 BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)

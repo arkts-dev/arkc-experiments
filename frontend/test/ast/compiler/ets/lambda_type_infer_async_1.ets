@@ -18,5 +18,3 @@ const p = Promise.resolve(undefined);
 p.then(obj => {
     const result = typeof /* @@ label */obj?.prop;
 });
-
-/* @@@ label Warning Warning W0014: Operand of the optional-chaining expression is 'null' or 'undefined'. */

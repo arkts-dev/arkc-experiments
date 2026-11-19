@@ -17,5 +17,4 @@ function foo<T, U>() {
     let x = /* @@ label */1 as (T | U);                 
 }
 
-
-/* @@@ label Warning Warning W0326: Attempting to cast type 'Int' to 'T|U' can throw 'ClassCastError' exception at runtime */
+/* @@? 17:27 Warning Warning W369037: Unchecked cast from 'Int' to 'T|U'. */

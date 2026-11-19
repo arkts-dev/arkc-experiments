@@ -42,7 +42,9 @@ class TypeRelation final {
 public:
     explicit TypeRelation(Checker *checker);
 
-    enum class CastResult { INVALID, AMBIGUOUS, TRIVIAL, CHECKED, UNCHECKED };
+    // REJECTED denotes an unsupported value conversion, never predicted cast failure.
+    // Target erasure is computed separately and compared with ordinary judgments.
+    enum class CastResult { REJECTED, ACCEPTED };
 
     // Source type judgments. None of these operations applies expression
     // conversions, performs inference, or constructs semantic types.
@@ -54,15 +56,15 @@ public:
     }
 
     AssignmentResult GetAssignmentResult(Type *source, Type *target);
+    // Assertion admission policy, not a "castable" algebraic relation. The legacy
+    // scalar/enum representation restrictions are explicit in its implementation;
+    // possible success and target-erasure analysis are separate questions.
     CastResult GetCastResult(Type *source, Type *target);
 
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
     bool IsRuntimeSubtypeOf(Type const *sub, Type const *super);
     bool IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super);
-
-    // Retained until the operator-policy cleanup removes comparability.
-    bool CanCompareReferences(Type *first, Type *second);
 
     Checker *GetChecker() const
     {

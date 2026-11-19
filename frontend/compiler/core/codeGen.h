@@ -450,7 +450,6 @@ public:
     void CastToFloat(const ir::AstNode *node);
     void CastToLong(const ir::AstNode *node);
     void CastToInt(const ir::AstNode *node);
-    void CastToReftype(const ir::AstNode *node, const checker::Type *targetType, bool unchecked);
 
     void CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target);
     void GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target);

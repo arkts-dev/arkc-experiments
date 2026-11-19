@@ -30,4 +30,5 @@ Foo.s_instance = new Bar();
 Foo.foo<Bar>();
 arktest.assertTrue(Foo.s_instance?.value == true);
 arktest.assertTrue((Foo.s_instance as Bar).value);
-/* @@? 22:13 Warning Warning W65000: The equality expression is always true. */
+
+/* @@? 21:26 Warning Warning W369037: Unchecked cast from 'Foo|undefined' to 'T'. */

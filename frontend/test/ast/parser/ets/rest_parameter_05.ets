@@ -20,6 +20,3 @@ function sum(...numbers: [number, number, number]): number {
 /* @@ label */sum()
 
 /* @@? 20:15 Error Semantic error ESE0127: No matching call signature for sum() */
-/* @@? 17:27 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 17:83 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@? 17:55 Warning Warning W670214: This cast can be excessive because it always succeeds */

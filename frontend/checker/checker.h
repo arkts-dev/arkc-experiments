@@ -288,10 +288,6 @@ public:
                                   const lexer::SourcePosition &at);
     [[nodiscard]] Type *TypeError(ir::Typed<ir::AstNode> *node, const diagnostic::DiagnosticKind &diagKind,
                                   const util::DiagnosticMessageParams &list, const lexer::SourcePosition &at);
-    [[nodiscard]] Type *TypeError(varbinder::Variable *var, const diagnostic::DiagnosticKind &diagKind,
-                                  const lexer::SourcePosition &at);
-    [[nodiscard]] Type *TypeError(varbinder::Variable *var, const diagnostic::DiagnosticKind &diagKind,
-                                  const util::DiagnosticMessageParams &list, const lexer::SourcePosition &at);
 
     void InitializeBuiltins(varbinder::Binder *varbinder);
     void InitializeBuiltin(varbinder::Variable *var, const util::StringView &name);
@@ -680,7 +676,6 @@ public:
     void ImportNamespaceObjectTypeAddReExportType(ir::ResolvedImportDeclaration *importDecl,
                                                   checker::ObjectType *lastObjectType, ir::Identifier *ident,
                                                   std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
-    bool CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType);
     // Utility type handler functions
     std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(const ir::TSTypeParameterInstantiation *typeParams,
                                                               const std::string_view &utilityTypeName);
@@ -711,11 +706,9 @@ public:
     static NamedAccessMeta FormNamedAccessMetadata(varbinder::Variable const *prop);
 
     // Smart cast support
-    [[nodiscard]] checker::Type *ResolveSmartType(checker::Type *sourceType, checker::Type *targetType,
-                                                  std::optional<double> value = std::nullopt);
+    // Legacy one-type flow view selection, not an intersection/refinement judgment.
+    [[nodiscard]] checker::Type *ResolveLegacySmartType(checker::Type *sourceType, checker::Type *targetType);
     [[nodiscard]] std::pair<Type *, Type *> CheckTestNullishCondition(Type *testedType, Type *actualType, bool strict);
-    [[nodiscard]] std::pair<Type *, Type *> CheckTestObjectCondition(ObjectType *testedType, Type *actualType);
-    [[nodiscard]] std::pair<Type *, Type *> CheckTestObjectCondition(ArrayType *testedType, Type *actualType);
 
     void ApplySmartCast(varbinder::Variable const *variable, checker::Type *smartType) noexcept;
 

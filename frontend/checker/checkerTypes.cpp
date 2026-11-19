@@ -629,20 +629,6 @@ Type *Checker::TypeError(ir::Typed<ir::AstNode> *node, const diagnostic::Diagnos
     return InvalidateType(node);
 }
 
-Type *Checker::TypeError(varbinder::Variable *var, const diagnostic::DiagnosticKind &diagKind,
-                         const lexer::SourcePosition &at)
-{
-    return TypeError(var, diagKind, {}, at);
-}
-
-Type *Checker::TypeError(varbinder::Variable *var, const diagnostic::DiagnosticKind &diagKind,
-                         const util::DiagnosticMessageParams &list, const lexer::SourcePosition &at)
-{
-    LogError(diagKind, list, at);
-    var->SetTsType(GlobalTypeError());
-    return var->TsType();
-}
-
 void Checker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
 {
     Binder()->HandleCustomNodes(callExpr);

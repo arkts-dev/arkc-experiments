@@ -48,5 +48,5 @@ class C{
 
 /* @@? 29:4 Error Semantic error ESE1111: Missing type annotation for the 'b'. */
 /* @@? 42:11 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
-/* @@? 42:38 Warning Warning W65000: The equality expression is always true. */
+
 /* @@? 44:16 Error Semantic error ESE0042: Invalid annotation field type. Only numeric, boolean, string, enum, or arrays of these types are permitted for annotation fields. */

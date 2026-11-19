@@ -28,10 +28,10 @@ function foo(num: number, str: string): number {
 let func2: Func2 = foo
 
 function test(fn: Func1 | Func2 | number | string) {
-    if (fn instanceof Func1) {
-        fn()
-    } else if (fn instanceof Func2) {
-        arktest.assertEQ(fn(2,"func2"), 2)
+    if (fn instanceof Function0) {
+        (fn as Func1)()
+    } else if (fn instanceof Function2) {
+        arktest.assertEQ((fn as Func2)(2,"func2"), 2)
     } else if (fn instanceof Number) {
         arktest.assertEQ(fn, 3)
     } else if (fn instanceof String) {

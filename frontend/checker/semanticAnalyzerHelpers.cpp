@@ -52,6 +52,29 @@ namespace ark::es2panda::checker {
 static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *function,
                                           lexer::SourcePosition const &position, std::string const &methodName);
 
+Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType)
+{
+    if (!function->IsAsyncFunc() || !checker->IsPromiseType(returnType)) {
+        return returnType;
+    }
+
+    // A callable returns Promise<T>, but its async body accepts T or Promise<T>.
+    // Keep that operand contract for both contextual typing and bytecode guards;
+    // treating it as Promise<T> alone casts a valid returned value to Promise.
+    // Unwrap one layer here: recursive Awaited normalization is a different query.
+    std::vector<Type *> alternatives {returnType};
+    if (returnType->IsUnionType()) {
+        for (auto *member : returnType->AsUnionType()->ConstituentTypes()) {
+            ES2PANDA_ASSERT(member->IsObjectType() && checker->IsPromiseType(member));
+            alternatives.push_back(checker->PromiseTypeArg(member->AsObjectType()));
+        }
+    } else {
+        ES2PANDA_ASSERT(returnType->IsObjectType());
+        alternatives.push_back(checker->PromiseTypeArg(returnType->AsObjectType()));
+    }
+    return checker::CreateUnionType(checker, std::move(alternatives));
+}
+
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type)
 {
     statement->SetReturnType(type);
@@ -294,9 +317,10 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         }
 
         body.ValidateReturnType();
-        scriptFunc->Body()->IterateRecursively([scriptFunc](ir::AstNode *child) {
+        auto *operandType = GetReturnOperandType(checker, scriptFunc, scriptFunc->Signature()->ReturnType());
+        scriptFunc->Body()->IterateRecursively([scriptFunc, checker, operandType](ir::AstNode *child) {
             if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == scriptFunc) {
-                child->AsReturnStatement()->SetReturnType(scriptFunc->Signature()->ReturnType());
+                ApplyReturnType(checker, child->AsReturnStatement(), operandType);
             }
         });
     }

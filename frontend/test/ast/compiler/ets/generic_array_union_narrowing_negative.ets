@@ -30,4 +30,3 @@ function main(): void {}
 
 /* @@@ unsafe Error Semantic error ESE0318: Type 'Readonly<ReadonlyArray<Any>>' cannot be assigned to type 'Readonly<ReadonlyArray<U>>' */
 /* @@@ distinct Error Semantic error ESE0318: Type 'Readonly<ReadonlyArray<Int>>|Readonly<ReadonlyArray<String>>' cannot be assigned to type 'Readonly<ReadonlyArray<Int>>' */
-/* @@? 24:9 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */

@@ -18,7 +18,6 @@
 
 #include "checker/types/type.h"
 #include "checker/typeCreation.h"
-#include "checker/types/ets/objectType.h"
 
 namespace ark::es2panda::checker {
 class GlobalTypesHolder;
@@ -36,7 +35,6 @@ public:
 
     void Iterate(const TypeTraverser &func) const override;
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
-    [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
 
     template <class UnaryPredicate>
     [[nodiscard]] bool AllOfConstituentTypes(UnaryPredicate p) const noexcept
@@ -63,9 +61,6 @@ public:
         return FindSpecificType(p) != nullptr;
     }
 
-    [[nodiscard]] checker::Type *GetAssignableType(Checker *checker, checker::Type *sourceType,
-                                                   std::optional<double> value) const;
-    [[nodiscard]] std::pair<Type *, Type *> GetComplimentaryType(Checker *checker, Type *sourceType);
     [[nodiscard]] Type *NormalizedType() const
     {
         return normalizedType_;
@@ -80,13 +75,6 @@ private:
     friend class TypeRelation;
     friend class RuntimeTypeQuery;
     friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
-
-    static void ExtractTypes(TypeRelation *relation, Type *testedType, std::vector<Type *> &consTypes,
-                             std::vector<Type *> &altTypes) noexcept;
-
-    [[nodiscard]] checker::Type *GetAssignableBuiltinType(
-        checker::Checker *checker, checker::ObjectType *sourceType,
-        std::map<std::uint32_t, checker::ObjectType *> &numericTypes) const;
 
     ArenaVector<Type *> const constituentTypes_;
     Type *const normalizedType_;

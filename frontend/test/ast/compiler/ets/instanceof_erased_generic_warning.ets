@@ -23,6 +23,3 @@ function mixed(value: ErasedRuntimeBox<string> | string): boolean {
 function disjoint(value: string): boolean {
     return value instanceof ErasedRuntimeBox;
 }
-
-/* @@? 18:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */
-/* @@? 24:12 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as false */

@@ -26,6 +26,5 @@ function baz(p: "Double") {
 
 
 
-/* @@? 20:23 Warning Warning W65000: The equality expression is always true. */
+
 /* @@? 24:23 Error Semantic error ESE0318: Type '"Double"' cannot be assigned to type '"Object"' */
-/* @@? 24:23 Warning Warning W65000: The equality expression is always true. */

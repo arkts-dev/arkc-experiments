@@ -526,7 +526,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/arithmetic.cpp
   checker/ets/assignAnalyzer.cpp
   checker/ets/baseAnalyzer.cpp
-  checker/ets/castingContext.cpp
   checker/ets/function.cpp
   checker/ets/validateHelpers.cpp
   checker/ets/typeCheckingHelpers.cpp

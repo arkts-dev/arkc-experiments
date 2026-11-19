@@ -25,10 +25,7 @@ function main(): void {
   let Long_a: Long[][] = /* @@ label6 */Int_a as Long[][];
 }
 
-
-/* @@@ label1 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@@ label2 Warning Warning W369037: Cast expression `as Array<Array<Object>>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label3 Warning Warning W369037: Cast expression `as Array<Array<Int>>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label4 Warning Warning W670214: This cast can be excessive because it always succeeds */
-/* @@@ label5 Warning Warning W369037: Cast expression `as Array<Array<Int>>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label6 Warning Warning W369037: Cast expression `as Array<Array<Long>>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
+/* @@? 19:45 Warning Warning W369037: Unchecked cast from 'Array<Array<Int>>' to 'Array<Array<Object>>'. */
+/* @@? 20:40 Warning Warning W369037: Unchecked cast from 'Array<Array<Object>>' to 'Array<Array<Int>>'. */
+/* @@? 23:40 Warning Warning W369037: Unchecked cast from 'Object' to 'Array<Array<Int>>'. */
+/* @@? 25:41 Warning Warning W369037: Unchecked cast from 'Array<Array<Int>>' to 'Array<Array<Long>>'. */

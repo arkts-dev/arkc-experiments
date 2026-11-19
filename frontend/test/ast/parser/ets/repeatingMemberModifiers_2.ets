@@ -29,4 +29,3 @@ function main(): void {
 
 
 /* @@@ label Error Syntax error ESY0115: Duplicated modifier is not allowed. */
-/* @@? 26:22 Warning Warning W1001506: the value of the instanceof expression is known at compile-time as true */

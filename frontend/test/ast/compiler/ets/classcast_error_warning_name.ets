@@ -28,6 +28,4 @@ function main(): int {
     return 0
 }
 
-/* @@@ label1 Warning Warning W0326: Attempting to cast type 'Char' to 'Boolean' can throw 'ClassCastError' exception at runtime */
-/* @@@ label2 Warning Warning W369037: Cast expression `as Array<A>` is type unsafe. 'ClassCastError' exception can be thrown at runtime */
-/* @@@ label3 Warning Warning W0304: Possible cast of 'null' or 'undefined' to non-nullish type can throw 'ClassCastError' exception at runtime */
+/* @@? 23:21 Warning Warning W369037: Unchecked cast from 'Array<B>' to 'Array<A>'. */

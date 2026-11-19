@@ -347,7 +347,6 @@ public:
         return allocator_;
     }
 
-    [[nodiscard]] static std::uint32_t GetPrecedence(checker::Checker *checker, ObjectType const *type) noexcept;
 
 private:
     friend class Checker;

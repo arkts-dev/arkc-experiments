@@ -20,5 +20,3 @@ function narrowing_reference_test(): void {
   let A_ = new A();
   let B_ = /* @@ label */A_ as B;
 }
-
-/* @@@ label Warning Warning W0326: Attempting to cast type 'A' to 'B' can throw 'ClassCastError' exception at runtime */

@@ -253,4 +253,3 @@ function main(): int {
     }
     return 1;
 }
-/* @@? 245:27 Warning Warning W670214: This cast can be excessive because it always succeeds */

@@ -18,5 +18,5 @@ class A {
 }
 (new A() as A).bar
 
-/* @@? 19:2 Warning Warning W670214: This cast can be excessive because it always succeeds */
+
 /* @@? 19:16 Error Semantic error ESE0207: 'bar' is a static property of 'A' */

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_CHECKER_TYPE_ERASURE_H
 #define ES2PANDA_CHECKER_TYPE_ERASURE_H
 
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <sstream>
@@ -24,6 +25,8 @@
 #include "util/ustring.h"
 
 namespace ark::es2panda::checker {
+class Checker;
+class EffectiveTypeQuery;
 class GlobalTypeContext;
 class Type;
 class ObjectType;
@@ -63,6 +66,7 @@ public:
 
 private:
     friend class RuntimeTypeQuery;
+    friend class EffectiveTypeQuery;
     class Impl;
     std::unique_ptr<Impl> impl_;
 };
@@ -84,6 +88,7 @@ public:
 
 private:
     friend class TypeRelation;
+    friend class EffectiveTypeQuery;
     std::unique_lock<std::recursive_mutex> Lock() const;
     Type const *UnboxedType(Type const *type) const;
     RuntimeType const &Read(Type const *type);
@@ -99,6 +104,32 @@ private:
     RuntimeTypeStorage::Impl &storage_;
     std::vector<Type const *> active_ {};
     bool provisional_ {false};
+};
+
+// Enumerate Awaited value bounds before erasing them. Shared by source
+// judgments, apparent types and runtime projection; no type construction. A null
+// leaf denotes an unfinished bound. Recursive promise cycles add no value leaf.
+void VisitAwaitedConstituents(GlobalTypeContext const &types, Type const *type,
+                             std::function<void(Type const *)> const &visitor);
+
+// Source effective types for assertions and type tests. Construction is separate
+// from relation proofs and never manufactures an AST or changes a declaration.
+// The value result includes undefined; descriptor/return-slot conventions remain
+// RuntimeTypeQuery's separate product. Source access qualifications are retained.
+class EffectiveTypeQuery final {
+public:
+    explicit EffectiveTypeQuery(Checker *checker);
+    Type *Get(Type *type);
+
+private:
+    Type *Read(Type *type);
+    Type *ReadNominal(ObjectType *type);
+    Type *ReadArrayElement(Type *type);
+    Type *ReadReferenceUpperBound(Type *type);
+    Checker *const checker_;
+    RuntimeTypeStorage::Impl &storage_;
+    std::vector<Type *> active_;
+    bool complete_ {true};
 };
 
 }  // namespace ark::es2panda::checker

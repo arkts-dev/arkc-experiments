@@ -43,4 +43,3 @@ enum Colorj {
     B = "abc",
     M = ColorF.I == 4 ? ColorG.Red + ColorG.Green : "ac"
 }
-/* @@? 44:9 Warning Warning W65000: The equality expression is always true. */
