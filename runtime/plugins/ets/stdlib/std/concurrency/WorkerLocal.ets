@@ -66,6 +66,7 @@ export class WorkerLocal<T> {
         this.mutex.lockGuard(() => {
             res = this.getinner();
         });
+        // @SuppressWarnings("W369037")
         return res as T;
     }
 
@@ -82,6 +83,7 @@ export class WorkerLocal<T> {
                 throw new Error('WorkerLocal:: Value not initialized. Call set() first or provide an init function');
             }
         } else {
+            // @SuppressWarnings("W0015")
             return wrapped!.get();
         }
     }

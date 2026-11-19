@@ -135,11 +135,13 @@ export class EAWorker {
      */
     protected constructor(task: Object, name: string, supportInterop: boolean = false, isTaskpool: boolean = false) {
         this.isTaskpool = isTaskpool;
+        // @SuppressWarnings("W369037")
         this.initialTask = task as Task;
         this.worker = supportInterop ? new InteropWorker(name) : new StaticWorker(name);
     }
 
     protected setInitialTask(task: Object): void {
+        // @SuppressWarnings("W369037")
         this.initialTask = task as Task;
     }
 
@@ -235,6 +237,7 @@ export class EAWorker {
      */
     public quit(): void {
         let p = this.join();
+        // @SuppressWarnings("W0067")
         p.awaitSync();
     }
 
@@ -302,6 +305,7 @@ export class EAWorker {
      */
     private static postTaskToMain<R>(coroFun: Function, args: FixedArray<Any>, abort: boolean) : Promise<R> {
         let wrappedTask = (): R => {
+            // @SuppressWarnings("W369037")
             return coroFun.unsafeCall(...args) as R;
         }
         let lParams: LaunchParams = {
@@ -406,6 +410,7 @@ export abstract class InternalWorker {
     }
 
     run<R>(task: Function, ...args: FixedArray<Any>): Promise<R> {
+        // @SuppressWarnings("W369037")
         return this.runImpl<R>((): R => { return task.unsafeCall(...args) as R; });
     }
 
@@ -515,6 +520,7 @@ class InteropWorker extends InternalWorker {
             let pendingTask: Task = () => {
                 try {
                     let serializeHelper = new InteropSerializeHelper(args);
+                    // @SuppressWarnings("W369037")
                     let res = task.unsafeCall(...serializeHelper.deserialize()) as R;
                     resolve(res);
                 } catch (e) {
@@ -532,6 +538,7 @@ class InteropWorker extends InternalWorker {
     private runInternal<R>(task: Function, args: FixedArray<Any>): Promise<R> {
         let serializeHelper = new InteropSerializeHelper(args);
         let wrappedTask = (): R => {
+            // @SuppressWarnings("W369037")
             return task.unsafeCall(...serializeHelper.deserialize()) as R;
         }
         return super.runImpl<R>(wrappedTask);

@@ -93,6 +93,7 @@ export namespace concurrency {
          */
         public getCallback(): CB | undefined {
             if (this.callback != undefined) {
+                // @SuppressWarnings("W369037")
                 return this.callback as CB;
             }
             return undefined;

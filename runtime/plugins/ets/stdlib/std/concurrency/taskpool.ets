@@ -357,6 +357,7 @@ export namespace taskpool {
                     internalTask?.execute(this, queuedExecution.executionRecord);
                 } catch (e) {
                     queuedExecution.executionRecord.markTaskError(e as Error);
+                    // @SuppressWarnings("W0015")
                     internalTask!.finishExecutionRecord(queuedExecution.executionRecord);
                 } finally {
                     // Clear synchronous task body execution mark.
@@ -365,6 +366,7 @@ export namespace taskpool {
                     // this is to mock ArkTS-dyn behavior
                     EAWorker.postToMain<void>(() => {
                         setTimeout(() => {
+                            // @SuppressWarnings("W0015")
                             internalTask!.notifyDependencies();
                         }, 1);
                     });
@@ -1174,13 +1176,18 @@ export namespace taskpool {
                     allTasks.set(this.task, count - 1);
                 }
                 if (currentWorker !== undefined) {
+                    // @SuppressWarnings("W0015")
                     ConcurrencyHelpers.lockGuard(currentWorker!.currentTasksMutex, () => {
+                        // @SuppressWarnings("W0015")
                         const curCount: int | undefined = currentWorker!.currentTasks.get(this.task);
                         if (curCount == undefined || curCount <= 1) {
+                            // @SuppressWarnings("W0015")
                             currentWorker!.currentTasks.delete(this.task);
                         } else {
+                            // @SuppressWarnings("W0015")
                             currentWorker!.currentTasks.set(this.task, curCount - 1);
                         }
+                        // @SuppressWarnings("W0015")
                         currentWorker!.currentPriority = undefined;
                     });
                 }
@@ -1195,6 +1202,7 @@ export namespace taskpool {
                         if (this.groupId != 0 && this.onSuccessCallback !== undefined) {
                             let group: TaskGroup | undefined = allGroups.get(this.groupId);
                             if (group !== undefined) {
+                                // @SuppressWarnings("W369037")
                                 let callback: CallbackFunction = this.onSuccessCallback as CallbackFunction;
                                 GroupState.of(group).successCallbacks.add(callback);
                             }
@@ -1386,6 +1394,7 @@ export namespace taskpool {
                     this.runnerImpl.isRunning = false;
                 } else {
                     nextTask = this.runnerImpl.tasks.shift();
+                    // @SuppressWarnings("W0015")
                     while (nextTask !== undefined && InternalTask.of(nextTask!).state.load() == (State.CANCELED.valueOf())) {
                         const nextInternalTask = InternalTask.of(nextTask!);
                         const currentExecutionRecord = nextInternalTask.currentExecutionRecord;
@@ -1576,6 +1585,7 @@ export namespace taskpool {
             let result: boolean = false;
             let currentTask = getCurrentTask();
             if (currentTask !== undefined) {
+                // @SuppressWarnings("W0015")
                 result = InternalTask.of(currentTask!).state.load() == (State.CANCELED.valueOf());
             }
             return result;
@@ -1589,6 +1599,7 @@ export namespace taskpool {
         static checkCancellation(): void {
             let task = getCurrentTask();
             if (task !== undefined) {
+                // @SuppressWarnings("W0015")
                 InternalTask.of(task!).checkCancellation();
             }
         }
@@ -2083,6 +2094,7 @@ export namespace taskpool {
                 SequenceRunner.namedRunners.set(name, impl);
             }
             ConcurrencyHelpers.mutexUnlock(SequenceRunner.mutex);
+            // @SuppressWarnings("W0015")
             return impl!;
         }
 
@@ -2140,6 +2152,7 @@ export namespace taskpool {
                     let nextTask = this.waitingQueue.shift();
                     if (nextTask == undefined) break;
                     if (InternalTask.of(nextTask).state.load() == State.CANCELED.valueOf()) {
+                        // @SuppressWarnings("W0015")
                         const canceledInternalTask = InternalTask.of(nextTask!);
                         const canceledRecord = canceledInternalTask.currentExecutionRecord;
                         if (canceledRecord !== undefined) {
@@ -2266,6 +2279,7 @@ export namespace taskpool {
                             // the waiting queue exceeds capacity, discard the head task.
                             const head = this.impl.waitingQueue.shift();
                             if (head != undefined) {
+                                // @SuppressWarnings("W0015")
                                 const headInternalTask = InternalTask.of(head!);
                                 const currentExecutionRecord = headInternalTask.currentExecutionRecord;
                                 if (currentExecutionRecord !== undefined) {
@@ -2313,6 +2327,7 @@ export namespace taskpool {
                 AsyncRunner.namedRunners.set(name, impl);
             }
             ConcurrencyHelpers.mutexUnlock(AsyncRunner.mutex);
+            // @SuppressWarnings("W0015")
             return impl!;
         }
 
@@ -2881,6 +2896,7 @@ export namespace taskpool {
             workers.forEach(worker=>{
                 const threadInfo: ThreadInfo = new ThreadInfo();
                 threadInfo.tid = worker.workerId;
+                // @SuppressWarnings("W0015")
                 threadInfo.priority = worker!.currentPriority;
                 ConcurrencyHelpers.lockGuard(worker.currentTasksMutex, () => {
                     const tasksCount = worker.currentTasks.size.toInt();
@@ -2960,12 +2976,14 @@ export namespace taskpool {
         }
 
         if (task !== undefined) {
+            // @SuppressWarnings("W0015")
             let internalTask = InternalTask.of(task!);
             if (internalTask.creatorWorkerId != currentWorkerId) {
                 return undefined;
             }
         }
 
+        // @SuppressWarnings("W0015")
         if (taskName !== undefined && task !== undefined && task!.name != taskName) {
             return undefined;
         }
@@ -3260,8 +3278,10 @@ export namespace taskpool {
             if (managerWorker === undefined) {
                 // Create managerWorker, and start to trigger shrink.
                 managerWorker = new GlobalQueueWorker();
+                // @SuppressWarnings("W0015")
                 managerWorker!.retriggerShrink();
                 // Start blocked-worker expansion monitor separately from shrink logic.
+                // @SuppressWarnings("W0015")
                 managerWorker!.retriggerBlockedExpandMonitor();
             }
 
@@ -3513,6 +3533,7 @@ export namespace taskpool {
         }
         const task = queuedExecution.task;
         // Check if task has dependencies
+        // @SuppressWarnings("W0015")
         if (InternalTask.of(task!).taskDependenciesCount == 0) {
             return queuedExecution;
         } else {

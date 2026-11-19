@@ -469,6 +469,7 @@ export final class BigInt {
             if (!(options.compactDisplay == "short" || options.compactDisplay == "long")) {
                 throw new RangeError(`invalid value "${options.compactDisplay}" for option compactDisplay`)
             }
+            // @SuppressWarnings("W369037")
             numFmtOptions.compactDisplay = options.compactDisplay as "short" | "long"
         }
 
@@ -479,6 +480,7 @@ export final class BigInt {
             if (!(currencyDisplay == "code" || currencyDisplay == "symbol" || currencyDisplay == "narrowSymbol" || currencyDisplay == "name")) {
                 throw new RangeError(`invalid value "${currencyDisplay}" for option currencyDisplay`)
             }
+            // @SuppressWarnings("W369037")
             numFmtOptions.currencyDisplay = currencyDisplay as "code" | "symbol" | "narrowSymbol" | "name"
         }
 
@@ -487,6 +489,7 @@ export final class BigInt {
             if (!(localeMatcher == "lookup" || localeMatcher == "best fit")) {
                 throw new RangeError(`invalid value "${localeMatcher}" for option localeMatcher`)
             }
+            // @SuppressWarnings("W369037")
             numFmtOptions.localeMatcher = localeMatcher as "lookup" | "best fit"
         }
 
@@ -501,6 +504,7 @@ export final class BigInt {
             if (!(notation == "standard" || notation == "scientific" || notation == "engineering" || notation == "compact")) {
                 throw new RangeError(`invalid value "${notation}" for option notation`)
             }
+            // @SuppressWarnings("W369037")
             numFmtOptions.notation = notation as "standard" | "scientific" | "engineering" | "compact"
         }
 
@@ -511,6 +515,7 @@ export final class BigInt {
             if (!(style == "decimal" || style == "percent" || style == "currency" || style == "unit")) {
                 throw new RangeError(`invalid value "${style}" for option style`)
             }
+            // @SuppressWarnings("W369037")
             numFmtOptions.style = style as "decimal" | "percent" | "currency" | "unit"
         }
 
@@ -521,6 +526,7 @@ export final class BigInt {
             if (unitDisplay == "short" || unitDisplay == "long" || unitDisplay == "narrow") {
                 throw new RangeError(`invalid value "${unitDisplay}" for option unitDisplay`)
             }
+            // @SuppressWarnings("W369037")
             numFmtOptions.unitDisplay = unitDisplay as "short" | "long" | "narrow"
         }
 
@@ -559,6 +565,7 @@ export final class BigInt {
         }
         let fastToStringHandler = BigInt.FAST_TO_STRING_HANDLER_MAP[radix]
         if (fastToStringHandler != undefined) {
+            // @SuppressWarnings("W0015")
             return fastToStringHandler!(this)
         }
         return this.addSignToString(this.toStringAsGenericRadix(radix))
@@ -592,6 +599,7 @@ export final class BigInt {
     private toStringAsUnsignedBinary(): string {
         let reversedInts = BigInt.reverse(this.bytes)
         let intToBinaryString = (value: Long) => { return value.toString(2) }
+        // @SuppressWarnings("W0015")
         const str = (i: int) => { return intToBinaryString((reversedInts[i]!).toLong() & BigInt.maskSys) }
         let result = new StringBuilder(str(0))
         for (let i = 1; i < reversedInts.length; ++i) {
@@ -657,6 +665,7 @@ export final class BigInt {
         let result = new StringBuilder
         let bitChunks = this.sliceToBinaryChunks(chunkSize)
         for (let bitChunk of bitChunks) {
+            // @SuppressWarnings("W0015")
             result = result.append(parseInt(bitChunk!, 2).toString(radix))
         }
         return this.addSignToString(result.toString())

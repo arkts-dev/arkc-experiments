@@ -86,6 +86,7 @@ export namespace containers {
             try {
                 const val = this.array[this.curHeadIdx];
                 this.increaseHeadIdx();
+                // @SuppressWarnings("W369037")
                 return val as T;
             } finally {
                 ConcurrencyHelpers.condVarNotifyOne(this.condVar, this.mutex);

@@ -311,6 +311,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     public constructor(elements: Iterable<{{element['subsetTypeValues']}}>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<{{element['subsetTypeValues']}}>(items as ArrayLike<{{element['subsetTypeValues']}}>)
             this.byteLengthInt = arr.length * {{element['name']}}Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -1052,6 +1053,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
                 if (x.done) {
                     return new {{element['name']}}Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 {%- if element.get('name') == 'BigUint64' %}
                 result.setUnsafe(i, mapped.getULong())
@@ -1079,6 +1081,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
                 }
                 temp = new {{element['name']}}Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             {%- if element.get('name') == 'BigUint64' %}
             temp.setUnsafe(index[0], mapped.getULong())

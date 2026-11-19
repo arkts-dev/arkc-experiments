@@ -86,6 +86,7 @@ export namespace containers {
             if (v.done) {
                 return
             }
+            // @SuppressWarnings("W369037")
             fn(v.value as V)
         }
     }
@@ -184,6 +185,7 @@ export namespace containers {
                 this.buckets[idx] = newBucket;
                 return newBucket;
             } else {
+                // @SuppressWarnings("W0015")
                 return bucket!;
             }
         }
@@ -200,6 +202,7 @@ export namespace containers {
                     this.bucketMutex[idx] = newMutex;
                     return newMutex;
                 } else {
+                    // @SuppressWarnings("W0015")
                     return mutex!;
                 }
             } finally {
@@ -315,6 +318,7 @@ export namespace containers {
         * Constructs a ConcurrentHashMap from another Map
         * @param { Map<K, V> } map another map
         */
+        // @SuppressWarnings("W2323")
         constructor(map: Map<K, V>) {
             const bucketsCount = this.getInitialBucketsCount(Double.toInt(map.size));
             this.buckets = new ConcurrentHashMapBucket<K, V>[bucketsCount](undefined);

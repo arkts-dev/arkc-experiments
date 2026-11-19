@@ -23,14 +23,16 @@ Template file (.j2) → genlib.sh → Generated .ets file
 
 | Template | Generated File |
 | --- | --- |
-| `TypedArray.ets.j2` | `std/core/TypedArrays.ets` |
-| `TypedUArray.ets.j2` | `std/core/TypedUArrays.ets` |
-| `Function.ets.j2` | `std/core/Functions.ets` |
+| `typedArray.ets.j2` | `std/core/TypedArrays.ets` |
+| `typedUArray.ets.j2` | `std/core/TypedUArrays.ets` |
+| `Function.ets.j2` | `std/core/Function.ets` |
 | `Tuple.ets.j2` | `std/core/Tuple.ets` |
 | `DataView.ets.j2` | `std/core/DataView.ets` |
 | `InteropTransferHelper.ets.j2` | `std/interop/js/InteropTransferHelper.ets` |
 | `Array_builtin_algorithms.ets.j2` | `std/core/BuiltinArrayAlgorithms.ets` |
 | `Array_builtin_sort.ets.j2` | `std/core/BuiltinArraySort.ets` |
+
+`std/core/Array.ets` and `std/core/BuiltinArray.ets` are maintained directly. Their historical generated-file labels were stale: neither has a template or an output entry in the current `genlib.sh`. Do not create a duplicate template for these sources.
 
 ## Regeneration Steps
 

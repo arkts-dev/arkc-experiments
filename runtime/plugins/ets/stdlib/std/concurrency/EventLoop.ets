@@ -195,6 +195,7 @@ class TimerTable {
     }
 
     public createTimer(callback: Object, delay: int, repeat: boolean, linkedTimer: long): Timer {
+        // @SuppressWarnings("W369037")
         return this.createTimer(callback as Callback, delay, repeat, linkedTimer);
     }
 
@@ -212,6 +213,7 @@ class TimerTable {
             if (timer === undefined) {
                 return;
             }
+            // @SuppressWarnings("W0015")
             if (timer!.hasLinkedTimer() && !CoroutineExtras.workerHasExternalScheduler()) {
                 throw new Error('EventLoop:: Cannot clear interop timer from non-interop worker');
             }

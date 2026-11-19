@@ -94,7 +94,9 @@ public:
 
     void InsertLog(std::shared_ptr<DiagnosticBase> &&logInfo)
     {
-        diagnostics_[logInfo->Type()].emplace_back(std::move(logInfo));
+        if (!IsSuppressedWarning(*logInfo)) {
+            diagnostics_[logInfo->Type()].emplace_back(std::move(logInfo));
+        }
     }
 
     template <typename... T>
@@ -189,6 +191,9 @@ private:
     DIAGNOSTIC *CreateDiagnostic(T &&...args)
     {
         auto diag = std::make_unique<DIAGNOSTIC>(std::forward<T>(args)...);
+        if (IsSuppressedWarning(*diag)) {
+            return nullptr;
+        }
         auto type = diag->Type();
         if constexpr (std::is_same_v<Diagnostic, DIAGNOSTIC>) {
             if (type == DiagnosticType::WARNING) {
@@ -222,6 +227,7 @@ private:
     }
     [[noreturn]] void Throw(ThrowableDiagnostic diag) const;
 
+    static bool IsSuppressedWarning(DiagnosticBase const &diagnostic);
     bool IsError(DiagnosticType type) const;
     DiagnosticStorage GetAllDiagnostic();
     DiagnosticStorage GetErrorDiagnostic();

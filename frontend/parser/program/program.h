@@ -44,6 +44,10 @@ class Binder;
 class FunctionScope;
 }  // namespace ark::es2panda::varbinder
 
+namespace ark::es2panda::lexer {
+class Lexer;
+}  // namespace ark::es2panda::lexer
+
 namespace ark::es2panda::parser {
 
 #ifndef NDEBUG
@@ -238,6 +242,7 @@ public:
     }
 
     const lexer::LineIndex &GetLineIndex() const;
+    bool IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const;
 
     void ResetLineIndexCache() const
     {
@@ -324,6 +329,7 @@ public:
     void SetSource(const ark::es2panda::SourceFile &sourceFile)
     {
         sourceCode_ = sourceFile.source;
+        warningSuppressions_.clear();
         sourceFile_ = util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();
     }
@@ -468,6 +474,14 @@ private:
     util::Path sourceFile_;
     std::string_view sourceCode_ {};
     mutable std::unique_ptr<lexer::LineIndex> lineIndex_ {};
+    friend class lexer::Lexer;
+    struct LineWarningSuppression {
+        size_t end;
+        ArenaVector<uint32_t> ids;
+    };
+    // Lexically derived source metadata, populated through the const parser
+    // context. SetSource invalidates it; formatted AST fragments never publish it.
+    mutable ArenaMap<size_t, LineWarningSuppression> warningSuppressions_ {};
     mutable ArenaString *cachedRelativePath_ {nullptr};
 
     bool isASTlowered_ {};

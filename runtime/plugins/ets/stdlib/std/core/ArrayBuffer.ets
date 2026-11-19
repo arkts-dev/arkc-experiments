@@ -95,6 +95,7 @@ export class ArrayBuffer
             throw new RangeError("length can't be less than 0")
         }
         if (maxByteLength != undefined) {
+            // @SuppressWarnings("W0015")
             if (maxByteLength! < 0) {
                 throw new RangeError("maxByteLength can't be less than 0")
             }

@@ -618,9 +618,12 @@ export namespace jsonx {
             if (longValue == undefined) {
                 throw new JsonTypeError("This value's ValueKind is not Number.")
             }
+            // @SuppressWarnings("W0015")
             if (longValue! > Double.MAX_SAFE_INTEGER || longValue! < Double.MIN_SAFE_INTEGER) {
+                // @SuppressWarnings("W0015")
                 throw new RangeError(`'${longValue!}' is not a double`)
             }
+            // @SuppressWarnings("W0015")
             return longValue!.toDouble()
         }
 
@@ -642,9 +645,11 @@ export namespace jsonx {
             if (longValue == undefined) {
                 return undefined
             }
+            // @SuppressWarnings("W0015")
             if (longValue! > Double.MAX_SAFE_INTEGER || longValue! < Double.MIN_SAFE_INTEGER) {
                 return undefined
             }
+            // @SuppressWarnings("W0015")
             return longValue!.toDouble()
         }
 

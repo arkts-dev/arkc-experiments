@@ -181,6 +181,7 @@ export class AsyncLock {
         })
         let cb = () => {
             try {
+                // @SuppressWarnings("W369037")
                 let v = f.unsafeCall(...args) as T
                 resolver!(v)
             } catch (e) {

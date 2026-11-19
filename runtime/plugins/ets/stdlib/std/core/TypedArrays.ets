@@ -222,6 +222,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
     public constructor(elements: Iterable<Number>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
             this.byteLength = arr.length * Int8Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -867,6 +868,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Int8Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 result.setUnsafe(i, Int8Array.doubleToInt(mapped))
             }
@@ -888,6 +890,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Int8Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             temp.setUnsafe(index[0], Int8Array.doubleToInt(mapped))
             index[0]++
@@ -1871,6 +1874,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
     public constructor(elements: Iterable<Number>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
             this.byteLength = arr.length * Int16Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -2520,6 +2524,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Int16Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 result.setUnsafe(i, Int16Array.doubleToInt(mapped))
             }
@@ -2541,6 +2546,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Int16Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             temp.setUnsafe(index[0], Int16Array.doubleToInt(mapped))
             index[0]++
@@ -3537,6 +3543,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
     public constructor(elements: Iterable<Number>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
             this.byteLength = arr.length * Int32Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -4144,6 +4151,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Int32Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 result.setUnsafe(i, Int32Array.doubleToInt(mapped))
             }
@@ -4165,6 +4173,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Int32Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             temp.setUnsafe(index[0], Int32Array.doubleToInt(mapped))
             index[0]++
@@ -5161,6 +5170,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
     public constructor(elements: Iterable<BigInt>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<BigInt>(items as ArrayLike<BigInt>)
             this.byteLength = arr.length * BigInt64Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -5803,6 +5813,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
                 if (x.done) {
                     return new BigInt64Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 result.setUnsafe(i, mapped.getLong())
             }
@@ -5824,6 +5835,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
                 }
                 temp = new BigInt64Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             temp.setUnsafe(index[0], mapped.getLong())
             index[0]++
@@ -6807,6 +6819,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
     public constructor(elements: Iterable<Number>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
             this.byteLength = arr.length * Float32Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -7429,6 +7442,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Float32Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 result.setUnsafe(i, mapped.toFloat())
             }
@@ -7450,6 +7464,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Float32Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             temp.setUnsafe(index[0], mapped.toFloat())
             index[0]++
@@ -8450,6 +8465,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
     public constructor(elements: Iterable<Number>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
             this.byteLength = arr.length * Float64Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -8983,6 +8999,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Float64Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 result.setUnsafe(i, mapped)
             }
@@ -9004,6 +9021,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Float64Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             temp.setUnsafe(index[0], mapped)
             index[0]++

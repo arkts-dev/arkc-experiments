@@ -122,3 +122,15 @@ This first problem was mostly solved by sorting diagnostics by their name.
 That still left the problem of unique but human-friendly identifiers, which was (mostly) solved by generating IDs randomly.  `normalize_yaml` has an explanation of the math behind this.
 
 The deleted ids were also not tracked, so the graveyard was added.  It is also kept sorted to minimize conflicts and to make it easier to find ids.
+## Suppressing a warning on one source line
+
+Use a single-line comment immediately before the physical line containing the warning:
+
+```ets
+// @SuppressWarnings("W369037")
+return value as T;
+```
+
+The directive suppresses only the listed warning IDs whose primary diagnostic position is on the next physical line. It has no declaration or function scope, does not skip blank lines, and does not suppress errors. Several quoted IDs can be separated by commas. Filtering precedes warning escalation (including warnings treated as errors). A trailing comment still applies to the next line, never its own line.
+
+Only a real single-line comment with the complete directive is recognized. Block comments, string/template text, malformed lists and unknown warning IDs do not disable other diagnostics. Source replacement clears the lexical metadata; formatted AST fragments do not contribute directives to their owning source. Generated stdlib sources must keep directives in their templates as well.

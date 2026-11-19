@@ -319,6 +319,7 @@ private:
     bool SkipWhiteSpacesHelperDefault(const char32_t &cp);
     void SkipWhiteSpaces();
     void SkipSingleLineComment();
+    void RecordWarningSuppressions(size_t begin, size_t end);
 
     bool ScanPunctuator();
     void ScanQuestionPunctuator();

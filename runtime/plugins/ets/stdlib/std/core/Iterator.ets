@@ -55,6 +55,7 @@ export function iteratorForEach<V>(x: Iterator<V>, fn: (x: V) => void): void {
         if (v.done) {
             return
         }
+        // @SuppressWarnings("W369037")
         fn(v.value as V)
     }
 }

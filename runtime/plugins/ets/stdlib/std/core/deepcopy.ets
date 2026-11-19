@@ -83,65 +83,91 @@ class DeepCloner {
 		} else if (src instanceof String) {
 			// strings are immutable, cloning reference is enough here
 			// because source string instance can't be changed through the cloned reference
+            // @SuppressWarnings("W369037")
 			return src as T
 		} else if (src instanceof Boolean) {
+            // @SuppressWarnings("W369037")
 			return new Boolean(src) as T
 		} else if (src instanceof Byte) {
+            // @SuppressWarnings("W369037")
 			return new Byte(src) as T
 		} else if (src instanceof Char) {
+            // @SuppressWarnings("W369037")
 			return new Char(src) as T
 		} else if (src instanceof Short) {
+            // @SuppressWarnings("W369037")
 			return new Short(src) as T
 		} else if (src instanceof Int) {
+            // @SuppressWarnings("W369037")
 			return new Int(src) as T
 		} else if (src instanceof Long) {
+            // @SuppressWarnings("W369037")
 			return new Long(src) as T
 		} else if (src instanceof Float) {
+            // @SuppressWarnings("W369037")
 			return new Float(src) as T
 		} else if (src instanceof Double) {
+            // @SuppressWarnings("W369037")
 			return new Double(src) as T
 		} else if (src instanceof BaseEnum) {
+            // @SuppressWarnings("W369037")
 			return src as T
 		} else if (src instanceof Date) {
+            // @SuppressWarnings("W369037")
 			return new Date(src) as T
 		} else {
 			const existingCopy = this.copies.get(src as Object)
 			if (existingCopy !== undefined) {
+                // @SuppressWarnings("W369037")
 				return existingCopy as T
 			}
 
 			if (src instanceof Array) {
+                // @SuppressWarnings("W369037")
 				return this.cloneDynamicArray(src) as T
 			} else if (src instanceof Set) {
+                // @SuppressWarnings("W369037")
 				return this.cloneSet(src) as T
 			} else if (src instanceof Map) {
+                // @SuppressWarnings("W369037")
 				return this.cloneMap(src) as T
 			} else if (src instanceof Function) {
+                // @SuppressWarnings("W369037")
 				return src as T
 			} else if (src instanceof Object) {
 				const srcType = Class.of(src)
 				if (srcType.isFixedArray()) {
 					if (src instanceof FixedArray<boolean>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<byte>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<char>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<short>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<int>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<long>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<float>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else if (src instanceof FixedArray<double>) {
+                        // @SuppressWarnings("W369037")
 						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
 					} else {
 						const componentType = srcType.getFixedArrayComponentType()!
+                        // @SuppressWarnings("W369037")
 						return this.cloneFixedArray(Types.asFixedArray<Any>(src), componentType) as T
 					}
 				} else {
+                    // @SuppressWarnings("W369037")
 					return this.cloneObject(src, srcType) as T
 				}
 			} else {
@@ -240,10 +266,12 @@ class DeepCloner {
 
 		const arrayLength = array.length
 
+        // @SuppressWarnings("W369037")
 		const arrayCopy = reflect.internals.createFixedArray(componentType, arrayLength) as FixedArray<E>
 		this.copies.set(array, arrayCopy)
 
 		for (let i = 0; i < arrayLength; i++) {
+            // @SuppressWarnings("W369037")
 			const arrayElementCopy = this.clone<E>(array[i]) as E
 			arrayCopy[i] = arrayElementCopy
 		}
@@ -264,6 +292,7 @@ class DeepCloner {
 
 		array.forEach((elem: E) => {
 		 	const elemCopy = this.clone<E>(elem)
+             // @SuppressWarnings("W369037")
 		 	arrayCopy.push(elemCopy as E)
 		})
 
@@ -283,6 +312,7 @@ class DeepCloner {
 
 		set.forEach((elem: E) => {
 			const elemCopy = this.clone<E>(elem)
+            // @SuppressWarnings("W369037")
 			setCopy.add(elemCopy as E)
 		})
 
@@ -301,7 +331,9 @@ class DeepCloner {
 		this.copies.set(map, mapCopy)
 
 		map.forEach((val: V, key: K) => {
+            // @SuppressWarnings("W369037")
 			const keyCopy: K = this.clone<K>(key) as K
+            // @SuppressWarnings("W369037")
 			const valCopy: V = this.clone<V>(val) as V
 
 			mapCopy.set(keyCopy, valCopy)

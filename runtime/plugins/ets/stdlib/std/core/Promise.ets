@@ -160,6 +160,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         let fn: () => void = (): void => {
             try {
                 if (this.state == Promise.STATE_RESOLVED) {
+                    // @SuppressWarnings("W369037")
                     promise.doResolve<T>(this.value as T);
                 } else {
                     promise.rejectImpl(this.value as Error, false);
@@ -186,6 +187,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         let fn: () => void = (): void => {
             try {
                 if (this.state == Promise.STATE_RESOLVED) {
+                    // @SuppressWarnings("W369037")
                     promise.doResolve<U>(onFulfilled(this.value as T));
                 } else {
                     if (onRejected) {
@@ -219,6 +221,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                     let res: PromiseLike<U>|U = onRejected();
                     promise.doResolve<U>(res);
                 } else {
+                    // @SuppressWarnings("W369037")
                     promise.doResolve<T>(this.value as T);
                 }
             } catch (e) {
@@ -249,6 +252,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                         promise.rejectImpl(this.value as Error, false);
                     }
                 } else {
+                    // @SuppressWarnings("W369037")
                     promise.doResolve<T>(this.value as T);
                 }
             } catch (e) {
@@ -276,6 +280,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
                 const resolveOriginalPromise = (): void => {
                     if (this.state == Promise.STATE_RESOLVED) {
+                        // @SuppressWarnings("W369037")
                         promise.resolveImpl(this.value as T, false);
                     } else {
                         promise.rejectImpl(this.value as Error, false);
@@ -292,6 +297,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 }
 
                 if (onFinallyError) {
+                    // @SuppressWarnings("W0015")
                     promise.rejectImpl(onFinallyError!, false);
                 } else if (onFinallyResult instanceof Promise) {
                     onFinallyResult.then(
@@ -332,6 +338,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      */
     static resolve<U>(value: PromiseLike<U>|U): Promise<Awaited<U>> {
         if (value instanceof Promise) {
+            // @SuppressWarnings("W369037")
             return value as Promise<Awaited<U>>;
         }
         let p = new Promise<Awaited<U>>();
@@ -378,6 +385,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 resolve(new Array<Awaited<U>>());
                 return;
             }
+            // @SuppressWarnings("W369037")
             const values: Array<Awaited<U>> = Array.create<Awaited<U>>(promises.length, new Object() as Awaited<U>);
 
             for (let i = 0; i < promises.length; ++i) {
@@ -428,6 +436,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
                 const getResults = (): PromiseSettledResult<Awaited<U>>[] => {
                     // Exploit the type erasure: `results` don't carry their full type
+                    // @SuppressWarnings("W369037")
                     return results as Object as PromiseSettledResult<Awaited<U>>[];
                 };
 
@@ -674,6 +683,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             if (value === this) {
                 this.rejectImpl(new TypeError("Cannot resolve the promise by itself"), false);
             }
+            // @SuppressWarnings("W369037")
             this.subscribeOnAnotherPromise<U>(value as PromiseLike<U>);
         } else {
             this.resolveImpl(value, false);
@@ -682,9 +692,11 @@ export final class Promise<out T> implements PromiseLike<T> {
 
     private static toPromiseLike<U>(value: PromiseLike<U>|U|undefined): PromiseLike<Awaited<U>> {
         if (value instanceof Promise) {
+            // @SuppressWarnings("W369037")
             let p = value as Promise<Awaited<U>>;
             return p;
         } else {
+            // @SuppressWarnings("W369037")
             let p = Promise.resolve<U>(value as U);
             return p;
         }

@@ -741,6 +741,7 @@ export class AggregateError extends Error {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
+    // @SuppressWarnings("W2323")
     constructor(errors: Error[], message?: String, options?: ErrorOptions) {
         super("AggregateError", message, options)
         this.errors = Array.from<Error>(errors)
@@ -772,6 +773,7 @@ export class AggregateError extends Error {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
+    // @SuppressWarnings("W2323")
     static $_invoke(errors: Error[], message?: String, options?: ErrorOptions): AggregateError {
         return new AggregateError(errors, message, options)
     }

@@ -229,6 +229,7 @@ export namespace Intl {
             }
 
             if (options != undefined) {
+                // @SuppressWarnings("W0015")
                 Collator.checkOptions(options!)
                 this.options.caseFirst = (options.caseFirst == undefined) ? this.options.caseFirst : options.caseFirst!
                 this.options.ignorePunctuation = (options.ignorePunctuation == undefined) ? false : options.ignorePunctuation!
@@ -255,6 +256,7 @@ export namespace Intl {
         */
         static supportedLocalesOf(locales: string | string[], options?: CollatorOptions): string[] {
             if (options != undefined) {
+                // @SuppressWarnings("W0015")
                 Collator.checkOptions(options!)
             }
             let lookup = (options != undefined) ? options.localeMatcher == 'lookup' : false
@@ -724,12 +726,14 @@ export class DateTimeFormat {
                 this.locale = Locale.defaultTag()
             } else {
                 const lookupLocale = options?.localeMatcher == 'lookup'
+                // @SuppressWarnings("W0015")
                 this.locale = lookupLocale ? intlLookUpLocale(locales!) : intlBestFitLocale(locales!)
             }
 
             if (options === undefined || DateTimeFormat.isEmpty(options)) {
                 this.options = { year: 'numeric', month: 'numeric', day: 'numeric' } as DateTimeFormatOptionsImpl
             } else {
+                // @SuppressWarnings("W0015")
                 this.options = this.getResolvedOptions(options!) as DateTimeFormatOptionsImpl
             }
 
@@ -748,6 +752,7 @@ export class DateTimeFormat {
             if (date instanceof Date) {
                 return this.formatImpl(date.getTime(), this.cacheKey)
             }
+            // @SuppressWarnings("W0015")
             return this.formatImpl(date!, this.cacheKey)
         }
 
@@ -758,6 +763,7 @@ export class DateTimeFormat {
             if (date instanceof Date) {
                 return this.formatToPartsImpl(date.getTime(), this.cacheKey)
             }
+            // @SuppressWarnings("W0015")
             return this.formatToPartsImpl(date!, this.cacheKey)
         }
 
@@ -1095,6 +1101,7 @@ export class DateTimeFormat {
 
         private generateCacheKey(): string {
             const sb = new StringBuilder();
+            // @SuppressWarnings("W971874")
             sb.append(this.locale ?? '').append(';');
             if (this.pattern !== undefined && this.pattern.length > 0) {
                 sb.append(this.pattern).append(';');
@@ -1209,6 +1216,7 @@ export class DateTimeFormat {
             }
 
             if (locales !== undefined) {
+                // @SuppressWarnings("W0015")
                 const lookupLocale = options != null && options!.localeMatcher == 'lookup'
                 this.locale = lookupLocale ? intlLookUpLocale(locales) : intlBestFitLocale(locales)
             } else {
@@ -1328,12 +1336,14 @@ export class DateTimeFormat {
             if (arr.length == 0) {
                 return new Array<FormatToPartsResult>()
             }
+            // @SuppressWarnings("W369037")
             const squashed = ListFormat.formatToPartsNative(arr, this.locale, this.style, this.type) as string[]
             if (squashed.length % 2 != 0) {
                 throw Error('ListFormat.formatToPartsNative incorrect result')
             }
             const result = new Array<FormatToPartsResult>(squashed.length / 2, (i) => {
                 return {
+                    // @SuppressWarnings("W369037")
                     type: squashed[i * 2] as 'element' | 'literal',
                     value: squashed[i * 2 + 1]
                 } as FormatToPartsResult
@@ -1349,6 +1359,7 @@ export class DateTimeFormat {
             if (locales === undefined) {
                 return Locale.defaultTag()
             }
+            // @SuppressWarnings("W0015")
             return localeMatcher === 'lookup' ? intlLookUpLocale(locales!) : intlBestFitLocale(locales!)
         }
 
@@ -2183,9 +2194,12 @@ export class DateTimeFormat {
                 }
             } else {
                 let loc: Array<string>
+                // @SuppressWarnings("W0015")
                 if (locales! instanceof string) {
+                    // @SuppressWarnings("W0015")
                     loc = Array.of<string>(locales! as string)
                 } else {
+                    // @SuppressWarnings("W0015", "W369037")
                     loc = Array.from<string>(locales! as string[])
                 }
                 if (loc.includes('') && options != undefined) {
@@ -2196,6 +2210,7 @@ export class DateTimeFormat {
             let locMatcher = options?.localeMatcher ?? 'best fit'
             this.options.locale = locMatcher == 'lookup' ? intlLookUpLocale(locales ?? '') : intlBestFitLocale(locales ?? '')
             if (options != undefined) {
+                // @SuppressWarnings("W0015")
                 const localOptions: Intl.NumberFormatOptions = options!; // It's used to reduce amount of calls options!
                 NumberFormat.checkOptions(localOptions)
                 if (localOptions.style != undefined) {
@@ -2394,6 +2409,7 @@ export class DateTimeFormat {
             newOptions._style = options?.style ?? 'decimal'
             newOptions._unit = options?.unit ?? undefined
             newOptions._unitDisplay = options?.unitDisplay ?? undefined
+            // @SuppressWarnings("W0015")
             newOptions._useGrouping = (options == undefined) ? true : (options!.useGrouping ?? true)
             return newOptions
         }
@@ -2553,13 +2569,17 @@ export class DateTimeFormat {
         */
         static supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): string[] {
             if (options != undefined) {
+                // @SuppressWarnings("W0015")
                 NumberFormat.checkOptions(options!)
             }
             let locMatcher = options?.localeMatcher ?? 'best fit'
             let loc: Array<string>
+            // @SuppressWarnings("W0015")
             if (locales! instanceof string)
+                // @SuppressWarnings("W0015")
                 loc = Array.of<string>(locales! as string)
             else {
+                // @SuppressWarnings("W0015", "W369037")
                 loc = Array.from<string>(locales! as string[])
             }
             if (loc.includes('')) {
@@ -2658,6 +2678,7 @@ export class DateTimeFormat {
             const localeMatcher = options?.localeMatcher ?? 'best fit'
             const locale = this.resolveLocale(localeMatcher, locales)
             const type: PluralRuleType = options?.type ?? 'cardinal'
+            // @SuppressWarnings("W369037")
             const categories = PluralRules.getPluralCategories(locale, type) as FixedArray<LDMLPluralRule>
             this.options = {
                 locale: locale,
@@ -2697,6 +2718,7 @@ export class DateTimeFormat {
                 minimumSignificantDigits: this.options.minimumSignificantDigits ?? 0,
                 maximumSignificantDigits: this.options.maximumSignificantDigits ?? 0
             } as PluralRulesSelectOptionsImpl
+            // @SuppressWarnings("W369037")
             return PluralRules.selectDouble(value, options) as LDMLPluralRule
         }
 

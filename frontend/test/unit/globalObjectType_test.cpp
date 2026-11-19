@@ -1872,6 +1872,58 @@ TEST_F(GlobalObjectTypeTest, RecheckDoesNotRetargetExistingTypeParameters)
     EXPECT_TRUE(checked);
 }
 
+TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifetime)
+{
+    std::string const source =
+        "function first(x: Object): \"yes\" {\r\n"
+        "// @SuppressWarnings(\"W369037\")\r\n"
+        "return x as \"yes\";\r\n}\r\n"
+        "function second(x: Object): \"yes\" {\u2028"
+        "return x as \"yes\";\u2028}\n";
+    bool checked = false;
+    InitializeChecker("_.ets", source, [&](public_lib::Context *context) {
+        auto *program = context->parserProgram;
+        auto *engine = context->diagnosticEngine;
+        auto const first = source.find("x as");
+        auto const second = source.find("x as", first + 1);
+        auto const id = diagnostic::UNCHECKED_CAST.Id();
+        ASSERT_TRUE(program->IsWarningSuppressed(first, id));
+        ASSERT_FALSE(program->IsWarningSuppressed(second, id));
+        EXPECT_EQ(engine->GetDiagnosticStorage(util::DiagnosticType::WARNING).size(), 1U);
+        engine->ClearDiagnostics();
+        engine->SetWError(true);
+        util::DiagnosticMessageParams params {"Object", "yes"};
+        // Byte offsets are authoritative even if an AST line field was compressed.
+        lexer::SourcePosition firstPosition(first, 0, program);
+        lexer::SourcePosition secondPosition(second, 0, program);
+        EXPECT_EQ(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, firstPosition), nullptr);
+        EXPECT_FALSE(engine->IsAnyError());
+        auto const checkpoint = engine->Save();
+        EXPECT_NE(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, secondPosition), nullptr);
+        EXPECT_TRUE(engine->IsAnyError());
+        engine->Rollback(checkpoint);
+        EXPECT_FALSE(engine->IsAnyError());
+        engine->LogDiagnostic(diagnostic::INVALID_CAST_CONVERSION, params, firstPosition);
+        EXPECT_TRUE(engine->IsAnyError());
+        engine->ClearDiagnostics();
+
+        std::vector<ir::Expression *> args;
+        std::string const fragment = "// @SuppressWarnings(\"W369037\")\n1";
+        EXPECT_NE(context->parser->CreateFormattedExpression(fragment, args), nullptr);
+        EXPECT_FALSE(program->IsWarningSuppressed(fragment.find('1'), id));
+        EXPECT_TRUE(program->IsWarningSuppressed(first, id));
+
+        // Replacing source must discard directives before the replacement is parsed.
+        SourceFile replacement("_.ets", source);
+        program->SetSource(replacement);
+        EXPECT_FALSE(program->IsWarningSuppressed(first, id));
+        EXPECT_NE(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, firstPosition), nullptr);
+        EXPECT_TRUE(engine->IsAnyError());
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+}
+
 TEST_F(GlobalObjectTypeTest, RecheckCastWarningsDoNotDependOnScheduler)
 {
     InitializeChecker("_.ets", "function f(x: Object): \"yes\" { return x as \"yes\"; }\n",

@@ -915,6 +915,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(filter, space).write(obj)
         } else {
+            // @SuppressWarnings("W0015")
             return new JSONWriter(filter, JSON.spaceFromNumber(space! as int)).write(obj)
         }
     }
@@ -931,6 +932,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(filter, space).write(obj)
         } else {
+            // @SuppressWarnings("W0015")
             return new JSONWriter(filter, JSON.spaceFromNumber(space! as int)).write(obj)
         }
     }
@@ -1073,9 +1075,11 @@ export class JSON {
 
         let bigIntOpt: int = options ? options.bigIntMode : 0
         let jsonValue = UnifiedJsonParser.parseToJSONValue(json)
+        // @SuppressWarnings("W369037")
         const parsingResult = new JSONValueParser(reviver, bigIntOpt).parse(jsonValue, type) as T
 
         if (reviver !== undefined) {
+            // @SuppressWarnings("W369037")
             return reviver('', parsingResult) as T
         } else {
             return parsingResult
@@ -1123,9 +1127,11 @@ export class JSON {
     ): T {
         let bigIntOpt: int = options ? options.bigIntMode : 0
         const jsonValue = UnifiedJsonParser.parseToJSONValue(json)
+        // @SuppressWarnings("W369037")
         const result = new JSONValueParser(reviver, bigIntOpt).parseInto(jsonValue, instance as object) as T
 
         if (reviver !== undefined) {
+            // @SuppressWarnings("W369037")
             return reviver('', result) as T
         }
         return result
@@ -1284,6 +1290,7 @@ class JSONWriter {
         } else if (obj instanceof Tuple) {
             this.writeTupleValue(obj)
         } else if (obj instanceof Record) {
+            // @SuppressWarnings("W369037")
             this.writeStdCoreRecord(obj as Record<Numeric | string | BaseEnum<Int> | BaseEnum<Long> |
                 BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, Any>)
         } else if (obj instanceof JsonReplacer) {
@@ -1479,6 +1486,7 @@ class JSONWriter {
         } else if(obj instanceof Tuple) {
             this.writeTupleValue(obj);
         } else if (obj instanceof Record) {
+            // @SuppressWarnings("W369037")
             this.writeStdCoreRecord(obj as Record<Numeric | string | BaseEnum<Int> | BaseEnum<Long> |
                 BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, Any>)
         } else if (obj instanceof JsonReplacer) {
@@ -2023,8 +2031,10 @@ class JSONWriter {
                 this.buffer.append('"'.concat(idx.toString(), '":'))
 
                 if (isBigIntArray) {
+                    // @SuppressWarnings("W369037")
                     this.writeObjectsArrayElement((array as ArrayLike<bigint>)[idx], idx)
                 } else {
+                    // @SuppressWarnings("W369037")
                     this.writeObjectsArrayElement((array as ArrayLike<Double>)[idx], idx)
                 }
                 this.buffer.append(',')
@@ -2037,8 +2047,10 @@ class JSONWriter {
             this.buffer.append('"'.concat(lastElementIndex.toString(), '":'))
 
             if (isBigIntArray) {
+                // @SuppressWarnings("W369037")
                 this.writeObjectsArrayElement((array as ArrayLike<bigint>)[lastElementIndex], lastElementIndex)
             } else {
+                // @SuppressWarnings("W369037")
                 this.writeObjectsArrayElement((array as ArrayLike<Double>)[lastElementIndex], lastElementIndex)
             }
 

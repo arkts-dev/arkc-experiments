@@ -61,6 +61,7 @@ function arr_perform_merge(arr: FixedArray<{{TT}}>, startIndex: int, midIndex: i
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -157,6 +158,7 @@ function copyPart(dst: FixedArray<{{T}}>, counter: int, src: FixedArray<{{T}}>, 
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }

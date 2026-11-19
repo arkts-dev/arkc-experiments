@@ -53,6 +53,7 @@ function arr_perform_merge(arr: FixedArray<Byte>, startIndex: int, midIndex: int
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -162,6 +163,7 @@ function arr_perform_merge(arr: FixedArray<Short>, startIndex: int, midIndex: in
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -271,6 +273,7 @@ function arr_perform_merge(arr: FixedArray<Int>, startIndex: int, midIndex: int,
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -380,6 +383,7 @@ function arr_perform_merge(arr: FixedArray<Long>, startIndex: int, midIndex: int
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -489,6 +493,7 @@ function arr_perform_merge(arr: FixedArray<Float>, startIndex: int, midIndex: in
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -598,6 +603,7 @@ function arr_perform_merge(arr: FixedArray<Double>, startIndex: int, midIndex: i
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
+        // @SuppressWarnings("W0015")
         if (comp(left[i], right[j]!).toInt() <= 0) {
             arr[k] = left[i];
             i++;
@@ -911,6 +917,7 @@ function copyPart(dst: FixedArray<byte>, counter: int, src: FixedArray<byte>, st
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }
@@ -1562,6 +1569,7 @@ function copyPart(dst: FixedArray<short>, counter: int, src: FixedArray<short>, 
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }
@@ -2197,6 +2205,7 @@ function copyPart(dst: FixedArray<int>, counter: int, src: FixedArray<int>, star
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }
@@ -2832,6 +2841,7 @@ function copyPart(dst: FixedArray<long>, counter: int, src: FixedArray<long>, st
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }
@@ -3467,6 +3477,7 @@ function copyPart(dst: FixedArray<float>, counter: int, src: FixedArray<float>, 
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }
@@ -4102,6 +4113,7 @@ function copyPart(dst: FixedArray<double>, counter: int, src: FixedArray<double>
     if (end == undefined) {
         end = src.length
     }
+    // @SuppressWarnings("W0015")
     for (let i = start; i < end!; ++i) {
         dst[counter++] = src[i]
     }

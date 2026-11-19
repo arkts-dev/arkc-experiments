@@ -438,6 +438,7 @@ export namespace containers.stackless {
                 const val = iterRes.value;
                 if (val !== undefined) {
                     // The undefined guard above proves the iterated value is present for the non-null assertion.
+                    // @SuppressWarnings("W0015")
                     if (!this.add(val!)) {
                         throw new RangeError("LinkedConcurrentQueue:: iterable exceeds capacity");
                     }

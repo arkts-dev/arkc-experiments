@@ -137,6 +137,7 @@ export namespace containers {
                 if (c - 1 > 0) {
                     ConcurrencyHelpers.condVarNotifyOne(this.popCondVar, this.popMutex);
                 }
+                // @SuppressWarnings("W369037")
                 return first as T;
             } finally {
                 ConcurrencyHelpers.mutexUnlock(this.popMutex);
@@ -198,6 +199,7 @@ export namespace containers {
                     if (c - 1 > 0) {
                         ConcurrencyHelpers.condVarNotifyOne(this.popCondVar, this.popMutex);
                     }
+                    // @SuppressWarnings("W369037")
                     return first as T;
                 } else {
                     return undefined;

@@ -644,6 +644,7 @@ export class RegExp extends Object {
      * @FaAndStageModel
      */
     public constructor(pattern: String, flags?: String) {
+        // @SuppressWarnings("W0015")
         RegExp.init(this, pattern, flags === undefined ? "" : flags!)
     }
 
@@ -656,6 +657,7 @@ export class RegExp extends Object {
      * @FaAndStageModel
      */
     public constructor(regexp: RegExp, flags?: String) {
+        // @SuppressWarnings("W0015")
         RegExp.init(this, regexp.pattern_, flags === undefined ? regexp.flags : flags!)
     }
 
@@ -669,9 +671,11 @@ export class RegExp extends Object {
      */
     public constructor(regexp: RegExp | String, flags?: String) {
         if (regexp instanceof String) {
+            // @SuppressWarnings("W0015")
             RegExp.init(this, regexp as String, flags === undefined ? "" : flags!)
         } else {
             let re = regexp as RegExp
+            // @SuppressWarnings("W0015")
             RegExp.init(this, re.pattern_, flags === undefined ? re.flags : flags!)
         }
     }
@@ -865,6 +869,7 @@ export class RegExp extends Object {
         let accumulatedResult = new StringBuilder()
         let nextSourcePosition = 0
         for (let i = 0; i < results.length; ++i) {
+            // @SuppressWarnings("W0015")
             let result = results.at(i)!
             result.input = str
             result.postExecProcessing(result, str, result.index, this.hasIndices)
@@ -902,6 +907,7 @@ export class RegExp extends Object {
         } else if (limit == 0) {
             return new String[0]("")
         } else {
+            // @SuppressWarnings("W0015")
             lim = limit!.toLong()
         }
         let size = str.getLength()
@@ -1078,6 +1084,7 @@ export class RegExp extends Object {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
+    // @SuppressWarnings("W2323")
     public static $_invoke(pattern: RegExp | String) : RegExp {
         return new RegExp(pattern)
     }

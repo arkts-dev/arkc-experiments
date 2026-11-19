@@ -18,7 +18,6 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "program.h"
-#include "libarkbase/macros.h"
 #include "public/public.h"
 
 #include "generated/signatures.h"
@@ -32,6 +31,8 @@
 #include "util/helpers.h"
 #include "util/importPathManager.h"
 
+#include <algorithm>
+#include <iterator>
 #include <memory>
 
 namespace ark::es2panda::parser {
@@ -227,6 +228,17 @@ void Program::VerifyDeclarationModule()
         }
         stmt->AddModifiers(ir::ModifierFlags::DECLARE);
     }
+}
+
+bool Program::IsWarningSuppressed(size_t sourceIndex, uint32_t warningId) const
+{
+    auto it = warningSuppressions_.upper_bound(sourceIndex);
+    if (it == warningSuppressions_.begin()) {
+        return false;
+    }
+    auto const &suppression = std::prev(it)->second;
+    return sourceIndex <= suppression.end &&
+           std::find(suppression.ids.begin(), suppression.ids.end(), warningId) != suppression.ids.end();
 }
 
 void Program::AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection)

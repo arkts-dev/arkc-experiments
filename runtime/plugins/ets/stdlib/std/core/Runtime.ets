@@ -203,5 +203,6 @@ class ErrorOptionsImpl implements ErrorOptions {
  * @FaAndStageModel
  */
 export function __narrowAny<T = (object | null | undefined)>(v: Any): T {
+    // @SuppressWarnings("W369037")
     return v as T
 }

@@ -388,6 +388,7 @@ export namespace StdProcess {
             return;
         }
         if (type == "uncaughtError") {
+            // @SuppressWarnings("W369037")
             listener = listener as UncaughtErrorListener;
             setErrorHandler(listener);
             return;

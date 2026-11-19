@@ -79,6 +79,7 @@ class WaitersList {
         let tail = this.tail_.exchange(undefined);
         while (tail != undefined) {
             let newHead = tail;
+            // @SuppressWarnings("W0015")
             tail = tail!.next;
             newHead.next = this.head_;
             this.head_ = newHead;

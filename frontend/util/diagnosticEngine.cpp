@@ -14,6 +14,7 @@
  */
 
 #include "diagnosticEngine.h"
+#include "parser/program/program.h"
 #include <memory>
 #include "util/diagnostic.h"
 #include "util/helpers.h"
@@ -69,6 +70,16 @@ void CustomDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostre
     }
     stream << std::endl;
     out << stream.str();
+}
+
+bool DiagnosticEngine::IsSuppressedWarning(DiagnosticBase const &diagnostic)
+{
+    if (diagnostic.Type() != DiagnosticType::WARNING || !diagnostic.HasPosition()) {
+        return false;
+    }
+    auto const *position = diagnostic.Position();
+    return position->Program() != nullptr &&
+           position->Program()->IsWarningSuppressed(position->index, diagnostic.GetId());
 }
 
 void DiagnosticEngine::CleanDuplicateLog(DiagnosticType type)

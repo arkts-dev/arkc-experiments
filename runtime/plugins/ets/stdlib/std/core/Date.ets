@@ -734,6 +734,7 @@ export class Date {
             throw new TypeError("Invalid option : dateStyle")
         }
 
+        // @SuppressWarnings("W0015")
         const effectiveOptions = !options ? Date.TIME_FORMAT_OPTIONS : this.appendDefaultTimeOptions(options!)
         return new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions).format(this.getTime())
     }
@@ -792,6 +793,7 @@ export class Date {
             options_ = options as Intl.DateTimeFormatOptions
         }
         
+        // @SuppressWarnings("W0015")
         const effectiveOptions = !options_ ? Date.DATE_TIME_FORMAT_OPTIONS : this.appendDefaultDateTimeOptions(options_!)
         const formatter = new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), effectiveOptions)
         return formatter.format(this.getTime())

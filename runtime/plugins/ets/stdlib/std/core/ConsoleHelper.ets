@@ -50,6 +50,7 @@ export class Formatter {
         subObj = subObj as object
 
         if (Formatter.isArray(subObj)) {
+            // @SuppressWarnings("W369037")
             strB.append(subObjName + ':' + delimiter + Formatter.arrayToString(delimiter + '  ', subObj as Array<Object>, depth, full))
         } else if (Formatter.isObject(subObj)) {
             strB.append(this.subObjectDescription(subObj, subObjName, this.isCircular(subObj), delimiter, depth))
@@ -112,6 +113,7 @@ export class Formatter {
         this.objects.add(obj)
         let strB = new StringBuilder
         if (Formatter.isArray(obj)) {
+            // @SuppressWarnings("W369037")
             strB.append(Formatter.arrayToString(delimiter, obj as Array<Object>, depth, full))
         } else if (Formatter.isFunction(obj)) {
             strB.append(Formatter.functionDescription(obj, delimiter, false, full))

@@ -95,7 +95,9 @@ export final class FinalizationRegistry<T> {
     private registerImpl(ref: Any, callbackArg: T, token?: Object): void {
         if (token != undefined) {
             // Add unregistrable node into map
+            // @SuppressWarnings("W0015")
             const refToken = new WeakRef<Object>(token!);
+            // @SuppressWarnings("W0015")
             const objectHash = Runtime.getHashCode(token!);
             let newNode = new FinRegNode<T>(ref, callbackArg, refToken, this);
 
@@ -209,9 +211,12 @@ export final class FinalizationRegistry<T> {
             this.buckets[bucketIdx] = next;
             next!.prev = undefined;
         } else if (next == undefined) {
+            // @SuppressWarnings("W0015")
             prev!.next = undefined;
         } else {
+            // @SuppressWarnings("W0015")
             prev!.next = next;
+            // @SuppressWarnings("W0015")
             next!.prev = prev;
         }
 
@@ -235,6 +240,7 @@ export final class FinalizationRegistry<T> {
         while (true) {
             let node = finReg.pop();
             while (node != undefined) {
+                // @SuppressWarnings("W0015")
                 let arg = node!.arg;
                 try {
                     finReg.callback(arg);
@@ -252,6 +258,7 @@ export final class FinalizationRegistry<T> {
                 FinalizationRegistry.finishCleanup();
                 return;
             }
+            // @SuppressWarnings("W0015")
             finReg = nextFinReg!;
         }
     }

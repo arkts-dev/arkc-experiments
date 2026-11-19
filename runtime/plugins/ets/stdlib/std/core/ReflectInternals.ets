@@ -72,6 +72,7 @@ export final class Types {
      * @FaAndStageModel
      */
     public static asFixedArray<E>(obj: object): FixedArray<E> {
+        // @SuppressWarnings("W369037")
         return obj as FixedArray<E>
     }
 

@@ -15,6 +15,8 @@
 
 #include "lexer.h"
 
+#include <charconv>
+
 #include "generated/keywords.h"
 
 namespace ark::es2panda::lexer {
@@ -190,10 +192,11 @@ void Lexer::SkipMultiLineComment()
     }
 }
 
-/* New line character is not processed */
 void Lexer::SkipSingleLineComment()
 {
+    auto const begin = Iterator().Index();
     while (true) {
+        auto const end = Iterator().Index();
         switch (Iterator().Next()) {
             case util::StringView::Iterator::INVALID_CP:
             case LEX_CHAR_CR: {
@@ -207,6 +210,7 @@ void Lexer::SkipSingleLineComment()
             case LEX_CHAR_LS:
             case LEX_CHAR_PS: {
                 pos_.nextTokenLine_++;
+                RecordWarningSuppressions(begin, end);
                 return;
             }
             default: {
@@ -214,6 +218,85 @@ void Lexer::SkipSingleLineComment()
             }
         }
     }
+}
+
+static void TrimHorizontalWhitespace(std::string_view &text)
+{
+    auto const begin = text.find_first_not_of(" \t\v\f");
+    if (begin == std::string_view::npos) {
+        text = {};
+        return;
+    }
+    auto const end = text.find_last_not_of(" \t\v\f");
+    text = text.substr(begin, end - begin + 1);
+}
+
+static ArenaVector<uint32_t> ParseWarningSuppressions(std::string_view comment)
+{
+    TrimHorizontalWhitespace(comment);
+    constexpr std::string_view PREFIX = "@SuppressWarnings(";
+    if (comment.substr(0, PREFIX.size()) != PREFIX) {
+        return {};
+    }
+    comment.remove_prefix(PREFIX.size());
+    ArenaVector<uint32_t> ids;
+    while (true) {
+        TrimHorizontalWhitespace(comment);
+        if (comment.size() < 4 || comment.substr(0, 2) != "\"W") {
+            return {};
+        }
+        comment.remove_prefix(2);
+        auto const quote = comment.find('"');
+        if (quote == std::string_view::npos) {
+            return {};
+        }
+        uint32_t id = 0;
+        auto const number = std::from_chars(comment.data(), comment.data() + quote, id);
+        if (number.ec != std::errc {} || number.ptr != comment.data() + quote) {
+            return {};
+        }
+        ids.push_back(id);
+        comment.remove_prefix(quote + 1);
+        TrimHorizontalWhitespace(comment);
+        if (comment == ")") {
+            return ids;
+        }
+        if (comment.empty() || comment.front() != ',') {
+            return {};
+        }
+        comment.remove_prefix(1);
+    }
+}
+
+void Lexer::RecordWarningSuppressions(size_t begin, size_t end)
+{
+    auto *program = GetProgram();
+    auto const source = source_.Utf8();
+    auto const original = program->SourceCode();
+    // Formatted-source parsing shares a Program but uses unrelated byte offsets.
+    // Only the lexer over that Program's actual source may publish directives.
+    if (source.data() != original.data() || source.size() != original.size()) {
+        return;
+    }
+    auto ids = ParseWarningSuppressions(source.substr(begin, end - begin));
+    if (ids.empty() || Iterator().Index() >= source.size()) {
+        return;
+    }
+    auto const lineBegin = Iterator().Index();
+    auto lineEnd = lineBegin;
+    auto next = Iterator();
+    while (true) {
+        lineEnd = next.Index();
+        auto const cp = next.Next();
+        if (cp == util::StringView::Iterator::INVALID_CP || cp == LEX_CHAR_CR || cp == LEX_CHAR_LF ||
+            cp == LEX_CHAR_LS || cp == LEX_CHAR_PS) {
+            break;
+        }
+    }
+    // Byte ranges preserve physical-line scope even when AST source-line fields
+    // are compressed. Repeated lexical lookahead publishes the same source fact.
+    program->warningSuppressions_.insert_or_assign(
+        lineBegin, parser::Program::LineWarningSuppression {lineEnd, std::move(ids)});
 }
 
 void Lexer::LogUnexpectedToken(lexer::TokenType const tokenType) const

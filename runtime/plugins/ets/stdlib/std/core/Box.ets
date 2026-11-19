@@ -70,6 +70,7 @@ export final class Box<T> {
      * @FaAndStageModel
      */
     public get(): T {
+        // @SuppressWarnings("W369037")
         return this.value as T;
     }
 

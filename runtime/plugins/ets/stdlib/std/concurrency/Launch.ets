@@ -135,6 +135,7 @@ export class WorkerGroup {
  */
 export function waitForCompletion<T>(asyncCallback: () => Promise<T>): T {
     let resultPromise = asyncCallback();
+    // @SuppressWarnings("W0067")
     return resultPromise.awaitSync();
 }
 

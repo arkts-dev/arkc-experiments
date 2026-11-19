@@ -2765,6 +2765,7 @@ export final class ClassType extends Type {
         }
         // inspect if constructor has a more specific one (O(n^2))
         for (let inspect = 0; inspect < ctors.length; inspect++) {
+            // @SuppressWarnings("W0015")
             const toRem = ctors.at(inspect)!.getType()
             let rem = false
             for (let c = 0; c < ctors.length; c++) {
@@ -2772,6 +2773,7 @@ export final class ClassType extends Type {
                     continue
                 }
                 rem = true
+                // @SuppressWarnings("W0015")
                 const cur = ctors.at(c)!.getType()
                 for (let a = 0; a < args.length; a++) {
                     if (!toRem.getParameter(a).getType().assignableFrom(cur.getParameter(a).getType())) {
@@ -2791,6 +2793,7 @@ export final class ClassType extends Type {
         if (ctors.length != 1) {
             throw new Error("can't select consturctor: " + ctors.length + " left")
         }
+        // @SuppressWarnings("W0015")
         return ctors.at(0)!.invoke(undefined, args) as Object
     }
 

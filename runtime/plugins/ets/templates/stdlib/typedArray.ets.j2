@@ -282,6 +282,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
     public constructor(elements: Iterable<{{subsetTypeValues}}>) {
         const items: Object = elements as Object
         if (items instanceof ArrayLike) {
+            // @SuppressWarnings("W369037")
             const arr = reflect.internals.Types.identity_cast<{{subsetTypeValues}}>(items as ArrayLike<{{subsetTypeValues}}>)
             this.byteLength = arr.length * {{N}}Array.BYTES_PER_ELEMENT
             this.lengthInt = arr.length
@@ -1078,6 +1079,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
                 if (x.done) {
                     return new {{N}}Array(result.buffer, 0, i)
                 }
+                // @SuppressWarnings("W0015")
                 const mapped = (mapfn)!(x.value!, i)
                 {%- if N == 'BigInt64' %}
                 result.setUnsafe(i, mapped.getLong())
@@ -1107,6 +1109,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
                 }
                 temp = new {{N}}Array(tb)
             }
+            // @SuppressWarnings("W0015")
             const mapped = (mapfn)!(x, index[0])
             {%- if N == 'BigInt64' %}
             temp.setUnsafe(index[0], mapped.getLong())
