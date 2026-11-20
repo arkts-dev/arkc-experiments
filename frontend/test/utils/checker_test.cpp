@@ -22,10 +22,19 @@
 
 namespace test::utils {
 
+void CheckerTest::SetUpTestCase()
+{
+    // Several fixture suites can share one native executable and run in any
+    // order. They borrow the process allocator; none owns a second initialization.
+    if (!ark::es2panda::ScopedAllocatorsManager::IsInitialized()) {
+        ark::es2panda::ScopedAllocatorsManager::Initialize();
+    }
+}
+
 checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::Binder *varbinder, std::string_view className)
 {
     auto classDefs = varbinder->GetRecordTable()->ClassDefinitions();
-    auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir_alias::ClassDefinition *cdef) {
+    auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ark::es2panda::ir::ClassDefinition *cdef) {
         return cdef->Ident()->Name().Is(className);
     });
     if (baseClass == classDefs.end()) {

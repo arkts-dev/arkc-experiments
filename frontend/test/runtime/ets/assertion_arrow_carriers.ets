@@ -24,13 +24,15 @@ function main(): void {
     arktest.assertEQ(castTuple(tuple)("tuple", 1), "tuple");
     let empty: CarrierEmpty = (value?: string, ...args: []): string => value === undefined ? "empty" : value;
     arktest.assertEQ(castEmpty(empty)(undefined), "empty");
+    arktest.assertEQ(castEmpty(empty)(), "empty");
+    arktest.assertEQ(castEmpty(empty)("present"), "present");
+    arktest.assertEQ(empty.unsafeCall(), "empty");
     let large: CarrierLarge = (p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string, p7: string, p8: string, p9: string, p10: string, p11: string, p12: string, p13: string, p14: string, p15: string, p16: string): string => p0;
     arktest.assertEQ(castLarge(large)("large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large", "large"), "large");
     let entered = 0;
     let wider = (...args: [string, int, boolean]): string => { entered++; return args[0]; };
-    let erased = castTuple(wider);
-    // The erased carrier admits the value. Its argument adapter must still
-    // reject the missing tuple position before entering the source body.
-    arktest.expectThrow(() => { erased("value", 1); }, (error: Error) => error instanceof Error);
+    // A wider required domain cannot supply the narrower call. The carrier
+    // assertion or its argument adapter must reject it before the source body.
+    arktest.expectThrow(() => { castTuple(wider)("value", 1); }, (error: Error) => error instanceof Error);
     arktest.assertEQ(entered, 0);
 }

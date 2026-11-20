@@ -17,22 +17,10 @@
 #define ES2PANDA_COMPILER_ENUM_POST_CHECK_LOWERING_H
 
 #include "compiler/lowering/phase.h"
-#include "ir/ts/tsAsExpression.h"
+
+#include <string_view>
 
 namespace ark::es2panda::compiler {
-
-enum class EnumCastType {
-    NONE,
-    CAST_TO_STRING,
-    CAST_TO_INT,
-    CAST_TO_LONG,
-    CAST_TO_DOUBLE,
-    CAST_TO_FLOAT,
-    CAST_TO_BYTE,
-    CAST_TO_SHORT,
-    CAST_TO_NUMERIC_ENUM,
-    CAST_TO_STRING_ENUM,
-};
 
 class EnumPostCheckLoweringPhase final : public PhaseForProgramsToBeEmitted {
 public:
@@ -42,30 +30,6 @@ public:
         return "EnumPostCheckLoweringPhase";
     }
     bool PerformForProgram(parser::Program *program) override;
-
-    void Setup() override
-    {
-        parser_ = Context()->parser;
-        varbinder_ = Context()->parserProgram->Binder();
-        checker_ = Context()->GetChecker();
-    }
-
-private:
-    ir::Statement *CreateStatement(const std::string &src, ir::Expression *ident, ir::Expression *init);
-    ir::AstNode *BuildEnumCasting(ir::AstNode *const node);
-    void CreateStatementForUnionConstituentType(EnumCastType castType, ir::Identifier *ident, checker::Type *type,
-                                                ir::TSAsExpression *tsAsExpr, ArenaVector<ir::Statement *> &statements);
-    ir::SwitchStatement *GenerateGetOrdinalCallForSwitch(ir::SwitchStatement *const node);
-    ir::AstNode *GenerateEnumCasting(ir::TSAsExpression *node, EnumCastType castType);
-    ir::AstNode *GenerateValueOfCall(ir::AstNode *const node);
-    ir::Expression *GenerateFromValueCall(ir::Expression *const node, util::StringView name);
-    ir::Expression *HandleEnumTypeCasting(checker::Type *type, ir::Expression *expr, ir::TSAsExpression *tsAsExpr);
-    ir::Expression *HandleUnionTypeForCalls(checker::UnionType *unionType, ir::Expression *expr,
-                                            ir::TSAsExpression *tsAsExpr, EnumCastType castType);
-
-    parser::Parser *parser_ {nullptr};
-    checker::Checker *checker_ {nullptr};
-    varbinder::Binder *varbinder_ {nullptr};
 };
 
 }  // namespace ark::es2panda::compiler

@@ -32,8 +32,6 @@ public:
 
     ~MetadataTest() override = default;
 
-    static void SetUpTestCase();
-
     void SetUp() override;
 
 protected:

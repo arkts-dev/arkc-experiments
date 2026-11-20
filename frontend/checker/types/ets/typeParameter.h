@@ -20,6 +20,12 @@
 #include "ir/astNode.h"
 
 namespace ark::es2panda::checker {
+// Read declared bound chains through completed unions and transparent aliases.
+// Other type constructors remain unchanged; this performs no inference, erasure
+// or flow refinement. Pending and cyclic construction return nullptr.
+Type *GetTypeParameterBound(Type *type);
+Type const *GetTypeParameterBound(Type const *type);
+
 class TypeParameter final : public Type {
 public:
     enum class Variance { INVARIANT, IN, OUT };

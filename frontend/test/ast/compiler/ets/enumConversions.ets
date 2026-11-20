@@ -19,9 +19,9 @@ enum E {
 
 function foo(e: E, i: int) {
   i = e  // OK if widening, otherwise - CTE
-  i = e as int  // CTE
+  i = e as int  // runtime carrier check
   e = i  // CTE
-  e = 1 as E  // CTE
+  e = 1 as E  // runtime carrier check
   e = E.fromValue(i)  // RTE, if i is not equal to one of enum constants, otherwise OK
   e = 1  // CTE
 }
@@ -33,9 +33,9 @@ enum SE {
 function foo2(e: SE, v: string) {
   v = e  // OK, implicitly to string
   v = e.valueOf()  // OK explicitly
-  v = e as string  // CTE
+  v = e as string  // runtime carrier check
   e = v  // CTE
-  e = "c" as SE  // CTE
+  e = "c" as SE  // runtime carrier check
   e = SE.fromValue(v)  // RTE, if i is not equal to one of enum constants, otherwise OK
   e = "c"  // CTE
 }
@@ -64,11 +64,7 @@ function foo3(e: E, se: SE, i: int, s: string, n: number, b: boolean) {
   e = E.fromValue( E.a | E.b )
 }
 
-/* @@? 22:7 Error Semantic error ESE593372: Conversion from 'E' to 'Int' is not supported. Please use implicit conversion of enum value to 'Int' value or call 'enumValue.valueOf()' */
 /* @@? 23:7 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'E' */
-/* @@? 24:7 Error Semantic error ESE593373: Conversion from 'Int' to 'E' is not supported. Please use 'EnumType.fromValue(value)' */
 /* @@? 26:7 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'E' */
-/* @@? 36:7 Error Semantic error ESE593372: Conversion from 'SE' to 'String' is not supported. Please use implicit conversion of enum value to 'String' value or call 'enumValue.valueOf()' */
 /* @@? 37:7 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'SE' */
-/* @@? 38:7 Error Semantic error ESE593373: Conversion from '"c"' to 'SE' is not supported. Please use 'EnumType.fromValue(value)' */
 /* @@? 40:7 Error Semantic error ESE0318: Type '"c"' cannot be assigned to type 'SE' */

@@ -44,7 +44,7 @@ ets2panda_add_gtest(es2panda_union_normalization_tests_2
 )
 
 ets2panda_add_gtest(es2panda_global_object_type_tests
-    CPP_SOURCES globalObjectType_test.cpp
+    CPP_SOURCES globalObjectType_test.cpp source_judgment_test.cpp
 )
 
 ets2panda_add_gtest(es2panda_union_emit_standard_test

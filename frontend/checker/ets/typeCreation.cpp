@@ -40,13 +40,27 @@
 #include "ir/typeNode.h"
 #include "util/helpers.h"
 
+#include <algorithm>
+
 namespace ark::es2panda::checker {
 
 static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags);
 
+static size_t FunctionalInterfaceArity(Signature const *signature, size_t arity)
+{
+    auto *rest = signature->RestVar();
+    // A wider spread tuple may be viewed through its accepted prefix. An empty
+    // tuple rest contributes no positions; optional prefix parameters stay optional.
+    return rest != nullptr && rest->TsType()->IsTupleType()
+               ? std::clamp(arity, signature->MinimumParameterCount(), signature->FixedParameterCount())
+               : arity;
+}
+
 static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signature const *signature, size_t arity)
 {
-    if (signature->RestVar() != nullptr) {
+    auto *rest = signature->RestVar();
+    bool tupleRest = rest != nullptr && rest->TsType()->IsTupleType();
+    if (rest != nullptr && !tupleRest) {
         auto sigParamsSize = signature->Params().size();
         auto nPosParams = arity < sigParamsSize ? arity : sigParamsSize;
         auto *functionN = checker->GlobalBuiltinFunctionType(nPosParams, true);
@@ -60,16 +74,20 @@ static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signatu
         for (size_t i = 0; i < nPosParams; i++) {
             substitution.emplace(functionN->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
         }
-        auto *elementType = !signature->RestVar()->TsType()->IsTupleType()
-                                ? checker->GetElementTypeOfArray(signature->RestVar()->TsType())
-                                : checker->GlobalAnyType();
+        auto *elementType = checker->GetElementTypeOfArray(rest->TsType());
         substitution.emplace(functionN->TypeArguments()[nPosParams]->AsTypeParameter(), elementType);
         substitution.emplace(functionN->TypeArguments()[nPosParams + 1]->AsTypeParameter(), signature->ReturnType());
         auto result = functionN->Substitute(checker->Relation(), &substitution);
         return result;
     }
 
-    ES2PANDA_ASSERT(arity >= signature->MinArgCount() && arity <= signature->ArgCount());
+    // A tuple rest is a finite positional shape, independent of how many
+    // syntactic arguments (including spreads) appeared at the source call.
+    if (tupleRest) {
+        arity = FunctionalInterfaceArity(signature, arity);
+    } else {
+        ES2PANDA_ASSERT(arity >= signature->MinArgCount() && arity <= signature->ArgCount());
+    }
 
     auto *funcIface = checker->GlobalBuiltinFunctionType(arity, false);
     if (arity >= checker->GetGlobalTypesHolder()->VariadicFunctionTypeThreshold()) {
@@ -78,7 +96,10 @@ static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signatu
 
     auto substitution = Substitution {};
     for (size_t i = 0; i < arity; i++) {
-        substitution.emplace(funcIface->TypeArguments()[i]->AsTypeParameter(), signature->Params()[i]->TsType());
+        auto *parameter = i < signature->ArgCount()
+                              ? signature->Params()[i]->TsType()
+                              : rest->TsType()->AsTupleType()->GetTypeAtIndex(i - signature->ArgCount());
+        substitution.emplace(funcIface->TypeArguments()[i]->AsTypeParameter(), parameter);
     }
     substitution.emplace(funcIface->TypeArguments()[arity]->AsTypeParameter(), signature->ReturnType());
     auto result = funcIface->Substitute(checker->Relation(), &substitution);
@@ -104,7 +125,8 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type)
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity)
 {
     checker->Types().CheckType(type);
-    if (LIKELY(arity == type->ArrowSignature()->MinArgCount())) {
+    arity = FunctionalInterfaceArity(type->ArrowSignature(), arity);
+    if (LIKELY(arity == type->ArrowSignature()->MinimumParameterCount())) {
         return ArrowToFunctionalInterface(checker, type);
     }
     return ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(), arity);

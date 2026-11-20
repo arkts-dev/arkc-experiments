@@ -489,8 +489,10 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         if (type->IsArrowType()) {
             auto *function = type->AsArrowType();
             auto *signature = function->ArrowSignature();
-            return Read(types_.GlobalTypes()->GlobalFunctionBuiltinType(signature->MinArgCount(),
-                                                                        signature->HasRestParameter()));
+            bool tupleRest = signature->HasRestParameter() && signature->RestVar()->TsType()->IsTupleType();
+            auto arity = signature->MinimumParameterCount();
+            return Read(
+                types_.GlobalTypes()->GlobalFunctionBuiltinType(arity, signature->HasRestParameter() && !tupleRest));
         }
         // Literal and builtin object forms share the builtin declaration. Do
         // not recurse through Read(builtin): the builtin itself also satisfies
@@ -884,21 +886,15 @@ Type *EffectiveTypeQuery::Read(Type *type)
             return type->HasTypeFlag(TypeFlag::READONLY) ? checker_->GetReadonlyType(tuple) : tuple;
         }
         if (type->IsArrowType()) {
-            auto *signature = type->AsArrowType()->ArrowSignature();
-            auto *carrier = checker_->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter());
-            auto *rest = signature->RestVar();
-            if (signature->MinArgCount() >= checker_->GlobalBuiltinFunctionTypeVariadicThreshold() ||
-                (rest != nullptr && rest->TsType()->IsTupleType())) {
-                // Variadic carriers forget fixed tuple-rest arity; FunctionN is
-                // opaque to ordinary typed invocation. Their class predicates
-                // cannot establish a source call signature. Use the common
-                // Function value bound, which exposes no typed invoke method,
-                // while RuntimeTypeQuery retains the actual emitted class.
-                // Do not fabricate a signature or relax source arrow subtyping
-                // merely to make a runtime carrier fit the source interface.
-                return ReadNominal(checker_->GlobalBuiltinFunctionType());
-            }
-            return ReadNominal(carrier);
+            // A carrier test establishes a nominal invocation protocol, not the
+            // canonical lambda adapters required by structural arrow subtyping.
+            // Source classes may implement FunctionRN without its corresponding
+            // fixed-arity FunctionN interface. In particular, testing that raw
+            // protocol cannot justify an arrow which can then flow to another
+            // arity and call an interface absent from the original object.
+            // Function is the source upper bound shared by all arrow carriers;
+            // retain the exact emitted protocol in RuntimeTypeQuery instead.
+            return ReadNominal(checker_->GlobalBuiltinFunctionType());
         }
         if (type->IsObjectType()) {
             return ReadNominal(type->AsObjectType());

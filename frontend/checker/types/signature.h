@@ -163,6 +163,11 @@ public:
         return signatureInfo_->params.size();
     }
 
+    // Finite source call positions, including tuple-rest elements. Array rest
+    // contributes no finite suffix. ArgCount() remains the declaration prefix.
+    [[nodiscard]] size_t FixedParameterCount() const;
+    [[nodiscard]] size_t MinimumParameterCount() const;
+
     [[nodiscard]] Signature const *WithReturnType(Type *type) const;
     [[nodiscard]] Signature const *WithFlags(SignatureFlags flags) const;
     [[nodiscard]] Signature const *MapTypes(

@@ -170,17 +170,21 @@ bool SemanticAnalyzer::DeferArgumentCheck(Type const *source, Type const *target
 
 bool SemanticAnalyzer::ContainsInferenceParameter(Type const *type) const
 {
-    return type != nullptr && type->TypeExpressionContains([this](Type const *candidate) {
-        if (!candidate->IsTypeParameter())
-            return false;
-        for (auto *scope = argumentInference_; scope != nullptr; scope = scope->parent_) {
-            auto const &parameters = scope->parameters_;
-            if (std::find(parameters.begin(), parameters.end(), candidate->AsTypeParameter()->GetOriginal()) !=
-                parameters.end())
-                return true;
-        }
-        return false;
-    });
+    // Without a call-local inference scope, no type can contain one of its
+    // parameters. In particular, do not repeatedly walk nested arrow/return
+    // graphs during ordinary union construction just to rediscover false.
+    return argumentInference_ != nullptr && type != nullptr &&
+           type->TypeExpressionContains([this](Type const *candidate) {
+               if (!candidate->IsTypeParameter())
+                   return false;
+               for (auto *scope = argumentInference_; scope != nullptr; scope = scope->parent_) {
+                   auto const &parameters = scope->parameters_;
+                   if (std::find(parameters.begin(), parameters.end(), candidate->AsTypeParameter()->GetOriginal()) !=
+                       parameters.end())
+                       return true;
+               }
+               return false;
+           });
 }
 
 static std::string DiagnosticSourceSpelling(const ir::AstNode *node)
@@ -6283,13 +6287,7 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
 {
     auto result = checker->Relation()->GetCastResult(source, target);
     if (result == TypeRelation::CastResult::REJECTED) {
-        if ((source->IsStringEnumType() && target->IsStringType()) ||
-            (source->IsNumericEnumType() && (target->HasTypeFlag(TypeFlag::NUMERIC) || target->IsBuiltinNumeric()))) {
-            checker->LogError(diagnostic::ENUM_CONVERSION_ERROR_TO, {source, target, target}, expression->Start());
-        } else if ((target->IsStringEnumType() && source->IsStringType()) ||
-                   (target->IsNumericEnumType() && (source->IsIntType() || source->IsBuiltinNumeric()))) {
-            checker->LogError(diagnostic::ENUM_CONVERSION_ERROR_FROM, {source, target}, expression->Start());
-        } else if (source->IsBuiltinNumeric() && target->IsBuiltinNumeric()) {
+        if (source->IsBuiltinNumeric() && target->IsBuiltinNumeric()) {
             checker->LogError(diagnostic::IMPROPER_NUMERIC_CAST, {source, target}, expression->Start());
         } else {
             checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {source, target}, expression->Start());

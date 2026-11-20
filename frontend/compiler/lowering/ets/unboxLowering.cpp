@@ -97,7 +97,7 @@ static bool IsRecursivelyUnboxed(checker::Type *t)
 
 static bool TypeIsBoxedPrimitive(checker::Type *tp)
 {
-    return tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive();
+    return tp != nullptr && tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive();
 }
 
 static bool IsIntrinsicConvertiblePrimitive(checker::Type *tp)
@@ -421,10 +421,8 @@ static checker::Signature const *PrimitiveImplementation(
 
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
-    auto *boxedType = expr->TsType();
-    if (boxedType->IsTypeParameter()) {
-        boxedType = boxedType->AsTypeParameter()->GetConstraintType();
-    }
+    auto *boxedType = checker::GetTypeParameterBound(expr->TsType());
+    ES2PANDA_ASSERT(boxedType != nullptr);
     auto *unboxedType = MaybeRecursivelyUnboxType(uctx, boxedType);
     auto *parent = expr->Parent();
 
@@ -777,7 +775,11 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
 
     ES2PANDA_ASSERT(expectedType != nullptr);
     expectedType = uctx->checker->GetApparentType(expectedType);
+    // Admission compares completed union normal forms. Use the same source
+    // view to select value conversion; the original expression and its generic
+    // declaration slot still retain their own types and required runtime guards.
     checker::Type *actualType = uctx->checker->Analyzer().CheckNode(expr);
+    auto *boxedSource = checker::GetTypeParameterBound(actualType);
 
     if (actualType->IsVoidType()) {
         return expr;
@@ -790,12 +792,10 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
         expr = InsertPrimitiveConversionIfNeeded(uctx, expr, expectedType);
         return InsertReferenceCastIfNeeded(uctx, InsertBoxing(uctx, expr), expectedType);
     }
-    if ((TypeIsBoxedPrimitive(actualType) ||
-         (actualType->IsTypeParameter() && TypeIsBoxedPrimitive(actualType->AsTypeParameter()->GetConstraintType()))) &&
-        expectedType->IsPrimitiveType()) {
+    if (TypeIsBoxedPrimitive(boxedSource) && expectedType->IsPrimitiveType()) {
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
-    if (TypeIsBoxedPrimitive(actualType) && checker::Checker::IsReferenceType(expectedType) &&
+    if (TypeIsBoxedPrimitive(boxedSource) && checker::Checker::IsReferenceType(expectedType) &&
         !uctx->checker->Relation()->IsSubtypeOf(actualType, expectedType)) {
         return AdjustType(uctx, InsertUnboxing(uctx, expr), expectedType);
     }

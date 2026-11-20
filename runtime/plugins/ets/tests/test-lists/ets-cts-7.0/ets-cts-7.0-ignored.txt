@@ -1171,7 +1171,7 @@
 15.semantic_rules/11.type_erasure/instanceof_gen_13.ets
 15.semantic_rules/11.type_erasure/instanceof_gen_14.ets
 
-# Type-relation patch 4: Enum-to-Char is an unsupported value conversion. Enum members are not literal numeric types; use an explicit underlying-value conversion.
+# Enum-to-Char assertions use reference carrier checks. These cases retain obsolete conversion/impossibility diagnostic expectations; enum members are not literal numeric types.
 07.expressions/17.cast_expressions/cast_to_char_w_10.ets
 07.expressions/17.cast_expressions/cast_to_char_w_11.ets
 07.expressions/17.cast_expressions/cast_to_char_w_12.ets
@@ -1179,5 +1179,71 @@
 07.expressions/17.cast_expressions/cast_to_char_w_14.ets
 07.expressions/17.cast_expressions/cast_to_char_w_9.ets
 
-# Type-relation patch 4: A pure-rest arrow accepts an empty argument list and is a subtype of () => void. The runtime cast succeeds; the test deliberately fails when it does. Required-head rejection and empty-rest execution are covered by rest_arrow_zero_argument_cast.ets.
+# A pure-rest arrow can be asserted to () => void through a runtime carrier check. The test deliberately fails when that check succeeds. This is distinct from source subtyping, which must preserve constraints on all consumed positions.
 07.expressions/17.cast_expressions/02.runtime_checking_in_cast_expression/function_cast_rest_to_zeroarg_n_pure_rest.ets
+
+# Source judgment laws: Enum/scalar assertions perform reference carrier checks without valueOf/fromValue conversions or cast-possibility diagnostics.
+07.expressions/17.cast_expressions/01.type_inference_in_cast_expression/type_inference_negative_11.ets
+07.expressions/17.cast_expressions/01.type_inference_in_cast_expression/type_inference_negative_12.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_1.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_10.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_11.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_12.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_13.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_14.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_15.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_16.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_17.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_18.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_19.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_2.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_20.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_21.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_22.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_23.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_24.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_25.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_26.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_27.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_28.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_29.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_3.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_4.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_5.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_6.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_7.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_8.ets
+07.expressions/17.cast_expressions/cast_to_enum_n_9.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_10.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_11.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_12.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_13.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_14.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_15.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_16.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_17.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_18.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_19.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_20.ets
+07.expressions/17.cast_expressions/cast_to_numeric_n_9.ets
+07.expressions/17.cast_expressions/cast_to_string_n.ets
+
+# Source judgment laws: Reading a declared scalar upper bound permits widening/unboxing into a concrete target. All nine original programs also pass compile, verification and interpreter execution.
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_0.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_1.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_2.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_3.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_4.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_5.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_6.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_7.ets
+06.contexts_and_conversions/01.assignment-like_contexts/widening_refs2_call_neg_8.ets
+
+# Source judgment laws: Tuple-rest calls retain their actual source signature. Invalid calls remain errors; diagnostics no longer refer to synthetic overloads.
+04.names_declarations_and_scopes/07.function_declarations/05.rest_parameter/generic_rest_tuple_n.ets
+04.names_declarations_and_scopes/07.function_declarations/05.rest_parameter/optional_and_rest_tuple_to_spread1_n.ets
+09.classes/09.constructor_declaration/02.explicit_constructor_call/compat_call_args_spread_array_literal_after_ordinary_arg_n.ets
+09.classes/09.constructor_declaration/02.explicit_constructor_call/compat_call_args_spread_array_literals_n.ets
+
+# Source judgment laws: Any | undefined and Any are identical. Duplicate equivalent overload declarations are diagnosed in addition to the existing ordering warnings.
+15.semantic_rules/09.overloading/first_match/subtypes_basic_n_0.ets

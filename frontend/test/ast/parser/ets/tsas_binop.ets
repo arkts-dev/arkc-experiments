@@ -20,6 +20,3 @@ enum test{
 function main():void{
     (1.0 as test) == test.a
 }
-
-
-/* @@? 21:6 Error Semantic error ESE593373: Conversion from 'Double' to 'test' is not supported. Please use 'EnumType.fromValue(value)' */

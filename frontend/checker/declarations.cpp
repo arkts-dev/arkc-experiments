@@ -25,6 +25,7 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
@@ -200,12 +201,11 @@ static bool FinalizeRestParameter(Checker *checker, SignatureInfo *signatureInfo
         SetupSignatureParameter(lastParam, restParamType));
     ES2PANDA_ASSERT(signatureInfo->restVar != nullptr);
 
-    size_t nOpt =
-        std::count_if(signatureInfo->params.begin(), signatureInfo->params.end(), [](SignatureParameter const *var) {
-            return var->Declaration()->Node()->AsParameterExpression()->IsOptional();
-        });
-    if (signatureInfo->restVar->TsType()->IsTupleType()) {
-        signatureInfo->minArgCount += nOpt;
+    if (restParamType->IsTupleType() && restParamType->AsTupleType()->GetTupleSize() != 0U) {
+        // A required tuple suffix follows every prefix position. An empty tuple
+        // adds no required position and must not turn optional parameters into
+        // required ones merely because a rest annotation was present.
+        signatureInfo->minArgCount = static_cast<uint32_t>(signatureInfo->params.size());
     }
 
     return true;

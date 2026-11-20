@@ -485,8 +485,6 @@ void ObjectType::AddSignatureFromConstructor(Checker *checker, std::vector<Signa
     for (auto *method : overloadDeclaration->OverloadedList()) {
         util::StringView orderConstructorName = method->AsIdentifier()->Name();
 
-        // Constructor will lowering to multiple Constructor if have rest parameters or optional parameters.
-        // Need to modify RestTupleConstructionPhase.
         std::vector<Signature const *> matches;
         std::copy_if(ConstructSignatures(checker).begin(), ConstructSignatures(checker).end(),
                      std::back_inserter(matches), [orderConstructorName](Signature const *sig) {

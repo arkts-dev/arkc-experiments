@@ -1770,8 +1770,6 @@ static bool CheckOverloadedName(Checker *checker, ir::OverloadDeclaration *node,
         overloadedName->SetTsType(checker->GlobalTypeError());
         return false;
     }
-    // Constructor will lowering to multiple Constructor if have rest parameters or optional parameters.
-    // Need to modify RestTupleConstructionPhase.
     if (!identDeclNode->AsMethodDefinition()->Overloads().empty() && !identDeclNode->AsMethodDefinition()->IsConstructor()) {
         checker->LogError(diagnostic::OVERLOADED_NAME_REFER_TO_OVERLOAD_FUNCTION, {overloadedName->Variable()->Name()},
                           overloadedName->Start());

@@ -23,7 +23,7 @@ class A {
 }
 
 function colorToInt(c: Color): int {
-  return c as int;
+  return c.valueOf();
 }
 
 function main(): void {
@@ -35,9 +35,9 @@ function main(): void {
   arktest.assertEQ(red, red2);
   arktest.assertEQ(Color.Red, red2);
 
-  let red_int: int = red as int;
+  let red_int: int = red.valueOf();
   arktest.assertEQ(red_int, 0);
-  arktest.assertEQ(red_int, Color.Red as int);
+  arktest.assertEQ(red_int, Color.Red.valueOf());
 
   let a: A = new A(red);
   arktest.assertEQ(a.c, Color.Red);
@@ -65,6 +65,3 @@ function main(): void {
       arktest.assertTrue(false)
   }
 }
-
-
-/* @@? 26:10 Error Semantic error ESE593372: Conversion from 'Color' to 'Int' is not supported. Please use implicit conversion of enum value to 'Int' value or call 'enumValue.valueOf()' */

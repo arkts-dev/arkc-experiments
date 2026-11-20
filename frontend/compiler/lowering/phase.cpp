@@ -13,47 +13,44 @@
  * limitations under the License.
  */
 
-#include "ir/ets/module.h"
-#include "ir/expression.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/templateLiteral.h"
-#include "util/plugin.h"
-#include "phase.h"
-
 #include "checker/checker.h"
 #include "compiler/lowering/checkerPhase.h"
-#include "compiler/lowering/ets/asyncMethodLowering.h"
-#include "compiler/lowering/ets/asyncMethodLoweringStackless.h"
+#include "compiler/lowering/ets/ambientLowering.h"
 #include "compiler/lowering/ets/annotationCopyLowering.h"
 #include "compiler/lowering/ets/annotationCopyPostLowering.h"
-#include "compiler/lowering/ets/ambientLowering.h"
+#include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/arrayLiteralLowering.h"
+#include "compiler/lowering/ets/asyncMethodLowering.h"
+#include "compiler/lowering/ets/asyncMethodLoweringStackless.h"
 #include "compiler/lowering/ets/awaitLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/binaryExpressionLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/capturedVariables.h"
+#include "compiler/lowering/ets/classFromExpressionLowering.h"
+#include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/constructorInitLowering.h"
-#include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/enumPostCheckLowering.h"
-#include "compiler/lowering/ets/restTupleLowering.h"
 #include "compiler/lowering/ets/expandBrackets.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
+#include "compiler/lowering/ets/fixedarrayLowering.h"
 #include "compiler/lowering/ets/genericBridgesLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/insertOptionalParametersAnnotation.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
+#include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
+#include "compiler/lowering/ets/lateInitialization.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/objectLiteralLowering.h"
@@ -63,13 +60,11 @@
 #include "compiler/lowering/ets/overloadMappingLowering.h"
 #include "compiler/lowering/ets/overrideBridgesLowering.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
-#include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/recordLowering.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
-#include "compiler/lowering/ets/lateInitialization.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/ets/setterLowering.h"
@@ -78,28 +73,21 @@
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/stringConstructorLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
+#include "compiler/lowering/ets/typeFromLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
-#include "compiler/lowering/ets/typeFromLowering.h"
-#include "compiler/lowering/ets/classFromExpressionLowering.h"
-#include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/ets/fixedarrayLowering.h"
-#include "compiler/metadata/serialization.h"
 #include "compiler/metadata/deserialization.h"
+#include "compiler/metadata/serialization.h"
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
+#include "phase.h"
 #include "public/es2panda_lib.h"
-#include "util/options.h"
+#include "util/plugin.h"
 
 namespace ark::es2panda::compiler {
-
-const static inline char *g_pluginsAfterParse = "plugins-after-parse";
-const static inline char *g_pluginsAfterBind = "plugins-after-bind";
-const static inline char *g_pluginsAfterCheck = "plugins-after-check";
-const static inline char *g_pluginsAfterLowering = "plugins-after-lowering";
 
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) long initialization list
 std::vector<Phase *> GetPhaseList()
@@ -107,7 +95,7 @@ std::vector<Phase *> GetPhaseList()
     // clang-format off
     // NOLINTBEGIN
     return {
-        new PluginPhase {g_pluginsAfterParse, ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse},
+        new PluginPhase {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse},
         new PackageImplicitImport,
         new ExportAnonymousConstPhase,
         new InitModuleLowering,
@@ -117,7 +105,6 @@ std::vector<Phase *> GetPhaseList()
         new InsertOptionalParametersAnnotation,
         new DefaultParametersLowering,
         new AmbientLowering,
-        new RestTupleConstructionPhase,
         new ScopesInitPhase,
         new OptionalLowering,
         new PromiseVoidInferencePhase,
@@ -128,7 +115,7 @@ std::vector<Phase *> GetPhaseList()
         new EnumLoweringPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new MetadataDeserializationPhase,
         new ResolveIdentifiers,
-        new PluginPhase {g_pluginsAfterBind, ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
+        new PluginPhase {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
         new CapturedVariables,
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,
@@ -139,7 +126,7 @@ std::vector<Phase *> GetPhaseList()
         new DeclGenPhase,
         new InternalAPICheck,
         // pluginsAfterCheck has to go right after checkerPhase
-        new PluginPhase {g_pluginsAfterCheck, ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new ConstructorInitLowering,
         new AwaitLoweringPhase,
         new FixedArrayLowering,
@@ -151,7 +138,6 @@ std::vector<Phase *> GetPhaseList()
         new SpreadConstructionPhase,
         new RestArgsLowering,
         new DestructuringPhase,
-        new ArrayLiteralLowering,
         new BigIntLowering,
         new BinaryExpressionLowering, // should be after BigIntLowering and OpAssignmentLowering
         new SetterLowering,  // must be put before ObjectIndexLowering
@@ -165,6 +151,8 @@ std::vector<Phase *> GetPhaseList()
         new OverloadMappingLowering,
         new InterfaceObjectLiteralLowering(true),
         new LambdaConversionPhase,
+        // Lambda bodies create checked tuple/array literals; materialize them here too.
+        new ArrayLiteralLowering,
         new UnionLowering,
         new ExpandBracketsPhase,
         new PartialExportClassGen,
@@ -183,7 +171,7 @@ std::vector<Phase *> GetPhaseList()
         new InstantiateMethodsPhase,
         new UnboxPhase,
         // pluginsAfterLowerings has to come at the very end, nothing should go after it
-        new PluginPhase{g_pluginsAfterLowering, ES2PANDA_STATE_LOWERED,
+        new PluginPhase{"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
                         &util::Plugin::AfterLowerings},
     };
     // NOLINTEND

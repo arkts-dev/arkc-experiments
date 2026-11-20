@@ -32,7 +32,6 @@
 
 #include <gtest/gtest.h>
 
-namespace ir_alias = ark::es2panda::ir;
 namespace checker_alias = ark::es2panda::checker;
 namespace varbinder_alias = ark::es2panda::varbinder;
 namespace plib_alias = ark::es2panda::public_lib;
@@ -58,10 +57,7 @@ public:
         metadataEnabled_ = true;
     }
 
-    static void SetUpTestCase()
-    {
-        ark::es2panda::ScopedAllocatorsManager::Initialize();
-    }
+    static void SetUpTestCase();
 
     checker_alias::Checker *Checker()
     {

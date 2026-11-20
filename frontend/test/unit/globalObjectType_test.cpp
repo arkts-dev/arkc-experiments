@@ -15,6 +15,7 @@
 
 #include "../utils/metadata_test.h"
 #include "assembler/assembly-program.h"
+#include "assembler/assembly-type.h"
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
@@ -1041,7 +1042,7 @@ TEST_F(GlobalObjectTypeTest, CastJudgmentKeepsOutputsLocal)
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, EnumCastProbesRejectValueConversionsWithoutDiagnostics)
+TEST_F(GlobalObjectTypeTest, EnumAssertionsAdmitRuntimeChecksWithoutDiagnostics)
 {
     InitializeChecker("enum_cast_probe.ets", R"(
         enum NumericCastProbe { A, B }
@@ -1054,25 +1055,22 @@ TEST_F(GlobalObjectTypeTest, EnumCastProbesRejectValueConversionsWithoutDiagnost
     ASSERT_TRUE(numeric->IsNumericEnumType());
     ASSERT_TRUE(string->IsStringEnumType());
 
-    for (int repeat = 0; repeat < 2; ++repeat) {
-
-        for (int attempt = 0; attempt < 2; ++attempt) {
-            EXPECT_EQ(relation->GetCastResult(numeric, numeric), checker::TypeRelation::CastResult::ACCEPTED);
-            EXPECT_EQ(relation->GetCastResult(string, string), checker::TypeRelation::CastResult::ACCEPTED);
-            EXPECT_EQ(relation->GetCastResult(numeric, checker->GlobalIntType()),
-                      checker::TypeRelation::CastResult::REJECTED);
-            EXPECT_EQ(relation->GetCastResult(checker->GlobalIntType(), numeric),
-                      checker::TypeRelation::CastResult::REJECTED);
-            EXPECT_EQ(relation->GetCastResult(numeric, checker->GlobalIntBuiltinType()),
-                      checker::TypeRelation::CastResult::REJECTED);
-            EXPECT_EQ(relation->GetCastResult(checker->GlobalIntBuiltinType(), numeric),
-                      checker::TypeRelation::CastResult::REJECTED);
-            EXPECT_EQ(relation->GetCastResult(string, checker->GlobalBuiltinStringType()),
-                      checker::TypeRelation::CastResult::REJECTED);
-            EXPECT_EQ(relation->GetCastResult(checker->GlobalBuiltinStringType(), string),
-                      checker::TypeRelation::CastResult::REJECTED);
-            EXPECT_FALSE(checker->IsAnyError());
-        }
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        EXPECT_EQ(relation->GetCastResult(numeric, numeric), checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(string, string), checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(numeric, checker->GlobalIntType()),
+                  checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(checker->GlobalIntType(), numeric),
+                  checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(numeric, checker->GlobalIntBuiltinType()),
+                  checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(checker->GlobalIntBuiltinType(), numeric),
+                  checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(string, checker->GlobalBuiltinStringType()),
+                  checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(checker->GlobalBuiltinStringType(), string),
+                  checker::TypeRelation::CastResult::ACCEPTED);
+        EXPECT_FALSE(checker->IsAnyError());
     }
 }
 

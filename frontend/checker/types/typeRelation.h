@@ -16,10 +16,11 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 
-#include <functional>
-#include <utility>
 #include "libarkbase/utils/hash.h"
 #include "util/eheap.h"
+
+#include <functional>
+#include <utility>
 
 namespace ark::es2panda::checker {
 class Signature;

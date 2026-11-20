@@ -14,6 +14,7 @@
  */
 
 #include "assembler/assembly-program.h"
+#include "libarkbase/os/thread.h"
 #include "libarkbase/utils/span.h"
 #include "metadata_test.h"
 #include "test/utils/panda_executable_path_getter.h"
@@ -55,15 +56,11 @@ static void AddDependencyToConfig(const std::string &configPath, const std::stri
 }
 
 const std::string MetadataTest::execDir = GetExecDir();
-const std::string MetadataTest::workingDir = execDir + "metadata_test/";
+// Independent native executables run these fixtures concurrently. Their imports
+// and rewritten configs must never share a filesystem workspace. Keep the same
+// directory depth so the copied arktsconfig baseUrl retains its meaning.
+const std::string MetadataTest::workingDir = execDir + "metadata_test-" + std::to_string(os::thread::GetPid()) + "/";
 const std::string MetadataTest::configName = "arktsconfig.json";
-
-void MetadataTest::SetUpTestCase()
-{
-    if (!ScopedAllocatorsManager::IsInitialized()) {
-        ScopedAllocatorsManager::Initialize();
-    }
-}
 
 void MetadataTest::SetUp()
 {

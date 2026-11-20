@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/util.h"
 #include "ets/objectType.h"
@@ -89,6 +90,23 @@ void Signature::CheckDomain(const GlobalTypeContext &types) const
     if (RestVar() != nullptr) {
         types.CheckType(RestVar()->TsType());
     }
+}
+
+size_t Signature::FixedParameterCount() const
+{
+    auto const *rest = RestVar();
+    return ArgCount() +
+           (rest != nullptr && rest->TsType()->IsTupleType() ? rest->TsType()->AsTupleType()->GetTupleSize() : 0U);
+}
+
+size_t Signature::MinimumParameterCount() const
+{
+    auto const *rest = RestVar();
+    // A nonempty tuple suffix fixes the last required position. An empty
+    // tuple contributes no position, so optional prefix parameters stay optional.
+    return rest != nullptr && rest->TsType()->IsTupleType() && rest->TsType()->AsTupleType()->GetTupleSize() != 0U
+               ? FixedParameterCount()
+               : MinArgCount();
 }
 
 Signature const *Signature::WithReturnType(Type *type) const

@@ -1806,8 +1806,11 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
         Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
     }
 
-    // NOTE(gogabr): temporary, until we have proper bridges, see #16485
-    // Don't check overriding for synthetic functional classes.
+    // LEGACY lambda adapter contract: synthetic invocation methods still use
+    // erased Any signatures, so ordinary source overriding validation is skipped
+    // here. Their bodies are checked, but this does not validate that every
+    // inherited runtime invocation protocol has an implementation. A source-
+    // typed adapter/bridge representation must replace this bypass (#16485).
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
         ValidateOverriding(classType, classDef->Start());
     }

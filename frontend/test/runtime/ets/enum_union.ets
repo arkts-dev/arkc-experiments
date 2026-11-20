@@ -45,9 +45,9 @@ function main() {
   const v1: Color = foo(false) as Color
 	const v2: ColorInt = ColorInt.fromValue(foo(true) as int)
 	const v3: string = foo(false) as Color
-	const v4: int = foo1(false) as int
-	const v5: Color = foo1(true) as Color
-	const v6: ColorInt = ColorInt.fromValue(foo1(false) as int)
+	const v4: int = (foo1(false) as ColorInt).valueOf()
+	const v5: Color = Color.fromValue(foo1(true) as string)
+	const v6: ColorInt = ColorInt.fromValue((foo1(false) as ColorInt).valueOf())
 
 	arktest.assertEQ(v1, Color.Red)
 	arktest.assertEQ(v2, ColorInt.A)

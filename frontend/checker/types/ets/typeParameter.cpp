@@ -13,13 +13,56 @@
  * limitations under the License.
  */
 
-#include "typeParameter.h"
 #include "checker/typeContext.h"
-
-#include "ir/ts/tsTypeParameter.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/unionType.h"
 #include "ir/expressions/identifier.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "typeParameter.h"
 
 namespace ark::es2panda::checker {
+
+template <class TypeNode>
+static TypeNode *ReadParameterBound(TypeNode *type)
+{
+    auto next = [](TypeNode *current) -> TypeNode * {
+        if (current == nullptr) {
+            return nullptr;
+        }
+        if (current->IsUnionType() && !current->AsUnionType()->IsNormalizedUnion()) {
+            return current->AsUnionType()->NormalizedType();
+        }
+        if (current->IsTypeAliasType()) {
+            return current->AsTypeAliasType()->GetTargetType();
+        }
+        return current->IsTypeParameter() ? current->AsTypeParameter()->GetConstraintType() : nullptr;
+    };
+    // This is a single bound chain, not a type-graph traversal. A second cursor
+    // detects malformed construction cycles without a heap allocation per read.
+    auto *fast = type;
+    while (type != nullptr) {
+        bool normalize = type->IsUnionType() && !type->AsUnionType()->IsNormalizedUnion();
+        if (!normalize && !type->IsTypeAliasType() && !type->IsTypeParameter()) {
+            return type;
+        }
+        type = next(type);
+        fast = next(next(fast));
+        if (type != nullptr && type == fast) {
+            return nullptr;
+        }
+    }
+    return nullptr;
+}
+
+Type *GetTypeParameterBound(Type *type)
+{
+    return ReadParameterBound(type);
+}
+
+Type const *GetTypeParameterBound(Type const *type)
+{
+    return ReadParameterBound(type);
+}
 
 Type *TypeParameter::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
 {
