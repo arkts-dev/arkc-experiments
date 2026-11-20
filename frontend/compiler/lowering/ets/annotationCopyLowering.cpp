@@ -13,12 +13,14 @@
  * limitations under the License.
  */
 
-#include "ir/typeNode.h"
-#include "ir/astNode.h"
-#include "ir/statements/annotationUsage.h"
 #include "annotationCopyLowering.h"
-
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/base/classProperty.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/typeNode.h"
 
 namespace ark::es2panda::compiler {
 
@@ -27,7 +29,7 @@ std::string_view AnnotationCopyLowering::Name() const
     return "AnnotationCopyLowering";
 }
 
-void CopyAnnotationProperties(public_lib::Context *ctx, ir::AnnotationUsage *st)
+static void CopyAnnotationProperties(public_lib::Context *ctx, ir::AnnotationUsage *st)
 {
     if (st->GetBaseName()->Variable() == nullptr ||
         !st->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {

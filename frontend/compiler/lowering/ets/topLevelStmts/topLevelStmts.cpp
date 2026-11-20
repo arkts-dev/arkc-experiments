@@ -13,14 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/ets/module.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/statements/expressionStatement.h"
+#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
+#include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
-
-#include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/ets/module.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 
 namespace ark::es2panda::compiler {
 

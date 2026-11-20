@@ -13,13 +13,19 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "compiler/lowering/util.h"
+#include "fixedarrayLowering.h"
 #include "ir/astNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/opaqueTypeNode.h"
-#include "fixedarrayLowering.h"
-#include "compiler/lowering/util.h"
 #include "util/helpers.h"
+
 #include <sstream>
 
 namespace ark::es2panda::compiler {
@@ -41,7 +47,7 @@ static ir::Expression *EvaluateInitializer(public_lib::Context *ctx, ir::NewClas
     }
     return arg;
 }
-ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstNode *node)
+static ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstNode *node)
 {
     auto *allocator = ctx->GetChecker()->Allocator();
     auto checker = ctx->GetChecker();

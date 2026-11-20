@@ -13,25 +13,31 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/literals/numberLiteral.h"
+#include "checker/checker.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "ir/astNode.h"
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
-#include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
+#include "ir/opaqueTypeNode.h"  // IWYU pragma: keep; required by CreateOpaqueTypeNode instantiation.
 #include "ir/statement.h"
 #include "recordLowering.h"
-#include "ir/opaqueTypeNode.h"  // IWYU pragma: keep; required by CreateOpaqueTypeNode instantiation.
 
 #include <cmath>
 #include <limits>
-
-#include "checker/checker.h"
-
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 

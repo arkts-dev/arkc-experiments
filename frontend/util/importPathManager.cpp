@@ -13,31 +13,29 @@
  * limitations under the License.
  */
 
-#include "ir/ts/tsQualifiedName.h"
-#include "util/helpers.h"
+#include "assembler/assembly-type.h"
+#include "compiler/lowering/ets/declGenPhase.h"
+#include "es2panda.h"
+#include "generated/diagnostic.h"
+#include "generated/signatures.h"
+#include "importPathManager.h"
 #include "ir/ets/module.h"
 #include "ir/ets/packageDeclaration.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statement.h"
-#include "importPathManager.h"
-#include "es2panda.h"
-#include <libarkbase/os/filesystem.h>
+#include "ir/ts/tsQualifiedName.h"
+#include "libarkbase/os/filesystem.h"
+#include "libarkbase/utils/logger.h"
+#include "libarkfile/class_data_accessor-inl.h"
+#include "libarkfile/file-inl.h"
+#include "parser/parser.h"
+#include "parser/program/program.h"
 #include "util/arktsconfig.h"
 #include "util/diagnostic.h"
 #include "util/diagnosticEngine.h"
-#include "generated/diagnostic.h"
-
-#include "parser/parser.h"
-#include "parser/program/program.h"
-#include "ir/expressions/literals/stringLiteral.h"
-
-#include "compiler/lowering/ets/declGenPhase.h"
-
-#include "libarkfile/class_data_accessor-inl.h"
-#include "libarkfile/file-inl.h"
-#include "libarkbase/utils/logger.h"
-
 #include "util/es2pandaMacros.h"
+#include "util/helpers.h"
 #include "util/path.h"
 #include "varbinder/binder.h"
 
@@ -49,29 +47,35 @@
 
 #ifdef PANDA_TARGET_WINDOWS
 #include <io.h>
+
 #endif
 
 #ifdef USE_UNIX_SYSCALL
 #include <dirent.h>
 #include <sys/types.h>
 #include <unistd.h>
+
 #else
 #if __has_include(<filesystem>)
 #include <filesystem>
+
 namespace fs = std::filesystem;
 #elif __has_include(<experimental/filesystem>)
 #include <experimental/filesystem>
+
 namespace fs = std::experimental::filesystem;
 #endif
 #endif
 
 #ifdef _WIN32
 #include <windows.h>
+
 #else
 #include <fcntl.h>
-#include <sys/stat.h>
-#include <sys/file.h>
 #include <semaphore.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+
 #endif
 
 namespace ark::es2panda::parser {
@@ -93,7 +97,7 @@ ProgramAdapter<KIND> *Program::New(const util::ImportInfo &importInfo, public_li
 
 namespace ark::es2panda::util {
 
-size_t HandleSpecialSymbols(const std::string &input, std::string &output, const size_t &i)
+static size_t HandleSpecialSymbols(const std::string &input, std::string &output, const size_t &i)
 {
     switch (input[i + 1]) {
         case 'n':
@@ -277,7 +281,7 @@ parser::PackageProgram *ImportPathManager::NewEmptyPackage(const ImportInfo &imp
     return package;
 }
 
-std::string GetRealPath(const std::string &path)
+static std::string GetRealPath(const std::string &path)
 {
     return ark::os::GetAbsolutePath(path);
 }

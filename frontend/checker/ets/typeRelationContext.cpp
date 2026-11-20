@@ -13,18 +13,19 @@
  * limitations under the License.
  */
 
-#include "typeRelationContext.h"
-
-#include <utility>
-
 #include "checker/checker.h"
 #include "checker/typeCheckRootContext.h"
-#include "ir/expression.h"
-#include "ir/expressions/identifier.h"
-#include "varbinder/variable.h"
-#include "ir/expressions/conditionalExpression.h"
-
+#include "checker/types/ets/typeParameter.h"
 #include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
+#include "ir/expression.h"
+#include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/identifier.h"
+#include "typeRelationContext.h"
+#include "util/helpers.h"
+#include "varbinder/variable.h"
+
+#include <utility>
 
 namespace ark::es2panda::checker {
 

@@ -13,8 +13,11 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
+#include "checker/checker.h"
+#include "compiler/lowering/util.h"
+#include "destructuringPhase.h"
 #include "ir/astNode.h"
+#include "ir/ets/destructuring.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -23,10 +26,7 @@
 #include "ir/statement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "destructuringPhase.h"
-
-#include "compiler/lowering/util.h"
-#include "ir/ets/destructuring.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 

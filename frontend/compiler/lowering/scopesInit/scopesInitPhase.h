@@ -16,12 +16,13 @@
 #ifndef ES2PANDA_COMPILER_CORE_SCOPES_INIT_PHASE_H
 #define ES2PANDA_COMPILER_CORE_SCOPES_INIT_PHASE_H
 
+#include "checker/checker.h"
 #include "compiler/lowering/phase.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/visitor/IterateAstVisitor.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
-#include "checker/checker.h"
-#include "ir/visitor/IterateAstVisitor.h"
-#include "ir/expressions/blockExpression.h"
 
 namespace ark::es2panda::compiler {
 

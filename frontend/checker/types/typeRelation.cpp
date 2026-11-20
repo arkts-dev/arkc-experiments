@@ -13,26 +13,33 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/signatureRelations.h"
+#include "checker/typeErasure.h"
+#include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/ets/nonNullishType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/readonlyType.h"
+#include "checker/types/ets/returnTypeUtilityType.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/ets/wildcardType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/signature.h"
+#include "checker/types/typeFlag.h"
+#include "libarkbase/compat/macros.h"
 #include "typeRelation.h"
+#include "util/es2pandaMacros.h"
+#include "util/helpers.h"
 
 #include <algorithm>
 #include <cstddef>
 #include <utility>
 #include <vector>
-#include "libarkbase/compat/macros.h"
-#include "util/es2pandaMacros.h"
-#include "checker/types/typeFlag.h"
-#include "checker/types/ets/objectTypeConstants.h"
-#include "checker/typeErasure.h"
-
-#include "checker/checker.h"
-#include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/awaitedType.h"
-#include "checker/types/ets/returnTypeUtilityType.h"
-#include "checker/signatureRelations.h"
-#include "checker/types/ets/enumType.h"
-#include "checker/types/signature.h"
-#include "util/helpers.h"
 
 namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);

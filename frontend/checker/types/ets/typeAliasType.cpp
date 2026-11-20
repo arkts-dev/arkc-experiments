@@ -13,14 +13,15 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/typeCreation.h"
+#include "checker/types/typeRelation.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "typeAliasType.h"
 
 #include <sstream>
 #include <string>
-
-#include "checker/checker.h"
-#include "checker/typeCreation.h"
 
 namespace ark::es2panda::checker {
 

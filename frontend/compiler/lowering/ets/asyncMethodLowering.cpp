@@ -13,8 +13,13 @@
  * limitations under the License.
  */
 
+#include "asyncMethodLowering.h"
+#include "checker/checker.h"
 #include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
+#include "checker/types/ets/objectType.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -25,10 +30,6 @@
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/typeNode.h"
-#include "asyncMethodLowering.h"
-
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 

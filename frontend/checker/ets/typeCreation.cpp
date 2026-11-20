@@ -13,29 +13,37 @@
  * limitations under the License.
  */
 
-#include "checker/typeCreation.h"
-#include "checker/typeResolver.h"
-#include "ir/typeNode.h"
-#include "checker/typeErasure.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/ts/tsEnumDeclaration.h"
 #include "checker/checker.h"
-
-#include "checker/types/ets/unionType.h"
-#include "util/helpers.h"
+#include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
+#include "checker/typeResolver.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/phase.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/statements/annotationDeclaration.h"
-
-#include <compiler/lowering/phase.h>
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/typeNode.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::checker {
+
+static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags);
+
 static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signature const *signature, size_t arity)
 {
     if (signature->RestVar() != nullptr) {
@@ -695,28 +703,28 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
         return existing->IsObjectType() ? existing->AsObjectType() : nullptr;
     }
     auto flags = declaration->IsClassDefinition() ? ObjectFlags::CLASS : ObjectFlags::INTERFACE;
-    auto *type = checker->CreateObjectTypeOrBuiltin(declaration, flags);
+    auto *type = CreateObjectTypeOrBuiltin(checker, declaration, flags);
     type->SetVariable(variable);
     variable->SetTsType(type);
     type->SetEnclosingType(LexicalObjectOwner(checker, declaration));
     return type;
 }
 
-ObjectType *Checker::CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags)
+static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    if (LIKELY(Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED))) {
-        return CreateObjectType(declNode, flags);
+    if (LIKELY(checker->Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED))) {
+        return checker->CreateObjectType(declNode, flags);
     }
     // Note (zengran): should be determined whether is a builtin type through InternalName instead of DeclName.
-    auto const globalId = GetGlobalTypesHolder()->NameToId(GetObjectTypeDeclNames(declNode).first);
+    auto const globalId = checker->GetGlobalTypesHolder()->NameToId(GetObjectTypeDeclNames(declNode).first);
     if (!globalId.has_value()) {
-        return CreateObjectType(declNode, flags);
+        return checker->CreateObjectType(declNode, flags);
     }
-    return InitializeGlobalBuiltinObjectType(this, globalId.value(), declNode, flags);
+    return InitializeGlobalBuiltinObjectType(checker, globalId.value(), declNode, flags);
 }
 
-ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
-                                      ObjectType::UtilityProjection const *projection, bool readonly, ObjectType *base)
+ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, UtilityProjection const *projection,
+                                      bool readonly, ObjectType *base)
 {
     auto *allocator = Allocator();
     if (declNode->HasAnyModifier(ir::ModifierFlags::ABSTRACT))

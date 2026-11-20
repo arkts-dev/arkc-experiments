@@ -16,13 +16,19 @@
 #ifndef ES2PANDA_COMPILER_CORE_EMITTER_H
 #define ES2PANDA_COMPILER_CORE_EMITTER_H
 
+#include "annotation.h"
+#include "assembly-literals.h"
 #include "compiler/base/literals.h"
+#include "ir/astNodeForwards.h"
+#include "util/ustring.h"
 
+#include <memory>
+#include <mutex>
+#include <string>
 #include <string_view>
 #include <unordered_map>
-#include <mutex>
-
-#include "util/ustring.h"
+#include <utility>
+#include <vector>
 
 namespace ark::pandasm {
 struct Program;
@@ -36,20 +42,14 @@ struct LocalVariable;
 namespace ark::es2panda::varbinder {
 class Scope;
 class LocalVariable;
+class Variable;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
-#include <memory>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
 
-#include "annotation.h"
-#include "assembly-literals.h"
 
 namespace ark::es2panda::parser {
 class Program;

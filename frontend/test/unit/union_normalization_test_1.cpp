@@ -13,28 +13,30 @@
  * limitations under the License.
  */
 
-#include "checker/typeCreation.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include <gtest/gtest.h>
-#include <algorithm>
-
-#include "checker/semanticAnalyzer.h"
 #include "checker/checker.h"
-#include "compiler/core/compilerImpl.h"
+#include "checker/semanticAnalyzer.h"
+#include "checker/typeCreation.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "compiler/core/astCompiler.h"
-#include "compiler/core/emitter.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/core/compilerImpl.h"
+#include "compiler/core/emitter.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/lowering/phase.h"
 #include "es2panda.h"
-#include "util/eheap.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
 #include "public/public.h"
+#include "test/unit/union_normalisation_test.h"
+#include "test/utils/panda_executable_path_getter.h"
 #include "util/arktsconfig.h"
+#include "util/eheap.h"
 #include "util/generateBin.h"
 #include "varbinder/binder.h"
-#include "test/utils/panda_executable_path_getter.h"
-#include "checker/types/globalTypesHolder.h"
-#include "test/unit/union_normalisation_test.h"
+
+#include <algorithm>
+#include <gtest/gtest.h>
 
 using ark::es2panda::gtests::UnionNormalizationTest;
 

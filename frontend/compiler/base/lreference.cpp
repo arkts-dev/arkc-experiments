@@ -14,22 +14,25 @@
  */
 
 #include "checker/accessorResolution.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ts/tsNonNullExpression.h"
-#include "ir/astNode.h"
-#include "lreference.h"
-
-#include "varbinder/declaration.h"
-#include "varbinder/variableFlags.h"
+#include "checker/checker.h"
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/core/codeGen.h"
-#include "ir/base/spreadElement.h"
-#include "ir/base/classProperty.h"
+#include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/statements/variableDeclaration.h"
+#include "ir/ts/tsNonNullExpression.h"
+#include "lreference.h"
 #include "util/helpers.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::compiler {
 
@@ -270,7 +273,7 @@ void LReference::SetValue() const
     }
 
     if (objectType->IsUnionType()) {
-        etsg_->StorePropertyByName(Node(), baseReg_, checker::Checker::FormNamedAccessMetadata(memberExpr->PropVar()));
+        etsg_->StorePropertyByName(Node(), baseReg_, CodeGen::FormNamedAccessMetadata(memberExpr->PropVar()));
         return;
     }
 

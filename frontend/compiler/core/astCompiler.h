@@ -18,12 +18,12 @@
 
 #include "ir/astNodeForwards.h"
 #include "libarkbase/macros.h"
-
 #include "util/eheap.h"
 #include "util/ustring.h"
 
 namespace ark::es2panda::checker {
 class Signature;
+class Type;
 }
 
 namespace ark::es2panda::compiler {

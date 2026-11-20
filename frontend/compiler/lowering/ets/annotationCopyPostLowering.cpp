@@ -13,11 +13,13 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/statements/annotationUsage.h"
 #include "annotationCopyPostLowering.h"
-
+#include "checker/checker.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/base/classProperty.h"
+#include "ir/statements/annotationUsage.h"
 
 namespace ark::es2panda::compiler {
 

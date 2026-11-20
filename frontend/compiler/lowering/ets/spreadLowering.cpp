@@ -13,23 +13,24 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/tupleType.h"
+#include "compiler/lowering/ets/iterableSpreadLowering.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
+#include "ir/base/spreadElement.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "spreadLowering.h"
+
 #include <algorithm>
 #include <sstream>
-
-#include "checker/checker.h"
-#include "checker/types/ets/tupleType.h"
-#include "compiler/lowering/ets/iterableSpreadLowering.h"
-#include "compiler/lowering/util.h"
-#include "ir/base/spreadElement.h"
-#include "ir/opaqueTypeNode.h"
 
 namespace ark::es2panda::compiler {
 

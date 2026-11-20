@@ -13,17 +13,18 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "expandBrackets.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/expressionStatement.h"
-#include "expandBrackets.h"
-
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 
 namespace ark::es2panda::compiler {
 
@@ -158,18 +159,17 @@ ir::Expression *ExpandBracketsPhase::CreateNewMultiDimArrayInstanceExpression(
 
 bool ExpandBracketsPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        [this](checker::AstNodePtr const ast) -> checker::AstNodePtr {
-            if (ast->IsNewArrayInstanceExpression()) {
-                return ProcessNewArrayInstanceExpression(ast->AsNewArrayInstanceExpression());
-            }
+    program->Ast()->TransformChildrenRecursively([this](ir::AstNode *const ast) -> ir::AstNode * {
+        if (ast->IsNewArrayInstanceExpression()) {
+            return ProcessNewArrayInstanceExpression(ast->AsNewArrayInstanceExpression());
+        }
 
-            if (ast->IsNewMultiDimArrayInstanceExpression()) {
-                return ProcessNewMultiDimArrayInstanceExpression(ast->AsNewMultiDimArrayInstanceExpression());
-            }
+        if (ast->IsNewMultiDimArrayInstanceExpression()) {
+            return ProcessNewMultiDimArrayInstanceExpression(ast->AsNewMultiDimArrayInstanceExpression());
+        }
 
-            return ast;
-        });
+        return ast;
+    });
 
     return true;
 }

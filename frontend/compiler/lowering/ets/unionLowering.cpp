@@ -13,8 +13,12 @@
  * limitations under the License.
  */
 
-#include "ir/base/spreadElement.h"
+#include "checker/checker.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/unionType.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -22,20 +26,20 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/classDeclaration.h"
-#include <algorithm>
 #include "unionLowering.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
-#include "varbinder/binder.h"
-#include "checker/checker.h"
 #include "util/nameMangler.h"
+#include "varbinder/binder.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::compiler {
 
@@ -269,20 +273,19 @@ static void HandleUnionPropertyAccess(public_lib::Context *ctx, varbinder::Binde
 
 bool UnionLowering::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        [ctx = Context()](checker::AstNodePtr ast) -> checker::AstNodePtr {
-            if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsType() != nullptr) {
-                auto *checker = ctx->GetChecker();
-                auto *objType =
-                    checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
-                if (objType->IsUnionType()) {
-                    HandleUnionPropertyAccess(ctx, checker->Binder(), ast->AsMemberExpression());
-                    return ast;
-                }
+    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *ast) -> ir::AstNode * {
+        if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsType() != nullptr) {
+            auto *checker = ctx->GetChecker();
+            auto *objType =
+                checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
+            if (objType->IsUnionType()) {
+                HandleUnionPropertyAccess(ctx, checker->Binder(), ast->AsMemberExpression());
+                return ast;
             }
+        }
 
-            return ast;
-        });
+        return ast;
+    });
 
     return true;
 }

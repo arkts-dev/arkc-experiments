@@ -13,15 +13,19 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "checker/checker.h"
+#include "checker/types/globalTypesHolder.h"
+#include "compiler/lowering/ets/classFromExpressionLowering.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
-#include "compiler/lowering/ets/classFromExpressionLowering.h"
-#include "compiler/lowering/util.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 

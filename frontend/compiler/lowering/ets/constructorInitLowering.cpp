@@ -13,20 +13,21 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/scopeContext.h"
+#include "checker/types/ets/objectType.h"
+#include "compiler/lowering/util.h"
+#include "constructorInitLowering.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/expression.h"
-#include "ir/statement.h"
-#include "constructorInitLowering.h"
-
-#include <algorithm>
-
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/superExpression.h"
+#include "ir/statement.h"
 #include "ir/statements/expressionStatement.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::compiler {
 

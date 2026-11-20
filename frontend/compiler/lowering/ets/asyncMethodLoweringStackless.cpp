@@ -13,8 +13,12 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/opaqueTypeNode.h"
+#include "asyncMethodLoweringStackless.h"
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
@@ -23,16 +27,13 @@
 #include "ir/expression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
-#include "asyncMethodLoweringStackless.h"
-
-#include "checker/checker.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 

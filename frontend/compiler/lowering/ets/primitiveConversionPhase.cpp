@@ -13,14 +13,18 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
+#include "checker/checker.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
-#include "compiler/lowering/util.h"
 #include "primitiveConversionPhase.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 

@@ -13,19 +13,25 @@
  * limitations under the License.
  */
 
-#include "ir/ts/tsEnumDeclaration.h"
+#include "checker/checker.h"
 #include "checker/typePrinter.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/module/exportNamedDeclaration.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/typeNode.h"
+#include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/module/importSpecifier.h"
-#include "srcDump.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/typeNode.h"
 #include "public/public.h"
-
+#include "srcDump.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 

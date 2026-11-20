@@ -14,12 +14,12 @@
  */
 
 #include "compileQueue.h"
-
+#include "compiler/core/emitter.h"
+#include "parser/program/program.h"
+#include "public/public.h"
 #include "util/diagnostic.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
-#include "compiler/core/emitter.h"
-#include "public/public.h"
 
 namespace ark::es2panda::compiler {
 CompileQueue::CompileQueue(size_t threadCount)

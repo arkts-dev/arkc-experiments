@@ -16,32 +16,58 @@
 #ifndef ES2PANDA_PUBLIC_PUBLIC_H
 #define ES2PANDA_PUBLIC_PUBLIC_H
 
-#include <unordered_map>
-#include "util/generatedNames.h"
-#include "parser/program/ImportCache.h"
+#include "compiler/base/literals.h"
+#include "generated/diagnostic.h"
 #include "public/es2panda_lib.h"
+#include "util/generatedNames.h"
+#include "util/nodeAllocator.h"
 
-#include "assembler/assembly-program.h"
-#include "libarkbase/mem/arena_allocator.h"
+#include <functional>
+#include <list>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
-#include "parser/parser.h"
-#include "parser/program/program.h"
-#include "checker/checker.h"
-#include "compiler/core/emitter.h"
-#include "compiler/core/compileQueue.h"
+namespace ark::pandasm {
+struct Program;
+}
+namespace ark::es2panda {
+struct SourceFile;
+}
+namespace ark::es2panda::parser {
+class ImportCaches;
+class Parser;
+class Program;
+}  // namespace ark::es2panda::parser
+namespace ark::es2panda::checker {
+class Checker;
+class GlobalTypeContext;
+class ObjectType;
+class MethodType;
+}  // namespace ark::es2panda::checker
+namespace ark::es2panda::varbinder {
+class FunctionScope;
+}
 
 namespace ark::es2panda::util {
 class Options;
+class DiagnosticEngine;
+class Plugin;
 }  // namespace ark::es2panda::util
 
 namespace ark::es2panda::compiler {
 class PhaseManager;
+class CompileQueue;
+class Emitter;
+class ProgramElement;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::public_lib {
 
 struct ConfigImpl final {
-    std::shared_ptr<parser::ImportCaches> importCaches = std::make_shared<parser::ImportCaches>();
+    ConfigImpl();
+    std::shared_ptr<parser::ImportCaches> importCaches;
     const util::Options *options = nullptr;
     util::DiagnosticEngine *diagnosticEngine = nullptr;
     std::list<diagnostic::DiagnosticKind> diagnosticKindStorage;
@@ -52,7 +78,8 @@ using ComputedAbstracts =
                       std::pair<ArenaVector<checker::MethodType *>, ArenaUnorderedSet<checker::ObjectType *>>>;
 
 struct Context final {
-    Context() = default;
+    Context();
+    ~Context();
     NO_COPY_SEMANTIC(Context);
     NO_MOVE_SEMANTIC(Context);
 
@@ -94,7 +121,7 @@ struct Context final {
     void ClearChecker();
 
     // Retain imported buffers independently of the driver/configuration lifetime.
-    std::shared_ptr<parser::ImportCaches> importCaches = std::make_shared<parser::ImportCaches>();
+    std::shared_ptr<parser::ImportCaches> importCaches;
     ConfigImpl *config = nullptr;
     EHeap::Scope *eheapScope = nullptr;
 

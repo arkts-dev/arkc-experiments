@@ -13,9 +13,18 @@
  * limitations under the License.
  */
 
+#include "assembler/assembly-program.h"  // IWYU pragma: keep (Context destroys owned Program objects.)
+#include "checker/checker.h"
+#include "parser/program/ImportCache.h"
 #include "public/public.h"
 
 namespace ark::es2panda::public_lib {
+
+ConfigImpl::ConfigImpl() : importCaches(std::make_shared<parser::ImportCaches>()) {}
+
+Context::Context() : importCaches(std::make_shared<parser::ImportCaches>()) {}
+
+Context::~Context() = default;
 
 checker::Checker *Context::CreateChecker()
 {

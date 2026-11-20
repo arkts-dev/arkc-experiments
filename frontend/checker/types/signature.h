@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
 #include "type.h"
+#include "util/ustring.h"
 #include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::varbinder {

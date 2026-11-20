@@ -16,30 +16,30 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_OBJECT_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_OBJECT_TYPE_H
 
-#include "checker/types/type.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "ir/base/classDefinition.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "varbinder/scope.h"
-#include "ir/base/classDefinition.h"
 
 namespace ark::es2panda::checker {
 class Checker;
+
+// The source of a utility projection is semantic, while baseType_ always
+// stays within the runtime declaration. Effects are applied in this order:
+// remove nullish values, then add optionality. Readonly is the type qualifier.
+struct UtilityProjection final {
+    ObjectType *const source;
+    bool const removeNullish;
+    bool const optional;
+};
 
 class ObjectType : public Type {
 public:
     using PropertyMap = ArenaUnorderedMap<util::StringView, EPtr<varbinder::LocalVariable>>;
     using PropertyTraverser = std::function<void(const varbinder::LocalVariable *)>;
-
-    // The source of a utility projection is semantic, while baseType_ always
-    // stays within the runtime declaration. Effects are applied in this order:
-    // remove nullish values, then add optionality. Readonly is the type qualifier.
-    struct UtilityProjection final {
-        ObjectType *const source;
-        bool const removeNullish;
-        bool const optional;
-    };
 
     bool IsHeaderComplete() const
     {
@@ -216,11 +216,7 @@ public:
 
     bool IsGlobalObjectType() const noexcept;
 
-    bool IsNotBaseObject() const noexcept
-    {
-        auto asmType = internalName_;
-        return asmType == compiler::Signatures::NULL_ASSEMBLY_TYPE;
-    }
+    bool IsNotBaseObject() const noexcept;
 
     bool IsPropertyInherited(Checker *checker, const varbinder::Variable *var);
 

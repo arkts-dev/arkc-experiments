@@ -13,21 +13,35 @@
  * limitations under the License.
  */
 
-#include "checker/typeCreation.h"
-#include "checker/types/ets/tupleType.h"
-#include "compiler/lowering/ets/partialTypeConstruction.h"
+#include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
-#include "ir/base/property.h"
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/readonlyType.h"
+#include "checker/types/ets/returnTypeUtilityType.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/partialTypeConstruction.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/statements/throwStatement.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -36,21 +50,18 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "checker/checker.h"
-
-#include "generated/signatures.h"
-#include "ir/expressions/identifier.h"
 #include "varbinder/binder.h"
-#include "checker/types/ets/awaitedType.h"
-#include "checker/types/ets/returnTypeUtilityType.h"
 
 namespace ark::es2panda::checker {
 
-std::optional<ir::TypeNode *> Checker::GetUtilityTypeTypeParamNode(
-    const ir::TSTypeParameterInstantiation *const typeParams, const std::string_view &utilityTypeName)
+static void ValidateReturnTypeUtilityType(Checker *checker, const Type *typeToValidate, const Type *baseType,
+                                          const ir::TSTypeParameterInstantiation *typeParams);
+
+static std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(
+    Checker *checker, const ir::TSTypeParameterInstantiation *const typeParams, const std::string_view &utilityTypeName)
 {
     if (typeParams->Params().size() != 1) {
-        LogError(diagnostic::UTIL_TYPE_INVALID_TYPE_PARAM_COUNT, {utilityTypeName}, typeParams->Start());
+        checker->LogError(diagnostic::UTIL_TYPE_INVALID_TYPE_PARAM_COUNT, {utilityTypeName}, typeParams->Start());
         return std::nullopt;
     }
     return typeParams->Params().front();
@@ -96,7 +107,7 @@ Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantia
         return GlobalTypeError();
     }
     const std::string_view &utilityType = ident->Name().Utf8();
-    std::optional<ir::TypeNode *> possiblyTypeParam = GetUtilityTypeTypeParamNode(typeParams, utilityType);
+    std::optional<ir::TypeNode *> possiblyTypeParam = GetUtilityTypeTypeParamNode(this, typeParams, utilityType);
     if (!possiblyTypeParam.has_value()) {
         return GlobalTypeError();
     }
@@ -142,7 +153,7 @@ Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantia
 
     if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
         auto *returnType = HandleReturnTypeUtilityType(baseType);
-        ValidateReturnTypeUtilityType(returnType, baseType, typeParams);
+        ValidateReturnTypeUtilityType(this, returnType, baseType, typeParams);
         return returnType;
     }
 
@@ -192,7 +203,7 @@ Type *Checker::UnwrapPromiseType(checker::Type *type)
     if (it == ctypes.end()) {
         return type;
     }
-    auto newCTypes = ArenaVectorToStdVector(ctypes);
+    auto newCTypes = std::vector<Type *>(ctypes.begin(), ctypes.end());
     do {
         size_t index = it - ctypes.begin();
         newCTypes[index] = UnwrapPromiseType(ctypes[index]);
@@ -293,11 +304,11 @@ Type *Checker::HandleReturnTypeUtilityType(Type *baseType)
     return GlobalTypeError();
 }
 
-void Checker::ValidateReturnTypeUtilityType(const Type *typeToValidate, const Type *baseType,
-                                            const ir::TSTypeParameterInstantiation *const typeParams)
+static void ValidateReturnTypeUtilityType(Checker *checker, const Type *typeToValidate, const Type *baseType,
+                                          const ir::TSTypeParameterInstantiation *const typeParams)
 {
     if (typeToValidate->IsTypeError()) {
-        LogError(diagnostic::RETURN_TYPE_UTILITY_INCORRECT_PARAM, {baseType}, typeParams->Start());
+        checker->LogError(diagnostic::RETURN_TYPE_UTILITY_INCORRECT_PARAM, {baseType}, typeParams->Start());
     }
 }
 
@@ -317,8 +328,7 @@ ObjectType *Checker::CreateObjectUtilityView(ObjectType *source, ObjectType *car
     if (auto *cached = checker->Types().FindObjectInstantiation(origin, key.str()); cached != nullptr) {
         return cached;
     }
-    auto *projection =
-        allocator->New<ObjectType::UtilityProjection>(ObjectType::UtilityProjection {origin, removeNullish, optional});
+    auto *projection = allocator->New<UtilityProjection>(UtilityProjection {origin, removeNullish, optional});
     auto flags = static_cast<ObjectFlags>(carrier->GetObjectFlags() & ~ObjectFlags::RESOLVED_HEADER);
     // Preserve the carrier's concrete type family (including enums and Array).
     auto *view = carrier->GetDeclNode() != nullptr

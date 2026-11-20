@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "checker/types/ets/objectType.h"
-#include "type.h"
-
 #include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "generated/signatures.h"
+#include "type.h"
 
 namespace ark::es2panda::checker {
 

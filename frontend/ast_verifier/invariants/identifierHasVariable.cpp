@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/expressions/identifier.h"
+#include "generated/signatures.h"
 #include "identifierHasVariable.h"
+#include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsEnumDeclaration.h"
 

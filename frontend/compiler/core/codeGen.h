@@ -16,24 +16,28 @@
 #ifndef ES2PANDA_COMPILER_CORE_CODEGEN_H
 #define ES2PANDA_COMPILER_CORE_CODEGEN_H
 
-#include <cstdint>
+#include "checker/types/signature.h"
 #include "compiler/base/literals.h"
 #include "compiler/core/astCompiler.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/functionCompiler.h"
 #include "compiler/core/regAllocator.h"
 #include "compiler/core/regScope.h"
+#include "compiler/core/targetTypeContext.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
+#include "util/helpers.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
 
-#include "compiler/core/emitter.h"
-#include "ir/astNode.h"
-#include "compiler/core/functionCompiler.h"
-#include "compiler/core/targetTypeContext.h"
-#include "checker/checker.h"
-#include "ir/expressions/identifier.h"
-#include "util/helpers.h"
+namespace ark::es2panda::checker {
+class Checker;
+}
 
 namespace ark::es2panda::compiler {
 class CatchTable;
@@ -274,8 +278,11 @@ public:
     void LoadProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
                       const util::StringView &fullName);
 
-    void StorePropertyByName(const ir::AstNode *node, VReg objReg, checker::Checker::NamedAccessMeta const &fieldMeta);
-    void LoadPropertyByName(const ir::AstNode *node, VReg objReg, checker::Checker::NamedAccessMeta const &fieldMeta);
+    using NamedAccessMeta = std::tuple<checker::ObjectType const *, checker::Type const *, const util::StringView>;
+    static NamedAccessMeta FormNamedAccessMetadata(varbinder::Variable const *prop);
+
+    void StorePropertyByName(const ir::AstNode *node, VReg objReg, NamedAccessMeta const &fieldMeta);
+    void LoadPropertyByName(const ir::AstNode *node, VReg objReg, NamedAccessMeta const &fieldMeta);
 
     void LoadThis(const ir::AstNode *node);
     [[nodiscard]] VReg GetThisReg() const;
@@ -530,20 +537,10 @@ public:
         Ra().Emit<Call, 3U>(node, AssemblerSignatureReference(name), arg0, arg1, arg2, dummyReg_);
     }
 
-    void CallByName(const ir::AstNode *const node, const ir::MemberExpression::ComponentTypeMemberAccessors &signatures,
-                    const VReg arg0, const ArenaVector<ir::Expression *> &arguments);
+    void CallByName(const ir::AstNode *const node, const VReg arg0, const ArenaVector<ir::Expression *> &arguments);
 
-    void CallVirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg athis,
-                     const ArenaVector<ir::Expression *> &arguments)
-    {
-        ES2PANDA_ASSERT(!signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
-        ES2PANDA_ASSERT(!signature->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL) || signature->IsFinal());
-        if (IsDevirtualizedSignature(signature)) {
-            CallArgStartDevirtual<CallShort, Call, CallRange>(node, signature, athis, arguments);
-        } else {
-            CallArgStart<CallVirtShort, CallVirt, CallVirtRange>(node, signature, athis, arguments);
-        }
-    }
+    void CallVirtual(const ir::AstNode *node, checker::Signature const *signature, VReg athis,
+                     const ArenaVector<ir::Expression *> &arguments);
 
     void CallVirtual(const ir::AstNode *const node, checker::Signature const *signature, const VReg athis)
     {

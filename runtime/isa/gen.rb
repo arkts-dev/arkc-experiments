@@ -119,8 +119,13 @@ end
 
 check_option(optparser, options, :template)
 template = File.read(File.expand_path(options.template))
-output = options.output ? File.open(File.expand_path(options.output), 'w') : $stdout
 t = erb_new(template, trim_mode: '%-')
 t.filename = options.template
-output.write(t.result(create_sandbox))
-output.close
+rendered = t.result(create_sandbox)
+if options.output
+  path = File.expand_path(options.output)
+  # Keep unchanged timestamps: generated headers must not amplify dependency changes.
+  File.write(path, rendered) unless File.file?(path) && File.read(path) == rendered
+else
+  $stdout.write(rendered)
+end

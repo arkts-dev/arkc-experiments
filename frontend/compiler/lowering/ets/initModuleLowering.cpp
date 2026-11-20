@@ -13,13 +13,12 @@
  * limitations under the License.
  */
 
-#include "ir/ets/intrinsicNode.h"
-#include "initModuleLowering.h"
-
 #include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
+#include "initModuleLowering.h"
 #include "ir/astNode.h"
+#include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -79,13 +78,12 @@ static ir::AstNode *TransformInitModuleCallExpression(ir::CallExpression *callEx
 
 bool InitModuleLowering::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        [ctx = Context(), program](checker::AstNodePtr node) -> checker::AstNodePtr {
-            if (IsInitModuleCall(node)) {
-                return TransformInitModuleCallExpression(node->AsCallExpression(), ctx, program);
-            }
-            return node;
-        });
+    program->Ast()->TransformChildrenRecursively([ctx = Context(), program](ir::AstNode *node) -> ir::AstNode * {
+        if (IsInitModuleCall(node)) {
+            return TransformInitModuleCallExpression(node->AsCallExpression(), ctx, program);
+        }
+        return node;
+    });
     return true;
 }
 

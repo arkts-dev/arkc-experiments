@@ -13,80 +13,99 @@
  * limitations under the License.
  */
 
-#include "checker/signatureRelations.h"
-#include "checker/typePrinter.h"
-#include "checker/typeErasure.h"
-#include "checker/typeCreation.h"
-#include "checker/declarations.h"
-#include "checker/typeResolver.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/module/importNamespaceSpecifier.h"
-#include "ir/statements/tryStatement.h"
-#include "ir/ts/tsClassImplements.h"
-#include "ir/ts/tsInterfaceBody.h"
-#include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ets/newArrayInstanceExpression.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
-#include "ir/ets/typeReference.h"
-#include "ir/expressions/binaryExpression.h"
-#include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/objectExpression.h"
-#include "ir/expressions/unaryExpression.h"
-#include "ir/module/importDefaultSpecifier.h"
-#include "ir/statements/variableDeclarator.h"
-#include "ir/base/property.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/scriptFunctionSignature.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/functionType.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/parameterExpression.h"
-#include "ir/ets/reExportDeclaration.h"
-#include "ir/expression.h"
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/functionExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/opaqueTypeNode.h"
-#include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/statements/switchCaseStatement.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsTypeParameter.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
-#include "ir/typeNode.h"
-#include <utility>
-#include "checker/checker.h"
-#include "checker/objectMembers.h"
 #include "checker/accessorResolution.h"
-
-#include "checker/types/globalTypesHolder.h"
+#include "checker/checker.h"
 #include "checker/checkerContext.h"
-#include "checker/semanticAnalyzerHelpers.h"
-#include "checker/types/ets/enumType.h"
-#include "checker/types/ets/tupleType.h"
+#include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/objectMembers.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureRelations.h"
+#include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
+#include "checker/typePrinter.h"
+#include "checker/typeResolver.h"
+#include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/nonNullishType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/ets/wildcardType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/base/spreadElement.h"
+#include "ir/ets/functionType.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/typeReference.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/module/importDefaultSpecifier.h"
+#include "ir/module/importNamespaceSpecifier.h"
+#include "ir/opaqueTypeNode.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsClassImplements.h"
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsInterfaceHeritage.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
+#include <utility>
+
 namespace ark::es2panda::checker {
+
+static std::vector<util::StringView> FindPropNameForNamespaceImport(Checker *checker,
+                                                                    const util::StringView &originalName,
+                                                                    const util::StringView &importPath);
+static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Expression *name);
+static varbinder::Variable *FindVariableInGlobal(
+    Checker *checker, const ir::Identifier *identifier,
+    const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
+static void ImportNamespaceObjectTypeAddReExportType(Checker *checker, ir::ResolvedImportDeclaration *importDecl,
+                                                     checker::ObjectType *lastObjectType, ir::Identifier *ident,
+                                                     std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
 
 varbinder::Variable *Checker::FindVariableInFunctionScope(const util::StringView name,
                                                           const varbinder::ResolveBindingOptions options)
@@ -94,8 +113,9 @@ varbinder::Variable *Checker::FindVariableInFunctionScope(const util::StringView
     return Scope() != nullptr ? Scope()->FindInFunctionScope(name, options).variable : nullptr;
 }
 
-std::pair<varbinder::Variable *, const ObjectType *> Checker::FindVariableInClassOrEnclosing(
-    const util::StringView name, const ObjectType *classType)
+static std::pair<varbinder::Variable *, const ObjectType *> FindVariableInClassOrEnclosing(Checker *checker,
+                                                                                           const util::StringView name,
+                                                                                           const ObjectType *classType)
 {
     // For Annotation, it doesnot have containing class, so classType will be nullptr.
     if (classType == nullptr) {
@@ -104,10 +124,10 @@ std::pair<varbinder::Variable *, const ObjectType *> Checker::FindVariableInClas
     const auto searchFlags = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
                              PropertySearchFlags::SEARCH_IN_INTERFACES |
                              PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *resolved = classType->GetProperty(this, name, searchFlags);
+    auto *resolved = classType->GetProperty(checker, name, searchFlags);
     while (classType->EnclosingType() != nullptr && resolved == nullptr) {
         classType = classType->EnclosingType();
-        resolved = classType->GetProperty(this, name, searchFlags);
+        resolved = classType->GetProperty(checker, name, searchFlags);
     }
 
     return {resolved, classType};
@@ -150,10 +170,10 @@ static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariabl
     return ownerTsType->AsObjectType();
 }
 
-varbinder::Variable *Checker::FindVariableInGlobal(const ir::Identifier *const identifier,
-                                                   const varbinder::ResolveBindingOptions options)
+static varbinder::Variable *FindVariableInGlobal(Checker *checker, const ir::Identifier *const identifier,
+                                                 const varbinder::ResolveBindingOptions options)
 {
-    return Scope() != nullptr ? Scope()->FindInGlobal(identifier->Name(), options).variable : nullptr;
+    return checker->Scope() != nullptr ? checker->Scope()->FindInGlobal(identifier->Name(), options).variable : nullptr;
 }
 
 bool Checker::IsVariableStatic(const varbinder::Variable *var)
@@ -207,10 +227,10 @@ bool Checker::IsVariableExtensionAccessor(const varbinder::Variable *var)
            var->TsType()->AsMethodType()->IsExtensionAccessorType();
 }
 
-void Checker::LogUnresolvedReferenceError(ir::Identifier *const ident)
+static void LogUnresolvedReferenceError(Checker *checker, ir::Identifier *const ident)
 {
     if (!ident->IsErrorPlaceHolder()) {
-        LogError(diagnostic::UNRESOLVED_REF, {ident->Name()}, ident->Start());
+        checker->LogError(diagnostic::UNRESOLVED_REF, {ident->Name()}, ident->Start());
     }
 }
 
@@ -274,82 +294,71 @@ void Checker::WrongContextErrorClassifyByType(ir::Identifier *ident)
     LogError(diagnostic::ID_IN_WRONG_CTX, {identCategoryName.c_str(), ident->Name()}, ident->Start());
 }
 
-void Checker::NotResolvedError(ir::Identifier *const ident, const varbinder::Variable *classVar,
-                               const ObjectType *classType)
+static void NotResolvedError(Checker *checker, ir::Identifier *const ident, const varbinder::Variable *classVar,
+                             const ObjectType *classType)
 {
     if (classVar == nullptr || (classVar->TsType() != nullptr && classVar->TsType()->IsTypeError())) {
         if (ident->Name() == compiler::Signatures::DELETE) {
-            LogError(diagnostic::TYPES_CANNOT_BE_MODIFIED_AT_RUNTIME, {ident->Name()}, ident->Start());
+            checker->LogError(diagnostic::TYPES_CANNOT_BE_MODIFIED_AT_RUNTIME, {ident->Name()}, ident->Start());
             return;
         }
 
-        LogUnresolvedReferenceError(ident);
+        LogUnresolvedReferenceError(checker, ident);
         return;
     }
 
-    if (IsVariableStatic(classVar)) {
+    if (checker->IsVariableStatic(classVar)) {
         const auto *declaringType =
             classVar->IsLocalVariable() ? GetStaticPropertyDeclType(classVar->AsLocalVariable()) : nullptr;
-        LogError(diagnostic::STATIC_PROP_INVALID_CTX,
-                 {ident->Name(), declaringType != nullptr ? declaringType : classType}, ident->Start());
+        checker->LogError(diagnostic::STATIC_PROP_INVALID_CTX,
+                          {ident->Name(), declaringType != nullptr ? declaringType : classType}, ident->Start());
     } else {
-        if (Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
-            LogUnresolvedReferenceError(ident);
+        if (checker->Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
+            LogUnresolvedReferenceError(checker, ident);
             return;
         }
-        LogError(diagnostic::PROP_ACCESS_WITHOUT_THIS, {ident->Name()}, ident->Start());
+        checker->LogError(diagnostic::PROP_ACCESS_WITHOUT_THIS, {ident->Name()}, ident->Start());
     }
 }
 
-std::pair<const ir::Identifier *, ir::TypeNode *> Checker::GetTargetIdentifierAndType(ir::Identifier *const ident)
+static varbinder::Variable *ExtraCheckForResolvedError(Checker *checker, ir::Identifier *const ident)
 {
-    if (ident->Parent()->IsClassProperty()) {
-        const auto *const classProp = ident->Parent()->AsClassProperty();
-        ES2PANDA_ASSERT(classProp->Value() && classProp->Value() == ident);
-        return std::make_pair(classProp->Key()->AsIdentifier(), classProp->TypeAnnotation());
-    }
-    const auto *const variableDecl = ident->Parent()->AsVariableDeclarator();
-    ES2PANDA_ASSERT(variableDecl->Init() && variableDecl->Init() == ident);
-    return std::make_pair(variableDecl->Id()->AsIdentifier(), variableDecl->Id()->AsIdentifier()->TypeAnnotation());
-}
-
-varbinder::Variable *Checker::ExtraCheckForResolvedError(ir::Identifier *const ident)
-{
-    const auto [class_var, class_type] = FindVariableInClassOrEnclosing(ident->Name(), Analyzer().State().ContainingClass());
-    auto *parentClass = FindAncestorGivenByType(ident, ir::AstNodeType::CLASS_DEFINITION);
+    const auto [class_var, class_type] =
+        FindVariableInClassOrEnclosing(checker, ident->Name(), checker->Analyzer().State().ContainingClass());
+    auto *parentClass = checker->FindAncestorGivenByType(ident, ir::AstNodeType::CLASS_DEFINITION);
     if (parentClass != nullptr && parentClass->AsClassDefinition()->IsLocal()) {
         if (parentClass != class_type->GetDeclNode()) {
-            LogError(diagnostic::PROPERTY_CAPTURE,
-                     {ident->Name(), class_type->Name(), parentClass->AsClassDefinition()->Ident()->Name()},
-                     ident->Start());
+            checker->LogError(diagnostic::PROPERTY_CAPTURE,
+                              {ident->Name(), class_type->Name(), parentClass->AsClassDefinition()->Ident()->Name()},
+                              ident->Start());
         }
     }
-    NotResolvedError(ident, class_var, class_type);
+    NotResolvedError(checker, ident, class_var, class_type);
     return nullptr;
 }
 
-void Checker::SaveCapturedVariable(varbinder::Variable *const var, ir::Identifier *ident)
+static void SaveCapturedVariable(Checker *checker, varbinder::Variable *const var, ir::Identifier *ident)
 {
     const auto &pos = ident->Start();
 
-    if (!Analyzer().HasStatus(CheckerStatus::IN_LAMBDA)) {
+    if (!checker->Analyzer().HasStatus(CheckerStatus::IN_LAMBDA)) {
         return;
     }
 
     if (var->HasFlag(varbinder::VariableFlags::PROPERTY)) {
-        Analyzer().State().AddCapturedVar(var, pos);
+        checker->Analyzer().State().AddCapturedVar(var, pos);
         return;
     }
 
     if ((!var->HasFlag(varbinder::VariableFlags::LOCAL) && !var->HasFlag(varbinder::VariableFlags::METHOD)) ||
-        Analyzer().State().ContainingLambda()->IsVarFromSubscope(var)) {
+        checker->Analyzer().State().ContainingLambda()->IsVarFromSubscope(var)) {
         return;
     }
 
-    const auto *scopeIter = Scope();
+    const auto *scopeIter = checker->Scope();
     while (scopeIter != var->GetScope()) {
         if (scopeIter->IsFunctionScope()) {
-            Analyzer().State().AddCapturedVar(var, pos);
+            checker->Analyzer().State().AddCapturedVar(var, pos);
             return;
         }
         scopeIter = scopeIter->Parent();
@@ -464,7 +473,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
 {
     auto *resolved = ident->Variable();
     if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        SaveCapturedVariable(resolved, ident);
+        SaveCapturedVariable(this, resolved, ident);
         return GetIdentifierReferenceType(this, ident);
     }
 
@@ -477,11 +486,11 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     if (resolved == nullptr) {
         // If the reference is not found already in the current class, then it is not bound to the class, so we have to
         // find the reference in the global class first, then in the global scope
-        resolved = FindVariableInGlobal(ident, options);
+        resolved = FindVariableInGlobal(this, ident, options);
     }
 
     if (resolved == nullptr) {
-        resolved = ExtraCheckForResolvedError(ident);
+        resolved = ExtraCheckForResolvedError(this, ident);
         if (resolved == nullptr) {
             return ident->SetTsType(GlobalTypeError());
         }
@@ -494,7 +503,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     ValidateResolvedIdentifier(ident);
 
     ValidatePropertyAccess(resolved, Analyzer().State().ContainingClass(), ident);
-    SaveCapturedVariable(resolved, ident);
+    SaveCapturedVariable(this, resolved, ident);
 
     return GetIdentifierReferenceType(this, ident);
 }
@@ -600,11 +609,11 @@ static Type *GetElementTypeFromNumericLiterals(Checker *checker, ArenaVector<ir:
     }
 }
 
-checker::Type *Checker::CheckArrayElements(ir::ArrayExpression *init)
+static checker::Type *CheckArrayElements(Checker *checker, ir::ArrayExpression *init)
 {
     std::vector<checker::Type *> elementTypes;
     for (auto *elementNode : init->AsArrayExpression()->Elements()) {
-        Type *elementType = Analyzer().CheckNode(elementNode);
+        Type *elementType = checker->Analyzer().CheckNode(elementNode);
         if (elementType->IsTypeError()) {
             return elementType;
         }
@@ -617,7 +626,7 @@ checker::Type *Checker::CheckArrayElements(ir::ArrayExpression *init)
         }
 
         if (elementNode->IsSpreadElement()) {
-            elementType = GetElementTypeOfSpreadType(elementType);
+            elementType = checker->GetElementTypeOfSpreadType(elementType);
         }
 
         elementTypes.emplace_back(elementType);
@@ -627,21 +636,21 @@ checker::Type *Checker::CheckArrayElements(ir::ArrayExpression *init)
         if (init->PreferredType() != nullptr) {
             return init->PreferredType();
         }
-        LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, init->Start());
-        return GetGlobalTypesHolder()->GlobalTypeError();
+        checker->LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, init->Start());
+        return checker->GetGlobalTypesHolder()->GlobalTypeError();
     }
     for (auto *&elementType : elementTypes) {
-        elementType = WidenStringLiterals(elementType);
+        elementType = checker->WidenStringLiterals(elementType);
     }
 
     auto const allNumericLiterals =
         std::all_of(init->AsArrayExpression()->Elements().begin(), init->AsArrayExpression()->Elements().end(),
                     [](ir::Expression *elementNode) { return elementNode->IsNumberLiteral(); });
     auto const elementType = allNumericLiterals
-                                 ? GetElementTypeFromNumericLiterals(this, init->AsArrayExpression()->Elements())
-                                 : checker::CreateUnionType(this, std::move(elementTypes));
+                                 ? GetElementTypeFromNumericLiterals(checker, init->AsArrayExpression()->Elements())
+                                 : checker::CreateUnionType(checker, std::move(elementTypes));
 
-    return CreateResizableArrayType(elementType);
+    return checker->CreateResizableArrayType(elementType);
 }
 
 static void SetTypeforLambdaParamWithoutTypeAnnotation(ir::ParameterExpression *param, Type *type)
@@ -820,7 +829,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
     }
     if (typeAnnotation == nullptr) {
         if (init->IsArrayExpression()) {
-            annotationType = CheckArrayElements(init->AsArrayExpression());
+            annotationType = CheckArrayElements(this, init->AsArrayExpression());
         } else if (init->IsNewArrayInstanceExpression()) {
             annotationType = checker::TypeResolver(this).Resolve(init->AsNewArrayInstanceExpression()->TypeReference());
             annotationType = CreateResizableArrayType(annotationType);
@@ -859,11 +868,12 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
     return SetPreferredTypeForExpression(ident, init, annotationType);
 }
 
-void Checker::CheckEnumType(ir::Expression *init, checker::Type *initType, const util::StringView &varName)
+static void CheckEnumType(Checker *checker, ir::Expression *init, checker::Type *initType,
+                          const util::StringView &varName)
 {
     if (initType->IsObjectType() && initType->AsObjectType()->HasObjectFlag(ObjectFlags::ENUM) &&
         !init->IsMemberExpression()) {
-        LogError(diagnostic::TYPE_MISMATCH_ENUM, {initType->AsObjectType()->Name(), varName}, init->Start());
+        checker->LogError(diagnostic::TYPE_MISMATCH_ENUM, {initType->AsObjectType()->Name(), varName}, init->Start());
     }
 }
 
@@ -1028,7 +1038,7 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
             }
         }
     } else {
-        CheckEnumType(init, initType, ident->Name());
+        CheckEnumType(this, init, initType, ident->Name());
 
         // NOTE: need to be done by smart casts
         auto needWidening = !IsOmitConstInit(flags) && typeAnnotation == nullptr && NeedWidening(init);
@@ -1106,21 +1116,22 @@ checker::Type *Checker::ResolveLegacySmartType(checker::Type *sourceType, checke
 }
 
 // Auxiliary method to reduce the size of common 'CheckTestSmartCastConditions' function.
-std::pair<Type *, Type *> Checker::CheckTestNullishCondition(Type *testedType, Type *actualType, bool const strict)
+static std::pair<Type *, Type *> CheckTestNullishCondition(Checker *checker, Type *testedType, Type *actualType,
+                                                           bool const strict)
 {
     if (!strict) {
-        return RemoveNullishTypes(actualType);
+        return checker->RemoveNullishTypes(actualType);
     }
 
     if (testedType->IsNullType()) {
-        return {GlobalNullType(), RemoveNullType(actualType)};
+        return {checker->GlobalNullType(), checker->RemoveNullType(actualType)};
     }
 
     if (testedType->IsUndefinedType()) {
-        return {GlobalUndefinedType(), RemoveUndefinedType(actualType)};
+        return {checker->GlobalUndefinedType(), checker->RemoveUndefinedType(actualType)};
     }
 
-    return {GlobalUnionUndefinedNull(), GetNonNullishType(actualType)};
+    return {checker->GlobalUnionUndefinedNull(), checker->GetNonNullishType(actualType)};
 }
 
 // LEGACY SMART-CAST APPROXIMATION: this is not intersection/type-refinement algebra.
@@ -1153,7 +1164,6 @@ static void CollectLegacyTypeTestMembers(Type *type, std::vector<Type *> &member
     }
     active.pop_back();
 }
-
 
 static bool HasLegacyReadonlyAccess(Checker *checker, Type *type)
 {
@@ -1407,7 +1417,7 @@ std::optional<SmartCastTuple> CheckerContext::ResolveSmartCastTypes()
     if (testCondition_.testedType->DefinitelyNullish()) {
         // In case of testing for 'null' and/or 'undefined' remove corresponding null-like types.
         std::tie(consequentType, alternateType) =
-            checker->CheckTestNullishCondition(testCondition_.testedType, smartType, testCondition_.strict);
+            CheckTestNullishCondition(checker, testCondition_.testedType, smartType, testCondition_.strict);
     } else {
         std::tie(consequentType, alternateType) =
             ComputeLegacyTypeTestPaths(checker, smartType, testCondition_.testedType);
@@ -1499,24 +1509,24 @@ void Checker::SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpressi
     }
 }
 
-bool Checker::CheckMinimumTypeArgsPresent(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                          const ir::TSTypeParameterInstantiation *typeParams)
+static bool CheckMinimumTypeArgsPresent(Checker *checker, const ir::TSTypeAliasDeclaration *typeAliasNode,
+                                        const ir::TSTypeParameterInstantiation *typeParams)
 {
     size_t minNumberOfTypeParams =
         std::count_if(typeAliasNode->TypeParams()->Params().begin(), typeAliasNode->TypeParams()->Params().end(),
                       [](const ir::TSTypeParameter *param) { return param->DefaultType() == nullptr; });
     if (minNumberOfTypeParams > typeParams->Params().size() ||
         typeParams->Params().size() > typeAliasNode->TypeParams()->Params().size()) {
-        LogError(diagnostic::EXPECTED_TYPE_ARGUMENTS, {minNumberOfTypeParams, typeParams->Params().size()},
-                 typeParams->Start());
+        checker->LogError(diagnostic::EXPECTED_TYPE_ARGUMENTS, {minNumberOfTypeParams, typeParams->Params().size()},
+                          typeParams->Start());
         return true;
     }
 
     return false;
 }
 
-ir::TypeNode *Checker::ResolveTypeNodeForTypeArg(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                                 const ir::TSTypeParameterInstantiation *typeParams, size_t idx)
+static ir::TypeNode *ResolveTypeNodeForTypeArg(const ir::TSTypeAliasDeclaration *typeAliasNode,
+                                               const ir::TSTypeParameterInstantiation *typeParams, size_t idx)
 {
     if (typeParams != nullptr && typeParams->Params().size() > idx) {
         return typeParams->Params().at(idx);
@@ -1553,7 +1563,7 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
         for (auto *const origTypeParam : typeParams->Params()) {
             Analyzer().CheckNode(origTypeParam);
         }
-        if (CheckMinimumTypeArgsPresent(typeAliasNode, typeParams)) {
+        if (CheckMinimumTypeArgsPresent(this, typeAliasNode, typeParams)) {
             return GlobalTypeError();
         }
     }
@@ -1591,25 +1601,6 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
         {parameters, std::move(substitution), name->Start(), std::move(positions)});
     constraintChecks.TryCheckConstraints();
     return result;
-}
-
-std::vector<util::StringView> Checker::GetNameForSynteticObjectType(const util::StringView &source)
-{
-    const std::string str = source.Mutf8();
-    std::istringstream ss {str};
-    const char delimiter = '.';
-    std::string token;
-
-    std::vector<util::StringView> syntheticName {};
-
-    while (std::getline(ss, token, delimiter)) {
-        if (!token.empty()) {
-            util::UString sV(token, Allocator());
-            syntheticName.emplace_back(sV.View());
-        }
-    }
-
-    return syntheticName;
 }
 
 static std::pair<bool, util::StringView> FindSpecifierForModuleObject(ir::ResolvedImportDeclaration *importDecl,
@@ -1656,12 +1647,12 @@ static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable
 }
 
 template <checker::PropertyType TYPE>
-void Checker::BindingsModuleObjectAddProperty(checker::ObjectType *moduleObjType,
-                                              ir::ResolvedImportDeclaration *importDecl,
-                                              const varbinder::Scope::VariableMap &bindings,
-                                              const util::StringView &importPath)
+static void BindingsModuleObjectAddProperty(Checker *checker, checker::ObjectType *moduleObjType,
+                                            ir::ResolvedImportDeclaration *importDecl,
+                                            const varbinder::Scope::VariableMap &bindings,
+                                            const util::StringView &importPath)
 {
-    ES2PANDA_ASSERT(importDecl != nullptr);
+    ES2PANDA_ASSERT_POS(importDecl != nullptr, checker->GetPositionForDiagnostic());
     for (auto [_, var] : bindings) {
         (void)_;
         auto [foundInSpecifiers, aliasedName] = FindSpecifierForModuleObject(importDecl, var);
@@ -1670,30 +1661,26 @@ void Checker::BindingsModuleObjectAddProperty(checker::ObjectType *moduleObjType
                                  !importDecl->Specifiers()[0]->IsImportNamespaceSpecifier();
         if ((ir::IsExported(node) || ir::HasExportAlias(node) || isReExportDefault) && foundInSpecifiers) {
             if (node->IsMethodDefinition()) {
-                BuildExportedFunctionSignature(this, var);
+                BuildExportedFunctionSignature(checker, var);
             }
 
             if (!aliasedName.Empty()) {
                 moduleObjType->AddReExportAlias(var->Declaration()->Name(), aliasedName);
             }
-            auto propNames = FindPropNameForNamespaceImport(var->AsLocalVariable()->Name(), importPath);
+            auto propNames = FindPropNameForNamespaceImport(checker, var->AsLocalVariable()->Name(), importPath);
             for (auto &propName : propNames) {
-                ObjectMemberQuery(this).Insert(moduleObjType, TYPE, var->AsLocalVariable(), propName);
+                ObjectMemberQuery(checker).Insert(moduleObjType, TYPE, var->AsLocalVariable(), propName);
             }
         }
     }
 }
 
-template void Checker::BindingsModuleObjectAddProperty<PropertyType::INSTANCE_DECL>(
-    ObjectType *, ir::ResolvedImportDeclaration *, const varbinder::Scope::VariableMap &, const util::StringView &);
-template void Checker::BindingsModuleObjectAddProperty<PropertyType::INSTANCE_METHOD>(
-    ObjectType *, ir::ResolvedImportDeclaration *, const varbinder::Scope::VariableMap &, const util::StringView &);
-
-std::vector<util::StringView> Checker::FindPropNameForNamespaceImport(const util::StringView &originalName,
-                                                                      const util::StringView &importPath)
+static std::vector<util::StringView> FindPropNameForNamespaceImport(Checker *checker,
+                                                                    const util::StringView &originalName,
+                                                                    const util::StringView &importPath)
 {
     std::vector<util::StringView> results;
-    const auto &exportAliases = Binder()->GetSelectiveExportAliasMultimap();
+    const auto &exportAliases = checker->Binder()->GetSelectiveExportAliasMultimap();
     auto relatedMapItem = exportAliases.find(importPath);
     if (relatedMapItem != exportAliases.end()) {
         for (auto &item : relatedMapItem->second) {
@@ -1709,48 +1696,50 @@ std::vector<util::StringView> Checker::FindPropNameForNamespaceImport(const util
     return results;
 }
 
-void Checker::SetPropertiesForModuleObject(checker::ObjectType *moduleObjType, const util::StringView &importPath,
-                                           ir::ResolvedImportDeclaration *importDecl)
+static void SetPropertiesForModuleObject(Checker *checker, parser::Program *currentProgram,
+                                         checker::ObjectType *moduleObjType, const util::StringView &importPath,
+                                         ir::ResolvedImportDeclaration *importDecl)
 {
-    parser::Program *program = Binder()->GetExternalProgram(importDecl);
+    parser::Program *program = checker->Binder()->GetExternalProgram(importDecl);
     // Check imported properties before assigning them to module object
-    ES2PANDA_ASSERT(program != nullptr);
+    ES2PANDA_ASSERT_POS(program != nullptr, checker->GetPositionForDiagnostic());
     if (!program->IsASTChecked()) {
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
-        varbinder::RecordTableContext recordTableCtx(Binder(), program);
+        varbinder::RecordTableContext recordTableCtx(checker->Binder(), program);
         // If external program import current program, the checker status should not contain external
-        checker::SavedCheckerContext savedContext(this, Analyzer().State().Status(), Analyzer().State().ContainingClass());
-        if (!Binder()->GetGlobalRecordTable()->IsExternal()) {
+        checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
+                                                  checker->Analyzer().State().ContainingClass());
+        if (!checker->Binder()->GetGlobalRecordTable()->IsExternal()) {
             // NOTE(dkofanov): Looks like dead code.
-            Analyzer().RemoveStatus(CheckerStatus::IN_EXTERNAL);
+            checker->Analyzer().RemoveStatus(CheckerStatus::IN_EXTERNAL);
         }
-        auto savedProgram = Program();
-        auto topScopeCtx = varbinder::TopScopeContext(Binder(), program->GlobalScope());
-        Binder()->SetProgram(program);
+        auto *savedProgram = currentProgram;
+        auto topScopeCtx = varbinder::TopScopeContext(checker->Binder(), program->GlobalScope());
+        checker->Binder()->SetProgram(program);
         program->SetASTChecked();
-        Analyzer().CheckNode(program->Ast());
-        Binder()->SetProgram(savedProgram);
+        checker->Analyzer().CheckNode(program->Ast());
+        checker->Binder()->SetProgram(savedProgram);
     }
 
     BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_FIELD>(
-        moduleObjType, importDecl, program->GlobalClassScope()->StaticFieldScope()->Bindings(), importPath);
+        checker, moduleObjType, importDecl, program->GlobalClassScope()->StaticFieldScope()->Bindings(), importPath);
 
     BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_METHOD>(
-        moduleObjType, importDecl, program->GlobalClassScope()->StaticMethodScope()->Bindings(), importPath);
+        checker, moduleObjType, importDecl, program->GlobalClassScope()->StaticMethodScope()->Bindings(), importPath);
 
     BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_DECL>(
-        moduleObjType, importDecl, program->GlobalClassScope()->StaticDeclScope()->Bindings(), importPath);
+        checker, moduleObjType, importDecl, program->GlobalClassScope()->StaticDeclScope()->Bindings(), importPath);
 
     BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_DECL>(
-        moduleObjType, importDecl, program->GlobalClassScope()->InstanceDeclScope()->Bindings(), importPath);
+        checker, moduleObjType, importDecl, program->GlobalClassScope()->InstanceDeclScope()->Bindings(), importPath);
 
     BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_DECL>(
-        moduleObjType, importDecl, program->GlobalClassScope()->TypeAliasScope()->Bindings(), importPath);
+        checker, moduleObjType, importDecl, program->GlobalClassScope()->TypeAliasScope()->Bindings(), importPath);
 }
 
-void Checker::SetrModuleObjectTsType(ir::Identifier *local, checker::ObjectType *moduleObjType)
+static void SetrModuleObjectTsType(Checker *checker, ir::Identifier *local, checker::ObjectType *moduleObjType)
 {
-    auto *binder = static_cast<varbinder::Binder *>(Binder());
+    auto *binder = static_cast<varbinder::Binder *>(checker->Binder());
 
     for (auto [bindingName, var] : binder->TopScope()->Bindings()) {
         if (bindingName.Is(local->Name().Mutf8())) {
@@ -1790,35 +1779,35 @@ Type *Checker::GetReferencedTypeBase(ir::Expression *name)
         return name->SetTsType(GlobalTypeError());
     }
 
-    return name->SetTsType(ResolveReferencedType(var->AsLocalVariable(), name));
+    return name->SetTsType(ResolveReferencedType(this, var->AsLocalVariable(), name));
 }
 
-Type *Checker::ResolveReferencedType(varbinder::LocalVariable *refVar, const ir::Expression *name)
+static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Expression *name)
 {
     switch (refVar->Declaration()->Node()->Type()) {
         case ir::AstNodeType::TS_INTERFACE_DECLARATION:
-            return GetTypeFromInterfaceReference(refVar);
+            return checker->GetTypeFromInterfaceReference(refVar);
         case ir::AstNodeType::TS_ENUM_DECLARATION:
-            return GlobalTypeError();
+            return checker->GlobalTypeError();
         case ir::AstNodeType::CLASS_DECLARATION:
         case ir::AstNodeType::STRUCT_DECLARATION:
         case ir::AstNodeType::CLASS_DEFINITION:
             if (refVar->Declaration()->Node()->IsClassDefinition() &&
                 refVar->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
-                LogError(diagnostic::NAMESPACE_AS_TYPE, {refVar->Name()}, name->Start());
-                return GlobalTypeError();
+                checker->LogError(diagnostic::NAMESPACE_AS_TYPE, {refVar->Name()}, name->Start());
+                return checker->GlobalTypeError();
             }
-            return GetTypeFromClassReference(refVar);
+            return checker->GetTypeFromClassReference(refVar);
         case ir::AstNodeType::TS_TYPE_PARAMETER:
-            return GetTypeFromTypeParameterReference(refVar, name->Start());
+            return checker->GetTypeFromTypeParameterReference(refVar, name->Start());
         case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
-            return GetTypeFromTypeAliasReference(refVar);
+            return checker->GetTypeFromTypeAliasReference(refVar);
         case ir::AstNodeType::ANNOTATION_DECLARATION:
-            LogError(diagnostic::ANNOTATION_AS_TYPE, {}, name->Start());
-            return GlobalTypeError();
+            checker->LogError(diagnostic::ANNOTATION_AS_TYPE, {}, name->Start());
+            return checker->GlobalTypeError();
 
         default:
-            ES2PANDA_UNREACHABLE();
+            ES2PANDA_UNREACHABLE_POS(checker->GetPositionForDiagnostic());
     }
 }
 
@@ -2206,11 +2195,6 @@ bool Checker::IsValidSpreadType(Type *type)
     return SpreadElementTypeCollector::IsValid(this, type);
 }
 
-bool Checker::IsIterableSpreadType(Type *type)
-{
-    return SpreadElementTypeCollector::IsIterable(this, type);
-}
-
 Type *Checker::GetElementTypeOfSpreadType(Type *type)
 {
     std::vector<Type *> elementTypes;
@@ -2252,10 +2236,10 @@ checker::MethodType *Checker::FindFunctionInVectorGivenByName(util::StringView n
     return nullptr;
 }
 
-bool Checker::IsFunctionContainsSignature(checker::MethodType *funcType, Signature const *signature)
+static bool IsFunctionContainsSignature(Checker *checker, checker::MethodType *funcType, Signature const *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
-        if (checker::SignatureIsIdenticalTo(Relation(), it, signature)) {
+        if (checker::SignatureIsIdenticalTo(checker->Relation(), it, signature)) {
             return true;
         }
     }
@@ -2263,10 +2247,11 @@ bool Checker::IsFunctionContainsSignature(checker::MethodType *funcType, Signatu
     return false;
 }
 
-bool Checker::CheckFunctionContainsClashingSignature(const checker::MethodType *funcType, Signature const *signature)
+static bool CheckFunctionContainsClashingSignature(Checker *checker, const checker::MethodType *funcType,
+                                                   Signature const *signature)
 {
     for (auto *it : funcType->CallSignatures()) {
-        if (checker::SignatureIsIdenticalTo(Relation(), it, signature) &&
+        if (checker::SignatureIsIdenticalTo(checker->Relation(), it, signature) &&
             it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
             std::stringstream ss;
             checker::TypePrinter::Print(it, ss, true);
@@ -2274,7 +2259,7 @@ bool Checker::CheckFunctionContainsClashingSignature(const checker::MethodType *
             ss.str(std::string {});  // Clear buffer
             checker::TypePrinter::Print(signature, ss, true);
             auto sigStr2 = ss.str();
-            LogError(
+            checker->LogError(
                 diagnostic::FUNCTION_REDECLERATION,
                 {it->Function()->Id()->Name(), sigStr1.c_str(), signature->Function()->Id()->Name(), sigStr2.c_str()},
                 signature->Function()->ReturnTypeAnnotation()->Start());
@@ -2284,14 +2269,14 @@ bool Checker::CheckFunctionContainsClashingSignature(const checker::MethodType *
     return true;
 }
 
-MethodType *Checker::MergeSignatures(checker::MethodType *target, checker::MethodType *source)
+static MethodType *MergeSignatures(Checker *checker, checker::MethodType *target, checker::MethodType *source)
 {
     for (auto *s : source->CallSignatures()) {
-        if (IsFunctionContainsSignature(target, s)) {
+        if (IsFunctionContainsSignature(checker, target, s)) {
             continue;
         }
 
-        if (!CheckFunctionContainsClashingSignature(target, s)) {
+        if (!CheckFunctionContainsClashingSignature(checker, target, s)) {
             continue;
         }
         target = target->WithAddedSignature(s);
@@ -2306,7 +2291,7 @@ void Checker::MergeComputedAbstracts(std::vector<checker::MethodType *> &merged,
         auto name = curr->Name();
         auto *found = FindFunctionInVectorGivenByName(name, merged);
         if (found != nullptr) {
-            *std::find(merged.begin(), merged.end(), found) = MergeSignatures(found, curr);
+            *std::find(merged.begin(), merged.end(), found) = MergeSignatures(this, found, curr);
             continue;
         }
 
@@ -2451,25 +2436,6 @@ bool Checker::IsSameDeclarationType(varbinder::LocalVariable *target, varbinder:
     return target->Declaration()->Type() == compare->Declaration()->Type();
 }
 
-ir::BlockStatement *Checker::FindFinalizerOfTryStatement(ir::AstNode *startFrom, const ir::AstNode *p)
-{
-    auto *iter = startFrom->Parent();
-
-    do {
-        if (iter->IsBlockStatement()) {
-            ir::BlockStatement *finallyBlock = iter->AsBlockStatement();
-
-            if (finallyBlock == p->AsTryStatement()->FinallyBlock()) {
-                return finallyBlock;
-            }
-        }
-
-        iter = iter->Parent();
-    } while (iter != p);
-
-    return nullptr;
-}
-
 void Checker::EmplaceSubstituted(Substitution *substitution, TypeParameter *tparam, Type *typeArg)
 {
     // *only* reference type may be substituted, no exceptions
@@ -2485,13 +2451,6 @@ ObjectType *Checker::GetOriginalBaseType(Type *const object)
     }
 
     return object->AsObjectType()->GetOriginalBaseType();
-}
-
-void Checker::CheckValidGenericTypeParameter(Type *const argType, const lexer::SourcePosition &pos)
-{
-    std::stringstream ss;
-    checker::TypePrinter::Print(argType, ss);
-    LogError(diagnostic::INVALID_TYPE_PARAM, {ss.str()}, pos);
 }
 
 bool Checker::CheckNumberOfTypeArguments(ObjectType *const type, ir::TSTypeParameterInstantiation *const typeArgs,
@@ -2645,21 +2604,10 @@ void Checker::TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, 
     }
 }
 
-bool Checker::IsInLocalClass(const ir::AstNode *node) const
+static ir::Expression *GenerateImplicitInstantiateArg(Checker *checker, parser::Program *program,
+                                                      const std::string &className)
 {
-    while (node != nullptr) {
-        if (node->Type() == ir::AstNodeType::CLASS_DEFINITION) {
-            return node->AsClassDefinition()->IsLocal();
-        }
-        node = node->Parent();
-    }
-
-    return false;
-}
-
-ir::Expression *Checker::GenerateImplicitInstantiateArg(const std::string &className)
-{
-    auto context = Binder()->GetContext();
+    auto context = checker->Binder()->GetContext();
     auto parser = context->parser;
     std::string implicitInstantiateArgument = "()=>{return new " + className + "()}";
 
@@ -2671,22 +2619,22 @@ ir::Expression *Checker::GenerateImplicitInstantiateArg(const std::string &class
     // isn't changed.
     compiler::SetSourceRangesRecursively(argExpr, lexer::SourceRange());
     argExpr->IterateRecursively([](ir::AstNode *node) -> void { node->SetRange(lexer::SourceRange()); });
-    compiler::ScopesInitPhase::RunExternalNode(argExpr, Program());
+    compiler::ScopesInitPhase::RunExternalNode(argExpr, program);
 
     return argExpr;
 }
 
-void Checker::CreateTransformedCallee(ir::Identifier *ident, ir::Identifier *classId, ir::Identifier *methodId,
-                                      ir::CallExpression *callExpr)
+static void CreateTransformedCallee(Checker *checker, ir::Identifier *ident, ir::Identifier *classId,
+                                    ir::Identifier *methodId, ir::CallExpression *callExpr)
 {
     ir::MemberExpression *transformedCallee = nullptr;
     classId->SetRange(ident->Range());
     if (ident->Parent()->IsMemberExpression()) {
-        transformedCallee = ProgramAllocNode<ir::MemberExpression>(
+        transformedCallee = checker->ProgramAllocNode<ir::MemberExpression>(
             ident->Parent()->AsMemberExpression(), methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
         ident->Parent()->AsMemberExpression()->SetParent(transformedCallee);
     } else {
-        transformedCallee = ProgramAllocNode<ir::MemberExpression>(
+        transformedCallee = checker->ProgramAllocNode<ir::MemberExpression>(
             classId, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
         transformedCallee->SetParent(callExpr);
     }
@@ -2744,11 +2692,11 @@ bool Checker::TryTransformingToStaticInvoke(ir::Identifier *const ident, const T
         methodId->SetVariable(invokeMethod);
     }
 
-    CreateTransformedCallee(ident, classId, methodId, callExpr);
+    CreateTransformedCallee(this, ident, classId, methodId, callExpr);
     if (instantiateMethod != nullptr) {
         auto lexScope {varbinder::LexicalScope<varbinder::Scope>::Enter(Binder(), compiler::NearestScope(callExpr))};
 
-        auto *argExpr = GenerateImplicitInstantiateArg(std::string(className));
+        auto *argExpr = GenerateImplicitInstantiateArg(this, Program(), std::string(className));
 
         argExpr->SetParent(callExpr);
         argExpr->SetRange(ident->Range());
@@ -2778,21 +2726,21 @@ static void AddImportNamespacePropertyToObjectType(Checker *checker, ir::ReExpor
     }
 }
 
-void Checker::ImportNamespaceObjectTypeAddReExportType(ir::ResolvedImportDeclaration *importDecl,
-                                                       checker::ObjectType *lastObjectType, ir::Identifier *ident,
-                                                       std::unordered_set<parser::Program *> *moduleStackCache)
+static void ImportNamespaceObjectTypeAddReExportType(Checker *checker, ir::ResolvedImportDeclaration *importDecl,
+                                                     checker::ObjectType *lastObjectType, ir::Identifier *ident,
+                                                     std::unordered_set<parser::Program *> *moduleStackCache)
 {
-    auto *importedProg = Binder()->GetExternalProgram(importDecl);
-    const auto &reexportImports = Binder()->ReExportImports()[importedProg];
+    auto *importedProg = checker->Binder()->GetExternalProgram(importDecl);
+    const auto &reexportImports = checker->Binder()->ReExportImports()[importedProg];
     for (auto item : reexportImports) {
         auto *reExportType =
-            GetImportSpecifierObjectType(item->GetResolvedImportDeclarations(), ident, moduleStackCache);
+            checker->GetImportSpecifierObjectType(item->GetResolvedImportDeclarations(), ident, moduleStackCache);
         if (reExportType->IsTypeError()) {
             continue;
         }
-        ES2PANDA_ASSERT(lastObjectType != nullptr);
+        ES2PANDA_ASSERT_POS(lastObjectType != nullptr, checker->GetPositionForDiagnostic());
         lastObjectType->AddReExports(reExportType->AsObjectType());
-        AddImportNamespacePropertyToObjectType(this, item, lastObjectType);
+        AddImportNamespacePropertyToObjectType(checker, item, lastObjectType);
         for (auto node : importDecl->Specifiers()) {
             if (node->IsImportSpecifier()) {
                 auto specifier = node->AsImportSpecifier();
@@ -2837,25 +2785,14 @@ Type *Checker::GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *impor
     ES2PANDA_ASSERT(rootVar != nullptr);
     rootVar->SetTsType(moduleObjectType);
 
-    ImportNamespaceObjectTypeAddReExportType(importDecl, moduleObjectType, ident, moduleStackCache);
+    ImportNamespaceObjectTypeAddReExportType(this, importDecl, moduleObjectType, ident, moduleStackCache);
     auto importPath =
         importDecl->ImportInfo().HasSpecifiedDeclPath() ? importDecl->DeclPath() : importDecl->ResolvedSource();
-    SetPropertiesForModuleObject(moduleObjectType, importPath, importDecl);
-    SetrModuleObjectTsType(ident, moduleObjectType);
+    SetPropertiesForModuleObject(this, Program(), moduleObjectType, importPath, importDecl);
+    SetrModuleObjectTsType(this, ident, moduleObjectType);
 
     return moduleObjectType;
 }
-
-Checker::NamedAccessMeta Checker::FormNamedAccessMetadata(varbinder::Variable const *prop)
-{
-    CHECK_NOT_NULL(prop);
-    const auto *field = prop->Declaration()->Node()->AsClassProperty();
-    const auto *owner = field->Parent()->AsClassDefinition();
-    auto *fieldId = field->Id();
-    CHECK_NOT_NULL(fieldId);
-    return {owner->TsType()->AsObjectType(), field->TsType(), fieldId->Name()};
-}
-
 
 enum class Variance { COVARIANT, CONTRAVARIANT, INVARIANT };
 

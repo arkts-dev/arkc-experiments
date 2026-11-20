@@ -13,19 +13,23 @@
  * limitations under the License.
  */
 
-#include "ir/ts/tsEnumMember.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/ets/unionType.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationDeclaration.h"
-#include "serialization.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/methodDefinition.h"
+#include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsEnumMember.h"
 #include "schemaMetadataGenerated.h"
+#include "serialization.h"
 
 #include <string>
 

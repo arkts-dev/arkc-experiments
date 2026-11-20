@@ -14,8 +14,8 @@
  */
 
 #include "awaitedType.h"
-
 #include "checker/checker.h"
+#include "checker/types/typeRelation.h"
 
 namespace ark::es2panda::checker {
 

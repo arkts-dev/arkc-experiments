@@ -13,13 +13,15 @@
  * limitations under the License.
  */
 
+#include "binaryExpressionLowering.h"
+#include "checker/checker.h"
+#include "checker/types/type.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
-#include <sstream>
 
-#include "binaryExpressionLowering.h"
-#include "compiler/lowering/util.h"
+#include <sstream>
 
 namespace ark::es2panda::compiler {
 

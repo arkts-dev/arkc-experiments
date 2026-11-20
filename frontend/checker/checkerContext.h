@@ -16,12 +16,12 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 #define ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 
-#include <unordered_set>
-
-#include "es2panda.h"
 #include "generated/tokenType.h"
 #include "lexer/token/sourceLocation.h"
+#include "util/eheap.h"
 #include "util/enumbitops.h"
+
+#include <unordered_set>
 
 namespace ark::es2panda::ir {
 class ScriptFunction;

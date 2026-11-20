@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_STRING_TYPE_H
 
 #include "checker/types/ets/objectType.h"
+#include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
 class StringType final : public ObjectType {

@@ -492,7 +492,6 @@ set(ES2PANDA_PUBLIC_SOURCES
     ${LIB_NAME}.cpp
     ../util/generateBin.cpp
     ../util/options.cpp
-    ../util/plugin.cpp
 )
 
 if (PANDA_TARGET_WINDOWS)

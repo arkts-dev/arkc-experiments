@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "arrowFunctionExpression.h"
+#include "checker/checker.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
@@ -23,12 +25,10 @@
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "arrowFunctionExpression.h"
-
-#include "checker/checker.h"
 
 namespace ark::es2panda::ir {
 void ArrowFunctionExpression::SetFunction(ScriptFunction *func)

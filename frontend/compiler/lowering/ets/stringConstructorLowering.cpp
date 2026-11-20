@@ -13,20 +13,22 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
+#include "checker/checker.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "ir/astNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/literals/stringLiteral.h"
-#include "stringConstructorLowering.h"
-
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "ir/opaqueTypeNode.h"
 #include "parser/parser.h"
+#include "stringConstructorLowering.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
-#include "ir/opaqueTypeNode.h"
 
 namespace ark::es2panda::compiler {
 

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 #define ES2PANDA_COMPILER_ENUM_PRE_CHECK_LOWERING_H
 
+#include "checker/types/ets/enumType.h"
 #include "compiler/lowering/phase.h"
 #include "ir/ets/primitiveType.h"
 
@@ -139,11 +140,11 @@ private:
     void SetDefaultPositionInUnfilledClassNodes(const ir::ClassDeclaration *enumClassDecl,
                                                 ir::TSEnumDeclaration const *const enumDecl);
     ir::Expression *CheckEnumTypeForItemFields(EnumType enumType, ir::TSEnumMember *const member);
-    checker::AstNodePtr TransformEnumChildrenRecursively(checker::AstNodePtr &ast);
+    ir::AstNode *TransformEnumChildrenRecursively(ir::AstNode *&ast);
     ir::ClassDeclaration *CreateEnumClassByPrimitiveType(ir::TSEnumDeclaration *const enumDecl,
                                                          const DeclarationFlags &flags, bool &hasLoggedError,
                                                          ir::TypeNode *typeAnnotation);
-    checker::AstNodePtr TransformAnnotedEnumChildrenRecursively(checker::AstNodePtr &ast);
+    ir::AstNode *TransformAnnotedEnumChildrenRecursively(ir::AstNode *&ast);
     void CheckEnumInitializerConstraints(ir::TSEnumDeclaration *enumDecl);
     ArenaAllocator *Allocator();
 

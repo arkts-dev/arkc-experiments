@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-#include "returnTypeUtilityType.h"
-
 #include "checker/checker.h"
+#include "checker/types/typeRelation.h"
+#include "returnTypeUtilityType.h"
 
 namespace ark::es2panda::checker {
 

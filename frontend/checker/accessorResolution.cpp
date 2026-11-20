@@ -17,8 +17,10 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/signatureRelations.h"
-#include "ir/expression.h"
 #include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
+#include "ir/expression.h"
 
 #include <algorithm>
 

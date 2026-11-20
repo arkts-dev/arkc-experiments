@@ -16,19 +16,24 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_H
 
-#include "generated/signatures.h"
-#include "checker/types/typeMapping.h"
-#include "checker/types/typeRelation.h"
 #include "checker/types/typeFacts.h"
+#include "checker/types/typeMapping.h"
+#include "util/eheap.h"
+
+#include <functional>
+#include <map>
+#include <set>
 
 namespace ark::es2panda::varbinder {
 class Variable;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::checker {
+class Type;
 class GlobalTypesHolder;
 class GlobalTypeContext;
 class Checker;
+class TypeRelation;
 class TypeParameter;
 class EnumType;
 

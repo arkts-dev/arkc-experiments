@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 
-#include "ir/base/classProperty.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/expressions/functionExpression.h"
+#include "classDefinition.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/functionExpression.h"
 #include "ir/srcDump.h"
-#include "methodDefinition.h"
-
-#include "classDefinition.h"
 #include "ir/ts/tsInterfaceBody.h"
-#include "compiler/lowering/util.h"
+#include "methodDefinition.h"
 
 namespace ark::es2panda::ir {
 

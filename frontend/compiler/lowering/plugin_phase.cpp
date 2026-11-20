@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-#include "util/plugin.h"
+#include "checker/checker.h"
 #include "plugin_phase.h"
+#include "util/plugin.h"
 
 namespace ark::es2panda::compiler {
 

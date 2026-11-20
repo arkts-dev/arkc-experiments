@@ -13,36 +13,36 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "promiseVoid.h"
-#include "checker/checker.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
 
 namespace ark::es2panda::compiler {
 ir::BlockStatement *PromiseVoidInferencePhase::HandleAsyncScriptFunctionBody(ir::BlockStatement *body)
 {
-    body->TransformChildrenRecursively(
-        [ctx = Context()](checker::AstNodePtr ast) -> checker::AstNodePtr {
-            if (ast->IsReturnStatement()) {
-                auto *returnStmt = ast->AsReturnStatement();
-                const auto *arg = returnStmt->Argument();
-                if (arg == nullptr) {
-                    auto *voidId = ctx->AllocNode<ir::UndefinedLiteral>();
-                    const auto &returnLoc = returnStmt->Range();
-                    voidId->SetRange(returnLoc);
-                    returnStmt->SetArgument(voidId);
-                }
+    body->TransformChildrenRecursively([ctx = Context()](ir::AstNode *ast) -> ir::AstNode * {
+        if (ast->IsReturnStatement()) {
+            auto *returnStmt = ast->AsReturnStatement();
+            const auto *arg = returnStmt->Argument();
+            if (arg == nullptr) {
+                auto *voidId = ctx->AllocNode<ir::UndefinedLiteral>();
+                const auto &returnLoc = returnStmt->Range();
+                voidId->SetRange(returnLoc);
+                returnStmt->SetArgument(voidId);
             }
-            return ast;
-        });
+        }
+        return ast;
+    });
 
     return body;
 }

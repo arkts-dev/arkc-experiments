@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-#include "ir/expression.h"
-#include "condition.h"
-
 #include "checker/semanticAnalyzerHelpers.h"
 #include "compiler/core/codeGen.h"
+#include "condition.h"
+#include "generated/signatures.h"
+#include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"

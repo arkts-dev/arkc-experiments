@@ -13,9 +13,17 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/literals/numberLiteral.h"
+#include "checker/checker.h"
+#include "checker/typeCreation.h"
 #include "checker/typePrinter.h"
-#include "ir/statements/switchCaseStatement.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "compiler/lowering/util.h"
+#include "enumPostCheckLowering.h"
+#include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -24,23 +32,13 @@
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/statement.h"
-#include "ir/statements/switchStatement.h"
-#include "enumPostCheckLowering.h"
-#include <functional>
-#include <sstream>
-#include <string>
-#include "checker/checker.h"
-#include "checker/typeCreation.h"
-#include "checker/types/type.h"
-#include "checker/types/ets/enumType.h"
-#include "checker/types/ets/methodType.h"
-#include "checker/types/signature.h"
-#include "compiler/lowering/util.h"
-#include "ir/astNode.h"
-#include "ir/expressions/identifier.h"
 #include "ir/statements/ifStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/switchStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "libarkbase/macros.h"
 #include "parser/parser.h"
@@ -48,6 +46,10 @@
 #include "util/ustring.h"
 #include "varbinder/binder.h"
 #include "varbinder/variable.h"
+
+#include <functional>
+#include <sstream>
+#include <string>
 
 namespace ark::es2panda::compiler {
 

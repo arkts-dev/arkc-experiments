@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/methodType.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -21,9 +25,6 @@
 #include "ir/opaqueTypeNode.h"
 #include "setterLowering.h"
 
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 namespace ark::es2panda::compiler {
 
 // This lowering transforms setter calls and indexable object set calls, to preserve the parameter value, so it can be

@@ -16,10 +16,29 @@
 #ifndef PANDA_UNION_NORMALISATION_TEST_H
 #define PANDA_UNION_NORMALISATION_TEST_H
 
+#include "checker/checker.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/codeGen.h"
+#include "compiler/core/compilerImpl.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/regSpiller.h"
+#include "compiler/lowering/phase.h"
+#include "es2panda.h"
+#include "ir/astNode.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/typeNode.h"
-#include "ir/astNode.h"
+#include "parser/parser.h"
+#include "public/public.h"
+#include "test/utils/panda_executable_path_getter.h"
+#include "util/diagnosticEngine.h"
 #include "util/options.h"
+#include "varbinder/binder.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <gtest/gtest.h>
+#include <memory>
+#include <string_view>
 
 namespace ark::es2panda::gtests {
 

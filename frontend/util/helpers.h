@@ -16,9 +16,10 @@
 #ifndef ES2PANDA_UTIL_HELPERS_H
 #define ES2PANDA_UTIL_HELPERS_H
 
-#include <string>
-#include "ir/module/importSpecifier.h"
 #include "libarkbase/os/filesystem.h"
+#include "util/nodeAllocator.h"
+
+#include <string>
 
 namespace ark::es2panda::parser {
 class Program;
@@ -53,6 +54,8 @@ class ClassStaticBlock;
 class TSInterfaceDeclaration;
 class TSEnumDeclaration;
 class ResolvedImportDeclaration;
+class ImportSpecifier;
+class ImportDefaultSpecifier;
 enum class AstNodeType : uint8_t;
 }  // namespace ark::es2panda::ir
 
@@ -60,40 +63,6 @@ namespace ark::es2panda::util {
 
 class DiagnosticEngine;
 class UString;
-
-class NodeAllocator final {
-public:
-    template <typename T, typename... Args>
-    static T *NoSetParent(ArenaAllocator *alloc, Args &&...args)
-    {
-        return alloc->New<T>(std::forward<Args>(args)...);
-    }
-
-    template <typename T, typename... Args>
-    static T *ForceSetParent(ArenaAllocator *alloc, Args &&...args)
-    {
-        auto *ret = NoSetParent<T>(alloc, std::forward<Args>(args)...);
-        if (ret == nullptr) {
-            return nullptr;
-        }
-        ret->Iterate([ret](ir::AstNode *child) { child->SetParent(ret); });
-        return ret;
-    }
-
-    template <typename T, typename... Args>
-    static T *Alloc(ArenaAllocator *alloc, Args &&...args)
-    {
-        auto *ret = NoSetParent<T>(alloc, std::forward<Args>(args)...);
-        if (ret == nullptr) {
-            return nullptr;
-        }
-        ret->Iterate([ret](ir::AstNode *child) {
-            ES2PANDA_ASSERT(child->Parent() == nullptr);
-            child->SetParent(ret);
-        });
-        return ret;
-    }
-};
 
 class Helpers final {
 public:

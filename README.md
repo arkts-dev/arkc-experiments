@@ -61,6 +61,8 @@ Logs and command exit codes are under `build/default/test-logs/`; runner reports
 
 Group related removals with their parser/binder consumers, API retirements, build wiring, and includes. Finish that dependency cleanup before regenerating or rebuilding. Remove deleted-header references immediately and periodically sweep touched files with compiler-backed unused-include diagnostics using `build/default/compile_commands.json`. Keep necessary direct includes explicit.
 
+For native frontend tests, build `es2panda_gtests_build` before running `es2panda_gtests`. The build-only target compiles the shared fixtures once and prepares the compiler and standard library; individual test executables carry the same prerequisites. Keep file-local checker helpers in their consuming `.cpp` as `static` functions, and include concrete types only where their definitions are needed.
+
 Finish configuration and all object/library builds before starting suites or apps. Never rebuild or reconfigure concurrently with their execution: relinking a loaded shared library can produce loader errors and invalidate results. Independent test suites may run concurrently.
 
 After the initial configured build, use this incremental check sequence once per batch:

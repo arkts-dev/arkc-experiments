@@ -16,12 +16,13 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_PHASE_H
 #define ES2PANDA_COMPILER_LOWERING_PHASE_H
 
-#include <type_traits>
-
+#include "checker/scopeContext.h"
 #include "libarkbase/macros.h"
 #include "parser/program/program.h"
-#include "varbinder/binder.h"
 #include "public/public.h"
+#include "varbinder/binder.h"
+
+#include <type_traits>
 
 namespace ark::es2panda::compiler {
 

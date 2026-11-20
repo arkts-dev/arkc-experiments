@@ -16,13 +16,19 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_H
 #define ES2PANDA_CHECKER_CHECKER_H
 
-#include "checker/verifiedType.h"
 #include "checker/callMode.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
-
-#include "checker/types/globalTypesHolder.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "checker/verifiedType.h"
+#include "ir/astNodeForwards.h"
 #include "util/diagnosticEngine.h"
+#include "util/nodeAllocator.h"
+#include "util/ustring.h"
+
+#include <cstddef>
+#include <mutex>
 
 namespace ark::es2panda::util {
 class Options;
@@ -37,6 +43,9 @@ class AstNode;
 class Expression;
 class BlockStatement;
 enum class AstNodeType : uint8_t;
+enum class AnnotationTargets : uint32_t;
+template <typename T>
+class AnnotationAllowed;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
@@ -47,61 +56,31 @@ class FunctionDecl;
 class LocalVariable;
 class Scope;
 class Variable;
-}  // namespace ark::es2panda::varbinder
-
-#include <cstddef>
-#include <mutex>
-
-#include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/types.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/visitor/AstVisitor.h"
-#include "types/type.h"
-#include "util/helpers.h"
-#include "util/ustring.h"
-
-namespace ark::es2panda::varbinder {
 class RecordTable;
 class FunctionParamScope;
 }  // namespace ark::es2panda::varbinder
+
+namespace ark::es2panda::public_lib {
+struct Context;
+}  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::checker {
 class Checker;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
 class SavedCheckerContext;
+class ScopeContext;
+struct UtilityProjection;
+enum class PropertySearchFlags : std::uint32_t;
+enum class ObjectFlags : std::uint64_t;
+enum class PropertyType;
 
 using PropertyMap = std::unordered_map<util::StringView, varbinder::LocalVariable *>;
 using ArgRange = std::pair<uint32_t, uint32_t>;
 
-struct Accessor final {
-    bool isGetter {false};
-    bool isSetter {false};
-    bool isExternal {false};
-};
-
-template <typename T>
-std::vector<T> ArenaVectorToStdVector(ArenaVector<T> const &av)
-{
-    std::vector<T> res;
-    res.assign(av.begin(), av.end());
-    return res;
-}
-
-template <typename T>
-ArenaVector<T> StdVectorToArenaVector(std::vector<T> const &av, ArenaAllocator *allocator)
-{
-    ArenaVector<T> res {allocator->Adapter()};
-    res.assign(av.begin(), av.end());
-    return res;
-}
-
 // can't use util::DiagnosticWithParams because std::optional can't contain references
 using MaybeDiagnosticInfo =
     std::optional<std::pair<const diagnostic::DiagnosticKind, const util::DiagnosticMessageParams>>;
-using AstNodePtr = ir::AstNode *;
-using TypePtr = Type *;
 
 bool IsSignatureAccessible(Signature const *sig, ObjectType *containingClass, TypeRelation *relation);
 
@@ -292,7 +271,6 @@ public:
     void InitializeBuiltins(varbinder::Binder *varbinder);
     void InitializeBuiltin(varbinder::Variable *var, const util::StringView &name);
     bool StartChecker([[maybe_unused]] varbinder::Binder *varbinder, const util::Options &options);
-    Type *GetTypeFromVariableDeclaration(varbinder::Variable *const var);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type *substituted);
     Type *GuaranteedTypeForUncheckedCallReturn(Signature const *sig);
@@ -305,84 +283,25 @@ public:
     Type *BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl);
     ObjectType *GetSuperType(ObjectType *type);
     ArenaVector<ObjectType *> const &GetInterfaces(ObjectType *type);
-    void GetInterfacesOfClass(ObjectType *type);
-    void GetInterfacesOfInterface(ObjectType *type);
-    void ValidateImplementedInterface(ObjectType *type, Type *interface, std::unordered_set<Type *> *extendsSet,
-                                      const lexer::SourcePosition &pos, bool isImplementsClause);
     std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr);
     bool ValidateArrayIndex(ir::Expression *expr, bool relaxed = false);
     bool ValidateResizableArrayDimension(ir::Expression *expr, size_t dimensionIndex = 1U);
     bool ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError = true);
     Type *CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classType, std::string_view msg);
-    void CreateTypeForClassOrInterfaceTypeParameters(ObjectType *type);
     TypeParameter *SetUpParameterType(ir::TSTypeParameter *param);
-    void GetInterfacesOfClass(ObjectType *type, ArenaVector<ObjectType *> &interfaces);
-    void CheckIfOverrideIsValidInInterface(ObjectType *classType, Signature const *sig, Signature const *sigFunc);
-    void CheckFunctionRedeclarationInInterface(ObjectType *classType, ArenaVector<Signature const *> &similarSignatures,
-                                               Signature const *sigFunc);
-    void ValidateAbstractMethodsToBeImplemented(std::vector<MethodType *> &abstractsToBeImplemented,
-                                                ObjectType *classType,
-                                                const std::vector<Signature const *> &implementedSignatures);
-    void ValidateOptionalPropOverriding(const std::vector<MethodType *> &optionalProps, ObjectType *classType);
-    void ApplyModifiersAndRemoveImplementedAbstracts(std::vector<MethodType *>::iterator &it,
-                                                     std::vector<MethodType *> &abstractsToBeImplemented,
-                                                     ObjectType *classType, bool &functionOverridden,
-                                                     const Accessor &isGetSetExternal);
-    void ValidateAbstractSignature(std::vector<MethodType *>::iterator &it,
-                                   std::vector<MethodType *> &abstractsToBeImplemented,
-                                   const std::vector<Signature const *> &implementedSignatures, bool &functionOverridden,
-                                   Accessor &isGetSetExternal);
-    void ValidateNonOverriddenFunction(ObjectType *classType, std::vector<MethodType *>::iterator &it,
-                                       std::vector<MethodType *> &abstractsToBeImplemented, bool &functionOverridden,
-                                       const Accessor &isGetSet);
-    void MaybeReportErrorsForOverridingValidation(std::vector<MethodType *> &abstractsToBeImplemented,
-                                                  ObjectType *classType, const lexer::SourcePosition &pos,
-                                                  bool reportError);
-    void AddAccessorFlagsForOptionalPropInterface(ObjectType *classType, ObjectType *interfaceType,
-                                                  ir::MethodDefinition *ifaceMethod);
     std::vector<MethodType *> const &ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos);
-    void CheckInterfaceFunctions(ObjectType *classType);
-    void CollectImplementedMethodsFromInterfaces(ObjectType *classType, std::vector<Signature const *> *implementedSignatures,
-                                                 std::vector<MethodType *> *optionalProps,
-                                                 const std::vector<MethodType *> &abstractsToBeImplemented);
-    void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures, varbinder::LocalVariable *function,
-                                 MethodType *it);
-    void AddOptionalProps(std::vector<MethodType *> *optionalPropSignatures, varbinder::LocalVariable *function);
-    void CheckInnerClassMembers(const ObjectType *classType);
-    void CheckLocalClass(ir::ClassDefinition *classDef, CheckerStatus &checkerStatus);
     void CheckClassDefinition(ir::ClassDefinition *classDef);
     void CheckClassElement(ir::ClassDefinition *classDef);
     void CheckClassAnnotations(ir::ClassDefinition *classDef);
     void CheckInterfaceAnnotations(ir::TSInterfaceDeclaration *interfaceDecl);
-    void CheckConstructors(ir::ClassDefinition *classDef, ObjectType *classType);
-    void FindAssignment(const ir::AstNode *node, const varbinder::LocalVariable *classVar, bool &initialized);
-    void FindAssignments(const ir::AstNode *node, const varbinder::LocalVariable *classVar, bool &initialized);
-    void CheckConstFields(const ObjectType *classType);
-    void CheckConstFieldInitialized(const ObjectType *classType, varbinder::LocalVariable *classVar);
-    void CheckConstFieldInitialized(Signature const *signature, varbinder::LocalVariable *classVar);
-    void ComputeAbstractsFromInterface(ObjectType *interfaceType);
-    std::vector<Signature const *> CollectAbstractSignaturesFromObject(const ObjectType *objType);
-    void CreateFunctionTypesFromAbstracts(const std::vector<Signature const *> &abstracts,
-                                          std::vector<MethodType *> *target);
-    void CheckCyclicConstructorCall(Signature const *signature);
     varbinder::LocalVariable *ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
                                                        PropertySearchFlags searchFlags);
     void WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr);
 
-    void CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig);
-    void CheckThisOrSuperCallInConstructor(ObjectType *classType, Signature const *ctorSig);
-    void CheckExpressionsInConstructor(const ArenaVector<const ir::Expression *> &arguments);
-    ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionInConstructor(const ir::Expression *arg);
     bool CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr);
-    void CheckSuperclassAccessibleDefaultCtor(ObjectType *classType, ObjectType *superType,
-                                              ir::ClassDefinition *classDef);
-    void CheckValidInheritance(ObjectType *classType, ir::ClassDefinition *classDef);
     bool ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, util::StringView propName,
                                                      const lexer::SourcePosition &errorPos);
-    void CheckProperties(ObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
-                         varbinder::LocalVariable *found, ObjectType *interfaceFound);
     void CheckReadonlyClassPropertyInImplementedInterface(ObjectType *classType, varbinder::LocalVariable *field);
-    void CheckGetterSetterProperties(ObjectType *classType);
     void ComputeApparentType(Type *type);
     [[nodiscard]] Type *GetApparentType(Type *type);
     [[nodiscard]] Type const *GetApparentType(Type const *type) const;
@@ -407,9 +326,8 @@ public:
                                                            MethodType *extensionFunctionType);
 
     ObjectType *CreateObjectType(ir::AstNode *declNode, ObjectFlags flags,
-                                 ObjectType::UtilityProjection const *projection = nullptr, bool readonly = false,
+                                 UtilityProjection const *projection = nullptr, bool readonly = false,
                                  ObjectType *base = nullptr);
-    ObjectType *CreateObjectTypeOrBuiltin(ir::AstNode *declNode, ObjectFlags flags);
     Signature const *CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions);
     ObjectType *CreatePromiseOf(Type *type);
 
@@ -421,10 +339,6 @@ public:
     SignatureInfo *CreateSignatureInfo();
 
     // Arithmetic
-    bool CheckBinaryOperatorForBigInt(Type *left, Type *right, lexer::TokenType op);
-    [[nodiscard]] bool CheckBinaryPlusMultDivOperandsForUnionType(const Type *leftType, const Type *rightType,
-                                                                  const ir::Expression *left,
-                                                                  const ir::Expression *right);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     std::tuple<Type *, Type *> CheckBinaryOperator(ir::Expression *left, ir::Expression *right, ir::Expression *expr,
                                                    lexer::TokenType operationType, lexer::SourcePosition pos,
@@ -432,9 +346,6 @@ public:
     checker::Type *CheckBinaryOperatorMulDivMod(
         std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
         std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-
-    checker::Type *CheckBinaryBitwiseOperatorForNumericEnums(checker::Type *const leftType,
-                                                             checker::Type *const rightType);
 
     checker::Type *CheckBinaryOperatorExponentiation(
         std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
@@ -450,17 +361,7 @@ public:
         std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
         std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    checker::Type *CheckBinaryOperatorLogical(ir::Expression *left, ir::Expression *right, checker::Type *leftType,
-                                              checker::Type *rightType, Type *unboxedL, Type *unboxedR);
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    std::tuple<Type *, Type *> CheckBinaryOperatorLessGreater(ir::Expression *left, ir::Expression *right,
-                                                              lexer::TokenType operationType, lexer::SourcePosition pos,
-                                                              bool isEqualOp, checker::Type *leftType,
-                                                              checker::Type *rightType, Type *unboxedL, Type *unboxedR);
-    std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(const ir::Expression *right, checker::Type *leftType,
-                                                             checker::Type *rightType, lexer::SourcePosition pos);
-    checker::Type *CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir::Expression *right,
-                                                        lexer::SourcePosition pos);
     bool CheckIfNumeric(Type *type);
     bool CheckIfFloatingPoint(Type *type);
 
@@ -476,8 +377,6 @@ public:
 
     void EmplaceSubstituted(Substitution *substitution, TypeParameter *tparam, Type *typeArg);
 
-    [[nodiscard]] bool EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParams, Type *paramType,
-                                                  Type *argumentType, Substitution *substitution);
     std::pair<ArenaVector<Type *>, bool> CreateUnconstrainedTypeParameters(
         ir::TSTypeParameterDeclaration const *typeParams);
     bool PrecheckTypeParameterConstraintCycles(ir::TSTypeParameterDeclaration const *typeParams);
@@ -502,11 +401,8 @@ public:
                                  bool checkReturn = false);
     static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,
                                          bool returnTypeCheck = true) noexcept;
-    static bool HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
-                                          bool returnTypeCheck) noexcept;
     Signature const *AdjustForTypeParameters(Signature const *source, Signature const *target);
     void CheckOverride(Signature const *signature);
-    void RecordOverride(Signature const *derived, Signature const *base);
     bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;
     [[nodiscard]] bool IsReturnTypeSubstitutable(Signature const *s1, Signature const *s2);
     void ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, const lexer::SourcePosition &pos,
@@ -526,29 +422,14 @@ public:
     std::string FunctionalInterfaceInvokeName(size_t arity, bool hasRest);
     static std::string GetAsyncImplName(const util::StringView &name);
     static std::string GetAsyncImplName(ir::MethodDefinition *asyncMethod);
-    std::vector<util::StringView> GetNameForSynteticObjectType(const util::StringView &source);
-    template <checker::PropertyType TYPE>
-    void BindingsModuleObjectAddProperty(checker::ObjectType *moduleObjType, ir::ResolvedImportDeclaration *importDecl,
-                                         const varbinder::Scope::VariableMap &bindings,
-                                         const util::StringView &importPath);
-    std::vector<util::StringView> FindPropNameForNamespaceImport(const util::StringView &originalName,
-                                                                 const util::StringView &importPath);
-    void SetPropertiesForModuleObject(checker::ObjectType *moduleObjType, const util::StringView &importPath,
-                                      ir::ResolvedImportDeclaration *importDecl = nullptr);
-    void SetrModuleObjectTsType(ir::Identifier *local, checker::ObjectType *moduleObjType);
     Type *GetReferencedTypeFromBase(Type *baseType, ir::Expression *name);
     Type *GetReferencedTypeBase(ir::Expression *name);
-    Type *ResolveReferencedType(varbinder::LocalVariable *refVar, const ir::Expression *name);
     Type *GetTypeFromInterfaceReference(varbinder::Variable *var);
     Type *GetTypeFromTypeAliasReference(varbinder::Variable *var);
     Type *GetTypeFromClassReference(varbinder::Variable *var);
     Type *GetNormalizedType(Type *tsType);
     Type *HandleTypeAlias(ir::Expression *name, const ir::TSTypeParameterInstantiation *typeParams,
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
-    bool CheckMinimumTypeArgsPresent(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                     const ir::TSTypeParameterInstantiation *typeParams);
-    static ir::TypeNode *ResolveTypeNodeForTypeArg(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                                   const ir::TSTypeParameterInstantiation *typeParams, size_t idx);
     Type *GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, const lexer::SourcePosition &pos);
     Type *WidenStringLiterals(Type *type);
     checker::Type *GetElementTypeOfArray(checker::Type *type) const;
@@ -557,16 +438,13 @@ public:
     [[nodiscard]] bool HasStandardLibraryIterableInterface(ObjectType *type);
     Type *NormalizeSpreadType(Type *type);
     [[nodiscard]] bool IsValidSpreadType(Type *type);
-    [[nodiscard]] bool IsIterableSpreadType(Type *type);
     Type *GetElementTypeOfSpreadType(Type *type);
     void ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Expression *expr);
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);
-    bool CheckAndLogInvalidThisUsage(const ir::TypeNode *type, const diagnostic::DiagnosticKind &diagnostic);
     bool IsFixedArray(ir::TypeReferencePart *part);
     bool IsValueArray(ir::TypeReferencePart *part);
-    void ValidateThisUsage(const ir::TypeNode *returnTypeAnnotation);
 
     template <typename T>
     void CheckAnnotations(ir::AnnotationAllowed<T> *node)
@@ -577,14 +455,6 @@ public:
     }
 
     void CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::AnnotationDeclaration *annoDecl);
-    bool CheckAmbientAnnotationFieldInitializerValue(ir::Expression *init, ir::Expression *expected);
-    bool CheckAmbientAnnotationFieldInitializer(ir::Expression *init, ir::Expression *expected);
-    void CheckAnnotationRetention(ir::AnnotationUsage *anno);
-    void CheckAnnotationTarget(ir::AnnotationUsage *anno);
-    std::optional<ir::AnnotationTargets> GetFunctionTarget(ir::ScriptFunction *func);
-    std::optional<ir::AnnotationTargets> GetParentNodeTarget(ir::AstNode *parent);
-    void HandleAnnotationRetention(ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl);
-    void HandleAnnotationTarget(ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl);
     void CheckStandardAnnotation(ir::AnnotationUsage *anno);
     void CheckAnnotationPropertyType(ir::ClassProperty *property);
     void CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl);
@@ -595,7 +465,6 @@ public:
     Type *GetUnaryOperatorPromotedType(Type *type, const bool doPromotion = true);
 
     checker::Type *FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags);
-    void CheckEnumType(ir::Expression *init, checker::Type *initType, const util::StringView &varName);
     void CheckRecordType(ir::Expression *init, checker::Type *recordType);
     checker::Type *CheckVariableDeclaration(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                                             ir::ModifierFlags flags);
@@ -611,11 +480,8 @@ public:
     Type *ResolveIdentifier(ir::Identifier *ident);
     MethodType *FindFunctionInVectorGivenByName(util::StringView name, std::vector<MethodType *> &list);
     void MergeComputedAbstracts(std::vector<MethodType *> &merged, std::vector<MethodType *> &current);
-    MethodType *MergeSignatures(MethodType *target, MethodType *source);
     ir::AstNode *FindAncestorGivenByType(ir::AstNode *node, ir::AstNodeType type, const ir::AstNode *endNode = nullptr);
     util::StringView GetContainingObjectNameFromSignature(Signature const *signature);
-    bool IsFunctionContainsSignature(MethodType *funcType, Signature const *signature);
-    bool CheckFunctionContainsClashingSignature(const MethodType *funcType, Signature const *signature);
     static bool IsReferenceType(const Type *type)
     {
         return type->IsReferenceType();
@@ -634,12 +500,6 @@ public:
     void CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases);
     varbinder::Variable *FindVariableInFunctionScope(
         util::StringView name, const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
-    std::pair<varbinder::Variable *, const ObjectType *> FindVariableInClassOrEnclosing(util::StringView name,
-                                                                                        const ObjectType *classType);
-    varbinder::Variable *FindVariableInGlobal(
-        const ir::Identifier *identifier,
-        const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
-    varbinder::Variable *ExtraCheckForResolvedError(ir::Identifier *ident);
     void ValidateResolvedIdentifier(ir::Identifier *ident);
     static bool IsVariableStatic(const varbinder::Variable *var);
     static bool IsVariableGetterSetter(const varbinder::Variable *var);
@@ -648,12 +508,9 @@ public:
     static bool IsVariableOverloadDeclaration(const varbinder::Variable *var);
     bool IsOverloadDeclaration(ir::Expression *expr);
     bool IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare);
-    void SaveCapturedVariable(varbinder::Variable *var, ir::Identifier *ident);
 
-    void CheckValidGenericTypeParameter(Type *argType, const lexer::SourcePosition &pos);
     bool CheckNumberOfTypeArguments(ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                     const lexer::SourcePosition &pos);
-    ir::BlockStatement *FindFinalizerOfTryStatement(ir::AstNode *startFrom, const ir::AstNode *p);
     void CheckExceptionClauseType(const std::vector<checker::ObjectType *> &exceptions, ir::CatchClause *catchClause,
                                   checker::Type *clauseType);
 
@@ -669,16 +526,10 @@ public:
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *SelectGlobalIntegerTypeForNumeric(Type *type) const;
 
-    ir::Expression *GenerateImplicitInstantiateArg(const std::string &className);
     [[nodiscard]] bool IsInGeneratedSetterForReadonlyProperty();
     Type *GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident,
                                        std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
-    void ImportNamespaceObjectTypeAddReExportType(ir::ResolvedImportDeclaration *importDecl,
-                                                  checker::ObjectType *lastObjectType, ir::Identifier *ident,
-                                                  std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
     // Utility type handler functions
-    std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(const ir::TSTypeParameterInstantiation *typeParams,
-                                                              const std::string_view &utilityTypeName);
     Type *HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *typeParams,
                                          const ir::Identifier *const ident);
     // Partial
@@ -696,26 +547,17 @@ public:
     void ValidateObjectLiteralForRequiredType(const ObjectType *requiredType, const ir::ObjectExpression *initObjExpr);
     // ReturnType
     Type *HandleReturnTypeUtilityType(Type *baseType);
-    void ValidateReturnTypeUtilityType(const Type *typeToValidate, const Type *baseType,
-                                       const ir::TSTypeParameterInstantiation *typeParams);
 
-    bool IsStaticInvoke(ir::MemberExpression *const expr);
     void ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type);
-
-    using NamedAccessMeta = std::tuple<ObjectType const *, checker::Type const *, const util::StringView>;
-    static NamedAccessMeta FormNamedAccessMetadata(varbinder::Variable const *prop);
 
     // Smart cast support
     // Legacy one-type flow view selection, not an intersection/refinement judgment.
     [[nodiscard]] checker::Type *ResolveLegacySmartType(checker::Type *sourceType, checker::Type *targetType);
-    [[nodiscard]] std::pair<Type *, Type *> CheckTestNullishCondition(Type *testedType, Type *actualType, bool strict);
 
     void ApplySmartCast(varbinder::Variable const *variable, checker::Type *smartType) noexcept;
 
-    bool IsInLocalClass(const ir::AstNode *node) const;
     // Exception
     ObjectType *CheckExceptionOrErrorType(checker::Type *type, lexer::SourcePosition pos);
-
 
     // Extension function
     void HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr);
@@ -728,7 +570,6 @@ public:
     void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
     void CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl);
 
-    checker::Type *CheckArrayElements(ir::ArrayExpression *init);
     void ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType);
 
     std::recursive_mutex *Mutex()
@@ -755,7 +596,6 @@ public:
     using ClassInitializerBuilder =
         std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
 
-    void LogUnresolvedReferenceError(ir::Identifier *ident);
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
     Type *CreateSyntheticTypeFromOverload(varbinder::Variable *const var);
 
@@ -772,15 +612,6 @@ public:
                                                   const checker::MethodType *right);
 
 private:
-    ComputedAbstracts::mapped_type ComputeAbstractsForClass(ObjectType *classType);
-    std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);
-    void NotResolvedError(ir::Identifier *const ident, const varbinder::Variable *classVar,
-                          const ObjectType *classType);
-    void ValidateNewClassInstanceIdentifier(ir::Identifier *const ident);
-    void ValidateMemberIdentifier(ir::Identifier *const ident);
-    void ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type);
-    bool ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type);
-    SavedCheckerContext CreateSavedCheckerContext(varbinder::Variable *const var);
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                    checker::Type *annotationType, varbinder::Variable *const bindingVar);
 
@@ -789,41 +620,12 @@ private:
     template <typename EnumType>
     EnumType *CreateEnumTypeFromEnumDeclaration(ir::TSEnumDeclaration const *const enumDecl);
 
-    using TypeSet = std::unordered_set<varbinder::Variable *>;
-    bool CheckDefaultTypeParameter(const ir::TSTypeParameter *param, TypeSet &typeParameterDecls);
-
-    void SetUpReferencedTypeParameterConstraints(ir::TSTypeParameter *param, ir::TypeNode *typeNode,
-                                                 varbinder::Scope *paramScope, const TypeSet &localTypeParams);
-    void SetUpDefaultTypeDependenciesIfNeeded(ir::TSTypeParameter *param, ir::TypeNode *defaultType,
-                                              varbinder::Scope *paramScope, const TypeSet &localTypeParams);
-    void SetUpTypeParameterConstraint(ir::TSTypeParameter *param);
     void CheckProgram(parser::Program *program, bool runAnalysis = false);
-    void CheckWarnings(parser::Program *program, const util::Options &options);
-
-    template <typename... Args>
-    ObjectType *AsObjectType(Type *(GlobalTypesHolder::*typeFunctor)(Args...), Args... args) const;
-
-    template <typename... Args>
-    ObjectType *AsObjectType(Type *(GlobalTypesHolder::*typeFunctor)(Args...) const, Args... args) const;
 
     // Static invoke
     bool SetStaticInvokeValues(ir::Identifier *const ident, ir::Identifier *classId, ir::Identifier *methodId,
                                varbinder::LocalVariable *instantiateMethod);
-    void CreateTransformedCallee(ir::Identifier *ident, ir::Identifier *classId, ir::Identifier *methodId,
-                                 ir::CallExpression *callExpr);
     bool TryTransformingToStaticInvoke(ir::Identifier *ident, const Type *resolvedType);
-
-    // Check type alias for recursive cases
-    bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                     std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
-    bool CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
-                                         std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
-    bool CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typeParams,
-                                  std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
-    bool CheckTypeNodeRecursion(const ir::TypeNode *typeNode,
-                                std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
-
-    bool IsExceptionOrErrorType(checker::Type *type);
 
     std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;
 };
@@ -912,25 +714,6 @@ private:
     std::unordered_set<T *> &elementStack_;
     T *element_;
     bool recursion_;
-};
-
-class ScopeContext final {
-public:
-    explicit ScopeContext(Checker *checker, varbinder::Scope *newScope);
-
-    ~ScopeContext()
-    {
-        checker_->root_.scope_ = prevScope_;
-        checker_->SetProgram(prevProgram_);
-    }
-
-    NO_COPY_SEMANTIC(ScopeContext);
-    NO_MOVE_SEMANTIC(ScopeContext);
-
-private:
-    Checker *checker_;
-    varbinder::Scope *prevScope_;
-    parser::Program *prevProgram_;
 };
 
 class SavedCheckerContext final {

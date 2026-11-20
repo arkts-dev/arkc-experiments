@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-#include "util/plugin.h"
+#include "assembler/assembly-program.h"
 #include "compiler/core/compilerImpl.h"
+#include "es2panda.h"
 #include "generated/diagnostic.h"
 #include "public/public.h"
-#include "util/eheap.h"
 #include "util/diagnostic.h"
+#include "util/eheap.h"
 #include "util/generateBin.h"
+#include "util/plugin.h"
 #include "varbinder/binder.h"
-
-#include "es2panda.h"
 
 namespace ark::es2panda {
 constexpr size_t DEFAULT_THREAD_COUNT = 2;
@@ -31,8 +31,8 @@ namespace util {
 class Options;
 }  // namespace util
 
-std::string_view DirName(std::string_view const &path,
-                         std::string_view const &delims = ark::os::file::File::GetPathDelim())
+static std::string_view DirName(std::string_view const &path,
+                                std::string_view const &delims = ark::os::file::File::GetPathDelim())
 {
     std::size_t pos = path.find_last_of(delims);
     if (pos == std::string_view::npos) {

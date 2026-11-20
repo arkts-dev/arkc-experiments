@@ -13,15 +13,23 @@
  * limitations under the License.
  */
 
-#include "ir/ets/module.h"
-#include "ir/astNodeHelpers.h"
+#include "checker/checker.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/type.h"
+#include "compiler/lowering/ets/binaryExpressionLowering.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "enumLowering.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
+#include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
@@ -55,14 +63,6 @@
 #include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "enumLowering.h"
-
-#include "checker/checker.h"
-#include "checker/types/ets/enumType.h"
-#include "checker/types/type.h"
-#include "compiler/lowering/ets/binaryExpressionLowering.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
 #include "lexer/token/number.h"
 #include "util/es2pandaMacros.h"
 #include "varbinder/binder.h"
@@ -97,8 +97,8 @@ namespace {
     return ctx->AllocNode<ir::TypeReference>(referencePart, ctx->Allocator());
 }
 
-ir::MethodDefinition *MakeMethodDef(public_lib::Context *ctx, ir::ClassDefinition *enumClass,
-                                    ir::Identifier *const ident, ir::ScriptFunction *const function)
+static ir::MethodDefinition *MakeMethodDef(public_lib::Context *ctx, ir::ClassDefinition *enumClass,
+                                           ir::Identifier *const ident, ir::ScriptFunction *const function)
 {
     auto *const functionExpr = ctx->AllocNode<ir::FunctionExpression>(function);
     auto *const identClone = ident->Clone(ctx->Allocator(), nullptr);
@@ -581,7 +581,7 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
     }
 }
 
-constexpr ir::PrimitiveKind MapEnum(EnumLoweringPhase::EnumType type)
+static constexpr ir::PrimitiveKind MapEnum(EnumLoweringPhase::EnumType type)
 {
     switch (type) {
         case EnumLoweringPhase::EnumType::INT:
@@ -696,7 +696,7 @@ void EnumLoweringPhase::CheckEnumInitializerConstraints(ir::TSEnumDeclaration *e
     }
 }
 
-checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(checker::AstNodePtr &ast)
+ir::AstNode *EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(ir::AstNode *&ast)
 {
     auto *enumDecl = ast->AsTSEnumDeclaration();
     // Always validate enum member initialization constraints even if enum is not lowered.
@@ -747,7 +747,7 @@ checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(c
     return ast;
 }
 
-checker::AstNodePtr EnumLoweringPhase::TransformEnumChildrenRecursively(checker::AstNodePtr &ast)
+ir::AstNode *EnumLoweringPhase::TransformEnumChildrenRecursively(ir::AstNode *&ast)
 {
     auto *enumDecl = ast->AsTSEnumDeclaration();
     // Always validate enum member initialization constraints even if enum is not lowered.
@@ -789,20 +789,19 @@ bool EnumLoweringPhase::PerformForProgram(parser::Program *program)
 {
     program_ = program;
 
-    program->Ast()->TransformChildrenRecursively(
-        [this](checker::AstNodePtr ast) -> checker::AstNodePtr {
-            if (ast->IsTSEnumDeclaration()) {
-                ir::TSEnumDeclaration *enumDecl = ast->AsTSEnumDeclaration();
+    program->Ast()->TransformChildrenRecursively([this](ir::AstNode *ast) -> ir::AstNode * {
+        if (ast->IsTSEnumDeclaration()) {
+            ir::TSEnumDeclaration *enumDecl = ast->AsTSEnumDeclaration();
 
-                if (enumDecl->TypeAnnotation() != nullptr) {
-                    enumDecl->TypeAnnotation()->SetParent(ast->AsTSEnumDeclaration());
-                    return TransformAnnotedEnumChildrenRecursively(ast);
-                }
-
-                return TransformEnumChildrenRecursively(ast);
+            if (enumDecl->TypeAnnotation() != nullptr) {
+                enumDecl->TypeAnnotation()->SetParent(ast->AsTSEnumDeclaration());
+                return TransformAnnotedEnumChildrenRecursively(ast);
             }
-            return ast;
-        });
+
+            return TransformEnumChildrenRecursively(ast);
+        }
+        return ast;
+    });
 
     return true;
 }
@@ -840,9 +839,9 @@ ir::MemberExpression *EnumLoweringPhase::CreateOrdinalAccessExpression()
 
 namespace {
 
-ir::MemberExpression *CreateStaticAccessMemberExpression(public_lib::Context *ctx,
-                                                         ir::Identifier *const enumClassIdentifier,
-                                                         ir::Identifier *const arrayIdentifier)
+static ir::MemberExpression *CreateStaticAccessMemberExpression(public_lib::Context *ctx,
+                                                                ir::Identifier *const enumClassIdentifier,
+                                                                ir::Identifier *const arrayIdentifier)
 {
     auto *const enumClassIdentifierClone = enumClassIdentifier->Clone(ctx->Allocator(), nullptr);
     auto *const arrayIdentifierClone = arrayIdentifier->Clone(ctx->Allocator(), nullptr);
@@ -851,8 +850,8 @@ ir::MemberExpression *CreateStaticAccessMemberExpression(public_lib::Context *ct
                                                 ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
 }
 
-ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::ParameterExpression *const parameter,
-                                         const util::UString &messageString)
+static ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::ParameterExpression *const parameter,
+                                                const util::UString &messageString)
 {
     auto *const paramRefIdent = MakeParamRefIdent(ctx, parameter);
     auto *const message = ctx->AllocNode<ir::StringLiteral>(messageString.View());
@@ -868,8 +867,8 @@ ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::Parameter
     return ctx->AllocNode<ir::ThrowStatement>(newExpr);
 }
 
-ir::CallExpression *CreateCallInstanceMethod(public_lib::Context *ctx, std::string_view methodName,
-                                             ir::Expression *thisArg)
+static ir::CallExpression *CreateCallInstanceMethod(public_lib::Context *ctx, std::string_view methodName,
+                                                    ir::Expression *thisArg)
 {
     auto methodId = ctx->AllocNode<ir::Identifier>(methodName, ctx->Allocator());
     auto callee = ctx->AllocNode<ir::MemberExpression>(thisArg, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS,
@@ -883,10 +882,10 @@ ir::CallExpression *CreateCallInstanceMethod(public_lib::Context *ctx, std::stri
 
 namespace {
 
-ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib::Context *ctx,
-                                                              ir::Identifier *const enumClassIdentifier,
-                                                              ir::Identifier *const namesArrayIdentifier,
-                                                              ir::Identifier *const loopIdentifier)
+static ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib::Context *ctx,
+                                                                     ir::Identifier *const enumClassIdentifier,
+                                                                     ir::Identifier *const namesArrayIdentifier,
+                                                                     ir::Identifier *const loopIdentifier)
 {
     static_assert(EnumLoweringPhase::ORDINAL_TYPE == ir::PrimitiveKind::INT);
     auto *const lengthIdent = ctx->AllocNode<ir::Identifier>("length", ctx->Allocator());
@@ -909,7 +908,7 @@ ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib::Contex
     return declaration;
 }
 
-ir::BinaryExpression *CreateForLoopTest(public_lib::Context *ctx, ir::Identifier *const loopIdentifier)
+static ir::BinaryExpression *CreateForLoopTest(public_lib::Context *ctx, ir::Identifier *const loopIdentifier)
 {
     auto *const zeroLiteral = ctx->AllocNode<ir::NumberLiteral>(lexer::Number((int32_t)0));
 
@@ -920,7 +919,7 @@ ir::BinaryExpression *CreateForLoopTest(public_lib::Context *ctx, ir::Identifier
     return binaryExpr;
 }
 
-ir::UpdateExpression *CreateForLoopUpdate(public_lib::Context *ctx, ir::Identifier *const loopIdentifier)
+static ir::UpdateExpression *CreateForLoopUpdate(public_lib::Context *ctx, ir::Identifier *const loopIdentifier)
 {
     auto *const forLoopIdentClone = loopIdentifier->Clone(ctx->Allocator(), nullptr);
     auto *const incrementExpr =
@@ -928,9 +927,9 @@ ir::UpdateExpression *CreateForLoopUpdate(public_lib::Context *ctx, ir::Identifi
     return incrementExpr;
 }
 
-ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::ClassDefinition *const enumClass,
-                                      ir::Identifier *const itemsArrayIdent, std::string_view methodName,
-                                      ir::ParameterExpression *inputIdent)
+static ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::ClassDefinition *const enumClass,
+                                             ir::Identifier *const itemsArrayIdent, std::string_view methodName,
+                                             ir::ParameterExpression *inputIdent)
 {
     auto *const forLoopIIdent = ctx->AllocNode<ir::Identifier>(EnumLoweringPhase::IDENTIFIER_I, ctx->Allocator());
     auto *const forLoopInitVarDecl =

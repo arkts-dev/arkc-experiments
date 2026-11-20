@@ -29,25 +29,28 @@
 //  }
 //
 
+#include "checker/checker.h"
 #include "checker/typeCreation.h"
-#include "ir/statements/labelledStatement.h"
-#include "ir/statements/whileStatement.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/unionType.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
+#include "ir/statements/labelledStatement.h"
 #include "ir/statements/variableDeclaration.h"
-#include "objectIterator.h"
-
-#include "generated/signatures.h"
+#include "ir/statements/whileStatement.h"
 #include "libarkbase/macros.h"
+#include "objectIterator.h"
 #include "parser/parser.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "checker/checker.h"
-#include "checker/types/ets/tupleType.h"
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
@@ -94,7 +97,7 @@ void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
 // interface Iterator<T> maybe implements by other classes
 // we need the instantiated <T>
 // so to find in interface and super
-checker::Type *FindInstantiatedTypeParamFromIterator(checker::ObjectType *itor)
+static checker::Type *FindInstantiatedTypeParamFromIterator(checker::ObjectType *itor)
 {
     if (itor == nullptr) {
         return nullptr;

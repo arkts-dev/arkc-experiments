@@ -13,14 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/typeNode.h"
+#include "checker/checker.h"
+#include "compiler/lowering/util.h"
+#include "defaultParametersLowering.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/statement.h"
-#include "defaultParametersLowering.h"
-#include "compiler/lowering/util.h"
+#include "ir/typeNode.h"
 
 namespace ark::es2panda::compiler {
 

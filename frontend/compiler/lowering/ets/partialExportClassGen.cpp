@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "partialExportClassGen.h"
-
-#include "checker/checker.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_UNBOX_LOWERING_H
 #define ES2PANDA_COMPILER_LOWERING_UNBOX_LOWERING_H
 
+#include "checker/checker.h"
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {

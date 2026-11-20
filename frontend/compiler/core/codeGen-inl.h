@@ -16,9 +16,15 @@
 #ifndef ES2PANDA_COMPILER_CORE_CODEGEN_INL_H
 #define ES2PANDA_COMPILER_CORE_CODEGEN_INL_H
 
-#include "codeGen.h"
-
 #include "checker/checker.h"
+#include "checker/types/ets/byteType.h"
+#include "checker/types/ets/charType.h"
+#include "checker/types/ets/doubleType.h"
+#include "checker/types/ets/floatType.h"
+#include "checker/types/ets/intType.h"
+#include "checker/types/ets/longType.h"
+#include "checker/types/ets/shortType.h"
+#include "codeGen.h"
 
 namespace ark::es2panda::compiler {
 

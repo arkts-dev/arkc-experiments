@@ -13,21 +13,23 @@
  * limitations under the License.
  */
 
+#include "checker.h"
 #include "checker/typeCreation.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/statements/labelledStatement.h"
-#include "ir/statements/switchStatement.h"
-#include "ir/statements/whileStatement.h"
+#include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
+#include "ir/statements/labelledStatement.h"
 #include "ir/statements/loopStatement.h"
-#include "checker.h"
+#include "ir/statements/switchStatement.h"
+#include "ir/statements/whileStatement.h"
 
 #include <unordered_map>
 #include <unordered_set>

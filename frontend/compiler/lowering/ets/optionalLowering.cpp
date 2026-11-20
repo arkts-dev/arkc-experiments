@@ -13,18 +13,19 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/conditionalExpression.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/ts/tsNonNullExpression.h"
+#include "checker/checker.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/chainExpression.h"
-#include "optionalLowering.h"
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ir/statements/blockStatement.h"
+#include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsNonNullExpression.h"
+#include "optionalLowering.h"
 #include "parser/parser.h"
 #include "varbinder/binder.h"
 

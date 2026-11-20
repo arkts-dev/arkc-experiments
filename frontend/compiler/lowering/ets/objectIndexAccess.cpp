@@ -21,17 +21,20 @@
 //      methods.
 //
 
-#include "ir/expressions/literals/numberLiteral.h"
+#include "checker/checker.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "objectIndexAccess.h"
-
-#include "checker/types/ets/tupleType.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 static ir::AstNode *ProcessIndexSetAccess(public_lib::Context *ctx, ir::AssignmentExpression *assignmentExpression)

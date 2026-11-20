@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-#include "ir/ets/typeReferencePart.h"
-#include "ir/expressions/functionExpression.h"
-#include "ir/expressions/literals/bigIntLiteral.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/ts/tsEnumDeclaration.h"
+#include "checker/checker.h"
+#include "compiler/lowering/util.h"
+#include "constantExpressionLowering.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -26,36 +25,38 @@
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literal.h"
+#include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsAsExpression.h"
+#include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
 #include "ir/typeNode.h"
-#include "constantExpressionLowering.h"
+#include "libarkbase/utils/small_vector.h"
+#include "util/helpers.h"
+
 #include <cmath>
 #include <cstdint>
 #include <limits>
-
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "ir/expression.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/ts/tsAsExpression.h"
-#include "util/helpers.h"
-#include "libarkbase/utils/small_vector.h"
 
 namespace ark::es2panda::compiler {
 

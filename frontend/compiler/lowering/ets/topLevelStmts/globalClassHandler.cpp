@@ -13,35 +13,36 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/module.h"
-#include "ir/ets/reExportDeclaration.h"
-#include "ir/expression.h"
-#include "ir/statement.h"
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
-#include <algorithm>
 #include "compiler/lowering/util.h"
-
+#include "generated/diagnostic.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
-#include "ir/base/scriptFunction.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
 #include "ir/ets/intrinsicNode.h"
+#include "ir/ets/module.h"
 #include "ir/ets/primitiveType.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/functionExpression.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/statements/expressionStatement.h"
 #include "util/helpers.h"
 #include "util/ustring.h"
-#include "generated/diagnostic.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::compiler {
 

@@ -13,18 +13,19 @@
  * limitations under the License.
  */
 
-#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "checker/checker.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "typeFromLowering.h"
-
-#include "checker/checker.h"
-#include "checker/types/ets/tupleType.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ir/astNode.h"
 
 namespace ark::es2panda::compiler {
 

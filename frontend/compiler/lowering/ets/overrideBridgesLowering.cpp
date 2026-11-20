@@ -13,12 +13,30 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/declarations.h"
+#include "checker/scopeContext.h"
 #include "checker/signatureRelations.h"
 #include "checker/typePrinter.h"
-#include "checker/declarations.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/opaqueTypeNode.h"
+#include "libarkbase/utils/logger.h"
 #include "overrideBridgesLowering.h"
+#include "parser/parser.h"
+#include "util/eheap.h"
+#include "util/es2pandaMacros.h"
+#include "util/ustring.h"
+#include "varbinder/binder.h"
+#include "varbinder/variable.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -28,24 +46,6 @@
 #include <string_view>
 #include <utility>
 #include <vector>
-
-#include "checker/checker.h"
-#include "checker/types/ets/methodType.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/signature.h"
-#include "checker/types/type.h"
-#include "checker/types/typeRelation.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ir/astNode.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/methodDefinition.h"
-#include "libarkbase/utils/logger.h"
-#include "parser/parser.h"
-#include "util/eheap.h"
-#include "util/es2pandaMacros.h"
-#include "util/ustring.h"
-#include "varbinder/binder.h"
-#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
 

@@ -1,6 +1,3 @@
-#include "checker/semanticAnalyzer.h"
-#include "checker/typeErasure.h"
-#include "checker/objectMembers.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,13 +13,26 @@
  * limitations under the License.
  */
 
-#include "ir/ets/module.h"
-#include "varbinder/variable.h"
 #include "checker.h"
-#include "varbinder/binder.h"
+#include "checker/objectMembers.h"
+#include "checker/scopeContext.h"
+#include "checker/semanticAnalyzer.h"
+#include "checker/typeErasure.h"
+#include "checker/types/typeRelation.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/module.h"
 #include "parser/program/program.h"
+#include "varbinder/binder.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::checker {
+
+ScopeContext::~ScopeContext()
+{
+    checker_->root_.scope_ = prevScope_;
+    checker_->SetProgram(prevProgram_);
+}
+
 Checker::Checker(ArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine)
     : ownedTypes_(std::make_unique<GlobalTypeContext>(allocator)), types_(*ownedTypes_),
       allocator_(allocator), root_(this, allocator_), diagnosticEngine_(diagnosticEngine)

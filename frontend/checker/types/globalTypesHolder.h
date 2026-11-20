@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_GLOBAL_TYPES_HOLDER_H
 
 #include "checker/types/type.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::checker {
 enum class GlobalTypeId : std::size_t {

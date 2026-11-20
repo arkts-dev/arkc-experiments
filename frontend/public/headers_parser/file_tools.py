@@ -21,5 +21,14 @@ import yaml
 
 def print_to_yaml(yaml_path: str, data_yaml: dict) -> None:
 
+    rendered = yaml.dump(data_yaml)
+    try:
+        with open(yaml_path, 'r', encoding='utf-8') as file:
+            if file.read() == rendered:
+                return
+    except FileNotFoundError:
+        pass
+
+    # Preserve unchanged outputs so Ninja's restat can stop unrelated API rebuilds.
     with os.fdopen(os.open(yaml_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode=511), 'w', encoding="utf-8") as file:
-        yaml.dump(data_yaml, file)
+        file.write(rendered)

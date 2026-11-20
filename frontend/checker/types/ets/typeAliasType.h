@@ -16,9 +16,11 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES__TYPE_ALIAS_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES__TYPE_ALIAS_TYPE_H
 
-#include <vector>
-
 #include "checker/types/type.h"
+#include "ir/astNodeForwards.h"
+#include "util/ustring.h"
+
+#include <vector>
 
 namespace ark::es2panda::checker {
 class TypeAliasType final : public Type {

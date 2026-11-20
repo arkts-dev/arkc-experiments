@@ -13,9 +13,10 @@
  * limitations under the License.
  */
 
-#include "nonNullishType.h"
-
 #include "checker/checker.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/typeRelation.h"
+#include "nonNullishType.h"
 
 namespace ark::es2panda::checker {
 

@@ -33,6 +33,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fexceptions")
 
 add_custom_target(es2panda_tests COMMENT "Running es2panda test suites")
 add_custom_target(es2panda_gtests COMMENT "Running es2panda gtest suites")
+add_custom_target(es2panda_gtests_build COMMENT "Building es2panda gtest suites")
 set(DEFAULT_TEST_GROUP ets_tests)
 
 # NOTE: These URunner targets are for local developer workflows only.
@@ -69,32 +70,45 @@ add_dependencies(self_check_frontend es2panda ark verifier)
 # and send it to second stage where unit tests will use them.
 set_property(GLOBAL PROPERTY ets_stash_list "")
 
+# Compile shared fixtures once; archive members are linked only by tests that use them.
+panda_frontend_add_library(es2panda_test_support STATIC EXCLUDE_FROM_ALL
+    utils/asm_test.cpp
+    utils/metadata_test.cpp
+    utils/checker_test.cpp
+    utils/panda_executable_path_getter.cpp
+)
+panda_set_lib_32bit_property(es2panda_test_support)
+panda_target_include_directories(es2panda_test_support PUBLIC
+    ${ES2PANDA_ROOT}
+    ${ES2PANDA_BINARY_ROOT}
+)
+panda_target_compile_definitions(es2panda_test_support PUBLIC
+    PANDA_GTEST
+    ES2PANDA_BIN_PATH=\"\$<TARGET_FILE:es2panda>\"
+)
+panda_target_link_libraries(es2panda_test_support PUBLIC es2panda-public es2panda-lib arkassembler gmock)
+panda_add_sanitizers(TARGET es2panda_test_support SANITIZERS ${PANDA_SANITIZERS_LIST})
+
 function(ets2panda_add_gtest TARGET)
     # Parse arguments
     cmake_parse_arguments(
             ARG
             ""
             ""
-            "CPP_SOURCES"
+            "CPP_SOURCES;LIBRARIES"
             ${ARGN}
     )
 
     panda_add_gtest(
             TEST_GROUP es2panda_gtests
+            COMPILE_GTEST_GROUP es2panda_gtests_build
             STASH_LIST ets_stash_list
             NAME ${TARGET}
             SOURCES
-                ${ES2PANDA_ROOT}/test/utils/asm_test.cpp
-                ${ES2PANDA_ROOT}/test/utils/metadata_test.cpp
-                ${ES2PANDA_ROOT}/test/utils/checker_test.cpp
-                ${ES2PANDA_ROOT}/test/utils/panda_executable_path_getter.cpp
                 ${ARG_CPP_SOURCES}
             LIBRARIES
-                es2panda-public
-                es2panda-lib
-                arkassembler
-                arkbytecodeopt
-                abc2program
+                es2panda_test_support
+                ${ARG_LIBRARIES}
             INCLUDE_DIRS
                 ${ES2PANDA_PATH}
                 ${ES2PANDA_BINARY_ROOT}
@@ -104,9 +118,13 @@ function(ets2panda_add_gtest TARGET)
                 es2panda
             ${ARG_UNPARSED_ARGUMENTS}
     )
-    panda_target_compile_definitions(${TARGET} PRIVATE
-        ES2PANDA_BIN_PATH=\"\$<TARGET_FILE:es2panda>\"
-    )
+    # Prepare the compiler before linking, without delaying test-source compilation.
+    # DEPS_TARGETS only wires the run aggregates.
+    if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+        set_property(TARGET ${TARGET} APPEND PROPERTY LINK_DEPENDS "$<TARGET_FILE:es2panda>")
+    else()
+        add_dependencies(${TARGET} es2panda)
+    endif()
 endfunction(ets2panda_add_gtest)
 
 

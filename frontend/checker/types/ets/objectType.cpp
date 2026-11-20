@@ -13,18 +13,25 @@
  * limitations under the License.
  */
 
-#include "checker/signatureRelations.h"
-#include "ir/ts/tsQualifiedName.h"
-#include "ir/base/overloadDeclaration.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
-#include "objectType.h"
-
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/objectMembers.h"
+#include "checker/signatureRelations.h"
 #include "checker/types/ets/methodType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/typeRelation.h"
+#include "generated/signatures.h"
+#include "ir/base/overloadDeclaration.h"
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "objectType.h"
 
 namespace ark::es2panda::checker {
+
+bool ObjectType::IsNotBaseObject() const noexcept
+{
+    return internalName_ == compiler::Signatures::NULL_ASSEMBLY_TYPE;
+}
 
 static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &flags);
 

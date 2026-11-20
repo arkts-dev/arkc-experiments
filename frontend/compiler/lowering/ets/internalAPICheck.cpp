@@ -13,26 +13,30 @@
  * limitations under the License.
  */
 
-#include "ir/ts/tsQualifiedName.h"
-#include "ir/astNode.h"
-#include "ir/expression.h"
-#include "internalAPICheck.h"
-#include "checker/types/signature.h"
+#include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
+#include "generated/signatures.h"
+#include "internalAPICheck.h"
+#include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/typeReference.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsQualifiedName.h"
 
 namespace ark::es2panda::compiler {
 

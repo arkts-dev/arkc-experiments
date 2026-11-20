@@ -16,18 +16,20 @@
 #ifndef ES2PANDA_TEST_UTILS_CHECKER_TEST_H
 #define ES2PANDA_TEST_UTILS_CHECKER_TEST_H
 
-#include "compiler/core/compilerImpl.h"
-#include "compiler/lowering/phase.h"
-#include "panda_executable_path_getter.h"
-#include "compiler/core/regSpiller.h"
-#include "compiler/core/astCompiler.h"
-#include "compiler/core/emitter.h"
-#include "compiler/core/codeGen.h"
+#include "checker/checker.h"
 #include "checker/semanticAnalyzer.h"
+#include "compiler/core/astCompiler.h"
+#include "compiler/core/codeGen.h"
+#include "compiler/core/compilerImpl.h"
+#include "compiler/core/emitter.h"
+#include "compiler/core/regSpiller.h"
+#include "compiler/lowering/phase.h"
 #include "ir/astNode.h"
+#include "panda_executable_path_getter.h"
+#include "util/diagnosticEngine.h"
 #include "util/eheap.h"
 #include "util/options.h"
-#include "util/diagnosticEngine.h"
+
 #include <gtest/gtest.h>
 
 namespace ir_alias = ark::es2panda::ir;

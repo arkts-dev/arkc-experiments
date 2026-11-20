@@ -13,33 +13,69 @@
  * limitations under the License.
  */
 
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/astNode.h"
-#include "ir/expression.h"
-#include "ir/statement.h"
-#include "warningAnalyzer.h"
-
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
 #include "generated/diagnostic.h"
-#include "parser/program/program.h"
-#include "util/options.h"
-#include "ir/expressions/binaryExpression.h"
+#include "generated/options.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/statements/classDeclaration.h"
-#include "ir/statements/expressionStatement.h"
-#include "ir/statements/blockStatement.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/ets/typeReferencePart.h"
-#include "ir/ets/typeReference.h"
-#include "ir/base/classDefinition.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/classDeclaration.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "parser/program/program.h"
+#include "util/diagnosticEngine.h"
+#include "warningAnalyzer.h"
 
 namespace ark::es2panda::checker {
+
+WarningAnalyzer::WarningAnalyzer(const ir::AstNode *node, parser::Program *program, util::gen::warnings::Enum warning,
+                                 util::DiagnosticEngine &diagnosticEngine)
+    : program_(program), diagnosticEngine_(diagnosticEngine)
+{
+    if (node == nullptr) {
+        return;
+    }
+
+    switch (warning) {
+        case util::gen::warnings::SUGGEST_FINAL:
+            WarningSuggestFinal(node);
+            break;
+        case util::gen::warnings::PROHIBIT_TOP_LEVEL_STATEMENTS:
+            WarningsProhibitTopLevelStatements(node);
+            break;
+        case util::gen::warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN:
+            WarningAnnotationUnusedGenericAliasWarn(node);
+            break;
+        case util::gen::warnings::BOOST_EQUALITY_STATEMENT:
+            WarningBoostEqualityStatement(node);
+            break;
+        case util::gen::warnings::REMOVE_ASYNC:
+            WarningRemoveAsync(node);
+            break;
+        case util::gen::warnings::REMOVE_LAMBDA:
+            WarningRemoveLambda(node);
+            break;
+        default:
+            break;
+    }
+}
 
 void WarningAnalyzer::AnalyzeClassDefForFinalModifier(const ir::ClassDefinition *classDef)
 {

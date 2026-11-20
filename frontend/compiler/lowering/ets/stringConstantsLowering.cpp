@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/expressions/binaryExpression.h"
+#include "checker/checker.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "stringConstantsLowering.h"
-#include "checker/checker.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 
@@ -108,7 +108,7 @@ bool StringConstantsLowering::PerformForProgram(parser::Program *program)
 {
     ir::StringLiteral *firstFoundSL = nullptr;
     program->Ast()->TransformChildrenRecursivelyPostorder(
-        [&firstFoundSL, ctx = Context()](checker::AstNodePtr const node) -> checker::AstNodePtr {
+        [&firstFoundSL, ctx = Context()](ir::AstNode *const node) -> ir::AstNode * {
             if (node->IsStringLiteral() && IsBinaryExpressionPlus(node->AsStringLiteral()->Parent())) {
                 auto currNodeSL = node->AsStringLiteral();
                 if (firstFoundSL != nullptr && firstFoundSL->Parent() != currNodeSL->Parent()) {

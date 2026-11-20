@@ -12,9 +12,11 @@
 # limitations under the License.
 
 ets2panda_add_gtest(es2panda_ets_reg_alloc_test
+    LIBRARIES arkbytecodeopt
     CPP_SOURCES reg_acc_alloc_test.cpp
 )
 
 ets2panda_add_gtest(es2panda_ets_emitter_test
+    LIBRARIES arkbytecodeopt
     CPP_SOURCES emitter_test.cpp
 )

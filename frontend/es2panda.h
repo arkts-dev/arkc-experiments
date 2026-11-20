@@ -16,14 +16,15 @@
 #ifndef ES2PANDA_PUBLIC_H
 #define ES2PANDA_PUBLIC_H
 
+#include "generated/options.h"
+#include "util/diagnostic.h"
 #include "util/es2pandaMacros.h"
+
 #include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-#include "util/diagnostic.h"
-#include "generated/options.h"
 
 namespace ark::es2panda::ir {
 class AstNode;
@@ -124,9 +125,6 @@ private:
     util::ThrowableDiagnostic error_ {};
 };
 
-// g_diagnosticEngine used only for flush diagnostic before unexpected process termination:
-// - inside SIGSEGV handler
-extern util::DiagnosticEngine *g_diagnosticEngine;
 }  // namespace ark::es2panda
 
 #endif

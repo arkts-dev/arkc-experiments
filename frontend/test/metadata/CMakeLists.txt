@@ -14,6 +14,7 @@
 add_subdirectory(utils)
 
 ets2panda_add_gtest(es2panda_metadata_test
+    LIBRARIES abc2program
     CPP_SOURCES abc.cpp
     CPP_SOURCES import.cpp
     CPP_SOURCES serialization.cpp

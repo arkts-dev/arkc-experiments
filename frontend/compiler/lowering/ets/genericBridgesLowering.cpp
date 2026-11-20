@@ -13,19 +13,23 @@
  * limitations under the License.
  */
 
-#include "checker/signatureRelations.h"
 #include "checker/declarations.h"
-#include "ir/ts/tsInterfaceBody.h"
+#include "checker/scopeContext.h"
+#include "checker/signatureRelations.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
+#include "genericBridgesLowering.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/opaqueTypeNode.h"
-#include "genericBridgesLowering.h"
+#include "ir/ts/tsInterfaceBody.h"
 
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
 #include <sstream>
 
 namespace ark::es2panda::compiler {

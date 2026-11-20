@@ -13,62 +13,85 @@
  * limitations under the License.
  */
 
-#include "checker/typeCreation.h"
+#include "checker/accessorResolution.h"
+#include "checker/checker.h"
+#include "checker/checkerContext.h"
 #include "checker/declarations.h"
+#include "checker/ets/typeRelationContext.h"
+#include "checker/scopeContext.h"
+#include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/ets/functionType.h"
-#include "ir/ets/typeReference.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/unaryExpression.h"
-#include "ir/ts/tsQualifiedName.h"
+#include "checker/types/ets/enumType.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/nonNullishType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
+#include "generated/diagnostic.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/catchClause.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/overloadDeclaration.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/functionType.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/tuple.h"
+#include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
+#include "ir/ets/unionType.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/tryStatement.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsEnumMember.h"
+#include "ir/ts/tsQualifiedName.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "checker/checker.h"
 #include "parser/program/program.h"
-#include "checker/accessorResolution.h"
-#include "checker/checkerContext.h"
-#include "checker/types/globalTypesHolder.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/type.h"
-#include "ir/base/catchClause.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/classProperty.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/ets/destructuring.h"
-#include "ir/statements/variableDeclarator.h"
-#include "ir/statements/switchCaseStatement.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/statements/labelledStatement.h"
-#include "ir/statements/tryStatement.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/parameterExpression.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsEnumMember.h"
-#include "ir/ts/tsTypeParameter.h"
-#include "ir/ets/unionType.h"
-#include "ir/ets/tuple.h"
-#include "ir/statements/annotationDeclaration.h"
 #include "util/es2pandaMacros.h"
-#include "varbinder/declaration.h"
-#include "varbinder/binder.h"
-#include "checker/ets/typeRelationContext.h"
 #include "util/helpers.h"
-#include "generated/diagnostic.h"
+#include "varbinder/binder.h"
+#include "varbinder/declaration.h"
 
 namespace ark::es2panda::checker {
+
+static  // Check type alias for recursive cases
+    bool
+    IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
+                                std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
+static bool CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
+                                            std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
+
+static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation);
+static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Expression *init,
+                                                        ir::Expression *expected);
+static void CheckAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno);
+static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno);
 
 void Checker::CheckTruthinessOfType(ir::Expression *expr)
 {
@@ -419,7 +442,7 @@ Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
     return syntheticFunctionType;
 }
 
-SavedCheckerContext Checker::CreateSavedCheckerContext(varbinder::Variable *const var)
+static SavedCheckerContext CreateSavedCheckerContext(Checker *checker, varbinder::Variable *const var)
 {
     // Before computing the given variables type, we have to make a new checker context frame so that the checking is
     // done in the proper context, and have to enter the scope where the given variable is declared, so reference
@@ -428,27 +451,27 @@ SavedCheckerContext Checker::CreateSavedCheckerContext(varbinder::Variable *cons
     for (auto *iter = var->Declaration()->Node()->Parent(); iter != nullptr; iter = iter->Parent()) {
         if (iter->IsMethodDefinition()) {
             auto *methodDef = iter->AsMethodDefinition();
-            ES2PANDA_ASSERT(methodDef->TsType());
+            ES2PANDA_ASSERT_POS(methodDef->TsType(), checker->GetPositionForDiagnostic());
             auto *func = methodDef->Function();
-            ES2PANDA_ASSERT(func != nullptr);
-            return SavedCheckerContext(this, STATUS, nullptr, func->Signature());
+            ES2PANDA_ASSERT_POS(func != nullptr, checker->GetPositionForDiagnostic());
+            return SavedCheckerContext(checker, STATUS, nullptr, func->Signature());
         }
         if (iter->IsClassDefinition()) {
             auto *classDef = iter->AsClassDefinition();
             Type *containingClass {};
             if (classDef->TsType() == nullptr) {
-                containingClass = BuildBasicClassProperties(classDef);
-                checker::ResolveMembers(this, containingClass->AsObjectType());
+                containingClass = checker->BuildBasicClassProperties(classDef);
+                checker::ResolveMembers(checker, containingClass->AsObjectType());
             } else {
                 containingClass = classDef->TsType()->AsObjectType();
             }
-            ES2PANDA_ASSERT(classDef->TsType());
+            ES2PANDA_ASSERT_POS(classDef->TsType(), checker->GetPositionForDiagnostic());
             if (!containingClass->IsTypeError()) {
-                return SavedCheckerContext(this, STATUS, containingClass->AsObjectType());
+                return SavedCheckerContext(checker, STATUS, containingClass->AsObjectType());
             }
         }
     }
-    return SavedCheckerContext(this, STATUS);
+    return SavedCheckerContext(checker, STATUS);
 }
 
 static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::Variable *const var)
@@ -494,14 +517,14 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
     return var->SetTsType(checker->Analyzer().CheckNode(declNode));
 }
 
-Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
+static Type *GetTypeFromVariableDeclaration(Checker *checker, varbinder::Variable *const var)
 {
     Type *variableType = nullptr;
 
     switch (var->Declaration()->Type()) {
         case varbinder::DeclType::CLASS: {
             auto *classDef = var->Declaration()->Node()->AsClassDefinition();
-            BuildBasicClassProperties(classDef);
+            checker->BuildBasicClassProperties(classDef);
             variableType = classDef->TsType();
             break;
         }
@@ -513,7 +536,7 @@ Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
         case varbinder::DeclType::LET:
             [[fallthrough]];
         case varbinder::DeclType::VAR: {
-            variableType = GetTypeFromVarLikeVariableDeclaration(this, var);
+            variableType = GetTypeFromVarLikeVariableDeclaration(checker, var);
             break;
         }
 
@@ -521,20 +544,21 @@ Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             auto *node = var->Declaration()->Node();
             variableType = node->IsMethodDefinition()
                                ? node->AsMethodDefinition()->SetTsType(
-                                     checker::BuildMethodSignature(this, node->AsMethodDefinition()))
-                               : Analyzer().CheckNode(node);
+                                     checker::BuildMethodSignature(checker, node->AsMethodDefinition()))
+                               : checker->Analyzer().CheckNode(node);
             break;
         }
         case varbinder::DeclType::IMPORT:
-            variableType = Analyzer().CheckNode(var->Declaration()->Node());
+            variableType = checker->Analyzer().CheckNode(var->Declaration()->Node());
             break;
 
         case varbinder::DeclType::TYPE_ALIAS:
-            variableType = GetTypeFromTypeAliasReference(var);
+            variableType = checker->GetTypeFromTypeAliasReference(var);
             break;
 
         case varbinder::DeclType::INTERFACE:
-            variableType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
+            variableType =
+                checker->BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
             break;
 
         case varbinder::DeclType::ANNOTATIONUSAGE:
@@ -543,11 +567,11 @@ Type *Checker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             break;
 
         default:
-            ES2PANDA_ASSERT(IsAnyError());
+            ES2PANDA_ASSERT_POS(checker->IsAnyError(), checker->GetPositionForDiagnostic());
             break;
     }
 
-    return variableType != nullptr ? variableType : GlobalTypeError();
+    return variableType != nullptr ? variableType : checker->GlobalTypeError();
 }
 
 Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
@@ -564,10 +588,10 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
         return var->TsType();
     }
 
-    checker::SavedCheckerContext savedContext = CreateSavedCheckerContext(var);
+    checker::SavedCheckerContext savedContext = CreateSavedCheckerContext(this, var);
     checker::ScopeContext scopeCtx(this, var->GetScope());
 
-    return GetTypeFromVariableDeclaration(var);
+    return GetTypeFromVariableDeclaration(this, var);
 }
 
 // Determine if unchecked cast is needed and yield guaranteed source type
@@ -683,8 +707,8 @@ Type *Checker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExp
     return checker::CreateUnionType(this, std::move(apparentTypes));
 }
 
-bool Checker::CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typeParams,
-                                       std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
+static bool CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typeParams,
+                                     std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
 {
     bool allowed = true;
     for (auto *typeParam : typeParams->Params()) {
@@ -695,8 +719,8 @@ bool Checker::CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typePar
     return allowed;
 }
 
-bool Checker::CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
-                                              std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
+static bool CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
+                                            std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
 {
     if (!part->Name()->IsIdentifier() && !part->Name()->IsTSQualifiedName()) {
         return false;
@@ -720,8 +744,8 @@ bool Checker::CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
     return true;
 }
 
-bool Checker::CheckTypeNodeRecursion(const ir::TypeNode *typeNode,
-                                     std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
+static bool CheckTypeNodeRecursion(const ir::TypeNode *typeNode,
+                                   std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
 {
     if (typeNode->IsTypeReference()) {
         return CheckTypeReferencePartRecursion(const_cast<ir::TypeNode *>(typeNode)->AsTypeReference()->Part(),
@@ -765,8 +789,8 @@ bool Checker::CheckTypeNodeRecursion(const ir::TypeNode *typeNode,
     return result;
 }
 
-bool Checker::IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                          std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
+static bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
+                                        std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
 {
     RecursionPreserver<const ir::TSTypeAliasDeclaration> recursionPreserver(typeAliases, typeAliasNode);
 
@@ -899,7 +923,7 @@ Type *Checker::GetNormalizedType(Type *tsType)
     return tsType != nullptr && tsType->IsUnionType() ? tsType->AsUnionType()->NormalizedType() : tsType;
 }
 
-bool Checker::CheckAmbientAnnotationFieldInitializer(ir::Expression *init, ir::Expression *expected)
+static bool CheckAmbientAnnotationFieldInitializer(Checker *checker, ir::Expression *init, ir::Expression *expected)
 {
     if (init->Type() != expected->Type()) {
         return false;
@@ -912,14 +936,14 @@ bool Checker::CheckAmbientAnnotationFieldInitializer(ir::Expression *init, ir::E
         case ir::AstNodeType::ARRAY_EXPRESSION:
         case ir::AstNodeType::MEMBER_EXPRESSION:
         case ir::AstNodeType::UNARY_EXPRESSION: {
-            if (CheckAmbientAnnotationFieldInitializerValue(init, expected)) {
+            if (CheckAmbientAnnotationFieldInitializerValue(checker, init, expected)) {
                 break;
             }
-            LogError(diagnostic::AMBIENT_ANNOT_FIELD_INIT_MISMATCH, {}, init->Start());
+            checker->LogError(diagnostic::AMBIENT_ANNOT_FIELD_INIT_MISMATCH, {}, init->Start());
             return false;
         }
         default:
-            ES2PANDA_UNREACHABLE();
+            ES2PANDA_UNREACHABLE_POS(checker->GetPositionForDiagnostic());
     }
 
     return true;
@@ -930,7 +954,8 @@ static bool IsValidateUnaryExpression(lexer::TokenType operatorType)
     return operatorType == lexer::TokenType::PUNCTUATOR_PLUS || operatorType == lexer::TokenType::PUNCTUATOR_MINUS;
 }
 
-bool Checker::CheckAmbientAnnotationFieldInitializerValue(ir::Expression *init, ir::Expression *expected)
+static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Expression *init,
+                                                        ir::Expression *expected)
 {
     switch (init->Type()) {
         case ir::AstNodeType::NUMBER_LITERAL: {
@@ -949,14 +974,14 @@ bool Checker::CheckAmbientAnnotationFieldInitializerValue(ir::Expression *init, 
                 return false;
             }
             for (size_t i = 0; i < elements.size(); ++i) {
-                if (!CheckAmbientAnnotationFieldInitializer(elements[i], expectedElements[i])) {
+                if (!CheckAmbientAnnotationFieldInitializer(checker, elements[i], expectedElements[i])) {
                     return false;
                 }
             }
             return true;
         }
         case ir::AstNodeType::MEMBER_EXPRESSION: {
-            if (!Relation()->IsIdenticalTo(init->TsType(), expected->TsType())) {
+            if (!checker->Relation()->IsIdenticalTo(init->TsType(), expected->TsType())) {
                 return false;
             }
             auto elem = init->AsMemberExpression()->Property()->AsIdentifier()->Name();
@@ -966,17 +991,17 @@ bool Checker::CheckAmbientAnnotationFieldInitializerValue(ir::Expression *init, 
         case ir::AstNodeType::UNARY_EXPRESSION: {
             if (!IsValidateUnaryExpression(init->AsUnaryExpression()->OperatorType()) ||
                 !IsValidateUnaryExpression(expected->AsUnaryExpression()->OperatorType())) {
-                LogError(diagnostic::ILLEGAL_UNARY_OP, {}, init->Start());
+                checker->LogError(diagnostic::ILLEGAL_UNARY_OP, {}, init->Start());
                 return false;
             }
             if (init->AsUnaryExpression()->OperatorType() != expected->AsUnaryExpression()->OperatorType()) {
                 return false;
             }
-            return CheckAmbientAnnotationFieldInitializer(init->AsUnaryExpression()->Argument(),
+            return CheckAmbientAnnotationFieldInitializer(checker, init->AsUnaryExpression()->Argument(),
                                                           expected->AsUnaryExpression()->Argument());
         }
         default:
-            ES2PANDA_UNREACHABLE();
+            ES2PANDA_UNREACHABLE_POS(checker->GetPositionForDiagnostic());
     }
 }
 
@@ -1011,7 +1036,7 @@ void Checker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir::An
 
         bool hasValueMismatch = (field->Value() == nullptr) != (fieldDecl->Value() == nullptr);
         bool initializerInvalid = field->Value() != nullptr && fieldDecl->Value() != nullptr &&
-                                  !CheckAmbientAnnotationFieldInitializer(field->Value(), fieldDecl->Value());
+                                  !CheckAmbientAnnotationFieldInitializer(this, field->Value(), fieldDecl->Value());
         if (hasValueMismatch || initializerInvalid) {
             LogError(diagnostic::AMBIENT_ANNOT_FIELD_MISMATCH, {fieldName, annoDecl->GetBaseName()->Name()},
                      field->Start());
@@ -1045,15 +1070,16 @@ void Checker::CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression
     }
 
     if (returnTypeAnnotation != nullptr) {
-        ValidateThisUsage(returnTypeAnnotation);
+        ValidateThisUsage(this, returnTypeAnnotation);
         CheckAnnotations(returnTypeAnnotation);
     }
 }
 
-bool Checker::CheckAndLogInvalidThisUsage(const ir::TypeNode *type, const diagnostic::DiagnosticKind &diagnostic)
+static bool CheckAndLogInvalidThisUsage(Checker *checker, const ir::TypeNode *type,
+                                        const diagnostic::DiagnosticKind &diagnostic)
 {
     if (type->IsTSThisType()) {
-        LogError(diagnostic, {}, type->Start());
+        checker->LogError(diagnostic, {}, type->Start());
         return true;
     }
     return false;
@@ -1071,36 +1097,37 @@ bool Checker::IsValueArray(ir::TypeReferencePart *part)
            part->Name()->AsIdentifier()->Name().Mutf8() == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
 }
 
-void Checker::ValidateThisUsage(const ir::TypeNode *returnTypeAnnotation)
+static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation)
 {
     if (returnTypeAnnotation->IsUnionType()) {
         auto types = returnTypeAnnotation->AsUnionType()->Types();
         for (auto type : types) {
-            if (CheckAndLogInvalidThisUsage(type, diagnostic::NOT_ALLOWED_THIS_IN_UNION_TYPE)) {
+            if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::NOT_ALLOWED_THIS_IN_UNION_TYPE)) {
                 return;
             }
-            ValidateThisUsage(type);
+            ValidateThisUsage(checker, type);
         }
         return;
     }
     if (returnTypeAnnotation->IsTuple()) {
         auto types = returnTypeAnnotation->AsTuple()->GetTupleTypeAnnotationsList();
         for (auto type : types) {
-            if (CheckAndLogInvalidThisUsage(type, diagnostic::NOT_ALLOWED_THIS_IN_TUPLE_TYPE)) {
+            if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::NOT_ALLOWED_THIS_IN_TUPLE_TYPE)) {
                 return;
             }
-            ValidateThisUsage(type);
+            ValidateThisUsage(checker, type);
         }
         return;
     }
-    if (returnTypeAnnotation->IsTypeReference() && (IsFixedArray(returnTypeAnnotation->AsTypeReference()->Part()) ||
-                                                    IsValueArray(returnTypeAnnotation->AsTypeReference()->Part()))) {
+    if (returnTypeAnnotation->IsTypeReference() &&
+        (checker->IsFixedArray(returnTypeAnnotation->AsTypeReference()->Part()) ||
+         checker->IsValueArray(returnTypeAnnotation->AsTypeReference()->Part()))) {
         if (returnTypeAnnotation->AsTypeReference()->Part()->TypeParams() != nullptr) {
             auto elementType = returnTypeAnnotation->AsTypeReference()->Part()->TypeParams()->Params()[0];
-            if (CheckAndLogInvalidThisUsage(elementType, diagnostic::NOT_ALLOWED_THIS_IN_ARRAY_TYPE)) {
+            if (CheckAndLogInvalidThisUsage(checker, elementType, diagnostic::NOT_ALLOWED_THIS_IN_ARRAY_TYPE)) {
                 return;
             }
-            ValidateThisUsage(elementType);
+            ValidateThisUsage(checker, elementType);
         }
         return;
     }
@@ -1113,8 +1140,8 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
     std::unordered_set<util::StringView> seenAnnotations;
     for (const auto &anno : annotations) {
         Analyzer().CheckNode(anno);
-        CheckAnnotationRetention(anno);
-        CheckAnnotationTarget(anno);
+        CheckAnnotationRetention(this, anno);
+        CheckAnnotationTarget(this, anno);
 
         auto annoName = anno->GetBaseName()->Name();
         if (seenAnnotations.find(annoName) != seenAnnotations.end()) {
@@ -1124,14 +1151,15 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
     }
 }
 
-std::optional<ir::AnnotationTargets> Checker::GetFunctionTarget(ir::ScriptFunction *func)
+static std::optional<ir::AnnotationTargets> GetFunctionTarget(Checker *checker, ir::ScriptFunction *func)
 {
     if (func == nullptr) {
         return std::nullopt;
     }
 
-    auto declNode = Analyzer().State().ContainingClass()->GetDeclNode();
-    ES2PANDA_ASSERT(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration());
+    auto declNode = checker->Analyzer().State().ContainingClass()->GetDeclNode();
+    ES2PANDA_ASSERT_POS(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration(),
+                        checker->GetPositionForDiagnostic());
     if (declNode->IsTSInterfaceDeclaration()) {
         if (func->IsInterfaceProperty()) {
             return ir::AnnotationTargets::INTERFACE_PROPERTY;
@@ -1158,10 +1186,10 @@ std::optional<ir::AnnotationTargets> Checker::GetFunctionTarget(ir::ScriptFuncti
     return ir::AnnotationTargets::CLASS_METHOD;
 }
 
-std::optional<ir::AnnotationTargets> Checker::GetParentNodeTarget(ir::AstNode *parent)
+static std::optional<ir::AnnotationTargets> GetParentNodeTarget(Checker *checker, ir::AstNode *parent)
 {
     if (parent == nullptr) {
-        ES2PANDA_UNREACHABLE();
+        ES2PANDA_UNREACHABLE_POS(checker->GetPositionForDiagnostic());
     }
 
     // Top-Level Declarations
@@ -1199,7 +1227,7 @@ std::optional<ir::AnnotationTargets> Checker::GetParentNodeTarget(ir::AstNode *p
         return ir::AnnotationTargets::CLASS_FIELD;
     }
     if (parent->IsScriptFunction()) {
-        return GetFunctionTarget(parent->AsScriptFunction());
+        return GetFunctionTarget(checker, parent->AsScriptFunction());
     }
 
     // Other targets
@@ -1275,11 +1303,12 @@ static std::string FormatAnnotationTargets(const ArenaVector<ir::AnnotationTarge
     return result;
 }
 
-void Checker::CheckAnnotationTarget(ir::AnnotationUsage *anno)
+static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno)
 {
     if (anno->GetBaseName()->Name().Utf8() == compiler::Signatures::BUILTIN_TARGET &&
         !anno->Parent()->IsAnnotationDeclaration()) {
-        LogError(diagnostic::INVALID_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_TARGET}, anno->Start());
+        checker->LogError(diagnostic::INVALID_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_TARGET},
+                          anno->Start());
         return;
     }
     if (anno->GetBaseName()->Variable() == nullptr ||
@@ -1287,7 +1316,7 @@ void Checker::CheckAnnotationTarget(ir::AnnotationUsage *anno)
         return;
     }
     auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    Analyzer().CheckNode(annoDecl);
+    checker->Analyzer().CheckNode(annoDecl);
 
     // Check if annotation targets match the parent node type
     const auto &targets = annoDecl->Targets();
@@ -1296,7 +1325,7 @@ void Checker::CheckAnnotationTarget(ir::AnnotationUsage *anno)
         return;
     }
 
-    auto parentTarget = GetParentNodeTarget(anno->Parent());
+    auto parentTarget = GetParentNodeTarget(checker, anno->Parent());
     if (!parentTarget.has_value()) {
         return;
     }
@@ -1308,11 +1337,11 @@ void Checker::CheckAnnotationTarget(ir::AnnotationUsage *anno)
         auto annoName = annoDecl->GetBaseName()->Name();
         const auto &targetNameMap = GetAnnotationTargetNameMap();
         auto currentTargetIt = targetNameMap.find(parentTarget.value());
-        ES2PANDA_ASSERT(currentTargetIt != targetNameMap.end());
+        ES2PANDA_ASSERT_POS(currentTargetIt != targetNameMap.end(), checker->GetPositionForDiagnostic());
         auto currentTargetStr = currentTargetIt->second;
         auto targetsStr = FormatAnnotationTargets(targets);
-        LogError(diagnostic::ANNOTATION_TARGET_MISMATCH, {annoName, std::string(currentTargetStr), targetsStr},
-                 anno->Start());
+        checker->LogError(diagnostic::ANNOTATION_TARGET_MISMATCH, {annoName, std::string(currentTargetStr), targetsStr},
+                          anno->Start());
     }
 }
 
@@ -1328,11 +1357,12 @@ static bool IsValidSourceRetentionUsage(ir::AnnotationUsage *anno, ir::Annotatio
            (isTransformedClassProperty && !annoDecl->IsSourceRetention());
 }
 
-void Checker::CheckAnnotationRetention(ir::AnnotationUsage *anno)
+static void CheckAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno)
 {
     if (anno->GetBaseName()->Name().Mutf8() == compiler::Signatures::BUILTIN_RETENTION &&
         !anno->Parent()->IsAnnotationDeclaration()) {
-        LogError(diagnostic::INVALID_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_RETENTION}, anno->Start());
+        checker->LogError(diagnostic::INVALID_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_RETENTION},
+                          anno->Start());
         return;
     }
     if (anno->GetBaseName()->Variable() == nullptr ||
@@ -1340,13 +1370,13 @@ void Checker::CheckAnnotationRetention(ir::AnnotationUsage *anno)
         return;
     }
     auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    Analyzer().CheckNode(annoDecl);
+    checker->Analyzer().CheckNode(annoDecl);
     if (IsValidSourceRetentionUsage(anno, annoDecl)) {
-        LogError(diagnostic::ANNOTATION_ON_LAMBDA_LOCAL_TYPE, {}, anno->Start());
+        checker->LogError(diagnostic::ANNOTATION_ON_LAMBDA_LOCAL_TYPE, {}, anno->Start());
     }
 }
 
-void Checker::HandleAnnotationRetention(ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
+static void HandleAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
 {
     if (anno->Properties().size() != 1) {
         return;
@@ -1367,10 +1397,10 @@ void Checker::HandleAnnotationRetention(ir::AnnotationUsage *anno, ir::Annotatio
             return;
         }
     }
-    LogError(diagnostic::ANNOTATION_POLICY_INVALID, {}, anno->Properties()[0]->Start());
+    checker->LogError(diagnostic::ANNOTATION_POLICY_INVALID, {}, anno->Properties()[0]->Start());
 }
 
-void Checker::HandleAnnotationTarget(ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
+static void HandleAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
 {
     if (anno->Properties().size() != 1) {
         return;
@@ -1382,7 +1412,7 @@ void Checker::HandleAnnotationTarget(ir::AnnotationUsage *anno, ir::AnnotationDe
 
     const auto &targetMap = GetAnnotationTargetMap();
     const auto elements = value->AsArrayExpression()->Elements();
-    ArenaVector<ir::AnnotationTargets> targets(Allocator()->Adapter());
+    ArenaVector<ir::AnnotationTargets> targets(checker->Allocator()->Adapter());
     std::unordered_set<ir::AnnotationTargets> seenTargets;
 
     for (auto elem : elements) {
@@ -1402,7 +1432,7 @@ void Checker::HandleAnnotationTarget(ir::AnnotationUsage *anno, ir::AnnotationDe
         auto targetVal = it->second;
         auto res = seenTargets.insert(targetVal);
         if (!res.second) {
-            LogError(diagnostic::ANNOTATION_TARGET_DUPLICATE, {it->first}, memberExpr->Start());
+            checker->LogError(diagnostic::ANNOTATION_TARGET_DUPLICATE, {it->first}, memberExpr->Start());
             continue;
         }
         targets.push_back(targetVal);
@@ -1426,9 +1456,9 @@ void Checker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
         LogError(diagnostic::STANDARD_ANNOTATION_REQUIRED, {}, anno->Start());
     }
     if (annoName == compiler::Signatures::STD_ANNOTATIONS_RETENTION) {
-        HandleAnnotationRetention(anno, anno->Parent()->AsAnnotationDeclaration());
+        HandleAnnotationRetention(this, anno, anno->Parent()->AsAnnotationDeclaration());
     } else if (annoName == compiler::Signatures::STD_ANNOTATIONS_TARGET) {
-        HandleAnnotationTarget(anno, anno->Parent()->AsAnnotationDeclaration());
+        HandleAnnotationTarget(this, anno, anno->Parent()->AsAnnotationDeclaration());
     }
 }
 

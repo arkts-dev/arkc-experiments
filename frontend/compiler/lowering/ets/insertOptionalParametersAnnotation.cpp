@@ -13,11 +13,13 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/base/methodDefinition.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
+#include "insertOptionalParametersAnnotation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -25,8 +27,7 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsQualifiedName.h"
-#include "insertOptionalParametersAnnotation.h"
-#include "compiler/lowering/util.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::compiler {
 

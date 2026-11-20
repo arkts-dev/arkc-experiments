@@ -16,13 +16,17 @@
 #ifndef ES2PANDA_COMPILER_CORE_PROGRAM_ELEMENT_H
 #define ES2PANDA_COMPILER_CORE_PROGRAM_ELEMENT_H
 
-#include "util/es2pandaMacros.h"
 #include "compiler/base/literals.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::pandasm {
 class Ins;
 class Function;
 }  // namespace ark::pandasm
+
+namespace ark::es2panda::ir {
+class ScriptFunction;
+}
 
 namespace ark::es2panda::compiler {
 class ProgramElement final {

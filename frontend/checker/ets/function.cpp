@@ -13,56 +13,57 @@
  * limitations under the License.
  */
 
-#include "checker/signatureRelations.h"
+#include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/ets/typeRelationContext.h"
+#include "checker/signatureRelations.h"
+#include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
-#include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
-#include "ir/ets/newArrayInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/unionType.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/expression.h"
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/statement.h"
-#include "ir/typeNode.h"
-#include <cstddef>
-
-#include "checker/types/type.h"
-#include "checker/types/typeRelation.h"
-#include "lexer/token/sourceLocation.h"
-#include "util/ustring.h"
-#include "checker/checker.h"
-#include "checker/ets/typeRelationContext.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/nonNullishType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/type.h"
 #include "checker/types/typeError.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/unionType.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
+#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/expressionStatement.h"
@@ -74,12 +75,23 @@
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
+#include "lexer/token/sourceLocation.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
 #include "util/nameMangler.h"
+#include "util/ustring.h"
 #include "varbinder/binder.h"
 
+#include <cstddef>
+
 namespace ark::es2panda::checker {
+
+static bool HasSameAssemblySignatures(Checker *checker, MethodType const *const func1, MethodType const *const func2,
+                                      bool returnTypeCheck) noexcept;
+
+static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
+                                       Type *argumentType, Substitution *substitution);
 
 bool Checker::IsOverloadDeclaration(ir::Expression *expr)
 {
@@ -230,7 +242,7 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
                 continue;
             }
 
-            if (checker->EnhanceSubstitutionForType(sigInfo->typeParams, paramType, argType, substitution)) {
+            if (EnhanceSubstitutionForType(checker, sigInfo->typeParams, paramType, argType, substitution)) {
                 inferStatus[ix] = true;
             }
             if (lastSubsititutionSize != substitution->size()) {
@@ -396,16 +408,16 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             continue;
         }
         auto dflt = newTypeParam->GetDefaultType()->Substitute(checker->Relation(), &substitution);
-        if (!checker->EnhanceSubstitutionForType(sigInfo->typeParams, newTypeParam, dflt, &substitution)) {
+        if (!EnhanceSubstitutionForType(checker, sigInfo->typeParams, newTypeParam, dflt, &substitution)) {
             return std::nullopt;
         }
     }
     if (substitution.size() != sigParams.size() &&
         (signature->Function()->ReturnTypeAnnotation() == nullptr ||
          sigRenamed->Function()->ReturnTypeAnnotation()->TsType() == nullptr || sigRenamed->ReturnType() == nullptr ||
-         !checker->EnhanceSubstitutionForType(sigInfo->typeParams,
-                                              sigRenamed->Function()->ReturnTypeAnnotation()->TsType(),
-                                              sigRenamed->ReturnType(), &substitution))) {
+         !EnhanceSubstitutionForType(checker, sigInfo->typeParams,
+                                     sigRenamed->Function()->ReturnTypeAnnotation()->TsType(), sigRenamed->ReturnType(),
+                                     &substitution))) {
         return std::nullopt;
     }
 
@@ -530,9 +542,6 @@ static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam,
     auto *constraint = bound->Substitute(checker->Relation(), substitution);
     return checker->Relation()->IsSubtypeOf(typeArgument->Substitute(checker->Relation(), substitution), constraint);
 }
-
-static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
-                                       Type *argumentType, Substitution *substitution);
 
 static bool EnhanceSubstitutionForReadonly(Checker *checker, const ArenaVector<Type *> &typeParams,
                                            ReadonlyType *paramType, Type *argumentType, Substitution *substitution)
@@ -819,12 +828,6 @@ static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type 
     }
 
     return EnhanceSubstitutionForUtilityType(checker, typeParams, paramType, argumentType, substitution);
-}
-
-bool Checker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParams, Type *paramType, Type *argumentType,
-                                         Substitution *substitution)
-{
-    return checker::EnhanceSubstitutionForType(this, typeParams, paramType, argumentType, substitution);
 }
 
 // #22952: optional arrow leftovers
@@ -1597,7 +1600,7 @@ bool Checker::CheckIdenticalOverloads(MethodType *func, MethodType *overload,
         return false;
     }
 
-    if (!HasSameAssemblySignatures(func, overload, checkReturn)) {
+    if (!HasSameAssemblySignatures(this, func, overload, checkReturn)) {
         return false;
     }
 
@@ -1751,7 +1754,9 @@ static void ReportOverrideError(Checker *checker, Signature const *signature, Si
     }
 }
 
-static bool CheckOverride(Checker *checker, Signature const *signature, ObjectType *site)
+using OverrideMap = std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>>;
+
+static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature const *signature, ObjectType *site)
 {
     PropertySearchFlags flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
@@ -1797,23 +1802,17 @@ static bool CheckOverride(Checker *checker, Signature const *signature, ObjectTy
             return false;
         }
 
-        checker->RecordOverride(signature, it);
+        // Function-valued properties can have signatures without method declarations.
+        if (signature->HasFunction() && it->HasFunction()) {
+            auto &bases = overrides[signature->Function()];
+            if (std::find(bases.begin(), bases.end(), it->Function()) == bases.end()) {
+                bases.push_back(it->Function());
+            }
+        }
         isOverridingAnySignature = true;
     }
 
     return isOverridingAnySignature;
-}
-
-void Checker::RecordOverride(Signature const *derived, Signature const *base)
-{
-    // Function-valued properties can have signatures without method declarations.
-    if (!derived->HasFunction() || !base->HasFunction()) {
-        return;
-    }
-    auto &bases = Queries().overrides_[derived->Function()];
-    if (std::find(bases.begin(), bases.end(), base->Function()) == bases.end()) {
-        bases.push_back(base->Function());
-    }
 }
 
 bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const
@@ -1823,12 +1822,13 @@ bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction co
     return it != overrides.end() && std::find(it->second.begin(), it->second.end(), base) != it->second.end();
 }
 
-static bool CheckInterfaceOverride(Checker *const checker, ObjectType *const interface, Signature const *const signature)
+static bool CheckInterfaceOverride(Checker *checker, OverrideMap &overrides, ObjectType *interface,
+                                   Signature const *signature)
 {
-    bool isOverriding = CheckOverride(checker, signature, interface);
+    bool isOverriding = CheckOverride(checker, overrides, signature, interface);
 
     for (auto *const superInterface : interface->Interfaces()) {
-        isOverriding |= CheckInterfaceOverride(checker, superInterface, signature);
+        isOverriding |= CheckInterfaceOverride(checker, overrides, superInterface, signature);
     }
 
     return isOverriding;
@@ -1964,15 +1964,15 @@ void Checker::CheckOverride(Signature const *signature)
     }
 
     for (auto *const interface : owner->Interfaces()) {
-        isOverriding |= CheckInterfaceOverride(this, interface, signature);
+        isOverriding |= CheckInterfaceOverride(this, Queries().overrides_, interface, signature);
     }
 
     ObjectType *iter = owner->SuperType();
     while (iter != nullptr) {
-        isOverriding |= checker::CheckOverride(this, signature, iter);
+        isOverriding |= checker::CheckOverride(this, Queries().overrides_, signature, iter);
 
         for (auto *const interface : iter->Interfaces()) {
-            isOverriding |= CheckInterfaceOverride(this, interface, signature);
+            isOverriding |= CheckInterfaceOverride(this, Queries().overrides_, interface, signature);
         }
 
         iter = iter->SuperType();
@@ -2402,12 +2402,12 @@ bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature co
     return query.Get(rv1->TsType()).name == query.Get(rv2->TsType()).name;
 }
 
-bool Checker::HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
-                                        bool returnTypeCheck) noexcept
+static bool HasSameAssemblySignatures(Checker *checker, MethodType const *const func1, MethodType const *const func2,
+                                      bool returnTypeCheck) noexcept
 {
     for (auto const *sig1 : func1->CallSignatures()) {
         for (auto const *sig2 : func2->CallSignatures()) {
-            if (HasSameAssemblySignature(sig1, sig2, returnTypeCheck)) {
+            if (checker->HasSameAssemblySignature(sig1, sig2, returnTypeCheck)) {
                 return true;
             }
         }

@@ -13,27 +13,28 @@
  * limitations under the License.
  */
 
-#include "ir/statements/variableDeclarator.h"
-#include "compiler/core/runtimeTypeEncoding.h"
+#include "assembler/assembly-program.h"
 #include "checker/typeErasure.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
-#include "emitter.h"
-
-#include "ir/irnode.h"
-#include "util/helpers.h"
-#include "varbinder/scope.h"
-#include "varbinder/variable.h"
+#include "checker/types/type.h"
+#include "compiler/base/catchTable.h"
 #include "compiler/base/literals.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/regSpiller.h"
-#include "compiler/base/catchTable.h"
+#include "compiler/core/runtimeTypeEncoding.h"
+#include "emitter.h"
 #include "es2panda.h"
-#include "parser/program/program.h"
-#include "checker/types/type.h"
 #include "generated/isa.h"
-#include "util/es2pandaMacros.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/irnode.h"
+#include "ir/statements/variableDeclarator.h"
+#include "parser/program/program.h"
 #include "public/public.h"
+#include "util/es2pandaMacros.h"
+#include "util/helpers.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
 using LiteralPair = std::pair<pandasm::LiteralArray::Literal, pandasm::LiteralArray::Literal>;

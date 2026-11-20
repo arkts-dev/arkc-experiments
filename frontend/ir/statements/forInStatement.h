@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_STATEMENT_FOR_IN_STATEMENT_H
 #define ES2PANDA_IR_STATEMENT_FOR_IN_STATEMENT_H
 
+#include "ir/expression.h"
 #include "ir/statements/loopStatement.h"
 
 namespace ark::es2panda::varbinder {

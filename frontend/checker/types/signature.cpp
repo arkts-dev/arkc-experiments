@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#include "signature.h"
-#include "varbinder/variable.h"
-#include "varbinder/declaration.h"
-#include "ir/base/scriptFunction.h"
-
 #include "checker/checker.h"
-#include "ets/objectType.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/lowering/util.h"
+#include "ets/objectType.h"
+#include "ir/base/scriptFunction.h"
+#include "signature.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::checker {
 

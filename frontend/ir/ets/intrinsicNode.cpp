@@ -1,5 +1,3 @@
-#include "ir/intrinsicInfo.h"
-#include "checker/typeErasure.h"
 /**
  * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,18 +13,23 @@
  * limitations under the License.
  */
 
-#include "ir/base/methodDefinition.h"
+#include "checker/checker.h"
+#include "checker/typeErasure.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/core/codeGen.h"
+#include "intrinsicNode.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/expression.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/intrinsicInfo.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "intrinsicNode.h"
-#include <memory>
-
-#include "checker/checker.h"
-#include "compiler/core/codeGen.h"
 #include "public/public.h"
+
+#include <memory>
 
 namespace ark::es2panda::ir {
 

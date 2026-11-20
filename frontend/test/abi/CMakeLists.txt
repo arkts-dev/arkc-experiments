@@ -63,3 +63,9 @@ add_dependencies(es2panda-brief-plugin-int
     ets_test_suite_object_literal_is_interface_literal-ets-int
     ets_test_suite_unions_unions_assignable-ets-int
     ets_test_suite_unions_unions_general-ets-int)
+
+add_custom_target(es2panda-build-generation-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/build_generation.py
+        --frontend ${ES2PANDA_ROOT} --runtime ${PANDA_ROOT}
+    VERBATIM)
+add_dependencies(es2panda_tests es2panda-build-generation-test)

@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -20,12 +25,9 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "varbinder/binder.h"
-#include "stringComparison.h"
-#include "checker/checker.h"
 #include "parser/parser.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
+#include "stringComparison.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 

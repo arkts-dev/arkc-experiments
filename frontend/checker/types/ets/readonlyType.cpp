@@ -15,9 +15,9 @@
 
 // Generic inference uses this wrapper for symbolic readonly operands.
 
-#include "readonlyType.h"
-
 #include "checker/checker.h"
+#include "checker/types/typeRelation.h"
+#include "readonlyType.h"
 
 namespace ark::es2panda::checker {
 

@@ -21,26 +21,27 @@
 //   	 once.
 //
 
-#include "ir/ts/tsNonNullExpression.h"
+#include "checker/checker.h"
+#include "checker/scopeContext.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/objectType.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
-#include "ir/expressions/updateExpression.h"
-#include "opAssignment.h"
-
-#include "parser/parser.h"
-#include "varbinder/binder.h"
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "ir/opaqueTypeNode.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/updateExpression.h"
+#include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/ts/tsNonNullExpression.h"
+#include "opAssignment.h"
+#include "parser/parser.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 

@@ -13,18 +13,20 @@
  * limitations under the License.
  */
 
-#include "ir/statements/variableDeclaration.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/expressions/blockExpression.h"
+#include "checker/checker.h"
+#include "compiler/lowering/ets/exportAnonymousConst.h"
+#include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/statement.h"
-#include "compiler/lowering/ets/exportAnonymousConst.h"
-#include "compiler/lowering/util.h"
+#include "ir/statements/variableDeclaration.h"
 
 namespace ark::es2panda::compiler {
 

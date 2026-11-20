@@ -13,20 +13,21 @@
  * limitations under the License.
  */
 
-#include "ir/opaqueTypeNode.h"
-#include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/labelledStatement.h"
+#include "arrayForOfLowering.h"
+#include "checker/checker.h"
+#include "checker/scopeContext.h"
+#include "checker/types/ets/unionType.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
+#include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
+#include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
+#include "ir/statements/labelledStatement.h"
 #include "ir/statements/variableDeclaration.h"
-#include "arrayForOfLowering.h"
-
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
 #include "parser/parser.h"
 
 namespace ark::es2panda::compiler {

@@ -16,16 +16,16 @@
 #ifndef ES2PANDA_CHECKER_TYPE_CHECK_ROOT_CONTEXT_H
 #define ES2PANDA_CHECKER_TYPE_CHECK_ROOT_CONTEXT_H
 
-#include <array>
-#include <mutex>
-#include <memory>
-#include <unordered_map>
-#include <vector>
 #include "checker/checkerContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeExpansionContext.h"
 #include "checker/types/type.h"
-#include "checker/types/typeRelation.h"
+
+#include <array>
+#include <memory>
+#include <mutex>
+#include <unordered_map>
+#include <vector>
 
 namespace ark::es2panda::parser {
 class Program;
@@ -34,6 +34,7 @@ namespace ark::es2panda::varbinder {
 class Scope;
 }
 namespace ark::es2panda::checker {
+class TypeRelation;
 class FunctionBodyCheck;
 class AliasTargetConstruction;
 
@@ -57,6 +58,7 @@ struct ConstraintCheckRecord {
 class TypeCheckRootContext final {
 public:
     TypeCheckRootContext(Checker *checker, ArenaAllocator *allocator);
+    ~TypeCheckRootContext();
     NO_COPY_SEMANTIC(TypeCheckRootContext);
     NO_MOVE_SEMANTIC(TypeCheckRootContext);
 

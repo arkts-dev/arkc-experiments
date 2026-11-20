@@ -13,27 +13,29 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/statement.h"
-#include "functionCompiler.h"
-
-#include "varbinder/binder.h"
-#include "util/helpers.h"
-#include "varbinder/scope.h"
-#include "varbinder/variable.h"
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
-#include "ir/base/spreadElement.h"
-#include "ir/base/scriptFunction.h"
+#include "functionCompiler.h"
+#include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
+#include "util/helpers.h"
+#include "varbinder/binder.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
+
 namespace ark::es2panda::compiler {
 
 void FunctionCompiler::CompileConstructorWithExplicitSuper(CodeGen *etsg,

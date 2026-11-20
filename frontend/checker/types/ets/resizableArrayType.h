@@ -18,6 +18,7 @@
 
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
+#include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
 

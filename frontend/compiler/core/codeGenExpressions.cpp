@@ -13,53 +13,56 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
+#include "assembler/mangling.h"
+#include "checker/checker.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
-#include "ir/ets/module.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/unaryExpression.h"
-#include "ir/astNode.h"
-#include "ir/base/templateElement.h"
-#include <cmath>
-#include <utility>
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "checker/types/typeRelation.h"
 #include "codeGen-inl.h"  // IWYU pragma: keep; MoveImmediateToRegister template definitions.
-
-#include "assembler/mangling.h"
-#include "compiler/core/emitter.h"
+#include "compiler/base/catchTable.h"
+#include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/core/controlFlowContext.h"
+#include "compiler/core/emitter.h"
 #include "compiler/core/regScope.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
-#include "ir/base/scriptFunction.h"
+#include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/templateElement.h"
+#include "ir/ets/module.h"
 #include "ir/expression.h"
-#include "ir/statement.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/identifier.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/templateLiteral.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/statement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/tryStatement.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "compiler/base/lreference.h"
-#include "compiler/base/catchTable.h"
-#include "compiler/core/controlFlowContext.h"
 #include "libarkbase/compat/macros.h"
+#include "parser/program/program.h"
+#include "public/public.h"
 #include "util/es2pandaMacros.h"
+#include "util/helpers.h"
 #include "varbinder/binder.h"
 #include "varbinder/variable.h"
-#include "checker/types/type.h"
-#include "checker/types/signature.h"
-#include "checker/checker.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/ets/tupleType.h"
-#include "parser/program/program.h"
-#include "checker/types/globalTypesHolder.h"
-#include "public/public.h"
+
+#include <cmath>
+#include <utility>
 
 namespace ark::es2panda::compiler {
 
@@ -536,8 +539,18 @@ void CodeGen::LoadProperty(const ir::AstNode *const node, const checker::Type *p
     SetAccumulatorType(propType);
 }
 
+CodeGen::NamedAccessMeta CodeGen::FormNamedAccessMetadata(varbinder::Variable const *prop)
+{
+    CHECK_NOT_NULL(prop);
+    const auto *field = prop->Declaration()->Node()->AsClassProperty();
+    const auto *owner = field->Parent()->AsClassDefinition();
+    auto *fieldId = field->Id();
+    CHECK_NOT_NULL(fieldId);
+    return {owner->TsType()->AsObjectType(), field->TsType(), fieldId->Name()};
+}
+
 void CodeGen::StorePropertyByName([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] VReg objReg,
-                                  [[maybe_unused]] checker::Checker::NamedAccessMeta const &fieldMeta)
+                                  [[maybe_unused]] NamedAccessMeta const &fieldMeta)
 {
     auto [metaObj, propType, propName] = fieldMeta;
     const auto fullName = FormClassOwnPropReference(metaObj, propName);
@@ -552,7 +565,7 @@ void CodeGen::StorePropertyByName([[maybe_unused]] const ir::AstNode *node, [[ma
 }
 
 void CodeGen::LoadPropertyByName([[maybe_unused]] const ir::AstNode *const node, [[maybe_unused]] VReg objReg,
-                                 [[maybe_unused]] checker::Checker::NamedAccessMeta const &fieldMeta)
+                                 [[maybe_unused]] NamedAccessMeta const &fieldMeta)
 {
     auto [metaObj, propType, propName] = fieldMeta;
     const auto fullName = FormClassOwnPropReference(metaObj, propName);
@@ -2836,9 +2849,20 @@ static bool AreSignaturesEqual(const ir::MemberExpression::ComponentTypeMemberAc
     return true;
 }
 
-void CodeGen::CallByName(const ir::AstNode *const node,
-                         const ir::MemberExpression::ComponentTypeMemberAccessors &signatures, const VReg arg0,
-                         const ArenaVector<ir::Expression *> &arguments)
+void CodeGen::CallVirtual(const ir::AstNode *node, checker::Signature const *signature, VReg athis,
+                          const ArenaVector<ir::Expression *> &arguments)
+{
+    ES2PANDA_ASSERT(!signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
+    ES2PANDA_ASSERT(!signature->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::FINAL) ||
+                    signature->IsFinal());
+    if (IsDevirtualizedSignature(signature)) {
+        CallArgStartDevirtual<CallShort, Call, CallRange>(node, signature, athis, arguments);
+    } else {
+        CallArgStart<CallVirtShort, CallVirt, CallVirtRange>(node, signature, athis, arguments);
+    }
+}
+
+void CodeGen::CallByName(const ir::AstNode *const node, const VReg arg0, const ArenaVector<ir::Expression *> &arguments)
 {
     /**
      * NOTE(knazarov):
@@ -2852,6 +2876,8 @@ void CodeGen::CallByName(const ir::AstNode *const node,
     ES2PANDA_ASSERT(node);
     ES2PANDA_ASSERT(node->IsCallExpression());
 
+    const auto &signatures =
+        node->AsCallExpression()->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors();
     if (AreSignaturesEqual(signatures)) {
         CallVirtual(node, std::get<checker::Signature const *>(signatures[0].second), arg0, arguments);
         return;

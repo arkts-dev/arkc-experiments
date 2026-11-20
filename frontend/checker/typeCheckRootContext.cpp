@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-#include "checker/typeCheckRootContext.h"
 #include "checker/checker.h"
+#include "checker/typeCheckRootContext.h"
+#include "checker/types/typeRelation.h"
 
 namespace ark::es2panda::checker {
 TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *allocator)
@@ -23,6 +24,8 @@ TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *all
       expansion_(allocator)
 {
 }
+
+TypeCheckRootContext::~TypeCheckRootContext() = default;
 
 void TypeCheckRootContext::ResetExecution(Checker *checker)
 {

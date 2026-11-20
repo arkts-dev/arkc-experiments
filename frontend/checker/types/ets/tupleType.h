@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_TUPLE_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TUPLE_TYPE_H
 
-#include "checker/checker.h"
 #include "checker/types/type.h"
 
 namespace ark::es2panda::checker {

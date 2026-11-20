@@ -13,22 +13,27 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/typeRelation.h"
+#include "ir/astNode.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/binaryExpression.h"
-#include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "varbinder/variableFlags.h"
-#include "checker/types/ets/tupleType.h"
-#include "checker/checker.h"
 
 namespace ark::es2panda::checker {
+
 void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, ir::Expression const *expr)
 {
     if ((Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
@@ -61,7 +66,7 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
     }
 }
 
-bool Checker::IsStaticInvoke(ir::MemberExpression *const expr)
+static bool IsStaticInvoke(ir::MemberExpression *const expr)
 {
     ir::Identifier *ident = nullptr;
     if (expr->Object()->IsIdentifier()) {
@@ -147,18 +152,18 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
     std::ignore = TypeError(ident, diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
 }
 
-void Checker::ValidateNewClassInstanceIdentifier(ir::Identifier *const ident)
+static void ValidateNewClassInstanceIdentifier(Checker *checker, ir::Identifier *const ident)
 {
     auto const resolved = ident->Variable();
-    ES2PANDA_ASSERT(resolved != nullptr);
+    ES2PANDA_ASSERT_POS(resolved != nullptr, checker->GetPositionForDiagnostic());
 
     if (ident->Parent()->AsNewClassInstanceExpression()->GetTypeRef() == ident &&
         !resolved->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) && !resolved->TsType()->IsTypeError()) {
-        LogError(diagnostic::REF_INVALID, {ident->Name()}, ident->Start());
+        checker->LogError(diagnostic::REF_INVALID, {ident->Name()}, ident->Start());
     }
 }
 
-void Checker::ValidateMemberIdentifier(ir::Identifier *const ident)
+static void ValidateMemberIdentifier(Checker *checker, ir::Identifier *const ident)
 {
     auto const resolved = ident->Variable();
     // Handles Enum[enumVar] MemberExpression
@@ -169,13 +174,13 @@ void Checker::ValidateMemberIdentifier(ir::Identifier *const ident)
     }
     if (ident->Parent()->AsMemberExpression()->IsComputed()) {
         if ((resolved != nullptr) && !resolved->Declaration()->PossibleTDZ()) {
-            WrongContextErrorClassifyByType(ident);
+            checker->WrongContextErrorClassifyByType(ident);
         }
         return;
     }
 }
 
-void Checker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type)
+static void ValidateAssignmentIdentifier(Checker *checker, ir::Identifier *const ident, Type *const type)
 {
     auto const resolved = ident->Variable();
     auto const resovledType = resolved->TsType();
@@ -183,24 +188,24 @@ void Checker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *co
     if (assignmentExpr->Left() == ident && resovledType != nullptr &&
         (resovledType->IsMethodType() && resovledType->AsMethodType()->HasGetter()) &&
         !(resovledType->IsMethodType() && resovledType->AsMethodType()->HasSetter())) {
-        LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
+        checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
         return;
     }
     if (assignmentExpr->Left() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
         resovledType != nullptr && !(resovledType->IsMethodType() && resovledType->AsMethodType()->IsAccessor())) {
-        WrongContextErrorClassifyByType(ident);
+        checker->WrongContextErrorClassifyByType(ident);
         return;
     }
 
     if (assignmentExpr->Right() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
         !type->IsMethodType() && resovledType != nullptr &&
         !(resovledType->IsMethodType() && resovledType->AsMethodType()->IsAccessor())) {
-        WrongContextErrorClassifyByType(ident);
+        checker->WrongContextErrorClassifyByType(ident);
         return;
     }
 }
 
-bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type)
+static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier *const ident, Type *const type)
 {
     auto const resolved = ident->Variable();
     const auto *const binaryExpr = ident->Parent()->AsBinaryExpression();
@@ -211,9 +216,8 @@ bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Ty
         // Declaration metadata becomes an arrow at the identifier value boundary.
         // Validate that resulting value there, rather than treating MethodType as
         // a runtime reference representation here.
-        if (!type->IsMethodType() && !IsReferenceType(type)) {
-            std::ignore =
-                TypeError(ident, diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
+        if (!type->IsMethodType() && !checker->IsReferenceType(type)) {
+            std::ignore = checker->TypeError(ident, diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
         }
         isFinished = true;
     }
@@ -222,13 +226,13 @@ bool Checker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Ty
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
         if ((resolved != nullptr) && (!resolved->Declaration()->PossibleTDZ() && !type->IsMethodType())) {
-            WrongContextErrorClassifyByType(ident);
+            checker->WrongContextErrorClassifyByType(ident);
         }
         isFinished = true;
     }
     if (isInstanceOfKeyword && ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE |
                                                           varbinder::VariableFlags::TYPE_ALIAS)) {
-        LogError(diagnostic::WRONG_LEFT_OF_INSTANCEOF, {}, ident->Start());
+        checker->LogError(diagnostic::WRONG_LEFT_OF_INSTANCEOF, {}, ident->Start());
     }
     return isFinished;
 }
@@ -252,13 +256,13 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
             ValidateCallExpressionIdentifier(ident, resolvedType);
             break;
         case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION:
-            ValidateNewClassInstanceIdentifier(ident);
+            ValidateNewClassInstanceIdentifier(this, ident);
             break;
         case ir::AstNodeType::MEMBER_EXPRESSION:
-            ValidateMemberIdentifier(ident);
+            ValidateMemberIdentifier(this, ident);
             break;
         case ir::AstNodeType::BINARY_EXPRESSION:
-            if (ValidateBinaryExpressionIdentifier(ident, resolvedType)) {
+            if (ValidateBinaryExpressionIdentifier(this, ident, resolvedType)) {
                 return;
             }
             if (isValidResolved) {
@@ -272,7 +276,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
             }
             break;
         case ir::AstNodeType::ASSIGNMENT_EXPRESSION:
-            ValidateAssignmentIdentifier(ident, resolvedType);
+            ValidateAssignmentIdentifier(this, ident, resolvedType);
             break;
         default:
             if (isValidResolved) {

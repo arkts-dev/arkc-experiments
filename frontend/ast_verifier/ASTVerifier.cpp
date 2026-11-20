@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
 #include "ASTVerifier.h"
+#include "ir/astNode.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
 using AstToCheck = ArenaMap<ASTVerifier::SourcePath, const ir::AstNode *>;
 
 template <typename Inv>
-auto VerifyNode(Inv *inv, const ir::AstNode *node, [[maybe_unused]] checker::Checker *checker)
+static auto VerifyNode(Inv *inv, const ir::AstNode *node, [[maybe_unused]] checker::Checker *checker)
 {
     auto [res, action] = [&]() {
         if constexpr (Inv::ID == ModifierAccessValid::ID) {
@@ -127,7 +128,7 @@ void ASTVerifier::Verify(std::string_view phaseName) noexcept
 }
 
 template <typename K, typename V>
-void JsonAddProperty(JsonObjectBuilder &outer, K k, const V &v)
+static void JsonAddProperty(JsonObjectBuilder &outer, K k, const V &v)
 {
     outer.AddProperty(k, [&v](JsonObjectBuilder &inner) {
         for (const auto &[kInner, vInner] : v) {
@@ -146,7 +147,7 @@ void JsonAddProperty<VerifierInvariants, Messages>(JsonObjectBuilder &outer, Ver
     });
 }
 
-void DumpJson(const ASTVerifier::GroupedMessages &report, const std::string &filePath)
+static void DumpJson(const ASTVerifier::GroupedMessages &report, const std::string &filePath)
 {
     JsonObjectBuilder reportJson {};
     for (const auto &[phase, sourceMessages] : report) {
@@ -157,7 +158,7 @@ void DumpJson(const ASTVerifier::GroupedMessages &report, const std::string &fil
 }
 
 template <bool IS_WARNING>
-void DumpLogMessage(VerifierInvariants id, const Messages &msgs)
+static void DumpLogMessage(VerifierInvariants id, const Messages &msgs)
 {
     auto invaraintName = util::gen::ast_verifier::ToString(id);
     if constexpr (IS_WARNING) {
@@ -176,7 +177,7 @@ void DumpLogMessage(VerifierInvariants id, const Messages &msgs)
 }
 
 template <Logger::Level LEVEL>
-void DumpLogAstMessages(std::string_view path, const ASTVerifier::WarningsErrors &astMessages)
+static void DumpLogAstMessages(std::string_view path, const ASTVerifier::WarningsErrors &astMessages)
 {
     static_assert((LEVEL == Logger::Level::WARNING) || (LEVEL == Logger::Level::ERROR));
     constexpr bool IS_WARNING = LEVEL == Logger::Level::WARNING;
@@ -194,7 +195,7 @@ void DumpLogAstMessages(std::string_view path, const ASTVerifier::WarningsErrors
     }
 }
 
-void DumpLog(const ASTVerifier::GroupedMessages &report)
+static void DumpLog(const ASTVerifier::GroupedMessages &report)
 {
     for (const auto &[phase, sourceMessages] : report) {
         LOG(WARNING, ES2PANDA) << "After " << phase << ':';

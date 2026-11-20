@@ -16,42 +16,28 @@
 #ifndef ES2PANDA_COMPILER_CHECKER__WARNING_ANALYZER_H
 #define ES2PANDA_COMPILER_CHECKER__WARNING_ANALYZER_H
 
-#include "checker/checker.h"
+#include "ir/astNodeForwards.h"
+#include "util/diagnostic.h"
+
+#include <cstddef>
+
+namespace ark::es2panda::util::gen::warnings {
+enum Enum : std::size_t;
+}  // namespace ark::es2panda::util::gen::warnings
+
+namespace ark::es2panda::util {
+class DiagnosticEngine;
+}  // namespace ark::es2panda::util
+
+namespace ark::es2panda::parser {
+class Program;
+}  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::checker {
 class WarningAnalyzer final {
 public:
-    WarningAnalyzer(const ir::AstNode *node, parser::Program *program, const Warnings warning,
-                    util::DiagnosticEngine &diagnosticEngine)
-        : program_(program), diagnosticEngine_(diagnosticEngine)
-    {
-        if (node == nullptr) {
-            return;
-        }
-
-        switch (warning) {
-            case Warnings::SUGGEST_FINAL:
-                WarningSuggestFinal(node);
-                break;
-            case Warnings::PROHIBIT_TOP_LEVEL_STATEMENTS:
-                WarningsProhibitTopLevelStatements(node);
-                break;
-            case Warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN:
-                WarningAnnotationUnusedGenericAliasWarn(node);
-                break;
-            case Warnings::BOOST_EQUALITY_STATEMENT:
-                WarningBoostEqualityStatement(node);
-                break;
-            case Warnings::REMOVE_ASYNC:
-                WarningRemoveAsync(node);
-                break;
-            case Warnings::REMOVE_LAMBDA:
-                WarningRemoveLambda(node);
-                break;
-            default:
-                break;
-        }
-    }
+    WarningAnalyzer(const ir::AstNode *node, parser::Program *program, util::gen::warnings::Enum warning,
+                    util::DiagnosticEngine &diagnosticEngine);
 
 private:
     void LogWarning(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,

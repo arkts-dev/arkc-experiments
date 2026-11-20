@@ -13,15 +13,26 @@
  * limitations under the License.
  */
 
-#include "checker/typeErasure.h"
 #include "checker/checker.h"
-#include "checker/typeCreation.h"
 #include "checker/typeContext.h"
+#include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/nonNullishType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/readonlyType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/ets/wildcardType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/awaitedType.h"
 #include "generated/signatures.h"
+
 #include <algorithm>
 #include <unordered_map>
 #include <unordered_set>

@@ -13,59 +13,51 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
 #include "checker/typeCreation.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/ets/typeReferencePart.h"
-#include "ir/ets/typeReference.h"
+#include "checker/types/ets/tupleType.h"
+#include "generated/signatures.h"
+#include "helpers.h"
+#include "importPathManager.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
-#include "ir/base/classStaticBlock.h"
-#include "ir/expression.h"
-#include "helpers.h"
-#include <iomanip>
-
-#include "checker/checker.h"
-#include "checker/types/ets/tupleType.h"
-
-#include "parser/program/program.h"
-#include "util/ustring.h"
-#include "varbinder/privateBinding.h"
-#include "varbinder/binder.h"
-#include "lexer/token/letters.h"
-
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/scriptFunction.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/property.h"
-#include "ir/base/spreadElement.h"
+#include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
-
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/stringLiteral.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/functionExpression.h"
-#include "ir/expressions/objectExpression.h"
+#include "ir/base/property.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
-
-#include "ir/statements/variableDeclarator.h"
-
-#include "ir/module/importSpecifier.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/module/importDefaultSpecifier.h"
-
-#include "ir/ets/destructuring.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/parameterExpression.h"
-
-#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/module/importSpecifier.h"
+#include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumDeclaration.h"
-
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "lexer/token/letters.h"
 #include "libarkbase/os/file.h"
 #include "libarkbase/utils/utf.h"
+#include "parser/program/program.h"
+#include "util/ustring.h"
+#include "varbinder/binder.h"
+#include "varbinder/privateBinding.h"
 
-#include "importPathManager.h"
+#include <iomanip>
 
 namespace ark::es2panda::util {
 // Helpers
@@ -702,11 +694,6 @@ checker::ObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
     }
 
     return ast == nullptr ? nullptr : ast->AsClassDefinition()->TsType()->AsObjectType();
-}
-
-bool CheckTypeRelation(checker::Checker *checker, checker::Type *super, checker::Type *sub)
-{
-    return checker->Relation()->IsSubtypeOf(sub, super);
 }
 
 bool Helpers::IsStdLib(const parser::Program *program)

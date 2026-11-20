@@ -13,27 +13,28 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/astNodeFlags.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/expressions/blockExpression.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/statement.h"
-#include "restArgsLowering.h"
-#include <algorithm>
-
+#include "checker/checker.h"
+#include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
 #include "compiler/lowering/ets/iterableSpreadLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
 #include "ir/base/spreadElement.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/blockExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
 #include "ir/ts/tsAsExpression.h"
-#include <checker/checker.h>
+#include "restArgsLowering.h"
+#include "util/helpers.h"
+
+#include <algorithm>
 #include <cstddef>
 #include <iterator>
 #include <sstream>
@@ -307,7 +308,7 @@ static bool HasMaterializedSpreadArgument(const ArenaVector<ir::Expression *> &a
     });
 }
 
-bool ShouldSkipParamCheck(checker::Signature const *signature, const ArenaVector<ir::Expression *> &args)
+static bool ShouldSkipParamCheck(checker::Signature const *signature, const ArenaVector<ir::Expression *> &args)
 {
     if (signature == nullptr || signature->Params().empty() || !signature->HasRestParameter() ||
         signature->RestVar() == nullptr) {

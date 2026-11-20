@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/opaqueTypeNode.h"
-#include "ir/expression.h"
+#include "checker/checker.h"
 #include "compiler/lowering/ets/awaitLowering.h"
-
 #include "compiler/lowering/util.h"
+#include "ir/astNode.h"
+#include "ir/expression.h"
 #include "ir/expressions/awaitExpression.h"
+#include "ir/opaqueTypeNode.h"
 #include "parser/parser.h"
 
 namespace ark::es2panda::compiler {
@@ -60,20 +60,19 @@ static ir::Expression *TransformAwaitExpression(public_lib::Context *ctx, ir::Aw
 
 bool AwaitLoweringPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        [ctx = Context()](checker::AstNodePtr ast) -> checker::AstNodePtr {
-            if (ast->IsAwaitExpression()) {
-                auto *awaitExpr = ast->AsAwaitExpression();
-                auto *argType = awaitExpr->Argument()->TsType();
+    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *ast) -> ir::AstNode * {
+        if (ast->IsAwaitExpression()) {
+            auto *awaitExpr = ast->AsAwaitExpression();
+            auto *argType = awaitExpr->Argument()->TsType();
 
-                // Only transform if the type is not definitely a Promise
-                auto *checker = ctx->GetChecker();
-                if (!checker->IsPromiseType(argType)) {
-                    return TransformAwaitExpression(ctx, awaitExpr);
-                }
+            // Only transform if the type is not definitely a Promise
+            auto *checker = ctx->GetChecker();
+            if (!checker->IsPromiseType(argType)) {
+                return TransformAwaitExpression(ctx, awaitExpr);
             }
-            return ast;
-        });
+        }
+        return ast;
+    });
 
     return true;
 }

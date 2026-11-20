@@ -13,13 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/base/methodDefinition.h"
+#include "checker/checker.h"
+#include "checker/types/ets/methodType.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "overloadMappingLowering.h"
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 

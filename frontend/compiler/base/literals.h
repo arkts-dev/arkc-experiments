@@ -16,10 +16,13 @@
 #ifndef ES2PANDA_COMPILER_BASE_LITERALS_H
 #define ES2PANDA_COMPILER_BASE_LITERALS_H
 
-#include "ir/expressions/literal.h"
 #include "util/ustring.h"
 
+#include <cstdint>
+#include <limits>
+#include <string>
 #include <variant>
+#include <vector>
 
 namespace ark::es2panda::ir {
 class Literal;

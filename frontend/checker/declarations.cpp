@@ -13,33 +13,37 @@
  * limitations under the License.
  */
 
-#include "checker/typeCreation.h"
-#include "checker/declarations.h"
-#include "checker/objectMembers.h"
-#include "checker/semanticAnalyzerHelpers.h"
-#include "util/helpers.h"
 #include "checker/checker.h"
-#include "checker/typeErasure.h"
-#include "checker/types/typeError.h"
-#include "ir/typeNode.h"
-#include "ir/base/spreadElement.h"
-#include "checker/typeResolver.h"
+#include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
-#include <vector>
-#include <unordered_set>
-#include "checker/types/ets/objectType.h"
+#include "checker/objectMembers.h"
+#include "checker/scopeContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
+#include "checker/typeResolver.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/ets/typeParameter.h"
+#include "checker/types/typeError.h"
+#include "checker/types/typeRelation.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+#include "ir/typeNode.h"
+#include "util/helpers.h"
 #include "varbinder/binder.h"
+
+#include <unordered_set>
+#include <vector>
 
 namespace ark::es2panda::checker {
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,

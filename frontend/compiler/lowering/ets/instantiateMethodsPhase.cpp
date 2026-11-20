@@ -20,9 +20,11 @@
  */
 
 #include "checker/typeResolver.h"
-#include "ir/typeNode.h"
-#include "ir/astNode.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/type.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
+#include "ir/astNode.h"
+#include "ir/typeNode.h"
 
 namespace ark::es2panda::compiler {
 

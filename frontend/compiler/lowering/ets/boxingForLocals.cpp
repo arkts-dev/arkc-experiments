@@ -13,24 +13,28 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
+#include "boxingForLocals.h"
+#include "checker/checker.h"
+#include "checker/scopeContext.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/objectType.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsAsExpression.h"
-#include "boxingForLocals.h"
-#include <cstddef>
+#include "util/helpers.h"
 
-#include "compiler/lowering/util.h"
-#include "checker/checker.h"
+#include <cstddef>
 
 namespace ark::es2panda::compiler {
 

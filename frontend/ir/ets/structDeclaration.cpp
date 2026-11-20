@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "compiler/core/codeGen.h"
 #include "ir/astDump.h"
+#include "ir/base/classDefinition.h"
 #include "ir/srcDump.h"
 #include "structDeclaration.h"
-#include "checker/checker.h"
-
-#include "compiler/core/codeGen.h"
 
 namespace ark::es2panda::ir {
 void StructDeclaration::Dump(ir::AstDumper *dumper) const

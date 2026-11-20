@@ -13,26 +13,13 @@
  * limitations under the License.
  */
 
-#include <iomanip>
-#include <ostream>
-
-#include <gtest/gtest.h>
-#include <gmock/gmock.h>
-
 #include "assembler/assembly-program.h"
 #include "assembly-function.h"
 #include "es2panda.h"
 #include "test/utils/asm_test.h"
 
-namespace ark::pandasm {
-
-// The value printer for expects.
-std::ostream &operator<<(std::ostream &s, const Function &arg)
-{
-    return s << "Function{" << std::quoted(arg.name) << "}";
-}
-
-}  // namespace ark::pandasm
+#include <gtest/gtest.h>
+#include <string_view>
 
 namespace ark::es2panda::compiler::test {
 
@@ -59,7 +46,7 @@ public:
     }
 
 private:
-    bool HasRestParameterFlag(pandasm::Function *fn)
+    static bool HasRestParameterFlag(pandasm::Function *fn)
     {
         return (fn->metadata->GetAccessFlags() & ACC_VARARGS) != 0;
     }
@@ -331,14 +318,13 @@ TEST_F(RestParameterTest, abstract_function_with_rest_parameter_1)
 }
 
 // === External methods ===
-TEST_F(RestParameterTest, external_function_with_rest_parameter_0)
+TEST_F(RestParameterTest, external_instance_method_without_rest_parameter)
 {
     SetCurrentProgram(R"(
         let o: Object[] = [1]
     )");
-    using ::testing::Contains, ::testing::Key, ::testing::Eq;
-    EXPECT_THAT(program_->functionInstanceTable,
-                Contains(Key(Eq("std.core.Object[].<ctor>:std.core.Object[];i32;void;"))));
+    // A resizable array literal references Array's indexed setter, rather than a FixedArray constructor.
+    CheckNoRestParameterFlag("std.core.Array.$_set:i32;Y;void;", false);
 }
 
 TEST_F(RestParameterTest, external_function_with_rest_parameter_1)

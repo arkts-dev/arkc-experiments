@@ -130,17 +130,18 @@ def parse_enum_class(data: str, start: int = 0) -> Tuple[int, Dict]:
     else:
         start_of_name = find_first_not_restricted_character(" ", data, start_of_name + len("enum"))
 
-    end_of_name = find_first_of_characters(" ;{\n", data, start_of_name)
+    end_of_name = find_first_of_characters(" :;{\n", data, start_of_name)
     enum_name = data[start_of_name:end_of_name]
 
     if enum_name == "":
         raise RuntimeError("Error! No name in enum\n")
 
     res["name"] = enum_name
-    start_of_body = smart_find_first_of_characters("{", data, end_of_name)
+    start_of_body = smart_find_first_of_characters("{;", data, end_of_name)
 
-    if start_of_body == len(data):
-        return find_first_of_characters(";", data, end_of_name), res
+    # An opaque declaration ends here; never consume a following class or enum body.
+    if start_of_body == len(data) or data[start_of_body] == ";":
+        return start_of_body, res
 
     start_of_body, end_of_body = find_scope_borders(data, start_of_body)
 

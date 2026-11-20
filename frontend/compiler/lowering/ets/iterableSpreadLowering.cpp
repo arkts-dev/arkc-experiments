@@ -13,16 +13,13 @@
  * limitations under the License.
  */
 
-#include "checker/typeCreation.h"
-#include "ir/statement.h"
-#include "iterableSpreadLowering.h"
-
-#include <sstream>
-#include <vector>
-
 #include "checker/checker.h"
+#include "checker/typeCreation.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/unionType.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -30,6 +27,11 @@
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statement.h"
+#include "iterableSpreadLowering.h"
+
+#include <sstream>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 

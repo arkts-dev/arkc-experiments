@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
+#include "checker/types/type.h"
+#include "classProperty.h"
+#include "compiler/lowering/util.h"
 #include "ir/astDump.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "classProperty.h"
-
-#include "compiler/lowering/util.h"
 #include "public/public.h"
 
 namespace ark::es2panda::ir {

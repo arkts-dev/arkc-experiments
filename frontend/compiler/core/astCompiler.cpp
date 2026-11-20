@@ -1,9 +1,3 @@
-#include <type_traits>
-#include "checker/typeErasure.h"
-#include "ir/module/importDeclaration.h"
-#include "ir/statements/blockStatement.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/intrinsicInfo.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,11 +13,31 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/base/spreadElement.h"
+#include "astCompiler.h"
+#include "checker/accessorResolution.h"
+#include "checker/checker.h"
+#include "checker/typeErasure.h"
+#include "checker/types/ets/byteType.h"
+#include "checker/types/ets/intType.h"
+#include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/shortType.h"
+#include "checker/types/ets/stringType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/signature.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/base/catchTable.h"
+#include "compiler/base/condition.h"
+#include "compiler/base/lreference.h"
+#include "compiler/core/switchBuilder.h"
+#include "compiler/core/targetTypeContext.h"
+#include "compiler/core/vReg.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/ets/classLiteral.h"
 #include "ir/ets/functionType.h"
@@ -48,6 +62,7 @@
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
@@ -56,9 +71,12 @@
 #include "ir/expressions/thisExpression.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/intrinsicInfo.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/statements/continueStatement.h"
@@ -82,19 +100,11 @@
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "astCompiler.h"
-#include "compiler/base/catchTable.h"
-#include "compiler/base/condition.h"
-#include "compiler/base/lreference.h"
-#include "compiler/core/switchBuilder.h"
-#include "compiler/core/targetTypeContext.h"
-#include "compiler/core/vReg.h"
-#include "checker/checker.h"
-#include "checker/accessorResolution.h"
-#include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/unionType.h"
 #include "public/public.h"
-#include "checker/types/signature.h"
+#include "util/helpers.h"
+#include "util/options.h"
+
+#include <type_traits>
 
 namespace ark::es2panda::compiler {
 
@@ -645,10 +655,10 @@ void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
         if (obj->IsSuperExpression()) {
             etsg->CallExact(expr, signature, calleeReg, expr->Arguments());
         } else if (objApparentType->IsUnionType()) {
-            const auto componentTypeSignatures = me->GetComponentTypeMemberAccessors();
+            const auto &componentTypeSignatures = me->GetComponentTypeMemberAccessors();
             ES2PANDA_ASSERT(objApparentType->AsUnionType()->ConstituentTypes().size() ==
                             componentTypeSignatures.size());
-            etsg->CallByName(expr, componentTypeSignatures, calleeReg, expr->Arguments());
+            etsg->CallByName(expr, calleeReg, expr->Arguments());
         } else {
             etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
         }
@@ -875,7 +885,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
             etsg->CallVirtual(expr, signature, objReg);
         }
     } else if (objectType->IsUnionType()) {
-        etsg->LoadPropertyByName(expr, objReg, checker::Checker::FormNamedAccessMetadata(expr->PropVar()));
+        etsg->LoadPropertyByName(expr, objReg, CodeGen::FormNamedAccessMetadata(expr->PropVar()));
     } else {
         etsg->LoadProperty(expr, variableType, objReg, etsg->FormClassPropReference(expr->PropVar()));
     }

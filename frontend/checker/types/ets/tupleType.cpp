@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
 #include "tupleType.h"
 
 namespace ark::es2panda::checker {

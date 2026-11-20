@@ -13,8 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/statements/forUpdateStatement.h"
+#include "arrayLiteralLowering.h"
+#include "checker/checker.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/globalTypesHolder.h"
+#include "checker/types/signature.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
@@ -25,10 +32,7 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
-#include "arrayLiteralLowering.h"
-
-#include "checker/types/ets/tupleType.h"
-#include "compiler/lowering/util.h"
+#include "ir/statements/forUpdateStatement.h"
 
 namespace ark::es2panda::compiler {
 

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "tsModuleDeclaration.h"
-
 #include "ir/astDump.h"
+#include "ir/expression.h"
 #include "ir/srcDump.h"
+#include "tsModuleDeclaration.h"
 
 namespace ark::es2panda::ir {
 void TSModuleDeclaration::TransformChildren(const NodeTransformer &cb)

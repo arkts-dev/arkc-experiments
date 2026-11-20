@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
-#include "checker/signatureRelations.h"
 #include "checker/checker.h"
+#include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
 #include "checker/types/signature.h"
+#include "checker/types/typeRelation.h"
+#include "ir/base/scriptFunction.h"
 
 namespace ark::es2panda::checker {
 bool RuntimeSignatureOverrides(TypeRelation *relation, Signature const *base, Signature const *derived)

@@ -16,15 +16,24 @@
 #ifndef ES2PANDA_UTIL_DIAGNOSTIC_ENGINE_H
 #define ES2PANDA_UTIL_DIAGNOSTIC_ENGINE_H
 
+#include "generated/diagnostic.h"
+#include "lexer/token/sourceLocation.h"
+#include "util/diagnostic.h"
+#include "util/es2pandaMacros.h"
+
 #include <cstddef>
 #include <memory>
 #include <type_traits>
 #include <utility>
-#include "es2panda.h"
-#include "util/es2pandaMacros.h"
-#include "generated/diagnostic.h"
-#include "util/diagnostic.h"
-#include "lexer/token/sourceLocation.h"
+
+namespace ark::es2panda::util {
+class DiagnosticEngine;
+}
+
+namespace ark::es2panda {
+// Used only to flush diagnostics before unexpected process termination.
+extern util::DiagnosticEngine *g_diagnosticEngine;
+}  // namespace ark::es2panda
 
 namespace ark::es2panda::util {
 
