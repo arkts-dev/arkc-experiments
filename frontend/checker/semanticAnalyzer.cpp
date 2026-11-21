@@ -1714,8 +1714,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
     // NOTE (smartin): optimize element access on constant array expressions (note is here, because the constant value
     // will be present on the type)
     auto *un = checker::CreateUnionType(checker, std::move(arrayExpressionElementTypes));
-    return checker->CreateResizableArrayType(
-        checker->WidenStringLiterals(un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un));
+    return checker->CreateResizableArrayType(checker->WidenStringLiterals(checker->GetNormalizedType(un)));
 }
 
 static bool CheckArrayExpressionElements(Checker *checker, ir::ArrayExpression *arrayExpr)
@@ -2308,15 +2307,15 @@ static bool IsInvalidArrayMemberAssignment(const ir::AssignmentExpression *const
     }
 
     const auto *const leftExpr = expr->Left()->AsMemberExpression();
-    if (leftExpr->Object()->TsType()->IsArrayType() || leftExpr->Object()->TsType()->IsTupleType() ||
-        leftExpr->Object()->TsType()->IsResizableArrayType()) {
-        if (leftExpr->Object()->TsType()->IsArrayType() && leftExpr->Property()->IsIdentifier() &&
+    auto *objectType = checker->GetNormalizedType(leftExpr->Object()->TsType());
+    if (objectType->IsArrayType() || objectType->IsTupleType() || objectType->IsResizableArrayType()) {
+        if (objectType->IsArrayType() && leftExpr->Property()->IsIdentifier() &&
             leftExpr->Property()->AsIdentifier()->Name().Is("length")) {
             checker->LogError(diagnostic::ARRAY_LENGTH_MODIFICATION, {}, expr->Left()->Start());
             return true;
         }
 
-        if (leftExpr->Object()->TsType()->HasTypeFlag(TypeFlag::READONLY)) {
+        if (objectType->HasTypeFlag(TypeFlag::READONLY)) {
             checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Left()->Start());
             return true;
         }
@@ -3747,7 +3746,7 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
     if (memberExpr->Object() == nullptr) {
         return;
     }
-    auto baseType = memberExpr->Object()->TsType();
+    auto baseType = checker->GetNormalizedType(memberExpr->Object()->TsType());
     auto *baseTypeObj = baseType->IsObjectType() ? baseType->AsObjectType() : nullptr;
     if (baseTypeObj != nullptr && baseTypeObj->HasTypeFlag(TypeFlag::READONLY) && !baseType->IsAnyArrayOrTupleType()) {
         checker->LogError(diagnostic::READONLY_CALL, {}, expr->Start());
@@ -4280,7 +4279,9 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
         return;
     }
     if (!memberType->IsMethodType()) {
-        expr->AddComponentTypeMemberAccessor(type, prop);
+        expr->AddComponentTypeMemberAccessor(type, expr->Accessors() != nullptr
+                                                      ? ir::MemberExpression::MemberAccessor(expr->Accessors())
+                                                      : ir::MemberExpression::MemberAccessor(prop));
         return;
     }
 
@@ -4301,13 +4302,13 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
 
     if ((memberFunctionType->IsMethodType() && memberFunctionType->AsMethodType()->HasGetter()) ||
         (memberFunctionType->IsMethodType() && memberFunctionType->AsMethodType()->HasSetter())) {
-        ES2PANDA_ASSERT(memberFunctionType->CallSignatures().size() == 1);
-        expr->AddComponentTypeMemberAccessor(type, prop);
+        ES2PANDA_ASSERT(expr->Accessors() != nullptr);
+        expr->AddComponentTypeMemberAccessor(type, expr->Accessors());
     }
 }
 
-static bool haveDifferentSignatures(checker::Checker *checker,
-                                    const ir::MemberExpression::ComponentTypeMemberAccessors &typeSignatures)
+static bool HaveDifferentSignatures(checker::Checker *checker,
+                                    ir::MemberExpression::ComponentAccessorView typeSignatures)
 {
     if (typeSignatures.size() < 2U || !std::holds_alternative<checker::Signature const *>(typeSignatures[0].second)) {
         return false;
@@ -4315,8 +4316,8 @@ static bool haveDifferentSignatures(checker::Checker *checker,
 
     const auto first = std::get<checker::Signature const *>(typeSignatures[0].second);
     for (size_t i = 1; i < typeSignatures.size(); ++i) {
-        const auto current = std::get<checker::Signature const *>(typeSignatures[i].second);
-        if (!checker::SignatureIsIdenticalTo(checker->Relation(), first, current)) {
+        auto *current = std::get_if<checker::Signature const *>(&typeSignatures[i].second);
+        if (current == nullptr || !checker::SignatureIsIdenticalTo(checker->Relation(), first, *current)) {
             return true;
         }
     }
@@ -4390,6 +4391,7 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
         accessors->clear();
     }
     for (auto *const type : unionType->ConstituentTypes()) {
+        expr->SetAccessors(nullptr);
         auto *const apparent = checker->GetApparentType(type);
         ES2PANDA_ASSERT(apparent != nullptr);
         if (apparent->IsObjectType()) {
@@ -4409,7 +4411,7 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
             commonPropType = checker->GlobalTypeError();
         }
     }
-    if (haveDifferentSignatures(checker, expr->GetComponentTypeMemberAccessors())) {
+    if (HaveDifferentSignatures(checker, expr->GetComponentTypeMemberAccessors())) {
         checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
         commonPropType = checker->GlobalTypeError();
     }
@@ -4467,6 +4469,27 @@ static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type 
     return type;
 }
 
+static checker::Type *GetUnionMemberGuardType(Checker *checker, ir::MemberExpression const *expression)
+{
+    std::vector<checker::Type *> guards;
+    for (auto const &[type, accessor] : expression->GetComponentTypeMemberAccessors()) {
+        checker::Type *guard = nullptr;
+        if (auto *operations = std::get_if<checker::AccessorResolution const *>(&accessor)) {
+            if ((*operations)->Getter() != nullptr) {
+                guard = checker->GuaranteedTypeForUncheckedCallReturn((*operations)->Getter());
+            }
+        } else if (auto *field = std::get_if<varbinder::LocalVariable *>(&accessor); field != nullptr && *field != nullptr) {
+            guard = checker->GuaranteedTypeForUncheckedPropertyAccess(*field);
+        }
+        if (guard != nullptr) {
+            guards.push_back(guard);
+        }
+    }
+    // Absence of a guard is not the empty source type. Never here would change
+    // the emitted member slot, including primitive getters such as Array.length.
+    return guards.empty() ? nullptr : checker::CreateUnionType(checker, std::move(guards));
+}
+
 static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *expr, checker::Type *type,
                                       EPtr<checker::Type> &uncheckedType)
 {
@@ -4478,7 +4501,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
     }
 
     if (objType->IsUnionType()) {
-        uncheckedType = checker->GuaranteedTypeForUnionFieldAccess(expr, objType->AsUnionType());
+        uncheckedType = GetUnionMemberGuardType(checker, expr);
     } else if (auto *accessors = expr->Accessors(); accessors != nullptr && accessors->Getter() != nullptr) {
         uncheckedType = checker->GuaranteedTypeForUncheckedCallReturn(accessors->Getter());
     } else if (expr->PropVar() != nullptr && !Checker::IsVariableGetterSetter(expr->PropVar())) {
@@ -4656,6 +4679,9 @@ static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression
     }
 
     if (baseType->IsTupleType()) {
+        // Slot selection reads the literal value, but the index is still a source
+        // expression and must be checked even when lowering later removes it.
+        checker->Analyzer().CheckNode(expr->Property());
         if (!checker->ValidateTupleIndex(baseType->AsTupleType(), expr)) {
             // error reported to log
             return baseType;

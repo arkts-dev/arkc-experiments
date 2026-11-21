@@ -20,7 +20,9 @@
 #include "util/eheap.h"
 
 #include <functional>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
 namespace ark::es2panda::checker {
 class Signature;
@@ -30,6 +32,7 @@ class Type;
 class Checker;
 class ObjectType;
 class TypeAliasType;
+class UnionType;
 
 enum class AssignmentResult { REJECTED, ACCEPTED, AMBIGUOUS };
 
@@ -56,9 +59,17 @@ public:
 
     AssignmentResult GetAssignmentResult(Type const *source, Type const *target);
     // Assertion admission policy, not a "castable" algebraic relation. The legacy
-    // scalar/enum representation restrictions are explicit in its implementation;
+    // scalar representation restrictions are explicit in its implementation;
     // possible success and target-erasure analysis are separate questions.
     CastResult GetCastResult(Type const *source, Type const *target);
+
+    // Read a declared upper-bound chain through aliases and reduced unions.
+    // Other constructors stay intact; unfinished/cyclic construction has no answer.
+    Type const *GetDeclaredBound(Type const *type);
+
+    // Source-union normal form, without constructing semantic types.
+    // Unfinished declarations and active recursive proofs are never memoized.
+    std::vector<Type const *> GetUnionMembers(UnionType const *type);
 
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
@@ -73,6 +84,7 @@ public:
 private:
     friend class RuntimeTypeQuery;
     static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
+    Type const *SourceJudgmentType(Type const *type);
     bool CheckIdentity(Type const *first, Type const *second);
     bool CheckFunctionIdentity(Signature const *first, Signature const *second);
     bool CanExpandAlias(TypeAliasType const *alias) const;
@@ -93,6 +105,8 @@ private:
     using AssignmentCache = ArenaUnorderedMap<TypePair, AssignmentResult, TypePairHash>;
     bool IsIdenticalRelationInProgress(TypePair types) const;
 
+    std::unordered_map<UnionType const *, std::vector<Type const *>> unionMembers_;
+    std::vector<UnionType const *> normalizingUnions_;
     CacheScope *cacheScope_ {nullptr};
     Checker *const checker_;
     Cache identicalResults_;

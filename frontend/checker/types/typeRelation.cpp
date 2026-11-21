@@ -66,8 +66,8 @@ public:
     NO_COPY_SEMANTIC(CacheScope);
     NO_MOVE_SEMANTIC(CacheScope);
 
-    template <typename Map, typename Result>
-    void Publish(Map &cache, TypePair const &key, Result const &result) const
+    template <typename Map, typename Key, typename Result>
+    void Publish(Map &cache, Key const &key, Result const &result) const
     {
         if (cacheable_) {
             cache.insert({key, result});
@@ -85,14 +85,126 @@ private:
     bool cacheable_ {true};
 };
 
-// Source judgments consume the same completed semantic view. Runtime projection
-// remains separate: this neither erases generic arguments nor changes carriers.
-static Type const *SourceJudgmentType(Type const *type)
+// Every judgment consumes the same normal form. Runtime projection is separate.
+Type const *TypeRelation::SourceJudgmentType(Type const *type)
 {
-    while (type->IsUnionType() && !type->AsUnionType()->IsNormalizedUnion()) {
-        type = type->AsUnionType()->NormalizedType();
+    if (type->IsUnionType()) {
+        auto members = GetUnionMembers(type->AsUnionType());
+        if (members.empty()) {
+            return checker_->GlobalNeverType();
+        }
+        if (members.size() == 1 && members.front() != type) {
+            return SourceJudgmentType(members.front());
+        }
     }
-    return type->IsVoidType() ? type->Domain().GlobalTypes()->GlobalUndefinedType() : type;
+    return type->IsVoidType() ? checker_->GlobalUndefinedType() : type;
+}
+
+Type const *TypeRelation::GetDeclaredBound(Type const *type)
+{
+    checker_->Types().CheckType(type);
+    auto next = [this](Type const *current) -> Type const * {
+        if (current == nullptr) {
+            return nullptr;
+        }
+        if (current->IsUnionType()) {
+            auto members = GetUnionMembers(current->AsUnionType());
+            return members.size() == 1 ? members.front() : nullptr;
+        }
+        if (current->IsTypeAliasType()) {
+            return current->AsTypeAliasType()->GetTargetType();
+        }
+        return current->IsTypeParameter() ? current->AsTypeParameter()->GetConstraintType() : nullptr;
+    };
+    // A single chain needs no allocated visited set. The second cursor catches
+    // malformed construction cycles without publishing a successful bound read.
+    auto *fast = type;
+    while (type != nullptr) {
+        if (type->IsUnionType() && next(type) == nullptr) {
+            return type;
+        }
+        if (!type->IsUnionType() && !type->IsTypeAliasType() && !type->IsTypeParameter()) {
+            return type;
+        }
+        type = next(type);
+        fast = next(next(fast));
+        if (type != nullptr && type == fast) {
+            PreventCaching();
+            return nullptr;
+        }
+    }
+    PreventCaching();
+    return nullptr;
+}
+
+std::vector<Type const *> TypeRelation::GetUnionMembers(UnionType const *type)
+{
+    checker_->Types().CheckType(type);
+    if (auto found = unionMembers_.find(type); found != unionMembers_.end()) {
+        return found->second;
+    }
+    CacheScope scope(this);
+    if (std::find(normalizingUnions_.begin(), normalizingUnions_.end(), type) != normalizingUnions_.end()) {
+        PreventCaching();
+        return {type->ConstituentTypes().begin(), type->ConstituentTypes().end()};
+    }
+    normalizingUnions_.push_back(type);
+    std::vector<Type const *> members;
+    std::vector<Type const *> active;
+    auto append = [&](auto &&self, Type const *member) -> void {
+        if (member == nullptr) {
+            PreventCaching();
+            return;
+        }
+        if (std::find(active.begin(), active.end(), member) != active.end()) {
+            PreventCaching();
+            members.push_back(member);
+            return;
+        }
+        active.push_back(member);
+        if (member->IsTypeAliasType()) {
+            if (auto *target = member->AsTypeAliasType()->GetTargetType(); target != nullptr) {
+                self(self, target);
+            } else {
+                // Even a single surviving member depends on alias publication;
+                // there may be no pairwise proof below to observe that dependency.
+                PreventCaching();
+                members.push_back(member);
+            }
+        } else if (member->IsUnionType()) {
+            for (auto *part : member->AsUnionType()->ConstituentTypes()) {
+                self(self, part);
+            }
+        } else if (!member->IsNeverType()) {
+            members.push_back(member->IsVoidType() ? checker_->GlobalUndefinedType() : member);
+        }
+        active.pop_back();
+    };
+    append(append, type);
+    for (size_t i = 0; i < members.size();) {
+        bool redundant = false;
+        for (size_t j = 0; j < members.size(); ++j) {
+            if (i == j) {
+                continue;
+            }
+            // Subtyping is a preorder. Mutual subtyping alone does not establish
+            // identity: physical arrow parameter layouts can still differ.
+            bool identical = IsIdenticalTo(members[i], members[j]);
+            if ((identical && j < i) ||
+                (!identical && IsSubtypeOf(members[i], members[j]) && !IsSubtypeOf(members[j], members[i]))) {
+                redundant = true;
+                break;
+            }
+        }
+        if (redundant) {
+            members.erase(members.begin() + i);
+        } else {
+            ++i;
+        }
+    }
+    normalizingUnions_.pop_back();
+    scope.Publish(unionMembers_, type, members);
+    return members;
 }
 
 TypeRelation::TypeRelation(Checker *checker)
@@ -183,9 +295,9 @@ AssignmentResult TypeRelation::GetAssignmentResult(Type const *source, Type cons
     ES2PANDA_ASSERT(source != nullptr && target != nullptr);
     checker_->Types().CheckType(source);
     checker_->Types().CheckType(target);
+    CacheScope cacheScope(this);
     source = SourceJudgmentType(source);
     target = SourceJudgmentType(target);
-    CacheScope cacheScope(this);
     if (source == target) {
         return AssignmentResult::ACCEPTED;
     }
@@ -412,13 +524,14 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
     if (first->IsUnionType()) {
         if (!second->IsUnionType())
             return false;
-        auto included = [this](UnionType const *left, UnionType const *right) {
-            return left->AllOfConstituentTypes([&](auto const *a) {
-                return right->AnyOfConstituentTypes([&](auto const *b) { return IsIdenticalTo(a, b); });
+        auto left = GetUnionMembers(first->AsUnionType());
+        auto right = GetUnionMembers(second->AsUnionType());
+        auto included = [this](auto const &a, auto const &b) {
+            return std::all_of(a.begin(), a.end(), [&](auto *member) {
+                return std::any_of(b.begin(), b.end(), [&](auto *other) { return IsIdenticalTo(member, other); });
             });
         };
-        return included(first->AsUnionType(), second->AsUnionType()) &&
-               included(second->AsUnionType(), first->AsUnionType());
+        return included(left, right) && included(right, left);
     }
     if (first->IsReadonlyType())
         return second->IsReadonlyType() &&
@@ -509,7 +622,7 @@ static AssignmentResult CheckUnionAssignment(TypeRelation *relation, Type const 
         return AssignmentResult::ACCEPTED;
     }
     AssignmentResult result {AssignmentResult::REJECTED};
-    for (auto const *member : target->ConstituentTypes()) {
+    for (auto const *member : relation->GetUnionMembers(target)) {
         auto candidate = relation->GetAssignmentResult(source, member);
         if (candidate == AssignmentResult::AMBIGUOUS ||
             (candidate == AssignmentResult::ACCEPTED && result == AssignmentResult::ACCEPTED)) {
@@ -542,7 +655,7 @@ AssignmentResult TypeRelation::CheckImplicitConversion(Type const *source, Type 
         // A read can use conversions established by the declared upper bound.
         // This does not replace the symbolic type in identity/subtyping, and a
         // bound on a write target never licenses assigning an arbitrary value to T.
-        auto const *bound = GetTypeParameterBound(source);
+        auto const *bound = GetDeclaredBound(source);
         if (bound == nullptr) {
             PreventCaching();
             return AssignmentResult::REJECTED;

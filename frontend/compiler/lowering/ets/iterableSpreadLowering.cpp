@@ -259,7 +259,7 @@ private:
         checker::Type *elementType = elementTypes.front();
         if (elementTypes.size() > 1U) {
             auto *const unionType = checker::CreateUnionType(checker_, std::move(elementTypes));
-            elementType = unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType;
+            elementType = checker_->GetNormalizedType(unionType);
         }
 
         return checker_->CreateArrayType(checker_->WidenStringLiterals(elementType), false);

@@ -17,11 +17,13 @@
 #define ES2PANDA_CHECKER_QUERY_SYSTEM_H
 
 #include "checker/typeCreation.h"
+#include "libarkbase/utils/hash.h"
+#include "util/ustring.h"
+
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#include "util/ustring.h"
 
 namespace ark::es2panda::ir {
 class ScriptFunction;
@@ -63,10 +65,20 @@ private:
     friend class RuntimeTypeQuery;
     friend class GlobalTypeContext;
     friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType *);
-    friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
+    friend Type *CreateUnionType(Checker *, Span<Type *const>);
     ObjectInstantiationMap objectInstantiationMap_;
     TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;
-    TypeInstantiationCacheMap<Type> unionInstantiationCacheMap_;
+    struct UnionKeyHash {
+        size_t operator()(std::vector<Type *> const &members) const
+        {
+            size_t hash = 0;
+            for (auto *member : members) {
+                hash = ark::MergeHashes(hash, std::hash<Type *> {}(member));
+            }
+            return hash;
+        }
+    };
+    std::unordered_map<std::vector<Type *>, Type *, UnionKeyHash> unionInstantiationCacheMap_;
     ArrowInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;

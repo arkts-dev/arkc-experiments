@@ -151,7 +151,7 @@ public:
     friend class ObjectType;
     friend class RuntimeTypeQuery;
     friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType *);
-    friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
+    friend Type *CreateUnionType(Checker *, Span<Type *const>);
     friend struct public_lib::Context;
     friend class ScopeContext;
     friend class TypeStackElement;
@@ -275,7 +275,6 @@ public:
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type *substituted);
     Type *GuaranteedTypeForUncheckedCallReturn(Signature const *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
-    Type *GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExpression, UnionType *etsUnionType);
 
     // Object
     void CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &properties);
@@ -428,6 +427,7 @@ public:
     Type *GetTypeFromTypeAliasReference(varbinder::Variable *var);
     Type *GetTypeFromClassReference(varbinder::Variable *var);
     Type *GetNormalizedType(Type *tsType);
+    Type const *GetNormalizedType(Type const *tsType);
     Type *HandleTypeAlias(ir::Expression *name, const ir::TSTypeParameterInstantiation *typeParams,
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
     Type *GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, const lexer::SourcePosition &pos);

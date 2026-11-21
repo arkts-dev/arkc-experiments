@@ -41,6 +41,6 @@ function main(): void {
 
 /* @@? 26:42 Error Semantic error ESE18871: Cannot check for an instance of erased type '"abcd"'. */
 /* @@? 38:18 Error Semantic error ESE0127: No matching call signature for foo("field2") */
-/* @@? 38:37 Error Semantic error ESE0046: Type '"field2"' is not compatible with type '"abcd"|A|undefined|"foo"|"field1"' at index 1 */
+/* @@? 38:37 Error Semantic error ESE0046: Type '"field2"' is not compatible with type '"foo"|"field1"|"abcd"|A|undefined' at index 1 */
 /* @@? 39:18 Error Semantic error ESE0127: No matching call signature for foo("other field") */
-/* @@? 39:37 Error Semantic error ESE0046: Type '"other field"' is not compatible with type '"abcd"|A|undefined|"foo"|"field1"' at index 1 */
+/* @@? 39:37 Error Semantic error ESE0046: Type '"other field"' is not compatible with type '"foo"|"field1"|"abcd"|A|undefined' at index 1 */

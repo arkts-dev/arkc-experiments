@@ -132,133 +132,39 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t
     return ArrowSignatureToFunctionalInterface(checker, type->ArrowSignature(), arity);
 }
 
-static std::optional<Type *> LightMerge(TypeRelation *relation, Type *const t1, Type *const t2)
+Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes)
 {
-    auto *const checker = relation->GetChecker();
-    auto *const never = checker->GetGlobalTypesHolder()->GlobalNeverType();
-
-    if (relation->GetChecker()->Analyzer().ContainsInferenceParameter(t1) ||
-        relation->GetChecker()->Analyzer().ContainsInferenceParameter(t2)) {
-        return std::nullopt;
-    }
-
-    // Merge the same type to one in the union.
-    if (relation->IsIdenticalTo(t1, t2)) {
-        return t1;
-    }
-
-    // Clear the non-readonly type or the never type in the union.
-    if ((t1->HasTypeFlag(TypeFlag::READONLY) && relation->IsSubtypeOf(t2, t1)) || t2 == never) {
-        return t1;
-    }
-
-    if ((t2->HasTypeFlag(TypeFlag::READONLY) && relation->IsSubtypeOf(t1, t2)) || t1 == never) {
-        return t2;
-    }
-
-    // Merge the string literal types to string type in the union.
-    if (!t1->IsStringType() || !t2->IsStringType()) {
-        return std::nullopt;
-    }
-
-    if (t1->IsStringLiteralType() && t2->IsStringLiteralType()) {
-        // type identical situation had been excluded before.
-        return std::nullopt;
-    }
-    return t1->IsStringLiteralType() ? t2 : t1;
-}
-
-static std::optional<Type *> MergeSubTypes(TypeRelation *relation, Type *const t1, Type *const t2)
-{
-    if (relation->GetChecker()->Analyzer().ContainsInferenceParameter(t1) ||
-        relation->GetChecker()->Analyzer().ContainsInferenceParameter(t2)) {
-        return std::nullopt;
-    }
-
-    // Do Super-Sub type merge.
-    if (relation->IsSubtypeOf(t2, t1)) {
-        return t1;
-    }
-    if (relation->IsSubtypeOf(t1, t2)) {
-        return t2;
-    }
-    return std::nullopt;
-}
-
-template <typename MergeFn>
-static void MergeTypes(ArenaVector<Type *> &types, TypeRelation *relation, MergeFn &&tryMerge)
-{
-    for (auto cmpIt = types.begin(); cmpIt != types.end(); ++cmpIt) {
-        auto it = std::next(cmpIt);
-        while (it != types.end()) {
-            if (auto merged = tryMerge(relation, *cmpIt, *it); !merged) {
-                ++it;
-            } else if (*merged == *cmpIt) {
-                it = types.erase(it);
-            } else {
-                cmpIt = types.erase(cmpIt);
-                it = cmpIt != types.end() ? std::next(cmpIt) : cmpIt;
+    std::vector<Type *> members;
+    auto append = [&](auto &&self, Type *type) -> void {
+        checker->Types().CheckType(type);
+        ES2PANDA_ASSERT(type != nullptr);
+        if (type->IsUnionType()) {
+            for (auto *member : type->AsUnionType()->ConstituentTypes()) {
+                self(self, member);
             }
+        } else if (!type->IsNeverType() && std::find(members.begin(), members.end(), type) == members.end()) {
+            members.push_back(type);
         }
+    };
+    for (auto *type : constituentTypes) {
+        append(append, type);
     }
-}
-
-static void ReduceUnion(TypeRelation *relation, ArenaVector<Type *> &types, bool needSubtypeReduction)
-{
-    std::size_t const initialSz = types.size();
-    for (std::size_t i = 0U; i < initialSz; ++i) {
-        auto ct = types[i];
-        ES2PANDA_ASSERT(ct != nullptr);
-        if (ct->IsUnionType()) {
-            auto const &otherTypes = ct->AsUnionType()->ConstituentTypes();
-            types.insert(types.end(), otherTypes.begin(), otherTypes.end());
-            types[i] = nullptr;
-        }
+    if (members.empty()) {
+        return checker->GlobalNeverType();
     }
-
-    // Remove nullptrs
-    types.erase(std::remove_if(types.begin(), types.end(), [](Type *ct) { return ct == nullptr; }), types.end());
-
-    // Do normalization
-    if (!needSubtypeReduction) {
-        MergeTypes(types, relation, LightMerge);
-    } else {
-        MergeTypes(types, relation, MergeSubTypes);
+    if (members.size() == 1) {
+        return members.front();
     }
-}
-
-Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes, bool needSubtypeReduction)
-{
-    if (constituentTypes.empty()) {
-        return nullptr;
-    }
-    std::stringstream ss;
-    ss << needSubtypeReduction;
-    for (auto t : constituentTypes) {
-        checker->Types().CheckType(t);
-        ss << ":" << t;
-    }
-    auto hash = ss.str();
+    // Intern only structure. Bound/alias publication can change subtype answers,
+    // so semantic reduction belongs to the dependency-aware relation query.
     auto &cache = checker->Queries().unionInstantiationCacheMap_;
-    if (auto it = cache.find(hash); it != cache.end()) {
-        return it->second;
+    if (auto found = cache.find(members); found != cache.end()) {
+        return found->second;
     }
-    auto *allocator = checker->Allocator();
-    ArenaVector<Type *> constituents(allocator->Adapter());
-    constituents.assign(constituentTypes.begin(), constituentTypes.end());
-    ReduceUnion(checker->Relation(), constituents, needSubtypeReduction);
-    if (constituents.size() == 1) {
-        cache.insert({hash, constituents.front()});
-        return constituents.front();
-    }
-    Type *normalized = nullptr;
-    if (!needSubtypeReduction) {
-        std::vector<Type *> tobeNormalized(constituentTypes.begin(), constituentTypes.end());
-        normalized = CreateUnionType(checker, Span<Type *const>(tobeNormalized), true);
-    }
-    auto *type = allocator->New<UnionType>(checker->Types(), std::move(constituents), normalized);
-    ES2PANDA_ASSERT(type->constituentTypes_.size() > 1);
-    cache.insert({hash, type});
+    ArenaVector<Type *> constituents(checker->Allocator()->Adapter());
+    constituents.assign(members.begin(), members.end());
+    auto *type = checker->Allocator()->New<UnionType>(checker->Types(), std::move(constituents));
+    cache.emplace(std::move(members), type);
     return type;
 }
 

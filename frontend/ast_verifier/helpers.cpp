@@ -13,19 +13,25 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/typed.h"
-#include "helpers.h"
-
-#include "checker/types/typeFlag.h"
-#include "checker/types/type.h"
+#include "checker/accessorResolution.h"
+#include "checker/checker.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/unionType.h"
-#include "ir/statements/blockStatement.h"
+#include "checker/types/signature.h"
+#include "checker/types/type.h"
+#include "checker/types/typeFlag.h"
+#include "helpers.h"
+#include "ir/astNode.h"
 #include "ir/ets/module.h"
-#include "parser/program/program.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/typed.h"
+#include "parser/program/program.h"
+
+#include <algorithm>
+#include <variant>
 
 namespace ark::es2panda::compiler::ast_verifier {
 
@@ -120,7 +126,7 @@ bool IsStringType(const ir::AstNode *ast)
     return false;
 }
 
-const checker::Type *GetClassDefinitionType(const ir::AstNode *ast)
+static const checker::Type *GetClassDefinitionType(const ir::AstNode *ast)
 {
     const ir::AstNode *tmpNode = ast;
     while (tmpNode->Parent() != nullptr && !tmpNode->IsClassDefinition()) {
@@ -132,7 +138,7 @@ const checker::Type *GetClassDefinitionType(const ir::AstNode *ast)
     return tmpNode->AsClassDefinition()->TsType();
 }
 
-const checker::Type *GetTSInterfaceDeclarationType(const ir::AstNode *ast)
+static const checker::Type *GetTSInterfaceDeclarationType(const ir::AstNode *ast)
 {
     const ir::AstNode *tmpNode = ast;
     while (tmpNode->Parent() != nullptr && !tmpNode->IsTSInterfaceDeclaration()) {
@@ -144,8 +150,8 @@ const checker::Type *GetTSInterfaceDeclarationType(const ir::AstNode *ast)
     return tmpNode->AsTSInterfaceDeclaration()->TsType();
 }
 
-bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                  checker::Signature const *signature)
+static bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
+                                         checker::Signature const *signature)
 {
     // Check if the method is used where it is declared
     if (IsContainedIn<const ir::AstNode>(ast, ownerSignDeclNode)) {
@@ -166,8 +172,8 @@ bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *own
     return true;
 }
 
-bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                        checker::Signature const *signature)
+static bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
+                                               checker::Signature const *signature)
 {
     // Check if the method is used where it is declared
     if (IsContainedIn<const ir::AstNode>(ast, ownerSignDeclNode)) {
@@ -188,8 +194,9 @@ bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNod
     return true;
 }
 
-bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
-                                    const ir::AstNode *propVarDeclNodeParent, const varbinder::LocalVariable *propVar)
+static bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode *ast,
+                                           const ir::AstNode *propVarDeclNode, const ir::AstNode *propVarDeclNodeParent,
+                                           const varbinder::LocalVariable *propVar)
 {
     // Check if the variable is used where it is declared
     if (IsContainedIn<const ir::AstNode>(ast, propVarDeclNodeParent)) {
@@ -214,53 +221,105 @@ bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode
     return true;
 }
 
-bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast)
+static bool ValidateAccessorAccess(ir::MemberExpression const *ast, checker::AccessorResolution const *operations)
 {
-    const auto *propVarDecl = propVar->Declaration();
-    if (propVarDecl == nullptr) {
+    if (operations == nullptr || (operations->Getter() == nullptr && operations->Setter() == nullptr)) {
         return false;
     }
-    const auto *propVarDeclNode = propVarDecl->Node();
-    if (propVarDeclNode == nullptr) {
-        return false;
-    }
-
-    // NOTE: need to refactor: type of member expression object can be obtained via
-    // me->ObjType() or me->Object()->TsType() and they may differ!!!!
-    if (auto objType = const_cast<ir::MemberExpression *>(ast)->Object()->TsType();
-        objType != nullptr && objType->IsUnionType()) {
-        bool res = true;
-        for (auto type : objType->AsUnionType()->ConstituentTypes()) {
-            const_cast<ir::MemberExpression *>(ast)->SetObjectType(type->AsObjectType());
-            // Just to skip enclosing if clause checking whether object tsType is UnionType in subsequent recursive
-            // call
-            const_cast<ir::MemberExpression *>(ast)->Object()->SetTsType(type->AsObjectType());
+    for (auto *signature : {operations->Getter(), operations->Setter()}) {
+        if (signature == nullptr) {
+            continue;
         }
-        const_cast<ir::MemberExpression *>(ast)->SetObjectType(ast->ObjType());
-        const_cast<ir::MemberExpression *>(ast)->Object()->SetTsType(objType);
-        return res;
+        auto *owner = signature->Owner();
+        auto *declaration = owner == nullptr ? nullptr : owner->GetDeclNode();
+        if (declaration == nullptr) {
+            return false;
+        }
+        if (declaration->IsClassDefinition()) {
+            if (!ValidateMethodAccessForClass(ast, declaration, signature)) {
+                return false;
+            }
+        } else if (declaration->IsTSInterfaceDeclaration()) {
+            if (!ValidateMethodAccessForTSInterface(ast, declaration, signature)) {
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
+    return true;
+}
 
-    auto *objType = ast->ObjType();
-    if (objType == nullptr) {
+static bool ValidateBoundVariableAccess(checker::Checker *checker, varbinder::LocalVariable const *propVar,
+                                        ir::MemberExpression const *ast, checker::ObjectType const *receiver)
+{
+    auto const *declaration = propVar->Declaration();
+    if (declaration == nullptr && propVar->TsType() != nullptr && propVar->TsType()->IsMethodType()) {
+        auto *operations = ast->Accessors();
+        if (operations == nullptr) {
+            return false;
+        }
+        auto const &signatures = propVar->TsType()->AsMethodType()->CallSignatures();
+        for (auto *operation : {operations->Getter(), operations->Setter()}) {
+            if (operation != nullptr &&
+                std::find(signatures.begin(), signatures.end(), operation) == signatures.end()) {
+                return false;
+            }
+        }
+        return ValidateAccessorAccess(ast, operations);
+    }
+    auto const *node = declaration == nullptr ? nullptr : declaration->Node();
+    if (node == nullptr || receiver == nullptr || receiver->GetDeclNode() == nullptr) {
         return false;
     }
-    const auto *objTypeDeclNode = objType->GetDeclNode();
-    if (objTypeDeclNode == nullptr) {
-        return false;
-    }
-    if (objTypeDeclNode->Parent() != nullptr && objTypeDeclNode->Parent()->IsImportNamespaceSpecifier()) {
+    auto const *receiverDeclaration = receiver->GetDeclNode();
+    if (receiverDeclaration->Parent() != nullptr && receiverDeclaration->Parent()->IsImportNamespaceSpecifier()) {
         return true;
     }
-    const auto *propVarDeclNodeParent = propVarDeclNode->Parent();
-    if (propVarDeclNodeParent == nullptr) {
+    // Accessor variables can be bound to the function or identifier inside a
+    // method declaration. Find the class member that owns the access modifiers.
+    auto const *owner = node->Parent();
+    while (owner != nullptr && !owner->IsClassDefinition() && !owner->IsTSInterfaceDeclaration()) {
+        node = owner;
+        owner = owner->Parent();
+    }
+    if (owner == nullptr) {
         return false;
     }
-    if ((propVarDeclNodeParent->IsClassDefinition() && objTypeDeclNode->IsClassDefinition()) ||
-        (propVarDeclNodeParent->IsTSInterfaceDeclaration() && objTypeDeclNode->IsTSInterfaceDeclaration())) {
-        return ValidatePropertyAccessForClass(checker, ast, propVarDeclNode, propVarDeclNodeParent, propVar);
+    // Visibility belongs to the declaration's lexical owner. An interface member
+    // can be accessed through a class receiver; their AST kinds need not match.
+    return ValidatePropertyAccessForClass(checker, ast, node, owner, propVar);
+}
+
+bool ValidateVariableAccess(checker::Checker *checker, varbinder::LocalVariable const *propVar,
+                            ir::MemberExpression const *ast)
+{
+    // Use bound access metadata. The source receiver may still be a structural
+    // union or a symbolic parameter; verification must never rewrite its AST.
+    for (auto const &[type, accessor] : ast->GetComponentTypeMemberAccessors()) {
+        if (auto *operations = std::get_if<checker::AccessorResolution const *>(&accessor)) {
+            if (!ValidateAccessorAccess(ast, *operations)) {
+                return false;
+            }
+            continue;
+        }
+        if (!std::holds_alternative<varbinder::LocalVariable *>(accessor)) {
+            continue;  // Method invocations are verified with their call expression.
+        }
+        auto *componentVariable = std::get<varbinder::LocalVariable *>(accessor);
+        if (componentVariable == nullptr) {
+            continue;  // Public intrinsic array.length has no declaration binding.
+        }
+        if (type == nullptr) {
+            return false;
+        }
+        auto *receiver = checker->GetApparentType(type);
+        if (!receiver->IsObjectType() ||
+            !ValidateBoundVariableAccess(checker, componentVariable, ast, receiver->AsObjectType())) {
+            return false;
+        }
     }
-    return false;
+    return ValidateBoundVariableAccess(checker, propVar, ast, ast->ObjType());
 }
 
 bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir::CallExpression *ast)

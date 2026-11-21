@@ -438,7 +438,7 @@ TEST_F(GlobalObjectTypeTest, RuntimeCompatibilityUsesEmittedUnionAndArrayTypes)
     auto *relation = checker->Relation();
     auto *object = checker->GlobalObjectType();
     checker::Type *members[] {object, checker->GlobalBuiltinStringType()};
-    auto *collapsed = checker::CreateUnionType(checker, Span<checker::Type *const>(members), false);
+    auto *collapsed = checker::CreateUnionType(checker, Span<checker::Type *const>(members));
     ASSERT_TRUE(collapsed->IsUnionType());
     EXPECT_TRUE(relation->IsRuntimeIdenticalTo(object, collapsed));
     EXPECT_TRUE(relation->IsRuntimeSubtypeOf(collapsed, object));
@@ -462,7 +462,7 @@ TEST_F(GlobalObjectTypeTest, ErasedUnionAndRecursiveAliasPreserveArrayRank)
     auto *base = checker->CreateArrayType(checker->GlobalObjectType(), false);
     auto *derived = checker->CreateArrayType(checker->GlobalBuiltinStringType(), false);
     checker::Type *members[] {base, derived};
-    auto *unionType = checker::CreateUnionType(checker, Span<checker::Type *const>(members), false);
+    auto *unionType = checker::CreateUnionType(checker, Span<checker::Type *const>(members));
     ASSERT_TRUE(unionType->IsUnionType());
     EXPECT_EQ(checker::RuntimeTypeQuery(unionType->Domain()).Get(unionType).name.Mutf8(),
               checker::RuntimeTypeQuery(base->Domain()).Get(base).name.Mutf8());

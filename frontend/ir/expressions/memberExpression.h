@@ -17,6 +17,7 @@
 #define ES2PANDA_IR_EXPRESSION_MEMBER_EXPRESSION_H
 
 #include "ir/expression.h"
+#include "libarkbase/utils/span.h"
 #include "varbinder/variable.h"
 
 #include <optional>
@@ -70,8 +71,12 @@ public:
     MemberExpression &operator=(const MemberExpression &) = delete;
     NO_MOVE_SEMANTIC(MemberExpression);
 
-    using MemberAccessor = std::variant<checker::Signature const *, varbinder::LocalVariable *>;
+    // A property operation is the exact checked read/write pair, not a method
+    // group from which a later phase is allowed to choose another accessor.
+    using MemberAccessor =
+        std::variant<checker::Signature const *, varbinder::LocalVariable *, checker::AccessorResolution const *>;
     using ComponentTypeMemberAccessors = ArenaVector<std::pair<checker::Type *, MemberAccessor>>;
+    using ComponentAccessorView = Span<ComponentTypeMemberAccessors::value_type const>;
 
     explicit MemberExpression(Expression *object, Expression *property, MemberExpressionKind kind, bool computed,
                               bool optional)
@@ -212,7 +217,8 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
 
     void AddComponentTypeMemberAccessor(checker::Type *t, MemberAccessor m);
-    const ComponentTypeMemberAccessors &GetComponentTypeMemberAccessors() const;
+    // Ordinary bound members have no component dispatch table.
+    ComponentAccessorView GetComponentTypeMemberAccessors() const;
 
     std::string ToString() const override;
 

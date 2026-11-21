@@ -2826,10 +2826,10 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
     }
 
     if (!differ) {
-        return unionType->NormalizedType();
+        return checker->GetNormalizedType(unionType);
     }
     auto *un = checker::CreateUnionType(checker, std::move(newConstituent));
-    return un->IsUnionType() ? un->AsUnionType()->NormalizedType() : un;
+    return checker->GetNormalizedType(un);
 }
 
 // An apparent query can be requested while a recursive bound/alias is still

@@ -36,4 +36,4 @@ function genericReadonly<U>(value: U | ReadonlyArray<U>): ReadonlyArray<U> {
 
 /* @@? 18:16 Error Semantic error ESE0091: Type 'Array<*>' is not compatible with the enclosing method's return type 'Array<String>' */
 /* @@? 25:16 Error Semantic error ESE0091: Type 'Array<*>|Array<String>' is not compatible with the enclosing method's return type 'Array<String>' */
-/* @@? 32:16 Error Semantic error ESE0091: Type 'Readonly<ReadonlyArray<Any>>' is not compatible with the enclosing method's return type 'Readonly<ReadonlyArray<U>>' */
+/* @@? 32:16 Error Semantic error ESE0091: Type 'Readonly<ReadonlyArray<Any>>|Readonly<ReadonlyArray<U>>' is not compatible with the enclosing method's return type 'Readonly<ReadonlyArray<U>>' */

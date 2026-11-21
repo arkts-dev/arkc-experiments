@@ -667,46 +667,6 @@ Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature const *sig)
     return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
 }
 
-Type *Checker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExpression, UnionType *etsUnionType)
-{
-    const auto &types = etsUnionType->ConstituentTypes();
-    std::vector<checker::Type *> apparentTypes;
-    const auto *prop = memberExpression->Property();
-    util::StringView propertyName;
-    if (prop->IsIdentifier()) {
-        propertyName = prop->AsIdentifier()->Name();
-    } else if (prop->IsStringLiteral()) {
-        propertyName = prop->AsStringLiteral()->Str();
-    } else {
-        return GlobalTypeError();
-    }
-
-    for (auto *type : types) {
-        auto searchFlags = PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_METHOD |
-                           PropertySearchFlags::SEARCH_IN_BASE;
-        if (!type->IsObjectType()) {
-            return nullptr;
-        }
-        auto *fieldVar = type->AsObjectType()->GetProperty(this, propertyName, searchFlags);
-        if (fieldVar == nullptr) {
-            return nullptr;
-        }
-
-        Type *fieldType;
-        if (IsVariableGetterSetter(fieldVar)) {
-            auto *getter = ResolveOrdinaryGetter(this, fieldVar->TsType()->AsMethodType(),
-                                                   memberExpression->Start());
-            fieldType = getter != nullptr ? GuaranteedTypeForUncheckedCallReturn(getter) : nullptr;
-        } else {
-            fieldType = GuaranteedTypeForUncheckedPropertyAccess(fieldVar);
-        }
-        if (fieldType != nullptr) {
-            apparentTypes.push_back(fieldType);
-        }
-    }
-    return checker::CreateUnionType(this, std::move(apparentTypes));
-}
-
 static bool CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typeParams,
                                      std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
 {
@@ -920,7 +880,21 @@ Type *Checker::GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, 
 
 Type *Checker::GetNormalizedType(Type *tsType)
 {
-    return tsType != nullptr && tsType->IsUnionType() ? tsType->AsUnionType()->NormalizedType() : tsType;
+    return const_cast<Type *>(GetNormalizedType(static_cast<Type const *>(tsType)));
+}
+
+Type const *Checker::GetNormalizedType(Type const *tsType)
+{
+    if (tsType == nullptr || !tsType->IsUnionType()) {
+        return tsType;
+    }
+    auto members = Relation()->GetUnionMembers(tsType->AsUnionType());
+    std::vector<Type *> values;
+    values.reserve(members.size());
+    for (auto *member : members) {
+        values.push_back(const_cast<Type *>(member));
+    }
+    return checker::CreateUnionType(this, std::move(values));
 }
 
 static bool CheckAmbientAnnotationFieldInitializer(Checker *checker, ir::Expression *init, ir::Expression *expected)

@@ -135,9 +135,6 @@ RuntimeType const &RuntimeTypeQuery::Array(RuntimeType const &element, uint32_t 
 
 RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
 {
-    auto *normalized = type->NormalizedType();
-    if (normalized != type)
-        return Read(normalized);
     std::vector<RuntimeType const *> members;
     auto append = [&](auto &&self, RuntimeType const &view) -> void {
         if (view.kind == Kind::UNION) {

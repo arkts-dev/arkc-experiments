@@ -95,7 +95,7 @@ static bool IsRecursivelyUnboxed(checker::Type *t)
     return t->IsPrimitiveType() || AnyOfElementTypes(t, IsRecursivelyUnboxed);
 }
 
-static bool TypeIsBoxedPrimitive(checker::Type *tp)
+static bool TypeIsBoxedPrimitive(checker::Type const *tp)
 {
     return tp != nullptr && tp->IsObjectType() && tp->AsObjectType()->IsBoxedPrimitive();
 }
@@ -421,7 +421,7 @@ static checker::Signature const *PrimitiveImplementation(
 
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
-    auto *boxedType = checker::GetTypeParameterBound(expr->TsType());
+    auto *boxedType = const_cast<checker::Type *>(uctx->checker->Relation()->GetDeclaredBound(expr->TsType()));
     ES2PANDA_ASSERT(boxedType != nullptr);
     auto *unboxedType = MaybeRecursivelyUnboxType(uctx, boxedType);
     auto *parent = expr->Parent();
@@ -779,7 +779,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     // view to select value conversion; the original expression and its generic
     // declaration slot still retain their own types and required runtime guards.
     checker::Type *actualType = uctx->checker->Analyzer().CheckNode(expr);
-    auto *boxedSource = checker::GetTypeParameterBound(actualType);
+    auto *boxedSource = uctx->checker->Relation()->GetDeclaredBound(actualType);
 
     if (actualType->IsVoidType()) {
         return expr;
@@ -1183,6 +1183,11 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         ES2PANDA_ASSERT(accessors != nullptr);
         bool writes = expr->Parent()->IsAssignmentExpression() &&
                       expr->Parent()->AsAssignmentExpression()->Left() == expr;
+        return GetHandledAccessorType(accessors, writes);
+    }
+
+    checker::Type *GetHandledAccessorType(checker::AccessorResolution const *accessors, bool writes)
+    {
         auto *signature = writes ? accessors->Setter() : accessors->Getter();
         ES2PANDA_ASSERT(signature != nullptr && !signature->IsExtensionAccessor());
         HandleDeclarationNode(uctx_, signature->Function());
@@ -1229,13 +1234,16 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             return nullptr;
         }
 
-        // NOTE(ermolaevavarvara): Check if first (and hence all the others) accessor is LocalVariable; if not,
-        // nothing to validate
-        if (!std::holds_alternative<varbinder::LocalVariable *>(accessors[0].second)) {
+        if (std::holds_alternative<checker::Signature const *>(accessors[0].second)) {
             return nullptr;
         }
 
-        auto getVarType = [this](const auto memberAccessor) {
+        bool writes = mexpr->Parent()->IsAssignmentExpression() &&
+                      mexpr->Parent()->AsAssignmentExpression()->Left() == mexpr;
+        auto getVarType = [this, writes](const auto memberAccessor) {
+            if (auto *operations = std::get_if<checker::AccessorResolution const *>(&memberAccessor)) {
+                return GetHandledAccessorType(*operations, writes);
+            }
             auto *var = std::get<varbinder::LocalVariable *>(memberAccessor);
             if (var == nullptr) {  //  array.length
                 return uctx_->checker->GlobalIntType();
@@ -1243,6 +1251,9 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             return uctx_->checker->GetTypeOfVariable(var);
         };
         for (size_t i = 0; i < accessors.size(); ++i) {
+            if (!std::holds_alternative<varbinder::LocalVariable *>(accessors[i].second)) {
+                continue;
+            }
             auto var = std::get<varbinder::LocalVariable *>(accessors[i].second);
             if (var == nullptr) {  /// array.length
                 ES2PANDA_ASSERT(accessors[i].first->IsArrayType());

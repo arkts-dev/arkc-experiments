@@ -17,16 +17,15 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_UNION_TYPE_H
 
 #include "checker/types/type.h"
-#include "checker/typeCreation.h"
 
 namespace ark::es2panda::checker {
 class GlobalTypesHolder;
 
 class UnionType final : public Type {
 public:
-    // Semantic constituents and their source normalization only.
-    explicit UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&constituentTypes,
-                       Type *normalizedType = nullptr);
+    // Immutable structural disjunction. Relation queries own semantic reduction;
+    // unfinished declaration answers must never be frozen into a type.
+    explicit UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&constituentTypes);
 
     [[nodiscard]] const ArenaVector<Type *> &ConstituentTypes() const noexcept
     {
@@ -61,23 +60,12 @@ public:
         return FindSpecificType(p) != nullptr;
     }
 
-    [[nodiscard]] Type *NormalizedType() const
-    {
-        return normalizedType_;
-    }
-
-    [[nodiscard]] bool IsNormalizedUnion() const
-    {
-        return normalizedType_ == this;
-    }
-
 private:
     friend class TypeRelation;
     friend class RuntimeTypeQuery;
-    friend Type *CreateUnionType(Checker *, Span<Type *const>, bool);
+    friend Type *CreateUnionType(Checker *, Span<Type *const>);
 
     ArenaVector<Type *> const constituentTypes_;
-    Type *const normalizedType_;
 };
 }  // namespace ark::es2panda::checker
 

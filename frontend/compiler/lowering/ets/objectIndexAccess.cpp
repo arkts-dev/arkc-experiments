@@ -23,7 +23,6 @@
 
 #include "checker/checker.h"
 #include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/typeAliasType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
@@ -147,7 +146,6 @@ static ir::AstNode *ProcessTupleGetAccess(public_lib::Context *ctx, ir::MemberEx
     }
 
     loweringResult = ctx->parser->CreateFormattedExpression(code, nodes);
-    ;
     loweringResult->SetParent(memberExpression->Parent());
     loweringResult->SetRange(memberExpression->Property()->Range());
 
@@ -166,12 +164,12 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
     };
 
     const auto isTupleAccess =
-        [](const ir::MemberExpression *const memberExpr) -> std::optional<checker::TupleType const *> {
+        [checker = Context()->GetChecker()](ir::MemberExpression *const memberExpr)
+        -> std::optional<checker::TupleType const *> {
         if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            auto *type = memberExpr->Object()->TsType();
-            while (type->IsTypeAliasType()) {
-                type = type->AsTypeAliasType()->GetTargetType();
-            }
+            // Match the checker's receiver view, including reduced unions and
+            // declared tuple bounds. Keep the original checked receiver AST.
+            auto *type = checker->GetApparentType(memberExpr->Object()->TsType());
             if (type->IsTupleType()) {
                 return std::make_optional(type->AsTupleType());
             }
@@ -182,7 +180,7 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
     program->Ast()->TransformChildrenRecursively(
         [ctx = Context(), &isGetSetExpression, &isTupleAccess](ir::AstNode *const ast) {
             if (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->Left()->IsMemberExpression()) {
-                const auto *const memberExpr = ast->AsAssignmentExpression()->Left()->AsMemberExpression();
+                auto *const memberExpr = ast->AsAssignmentExpression()->Left()->AsMemberExpression();
                 if (isGetSetExpression(memberExpr)) {
                     return ProcessIndexSetAccess(ctx, ast->AsAssignmentExpression());
                 }

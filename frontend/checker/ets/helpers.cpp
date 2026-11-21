@@ -1074,6 +1074,10 @@ static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceT
 
 checker::Type *Checker::ResolveLegacySmartType(checker::Type *sourceType, checker::Type *targetType)
 {
+    // This legacy consumer needs materialized source views. Structural unions no
+    // longer freeze a reduced snapshot, including readonly-dominated alternatives.
+    sourceType = GetNormalizedType(sourceType);
+    targetType = GetNormalizedType(targetType);
     //  For left-hand variable of primitive type leave it as is.
     ES2PANDA_ASSERT(!targetType->IsPrimitiveType() && !sourceType->IsPrimitiveType());
 
@@ -1263,8 +1267,12 @@ static std::pair<Type *, Type *> ComputeLegacyTypeTestPaths(Checker *checker, Ty
     if (!relatedConsequent.empty()) {
         consequent = std::move(relatedConsequent);
     }
-    return {checker::CreateUnionType(checker, std::move(consequent)),
-            checker::CreateUnionType(checker, std::move(alternate))};
+    // LEGACY: these callers use an absent view when this approximation has no
+    // useful fact. That is distinct from the semantic empty disjunction (Never).
+    // Retire this convention together with the one-type flow slot; publishing
+    // Never here turns optional impossibility reasoning into bogus member errors.
+    return {consequent.empty() ? nullptr : checker::CreateUnionType(checker, std::move(consequent)),
+            alternate.empty() ? nullptr : checker::CreateUnionType(checker, std::move(alternate))};
 }
 
 checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, checker::Type *const type2) const noexcept
@@ -2207,7 +2215,7 @@ Type *Checker::GetElementTypeOfSpreadType(Type *type)
     }
 
     auto *const unionType = checker::CreateUnionType(this, std::move(elementTypes));
-    return WidenStringLiterals(unionType->IsUnionType() ? unionType->AsUnionType()->NormalizedType() : unionType);
+    return WidenStringLiterals(GetNormalizedType(unionType));
 }
 
 Type *Checker::HandleStringConcatenation(Type *leftType, Type *rightType)

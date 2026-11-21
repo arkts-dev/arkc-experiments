@@ -18,8 +18,17 @@
 
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
-#include "checker/types/signature.h"
 #include "varbinder/variable.h"
+
+namespace ark::es2panda::checker {
+class Checker;
+class Type;
+}  // namespace ark::es2panda::checker
+
+namespace ark::es2panda::ir {
+class CallExpression;
+class MemberExpression;
+}  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::compiler::ast_verifier {
 
@@ -28,15 +37,8 @@ bool IsExportLike(const ir::AstNode *ast);
 bool IsBooleanType(const ir::AstNode *ast);
 bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise);
 bool IsStringType(const ir::AstNode *ast);
-const checker::Type *GetClassDefinitionType(const ir::AstNode *ast);
-const checker::Type *GetTSInterfaceDeclarationType(const ir::AstNode *ast);
-bool ValidateMethodAccessForClass(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                  checker::Signature const *signature);
-bool ValidateMethodAccessForTSInterface(const ir::AstNode *ast, const ir::AstNode *ownerSignDeclNode,
-                                        checker::Signature const *signature);
-bool ValidatePropertyAccessForClass(checker::Checker *checker, const ir::AstNode *ast, const ir::AstNode *propVarDeclNode,
-                                    const ir::AstNode *propVarDeclNodeParent, const varbinder::LocalVariable *propVar);
-bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar, const ir::MemberExpression *ast);
+bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar,
+                            const ir::MemberExpression *ast);
 bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir::CallExpression *ast);
 
 inline const varbinder::LocalVariable *TryGetLocalScopeVariable(const ir::Identifier *id)

@@ -54,10 +54,10 @@ TEST_F(UnionNormalizationTest, UnionWithObject)
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalObjectType());
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalStringBuiltinType());
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction; normalization is a separate query.
     auto *const un = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_TRUE(un->IsUnionType());
-    auto *const normalizedType = un->AsUnionType()->NormalizedType();
+    auto *const normalizedType = checker->GetNormalizedType(un);
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsObjectType());
     ASSERT_EQ(normalizedType, checker->GlobalObjectType());
@@ -83,7 +83,7 @@ TEST_F(UnionNormalizationTest, UnionWithIdenticalTypes1)
     unionConstituents.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents.emplace_back(checker->GlobalDoubleBuiltinType());
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction; normalization is a separate query.
     auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsUnionType());
@@ -116,7 +116,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithIdenticalTypes2)
     unionConstituents.emplace_back(checker->GlobalShortType());
     unionConstituents.emplace_back(checker->GlobalDoubleType());
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction; normalization is a separate query.
     auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsUnionType());
@@ -140,7 +140,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric1)
     unionConstituents.emplace_back(checker->GlobalDoubleType());
     unionConstituents.emplace_back(checker->GlobalShortType());
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction; normalization is a separate query.
     auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsUnionType());
@@ -171,7 +171,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNumeric2)
     unionConstituents.emplace_back(checker->GlobalDoubleType());
     unionConstituents.emplace_back(checker->GlobalShortType());
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction; normalization is a separate query.
     auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsUnionType());

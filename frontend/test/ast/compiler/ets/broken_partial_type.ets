@@ -39,7 +39,7 @@ function createEntityA(): EntityUnion {
 
 /* @@? 25:1 Error Semantic error ESE0070: 'A' type does not exist. */
 /* @@? 25:1 Error Semantic error ESE0136: Method kind(): ((() => *ERROR_TYPE*))|undefined in Partial<EntityA> not overriding any method */
-/* @@? 25:1 Error Semantic error ESE985118: Class member kind with type ((() => *ERROR_TYPE*))|undefined in Partial<EntityA> cannot implement kind with type undefined|((() => Kind)) property from interface Partial<Entity> because the implementing return type is not compatible with the interface return type. */
+/* @@? 25:1 Error Semantic error ESE985118: Class member kind with type ((() => *ERROR_TYPE*))|undefined in Partial<EntityA> cannot implement kind with type ((() => Kind))|undefined property from interface Partial<Entity> because the implementing return type is not compatible with the interface return type. */
 /* @@? 26:20 Error Semantic error ESE0070: 'A' type does not exist. */
 /* @@? 26:3 Error Semantic error ESE0136: Method kind(): (() => *ERROR_TYPE*) in EntityA not overriding any method */
 /* @@? 26:3 Error Semantic error ESE985118: Class member kind with type (() => *ERROR_TYPE*) in EntityA cannot implement kind with type (() => Kind) property from interface Entity because the implementing return type is not compatible with the interface return type. */

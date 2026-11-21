@@ -16,10 +16,9 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "memberExpression.h"
-#include "ir/expressions/identifier.h"
-
 #include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
@@ -127,8 +126,11 @@ void MemberExpression::AddComponentTypeMemberAccessor(checker::Type *t, MemberAc
     componentTypeMemberAccessors_->emplace_back(t, m);
 }
 
-const MemberExpression::ComponentTypeMemberAccessors &MemberExpression::GetComponentTypeMemberAccessors() const
+MemberExpression::ComponentAccessorView MemberExpression::GetComponentTypeMemberAccessors() const
 {
-    return *componentTypeMemberAccessors_;
+    if (!componentTypeMemberAccessors_.has_value()) {
+        return {};
+    }
+    return {componentTypeMemberAccessors_->data(), componentTypeMemberAccessors_->size()};
 }
 }  // namespace ark::es2panda::ir

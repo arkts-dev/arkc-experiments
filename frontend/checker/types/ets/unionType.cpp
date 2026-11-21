@@ -14,18 +14,14 @@
  */
 
 #include "checker/typeCreation.h"
-
-#include "unionType.h"
 #include "checker/types/typeRelation.h"
+#include "unionType.h"
 
 namespace ark::es2panda::checker {
 
-UnionType::UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&constituentTypes, Type *normalizedType)
-    : Type(types, TypeFlag::UNION),
-      constituentTypes_(std::move(constituentTypes)),
-      normalizedType_(normalizedType == nullptr ? this : normalizedType)
+UnionType::UnionType(const GlobalTypeContext &types, ArenaVector<Type *> &&constituentTypes)
+    : Type(types, TypeFlag::UNION), constituentTypes_(std::move(constituentTypes))
 {
-    CheckDomain(normalizedType);
     for (auto *type : constituentTypes_) {
         CheckDomain(type);
     }

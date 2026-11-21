@@ -2835,7 +2835,7 @@ void CodeGen::LoadAccumulatorNumber(const ir::AstNode *node, T number, checker::
     }
 }
 
-static bool AreSignaturesEqual(const ir::MemberExpression::ComponentTypeMemberAccessors &signatures)
+static bool AreSignaturesEqual(ir::MemberExpression::ComponentAccessorView signatures)
 {
     const auto first = std::get<checker::Signature const *>(signatures[0].second);
     for (size_t i = 1; i < signatures.size(); ++i) {

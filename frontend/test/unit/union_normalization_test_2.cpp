@@ -77,10 +77,10 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes1)
     unionConstituents1.emplace_back(derived1Type);
     unionConstituents1.emplace_back(baseType);
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction, then request its source normal form.
     auto *const un1 = checker::CreateUnionType(checker, std::move(unionConstituents1));
     ASSERT_TRUE(un1->IsUnionType());
-    auto *const normalizedType1 = un1->AsUnionType()->NormalizedType();
+    auto *const normalizedType1 = checker->GetNormalizedType(un1);
     ASSERT_NE(normalizedType1, nullptr);
     ASSERT_TRUE(normalizedType1->IsObjectType());
     ASSERT_EQ(normalizedType1, baseType);
@@ -90,10 +90,10 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes1)
     unionConstituents2.emplace_back(baseType);
     unionConstituents2.emplace_back(derived2Type);
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction, then request its source normal form.
     auto *const un2 = checker::CreateUnionType(checker, std::move(unionConstituents2));
     ASSERT_TRUE(un2->IsUnionType());
-    auto *const normalizedType2 = un2->AsUnionType()->NormalizedType();
+    auto *const normalizedType2 = checker->GetNormalizedType(un2);
     ASSERT_NE(normalizedType2, nullptr);
     ASSERT_TRUE(normalizedType2->IsObjectType());
     ASSERT_EQ(normalizedType2, baseType);
@@ -125,8 +125,8 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes2)
     std::vector<checker::Type *> unionConstituents3;
     unionConstituents3.emplace_back(derived1Type);
     unionConstituents3.emplace_back(derived2Type);
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType3 = checker::CreateUnionType(checker, std::move(unionConstituents3));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType3 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents3)));
     ASSERT_NE(normalizedType3, nullptr);
     auto *const unionType = normalizedType3->AsUnionType();
     ASSERT_EQ(unionType->ConstituentTypes().size(), SIZE2);
@@ -139,10 +139,10 @@ TEST_F(UnionNormalizationTest, UnionWithSubTypes2)
     unionConstituents4.emplace_back(baseType);
     unionConstituents4.emplace_back(derived2Type);
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction, then request its source normal form.
     auto *const un4 = checker::CreateUnionType(checker, std::move(unionConstituents4));
     ASSERT_TRUE(un4->IsUnionType());
-    auto *const normalizedType4 = un4->AsUnionType()->NormalizedType();
+    auto *const normalizedType4 = checker->GetNormalizedType(un4);
     ASSERT_NE(normalizedType4, nullptr);
     ASSERT_TRUE(normalizedType4->IsObjectType());
     ASSERT_EQ(normalizedType4, baseType);
@@ -220,8 +220,8 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents1.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents1.emplace_back(checker->CreateStringLiteralType("abc"));
 
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType1 = checker::CreateUnionType(checker, std::move(unionConstituents1));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType1 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents1)));
     ASSERT_NE(normalizedType1, nullptr);
     ASSERT_TRUE(normalizedType1->IsObjectType());
     ASSERT_EQ(normalizedType1, checker->GlobalBuiltinStringType());
@@ -232,8 +232,8 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents2.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents2.emplace_back(checker->GlobalBuiltinStringType());
 
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType2 = checker::CreateUnionType(checker, std::move(unionConstituents2));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType2 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents2)));
     ASSERT_NE(normalizedType2, nullptr);
     ASSERT_TRUE(normalizedType2->IsObjectType());
     ASSERT_EQ(normalizedType2, checker->GlobalBuiltinStringType());
@@ -245,8 +245,8 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents3.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents3.emplace_back(checker->CreateStringLiteralType("xy"));
 
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType3 = checker::CreateUnionType(checker, std::move(unionConstituents3));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType3 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents3)));
     ASSERT_NE(normalizedType3, nullptr);
     ASSERT_TRUE(normalizedType3->IsUnionType());
     auto *const unionType = normalizedType3->AsUnionType();
@@ -260,7 +260,7 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals1)
     unionConstituents4.emplace_back(checker->CreateStringLiteralType("abcd"));
     unionConstituents4.emplace_back(checker->CreateStringLiteralType("abcd"));
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction, then request its source normal form.
     auto *const normalizedType4 = checker::CreateUnionType(checker, std::move(unionConstituents4));
     ASSERT_NE(normalizedType4, nullptr);
     ASSERT_TRUE(normalizedType4->IsStringType());
@@ -280,8 +280,8 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals2)
     unionConstituents1.emplace_back(checker->CreateStringLiteralType("bc2"));
     unionConstituents1.emplace_back(checker->CreateStringLiteralType("cd3"));
 
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType1 = checker::CreateUnionType(checker, std::move(unionConstituents1));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType1 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents1)));
     ASSERT_NE(normalizedType1, nullptr);
     ASSERT_TRUE(normalizedType1->IsUnionType());
     auto *const unionType1 = normalizedType1->AsUnionType();
@@ -299,8 +299,8 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals2)
     unionConstituents2.emplace_back(checker->CreateStringLiteralType("bc2"));
     unionConstituents2.emplace_back(checker->CreateStringLiteralType("ab1"));
 
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType2 = checker::CreateUnionType(checker, std::move(unionConstituents2));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType2 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents2)));
     ASSERT_NE(normalizedType2, nullptr);
     ASSERT_TRUE(normalizedType2->IsUnionType());
     auto *const unionType2 = normalizedType2->AsUnionType();
@@ -318,8 +318,8 @@ TEST_F(UnionNormalizationTest, UnionStringLiterals2)
     unionConstituents3.emplace_back(checker->GlobalBuiltinStringType());
     unionConstituents3.emplace_back(checker->GlobalIntBuiltinType());
 
-    // Create union type, which will be normalized inside creation function
-    auto *const normalizedType3 = checker::CreateUnionType(checker, std::move(unionConstituents3));
+    // Construct the immutable disjunction, then request its source normal form.
+    auto *const normalizedType3 = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(unionConstituents3)));
     ASSERT_NE(normalizedType3, nullptr);
     ASSERT_TRUE(normalizedType3->IsUnionType());
     auto *const unionType3 = normalizedType3->AsUnionType();
@@ -341,7 +341,7 @@ TEST_F(UnionNormalizationTest, DISABLED_UnionWithNever)
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalNeverType());
     unionConstituents.emplace_back(checker->GetGlobalTypesHolder()->GlobalDoubleBuiltinType());
 
-    // Create union type, which will be normalized inside creation function
+    // Construct the immutable disjunction, then request its source normal form.
     auto *const normalizedType = checker::CreateUnionType(checker, std::move(unionConstituents));
     ASSERT_NE(normalizedType, nullptr);
     ASSERT_TRUE(normalizedType->IsObjectType());

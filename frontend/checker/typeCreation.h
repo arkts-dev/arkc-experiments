@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_TYPE_CREATION_H
 
 #include "libarkbase/utils/span.h"
+
 #include <vector>
 
 namespace ark::es2panda::ir {
@@ -41,9 +42,9 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type);
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity);
 
-// Semantic union formation, including normalization and reduction.
-// Preserves the current relation effects and compilation-local cache policy.
-Type *CreateUnionType(Checker *checker, Span<Type *const> constituents, bool reduceSubtypes = false);
+// Immutable structural disjunction: flatten unions and remove repeated pointers/
+// Never. Semantic reduction is a separate TypeRelation query. Empty input is Never.
+Type *CreateUnionType(Checker *checker, Span<Type *const> constituents);
 
 template <size_t N>
 Type *CreateUnionType(Checker *checker, Type *const (&types)[N])  // NOLINT(modernize-avoid-c-arrays)

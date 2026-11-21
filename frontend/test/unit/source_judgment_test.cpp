@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "ast_verifier/helpers.h"
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
 #include "checker/typePrinter.h"
@@ -21,6 +22,7 @@
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
+#include "ir/expressions/memberExpression.h"
 #include "test/utils/checker_test.h"
 
 #include <gtest/gtest.h>
@@ -189,7 +191,7 @@ TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
     EXPECT_FALSE(checker->Relation()->IsAssignableTo(checker->GlobalIntBuiltinType(), scalar));
     types.push_back(scalar);
     checker::Type *scalarMembers[] {scalar, checker->GlobalIntBuiltinType()};
-    types.push_back(checker::CreateUnionType(checker, Span<checker::Type *const>(scalarMembers), false));
+    types.push_back(checker::CreateUnionType(checker, Span<checker::Type *const>(scalarMembers)));
     auto *relation = checker->Relation();
     EXPECT_TRUE(
         relation->IsIdenticalTo(FindTypeAlias(checker, "UnionArgument"), FindTypeAlias(checker, "InvariantBase")));
@@ -286,7 +288,7 @@ TEST_F(GlobalObjectTypeTest, RecursiveAliasIdentityDoesNotUseAnEditableDeclarati
         // immutable alias graph. An old graph must keep its original meaning.
         auto *alias = checker->CreateTypeAliasType("Edited", declaration, true);
         checker::Type *members[] {element, checker->CreateArrayType(alias, false)};
-        alias->SetTargetType(checker::CreateUnionType(checker, Span<checker::Type *const>(members), false));
+        alias->SetTargetType(checker::CreateUnionType(checker, Span<checker::Type *const>(members)));
         return alias;
     };
     auto *before = build(checker->GlobalIntBuiltinType());
@@ -310,21 +312,127 @@ TEST_F(GlobalObjectTypeTest, DeclaredBoundReadsDoNotCacheUnfinishedConstruction)
     auto *second = create();
     first->SetConstraintType(second);
     auto const *borrowed = first;
-    static_assert(std::is_same_v<decltype(checker::GetTypeParameterBound(borrowed)), checker::Type const *>);
-    EXPECT_EQ(checker::GetTypeParameterBound(borrowed), nullptr);
+    static_assert(std::is_same_v<decltype(checker->Relation()->GetDeclaredBound(borrowed)), checker::Type const *>);
+    EXPECT_EQ(checker->Relation()->GetDeclaredBound(borrowed), nullptr);
     // Reference-to-primitive subtyping is already a stable negative result.
     // Assignment must still record its dependency on the unfinished bound.
     EXPECT_EQ(checker->Relation()->GetAssignmentResult(first, checker->GlobalLongType()),
               checker::AssignmentResult::REJECTED);
     second->SetConstraintType(checker->GlobalIntBuiltinType());
-    EXPECT_EQ(checker::GetTypeParameterBound(borrowed), checker->GlobalIntBuiltinType());
+    EXPECT_EQ(checker->Relation()->GetDeclaredBound(borrowed), checker->GlobalIntBuiltinType());
     EXPECT_EQ(checker->Relation()->GetAssignmentResult(first, checker->GlobalLongType()),
               checker::AssignmentResult::ACCEPTED);
     auto *cycle = create();
     auto *other = create();
     cycle->SetConstraintType(other);
     other->SetConstraintType(cycle);
-    EXPECT_EQ(checker::GetTypeParameterBound(cycle), nullptr);
+    EXPECT_EQ(checker->Relation()->GetDeclaredBound(cycle), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, UnionNormalizationObservesPublishedBounds)
+{
+    InitializeChecker("union_bound_publication.ets", "");
+    auto *checker = Checker();
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *integer = checker->GlobalIntBuiltinType();
+    checker::Type *members[] {parameter, integer};
+    auto *before = checker::CreateUnionType(checker, Span<checker::Type *const>(members));
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(before, integer));
+    EXPECT_EQ(checker->Relation()->GetAssignmentResult(before, checker->GlobalLongType()),
+              checker::AssignmentResult::REJECTED);
+    parameter->SetConstraintType(integer);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(before, integer));
+    auto *after = checker::CreateUnionType(checker, Span<checker::Type *const>(members));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(after, integer));
+    EXPECT_EQ(checker->Relation()->GetAssignmentResult(before, checker->GlobalLongType()),
+              checker::AssignmentResult::ACCEPTED);
+
+    auto *alias = checker->CreateTypeAliasType("Pending", nullptr, false);
+    checker::Type *aliasMembers[] {alias, integer};
+    auto *aliasUnion = checker::CreateUnionType(checker, Span<checker::Type *const>(aliasMembers));
+    auto *array = checker->CreateArrayType(aliasUnion, false);
+    auto *integerArray = checker->CreateArrayType(integer, false);
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(array, integerArray));
+    alias->SetTargetType(integer);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(array, integerArray));
+    EXPECT_EQ(checker->GetNormalizedType(aliasUnion), integer);
+
+    auto *pending = checker->CreateTypeAliasType("PendingAfterBottom", nullptr, false);
+    auto *bottomAlias = checker->CreateTypeAliasType("Bottom", nullptr, false);
+    bottomAlias->SetTargetType(checker->GlobalNeverType());
+    auto *pendingUnion = checker::CreateUnionType(checker, {pending, bottomAlias})->AsUnionType();
+    EXPECT_EQ(checker->Relation()->GetUnionMembers(pendingUnion), (std::vector<checker::Type const *> {pending}));
+    pending->SetTargetType(integer);
+    EXPECT_EQ(checker->Relation()->GetUnionMembers(pendingUnion), (std::vector<checker::Type const *> {integer}));
+
+    EXPECT_EQ(checker::CreateUnionType(checker, Span<checker::Type *const> {}), checker->GlobalNeverType());
+}
+
+TEST_F(GlobalObjectTypeTest, ReadonlyUnionNormalFormPreservesAccessView)
+{
+    InitializeChecker("readonly_union_view.ets", R"(
+        type MutableDynamic = Array<Number>;
+        type ReadDynamic = readonly Array<Number>;
+        type MaybeReadDynamic = ReadDynamic | MutableDynamic;
+    )");
+    auto *checker = Checker();
+    auto *writable = FindTypeAlias(checker, "MutableDynamic");
+    auto *readonly = FindTypeAlias(checker, "ReadDynamic");
+    auto *either = FindTypeAlias(checker, "MaybeReadDynamic");
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(writable, readonly));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(readonly, writable));
+    EXPECT_EQ(checker->GetNormalizedType(either), readonly);
+}
+
+TEST_F(GlobalObjectTypeTest, UnionVisibilityVerificationDoesNotRewriteTheReceiver)
+{
+    InitializeChecker(
+        "union_visibility.ets", R"(
+        class UnionVisibleFirst {
+            exposed: int = 1;
+            private hidden: int = 2;
+            get readable(): int { return 3; }
+            private get unreadable(): int { return 4; }
+        }
+        class UnionVisibleSecond { exposed: int = 3; get readable(): int { return 5; } }
+        type FirstAccess = UnionVisibleFirst;
+        function read(value: UnionVisibleFirst | UnionVisibleSecond): int { return value.exposed + value.readable; }
+        function readSingle(value: UnionVisibleFirst): int { return value.readable; }
+    )",
+        [this](auto *) {
+            auto *checker = Checker();
+            auto *node = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
+                return candidate->IsMemberExpression() && candidate->AsMemberExpression()->Property()->IsIdentifier() &&
+                       candidate->AsMemberExpression()->Property()->AsIdentifier()->Name().Is("exposed");
+            });
+            ASSERT_NE(node, nullptr);
+            auto *member = node->AsMemberExpression();
+            ASSERT_EQ(member->GetComponentTypeMemberAccessors().size(), 2);
+            auto *receiverType = member->Object()->TsType();
+            auto *boundReceiver = member->ObjType();
+            auto *first = FindTypeAlias(checker, "FirstAccess")->AsObjectType();
+            auto *visible =
+                first->GetProperty(checker, "exposed", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
+            auto *hidden =
+                first->GetProperty(checker, "hidden", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
+            EXPECT_TRUE(compiler::ast_verifier::ValidateVariableAccess(checker, visible, member));
+            EXPECT_FALSE(compiler::ast_verifier::ValidateVariableAccess(checker, hidden, member));
+            auto *readable =
+                first->GetProperty(checker, "readable", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
+            auto *unreadable =
+                first->GetProperty(checker, "unreadable", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
+            auto *getterNode = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
+                return candidate->IsMemberExpression() && candidate->AsMemberExpression()->Property()->IsIdentifier() &&
+                       candidate->AsMemberExpression()->Property()->AsIdentifier()->Name().Is("readable") &&
+                       candidate->AsMemberExpression()->Object()->TsType()->IsObjectType();
+            });
+            ASSERT_NE(getterNode, nullptr);
+            auto *getterMember = getterNode->AsMemberExpression();
+            EXPECT_TRUE(compiler::ast_verifier::ValidateVariableAccess(checker, readable, getterMember));
+            EXPECT_FALSE(compiler::ast_verifier::ValidateVariableAccess(checker, unreadable, getterMember));
+            EXPECT_EQ(member->Object()->TsType(), receiverType);
+            EXPECT_EQ(member->ObjType(), boundReceiver);
+        });
 }
 
 }  // namespace ark::es2panda
