@@ -136,8 +136,8 @@ void VariableDeclaration::Dump(ir::SrcDumper *dumper) const
     }
 
     auto const parent = Parent();
-    if ((parent != nullptr) &&
-        (parent->IsBlockStatement() || parent->IsBlockExpression() || parent->IsSwitchCaseStatement())) {
+    if (parent != nullptr && (parent->IsModule() || parent->IsBlockStatement() || parent->IsBlockExpression() ||
+                              parent->IsSwitchCaseStatement())) {
         dumper->Add(";");
     }
 }

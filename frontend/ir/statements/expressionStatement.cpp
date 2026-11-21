@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
+#include "expressionStatement.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
-#include "expressionStatement.h"
 
 namespace ark::es2panda::ir {
 void ExpressionStatement::TransformChildren(const NodeTransformer &cb)
@@ -41,7 +41,8 @@ void ExpressionStatement::Dump(ir::SrcDumper *dumper) const
 {
     ES2PANDA_ASSERT(expression_ != nullptr);
     expression_->Dump(dumper);
-    if ((parent_ != nullptr) && (parent_->IsBlockStatement() || parent_->IsSwitchCaseStatement())) {
+    if (parent_ != nullptr &&
+        (parent_->IsModule() || parent_->IsBlockStatement() || parent_->IsSwitchCaseStatement())) {
         dumper->Add(";");
     }
 }
