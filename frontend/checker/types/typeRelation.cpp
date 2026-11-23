@@ -46,6 +46,7 @@ namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);
 static bool RemovesNullishFields(ObjectType const *type);
 static bool IsSignatureSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super);
+static bool PreservesReadonlyAccess(Checker *checker, Type const *target);
 // A subquery may still rely on an active recursive proof assumption or an unfinished alias.
 // Propagate that dependency to enclosing queries without disabling unrelated cache entries.
 class TypeRelation::CacheScope final {
@@ -743,8 +744,7 @@ bool TypeRelation::CheckObjectSubtype(ObjectType const *sub, Type const *super)
 {
     if (super->IsObjectType()) {
         auto const *object = super->AsObjectType();
-        if (!sub->HasTypeFlag(TypeFlag::READONLY) || object->HasTypeFlag(TypeFlag::READONLY) ||
-            object->IsGlobalObjectType()) {
+        if (!sub->HasTypeFlag(TypeFlag::READONLY) || PreservesReadonlyAccess(checker_, object)) {
             if (sub->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE) && HasSameNominalOrigin(object, sub) &&
                 (!RemovesNullishFields(object) || RemovesNullishFields(sub)) &&
                 (!object->IsRequired() || sub->IsRequired()) && MatchSubtypeArguments(this, sub, object)) {
@@ -764,6 +764,47 @@ bool TypeRelation::CheckObjectSubtype(ObjectType const *sub, Type const *super)
         PreventCaching();
     }
     return result;
+}
+
+static bool PreservesReadonlyAccess(Checker *checker, Type const *target)
+{
+    std::vector<Type const *> active;
+    auto stable = [&](auto &&self, Type const *type) -> bool {
+        if (type == nullptr) {
+            return false;
+        }
+        if (type->IsReadonlyType() || type->HasTypeFlag(TypeFlag::READONLY) || type->IsAnyType() ||
+            type->IsNeverType() || type->IsNullType() || type->IsUndefinedType() || type->IsVoidType() ||
+            type == checker->GlobalObjectType()) {
+            return true;
+        }
+        if (type->IsObjectType() && type->AsObjectType()->IsGlobalObjectType()) {
+            // LEGACY: Object-origin utility views retain the existing root
+            // access policy. Both callers still require an ordinary underlying
+            // subtype proof; this does not make those qualified views top types.
+            return true;
+        }
+        if (!type->IsUnionType() && !type->IsTypeAliasType() && !type->IsNonNullishType()) {
+            return false;
+        }
+        if (std::find(active.begin(), active.end(), type) != active.end()) {
+            return false;
+        }
+        active.push_back(type);
+        bool result = [&]() {
+            if (type->IsTypeAliasType()) {
+                return self(self, type->AsTypeAliasType()->GetTargetType());
+            }
+            if (type->IsNonNullishType()) {
+                return self(self, type->AsNonNullishType()->GetUnderlying());
+            }
+            auto const &members = type->AsUnionType()->ConstituentTypes();
+            return std::all_of(members.begin(), members.end(), [&](auto *member) { return self(self, member); });
+        }();
+        active.pop_back();
+        return result;
+    };
+    return stable(stable, target);
 }
 
 bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
@@ -790,10 +831,9 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
         return true;
     }
     if (sub->IsReadonlyType()) {
-        return super->IsReadonlyType()
-                   ? IsSubtypeOf(sub->AsReadonlyType()->GetUnderlying(), super->AsReadonlyType()->GetUnderlying())
-                   : super->IsObjectType() && super->AsObjectType()->IsGlobalObjectType() &&
-                         IsSubtypeOf(sub->AsReadonlyType()->GetUnderlying(), super);
+        return PreservesReadonlyAccess(checker_, super) &&
+               IsSubtypeOf(sub->AsReadonlyType()->GetUnderlying(),
+                           super->IsReadonlyType() ? super->AsReadonlyType()->GetUnderlying() : super);
     }
     if (super->IsReadonlyType()) {
         return IsSubtypeOf(sub, super->AsReadonlyType()->GetUnderlying());
@@ -814,6 +854,8 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
         if (super->IsNonNullishType()) {
             return IsSubtypeOf(underlying, super->AsNonNullishType()->GetUnderlying());
         }
+        // LEGACY: this specialized walker covers only the representable cases
+        // of nullish exclusion. It is not a general difference-type proof.
         // Removing nullish values from a symbolic bound must not discard the
         // binder itself. Try that fact first, then read its non-nullish bound
         // structurally; the relation does not construct a replacement type.
@@ -833,10 +875,15 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
             active.push_back(value);
             bool result = [&]() {
                 if (value->IsAnyType()) {
-                    return IsSubtypeOf(checker_->GlobalObjectType(), super);
+                    // Excluding null and undefined from Any does not establish
+                    // Object membership or any nominal declaration surface.
+                    return false;
                 }
                 if (value->IsTypeAliasType()) {
                     return self(self, value->AsTypeAliasType()->GetTargetType());
+                }
+                if (value->IsReadonlyType() && PreservesReadonlyAccess(checker_, super)) {
+                    return self(self, value->AsReadonlyType()->GetUnderlying());
                 }
                 if (value->IsTypeParameter()) {
                     return self(self, value->AsTypeParameter()->GetConstraintType());
@@ -879,8 +926,8 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
                                                                super->AsReturnTypeUtilityType()->GetUnderlying());
     }
     if (sub->IsArrayType()) {
-        if (super->IsObjectType() && super->AsObjectType()->IsGlobalObjectType()) {
-            return true;
+        if (super->IsObjectType()) {
+            return IsSubtypeOf(checker_->GlobalObjectType(), super);
         }
         if (!super->IsArrayType() ||
             (sub->HasTypeFlag(TypeFlag::READONLY) && !super->HasTypeFlag(TypeFlag::READONLY))) {
@@ -893,7 +940,7 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
                                        : IsSubtypeOf(source->ElementType(), target->ElementType()));
     }
     if (super->IsTupleType() || sub->IsTupleType()) {
-        if (super->IsObjectType() && super->AsObjectType()->IsGlobalObjectType()) {
+        if (super->IsObjectType() && IsSubtypeOf(checker_->GlobalObjectType(), super)) {
             return true;
         }
         if (sub->HasTypeFlag(TypeFlag::READONLY) && !super->HasTypeFlag(TypeFlag::READONLY)) {

@@ -21,7 +21,7 @@ async function numericReturn(value: int): Promise<int> {
     return value;
 }
 
-async function genericReturn<T>(value: NonNullable<T>): Promise<Object> {
+async function genericReturn<T extends Object | null | undefined>(value: NonNullable<T>): Promise<Object> {
     return value;
 }
 

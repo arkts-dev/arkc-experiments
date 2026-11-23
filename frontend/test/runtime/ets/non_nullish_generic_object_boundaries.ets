@@ -14,15 +14,15 @@
  */
 
 function consumeRelationObject(value: Object): string { return value.toString(); }
-function returnRelationObject<T>(value: T): Object {
+function returnRelationObject<T extends Object | null | undefined>(value: T): Object {
     if (value) { return value; }
     return new Object();
 }
-function passRelationObject<T>(value: T): string {
+function passRelationObject<T extends Object | null | undefined>(value: T): string {
     if (value) { return consumeRelationObject(value); }
     return "empty";
 }
-function storeRelationObject<T>(value: T): string {
+function storeRelationObject<T extends Object | null | undefined>(value: T): string {
     if (value) {
         let stored: Object = value;
         return consumeRelationObject(stored);
@@ -35,6 +35,6 @@ function main(): void {
     arktest.assertEQ(storeRelationObject("local"), "local");
     arktest.assertEQ(passRelationObject(3), "3");
     arktest.assertEQ(storeRelationObject(4), "4");
-    arktest.assertEQ(passRelationObject<Any>(undefined), "empty");
-    arktest.assertEQ(storeRelationObject<Any>(null), "empty");
+    arktest.assertEQ(passRelationObject<string | undefined>(undefined), "empty");
+    arktest.assertEQ(storeRelationObject<string | null>(null), "empty");
 }

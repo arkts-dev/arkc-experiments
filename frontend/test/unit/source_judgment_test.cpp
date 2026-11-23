@@ -435,4 +435,41 @@ TEST_F(GlobalObjectTypeTest, UnionVisibilityVerificationDoesNotRewriteTheReceive
         });
 }
 
+TEST_F(GlobalObjectTypeTest, ReadonlyProjectionUsesCurrentBoundsAndPreservesAccess)
+{
+    InitializeChecker("readonly_bound_projection.ets", R"(class ProjectionBase { value: string = "value"; })");
+    auto *checker = Checker();
+    auto *base = FindClassType(checker->Binder(), "ProjectionBase");
+    auto *readonlyBase = checker->GetReadonlyType(base);
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *readonlyParameter = checker->GetReadonlyType(parameter);
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(readonlyParameter, readonlyBase));
+    parameter->SetConstraintType(base);
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(readonlyParameter, readonlyBase));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(readonlyParameter, base));
+    auto *nullable = Allocator()->New<checker::TypeParameter>(checker->Types());
+    nullable->SetConstraintType(checker::CreateUnionType(checker, {base, checker->GlobalUndefinedType()}));
+    auto *readonlyNullable = checker->GetReadonlyType(nullable);
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(
+        readonlyNullable, checker::CreateUnionType(checker, {readonlyBase, checker->GlobalUndefinedType()})));
+}
+
+TEST_F(GlobalObjectTypeTest, NullishExclusionDoesNotGrantObjectMembership)
+{
+    InitializeChecker("nullish_exclusion_membership.ets", "");
+    auto *checker = Checker();
+    auto *nonNullAny = checker->GetNonNullishType(checker->GlobalAnyType());
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    parameter->SetConstraintType(checker->GlobalAnyType());
+    auto *nonNullParameter = checker->GetNonNullishType(parameter);
+    for (auto *type : {nonNullAny, nonNullParameter}) {
+        EXPECT_TRUE(checker->Relation()->IsSubtypeOf(type, checker->GlobalAnyType()));
+        EXPECT_FALSE(checker->Relation()->IsSubtypeOf(type, checker->GlobalObjectType()));
+        EXPECT_FALSE(checker->Relation()->IsIdenticalTo(type, checker->GlobalObjectType()));
+        EXPECT_FALSE(checker->Relation()->IsAssignableTo(type, checker->GlobalObjectType()));
+        EXPECT_FALSE(checker->GetApparentType(type)->IsObjectType());
+    }
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(nonNullParameter, parameter));
+}
+
 }  // namespace ark::es2panda

@@ -236,7 +236,9 @@ std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
     return {nullishType, notNullishType};
 }
 
-// NOTE(vpukhov): can be implemented with relation if etscompiler will support it
+// LEGACY rollback baseline: these queries mix upper-bound inspection with
+// value categories. They are not difference-type proofs; the Type APIs and
+// their operation-specific callers still require replacement.
 template <typename Pred, typename Trv>
 static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
 {
@@ -330,8 +332,7 @@ bool Type::PossiblyValueTyped() const
 bool Type::PossiblyValueTypedExceptNullish() const
 {
     return MatchConstituentOrConstraint(this, [](const Type *t) {
-        return t->IsAnyType() || t->IsArrowType() ||
-               (t->IsObjectType() && IsValueTypedObjectType(t->AsObjectType()));
+        return t->IsAnyType() || t->IsArrowType() || (t->IsObjectType() && IsValueTypedObjectType(t->AsObjectType()));
     });
 }
 

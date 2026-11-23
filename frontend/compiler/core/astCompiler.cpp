@@ -790,8 +790,11 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
     if (smartType->IsReferenceType()) {
         auto checker = etsg->Checker();
         etsg->SetAccumulatorType(expr->Variable()->TsType());
-        //  In case when smart cast type of identifier differs from initial variable type perform cast if required
-        if (!checker->Relation()->IsSubtypeOf(etsg->GetAccumulatorType(), smartType)) {
+        // A source refinement can still have a wider declaration slot.
+        // Establish its runtime representation before publishing the lookup
+        // view as the accumulator type; a source subtype proof alone is insufficient.
+        if (!checker->Relation()->IsSubtypeOf(etsg->GetAccumulatorType(), smartType) ||
+            !checker->Relation()->IsRuntimeSubtypeOf(etsg->GetAccumulatorType(), smartType)) {
             etsg->CheckedReferenceNarrowing(expr, smartType);
         } else if (smartType->IsUndefinedType()) {  // #31356
             etsg->CheckedReferenceNarrowing(expr, smartType);
