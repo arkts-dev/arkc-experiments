@@ -1555,17 +1555,19 @@ void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
     CodeGen *etsg = GetCodeGen();
     compiler::RegScope rs(etsg);
 
-    etsg->Compile(expr->Expr());
+    etsg->CompileAndCheck(expr->Expr());
     if (etsg->GetAccumulatorType()->IsVoidType()) {
         etsg->ApplyConversion(expr->Expr(), etsg->Checker()->GlobalUndefinedType());
     }
 
-    auto const *const originalType = etsg->Checker()->GetApparentType(expr->OriginalType());
+    // The result retains the operand's symbolic membership. A lookup view can
+    // erase T to its upper bound and cannot replace the checked expression type.
+    auto const *resultType = expr->TsType();
 
     if (etsg->GetAccumulatorType()->PossiblyNullish()) {
         if (!etsg->GetAccumulatorType()->PossiblyNull()) {
             etsg->EmitNullcheck(expr);
-            etsg->SetAccumulatorType(originalType);
+            etsg->SetAccumulatorType(resultType);
         } else {
             auto arg = etsg->AllocReg();
             etsg->StoreAccumulator(expr, arg);
@@ -1577,11 +1579,12 @@ void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
 
             etsg->SetLabel(expr, endLabel);
             etsg->LoadAccumulator(expr, arg);
-            etsg->AssumeNonNullish(expr, originalType);
+            etsg->AssumeNonNullish(expr, resultType);
         }
     }
 
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsSubtypeOf(originalType, etsg->GetAccumulatorType()));
+    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsSubtypeOf(resultType, expr->Expr()->TsType()));
+    etsg->SetAccumulatorType(resultType);
 }
 
 void AstCompiler::Compile([[maybe_unused]] const ir::TSTypeAliasDeclaration *st) const {}

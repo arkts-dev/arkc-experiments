@@ -6433,7 +6433,6 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
         expr->SetTsType(checker->GetNonNullishType(exprType));
     }
 
-    expr->SetOriginalType(expr->TsType());
     return expr->TsType();
 }
 

@@ -1544,7 +1544,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             return;
         }
         nnexpr->SetTsType(uctx_->checker->GetNonNullishType(nnexpr->Expr()->TsType()));
-        nnexpr->SetOriginalType(nnexpr->TsType());
     }
 
     // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes, readability-identifier-naming, G.NAM.03-CPP)
