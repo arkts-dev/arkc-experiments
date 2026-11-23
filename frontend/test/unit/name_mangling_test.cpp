@@ -85,11 +85,3 @@ TEST_F(TestNameMangling, lambdaObjNameGen)
 
     EXPECT_EQ(mangledName, expectedResult);
 }
-
-TEST_F(TestNameMangling, unionPropNameGen)
-{
-    std::string mangledName = NameMangler::CreateMangledNameForUnionProperty("std.core.Double");
-    std::string expectedResult = "%%union_prop-std_core_Double";
-
-    EXPECT_EQ(mangledName, expectedResult);
-}

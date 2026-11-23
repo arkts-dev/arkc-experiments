@@ -30,19 +30,19 @@
     _(TypeFlag::CHAR, CharType)                                 \
     _(TypeFlag::BOOLEAN, BooleanType)                           \
     _(TypeFlag::VOID, VoidType)                                 \
-    _(TypeFlag::NULL_TYPE, NullType)                                 \
+    _(TypeFlag::NULL_TYPE, NullType)                            \
     _(TypeFlag::UNDEFINED, UndefinedType)                       \
     _(TypeFlag::ANY, AnyType)                                   \
     _(TypeFlag::NEVER, NeverType)                               \
-    _(TypeFlag::ARROW, ArrowType)                           \
-    _(TypeFlag::METHOD, MethodType)                         \
+    _(TypeFlag::ARROW, ArrowType)                               \
+    _(TypeFlag::METHOD, MethodType)                             \
     _(TypeFlag::OBJECT, ObjectType)                             \
     _(TypeFlag::ARRAY, ArrayType)                               \
     _(TypeFlag::UNION, UnionType)                               \
     _(TypeFlag::WILDCARD, WildcardType)                         \
     _(TypeFlag::TYPE_PARAMETER, TypeParameter)                  \
     _(TypeFlag::NONNULLISH, NonNullishType)                     \
-    _(TypeFlag::READONLY_TYPE, ReadonlyType)                         \
+    _(TypeFlag::READONLY_TYPE, ReadonlyType)                    \
     _(TypeFlag::AWAITED, AwaitedType)                           \
     _(TypeFlag::RETURN_TYPE_UTILITY, ReturnTypeUtilityType)     \
     _(TypeFlag::NUMERIC_ENUM, NumericEnumType)                  \

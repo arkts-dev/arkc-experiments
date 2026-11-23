@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "checker/typeContext.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
@@ -28,6 +31,29 @@ MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpress
 {
     object_ = other.object_ != nullptr ? other.object_->Clone(allocator, this)->AsExpression() : nullptr;
     property_ = other.property_ != nullptr ? other.property_->Clone(allocator, this)->AsExpression() : nullptr;
+    if (other.componentTypeMemberAccessors_.has_value()) {
+        auto const &bindings = *other.componentTypeMemberAccessors_;
+        componentTypeMemberAccessors_.emplace(bindings.begin(), bindings.end(), allocator->Adapter());
+    }
+}
+
+checker::ObjectType *MemberExpression::ObjType() const noexcept
+{
+    if (receiverType_ == nullptr) {
+        return nullptr;
+    }
+    if (receiverType_->IsObjectType()) {
+        return receiverType_->AsObjectType();
+    }
+    // LEGACY union binding uses Object as the class-only visibility receiver;
+    // its exact per-constituent operations live in the component binding table.
+    return receiverType_->IsUnionType() ? receiverType_->Domain().GlobalTypes()->GlobalObjectType()->AsObjectType()
+                                        : nullptr;
+}
+
+void MemberExpression::SetObjectType(checker::ObjectType *type) noexcept
+{
+    receiverType_ = type;
 }
 
 bool MemberExpression::IsPrivateReference() const noexcept

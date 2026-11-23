@@ -36,6 +36,15 @@
 
 namespace ark::es2panda::compiler {
 
+static checker::Type const *GetMemberReceiverType(CodeGen *codegen, ir::MemberExpression const *member)
+{
+    if (auto *receiver = member->ReceiverType(); receiver != nullptr) {
+        return receiver;
+    }
+    // LEGACY manually bound lowering/plugin nodes can omit this metadata.
+    return codegen->Checker()->GetApparentType(member->Object()->TsType());
+}
+
 LReference::LReferenceBase LReference::CreateBase(CodeGen *cg, const ir::AstNode *node, bool isDeclaration)
 {
     switch (node->Type()) {
@@ -92,14 +101,16 @@ LReference::LReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKi
     }
 
     const auto *memberExpr = Node()->AsMemberExpression();
-    staticObjRef_ = memberExpr->Object()->TsType();
     if (!memberExpr->IsComputed() && memberExpr->PropVar() != nullptr &&
         etsg_->Checker()->IsVariableStatic(memberExpr->PropVar())) {
         return;
     }
 
-    TargetTypeContext ttctx(etsg_, memberExpr->Object()->TsType());
+    auto const *receiver = GetMemberReceiverType(etsg_, memberExpr);
+    TargetTypeContext ttctx(etsg_, receiver);
     etsg_->Compile(memberExpr->Object());
+    etsg_->ApplyConversion(memberExpr->Object(), receiver);
+    etsg_->SetAccumulatorType(receiver);
     baseReg_ = etsg_->AllocReg();
     etsg_->StoreAccumulator(node, baseReg_);
 
@@ -190,7 +201,7 @@ void LReference::GetValue() const
 
 void LReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
 {
-    const auto *const objectType = etsg_->Checker()->GetApparentType(memberExpr->Object()->TsType());
+    auto const *objectType = GetMemberReceiverType(etsg_, memberExpr);
 
     if (objectType->IsArrayType() || objectType->IsResizableArrayType()) {
         auto vRegtype = etsg_->GetVRegType(baseReg_);
@@ -248,11 +259,7 @@ void LReference::SetValue() const
 
     const auto *const memberExpr = Node()->AsMemberExpression();
     const auto *const memberExprTsType = memberExpr->TsType();
-    auto const *objectType = memberExpr->Object()->TsType();
-
-    if (!memberExpr->IsIgnoreBox()) {
-        etsg_->ApplyConversion(Node(), memberExprTsType);
-    }
+    etsg_->ApplyConversion(Node(), memberExprTsType);
 
     if (memberExpr->IsComputed()) {
         SetValueComputed(memberExpr);
@@ -269,11 +276,6 @@ void LReference::SetValue() const
 
     if (memberExpr->PropVar()->HasFlag(varbinder::VariableFlags::STATIC)) {
         etsg_->StoreStaticProperty(Node(), memberExprTsType, fullName);
-        return;
-    }
-
-    if (objectType->IsUnionType()) {
-        etsg_->StorePropertyByName(Node(), baseReg_, CodeGen::FormNamedAccessMetadata(memberExpr->PropVar()));
         return;
     }
 

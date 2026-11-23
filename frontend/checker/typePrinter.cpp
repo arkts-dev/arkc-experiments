@@ -14,17 +14,19 @@
  */
 
 #include "checker/typePrinter.h"
-#include <algorithm>
-#include "checker/types/ets/types.h"
-#include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/awaitedType.h"
-#include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/returnTypeUtilityType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/types.h"
 #include "checker/types/signature.h"
+#include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
-#include "compiler/lowering/util.h"
+
+#include <algorithm>
+
 namespace ark::es2panda::checker {
 std::string TypePrinter::ToString(Type const *type)
 {

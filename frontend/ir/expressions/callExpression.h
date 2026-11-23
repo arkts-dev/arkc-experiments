@@ -16,14 +16,15 @@
 #ifndef ES2PANDA_IR_EXPRESSION_CALL_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_CALL_EXPRESSION_H
 
-#include "varbinder/variable.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::checker {
 class NodeChecker;
 class Signature;
+class ArrowType;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::compiler {
@@ -48,8 +49,7 @@ public:
           callee_(callee),
           typeParams_(typeParams),
           arguments_(std::move(arguments)),
-          trailingLambdaInfo_({nullptr, false, false, trailingComma}),
-          trailingComma_(trailingComma)
+          trailingLambdaInfo_({nullptr, false, false, trailingComma})
     {
     }
 
@@ -117,6 +117,18 @@ public:
         signature_ = signature;
     }
 
+    // The existing immutable source arrow whose protocol this call checked.
+    // Method declaration groups never use this value-invocation metadata.
+    checker::ArrowType const *ArrowView() const noexcept
+    {
+        return arrowView_;
+    }
+
+    void SetArrowView(checker::ArrowType const *type) noexcept
+    {
+        arrowView_ = type;
+    }
+
     void SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept;
 
     [[nodiscard]] checker::Type *UncheckedType() const noexcept
@@ -180,6 +192,7 @@ public:
     {
         AstNode::CleanUp();
         signature_ = nullptr;
+        arrowView_ = nullptr;
         uncheckedType_ = nullptr;
     }
 
@@ -197,10 +210,10 @@ protected:
     EPtr<TSTypeParameterInstantiation> typeParams_;
     ArenaVector<Expression *> arguments_;
     EPtr<const checker::Signature> signature_ {};
+    EPtr<const checker::ArrowType> arrowView_ {};
     // for trailing lambda feature in ets
     TrailingLambdaInfo trailingLambdaInfo_ {};
     EPtr<checker::Type> uncheckedType_ {};
-    bool trailingComma_;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 }  // namespace ark::es2panda::ir

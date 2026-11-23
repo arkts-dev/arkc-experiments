@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
-#include <string_view>
-#include "gtest/gtest.h"
 #include "test/utils/asm_test.h"
+
+#include <algorithm>
+#include <gtest/gtest.h>
+#include <string_view>
 
 class NameManglingAsmTest : public ::test::utils::AsmTest {
 public:
@@ -286,7 +288,19 @@ TEST_F(NameManglingAsmTest, lambdaNameGen)
     CheckUsingRecordTable(input, expectedGeneratedName);
 }
 
-TEST_F(NameManglingAsmTest, unionPropMethodNameGen)
+static bool ReferencesMember(ark::pandasm::Function const &function, std::string_view member)
+{
+    for (auto const &instruction : function.ins) {
+        for (size_t i = 0; i < instruction.IDSize(); ++i) {
+            if (instruction.GetID(i) == member) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+TEST_F(NameManglingAsmTest, unionCallsReferenceRealDeclarations)
 {
     std::string_view input = R"(
         class TestClassA {
@@ -310,14 +324,18 @@ TEST_F(NameManglingAsmTest, unionPropMethodNameGen)
         foo(myVar)
     )";
 
-    std::string_view expectedRecordName = "dummy.%%union_prop-TestClassA|TestClassB";
-    CheckUsingRecordTable(input, expectedRecordName);
-
-    std::string_view expectedMethodName = "dummy.%%union_prop-TestClassA|TestClassB.propMethod:void;";
-    CheckUsingFunctionInstanceTable(input, expectedMethodName);
+    SetCurrentProgram(input);
+    ASSERT_EQ(GetRecord("dummy.%%union_prop-TestClassA|TestClassB", program_), nullptr);
+    ASSERT_NE(GetFunction("dummy.TestClassA.propMethod:void;", program_->functionInstanceTable), nullptr);
+    ASSERT_NE(GetFunction("dummy.TestClassB.propMethod:void;", program_->functionInstanceTable), nullptr);
+    auto caller = std::find_if(program_->functionStaticTable.begin(), program_->functionStaticTable.end(),
+                               [](auto const &entry) { return entry.first.find("dummy.ETSGLOBAL.foo:") == 0; });
+    ASSERT_NE(caller, program_->functionStaticTable.end());
+    EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassA.propMethod:void;"));
+    EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassB.propMethod:void;"));
 }
 
-TEST_F(NameManglingAsmTest, unionPropMemberNameGen)
+TEST_F(NameManglingAsmTest, unionPropertiesReferenceRealDeclarations)
 {
     std::string_view input = R"(
         class TestClass {
@@ -344,9 +362,12 @@ TEST_F(NameManglingAsmTest, unionPropMemberNameGen)
         foo(myVar)
     )";
 
-    std::string_view expectedRecordName = "dummy.%%union_prop-TestClassA|TestClassB";
-    CheckUsingRecordTable(input, expectedRecordName);
-
-    std::string_view expectedPropName = "dummy.%%union_prop-TestClassA|TestClassB.prop";
-    CheckPropertyUsingRecordTable(input, expectedRecordName, expectedPropName);
+    CheckPropertyUsingRecordTable(input, "dummy.TestClassA", "dummy.TestClassA.prop");
+    CheckPropertyUsingRecordTable(input, "dummy.TestClassB", "dummy.TestClassB.prop");
+    ASSERT_EQ(GetRecord("dummy.%%union_prop-TestClassA|TestClassB", program_), nullptr);
+    auto caller = std::find_if(program_->functionStaticTable.begin(), program_->functionStaticTable.end(),
+                               [](auto const &entry) { return entry.first.find("dummy.ETSGLOBAL.foo:") == 0; });
+    ASSERT_NE(caller, program_->functionStaticTable.end());
+    EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassA.prop"));
+    EXPECT_TRUE(ReferencesMember(caller->second, "dummy.TestClassB.prop"));
 }

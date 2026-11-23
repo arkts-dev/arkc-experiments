@@ -39,8 +39,8 @@ class ObjectType;
 ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration);
 
 // Semantic conversions preserve the current specialization cache and checking effects.
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type);
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity);
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type);
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity);
 
 // Immutable structural disjunction: flatten unions and remove repeated pointers/
 // Never. Semantic reduction is a separate TypeRelation query. Empty input is Never.

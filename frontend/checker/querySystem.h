@@ -47,7 +47,7 @@ using ObjectInstantiationMap = std::unordered_map<ObjectType *, std::unordered_m
 template <typename T>
 using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
 using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature const *>;
-using ArrowInterfaceMap = std::unordered_map<ArrowType *, ObjectType *>;
+using ArrowInterfaceMap = std::unordered_map<ArrowType const *, ObjectType *>;
 using TypeMapping = std::unordered_map<Type const *, Type *>;
 
 // Compilation-owned semantic caches and backend registrations. Recheck clears
@@ -64,7 +64,7 @@ private:
     friend class Checker;
     friend class RuntimeTypeQuery;
     friend class GlobalTypeContext;
-    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType *);
+    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType const *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
     ObjectInstantiationMap objectInstantiationMap_;
     TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;

@@ -278,12 +278,6 @@ public:
     void LoadProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
                       const util::StringView &fullName);
 
-    using NamedAccessMeta = std::tuple<checker::ObjectType const *, checker::Type const *, const util::StringView>;
-    static NamedAccessMeta FormNamedAccessMetadata(varbinder::Variable const *prop);
-
-    void StorePropertyByName(const ir::AstNode *node, VReg objReg, NamedAccessMeta const &fieldMeta);
-    void LoadPropertyByName(const ir::AstNode *node, VReg objReg, NamedAccessMeta const &fieldMeta);
-
     void LoadThis(const ir::AstNode *node);
     [[nodiscard]] VReg GetThisReg() const;
 
@@ -537,7 +531,6 @@ public:
         Ra().Emit<Call, 3U>(node, AssemblerSignatureReference(name), arg0, arg1, arg2, dummyReg_);
     }
 
-    void CallByName(const ir::AstNode *const node, const VReg arg0, const ArenaVector<ir::Expression *> &arguments);
 
     void CallVirtual(const ir::AstNode *node, checker::Signature const *signature, VReg athis,
                      const ArenaVector<ir::Expression *> &arguments);

@@ -156,8 +156,9 @@ Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *metho
     // call; never choose a representative by vector order or fabricated types.
     ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
     arguments.push_back(value);
-    return checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,
-                                         CallMode::NORMAL, method->Name().Utf8());
+    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,
+                                               CallMode::NORMAL, method->Name().Utf8());
+    return match ? match->applied : nullptr;
 }
 
 }  // namespace ark::es2panda::checker

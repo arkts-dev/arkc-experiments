@@ -67,17 +67,6 @@ std::string NameMangler::CreateMangledNameForLambdaObject(const util::StringView
     return mangledName;
 }
 
-std::string NameMangler::CreateMangledNameForUnionProperty(const std::string &propTypeName)
-{
-    ES2PANDA_ASSERT(!propTypeName.empty());
-
-    std::string mangledName = "%%union_prop-";
-    mangledName += propTypeName;
-    std::replace(mangledName.begin(), mangledName.end(), '.', '_');
-
-    return mangledName;
-}
-
 std::string NameMangler::CreateMangledNameForAnnotation(const std::string &baseName, const std::string &annotationName)
 {
     ES2PANDA_ASSERT(!baseName.empty() && !annotationName.empty());

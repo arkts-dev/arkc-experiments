@@ -426,8 +426,8 @@ static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallEx
     checker->Analyzer().CheckNode(expr->Callee());
 }
 
-checker::Signature const *ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
-                                                       ir::CallExpression *expr)
+std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
+                                                           ir::CallExpression *expr)
 {
     if (expr->Callee()->IsIdentifier()) {
         if (auto *accessors = expr->Callee()->AsIdentifier()->Accessors(); accessors != nullptr) {
@@ -457,20 +457,20 @@ checker::Signature const *ResolveCallExtensionFunction(checker::MethodType *func
                 extSignatures.push_back(sig);
             }
         }
-        auto *signature = checker->FirstMatchSignatures(Span<Signature const *const>(extSignatures), arguments, expr);
-        if (signature == nullptr) {
-            return nullptr;
+        auto match = checker->FirstMatchSignatures(Span<Signature const *const>(extSignatures), arguments, expr);
+        if (!match.has_value()) {
+            return std::nullopt;
         }
 
-        SwitchMethodCallToFunctionCall(checker, expr, signature);
-        return signature;
+        SwitchMethodCallToFunctionCall(checker, expr, match->applied);
+        return match;
     }
 
     return checker->FirstMatchSignatures(Span<Signature const *const>(signatures), expr->Arguments(), expr);
 }
 
-checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
-                                                              checker::Checker *checker, ir::CallExpression *expr)
+std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
+                                                                    checker::Checker *checker, ir::CallExpression *expr)
 {
     ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
     auto *member = expr->Callee()->AsMemberExpression();
@@ -484,10 +484,10 @@ checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::Extensi
         InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
         auto const firstDiagnostic = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).size();
         auto const &methods = type->ClassMethodType()->CallSignatures();
-        auto *signature = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
-        if (signature != nullptr && context.ValidMatchStatus()) {
+        auto match = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
+        if (match.has_value() && context.ValidMatchStatus()) {
             member->Property()->AsIdentifier()->SetVariable(type->ClassMethodType()->Variable());
-            return signature;
+            return match;
         }
         // A failed method must not pollute a successful extension call. Retain
         // its local diagnostics until we know that both candidate sets failed.
@@ -499,15 +499,15 @@ checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::Extensi
     for (auto *argument : expr->Arguments()) {
         argument->CleanCheckInformation();
     }
-    auto *signature = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
-    if (signature == nullptr) {
+    auto match = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
+    if (!match.has_value()) {
         for (auto &diagnostic : methodErrors) {
             checker->DiagnosticEngine().InsertLog(std::move(diagnostic));
         }
         checker->LogSignatureMismatch(Span<Signature const *const>(type->ExtensionMethodType()->CallSignatures()),
                                       expr->Arguments(), expr->Start(), "call");
     }
-    return signature;
+    return match;
 }
 
 static void ProcessExclamationMark(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType)

@@ -486,8 +486,12 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
             node->AsTyped()->SetTsType(node->AsTyped()->TsType()->Substitute(checker->Relation(), substitution));
         }
         if (node->IsCallExpression()) {
-            node->AsCallExpression()->SetSignature(
-                node->AsCallExpression()->Signature()->Substitute(checker->Relation(), substitution));
+            auto *call = node->AsCallExpression();
+            call->SetSignature(call->Signature()->Substitute(checker->Relation(), substitution));
+            if (auto *arrow = call->ArrowView(); arrow != nullptr) {
+                call->SetArrowView(
+                    const_cast<checker::ArrowType *>(arrow)->Substitute(checker->Relation(), substitution));
+            }
         }
         if (node->IsNewClassInstanceExpression()) {
             node->AsNewClassInstanceExpression()->SetSignature(
@@ -1972,48 +1976,52 @@ static ir::Expression *InsertTupleRestInvokeCall(public_lib::Context *ctx, ir::C
     return result;
 }
 
-// CC-OFFNXT(G.FUN.01, huge_method, huge_method[C++]) solid logic
-static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
+static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call,
+                                     checker::ArrowType const *arrow)
 {
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
-
-    auto *oldCallee = call->Callee();
-    auto *oldType = checker->GetApparentType(oldCallee->TsType());
-    ES2PANDA_ASSERT(oldType != nullptr);
-    const size_t arity = call->Arguments().size();
-    auto *ifaceType = checker::ArrowToFunctionalInterface(checker, oldType->AsArrowType(), arity);
-    ES2PANDA_ASSERT(ifaceType != nullptr);
-    if (HasTupleRest(oldType->AsArrowType()->ArrowSignature())) {
-        return InsertTupleRestInvokeCall(ctx, call, ifaceType);
+    auto *interfaceType = checker::ArrowToFunctionalInterface(checker, arrow, call->Arguments().size());
+    ES2PANDA_ASSERT(interfaceType != nullptr);
+    if (HasTupleRest(arrow->ArrowSignature())) {
+        return InsertTupleRestInvokeCall(ctx, call, interfaceType);
     }
 
-    /* Pull out substituted call signature */
-    checker::Signature const *callSig = ifaceType->GetFunctionalInterfaceInvokeSignature(checker);
-    ES2PANDA_ASSERT(callSig != nullptr);
-    util::StringView invokeMethodName = callSig->Function()->Id()->Name();
-
-    auto *prop =
-        ifaceType->GetProperty(checker, invokeMethodName, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                                     checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION |
-                                                     checker::PropertySearchFlags::SEARCH_IN_BASE |
-                                                     checker::PropertySearchFlags::SEARCH_IN_INTERFACES);
-    ES2PANDA_ASSERT(prop != nullptr);
-    auto *invoke0Id = allocator->New<ir::Identifier>(invokeMethodName, allocator);
-    ES2PANDA_ASSERT(invoke0Id != nullptr);
-    invoke0Id->SetTsType(prop->TsType());
-    invoke0Id->SetVariable(prop);
-
-    auto *newCallee = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
-        allocator, oldCallee, invoke0Id, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-    ES2PANDA_ASSERT(newCallee != nullptr);
-    newCallee->SetTsType(prop->TsType());
-    newCallee->SetObjectType(ifaceType);
-
-    call->SetCallee(newCallee);
-    call->SetSignature(callSig);
-
-    return TransformTupleSpread(ctx, call);
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
+    CheckedInitializers initializers;
+    auto *callee = CaptureLoweredInput(ctx, call->Callee(), statements, initializers);
+    auto *invoke = interfaceType->GetFunctionalInterfaceInvokeSignature(checker);
+    std::vector<ir::AstNode *> nodes {callee->CloneReference(allocator, nullptr),
+                                      ctx->AllocNode<ir::OpaqueTypeNode>(interfaceType, allocator),
+                                      ctx->AllocNode<ir::Identifier>(invoke->Function()->Id()->Name(), allocator)};
+    std::string source = "(@@I1 as @@T2).@@I3(";
+    bool first = true;
+    for (auto *argument : call->Arguments()) {
+        bool spread = argument->IsSpreadElement();
+        auto *input = spread ? argument->AsSpreadElement()->Argument() : argument;
+        auto *captured = CaptureLoweredInput(ctx, input, statements, initializers);
+        source += first ? "" : ", ";
+        first = false;
+        source += spread ? "..." : "";
+        nodes.push_back(captured->CloneReference(allocator, nullptr));
+        source += "@@I" + std::to_string(nodes.size());
+    }
+    source += ")";
+    auto *invocation = ctx->parser->CreateFormattedExpression(source, nodes)->AsCallExpression();
+    ir::Expression *resultExpression = invocation;
+    if (!checker->Relation()->IsIdenticalTo(invoke->ReturnType(), call->TsType())) {
+        resultExpression = ctx->parser->CreateFormattedExpression(
+            "(@@E1) as @@T2", invocation, ctx->AllocNode<ir::OpaqueTypeNode>(call->TsType(), allocator));
+    }
+    statements.push_back(ctx->parser->CreateFormattedStatement("@@E1;", resultExpression));
+    auto *result = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
+    result->SetParent(call->Parent());
+    result->SetRange(call->Range());
+    // The ordinary checker resolves the interface member and checks real
+    // operands. No fabricated member binding or signature bypasses that check.
+    CheckLoweredNode(checker->Binder(), checker, result, initializers);
+    TransformTupleSpread(ctx, invocation);
+    return result;
 }
 
 static bool IsInCalleePosition(const ir::Expression *expr)
@@ -2073,8 +2081,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
     if (node->IsMemberExpression()) {
         auto *mexpr = node->AsMemberExpression();
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
-            mexpr->TsType()->IsArrowType() && mexpr->Object()->TsType()->IsObjectType() &&
-            mexpr->PropVar() != nullptr) {
+            mexpr->TsType()->IsArrowType() && mexpr->ObjType() != nullptr && mexpr->PropVar() != nullptr) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
             return IsMethodReferenceBinding(mexpr->PropVar()) && !IsInCalleePosition(mexpr) && !IsOverloadedName(mexpr);
         }
@@ -2127,13 +2134,16 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 
     auto insertInvokeIfNeeded = [ctx = Context()](ir::AstNode *node) {
         if (node->IsCallExpression()) {
-            auto *callee = node->AsCallExpression()->Callee();
-            auto *type = callee->TsType();
-            // Only arrow values need functional-interface invocation. A checked
-            // declaration reference, including a lowered accessor call, retains
-            // MethodType regardless of the original declaration's accessor kind.
-            if (type != nullptr && ctx->GetChecker()->GetApparentType(type)->IsArrowType()) {
-                return InsertInvokeCall(ctx, node->AsCallExpression());
+            auto *call = node->AsCallExpression();
+            auto *arrow = call->ArrowView();
+            if (arrow == nullptr && call->Callee()->TsType() != nullptr) {
+                // LEGACY manually bound plugin/lowering calls can lack checked
+                // provenance. Ordinary calls retain their exact selected view.
+                auto *type = ctx->GetChecker()->GetApparentType(call->Callee()->TsType());
+                arrow = type->IsArrowType() ? type->AsArrowType() : nullptr;
+            }
+            if (arrow != nullptr) {
+                return InsertInvokeCall(ctx, call, arrow);
             }
         }
         return node;

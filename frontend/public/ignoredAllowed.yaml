@@ -54,7 +54,8 @@ ignored_list:
       ClassDefinition: [PartialSource, SetPartialSource]
       TSInterfaceDeclaration: [PartialSource, SetPartialSource]
       Identifier: [Accessors, SetAccessors]
-      MemberExpression: [Accessors, SetAccessors]
+      MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
+      CallExpression: [ArrowView, SetArrowView]
 
     # For classes listed below methods will not be generated
     call_class:

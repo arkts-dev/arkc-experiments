@@ -148,7 +148,9 @@
 #include "semanticAnalyzer.h"
 #include "util/helpers.h"
 
+#include <algorithm>
 #include <type_traits>
+#include <vector>
 
 namespace ark::es2panda::checker {
 
@@ -2307,7 +2309,10 @@ static bool IsInvalidArrayMemberAssignment(const ir::AssignmentExpression *const
     }
 
     const auto *const leftExpr = expr->Left()->AsMemberExpression();
-    auto *objectType = checker->GetNormalizedType(leftExpr->Object()->TsType());
+    auto const *objectType = leftExpr->ReceiverType();
+    if (objectType == nullptr) {
+        objectType = checker->GetApparentType(leftExpr->Object()->TsType());
+    }
     if (objectType->IsArrayType() || objectType->IsTupleType() || objectType->IsResizableArrayType()) {
         if (objectType->IsArrayType() && leftExpr->Property()->IsIdentifier() &&
             leftExpr->Property()->AsIdentifier()->Name().Is("length")) {
@@ -2656,9 +2661,9 @@ static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExp
     // Overload rollback must cover the assigned operand too. A property-name
     // range excludes the RHS and would retain errors from rejected candidates.
     InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, use->Range(), reportErrors};
-    auto *signature = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,
-                                                   CallMode::NORMAL);
-    return context.ValidMatchStatus() ? signature : nullptr;
+    auto match =
+        checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use, CallMode::NORMAL);
+    return match && context.ValidMatchStatus() ? match->applied : nullptr;
 }
 
 static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression *expression, MethodType *ordinary,
@@ -3114,8 +3119,9 @@ static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir
         return std::make_optional(expr->Left()->AsIdentifier()->Variable());
     }
     if (expr->Left()->IsMemberExpression()) {
-        if (!expr->IsIgnoreConstAssign() &&
-            expr->Left()->AsMemberExpression()->Object()->TsType()->HasTypeFlag(TypeFlag::READONLY)) {
+        auto *member = expr->Left()->AsMemberExpression();
+        auto *receiver = member->ReceiverType();
+        if (!expr->IsIgnoreConstAssign() && receiver != nullptr && receiver->HasTypeFlag(TypeFlag::READONLY)) {
             checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, expr->Left()->Start());
         }
         return std::make_optional(expr->Left()->AsMemberExpression()->PropVar());
@@ -3564,30 +3570,83 @@ static bool LambdaIsField(ir::CallExpression *expr)
     return me->PropVar() != nullptr;
 }
 
-static checker::Signature const *ResolveSignature(Checker *checker, ir::CallExpression *expr, checker::Type *calleeType)
+// An invocation selects an existing arrow membership, independently of method
+// declaration groups. Each alternative of a source union must establish that
+// membership; collecting a candidate from just one arm is insufficient.
+static std::vector<ArrowType const *> GetArrowInvocationViews(Checker *checker, Type const *source, Type const *lookup)
+{
+    std::vector<ArrowType const *> views;
+    std::vector<Type const *> visited;
+    auto collect = [&](auto &&self, Type const *type) -> void {
+        if (std::find(visited.begin(), visited.end(), type) != visited.end()) {
+            return;
+        }
+        visited.push_back(type);
+        if (type->IsArrowType()) {
+            if (checker->Relation()->IsSubtypeOf(source, type) &&
+                std::none_of(views.begin(), views.end(),
+                             [&](auto *view) { return checker->Relation()->IsIdenticalTo(view, type); })) {
+                views.push_back(type->AsArrowType());
+            }
+        } else if (type->IsUnionType()) {
+            for (auto *member : checker->Relation()->GetUnionMembers(type->AsUnionType())) {
+                self(self, member);
+            }
+        }
+    };
+    collect(collect, lookup);
+    return views;
+}
+
+static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::CallExpression *expr,
+                                                      checker::Type *calleeType,
+                                                      std::vector<ArrowType const *> const &arrows)
 {
     if (calleeType->IsExtensionFuncHelperType()) {
-        auto *signature = ResolveCallForExtensionFuncHelperType(calleeType->AsExtensionFuncHelperType(), checker, expr);
-        return signature;
+        auto match = ResolveCallForExtensionFuncHelperType(calleeType->AsExtensionFuncHelperType(), checker, expr);
+        return match;
     }
 
     // when a lambda with receiver is a class field or interface property,
     // then it can only be called like a lambda without receiver.
     if (calleeType->IsMethodType() && calleeType->AsMethodType()->IsExtensionFunctionType() && !LambdaIsField(expr)) {
-        auto *signature = ResolveCallExtensionFunction(calleeType->AsMethodType(), checker, expr);
+        auto match = ResolveCallExtensionFunction(calleeType->AsMethodType(), checker, expr);
         auto *accessors = expr->Callee()->IsIdentifier() ? expr->Callee()->AsIdentifier()->Accessors() : nullptr;
-        if (signature != nullptr && signature->IsExtensionAccessor() &&
+        if (match.has_value() && match->applied->IsExtensionAccessor() &&
             (accessors == nullptr ||
-             (accessors->Getter() != signature && accessors->Setter() != signature))) {
+             (accessors->Getter() != match->applied && accessors->Setter() != match->applied))) {
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, expr->Start());
-            return nullptr;
+            return std::nullopt;
         }
-        return signature;
+        return match;
     }
 
-    if (calleeType->IsArrowType()) {
-        auto *signature = calleeType->AsArrowType()->ArrowSignature();
-        return checker->FirstMatchSignatures({&signature, 1}, expr->Arguments(), expr);
+    if (!arrows.empty()) {
+        ArenaVector<Signature const *> signatures(checker->Allocator()->Adapter());
+        for (auto *arrow : arrows) {
+            signatures.push_back(arrow->ArrowSignature());
+        }
+        // LEGACY: ordered applicability is still the declaration/call resolver's
+        // policy, not an algebraic preference between simultaneous memberships.
+        return checker->FirstMatchSignatures(Span<Signature const *const>(signatures), expr->Arguments(), expr);
+    }
+    if (expr->Callee()->IsMemberExpression()) {
+        auto bindings = expr->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors();
+        if (!bindings.empty()) {
+            auto *match = std::get_if<SignatureMatch const *>(&bindings[0].second);
+            ES2PANDA_ASSERT(match != nullptr);
+            // Every alternative selected a concrete source declaration. A
+            // lowering may reuse this callee with newly constructed arguments,
+            // which still require ordinary checking. Check the selected source
+            // candidate; do not search a synthetic intersection or another overload.
+            auto checked = checker->FirstMatchSignatures({&(*match)->source, 1}, expr->Arguments(), expr);
+            if (checked.has_value() &&
+                !SignatureIsIdenticalTo(checker->Relation(), checked->applied, (*match)->applied)) {
+                checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+                return std::nullopt;
+            }
+            return checked;
+        }
     }
     auto const &signatures = expr->IsConstructorCall() ? calleeType->AsObjectType()->ConstructSignatures(checker)
                                                        : calleeType->AsMethodType()->CallSignatures();
@@ -3612,6 +3671,9 @@ static Type *ResolveThisTypeForThisReturnCall(Checker *checker, ir::CallExpressi
     auto *callee = expr->Callee();
     if (callee->IsMemberExpression() && callee->AsMemberExpression()->Object()->IsSuperExpression()) {
         return checker->Analyzer().State().ContainingClass();
+    }
+    if (callee->IsMemberExpression()) {
+        return callee->AsMemberExpression()->Object()->TsType();
     }
     return GetCallExpressionCalleeObject(checker, expr, calleeType);
 }
@@ -3654,7 +3716,9 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         return checker->GlobalTypeError();
     }
 
-    if (!calleeType->IsArrowType() && !calleeType->IsMethodType() && !expr->IsConstructorCall() && !calleeType->IsExtensionFuncHelperType()) {
+    auto arrows = GetArrowInvocationViews(checker, expr->Callee()->TsType(), calleeType);
+    if (arrows.empty() && !calleeType->IsMethodType() && !expr->IsConstructorCall() &&
+        !calleeType->IsExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
         return checker->GlobalTypeError();
     }
@@ -3666,15 +3730,22 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         }
     }
 
-    auto *signature = ResolveSignature(checker, expr, calleeType);
+    auto match = ResolveSignature(checker, expr, calleeType, arrows);
 
-    if (signature == nullptr) {
+    if (!match.has_value()) {
         if (CalleeIsBuiltinArrayStaticCreate(expr)) {
             EmitBuiltinArrayCreateMismatch(checker, expr, calleeType);
         }
         return checker->GlobalTypeError();
     }
 
+    if (!arrows.empty()) {
+        auto selected = std::find_if(arrows.begin(), arrows.end(),
+                                     [&](auto *arrow) { return arrow->ArrowSignature() == match->source; });
+        ES2PANDA_ASSERT(selected != arrows.end());
+        expr->SetArrowView(*selected);
+    }
+    auto *signature = match->applied;
     CheckObjectLiteralArguments(checker, signature, expr->Arguments());
 
     if (calleeType->IsMethodType()) {
@@ -3746,7 +3817,10 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
     if (memberExpr->Object() == nullptr) {
         return;
     }
-    auto baseType = checker->GetNormalizedType(memberExpr->Object()->TsType());
+    auto *baseType = memberExpr->ReceiverType();
+    if (baseType == nullptr) {
+        baseType = checker->GetApparentType(memberExpr->Object()->TsType());
+    }
     auto *baseTypeObj = baseType->IsObjectType() ? baseType->AsObjectType() : nullptr;
     if (baseTypeObj != nullptr && baseTypeObj->HasTypeFlag(TypeFlag::READONLY) && !baseType->IsAnyArrayOrTupleType()) {
         checker->LogError(diagnostic::READONLY_CALL, {}, expr->Start());
@@ -3815,7 +3889,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     if (returnType->IsTypeError()) {
         return returnType;
     }
-    if (calleeType->IsArrowType()) {
+    if (expr->ArrowView() != nullptr) {
         expr->SetUncheckedType(
             checker->GuaranteedTypeForUncheckedCast(checker->GlobalAnyType(), expr->Signature()->ReturnType()));
     } else {
@@ -4286,13 +4360,13 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
     }
 
     const auto memberFunctionType = memberType->AsMethodType();
-    if (expr->Parent()->IsCallExpression() && memberType->IsMethodType()) {
+    if (expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr) {
         const auto parentCallExpression = expr->Parent()->AsCallExpression();
-        const auto memberTypeSignature =
+        const auto match =
             checker->FirstMatchSignatures(Span<Signature const *const>(memberFunctionType->CallSignatures()),
                                           parentCallExpression->Arguments(), parentCallExpression);
-        if (memberTypeSignature != nullptr) {
-            expr->AddComponentTypeMemberAccessor(type, memberTypeSignature);
+        if (match.has_value()) {
+            expr->AddComponentTypeMemberAccessor(type, checker->Allocator()->New<SignatureMatch>(*match));
         } else {
             checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
             *commonPropType = checker->GlobalTypeError();
@@ -4307,17 +4381,20 @@ static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr,
     }
 }
 
+// LEGACY union-call policy requires identical applied parameter/result layouts.
+// It is a conservative call-admission rule, not an intersection of method groups.
 static bool HaveDifferentSignatures(checker::Checker *checker,
                                     ir::MemberExpression::ComponentAccessorView typeSignatures)
 {
-    if (typeSignatures.size() < 2U || !std::holds_alternative<checker::Signature const *>(typeSignatures[0].second)) {
+    if (typeSignatures.size() < 2U ||
+        !std::holds_alternative<checker::SignatureMatch const *>(typeSignatures[0].second)) {
         return false;
     }
 
-    const auto first = std::get<checker::Signature const *>(typeSignatures[0].second);
+    const auto first = std::get<checker::SignatureMatch const *>(typeSignatures[0].second)->applied;
     for (size_t i = 1; i < typeSignatures.size(); ++i) {
-        auto *current = std::get_if<checker::Signature const *>(&typeSignatures[i].second);
-        if (current == nullptr || !checker::SignatureIsIdenticalTo(checker->Relation(), first, *current)) {
+        auto *current = std::get_if<checker::SignatureMatch const *>(&typeSignatures[i].second);
+        if (current == nullptr || !checker::SignatureIsIdenticalTo(checker->Relation(), first, (*current)->applied)) {
             return true;
         }
     }
@@ -4351,7 +4428,7 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
         }
 
         if (memberType->IsMethodType()) {
-            if (!expr->Parent()->IsCallExpression()) {
+            if (!expr->Parent()->IsCallExpression() || expr->Parent()->AsCallExpression()->Callee() != expr) {
                 checker->LogError(diagnostic::UNION_MEMBER_METHOD_REFERENCE, {}, expr->Start());
                 commonPropType = checker->GlobalTypeError();
                 return;
@@ -4377,14 +4454,11 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
             return;
         }
 
-        auto newType = checker->IntersectSignatureSets(commonPropType->AsMethodType(), memberType->AsMethodType());
-        if (newType->AsMethodType()->CallSignatures().empty()) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        commonPropType = newType;
+        // The receiver is a disjunction, not a synthetic method declaration.
+        // CollectUnionSignatures checks this concrete call on each alternative;
+        // HaveDifferentSignatures compares its applied contracts afterwards.
+        // Borrow the first group only for declaration metadata. No intersection
+        // of unapplied generic binders is required or meaningful here.
     };
 
     if (accessors) {
@@ -4430,7 +4504,7 @@ static checker::Type *CheckUnionMember(Checker *checker, ir::MemberExpression *e
         return checker->GlobalTypeError();
     }
     auto *const commonPropType = TraverseUnionMember(checker, expr, unionType, accessors);
-    expr->SetObjectType(checker->GlobalObjectType());
+    expr->SetReceiverType(baseType);
     return commonPropType;
 }
 
@@ -4493,7 +4567,7 @@ static checker::Type *GetUnionMemberGuardType(Checker *checker, ir::MemberExpres
 static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *expr, checker::Type *type,
                                       EPtr<checker::Type> &uncheckedType)
 {
-    auto *const objType = checker->GetApparentType(expr->Object()->TsType());
+    auto *const objType = expr->ReceiverType();
     ES2PANDA_ASSERT(objType != nullptr);
     if (type != nullptr && objType->IsObjectType() &&
         checker::RuntimeTypeQuery(objType->Domain()).Get(objType).name == compiler::Signatures::BUILTIN_RECORD) {
@@ -4583,15 +4657,16 @@ static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *e
     auto *exprForMatching = isSetter ? expr->Parent()->AsExpression()  // assignment expression
                                      : expr;
 
-    checker::Signature const *signature =
-        checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, exprForMatching, flags, "indexing");
-    if (signature == nullptr) {
+    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, exprForMatching,
+                                               flags, "indexing");
+    if (!match.has_value()) {
         if (isSetter) {
             expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
         }
         checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
         return nullptr;
     }
+    auto *signature = match->applied;
     checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr->Start());
 
     ES2PANDA_ASSERT(signature->Function() != nullptr);
@@ -4750,6 +4825,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         return checker->InvalidateType(expr);
     }
 
+    expr->SetReceiverType(baseType);
     if (expr->IsComputed()) {
         return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
     }
@@ -6319,8 +6395,9 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
             checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {source, target}, expression->Start());
         }
     } else if (checker->IsCheckingSource() && !checker->Relation()->IsSubtypeOf(source, target) &&
-               !checker->Relation()->IsSubtypeOf(EffectiveTypeQuery(checker).Get(target),
-                                                  checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()}))) {
+               !checker->Relation()->IsSubtypeOf(
+                   EffectiveTypeQuery(checker).Get(target),
+                   checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()}))) {
         auto *assertion = expression->Parent();
         bool generated = assertion != nullptr && assertion->OriginalNode() != nullptr;
         if (!generated && !compiler::IsSyntheticIdentifier(expression)) {

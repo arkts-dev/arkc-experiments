@@ -1535,14 +1535,12 @@ Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewCl
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
     auto *var = type->GetProperty(this, compiler::Signatures::CONSTRUCTOR_NAME, PropertySearchFlags::SEARCH_STATIC_METHOD);
-    Signature const *sig = nullptr;
-    if (var != nullptr && var->TsType()->IsMethodType()) {
-        sig = MatchOrderSignatures(Span<Signature const *const>(var->TsType()->AsMethodType()->CallSignatures()), arguments, expr,
-                                   CallMode::NORMAL, "construct");
-    } else {
-        sig = MatchOrderSignatures(Span<Signature const *const>(type->ConstructSignatures(this)), arguments, expr, CallMode::NORMAL, "construct");
-    }
-    return sig;
+    auto const &signatures = var != nullptr && var->TsType()->IsMethodType()
+                                 ? var->TsType()->AsMethodType()->CallSignatures()
+                                 : type->ConstructSignatures(this);
+    auto match =
+        MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, expr, CallMode::NORMAL, "construct");
+    return match ? match->applied : nullptr;
 }
 
 static bool CheckRestParamOverload(Signature const *funcSig, Signature const *overloadSig, TypeRelation *relation, bool checkReturn)
@@ -2415,22 +2413,22 @@ static bool HasSameAssemblySignatures(Checker *checker, MethodType const *const 
     return false;
 }
 
-static Signature const *ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
-                                             const ArenaVector<ir::Expression *> &suppliedArguments,
-                                             ir::CallExpression *callExpr);
+// LEGACY: trailing-block resolution still creates and rewrites lambda syntax in
+// the checker. This path needs lowering ownership before body-flow integration;
+// the match record does not make its speculative AST transformations sound.
+static std::optional<SignatureMatch> ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
+                                                           const ArenaVector<ir::Expression *> &suppliedArguments,
+                                                           ir::CallExpression *callExpr);
 
-Signature const *Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
-                                              const ArenaVector<ir::Expression *> &arguments, ir::CallExpression *expr)
+std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
+                                                            const ArenaVector<ir::Expression *> &arguments,
+                                                            ir::CallExpression *expr)
 {
     auto callMode =
         IsOverloadDeclaration(expr->Callee()) ? CallMode::OVERLOAD : CallMode::NORMAL;
 
     if (expr->TrailingBlock() == nullptr) {
-        auto *signature = MatchOrderSignatures(signatures, arguments, expr, callMode);
-        if (signature == nullptr) {
-            return nullptr;
-        }
-        return signature;
+        return MatchOrderSignatures(signatures, arguments, expr, callMode);
     }
 
     return ResolveTrailingLambda(this, signatures, arguments, expr);
@@ -2450,7 +2448,7 @@ static void LogOverloadMismatch(Checker *checker, util::StringView callName,
                                 const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                 std::string_view signatureKind);
 
-static Signature const *ValidateOrderSignature(
+static std::optional<SignatureMatch> ValidateOrderSignature(
     Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
     const std::vector<bool> &argTypeInferenceRequired);
@@ -2478,9 +2476,10 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
     return util::StringView("");
 }
 
-Signature const *Checker::MatchOrderSignatures(Span<Signature const *const> signatures,
-                                         const ArenaVector<ir::Expression *> &arguments, const ir::Expression *expr,
-                                         CallMode validateFlags, std::string_view signatureKind)
+std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const *const> signatures,
+                                                            const ArenaVector<ir::Expression *> &arguments,
+                                                            const ir::Expression *expr, CallMode validateFlags,
+                                                            std::string_view signatureKind)
 {
     Signature const *notVisibleSignature = nullptr;
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
@@ -2498,11 +2497,10 @@ Signature const *Checker::MatchOrderSignatures(Span<Signature const *const> sign
         if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, Analyzer().State().ContainingClass(), Relation())) {
             continue;
         }
-        auto *concreteSig =
-
+        auto match =
             ValidateOrderSignature(this, std::make_tuple(sig, typeArguments, validateFlags, reportErrorsWhileChecking),
                                    arguments, expr->Range(), argTypeInferenceRequired);
-        if (concreteSig == nullptr) {
+        if (!match.has_value()) {
             if (!reportErrorsWhileChecking) {
                 CleanArgumentsInformation(arguments);
             }
@@ -2512,9 +2510,9 @@ Signature const *Checker::MatchOrderSignatures(Span<Signature const *const> sign
             if (!reportErrorsWhileChecking) {
                 CleanArgumentsInformation(arguments);
             }
-            notVisibleSignature = concreteSig;
+            notVisibleSignature = match->applied;
         } else {
-            return concreteSig;
+            return match;
         }
     };
 
@@ -2531,14 +2529,14 @@ Signature const *Checker::MatchOrderSignatures(Span<Signature const *const> sign
         }
     }
 
-    return nullptr;
+    return std::nullopt;
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
                                                  const ArenaVector<ir::Expression *> &arguments, CallMode flags,
                                                  const std::vector<bool> &argTypeInferenceRequired);
 
-static Signature const *ValidateOrderSignature(
+static std::optional<SignatureMatch> ValidateOrderSignature(
     Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
     const std::vector<bool> &argTypeInferenceRequired)
@@ -2550,7 +2548,7 @@ static Signature const *ValidateOrderSignature(
 
     auto substitution = BuildSignatureSubstitution(checker, info, arguments, range.start);
     if (!substitution.has_value()) {
-        return nullptr;
+        return std::nullopt;
     }
     auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &substitution.value());
 
@@ -2558,7 +2556,7 @@ static Signature const *ValidateOrderSignature(
     auto const hasRestParameter = signature->RestVar() != nullptr;
 
     if (!ValidateRestParameter(checker, signature, arguments, range.start, flags)) {
-        return nullptr;
+        return std::nullopt;
     }
 
     auto count = std::min(signature->ArgCount(), argCount);
@@ -2566,21 +2564,34 @@ static Signature const *ValidateOrderSignature(
 
     if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, flags, argTypeInferenceRequired) ||
         !signatureMatchContext.ValidMatchStatus()) {
-        return nullptr;
+        return std::nullopt;
     }
 
     // Check rest parameter(s) if any exists
     if (hasRestParameter && (count < argCount || signature->RestVar()->TsType()->IsTupleType()) &&
         (!ValidateSignatureRestParams(checker, signature, arguments) || !signatureMatchContext.ValidMatchStatus())) {
-        return nullptr;
+        return std::nullopt;
     }
 
     // Return inference belongs to the applicable declaration, not every overload
     // considered along the way. Completing an inapplicable recursive overload
     // would incorrectly diagnose a cycle before its parameters reject the call.
     auto *completed = ResolveInferredReturnType(checker, baseSignature);
-    return completed == baseSignature ? signature
-                                     : completed->ApplyTypeArguments(checker->Relation(), &substitution.value());
+    auto *applied = completed == baseSignature
+                        ? signature
+                        : completed->ApplyTypeArguments(checker->Relation(), &substitution.value());
+    Span<Type *const> argumentsOfApplication;
+    if (!baseSignature->TypeParams().empty()) {
+        auto *resolved = checker->Allocator()->New<ArenaVector<Type *>>(checker->Allocator()->Adapter());
+        resolved->reserve(baseSignature->TypeParams().size());
+        for (auto *parameter : baseSignature->TypeParams()) {
+            auto found = substitution->find(parameter->AsTypeParameter());
+            ES2PANDA_ASSERT(found != substitution->end());
+            resolved->push_back(found->second);
+        }
+        argumentsOfApplication = {resolved->data(), resolved->size()};
+    }
+    return SignatureMatch {baseSignature, applied, argumentsOfApplication};
 }
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
@@ -2701,42 +2712,42 @@ static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature 
     return invocationCtx.IsInvocable();
 }
 
-static Signature const *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
-                                                 Span<Signature const *const> signatures,
-                                                 ArenaVector<ir::Expression *> &arguments);
+static std::optional<SignatureMatch> ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
+                                                                    Span<Signature const *const> signatures,
+                                                                    ArenaVector<ir::Expression *> &arguments);
 
-static Signature const *ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
-                                             const ArenaVector<ir::Expression *> &suppliedArguments,
-                                             ir::CallExpression *callExpr)
+static std::optional<SignatureMatch> ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
+                                                           const ArenaVector<ir::Expression *> &suppliedArguments,
+                                                           ir::CallExpression *callExpr)
 {
     auto arguments = ExtendArgumentsWithFakeLamda(checker, callExpr, suppliedArguments);
 
     auto sig = ResolvePotentialTrailingLambda(checker, callExpr, signatures, arguments);
-    if (sig != nullptr) {
+    if (sig.has_value()) {
         // Selection uses the explicit argument view, which may include an extension
         // receiver. Keep that view while the existing trailing-lambda transform
         // appends the real lambda and any omitted optional arguments.
         auto const suppliedCount = arguments.size() - 1U;
         auto const originalCount = callExpr->Arguments().size();
         arguments.pop_back();
-        TransformTraillingLambda(checker, callExpr, sig, suppliedCount);
+        TransformTraillingLambda(checker, callExpr, sig->applied, suppliedCount);
         arguments.insert(arguments.end(), callExpr->Arguments().begin() + originalCount, callExpr->Arguments().end());
-        TrailingLambdaTypeInference(checker, sig, arguments);
+        TrailingLambdaTypeInference(checker, sig->applied, arguments);
         callExpr->SetIsTrailingCall(true);
         return sig;
     }
 
-    sig = checker->MatchOrderSignatures(signatures, suppliedArguments, callExpr, CallMode::NORMAL);
-    if (sig != nullptr) {
+    auto fallback = checker->MatchOrderSignatures(signatures, suppliedArguments, callExpr, CallMode::NORMAL);
+    if (fallback.has_value()) {
         EnsureValidCurlyBrace(checker, callExpr);
     }
 
-    return sig;
+    return fallback;
 }
 
-static Signature const *ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
-                                                 Span<Signature const *const> signatures,
-                                                 ArenaVector<ir::Expression *> &arguments)
+static std::optional<SignatureMatch> ResolvePotentialTrailingLambda(Checker *checker, ir::CallExpression *callExpr,
+                                                                    Span<Signature const *const> signatures,
+                                                                    ArenaVector<ir::Expression *> &arguments)
 {
     auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
     ArenaVector<Signature const *> normalSig(checker->Allocator()->Adapter());
@@ -2762,7 +2773,7 @@ static Signature const *ResolvePotentialTrailingLambda(Checker *checker, ir::Cal
 
             checker->MatchOrderSignatures(Span<Signature const *const>(sigContainLambdaWithReceiverAsParam), arguments, callExpr,
                                           CallMode::TRAILING_LAMBDA);
-        if (signature != nullptr && sctx.ValidMatchStatus()) {
+        if (signature.has_value() && sctx.ValidMatchStatus()) {
             return signature;
         }
         sigContainLambdaWithReceiverAsParam.clear();
@@ -2774,7 +2785,7 @@ static Signature const *ResolvePotentialTrailingLambda(Checker *checker, ir::Cal
     auto signature =
         checker->MatchOrderSignatures(Span<Signature const *const>(normalSig), arguments, callExpr, CallMode::TRAILING_LAMBDA);
     if (!sctx.ValidMatchStatus()) {
-        return nullptr;
+        return std::nullopt;
     }
     return signature;
 }

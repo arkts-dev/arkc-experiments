@@ -57,5 +57,4 @@ function f3(x: B | D) {
 /* @@? 47:12 Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@? 47:12 Error Semantic error ESE0127: No matching call signature for name() */
 /* @@? 47:12 Error Semantic error ESE0139: Signature name(): String is not visible here. */
-/* @@? 51:5 Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@? 51:7 Error Semantic error ESE0207: 'name' is a static property of 'D' */

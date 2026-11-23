@@ -107,7 +107,7 @@ static ObjectType *ArrowSignatureToFunctionalInterface(Checker *checker, Signatu
     return result;
 }
 
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type)
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type)
 {
     checker->Types().CheckType(type);
     auto &cached = checker->Queries().arrowToFuncInterfaces_;
@@ -122,7 +122,7 @@ ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type)
         .first->second;
 }
 
-ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType *type, size_t arity)
+ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity)
 {
     checker->Types().CheckType(type);
     arity = FunctionalInterfaceArity(type->ArrowSignature(), arity);

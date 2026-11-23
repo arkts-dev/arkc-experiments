@@ -140,9 +140,7 @@ std::vector<Phase *> GetPhaseList()
         new DestructuringPhase,
         new BigIntLowering,
         new BinaryExpressionLowering, // should be after BigIntLowering and OpAssignmentLowering
-        new SetterLowering,  // must be put before ObjectIndexLowering
         new LateInitializationConvert,
-        new ExtensionAccessorPhase,
         new BoxingForLocals,
         new RecordLowering,
         new ObjectIteratorLowering,
@@ -150,10 +148,14 @@ std::vector<Phase *> GetPhaseList()
         new ConditionalSimplifyLowering,
         new OverloadMappingLowering,
         new InterfaceObjectLiteralLowering(true),
+        // Iterator lowering creates union operations. Dispatch them before
+        // accessor, arrow and primitive representation lowerings.
+        new UnionLowering,
+        new SetterLowering,  // must be put before ExtensionAccessorPhase and ObjectIndexLowering
+        new ExtensionAccessorPhase,
         new LambdaConversionPhase,
         // Lambda bodies create checked tuple/array literals; materialize them here too.
         new ArrayLiteralLowering,
-        new UnionLowering,
         new ExpandBracketsPhase,
         new PartialExportClassGen,
         new StringConstructorLowering,

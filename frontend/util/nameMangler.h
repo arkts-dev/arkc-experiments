@@ -16,8 +16,9 @@
 #ifndef NAMEMANGLER_H
 #define NAMEMANGLER_H
 
-#include <string>
 #include "ustring.h"
+
+#include <string>
 
 namespace ark::es2panda::util {
 
@@ -29,14 +30,12 @@ public:
         ASYNC,
         GET,
         PARTIAL,
-        PROPERTY,
         SET,
     };
 
     static std::string CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName);
     static std::string CreateMangledNameForLambdaInvoke(size_t invokeCounter);
     static std::string CreateMangledNameForLambdaObject(const util::StringView &lambdaInvokeName);
-    static std::string CreateMangledNameForUnionProperty(const std::string &propTypeName);
     static std::string CreateMangledNameForAnnotation(const std::string &baseName, const std::string &annotationName);
     static std::string AppendToAnnotationName(const std::string &annotationName, const std::string &secondPart);
 

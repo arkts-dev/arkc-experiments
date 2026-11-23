@@ -16,11 +16,11 @@
 #ifndef ES2PANDA_CHECKER_SEMANTIC_ANALYZER_HELPERS_H
 #define ES2PANDA_CHECKER_SEMANTIC_ANALYZER_HELPERS_H
 
-#include "checker/types/type.h"
-#include "varbinder/binder.h"
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/types/type.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 
 #include <memory>
 #include <optional>
@@ -33,10 +33,11 @@ Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function,
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);
-checker::Signature const *ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
-                                                       ir::CallExpression *expr);
-checker::Signature const *ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
-                                                          checker::Checker *checker, ir::CallExpression *expr);
+std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
+                                                           ir::CallExpression *expr);
+std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,
+                                                                    checker::Checker *checker,
+                                                                    ir::CallExpression *expr);
 void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::AstNode *left);
 void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker, ir::ScriptFunction *containingFunc,

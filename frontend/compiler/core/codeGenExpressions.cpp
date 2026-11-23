@@ -539,47 +539,6 @@ void CodeGen::LoadProperty(const ir::AstNode *const node, const checker::Type *p
     SetAccumulatorType(propType);
 }
 
-CodeGen::NamedAccessMeta CodeGen::FormNamedAccessMetadata(varbinder::Variable const *prop)
-{
-    CHECK_NOT_NULL(prop);
-    const auto *field = prop->Declaration()->Node()->AsClassProperty();
-    const auto *owner = field->Parent()->AsClassDefinition();
-    auto *fieldId = field->Id();
-    CHECK_NOT_NULL(fieldId);
-    return {owner->TsType()->AsObjectType(), field->TsType(), fieldId->Name()};
-}
-
-void CodeGen::StorePropertyByName([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] VReg objReg,
-                                  [[maybe_unused]] NamedAccessMeta const &fieldMeta)
-{
-    auto [metaObj, propType, propName] = fieldMeta;
-    const auto fullName = FormClassOwnPropReference(metaObj, propName);
-
-    if (propType->IsReferenceType()) {
-        Ra().Emit<EtsStobjNameObj>(node, objReg, fullName);
-    } else if (IsWidePrimitiveType(propType)) {
-        Ra().Emit<EtsStobjNameWide>(node, objReg, fullName);
-    } else {
-        Ra().Emit<EtsStobjName>(node, objReg, fullName);
-    }
-}
-
-void CodeGen::LoadPropertyByName([[maybe_unused]] const ir::AstNode *const node, [[maybe_unused]] VReg objReg,
-                                 [[maybe_unused]] NamedAccessMeta const &fieldMeta)
-{
-    auto [metaObj, propType, propName] = fieldMeta;
-    const auto fullName = FormClassOwnPropReference(metaObj, propName);
-
-    if (propType->IsReferenceType()) {
-        Ra().Emit<EtsLdobjNameObj>(node, objReg, fullName);
-    } else if (IsWidePrimitiveType(propType)) {
-        Ra().Emit<EtsLdobjNameWide>(node, objReg, fullName);
-    } else {
-        Ra().Emit<EtsLdobjName>(node, objReg, fullName);
-    }
-    SetAccumulatorType(propType);
-}
-
 void CodeGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature const *const signature,
                                      const VReg thisReg)
 {
@@ -2835,20 +2794,6 @@ void CodeGen::LoadAccumulatorNumber(const ir::AstNode *node, T number, checker::
     }
 }
 
-static bool AreSignaturesEqual(ir::MemberExpression::ComponentAccessorView signatures)
-{
-    const auto first = std::get<checker::Signature const *>(signatures[0].second);
-    for (size_t i = 1; i < signatures.size(); ++i) {
-        const auto current = std::get<checker::Signature const *>(signatures[i].second);
-        if (checker::RuntimeTypeQuery(first->Owner()->Domain()).Get(first->Owner()).name !=
-                checker::RuntimeTypeQuery(current->Owner()->Domain()).Get(current->Owner()).name ||
-            first->InternalName() != current->InternalName()) {
-            return false;
-        }
-    }
-    return true;
-}
-
 void CodeGen::CallVirtual(const ir::AstNode *node, checker::Signature const *signature, VReg athis,
                           const ArenaVector<ir::Expression *> &arguments)
 {
@@ -2862,52 +2807,4 @@ void CodeGen::CallVirtual(const ir::AstNode *node, checker::Signature const *sig
     }
 }
 
-void CodeGen::CallByName(const ir::AstNode *const node, const VReg arg0, const ArenaVector<ir::Expression *> &arguments)
-{
-    /**
-     * NOTE(knazarov):
-     * As temporary measure, CallByName is compiled to an equivalent bytecode sequence.
-     * Ideally, this should have been implemented as lowering, but we do it codegen
-     * since similar instruction will be implemented later. In order to not mess up
-     * smartcasts and other frontend machinery, changes are isolated to the codegen of
-     * this instruction.
-     */
-
-    ES2PANDA_ASSERT(node);
-    ES2PANDA_ASSERT(node->IsCallExpression());
-
-    const auto &signatures =
-        node->AsCallExpression()->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors();
-    if (AreSignaturesEqual(signatures)) {
-        CallVirtual(node, std::get<checker::Signature const *>(signatures[0].second), arg0, arguments);
-        return;
-    }
-
-    const auto callExpr = node->AsCallExpression();
-
-    const auto endLabel = AllocLabel();
-    Label *nextIsInstanceLabel = nullptr;
-    for (size_t i = 0; i < signatures.size(); ++i) {
-        const auto constituentType = signatures[i].first;
-        ES2PANDA_ASSERT(constituentType != nullptr);
-        const auto constituentTypeSignature = std::get<checker::Signature const *>(signatures[i].second);
-        ES2PANDA_ASSERT(constituentTypeSignature != nullptr);
-
-        nextIsInstanceLabel = AllocLabel();
-        ES2PANDA_ASSERT(nextIsInstanceLabel != nullptr);
-
-        LoadAccumulator(callExpr, arg0);
-        EmitIsInstance(callExpr, ToAssemblerType(constituentType));
-        BranchIfFalse(callExpr, nextIsInstanceLabel);
-        LoadAccumulator(callExpr, arg0);
-        EmitCheckCast(callExpr, ToAssemblerType(constituentType), true);
-        CallVirtual(callExpr, constituentTypeSignature, arg0, arguments);
-        Branch(callExpr, endLabel);
-        SetLabel(callExpr, nextIsInstanceLabel);
-    }
-
-    EmitClassCastException(callExpr, "None of the constituent types of the union type matched the received object.");
-
-    SetLabel(callExpr, endLabel);
-}
 }  // namespace ark::es2panda::compiler

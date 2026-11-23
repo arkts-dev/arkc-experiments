@@ -108,6 +108,15 @@
 
 namespace ark::es2panda::compiler {
 
+static checker::Type const *GetMemberReceiverType(CodeGen *codegen, ir::MemberExpression const *member)
+{
+    if (auto *receiver = member->ReceiverType(); receiver != nullptr) {
+        return receiver;
+    }
+    // LEGACY manually bound lowering/plugin nodes can omit this metadata.
+    return codegen->Checker()->GetApparentType(member->Object()->TsType());
+}
+
 void AstCompiler::Compile(const ir::CatchClause *st) const
 {
     CodeGen *etsg = GetCodeGen();
@@ -651,14 +660,8 @@ void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
     } else if (const auto callee = expr->Callee(); callee->IsMemberExpression()) {
         auto me = callee->AsMemberExpression();
         auto obj = me->Object();
-        const auto objApparentType = etsg->Checker()->GetApparentType(obj->TsType());
         if (obj->IsSuperExpression()) {
             etsg->CallExact(expr, signature, calleeReg, expr->Arguments());
-        } else if (objApparentType->IsUnionType()) {
-            const auto &componentTypeSignatures = me->GetComponentTypeMemberAccessors();
-            ES2PANDA_ASSERT(objApparentType->AsUnionType()->ConstituentTypes().size() ==
-                            componentTypeSignatures.size());
-            etsg->CallByName(expr, calleeReg, expr->Arguments());
         } else {
             etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
         }
@@ -701,6 +704,9 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
             if (etsg->GetAccumulatorType()->IsNeverType()) {
                 return;
             }
+            auto const *receiver = GetMemberReceiverType(etsg, callee->AsMemberExpression());
+            etsg->ApplyConversion(callee->AsMemberExpression()->Object(), receiver);
+            etsg->SetAccumulatorType(receiver);
             etsg->StoreAccumulator(expr, calleeReg);
         }
     } else if (callee->IsSuperExpression() || callee->IsThisExpression()) {
@@ -810,7 +816,7 @@ bool AstCompiler::CompileComputed(compiler::CodeGen *etsg, const ir::MemberExpre
     if (!expr->IsComputed()) {
         return false;
     }
-    auto *const objectType = etsg->Checker()->GetApparentType(expr->Object()->TsType());
+    auto const *objectType = GetMemberReceiverType(etsg, expr);
 
     auto ottctx = compiler::TargetTypeContext(etsg, objectType);
     etsg->CompileAndCheck(expr->Object());
@@ -820,6 +826,8 @@ bool AstCompiler::CompileComputed(compiler::CodeGen *etsg, const ir::MemberExpre
         return true;
     }
 
+    etsg->ApplyConversion(expr->Object(), objectType);
+    etsg->SetAccumulatorType(objectType);
     compiler::VReg objReg = etsg->AllocReg();
     etsg->StoreAccumulator(expr, objReg);
 
@@ -858,9 +866,9 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
         return;
     }
 
-    auto *const objectType = etsg->Checker()->GetApparentType(expr->Object()->TsType());
+    auto const *objectType = GetMemberReceiverType(etsg, expr);
 
-    auto ottctx = compiler::TargetTypeContext(etsg, expr->Object()->TsType());
+    auto ottctx = compiler::TargetTypeContext(etsg, objectType);
     etsg->CompileAndCheck(expr->Object());
 
     if (objectType->IsNeverType()) {
@@ -868,7 +876,8 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
         return;
     }
 
-    etsg->ApplyConversion(expr->Object());
+    etsg->ApplyConversion(expr->Object(), objectType);
+    etsg->SetAccumulatorType(objectType);
     compiler::VReg objReg = etsg->AllocReg();
     etsg->StoreAccumulator(expr, objReg);
     ES2PANDA_ASSERT(expr->TsType() != nullptr);
@@ -887,8 +896,6 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
         } else {
             etsg->CallVirtual(expr, signature, objReg);
         }
-    } else if (objectType->IsUnionType()) {
-        etsg->LoadPropertyByName(expr, objReg, CodeGen::FormNamedAccessMetadata(expr->PropVar()));
     } else {
         etsg->LoadProperty(expr, variableType, objReg, etsg->FormClassPropReference(expr->PropVar()));
     }
@@ -904,12 +911,14 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
 
 bool AstCompiler::HandleArrayTypeLengthProperty(const ir::MemberExpression *expr, CodeGen *etsg) const
 {
-    auto *const objectType = etsg->Checker()->GetApparentType(expr->Object()->TsType());
+    auto const *objectType = GetMemberReceiverType(etsg, expr);
     ES2PANDA_ASSERT(objectType != nullptr);
     auto &propName = expr->Property()->AsIdentifier()->Name();
     if (objectType->IsArrayType() && propName.Is("length")) {
         auto ottctx = compiler::TargetTypeContext(etsg, objectType);
         etsg->CompileAndCheck(expr->Object());
+        etsg->ApplyConversion(expr->Object(), objectType);
+        etsg->SetAccumulatorType(objectType);
 
         compiler::VReg objReg = etsg->AllocReg();
         etsg->StoreAccumulator(expr, objReg);

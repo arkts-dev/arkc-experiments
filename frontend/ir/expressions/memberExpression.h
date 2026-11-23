@@ -30,7 +30,7 @@ class AstCompiler;
 
 namespace ark::es2panda::checker {
 class ObjectType;
-class Signature;
+struct SignatureMatch;
 class MethodType;
 class NodeChecker;
 }  // namespace ark::es2panda::checker
@@ -74,7 +74,7 @@ public:
     // A property operation is the exact checked read/write pair, not a method
     // group from which a later phase is allowed to choose another accessor.
     using MemberAccessor =
-        std::variant<checker::Signature const *, varbinder::LocalVariable *, checker::AccessorResolution const *>;
+        std::variant<checker::SignatureMatch const *, varbinder::LocalVariable *, checker::AccessorResolution const *>;
     using ComponentTypeMemberAccessors = ArenaVector<std::pair<checker::Type *, MemberAccessor>>;
     using ComponentAccessorView = Span<ComponentTypeMemberAccessors::value_type const>;
 
@@ -151,19 +151,9 @@ public:
         return kind_;
     }
 
-    void AddMemberKind(MemberExpressionKind kind) noexcept
-    {
-        kind_ |= kind;
-    }
-
     [[nodiscard]] bool HasMemberKind(MemberExpressionKind kind) const noexcept
     {
         return (kind_ & kind) != 0;
-    }
-
-    void RemoveMemberKind(MemberExpressionKind const kind) noexcept
-    {
-        kind_ &= ~kind;
     }
 
     checker::AccessorResolution const *Accessors() const noexcept
@@ -176,10 +166,19 @@ public:
         accessors_ = accessors;
     }
 
-    [[nodiscard]] checker::ObjectType *ObjType() const noexcept
+    // The checked receiver facet is independent of all source facts retained by
+    // Object(). A conjunction can select an object, array or tuple operation.
+    [[nodiscard]] checker::Type *ReceiverType() const noexcept
     {
-        return objType_;
+        return receiverType_;
     }
+
+    void SetReceiverType(checker::Type *type) noexcept
+    {
+        receiverType_ = type;
+    }
+
+    [[nodiscard]] checker::ObjectType *ObjType() const noexcept;
 
     void SetPropVar(varbinder::LocalVariable *propVar) noexcept
     {
@@ -187,20 +186,7 @@ public:
         Property()->SetVariable(propVar);
     }
 
-    void SetObjectType(checker::ObjectType *objType) noexcept
-    {
-        objType_ = objType;
-    }
-
-    [[nodiscard]] bool IsIgnoreBox() const noexcept
-    {
-        return ignoreBox_;
-    }
-
-    void SetIgnoreBox() noexcept
-    {
-        ignoreBox_ = true;
-    }
+    void SetObjectType(checker::ObjectType *objType) noexcept;
 
     [[nodiscard]] checker::Type *UncheckedType() const noexcept
     {
@@ -231,30 +217,30 @@ public:
     {
         AstNode::CleanUp();
         uncheckedType_ = nullptr;
-        objType_ = nullptr;
+        receiverType_ = nullptr;
         accessors_ = nullptr;
+        componentTypeMemberAccessors_.reset();
     }
 
 protected:
-    MemberExpression(MemberExpression const &other) : MaybeOptionalExpression(other)
+    MemberExpression(MemberExpression const &other)
+        : MaybeOptionalExpression(other),
+          kind_(other.kind_),
+          accessors_(other.accessors_),
+          computed_(other.computed_),
+          uncheckedType_(other.uncheckedType_),
+          receiverType_(other.receiverType_)
     {
-        kind_ = other.kind_;
-        computed_ = other.computed_;
-        ignoreBox_ = other.ignoreBox_;
-        uncheckedType_ = other.uncheckedType_;
-        objType_ = other.objType_;
-        accessors_ = other.accessors_;
     }
 
 private:
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
-    MemberExpressionKind kind_;
+    MemberExpressionKind const kind_;
     EPtr<checker::AccessorResolution const> accessors_ {nullptr};
-    bool computed_;
-    bool ignoreBox_ {false};
+    bool const computed_;
     EPtr<checker::Type> uncheckedType_ {};
-    EPtr<checker::ObjectType> objType_ {};
+    EPtr<checker::Type> receiverType_ {};
     std::optional<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
 };
 }  // namespace ark::es2panda::ir

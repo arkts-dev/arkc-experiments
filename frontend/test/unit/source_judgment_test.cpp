@@ -15,13 +15,18 @@
 
 #include "ast_verifier/helpers.h"
 #include "checker/checker.h"
+#include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "test/utils/checker_test.h"
 
@@ -435,6 +440,95 @@ TEST_F(GlobalObjectTypeTest, UnionVisibilityVerificationDoesNotRewriteTheReceive
         });
 }
 
+TEST_F(GlobalObjectTypeTest, ClonedUnionBindingsSurviveIndependentCleanup)
+{
+    InitializeChecker("cloned_union_bindings.ets", R"(
+        class CloneFirst { get item(): int { return 1; } }
+        class CloneSecond { get item(): int { return 2; } }
+        function read(value: CloneFirst | CloneSecond): int { return value.item; }
+    )",
+                      [this](auto *) {
+                          auto *node = Program()->Ast()->FindChild(
+                              [](ir::AstNode *candidate) { return candidate->IsMemberExpression(); });
+                          ASSERT_NE(node, nullptr);
+                          auto *original = node->AsMemberExpression();
+                          auto bindings = original->GetComponentTypeMemberAccessors();
+                          ASSERT_EQ(bindings.size(), 2);
+                          auto first = bindings[0];
+                          auto second = bindings[1];
+                          auto *copy = original->Clone(Allocator(), nullptr);
+                          auto copied = copy->GetComponentTypeMemberAccessors();
+                          ASSERT_EQ(copied.size(), 2);
+                          EXPECT_EQ(copied[0], first);
+                          EXPECT_EQ(copied[1], second);
+                          copy->CleanUp();
+                          EXPECT_TRUE(copy->GetComponentTypeMemberAccessors().empty());
+                          EXPECT_EQ(original->GetComponentTypeMemberAccessors()[0], first);
+                          EXPECT_EQ(original->GetComponentTypeMemberAccessors()[1], second);
+                          auto *otherCopy = original->Clone(Allocator(), nullptr);
+                          otherCopy->CleanUp();
+                          EXPECT_TRUE(otherCopy->GetComponentTypeMemberAccessors().empty());
+                          EXPECT_EQ(original->GetComponentTypeMemberAccessors().size(), 2);
+                      });
+}
+
+TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
+{
+    InitializeChecker("call_clone_metadata.ets", R"(
+        function apply(value: (input: string) => string): string { return value("input",); }
+    )",
+                      [this](auto *) {
+                          auto *node = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
+                              return candidate->IsCallExpression() &&
+                                     candidate->AsCallExpression()->ArrowView() != nullptr;
+                          });
+                          ASSERT_NE(node, nullptr);
+                          auto *original = node->AsCallExpression();
+                          auto *first = original->Clone(Allocator(), nullptr);
+                          first->SetIsTrailingCall(true);
+                          first->SetIsTrailingBlockInNewLine(false);
+                          auto *copy = first->Clone(Allocator(), nullptr);
+                          EXPECT_EQ(copy->ArrowView(), original->ArrowView());
+                          EXPECT_EQ(copy->Signature(), original->Signature());
+                          EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
+                          EXPECT_TRUE(copy->IsTrailingCall());
+                          EXPECT_FALSE(copy->IsTrailingBlockInNewLine());
+                          EXPECT_TRUE(copy->HasTrailingComma());
+                          copy->CleanUp();
+                          EXPECT_EQ(copy->ArrowView(), nullptr);
+                          EXPECT_EQ(copy->Signature(), nullptr);
+                          EXPECT_EQ(copy->UncheckedType(), nullptr);
+                          EXPECT_NE(original->ArrowView(), nullptr);
+                      });
+}
+
+TEST_F(GlobalObjectTypeTest, CallMatchRetainsSelectedGenericSource)
+{
+    InitializeChecker("selected_generic_signature.ets", R"(
+        function choose<T>(value: T): T { return value; }
+        function use(): string { return choose<string>("input"); }
+    )",
+                      [this](auto *) {
+                          auto *node = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
+                              return candidate->IsCallExpression() &&
+                                     candidate->AsCallExpression()->TypeParams() != nullptr;
+                          });
+                          ASSERT_NE(node, nullptr);
+                          auto *call = node->AsCallExpression();
+                          auto const &signatures = call->Callee()->TsType()->AsMethodType()->CallSignatures();
+                          ASSERT_EQ(signatures.size(), 1U);
+                          auto *source = signatures.front();
+                          auto match = Checker()->FirstMatchSignatures(
+                              Span<checker::Signature const *const>(signatures), call->Arguments(), call);
+                          ASSERT_TRUE(match.has_value());
+                          EXPECT_EQ(match->source, source);
+                          EXPECT_EQ(source->TypeParams().size(), 1U);
+                          EXPECT_TRUE(match->applied->TypeParams().empty());
+                          EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(match->applied->ReturnType(),
+                                                                           Checker()->GlobalBuiltinStringType()));
+                      });
+}
+
 TEST_F(GlobalObjectTypeTest, ReadonlyProjectionUsesCurrentBoundsAndPreservesAccess)
 {
     InitializeChecker("readonly_bound_projection.ets", R"(class ProjectionBase { value: string = "value"; })");
@@ -452,6 +546,43 @@ TEST_F(GlobalObjectTypeTest, ReadonlyProjectionUsesCurrentBoundsAndPreservesAcce
     auto *readonlyNullable = checker->GetReadonlyType(nullable);
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(
         readonlyNullable, checker::CreateUnionType(checker, {readonlyBase, checker->GlobalUndefinedType()})));
+}
+
+TEST_F(GlobalObjectTypeTest, UnionCallsRetainEachCheckedGenericApplication)
+{
+    InitializeChecker(
+        "union_generic_applications.ets", R"(
+        class Generic<T> { choose<U>(value: T, witness: U): T { return value; } }
+        class Concrete { choose<V>(value: Int, witness: V): Int { return value; } }
+        function read(value: Generic<Int> | Concrete): Int { return value.choose(1, "tag"); }
+    )",
+        [this](auto *) {
+            auto *node = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
+                return candidate->IsCallExpression() && candidate->AsCallExpression()->Callee()->IsMemberExpression();
+            });
+            ASSERT_NE(node, nullptr);
+            auto *call = node->AsCallExpression();
+            auto *member = call->Callee()->AsMemberExpression();
+            auto bindings = member->GetComponentTypeMemberAccessors();
+            ASSERT_EQ(bindings.size(), 2);
+            for (auto const &[receiver, operation] : bindings) {
+                ASSERT_NE(receiver, nullptr);
+                auto *match = std::get<checker::SignatureMatch const *>(operation);
+                ASSERT_NE(match, nullptr);
+                ASSERT_EQ(match->source->TypeParams().size(), 1);
+                ASSERT_EQ(match->typeArguments.Size(), 1);
+                EXPECT_TRUE(match->applied->TypeParams().empty());
+                EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(match->typeArguments[0],
+                                                                 match->applied->Params()[1]->TsType()));
+                EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(call->TsType(), match->applied->ReturnType()));
+            }
+            auto *copy = member->Clone(Allocator(), nullptr);
+            auto copied = copy->GetComponentTypeMemberAccessors();
+            EXPECT_EQ(copied[0], bindings[0]);
+            EXPECT_EQ(copied[1], bindings[1]);
+            copy->CleanUp();
+            EXPECT_EQ(member->GetComponentTypeMemberAccessors().size(), 2);
+        });
 }
 
 TEST_F(GlobalObjectTypeTest, NullishExclusionDoesNotGrantObjectMembership)

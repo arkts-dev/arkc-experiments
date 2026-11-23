@@ -3010,32 +3010,4 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
     }
 }
 
-checker::MethodType *Checker::IntersectSignatureSets(const checker::MethodType *left,
-                                                       const checker::MethodType *right)
-{
-    auto sameSig = [this](checker::Signature const *leftSig, checker::Signature const *rightSig) {
-        auto relation = Relation();
-        auto mask = ~(checker::SignatureFlags::FINAL | checker::SignatureFlags::ABSTRACT);
-        if ((leftSig->Flags() & mask) != (rightSig->Flags() & mask)) {
-            return false;
-        }
-        return checker::SignatureIsIdenticalTo(relation, rightSig, leftSig);
-    };
-
-    if (left->CallSignatures().size() > right->CallSignatures().size()) {
-        std::swap(left, right);
-    }
-
-    ArenaVector<checker::Signature const *> intersection {Allocator()->Adapter()};
-
-    for (const auto sig : left->CallSignatures()) {
-        if (std::any_of(right->CallSignatures().begin(), right->CallSignatures().end(),
-                        [sig, &sameSig](auto *otherSig) { return sameSig(sig, otherSig); })) {
-            intersection.push_back(sig);
-        }
-    }
-
-    return Allocator()->New<MethodType>(Types(), left->Name(), std::move(intersection));
-}
-
 }  // namespace ark::es2panda::checker

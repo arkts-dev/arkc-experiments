@@ -16,8 +16,8 @@
 #ifndef ES2PANDA_COMPILER_BASE_LREFERENCE_H
 #define ES2PANDA_COMPILER_BASE_LREFERENCE_H
 
-#include "varbinder/scope.h"
 #include "ir/irnode.h"
+#include "varbinder/scope.h"
 
 namespace ark::es2panda::ir {
 class AstNode;
@@ -112,7 +112,6 @@ private:
     void SetValueGetterSetter(const ir::MemberExpression *memberExpr) const;
 
     CodeGen *etsg_;
-    const checker::Type *staticObjRef_ {};
     VReg baseReg_ {};
     VReg propReg_ {};
 };

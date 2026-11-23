@@ -929,7 +929,7 @@ TEST_F(GlobalObjectTypeTest, CastErasureIsIndependentOfPossibleSuccess)
     for (auto name : {"PlainString", "CheckedArray"}) {
         auto *target = FindTypeAlias(checker, name);
         EXPECT_TRUE(relation->IsSubtypeOf(checker::EffectiveTypeQuery(checker).Get(target),
-                                         checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()})));
+                                          checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()})));
         EXPECT_EQ(relation->GetCastResult(checker->GlobalObjectType(), target),
                   checker::TypeRelation::CastResult::ACCEPTED);
     }

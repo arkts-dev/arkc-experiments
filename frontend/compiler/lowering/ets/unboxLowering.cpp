@@ -208,7 +208,10 @@ static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t)
                 newE = uctx->checker->MaybeBoxType(newE);
             }
         }
-        return (newE == srcArr->ElementType()) ? t : uctx->checker->CreateArrayType(newE, srcArr->IsValueArray());
+        return (newE == srcArr->ElementType())
+                   ? t
+                   : uctx->checker->CreateArrayType(newE, srcArr->IsValueArray(),
+                                                    srcArr->HasTypeFlag(checker::TypeFlag::READONLY));
     }
 
     if (t->IsResizableArrayType()) {
@@ -1227,57 +1230,22 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
     }
 
-    checker::Type *AdjustUnionMemberType(ir::MemberExpression *mexpr)
-    {
-        auto accessors = mexpr->GetComponentTypeMemberAccessors();
-        if (accessors.empty()) {
-            return nullptr;
-        }
-
-        if (std::holds_alternative<checker::Signature const *>(accessors[0].second)) {
-            return nullptr;
-        }
-
-        bool writes = mexpr->Parent()->IsAssignmentExpression() &&
-                      mexpr->Parent()->AsAssignmentExpression()->Left() == mexpr;
-        auto getVarType = [this, writes](const auto memberAccessor) {
-            if (auto *operations = std::get_if<checker::AccessorResolution const *>(&memberAccessor)) {
-                return GetHandledAccessorType(*operations, writes);
-            }
-            auto *var = std::get<varbinder::LocalVariable *>(memberAccessor);
-            if (var == nullptr) {  //  array.length
-                return uctx_->checker->GlobalIntType();
-            }
-            return uctx_->checker->GetTypeOfVariable(var);
-        };
-        for (size_t i = 0; i < accessors.size(); ++i) {
-            if (!std::holds_alternative<varbinder::LocalVariable *>(accessors[i].second)) {
-                continue;
-            }
-            auto var = std::get<varbinder::LocalVariable *>(accessors[i].second);
-            if (var == nullptr) {  /// array.length
-                ES2PANDA_ASSERT(accessors[i].first->IsArrayType());
-                continue;
-            }
-            HandleDeclarationIfNeeded(mexpr, var);
-            // NOTE(ermolaevavarvara): TsType for DeclarationNode was setted, but not for all the variables
-            if (accessors[i].first->HasTypeFlag(checker::TypeFlag::READONLY)) {
-                var->SetTsType(var->Declaration()->Node()->AsTyped()->TsType());
-            }
-        }
-
-        checker::Type *firstVarType = getVarType(accessors[0].second);
-
-        // NOTE(ermolaevavarvara): Validate that all LocalVariable types are identical
-        for (size_t i = 1; i < accessors.size(); ++i) {
-            ES2PANDA_ASSERT(uctx_->checker->Relation()->IsIdenticalTo(getVarType(accessors[i].second), firstVarType));
-        }
-        return firstVarType;
-    }
     // CC-OFFNXT(C_RULE_ID_FUNCTION_NESTING_LEVEL, huge_method[C++], huge_cca_cyclomatic_complexity[C++]) solid logic
     // CC-OFFNXT(huge_cyclomatic_complexity, huge_depth[C++], huge_depth, huge_method, G.FUN.01-CPP, G.FUN.05) solid
     void VisitMemberExpression(ir::MemberExpression *mexpr) override
     {
+        // The checked operation view transforms with the source. In particular,
+        // ValueArray element slots must use the lowered primitive element kind.
+        if (auto *receiver = mexpr->ReceiverType(); receiver != nullptr) {
+            mexpr->SetReceiverType(NormalizeType(uctx_, receiver));
+        }
+        auto *receiver = mexpr->ReceiverType();
+        if (receiver == nullptr) {
+            // LEGACY manually bound lowering/plugin nodes can omit the view.
+            // Ordinary checked members always record it before lowering.
+            receiver = uctx_->checker->GetApparentType(mexpr->Object()->TsType());
+            mexpr->SetReceiverType(receiver);
+        }
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS ||
             /* Workaround for memo plugin */
             mexpr->Kind() == ir::MemberExpressionKind::NONE || mexpr->Kind() == ir::MemberExpressionKind::GETTER ||
@@ -1293,12 +1261,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
                 }
                 ES2PANDA_ASSERT(propType != nullptr);
                 SetUnboxedPropType(mexpr, propType);
-            } else if (mexpr->Object()->TsType()->IsUnionType()) {
-                auto memberType = AdjustUnionMemberType(mexpr);
-                if (memberType != nullptr) {
-                    SetUnboxedPropType(mexpr, memberType);
-                }
-            } else if (propVar == nullptr && mexpr->Object()->TsType()->IsArrayType() &&
+            } else if (propVar == nullptr && receiver->IsArrayType() &&
                        mexpr->Property()->AsIdentifier()->Name() == "length") {
                 mexpr->SetTsType(uctx_->checker->GlobalIntType());
             }
@@ -1313,13 +1276,13 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
                 mexpr->SetProperty(InsertUnboxing(uctx_, mexpr->Property()));
             }
 
-            if (mexpr->Object()->TsType()->IsTupleType()) {
-                auto tupType = mexpr->Object()->TsType()->AsTupleType();
+            if (receiver->IsTupleType()) {
+                auto *tupType = receiver->AsTupleType();
                 auto index = GetNumberLiteral(mexpr->Property());
                 ES2PANDA_ASSERT(index >= 0 && (size_t)index < tupType->GetTupleSize());
                 mexpr->SetTsType(tupType->GetTupleTypesList()[index]);
-            } else if (mexpr->Object()->TsType()->IsArrayType()) {
-                mexpr->SetTsType(GetArrayElementType(mexpr->Object()->TsType()));
+            } else if (receiver->IsArrayType()) {
+                mexpr->SetTsType(GetArrayElementType(receiver));
             }
             /* mexpr->Object() may also have never type; nothing needs to be done in that case */
         } else {

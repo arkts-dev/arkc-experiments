@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_CHECKER_H
 
 #include "checker/callMode.h"
+#include "checker/signatureMatch.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
 #include "checker/types/signature.h"
@@ -150,7 +151,7 @@ public:
 
     friend class ObjectType;
     friend class RuntimeTypeQuery;
-    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType *);
+    friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType const *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
     friend struct public_lib::Context;
     friend class ScopeContext;
@@ -386,11 +387,13 @@ public:
     void LogSignatureMismatch(Span<Signature const *const> signatures,
                               const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                               std::string_view signatureKind);
-    Signature const *FirstMatchSignatures(Span<Signature const *const> signatures,
-                                          const ArenaVector<ir::Expression *> &arguments, ir::CallExpression *expr);
-    Signature const *MatchOrderSignatures(Span<Signature const *const> signatures,
-                                    const ArenaVector<ir::Expression *> &arguments, const ir::Expression *expr,
-                                    CallMode validateFlags, std::string_view signatureKind = "call");
+    std::optional<SignatureMatch> FirstMatchSignatures(Span<Signature const *const> signatures,
+                                                       const ArenaVector<ir::Expression *> &arguments,
+                                                       ir::CallExpression *expr);
+    std::optional<SignatureMatch> MatchOrderSignatures(Span<Signature const *const> signatures,
+                                                       const ArenaVector<ir::Expression *> &arguments,
+                                                       const ir::Expression *expr, CallMode validateFlags,
+                                                       std::string_view signatureKind = "call");
 
     Signature const *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
     Type *ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr);
@@ -604,12 +607,6 @@ public:
         Queries().apparentTypes_.clear();
     }
     void ResetForRecheck();
-
-    // This helper finds the intersection of two callSignatures sets
-    // The result is stored in callSignatures of newly created
-    // MethodType
-    checker::MethodType *IntersectSignatureSets(const checker::MethodType *left,
-                                                  const checker::MethodType *right);
 
 private:
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,

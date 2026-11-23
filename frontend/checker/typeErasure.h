@@ -16,13 +16,14 @@
 #ifndef ES2PANDA_CHECKER_TYPE_ERASURE_H
 #define ES2PANDA_CHECKER_TYPE_ERASURE_H
 
+#include "checker/types/typeFlag.h"
+#include "util/ustring.h"
+
 #include <functional>
 #include <memory>
 #include <mutex>
 #include <sstream>
 #include <vector>
-#include "checker/types/typeFlag.h"
-#include "util/ustring.h"
 
 namespace ark::es2panda::checker {
 class Checker;

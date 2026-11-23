@@ -169,7 +169,10 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
         if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
             // Match the checker's receiver view, including reduced unions and
             // declared tuple bounds. Keep the original checked receiver AST.
-            auto *type = checker->GetApparentType(memberExpr->Object()->TsType());
+            auto *type = memberExpr->ReceiverType();
+            if (type == nullptr) {
+                type = checker->GetApparentType(memberExpr->Object()->TsType());
+            }
             if (type->IsTupleType()) {
                 return std::make_optional(type->AsTupleType());
             }

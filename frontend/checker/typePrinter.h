@@ -18,6 +18,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+
 namespace ark::es2panda::checker {
 class Type;
 class Signature;
