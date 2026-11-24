@@ -13,21 +13,24 @@
  * limitations under the License.
  */
 
-#include "ir/statement.h"
-#include "controlFlowContext.h"
-
+#include "checker/typeErasure.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
-#include "compiler/core/codeGen.h"
 #include "compiler/base/catchTable.h"
-#include "ir/expressions/identifier.h"
+#include "compiler/core/codeGen.h"
+#include "compiler/core/controlFlowContext.h"
 #include "ir/base/catchClause.h"
+#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
+#include "ir/statements/labelledStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
-#include "ir/statements/labelledStatement.h"
+
+#include <utility>
 
 namespace ark::es2panda::compiler {
 ControlFlowContext::ControlFlowContext(CodeGen *cg, LabelTarget target)
@@ -81,13 +84,24 @@ CatchTable *CatchContext::AddNewCathTable(const util::StringView assemblerType, 
     return catchTable;
 }
 
-void TryContext::EmitFinalizer(
-    LabelPair trycatchLabelPair,
-    const ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> &finalizerInsertions)
+TryContext::TryContext(CodeGen *cg, SArenaAllocator *allocator, ir::TryStatement const *statement)
+    : CatchContext(cg, allocator), tryStmt_(statement)
+{
+    [[maybe_unused]] bool const inserted = cg->activeTryContexts_.emplace(statement, this).second;
+    ES2PANDA_ASSERT(inserted);
+}
+
+TryContext::~TryContext()
+{
+    [[maybe_unused]] auto const erased = Cg()->activeTryContexts_.erase(tryStmt_);
+    ES2PANDA_ASSERT(erased == 1);
+}
+
+void TryContext::EmitFinalizer(LabelPair trycatchLabelPair)
 {
     ES2PANDA_ASSERT(tryStmt_);
 
-    if (!hasFinalizer_ || (tryStmt_->FinallyBlock() == nullptr)) {
+    if (tryStmt_->FinallyBlock() == nullptr) {
         return;
     }
     auto *etsg = static_cast<CodeGen *>(Cg());
@@ -101,7 +115,7 @@ void TryContext::EmitFinalizer(
     ES2PANDA_ASSERT(finalizerTable != nullptr);
     etsg->Branch(tryStmt_, finalizerTable->LabelSet().CatchEnd());
 
-    for (std::pair<compiler::LabelPair, const ir::Statement *> insertion : finalizerInsertions) {
+    for (std::pair<compiler::LabelPair, const ir::Statement *> insertion : finalizerInsertions_) {
         EmitFinalizerInsertion(etsg, insertion.first, insertion.second);
     }
 
@@ -124,7 +138,7 @@ struct FinalizerReturnState final {
     bool isReturnVoid;
 };
 
-auto GetFinalizerReturnState(CodeGen *etsg, const ir::Statement *statement) -> FinalizerReturnState
+static auto GetFinalizerReturnState(CodeGen *etsg, const ir::Statement *statement) -> FinalizerReturnState
 {
     FinalizerReturnState state {false, nullptr, etsg->ReturnType(), false};
     state.isReturn = statement->IsReturnStatement();
@@ -133,7 +147,10 @@ auto GetFinalizerReturnState(CodeGen *etsg, const ir::Statement *statement) -> F
     }
 
     state.returnStmt = statement->AsReturnStatement();
-    state.isReturnVoid = state.returnType->IsVoidType();
+    state.isReturnVoid =
+        state.returnType->IsVoidType() || checker::RuntimeTypeQuery(state.returnType->Domain())
+                                                  .Get(state.returnType, checker::RuntimeTypeUse::RETURN)
+                                                  .kind == checker::RuntimeType::Kind::NON_RETURNING;
 
     return state;
 }
@@ -148,7 +165,9 @@ void TryContext::EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair label
     compiler::RegScope rs(etsg);
     compiler::VReg res = etsg->AllocReg();
     if (isReturn && !isReturnVoid) {
-        if (returnStmt->Argument() == nullptr) {
+        if (returnStmt->Argument() == nullptr || returnStmt->Argument()->TsType()->IsVoidType()) {
+            // A void operand has already run for its effects but supplies no
+            // accumulator value. Materialize undefined for a value result slot.
             etsg->LoadDefaultValue(tryStmt_, returnType);
         } else {
             etsg->SetAccumulatorType(returnType);
@@ -169,7 +188,9 @@ void TryContext::EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair label
     if (labelPair.End() != nullptr) {
         etsg->Branch(tryStmt_, labelPair.End());
     } else if (isReturn && isReturnVoid) {
-        if (etsg->IsAsync()) {
+        if (!returnType->IsVoidType()) {
+            etsg->EmitNeverError(tryStmt_);
+        } else if (etsg->IsAsync()) {
             etsg->LoadAccumulatorUndefined(tryStmt_);
             etsg->ReturnAcc(tryStmt_);
         } else {

@@ -16,9 +16,12 @@
 #ifndef ES2PANDA_COMPILER_CORE_CONTROL_FLOW_CONTEXT_H
 #define ES2PANDA_COMPILER_CORE_CONTROL_FLOW_CONTEXT_H
 
-#include "util/ustring.h"
-#include "compiler/core/labelTarget.h"
 #include "compiler/core/labelPair.h"
+#include "compiler/core/labelTarget.h"
+#include "util/ustring.h"
+
+#include <utility>
+#include <vector>
 
 namespace ark::es2panda::ir {
 class TryStatement;
@@ -121,26 +124,20 @@ private:
 
 class TryContext final : public CatchContext {
 public:
-    explicit TryContext(CodeGen *cg, SArenaAllocator *allocator, const ir::TryStatement *tryStmt,
-                        bool hasFinalizer = true)
-        : CatchContext(cg, allocator), tryStmt_(tryStmt), hasFinalizer_(hasFinalizer)
-
-    {
-    }
-
-    explicit TryContext(CodeGen *cg, SArenaAllocator *allocator) : CatchContext(cg, allocator) {}
+    explicit TryContext(CodeGen *cg, SArenaAllocator *allocator, const ir::TryStatement *tryStmt);
 
     NO_COPY_SEMANTIC(TryContext);
     NO_MOVE_SEMANTIC(TryContext);
-    ~TryContext() = default;
+    ~TryContext();
 
-    void EmitFinalizer(LabelPair trycatchLabelPair,
-                       const ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> &finalizerInsertions);
+    void EmitFinalizer(LabelPair trycatchLabelPair);
     void EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement);
 
 private:
     const ir::TryStatement *tryStmt_ {};
-    const bool hasFinalizer_ {};
+    friend class CodeGen;
+    // Labels are owned by this execution of the try, never by shared syntax.
+    std::vector<std::pair<LabelPair, ir::Statement const *>> finalizerInsertions_;
 };
 
 }  // namespace ark::es2panda::compiler

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "astCompiler.h"
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
@@ -30,6 +29,7 @@
 #include "compiler/base/catchTable.h"
 #include "compiler/base/condition.h"
 #include "compiler/base/lreference.h"
+#include "compiler/core/astCompiler.h"
 #include "compiler/core/switchBuilder.h"
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
@@ -1135,7 +1135,7 @@ void AstCompiler::Compile(const ir::ContinueStatement *st) const
     CompileImpl(st, etsg);
 }
 
-void CompileImpl(const ir::DoWhileStatement *self, CodeGen *etsg)
+static void CompileImpl(const ir::DoWhileStatement *self, CodeGen *etsg)
 {
     auto *startLabel = etsg->AllocLabel();
     compiler::LabelTarget labelTarget(etsg);
@@ -1230,7 +1230,7 @@ void AstCompiler::Compile(const ir::IfStatement *st) const
     etsg->SetLabel(st, statementEnd);
 }
 
-void CompileImpl(const ir::LabelledStatement *self, CodeGen *cg)
+static void CompileImpl(const ir::LabelledStatement *self, CodeGen *cg)
 {
     compiler::LabelContext labelCtx(cg, self);
     cg->Compile(self->Body());
@@ -1242,8 +1242,20 @@ void AstCompiler::Compile(const ir::LabelledStatement *st) const
     CompileImpl(st, etsg);
 }
 
+static bool HasNonReturningResult(CodeGen *codegen)
+{
+    auto *type = codegen->ReturnType();
+    return checker::RuntimeTypeQuery(type->Domain()).Get(type, checker::RuntimeTypeUse::RETURN).kind ==
+           checker::RuntimeType::Kind::NON_RETURNING;
+}
+
 static void EmitDefaultValueOrVoidReturn(CodeGen *etsg, const ir::ReturnStatement *st)
 {
+    if (HasNonReturningResult(etsg)) {
+        // Never has a void runtime result slot, but cannot execute a return.
+        etsg->EmitNeverError(st);
+        return;
+    }
     if (!etsg->Context()->config->options->IsStacklessCoros() && etsg->IsAsync()) {
         etsg->LoadAccumulatorUndefined(st);
         etsg->ReturnAcc(st);
@@ -1257,17 +1269,6 @@ static void EmitDefaultValueOrVoidReturn(CodeGen *etsg, const ir::ReturnStatemen
 
     etsg->LoadDefaultValue(st, etsg->ReturnType());
     etsg->ReturnAcc(st);
-}
-
-static bool TryCompileVoidCallReturn(CodeGen *etsg, const ir::ReturnStatement *st, const ir::Expression *argument)
-{
-    if (!argument->IsCallExpression() || !argument->AsCallExpression()->Signature()->ReturnType()->IsVoidType()) {
-        return false;
-    }
-
-    etsg->Compile(argument);
-    EmitDefaultValueOrVoidReturn(etsg, st);
-    return true;
 }
 
 static void HandleControlFlowChangeOnReturn(CodeGen *etsg)
@@ -1285,6 +1286,17 @@ static void CompileReturnWithoutArgument(CodeGen *etsg, const ir::ReturnStatemen
 
     HandleControlFlowChangeOnReturn(etsg);
     EmitDefaultValueOrVoidReturn(etsg, st);
+}
+
+static bool TryCompileVoidCallReturn(CodeGen *etsg, const ir::ReturnStatement *st, const ir::Expression *argument)
+{
+    if (!argument->IsCallExpression() || !argument->AsCallExpression()->Signature()->ReturnType()->IsVoidType()) {
+        return false;
+    }
+
+    etsg->Compile(argument);
+    CompileReturnWithoutArgument(etsg, st);
+    return true;
 }
 
 void AstCompiler::Compile(const ir::ReturnStatement *st) const
@@ -1317,7 +1329,7 @@ void AstCompiler::Compile(const ir::ReturnStatement *st) const
         etsg->EmitReturnVoid(st);
         return;
     }
-    if (etsg->Checker()->GetApparentType(etsg->ReturnType())->IsNeverType()) {
+    if (HasNonReturningResult(etsg)) {
         etsg->EmitNeverError(st);
         return;
     }
@@ -1372,7 +1384,7 @@ void AstCompiler::Compile(const ir::TryStatement *st) const
 {
     CodeGen *etsg = GetCodeGen();
 
-    compiler::TryContext tryCtx(etsg, etsg->Allocator(), st, st->FinallyBlock() != nullptr);
+    compiler::TryContext tryCtx(etsg, etsg->Allocator(), st);
 
     compiler::LabelPair tryLabelPair(etsg->AllocLabel(), etsg->AllocLabel());
 
@@ -1405,7 +1417,7 @@ void AstCompiler::Compile(const ir::TryStatement *st) const
 
     auto trycatchLabelPair = compiler::LabelPair(tryLabelPair.Begin(), statementEnd);
 
-    tryCtx.EmitFinalizer(trycatchLabelPair, st->finalizerInsertions_);
+    tryCtx.EmitFinalizer(trycatchLabelPair);
 }
 
 void AstCompiler::Compile(const ir::VariableDeclarator *st) const
@@ -1435,7 +1447,7 @@ void AstCompiler::Compile(const ir::VariableDeclaration *st) const
 }
 
 template <typename CodeGen>
-void CompileImpl(const ir::WhileStatement *whileStmt, [[maybe_unused]] CodeGen *cg)
+static void CompileImpl(const ir::WhileStatement *whileStmt, [[maybe_unused]] CodeGen *cg)
 {
     compiler::LabelTarget labelTarget(cg);
 

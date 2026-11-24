@@ -35,6 +35,7 @@ class BreakStatement;
 class Statement;
 class TryStatement;
 class Expression;
+class ReturnStatement;
 }  // namespace ark::es2panda::ir
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -192,6 +193,22 @@ public:
 
     void ExitLoop(bool clearFlag, ir::LoopStatement *loopStatement) noexcept;
 
+    // The current traversal retains abrupt kinds only when no normal edge remains.
+    bool HasNormalContinuation() const noexcept
+    {
+        return (status_ & (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK | CheckerStatus::MEET_CONTINUE |
+                           CheckerStatus::MEET_THROW)) == 0;
+    }
+
+    // These are result-producing exits from executable visits in this body.
+    // Diagnostic-only visits own a disposable copy of the context.
+    std::vector<ir::ReturnStatement *> const &ReturnStatements() const noexcept
+    {
+        return returnStatements_;
+    }
+    void RecordReturn(ir::ReturnStatement *statement);
+    void DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement);
+
     void ClearCompletion() noexcept
     {
         status_ &= ~(CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK | CheckerStatus::MEET_CONTINUE |
@@ -232,6 +249,7 @@ private:
         ir::BreakStatement const *jump;
     };
     ArenaMultiMap<ir::Statement const *, ExitState> exitStates_;
+    std::vector<ir::ReturnStatement *> returnStatements_;
 
     void RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept;
     [[nodiscard]] checker::Type *CombineTypes(checker::Type *typeOne, checker::Type *typeTwo) const noexcept;

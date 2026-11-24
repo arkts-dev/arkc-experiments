@@ -95,7 +95,14 @@ void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *typ
     if (argument == nullptr) {
         return;
     }
-    Type *argumentType = checker->Analyzer().CheckNode(argument);
+    Type *argumentType = argument->TsType();
+    if (argumentType == nullptr) {
+        // An earlier invalid return contract can prevent operand checking.
+        // Do not evaluate it again here or publish new flow effects while
+        // applying a completed function result to its existing return metadata.
+        ES2PANDA_ASSERT(checker->IsAnyError());
+        return;
+    }
     if (type->IsReferenceType() && !argumentType->IsReferenceType() &&
         checker->MaybeBoxInRelation(argumentType) == nullptr) {
         checker->LogError(diagnostic::INVALID_EXPR_IN_RETURN, {}, argument->Start());
@@ -300,6 +307,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
                                               checker->Analyzer().State().ContainingClass());
     checker->Analyzer().State().SetContainingSignature(scriptFunc->Signature());
+    checker->Analyzer().State().ClearCompletion();
 
     if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && !node->IsConstructor() &&
         !checker->Analyzer().State().ContainingClass()->HasObjectFlag(checker::ObjectFlags::GLOBAL)) {
@@ -318,6 +326,15 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     scriptFunc->SetWasChecked();
 
     if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsConstructor()) {
+        // Setters retain the accessor protocol's result slot. A throwing
+        // optional-property default cannot specialize that slot to Never.
+        if (!scriptFunc->IsAsyncImplFunc() && !scriptFunc->IsSetter()) {
+            auto flags = scriptFunc->Signature()->Flags();
+            flags &= ~SignatureFlags::NEED_RETURN_TYPE;
+            scriptFunc->SetSignature(scriptFunc->Signature()
+                                         ->WithReturnType(InferReturnTypeFromBody(checker, scriptFunc))
+                                         ->WithFlags(flags));
+        }
         /*
          * NOTE(knazarov): To not break compatibility with existing behaviour,
          * we keep return type of the AsyncImpl methods as Object.
@@ -331,11 +348,9 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
 
         body.ValidateReturnType();
         auto *operandType = GetReturnOperandType(checker, scriptFunc, scriptFunc->Signature()->ReturnType());
-        scriptFunc->Body()->IterateRecursively([scriptFunc, checker, operandType](ir::AstNode *child) {
-            if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == scriptFunc) {
-                ApplyReturnType(checker, child->AsReturnStatement(), operandType);
-            }
-        });
+        for (auto *statement : checker->Analyzer().State().ReturnStatements()) {
+            ApplyReturnType(checker, statement, operandType);
+        }
     }
 
     PublishDeclarationSignature(scriptFunc, headerSignature);

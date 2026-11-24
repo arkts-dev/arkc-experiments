@@ -347,9 +347,7 @@ ir::Statement *Parser::ParseTryStatement()
 
     lexer::SourcePosition endLoc = finalizer != nullptr ? finalizer->End() : catchClauses.back()->End();
 
-    ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> finalizerInsertions(Allocator()->Adapter());
-
-    auto *tryStatement = AllocNode<ir::TryStatement>(body, std::move(catchClauses), finalizer, finalizerInsertions);
+    auto *tryStatement = AllocNode<ir::TryStatement>(body, std::move(catchClauses), finalizer);
     ES2PANDA_ASSERT(tryStatement != nullptr);
     tryStatement->SetRange({startLoc, endLoc});
     ConsumeSemicolon(tryStatement);

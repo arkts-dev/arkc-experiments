@@ -16,19 +16,9 @@
 #ifndef ES2PANDA_IR_STATEMENT_TRY_STATEMENT_H
 #define ES2PANDA_IR_STATEMENT_TRY_STATEMENT_H
 
-#include "compiler/core/labelPair.h"
 #include "ir/statement.h"
-#include "util/helpers.h"
-#include <memory>
 
-namespace ark::es2panda::checker {
-class NodeChecker;
-}  // namespace ark::es2panda::checker
-
-namespace ark::es2panda::compiler {
-class AstCompiler;
-class TryLabelSet;
-}  // namespace ark::es2panda::compiler
+#include <utility>
 
 namespace ark::es2panda::ir {
 class BlockStatement;
@@ -36,37 +26,12 @@ class CatchClause;
 
 class TryStatement final : public Statement {
 public:
-    explicit TryStatement(BlockStatement *block, ArenaVector<CatchClause *> &&catchClauses, BlockStatement *finalizer,
-                          ArenaVector<std::pair<compiler::LabelPair, const Statement *>> finalizerInsertions)
-        : Statement(AstNodeType::TRY_STATEMENT),
-          block_(block),
-          catchClauses_(std::move(catchClauses)),
-          finalizer_(finalizer),
-          finalizerInsertions_(std::move(finalizerInsertions))
+    explicit TryStatement(BlockStatement *block, ArenaVector<CatchClause *> &&catchClauses, BlockStatement *finalizer)
+        : Statement(AstNodeType::TRY_STATEMENT), block_(block), catchClauses_(std::move(catchClauses)), finalizer_(finalizer)
     {
-    }
-
-    // Special constructor need by ArktsPluginAPI
-    explicit TryStatement(BlockStatement *block, ArenaVector<CatchClause *> &&catchClauses, BlockStatement *finalizer,
-                          ArenaVector<compiler::LabelPair> finalizerInsertionsLabelPair,
-                          ArenaVector<Statement *> finalizerInsertionsStatement)
-        : Statement(AstNodeType::TRY_STATEMENT),
-          block_(block),
-          catchClauses_(std::move(catchClauses)),
-          finalizer_(finalizer),
-          finalizerInsertions_(catchClauses_.get_allocator())
-    {
-        ES2PANDA_ASSERT(finalizerInsertionsLabelPair.size() == finalizerInsertionsStatement.size());
-
-        for (uint64_t i = 0; i < finalizerInsertionsLabelPair.size(); i++) {
-            finalizerInsertions_.push_back(
-                std::make_pair(finalizerInsertionsLabelPair[i], finalizerInsertionsStatement[i]));
-        }
     }
 
     explicit TryStatement(TryStatement const &other, ArenaAllocator *allocator);
-    friend class checker::NodeChecker;
-    friend class compiler::AstCompiler;
 
     BlockStatement *FinallyBlock() const
     {
@@ -81,13 +46,6 @@ public:
     }
 
     void SetBlock(BlockStatement *block);
-
-    std::pair<compiler::LabelPair, const Statement *> AddFinalizerInsertion(compiler::LabelPair insertion,
-                                                                            const Statement *insertionStmt)
-    {
-        finalizerInsertions_.push_back(std::pair<compiler::LabelPair, const Statement *>(insertion, insertionStmt));
-        return finalizerInsertions_.back();
-    }
 
     [[nodiscard]] bool HasFinalizer() const noexcept
     {
@@ -130,7 +88,6 @@ private:
     BlockStatement *block_;
     ArenaVector<CatchClause *> catchClauses_;
     BlockStatement *finalizer_;
-    ArenaVector<std::pair<compiler::LabelPair, const Statement *>> finalizerInsertions_;
     bool finallyCanCompleteNormally_ {};
 };
 }  // namespace ark::es2panda::ir

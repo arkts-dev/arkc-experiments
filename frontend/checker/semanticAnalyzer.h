@@ -17,11 +17,12 @@
 #define ES2PANDA_CHECKER_SEMANTIC_ANALYZER_H
 
 #include "checker/checkerContext.h"
+#include "checker/types/type.h"
 #include "libarkbase/macros.h"
 
-#include <vector>
 #include <functional>
-#include "checker/types/type.h"
+#include <vector>
+
 namespace ark::es2panda::varbinder {
 class Variable;
 }
@@ -39,6 +40,10 @@ class SemanticAnalyzer final {
 public:
     // Owns semantic dispatch; AST nodes carry syntax and checked metadata only.
     VerifiedType CheckNode(ir::AstNode *node);
+    // Check syntax without publishing execution facts or inferred return exits.
+    // Nested function bodies still have their own executable entry.
+    VerifiedType CheckUnreachable(ir::AstNode *node);
+    bool IsCheckingUnreachable() const;
 
     CheckerContext &State() noexcept
     {
@@ -69,6 +74,7 @@ public:
     {
         state_ = CheckerContext(checker_, CheckerStatus::NO_OPTS);
         catchParamStack_.clear();
+        diagnosticBodies_.clear();
     }
 
     explicit SemanticAnalyzer(Checker *checker) : checker_(checker), state_(checker, CheckerStatus::NO_OPTS) {}
@@ -82,6 +88,7 @@ private:
     Checker *checker_;
     CheckerContext state_;
     std::vector<const varbinder::Variable *> catchParamStack_ {};
+    std::vector<ir::ScriptFunction const *> diagnosticBodies_;
 };
 
 // Only argument inference owns this provisional set; nested calls restore it.

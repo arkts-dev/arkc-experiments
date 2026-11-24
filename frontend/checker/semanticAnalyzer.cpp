@@ -2007,65 +2007,63 @@ checker::Type *NodeChecker::Check(ir::ArrayExpression *expr)
     return expr->TsType();
 }
 
-static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction *func)
+Type *InferReturnTypeFromBody(checker::Checker *checker, ir::ScriptFunction *func)
 {
     ES2PANDA_ASSERT(func->ReturnTypeAnnotation() == nullptr && func->HasBody());
 
+    // LEGACY edge coverage remains in the statement traversal: loop headers,
+    // continue targets and catch prefixes are still conservative snapshots.
+    // This computer consumes that traversal's recorded exits. It does not
+    // independently prove reachability or repair missing execution edges.
     const auto isAsyncFunc = func->IsAsyncFunc();
-    auto completion = checker->Analyzer().State().Status() & (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK |
-                                                              CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW);
+    auto const completion = checker->Analyzer().State().Status() &
+                            (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK |
+                             CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW);
     bool const throwsOnly = completion == static_cast<uint32_t>(CheckerStatus::MEET_THROW);
 
-    /*
-     * 15.7.2: If a lambda body contains no return statement but all execution paths leads to a throw statement
-     * execution, then the lambda return type is never;
-     * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules,
-     * and the return type T is not Promise, then the return type is assumed to be Promise<T>;
-     */
-    if (!func->HasReturnStatement() && func->HasThrowStatement() && throwsOnly) {
+    // UNDECIDED language rule: preserve the historical arrow-only
+    // explicit-throw/no-return heuristic. The old helper was called only by
+    // CheckArrowFunctionAfterSignatureBuild; sharing it with declaration
+    // inference must not specialize named functions or methods to Never.
+    // Their no-result contract remains void even when their body always throws,
+    // so void overrides and predefined setters retain their source protocols.
+    // Inferring Never from every nonreturning body needs a separate language
+    // decision. These source flags and legacy completion kinds are not a
+    // general definition of return inference.
+    if (func->IsArrow() && !func->HasReturnStatement() && func->HasThrowStatement() && throwsOnly) {
         return isAsyncFunc ? checker->CreatePromiseOf(checker->GlobalNeverType()) : checker->GlobalNeverType();
     }
 
     std::vector<Type *> returnTypes {};
-    std::function<void(ir::AstNode *)> retCheck = [&](ir::AstNode *ast) {
-        if (ast->IsScriptFunction()) {
-            return;
-        }
-        ast->Iterate(retCheck);
-
-        if (!ast->IsReturnStatement()) {
-            return;
-        }
-        auto *ret = ast->AsReturnStatement();
-
+    for (auto *ret : checker->Analyzer().State().ReturnStatements()) {
         /*
          * 15.7.2: If at least one of return statements has no expression, then type undefined is added to the return
          * type union;
          */
         if (ret->Argument() == nullptr) {
             returnTypes.push_back(checker->GlobalUndefinedType());
-            return;
+            continue;
         }
 
-        // LEGACY contextual numeric preference, not a cast or intersection proof.
-        // Async operand targets already include their payload alternatives.
-        auto *expectedPrimitive = GetAppropriatePreferredType(ret->ReturnType(), [](Type *type) {
-            return type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive();
-        });
-
-        const auto argType = checker->Analyzer().CheckNode(ret->Argument());
-        ES2PANDA_ASSERT(argType);
-
-        if (expectedPrimitive != nullptr &&
-            checker->Relation()->GetAssignmentResult(argType, expectedPrimitive) == AssignmentResult::ACCEPTED) {
-            returnTypes.push_back(expectedPrimitive);
+        auto *source = ret->Argument()->TsType();
+        ES2PANDA_ASSERT(source != nullptr);
+        auto *widened = checker->WidenStringLiterals(source);
+        auto *target = ret->ReturnType();
+        auto *relation = checker->Relation();
+        // A checked return conversion determines the produced value's type.
+        // Otherwise preserve a proven contextual refinement (for example a
+        // String literal result) instead of widening it away. An unresolved
+        // inference target supplies no such evidence about its own solution.
+        if (target != nullptr && !ContainsTypeError(source) && !ContainsTypeError(target) &&
+            !checker->Analyzer().ContainsInferenceParameter(target) &&
+            relation->GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED &&
+            (!relation->IsSubtypeOf(source, target) || relation->IsSubtypeOf(target, widened))) {
+            returnTypes.push_back(target);
         } else {
-            const auto argTypeNonConst = checker->WidenStringLiterals(argType);
-            ES2PANDA_ASSERT(argTypeNonConst);
-            returnTypes.push_back(argTypeNonConst);
+            ES2PANDA_ASSERT(widened != nullptr);
+            returnTypes.push_back(widened);
         }
-    };
-    func->Iterate(retCheck);
+    }
 
     Type *inferredReturnType = nullptr;
 
@@ -2074,7 +2072,6 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
          * 15.7.2: If there is no return statement, or if all return statements have no expressions, then the return
          * type is void;
          */
-        ES2PANDA_ASSERT(!func->HasThrowStatement() || !throwsOnly);
         inferredReturnType = checker->GlobalUndefinedType();
     } else {
         /*
@@ -2083,7 +2080,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
          * 15.7.2: If there are k return statements (where k is 2 or more) with expressions of types T1, ..., Tk, then R
          * is the union type of these types (T1 | ... | Tk), and its normalized version is the return type;
          */
-        inferredReturnType = checker::CreateUnionType(checker, std::move(returnTypes));
+        inferredReturnType = checker->GetNormalizedType(checker::CreateUnionType(checker, std::move(returnTypes)));
     }
 
     /*
@@ -2183,6 +2180,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     }
 
     checker->Analyzer().State().SetContainingSignature(expr->Function()->Signature());
+    checker->Analyzer().State().ClearCompletion();
 
     if (!expr->Function()->HasBody()) {
         return;
@@ -2194,26 +2192,15 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     }
     ES2PANDA_ASSERT(expr->Function()->ReturnTypeAnnotation() == nullptr && expr->Function()->Signature() != nullptr);
 
-    const auto sig = expr->Function()->Signature();
-
-    // The return type has to be refined in three cases:
-    // - if it serves to determine the value of a type parameter under inference.
-    // - if a `void` return should be replaced by `never` because all control paths end in `throw`.
-    // - if signature for async function does not have Promise as return type.
-    const auto isUnderInference = checker->Analyzer().ContainsInferenceParameter(sig->ReturnType());
-    const auto isReturnUndefined = sig->ReturnType()->IsUndefinedType();
-    const auto isAsyncReturnNonPromise =
-        expr->Function()->IsAsyncFunc() &&
-        !(sig->ReturnType()->IsObjectType() && checker->IsPromiseType(sig->ReturnType()));
-    if (isUnderInference || isReturnUndefined || isAsyncReturnNonPromise) {
-        Type *computedRetType = DoReturnTypeInference(checker, expr->Function());
-        expr->Function()->SetSignature(sig->WithReturnType(computedRetType));
-        auto *operandType = GetReturnOperandType(checker, expr->Function(), computedRetType);
-        expr->Function()->Body()->IterateRecursively([&](ir::AstNode *child) {
-            if (child->IsReturnStatement() && util::Helpers::GetContainingFunction(child) == expr->Function()) {
-                ApplyReturnType(checker, child->AsReturnStatement(), operandType);
-            }
-        });
+    // A contextual result is an obligation, not proof that the body produces
+    // such a value. Infer every unannotated arrow from its checked exits,
+    // including empty bodies and bodies ending in a non-returning call.
+    auto const *signature = expr->Function()->Signature();
+    Type *computed = InferReturnTypeFromBody(checker, expr->Function());
+    expr->Function()->SetSignature(signature->WithReturnType(computed));
+    auto *operandType = GetReturnOperandType(checker, expr->Function(), computed);
+    for (auto *statement : checker->Analyzer().State().ReturnStatements()) {
+        ApplyReturnType(checker, statement, operandType);
     }
 }
 
@@ -2229,6 +2216,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     }
 
     ES2PANDA_ASSERT(preferredType->IsUnionType());
+    auto entry = checker->Analyzer().State();
     for (auto &ct : preferredType->AsUnionType()->ConstituentTypes()) {
         if (!ct->IsArrowType()) {
             continue;
@@ -2241,6 +2229,8 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
             return true;
         }
         expr->CleanCheckInformation();
+        // Failed contextual alternatives own no executable exits or refinements.
+        checker->Analyzer().State() = entry;
     }
 
     // Note: no matching preferred type, but the signature still need to be created.
@@ -3994,53 +3984,49 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 
     Checker *const checker = GetChecker();
 
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
     checker->CheckTruthinessOfType(expr->Test());
-    SmartCastArray smartCasts = checker->Analyzer().State().CloneSmartCasts();
-    SmartCastTypes testedTypes = checker->Analyzer().State().AnalyzeCondition(expr->Test());
-    auto const testValue = TryResolveConditionalTestValue(checker, expr->Test());
-    if (testValue.has_value()) {
-        auto const checkBranch = [checker, &testedTypes](ir::Expression *branch, bool takeConsequentSmartCast,
-                                                         bool suppressDiagnostics) {
-            ApplyTestedSmartCasts(checker, testedTypes, takeConsequentSmartCast);
-            if (suppressDiagnostics) {
-                checker::InferMatchContext silentBranchCheckCtx(checker, util::DiagnosticType::SEMANTIC,
-                                                                branch->Range(), false);
-                Type *const branchType = checker->Analyzer().CheckNode(branch);
-                return branchType;
+    auto testCompletion = state.TakeCompletion();
+    auto entry = state.CloneSmartCasts();
+    auto tested = state.AnalyzeCondition(expr->Test());
+    auto known = TryResolveConditionalTestValue(checker, expr->Test());
+    std::optional<SmartCastArray> normal;
+    auto completion = testCompletion;
+    auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
+        state.RestoreSmartCasts(entry);
+        state.ClearCompletion();
+        ApplyTestedSmartCasts(checker, tested, whenTrue);
+        if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
+            // LEGACY policy suppresses semantic diagnostics in a statically
+            // unselected conditional operand. Its execution effects and return
+            // exits must still be discarded independently of that policy.
+            InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, branch->Range(), false);
+            return analyzer.CheckUnreachable(branch);
+        }
+        Type *type = analyzer.CheckNode(branch);
+        auto branchCompletion = state.TakeCompletion();
+        completion |= branchCompletion;
+        if (branchCompletion == CheckerStatus::NO_OPTS) {
+            if (normal.has_value()) {
+                state.CombineSmartCasts(*normal);
             }
-            Type *const branchType = checker->Analyzer().CheckNode(branch);
-            return branchType;
-        };
-
-        auto *const takenBranch = testValue.value() ? expr->Consequent() : expr->Alternate();
-        auto *const deadBranch = testValue.value() ? expr->Alternate() : expr->Consequent();
-        auto *const takenType = checkBranch(takenBranch, testValue.value(), false);
-        auto takenSmartCasts = checker->Analyzer().State().CloneSmartCasts();
-
-        checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-        (void)checkBranch(deadBranch, !testValue.value(), true);
-
-        expr->SetTsType(checker->GetNormalizedType(takenType));
-
-        checker->Analyzer().State().RestoreSmartCasts(takenSmartCasts);
-        return expr->TsType();
-    }
-
-    ApplyTestedSmartCasts(checker, testedTypes, true);
-
+            normal = state.CloneSmartCasts();
+        }
+        return type;
+    };
     auto *consequent = expr->Consequent();
-    Type *consequentType = checker->Analyzer().CheckNode(consequent);
-
-    SmartCastArray consequentSmartCasts = checker->Analyzer().State().CloneSmartCasts();
-    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-
-    ApplyTestedSmartCasts(checker, testedTypes, false);
-
     auto *alternate = expr->Alternate();
-    Type *alternateType = checker->Analyzer().CheckNode(alternate);
-
-    // Here we need to combine types from consequent and alternate if blocks.
-    checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
+    Type *consequentType = visit(consequent, true);
+    Type *alternateType = visit(alternate, false);
+    state.RestoreSmartCasts(normal.value_or(entry));
+    state.ClearCompletion();
+    if (!normal.has_value()) {
+        analyzer.AddStatus(completion);
+    }
+    if (known.has_value() && testCompletion == CheckerStatus::NO_OPTS) {
+        return expr->SetTsType(checker->GetNormalizedType(*known ? consequentType : alternateType));
+    }
 
     if (checker->Relation()->IsSubtypeOf(expr->Test()->TsType(), checker->GlobalNeverType())) {
         expr->SetTsType(checker->GlobalNeverType());
@@ -5572,7 +5558,11 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
     for (std::size_t idx = 0; idx < st->Statements().size(); ++idx) {
         auto *stmt = st->Statements()[idx];
 
-        checker->Analyzer().CheckNode(stmt);
+        if (!checker->Analyzer().State().HasNormalContinuation()) {
+            checker->Analyzer().CheckUnreachable(stmt);
+        } else {
+            checker->Analyzer().CheckNode(stmt);
+        }
 
         //  NOTE! Processing of trailing blocks was moved here so that smart casts could be applied correctly
         if (auto *const trailingBlock = st->SearchStatementInTrailingBlock(stmt); trailingBlock != nullptr) {
@@ -5585,7 +5575,11 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
                 checker->Analyzer().AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
             }
 
-            checker->Analyzer().CheckNode(trailingBlock);
+            if (!checker->Analyzer().State().HasNormalContinuation()) {
+                checker->Analyzer().CheckUnreachable(trailingBlock);
+            } else {
+                checker->Analyzer().CheckNode(trailingBlock);
+            }
             if (isReturnAllowed) {
                 checker->Analyzer().RemoveStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
             }
@@ -6045,50 +6039,45 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
 
 checker::Type *NodeChecker::Check(ir::IfStatement *st)
 {
-    Checker *const checker = GetChecker();
-
+    auto *checker = GetChecker();
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
     checker->CheckTruthinessOfType(st->Test());
-    SmartCastArray smartCasts = checker->Analyzer().State().CloneSmartCasts();
-    SmartCastTypes testedTypes = checker->Analyzer().State().AnalyzeCondition(st->Test());
-    ApplyTestedSmartCasts(checker, testedTypes, true);
-
-    checker->Analyzer().State().ClearCompletion();
-    checker->Analyzer().CheckNode(st->Consequent());
-    auto consequentCompletion = checker->Analyzer().State().TakeCompletion();
-    bool const consequentTerminated = consequentCompletion != CheckerStatus::NO_OPTS;
-    SmartCastArray consequentSmartCasts = checker->Analyzer().State().CloneSmartCasts();
-
-    // Restore smart casts to initial state.
-    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-    //  Apply the alternate smart casts
-    ApplyTestedSmartCasts(checker, testedTypes, false);
-
-    if (st->Alternate() != nullptr) {
-        checker->Analyzer().State().ClearCompletion();
-        checker->Analyzer().CheckNode(st->Alternate());
-        auto alternateCompletion = checker->Analyzer().State().TakeCompletion();
-        bool const alternateTerminated = alternateCompletion != CheckerStatus::NO_OPTS;
-        if (alternateTerminated) {
-            if (!consequentTerminated) {
-                // Here we need to restore types from consequent if block.
-                checker->Analyzer().State().RestoreSmartCasts(consequentSmartCasts);
-            } else {
-                // Neither arm reaches the following statement. Keep their
-                // completion kinds so an enclosing join does not invent an edge.
-                checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-                checker->Analyzer().AddStatus(consequentCompletion | alternateCompletion);
+    auto testCompletion = state.TakeCompletion();
+    auto known = TryResolveConditionalTestValue(checker, st->Test());
+    auto entry = state.CloneSmartCasts();
+    auto tested = state.AnalyzeCondition(st->Test());
+    std::optional<SmartCastArray> normal;
+    auto completion = testCompletion;
+    auto visit = [&](ir::Statement *arm, bool whenTrue) {
+        state.RestoreSmartCasts(entry);
+        state.ClearCompletion();
+        ApplyTestedSmartCasts(checker, tested, whenTrue);
+        if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
+            if (arm != nullptr) {
+                analyzer.CheckUnreachable(arm);
             }
-        } else if (!consequentTerminated) {
-            // Here we need to combine types from consequent and alternate if blocks.
-            checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
+            return;
         }
-    } else {
-        if (!consequentTerminated) {
-            // Here we need to combine types from consequent if block and initial.
-            checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
+        if (arm != nullptr) {
+            analyzer.CheckNode(arm);
         }
+        auto armCompletion = state.TakeCompletion();
+        completion |= armCompletion;
+        if (armCompletion == CheckerStatus::NO_OPTS) {
+            if (normal.has_value()) {
+                state.CombineSmartCasts(*normal);
+            }
+            normal = state.CloneSmartCasts();
+        }
+    };
+    visit(st->Consequent(), true);
+    visit(st->Alternate(), false);
+    state.RestoreSmartCasts(normal.value_or(entry));
+    state.ClearCompletion();
+    if (!normal.has_value()) {
+        analyzer.AddStatus(completion);
     }
-
     return ReturnTypeForStatement(st);
 }
 
@@ -6301,9 +6290,23 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
         return ReturnTypeForStatement(st);
     }
 
-    checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
+    bool const diagnosticOnly = checker->Analyzer().IsCheckingUnreachable();
+    if (diagnosticOnly && !containingFunc->IsConstructor()) {
+        // A result contract constrains executable exits. Still check this
+        // expression, but do not require an unreachable result to satisfy the
+        // contract. This applies equally to written annotations and to the
+        // annotations ordinary lambda lowering gives its generated methods.
+        auto *type = st->Argument() != nullptr ? static_cast<Type *>(checker->Analyzer().CheckNode(st->Argument()))
+                                               : checker->GlobalUndefinedType();
+        ApplyReturnType(checker, st, type);
+        if (checker->Analyzer().State().HasNormalContinuation()) {
+            checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
+        }
+        return ReturnTypeForStatement(st);
+    }
 
     if (containingFunc->IsConstructor()) {
+        checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
         if (st->Argument() != nullptr) {
             checker->LogError(diagnostic::NON_VOID_RETURN_IN_CONSTRUCTOR, {}, st->Start());
             return checker->GlobalTypeError();
@@ -6315,6 +6318,13 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
         checker, containingFunc, GetFunctionReturnType(st, containingFunc, checker));
     if (!st->ReturnType() || !checker->Relation()->IsSubtypeOf(st->ReturnType(), functionRetType)) {
         ApplyReturnType(checker, st, functionRetType);
+    }
+    bool const operandCompletes = checker->Analyzer().State().HasNormalContinuation();
+    if (operandCompletes) {
+        checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
+    }
+    if (!diagnosticOnly && operandCompletes && (st->Argument() == nullptr || st->Argument()->TsType() != nullptr)) {
+        checker->Analyzer().State().RecordReturn(st);
     }
 
     return ReturnTypeForStatement(st);
@@ -6408,7 +6418,11 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         state.ClearCompletion();
         if (valid[i]) {
             for (auto *statement : clause->Consequent()) {
-                checker->Analyzer().CheckNode(statement);
+                if (!entry.has_value() || !state.HasNormalContinuation()) {
+                    checker->Analyzer().CheckUnreachable(statement);
+                } else {
+                    checker->Analyzer().CheckNode(statement);
+                }
             }
         }
         auto caseCompletion = state.TakeCompletion();
@@ -6547,6 +6561,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         }
         if (finalCompletion != CheckerStatus::NO_OPTS) {
             state.DiscardBreaksOverriddenByFinally(st);
+            state.DiscardReturnsOverriddenByFinally(st);
             state.ClearSmartCasts();
             checker->Analyzer().AddStatus(finalCompletion);
         } else if (!normal.has_value()) {
@@ -7062,7 +7077,36 @@ Type *NodeChecker::Check(ir::ObjectExpression *node)
 
 VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
 {
-    return {node, NodeChecker(checker_, catchParamStack_).Check(node)};
+    auto *type = NodeChecker(checker_, catchParamStack_).Check(node);
+    bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
+                           !node->IsParameterExpression() &&
+                           (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
+    if (evaluated && type != nullptr && type->IsNeverType()) {
+        // LEGACY completion encoding: MEET_THROW covers a non-returning
+        // expression too. It proves no normal edge, not a precise exception
+        // effect. Catch-prefix analysis must remain conservative.
+        AddStatus(CheckerStatus::MEET_THROW);
+    }
+    return {node, type};
+}
+
+bool SemanticAnalyzer::IsCheckingUnreachable() const
+{
+    auto *signature = state_.ContainingSignature();
+    auto *function = signature != nullptr ? signature->Function() : nullptr;
+    return !diagnosticBodies_.empty() && diagnosticBodies_.back() == function;
+}
+
+VerifiedType SemanticAnalyzer::CheckUnreachable(ir::AstNode *node)
+{
+    auto saved = state_;
+    auto *signature = state_.ContainingSignature();
+    diagnosticBodies_.push_back(signature != nullptr ? signature->Function() : nullptr);
+    state_.ClearCompletion();
+    auto result = CheckNode(node);
+    diagnosticBodies_.pop_back();
+    state_ = std::move(saved);
+    return result;
 }
 
 checker::Type *NodeChecker::Check(ir::AstNode *node)

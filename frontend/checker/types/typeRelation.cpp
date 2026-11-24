@@ -437,15 +437,16 @@ bool TypeRelation::IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeTyp
             return false;
         if (sourceRank == targetRank && target == source)
             return true;
-        if (target.kind == Kind::PRIMITIVE || source.kind == Kind::PRIMITIVE)
+        if (target.kind == Kind::PRIMITIVE || source.kind == Kind::PRIMITIVE || target.kind == Kind::NON_RETURNING ||
+            source.kind == Kind::NON_RETURNING)
             return false;
         if (target.kind == Kind::ANY)
             return true;
         if (source.kind == Kind::ANY)
             return false;
-        if (target.kind == Kind::NEVER)
+        if (target.kind == Kind::UNDEFINED)
             return false;
-        if (source.kind == Kind::NEVER)
+        if (source.kind == Kind::UNDEFINED)
             return true;
         if (source.kind == Kind::UNION) {
             return std::all_of(source.members.begin(), source.members.end(), [&](auto const *member) {

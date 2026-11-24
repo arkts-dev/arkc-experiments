@@ -462,7 +462,8 @@ Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature const *sig)
     // Specializations may retain their boxed source spelling after lowering has
     // replaced the declaration's immutable signature with a primitive prototype.
     auto const &slot = RuntimeTypeQuery(Types()).Get(baseSig->ReturnType(), RuntimeTypeUse::RETURN);
-    if (slot.kind == RuntimeType::Kind::PRIMITIVE || slot.kind == RuntimeType::Kind::NEVER) {
+    if (slot.kind == RuntimeType::Kind::PRIMITIVE || slot.kind == RuntimeType::Kind::UNDEFINED ||
+        slot.kind == RuntimeType::Kind::NON_RETURNING) {
         return nullptr;
     }
     // Receiver binding can refine the source result without changing the

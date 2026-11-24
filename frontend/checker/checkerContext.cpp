@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "checker.h"
+#include "checker/checker.h"
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
@@ -32,10 +32,12 @@
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/loopStatement.h"
+#include "ir/statements/returnStatement.h"
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/tryStatement.h"
 #include "ir/statements/whileStatement.h"
 
+#include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -351,6 +353,28 @@ void CheckerContext::AddExitState(ir::Statement const *targetStatement, SmartCas
                                   ir::BreakStatement const *jump)
 {
     exitStates_.emplace(targetStatement, ExitState {std::move(smartCasts), jump});
+}
+
+void CheckerContext::RecordReturn(ir::ReturnStatement *statement)
+{
+    if (std::find(returnStatements_.begin(), returnStatements_.end(), statement) == returnStatements_.end()) {
+        returnStatements_.push_back(statement);
+    }
+}
+
+void CheckerContext::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement)
+{
+    returnStatements_.erase(std::remove_if(returnStatements_.begin(), returnStatements_.end(),
+                                  [statement](auto *result) {
+                                      for (auto *child = static_cast<ir::AstNode const *>(result); child != nullptr;
+                                           child = child->Parent()) {
+                                          if (child->Parent() == statement) {
+                                              return child != statement->FinallyBlock();
+                                          }
+                                      }
+                                      return false;
+                                  }),
+                   returnStatements_.end());
 }
 
 void CheckerContext::DiscardBreaksOverriddenByFinally(ir::TryStatement const *tryStatement)

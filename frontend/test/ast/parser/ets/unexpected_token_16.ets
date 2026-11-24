@@ -32,6 +32,6 @@ function main(): void {
 }
 
 
-/* @@? 23:18 Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'Int' */
+/* @@? 23:18 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int)' at index 1 */
 /* @@? 25:18 Error Semantic error ESE0262: Switch case type 'Double' is not comparable to discriminant type 'Int' */
 /* @@@ label Error Syntax error ESY0230: Expected ':', got 'break'. */

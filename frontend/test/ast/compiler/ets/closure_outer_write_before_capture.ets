@@ -24,4 +24,6 @@ function read(value: Item | undefined): int {
 }
 
 /* @@@ captured Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ call Error Semantic error ESE0127: No matching call signature for retain((() => Int)) */
+/* @@@ call Error Semantic error ESE0127: No matching call signature for retain(...) */
+
+/* @@? 21:35 Error Semantic error ESE0046: Type '(() => *ERROR_TYPE*)' is not compatible with type '(() => Int)' at index 1 */

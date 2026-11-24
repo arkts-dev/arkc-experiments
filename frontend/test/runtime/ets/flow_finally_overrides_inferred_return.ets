@@ -1,0 +1,44 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+let evaluations: int = 0;
+function original(): int {
+    evaluations++;
+    return 1;
+}
+function result() {
+    try {
+        return original();
+    } finally {
+        return "done";
+    }
+}
+function throwing() {
+    try {
+        return original();
+    } finally {
+        throw new Error("done");
+    }
+}
+function main() {
+    const text: string = result();
+    arktest.assertEQ(text, "done");
+    arktest.assertEQ(evaluations, 1);
+    const action: () => void = throwing;
+    let caught = false;
+    try { action(); } catch (error) { caught = true; }
+    arktest.assertTrue(caught);
+    arktest.assertEQ(evaluations, 2);
+}

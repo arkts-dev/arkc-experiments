@@ -17,5 +17,5 @@ const dynamicArray: (...values: Array<number>) => number = /* @@ dynamic */(...v
 const fixedArray: (...values: FixedArray<number>) => number = /* @@ fixed */(...values: FixedArray<number>) => {};
 function main(): void {}
 
-/* @@@ dynamic Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
-/* @@@ fixed Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
+/* @@@ dynamic Error Semantic error ESE0318: Type '((...p1: Array<Double>) => undefined)' cannot be assigned to type '((...p1: Array<Double>) => Double)' */
+/* @@@ fixed Error Semantic error ESE0318: Type '((...p1: FixedArray<Double>) => undefined)' cannot be assigned to type '((...p1: FixedArray<Double>) => Double)' */

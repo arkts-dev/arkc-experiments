@@ -254,8 +254,7 @@ static void WrapBodyInTryCatchBlock(public_lib::Context *ctx, ir::ScriptFunction
     ClearTypesVariablesAndScopes(body);
 
     const auto tryStatement = util::NodeAllocator::ForceSetParent<ir::TryStatement>(
-        alloc, body, CreateCatchClauses(ctx, func), nullptr,
-        ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>>({}));
+        alloc, body, CreateCatchClauses(ctx, func), nullptr);
     ES2PANDA_ASSERT(tryStatement);
     const auto newBody = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(
         alloc, alloc, ArenaVector<ir::Statement *>({tryStatement}));

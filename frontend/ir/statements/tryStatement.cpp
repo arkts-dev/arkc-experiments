@@ -13,16 +13,11 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "ir/statement.h"
-#include "tryStatement.h"
-
-#include "compiler/core/controlFlowContext.h"
-#include "compiler/base/catchTable.h"
 #include "ir/astDump.h"
-#include "ir/srcDump.h"
 #include "ir/base/catchClause.h"
+#include "ir/srcDump.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/tryStatement.h"
 
 namespace ark::es2panda::ir {
 void TryStatement::SetFinallyBlock(BlockStatement *finallyBlock)
@@ -125,7 +120,6 @@ bool TryStatement::HasDefaultCatchClause() const
 TryStatement::TryStatement(TryStatement const &other, ArenaAllocator *allocator)
     : Statement(other),
       catchClauses_(allocator->Adapter()),
-      finalizerInsertions_(allocator->Adapter()),
       finallyCanCompleteNormally_(other.finallyCanCompleteNormally_)
 {
     if (other.block_ == nullptr) {
@@ -150,9 +144,6 @@ TryStatement::TryStatement(TryStatement const &other, ArenaAllocator *allocator)
         auto *otherFinalizerClone = other.finalizer_->Clone(allocator, this);
         ES2PANDA_ASSERT(otherFinalizerClone != nullptr);
         finalizer_ = otherFinalizerClone->AsBlockStatement();
-    }
-    for (auto &[label, st] : other.finalizerInsertions_) {
-        finalizerInsertions_.emplace_back(label, st);
     }
 }
 

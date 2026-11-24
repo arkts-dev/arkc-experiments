@@ -62,6 +62,7 @@
 #include "varbinder/variable.h"
 
 #include <cmath>
+#include <mutex>
 #include <utility>
 
 namespace ark::es2panda::compiler {
@@ -129,6 +130,15 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
         emissionProgram = m->AsModule()->Program();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
+    // LEGACY: instruction selection still calls the checker's mutable source
+    // relation and apparent-type computers. Their active proof stacks and
+    // semantic caches belong to one checking execution, not to a worker. Even
+    // a cold apparent-type query can otherwise return another worker's cyclic
+    // recovery result, and concurrent relation pops corrupt the proof stacks.
+    // Serialize this region until instruction selection consumes completed,
+    // read-only emission queries. Job-local register allocation alone is not
+    // sufficient. Function record/instruction encoding remains outside the lock.
+    std::lock_guard<std::recursive_mutex> lock(*context->GetChecker()->Mutex());
     FunctionCompiler::Compile(this);
 }
 
@@ -2648,8 +2658,9 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
 
         LabelPair insertion = compiler::LabelPair(beginLabel, endLabel);
 
-        auto *tryStatement = const_cast<ir::AstNode *>(node)->AsTryStatement();
-        tryStatement->AddFinalizerInsertion(insertion, originalNode->AsStatement());
+        auto context = activeTryContexts_.find(node->AsTryStatement());
+        ES2PANDA_ASSERT(context != activeTryContexts_.end());
+        context->second->finalizerInsertions_.emplace_back(insertion, originalNode->AsStatement());
 
         return true;
     }

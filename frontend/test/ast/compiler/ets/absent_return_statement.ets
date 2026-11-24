@@ -41,6 +41,23 @@ function main(): void {
 /* @@@ label1 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String|undefined' */
 /* @@@ label2 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String|undefined' */
 /* @@@ label3 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String' */
-/* @@@ label4 Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'Int|String' */
 /* @@@ label5 Error Semantic error ESE0091: Type 'C' is not compatible with the enclosing method's return type 'Int|String' */
 /* @@@ label6 Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'Int|String' */
+
+/* @@? 29:3 Error Semantic error ESE0127: No matching call signature for foo1((() => C)) */
+/* @@? 29:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String|undefined)' at index 1 */
+
+/* @@? 31:3 Error Semantic error ESE0127: No matching call signature for foo1((() => C)) */
+/* @@? 31:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String|undefined)' at index 1 */
+
+/* @@? 34:3 Error Semantic error ESE0127: No matching call signature for foo2((() => C)) */
+/* @@? 34:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String)' at index 1 */
+
+/* @@? 35:3 Error Semantic error ESE0127: No matching call signature for foo2((() => undefined)) */
+/* @@? 35:8 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int|String)' at index 1 */
+
+/* @@? 36:3 Error Semantic error ESE0127: No matching call signature for foo2((() => C)) */
+/* @@? 36:8 Error Semantic error ESE0046: Type '(() => C)' is not compatible with type '(() => Int|String)' at index 1 */
+
+/* @@? 37:3 Error Semantic error ESE0127: No matching call signature for foo2((() => undefined)) */
+/* @@? 37:8 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int|String)' at index 1 */

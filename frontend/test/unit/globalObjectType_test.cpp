@@ -73,6 +73,7 @@
 #include "varbinder/binder.h"
 
 #include <array>
+#include <atomic>
 #include <gtest/gtest.h>
 #include <thread>
 
@@ -2069,6 +2070,51 @@ TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
     ASSERT_NE(output, nullptr);
 }
 
+TEST_F(GlobalObjectTypeTest, ConcurrentEmissionRetainsGenericAndFinalizerProtocols)
+{
+    bool exercised = false;
+    auto output = RunCheckerWithCustomFunc("concurrent_result.ets", R"(
+        function evaluate<T extends int | undefined>(value: T): T {
+            try { return value; } finally { let counter = 0; counter += 1; }
+        }
+        function main() { evaluate<int>(1); evaluate<undefined>(undefined); }
+    )", [&](ir::AstNode *node) {
+        if (!node->IsScriptFunction() || node->AsScriptFunction()->Id() == nullptr ||
+            node->AsScriptFunction()->Id()->Name() != "evaluate") {
+            return;
+        }
+        auto *context = Program()->Binder()->GetContext();
+        auto *scope = node->AsScriptFunction()->Scope();
+        std::array<std::size_t, 4> instructionCounts {};
+        std::array<std::thread, 4> workers;
+        std::atomic<std::size_t> ready {0};
+        for (std::size_t i = 0; i < workers.size(); ++i) {
+            workers[i] = std::thread([&, i] {
+                auto arena = ScopedAllocatorsManager::CreateAllocator();
+                compiler::RegSpiller spiller;
+                compiler::AstCompiler compiler;
+                compiler::ProgramElement element;
+                ready.fetch_add(1);
+                while (ready.load() != workers.size()) {
+                    std::this_thread::yield();
+                }
+                compiler::CodeGen generator(&arena, &spiller, context, std::make_tuple(scope, &element, &compiler));
+                instructionCounts[i] = generator.Insns().size();
+            });
+        }
+        for (auto &worker : workers) {
+            worker.join();
+        }
+        EXPECT_GT(instructionCounts.front(), 0U);
+        for (auto count : instructionCounts) {
+            EXPECT_EQ(count, instructionCounts.front());
+        }
+        exercised = true;
+    });
+    EXPECT_TRUE(exercised);
+    ASSERT_NE(output, nullptr);
+}
+
 TEST_F(GlobalObjectTypeTest, CaptureWritesUseResolvedShadowedBindings)
 {
     bool checked = false;
@@ -2863,6 +2909,15 @@ TEST_F(GlobalObjectTypeTest, RuntimeReturnProjectionDistinguishesReachableAndNon
     checker::TypeAliasType stop(checker->Types(), Allocator(), "Stop", nullptr);
     stop.SetTargetType(checker->GlobalNeverType());
     EXPECT_EQ(query.Get(&stop, use).name.Mutf8(), "novalue");
+    EXPECT_EQ(query.Get(checker->GlobalUndefinedType()).kind, checker::RuntimeType::Kind::UNDEFINED);
+    EXPECT_EQ(query.Get(checker->GlobalNeverType()).kind, checker::RuntimeType::Kind::UNDEFINED);
+    EXPECT_EQ(query.Get(&stop, use).kind, checker::RuntimeType::Kind::NON_RETURNING);
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), checker->GlobalNeverType()));
+    checker::TypeParameter parameter(checker->Types(), nullptr, checker->GlobalNeverType());
+    // A source-empty generic result still uses its declaration's reference slot.
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(&parameter, checker->GlobalNeverType()));
+    EXPECT_EQ(query.Get(&parameter, use).kind, checker::RuntimeType::Kind::UNDEFINED);
+    EXPECT_EQ(query.Get(&parameter, use).name.Mutf8(), "N");
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeDeclarationProjectionPreservesGenericReferenceSlots)

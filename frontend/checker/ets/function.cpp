@@ -1777,12 +1777,11 @@ static bool ResolveLambdaArgumentType(Checker *checker, Signature const *signatu
     }
 
     auto arrowFuncExpr = argument->AsArrowFunctionExpression();
-    bool typeValid = true;
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
     // Note: (Issue27688) if lambda is trailing lambda transferred, it must be in recheck.
     // its type was cleared before the check, so here we need recheck it.
     if (!checker->NeedTypeInference(lambda) && !lambda->IsTrailingLambda()) {
-        return typeValid;
+        return true;
     }
 
     arrowFuncExpr->SetTsType(nullptr);
@@ -1797,24 +1796,8 @@ static bool ResolveLambdaArgumentType(Checker *checker, Signature const *signatu
         checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, parameterType, argumentPosition + 1},
                           arrowFuncExpr->Start());
         rc = false;
-    } else if ((lambda->Signature() != nullptr) && !lambda->HasReturnStatement() && !lambda->HasThrowStatement()) {
-        //  Need to check void return type here if there are no return statement(s) in the body.
-
-        if (!AssignmentContext(
-                 // CC-OFFNXT(G.FMT.06-CPP) project code style
-                 checker->Relation(), checker->ProgramAllocNode<ir::Identifier>(checker->Allocator()),
-                 checker->GlobalUndefinedType(), lambda->Signature()->ReturnType(), lambda->Start(), std::nullopt)
-                 .IsAssignable()) {  // CC-OFF(G.FMT.02-CPP) project code style
-            checker->LogError(diagnostic::ARROW_TYPE_MISMATCH,
-                              {checker->GlobalUndefinedType(), lambda->Signature()->ReturnType()},
-                              lambda->Body()->Start());
-            rc = false;
-        }
     }
-
-    typeValid &= rc;
-
-    return typeValid;
+    return rc;
 }
 
 static bool TypeInference(Checker *checker, Signature const *signature, const ArenaVector<ir::Expression *> &arguments,

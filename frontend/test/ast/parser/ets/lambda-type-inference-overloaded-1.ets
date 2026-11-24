@@ -35,4 +35,6 @@ function main(): void {
 }
 
 /* @@@ label Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for foo(((p1: Double, p2: String) => Boolean)) */
+/* @@@ label1 Error Semantic error ESE0127: No matching call signature for foo(((p1: Double, p2: String) => undefined)) */
+
+/* @@? 32:24 Error Semantic error ESE0046: Type '((p1: Double, p2: String) => undefined)' is not compatible with type '((p1: Double, p2: String) => Boolean)' at index 1 */

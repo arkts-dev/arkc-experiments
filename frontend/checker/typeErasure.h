@@ -39,7 +39,12 @@ class Signature;
 // their actual emitted dimensions; unions contain canonical representation views.
 // These are not source types and must never establish source generic variance.
 struct RuntimeType final {
-    enum class Kind { INVALID, PRIMITIVE, NOMINAL, ARRAY, UNION, ANY, NEVER, NULL_TYPE };
+    enum class Kind { INVALID, PRIMITIVE, NOMINAL, ARRAY, UNION, ANY, UNDEFINED, NULL_TYPE, NON_RETURNING };
+    // UNDEFINED is the N reference carrier, also used for an uninhabited
+    // source value slot. It does not prove source emptiness or non-returning
+    // execution. Such proofs belong to the source type relation.
+    // NON_RETURNING is available only from a return-use projection and denotes
+    // the declaration's novalue convention, not a value descriptor.
     Kind kind;
     TypeFlag primitive {TypeFlag::NONE};
     ObjectType const *nominal {nullptr};

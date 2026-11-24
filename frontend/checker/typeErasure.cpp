@@ -110,8 +110,8 @@ RuntimeType const &RuntimeTypeQuery::Atom(Kind kind)
     switch (kind) {
         case Kind::ANY:
             return Intern({kind}, std::string(S::ANY_ASSEMBLY_TYPE));
-        case Kind::NEVER:
-            return Intern({kind}, std::string(S::NEVER_ASSEMBLY_TYPE));
+        case Kind::UNDEFINED:
+            return Intern({kind}, std::string(S::UNDEFINED_ASSEMBLY_TYPE));
         case Kind::NULL_TYPE:
             return Intern({kind}, std::string(S::NULL_ASSEMBLY_TYPE));
         case Kind::INVALID:
@@ -154,7 +154,7 @@ RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
         if (view.kind == Kind::UNION) {
             for (auto *member : view.members)
                 self(self, *member);
-        } else if (view.kind != Kind::NEVER) {
+        } else if (view.kind != Kind::UNDEFINED) {
             members.push_back(&view);
         }
     };
@@ -166,7 +166,7 @@ RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
 RuntimeType const &RuntimeTypeQuery::Union(std::vector<RuntimeType const *> members)
 {
     if (members.empty())
-        return Atom(Kind::NEVER);
+        return Atom(Kind::UNDEFINED);
     if (std::any_of(members.begin(), members.end(), [](auto *member) { return member->kind == Kind::INVALID; }))
         return Atom(Kind::INVALID);
     std::sort(members.begin(), members.end(), [](auto *a, auto *b) { return a->name < b->name; });
@@ -475,7 +475,7 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         if (type->IsReturnTypeUtilityType() || type->IsAnyType())
             return Atom(Kind::ANY);
         if (type->IsNeverType() || type->IsUndefinedType())
-            return Atom(Kind::NEVER);
+            return Atom(Kind::UNDEFINED);
         if (type->IsNullType())
             return Atom(Kind::NULL_TYPE);
         if (type->IsPrimitiveType()) {
@@ -640,7 +640,7 @@ RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse
         }
     }
     if (use == RuntimeTypeUse::RETURN && declared != nullptr && declared->IsNeverType()) {
-        return Intern({Kind::PRIMITIVE}, std::string(compiler::Signatures::NOVALUE_ASSEMBLY_TYPE));
+        return Intern({Kind::NON_RETURNING}, std::string(compiler::Signatures::NOVALUE_ASSEMBLY_TYPE));
     }
     return Read(type);
 }
@@ -845,7 +845,7 @@ Type *EffectiveTypeQuery::ReadReferenceUpperBound(Type *type)
         switch (value.kind) {
             case Kind::ANY:
                 return checker_->GlobalAnyType();
-            case Kind::NEVER:
+            case Kind::UNDEFINED:
                 return checker_->GlobalUndefinedType();
             case Kind::NULL_TYPE:
                 return checker_->GlobalNullType();

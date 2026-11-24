@@ -480,7 +480,7 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
             for (auto *constructor : query.ArrayConstructors())
                 GenGlobalArrayConstructor(dependencies, *constructor);
             GenSyntheticRuntimeTypeRecord(dependencies, Signatures::ANY_ASSEMBLY_TYPE);
-            GenSyntheticRuntimeTypeRecord(dependencies, Signatures::NEVER_ASSEMBLY_TYPE);
+            GenSyntheticRuntimeTypeRecord(dependencies, Signatures::UNDEFINED_ASSEMBLY_TYPE);
         }
     };
 

@@ -34,6 +34,7 @@
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <unordered_map>
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -43,6 +44,7 @@ namespace ark::es2panda::compiler {
 class CatchTable;
 class LabelPair;
 class ControlFlowContext;
+class TryContext;
 
 class DebugInfo final {
 public:
@@ -209,6 +211,7 @@ private:
     SArenaUnorderedMap<const varbinder::LocalVariable *, VReg> localRegs_;
     ProgramElement *programElement_ {};
     ControlFlowContext *controlFlowContext_ {};
+    std::unordered_map<ir::TryStatement const *, TryContext *> activeTryContexts_;
     SArenaUnorderedMap<varbinder::Scope const *, std::pair<const compiler::IRNode *, const compiler::IRNode *>>
         scopeInsnRanges_;
 
@@ -227,6 +230,7 @@ private:
     friend class ParamRegScope;
     friend class FunctionRegScope;
     friend class ControlFlowContext;
+    friend class TryContext;
 
 public:
     explicit CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,

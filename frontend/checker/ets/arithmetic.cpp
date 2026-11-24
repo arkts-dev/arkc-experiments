@@ -23,6 +23,7 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
@@ -1029,14 +1030,43 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
                               operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
                               operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
-    auto skippedState = shortCircuit ? Analyzer().State().CloneSmartCasts() : SmartCastArray {};
-    if (shortCircuit && operationType != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-        auto facts = Analyzer().State().AnalyzeCondition(left);
-        if (facts.has_value()) {
+    auto &state = Analyzer().State();
+    auto entry = shortCircuit ? state.CloneSmartCasts() : SmartCastArray {};
+    auto leftCompletion = shortCircuit ? state.TakeCompletion() : CheckerStatus::NO_OPTS;
+    std::optional<bool> takeRight;
+    SmartCastTypes facts;
+    auto refine = [&](bool evaluatedRight) {
+        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            if (left->IsIdentifier() && left->AsIdentifier()->Variable() != nullptr && !leftType->IsTypeError()) {
+                auto *partition = evaluatedRight ? CreateIntersectionType(this, {leftType, GlobalUnionUndefinedNull()})
+                                                 : GetNonNullishType(leftType);
+                ApplySmartCast(left->AsIdentifier()->Variable(), GetNormalizedType(partition));
+            }
+        } else if (facts.has_value()) {
+            bool const trueEdge = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
             for (auto [variable, yes, no] : *facts) {
-                ApplySmartCast(variable, operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? yes : no);
+                ApplySmartCast(variable, trueEdge == evaluatedRight ? yes : no);
             }
         }
+    };
+    SmartCastArray skippedState;
+    if (shortCircuit) {
+        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            if (Relation()->IsDisjointFromNullish(leftType)) {
+                takeRight = false;
+            } else if (Relation()->IsNullishOnly(leftType)) {
+                takeRight = true;
+            }
+        } else {
+            facts = state.AnalyzeCondition(left);
+            if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
+                takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
+            }
+        }
+        refine(false);
+        skippedState = state.CloneSmartCasts();
+        state.RestoreSmartCasts(entry);
+        refine(true);
     }
     // Contextualize a fresh integer literal through the ordinary literal checker.
     // Bounds of T are read covers, not literal write targets. Fractional/suffixed
@@ -1050,26 +1080,25 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             right->SetPreferredType(preferred);
         }
     }
-    checker::Type *rightType = Analyzer().CheckNode(right);
+    checker::Type *rightType;
+    if (shortCircuit && (takeRight == false || leftCompletion != CheckerStatus::NO_OPTS)) {
+        rightType = Analyzer().CheckUnreachable(right);
+    } else {
+        rightType = Analyzer().CheckNode(right);
+    }
     if (shortCircuit) {
-        // The right operand executes on only one path. Writes made there cannot
-        // become unconditional facts following this expression.
-        std::optional<bool> takeRight;
-        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-            if (Relation()->IsDisjointFromNullish(leftType))
-                takeRight = false;
-            else if (Relation()->IsNullishOnly(leftType))
-                takeRight = true;
-        } else if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
-            takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
-        }
-        if (takeRight == false) {
-            Analyzer().State().RestoreSmartCasts(skippedState);
-        } else if (!takeRight.has_value()) {
-            Analyzer().State().CombineSmartCasts(skippedState);
-        }
-        if (leftType->IsNeverType()) {
+        auto rightCompletion = state.TakeCompletion();
+        if (leftCompletion != CheckerStatus::NO_OPTS) {
+            state.RestoreSmartCasts(entry);
+            Analyzer().AddStatus(leftCompletion);
             return {leftType, leftType};
+        }
+        if (takeRight == false || (!takeRight.has_value() && rightCompletion != CheckerStatus::NO_OPTS)) {
+            state.RestoreSmartCasts(skippedState);
+        } else if (!takeRight.has_value()) {
+            state.CombineSmartCasts(skippedState);
+        } else if (rightCompletion != CheckerStatus::NO_OPTS) {
+            Analyzer().AddStatus(rightCompletion);
         }
     }
 

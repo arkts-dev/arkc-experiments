@@ -146,7 +146,7 @@ defines:
   - name: 'Y'
     ref: ANY_ASSEMBLY_TYPE
   - name: 'N'
-    ref: NEVER_ASSEMBLY_TYPE
+    ref: UNDEFINED_ASSEMBLY_TYPE
   - name: 'novalue'
     ref: NOVALUE_ASSEMBLY_TYPE
   - name: 'std.core.Null'
