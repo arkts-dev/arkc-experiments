@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/scopeContext.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
@@ -148,7 +149,6 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "parser/program/program.h"
-#include "semanticAnalyzer.h"
 #include "util/helpers.h"
 
 #include <algorithm>
@@ -2280,9 +2280,36 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
                                               checker->Analyzer().State().ContainingClass());
 
-    if (expr->Parent()->IsCallExpression() && !expr->Function()->IsAsyncFunc()) {
-        checker->Analyzer().State().RestoreSmartCasts(lambdaSavedSmartCasts);
+    if (!lambdaSavedSmartCasts.empty()) {
+        auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
+        bool const invokedHere = call != nullptr && call->Callee() == expr && !expr->Function()->IsAsyncFunc();
+        if (invokedHere) {
+            // Arguments execute after evaluating the callee and before entering its
+            // body. Even an immediate invocation must kill facts for their writes.
+            auto written = checker->Analyzer().State().GetReassignedVariablesInNode(call);
+            lambdaSavedSmartCasts.erase(
+                std::remove_if(lambdaSavedSmartCasts.begin(), lambdaSavedSmartCasts.end(),
+                               [&](auto const &fact) { return written.count(fact.first) != 0; }),
+                lambdaSavedSmartCasts.end());
+        } else {
+            // An argument can escape its call and run after an enclosing assignment.
+            // Only bindings with no replacement writes in their defining body may
+            // inherit the creation point's refinements into an escaping closure.
+            // Scan each enclosing body because a nested closure may capture through
+            // several levels. Initializers define the value and are not replacements.
+            AssignedVariables written;
+            for (auto *function = util::Helpers::GetContainingFunction(expr); function != nullptr;
+                 function = util::Helpers::GetContainingFunction(function)) {
+                auto replacements = checker->Analyzer().State().GetReassignedVariablesInNode(function->Body());
+                written.insert(replacements.begin(), replacements.end());
+            }
+            lambdaSavedSmartCasts.erase(
+                std::remove_if(lambdaSavedSmartCasts.begin(), lambdaSavedSmartCasts.end(),
+                               [&](auto const &fact) { return written.count(fact.first) != 0; }),
+                lambdaSavedSmartCasts.end());
+        }
     }
+    checker->Analyzer().State().RestoreSmartCasts(lambdaSavedSmartCasts);
 
     checker->Analyzer().AddStatus(checker::CheckerStatus::IN_LAMBDA);
     checker->Analyzer().State().SetContainingLambda(expr);
@@ -4819,7 +4846,123 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
                                        GetSearchFlags(expr, GetTargetRef(expr))) != nullptr;
 }
 
-static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression const *expr, Type *source)
+// Compare the contracts of applicable declarations without manufacturing an
+// arrow or a combined method signature. Every result keeps its real receiver.
+static bool IsMoreSpecificMemberCall(Checker *checker, Signature const *candidate, Signature const *other)
+{
+    if (candidate->ArgCount() != other->ArgCount() ||
+        candidate->MinimumParameterCount() != other->MinimumParameterCount() ||
+        candidate->HasRestParameter() != other->HasRestParameter()) {
+        return false;
+    }
+    auto *relation = checker->Relation();
+    for (size_t i = 0; i < candidate->ArgCount(); ++i) {
+        if (!relation->IsSubtypeOf(candidate->Params()[i]->TsType(), other->Params()[i]->TsType())) {
+            return false;
+        }
+    }
+    if (candidate->HasRestParameter() &&
+        !relation->IsSubtypeOf(candidate->RestVar()->TsType(), other->RestVar()->TsType())) {
+        return false;
+    }
+    return relation->IsSubtypeOf(candidate->ReturnType(), other->ReturnType());
+}
+
+static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpression *expr,
+                                              std::vector<Type *> const &receivers)
+{
+    if (receivers.empty()) {
+        return nullptr;
+    }
+    if (receivers.size() == 1) {
+        return receivers.front();
+    }
+    auto *call = expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr
+                     ? expr->Parent()->AsCallExpression()
+                     : nullptr;
+    std::vector<std::pair<Type *, Signature const *>> applicable;
+    std::vector<std::pair<Type *, Type *>> properties;
+    auto name = expr->IsComputed() ? util::StringView {} : expr->Property()->AsIdentifier()->Name();
+    for (auto *receiver : receivers) {
+        if (!receiver->IsObjectType() || expr->IsComputed()) {
+            continue;
+        }
+        auto *object = receiver->AsObjectType();
+        auto *property = PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
+                                                      GetSearchFlags(expr, GetTargetRef(expr)));
+        auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
+        if (type == nullptr) {
+            continue;
+        }
+        if (!type->IsMethodType()) {
+            properties.emplace_back(receiver, type);
+            continue;
+        }
+        if (type->AsMethodType()->IsAccessor()) {
+            if (!IsMemberAssignment(expr)) {
+                auto *getter = ResolveOrdinaryGetter(checker, type->AsMethodType(), expr->Start());
+                if (getter != nullptr) {
+                    properties.emplace_back(receiver, getter->ReturnType());
+                }
+            }
+            continue;
+        }
+        if (call == nullptr) {
+            continue;
+        }
+        auto savedState = checker->Analyzer().State();
+        {
+            InferMatchContext trial(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
+            auto match = checker->FirstMatchSignatures(
+                Span<Signature const *const>(type->AsMethodType()->CallSignatures()), call->Arguments(), call);
+            if (match.has_value() && trial.ValidMatchStatus()) {
+                applicable.emplace_back(receiver, match->applied);
+            }
+        }
+        // Applicability trials do not execute the argument transfers. The
+        // selected declaration checks them once in the caller's actual state.
+        checker->Analyzer().State() = std::move(savedState);
+        for (auto *argument : call->Arguments()) {
+            argument->CleanCheckInformation();
+        }
+    }
+    if (!applicable.empty()) {
+        // Select a contract contained in every other applicable contract. This
+        // makes refinement order irrelevant, including duplicate inherited
+        // declarations. Incomparable contracts require an explicit receiver.
+        for (auto const &candidate : applicable) {
+            auto *signature = candidate.second;
+            bool const coversAll = std::all_of(applicable.begin(), applicable.end(), [&](auto const &other) {
+                return IsMoreSpecificMemberCall(checker, signature, other.second);
+            });
+            if (coversAll) {
+                return candidate.first;
+            }
+        }
+        checker->LogError(diagnostic::AMBIGUOUS_CALL_2, {name}, expr->Start());
+        return checker->GlobalTypeError();
+    }
+    for (auto const &candidate : properties) {
+        if (std::all_of(properties.begin(), properties.end(), [&](auto const &other) {
+                return checker->Relation()->IsSubtypeOf(candidate.second, other.second);
+            })) {
+            return candidate.first;
+        }
+    }
+    // Ordinary property access can use a declaration from a narrower receiver.
+    // Matching call diagnostics are produced by normal member/call checking.
+    for (auto *receiver : receivers) {
+        if (std::all_of(receivers.begin(), receivers.end(), [&](auto *other) {
+                return checker->Relation()->IsSubtypeOf(receiver, other);
+            })) {
+            return receiver;
+        }
+    }
+    checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {name}, expr->Start());
+    return checker->GlobalTypeError();
+}
+
+static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression *expr, Type *source)
 {
     std::vector<Type const *> active;
     auto lookup = [&](auto &&self, Type *type, bool readonly) -> Type * {
@@ -4845,14 +4988,13 @@ static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression const *ex
             readonly |= std::any_of(members.begin(), members.end(), [](auto *member) {
                 return member->IsReadonlyType() || member->HasTypeFlag(TypeFlag::READONLY);
             });
-            // Every conjunct is guaranteed to hold. Resolve the operation on
-            // an existing declaration while retaining the full expression type.
+            std::vector<Type *> receivers;
             for (auto *member : members) {
                 if (auto *receiver = self(self, member, readonly); receiver != nullptr) {
-                    return receiver;
+                    receivers.push_back(receiver);
                 }
             }
-            return nullptr;
+            return SelectIntersectionMemberReceiver(checker, expr, receivers);
         }
         if (type->IsUnionType()) {
             if (expr->IsComputed()) {
