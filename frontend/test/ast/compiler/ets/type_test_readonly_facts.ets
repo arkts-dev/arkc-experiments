@@ -25,3 +25,15 @@ function writeBound<T extends Readonly<RefineReadonlyBase>>(value: T): void {
 }
 /* @@@ bound Error Semantic error ESE4002: Cannot assign to a readonly field field */
 /* @@@ bound Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+
+interface ReadonlyAlternative { field: int; }
+class MutableAlternative {
+    method(): int { return 1; }
+}
+// A subclass may implement ReadonlyAlternative. The runtime can therefore
+// reach this branch using a value that was accessible only as readonly.
+function callThroughReadonlyAlternative(value: Readonly<ReadonlyAlternative> | MutableAlternative): int {
+    if (value instanceof MutableAlternative) { return /* @@ readonly_call */value.method(); }
+    return 0;
+}
+/* @@@ readonly_call Error Semantic error ESE0027: Cannot call readonly type methods. */

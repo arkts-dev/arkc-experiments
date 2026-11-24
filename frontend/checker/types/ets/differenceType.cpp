@@ -14,32 +14,23 @@
  */
 
 #include "checker/checker.h"
-#include "checker/types/ets/typeParameter.h"
+#include "checker/typeCreation.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/typeRelation.h"
-#include "nonNullishType.h"
 
 namespace ark::es2panda::checker {
-
-Type *NonNullishType::GetConstraintOrUnderlying() const
+Type *DifferenceType::Substitute(TypeRelation *relation, Substitution const *substitution)
 {
-    if (underlying_->IsTypeParameter()) {
-        return underlying_->AsTypeParameter()->GetConstraintType();
-    }
-    return underlying_;
+    auto *minuend = minuend_->Substitute(relation, substitution);
+    auto *subtrahend = subtrahend_->Substitute(relation, substitution);
+    return minuend == minuend_ && subtrahend == subtrahend_
+               ? this
+               : CreateDifferenceType(relation->GetChecker(), minuend, subtrahend);
 }
 
-Type *NonNullishType::Substitute([[maybe_unused]] TypeRelation *relation, const Substitution *substitution)
+void DifferenceType::Iterate(TypeTraverser const &visitor) const
 {
-    auto *substituted = GetUnderlying()->Substitute(relation, substitution);
-    if (substituted == GetUnderlying()) {
-        return this;
-    }
-    return relation->GetChecker()->GetNonNullishType(substituted);
+    visitor(minuend_);
+    visitor(subtrahend_);
 }
-
-void NonNullishType::Iterate(const TypeTraverser &func) const
-{
-    func(underlying_);
-}
-
 }  // namespace ark::es2panda::checker

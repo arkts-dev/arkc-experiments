@@ -24,10 +24,13 @@ import {
 } from "arkui.incremental.runtime"
 import { Reader, PushReader, PushSink } from "arktsx.io"
 
+// Reader.read() is awaited before delivery. If T is itself a Promise, the
+// callback receives its resolved payload, not that Promise object. Keep this
+// distinct from the synchronous item contract of PushReader below.
 @memo
 export function rememberReaderLaunch<T>(
     @memo_skip sourceGetter: () => Reader<T>,
-    @memo_skip onNext: (element: T | undefined) => void): void {
+    @memo_skip onNext: (element: Awaited<T> | undefined) => void): void {
     let stop = rememberMutableState(false)
     rememberDisposable<Promise<void>>(
         () => new Promise<void>((resolve) => {
@@ -64,7 +67,7 @@ class ReaderStopFlag {
 @memo
 export function rememberReader<T>(
     @memo_skip sourceGetter: () => Reader<T>,
-    @memo_skip onNext: (element: T | undefined) => void): void {
+    @memo_skip onNext: (element: Awaited<T> | undefined) => void): void {
     const stop = remember((): ReaderStopFlag => new ReaderStopFlag())
     rememberDisposable<Promise<void>>(
         () => new Promise<void>((resolve) => {

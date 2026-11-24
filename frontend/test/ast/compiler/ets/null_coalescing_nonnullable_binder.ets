@@ -19,5 +19,4 @@ function fos<T extends Integral>(a0: T): T {
 }
 
 
-/* @@@ label Error Semantic error ESE0091: Type 'T|Short' is not compatible with the enclosing method's return type 'T' */
 /* @@@ label Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */

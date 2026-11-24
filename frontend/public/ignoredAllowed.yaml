@@ -28,6 +28,7 @@ ignored_list:
       - name: Type
       - name: ObjectType
       - name: Binder
+      - name: CheckerContext
       - name: BoundContext
         namespace: varbinder
       - name: Checker
@@ -39,6 +40,7 @@ ignored_list:
       - name: TypeParameter
       - name: ArrowType
       - name: MethodType
+      - name: DifferenceType
       - name: VerifiedType
       - name: ImportPathManager
 
@@ -64,8 +66,11 @@ ignored_list:
       - name: SignatureParameter
       - name: ArrowType
       - name: MethodType
+      - name: DifferenceType
       # Parameter construction and bound publication are internal; all slots are retired.
       - name: TypeParameter
+      # Body execution state is internal; all existing slots are retired.
+      - name: CheckerContext
       # Builtin storage is internal; its C API entries are retired.
       - name: GlobalTypesHolder
       # Array syntax accessors are internal; its C API entries are retired.

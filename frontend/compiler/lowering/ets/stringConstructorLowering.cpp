@@ -127,13 +127,15 @@ static ir::Expression *ReplaceConstructorNullish(public_lib::Context *const ctx,
     if (argType->IsObjectType() && argType->AsObjectType()->IsBoxedPrimitive()) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_TO_STRING_PRIMITIVE_EXPRESSION,
                                                       checker::TypePrinter::ToString(argType), arg);
-    } else if (argType->PossiblyNull() && !argType->PossiblyUndefined()) {
+    } else if (!checker->Relation()->IsDisjointFromNull(argType) &&
+               checker->Relation()->IsDisjointFromUndefined(argType)) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_NULL_EXPRESSION, tmpIdentName, arg, tmpIdentName,
                                                       tmpIdentName);
-    } else if (argType->PossiblyUndefined() && !argType->PossiblyNull()) {
+    } else if (!checker->Relation()->IsDisjointFromUndefined(argType) &&
+               checker->Relation()->IsDisjointFromNull(argType)) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_UNDEFINED_EXPRESSION, tmpIdentName, arg,
                                                       tmpIdentName, tmpIdentName);
-    } else if (argType->PossiblyNullish()) {
+    } else if (!checker->Relation()->IsDisjointFromNullish(argType)) {
         blockExpr = parser->CreateFormattedExpression(FORMAT_CHECK_NULLISH_EXPRESSION, tmpIdentName, arg, tmpIdentName,
                                                       tmpIdentName, tmpIdentName);
     } else {

@@ -13,17 +13,20 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "compiler/lowering/util.h"
+#include "conditionalSimplifyLowering.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
-#include "conditionalSimplifyLowering.h"
-
-#include "checker/semanticAnalyzerHelpers.h"
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
 #include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "parser/parser.h"
+
+#include <utility>
 
 namespace ark::es2panda::compiler {
 
@@ -43,17 +46,10 @@ static bool IsEnumOperandInParentBinaryExpression(ir::ConditionalExpression *con
     return binary->Left() == expr || binary->Right() == expr;
 }
 
-static const ir::Expression *SkipNonNullAssertions(const ir::Expression *expr)
-{
-    while (expr->IsTSNonNullExpression()) {
-        expr = expr->AsTSNonNullExpression()->Expr();
-    }
-    return expr;
-}
-
 static bool IsSafeIdentifierLikeExpr(const ir::Expression *expr)
 {
-    expr = SkipNonNullAssertions(expr);
+    // A non-null assertion can throw. Its operand being a local identifier
+    // does not make erasing the assertion (and its exception) safe.
     if (!expr->IsIdentifier()) {
         return false;
     }
@@ -62,7 +58,9 @@ static bool IsSafeIdentifierLikeExpr(const ir::Expression *expr)
         return false;
     }
 
-    return !declarationNode->IsParameterExpression();
+    // Field/global reads may initialize a class or perform a checked load.
+    return declarationNode->IsIdentifier() && declarationNode->Parent() != nullptr &&
+           declarationNode->Parent()->IsVariableDeclarator();
 }
 
 static bool IsSafeToEraseConstantTest(const ir::Expression *const test)
@@ -94,10 +92,11 @@ static bool IsSafeToEraseConstantTest(const ir::Expression *const test)
     return false;
 }
 
-static ir::AstNode *SimplifyConditional(checker::Checker *const checker, ir::ConditionalExpression *const expr)
+static ir::AstNode *SimplifyConditional(public_lib::Context *context, ir::ConditionalExpression *const expr)
 {
-    auto const testValue = checker::TryResolveConditionalTestValue(expr->Test());
-    if (!testValue.has_value() || !IsSafeToEraseConstantTest(expr->Test())) {
+    auto *checker = context->GetChecker();
+    auto const testValue = checker::TryResolveConditionalTestValue(checker, expr->Test());
+    if (!testValue.has_value()) {
         return expr;
     }
 
@@ -108,24 +107,35 @@ static ir::AstNode *SimplifyConditional(checker::Checker *const checker, ir::Con
         !checker->IsTypeIdenticalTo(replacementType, conditionalType)) {
         return expr;
     }
-    if (IsEnumOperandInParentBinaryExpression(expr, replacementType)) {
-        return expr;
+    if (IsSafeToEraseConstantTest(expr->Test()) && !IsEnumOperandInParentBinaryExpression(expr, replacementType)) {
+        replacement->AddAstNodeFlags(expr->GetAstNodeFlags());
+        replacement->SetParent(expr->Parent());
+        return replacement;
     }
-    replacement->AddAstNodeFlags(expr->GetAstNodeFlags());
-    replacement->SetParent(expr->Parent());
-    return replacement;
+    // A type-known condition can still call, initialize a class, or throw.
+    // Preserve its full evaluation, but never emit the untaken arm: body checking
+    // may have suppressed diagnostics there and left no valid member binding.
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), NearestScope(expr));
+    ArenaVector<ir::Statement *> statements(context->allocator->Adapter());
+    statements.push_back(context->parser->CreateFormattedStatement("@@E1;", expr->Test()));
+    statements.push_back(context->parser->CreateFormattedStatement("@@E1;", replacement));
+    auto *result = context->AllocNode<ir::BlockExpression>(std::move(statements));
+    result->SetParent(expr->Parent());
+    result->SetRange(expr->Range());
+    CheckLoweredNode(checker->Binder(), checker, result);
+    result->AddAstNodeFlags(expr->GetAstNodeFlags());
+    return result;
 }
 
 bool ConditionalSimplifyLowering::PerformForProgram(parser::Program *program)
 {
-    auto *const checker = Context()->GetChecker();
-    program->Ast()->TransformChildrenRecursively(
-        [checker](ir::AstNode *const node) {
-            if (!node->IsConditionalExpression()) {
-                return node;
-            }
-            return SimplifyConditional(checker, node->AsConditionalExpression());
-        });
+    auto *const context = Context();
+    program->Ast()->TransformChildrenRecursively([context](ir::AstNode *const node) {
+        if (!node->IsConditionalExpression()) {
+            return node;
+        }
+        return SimplifyConditional(context, node->AsConditionalExpression());
+    });
 
     return true;
 }

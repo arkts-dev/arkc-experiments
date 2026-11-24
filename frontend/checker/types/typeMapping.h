@@ -41,7 +41,8 @@
     _(TypeFlag::UNION, UnionType)                               \
     _(TypeFlag::WILDCARD, WildcardType)                         \
     _(TypeFlag::TYPE_PARAMETER, TypeParameter)                  \
-    _(TypeFlag::NONNULLISH, NonNullishType)                     \
+    _(TypeFlag::INTERSECTION, IntersectionType)                 \
+    _(TypeFlag::DIFFERENCE, DifferenceType)                     \
     _(TypeFlag::READONLY_TYPE, ReadonlyType)                    \
     _(TypeFlag::AWAITED, AwaitedType)                           \
     _(TypeFlag::RETURN_TYPE_UTILITY, ReturnTypeUtilityType)     \

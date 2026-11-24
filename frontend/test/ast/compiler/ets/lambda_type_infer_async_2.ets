@@ -22,5 +22,4 @@ async function foo() {
     });
 }
 
-/* @@? 20:37 Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
 /* @@? 20:37 Warning Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value. */

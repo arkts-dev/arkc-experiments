@@ -13,19 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/astNode.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/expressions/identifier.h"
 #include "capturedVariables.h"
+#include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/identifier.h"
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
-
-static bool OnLeftSideOfAssignment(ir::Identifier const *const ident) noexcept
-{
-    return ident->Parent()->IsAssignmentExpression() && ident->Parent()->AsAssignmentExpression()->Left() == ident;
-}
 
 static void AddScopes(ir::AstNode *node, std::set<varbinder::Scope *> &scopes) noexcept
 {
@@ -83,7 +79,7 @@ static void FindModifiedCaptured(ir::ScriptFunction const *const scriptFunction,
 
         if (inLambda && node->IsScopeBearer()) {
             AddScopes(node, scopes);
-        } else if (inLambda && node->IsIdentifier() && OnLeftSideOfAssignment(node->AsIdentifier())) {
+        } else if (inLambda && node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
             if (auto *var = CapturedVariable(node->AsIdentifier(), scopes); var != nullptr) {
                 variables.insert(var);
             }

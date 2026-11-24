@@ -42,6 +42,20 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type);
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity);
 
+// Structural conjunctions stay factored; construction never distributes unions.
+Type *CreateIntersectionType(Checker *checker, Span<Type *const> constituents);
+inline Type *CreateIntersectionType(Checker *checker, std::vector<Type *> &&types)
+{
+    return CreateIntersectionType(checker, Span<Type *const>(types));
+}
+template <size_t N>
+Type *CreateIntersectionType(Checker *checker, Type *const (&types)[N])
+{
+    return CreateIntersectionType(checker, Span(types));
+}
+// Immutable source subtraction; never resolves a bound or expands an alias.
+Type *CreateDifferenceType(Checker *checker, Type *minuend, Type *subtrahend);
+
 // Immutable structural disjunction: flatten unions and remove repeated pointers/
 // Never. Semantic reduction is a separate TypeRelation query. Empty input is Never.
 Type *CreateUnionType(Checker *checker, Span<Type *const> constituents);

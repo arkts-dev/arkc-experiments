@@ -16,4 +16,8 @@
 function foo<X extends short, Y extends short>(/* @@ label1 */v: X = /* @@ label2 */1 as (X | Y)){}
 
 /* @@? 16:63 Error Semantic error ESE0318: Type 'X|Y' cannot be assigned to type 'X' */
-/* @@? 16:85 Warning Warning W369037: Unchecked cast from 'Int' to 'X|Y'. */
+// A Short passes the carrier check. The erased check cannot establish either binder.
+function checkedCarrier<X extends short, Y extends short>(value: Short): X | Y {
+    return /* @@ erased */value as (X | Y);
+}
+/* @@@ erased Warning Warning W369037: Unchecked cast from 'Short' to 'X|Y'. */

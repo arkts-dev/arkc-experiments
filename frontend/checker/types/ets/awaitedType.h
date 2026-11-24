@@ -16,9 +16,19 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_AWAITED_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_AWAITED_TYPE_H
 
-#include "checker/types/ets/typeParameter.h"
+#include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
+class ObjectType;
+// LEGACY declared-Promise projection; see the detailed contract warning in
+// awaitedType.cpp. This is not a source-set law for the runtime await operation.
+struct LegacyAwaitedInput final {
+    enum class Kind { VALUE, PROMISE, UNKNOWN };
+    Kind kind;
+    Type *payload {nullptr};
+};
+LegacyAwaitedInput ClassifyLegacyAwaitedInput(GlobalTypeContext const &types, Type const *type);
+
 class AwaitedType final : public Type {
 public:
     AwaitedType() = delete;
@@ -27,15 +37,15 @@ public:
     NO_COPY_SEMANTIC(AwaitedType);
     NO_MOVE_SEMANTIC(AwaitedType);
 
-    explicit AwaitedType(const GlobalTypeContext &types, TypeParameter *tparam)
-        : Type(types, TypeFlag::AWAITED), tparam_(tparam)
+    explicit AwaitedType(const GlobalTypeContext &types, Type *underlying)
+        : Type(types, TypeFlag::AWAITED), underlying_(underlying)
     {
-        CheckDomain(tparam);
+        CheckDomain(underlying);
     }
 
-    TypeParameter *GetUnderlying() const
+    Type *GetUnderlying() const
     {
-        return tparam_;
+        return underlying_;
     }
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
@@ -44,7 +54,7 @@ public:
     void Iterate(const TypeTraverser &func) const override;
 
 private:
-    TypeParameter *const tparam_;
+    Type *const underlying_;
 };
 
 }  // namespace ark::es2panda::checker

@@ -247,6 +247,9 @@ void AstCompiler::Compile(const ir::NewClassInstanceExpression *expr) const
 void AstCompiler::Compile(const ir::NewMultiDimArrayInstanceExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
+    checker::RuntimeTypeQuery query(expr->TsType()->Domain());
+    auto const &constructor = query.GetArrayConstructorForEmission(expr->TsType(), expr->Dimensions().size());
+    ES2PANDA_ASSERT(constructor.name == expr->Signature()->InternalName());
     etsg->InitObject(expr, expr->Signature(), expr->Dimensions());
     etsg->SetAccumulatorType(expr->TsType());
 }
@@ -405,9 +408,9 @@ static void CompileNullishCoalescing(compiler::CodeGen *etsg, ir::BinaryExpressi
 
     if (node->Left()->TsType()->IsVoidType()) {
         compileOperand(node->Right());
-    } else if (node->Left()->TsType()->DefinitelyNotNullish()) {
+    } else if (etsg->Checker()->Relation()->IsDisjointFromNullish(node->Left()->TsType())) {
         // fallthrough
-    } else if (node->Left()->TsType()->DefinitelyNullish()) {
+    } else if (etsg->Checker()->Relation()->IsNullishOnly(node->Left()->TsType())) {
         compileOperand(node->Right());
     } else {
         auto *ifLeftNullish = etsg->AllocLabel();
@@ -1520,26 +1523,10 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
         return;
     }
 
-    switch (checker::Checker::TypeKind(targetType)) {
-        case checker::TypeFlag::ARRAY:
-        case checker::TypeFlag::TUPLE:
-        case checker::TypeFlag::ARROW:
-        case checker::TypeFlag::OBJECT:
-        case checker::TypeFlag::TYPE_PARAMETER:
-        case checker::TypeFlag::NONNULLISH:
-        case checker::TypeFlag::UNION:
-        case checker::TypeFlag::ANY:
-        case checker::TypeFlag::NULL_TYPE:
-        case checker::TypeFlag::NEVER:
-        case checker::TypeFlag::UNDEFINED:
-        case checker::TypeFlag::VOID: {
-            etsg->CheckedReferenceNarrowing(expr, targetType);
-            break;
-        }
-        default: {
-            CompileCastPrimitives(expr, targetType);
-            break;
-        }
+    if (targetType->IsReferenceType() || targetType->IsVoidType()) {
+        etsg->CheckedReferenceNarrowing(expr, targetType);
+    } else {
+        CompileCastPrimitives(expr, targetType);
     }
 }
 
@@ -1573,8 +1560,8 @@ void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
     // erase T to its upper bound and cannot replace the checked expression type.
     auto const *resultType = expr->TsType();
 
-    if (etsg->GetAccumulatorType()->PossiblyNullish()) {
-        if (!etsg->GetAccumulatorType()->PossiblyNull()) {
+    if (!etsg->Checker()->Relation()->IsDisjointFromNullish(etsg->GetAccumulatorType())) {
+        if (etsg->Checker()->Relation()->IsDisjointFromNull(etsg->GetAccumulatorType())) {
             etsg->EmitNullcheck(expr);
             etsg->SetAccumulatorType(resultType);
         } else {

@@ -39,5 +39,3 @@ function main(): void {
 
 
 /* @@? 36:11 Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
-/* @@? 37:3 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@? 37:5 Error Semantic error ESE0087: Property 'increment' does not exist on type 'C' */

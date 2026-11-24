@@ -19,14 +19,16 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/objectMembers.h"
+#include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
+#include "checker/types/ets/differenceType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
-#include "checker/types/ets/nonNullishType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/tupleType.h"
@@ -2476,38 +2478,17 @@ static void CheckCyclicConstructorCall(Checker *checker, Signature const *signat
     }
 }
 
-static bool IsExceptionOrErrorType(Checker *checker, checker::Type *type)
-{
-    if (type->IsObjectType()) {
-        return checker->Relation()->IsAssignableTo(type, checker->GlobalBuiltinErrorType());
-    }
-
-    if (type->IsUnionType()) {
-        auto *unionType = type->AsUnionType();
-        return unionType->AllOfConstituentTypes([checker](Type *constituent) {
-            return constituent->IsObjectType() &&
-                   checker->Relation()->IsAssignableTo(constituent, checker->GlobalBuiltinErrorType());
-        });
-    }
-
-    return false;
-}
-
 ObjectType *Checker::CheckExceptionOrErrorType(checker::Type *type, const lexer::SourcePosition pos)
 {
     ES2PANDA_ASSERT(type != nullptr);
 
-    if (!IsExceptionOrErrorType(this, type)) {
+    if (!Relation()->IsSubtypeOf(type, GlobalBuiltinErrorType())) {
         LogError(diagnostic::CATCH_OR_THROW_OF_INVALID_TYPE,
                  {compiler::Signatures::BUILTIN_EXCEPTION_CLASS, compiler::Signatures::BUILTIN_ERROR_CLASS}, pos);
         return GlobalBuiltinErrorType();
     }
 
-    if (type->IsUnionType()) {
-        return GlobalBuiltinErrorType();
-    }
-
-    return type->AsObjectType();
+    return type->IsObjectType() ? type->AsObjectType() : GlobalBuiltinErrorType();
 }
 
 varbinder::LocalVariable *Checker::ResolveOverloadReference(const ir::Identifier *ident, ObjectType *objType,
@@ -2801,19 +2782,21 @@ static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
         // functions. Using any type makes it possible to accept every possible type here in the bytecode.
         return checker->GlobalAnyType();
     }
-    if (type->IsNonNullishType()) {
-        auto *underlying = type->AsNonNullishType()->GetUnderlying();
+    if (type->IsDifferenceType()) {
+        auto *underlying = type->AsDifferenceType()->Minuend();
 
         return checker->GetApparentType(underlying);
     }
     return type;
 }
 
-static Type *ResolveApparentNonNullishForCache(Checker *checker, NonNullishType *nonNullishType)
+static Type *ResolveApparentDifferenceForCache(Checker *checker, DifferenceType *differenceType)
 {
-    auto *underlying = nonNullishType->GetUnderlying();
-
-    return checker->GetNonNullishType(checker->GetApparentType(underlying));
+    // ApparentType is a lookup/carrier cover. Subtraction does not commute with
+    // replacing a binder by its bound: never subtract an apparent RHS bound,
+    // which could incorrectly remove values outside the original subtrahend.
+    return checker->GetNormalizedType(CreateDifferenceType(checker, checker->GetApparentType(differenceType->Minuend()),
+                                                           differenceType->Subtrahend()));
 }
 
 static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType)
@@ -2832,42 +2815,6 @@ static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType
     return checker->GetNormalizedType(un);
 }
 
-// An apparent query can be requested while a recursive bound/alias is still
-// being constructed. Its temporary result is usable only within that operation:
-// propagate the actual missing dependency through callers, never memoize it as
-// a completed fact about the parameter or an enclosing union/utility view.
-class ApparentTypeQueryScope final {
-public:
-    explicit ApparentTypeQueryScope(bool *&active) : active_(active), previous_(active)
-    {
-        active_ = &incomplete_;
-    }
-    ~ApparentTypeQueryScope()
-    {
-        ES2PANDA_ASSERT(active_ == &incomplete_);
-        active_ = previous_;
-        if (previous_ != nullptr) {
-            *previous_ = *previous_ || incomplete_;
-        }
-    }
-    NO_COPY_SEMANTIC(ApparentTypeQueryScope);
-    NO_MOVE_SEMANTIC(ApparentTypeQueryScope);
-    void MarkIncomplete() noexcept
-    {
-        incomplete_ = true;
-    }
-
-    bool IsIncomplete() const noexcept
-    {
-        return incomplete_;
-    }
-
-private:
-    bool *&active_;
-    bool *const previous_;
-    bool incomplete_ {false};
-};
-
 // Compute the apparent semantic view; runtime descriptors use RuntimeTypeQuery.
 Type *Checker::GetApparentType(Type *type)
 {
@@ -2878,9 +2825,22 @@ Type *Checker::GetApparentType(Type *type)
         return it->second;
     }
 
-    ApparentTypeQueryScope query(root_.apparentTypeIncomplete_);
+    QueryCacheScope query;
+    auto &active = root_.apparentTypesInProgress_;
+    if (std::find(active.begin(), active.end(), type) != active.end()) {
+        QueryCacheScope::MarkIncomplete();
+        return GlobalAnyType();
+    }
+    active.push_back(type);
+    struct Pop final {
+        std::vector<Type const *> &values;
+        ~Pop()
+        {
+            values.pop_back();
+        }
+    } pop {active};
     auto cached = [&apparentTypes, type, &query](Type *res) {
-        if (query.IsIncomplete()) {
+        if (!query.IsComplete()) {
             return res;
         }
         if (type != res) {
@@ -2893,7 +2853,7 @@ Type *Checker::GetApparentType(Type *type)
     if (type->IsTypeParameter()) {
         auto *constraint = type->AsTypeParameter()->GetConstraintType();
         if (constraint == nullptr) {
-            query.MarkIncomplete();
+            QueryCacheScope::MarkIncomplete();
             return GlobalAnyType();
         }
         return cached(GetApparentType(constraint));
@@ -2906,7 +2866,7 @@ Type *Checker::GetApparentType(Type *type)
         std::vector<Type *> values;
         VisitAwaitedConstituents(Types(), type, [&](Type const *value) {
             if (value == nullptr) {
-                query.MarkIncomplete();
+                QueryCacheScope::MarkIncomplete();
                 values.push_back(GlobalAnyType());
             } else {
                 values.push_back(GetApparentType(const_cast<Type *>(value)));
@@ -2920,11 +2880,18 @@ Type *Checker::GetApparentType(Type *type)
         if (auto *targetType = type->AsTypeAliasType()->GetTargetType(); targetType != nullptr) {
             return cached(GetApparentType(targetType));
         }
-        query.MarkIncomplete();
+        QueryCacheScope::MarkIncomplete();
         return type;
     }
-    if (type->IsNonNullishType()) {
-        return cached(ResolveApparentNonNullishForCache(this, type->AsNonNullishType()));
+    if (type->IsDifferenceType()) {
+        return cached(ResolveApparentDifferenceForCache(this, type->AsDifferenceType()));
+    }
+
+    if (type->IsIntersectionType()) {
+        std::vector<Type *> members;
+        for (auto *member : type->AsIntersectionType()->ConstituentTypes())
+            members.push_back(GetApparentType(member));
+        return cached(GetNormalizedType(CreateIntersectionType(this, std::move(members))));
     }
 
     if (type->IsArrayType()) {

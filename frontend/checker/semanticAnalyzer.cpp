@@ -24,11 +24,14 @@
 #include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -720,7 +723,7 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
     propertyType = propertyType != nullptr ? propertyType : checker->GlobalTypeError();
     st->SetTsType(propertyType);
 
-    if (st->HasAnyModifier(ir::ModifierFlags::DEFINITE) && propertyType->PossiblyNullish()) {
+    if (st->HasAnyModifier(ir::ModifierFlags::DEFINITE) && !checker->Relation()->IsDisjointFromNullish(propertyType)) {
         checker->LogError(diagnostic::LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE, st->TypeAnnotation()->Start());
     }
     CheckFieldOverride(st, checker);
@@ -2009,6 +2012,9 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
     ES2PANDA_ASSERT(func->ReturnTypeAnnotation() == nullptr && func->HasBody());
 
     const auto isAsyncFunc = func->IsAsyncFunc();
+    auto completion = checker->Analyzer().State().Status() & (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK |
+                                                              CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW);
+    bool const throwsOnly = completion == static_cast<uint32_t>(CheckerStatus::MEET_THROW);
 
     /*
      * 15.7.2: If a lambda body contains no return statement but all execution paths leads to a throw statement
@@ -2016,7 +2022,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
      * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules,
      * and the return type T is not Promise, then the return type is assumed to be Promise<T>;
      */
-    if (!func->HasReturnStatement() && func->HasThrowStatement() && checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW)) {
+    if (!func->HasReturnStatement() && func->HasThrowStatement() && throwsOnly) {
         return isAsyncFunc ? checker->CreatePromiseOf(checker->GlobalNeverType()) : checker->GlobalNeverType();
     }
 
@@ -2068,7 +2074,7 @@ static Type *DoReturnTypeInference(checker::Checker *checker, ir::ScriptFunction
          * 15.7.2: If there is no return statement, or if all return statements have no expressions, then the return
          * type is void;
          */
-        ES2PANDA_ASSERT(!func->HasThrowStatement() || !checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW));
+        ES2PANDA_ASSERT(!func->HasThrowStatement() || !throwsOnly);
         inferredReturnType = checker->GlobalUndefinedType();
     } else {
         /*
@@ -3186,6 +3192,9 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
 {
     bool isVarDecl = dstrNode->Parent()->IsVariableDeclarator();
     auto initType = checker->Analyzer().CheckNode(initializer);
+    for (auto *variable : checker->Analyzer().State().GetReassignedVariablesInNode(dstrNode)) {
+        checker->Analyzer().State().RemoveSmartCast(variable);
+    }
     if (initType->IsAnyArrayOrTupleType()) {
         bool isTuple = initType->IsTupleType();
         auto *initArrayElementType = !isTuple ? GetArrayElementType(checker, initType) : nullptr;
@@ -3278,6 +3287,20 @@ static checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destruc
             }
         }
 
+        // Evaluate the whole RHS before publishing any target write. Later RHS
+        // elements may read a binding that an earlier destructuring slot replaces.
+        for (auto *variable : checker->Analyzer().State().GetReassignedVariablesInNode(dstrNode)) {
+            checker->Analyzer().State().RemoveSmartCast(variable);
+        }
+        if (!isVarDecl) {
+            for (size_t idx = 0; idx < dstrNode->Size() && idx < tupleTypeList.size(); ++idx) {
+                auto *element = dstrNode->GetExpressionAtIndex(idx);
+                if (element->IsIdentifier() && element->Variable() != nullptr && !tupleTypeList[idx]->IsTypeError()) {
+                    GetSmartType(checker, element->AsIdentifier(), element->Variable(), tupleTypeList[idx],
+                                 element->TsType());
+                }
+            }
+        }
         return initializer->SetTsType(checker->CreateTupleType(std::move(tupleTypeList), false));
     }
 
@@ -3508,35 +3531,10 @@ checker::Type *NodeChecker::Check(ir::BinaryExpression *expr)
 
     Checker *checker = GetChecker();
 
-    bool inSmartExpr = false;
-    if (!checker->Analyzer().State().IsInTestExpression()) {
-        switch (expr->OperatorType()) {
-            case lexer::TokenType::KEYW_INSTANCEOF:
-            case lexer::TokenType::PUNCTUATOR_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
-            case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
-            case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-                inSmartExpr = true;
-                SmartCastArray smartCasts = checker->Analyzer().State().EnterTestExpression();
-                break;
-            }
-            default:
-                break;
-        }
-    }
-
     auto [newTsType, operationType] =
         checker->CheckBinaryOperator(expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start());
     expr->SetTsType(newTsType);
     expr->SetOperationType(operationType);
-
-    checker->Analyzer().State().CheckBinarySmartCastCondition(expr);
-
-    if (inSmartExpr) {
-        checker->Analyzer().State().ExitTestExpression();
-    }
 
     return expr->TsType();
 }
@@ -3907,11 +3905,12 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     return expr->TsType();
 }
 
+// Conditional value conversion applies only to concrete numeric operands.
+// A declared numeric upper bound is not permission to discard a symbolic binder.
 static bool IsNumericType(Checker *checker, Type *type)
 {
     ES2PANDA_ASSERT(!type->IsNeverType());
-    return !type->IsTypeParameter() &&
-           checker->Relation()->IsSubtypeOf(type, checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType());
+    return checker->MaybeUnboxType(type)->HasTypeFlag(TypeFlag::NUMERIC);
 }
 
 static Type *BiggerNumericType(Checker *checker, Type *t1, Type *t2)
@@ -3968,10 +3967,10 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 
     Checker *const checker = GetChecker();
 
-    SmartCastArray smartCasts = checker->Analyzer().State().EnterTestExpression();
     checker->CheckTruthinessOfType(expr->Test());
-    SmartCastTypes testedTypes = checker->Analyzer().State().ExitTestExpression();
-    auto const testValue = TryResolveConditionalTestValue(expr->Test());
+    SmartCastArray smartCasts = checker->Analyzer().State().CloneSmartCasts();
+    SmartCastTypes testedTypes = checker->Analyzer().State().AnalyzeCondition(expr->Test());
+    auto const testValue = TryResolveConditionalTestValue(checker, expr->Test());
     if (testValue.has_value()) {
         auto const checkBranch = [checker, &testedTypes](ir::Expression *branch, bool takeConsequentSmartCast,
                                                          bool suppressDiagnostics) {
@@ -3989,14 +3988,14 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         auto *const takenBranch = testValue.value() ? expr->Consequent() : expr->Alternate();
         auto *const deadBranch = testValue.value() ? expr->Alternate() : expr->Consequent();
         auto *const takenType = checkBranch(takenBranch, testValue.value(), false);
+        auto takenSmartCasts = checker->Analyzer().State().CloneSmartCasts();
 
         checker->Analyzer().State().RestoreSmartCasts(smartCasts);
         (void)checkBranch(deadBranch, !testValue.value(), true);
 
-        expr->SetTsType(takenType);
+        expr->SetTsType(checker->GetNormalizedType(takenType));
 
-        // Restore smart casts to initial state.
-        checker->Analyzer().State().RestoreSmartCasts(smartCasts);
+        checker->Analyzer().State().RestoreSmartCasts(takenSmartCasts);
         return expr->TsType();
     }
 
@@ -4016,8 +4015,12 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     // Here we need to combine types from consequent and alternate if blocks.
     checker->Analyzer().State().CombineSmartCasts(consequentSmartCasts);
 
-    if (consequentType->IsNeverType()) {
+    if (checker->Relation()->IsSubtypeOf(expr->Test()->TsType(), checker->GlobalNeverType())) {
+        expr->SetTsType(checker->GlobalNeverType());
+    } else if (consequentType->IsNeverType()) {
         expr->SetTsType(alternateType);
+    } else if (alternateType->IsNeverType()) {
+        expr->SetTsType(consequentType);
     } else if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
         expr->SetTsType(consequentType);
     } else {
@@ -4034,12 +4037,10 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             }
             expr->SetTsType(BiggerNumericType(GetChecker(), consequentTypeUnderly, alternateTypeUnderly));
         } else {
-            expr->SetTsType(checker::CreateUnionType(checker, {consequentType, alternateType}));
+            expr->SetTsType(
+                checker->GetNormalizedType(checker::CreateUnionType(checker, {consequentType, alternateType})));
         }
     }
-
-    // Restore smart casts to initial state.
-    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
 
     return expr->TsType();
 }
@@ -4214,9 +4215,7 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
         return expr->TsType();
     }
     ES2PANDA_ASSERT(expr->Variable() != nullptr);
-    if (expr->Parent() != nullptr &&
-        !(expr->Parent()->IsAssignmentExpression() && expr == expr->Parent()->AsAssignmentExpression()->Left()) &&
-        !expr->Parent()->IsDestructuring()) {
+    if (expr->Parent() != nullptr && (!ir::IsBindingWrite(expr) || expr->Parent()->IsUpdateExpression())) {
         auto *const smartType = checker->Analyzer().State().GetSmartCast(expr->Variable());
         if (smartType != nullptr) {
             identType = smartType;
@@ -4226,10 +4225,6 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
     ES2PANDA_ASSERT(identType != nullptr);
     expr->SetTsType(identType);
     ES2PANDA_ASSERT(identType != nullptr);
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    if (!identType->IsTypeError()) {
-        checker->Analyzer().State().CheckIdentifierSmartCastCondition(expr);
-    }
     return expr->TsType();
 }
 
@@ -4689,21 +4684,29 @@ static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *e
     return signature->ReturnType();
 }
 
-static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr)
+static bool IsMemberAssignment(ir::MemberExpression const *expr)
+{
+    return expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr;
+}
+
+static varbinder::Variable *FindIndexMethod(Checker *checker, ObjectType *object, std::string_view methodName)
 {
     checker::PropertySearchFlags searchFlag = checker::PropertySearchFlags::SEARCH_METHOD;
     searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
     // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
 
-    if (!expr->ObjType()->TypeArguments().empty()) {
+    if (!object->TypeArguments().empty()) {
         searchFlag |= checker::PropertySearchFlags::SEARCH_ALL;
     }
+    return object->GetProperty(checker, methodName, searchFlag);
+}
 
-    bool const isSetter =
-        expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr;
+static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr)
+{
+    bool const isSetter = IsMemberAssignment(expr);
     std::string_view const methodName =
         isSetter ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
-    auto *const method = expr->ObjType()->GetProperty(checker, methodName, searchFlag);
+    auto *const method = FindIndexMethod(checker, expr->ObjType(), methodName);
     if (isSetter && expr->ObjType()->IsReadonlyArrayType()) {
         checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {},
                           expr->Parent()->AsAssignmentExpression()->Left()->Start());
@@ -4791,6 +4794,91 @@ static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type
                                      {expr->Property()->AsIdentifier()->Name(), baseType}, expr->Object()->Start());
 }
 
+static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *expr, Type *receiver)
+{
+    if (expr->IsComputed()) {
+        if (receiver->IsArrayType() || receiver->IsTupleType()) {
+            return true;
+        }
+        return receiver->IsObjectType() &&
+               FindIndexMethod(checker, receiver->AsObjectType(), IsMemberAssignment(expr)
+                                                                    ? compiler::Signatures::SET_INDEX_METHOD
+                                                                    : compiler::Signatures::GET_INDEX_METHOD) != nullptr;
+    }
+    auto name = expr->Property()->AsIdentifier()->Name();
+    if (receiver->IsArrayType() && name == "length") {
+        return true;
+    }
+    auto *object = receiver->IsObjectType() ? receiver->AsObjectType()
+                  : receiver->IsTupleType() ? receiver->AsTupleType()->GetWrapperType()
+                  : receiver->IsArrowType() ? checker->GlobalBuiltinFunctionType()
+                  : receiver->IsArrayType() ? checker->GlobalObjectType()
+                                            : nullptr;
+    return object != nullptr &&
+           PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
+                                       GetSearchFlags(expr, GetTargetRef(expr))) != nullptr;
+}
+
+static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression const *expr, Type *source)
+{
+    std::vector<Type const *> active;
+    auto lookup = [&](auto &&self, Type *type, bool readonly) -> Type * {
+        if (std::find(active.begin(), active.end(), type) != active.end()) {
+            return nullptr;
+        }
+        active.push_back(type);
+        struct Pop final {
+            std::vector<Type const *> &active;
+            ~Pop()
+            {
+                active.pop_back();
+            }
+        } pop {active};
+        if (type->IsReadonlyType()) {
+            return self(self, type->AsReadonlyType()->GetUnderlying(), true);
+        }
+        if (type->IsDifferenceType()) {
+            return self(self, type->AsDifferenceType()->Minuend(), readonly);
+        }
+        if (type->IsIntersectionType()) {
+            auto const &members = type->AsIntersectionType()->ConstituentTypes();
+            readonly |= std::any_of(members.begin(), members.end(), [](auto *member) {
+                return member->IsReadonlyType() || member->HasTypeFlag(TypeFlag::READONLY);
+            });
+            // Every conjunct is guaranteed to hold. Resolve the operation on
+            // an existing declaration while retaining the full expression type.
+            for (auto *member : members) {
+                if (auto *receiver = self(self, member, readonly); receiver != nullptr) {
+                    return receiver;
+                }
+            }
+            return nullptr;
+        }
+        if (type->IsUnionType()) {
+            if (expr->IsComputed()) {
+                return nullptr;  // Computed union access has no dispatch protocol.
+            }
+            std::vector<Type *> receivers;
+            for (auto *member : type->AsUnionType()->ConstituentTypes()) {
+                auto *receiver = self(self, member, readonly);
+                if (receiver != nullptr) {
+                    receivers.push_back(receiver);
+                } else if (!checker->Relation()->IsIntersectionSubtypeOf(source, member, checker->GlobalNeverType())) {
+                    return nullptr;
+                }
+            }
+            return receivers.empty() ? nullptr : checker->GetNormalizedType(CreateUnionType(checker, std::move(receivers)));
+        }
+        auto *apparent = checker->GetApparentType(type);
+        if (apparent != type) {
+            return self(self, apparent, readonly);
+        }
+        auto *receiver = readonly ? checker->GetReadonlyType(apparent) : apparent;
+        return HasMemberForLookup(checker, expr, receiver) ? receiver : nullptr;
+    };
+    return lookup(lookup, source, false);
+}
+
 checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
 {
     if (expr->TsType() != nullptr) {
@@ -4801,11 +4889,12 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     if (expr->Object()->IsSuperExpression() && IsExpressionInClassPropertyInitializer(expr)) {
         checker->LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, expr->Object()->Start());
     }
-    auto *baseType = checker->WidenStringLiterals(checker->GetApparentType(checker->Analyzer().CheckNode(expr->Object())));
+    Type *sourceType = checker->Analyzer().CheckNode(expr->Object());
+    auto *baseType = checker->WidenStringLiterals(checker->GetApparentType(sourceType));
     //  Note: don't use possible smart cast to null-like types.
     //        Such situation should be correctly resolved in the subsequent lowering.
     ES2PANDA_ASSERT(baseType != nullptr);
-    if (baseType->DefinitelyNullish() && expr->Object()->IsIdentifier()) {
+    if (checker->Relation()->IsNullishOnly(baseType) && expr->Object()->IsIdentifier()) {
         baseType = expr->Object()->AsIdentifier()->Variable()->TsType();
     }
 
@@ -4825,6 +4914,13 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         return checker->InvalidateType(expr);
     }
 
+    auto isFlowCompound = [](Type const *type) { return type->IsIntersectionType() || type->IsDifferenceType(); };
+    if (isFlowCompound(baseType) ||
+        (baseType->IsUnionType() && baseType->AsUnionType()->AnyOfConstituentTypes(isFlowCompound))) {
+        if (auto *receiver = FindMemberReceiver(checker, expr, sourceType); receiver != nullptr) {
+            baseType = receiver;
+        }
+    }
     expr->SetReceiverType(baseType);
     if (expr->IsComputed()) {
         return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
@@ -5097,8 +5193,6 @@ checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
     }
 
     SetTsTypeForUnaryExpression(checker, expr, operandType);
-
-    checker->Analyzer().State().CheckUnarySmartCastCondition(expr);
 
     return expr->TsType();
 }
@@ -5416,8 +5510,7 @@ checker::Type *NodeChecker::Check(ir::BreakStatement *st)
     Checker *checker = GetChecker();
 
     if (!st->HasTarget()) {
-        compiler::SetJumpTargetPhase setJumpTarget;
-        setJumpTarget.FindJumpTarget(st);
+        compiler::ResolveJumpTarget(checker->Binder(), st);
     }
 
     if (st->Target() == nullptr) {
@@ -5555,8 +5648,7 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     Checker *checker = GetChecker();
 
     if (!st->HasTarget()) {
-        compiler::SetJumpTargetPhase setJumpTarget;
-        setJumpTarget.FindJumpTarget(st);
+        compiler::ResolveJumpTarget(checker->Binder(), st);
     }
 
     if (st->Target() == nullptr) {
@@ -5569,19 +5661,41 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     return ReturnTypeForStatement(st);
 }
 
+// LEGACY loop analysis has no value versions or continue-edge snapshots. Body
+// fallthrough facts cannot describe an earlier continue reaching the test/update.
+// Drop only loop-written bindings in that case; facts about other locals survive.
+static void InvalidateFactsOnContinue(Checker *checker, ir::LoopStatement *loop)
+{
+    bool hasContinue = false;
+    auto visit = [&](auto &&self, ir::AstNode *node) -> void {
+        if (node->IsContinueStatement()) {
+            auto *target = node->AsContinueStatement()->Target();
+            if (target != nullptr && target->IsLabelledStatement()) {
+                target = target->AsLabelledStatement()->Body();
+            }
+            hasContinue |= target == loop;
+        }
+        node->Iterate([&](ir::AstNode *child) { self(self, child); });
+    };
+    auto *body = loop->IsDoWhileStatement() ? loop->AsDoWhileStatement()->Body() : loop->AsForUpdateStatement()->Body();
+    visit(visit, body);
+    if (hasContinue) {
+        checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*loop);
+    }
+}
+
 checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
-    //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
-    SmartCastArray smartCasts;
-    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, std::nullopt, &smartCasts);
-
-    checker->CheckTruthinessOfType(st->Test());
+    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
+    bool const clearFlag = checker->Analyzer().State().EnterLoop();
     checker->Analyzer().CheckNode(st->Body());
-
-    checker->Analyzer().State().ExitLoop(smartCasts, clearFlag, st);
+    InvalidateFactsOnContinue(checker, st);
+    checker->CheckTruthinessOfType(st->Test());
+    ApplyTestedSmartCasts(checker, checker->Analyzer().State().AnalyzeCondition(st->Test()), false);
+    checker->Analyzer().State().ExitLoop(clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
@@ -5696,10 +5810,6 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
-    //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
-    SmartCastArray smartCasts;
-    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, std::nullopt, &smartCasts);
-
     checker::Type *const exprType = checker->Analyzer().CheckNode(st->Right());
     if (IsUnsupportedMixedIterableUnion(exprType)) {
         checker->LogError(diagnostic::FOROF_UNSUPPORTED_MIXED_ITERABLE_UNION, {exprType}, st->Right()->Start());
@@ -5723,15 +5833,19 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
         return checker->GlobalTypeError();
     }
 
+    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
+    auto smartCasts = checker->Analyzer().State().CloneSmartCasts();
     checker->Analyzer().CheckNode(st->Left());
 
     if (!ValidateAndProcessIteratorType(checker, elemType, st)) {
         return checker->GlobalTypeError();
     };
 
+    bool const clearFlag = checker->Analyzer().State().EnterLoop();
     checker->Analyzer().CheckNode(st->Body());
 
-    checker->Analyzer().State().ExitLoop(smartCasts, clearFlag, st);
+    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
+    checker->Analyzer().State().ExitLoop(clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
@@ -5753,10 +5867,6 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
-    //  NOTE: Smart casts are not processed correctly within the loops now, thus clear them at this point.
-    SmartCastArray smartCasts;
-    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, std::nullopt, &smartCasts);
-
     if (st->Init() != nullptr) {
         checker->Analyzer().CheckNode(st->Init());
         if (st->Init()->IsVariableDeclaration()) {
@@ -5767,21 +5877,27 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         }
     }
 
-    // Invalidate smart casts once more after init: for-init can introduce fresh smart casts that should not be kept
-    // in the loop header if they are invalidated by loop reassignment rules.
-    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st, std::nullopt);
+    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
 
     if (st->Test() != nullptr) {
         checker->CheckTruthinessOfType(st->Test());
     }
-
+    auto smartCasts = checker->Analyzer().State().CloneSmartCasts();
+    if (st->Test() != nullptr) {
+        ApplyTestedSmartCasts(checker, checker->Analyzer().State().AnalyzeCondition(st->Test()), true);
+    }
+    bool const clearFlag = checker->Analyzer().State().EnterLoop();
+    checker->Analyzer().CheckNode(st->Body());
+    InvalidateFactsOnContinue(checker, st);
     if (st->Update() != nullptr) {
         checker->Analyzer().CheckNode(st->Update());
     }
 
-    checker->Analyzer().CheckNode(st->Body());
-
-    checker->Analyzer().State().ExitLoop(smartCasts, clearFlag, st);
+    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
+    if (st->Test() != nullptr) {
+        ApplyTestedSmartCasts(checker, checker->Analyzer().State().AnalyzeCondition(st->Test()), false);
+    }
+    checker->Analyzer().State().ExitLoop(clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
@@ -5789,14 +5905,15 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
 {
     Checker *const checker = GetChecker();
 
-    SmartCastArray smartCasts = checker->Analyzer().State().EnterTestExpression();
     checker->CheckTruthinessOfType(st->Test());
-    SmartCastTypes testedTypes = checker->Analyzer().State().ExitTestExpression();
+    SmartCastArray smartCasts = checker->Analyzer().State().CloneSmartCasts();
+    SmartCastTypes testedTypes = checker->Analyzer().State().AnalyzeCondition(st->Test());
     ApplyTestedSmartCasts(checker, testedTypes, true);
 
-    checker->Analyzer().State().EnterPath();
+    checker->Analyzer().State().ClearCompletion();
     checker->Analyzer().CheckNode(st->Consequent());
-    bool const consequentTerminated = checker->Analyzer().State().ExitPath();
+    auto consequentCompletion = checker->Analyzer().State().TakeCompletion();
+    bool const consequentTerminated = consequentCompletion != CheckerStatus::NO_OPTS;
     SmartCastArray consequentSmartCasts = checker->Analyzer().State().CloneSmartCasts();
 
     // Restore smart casts to initial state.
@@ -5805,16 +5922,19 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     ApplyTestedSmartCasts(checker, testedTypes, false);
 
     if (st->Alternate() != nullptr) {
-        checker->Analyzer().State().EnterPath();
+        checker->Analyzer().State().ClearCompletion();
         checker->Analyzer().CheckNode(st->Alternate());
-        bool const alternateTerminated = checker->Analyzer().State().ExitPath();
+        auto alternateCompletion = checker->Analyzer().State().TakeCompletion();
+        bool const alternateTerminated = alternateCompletion != CheckerStatus::NO_OPTS;
         if (alternateTerminated) {
             if (!consequentTerminated) {
                 // Here we need to restore types from consequent if block.
                 checker->Analyzer().State().RestoreSmartCasts(consequentSmartCasts);
             } else {
-                // Here we need to restore initial smart types.
+                // Neither arm reaches the following statement. Keep their
+                // completion kinds so an enclosing join does not invent an edge.
                 checker->Analyzer().State().RestoreSmartCasts(smartCasts);
+                checker->Analyzer().AddStatus(consequentCompletion | alternateCompletion);
             }
         } else if (!consequentTerminated) {
             // Here we need to combine types from consequent and alternate if blocks.
@@ -5833,7 +5953,20 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
 checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
 {
     Checker *checker = GetChecker();
+    auto &state = checker->Analyzer().State();
     checker->Analyzer().CheckNode(st->body_);
+    auto completion = state.TakeCompletion();
+    auto normal = state.CloneSmartCasts(true);
+    bool const hasLabelExit = state.MergeExitStates(st);
+    if (completion == CheckerStatus::NO_OPTS) {
+        if (hasLabelExit) {
+            state.CombineSmartCasts(normal);
+        } else {
+            state.RestoreSmartCasts(normal);
+        }
+    } else if (!hasLabelExit) {
+        checker->Analyzer().AddStatus(completion);
+    }
     return ReturnTypeForStatement(st);
 }
 
@@ -6045,85 +6178,114 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-static void CheckSwitchCase(Checker *checker, ir::SwitchCaseStatement *statement, checker::Type *comparedExprType,
-                            bool &isDefaultCase)
+static bool CheckSwitchCaseTest(Checker *checker, ir::SwitchCaseStatement *statement, Type *caseType,
+                                Type *comparedExprType)
 {
     auto *relation = checker->Relation();
-    if (statement->Test() != nullptr) {
-        checker::Type *caseType = checker->Analyzer().CheckNode(statement->Test());
-        bool validCaseType = true;
+    if (checker->Relation()->FindEquivalentType(caseType)->IsNeverType()) {
+        return true;  // The test has no value to compare.
+    }
+    bool validCaseType = true;
 
-        if (relation->IsSubtypeOf(caseType, checker->GlobalCharBuiltinType())) {
-            // No easier way to check for integral types
-            validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
-        } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
-            validCaseType = checker->Relation()->IsIdenticalTo(caseType, comparedExprType);
-        } else {
-            const checker::AssignmentContext ctx {
-                checker->Relation(),
-                statement->Test(),
-                caseType,
-                comparedExprType,
-                statement->Test()->Start(),
-                util::DiagnosticWithParams {diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType}}};
-            if (!ctx.IsAssignable()) {
-                return;
-            }
-        }
-
-        if (!validCaseType) {
-            checker->LogError(diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType},
-                              statement->Test()->Start());
-            return;
-        }
+    if (relation->IsSubtypeOf(caseType, checker->GlobalCharBuiltinType())) {
+        // No easier way to check for integral types
+        validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
+    } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
+        validCaseType = checker->Relation()->IsIdenticalTo(caseType, comparedExprType);
     } else {
-        isDefaultCase = true;
+        const checker::AssignmentContext ctx {
+            checker->Relation(),
+            statement->Test(),
+            caseType,
+            comparedExprType,
+            statement->Test()->Start(),
+            util::DiagnosticWithParams {diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType}}};
+        if (!ctx.IsAssignable()) {
+            return false;
+        }
     }
 
-    for (auto *caseStmt : statement->Consequent()) {
-        checker->Analyzer().CheckNode(caseStmt);
+    if (!validCaseType) {
+        checker->LogError(diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType},
+                          statement->Test()->Start());
+        return false;
     }
+    return true;
 }
 
 checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 {
-    Checker *checker = GetChecker();
+    auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
-
+    auto &state = checker->Analyzer().State();
     auto *comparedExprType = checker->CheckSwitchDiscriminant(st->Discriminant());
 
-    SmartCastArray smartCasts = checker->Analyzer().State().CloneSmartCasts();
-    bool hasDefaultCase = false;
-
-    for (auto &it : st->Cases()) {
-        checker->Analyzer().State().EnterPath();
-        CheckSwitchCase(checker, it, comparedExprType, hasDefaultCase);
-        bool const caseTerminated = checker->Analyzer().State().ExitPath();
-
-        if (it != st->Cases().back()) {
-            if (!caseTerminated) {
-                checker->Analyzer().State().CombineSmartCasts(smartCasts);
+    // Bytecode searches every non-default test before dispatching to default,
+    // even when default is in the middle. Fallthrough enters a body without
+    // evaluating that body's test. Mixing tests and bodies loses both effects.
+    using Path = std::optional<SmartCastArray>;
+    std::vector<Path> matches(st->Cases().size());
+    std::vector<bool> valid(st->Cases().size(), true);
+    Path search = state.CloneSmartCasts();
+    bool hasDefault = false;
+    for (size_t i = 0; i < st->Cases().size(); ++i) {
+        auto *clause = st->Cases()[i];
+        if (clause->Test() == nullptr) {
+            hasDefault = true;
+            continue;
+        }
+        state.RestoreSmartCasts(search.value_or(SmartCastArray {}));
+        state.ClearCompletion();
+        Type *caseType = checker->Analyzer().CheckNode(clause->Test());
+        valid[i] = CheckSwitchCaseTest(checker, clause, caseType, comparedExprType);
+        (void)state.TakeCompletion();
+        if (search.has_value()) {
+            if (checker->Relation()->FindEquivalentType(caseType)->IsNeverType()) {
+                search.reset();
             } else {
-                checker->Analyzer().State().RestoreSmartCasts(smartCasts);
+                search = state.CloneSmartCasts();
+                matches[i] = search;
             }
-        } else {
-            if (!caseTerminated) {
-                //  if the recent switch case isn't terminated in any way, copy actual smart casts to the array of
-                //  smart casts for the other case blocks so that it can be processed in unified way
-                checker->Analyzer().State().AddBreakSmartCasts(st, checker->Analyzer().State().CloneSmartCasts());
-            }
-            checker->Analyzer().State().ClearSmartCasts();
         }
     }
 
-    // If default case is absent initial smart casts should be also applied here
-    if (!hasDefaultCase) {
-        checker->Analyzer().State().AddBreakSmartCasts(st, std::move(smartCasts));
+    Path fallthrough;
+    auto completion = CheckerStatus::NO_OPTS;
+    for (size_t i = 0; i < st->Cases().size(); ++i) {
+        auto *clause = st->Cases()[i];
+        Path entry = clause->Test() == nullptr ? search : matches[i];
+        state.RestoreSmartCasts(entry.value_or(SmartCastArray {}));
+        if (fallthrough.has_value()) {
+            if (entry.has_value()) {
+                state.CombineSmartCasts(*fallthrough);
+            } else {
+                state.RestoreSmartCasts(*fallthrough);
+                entry = fallthrough;
+            }
+        }
+        state.ClearCompletion();
+        if (valid[i]) {
+            for (auto *statement : clause->Consequent()) {
+                checker->Analyzer().CheckNode(statement);
+            }
+        }
+        auto caseCompletion = state.TakeCompletion();
+        if (entry.has_value()) {
+            completion |= caseCompletion;
+        }
+        fallthrough = entry.has_value() && caseCompletion == CheckerStatus::NO_OPTS ? Path {state.CloneSmartCasts()}
+                                                                                    : std::nullopt;
     }
-
-    // Combine smart casts from all [non-terminated] case blocks with 'break'
-    checker->Analyzer().State().CombineBreakSmartCasts(st);
-
+    if (fallthrough.has_value()) {
+        state.AddExitState(st, std::move(*fallthrough));
+    }
+    if (!hasDefault && search.has_value()) {
+        state.AddExitState(st, std::move(*search));
+    }
+    state.ClearSmartCasts();
+    if (!state.MergeExitStates(st)) {
+        checker->Analyzer().AddStatus(completion);
+    }
     checker->CheckForSameSwitchCases(st->Cases());
     return ReturnTypeForStatement(st);
 }
@@ -6150,64 +6312,112 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
     return ReturnTypeForStatement(st);
 }
 
+static void RemoveWrittenFacts(SmartCastArray &facts, AssignedVariables const &written)
+{
+    facts.erase(std::remove_if(facts.begin(), facts.end(),
+                               [&written](auto const &fact) { return written.count(fact.first) != 0; }),
+                facts.end());
+}
+
 checker::Type *NodeChecker::Check(ir::TryStatement *st)
 {
-    Checker *checker = GetChecker();
+    auto *checker = GetChecker();
+    auto &state = checker->Analyzer().State();
     std::vector<checker::ObjectType *> exceptions {};
+    auto entry = state.CloneSmartCasts();
+    auto protectedWrites = state.GetReassignedVariablesInNode(st->Block());
+    auto catchEntry = entry;
+    RemoveWrittenFacts(catchEntry, protectedWrites);
 
-    std::vector<SmartCastArray> casts {};
-    auto smartCasts = checker->Analyzer().State().CheckTryBlock(*st->Block());
-    checker->Analyzer().State().EnterPath();
+    // A catch may observe any completed prefix of the try, not its normal exit.
+    // Conversely the continuation must include the normal try exit itself.
+    state.ClearCompletion();
     checker->Analyzer().CheckNode(st->Block());
-
-    bool const tryWillThrow = checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW);
-    [[maybe_unused]] bool const tryTerminated = checker->Analyzer().State().ExitPath();
-
+    std::optional<SmartCastArray> normal;
+    auto completion = state.TakeCompletion();
+    if (completion == CheckerStatus::NO_OPTS) {
+        normal = state.CloneSmartCasts();
+    }
     bool defaultCatchFound = false;
-    // Default to true: if no catch clauses, all catches "throw" (nothing handles the exception)
-    bool allCatchClausesThrow = true;
-
-    // Note(daizihan): #33030 Refactor me after multiple catch clauses is changed to CTE.
     for (auto *catchClause : st->CatchClauses()) {
         if (defaultCatchFound) {
             checker->LogError(diagnostic::CATCH_DEFAULT_NOT_LAST, {}, catchClause->Start());
             return checker->GlobalTypeError();
         }
-
-        checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-
-        checker->Analyzer().State().EnterPath();
+        auto writes = state.GetReassignedVariablesInNode(catchClause);
+        protectedWrites.insert(writes.begin(), writes.end());
+        state.RestoreSmartCasts(catchEntry);
+        state.ClearCompletion();
         if (auto const exceptionType = checker->Analyzer().CheckNode(catchClause); !exceptionType->IsTypeError()) {
             auto *clauseType = exceptionType->AsObjectType();
             checker->CheckExceptionClauseType(exceptions, catchClause, clauseType);
             exceptions.emplace_back(clauseType);
         }
-
-        bool const catchMeetThrow = checker->Analyzer().HasStatus(CheckerStatus::MEET_THROW);
-        [[maybe_unused]] bool const catchTerminated = checker->Analyzer().State().ExitPath();
-
-        allCatchClausesThrow = allCatchClausesThrow && catchMeetThrow;
-
-        defaultCatchFound = catchClause->IsDefaultCatchClause();
-
-        casts.emplace_back(checker->Analyzer().State().CloneSmartCasts());
-    }
-
-    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-    if (!casts.empty()) {
-        for (auto const &cast : casts) {
-            checker->Analyzer().State().CombineSmartCasts(cast);
+        auto catchCompletion = state.TakeCompletion();
+        completion |= catchCompletion;
+        if (catchCompletion == CheckerStatus::NO_OPTS) {
+            if (normal.has_value()) {
+                state.CombineSmartCasts(*normal);
+            }
+            normal = state.CloneSmartCasts();
         }
-    }
-
-    if (tryWillThrow && allCatchClausesThrow) {
-        checker->Analyzer().AddStatus(CheckerStatus::MEET_THROW);
+        defaultCatchFound = catchClause->IsDefaultCatchClause();
     }
 
     if (st->HasFinalizer()) {
+        // Finally also runs on return, throw, break and continue. Normal exits
+        // alone cannot describe its input: kill every possibly written binding
+        // in the protected try/catches, including writes on abrupt paths.
+        // This is deliberately a conservative cover, not an exception-edge CFG.
+        RemoveWrittenFacts(entry, protectedWrites);
+        state.RestoreSmartCasts(entry);
+        state.ClearCompletion();
         checker->Analyzer().CheckNode(st->FinallyBlock());
+        auto finalCompletion = state.TakeCompletion();
+        auto finalFacts = state.CloneSmartCasts();
+        auto finalWrites = state.GetReassignedVariablesInNode(st->FinallyBlock());
+        if (normal.has_value()) {
+            RemoveWrittenFacts(*normal, finalWrites);
+        }
+        state.RestoreSmartCasts(normal.value_or(SmartCastArray {}));
+        if (normal.has_value() && finalCompletion == CheckerStatus::NO_OPTS) {
+            for (auto [variable, type] : finalFacts) {
+                if (finalWrites.count(variable) == 0) {
+                    auto *previous = state.GetSmartCast(variable);
+                    if (previous == nullptr) {
+                        previous = variable->TsType();
+                    }
+                    if (checker->Relation()->IsSubtypeOf(previous, type)) {
+                        continue;
+                    }
+                    if (!checker->Relation()->IsSubtypeOf(type, previous)) {
+                        // Scalar recovery facts have no reference intersection.
+                        // Keeping the pre-finalizer fact is safe for an untouched
+                        // binding; ordinary value facts retain both constraints.
+                        if (previous->IsPrimitiveType() || type->IsPrimitiveType()) {
+                            continue;
+                        }
+                        type = checker->GetNormalizedType(CreateIntersectionType(checker, {previous, type}));
+                    }
+                }
+                state.SetSmartCast(variable, type);
+            }
+        }
+        if (finalCompletion != CheckerStatus::NO_OPTS) {
+            state.DiscardBreaksOverriddenByFinally(st);
+            state.ClearSmartCasts();
+            checker->Analyzer().AddStatus(finalCompletion);
+        } else if (!normal.has_value()) {
+            checker->Analyzer().AddStatus(completion);
+        }
+    } else {
+        state.RestoreSmartCasts(normal.value_or(SmartCastArray {}));
+        if (!normal.has_value()) {
+            checker->Analyzer().AddStatus(completion);
+        }
     }
-
+    // A completion union is propagated only when no normal edge remains. A throw
+    // encountered on just one arm must never erase a reachable normal path.
     return ReturnTypeForStatement(st);
 }
 
@@ -6312,20 +6522,17 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
-    // Invalidate smart cast for variables in the test condition, that will be reassigned in the loop body
-    const auto reassignedVars = checker->Analyzer().State().GetReassignedVariablesInNode(st->Body());
-    for (auto *var : reassignedVars) {
-        checker->Analyzer().State().RemoveSmartCast(var);
-    }
-
-    SmartCastArray savedSmartCasts = checker->Analyzer().State().EnterTestExpression();
+    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
     checker->CheckTruthinessOfType(st->Test());
-    SmartCastTypes testedTypes = checker->Analyzer().State().ExitTestExpression();
+    SmartCastArray savedSmartCasts = checker->Analyzer().State().CloneSmartCasts();
+    SmartCastTypes testedTypes = checker->Analyzer().State().AnalyzeCondition(st->Test());
     ApplyTestedSmartCasts(checker, testedTypes, true);
 
-    const bool clearFlag = checker->Analyzer().State().EnterLoop(*st, testedTypes);
+    const bool clearFlag = checker->Analyzer().State().EnterLoop();
     checker->Analyzer().CheckNode(st->Body());
-    checker->Analyzer().State().ExitLoop(savedSmartCasts, clearFlag, st);
+    checker->Analyzer().State().RestoreSmartCasts(savedSmartCasts);
+    ApplyTestedSmartCasts(checker, testedTypes, false);
+    checker->Analyzer().State().ExitLoop(clearFlag, st);
     return ReturnTypeForStatement(st);
 }
 
@@ -6395,9 +6602,8 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
             checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {source, target}, expression->Start());
         }
     } else if (checker->IsCheckingSource() && !checker->Relation()->IsSubtypeOf(source, target) &&
-               !checker->Relation()->IsSubtypeOf(
-                   EffectiveTypeQuery(checker).Get(target),
-                   checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()}))) {
+               !checker->Relation()->IsIntersectionSubtypeOf(
+                   source, EffectiveTypeQuery(checker).GetCastUpperBound(source, target), target)) {
         auto *assertion = expression->Parent();
         bool generated = assertion != nullptr && assertion->OriginalNode() != nullptr;
         if (!generated && !compiler::IsSyntheticIdentifier(expression)) {
@@ -6486,13 +6692,12 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     auto exprType = checker->Analyzer().CheckNode(expr->expr_);
 
     checker::Type *currentType = exprType;
-    while (currentType->IsTypeParameter()) {
-        currentType = currentType->AsTypeParameter()->GetConstraintType();
-    }
+    if (checker->Relation()->IsSubtypeOf(currentType, checker->GlobalNeverType()))
+        return expr->SetTsType(checker->GlobalNeverType());
 
     //  If the actual [smart] type is definitely 'null' or 'undefined' then probably CTE should be thrown.
     //  Anyway we'll definitely obtain NullPointerError at runtime.
-    if (currentType->DefinitelyNullish()) {
+    if (checker->Relation()->IsNullishOnly(currentType)) {
         checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
 
         if (expr->expr_->IsIdentifier()) {
@@ -6502,7 +6707,7 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
                 expr->SetTsType(checker->GetNonNullishType(originalType));
             }
         }
-    } else if (currentType->DefinitelyNotNullish()) {
+    } else if (checker->Relation()->IsDisjointFromNullish(currentType)) {
         checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
     }
 
@@ -6510,7 +6715,11 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
         expr->SetTsType(checker->GetNonNullishType(exprType));
     }
 
-    return expr->TsType();
+    // Construction retains an immutable subtraction while declarations are
+    // being published. A checked body expression must expose the current normal
+    // form: X extends short implies NonNullable<X> = X, without replacing X by
+    // short or mutating the deferred operator stored in a type annotation.
+    return expr->SetTsType(checker->GetNormalizedType(expr->TsType()));
 }
 
 checker::Type *NodeChecker::Check(ir::TSThisType *node)

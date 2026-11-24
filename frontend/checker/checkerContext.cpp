@@ -17,6 +17,7 @@
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -26,9 +27,13 @@
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
+#include "ir/statements/doWhileStatement.h"
+#include "ir/statements/forOfStatement.h"
+#include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/switchStatement.h"
+#include "ir/statements/tryStatement.h"
 #include "ir/statements/whileStatement.h"
 
 #include <unordered_map>
@@ -36,21 +41,21 @@
 
 namespace ark::es2panda::checker {
 
-// Increment and decrement preserve the operand type; only assignments can replace
-// a narrowed value with a different type before the next loop iteration.
-static void CollectAssignments(const ir::AstNode *node, AssignedVariables &variables)
+template <typename Callback>
+static void VisitBindingWrites(ir::AstNode const *node, Callback const &visit)
 {
     if (node == nullptr) {
         return;
     }
-    const ir::Expression *target = nullptr;
-    if (node->IsAssignmentExpression()) {
-        target = node->AsAssignmentExpression()->Left();
+    if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) && node->Variable() != nullptr) {
+        visit(node->AsIdentifier());
     }
-    if (target != nullptr && target->IsIdentifier() && target->Variable() != nullptr) {
-        variables.insert(target->Variable());
-    }
-    node->Iterate([&variables](ir::AstNode *child) { CollectAssignments(child, variables); });
+    node->Iterate([&](ir::AstNode *child) { VisitBindingWrites(child, visit); });
+}
+
+static void CollectAssignments(ir::AstNode const *node, AssignedVariables &variables)
+{
+    VisitBindingWrites(node, [&](ir::Identifier const *identifier) { variables.insert(identifier->Variable()); });
 }
 
 AssignedVariables CheckerContext::GetReassignedVariablesInNode(const ir::AstNode *node) const
@@ -68,8 +73,7 @@ CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, Object
       smartCasts_(parent_->Allocator()->Adapter()),
       containingClass_(containingClass),
       containingFunction_(containingSignature != nullptr ? containingSignature->Function() : nullptr),
-      testSmartCasts_(parent_->Allocator()->Adapter()),
-      breakSmartCasts_(parent_->Allocator()->Adapter())
+      exitStates_(parent_->Allocator()->Adapter())
 {
 }
 
@@ -88,31 +92,12 @@ void CheckerContext::SetContainingSignature(Signature const *signature) noexcept
 void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
 {
     // Just block captured and modified variables here instead of finding all their usage occurrences.
-    if (!variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+    auto *scope = variable->GetScope();
+    bool global = scope != nullptr &&
+                  (scope->IsGlobalScope() || (scope->Parent() != nullptr && scope->Parent()->IsGlobalScope()));
+    if (!global && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
         smartCasts_.insert_or_assign(variable, smartType);
     }
-}
-
-SmartCastTypes CheckerContext::CloneTestSmartCasts(bool const clearData) noexcept
-{
-    if (testSmartCasts_.empty()) {
-        return std::nullopt;
-    }
-
-    SmartCastTestArray smartCasts {};
-    smartCasts.reserve(testSmartCasts_.size());
-
-    for (auto [variable, types] : testSmartCasts_) {
-        if (types.first != nullptr || types.second != nullptr) {
-            smartCasts.emplace_back(variable, types.first, types.second);
-        }
-    }
-
-    if (clearData) {
-        ClearTestSmartCasts();
-    }
-
-    return std::make_optional(smartCasts);
 }
 
 SmartCastArray CheckerContext::CloneSmartCasts(bool const clearData) noexcept
@@ -218,267 +203,80 @@ void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
 }
 
 // The return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
-bool CheckerContext::EnterLoop(const ir::LoopStatement &loop, const SmartCastTypes &loopConditionSmartCasts,
-                               SmartCastArray *prevSmartCasts) noexcept
+bool CheckerContext::EnterLoop() noexcept
 {
     bool const clearFlag = !IsInLoop();
-    if (clearFlag) {
-        status_ |= CheckerStatus::IN_LOOP;
-    }
-
-    if (prevSmartCasts != nullptr) {
-        *prevSmartCasts = CloneSmartCasts();
-    }
-    InvalidateSmartCastsForLoopHeader(loop, loopConditionSmartCasts);
-
+    status_ |= CheckerStatus::IN_LOOP;
     return clearFlag;
 }
 
-void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop,
-                                                       const SmartCastTypes &loopConditionSmartCasts) noexcept
+void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept
 {
-    AssignedVariables changedVariables {};
-    if (loop.IsWhileStatement()) {
-        // In 'while' loops, we only invalidate smart casts for reassigned variables in the body. If a variable is
-        // being reassigned in the test condition, it'll have that type until it's reassigned in the body
-        loop.AsWhileStatement()->Body()->Iterate(
-            [&changedVariables](ir::AstNode *childNode) { CollectAssignments(childNode, changedVariables); });
-    } else {
-        // Handling 'for' and 'do-while' loops is a bit different, as the above statement on 'while' loops doesn't hold
-        // here. Later we'll need to implement these checks too.
-        loop.Iterate(
-            [&changedVariables](ir::AstNode *childNode) { CollectAssignments(childNode, changedVariables); });
-    }
-
-    const auto variableIsConstrainedInPrecondition = [&loopConditionSmartCasts](const varbinder::Variable *var) {
-        if (!loopConditionSmartCasts.has_value()) {
-            return false;
-        }
-
-        return std::find_if(loopConditionSmartCasts->begin(), loopConditionSmartCasts->end(),
-                            [&var](const SmartCastTuple &smartCast) { return std::get<0>(smartCast) == var; }) !=
-               loopConditionSmartCasts->end();
+    AssignedVariables changed;
+    auto collectReplacements = [&](ir::AstNode const *node) {
+        VisitBindingWrites(node, [&](ir::Identifier const *identifier) {
+            auto *variable = identifier->Variable();
+            auto *fact = GetSmartCast(variable);
+            // A direct ++ or -- on a known numeric representation writes that
+            // same representation. Every other write may replace the value.
+            if (identifier->Parent()->IsUpdateExpression() && fact != nullptr &&
+                (fact->IsBuiltinNumeric() || fact->IsBigIntType())) {
+                return;
+            }
+            changed.insert(variable);
+        });
     };
-
-    for (auto *variable : changedVariables) {
-        // The loop condition establishes these facts at body entry. Assignments in the
-        // body update them at their own program point, not retroactively at the header.
-        if (!variableIsConstrainedInPrecondition(variable)) {
-            smartCasts_.erase(variable);
-        }
+    if (loop.IsForUpdateStatement()) {
+        auto *statement = loop.AsForUpdateStatement();
+        collectReplacements(statement->Test());
+        collectReplacements(statement->Body());
+        collectReplacements(statement->Update());
+    } else if (loop.IsForOfStatement()) {
+        auto *statement = loop.AsForOfStatement();
+        collectReplacements(statement->Left());
+        collectReplacements(statement->Body());
+    } else {
+        // while/do repeat both body and condition. A for initializer and a
+        // for-of RHS execute once, outside the backedge.
+        collectReplacements(&loop);
+    }
+    for (auto *variable : changed) {
+        smartCasts_.erase(variable);
     }
 }
 
-void CheckerContext::ExitLoop(SmartCastArray &prevSmartCasts, bool const clearFlag,
-                              ir::LoopStatement *loopStatement) noexcept
+void CheckerContext::ExitLoop(bool const clearFlag, ir::LoopStatement *loopStatement) noexcept
 {
     if (clearFlag) {
         status_ &= ~CheckerStatus::IN_LOOP;
     }
-    status_ &= ~(CheckerStatus::MEET_BREAK | CheckerStatus::MEET_CONTINUE);
+    // A return/throw in a possibly unentered body does not terminate the whole
+    // loop. Until normal-completion edges are explicit, retaining such a marker
+    // would discard reachable paths in an enclosing if statement.
+    status_ &= ~(CheckerStatus::MEET_RETURN | CheckerStatus::MEET_THROW | CheckerStatus::MEET_BREAK |
+                 CheckerStatus::MEET_CONTINUE);
 
-    if (!breakSmartCasts_.empty()) {
-        auto it = breakSmartCasts_.begin();
+    if (!exitStates_.empty()) {
+        auto it = exitStates_.begin();
 
-        while (it != breakSmartCasts_.end()) {
+        while (it != exitStates_.end()) {
             if (it->first != loopStatement) {
                 ++it;
             } else {
-                CombineSmartCasts(it->second);
-                it = breakSmartCasts_.erase(it);
+                CombineSmartCasts(it->second.facts);
+                it = exitStates_.erase(it);
             }
         }
     }
 
-    //  Now we don't process smart casts inside the loops correctly, thus just combine them on exit from the loop.
-    CombineSmartCasts(prevSmartCasts);
+    // The caller installed the normal exit cover before this join. Breaks bypass
+    // the test's false edge, so never intersect their snapshots with that fact.
+    // Recurrent headers are still conservative: assigned bindings start at their
+    // declared types rather than an inferred loop fixed point.
 }
 
-SmartCastArray CheckerContext::CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept
+checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *variable) const noexcept
 {
-    AssignedVariables changedVariables {};
-    tryBlock.Iterate(
-        [&changedVariables](ir::AstNode *childNode) { CollectAssignments(childNode, changedVariables); });
-
-    SmartCastArray smartCasts {};
-    if (!smartCasts_.empty()) {
-        smartCasts.reserve(smartCasts_.size());
-
-        for (const auto &[variable, type] : smartCasts_) {
-            if (changedVariables.count(variable) == 0) {
-                smartCasts.emplace_back(variable, type);
-            }
-        }
-    }
-
-    return smartCasts;
-}
-
-//  Check that the expression is a part of logical OR/AND or unary negation operators chain
-//  (other cases are not interested)
-bool CheckerContext::IsInValidChain(ir::AstNode const *parent) noexcept
-{
-    while (parent != nullptr) {
-        if (parent->IsBinaryExpression()) {
-            auto const operation = parent->AsBinaryExpression()->OperatorType();
-            if (operation != lexer::TokenType::PUNCTUATOR_LOGICAL_OR &&
-                operation != lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-                return false;
-            }
-        } else if (parent->IsUnaryExpression()) {
-            if (parent->AsUnaryExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-                return false;
-            }
-        } else if (parent->IsExpression()) {
-            return parent->IsConditionalExpression();
-        } else {
-            return true;
-        }
-        parent = parent->Parent();
-    }
-    return parent != nullptr;
-}
-
-void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *const identifier) noexcept
-{
-    if (!IsInTestExpression()) {
-        return;
-    }
-
-    auto const *const variable = identifier->Variable();
-    ES2PANDA_ASSERT(variable != nullptr);
-
-    // Method bindings identify declarations, including accessors; they are not
-    // stored values that a condition can narrow. A bound method value already
-    // has its own ArrowType on the expression (or on a value variable).
-    auto const *const variableType = variable->TsType();
-    if (variableType->IsMethodType() || !variableType->IsReferenceType()) {
-        return;
-    }
-
-    if (!IsInValidChain(identifier->Parent())) {
-        return;
-    }
-
-    if (identifier->TsType()->PossiblyNullish()) {
-        ES2PANDA_ASSERT(testCondition_.variable == nullptr);
-        testCondition_ = {variable, parent_->GlobalNullType(), true, false};
-    }
-}
-
-void CheckerContext::CheckUnarySmartCastCondition(ir::UnaryExpression const *const unaryExpression) noexcept
-{
-    if (!IsInTestExpression() || unaryExpression->OperatorType() != lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-        return;
-    }
-
-    auto const *const argument = unaryExpression->Argument();
-    if (argument == nullptr || (!argument->IsIdentifier() && !argument->IsBinaryExpression())) {
-        return;
-    }
-
-    if (!IsInValidChain(unaryExpression->Parent())) {
-        return;
-    }
-
-    if (testCondition_.variable != nullptr) {
-        testCondition_.negate = !testCondition_.negate;
-    }
-}
-
-void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const binaryExpression) noexcept
-{
-    if (!IsInTestExpression() || !IsInValidChain(binaryExpression->Parent())) {
-        return;
-    }
-
-    if (auto const operatorType = binaryExpression->OperatorType(); operatorType == lexer::TokenType::KEYW_INSTANCEOF) {
-        if (!binaryExpression->Left()->IsIdentifier()) {
-            return;
-        }
-
-        Type *testedType = parent_->Analyzer().CheckNode(binaryExpression->Right());
-        ES2PANDA_ASSERT(testedType != nullptr);
-        if (testedType->IsTypeError()) {
-            return;
-        }
-
-        const auto variable = binaryExpression->Left()->AsIdentifier()->Variable();
-        ES2PANDA_ASSERT(testCondition_.variable == nullptr);
-        testCondition_ = {variable, testedType};
-    } else if (operatorType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
-               operatorType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
-               operatorType == lexer::TokenType::PUNCTUATOR_EQUAL ||
-               operatorType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL) {
-        CheckSmartCastEqualityCondition(binaryExpression);
-    }
-}
-
-//  Extracted just to avoid large length and depth of method 'CheckBinarySmartCastCondition()'.
-void CheckerContext::CheckSmartCastEqualityCondition(ir::BinaryExpression *const binaryExpression) noexcept
-{
-    varbinder::Variable const *variable = nullptr;
-    checker::Type *testedType = nullptr;
-    auto const operatorType = binaryExpression->OperatorType();
-
-    bool strict = operatorType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
-                  operatorType == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL;
-
-    // extracted just to avoid extra nested level
-    auto const getTestedType = [&variable, &testedType, &strict](ir::Identifier const *const identifier,
-                                                                 ir::Expression *const expression) -> void {
-        ES2PANDA_ASSERT(identifier != nullptr && expression != nullptr);
-        variable = identifier->Variable();
-        if (expression->IsLiteral()) {
-            testedType = expression->TsType();
-            if (!expression->IsNullLiteral() && !expression->IsUndefinedLiteral()) {
-                strict = false;
-            }
-        }
-    };
-
-    if (binaryExpression->Left()->IsIdentifier()) {
-        getTestedType(binaryExpression->Left()->AsIdentifier(), binaryExpression->Right());
-    }
-
-    if (testedType == nullptr && binaryExpression->Right()->IsIdentifier()) {
-        getTestedType(binaryExpression->Right()->AsIdentifier(), binaryExpression->Left());
-    }
-
-    if (testedType != nullptr) {
-        bool const negate = operatorType == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL ||
-                            operatorType == lexer::TokenType::PUNCTUATOR_NOT_EQUAL;
-
-        if (testedType->DefinitelyNullish()) {
-            ES2PANDA_ASSERT(testCondition_.variable == nullptr);
-            testCondition_ = {variable, testedType, negate, strict};
-        }
-    }
-}
-
-void CheckerContext::ClearTestSmartCasts() noexcept
-{
-    testCondition_ = {};
-    testSmartCasts_.clear();
-    operatorType_ = lexer::TokenType::EOS;
-}
-
-checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *const variable) const noexcept
-{
-    if (IsInTestExpression()) {
-        if (operatorType_ == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-            if (auto const it = testSmartCasts_.find(variable);
-                it != testSmartCasts_.end() && it->second.first != nullptr) {
-                return it->second.first;
-            }
-        } else if (operatorType_ == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-            if (auto const it = testSmartCasts_.find(variable);
-                it != testSmartCasts_.end() && it->second.second != nullptr) {
-                return it->second.second;
-            }
-        }
-    }
-
     auto const it = smartCasts_.find(variable);
     return it == smartCasts_.end() ? nullptr : it->second;
 }
@@ -492,10 +290,8 @@ void CheckerContext::OnBreakStatement(ir::BreakStatement const *breakStatement)
 
     ir::Statement const *targetStatement = breakStatement->Target()->AsStatement();
     ES2PANDA_ASSERT(targetStatement != nullptr);
-    if (targetStatement->IsLabelledStatement()) {
-        targetStatement = targetStatement->AsLabelledStatement()->Body();
-    }
-    ES2PANDA_ASSERT(targetStatement != nullptr);
+    // A labelled exit belongs to the label statement. Its body can still
+    // refer to the original loop while lowering checks the replacement body.
 
     auto const inInnerScope = [targetStatement](varbinder::Scope const *scope, ir::AstNode const *parent) -> bool {
         do {
@@ -509,35 +305,86 @@ void CheckerContext::OnBreakStatement(ir::BreakStatement const *breakStatement)
 
     status_ |= CheckerStatus::MEET_BREAK;
 
+    // The VM executes crossed finalizers before completing this jump. A snapshot
+    // taken here cannot retain facts for their writes. Stop at the actual jump
+    // target; a loop nested inside a try does not exit that try. A jump already
+    // inside a finalizer does not execute that same finalizer a second time.
+    AssignedVariables finalizerWrites;
+    auto *child = static_cast<ir::AstNode const *>(breakStatement);
+    for (; child != nullptr && child != targetStatement;) {
+        auto *ancestor = child->Parent();
+        if (ancestor == nullptr) {
+            child = nullptr;
+            break;
+        }
+        if (ancestor->IsTryStatement()) {
+            auto *tryStatement = ancestor->AsTryStatement();
+            if (tryStatement->HasFinalizer() && child != tryStatement->FinallyBlock()) {
+                CollectAssignments(tryStatement->FinallyBlock(), finalizerWrites);
+            }
+        }
+        child = ancestor;
+    }
+    if (child != targetStatement) {
+        // Invalid cross-function labels have already been diagnosed. Valid
+        // generated nodes must have their jump targets rebound with their scope.
+        ES2PANDA_ASSERT(parent_->IsAnyError());
+        return;
+    }
+
     SmartCastArray smartCasts {};
     smartCasts.reserve(smartCasts_.size());
 
     for (auto const [variable, type] : smartCasts_) {
-        if (!inInnerScope(variable->AsLocalVariable()->GetScope(), breakStatement)) {
+        if (finalizerWrites.count(variable) == 0 &&
+            !inInnerScope(variable->AsLocalVariable()->GetScope(), breakStatement)) {
             smartCasts.emplace_back(variable, type);
         }
     }
 
-    AddBreakSmartCasts(targetStatement, std::move(smartCasts));
+    AddExitState(targetStatement, std::move(smartCasts), breakStatement);
 
     ClearSmartCasts();
 }
 
-void CheckerContext::AddBreakSmartCasts(ir::Statement const *targetStatement, SmartCastArray &&smartCasts)
+void CheckerContext::AddExitState(ir::Statement const *targetStatement, SmartCastArray &&smartCasts,
+                                  ir::BreakStatement const *jump)
 {
-    breakSmartCasts_.emplace(targetStatement, std::move(smartCasts));
+    exitStates_.emplace(targetStatement, ExitState {std::move(smartCasts), jump});
 }
 
-void CheckerContext::CombineBreakSmartCasts(ir::Statement const *targetStatement)
+void CheckerContext::DiscardBreaksOverriddenByFinally(ir::TryStatement const *tryStatement)
+{
+    // An abrupt finalizer replaces every break leaving its protected body or
+    // catches. Breaks from the finalizer itself still reach their own targets.
+    auto leavesProtectedBody = [&](auto const &entry) {
+        auto *child = static_cast<ir::AstNode const *>(entry.second.jump);
+        for (; child != nullptr && child != entry.first; child = child->Parent()) {
+            if (child->Parent() == tryStatement) {
+                return child != tryStatement->FinallyBlock();
+            }
+        }
+        return false;
+    };
+    for (auto it = exitStates_.begin(); it != exitStates_.end();) {
+        if (leavesProtectedBody(*it)) {
+            it = exitStates_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+bool CheckerContext::MergeExitStates(ir::Statement const *targetStatement)
 {
     ES2PANDA_ASSERT((targetStatement->IsSwitchStatement() && targetStatement->AsSwitchStatement()->Cases().empty()) ||
                     smartCasts_.empty());
 
-    if (!breakSmartCasts_.empty()) {
-        bool firstCase = true;
-        auto it = breakSmartCasts_.begin();
+    bool firstCase = true;
+    if (!exitStates_.empty()) {
+        auto it = exitStates_.begin();
 
-        while (it != breakSmartCasts_.end()) {
+        while (it != exitStates_.end()) {
             if (it->first != targetStatement) {
                 ++it;
                 continue;
@@ -545,13 +392,14 @@ void CheckerContext::CombineBreakSmartCasts(ir::Statement const *targetStatement
 
             if (firstCase) {
                 firstCase = false;
-                RestoreSmartCasts(it->second);
+                RestoreSmartCasts(it->second.facts);
             } else {
-                CombineSmartCasts(it->second);
+                CombineSmartCasts(it->second.facts);
             }
 
-            it = breakSmartCasts_.erase(it);
+            it = exitStates_.erase(it);
         }
     }
+    return !firstCase;
 }
 }  // namespace ark::es2panda::checker

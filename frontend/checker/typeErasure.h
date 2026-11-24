@@ -32,6 +32,7 @@ class GlobalTypeContext;
 class Type;
 class ObjectType;
 class UnionType;
+class IntersectionType;
 class Signature;
 
 // Immutable, compilation-owned representation. Arrays carry one base view and
@@ -78,10 +79,12 @@ class RuntimeTypeQuery final {
 public:
     explicit RuntimeTypeQuery(GlobalTypeContext const &types);
     RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
+    RuntimeType const &GetForEmission(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetArrayElement(Type const *array);
     void PrintSignature(Signature const *signature, std::stringstream &ss);
     RuntimeArrayConstructor const &GetArrayConstructor(Type const *type, uint32_t dimensions);
-    // Enumeration requires the code-generation join barrier; Get may publish
+    RuntimeArrayConstructor const &GetArrayConstructorForEmission(Type const *type, uint32_t dimensions);
+    // Enumeration requires the code-generation join barrier; emission may register
     // entries concurrently before that barrier. Values themselves are immutable.
     std::vector<RuntimeType const *> const &Records() const;
     std::vector<RuntimeArrayConstructor const *> const &ArrayConstructors() const;
@@ -91,8 +94,11 @@ private:
     friend class TypeRelation;
     friend class EffectiveTypeQuery;
     std::unique_lock<std::recursive_mutex> Lock() const;
+    RuntimeType const &ReadForUse(Type const *type, RuntimeTypeUse use);
+    void Register(RuntimeType const &type);
     Type const *UnboxedType(Type const *type) const;
     RuntimeType const &Read(Type const *type);
+    Type const *IntersectionCarrier(IntersectionType const *type);
     RuntimeType const &ReadUnion(UnionType const *type);
     RuntimeType const &ReadArrayElement(Type const *type);
     bool HasLayoutCycle(Type const *type, Type const *reference);
@@ -107,20 +113,42 @@ private:
     bool provisional_ {false};
 };
 
-// Enumerate Awaited value bounds before erasing them. Shared by source
-// judgments, apparent types and runtime projection; no type construction. A null
-// leaf denotes an unfinished bound. Recursive promise cycles add no value leaf.
+// LEGACY carrier/lookup upper-bound walker. It is not the source Awaited
+// computer and must not establish subtype, identity or exclusion proofs. In
+// particular it widens qualified inputs and discards input nullish subtraction
+// before exposing Promise payloads; recursively computed source utilities and
+// compound payloads still need a complete operation-specific projection.
+// A null leaf denotes unfinished construction. Relation source proofs use their
+// own factored projection obligations in the Boolean source proof engine.
 void VisitAwaitedConstituents(GlobalTypeContext const &types, Type const *type,
                              std::function<void(Type const *)> const &visitor);
 
-// Source effective types for assertions and type tests. Construction is separate
-// from relation proofs and never manufactures an AST or changes a declaration.
-// The value result includes undefined; descriptor/return-slot conventions remain
-// RuntimeTypeQuery's separate product. Source access qualifications are retained.
+struct InstanceofCheck final {
+    Type const *target;
+    // A null carrier checks only null and undefined. An Any carrier accepts
+    // all other reference values.
+    RuntimeType const *carrier;
+    bool acceptsNull;
+    bool acceptsUndefined;
+};
+
+struct ReferenceCastCheck final {
+    enum class Kind { NO_CHECK, CHECK_CAST, THROW_ON_SUCCESS };
+    Type const *target;
+    Type const *carrier;
+    Kind kind;
+    bool rejectsUndefined;
+};
+
+InstanceofCheck GetInstanceofCheck(Checker const *checker, Type const *target);
+ReferenceCastCheck GetReferenceCastCheck(Checker const *checker, Type const *source, Type const *target);
+
+// Source upper bounds on the values that pass the emitted checks.
 class EffectiveTypeQuery final {
 public:
     explicit EffectiveTypeQuery(Checker *checker);
-    Type *Get(Type *type);
+    Type *GetInstanceofUpperBound(Type *type);
+    Type *GetCastUpperBound(Type const *source, Type *target);
 
 private:
     Type *Read(Type *type);

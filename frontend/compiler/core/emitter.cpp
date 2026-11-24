@@ -211,7 +211,8 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
     {
         ES2PANDA_ASSERT(var->AsLocalVariable()->TsType() != nullptr);
         auto descriptor =
-            EncodeRuntimeType(checker::RuntimeTypeQuery(var->TsType()->Domain()).Get(var->TsType())).GetDescriptor();
+            EncodeRuntimeType(checker::RuntimeTypeQuery(var->TsType()->Domain()).GetForEmission(var->TsType()))
+                .GetDescriptor();
         variableDebug.signature = descriptor;
         variableDebug.signatureType = std::move(descriptor);  // NOTE: Handle typeParams, either class or interface
     }

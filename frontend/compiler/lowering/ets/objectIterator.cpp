@@ -37,6 +37,7 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -276,6 +277,7 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
     auto loweredWhile = loweringResult->AsBlockStatement()->Statements()[WHILE_LOOP_POSITION]->AsWhileStatement();
     auto whileBody = loweredWhile->Body()->AsBlockStatement();
     TransferForOfLoopBody(forOfStatement->Body(), whileBody);
+    RebindUnlabelledJumps(varbinder, whileBody);
 
     ES2PANDA_ASSERT(checker != nullptr);
     CheckLoweredNode(varbinder, checker, loweringResult);

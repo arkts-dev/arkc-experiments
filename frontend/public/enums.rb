@@ -95,6 +95,10 @@ module Enums
   # Wire flags belong to the published enum, independently of core enum size,
   # member order, bit positions, and removed compiler-only states.
   def public_flag_value(name, source_flag)
+    # Compound types and their operations are internal to the checker. The
+    # retired NONNULLISH bit cannot describe an arbitrary difference.
+    return nil if name == 'TypeFlag' && %w[INTERSECTION DIFFERENCE].include?(source_flag)
+
     public_name = SourceNames.public_flag(name, source_flag)
     values = enums.fetch(name).all_flags_with_value
     member = values.keys.find { |flag| SourceNames.public_flag(name, flag) == public_name }

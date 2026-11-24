@@ -928,14 +928,14 @@ TEST_F(GlobalObjectTypeTest, CastErasureIsIndependentOfPossibleSuccess)
     auto *relation = checker->Relation();
     for (auto name : {"PlainString", "CheckedArray"}) {
         auto *target = FindTypeAlias(checker, name);
-        EXPECT_TRUE(relation->IsSubtypeOf(checker::EffectiveTypeQuery(checker).Get(target),
+        EXPECT_TRUE(relation->IsSubtypeOf(checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(target),
                                           checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()})));
         EXPECT_EQ(relation->GetCastResult(checker->GlobalObjectType(), target),
                   checker::TypeRelation::CastResult::ACCEPTED);
     }
     for (auto name : {"LiteralString", "LiteralAlternatives", "ErasedArgument", "ErasedArrow", "ErasedArray"}) {
         auto *target = FindTypeAlias(checker, name);
-        auto *erased = checker::EffectiveTypeQuery(checker).Get(target);
+        auto *erased = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(target);
         EXPECT_TRUE(relation->IsSubtypeOf(target, erased));
         EXPECT_FALSE(relation->IsSubtypeOf(erased,
                                           checker::CreateUnionType(checker, {target, checker->GlobalUndefinedType()})));
@@ -989,11 +989,11 @@ TEST_F(GlobalObjectTypeTest, EffectiveTypesBroadenAndAreIdempotent)
                       "DependentCase", "ValueArrayCase", "PartialCase", "AwaitedCase",
                       "RecursiveValueCase", "RecursiveReadonlyCase", "TupleRestCase", "EmptyRestCase", "LargeArrowCase"}) {
         auto *source = FindTypeAlias(checker, name);
-        auto *erased = query.Get(source);
+        auto *erased = query.GetInstanceofUpperBound(source);
         EXPECT_TRUE(relation->IsSubtypeOf(source, erased)) << name;
-        EXPECT_TRUE(relation->IsSubtypeOf(query.Get(erased), erased)) << name;
-        EXPECT_TRUE(relation->IsSubtypeOf(erased, query.Get(erased))) << name;
-        EXPECT_EQ(query.Get(source), erased) << name;
+        EXPECT_TRUE(relation->IsSubtypeOf(query.GetInstanceofUpperBound(erased), erased)) << name;
+        EXPECT_TRUE(relation->IsSubtypeOf(erased, query.GetInstanceofUpperBound(erased))) << name;
+        EXPECT_EQ(query.GetInstanceofUpperBound(source), erased) << name;
     }
     EXPECT_FALSE(checker->IsAnyError());
 }
@@ -1006,14 +1006,14 @@ TEST_F(GlobalObjectTypeTest, ErasureDoesNotPublishAnUnfinishedDeclarationHeader)
     auto *pending = checker->CreateObjectType(source->GetDeclNode(), checker::ObjectFlags::CLASS);
     pending->SetVariable(source->Variable());
     checker::EffectiveTypeQuery query(checker);
-    EXPECT_TRUE(query.Get(pending)->IsTypeError());
+    EXPECT_TRUE(query.GetInstanceofUpperBound(pending)->IsTypeError());
     ArenaVector<checker::Type *> parameters(Allocator()->Adapter());
     parameters.push_back(source->TypeArguments()[0]);
     pending->SetTypeArguments(std::move(parameters));
     pending->SetSuperType(checker->GlobalObjectType());
     pending->MarkHeaderResolved(checker::ObjectFlags::RESOLVED_HEADER);
     checker::CompleteObjectHeaderApplications(checker, pending);
-    auto *erased = query.Get(pending);
+    auto *erased = query.GetInstanceofUpperBound(pending);
     EXPECT_FALSE(erased->IsTypeError());
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(pending, erased));
     EXPECT_FALSE(checker->Relation()->IsSubtypeOf(erased,
@@ -3254,10 +3254,11 @@ TEST_F(GlobalObjectTypeTest, UtilityProjectionPreservesCompositionAndSubstitutio
 
             auto *optionalRequired = checker->CreatePartialType(required)->AsObjectType();
             auto *optionalField = optionalRequired->InstanceFields(checker).at("value")->TsType();
-            EXPECT_FALSE(optionalField->PossiblyNull());
-            EXPECT_TRUE(optionalField->PossiblyUndefined());
+            EXPECT_FALSE(!Checker()->Relation()->IsDisjointFromNull(optionalField));
+            EXPECT_TRUE(!Checker()->Relation()->IsDisjointFromUndefined(optionalField));
             auto *requiredPartial = checker->HandleRequiredType(partial)->AsObjectType();
-            EXPECT_FALSE(requiredPartial->InstanceFields(checker).at("value")->TsType()->PossiblyNullish());
+            EXPECT_FALSE(!Checker()->Relation()->IsDisjointFromNullish(
+                requiredPartial->InstanceFields(checker).at("value")->TsType()));
             EXPECT_FALSE(checker->Relation()->IsIdenticalTo(optionalRequired, partial));
             EXPECT_FALSE(checker->Relation()->IsSubtypeOf(partial, optionalRequired));
             EXPECT_FALSE(checker->IsAnyError());
@@ -3451,13 +3452,10 @@ TEST_F(GlobalObjectTypeTest, MissingParameterBoundsRemainConservativeForPossibil
 {
     InitializeChecker("pending_possibilities.ets", "");
     auto *parameter = Allocator()->New<checker::TypeParameter>(Checker()->Types());
-    EXPECT_TRUE(parameter->PossiblyString());
-    EXPECT_TRUE(parameter->PossiblyNullish());
-    EXPECT_TRUE(parameter->PossiblyValueTyped());
+    EXPECT_TRUE(!Checker()->Relation()->IsDisjointFromNullish(parameter));
     EXPECT_EQ(parameter->GetConstraintType(), nullptr);
     parameter->SetConstraintType(Checker()->GlobalBuiltinStringType());
-    EXPECT_TRUE(parameter->PossiblyString());
-    EXPECT_FALSE(parameter->PossiblyNullish());
+    EXPECT_FALSE(!Checker()->Relation()->IsDisjointFromNullish(parameter));
 }
 
 TEST_F(GlobalObjectTypeTest, InterfaceAccessorsUseOneDeclarationBinding)

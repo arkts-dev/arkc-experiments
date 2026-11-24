@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -31,8 +33,11 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/unaryExpression.h"
 #include "lexer/token/token.h"
+#include "libarkbase/utils/bit_utils.h"
 #include "util/helpers.h"
 
+#include <cstdint>
+#include <limits>
 #include <optional>
 
 namespace ark::es2panda::checker {
@@ -538,34 +543,24 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
     return checker->GlobalTypeError();
 }
 
-static checker::Type *CheckBinaryOperatorLogical(Checker *checker, ir::Expression *left, ir::Expression *right,
-                                                 checker::Type *leftType, checker::Type *rightType, Type *unboxedL,
-                                                 Type *unboxedR)
+static checker::Type *CheckBinaryOperatorLogical(Checker *checker, BinaryOperatorContext const &op)
 {
+    auto *leftType = op.leftType;
+    auto *rightType = op.rightType;
     RepairTypeErrorsInOperands(checker, &leftType, &rightType);
-    RepairTypeErrorsInOperands(checker, &unboxedL, &unboxedR);
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
-
-    // Don't do any boxing for primitive type when another operand is Enum. Enum will become primitive type later.
     if (leftType->IsEnumType() || rightType->IsEnumType()) {
-        left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        right->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        return checker::CreateUnionType(checker,
-                                        {checker->MaybeBoxExpression(left), checker->MaybeBoxExpression(right)});
+        op.left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        op.right->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
-
-    if (right->IsNumberLiteral() && !left->IsNumberLiteral() && leftType->IsBuiltinNumeric()) {
-        return leftType;
+    if (auto value = TryResolveConditionalTestValue(checker, op.left); value.has_value()) {
+        bool takeRight = op.operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
+        return takeRight ? rightType : leftType;
     }
-    if (left->IsNumberLiteral() && !right->IsNumberLiteral() && rightType->IsBuiltinNumeric()) {
-        return rightType;
-    }
-
-    if (checker->IsTypeIdenticalTo(leftType, rightType)) {
-        return checker->WidenStringLiterals(leftType);
-    }
-
-    return checker::CreateUnionType(checker, {checker->MaybeBoxExpression(left), checker->MaybeBoxExpression(right)});
+    // Logical selection preserves values. In particular a Double literal must
+    // not acquire the other operand's Int/Long type (or change its truth value).
+    return checker->GetNormalizedType(
+        CreateUnionType(checker, {checker->MaybeBoxExpression(op.left), checker->MaybeBoxExpression(op.right)}));
 }
 
 static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, Type *rightType)
@@ -753,10 +748,9 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
     // assertion, it cannot silently test only an erased restriction.
     // A source subtype already establishes every target restriction, including
     // erased generic arguments. Otherwise the runtime check must establish them.
-    bool retained = checker->Relation()->IsSubtypeOf(leftType, rightType) ||
-                    checker->Relation()->IsSubtypeOf(
-                        EffectiveTypeQuery(checker).Get(rightType),
-                        checker::CreateUnionType(checker, {rightType, checker->GlobalUndefinedType()}));
+    bool retained =
+        checker->Relation()->IsSubtypeOf(leftType, rightType) ||
+        checker->Relation()->IsIntersectionSubtypeOf(leftType, EffectiveTypeQuery(checker).GetInstanceofUpperBound(rightType), rightType);
     if (!retained) {
         checker->LogError(diagnostic::ERASED_TYPE_TEST, {rightType}, right->Start());
     }
@@ -764,110 +758,20 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
     return {checker->GlobalBooleanBuiltinType(), retained ? checker->GlobalObjectType() : leftType};
 }
 
-template <typename T>
-static void ConvertNumberLiteralTo(ir::NumberLiteral *lit, Type *toType)
-{
-    auto &number = lit->Number();
-    number.SetValue(number.GetValueAndCastTo<T>());
-    lit->SetTsType(toType);
-}
-
-template <typename From, typename To>
-static bool CheckNumberLiteralValue(Checker *checker, ir::NumberLiteral const *const lit)
-{
-    auto const maxTo = static_cast<From>(std::numeric_limits<To>::max());
-    auto const minTo = static_cast<From>(std::numeric_limits<To>::min());
-    auto const val = lit->Number().GetValue<From>();
-    if (val < minTo || val > maxTo) {
-        checker->LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, lit->Start());
-        return false;
-    }
-    return true;
-}
-
-//  Just to reduce the size of 'ConvertNumberLiteral'
-static void ConvertIntegerNumberLiteral(Checker *checker, ir::NumberLiteral *lit, ObjectType *fromType,
-                                        ObjectType *toType)
-{
-    if (toType->HasObjectFlag(ObjectFlags::BUILTIN_LONG)) {
-        ConvertNumberLiteralTo<int64_t>(lit, checker->GlobalLongBuiltinType());
-    } else if (toType->HasObjectFlag(ObjectFlags::BUILTIN_INT)) {
-        if (!fromType->HasObjectFlag(ObjectFlags::BUILTIN_LONG) ||
-            CheckNumberLiteralValue<int64_t, int32_t>(checker, lit)) {
-            ConvertNumberLiteralTo<int32_t>(lit, checker->GlobalIntBuiltinType());
-        }
-    } else if (toType->HasObjectFlag(ObjectFlags::BUILTIN_SHORT)) {
-        if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_LONG) &&
-            !CheckNumberLiteralValue<int64_t, int16_t>(checker, lit)) {
-            return;
-        }
-        if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_INT) &&
-            !CheckNumberLiteralValue<int32_t, int16_t>(checker, lit)) {
-            return;
-        }
-        ConvertNumberLiteralTo<int16_t>(lit, checker->GlobalShortBuiltinType());
-    } else if (toType->HasObjectFlag(ObjectFlags::BUILTIN_BYTE)) {
-        if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_LONG) &&
-            !CheckNumberLiteralValue<int64_t, int8_t>(checker, lit)) {
-            return;
-        }
-        if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_INT) &&
-            !CheckNumberLiteralValue<int32_t, int8_t>(checker, lit)) {
-            return;
-        }
-        if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_SHORT) &&
-            !CheckNumberLiteralValue<int16_t, int8_t>(checker, lit)) {
-            return;
-        }
-        ConvertNumberLiteralTo<int8_t>(lit, checker->GlobalByteBuiltinType());
-    }
-}
-
-static void ConvertNumberLiteral(Checker *checker, ir::NumberLiteral *lit, ObjectType *toType)
-{
-    ES2PANDA_ASSERT(toType->IsBuiltinNumeric() && lit->TsType()->IsBuiltinNumeric());
-
-    if (auto *fromType = lit->TsType()->AsObjectType(); !checker->Relation()->IsIdenticalTo(fromType, toType)) {
-        switch (static_cast<ObjectFlags>(toType->GetObjectFlags() & ObjectFlags::BUILTIN_NUMERIC)) {
-            case ObjectFlags::BUILTIN_DOUBLE:
-                ConvertNumberLiteralTo<double>(lit, checker->GlobalDoubleBuiltinType());
-                break;
-
-            case ObjectFlags::BUILTIN_FLOAT:
-                if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_DOUBLE)) {
-                    checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {fromType, toType}, lit->Start());
-                } else {
-                    ConvertNumberLiteralTo<float>(lit, checker->GlobalFloatBuiltinType());
-                }
-                break;
-
-            case ObjectFlags::BUILTIN_LONG:
-            case ObjectFlags::BUILTIN_INT:
-            case ObjectFlags::BUILTIN_SHORT:
-            case ObjectFlags::BUILTIN_BYTE:
-                if (fromType->HasObjectFlag(ObjectFlags::BUILTIN_FLOATING_POINT)) {
-                    checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {fromType, toType}, lit->Start());
-                } else {
-                    ConvertIntegerNumberLiteral(checker, lit, fromType, toType);
-                }
-                break;
-
-            default:
-                ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
 static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, ir::Expression *left, ir::Expression *right,
                                                   lexer::SourcePosition pos)
 {
-    auto *leftType = left->TsType();
-    if (leftType->DefinitelyNotNullish()) {
+    auto *leftType = checker->GetNormalizedType(left->TsType());
+    if (leftType->IsNeverType())
+        return leftType;
+    bool const alwaysLeft = checker->Relation()->IsDisjointFromNullish(leftType);
+    bool const alwaysRight = checker->Relation()->IsNullishOnly(leftType);
+    if (alwaysLeft) {
         checker->LogDiagnostic(diagnostic::NULLISH_COALESCING_ALWAYS_LEFT, pos);
-    } else if (leftType->DefinitelyNullish()) {
+    } else if (alwaysRight) {
         checker->LogDiagnostic(diagnostic::NULLISH_COALESCING_ALWAYS_RIGHT, pos);
     }
-    leftType = checker->GetNonNullishType(leftType);
+    leftType = checker->GetNormalizedType(checker->GetNonNullishType(leftType));
     if (leftType->IsTypeError() && checker->Analyzer().HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
         return checker->GlobalTypeError();
     }
@@ -879,17 +783,13 @@ static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, ir::Expressi
     }
 
     auto *rightType = checker->MaybeBoxType(right->TsType());
-    if (checker->IsTypeIdenticalTo(leftType, rightType)) {
+    if (alwaysRight)
+        return rightType;
+    if (alwaysLeft || checker->IsTypeIdenticalTo(leftType, rightType)) {
         return leftType;
     }
 
-    //  If possible and required update number literal type to the proper value (identical to left-side type)
-    if (right->IsNumberLiteral() && leftType->IsBuiltinNumeric()) {
-        ConvertNumberLiteral(checker, right->AsNumberLiteral(), leftType->AsObjectType());
-        return leftType;
-    }
-
-    return checker::CreateUnionType(checker, {leftType, rightType});
+    return checker->GetNormalizedType(checker::CreateUnionType(checker, {leftType, rightType}));
 }
 
 static std::optional<NumericOperatorKind> NumericOperatorKindForToken(lexer::TokenType token)
@@ -947,7 +847,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
     switch (op.operationType) {
         case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
         case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            tsType = CheckBinaryOperatorLogical(checker, left, right, leftType, rightType, op.unboxedL, op.unboxedR);
+            tsType = CheckBinaryOperatorLogical(checker, op);
             break;
         }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
@@ -1093,6 +993,23 @@ static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(Checker *c
     }
 }
 
+static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target, lexer::Number const &number)
+{
+    if (!target->IsBuiltinNumeric()) {
+        return false;
+    }
+    auto *unboxed = checker->MaybeUnboxType(target);
+    if (!unboxed->IsFloatType() && !unboxed->IsDoubleType()) {
+        return true;  // The literal checker validates the integral range.
+    }
+    auto value = number.GetValue<int64_t>();
+    auto magnitude = value < 0 ? uint64_t {0} - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
+    auto precision = unboxed->IsFloatType() ? std::numeric_limits<float>::digits : std::numeric_limits<double>::digits;
+    // A floating-point value can represent this integer exactly if the bits
+    // from its highest to its lowest set bit fit in the significand.
+    return magnitude == 0 || MinimumBitsToStore(magnitude >> Ctz(magnitude)) <= static_cast<size_t>(precision);
+}
+
 std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,
                                                         ir::Expression *expr, lexer::TokenType operationType,
                                                         lexer::SourcePosition pos, bool forcePromotion)
@@ -1109,9 +1026,52 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         Analyzer().AddStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
     }
 
-    Analyzer().State().CheckTestSmartCastCondition(operationType);
-
+    bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
+                              operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
+                              operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+    auto skippedState = shortCircuit ? Analyzer().State().CloneSmartCasts() : SmartCastArray {};
+    if (shortCircuit && operationType != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+        auto facts = Analyzer().State().AnalyzeCondition(left);
+        if (facts.has_value()) {
+            for (auto [variable, yes, no] : *facts) {
+                ApplySmartCast(variable, operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? yes : no);
+            }
+        }
+    }
+    // Contextualize a fresh integer literal through the ordinary literal checker.
+    // Bounds of T are read covers, not literal write targets. Fractional/suffixed
+    // literals keep their own type; range failure falls back to the literal type.
+    if (shortCircuit && right->IsNumberLiteral() && right->TsType() == nullptr &&
+        !right->AsNumberLiteral()->Number().ConversionError() && right->AsNumberLiteral()->Number().IsInteger()) {
+        auto *preferred = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
+                              ? GetNormalizedType(GetNonNullishType(leftType))
+                              : leftType;
+            if (CanContextualizeIntegerLiteral(this, preferred, right->AsNumberLiteral()->Number())) {
+            right->SetPreferredType(preferred);
+        }
+    }
     checker::Type *rightType = Analyzer().CheckNode(right);
+    if (shortCircuit) {
+        // The right operand executes on only one path. Writes made there cannot
+        // become unconditional facts following this expression.
+        std::optional<bool> takeRight;
+        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            if (Relation()->IsDisjointFromNullish(leftType))
+                takeRight = false;
+            else if (Relation()->IsNullishOnly(leftType))
+                takeRight = true;
+        } else if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
+            takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
+        }
+        if (takeRight == false) {
+            Analyzer().State().RestoreSmartCasts(skippedState);
+        } else if (!takeRight.has_value()) {
+            Analyzer().State().CombineSmartCasts(skippedState);
+        }
+        if (leftType->IsNeverType()) {
+            return {leftType, leftType};
+        }
+    }
 
     if (right->IsTypeNode()) {
         rightType = checker::TypeResolver(this).Resolve(right->AsTypeNode());

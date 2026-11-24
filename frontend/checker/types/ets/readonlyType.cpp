@@ -32,7 +32,7 @@ Type *ReadonlyType::Substitute([[maybe_unused]] TypeRelation *relation, const Su
 
 void ReadonlyType::Iterate(const TypeTraverser &func) const
 {
-    func(tparam_);
+    func(underlying_);
 }
 
 }  // namespace ark::es2panda::checker

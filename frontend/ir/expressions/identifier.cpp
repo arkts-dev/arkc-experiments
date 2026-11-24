@@ -13,20 +13,53 @@
  * limitations under the License.
  */
 
-#include "varbinder/binder.h"
+#include "identifier.h"
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
+#include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/updateExpression.h"
+#include "ir/srcDump.h"
+#include "ir/statements/forOfStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumMember.h"
-#include "ir/astDump.h"
-#include "ir/astNode.h"
-#include "ir/expression.h"
-#include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "identifier.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::ir {
+
+bool IsBindingWrite(Identifier const *identifier) noexcept
+{
+    AstNode const *child = identifier;
+    for (auto *parent = child->Parent(); parent != nullptr; child = parent, parent = parent->Parent()) {
+        if (parent->IsAssignmentExpression()) {
+            return parent->AsAssignmentExpression()->Left() == child;
+        }
+        if (parent->IsUpdateExpression()) {
+            return parent->AsUpdateExpression()->Argument() == child;
+        }
+        if (parent->IsForOfStatement()) {
+            return parent->AsForOfStatement()->Left() == child;
+        }
+        if (parent->IsAssignmentPattern()) {
+            if (parent->AsAssignmentPattern()->Left() != child) {
+                return false;
+            }
+        } else if (parent->IsRestElement()) {
+            if (parent->AsRestElement()->Argument() != child) {
+                return false;
+            }
+        } else if (!parent->IsDestructuring() && !parent->IsArrayPattern()) {
+            return false;
+        }
+    }
+    return false;
+}
 
 bool Identifier::IsReceiver() const noexcept
 {

@@ -19,4 +19,4 @@ let map: Record<"aa" | "bb" | int, number> = /* @@ label */{
 }
 
 
-/* @@? 16:5 Error Semantic error ESE0265: All variants of literals listed in the union type must be listed in the object literal */
+/* @@@ label Error Semantic error ESE0265: All variants of literals listed in the union type must be listed in the object literal */

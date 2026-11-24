@@ -20,7 +20,7 @@ tags: []
 
 
 class RenderNode<T> {
-    private data: T|null
+    private data: T|null = null
 
     static build<T>(target: RenderNode<T>, val: T|null) {
         target.data = val

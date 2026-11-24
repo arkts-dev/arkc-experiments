@@ -25,7 +25,7 @@ class Signature;
 class ArrayType;
 class AwaitedType;
 class ExtensionFuncHelperType;
-class NonNullishType;
+class DifferenceType;
 class ObjectType;
 class ReadonlyType;
 class ResizableArrayType;
@@ -51,7 +51,7 @@ private:
     void PrintArrayType(ArrayType const *type, std::stringstream &ss);
     void PrintAwaitedType(AwaitedType const *type, std::stringstream &ss);
     void PrintExtensionFuncHelperType(ExtensionFuncHelperType const *type, std::stringstream &ss);
-    void PrintNonNullishType(NonNullishType const *type, std::stringstream &ss);
+    void PrintDifferenceType(DifferenceType const *type, std::stringstream &ss);
     void PrintObjectType(ObjectType const *type, std::stringstream &ss);
     void PrintReadonlyType(ReadonlyType const *type, std::stringstream &ss);
     void PrintResizableArrayType(ResizableArrayType const *type, std::stringstream &ss);

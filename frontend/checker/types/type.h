@@ -109,16 +109,6 @@ public:
     bool IsReferenceType() const;
     bool IsUnboxableObject() const;
 
-    bool PossiblyNull() const;
-    bool PossiblyUndefined() const;
-    bool PossiblyNullish() const;
-    bool DefinitelyNullish() const;
-    bool DefinitelyNotNullish() const;
-
-    bool PossiblyString() const;
-    bool PossiblyValueTyped() const;
-    bool PossiblyValueTypedExceptNullish() const;
-
     StringType *AsStringType()
     {
         ES2PANDA_ASSERT(IsStringType() && IsStringLiteralType());

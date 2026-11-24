@@ -80,15 +80,16 @@ The following table records **own writable fields only**. Every descendant also 
 | `BooleanType` | `Type` | None |
 | `ByteType` | `Type` | None |
 | `CharType` | `Type` | None |
+| `DifferenceType` | `Type` | None |
 | `DoubleType` | `Type` | None |
 | `EnumType` | `ObjectType` | None |
 | `ExtensionFuncHelperType` | `Type` | None |
 | `FloatType` | `Type` | None |
 | `IntType` | `Type` | None |
+| `IntersectionType` | `Type` | None |
 | `LongType` | `Type` | None |
 | `MethodType` | `Type` | None |
 | `NeverType` | `Type` | None |
-| `NonNullishType` | `Type` | None |
 | `NullType` | `Type` | None |
 | `NumericEnumType` | `EnumType` | None |
 | `ObjectType` | `Type` | `interfaces_`, `reExports_`, `reExportAlias_`, `headerState_`, `typeArguments_`, `superType_`, `enclosingType_` |

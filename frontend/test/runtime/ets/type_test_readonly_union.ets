@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-class FlowLocale { text(): string { return "locale"; } }
+final class FlowLocale { text(): string { return "locale"; } }
 function chooseLocale(value: string | FlowLocale | ReadonlyArray<string | FlowLocale> | undefined): string[] {
     if (value === undefined) { return []; }
     if (value instanceof string) {

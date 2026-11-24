@@ -22,6 +22,10 @@ namespace ark::es2panda::ir {
 
 class ClassElement;
 
+// True only for writes to the binding itself; member receivers and computed keys
+// remain reads. Includes destructuring targets, but not default initializers.
+bool IsBindingWrite(Identifier const *identifier) noexcept;
+
 inline const AstNode *ExportOwner(const AstNode *node) noexcept
 {
     return node->IsClassDefinition() ? node->Parent() : node;

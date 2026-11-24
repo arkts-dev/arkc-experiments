@@ -1981,6 +1981,10 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
 {
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
+    // Captured inputs can be rebound by later lowerings (for example an indexed
+    // store). Their generated block must inherit the source call's lexical scope
+    // so class/method type parameters remain resolvable on every ordinary bind.
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), NearestScope(call->Parent()));
     auto *interfaceType = checker::ArrowToFunctionalInterface(checker, arrow, call->Arguments().size());
     ES2PANDA_ASSERT(interfaceType != nullptr);
     if (HasTupleRest(arrow->ArrowSignature())) {

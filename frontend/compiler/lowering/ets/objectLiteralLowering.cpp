@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -147,7 +148,8 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
             ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
             continue;
         }
-        if (ctorArgument == nullptr && param->TsType()->PossiblyUndefined()) {
+        if (ctorArgument == nullptr &&
+            ctx->GetChecker()->Relation()->IsSubtypeOf(ctx->GetChecker()->GlobalUndefinedType(), param->TsType())) {
             ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
             continue;
         }

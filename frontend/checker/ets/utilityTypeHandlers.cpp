@@ -15,11 +15,14 @@
 
 #include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/queryCacheScope.h"
 #include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/differenceType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/readonlyType.h"
@@ -215,41 +218,42 @@ Type *Checker::UnwrapPromiseType(checker::Type *type)
     return checker::CreateUnionType(this, std::move(newCTypes));
 }
 
-Type *Checker::HandleAwaitedUtilityType(Type *typeToBeAwaited)
+Type *Checker::HandleAwaitedUtilityType(Type *input)
 {
-    auto &typeCache = CachedUtilityTypes<static_cast<std::size_t>(UtilityType::AWAITED)>();
-    if (const auto found = typeCache.find(typeToBeAwaited); found != typeCache.end()) {
+    auto &cache = CachedUtilityTypes<static_cast<std::size_t>(UtilityType::AWAITED)>();
+    if (auto found = cache.find(input); found != cache.end())
         return found->second;
+    QueryCacheScope publication;
+    if (input->IsAnyType() || input->IsAwaitedType() || input->IsTypeError())
+        return input;
+    auto projection = ClassifyLegacyAwaitedInput(Types(), input);
+    if (projection.kind == LegacyAwaitedInput::Kind::VALUE)
+        return input;
+    // Reserve the exact immutable operator before traversing recursive syntax.
+    // Proved Promise membership never licenses downcasting a utility to Object.
+    auto *deferred = Allocator()->New<AwaitedType>(Types(), input);
+    cache.emplace(input, deferred);
+    Type *result = deferred;
+    if (input->IsTypeAliasType()) {
+        auto *target = input->AsTypeAliasType()->GetTargetType();
+        if (target == nullptr)
+            QueryCacheScope::MarkIncomplete();
+        else
+            result = HandleAwaitedUtilityType(target);
+    } else if (input->IsUnionType()) {
+        std::vector<Type *> values;
+        for (auto *part : input->AsUnionType()->ConstituentTypes())
+            values.push_back(HandleAwaitedUtilityType(part));
+        result = CreateUnionType(this, std::move(values));
+    } else {
+        if (projection.kind == LegacyAwaitedInput::Kind::PROMISE)
+            result = HandleAwaitedUtilityType(projection.payload);
     }
-
-    auto const cacheType = [&typeCache, typeToBeAwaited](Type *awaitedType) {
-        typeCache.try_emplace(typeToBeAwaited, awaitedType);
-        return awaitedType;
-    };
-
-    if (typeToBeAwaited->IsTypeParameter()) {
-        return cacheType(Allocator()->New<AwaitedType>(Types(), typeToBeAwaited->AsTypeParameter()));
-    }
-
-    if (typeToBeAwaited->IsUnionType()) {
-        std::vector<Type *> awaitedTypes;
-        for (Type *type : typeToBeAwaited->AsUnionType()->ConstituentTypes()) {
-            Type *unwrapped = IsPromiseType(type) ? type->AsObjectType()->TypeArguments().at(0) : type;
-            if (unwrapped->IsTypeParameter()) {
-                unwrapped = HandleAwaitedUtilityType(unwrapped);
-            }
-            awaitedTypes.push_back(UnwrapPromiseType(unwrapped));
-        }
-        return cacheType(checker::CreateUnionType(this, Span<Type *const>(awaitedTypes)));
-    }
-
-    if (IsPromiseType(typeToBeAwaited)) {
-        Type *typeArg = typeToBeAwaited->AsObjectType()->TypeArguments().at(0);
-        auto unwrappedType = UnwrapPromiseType(typeArg);
-        return cacheType(unwrappedType->IsTypeParameter() ? HandleAwaitedUtilityType(unwrappedType) : unwrappedType);
-    }
-
-    return typeToBeAwaited;
+    if (publication.IsComplete())
+        cache[input] = result;
+    else
+        cache.erase(input);
+    return result;
 }
 
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -392,6 +396,12 @@ Type *Checker::GetReadonlyType(Type *type)
     if (type->HasTypeFlag(TypeFlag::READONLY)) {
         return type;
     }
+    if (type->IsDifferenceType() || type->IsIntersectionType()) {
+        // Qualification is not an injective set mapping. In particular, mapping
+        // both operands then subtracting could erase writable values merely
+        // because their readonly views coincide. Preserve the symbolic operand.
+        return cacheType(Allocator()->New<ReadonlyType>(Types(), type));
+    }
     if (type->IsArrayType()) {
         auto *array = type->AsArrayType();
         return cacheType(CreateArrayType(array->ElementType(), array->IsValueArray(), true));
@@ -421,7 +431,7 @@ Type *Checker::GetReadonlyType(Type *type)
     if (type->IsUnionType()) {
         std::vector<Type *> unionTypes;
         for (auto *t : type->AsUnionType()->ConstituentTypes()) {
-            unionTypes.emplace_back(t->IsObjectType() ? GetReadonlyType(t) : t);
+            unionTypes.emplace_back(GetReadonlyType(t));
         }
         return cacheType(checker::CreateUnionType(this, std::move(unionTypes)));
     }

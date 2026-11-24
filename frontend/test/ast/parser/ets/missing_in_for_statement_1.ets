@@ -23,6 +23,5 @@ for /* @@ label */let i = 0; i < count; ++i) {
 /* @@? 17:14 Error Semantic error ESE0143: Unresolved reference result */
 /* @@? 17:23 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
 /* @@? 17:23 Error Semantic error ESE0143: Unresolved reference p */
-/* @@? 17:23 Warning Warning W0015: Operand of the ensure-not-nullish expression is always non-nullish. */
 /* @@? 17:64 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
 /* @@? 17:64 Error Semantic error ESE0143: Unresolved reference a */

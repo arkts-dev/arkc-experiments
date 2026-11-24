@@ -20,6 +20,7 @@
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
 #include "setJumpTarget.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -39,22 +40,22 @@ static void SetTarget(ir::AstNode *const node, ir::AstNode *const target)
     }
 }
 
-void SetJumpTargetPhase::FindJumpTarget(ir::AstNode *const node) const
+void ResolveJumpTarget(varbinder::Binder *binder, ir::AstNode *node)
 {
+    auto *context = binder->GetContext();
     // Look for label
     bool isContinue = node->IsContinueStatement();
     auto label = isContinue ? node->AsContinueStatement()->Ident() : node->AsBreakStatement()->Ident();
     if (label != nullptr) {
         if (auto var = label->Variable(); var == nullptr) {
             varbinder::LetDecl *decl;
-            auto *varbinder = Context()->parserProgram->Binder();
-            std::tie(decl, var) = varbinder->NewVarDecl<varbinder::LetDecl>(
+            std::tie(decl, var) = binder->NewVarDecl<varbinder::LetDecl>(
                 label->Start(),
-                !label->IsErrorPlaceHolder() ? label->Name() : compiler::GenName(Context()).View());
-            var->SetScope(varbinder->GetScope());
+                !label->IsErrorPlaceHolder() ? label->Name() : compiler::GenName(context).View());
+            var->SetScope(binder->GetScope());
             label->SetVariable(var);
             decl->BindNode(label);
-            label->SetTsType(var->SetTsType(Context()->GetChecker()->GetGlobalTypesHolder()->GlobalTypeError()));
+            label->SetTsType(var->SetTsType(context->GetChecker()->GetGlobalTypesHolder()->GlobalTypeError()));
         } else if (var->Declaration()->IsLabelDecl()) {
             SetTarget(node, var->Declaration()->Node());
             return;
@@ -62,7 +63,7 @@ void SetJumpTargetPhase::FindJumpTarget(ir::AstNode *const node) const
 
         // Failed to resolve variable for label
         if (!label->IsErrorPlaceHolder()) {
-            LogError(Context(), diagnostic::UNRESOLVED_REF, {label->Name()}, label->Start());
+            LogError(context, diagnostic::UNRESOLVED_REF, {label->Name()}, label->Start());
         }
 
         SetTarget(node, nullptr);
@@ -94,17 +95,38 @@ void SetJumpTargetPhase::FindJumpTarget(ir::AstNode *const node) const
         target = target->Parent();
     }
 
-    LogError(Context(), diagnostic::FLOW_REDIRECTION_INVALID_CTX, {}, node->Start());
+    LogError(context, diagnostic::FLOW_REDIRECTION_INVALID_CTX, {}, node->Start());
     SetTarget(node, nullptr);
+}
+
+template <typename Callback>
+static void ForEachJump(ir::AstNode *root, Callback const &callback)
+{
+    auto visit = [&](ir::AstNode *node) {
+        if (node->IsBreakStatement() || node->IsContinueStatement()) {
+            callback(node);
+        }
+    };
+    root->IterateRecursivelyPostorder(visit);
+    visit(root);
+}
+
+void RebindUnlabelledJumps(varbinder::Binder *binder, ir::AstNode *root)
+{
+    // Loop lowering preserves the label declaration and its target node. Only
+    // unlabelled jumps need to find a different enclosing loop after the move.
+    ForEachJump(root, [binder](ir::AstNode *jump) {
+        auto *label = jump->IsBreakStatement() ? jump->AsBreakStatement()->Ident()
+                                              : jump->AsContinueStatement()->Ident();
+        if (label == nullptr) {
+            ResolveJumpTarget(binder, jump);
+        }
+    });
 }
 
 bool SetJumpTargetPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->IterateRecursivelyPostorder([this](ir::AstNode *const node) -> void {
-        if (node->IsBreakStatement() || node->IsContinueStatement()) {
-            FindJumpTarget(node);
-        }
-    });
+    ForEachJump(program->Ast(), [binder = program->Binder()](auto *jump) { ResolveJumpTarget(binder, jump); });
     return true;
 }
 

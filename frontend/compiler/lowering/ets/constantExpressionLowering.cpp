@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/literalValue.h"
 #include "compiler/lowering/util.h"
 #include "constantExpressionLowering.h"
 #include "generated/signatures.h"
@@ -181,28 +182,6 @@ static bool IsLogicalExpression(const ir::BinaryExpression *expr)
 
 using ParsedBigInt = std::pair<bool, std::string>;  // {negative, normalized_digits}
 static std::optional<ParsedBigInt> ParseBigIntLiteral(util::StringView token);
-
-static bool TestLiteral(const ir::Literal *lit)
-{
-    // 15.10.1 Extended Conditional Expression
-    if (lit->IsBooleanLiteral()) {
-        return lit->AsBooleanLiteral()->Value();
-    }
-    if (lit->IsStringLiteral()) {
-        return !lit->AsStringLiteral()->Str().Empty();
-    }
-    if (lit->IsCharLiteral()) {
-        return lit->AsCharLiteral()->Char() != 0;
-    }
-    if (lit->IsNumberLiteral()) {
-        return !lit->AsNumberLiteral()->Number().IsZero();
-    }
-    if (lit->IsBigIntLiteral()) {
-        auto parsed = ParseBigIntLiteral(lit->AsBigIntLiteral()->Str());
-        return parsed.has_value() && parsed->second != "0";
-    }
-    ES2PANDA_UNREACHABLE();
-}
 
 static bool IsNegativeOddInteger(const lexer::Number &number)
 {
@@ -380,7 +359,10 @@ private:
         const auto *test = inputs_[0];
         auto *conseq = inputs_[1];
         auto *altern = inputs_[2U];
-        auto res = TestLiteral(test) ? conseq : altern;
+        auto value = checker::GetLiteralTruthiness(test);
+        if (!value.has_value())
+            return nullptr;
+        auto res = *value ? conseq : altern;
         auto resNode = res->Clone(context_->allocator, nullptr)->AsExpression()->AsLiteral();
         return resNode;
     }
@@ -557,7 +539,8 @@ private:
     {
         ES2PANDA_ASSERT(inputs_.size() == 1);
         if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            return CreateBooleanLiteral(!TestLiteral(inputs_[0]));
+            auto value = checker::GetLiteralTruthiness(inputs_[0]);
+            return value.has_value() ? CreateBooleanLiteral(!*value) : nullptr;
         }
 
         auto lit = inputs_[0];
@@ -1108,7 +1091,10 @@ private:
     {
         auto allocator = context_->allocator;
         auto parent = const_cast<ir::BinaryExpression *>(expr)->Parent();
-        bool lhs = TestLiteral(left);
+        auto value = checker::GetLiteralTruthiness(left);
+        if (!value.has_value())
+            return nullptr;
+        bool lhs = *value;
 
         auto opType = expr->OperatorType();
         switch (opType) {

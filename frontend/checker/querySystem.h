@@ -65,6 +65,8 @@ private:
     friend class RuntimeTypeQuery;
     friend class GlobalTypeContext;
     friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType const *);
+    friend Type *CreateIntersectionType(Checker *, Span<Type *const>);
+    friend Type *CreateDifferenceType(Checker *, Type *, Type *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
     ObjectInstantiationMap objectInstantiationMap_;
     TypeInstantiationCacheMap<TupleType> tupleInstantiationCacheMap_;
@@ -79,6 +81,14 @@ private:
         }
     };
     std::unordered_map<std::vector<Type *>, Type *, UnionKeyHash> unionInstantiationCacheMap_;
+    std::unordered_map<std::vector<Type *>, Type *, UnionKeyHash> intersectionInstantiationCacheMap_;
+    struct DifferenceKeyHash {
+        size_t operator()(std::pair<Type *, Type *> const &key) const
+        {
+            return ark::MergeHashes(std::hash<Type *> {}(key.first), std::hash<Type *> {}(key.second));
+        }
+    };
+    std::unordered_map<std::pair<Type *, Type *>, Type *, DifferenceKeyHash> differences_;
     ArrowInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;

@@ -21,7 +21,8 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
-#include "checker/types/ets/nonNullishType.h"
+#include "checker/types/ets/differenceType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/readonlyType.h"
@@ -240,15 +241,23 @@ static Type *ImportOpaqueType(Checker *checker, Type *input)
         }
         return current;
     }
-    if (input->IsNonNullishType()) {
-        return checker->GetNonNullishType(ImportOpaqueType(checker, input->AsNonNullishType()->GetUnderlying()));
+    if (input->IsIntersectionType()) {
+        std::vector<Type *> members;
+        for (auto *member : input->AsIntersectionType()->ConstituentTypes())
+            members.push_back(ImportOpaqueType(checker, member));
+        return CreateIntersectionType(checker, std::move(members));
+    }
+    if (input->IsDifferenceType()) {
+        auto *difference = input->AsDifferenceType();
+        return CreateDifferenceType(checker, ImportOpaqueType(checker, difference->Minuend()),
+                                    ImportOpaqueType(checker, difference->Subtrahend()));
     }
     if (input->IsReadonlyType()) {
         return checker->GetReadonlyType(ImportOpaqueType(checker, input->AsReadonlyType()->GetUnderlying()));
     }
     if (input->IsAwaitedType()) {
-        auto *parameter = ImportOpaqueType(checker, input->AsAwaitedType()->GetUnderlying())->AsTypeParameter();
-        return checker->Allocator()->New<AwaitedType>(checker->Types(), parameter);
+        auto *operand = ImportOpaqueType(checker, input->AsAwaitedType()->GetUnderlying());
+        return checker->HandleAwaitedUtilityType(operand);
     }
     if (input->IsReturnTypeUtilityType()) {
         return checker->HandleReturnTypeUtilityType(

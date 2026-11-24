@@ -23,8 +23,9 @@
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/differenceType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
-#include "checker/types/ets/nonNullishType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
@@ -605,15 +606,14 @@ static bool EnhanceSubstitutionForUnion(Checker *checker, const ArenaVector<Type
     return true;
 }
 
-static bool EnhanceSubstitutionForNonNullish(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                             NonNullishType *paramType, Type *argumentType, Substitution *substitution)
+// LEGACY constraint inference proposes a candidate from the positive operand.
+// Subtraction is not invertible: do not discard an argument's own subtraction or
+// infer its minuend as an equality. The normal post-substitution assignment check
+// must validate the complete A - B parameter; this is not a relation proof.
+static bool InferFromDifferenceMinuend(Checker *checker, const ArenaVector<Type *> &typeParams,
+                                             DifferenceType *paramType, Type *argumentType, Substitution *substitution)
 {
-    if (argumentType->IsNonNullishType()) {
-        ES2PANDA_ASSERT(argumentType->AsNonNullishType()->GetUnderlying() != nullptr);
-        return EnhanceSubstitutionForType(checker, typeParams, paramType->GetUnderlying(),
-                                          argumentType->AsNonNullishType()->GetUnderlying(), substitution);
-    }
-    return EnhanceSubstitutionForType(checker, typeParams, paramType->GetUnderlying(), argumentType, substitution);
+    return EnhanceSubstitutionForType(checker, typeParams, paramType->Minuend(), argumentType, substitution);
 }
 
 static bool EnhanceSubstitutionTypeParameter(Checker *checker, ArenaVector<Type *> const &parameters,
@@ -787,8 +787,8 @@ static bool EnhanceSubstitutionForUtilityType(Checker *checker, const ArenaVecto
         return EnhanceSubstitutionForReturnTypeUtilityType(checker, typeParams, paramType->AsReturnTypeUtilityType(),
                                                            argumentType, substitution);
     }
-    if (paramType->IsNonNullishType()) {
-        return EnhanceSubstitutionForNonNullish(checker, typeParams, paramType->AsNonNullishType(), argumentType,
+    if (paramType->IsDifferenceType()) {
+        return InferFromDifferenceMinuend(checker, typeParams, paramType->AsDifferenceType(), argumentType,
                                                 substitution);
     }
 
@@ -797,6 +797,37 @@ static bool EnhanceSubstitutionForUtilityType(Checker *checker, const ArenaVecto
 
 /* A very rough and imprecise partial type inference */
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
+static Type *FindArgumentShapeForInference(Checker *checker, Type *parameter, Type *argument)
+{
+    if (argument->IsDifferenceType()) {
+        return FindArgumentShapeForInference(checker, parameter, argument->AsDifferenceType()->Minuend());
+    }
+    if (argument->IsIntersectionType()) {
+        Type *shape = nullptr;
+        for (auto *member : argument->AsIntersectionType()->ConstituentTypes()) {
+            auto *candidate = FindArgumentShapeForInference(checker, parameter, member);
+            if (candidate == nullptr) {
+                continue;
+            }
+            if (shape != nullptr && !checker->Relation()->IsIdenticalTo(shape, candidate)) {
+                return nullptr;
+            }
+            shape = candidate;
+        }
+        return shape;
+    }
+    if (parameter->IsArrayType()) {
+        return argument->IsArrayType() ? argument : nullptr;
+    }
+    if (parameter->IsArrowType()) {
+        return argument->IsArrowType() ? argument : nullptr;
+    }
+    if (parameter->IsObjectType() && argument->IsObjectType()) {
+        return FindEnhanceTargetInSupertypes(argument->AsObjectType(), parameter->AsObjectType()->GetOriginalBaseType());
+    }
+    return nullptr;
+}
+
 static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
                                        Type *argumentType, Substitution *substitution)
 {
@@ -807,6 +838,16 @@ static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type 
             substitution->count(originalTparam) == 0) {
             return EnhanceSubstitutionTypeParameter(checker, typeParams, paramType->AsTypeParameter(), argumentType,
                                                     substitution);
+        }
+    }
+    if ((argumentType->IsDifferenceType() || argumentType->IsIntersectionType()) &&
+        (paramType->IsArrayType() || paramType->IsArrowType() || paramType->IsObjectType())) {
+        // Infer from a guaranteed declaration/application when the argument
+        // retains several simultaneous facts. The normal invocation check
+        // still validates the original argument against the applied signature.
+        argumentType = FindArgumentShapeForInference(checker, paramType, argumentType);
+        if (argumentType == nullptr) {
+            return true;
         }
     }
     if (paramType->IsArrowType()) {
@@ -863,9 +904,12 @@ static bool CheckLambdaTypeParameter(Checker *checker, ir::ScriptFunction *lambd
 // #22952: optional arrow leftovers
 static bool CheckLambdaAssignable(Checker *checker, ir::Expression *expr, Type *paramType, ir::ScriptFunction *lambda)
 {
-    if (paramType->IsTypeAliasType()) {
-        paramType = paramType->AsTypeAliasType()->GetTargetType();
-    }
+    // LEGACY contextual lambda-shape heuristic. It must inspect the current
+    // apparent union/arrow view, including a difference on an alias. This only
+    // selects a candidate shape; it cannot prove assignment into an unknown
+    // type argument. ValidateOrderSignatureInvocationContext checks the original
+    // written parameter type through the ordinary relation afterward.
+    paramType = checker->GetApparentType(paramType);
 
     if (!paramType->IsArrowType()) {
         // the surrounding function is made so we can *bypass* the typecheck in the "inference" context,
@@ -1059,26 +1103,6 @@ static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpressi
     return true;
 }
 
-static void PrepareComparisonTypes(Checker *checker, Type **argumentType, Type **targetType)
-{
-    if (!util::Helpers::IsArrayType(*argumentType) && !(*argumentType)->IsTupleType()) {
-        *argumentType = checker->GetElementTypeOfSpreadType(*argumentType);
-        if (util::Helpers::IsArrayType(*targetType)) {
-            *targetType = checker->GetElementTypeOfArray(*targetType);
-        }
-    }
-
-    while (util::Helpers::IsArrayType(*targetType) &&
-           (util::Helpers::IsArrayType(*argumentType) || (*argumentType)->IsTupleType())) {
-        if ((*argumentType)->IsTupleType()) {
-            *argumentType = util::Helpers::CreateUnionOfTupleConstituentTypes(checker, (*argumentType)->AsTupleType());
-        } else {
-            *argumentType = checker->GetElementTypeOfArray(*argumentType);
-        }
-        *targetType = checker->GetElementTypeOfArray(*targetType);
-    }
-}
-
 static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature const *substitutedSig, [[maybe_unused]] size_t index)
 {
     auto *const restArgument = argument->AsSpreadElement()->Argument();
@@ -1089,7 +1113,13 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
 
     // Types comparison here should be performed without error generation on fail
     // because it may be a search of valid signature in the set of overloaded methods
-    PrepareComparisonTypes(checker, &argumentType, &targetType);
+    if (util::Helpers::IsArrayType(targetType)) {
+        // A spread copies one outer packet. Its elements retain their identities
+        // and normal assignment rules; peeling nested arrays would admit writes
+        // through Array<Dog> as Array<Animal> without copying those inner arrays.
+        argumentType = checker->GetElementTypeOfSpreadType(argumentType);
+        targetType = checker->GetElementTypeOfArray(targetType);
+    }
     auto const invocationCtx = checker::InvocationContext(checker->Relation(), restArgument, argumentType, targetType,
                                                           argument->Start(), {});
     if (!invocationCtx.IsInvocable()) {

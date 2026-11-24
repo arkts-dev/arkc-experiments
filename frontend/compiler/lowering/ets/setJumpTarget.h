@@ -28,9 +28,10 @@ public:
     }
 
     bool PerformForProgram(parser::Program *program) override;
-
-    void FindJumpTarget(ir::AstNode *const node) const;
 };
+
+void ResolveJumpTarget(varbinder::Binder *binder, ir::AstNode *node);
+void RebindUnlabelledJumps(varbinder::Binder *binder, ir::AstNode *root);
 
 }  // namespace ark::es2panda::compiler
 

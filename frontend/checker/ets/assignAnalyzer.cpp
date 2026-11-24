@@ -70,6 +70,8 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <optional>
+#include <vector>
 
 namespace ark::es2panda::checker {
 
@@ -205,7 +207,7 @@ bool AssignAnalyzer::AnalyzeStmtNode1(const ir::AstNode *node, const ir::AstNode
 {
     switch (node->Type()) {
         case ir::AstNodeType::EXPRESSION_STATEMENT: {
-            AnalyzeNode(node->AsExpressionStatement()->GetExpression(), currentTopLevelDecl);
+            AnalyzeExpr(node->AsExpressionStatement()->GetExpression(), currentTopLevelDecl);
             break;
         }
         case ir::AstNodeType::BLOCK_STATEMENT: {
@@ -577,7 +579,12 @@ void AssignAnalyzer::AnalyzeVarDef(const ir::VariableDeclaration *varDef)
 {
     for (auto *var : varDef->Declarators()) {
         NewVar(var);
-
+        // A declaration executes its own initialization/default store. A write
+        // from a preceding case test or loop iteration does not initialize this
+        // fresh execution (including reads in its initializer).
+        auto address = GetNodeId(var);
+        inits_.Excl(address);
+        uninits_.Incl(address);
         if (var->Init() != nullptr) {
             AnalyzeExpr(var->Init());
             LetInit(var);
@@ -799,55 +806,83 @@ void AssignAnalyzer::AnalyzeLabelled(const ir::LabelledStatement *labelledStmt, 
 void AssignAnalyzer::AnalyzeSwitch(const ir::SwitchStatement *switchStmt, const ir::AstNode *currentTopLevelDecl)
 {
     SetOldPendingExits(PendingExits());
-
     ScopeGuard save(nextAdr_);
+    AnalyzeExpr(switchStmt->Discriminant(), currentTopLevelDecl);
 
-    AnalyzeNode(switchStmt->Discriminant(), currentTopLevelDecl);
-
-    Set initsSwitch = inits_;
-    Set uninitsSwitch = uninits_;
-
+    // Direct case declarations share the switch scope. Reserve their addresses
+    // before search snapshots, without executing their initializers. Nested
+    // block declarations keep their own ordinary lifetime/address handling.
+    for (auto *clause : switchStmt->Cases()) {
+        for (auto *statement : clause->Consequent()) {
+            if (statement->IsVariableDeclaration()) {
+                for (auto *declaration : statement->AsVariableDeclaration()->Declarators()) {
+                    NewVar(declaration);
+                    auto address = GetNodeId(declaration);
+                    inits_.Excl(address);
+                    uninits_.Incl(address);
+                    nextAdr_ = std::max(nextAdr_, address + 1);
+                }
+            }
+        }
+    }
+    using Frame = std::pair<Set, Set>;
+    auto snapshot = [&]() -> Frame { return {inits_, uninits_}; };
+    auto restore = [&](Frame const &frame) {
+        inits_ = frame.first;
+        uninits_ = frame.second;
+    };
+    using Path = std::optional<Frame>;
+    std::vector<Path> matches(switchStmt->Cases().size());
+    Path search = snapshot();
     bool hasDefault = false;
-
-    for (const auto caseClause : switchStmt->Cases()) {
-        inits_ = initsSwitch;
-        uninits_ = uninits_.AndSet(uninitsSwitch);
-
-        if (caseClause->Test() == nullptr) {
+    for (size_t i = 0; i < switchStmt->Cases().size(); ++i) {
+        auto *clause = switchStmt->Cases()[i];
+        if (clause->Test() == nullptr) {
             hasDefault = true;
+        } else if (search.has_value()) {
+            AnalyzeExpr(clause->Test(), currentTopLevelDecl);
+            if (checker_->Relation()->FindEquivalentType(clause->Test()->TsType())->IsNeverType()) {
+                search.reset();
+            } else {
+                search = snapshot();
+                matches[i] = search;
+            }
+        }
+    }
+    Path fallthrough;
+    for (size_t i = 0; i < switchStmt->Cases().size(); ++i) {
+        auto *clause = switchStmt->Cases()[i];
+        auto const &entry = clause->Test() == nullptr ? search : matches[i];
+        if (entry.has_value()) {
+            restore(*entry);
+            if (fallthrough.has_value()) {
+                inits_.AndSet(fallthrough->first);
+                uninits_.AndSet(fallthrough->second);
+            }
+        } else if (fallthrough.has_value()) {
+            restore(*fallthrough);
         } else {
-            AnalyzeNode(caseClause->Test(), currentTopLevelDecl);
+            continue;
         }
-
-        if (hasDefault) {
-            inits_ = initsSwitch;
-            uninits_ = uninits_.AndSet(uninitsSwitch);
-        }
-
-        AnalyzeStats(caseClause->Consequent(), currentTopLevelDecl);
-
-        for (const auto stmt : caseClause->Consequent()) {
-            if (!stmt->IsVariableDeclaration()) {
-                continue;
-            }
-            for (auto *var : stmt->AsVariableDeclaration()->Declarators()) {
-                NodeId adr = GetNodeId(var);
-                ES2PANDA_ASSERT(adr >= 0);
-                initsSwitch.Excl(adr);
-                uninitsSwitch.Incl(adr);
-            }
-        }
-
-        if (!hasDefault) {
-            inits_ = initsSwitch;
-            uninits_ = uninits_.AndSet(uninitsSwitch);
+        AnalyzeStats(clause->Consequent(), currentTopLevelDecl);
+        fallthrough = snapshot();
+    }
+    if (fallthrough.has_value()) {
+        restore(*fallthrough);
+    } else {
+        MarkDead();
+    }
+    if (!hasDefault && search.has_value()) {
+        if (fallthrough.has_value()) {
+            inits_.AndSet(search->first);
+            uninits_.AndSet(search->second);
+        } else {
+            restore(*search);
         }
     }
-
-    if (!hasDefault) {
-        inits_.AndSet(initsSwitch);
-    }
-
+    // Abrupt statements use the existing all-bits-set join identity. Pending
+    // break snapshots must also join: otherwise a default body can incorrectly
+    // establish initialization on the path which broke before that body.
     ResolveBreaks(switchStmt);
 }
 
@@ -934,12 +969,12 @@ std::pair<Set, Set> AssignAnalyzer::AnalyzeTryCatchClauses(const ir::TryStatemen
 
 void AssignAnalyzer::AnalyzeBreak(const ir::BreakStatement *breakStmt)
 {
-    RecordExit(AssignPendingExit(breakStmt, inits_, uninits_, isInitialConstructor_, tryFinallyDepth_ != 0));
+    RecordExit(AssignPendingExit(breakStmt, inits_, uninits_));
 }
 
 void AssignAnalyzer::AnalyzeContinue(const ir::ContinueStatement *contStmt)
 {
-    RecordExit(AssignPendingExit(contStmt, inits_, uninits_, isInitialConstructor_, tryFinallyDepth_ != 0));
+    RecordExit(AssignPendingExit(contStmt, inits_, uninits_));
 }
 
 void AssignAnalyzer::AnalyzeReturn(const ir::ReturnStatement *retStmt, const ir::AstNode *currentTopLevelDecl)
@@ -947,7 +982,7 @@ void AssignAnalyzer::AnalyzeReturn(const ir::ReturnStatement *retStmt, const ir:
     if (retStmt->Argument() != nullptr) {
         AnalyzeNode(retStmt->Argument(), currentTopLevelDecl);
     }
-    RecordExit(AssignPendingExit(retStmt, inits_, uninits_, isInitialConstructor_, tryFinallyDepth_ != 0));
+    RecordExit(AssignPendingExit(retStmt, inits_, uninits_));
 }
 
 void AssignAnalyzer::AnalyzeThrow(const ir::ThrowStatement *throwStmt, const ir::AstNode *currentTopLevelDecl)
@@ -1133,7 +1168,7 @@ void AssignAnalyzer::AnalyzeCondExpr(const ir::ConditionalExpression *condExpr, 
 {
     AnalyzeCond(condExpr->Test(), currentTopLevelDecl);
 
-    if (auto const testValue = TryResolveConditionalTestValue(condExpr->Test()); testValue.has_value()) {
+    if (auto const testValue = TryResolveConditionalTestValue(checker_, condExpr->Test()); testValue.has_value()) {
         auto *const takenBranch = testValue.value() ? condExpr->Consequent() : condExpr->Alternate();
         inits_ = testValue.value() ? initsWhenTrue_ : initsWhenFalse_;
         uninits_ = testValue.value() ? uninitsWhenTrue_ : uninitsWhenFalse_;
@@ -1256,6 +1291,23 @@ void AssignAnalyzer::AnalyzeBinaryExpr(const ir::BinaryExpression *binExpr, cons
             uninitsWhenTrue_.AndSet(uninitsWhenTrueLeft);
             break;
         }
+        case lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING: {
+            AnalyzeExpr(binExpr->Left(), currentTopLevelDecl);
+            auto skipInits = inits_;
+            auto skipUninits = uninits_;
+            auto *leftType = binExpr->Left()->TsType();
+            bool const alwaysRight = checker_->Relation()->IsNullishOnly(leftType);
+            bool const alwaysLeft = checker_->Relation()->IsDisjointFromNullish(leftType);
+            if (alwaysLeft) {
+                break;
+            }
+            AnalyzeExpr(binExpr->Right(), currentTopLevelDecl);
+            if (!alwaysRight) {
+                inits_.AndSet(skipInits);
+                uninits_.AndSet(skipUninits);
+            }
+            break;
+        }
         default: {
             AnalyzeExpr(binExpr->Left(), currentTopLevelDecl);
             AnalyzeExpr(binExpr->Right(), currentTopLevelDecl);
@@ -1279,6 +1331,9 @@ void AssignAnalyzer::AnalyzeArrowFunctionExpr(const ir::ArrowFunctionExpression 
         return;
     }
 
+    auto savedExits = PendingExits();
+    auto savedOldExits = OldPendingExits();
+    ClearPendingExits();
     Set initsPrev = inits_;
     Set uninitsPrev = uninits_;
     ScopeGuard save(firstAdr_, nextAdr_, returnAdr_, isInitialConstructor_, tryFinallyDepth_);
@@ -1288,6 +1343,8 @@ void AssignAnalyzer::AnalyzeArrowFunctionExpr(const ir::ArrowFunctionExpression 
 
     AnalyzeStat(func->Body(), currentTopLevelDecl);
     CheckPendingExits();
+    SetPendingExits(savedExits);
+    SetOldPendingExits(savedOldExits);
 
     inits_ = std::move(initsPrev);
     uninits_ = std::move(uninitsPrev);
@@ -1470,7 +1527,7 @@ const ir::AstNode *AssignAnalyzer::GetDeclaringNode(const ir::AstNode *node)
     return ret;
 }
 
-static bool IsDefaultValueType(const Type *type, bool isNonReadonlyField)
+static bool IsDefaultValueType(TypeRelation *relation, const Type *type, bool isNonReadonlyField)
 {
     if (type == nullptr) {
         return false;
@@ -1479,21 +1536,28 @@ static bool IsDefaultValueType(const Type *type, bool isNonReadonlyField)
     ES2PANDA_ASSERT(!type->IsPrimitiveType());
 
     bool boxedPrimitive = (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive());
-    bool nullOrUndefined = type->IsUndefinedType() || type->IsNullType();
-    if (boxedPrimitive || nullOrUndefined) {
+    if (boxedPrimitive || relation->IsIdenticalTo(type, relation->GetChecker()->GlobalNullType())) {
         return true;
     }
 
-    if (type->PossiblyUndefined()) {
-        if (!type->IsTypeParameter() && (!type->IsObjectType() || type->AsObjectType()->GetTypeParams() == nullptr)) {
-            return true;
-        }
-        if (!CHECK_GENERIC_NON_READONLY_PROPERTIES && isNonReadonlyField) {
-            return true;
-        }
-    }
-
-    return false;
+    // Default initialization writes an actual undefined value. A nullable
+    // upper bound is not permission to write that value to an unknown binder
+    // or a deferred utility. Keep this distinct from read-side exclusion.
+    if (relation->IsSubtypeOf(relation->GetChecker()->GlobalUndefinedType(), type))
+        return true;
+    // LEGACY unchecked field-initialization policy, controlled by the existing
+    // CHECK_GENERIC_NON_READONLY_PROPERTIES switch. A raw mutable T field can
+    // still receive the VM's undefined default even though an arbitrary T may
+    // exclude that value. This exemption is not an Undefined <: T proof, and a
+    // nullable upper bound does not make the write sound for every instantiation.
+    // Keep this historical constructor/field policy outside the source relation
+    // until its initialization contract is migrated. For example Either<L, R>
+    // declares protected L and R fields and each subclass initializes only one.
+    // Removing the exemption requires changing that storage and protected API.
+    // Never unwrap a utility, alias or union to extend it: those fields must pass
+    // the ordinary write judgment above or supply an explicit initializer.
+    return !CHECK_GENERIC_NON_READONLY_PROPERTIES && isNonReadonlyField && type->IsTypeParameter() &&
+           !relation->IsDisjointFromUndefined(type);
 }
 
 bool AssignAnalyzer::VariableHasDefaultValue(const ir::AstNode *node)
@@ -1513,7 +1577,7 @@ bool AssignAnalyzer::VariableHasDefaultValue(const ir::AstNode *node)
     } else {
         ES2PANDA_UNREACHABLE();
     }
-    return IsDefaultValueType(type, isNonReadonlyField);
+    return IsDefaultValueType(checker_->Relation(), type, isNonReadonlyField);
 }
 
 void AssignAnalyzer::LetInit(const ir::AstNode *node)

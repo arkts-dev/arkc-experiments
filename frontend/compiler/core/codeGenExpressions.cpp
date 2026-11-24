@@ -476,9 +476,10 @@ void CodeGen::StoreStaticProperty(const ir::AstNode *const node, const checker::
     }
 }
 
-static bool StaticAccessRequiresReferenceSafetyCheck(const ir::AstNode *const node, const checker::Type *propType)
+static bool StaticAccessRequiresReferenceSafetyCheck(checker::TypeRelation *relation, const ir::AstNode *const node,
+                                                     const checker::Type *propType)
 {
-    if (propType->PossiblyUndefined()) {
+    if (!relation->IsDisjointFromUndefined(propType)) {
         return false;
     }
     auto parent = node->Parent();
@@ -499,7 +500,7 @@ void CodeGen::LoadStaticProperty(const ir::AstNode *const node, const checker::T
         EmitNeverError(node);
     } else if (propType->IsReferenceType()) {
         Sa().Emit<LdstaticObj>(node, fullName);
-        if (StaticAccessRequiresReferenceSafetyCheck(node, propType)) {
+        if (StaticAccessRequiresReferenceSafetyCheck(Checker()->Relation(), node, propType)) {
             EmitNullcheck(node);
         }
     } else if (IsWidePrimitiveType(propType)) {
@@ -611,6 +612,10 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
     if (type->IsReferenceType()) {
         if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
             LoadAccumulatorUndefined(node);
+        } else if (checker->Relation()->IsIdenticalTo(type, checker->GlobalNullType())) {
+            // The checker admits an exact-null default. Undefined poison is not
+            // a value of that type, including through an equivalent alias.
+            LoadAccumulatorNull(node);
         } else if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
             //  Call default constructor for boxed primitive types.
             auto const dummyArgs = ArenaVector<ir::Expression *>(checker->Allocator()->Adapter());
@@ -658,63 +663,45 @@ void CodeGen::ReturnAcc(const ir::AstNode *node)
     }
 }
 
-// Implemented on top of the runtime type system, do not relax checks, do not introduce new types
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const checker::Type *target)
 {
-    target = Checker()->GetApparentType(target);
-    ES2PANDA_ASSERT(target != nullptr && target->IsReferenceType() && GetAccumulatorType() != nullptr);
+    auto const check = checker::GetInstanceofCheck(Checker(), target);
+    using Kind = checker::RuntimeType::Kind;
+    ES2PANDA_ASSERT(check.target != nullptr && (check.target->IsReferenceType() || check.target->IsVoidType()) &&
+                    GetAccumulatorType() != nullptr);
 
-    if (target->IsAnyType()) {
+    bool const anyCarrier = check.carrier != nullptr && check.carrier->kind == Kind::ANY;
+    if (anyCarrier && check.acceptsNull && check.acceptsUndefined) {
         LoadAccumulatorBoolean(node, true);
         return;
     }
-    if (target->IsNeverType()) {
+    if (check.carrier == nullptr && !check.acceptsNull && !check.acceptsUndefined) {
         LoadAccumulatorBoolean(node, false);
         return;
     }
 
     LoadAccumulator(node, srcReg);
-    if (target->IsArrayType() || target->IsObjectType()) {
-        if (checker::RuntimeTypeQuery(target->Domain()).Get(target).kind != checker::RuntimeType::Kind::ANY) {
-            EmitIsInstance(node, ToAssemblerType(target));
-        } else {
-            LoadAccumulatorBoolean(node, true);
-        }
+    if (check.carrier != nullptr && !anyCarrier && !check.acceptsNull && !check.acceptsUndefined &&
+        (check.target->IsObjectType() || check.target->IsArrayType())) {
+        EmitIsInstance(node, ToAssemblerType(check.target));
         SetAccumulatorType(Checker()->GlobalBooleanType());
         return;
     }
 
-    auto ifTrue = AllocLabel();
-
-    if (target->IsVoidType()) {
-        BranchIfUndefined(node, ifTrue);
-    } else if (target->DefinitelyNullish()) {
-        if (target->PossiblyUndefined()) {
-            BranchIfUndefined(node, ifTrue);
-        }
-        if (target->PossiblyNull()) {
-            BranchIfNull(node, ifTrue);
-        }
-    } else {
-        auto ifFalse = AllocLabel();
-        if (target->PossiblyUndefined()) {
-            BranchIfUndefined(node, ifTrue);
-        }
-        ES2PANDA_ASSERT(!target->IsTypeAliasType());
-        if (checker::RuntimeTypeQuery(target->Domain()).Get(target).kind == checker::RuntimeType::Kind::ANY) {
-            if (!target->PossiblyUndefined()) {
-                BranchIfUndefined(node, ifFalse);
-            }
-            JumpTo(node, ifTrue);
-        } else {
-            EmitIsInstance(node, ToAssemblerType(target));
-            BranchIfTrue(node, ifTrue);
-        }
-        SetLabel(node, ifFalse);
+    auto *ifTrue = AllocLabel();
+    auto *ifFalse = AllocLabel();
+    auto *end = AllocLabel();
+    BranchIfUndefined(node, check.acceptsUndefined ? ifTrue : ifFalse);
+    BranchIfNull(node, check.acceptsNull ? ifTrue : ifFalse);
+    if (anyCarrier) {
+        JumpTo(node, ifTrue);
+    } else if (check.carrier != nullptr) {
+        LoadAccumulator(node, srcReg);
+        EmitIsInstance(node, ToAssemblerType(check.target));
+        BranchIfTrue(node, ifTrue);
     }
 
-    auto end = AllocLabel();
+    SetLabel(node, ifFalse);
     LoadAccumulatorBoolean(node, false);
     JumpTo(node, end);
     SetLabel(node, ifTrue);
@@ -722,34 +709,22 @@ void CodeGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const
     SetLabel(node, end);
 }
 
-// Implemented on top of the runtime type system, do not relax checks, do not introduce new types
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 void CodeGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
 {
-    target = Checker()->GetApparentType(target);
-    auto const source = GetAccumulatorType();
+    auto const *source = GetAccumulatorType();
     ES2PANDA_ASSERT(target != nullptr && source != nullptr);
-    ES2PANDA_ASSERT(target->IsReferenceType());
+    auto const check = checker::GetReferenceCastCheck(Checker(), source, target);
+    ES2PANDA_ASSERT(check.target->IsReferenceType() || check.target->IsVoidType());
 
-    const RegScope rs(this);
-    const auto srcReg = AllocReg();
-
-    StoreAccumulator(node, srcReg);
-    if (target->IsVoidType() || target->IsAnyType()) {
-        SetAccumulatorType(target);
-        return;
+    using Kind = checker::ReferenceCastCheck::Kind;
+    if (check.kind != Kind::NO_CHECK) {
+        EmitCheckCast(node, ToAssemblerType(check.carrier), check.rejectsUndefined);
+        if (check.kind == Kind::THROW_ON_SUCCESS) {
+            // NOTE(kurnevichstanislav): #34489 Workaround for verifier and BCO.
+            EmitNeverError(node);
+        }
     }
-
-    if (target->IsUndefinedType()) {
-        EmitCheckCast(node, ToAssemblerType(Checker()->GlobalNeverType()), false);
-    } else if (target->IsNeverType()) {
-        EmitCheckCast(node, ToAssemblerType(Checker()->GlobalNeverType()), true);
-        // NOTE(kurnevichstanislav): #34489 Workaround for verifier and BCO.
-        EmitNeverError(node);
-    } else {
-        EmitCheckCast(node, ToAssemblerType(target), source->PossiblyUndefined() && !target->PossiblyUndefined());
-    }
-    SetAccumulatorType(target);
+    SetAccumulatorType(check.target);
 }
 
 void CodeGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target)
@@ -1495,10 +1470,6 @@ void CodeGen::ResolveConditionalResultReference(const ir::AstNode *node)
 
     auto type = GetAccumulatorType();
     ES2PANDA_ASSERT(type != nullptr);
-    if (!type->PossiblyString()) {
-        Sa().Emit<Ldai>(node, 1);
-        return;
-    }
     if (type->IsStringType()) {  // should also be valid for string|null|undefined
         testString();
         return;
@@ -1538,7 +1509,7 @@ void CodeGen::ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]]
     }
     Label *ifNullish {nullptr};
     Label *end {nullptr};
-    if (type->PossiblyNullish()) {
+    if (!Checker()->Relation()->IsDisjointFromNullish(type)) {
         if constexpr (USE_FALSE_LABEL) {
             BranchIfNullish(node, ifFalse);
         } else {
@@ -1547,7 +1518,7 @@ void CodeGen::ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]]
             BranchIfNullish(node, ifNullish);
         }
     }
-    if (type->DefinitelyNullish()) {
+    if (Checker()->Relation()->IsNullishOnly(type)) {
         // skip
     } else if (type->IsReferenceType()) {
         ResolveConditionalResultReference<CondCompare, BEFORE_LOGICAL_NOT>(node);
@@ -1650,18 +1621,18 @@ void CodeGen::BranchIfNullish(const ir::AstNode *node, Label *ifNullish)
 
     if (type->IsVoidType()) {
         Sa().Emit<Jmp>(node, ifNullish);
-    } else if (type->DefinitelyNotNullish()) {
+    } else if (Checker()->Relation()->IsDisjointFromNullish(type)) {
         // no action
-    } else if (type->DefinitelyNullish()) {
+    } else if (Checker()->Relation()->IsNullishOnly(type)) {
         Sa().Emit<Jmp>(node, ifNullish);
-    } else if (!type->PossiblyNull()) {
+    } else if (Checker()->Relation()->IsDisjointFromNull(type)) {
         Sa().Emit<JeqzObj>(node, ifNullish);
     } else {
         RegScope rs(this);
         auto tmpObj = AllocReg();
         auto notTaken = AllocLabel();
 
-        if (type->PossiblyUndefined()) {
+        if (!Checker()->Relation()->IsDisjointFromUndefined(type)) {
             Sa().Emit<JeqzObj>(node, ifNullish);
         }
 
@@ -1689,7 +1660,7 @@ void CodeGen::AssumeNonNullish(const ir::AstNode *node, checker::Type const *tar
 {
     auto const *nullishType = GetAccumulatorType();
     ES2PANDA_ASSERT(nullishType != nullptr);
-    if (nullishType->PossiblyNull()) {
+    if (!Checker()->Relation()->IsDisjointFromNull(nullishType)) {
         // clear 'null' dataflow
         EmitCheckCast(node, ToAssemblerType(targetType), true);
     }
@@ -1913,7 +1884,7 @@ void CodeGen::HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs,
         auto *checker = const_cast<checker::Checker *>(Checker());
         auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
         ES2PANDA_ASSERT(ltype != nullptr);
-        LoadAccumulator(node, ltype->DefinitelyNullish() ? rhs : lhs);
+        LoadAccumulator(node, Checker()->Relation()->IsNullishOnly(ltype) ? rhs : lhs);
         BranchIfNotNullish(node, ifFalse);
     }
 }
@@ -1982,12 +1953,13 @@ void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Labe
     auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
     auto rtype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(rhs)));
     ES2PANDA_ASSERT(ltype != nullptr && rtype != nullptr);
-    if (ltype->DefinitelyNullish() || rtype->DefinitelyNullish()) {
+    if (Checker()->Relation()->IsNullishOnly(ltype) || Checker()->Relation()->IsNullishOnly(rtype)) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
     } else if (auto spec = SelectLooseObjComparator(this, ltype, rtype); spec.has_value()) {
         auto &[assumeType, methodSig, isDevirtual] = *spec;
         auto ifTrue = AllocLabel();
-        if (ltype->PossiblyNullish() || rtype->PossiblyNullish()) {
+        if (!Checker()->Relation()->IsDisjointFromNullish(ltype) ||
+            !Checker()->Relation()->IsDisjointFromNullish(rtype)) {
             HandlePossiblyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse, ifTrue);
         }
         LoadAccumulator(node, rhs);
@@ -2271,7 +2243,7 @@ void CodeGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
     if (GetAccumulatorType()->IsReferenceType() && !GetAccumulatorType()->IsStringType()) {
         ES2PANDA_ASSERT(checker::RuntimeTypeQuery(GetAccumulatorType()->Domain()).Get(GetAccumulatorType()).kind !=
                         checker::RuntimeType::Kind::ANY);
-        if (GetAccumulatorType()->PossiblyUndefined()) {
+        if (!Checker()->Relation()->IsDisjointFromUndefined(GetAccumulatorType())) {
             Label *ifUndefined = AllocLabel();
             Label *end = AllocLabel();
             BranchIfUndefined(node, ifUndefined);
@@ -2700,7 +2672,7 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
 {
     ES2PANDA_ASSERT(type != nullptr && type->IsReferenceType());
 
-    auto const &view = checker::RuntimeTypeQuery(type->Domain()).Get(type);
+    auto const &view = checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type);
     auto const str = view.name.Mutf8();
     return MakeView(this, Emitter()->AddDependence(Dependencies(), str));
 }

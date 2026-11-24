@@ -16,24 +16,25 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 #define ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 
-#include "generated/tokenType.h"
 #include "lexer/token/sourceLocation.h"
 #include "util/eheap.h"
 #include "util/enumbitops.h"
 
+#include <cstdint>
+#include <optional>
+#include <tuple>
 #include <unordered_set>
+#include <vector>
 
 namespace ark::es2panda::ir {
 class ScriptFunction;
 class ArrowFunctionExpression;
 class AstNode;
 class LoopStatement;
-class BlockStatement;
-class Identifier;
-class UnaryExpression;
 class BreakStatement;
 class Statement;
-class BinaryExpression;
+class TryStatement;
+class Expression;
 }  // namespace ark::es2panda::ir
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -67,7 +68,6 @@ enum class CheckerStatus : uint32_t {
     IN_EXTENSION_METHOD = 1U << 15U,
     IN_LOCAL_CLASS = 1U << 16U,
     IN_INSTANCEOF_CONTEXT = 1U << 17U,
-    IN_TEST_EXPRESSION = 1U << 18U,
     IN_LOOP = 1U << 19U,
     MEET_RETURN = 1U << 20U,
     MEET_BREAK = 1U << 21U,
@@ -90,27 +90,10 @@ namespace ark::es2panda::checker {
 using CapturedVarsMap = ArenaUnorderedMap<varbinder::Variable *, lexer::SourcePosition>;
 using SmartCastMap = ArenaMap<varbinder::Variable const *, checker::Type *>;
 using SmartCastArray = std::vector<std::pair<varbinder::Variable const *, checker::Type *>>;
-using SmartCastTestMap = ArenaMap<varbinder::Variable const *, std::pair<checker::Type *, checker::Type *>>;
 using SmartCastTuple = std::tuple<varbinder::Variable const *, checker::Type *, checker::Type *>;
 using SmartCastTestArray = std::vector<SmartCastTuple>;
-using PreservedSmartCastsMap = ArenaMultiMap<ir::AstNode const *, SmartCastArray>;
 
 using AssignedVariables = std::unordered_set<varbinder::Variable const *>;
-
-struct SmartCastCondition final {
-    SmartCastCondition() = default;
-    ~SmartCastCondition() = default;
-
-    DEFAULT_COPY_SEMANTIC(SmartCastCondition);
-    DEFAULT_MOVE_SEMANTIC(SmartCastCondition);
-
-    // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    varbinder::Variable const *variable = nullptr;
-    checker::Type *testedType = nullptr;
-    bool negate = false;
-    bool strict = true;
-    // NOLINTEND(misc-non-private-member-variables-in-classes)
-};
 
 using SmartCastTypes = std::optional<SmartCastTestArray>;
 
@@ -197,66 +180,42 @@ public:
     void RestoreSmartCasts(SmartCastArray const &otherSmartCasts);
     void CombineSmartCasts(SmartCastArray const &otherSmartCasts);
 
-    [[nodiscard]] SmartCastArray EnterTestExpression() noexcept
-    {
-        status_ |= CheckerStatus::IN_TEST_EXPRESSION;
-        ClearTestSmartCasts();
-        return CloneSmartCasts(false);
-    }
+    [[nodiscard]] SmartCastTypes AnalyzeCondition(ir::Expression *expression);
 
-    [[nodiscard]] bool IsInTestExpression() const noexcept
-    {
-        return (status_ & CheckerStatus::IN_TEST_EXPRESSION) != 0;
-    }
-
-    SmartCastTypes ExitTestExpression()
-    {
-        status_ &= ~CheckerStatus::IN_TEST_EXPRESSION;
-        CheckTestSmartCastCondition(lexer::TokenType::EOS);
-        return CloneTestSmartCasts(true);
-    }
-
-    [[nodiscard]] bool EnterLoop(const ir::LoopStatement &loop, const SmartCastTypes &loopConditionSmartCasts,
-                                 SmartCastArray *prevSmartCasts = nullptr) noexcept;
-    void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop,
-                                           const SmartCastTypes &loopConditionSmartCasts) noexcept;
+    [[nodiscard]] bool EnterLoop() noexcept;
+    void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept;
 
     [[nodiscard]] bool IsInLoop() const noexcept
     {
         return (status_ & CheckerStatus::IN_LOOP) != 0;
     }
 
-    void ExitLoop(SmartCastArray &prevSmartCasts, bool clearFlag, ir::LoopStatement *loopStatement) noexcept;
+    void ExitLoop(bool clearFlag, ir::LoopStatement *loopStatement) noexcept;
 
-    void EnterPath() noexcept
+    void ClearCompletion() noexcept
     {
         status_ &= ~(CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK | CheckerStatus::MEET_CONTINUE |
                      CheckerStatus::MEET_THROW);
     }
 
-    [[nodiscard]] bool ExitPath() noexcept
+    // Return the consumed abrupt-completion kinds. A zero result means a
+    // normal edge remains; callers must preserve the union when every arm exits.
+    [[nodiscard]] CheckerStatus TakeCompletion() noexcept
     {
         auto const rc = (status_ & (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK |
-                                    CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW)) != 0;
+                                    CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW));
         status_ &= ~(CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK | CheckerStatus::MEET_CONTINUE |
                      CheckerStatus::MEET_THROW);
-        return rc;
+        return static_cast<CheckerStatus>(rc);
     }
 
-    [[nodiscard]] SmartCastArray CheckTryBlock(ir::BlockStatement const &tryBlock) noexcept;
-
-    checker::Type *GetUnionOfTypes(checker::Type *type1, checker::Type *type2) const noexcept;
-    void MergeSmartTypesForLogicalAnd(SmartCastTuple &newSmartCastTypes);
-    void InvalidateNecessarySmartCastsInLogicalAnd(std::optional<SmartCastTuple> &newSmartCastTypes);
     AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
-    void CheckTestSmartCastCondition(lexer::TokenType operatorType);
-    void CheckIdentifierSmartCastCondition(ir::Identifier const *identifier) noexcept;
-    void CheckUnarySmartCastCondition(ir::UnaryExpression const *unaryExpression) noexcept;
-    void CheckBinarySmartCastCondition(ir::BinaryExpression *binaryExpression) noexcept;
 
     void OnBreakStatement(ir::BreakStatement const *breakStatement);
-    void AddBreakSmartCasts(ir::Statement const *targetStatement, SmartCastArray &&smartCasts);
-    void CombineBreakSmartCasts(ir::Statement const *targetStatement);
+    void AddExitState(ir::Statement const *targetStatement, SmartCastArray &&smartCasts,
+                      ir::BreakStatement const *jump = nullptr);
+    void DiscardBreaksOverriddenByFinally(ir::TryStatement const *tryStatement);
+    [[nodiscard]] bool MergeExitStates(ir::Statement const *targetStatement);
     friend class SavedCheckerContextStatus;
 
 private:
@@ -268,20 +227,14 @@ private:
     ir::ArrowFunctionExpression *containingLambda_ {nullptr};
     ir::ScriptFunction *containingFunction_ {nullptr};
 
-    lexer::TokenType operatorType_ = lexer::TokenType::EOS;
-    SmartCastCondition testCondition_ {};
-    SmartCastTestMap testSmartCasts_;
-
-    PreservedSmartCastsMap breakSmartCasts_;
+    struct ExitState {
+        SmartCastArray facts;
+        ir::BreakStatement const *jump;
+    };
+    ArenaMultiMap<ir::Statement const *, ExitState> exitStates_;
 
     void RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept;
     [[nodiscard]] checker::Type *CombineTypes(checker::Type *typeOne, checker::Type *typeTwo) const noexcept;
-    [[nodiscard]] static bool IsInValidChain(ir::AstNode const *parent) noexcept;
-    void CheckSmartCastEqualityCondition(ir::BinaryExpression *binaryExpression) noexcept;
-    [[nodiscard]] SmartCastTypes CloneTestSmartCasts(bool clearData = true) noexcept;
-    void ClearTestSmartCasts() noexcept;
-    [[nodiscard]] std::optional<SmartCastTuple> ResolveSmartCastTypes();
-    [[nodiscard]] bool CheckTestOrSmartCastCondition(SmartCastTuple const &types);
 };
 
 class SavedCheckerContextStatus final {

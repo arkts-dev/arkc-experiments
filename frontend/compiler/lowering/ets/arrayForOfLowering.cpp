@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
 #include "checker/types/ets/unionType.h"
+#include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
@@ -281,6 +282,8 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfS
     TransferForOfLoopBody(forOfStatement->Body(), loopBody);
 
     BindLoweredNode(varbinder, loweringResult);
+    // The transferred body now exits the lowered loop.
+    RebindUnlabelledJumps(varbinder, loopBody);
 
     ES2PANDA_ASSERT(oldLoopVariable != nullptr);
     UpdateTransferredLoopBodyScope(forOfStatement->Body(), loopBody);

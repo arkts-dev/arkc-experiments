@@ -25,5 +25,5 @@ function foo<T>(a: (arg: T) => Promise<T>): Promise<void> {
     })();
 }
 
-/* @@? 20:21 Warning Warning W369037: Unchecked cast from 'Awaited<T>' to 'T'. */
+/* @@? 20:21 Warning Warning W369037: Unchecked cast from '(Awaited<T> - undefined)' to 'T'. */
 /* @@? 22:21 Warning Warning W369037: Unchecked cast from 'undefined' to 'T'. */

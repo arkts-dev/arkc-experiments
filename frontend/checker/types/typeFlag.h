@@ -51,13 +51,14 @@ enum class TypeFlag : uint64_t {
     TUPLE = 1ULL << 53ULL,                  //  tuple type
     NULL_TYPE = 1ULL << 54ULL,              //  null
     UNDEFINED = 1ULL << 55ULL,              //  undefined
-    NONNULLISH = 1ULL << 56ULL,             //  nonnullish type parameter
+    DIFFERENCE = 1ULL << 56ULL,             //  source subtraction A - B
     READONLY_TYPE = 1ULL << 57ULL,          //  readonly type parameter
     TYPE_ERROR = 1ULL << 60ULL,             // type error
     TYPE_ALIAS = 1ULL << 61ULL,             //  Type alias
     ANY = 1ULL << 22ULL,                    //  any
     NEVER = 1ULL << 62ULL,                  //  never
-    METHOD = 1ULL << 63ULL,                 //  method (or function in module) (possibly overloaded)
+    INTERSECTION = 1ULL << 25ULL,
+    METHOD = 1ULL << 63ULL,  //  method (or function in module) (possibly overloaded)
     INTEGRAL_NUMERIC = BYTE | SHORT | INT | LONG,
     FLOATING_POINT = FLOAT | DOUBLE,
     NUMERIC = INTEGRAL_NUMERIC | FLOATING_POINT,

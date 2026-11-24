@@ -51,9 +51,7 @@ checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *con
 bool CheckReturnTypeNecessity(ir::MethodDefinition *node);
 
 void CheckAllConstPropertyInitialized(checker::Checker *checker, ir::Module *pkg);
-bool IsBigIntZeroLiteral(const ir::Expression *expr);
-std::tuple<bool, bool> IsConstantTestValue(ir::Expression const *expr);
-std::optional<bool> TryResolveConditionalTestValue(const ir::Expression *test);
+std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::Expression *test);
 }  // namespace ark::es2panda::checker
 
 #endif  // ES2PANDA_CHECKER_SEMANTIC_ANALYZER_HELPERS_H

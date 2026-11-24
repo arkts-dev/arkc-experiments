@@ -200,7 +200,7 @@ private:
 static pandasm::Type PandasmType(detail::EmitterDependencies *dependencies, Emitter *emitter, checker::Type const *type,
                                  checker::RuntimeTypeUse use = checker::RuntimeTypeUse::VALUE)
 {
-    auto const &view = checker::RuntimeTypeQuery(type->Domain()).Get(type, use);
+    auto const &view = checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type, use);
     auto const &base = view.kind == checker::RuntimeType::Kind::ARRAY ? *view.members[0] : view;
     auto name = base.name.Mutf8();
     auto result = EncodeRuntimeType(view);
@@ -956,7 +956,8 @@ LiteralArrayVector Emitter::CreateLiteralArray(std::string &baseName, [[maybe_un
 void Emitter::CreateLiteralArrayProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Field &field)
 {
     auto const &view =
-        checker::RuntimeTypeQuery(prop->TsType()->Domain()).Get(prop->TsType(), checker::RuntimeTypeUse::ANNOTATION);
+        checker::RuntimeTypeQuery(prop->TsType()->Domain())
+            .GetForEmission(prop->TsType(), checker::RuntimeTypeUse::ANNOTATION);
     ES2PANDA_ASSERT(view.kind == checker::RuntimeType::Kind::ARRAY);
     AddDependence(dependencies, view.members[0]->name.Mutf8());
     field.type = EncodeRuntimeType(view);

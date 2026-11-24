@@ -153,6 +153,8 @@ public:
     friend class RuntimeTypeQuery;
     friend ObjectType *ArrowToFunctionalInterface(Checker *, ArrowType const *);
     friend Type *CreateUnionType(Checker *, Span<Type *const>);
+    friend Type *CreateIntersectionType(Checker *, Span<Type *const>);
+    friend Type *CreateDifferenceType(Checker *, Type *, Type *);
     friend struct public_lib::Context;
     friend class ScopeContext;
     friend class TypeStackElement;
@@ -477,7 +479,6 @@ public:
     Type *GetNonNullishType(Type *type);
     Type *RemoveNullType(Type *type);
     Type *RemoveUndefinedType(Type *type);
-    std::pair<Type *, Type *> RemoveNullishTypes(Type *type);
 
     Type *HandleStringConcatenation(Type *leftType, Type *rightType);
     Type *ResolveIdentifier(ir::Identifier *ident);

@@ -424,7 +424,7 @@ static checker::Signature const *PrimitiveImplementation(
 
 static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 {
-    auto *boxedType = const_cast<checker::Type *>(uctx->checker->Relation()->GetDeclaredBound(expr->TsType()));
+    auto *boxedType = const_cast<checker::Type *>(uctx->checker->Relation()->GetConversionBound(expr->TsType()));
     ES2PANDA_ASSERT(boxedType != nullptr);
     auto *unboxedType = MaybeRecursivelyUnboxType(uctx, boxedType);
     auto *parent = expr->Parent();
@@ -782,7 +782,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     // view to select value conversion; the original expression and its generic
     // declaration slot still retain their own types and required runtime guards.
     checker::Type *actualType = uctx->checker->Analyzer().CheckNode(expr);
-    auto *boxedSource = uctx->checker->Relation()->GetDeclaredBound(actualType);
+    auto *boxedSource = uctx->checker->Relation()->GetConversionBound(actualType);
 
     if (actualType->IsVoidType()) {
         return expr;
@@ -1061,38 +1061,30 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void HandleLogical(ir::BinaryExpression *bexpr)
     {
-        auto *leftType = bexpr->Left()->TsType();
-        auto *rightType = bexpr->Right()->TsType();
-        if (uctx_->checker->Relation()->IsIdenticalTo(leftType, rightType)) {
-            bexpr->SetTsType(leftType);
-            bexpr->SetOperationType(leftType);
+        auto *oldLeft = bexpr->Left();
+        auto *oldRight = bexpr->Right();
+        // The checker owns the source result join. Recomputing it from literal
+        // syntax here changed values and could even turn 0.5 into a falsy Long 0
+        // before short-circuit evaluation. Only choose its representation here.
+        auto *leftType = oldLeft->TsType();
+        auto *rightType = oldRight->TsType();
+        auto *resultType = uctx_->checker->MaybeBoxType(bexpr->TsType());
+        if (leftType->IsPrimitiveType() && uctx_->checker->Relation()->IsIdenticalTo(leftType, rightType) &&
+            uctx_->checker->Relation()->IsIdenticalTo(uctx_->checker->MaybeBoxType(leftType), resultType)) {
+            resultType = leftType;
         } else {
-            // NOTE(gogabr): simplify codegen here. Lower logical operators.
-            auto *oldLeft = bexpr->Left();
-            auto *oldRight = bexpr->Right();
-            auto *leftBoxed = uctx_->checker->MaybeBoxType(leftType);
-            auto *rightBoxed = uctx_->checker->MaybeBoxType(rightType);
-            checker::Type *resType;
-
-            if (oldRight->IsNumberLiteral() && !oldLeft->IsNumberLiteral() && leftBoxed->IsBuiltinNumeric()) {
-                resType = leftBoxed;
-            } else if (oldLeft->IsNumberLiteral() && !oldRight->IsNumberLiteral() && rightBoxed->IsBuiltinNumeric()) {
-                resType = rightBoxed;
-            } else {
-                resType =
-                    uctx_->checker->MaybeUnboxType(checker::CreateUnionType(uctx_->checker, {leftBoxed, rightBoxed}));
-            }
-
-            bexpr->SetLeft(AdjustType(uctx_, oldLeft, resType));
-            bexpr->SetRight(AdjustType(uctx_, oldRight, resType));
-            if (bexpr->Result() == oldLeft) {
-                bexpr->SetResult(bexpr->Left());
-            } else if (bexpr->Result() == oldRight) {
-                bexpr->SetResult(bexpr->Right());
-            }
-            bexpr->SetTsType(resType);
-            bexpr->SetOperationType(bexpr->TsType());
+            // Test each operand in its own representation. Narrowing the left to
+            // a statically selected right result before its truth test is wrong.
+            bexpr->SetLeft(AdjustType(uctx_, oldLeft, uctx_->checker->MaybeBoxType(leftType)));
+            bexpr->SetRight(AdjustType(uctx_, oldRight, uctx_->checker->MaybeBoxType(rightType)));
         }
+        if (bexpr->Result() == oldLeft) {
+            bexpr->SetResult(bexpr->Left());
+        } else if (bexpr->Result() == oldRight) {
+            bexpr->SetResult(bexpr->Right());
+        }
+        bexpr->SetTsType(resultType);
+        bexpr->SetOperationType(resultType);
     }
 
     void VisitBinaryExpression(ir::BinaryExpression *bexpr) override

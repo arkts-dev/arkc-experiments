@@ -157,6 +157,8 @@ export namespace containers.stackless {
                 ConcurrencyHelpers.mutexUnlock(this.popMutex);
             }
             this.resumeProducersIfQueueWasFull(previousSize);
+            // Keep the value check explicit at the Promise boundary.
+            // @SuppressWarnings("W0015")
             return Promise.resolve(first!);
         }
 

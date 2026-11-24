@@ -14,13 +14,15 @@
  */
 
 #include "checker/checker.h"
+#include "checker/queryCacheScope.h"
 #include "checker/typeContext.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
-#include "checker/types/ets/nonNullishType.h"
+#include "checker/types/ets/differenceType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/readonlyType.h"
@@ -51,6 +53,7 @@ public:
     std::unordered_map<Type const *, bool> referenceCycles;
     std::unordered_map<Type const *, bool> layoutCycles;
     std::vector<RuntimeType const *> records;
+    std::unordered_set<RuntimeType const *> registered;
     using ConstructorKey = std::pair<RuntimeType const *, uint32_t>;
     struct ConstructorKeyHash {
         size_t operator()(ConstructorKey const &key) const
@@ -98,8 +101,6 @@ RuntimeType const &RuntimeTypeQuery::Intern(RuntimeType value, std::string const
     }
     auto it = storage_.representations.emplace(name, std::move(value));
     it->second.name = util::UString(name, types_.Allocator()).View();
-    if (it->second.kind == Kind::UNION || it->second.kind == Kind::ARRAY)
-        storage_.records.push_back(&it->second);
     return it->second;
 }
 
@@ -131,6 +132,19 @@ RuntimeType const &RuntimeTypeQuery::Array(RuntimeType const &element, uint32_t 
     for (uint32_t i = 0; i < rank; ++i)
         name += "[]";
     return Intern(std::move(result), name);
+}
+
+Type const *RuntimeTypeQuery::IntersectionCarrier(IntersectionType const *type)
+{
+    for (auto *candidate : type->ConstituentTypes()) {
+        auto const &view = Read(candidate);
+        if (std::all_of(type->ConstituentTypes().begin(), type->ConstituentTypes().end(),
+                        [&](auto *other) { return TypeRelation::IsRuntimeSubtypeOf(types_, view, Read(other)); }))
+            return candidate;
+    }
+    // A storage carrier is not a proof of the simultaneous source memberships.
+    // Never select Object merely because all constituents are reference types.
+    return nullptr;
 }
 
 RuntimeType const &RuntimeTypeQuery::ReadUnion(UnionType const *type)
@@ -277,15 +291,16 @@ bool RuntimeTypeQuery::HasLayoutCycle(Type const *type, Type const *reference)
             if (current->IsArrayType()) {
                 return self(self, current->AsArrayType()->ElementType());
             }
-            if (current->IsUnionType()) {
-                auto const &members = current->AsUnionType()->ConstituentTypes();
+            if (current->IsUnionType() || current->IsIntersectionType()) {
+                auto const &members = current->IsUnionType() ? current->AsUnionType()->ConstituentTypes()
+                                                             : current->AsIntersectionType()->ConstituentTypes();
                 return std::any_of(members.begin(), members.end(), [&](auto *member) { return self(self, member); });
             }
             if (current->IsReadonlyType()) {
                 return self(self, current->AsReadonlyType()->GetUnderlying());
             }
-            if (current->IsNonNullishType()) {
-                return self(self, current->AsNonNullishType()->GetUnderlying());
+            if (current->IsDifferenceType()) {
+                return self(self, current->AsDifferenceType()->Minuend());
             }
             if (current->IsWildcardType()) {
                 return self(self, current->AsWildcardType()->GetUnderlying());
@@ -308,6 +323,7 @@ bool RuntimeTypeQuery::HasLayoutCycle(Type const *type, Type const *reference)
         cache.emplace(type, cycle);
     } else {
         provisional_ = true;
+        QueryCacheScope::MarkIncomplete();
     }
     return cycle;
 }
@@ -321,35 +337,43 @@ RuntimeType const &RuntimeTypeQuery::ReferenceUpperBound(Type const *type)
 {
     std::vector<Type const *> seen;
     std::vector<RuntimeType const *> members;
-    auto append = [&](auto &&self, Type const *current, bool nonNullish = false) -> void {
+    auto append = [&](auto &&self, Type const *current, unsigned excluded = 0U) -> void {
         if (current == nullptr) {
             members.push_back(&Read(nullptr));
             return;
         }
         if (std::find(seen.begin(), seen.end(), current) != seen.end()) {
+            // An unguarded recurrence supplies no finite reference witness.
+            // It is not bottom and must not freeze a Never element descriptor.
+            members.push_back(&Read(nullptr));
             return;
         }
         seen.push_back(current);
         if (current->IsTypeAliasType()) {
-            self(self, current->AsTypeAliasType()->GetTargetType(), nonNullish);
+            self(self, current->AsTypeAliasType()->GetTargetType(), excluded);
         } else if (current->IsTypeParameter()) {
-            self(self, current->AsTypeParameter()->GetConstraintType(), nonNullish);
-        } else if (current->IsUnionType()) {
-            for (auto *member : current->AsUnionType()->ConstituentTypes()) {
-                self(self, member, nonNullish);
-            }
-        } else if (current->IsNonNullishType()) {
-            self(self, current->AsNonNullishType()->GetUnderlying(), true);
+            self(self, current->AsTypeParameter()->GetConstraintType(), excluded);
+        } else if (current->IsUnionType() || current->IsIntersectionType()) {
+            // A union of finite constituent covers also covers their intersection.
+            // This is a layout upper bound, not a source intersection computer;
+            // falling back to Object here would lose a permitted null value.
+            auto const &parts = current->IsUnionType() ? current->AsUnionType()->ConstituentTypes()
+                                                       : current->AsIntersectionType()->ConstituentTypes();
+            for (auto *member : parts)
+                self(self, member, excluded);
+        } else if (current->IsDifferenceType()) {
+            self(self, current->AsDifferenceType()->Minuend(),
+                 excluded | GetExplicitNullishMembers(types_, current->AsDifferenceType()->Subtrahend()));
         } else if (current->IsReadonlyType()) {
-            self(self, current->AsReadonlyType()->GetUnderlying(), nonNullish);
+            self(self, current->AsReadonlyType()->GetUnderlying(), excluded);
         } else if (current->IsWildcardType()) {
-            self(self, current->AsWildcardType()->GetUnderlying(), nonNullish);
+            self(self, current->AsWildcardType()->GetUnderlying(), excluded);
         } else if (current->IsAwaitedType()) {
-            VisitAwaitedConstituents(types_, current, [&](auto *value) { self(self, value, nonNullish); });
-        } else if (current->IsAnyType() && !nonNullish) {
+            VisitAwaitedConstituents(types_, current, [&](auto *value) { self(self, value, excluded); });
+        } else if (current->IsAnyType() && excluded != 3U) {
             members.push_back(&Atom(Kind::ANY));
         } else if (current->IsNullType()) {
-            if (!nonNullish) {
+            if ((excluded & 1U) == 0U) {
                 members.push_back(&Atom(Kind::NULL_TYPE));
             }
         } else if (!current->IsUndefinedType() && !current->IsNeverType()) {
@@ -377,14 +401,14 @@ RuntimeType const &RuntimeTypeQuery::ReadArrayElement(Type const *type)
         return HasLayoutCycle(type, type) ? ReferenceUpperBound(type)
                                           : ReadArrayElement(type->AsTypeParameter()->GetConstraintType());
     }
-    if (type->IsUnionType() && HasLayoutCycle(type, nullptr)) {
+    if ((type->IsUnionType() || type->IsIntersectionType()) && HasLayoutCycle(type, nullptr)) {
         return ReferenceUpperBound(type);
     }
     if (type->IsReadonlyType()) {
         return ReadArrayElement(type->AsReadonlyType()->GetUnderlying());
     }
-    if (type->IsNonNullishType()) {
-        return ReadArrayElement(type->AsNonNullishType()->GetUnderlying());
+    if (type->IsDifferenceType()) {
+        return ReadArrayElement(type->AsDifferenceType()->Minuend());
     }
     if (type->IsWildcardType()) {
         return ReadArrayElement(type->AsWildcardType()->GetUnderlying());
@@ -410,9 +434,11 @@ RuntimeType const &RuntimeTypeQuery::GetArrayElement(Type const *array)
 
 RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
 {
+    QueryCacheScope publication;
     types_.CheckType(type);
     if (type == nullptr) {
         provisional_ = true;
+        QueryCacheScope::MarkIncomplete();
         return Atom(Kind::ANY);
     }
     if (auto it = storage_.projections.find(type); it != storage_.projections.end())
@@ -421,6 +447,7 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         // Recursive aliases denote potentially unbounded layouts. The recurrence
         // is opaque in the finite runtime view; do not memoize path-local cuts.
         provisional_ = true;
+        QueryCacheScope::MarkIncomplete();
         return Atom(Kind::ANY);
     }
     active_.push_back(type);
@@ -435,8 +462,11 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
             return Read(type->AsWildcardType()->GetUnderlying());
         if (type->IsReadonlyType())
             return Read(type->AsReadonlyType()->GetUnderlying());
-        if (type->IsNonNullishType())
-            return Read(type->AsNonNullishType()->GetUnderlying());
+        if (type->IsDifferenceType()) {
+            // Runtime descriptors have no subtraction operator. The minuend is
+            // a carrier cover; source exclusions remain relation obligations.
+            return Read(type->AsDifferenceType()->Minuend());
+        }
         if (type->IsAwaitedType()) {
             std::vector<RuntimeType const *> values;
             VisitAwaitedConstituents(types_, type, [&](Type const *value) { values.push_back(&Read(value)); });
@@ -479,6 +509,10 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
                 element = UnboxedType(element);
             return Array(ReadArrayElement(element), 1);
         }
+        if (type->IsIntersectionType()) {
+            auto *carrier = IntersectionCarrier(type->AsIntersectionType());
+            return carrier == nullptr ? Atom(Kind::ANY) : Read(carrier);
+        }
         if (type->IsUnionType())
             return ReadUnion(type->AsUnionType());
         if (type->IsTupleType())
@@ -506,19 +540,47 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         value.nominal = nominal->AsObjectType();
         if (!value.nominal->IsHeaderComplete()) {
             provisional_ = true;
+            QueryCacheScope::MarkIncomplete();
         }
         auto name = value.nominal->internalName_.Mutf8();
         return Intern(std::move(value), name);
     }();
     active_.pop_back();
-    if (!provisional_)
+    if (!provisional_ && publication.IsComplete())
         storage_.projections.emplace(type, &result);
     return result;
+}
+
+// Descriptor lifetime and emission registration are distinct. Provisional
+// projections can be borrowed during recursive construction, but their compound
+// records must never be emitted just because Intern allocated storage for them.
+void RuntimeTypeQuery::Register(RuntimeType const &type)
+{
+    if ((type.kind != Kind::ARRAY && type.kind != Kind::UNION) || !storage_.registered.insert(&type).second)
+        return;
+    for (auto *member : type.members)
+        Register(*member);
+    storage_.records.push_back(&type);
 }
 
 RuntimeType const &RuntimeTypeQuery::Get(Type const *type, RuntimeTypeUse use)
 {
     auto lock = Lock();
+    return ReadForUse(type, use);
+}
+
+RuntimeType const &RuntimeTypeQuery::GetForEmission(Type const *type, RuntimeTypeUse use)
+{
+    auto lock = Lock();
+    QueryCacheScope publication;
+    auto const &result = ReadForUse(type, use);
+    if (!provisional_ && publication.IsComplete())
+        Register(result);
+    return result;
+}
+
+RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse use)
+{
     types_.CheckType(type);
     if (active_.empty())
         provisional_ = false;
@@ -533,6 +595,7 @@ RuntimeType const &RuntimeTypeQuery::Get(Type const *type, RuntimeTypeUse use)
         while (element != nullptr) {
             if (std::find(seen.begin(), seen.end(), element) != seen.end()) {
                 provisional_ = true;
+                QueryCacheScope::MarkIncomplete();
                 return rank == 0 ? Atom(Kind::ANY) : Array(Atom(Kind::ANY), rank);
             }
             seen.push_back(element);
@@ -593,8 +656,6 @@ RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructor(Type const 
     auto const &view = Get(type);
     ES2PANDA_ASSERT(view.kind == Kind::ARRAY && dimensions > 0 && dimensions <= view.rank);
     auto key = std::make_pair(&view, dimensions);
-    if (auto it = storage_.arrayConstructors.find(key); it != storage_.arrayConstructors.end())
-        return it->second;
     // Allocation arity is operation-specific: new T[n] can allocate only the
     // outer dimension of an array whose element is itself an array. It must
     // never be inferred from rank or cached solely by the source array type.
@@ -608,9 +669,23 @@ RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructor(Type const 
         storage_.arrayConstructors.try_emplace(key, RuntimeArrayConstructor {&view, dimensions, util::StringView {}});
     if (inserted) {
         it->second.name = util::UString(name, types_.Allocator()).View();
-        storage_.constructors.push_back(&it->second);
     }
     return it->second;
+}
+
+RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructorForEmission(Type const *type, uint32_t dimensions)
+{
+    auto lock = Lock();
+    QueryCacheScope cacheScope;
+    auto const &constructor = GetArrayConstructor(type, dimensions);
+    if (!provisional_ && cacheScope.IsComplete()) {
+        Register(*constructor.type);
+        if (std::find(storage_.constructors.begin(), storage_.constructors.end(), &constructor) ==
+            storage_.constructors.end()) {
+            storage_.constructors.push_back(&constructor);
+        }
+    }
+    return constructor;
 }
 
 std::vector<RuntimeArrayConstructor const *> const &RuntimeTypeQuery::ArrayConstructors() const
@@ -643,37 +718,50 @@ void RuntimeTypeQuery::PrintSignature(Signature const *signature, std::stringstr
 void VisitAwaitedConstituents(GlobalTypeContext const &types, Type const *type,
                              std::function<void(Type const *)> const &visitor)
 {
-    std::vector<Type const *> active;
-    auto visit = [&](auto &&self, Type const *current) -> void {
-        if (std::find(active.begin(), active.end(), current) != active.end()) {
+    using Input = std::pair<Type const *, unsigned>;
+    std::vector<Input> active;
+    auto visit = [&](auto &&self, Type const *current, unsigned excluded) -> void {
+        Input input {current, excluded};
+        if (std::find(active.begin(), active.end(), input) != active.end()) {
+            visitor(nullptr);
             return;
         }
-        active.push_back(current);
-        if (current == nullptr) {
+        active.push_back(input);
+        if (current == nullptr)
             visitor(nullptr);
-        } else if (current->IsTypeAliasType()) {
-            self(self, current->AsTypeAliasType()->GetTargetType());
-        } else if (current->IsTypeParameter()) {
-            self(self, current->AsTypeParameter()->GetConstraintType());
-        } else if (current->IsWildcardType()) {
-            self(self, current->AsWildcardType()->GetUnderlying()->GetConstraintType());
+        else if (current->IsTypeAliasType())
+            self(self, current->AsTypeAliasType()->GetTargetType(), excluded);
+        else if (current->IsTypeParameter())
+            self(self, current->AsTypeParameter()->GetConstraintType(), excluded);
+        else if (current->IsWildcardType())
+            self(self, current->AsWildcardType()->GetUnderlying(), excluded);
+        else if (current->IsDifferenceType()) {
+            auto *difference = current->AsDifferenceType();
+            self(self, difference->Minuend(), excluded | GetExplicitNullishMembers(types, difference->Subtrahend()));
         } else if (current->IsAwaitedType()) {
-            self(self, current->AsAwaitedType()->GetUnderlying());
+            // LEGACY lookup cover for a filtered nested Awaited. The source
+            // relation/domain computers retain its exact output exclusions.
+            if (excluded != 0U)
+                visitor(types.GlobalTypes()->GlobalAnyType());
+            else
+                self(self, current->AsAwaitedType()->GetUnderlying(), 0U);
         } else if (current->IsUnionType()) {
-            for (auto *member : current->AsUnionType()->ConstituentTypes()) {
-                self(self, member);
-            }
-        } else if (current->IsObjectType() &&
-                   current->AsObjectType()->GetConstOriginalBaseType() == types.GlobalTypes()->GlobalPromiseBuiltinType()) {
-            auto const &arguments = current->AsObjectType()->TypeArguments();
-            ES2PANDA_ASSERT(arguments.size() == 1U);
-            self(self, arguments[0]);
+            for (auto *member : current->AsUnionType()->ConstituentTypes())
+                self(self, member, excluded);
+        } else if ((current->IsNullType() && (excluded & 1U) != 0) ||
+                   ((current->IsUndefinedType() || current->IsVoidType()) && (excluded & 2U) != 0)) {
+            // Exactly the excluded input atom contributes no result.
         } else {
-            visitor(current);
+            auto projection = ClassifyLegacyAwaitedInput(types, current);
+            if (projection.kind == LegacyAwaitedInput::Kind::PROMISE)
+                self(self, projection.payload, 0U);
+            else
+                visitor(projection.kind == LegacyAwaitedInput::Kind::UNKNOWN ? types.GlobalTypes()->GlobalAnyType()
+                                                                             : current);
         }
         active.pop_back();
     };
-    visit(visit, type);
+    visit(visit, type, 0U);
 }
 
 EffectiveTypeQuery::EffectiveTypeQuery(Checker *checker)
@@ -683,12 +771,14 @@ EffectiveTypeQuery::EffectiveTypeQuery(Checker *checker)
 
 Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
 {
+    QueryCacheScope publication;
     auto *base = type->GetOriginalBaseType();
     if (!base->IsHeaderComplete()) {
         // Declaration construction may not have installed its binders yet.
         // Caching an apparently nongeneric carrier here would survive that
         // installation and silently retain the wrong erased application.
         complete_ = false;
+        QueryCacheScope::MarkIncomplete();
         return checker_->GlobalTypeError();
     }
     if (auto found = storage_.effectiveTypes.find(base); found != storage_.effectiveTypes.end()) {
@@ -709,6 +799,7 @@ Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
         auto *bound = binder->GetConstraintType();
         if (bound == nullptr) {
             complete_ = false;
+            QueryCacheScope::MarkIncomplete();
             return checker_->GlobalTypeError();
         }
         Type *argument = nullptr;
@@ -728,7 +819,7 @@ Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
         arguments.emplace(binder, argument);
     }
     Type *result = base->Substitute(checker_->Relation(), &arguments);
-    if (complete_) {
+    if (complete_ && publication.IsComplete()) {
         storage_.effectiveTypes.try_emplace(base, result);
     }
     // readonly limits permitted operations; erasing a runtime descriptor must
@@ -743,6 +834,7 @@ Type *EffectiveTypeQuery::ReadReferenceUpperBound(Type *type)
     auto const &bound = query.ReferenceUpperBound(type);
     if (query.provisional_) {
         complete_ = false;
+        QueryCacheScope::MarkIncomplete();
         return checker_->GlobalTypeError();
     }
     // ReferenceUpperBound has a deliberately small codomain: Object, null,
@@ -784,7 +876,7 @@ Type *EffectiveTypeQuery::ReadArrayElement(Type *type)
         query.HasLayoutCycle(type, type)) {
         return ReadReferenceUpperBound(type);
     }
-    if (type->IsUnionType() && query.HasLayoutCycle(type, nullptr)) {
+    if ((type->IsUnionType() || type->IsIntersectionType()) && query.HasLayoutCycle(type, nullptr)) {
         return ReadReferenceUpperBound(type);
     }
     if (type->IsTypeAliasType()) {
@@ -799,10 +891,10 @@ Type *EffectiveTypeQuery::ReadArrayElement(Type *type)
     if (type->IsReadonlyType()) {
         return checker_->GetReadonlyType(ReadArrayElement(type->AsReadonlyType()->GetUnderlying()));
     }
-    if (type->IsNonNullishType()) {
+    if (type->IsDifferenceType()) {
         // Unlike a direct non-nullish assertion, an array class test has no
         // per-element non-nullish guard. Match the actual element descriptor.
-        return ReadArrayElement(type->AsNonNullishType()->GetUnderlying());
+        return ReadArrayElement(type->AsDifferenceType()->Minuend());
     }
     if (type->IsAwaitedType()) {
         std::vector<Type *> values;
@@ -816,8 +908,10 @@ Type *EffectiveTypeQuery::ReadArrayElement(Type *type)
 
 Type *EffectiveTypeQuery::Read(Type *type)
 {
+    QueryCacheScope publication;
     if (type == nullptr || type->IsTypeError()) {
         complete_ = false;
+        QueryCacheScope::MarkIncomplete();
         return checker_->GlobalTypeError();
     }
     if (auto found = storage_.effectiveTypes.find(type); found != storage_.effectiveTypes.end()) {
@@ -827,6 +921,7 @@ Type *EffectiveTypeQuery::Read(Type *type)
         // Productive array cycles have already received their finite element
         // bound. An unguarded recurrence is an unfinished/invalid source graph.
         complete_ = false;
+        QueryCacheScope::MarkIncomplete();
         return checker_->GlobalTypeError();
     }
     active_.push_back(type);
@@ -843,8 +938,12 @@ Type *EffectiveTypeQuery::Read(Type *type)
         if (type->IsReadonlyType()) {
             return checker_->GetReadonlyType(Read(type->AsReadonlyType()->GetUnderlying()));
         }
-        if (type->IsNonNullishType()) {
-            return checker_->GetNonNullishType(Read(type->AsNonNullishType()->GetUnderlying()));
+        if (type->IsDifferenceType()) {
+            // A source difference does not itself emit a singleton guard. Read the
+            // normalized carrier when available; a residual carrier can retain
+            // excluded atoms. Public predicate queries account for their guards.
+            auto *view = checker_->GetApparentType(type);
+            return Read(view != type ? view : type->AsDifferenceType()->Minuend());
         }
         if (type->IsAwaitedType()) {
             std::vector<Type *> values;
@@ -865,6 +964,14 @@ Type *EffectiveTypeQuery::Read(Type *type)
         if (type->IsStringLiteralType()) {
             auto *string = checker_->GlobalBuiltinStringType();
             return type->HasTypeFlag(TypeFlag::READONLY) ? checker_->GetReadonlyType(string) : string;
+        }
+        if (type->IsIntersectionType()) {
+            auto *view = checker_->GetApparentType(type);
+            if (view != type)
+                return Read(view);
+            RuntimeTypeQuery query(checker_->Types());
+            auto *carrier = query.IntersectionCarrier(type->AsIntersectionType());
+            return carrier == nullptr ? checker_->GlobalAnyType() : Read(const_cast<Type *>(carrier));
         }
         if (type->IsUnionType()) {
             std::vector<Type *> members;
@@ -899,25 +1006,91 @@ Type *EffectiveTypeQuery::Read(Type *type)
         return type;
     }();
     active_.pop_back();
-    if (complete_) {
+    if (complete_ && publication.IsComplete()) {
         storage_.effectiveTypes.try_emplace(type, result);
     }
     return result;
 }
 
-Type *EffectiveTypeQuery::Get(Type *type)
+InstanceofCheck GetInstanceofCheck(Checker const *checker, Type const *target)
+{
+    target = checker->GetApparentType(target);
+    auto *relation = checker->Relation();
+    bool acceptsNull = !relation->IsDisjointFromNull(target);
+    bool acceptsUndefined = !relation->IsDisjointFromUndefined(target);
+    auto *carrier = target->IsNeverType() || relation->IsNullishOnly(target)
+                        ? nullptr
+                        : &RuntimeTypeQuery(checker->Types()).Get(target);
+    return {target, carrier, acceptsNull, acceptsUndefined};
+}
+
+ReferenceCastCheck GetReferenceCastCheck(Checker const *checker, Type const *source, Type const *target)
+{
+    using CastKind = ReferenceCastCheck::Kind;
+    target = checker->GetApparentType(target);
+    if (target->IsVoidType() || target->IsAnyType()) {
+        return {target, nullptr, CastKind::NO_CHECK, false};
+    }
+    if (target->IsUndefinedType()) {
+        return {target, checker->GlobalNeverType(), CastKind::CHECK_CAST, false};
+    }
+    if (target->IsNeverType()) {
+        return {target, target, CastKind::THROW_ON_SUCCESS, true};
+    }
+    auto *relation = checker->Relation();
+    bool rejectsUndefined = !relation->IsDisjointFromUndefined(source) && relation->IsDisjointFromUndefined(target);
+    return {target, target, CastKind::CHECK_CAST, rejectsUndefined};
+}
+
+Type *EffectiveTypeQuery::GetInstanceofUpperBound(Type *type)
 {
     checker_->Types().CheckType(type);
     std::unique_lock<std::recursive_mutex> lock(storage_.mutex);
+    QueryCacheScope publication;
     ES2PANDA_ASSERT(active_.empty());
     complete_ = true;
-    auto *value = Read(type);
-    if (value->IsTypeError()) {
-        return value;
+    auto check = GetInstanceofCheck(checker_, type);
+    if (!publication.IsComplete()) {
+        return checker_->GlobalTypeError();
     }
-    auto *result = CreateUnionType(checker_, {value, checker_->GlobalUndefinedType()});
-    ES2PANDA_ASSERT(!complete_ || checker_->Relation()->IsSubtypeOf(type, result));
-    return result;
+    if (check.carrier == nullptr) {
+        auto *null = check.acceptsNull ? checker_->GlobalNullType() : checker_->GlobalNeverType();
+        return check.acceptsUndefined ? CreateUnionType(checker_, {null, checker_->GlobalUndefinedType()}) : null;
+    }
+    auto *value = check.carrier->kind == Kind::ANY ? checker_->GlobalAnyType() : Read(const_cast<Type *>(check.target));
+    if (!complete_ || value->IsTypeError())
+        return checker_->GlobalTypeError();
+    value = check.acceptsNull ? CreateUnionType(checker_, {value, checker_->GlobalNullType()})
+                              : checker_->RemoveNullType(value);
+    return check.acceptsUndefined ? CreateUnionType(checker_, {value, checker_->GlobalUndefinedType()})
+                                  : checker_->RemoveUndefinedType(value);
+}
+
+Type *EffectiveTypeQuery::GetCastUpperBound(Type const *source, Type *target)
+{
+    checker_->Types().CheckType(source);
+    checker_->Types().CheckType(target);
+    std::unique_lock<std::recursive_mutex> lock(storage_.mutex);
+    QueryCacheScope publication;
+    complete_ = true;
+    auto check = GetReferenceCastCheck(checker_, source, target);
+    if (!publication.IsComplete()) {
+        return checker_->GlobalTypeError();
+    }
+    if (check.kind == ReferenceCastCheck::Kind::THROW_ON_SUCCESS)
+        return checker_->GlobalNeverType();
+    if (check.target->IsUndefinedType() || check.target->IsVoidType())
+        return checker_->GlobalUndefinedType();
+    if (check.kind == ReferenceCastCheck::Kind::NO_CHECK)
+        return checker_->GlobalAnyType();
+    auto const &carrier = RuntimeTypeQuery(checker_->Types()).Get(check.carrier);
+    // checkcast Any has no null guard. The optional nonnull instruction guards
+    // undefined; it must not be credited with a source null-exclusion fact.
+    auto *value = carrier.kind == Kind::ANY ? checker_->GlobalAnyType() : Read(const_cast<Type *>(check.target));
+    if (!complete_ || value->IsTypeError())
+        return checker_->GlobalTypeError();
+    return check.rejectsUndefined ? checker_->RemoveUndefinedType(value)
+                                  : CreateUnionType(checker_, {value, checker_->GlobalUndefinedType()});
 }
 
 }  // namespace ark::es2panda::checker

@@ -18,5 +18,4 @@
 
 
 /* @@@ label Error Semantic error ESE0143: Unresolved reference i */
-/* @@@ label Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token '@@'. */

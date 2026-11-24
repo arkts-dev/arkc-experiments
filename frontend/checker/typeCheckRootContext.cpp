@@ -29,7 +29,7 @@ TypeCheckRootContext::~TypeCheckRootContext() = default;
 
 void TypeCheckRootContext::ResetExecution(Checker *checker)
 {
-    ES2PANDA_ASSERT(apparentTypeIncomplete_ == nullptr && aliasTargetConstruction_ == nullptr);
+    ES2PANDA_ASSERT(aliasTargetConstruction_ == nullptr && apparentTypesInProgress_.empty());
     analyzer_.Reset();
     relation_ = std::make_unique<TypeRelation>(checker);
     expansion_.Reset();

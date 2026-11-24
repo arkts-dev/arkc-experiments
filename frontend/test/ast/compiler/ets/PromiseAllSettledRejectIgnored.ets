@@ -54,6 +54,3 @@ Promise.allSettled(thenable).then<void, void>((values: PromiseSettledResult<stri
 }).catch((e: Error): void => {
     console.log('Test failed: ' + e);
 });
-
-/* @@? 41:22 Warning Warning W369037: Unchecked cast from 'PromiseFulfilledResult<String>|PromiseRejectedResult' to 'PromiseFulfilledResult<String>'. */
-/* @@? 46:10 Warning Warning W369037: Unchecked cast from 'PromiseFulfilledResult<String>|PromiseRejectedResult' to 'PromiseFulfilledResult<String>'. */

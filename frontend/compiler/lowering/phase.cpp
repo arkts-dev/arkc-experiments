@@ -141,10 +141,11 @@ std::vector<Phase *> GetPhaseList()
         new BigIntLowering,
         new BinaryExpressionLowering, // should be after BigIntLowering and OpAssignmentLowering
         new LateInitializationConvert,
-        new BoxingForLocals,
         new RecordLowering,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,
+        // Iteration and destructuring must expose their stores before capture boxing.
+        new BoxingForLocals,
         new ConditionalSimplifyLowering,
         new OverloadMappingLowering,
         new InterfaceObjectLiteralLowering(true),

@@ -26,4 +26,3 @@ function main() {
 }
 
 /* @@? 24:32 Error Semantic error ESE0318: Type '(() => Double)' cannot be assigned to type 'String|Double' */
-/* @@? 25:38 Warning Warning W369037: Unchecked cast from 'String|Double' to '(() => Double)'. */

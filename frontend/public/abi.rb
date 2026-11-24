@@ -93,7 +93,7 @@ module Es2pandaLibApi
   # Retired exports are omitted from every binding surface and keep null ABI slots.
   def abi_enabled?(name)
     # Semantic arrows and declaration overload sets are internal; the plugin does not expose them.
-    return false if %w[TypeIsArrowType TypeIsMethodType].include?(name)
+    return false if %w[TypeIsArrowType TypeIsMethodType TypeIsIntersectionType].include?(name)
 
     return true if (@active_export_aliases ||= abi_export_aliases(abi_registry)).key?(name)
 

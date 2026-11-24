@@ -539,13 +539,15 @@ set(ES2PANDA_LIB_SRC
   checker/typeErasure.cpp
   checker/objectMembers.cpp
   checker/objectHeaderConstruction.cpp
+  checker/types/typeRelationCompound.cpp
   checker/types/typeRelation.cpp
   checker/types/globalTypesHolder.cpp
   checker/types/ets/arrayType.cpp
   checker/types/ets/enumType.cpp
   checker/types/ets/arrowType.cpp
   checker/types/ets/methodType.cpp
-  checker/types/ets/nonNullishType.cpp
+  checker/types/ets/intersectionType.cpp
+  checker/types/ets/differenceType.cpp
   checker/types/ets/readonlyType.cpp
   checker/types/ets/resizableArrayType.cpp
   checker/types/ets/objectType.cpp

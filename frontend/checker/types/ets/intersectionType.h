@@ -13,36 +13,29 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_CHECKER_TYPES_NON_NULLISH_TYPE_H
-#define ES2PANDA_COMPILER_CHECKER_TYPES_NON_NULLISH_TYPE_H
+#ifndef ES2PANDA_CHECKER_TYPES_INTERSECTION_TYPE_H
+#define ES2PANDA_CHECKER_TYPES_INTERSECTION_TYPE_H
 
 #include "checker/types/type.h"
-#include "ir/astNode.h"
 
 namespace ark::es2panda::checker {
 
-class NonNullishType final : public Type {
+// Simultaneous source value facts. No constituent is a guessed overlap or a
+// preferred nominal view. Access restrictions remain part of the source facts.
+class IntersectionType final : public Type {
 public:
-    explicit NonNullishType(const GlobalTypeContext &types, Type *underlying)
-        : Type(types, TypeFlag::NONNULLISH), underlying_(underlying)
+    explicit IntersectionType(GlobalTypeContext const &types, ArenaVector<Type *> &&constituents);
+
+    ArenaVector<Type *> const &ConstituentTypes() const noexcept
     {
-        CheckDomain(underlying);
+        return constituents_;
     }
 
-    Type *GetUnderlying() const
-    {
-        return underlying_;
-    }
-
-    Type *GetConstraintOrUnderlying() const;
-
-    Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
-
-    void Iterate(const TypeTraverser &func) const override;
-
+    void Iterate(TypeTraverser const &visitor) const override;
+    Type *Substitute(TypeRelation *relation, Substitution const *substitution) override;
 
 private:
-    Type *const underlying_;
+    ArenaVector<Type *> const constituents_;
 };
 
 }  // namespace ark::es2panda::checker

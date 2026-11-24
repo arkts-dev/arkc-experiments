@@ -15,7 +15,7 @@
 
 #include "aliveAnalyzer.h"
 #include "checker/checker.h"
-#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/literalValue.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
@@ -56,6 +56,7 @@
 #include "varbinder/variable.h"
 
 #include <cstddef>
+#include <vector>
 
 namespace ark::es2panda::checker {
 
@@ -373,8 +374,8 @@ void AliveAnalyzer::AnalyzeDoLoop(const ir::DoWhileStatement *doWhile)
     status_ = Or(status_, ResolveContinues(doWhile));
     AnalyzeNode(doWhile->Test());
     ES2PANDA_ASSERT(doWhile->Test()->TsType());
-    const auto exprRes = IsConstantTestValue(doWhile->Test());
-    status_ = And(status_, static_cast<LivenessStatus>(!std::get<0>(exprRes) || !std::get<1>(exprRes)));
+    auto const truth = GetLiteralTruthiness(doWhile->Test());
+    status_ = And(status_, From(!truth.value_or(false)));
     status_ = Or(status_, ResolveBreaks(doWhile));
 }
 
@@ -383,35 +384,32 @@ void AliveAnalyzer::AnalyzeWhileLoop(const ir::WhileStatement *whileStmt)
     SetOldPendingExits(PendingExits());
     AnalyzeNode(whileStmt->Test());
     ES2PANDA_ASSERT(whileStmt->Test()->TsType());
-    const auto exprRes = IsConstantTestValue(whileStmt->Test());
-    status_ = And(status_, static_cast<LivenessStatus>(!std::get<0>(exprRes) || std::get<1>(exprRes)));
+    auto const testCompletes = status_;
+    auto const truth = GetLiteralTruthiness(whileStmt->Test());
+    status_ = And(status_, From(truth.value_or(true)));
     AnalyzeStat(whileStmt->Body());
     status_ = Or(status_, ResolveContinues(whileStmt));
-    status_ = Or(ResolveBreaks(whileStmt), From(!std::get<0>(exprRes) || !std::get<1>(exprRes)));
+    status_ = Or(ResolveBreaks(whileStmt), And(testCompletes, From(!truth.value_or(false))));
 }
 
 void AliveAnalyzer::AnalyzeForLoop(const ir::ForUpdateStatement *forStmt)
 {
     AnalyzeNode(forStmt->Init());
     SetOldPendingExits(PendingExits());
-    const Type *condType {};
-    bool resolveType = false;
-    bool res = false;
+    auto normalExit = LivenessStatus::DEAD;
 
     if (forStmt->Test() != nullptr) {
         AnalyzeNode(forStmt->Test());
         ES2PANDA_ASSERT(forStmt->Test()->TsType());
-        condType = forStmt->Test()->TsType();
-        std::tie(resolveType, res) = IsConstantTestValue(forStmt->Test());
-        status_ = From(!resolveType || res);
-    } else {
-        status_ = LivenessStatus::ALIVE;
+        auto const truth = GetLiteralTruthiness(forStmt->Test());
+        normalExit = And(status_, From(!truth.value_or(false)));
+        status_ = And(status_, From(truth.value_or(true)));
     }
 
     AnalyzeStat(forStmt->Body());
     status_ = Or(status_, ResolveContinues(forStmt));
     AnalyzeNode(forStmt->Update());
-    status_ = Or(ResolveBreaks(forStmt), From(condType != nullptr && (!resolveType || !res)));
+    status_ = Or(ResolveBreaks(forStmt), normalExit);
 }
 
 void AliveAnalyzer::AnalyzeForOfLoop(const ir::ForOfStatement *forOfStmt)
@@ -480,32 +478,32 @@ void AliveAnalyzer::AnalyzeThrow(const ir::ThrowStatement *throwStmt)
 void AliveAnalyzer::AnalyzeSwitch(const ir::SwitchStatement *switchStmt)
 {
     SetOldPendingExits(PendingExits());
-
     AnalyzeNode(switchStmt->Discriminant());
-
+    std::vector<LivenessStatus> matches(switchStmt->Cases().size(), LivenessStatus::DEAD);
     bool hasDefault = false;
-    for (std::size_t i = 0, size = switchStmt->Cases().size(); i < size; i++) {
-        const auto *caseClause = switchStmt->Cases()[i];
-        status_ = LivenessStatus::ALIVE;
-
-        if (caseClause->Test() == nullptr) {
+    // Search precedes body execution. A nonreturning later test cannot kill
+    // fallthrough from an earlier match, which skips that test entirely.
+    for (size_t i = 0; i < switchStmt->Cases().size(); ++i) {
+        auto *clause = switchStmt->Cases()[i];
+        if (clause->Test() == nullptr) {
             hasDefault = true;
         } else {
-            AnalyzeNode(caseClause->Test());
-        }
-
-        AnalyzeStats(caseClause->Consequent());
-
-        if (status_ == LivenessStatus::ALIVE && !caseClause->Consequent().empty() && i < size - 1) {
-            // NOTE(user) Add lint categories and option to enable/disable compiler warnings
-            checker_->LogDiagnostic(diagnostic::MAYBE_FALLTHROUGH, caseClause->Start());
+            AnalyzeNode(clause->Test());
+            matches[i] = status_;
         }
     }
-
-    if (!hasDefault) {
-        status_ = LivenessStatus::ALIVE;
+    auto search = status_;
+    auto fallthrough = LivenessStatus::DEAD;
+    for (size_t i = 0; i < switchStmt->Cases().size(); ++i) {
+        auto *clause = switchStmt->Cases()[i];
+        status_ = Or(fallthrough, clause->Test() == nullptr ? search : matches[i]);
+        AnalyzeStats(clause->Consequent());
+        fallthrough = status_;
+        if (status_ == LivenessStatus::ALIVE && !clause->Consequent().empty() && i + 1 < switchStmt->Cases().size()) {
+            checker_->LogDiagnostic(diagnostic::MAYBE_FALLTHROUGH, clause->Start());
+        }
     }
-
+    status_ = Or(fallthrough, hasDefault ? LivenessStatus::DEAD : search);
     status_ = Or(status_, ResolveBreaks(switchStmt));
 }
 

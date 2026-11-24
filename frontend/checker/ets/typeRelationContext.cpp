@@ -106,7 +106,7 @@ static void MarkEnumValueExtraction(TypeRelation *relation, ir::Expression *node
         MarkEnumValueExtraction(relation, conditional->Alternate(), target);
         return;
     }
-    auto *source = relation->GetDeclaredBound(node->TsType());
+    auto *source = relation->GetConversionBound(node->TsType());
     if (source != nullptr && source->IsEnumType() && !relation->IsSubtypeOf(source, target) &&
         relation->GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED) {
         node->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);

@@ -275,7 +275,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         let promise = new Promise<Awaited<T>>();
         let fn: () => void = (): void => {
             try {
-                let onFinallyResult: PromiseLike<U>|U;
+                let onFinallyResult: PromiseLike<U>|U|undefined = undefined;
                 let onFinallyError: Error | undefined = undefined;
 
                 const resolveOriginalPromise = (): void => {

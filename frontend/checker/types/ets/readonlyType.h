@@ -16,22 +16,22 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_READONLY_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_READONLY_TYPE_H
 
-#include "checker/types/ets/typeParameter.h"
+#include "checker/types/type.h"
 
 namespace ark::es2panda::checker {
 
-// The type of Readonly<T>(the type of T is TypeParameter) is ReadonlyType
+// Deferred readonly access for a symbolic source operand.
 class ReadonlyType final : public Type {
 public:
-    explicit ReadonlyType(const GlobalTypeContext &types, TypeParameter *tparam)
-        : Type(types, TypeFlag::READONLY_TYPE), tparam_(tparam)
+    explicit ReadonlyType(const GlobalTypeContext &types, Type *underlying)
+        : Type(types, TypeFlag::READONLY_TYPE), underlying_(underlying)
     {
-        CheckDomain(tparam);
+        CheckDomain(underlying);
     }
 
-    TypeParameter *GetUnderlying() const
+    Type *GetUnderlying() const
     {
-        return tparam_;
+        return underlying_;
     }
 
     Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
@@ -40,7 +40,7 @@ public:
 
 
 private:
-    TypeParameter *const tparam_;
+    Type *const underlying_;
 };
 
 }  // namespace ark::es2panda::checker

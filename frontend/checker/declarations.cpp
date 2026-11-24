@@ -944,7 +944,7 @@ static Type *ValidateTypeArguments(Checker *checker, ObjectType *type, ir::TSTyp
     if (checker->Analyzer().HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT) && typeArgs == nullptr) {
         // Omitted arguments in a class test name its erased application. Use
         // the same construction as cast erasure, not a second wildcard mapper.
-        return checker->RemoveUndefinedType(EffectiveTypeQuery(checker).Get(type));
+        return checker->RemoveUndefinedType(EffectiveTypeQuery(checker).GetInstanceofUpperBound(type));
     }
     if (!checker->CheckNumberOfTypeArguments(type, typeArgs, pos)) {
         return checker->GlobalTypeError();

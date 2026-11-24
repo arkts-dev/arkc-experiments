@@ -16,6 +16,7 @@
 #include "checker/typePrinter.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/tupleType.h"
@@ -86,8 +87,8 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             ss << ")";
             return;
         }
-        if (type->IsNonNullishType()) {
-            PrintNonNullishType(type->AsNonNullishType(), ss);
+        if (type->IsDifferenceType()) {
+            PrintDifferenceType(type->AsDifferenceType(), ss);
             return;
         }
         if (type->IsObjectType() && type->AsObjectType()->GetUtilityProjection() != nullptr) {
@@ -131,6 +132,25 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
         }
         if (type->IsTypeParameter()) {
             PrintTypeParameter(type->AsTypeParameter(), ss);
+            return;
+        }
+        if (type->IsIntersectionType()) {
+            ss << "(";
+            bool first = true;
+            for (auto *member : type->AsIntersectionType()->ConstituentTypes()) {
+                if (!first)
+                    ss << " & ";
+                bool grouped = member->IsUnionType() || member->IsArrowType();
+                if (grouped) {
+                    ss << "(";
+                }
+                PrintImpl(member, ss);
+                if (grouped) {
+                    ss << ")";
+                }
+                first = false;
+            }
+            ss << ")";
             return;
         }
         if (type->IsUnionType()) {
@@ -226,12 +246,37 @@ void TypePrinter::PrintExtensionFuncHelperType(ExtensionFuncHelperType const *ty
     ss << " | ";
     PrintImpl(type->extensionFunctionType_, ss);
 }
-void TypePrinter::PrintNonNullishType(NonNullishType const *type, std::stringstream &ss)
+void TypePrinter::PrintDifferenceType(DifferenceType const *type, std::stringstream &ss)
 {
-    ss << "NonNullable<";
-    PrintImpl(type->GetUnderlying(), ss);
-    ss << ">";
+    auto *excluded = type->Subtrahend();
+    bool nilUnion = excluded->IsUnionType() && excluded->AsUnionType()->ConstituentTypes().size() == 2U &&
+                    ((excluded->AsUnionType()->ConstituentTypes()[0]->IsNullType() &&
+                      excluded->AsUnionType()->ConstituentTypes()[1]->IsUndefinedType()) ||
+                     (excluded->AsUnionType()->ConstituentTypes()[1]->IsNullType() &&
+                      excluded->AsUnionType()->ConstituentTypes()[0]->IsUndefinedType()));
+    if (nilUnion) {
+        ss << "NonNullable<";
+        PrintImpl(type->Minuend(), ss);
+        ss << ">";
+    } else {
+        auto printOperand = [&](Type const *operand) {
+            bool grouped = operand->IsUnionType() || operand->IsArrowType();
+            if (grouped) {
+                ss << "(";
+            }
+            PrintImpl(operand, ss);
+            if (grouped) {
+                ss << ")";
+            }
+        };
+        ss << "(";
+        printOperand(type->Minuend());
+        ss << " - ";
+        printOperand(excluded);
+        ss << ")";
+    }
 }
+
 void TypePrinter::PrintObjectType(ObjectType const *type, std::stringstream &ss)
 {
     bool readonly = type->HasTypeFlag(TypeFlag::READONLY);

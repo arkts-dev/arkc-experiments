@@ -26,9 +26,10 @@
 #include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
-#include "checker/types/ets/nonNullishType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -92,6 +93,8 @@
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
+#include <map>
+#include <set>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -1087,7 +1090,7 @@ checker::Type *Checker::ResolveLegacySmartType(checker::Type *sourceType, checke
     }
 
     //  For type parameter, null or undefined source type return it as is.
-    if (sourceType->IsTypeParameter() || sourceType->DefinitelyNullish()) {
+    if (sourceType->IsTypeParameter() || Relation()->IsNullishOnly(sourceType)) {
         return sourceType;
     }
 
@@ -1119,321 +1122,243 @@ checker::Type *Checker::ResolveLegacySmartType(checker::Type *sourceType, checke
     return targetType;
 }
 
-// Auxiliary method to reduce the size of common 'CheckTestSmartCastConditions' function.
-static std::pair<Type *, Type *> CheckTestNullishCondition(Checker *checker, Type *testedType, Type *actualType,
-                                                           bool const strict)
+// Equality against nil singletons has an exact partition. Truthiness is handled
+// separately from its actual predicate: falsity also includes non-nil values.
+static std::pair<Type *, Type *> NarrowByNullishEquality(Checker *checker, Type *source, Type *tested)
 {
-    if (!strict) {
-        return checker->RemoveNullishTypes(actualType);
-    }
-
-    if (testedType->IsNullType()) {
-        return {checker->GlobalNullType(), checker->RemoveNullType(actualType)};
-    }
-
-    if (testedType->IsUndefinedType()) {
-        return {checker->GlobalUndefinedType(), checker->RemoveUndefinedType(actualType)};
-    }
-
-    return {checker->GlobalUnionUndefinedNull(), checker->GetNonNullishType(actualType)};
+    return {CreateIntersectionType(checker, {source, tested}), CreateDifferenceType(checker, source, tested)};
 }
 
-// LEGACY SMART-CAST APPROXIMATION: this is not intersection/type-refinement algebra.
-// Body flow stores only one Type* for each binding/path. Independent nominal,
-// symbolic and access facts cannot all be represented in that slot. The code
-// below selects an established view and may forget other facts; it does not
-// promise that its result is a subtype of every input. Absence of a subtype
-// path is never evidence of disjointness. Readonly is propagated conservatively,
-// which can restrict a branch more than an eventual precise flow computer would.
-// The existing nullish/typeof tests, boolean path merges and invalidation rules
-// remain legacy machinery and still require a full overhaul. Keep these helpers
-// local to body checking: they must not become plausible-looking TypeRelation
-// judgments or be reused as cast-admission/overlap/intersection predicates.
-// Structural expansion only. A recursive source reference stays an atomic fact.
-static void CollectLegacyTypeTestMembers(Type *type, std::vector<Type *> &members, std::vector<Type *> &active)
+// A runtime test checks value membership. Preserve any readonly access
+// restriction of the source when adding the tested membership.
+static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
 {
-    if (std::find(active.begin(), active.end(), type) != active.end()) {
-        members.push_back(type);
-        return;
+    if (type == nullptr) {
+        return true;
     }
-    active.push_back(type);
-    if (type->IsTypeAliasType() && type->AsTypeAliasType()->GetTargetType() != nullptr) {
-        CollectLegacyTypeTestMembers(type->AsTypeAliasType()->GetTargetType(), members, active);
-    } else if (type->IsUnionType()) {
-        for (auto *member : type->AsUnionType()->ConstituentTypes()) {
-            CollectLegacyTypeTestMembers(member, members, active);
-        }
-    } else {
-        members.push_back(type);
+    if (type->HasTypeFlag(TypeFlag::READONLY) || type->IsReadonlyType()) {
+        return true;
     }
-    active.pop_back();
-}
-
-static bool HasLegacyReadonlyAccess(Checker *checker, Type *type)
-{
-    std::vector<Type const *> seen;
-    auto visit = [&](auto &&self, Type const *value) -> bool {
-        if (value == nullptr) {
-            return true;  // An unfinished bound cannot establish writable access.
-        }
-        if (value->HasTypeFlag(TypeFlag::READONLY)) {
-            return true;
-        }
-        if (std::find(seen.begin(), seen.end(), value) != seen.end()) {
-            return false;
-        }
-        seen.push_back(value);
-        if (value->IsTypeAliasType()) {
-            return self(self, value->AsTypeAliasType()->GetTargetType());
-        }
-        if (value->IsTypeParameter()) {
-            return self(self, value->AsTypeParameter()->GetConstraintType());
-        }
-        if (value->IsWildcardType()) {
-            return self(self, value->AsWildcardType()->GetUnderlying());
-        }
-        if (value->IsNonNullishType()) {
-            return self(self, value->AsNonNullishType()->GetUnderlying());
-        }
-        if (value->IsUnionType()) {
-            return value->AsUnionType()->AnyOfConstituentTypes([&](auto *member) { return self(self, member); });
-        }
-        if (value->IsAwaitedType()) {
-            bool readonly = false;
-            VisitAwaitedConstituents(checker->Types(), value, [&](auto *member) { readonly |= self(self, member); });
-            return readonly;
-        }
+    if (!visited.insert(type).second) {
         return false;
-    };
-    return visit(visit, type);
+    }
+    if (type->IsTypeAliasType()) {
+        return HasReadonlyAccess(type->AsTypeAliasType()->GetTargetType(), visited);
+    }
+    if (type->IsTypeParameter()) {
+        return HasReadonlyAccess(type->AsTypeParameter()->GetConstraintType(), visited);
+    }
+    if (type->IsWildcardType()) {
+        return HasReadonlyAccess(type->AsWildcardType()->GetUnderlying(), visited);
+    }
+    if (type->IsDifferenceType()) {
+        return HasReadonlyAccess(type->AsDifferenceType()->Minuend(), visited);
+    }
+    if (type->IsAwaitedType()) {
+        bool readonly = false;
+        VisitAwaitedConstituents(type->Domain(), type, [&](auto *member) {
+            readonly = readonly || HasReadonlyAccess(member, visited);
+        });
+        return readonly;
+    }
+    if (!type->IsUnionType() && !type->IsIntersectionType()) {
+        return false;
+    }
+    auto const &members = type->IsUnionType() ? type->AsUnionType()->ConstituentTypes()
+                                              : type->AsIntersectionType()->ConstituentTypes();
+    return std::any_of(members.begin(), members.end(),
+                       [&](auto *member) { return HasReadonlyAccess(member, visited); });
 }
 
-static Type *SelectLegacyFlowFact(Checker *checker, Type *known, Type *tested)
+// Every value of these types passes its own runtime test. The predicate can
+// also accept additional values after erasure. Subtract the written type on
+// failure only when this inclusion is known. In particular an upper bound on
+// the values accepted by the predicate cannot justify a negative refinement.
+static bool CanExcludeFailedInstanceofTarget(Type const *type, std::set<Type const *> &active)
 {
-    if (known == nullptr || tested == nullptr) {
-        return known == nullptr ? tested : known;
+    if (type == nullptr || !active.insert(type).second) {
+        return false;
     }
-    if (checker->Relation()->IsSubtypeOf(known, tested)) {
-        return known;
-    }
-    return HasLegacyReadonlyAccess(checker, known) ? checker->GetReadonlyType(tested) : tested;
-}
-
-static std::pair<Type *, Type *> ComputeLegacyTypeTestPaths(Checker *checker, Type *source, Type *target)
-{
-    auto *relation = checker->Relation();
-    std::vector<Type *> values;
-    std::vector<Type *> tests;
-    std::vector<Type *> active;
-    std::vector<Type *> consequent;
-    std::vector<Type *> relatedConsequent;
-    std::vector<Type *> alternate;
-    CollectLegacyTypeTestMembers(source, values, active);
-    CollectLegacyTypeTestMembers(target, tests, active);
-    for (auto *value : values) {
-        if (value->IsNeverType()) {
-            continue;
-        }
-        bool covered = false;
-        for (auto *test : tests) {
-            if (test->IsNeverType() || (value->DefinitelyNullish() && test->DefinitelyNotNullish())) {
-                continue;
-            }
-            // Runtime signature compatibility treats undefined as an empty slot;
-            // value predicates must keep that value on the false path instead.
-            bool retained = relation->IsSubtypeOf(value, test) ||
-                            (!value->PossiblyNullish() && relation->IsRuntimeSubtypeOf(value, test));
-            auto *fact = retained ? value : test;
-            if (HasLegacyReadonlyAccess(checker, value)) {
-                fact = checker->GetReadonlyType(fact);
-            }
-            fact = target->DefinitelyNotNullish() ? checker->GetNonNullishType(fact) : fact;
-            consequent.push_back(fact);
-            if (retained || relation->IsSubtypeOf(test, value) || relation->IsRuntimeSubtypeOf(test, value)) {
-                relatedConsequent.push_back(fact);
-            }
-            covered |= retained;
-        }
-        if (!covered) {
-            alternate.push_back(value);
-        }
-    }
-    // LEGACY union narrowing keeps the historically related source alternatives
-    // when any exist. Speculative target views must not contaminate an existing
-    // Locale alternative with readonly from an unrelated ReadonlyArray alternative.
-    // This is NOT a proof that other alternatives cannot also match: carrier
-    // relatedness is an incomplete heuristic, not an intersection computer. A full
-    // flow overhaul must retain independent facts instead of inheriting this policy.
-    if (!relatedConsequent.empty()) {
-        consequent = std::move(relatedConsequent);
-    }
-    // LEGACY: these callers use an absent view when this approximation has no
-    // useful fact. That is distinct from the semantic empty disjunction (Never).
-    // Retire this convention together with the one-type flow slot; publishing
-    // Never here turns optional impossibility reasoning into bogus member errors.
-    return {consequent.empty() ? nullptr : checker::CreateUnionType(checker, std::move(consequent)),
-            alternate.empty() ? nullptr : checker::CreateUnionType(checker, std::move(alternate))};
-}
-
-checker::Type *CheckerContext::GetUnionOfTypes(checker::Type *const type1, checker::Type *const type2) const noexcept
-{
-    if (type1 == nullptr || type2 == nullptr) {
-        return type1 == nullptr ? type2 : type1;
-    }
-
-    const auto never = parent_->GlobalNeverType();
-    if (type1 == never || type2 == never) {
-        return type1 == never ? type2 : type1;
-    }
-
-    return checker::CreateUnionType(parent_, {type1, type2});
-}
-
-static constexpr std::size_t const VARIABLE_POSITION = 0UL;
-static constexpr std::size_t const CONSEQUENT_TYPE_POSITION = 1UL;
-static constexpr std::size_t const ALTERNATE_TYPE_POSITION = 2UL;
-
-void CheckerContext::MergeSmartTypesForLogicalAnd(SmartCastTuple &newSmartCastTypes)
-{
-    auto const &variable = std::get<VARIABLE_POSITION>(newSmartCastTypes);
-
-    if (testSmartCasts_.find(variable) == testSmartCasts_.end()) {
-        testSmartCasts_.emplace(
-            variable, std::make_pair(std::get<CONSEQUENT_TYPE_POSITION>(newSmartCastTypes), variable->TsType()));
-        return;
-    }
-
-    auto *newConsequentType = std::get<CONSEQUENT_TYPE_POSITION>(newSmartCastTypes);
-    auto *newAlternateType = std::get<ALTERNATE_TYPE_POSITION>(newSmartCastTypes);
-    auto [currentConsequentType, currentAlternateType] = testSmartCasts_.at(variable);
-    auto *const mergedConsequentType = SelectLegacyFlowFact(parent_, currentConsequentType, newConsequentType);
-    auto *const mergedAlternateType = GetUnionOfTypes(currentAlternateType, newAlternateType);
-    testSmartCasts_[variable] = {mergedConsequentType, mergedAlternateType};
-}
-
-void CheckerContext::InvalidateNecessarySmartCastsInLogicalAnd(std::optional<SmartCastTuple> &newSmartCastTypes)
-{
-    // If there is no new smart casts in the checked expression, then invalidate all smart casts for the alternate
-    // branch.
-    // Eg. if(x == null && false) -> we didn't get a new smart cast from 'false', so in the alternate branch 'x'
-    // can also be 'null'
-
-    if (!newSmartCastTypes.has_value()) {
-        for (auto &smartCast : testSmartCasts_) {
-            smartCast.second.second = nullptr;
-        }
-
-        return;
-    }
-
-    // If there is already exist a smart cast for a variable, that isn't checked in the current expression for the
-    // logical and, it means that in the alternate branch it's smart type will not be valid.
-    //
-    // Example 1:
-    // cond: x != null && y != null
-    // Here the new smart cast will only contain smart type for 'y', but it's unrelated to the type of 'x', so both
-    // smart type needs to by invalidated in the alternate branch.
-    //
-    // Example 2:
-    // let x: null|undefined|A  <- A is an arbitrary type
-    // cond: x != null && x != undefined
-    // Here the new smart type will contain further check for 'x', so it's still checking the same variable. In this
-    // case the alternate type will contain the already computed union type 'null|undefined' , and not needed to be
-    // restored to 'null|undefined|A'.
-
-    auto const &variable = std::get<VARIABLE_POSITION>(*newSmartCastTypes);
-    bool anyOtherSmartCastCleared = false;
-
-    for (auto existingSmartCast : testSmartCasts_) {
-        if (existingSmartCast.first != variable) {
-            // If there is a smart cast that doesn't include the current variable, then we need to invalidate the
-            // consequent types, because from now on these are unrelated restrictions
-            testSmartCasts_[existingSmartCast.first].second = nullptr;
-            anyOtherSmartCastCleared = true;
-        }
-    }
-
-    if (anyOtherSmartCastCleared) {
-        testSmartCasts_[variable].second = nullptr;
-    }
-}
-
-void CheckerContext::CheckTestSmartCastCondition(lexer::TokenType operatorType)
-{
-    if (operatorType != lexer::TokenType::EOS && operatorType != lexer::TokenType::PUNCTUATOR_LOGICAL_AND &&
-        operatorType != lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-        return;
-    }
-
-    auto types = ResolveSmartCastTypes();
-
-    if (operatorType_ == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-        if (types.has_value()) {
-            MergeSmartTypesForLogicalAnd(*types);
-        }
-        InvalidateNecessarySmartCastsInLogicalAnd(types);
-    } else if (operatorType_ == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-        if (!types.has_value() || CheckTestOrSmartCastCondition(*types)) {
-            //  Clear consequent types, because now they become indefinite
-            for (auto &smartCast : testSmartCasts_) {
-                smartCast.second.first = nullptr;
-            }
-        }
-    } else if (types.has_value()) {
-        testSmartCasts_.emplace(
-            std::get<VARIABLE_POSITION>(*types),
-            std::make_pair(std::get<CONSEQUENT_TYPE_POSITION>(*types), std::get<ALTERNATE_TYPE_POSITION>(*types)));
-    }
-
-    testCondition_ = {};
-    operatorType_ = operatorType;
-}
-
-std::optional<SmartCastTuple> CheckerContext::ResolveSmartCastTypes()
-{
-    if (testCondition_.variable == nullptr) {
-        return std::nullopt;
-    }
-
-    // Exclude processing of global variables and those captured in lambdas and modified there
-    auto const *const variableScope = testCondition_.variable->GetScope();
-    auto const topLevelVariable =
-        variableScope != nullptr ? variableScope->IsGlobalScope() ||
-                                       (variableScope->Parent() != nullptr && variableScope->Parent()->IsGlobalScope())
-                                 : false;
-    if (topLevelVariable) {
-        return std::nullopt;
-    }
-
-    ES2PANDA_ASSERT(testCondition_.testedType != nullptr);
-    if (!testCondition_.testedType->IsReferenceType()) {
-        return std::nullopt;
-    }
-
-    auto *smartType = GetSmartCast(testCondition_.variable);
-    if (smartType == nullptr) {
-        smartType = testCondition_.variable->TsType();
-        if (smartType == nullptr) {
-            return std::nullopt;
-        }
-    }
-
-    auto *const checker = parent_;
-    Type *consequentType = nullptr;
-    Type *alternateType = nullptr;
-
-    if (testCondition_.testedType->DefinitelyNullish()) {
-        // In case of testing for 'null' and/or 'undefined' remove corresponding null-like types.
-        std::tie(consequentType, alternateType) =
-            CheckTestNullishCondition(checker, testCondition_.testedType, smartType, testCondition_.strict);
+    bool result;
+    if (type->IsTypeAliasType()) {
+        result = CanExcludeFailedInstanceofTarget(type->AsTypeAliasType()->GetTargetType(), active);
+    } else if (type->IsUnionType()) {
+        auto const &members = type->AsUnionType()->ConstituentTypes();
+        result = std::all_of(members.begin(), members.end(), [&](auto *member) {
+            return CanExcludeFailedInstanceofTarget(member, active);
+        });
     } else {
-        std::tie(consequentType, alternateType) =
-            ComputeLegacyTypeTestPaths(checker, smartType, testCondition_.testedType);
+        result = type->IsObjectType() || type->IsArrayType() || type->IsTupleType() || type->IsNullType() ||
+                 type->IsUndefinedType() || type->IsVoidType() || type->IsNeverType() || type->IsAnyType();
     }
+    active.erase(type);
+    return result;
+}
 
-    return !testCondition_.negate
-               ? std::make_optional(std::make_tuple(testCondition_.variable, consequentType, alternateType))
-               : std::make_optional(std::make_tuple(testCondition_.variable, alternateType, consequentType));
+static std::pair<Type *, Type *> NarrowByInstanceof(Checker *checker, Type *source, Type *target)
+{
+    std::set<Type const *> visited;
+    bool const canExclude = CanExcludeFailedInstanceofTarget(target, visited);
+    source = checker->GetNormalizedType(source);
+    std::vector<Type *> alternatives {source};
+    if (source->IsUnionType()) {
+        auto const &parts = source->AsUnionType()->ConstituentTypes();
+        alternatives.assign(parts.begin(), parts.end());
+    }
+    auto *relation = checker->Relation();
+    auto *never = checker->GlobalNeverType();
+    std::vector<Type *> matched;
+    std::vector<Type *> unmatched;
+    for (auto *alternative : alternatives) {
+        if (!relation->IsIntersectionSubtypeOf(alternative, target, never)) {
+            visited.clear();
+            auto *tested = HasReadonlyAccess(alternative, visited) ? checker->GetReadonlyType(target) : target;
+            matched.push_back(checker->GetNormalizedType(CreateIntersectionType(checker, {alternative, tested})));
+        }
+        if (canExclude && !relation->IsSubtypeOf(alternative, target)) {
+            unmatched.push_back(alternative);
+        }
+    }
+    // Keep the full successful membership. On failure, subtract only whole
+    // alternatives that the test always accepts. A remaining alternative is
+    // an upper bound on that edge and retains its declaration's generic shape.
+    // Body checking still checks unreachable branches for diagnostics. Use
+    // the target in an empty success branch, preserving access restrictions.
+    if (matched.empty()) {
+        visited.clear();
+        matched.push_back(HasReadonlyAccess(source, visited) ? checker->GetReadonlyType(target) : target);
+    }
+    auto *yes = checker->GetNormalizedType(CreateUnionType(checker, std::move(matched)));
+    auto *no = unmatched.empty() ? nullptr : checker->GetNormalizedType(CreateUnionType(checker, std::move(unmatched)));
+    return {yes, no};
+}
+
+// A missing fact means no additional constraint, not the empty type. Combining
+// predicates follows their evaluation tree, without shared last-operator state.
+using ConditionFacts = std::map<varbinder::Variable const *, std::pair<Type *, Type *>>;
+
+static Type *MeetConditionFacts(Checker *checker, Type *left, Type *right)
+{
+    if (left == right || left == nullptr || right == nullptr) {
+        return left == nullptr ? right : left;
+    }
+    return checker->GetNormalizedType(CreateIntersectionType(checker, {left, right}));
+}
+
+static Type *JoinConditionFacts(Checker *checker, Type *left, Type *right)
+{
+    return left == nullptr || right == nullptr ? nullptr : CreateUnionType(checker, {left, right});
+}
+
+static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *expression,
+                                            AssignedVariables const &changed)
+{
+    if (expression->IsUnaryExpression()) {
+        auto *unary = expression->AsUnaryExpression();
+        if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
+            auto facts = ComputeConditionFacts(checker, unary->Argument(), changed);
+            for (auto &entry : facts) {
+                std::swap(entry.second.first, entry.second.second);
+            }
+            return facts;
+        }
+        return {};
+    }
+    auto *identifier = expression->IsIdentifier() ? expression->AsIdentifier() : nullptr;
+    Type *tested = nullptr;
+    auto operation = lexer::TokenType::EOS;
+    if (expression->IsBinaryExpression()) {
+        auto *binary = expression->AsBinaryExpression();
+        operation = binary->OperatorType();
+        if (operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
+            operation == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
+            auto left = ComputeConditionFacts(checker, binary->Left(), changed);
+            auto right = ComputeConditionFacts(checker, binary->Right(), changed);
+            for (auto const &entry : right) {
+                left.try_emplace(entry.first, nullptr, nullptr);
+            }
+            for (auto &[variable, paths] : left) {
+                auto found = right.find(variable);
+                auto rhs = found == right.end() ? std::pair<Type *, Type *> {nullptr, nullptr} : found->second;
+                auto [yes, no] = paths;
+                if (operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
+                    paths = {MeetConditionFacts(checker, yes, rhs.first),
+                             JoinConditionFacts(checker, no, MeetConditionFacts(checker, yes, rhs.second))};
+                } else {
+                    paths = {JoinConditionFacts(checker, yes, MeetConditionFacts(checker, no, rhs.first)),
+                             MeetConditionFacts(checker, no, rhs.second)};
+                }
+            }
+            return left;
+        }
+        if (operation == lexer::TokenType::KEYW_INSTANCEOF) {
+            identifier = binary->Left()->IsIdentifier() ? binary->Left()->AsIdentifier() : nullptr;
+            tested = binary->Right()->TsType();
+        } else if (operation == lexer::TokenType::PUNCTUATOR_EQUAL ||
+                   operation == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
+                   operation == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
+                   operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
+            auto *value = binary->Left();
+            auto *literal = binary->Right();
+            if (!value->IsIdentifier()) {
+                std::swap(value, literal);
+            }
+            if (value->IsIdentifier() && literal->IsLiteral() && literal->TsType() != nullptr &&
+                checker->Relation()->IsNullishOnly(literal->TsType())) {
+                identifier = value->AsIdentifier();
+                bool strict = operation == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
+                              operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+                tested = strict ? literal->TsType() : checker->GlobalUnionUndefinedNull();
+            }
+        }
+    }
+    if (identifier == nullptr || identifier->TsType() == nullptr || identifier->TsType()->IsTypeError() ||
+        (expression->IsBinaryExpression() && (tested == nullptr || tested->IsTypeError()))) {
+        return {};
+    }
+    auto *variable = identifier->Variable();
+    if (variable == nullptr || changed.count(variable) != 0 || variable->TsType() == nullptr ||
+        variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) || variable->TsType()->IsMethodType()) {
+        return {};
+    }
+    auto *scope = variable->GetScope();
+    if (scope != nullptr &&
+        (scope->IsGlobalScope() || (scope->Parent() != nullptr && scope->Parent()->IsGlobalScope()))) {
+        return {};
+    }
+    auto *source = identifier->TsType();
+    if (source->IsPrimitiveType()) {
+        return {};  // Internal unboxed lowering operands carry no nil membership.
+    }
+    std::pair<Type *, Type *> paths;
+    if (tested == nullptr) {
+        // False truthiness also admits zero, NaN, false and empty String.
+        paths = {checker->GetNonNullishType(source), nullptr};
+    } else if (operation == lexer::TokenType::KEYW_INSTANCEOF) {
+        paths = NarrowByInstanceof(checker, source, tested);
+    } else {
+        paths = NarrowByNullishEquality(checker, source, tested);
+    }
+    if (operation == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
+        operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
+        std::swap(paths.first, paths.second);
+    }
+    return {{variable, paths}};
+}
+
+SmartCastTypes CheckerContext::AnalyzeCondition(ir::Expression *expression)
+{
+    // A fact observed before a write is not a fact about the binding after it.
+    // Conservatively discard facts for bindings written anywhere in this condition
+    // until flow tracks value versions. Captured mutable bindings are excluded too.
+    auto facts = ComputeConditionFacts(parent_, expression, GetReassignedVariablesInNode(expression));
+    SmartCastTestArray result;
+    for (auto const &[variable, paths] : facts) {
+        if (paths.first != nullptr || paths.second != nullptr) {
+            result.emplace_back(variable, paths.first, paths.second);
+        }
+    }
+    return result.empty() ? std::nullopt : std::make_optional(std::move(result));
 }
 
 void Checker::ApplySmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
@@ -1448,41 +1373,6 @@ void Checker::ApplySmartCast(varbinder::Variable const *const variable, checker:
             Analyzer().State().SetSmartCast(variable, smartType);
         }
     }
-}
-
-bool CheckerContext::CheckTestOrSmartCastCondition(SmartCastTuple const &types)
-{
-    auto *const &variable = std::get<VARIABLE_POSITION>(types);
-    auto *const &consequentTypeNew = std::get<CONSEQUENT_TYPE_POSITION>(types);
-    auto *const &alternateTypeNew = std::get<ALTERNATE_TYPE_POSITION>(types);
-
-    if (auto const it = testSmartCasts_.find(variable); it != testSmartCasts_.end()) {
-        auto *const consequentTypeOld = it->second.first;
-        if (consequentTypeOld == nullptr) {
-            return true;
-        }
-
-        if (consequentTypeNew != nullptr && !parent_->Relation()->IsIdenticalTo(consequentTypeOld, consequentTypeNew)) {
-            it->second.first = checker::CreateUnionType(parent_, {consequentTypeOld, consequentTypeNew});
-        }
-
-        if (auto *const alternateTypeOld = it->second.second; alternateTypeOld != nullptr) {
-            if (alternateTypeNew != nullptr &&
-                !parent_->Relation()->IsIdenticalTo(alternateTypeOld, alternateTypeNew)) {
-                it->second.second = SelectLegacyFlowFact(parent_, alternateTypeOld, alternateTypeNew);
-            }
-        } else {
-            it->second.second = alternateTypeNew;
-        }
-
-        return false;
-    }
-
-    //  NOTE: now we support only cases like 'if (x != null || y != null)' or 'if (x instanceof A || x instanceof B)'
-    //  although it seems that the resulting variable type in the second case isn't used in subsequent code directly.
-    //  More complex conditions can be implemented later on if the need arises.
-    testSmartCasts_.emplace(variable, std::make_pair(consequentTypeNew, alternateTypeNew));
-    return true;
 }
 
 //==============================================================================//
@@ -2849,10 +2739,11 @@ static bool CheckParameterVariance(Checker *checker, ObjectType const *owner, Ty
 }
 
 static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
-                          const ir::Expression *source);
+                          const ir::Expression *source, std::vector<std::pair<Type const *, Variance>> &active);
 
-static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Signature const *signature, Variance variance,
-                                   const ir::Expression *source)
+static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Signature const *signature,
+                                   Variance variance, const ir::Expression *source,
+                                   std::vector<std::pair<Type const *, Variance>> &active)
 {
     bool valid = true;
     auto *function = signature->HasFunction() ? signature->Function() : nullptr;
@@ -2866,11 +2757,15 @@ static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Si
     }
     auto *returnSource =
         function != nullptr && function->ReturnTypeAnnotation() != nullptr ? function->ReturnTypeAnnotation() : source;
-    valid &= CheckVariance(checker, owner, signature->ReturnType(), variance, returnSource);
+    valid &= CheckVariance(checker, owner, signature->ReturnType(), variance, returnSource, active);
     if (signature->HasRestParameter()) {
         auto *restSource = function != nullptr ? function->Params().at(signature->Params().size()) : source;
-        // TODO: rest inputs currently follow the legacy covariant rule; review their mutability contract.
-        valid &= CheckVariance(checker, owner, signature->RestVar()->TsType(), variance, restSource);
+        // Rest is an input position just like a fixed formal. Keep the container's
+        // ordinary variance: only its outer call packet is copied. Nested mutable
+        // arrays stay shared, and even a fresh FixedArray has a reified component
+        // type. Repacking alone therefore does not justify covariant storage.
+        valid &= CheckVariance(checker, owner, signature->RestVar()->TsType(),
+                               ComposeVariance(variance, Variance::CONTRAVARIANT), restSource, active);
     }
     for (auto *parameter : signature->Params()) {
         auto *parameterSource = source;
@@ -2881,41 +2776,59 @@ static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Si
                 parameterSource = node->TypeAnnotation();
             }
         }
-        valid &= CheckVariance(checker, owner, parameter->TsType(),
-                               ComposeVariance(variance, Variance::CONTRAVARIANT), parameterSource);
+        valid &= CheckVariance(checker, owner, parameter->TsType(), ComposeVariance(variance, Variance::CONTRAVARIANT),
+                               parameterSource, active);
     }
     return valid;
 }
 
 static bool CheckFunctionVariance(Checker *checker, ObjectType const *owner, MethodType const *type, Variance variance,
-                                  const ir::Expression *source)
+                                  const ir::Expression *source, std::vector<std::pair<Type const *, Variance>> &active)
 {
     bool valid = true;
     for (auto *signature : type->CallSignatures()) {
-        valid &= CheckSignatureVariance(checker, owner, signature, variance, source);
+        valid &= CheckSignatureVariance(checker, owner, signature, variance, source, active);
     }
     return valid;
 }
 
 static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
-                          const ir::Expression *source)
+                          const ir::Expression *source, std::vector<std::pair<Type const *, Variance>> &active)
 {
     checker->Types().CheckType(type);
+    auto key = std::make_pair(type, variance);
+    if (std::find(active.begin(), active.end(), key) != active.end())
+        return true;
+    active.push_back(key);
+    struct Pop final {
+        std::vector<std::pair<Type const *, Variance>> &values;
+        ~Pop()
+        {
+            values.pop_back();
+        }
+    } pop {active};
+    if (type->IsTypeAliasType()) {
+        // Follow the applied target, not Iterate(): applied arguments may be
+        // phantom and must not introduce occurrences absent from the target.
+        auto *target = type->AsTypeAliasType()->GetTargetType();
+        ES2PANDA_ASSERT(target != nullptr || checker->IsAnyError());
+        return target != nullptr && CheckVariance(checker, owner, target, variance, source, active);
+    }
     if (type->IsTypeParameter()) {
         return CheckParameterVariance(checker, owner, type->AsTypeParameter(), variance, source);
     }
     if (type->IsArrowType()) {
-        return CheckSignatureVariance(checker, owner, type->AsArrowType()->ArrowSignature(), variance, source);
+        return CheckSignatureVariance(checker, owner, type->AsArrowType()->ArrowSignature(), variance, source, active);
     }
     if (type->IsMethodType()) {
-        return CheckFunctionVariance(checker, owner, type->AsMethodType(), variance, source);
+        return CheckFunctionVariance(checker, owner, type->AsMethodType(), variance, source, active);
     }
     bool valid = true;
     if (type->IsObjectType()) {
         auto *object = type->AsObjectType();
         if (object->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
             return CheckSignatureVariance(checker, owner, object->GetFunctionalInterfaceInvokeSignature(checker),
-                                          variance, source);
+                                          variance, source, active);
         }
         auto *declaration = object->GetDeclNode();
         auto *parameters = declaration != nullptr && declaration->IsClassDefinition()
@@ -2932,14 +2845,18 @@ static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const 
             auto position = parameter->HasAnyModifier(ir::ModifierFlags::IN)    ? Variance::CONTRAVARIANT
                             : parameter->HasAnyModifier(ir::ModifierFlags::OUT) ? Variance::COVARIANT
                                                                                 : Variance::INVARIANT;
-            valid &= CheckVariance(checker, owner, arguments[i], ComposeVariance(variance, position), source);
+            valid &= CheckVariance(checker, owner, arguments[i], ComposeVariance(variance, position), source, active);
         }
-    } else if (type->IsArrayType() || type->IsTupleType() || type->IsUnionType() || type->IsNonNullishType() ||
+    } else if (type->IsDifferenceType()) {
+        auto *difference = type->AsDifferenceType();
+        valid &= CheckVariance(checker, owner, difference->Minuend(), variance, source, active);
+        valid &= CheckVariance(checker, owner, difference->Subtrahend(),
+                               ComposeVariance(variance, Variance::CONTRAVARIANT), source, active);
+    } else if (type->IsArrayType() || type->IsTupleType() || type->IsUnionType() || type->IsIntersectionType() ||
                type->IsReadonlyType() || type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
         auto nested = type->IsArrayType() || type->IsTupleType() ? Variance::INVARIANT : variance;
-        type->Iterate([&](const Type *child) {
-            valid &= CheckVariance(checker, owner, child, nested, source);
-        });
+        type->Iterate(
+            [&](const Type *child) { valid &= CheckVariance(checker, owner, child, nested, source, active); });
     }
     return valid;
 }
@@ -2951,8 +2868,9 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
     }
 
     auto *owner = classDef->TsType()->AsObjectType();
-    auto checkVariance = [this, owner](Variance varianceFlag, ir::Expression *expression, Type *type) {
-        return CheckVariance(this, owner, type, varianceFlag, expression);
+    std::vector<std::pair<Type const *, Variance>> active;
+    auto checkVariance = [this, owner, &active](Variance varianceFlag, ir::Expression *expression, Type *type) {
+        return CheckVariance(this, owner, type, varianceFlag, expression, active);
     };
 
     for (auto *it : classDef->Body()) {
@@ -2989,8 +2907,9 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
     }
 
     auto *owner = ifaceDecl->TsType()->AsObjectType();
-    auto checkVariance = [this, owner](ir::Expression *expression, Type *type) {
-        return CheckVariance(this, owner, type, Variance::COVARIANT, expression);
+    std::vector<std::pair<Type const *, Variance>> active;
+    auto checkVariance = [this, owner, &active](ir::Expression *expression, Type *type) {
+        return CheckVariance(this, owner, type, Variance::COVARIANT, expression, active);
     };
 
     for (auto *it : ifaceDecl->Body()->Body()) {

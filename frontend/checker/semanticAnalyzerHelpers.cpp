@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/declarations.h"
+#include "checker/literalValue.h"
 #include "checker/scopeContext.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
@@ -57,6 +58,7 @@
 #include "util/helpers.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace ark::es2panda::checker {
 
@@ -849,24 +851,25 @@ bool IsBigIntZeroLiteral(const ir::Expression *expr)
     return expr->AsBigIntLiteral()->Str() == "0";
 }
 
-std::tuple<bool, bool> IsConstantTestValue(ir::Expression const *expr)
+std::optional<bool> GetLiteralTruthiness(ir::Expression const *expr)
 {
-    if (expr->IsNullLiteral() || expr->IsUndefinedLiteral()) {
-        return {true, false};
-    } else if (expr->IsBooleanLiteral()) {
-        return {true, expr->AsBooleanLiteral()->Value()};
-    } else if (expr->IsStringLiteral()) {
-        return {true, expr->AsStringLiteral()->Str().Length() != 0};
-    } else if (expr->IsCharLiteral()) {
-        return {true, expr->AsCharLiteral()->Char() != 0};
-    } else if (expr->IsBigIntLiteral()) {
-        return {true, !IsBigIntZeroLiteral(expr)};
-    } else if (expr->IsNumberLiteral()) {
-        auto num = expr->AsNumberLiteral()->Number();
-        return {true, !num.IsZero()};
-
+    if (expr->IsNullLiteral() || expr->IsUndefinedLiteral())
+        return false;
+    if (expr->IsBooleanLiteral())
+        return expr->AsBooleanLiteral()->Value();
+    if (expr->IsStringLiteral())
+        return !expr->AsStringLiteral()->Str().Empty();
+    if (expr->IsCharLiteral())
+        return expr->AsCharLiteral()->Char() != 0;
+    if (expr->IsBigIntLiteral())
+        return !IsBigIntZeroLiteral(expr);
+    if (expr->IsNumberLiteral()) {
+        auto const &number = expr->AsNumberLiteral()->Number();
+        if (number.ConversionError())
+            return std::nullopt;
+        return !number.IsZero() && !(number.IsReal() && std::isnan(number.GetDouble()));
     }
-    return {false, false};
+    return std::nullopt;
 }
 // NOLINTEND(readability-else-after-return)
 
@@ -913,40 +916,23 @@ static bool ExtractNullishComparisonOperands(const ir::BinaryExpression *binary,
     return false;
 }
 
-static std::optional<bool> EvaluateNullishEqualityTypeResult(const Type *checkedType, bool compareAgainstNull,
-                                                             bool strict)
+static std::optional<bool> EvaluateNullishEqualityTypeResult(Checker *checker, const Type *checkedType,
+                                                             bool compareAgainstNull, bool strict)
 {
-    if (!strict) {
-        if (checkedType->DefinitelyNotNullish()) {
-            return false;
-        }
-        if (checkedType->DefinitelyNullish()) {
-            return true;
-        }
+    if (checker->Relation()->IsSubtypeOf(checkedType, checker->GlobalNeverType()))
         return std::nullopt;
-    }
-
-    if (compareAgainstNull) {
-        if (checkedType->IsNullType()) {
-            return true;
-        }
-        if (checkedType->DefinitelyNotNullish() || checkedType->IsUndefinedType()) {
-            return false;
-        }
-        return std::nullopt;
-    }
-
-    if (checkedType->IsUndefinedType()) {
+    auto *target = !strict              ? checker->GlobalUnionUndefinedNull()
+                   : compareAgainstNull ? checker->GlobalNullType()
+                                        : checker->GlobalUndefinedType();
+    if (checker->Relation()->IsSubtypeOf(checkedType, target))
         return true;
-    }
-    if (checkedType->DefinitelyNotNullish() || checkedType->IsNullType()) {
-        return false;
-    }
-
-    return std::nullopt;
+    bool excluded = !strict              ? checker->Relation()->IsDisjointFromNullish(checkedType)
+                    : compareAgainstNull ? checker->Relation()->IsDisjointFromNull(checkedType)
+                                         : checker->Relation()->IsDisjointFromUndefined(checkedType);
+    return excluded ? std::make_optional(false) : std::nullopt;
 }
 
-static std::optional<bool> TryResolveNullishEqualityTestValue(const ir::Expression *const test)
+static std::optional<bool> TryResolveNullishEqualityTestValue(Checker *checker, const ir::Expression *const test)
 {
     ES2PANDA_ASSERT(test != nullptr);
 
@@ -988,7 +974,7 @@ static std::optional<bool> TryResolveNullishEqualityTestValue(const ir::Expressi
     if (checkedType == nullptr) {
         return std::nullopt;
     }
-    auto const result = EvaluateNullishEqualityTypeResult(checkedType, compareAgainstNull, strict);
+    auto const result = EvaluateNullishEqualityTypeResult(checker, checkedType, compareAgainstNull, strict);
     if (!result.has_value()) {
         return std::nullopt;
     }
@@ -996,18 +982,26 @@ static std::optional<bool> TryResolveNullishEqualityTestValue(const ir::Expressi
     return negate ? !result.value() : result.value();
 }
 
-static bool IsValueBasedTruthinessType(const Type *const conditionType)
+// ets.istrue checks payloads for the VM's value classes. A direct, ordinary
+// nongeneric subclass of Object uses reference truthiness. Leave interface,
+// generic and other inherited representations to the runtime until this query
+// can classify the full nominal hierarchy, including the enum carrier.
+static bool IsOrdinaryObjectClass(Checker *checker, Type const *type)
 {
-    ES2PANDA_ASSERT(conditionType != nullptr);
-
-    if (conditionType->IsEnumType()) {
-        return true;
+    if (!type->IsObjectType()) {
+        return false;
     }
-
-    return conditionType->IsObjectType() && conditionType->AsObjectType()->HasObjectFlag(ObjectFlags::VALUE_TYPED);
+    auto *object = type->AsObjectType();
+    auto *base = object->GetConstOriginalBaseType();
+    auto *declaration = base->GetDeclNode();
+    return base->IsHeaderComplete() && base->HasObjectFlag(ObjectFlags::CLASS) &&
+           !base->HasObjectFlag(ObjectFlags::VALUE_TYPED | ObjectFlags::ENUM_OBJECT | ObjectFlags::INTERFACE) &&
+           base->TypeArguments().empty() && base->SuperType() == checker->GlobalObjectType() &&
+           declaration != nullptr && declaration->IsClassDefinition() &&
+           !declaration->HasAnyModifier(ir::ModifierFlags::DECLARE);
 }
 
-static std::optional<bool> TryResolveTypeKnownTruthiness(const ir::Expression *const test)
+static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const ir::Expression *const test)
 {
     ES2PANDA_ASSERT(test != nullptr);
 
@@ -1016,33 +1010,33 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(const ir::Expression *c
         return std::nullopt;
     }
 
-    if (test->TsType()->DefinitelyNullish()) {
+    if (checker->Relation()->IsSubtypeOf(testType, checker->GlobalNeverType()))
+        return std::nullopt;
+    if (checker->Relation()->IsNullishOnly(test->TsType())) {
         return false;
     }
 
-    auto [resolved, value] = IsConstantTestValue(test);
-    if (resolved) {
+    if (auto value = GetLiteralTruthiness(test); value.has_value())
         return value;
-    }
 
     if (test->IsBinaryExpression()) {
         return std::nullopt;
     }
 
-    if (testType->DefinitelyNotNullish() && !IsValueBasedTruthinessType(testType)) {
+    if (IsOrdinaryObjectClass(checker, testType)) {
         return true;
     }
 
     return std::nullopt;
 }
 
-std::optional<bool> TryResolveConditionalTestValue(const ir::Expression *const test)
+std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::Expression *const test)
 {
-    if (auto const value = TryResolveTypeKnownTruthiness(test); value.has_value()) {
+    if (auto const value = TryResolveTypeKnownTruthiness(checker, test); value.has_value()) {
         return value;
     }
 
-    return TryResolveNullishEqualityTestValue(test);
+    return TryResolveNullishEqualityTestValue(checker, test);
 }
 
 

@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_IR_EXPRESSION_UNARY_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_UNARY_EXPRESSION_H
 
-#include "checker/checkerContext.h"
+#include "generated/tokenType.h"
 #include "ir/expression.h"
 
 namespace ark::es2panda::compiler {

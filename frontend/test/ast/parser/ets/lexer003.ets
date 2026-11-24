@@ -17,7 +17,7 @@
 
 `${message ?? 'ver
 /* @@? 18:4 Error Semantic error ESE0143: Unresolved reference message */
-/* @@? 18:4 Warning Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value. */
+
 /* @@? 18:15 Error Syntax error ESY0265: Newline is not allowed in strings */
 /* @@? 25:65 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
 /* @@? 25:65 Error Syntax error ESY0259: Unexpected token, expected '${' or '`' */

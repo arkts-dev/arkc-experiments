@@ -14,12 +14,15 @@
  */
 
 #include "checker/checker.h"
+#include "checker/queryCacheScope.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
@@ -166,6 +169,125 @@ Type *CreateUnionType(Checker *checker, Span<Type *const> constituentTypes)
     auto *type = checker->Allocator()->New<UnionType>(checker->Types(), std::move(constituents));
     cache.emplace(std::move(members), type);
     return type;
+}
+
+Type *CreateIntersectionType(Checker *checker, Span<Type *const> inputs)
+{
+    std::vector<Type *> members;
+    auto append = [&](auto &&self, Type *type) -> void {
+        checker->Types().CheckType(type);
+        ES2PANDA_ASSERT(type != nullptr);
+        if (type->IsVoidType())
+            type = checker->GlobalUndefinedType();
+        ES2PANDA_ASSERT(type->IsReferenceType());
+        if (type->IsIntersectionType()) {
+            for (auto *member : type->AsIntersectionType()->ConstituentTypes())
+                self(self, member);
+        } else if (!type->IsAnyType() && std::find(members.begin(), members.end(), type) == members.end()) {
+            members.push_back(type);
+        }
+    };
+    for (auto *type : inputs)
+        append(append, type);
+    if (members.empty())
+        return checker->GlobalAnyType();
+    if (std::any_of(members.begin(), members.end(), [](auto *type) { return type->IsNeverType(); }))
+        return checker->GlobalNeverType();
+    if (members.size() == 1)
+        return members.front();
+    // Immutable set law: intersection_i(A_i - B_i) equals
+    // (intersection_i A_i) - (union_i B_i). Plain members have empty B_i.
+    // Factoring avoids accumulating nested guard wrappers and reads no bounds.
+    std::vector<Type *> positive;
+    std::vector<Type *> excluded;
+    for (auto *member : members) {
+        if (member->IsDifferenceType()) {
+            positive.push_back(member->AsDifferenceType()->Minuend());
+            excluded.push_back(member->AsDifferenceType()->Subtrahend());
+        } else {
+            positive.push_back(member);
+        }
+    }
+    if (!excluded.empty())
+        return CreateDifferenceType(checker, CreateIntersectionType(checker, std::move(positive)),
+                                    CreateUnionType(checker, std::move(excluded)));
+    auto &cache = checker->Queries().intersectionInstantiationCacheMap_;
+    if (auto it = cache.find(members); it != cache.end())
+        return it->second;
+    ArenaVector<Type *> values(checker->Allocator()->Adapter());
+    values.assign(members.begin(), members.end());
+    auto *result = checker->Allocator()->New<IntersectionType>(checker->Types(), std::move(values));
+    cache.emplace(std::move(members), result);
+    return result;
+}
+
+static bool IsExplicitNullishSet(Type const *type)
+{
+    if (type->IsNullType() || type->IsUndefinedType() || type->IsVoidType() || type->IsNeverType())
+        return true;
+    return type->IsUnionType() && std::all_of(type->AsUnionType()->ConstituentTypes().begin(),
+                                              type->AsUnionType()->ConstituentTypes().end(), IsExplicitNullishSet);
+}
+
+Type *CreateDifferenceType(Checker *checker, Type *minuend, Type *subtrahend)
+{
+    checker->Types().CheckType(minuend);
+    checker->Types().CheckType(subtrahend);
+    ES2PANDA_ASSERT(minuend != nullptr && subtrahend != nullptr);
+    if (minuend->IsVoidType())
+        minuend = checker->GlobalUndefinedType();
+    if (subtrahend->IsVoidType())
+        subtrahend = checker->GlobalUndefinedType();
+    // The Boolean source algebra is over reference values. Raw scalar lowering
+    // representations only enter the established nil-removal no-op; synthetic
+    // declaration types can also reach that path during diagnostic recovery.
+    constexpr auto rawScalar = TypeFlag::NUMERIC | TypeFlag::CHAR | TypeFlag::BOOLEAN;
+    if (IsExplicitNullishSet(subtrahend) && (minuend->HasTypeFlag(rawScalar) || minuend->IsMethodType() ||
+                                             minuend->IsExtensionFuncHelperType() || minuend->IsTypeError()))
+        return minuend;
+    ES2PANDA_ASSERT(minuend->IsReferenceType() && subtrahend->IsReferenceType());
+    // Simplify immutable syntax only. Reading a mutable declaration bound here
+    // would freeze a provisional relation answer into a permanent semantic type.
+    if (minuend->IsNeverType() || subtrahend->IsNeverType())
+        return minuend;
+    if (subtrahend->IsAnyType() || minuend == subtrahend)
+        return checker->GlobalNeverType();
+    if (minuend->IsDifferenceType()) {
+        auto *difference = minuend->AsDifferenceType();
+        return CreateDifferenceType(checker, difference->Minuend(),
+                                    CreateUnionType(checker, {difference->Subtrahend(), subtrahend}));
+    }
+    if (minuend->IsUnionType()) {
+        std::vector<Type *> values;
+        for (auto *member : minuend->AsUnionType()->ConstituentTypes())
+            values.push_back(CreateDifferenceType(checker, member, subtrahend));
+        return CreateUnionType(checker, std::move(values));
+    }
+    if (IsExplicitNullishSet(subtrahend)) {
+        if (minuend->IsNullType() || minuend->IsUndefinedType()) {
+            auto contains = [&](auto &&self, Type const *value) -> bool {
+                if ((minuend->IsNullType() && value->IsNullType()) ||
+                    (minuend->IsUndefinedType() && (value->IsUndefinedType() || value->IsVoidType())))
+                    return true;
+                if (!value->IsUnionType())
+                    return false;
+                return std::any_of(value->AsUnionType()->ConstituentTypes().begin(),
+                                   value->AsUnionType()->ConstituentTypes().end(),
+                                   [&](auto *part) { return self(self, part); });
+            };
+            return contains(contains, subtrahend) ? checker->GlobalNeverType() : minuend;
+        }
+        if (minuend->IsObjectType() || minuend->IsArrayType() || minuend->IsTupleType() || minuend->IsArrowType() ||
+            minuend->IsEnumType())
+            return minuend;
+    }
+    auto key = std::make_pair(minuend, subtrahend);
+    auto &cache = checker->Queries().differences_;
+    if (auto it = cache.find(key); it != cache.end())
+        return it->second;
+    auto *result = checker->Allocator()->New<DifferenceType>(checker->Types(), minuend, subtrahend);
+    cache.emplace(key, result);
+    return result;
 }
 
 StringType *Checker::CreateStringLiteralType(util::StringView value)
@@ -705,6 +827,7 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
 
 Signature const *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType, uint32_t allocatedDimensions)
 {
+    QueryCacheScope publication;
     auto const &constructor = RuntimeTypeQuery(Types()).GetArrayConstructor(arrayType, allocatedDimensions);
     auto &cache = Queries().globalArraySignatures_;
     if (auto it = cache.find(&constructor); it != cache.end())
@@ -719,7 +842,7 @@ Signature const *Checker::CreateBuiltinArraySignature(const ArrayType *arrayType
     }
     auto *signature = CreateSignature(info, GlobalUndefinedType(), ir::ScriptFunctionFlags::NONE, false,
                                       nullptr, constructor.name);
-    cache.emplace(&constructor, signature);
+    publication.CacheResult(cache, &constructor, signature);
     return signature;
 }
 

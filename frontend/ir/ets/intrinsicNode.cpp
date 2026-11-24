@@ -141,7 +141,7 @@ public:
         }
 
         auto *type = intrin->Arguments()[0]->TsType();
-        etsg->EmitLdaType(intrin, checker::RuntimeTypeQuery(type->Domain()).Get(type).name);
+        etsg->EmitLdaType(intrin, checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type).name);
     }
 };
 

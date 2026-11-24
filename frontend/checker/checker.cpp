@@ -210,6 +210,8 @@ void Checker::ResetForRecheck()
     }
     Queries().tupleInstantiationCacheMap_.clear();
     Queries().unionInstantiationCacheMap_.clear();
+    Queries().intersectionInstantiationCacheMap_.clear();
+    Queries().differences_.clear();
     Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
     Queries().apparentTypes_.clear();

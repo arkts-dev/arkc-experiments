@@ -186,7 +186,7 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ts/tsEnumMember.h
     ${ES2PANDA_ROOT}/ir/expressions/superExpression.h
     ${ES2PANDA_ROOT}/ir/ets/typeReference.h
-    ${ES2PANDA_ROOT}/checker/types/ets/nonNullishType.h
+    ${ES2PANDA_ROOT}/checker/types/ets/differenceType.h
     ${ES2PANDA_ROOT}/checker/types/ets/objectTypeConstants.h
     ${ES2PANDA_ROOT}/checker/types/ets/types.h
     ${ES2PANDA_ROOT}/ir/statements/variableDeclaration.h
@@ -295,7 +295,7 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/extensionFuncHelperType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsModuleDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/voidType.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/ets/nonNullishType.yaml
+    ${LIBGEN_DIR}/gen/headers/checker/types/ets/differenceType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/module/importDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/stringType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/astNodeFlags.yaml

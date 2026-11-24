@@ -17,19 +17,29 @@
 #include "checker/checker.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/awaitedType.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/readonlyType.h"
+#include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
+#include "checker/types/ets/unionType.h"
+#include "checker/types/ets/wildcardType.h"
 #include "checker/types/typeRelation.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "test/utils/checker_test.h"
 
+#include <algorithm>
 #include <gtest/gtest.h>
 #include <type_traits>
 #include <vector>
@@ -317,21 +327,21 @@ TEST_F(GlobalObjectTypeTest, DeclaredBoundReadsDoNotCacheUnfinishedConstruction)
     auto *second = create();
     first->SetConstraintType(second);
     auto const *borrowed = first;
-    static_assert(std::is_same_v<decltype(checker->Relation()->GetDeclaredBound(borrowed)), checker::Type const *>);
-    EXPECT_EQ(checker->Relation()->GetDeclaredBound(borrowed), nullptr);
+    static_assert(std::is_same_v<decltype(checker->Relation()->GetConversionBound(borrowed)), checker::Type const *>);
+    EXPECT_EQ(checker->Relation()->GetConversionBound(borrowed), nullptr);
     // Reference-to-primitive subtyping is already a stable negative result.
     // Assignment must still record its dependency on the unfinished bound.
     EXPECT_EQ(checker->Relation()->GetAssignmentResult(first, checker->GlobalLongType()),
               checker::AssignmentResult::REJECTED);
     second->SetConstraintType(checker->GlobalIntBuiltinType());
-    EXPECT_EQ(checker->Relation()->GetDeclaredBound(borrowed), checker->GlobalIntBuiltinType());
+    EXPECT_EQ(checker->Relation()->GetConversionBound(borrowed), checker->GlobalIntBuiltinType());
     EXPECT_EQ(checker->Relation()->GetAssignmentResult(first, checker->GlobalLongType()),
               checker::AssignmentResult::ACCEPTED);
     auto *cycle = create();
     auto *other = create();
     cycle->SetConstraintType(other);
     other->SetConstraintType(cycle);
-    EXPECT_EQ(checker->Relation()->GetDeclaredBound(cycle), nullptr);
+    EXPECT_EQ(checker->Relation()->GetConversionBound(cycle), nullptr);
 }
 
 TEST_F(GlobalObjectTypeTest, UnionNormalizationObservesPublishedBounds)
@@ -531,7 +541,8 @@ TEST_F(GlobalObjectTypeTest, CallMatchRetainsSelectedGenericSource)
 
 TEST_F(GlobalObjectTypeTest, ReadonlyProjectionUsesCurrentBoundsAndPreservesAccess)
 {
-    InitializeChecker("readonly_bound_projection.ets", R"(class ProjectionBase { value: string = "value"; })");
+    InitializeChecker("readonly_bound_projection.ets",
+                      R"(class ProjectionBase { value: string = "value"; } class WritableAlternative {})");
     auto *checker = Checker();
     auto *base = FindClassType(checker->Binder(), "ProjectionBase");
     auto *readonlyBase = checker->GetReadonlyType(base);
@@ -541,11 +552,17 @@ TEST_F(GlobalObjectTypeTest, ReadonlyProjectionUsesCurrentBoundsAndPreservesAcce
     parameter->SetConstraintType(base);
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(readonlyParameter, readonlyBase));
     EXPECT_FALSE(checker->Relation()->IsSubtypeOf(readonlyParameter, base));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(
+        readonlyParameter, checker::CreateUnionType(checker, {base, checker->GlobalNullType()})));
     auto *nullable = Allocator()->New<checker::TypeParameter>(checker->Types());
     nullable->SetConstraintType(checker::CreateUnionType(checker, {base, checker->GlobalUndefinedType()}));
     auto *readonlyNullable = checker->GetReadonlyType(nullable);
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(
         readonlyNullable, checker::CreateUnionType(checker, {readonlyBase, checker->GlobalUndefinedType()})));
+    auto *safe = checker::CreateUnionType(checker, {readonlyBase, checker->GlobalUndefinedType()});
+    auto *mixed = checker::CreateUnionType(checker, {safe, FindClassType(checker->Binder(), "WritableAlternative")});
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(safe, mixed));
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(readonlyNullable, mixed));
 }
 
 TEST_F(GlobalObjectTypeTest, UnionCallsRetainEachCheckedGenericApplication)
@@ -601,6 +618,668 @@ TEST_F(GlobalObjectTypeTest, NullishExclusionDoesNotGrantObjectMembership)
         EXPECT_FALSE(checker->GetApparentType(type)->IsObjectType());
     }
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(nonNullParameter, parameter));
+}
+
+TEST_F(GlobalObjectTypeTest, IntersectionDistributionPreservesGenericTypeIdentity)
+{
+    InitializeChecker("intersection_distribution.ets",
+                      "interface A {} interface B {} interface C {} interface D {} class Box<T> {} type "
+                      "AliasA = A; type AliasB = B; type AliasC = C; type AliasD = D;");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *a = FindTypeAlias(checker, "AliasA");
+    auto *b = FindTypeAlias(checker, "AliasB");
+    auto *c = FindTypeAlias(checker, "AliasC");
+    auto *d = FindTypeAlias(checker, "AliasD");
+    auto *left = checker::CreateIntersectionType(checker, {a, checker::CreateUnionType(checker, {b, c})});
+    auto *right = checker::CreateUnionType(
+        checker, {checker::CreateIntersectionType(checker, {a, b}), checker::CreateIntersectionType(checker, {a, c})});
+    EXPECT_TRUE(relation->IsIdenticalTo(left, right));
+    EXPECT_TRUE(relation->IsIdenticalTo(right, left));
+    EXPECT_TRUE(relation->IsSubtypeOf(left, right));
+    EXPECT_TRUE(relation->IsAssignableTo(left, right));
+    EXPECT_TRUE(relation->IsIdenticalTo(checker::CreateUnionType(checker, {left, d}),
+                                        checker::CreateUnionType(checker, {right, d})));
+    auto *box = FindClassType(checker->Binder(), "Box")->AsObjectType();
+    auto *parameter = box->TypeArguments()[0]->AsTypeParameter();
+    checker::Substitution first {{parameter, left}};
+    checker::Substitution second {{parameter, right}};
+    EXPECT_TRUE(relation->IsIdenticalTo(box->Substitute(relation, &first), box->Substitute(relation, &second)));
+    EXPECT_TRUE(relation->IsIdenticalTo(
+        checker::CreateUnionType(checker, {a, checker::CreateIntersectionType(checker, {a, b})}), a));
+    EXPECT_TRUE(relation->IsIdenticalTo(
+        checker::CreateIntersectionType(checker, {a, checker::CreateUnionType(checker, {a, b})}), a));
+}
+
+TEST_F(GlobalObjectTypeTest, CompoundIdentityDoesNotDistributeProductsEagerly)
+{
+    InitializeChecker("factored_product.ets", "");
+    std::vector<checker::Type *> factors;
+    std::vector<checker::Type *> allFirstArms;
+    for (size_t i = 0; i < 28U; ++i) {
+        auto *first = Allocator()->New<checker::TypeParameter>(Checker()->Types());
+        auto *second = Allocator()->New<checker::TypeParameter>(Checker()->Types());
+        first->SetConstraintType(Checker()->GlobalAnyType());
+        second->SetConstraintType(Checker()->GlobalAnyType());
+        allFirstArms.push_back(first);
+        factors.push_back(checker::CreateUnionType(Checker(), {first, second}));
+    }
+    auto *left = checker::CreateIntersectionType(Checker(), Span<checker::Type *const>(factors));
+    std::reverse(factors.begin(), factors.end());
+    auto *right = checker::CreateIntersectionType(Checker(), Span<checker::Type *const>(factors));
+    EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(left, right));
+    auto *firstArms = checker::CreateUnionType(Checker(), std::move(allFirstArms));
+    EXPECT_FALSE(Checker()->Relation()->IsIdenticalTo(firstArms, left));
+    EXPECT_FALSE(Checker()->Relation()->IsSubtypeOf(firstArms, left));
+    EXPECT_FALSE(Checker()->Relation()->IsSubtypeOf(left, firstArms));
+    auto *alias = Allocator()->New<checker::TypeAliasType>(Checker()->Types(), Allocator(),
+                                                         util::StringView("Product"), nullptr);
+    alias->SetTargetType(left);
+    checker::TypeRelation fresh(Checker());
+    EXPECT_FALSE(fresh.IsSubtypeOf(firstArms, alias));
+    EXPECT_FALSE(fresh.IsSubtypeOf(alias, firstArms));
+    EXPECT_FALSE(fresh.IsIdenticalTo(firstArms, alias));
+    EXPECT_TRUE(fresh.IsIntersectionSubtypeOf(firstArms, alias, left));
+}
+
+TEST_F(GlobalObjectTypeTest, NullishSubtractionRetainsBindersAndExactAtoms)
+{
+    InitializeChecker("nullish_difference_laws.ets", "");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *withoutNull = checker->RemoveNullType(parameter);
+    auto *withoutUndefined = checker->RemoveUndefinedType(parameter);
+    auto *withoutBoth = checker->GetNonNullishType(parameter);
+    EXPECT_FALSE(relation->IsSubtypeOf(withoutBoth, checker->GlobalObjectType()));
+    EXPECT_TRUE(relation->IsDisjointFromNull(withoutNull));
+    EXPECT_FALSE(relation->IsDisjointFromUndefined(withoutNull));
+    EXPECT_TRUE(relation->IsDisjointFromUndefined(withoutUndefined));
+    EXPECT_FALSE(relation->IsDisjointFromNull(withoutUndefined));
+    EXPECT_FALSE(relation->IsIdenticalTo(parameter, withoutBoth));
+    parameter->SetConstraintType(checker->GlobalAnyType());
+    EXPECT_TRUE(relation->IsSubtypeOf(withoutBoth, parameter));
+    EXPECT_TRUE(relation->IsIdenticalTo(checker->RemoveUndefinedType(withoutNull), withoutBoth));
+    EXPECT_TRUE(
+        relation->IsIdenticalTo(checker::CreateIntersectionType(checker, {withoutNull, checker->GlobalNullType()}),
+                                checker->GlobalNeverType()));
+    EXPECT_FALSE(relation->IsSubtypeOf(checker->GlobalObjectType(), withoutBoth));
+    EXPECT_FALSE(relation->IsIdenticalTo(withoutBoth, checker->GetNonNullishType(checker->GlobalAnyType())));
+}
+
+TEST_F(GlobalObjectTypeTest, ArrowSubtypingPreservesConsumedPositionsAndEmptyDifferences)
+{
+    InitializeChecker("arrow_difference_identity.ets", R"(
+        class Result {}
+        type Callback = () => Result;
+        type OptionalCallback = (arg?: Any) => Result;
+        type RestCallback = (...args: Any[]) => Result;
+    )");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *first = FindTypeAlias(checker, "Callback");
+    auto *second = FindTypeAlias(checker, "OptionalCallback");
+    auto *never = checker->GlobalNeverType();
+    auto *any = checker->GlobalAnyType();
+    ASSERT_FALSE(relation->IsIdenticalTo(first, second));
+    ASSERT_TRUE(relation->IsSubtypeOf(first, second));
+    ASSERT_FALSE(relation->IsSubtypeOf(second, first));
+    ASSERT_FALSE(relation->IsSubtypeOf(FindTypeAlias(checker, "RestCallback"), first));
+
+    auto *difference = checker::CreateDifferenceType(checker, first, second);
+    auto *complement = checker::CreateDifferenceType(checker, any, difference);
+    EXPECT_TRUE(relation->IsIdenticalTo(complement, any));
+    EXPECT_TRUE(relation->IsIdenticalTo(difference, never));
+    EXPECT_EQ(relation->FindEquivalentType(difference), never);
+    EXPECT_TRUE(relation->IsSubtypeOf(difference, never));
+    EXPECT_TRUE(relation->IsSubtypeOf(difference, checker->GlobalIntType()));
+    EXPECT_TRUE(relation->IsSubtypeOf(any, complement));
+    EXPECT_TRUE(relation->IsIdenticalTo(any, complement));
+    auto *intersection = checker::CreateIntersectionType(checker, {first, second});
+    for (auto *sum : {checker::CreateUnionType(checker, {difference, intersection}),
+                      checker::CreateUnionType(checker, {intersection, difference})}) {
+        EXPECT_TRUE(relation->IsIdenticalTo(sum, first));
+    }
+
+    auto *empty = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                         util::StringView("Empty"), nullptr);
+    empty->SetTargetType(never);
+    ASSERT_TRUE(relation->IsIdenticalTo(empty, never));
+    EXPECT_TRUE(relation->IsSubtypeOf(empty, checker->GlobalIntType()));
+}
+
+TEST_F(GlobalObjectTypeTest, EnclosingApparentQueriesDoNotPublishIncompleteRelationResults)
+{
+    InitializeChecker("apparent_publication.ets", "class Box<T> {}");
+    auto *checker = Checker();
+    auto *box = FindClassType(checker->Binder(), "Box")->AsObjectType();
+    auto *binder = box->TypeArguments()[0]->AsTypeParameter();
+    auto *pending = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *filtered = checker->GetNonNullishType(pending);
+    checker::Substitution first {{binder, pending}};
+    checker::Substitution second {{binder, filtered}};
+    auto *one = box->Substitute(checker->Relation(), &first);
+    auto *two = box->Substitute(checker->Relation(), &second);
+    auto *joined = checker::CreateUnionType(checker, {one, two});
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(one, two));
+    EXPECT_TRUE(checker->GetApparentType(joined)->IsUnionType());
+    pending->SetConstraintType(checker->GlobalBuiltinStringType());
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(one, two));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(checker->GetApparentType(joined), one));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(
+        checker->GetApparentType(joined), checker->GetApparentType(checker::CreateUnionType(checker, {two, one}))));
+}
+
+TEST_F(GlobalObjectTypeTest, ProvisionalRuntimeDescriptorsAreNotRegisteredForEmission)
+{
+    InitializeChecker("runtime_publication.ets", "");
+    auto *checker = Checker();
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto *pending = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *array = checker->CreateArrayType(pending);
+    auto initialRecords = query.Records();
+    auto count = initialRecords.size();
+    auto constructors = query.ArrayConstructors().size();
+    auto const *provisionalConstructor = &query.GetArrayConstructorForEmission(array, 1U);
+    EXPECT_EQ(query.ArrayConstructors().size(), constructors);
+    auto const *provisional = &query.GetForEmission(array);
+    EXPECT_EQ(query.Records().size(), count);
+    pending->SetConstraintType(checker->GlobalBuiltinStringType());
+    auto const *completed = &query.Get(array);
+    auto const *completedConstructor = &query.GetArrayConstructor(array, 1U);
+    EXPECT_EQ(query.Records().size(), count);
+    EXPECT_EQ(query.ArrayConstructors().size(), constructors);
+    EXPECT_EQ(&query.GetArrayConstructorForEmission(array, 1U), completedConstructor);
+    EXPECT_NE(provisionalConstructor, completedConstructor);
+    EXPECT_NE(std::find(query.ArrayConstructors().begin(), query.ArrayConstructors().end(), completedConstructor),
+              query.ArrayConstructors().end());
+    EXPECT_EQ(std::find(query.ArrayConstructors().begin(), query.ArrayConstructors().end(), provisionalConstructor),
+              query.ArrayConstructors().end());
+    EXPECT_NE(provisional, completed);
+    EXPECT_EQ(&query.GetForEmission(array), completed);
+    EXPECT_NE(std::find(query.Records().begin(), query.Records().end(), completed), query.Records().end());
+    // A completed request elsewhere may already have registered Any[].
+    EXPECT_EQ(std::find(query.Records().begin(), query.Records().end(), provisional) != query.Records().end(),
+              std::find(initialRecords.begin(), initialRecords.end(), provisional) != initialRecords.end());
+}
+
+TEST_F(GlobalObjectTypeTest, AwaitedPayloadNullishnessDoesNotInheritPromiseExclusion)
+{
+    InitializeChecker("awaited_source_payload.ets", "");
+    auto *checker = Checker();
+    auto *input = Allocator()->New<checker::TypeParameter>(checker->Types());
+    input->SetConstraintType(checker->CreatePromiseOf(checker->GlobalNullType()));
+    auto *outer = Allocator()->New<checker::TypeParameter>(checker->Types());
+    outer->SetConstraintType(checker->GetNonNullishType(input));
+    auto *awaited = checker->HandleAwaitedUtilityType(outer);
+    auto *direct = checker->HandleAwaitedUtilityType(checker->GetNonNullishType(input));
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(direct, checker->GlobalNullType()));
+    EXPECT_FALSE(checker->Relation()->IsDisjointFromNull(awaited));
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(awaited, checker->GlobalNullType()));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(awaited, checker->GlobalObjectType()));
+}
+
+TEST_F(GlobalObjectTypeTest, CyclicBoundsCannotInventSourceOrEffectiveFacts)
+{
+    InitializeChecker("cyclic_source_bounds.ets", "");
+    auto *checker = Checker();
+    auto *first = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *second = Allocator()->New<checker::TypeParameter>(checker->Types());
+    first->SetConstraintType(second);
+    second->SetConstraintType(first);
+    EXPECT_FALSE(checker->Relation()->IsDisjointFromNullish(first));
+    EXPECT_FALSE(checker->Relation()->IsNullishOnly(first));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(first, checker->GlobalObjectType()));
+    EXPECT_FALSE(checker->GetApparentType(first)->IsObjectType());
+    EXPECT_TRUE(checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(first)->IsTypeError());
+    auto *array = checker->CreateArrayType(first);
+    EXPECT_EQ(checker::RuntimeTypeQuery(checker->Types()).GetArrayElement(array).kind, checker::RuntimeType::Kind::ANY);
+    auto *awaited = checker->HandleAwaitedUtilityType(first);
+    EXPECT_EQ(checker::RuntimeTypeQuery(checker->Types()).Get(awaited).kind, checker::RuntimeType::Kind::ANY);
+    EXPECT_FALSE(checker->Relation()->IsNullishOnly(checker->GlobalNeverType()));
+}
+
+TEST_F(GlobalObjectTypeTest, DifferencePreservesScalarConversionWhenTheBoundExcludesUndefined)
+{
+    InitializeChecker("difference_scalar_judgments.ets",
+                      "class Scalar<T extends Int> {} type MaybeInt = Int | undefined;");
+    auto *checker = Checker();
+    auto *parameter = FindClassType(checker->Binder(), "Scalar")->AsObjectType()->TypeArguments()[0];
+    auto *filtered = checker->GetNonNullishType(parameter);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(parameter, filtered));
+    EXPECT_TRUE(checker->Relation()->IsAssignableTo(filtered, checker->GlobalLongBuiltinType()));
+    EXPECT_EQ(checker->Relation()->GetAssignmentResult(parameter, checker->GlobalLongBuiltinType()),
+              checker->Relation()->GetAssignmentResult(filtered, checker->GlobalLongBuiltinType()));
+    auto *aliasFiltered = checker->GetNonNullishType(FindTypeAlias(checker, "MaybeInt"));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(aliasFiltered, checker->GlobalIntBuiltinType()));
+    EXPECT_EQ(checker->Relation()->GetCastResult(aliasFiltered, checker->GlobalLongBuiltinType()),
+              checker::TypeRelation::CastResult::REJECTED);
+    auto *pending = Allocator()->New<checker::TypeParameter>(checker->Types());
+    pending->SetConstraintType(
+        checker::CreateUnionType(checker, {checker->GlobalIntBuiltinType(), checker->GlobalUndefinedType()}));
+    EXPECT_TRUE(
+        checker->Relation()->IsAssignableTo(checker->GetNonNullishType(pending), checker->GlobalLongBuiltinType()));
+}
+
+TEST_F(GlobalObjectTypeTest, CaptureSubtractionPreservesExcludedSingletons)
+{
+    InitializeChecker("capture_subtraction.ets", "");
+    auto *checker = Checker();
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    parameter->SetConstraintType(checker->GlobalAnyType());
+    auto *capture = Allocator()->New<checker::WildcardType>(checker->Types(), parameter);
+    auto *filtered = checker->GetNonNullishType(capture);
+    EXPECT_TRUE(checker->Relation()->IsDisjointFromNullish(filtered));
+    EXPECT_FALSE(checker->Relation()->IsDisjointFromNullish(capture));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), filtered));
+    auto *bounded = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *bound =
+        checker::CreateUnionType(checker, {checker->GlobalBuiltinStringType(), checker->GlobalUndefinedType()});
+    bounded->SetConstraintType(bound);
+    auto *choice = Allocator()->New<checker::WildcardType>(checker->Types(), bounded);
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(choice, bounded));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(bounded, choice));
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(choice, bound));
+    EXPECT_TRUE(
+        checker->Relation()->IsSubtypeOf(checker->RemoveUndefinedType(choice), checker->GlobalBuiltinStringType()));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(checker::CreateUnionType(checker, {choice, bounded}), bounded));
+}
+
+TEST_F(GlobalObjectTypeTest, DeferredAwaitedAliasReducesAfterPublication)
+{
+    InitializeChecker("deferred_awaited_alias.ets", "class Box<T> {}");
+    auto *checker = Checker();
+    auto *alias =
+        Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(), util::StringView("Pending"), nullptr);
+    auto *early = checker->HandleAwaitedUtilityType(alias);
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(early, checker->GlobalBuiltinStringType()));
+    alias->SetTargetType(checker->GlobalBuiltinStringType());
+    auto *fresh = checker->HandleAwaitedUtilityType(alias);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(early, fresh));
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(fresh, early));
+    auto *sumAlias = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                              util::StringView("PendingSum"), nullptr);
+    auto *earlySum = checker->HandleAwaitedUtilityType(sumAlias);
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(earlySum, checker->GlobalIntBuiltinType()));
+    sumAlias->SetTargetType(checker::CreateUnionType(
+        checker, {checker->CreatePromiseOf(checker->GlobalBuiltinStringType()), checker->GlobalIntBuiltinType()}));
+    auto *freshSum = checker->HandleAwaitedUtilityType(sumAlias);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(earlySum, freshSum));
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(freshSum, earlySum));
+    auto *box = FindClassType(checker->Binder(), "Box")->AsObjectType();
+    auto *binder = box->TypeArguments()[0]->AsTypeParameter();
+    checker::Substitution first {{binder, early}};
+    checker::Substitution second {{binder, fresh}};
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(box->Substitute(checker->Relation(), &first),
+                                                   box->Substitute(checker->Relation(), &second)));
+}
+
+TEST_F(GlobalObjectTypeTest, ResidualDifferenceUsesActualCarrierNullGuard)
+{
+    InitializeChecker("residual_erasure.ets", "class ErasureCell<T> {} ");
+    auto *checker = Checker();
+    auto *cell = FindClassType(checker->Binder(), "ErasureCell")->AsObjectType();
+    auto *binder = cell->TypeArguments()[0]->AsTypeParameter();
+    checker::Substitution first {{binder, checker->GlobalBuiltinStringType()}};
+    checker::Substitution second {{binder, checker->GlobalIntBuiltinType()}};
+    auto *a = cell->Substitute(checker->Relation(), &first);
+    auto *b = cell->Substitute(checker->Relation(), &second);
+    auto *both =
+        checker::CreateIntersectionType(checker, {checker::CreateUnionType(checker, {a, checker->GlobalNullType()}),
+                                                  checker::CreateUnionType(checker, {b, checker->GlobalNullType()})});
+    auto *target = checker->RemoveNullType(both);
+    EXPECT_TRUE(checker->Relation()->IsDisjointFromNull(target));
+    auto const &carrier = checker::RuntimeTypeQuery(checker->Types()).Get(target);
+    ASSERT_EQ(carrier.kind, checker::RuntimeType::Kind::UNION);
+    EXPECT_TRUE(std::any_of(carrier.members.begin(), carrier.members.end(),
+                            [](auto *member) { return member->kind == checker::RuntimeType::Kind::NULL_TYPE; }));
+    auto *assertion = checker::EffectiveTypeQuery(checker).GetCastUpperBound(checker->GlobalAnyType(), target);
+    EXPECT_TRUE(checker->Relation()->IsSubtypeOf(checker->GlobalNullType(), assertion));
+    auto *predicate = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(target);
+    EXPECT_TRUE(checker->Relation()->IsDisjointFromNull(predicate));
+}
+
+TEST_F(GlobalObjectTypeTest, RecursiveAwaitedUnionDoesNotReduceToNull)
+{
+    InitializeChecker("recursive_awaited_union.ets", "");
+    auto *checker = Checker();
+    auto *alias = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                           util::StringView("PendingCycle"), nullptr);
+    auto *awaited = checker->HandleAwaitedUtilityType(alias);
+    alias->SetTargetType(
+        checker::CreateUnionType(checker, {checker->CreatePromiseOf(alias), checker->GlobalNullType()}));
+    EXPECT_FALSE(checker->Relation()->IsIdenticalTo(awaited, checker->GlobalNullType()));
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(awaited, checker->GlobalObjectType()));
+    EXPECT_FALSE(checker->Relation()->IsDisjointFromNullish(awaited));
+}
+
+TEST_F(GlobalObjectTypeTest, DifferenceObeysSetLawsForArbitraryOperands)
+{
+    InitializeChecker("general_difference_laws.ets",
+                      "interface A {} interface B {} interface C {} "
+                      "type DifferenceA = A; type DifferenceB = B; type DifferenceC = C;");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *a = FindTypeAlias(checker, "DifferenceA");
+    auto *b = FindTypeAlias(checker, "DifferenceB");
+    auto *c = FindTypeAlias(checker, "DifferenceC");
+    auto difference = [&](checker::Type *left, checker::Type *right) {
+        return checker::CreateDifferenceType(checker, left, right);
+    };
+    auto *aMinusB = difference(a, b);
+    EXPECT_TRUE(relation->IsSubtypeOf(aMinusB, a));
+    EXPECT_FALSE(relation->IsSubtypeOf(a, aMinusB));
+    EXPECT_TRUE(relation->IsIdenticalTo(difference(a, a), checker->GlobalNeverType()));
+    EXPECT_TRUE(relation->IsIdenticalTo(
+        difference(checker->GlobalUndefinedType(),
+                   checker::CreateUnionType(checker, {checker->GlobalVoidType(), checker->GlobalNullType()})),
+        checker->GlobalNeverType()));
+    EXPECT_TRUE(relation->IsIdenticalTo(difference(a, checker->GlobalNeverType()), a));
+    EXPECT_TRUE(relation->IsIdenticalTo(difference(a, checker->GlobalAnyType()), checker->GlobalNeverType()));
+    EXPECT_TRUE(
+        relation->IsIdenticalTo(checker::CreateIntersectionType(checker, {aMinusB, b}), checker->GlobalNeverType()));
+    EXPECT_TRUE(relation->IsIdenticalTo(difference(difference(a, b), c),
+                                        difference(a, checker::CreateUnionType(checker, {b, c}))));
+    EXPECT_TRUE(
+        relation->IsIdenticalTo(difference(a, checker::CreateUnionType(checker, {b, c})),
+                                checker::CreateIntersectionType(checker, {difference(a, b), difference(a, c)})));
+    EXPECT_TRUE(relation->IsIdenticalTo(
+        difference(a, difference(b, c)),
+        checker::CreateUnionType(checker, {difference(a, b), checker::CreateIntersectionType(checker, {a, c})})));
+    EXPECT_TRUE(relation->IsIdenticalTo(
+        checker::CreateUnionType(checker, {aMinusB, checker::CreateIntersectionType(checker, {a, b})}), a));
+    EXPECT_TRUE(relation->IsIdenticalTo(
+        checker::CreateIntersectionType(checker, {a, difference(checker->GlobalAnyType(), b)}), aMinusB));
+}
+
+TEST_F(GlobalObjectTypeTest, DifferenceDomainsSubtractGuaranteedMembershipOnly)
+{
+    InitializeChecker("general_difference_domains.ets", "");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    parameter->SetConstraintType(checker->GlobalAnyType());
+    auto *notParameter = checker::CreateDifferenceType(checker, checker->GlobalAnyType(), parameter);
+    // T <: Any does not license treating T as containing Any, null or undefined.
+    EXPECT_FALSE(relation->IsDisjointFromNull(notParameter));
+    EXPECT_FALSE(relation->IsDisjointFromUndefined(notParameter));
+    EXPECT_FALSE(relation->IsSubtypeOf(notParameter, checker->GlobalNeverType()));
+    auto *stringMinusInt =
+        checker::CreateDifferenceType(checker, checker->GlobalBuiltinStringType(), checker->GlobalIntBuiltinType());
+    EXPECT_FALSE(relation->IsSubtypeOf(stringMinusInt, checker->GlobalNeverType()));
+    EXPECT_TRUE(relation->IsDisjointFromNullish(stringMinusInt));
+    auto *nonNilUniverse = checker->GetNonNullishType(checker->GlobalAnyType());
+    auto *nilUniverse = checker::CreateDifferenceType(checker, checker->GlobalAnyType(), nonNilUniverse);
+    EXPECT_TRUE(relation->IsIdenticalTo(nilUniverse, checker->GlobalUnionUndefinedNull()));
+    EXPECT_TRUE(relation->IsNullishOnly(nilUniverse));
+    auto *integer = checker->GlobalIntBuiltinType();
+    auto *reconstructedInteger = checker::CreateDifferenceType(
+        checker, checker->GlobalAnyType(), checker::CreateDifferenceType(checker, checker->GlobalAnyType(), integer));
+    EXPECT_TRUE(relation->IsIdenticalTo(reconstructedInteger, integer));
+    EXPECT_EQ(relation->GetAssignmentResult(reconstructedInteger, checker->GlobalIntType()),
+              relation->GetAssignmentResult(integer, checker->GlobalIntType()));
+    EXPECT_EQ(relation->GetCastResult(reconstructedInteger, checker->GlobalIntType()),
+              relation->GetCastResult(integer, checker->GlobalIntType()));
+    auto *nilOrParameter = checker::CreateUnionType(checker, {checker->GlobalNullType(), parameter});
+    auto *withoutNilOrParameter = checker::CreateDifferenceType(checker, checker->GlobalAnyType(), nilOrParameter);
+    EXPECT_TRUE(relation->IsDisjointFromNull(withoutNilOrParameter));
+    EXPECT_FALSE(relation->IsDisjointFromUndefined(withoutNilOrParameter));
+}
+
+TEST_F(GlobalObjectTypeTest, DifferenceSubstitutesBothOperandsAndPreservesQualifiedInputs)
+{
+    InitializeChecker("general_difference_substitution.ets", "");
+    auto *checker = Checker();
+    auto *left = Allocator()->New<checker::TypeParameter>(checker->Types());
+    auto *right = Allocator()->New<checker::TypeParameter>(checker->Types());
+    left->SetConstraintType(checker->GlobalAnyType());
+    right->SetConstraintType(checker->GlobalAnyType());
+    auto *difference = checker::CreateDifferenceType(checker, left, right);
+    checker::Substitution substitution {{left, checker->GlobalAnyType()}, {right, checker->GlobalNullType()}};
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(difference->Substitute(checker->Relation(), &substitution),
+                                                   checker->RemoveNullType(checker->GlobalAnyType())));
+    auto *readonly = checker->GetReadonlyType(difference);
+    ASSERT_TRUE(readonly->IsReadonlyType());
+    EXPECT_EQ(readonly->AsReadonlyType()->GetUnderlying(), difference);
+    // An erased carrier cannot represent subtraction of arbitrary source sets.
+    // It must cover the minuend; it must not discard another set's runtime class.
+    checker::RuntimeTypeQuery runtime(checker->Types());
+    auto *textMinusLiteral = checker::CreateDifferenceType(checker, checker->GlobalBuiltinStringType(),
+                                                           checker->CreateStringLiteralType("excluded"));
+    EXPECT_EQ(&runtime.Get(textMinusLiteral), &runtime.Get(checker->GlobalBuiltinStringType()));
+}
+
+TEST_F(GlobalObjectTypeTest, ReadonlyCompoundProjectionPreservesEmptyInputs)
+{
+    InitializeChecker("readonly_compound_empty.ets", "class ReadonlyDifferenceBase {}");
+    auto *checker = Checker();
+    auto *base = FindClassType(checker->Binder(), "ReadonlyDifferenceBase");
+    auto *difference = checker::CreateDifferenceType(checker, checker->GlobalAnyType(), base);
+    auto *empty = checker::CreateIntersectionType(checker, {difference, base});
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(empty, checker->GlobalNeverType()));
+    auto *qualified = checker->GetReadonlyType(empty);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(qualified, checker->GlobalNeverType()));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(qualified, checker->GetReadonlyType(checker->GlobalNeverType())));
+    EXPECT_TRUE(checker->Relation()->IsDisjointFromNullish(qualified));
+}
+
+TEST_F(GlobalObjectTypeTest, CyclicProjectedDifferenceRetainsPromisePayloadsInEitherQueryOrder)
+{
+    InitializeChecker("cyclic_projected_difference.ets", "");
+    auto *checker = Checker();
+    auto build = [&]() {
+        auto alias = [&]() {
+            return Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                            util::StringView("ProjectionCycle"), nullptr);
+        };
+        auto *x = alias();
+        auto *y = alias();
+        auto *z = alias();
+        auto *input = checker::CreateUnionType(
+            checker, {checker->GlobalNullType(), checker->CreatePromiseOf(checker->GlobalUndefinedType())});
+        x->SetTargetType(
+            Allocator()->New<checker::AwaitedType>(checker->Types(), checker::CreateDifferenceType(checker, input, y)));
+        y->SetTargetType(checker::CreateUnionType(checker, {checker->GlobalNullType(), z}));
+        z->SetTargetType(checker::CreateUnionType(checker, {checker->GlobalUndefinedType(), x}));
+        return std::make_pair(x, y);
+    };
+    for (bool queryInputFirst : {false, true}) {
+        auto [x, y] = build();
+        if (queryInputFirst) {
+            auto guaranteed = checker::GetExplicitNullishMembers(checker->Types(), y);
+            EXPECT_NE(guaranteed & 1U, 0U);
+            EXPECT_NE(guaranteed & 2U, 0U);
+        }
+        EXPECT_TRUE(checker->Relation()->IsDisjointFromNull(x));
+        EXPECT_FALSE(checker->Relation()->IsDisjointFromUndefined(x));
+        auto guaranteed = checker::GetExplicitNullishMembers(checker->Types(), y);
+        EXPECT_NE(guaranteed & 1U, 0U);
+        EXPECT_NE(guaranteed & 2U, 0U);
+        EXPECT_TRUE(checker->Relation()->IsDisjointFromNull(x));
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, RecursiveIntersectionLayoutRegistersAStableNullableCarrier)
+{
+    InitializeChecker("recursive_intersection_layout.ets", "");
+    auto *checker = Checker();
+    auto *alias = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                           util::StringView("IntersectionCycle"), nullptr);
+    auto *array = checker->CreateArrayType(alias);
+    auto *nullable = checker::CreateUnionType(checker, {array, checker->GlobalNullType()});
+    auto *wider = checker::CreateUnionType(checker, {nullable, checker->GlobalBuiltinStringType()});
+    alias->SetTargetType(checker::CreateIntersectionType(checker, {nullable, wider}));
+    checker::RuntimeTypeQuery runtime(checker->Types());
+    auto const &first = runtime.GetForEmission(array);
+    ASSERT_EQ(first.kind, checker::RuntimeType::Kind::ARRAY);
+    ASSERT_EQ(first.members.size(), 1U);
+    auto const *element = first.members[0];
+    ASSERT_EQ(element->kind, checker::RuntimeType::Kind::UNION);
+    EXPECT_TRUE(std::any_of(element->members.begin(), element->members.end(),
+                            [](auto *part) { return part->kind == checker::RuntimeType::Kind::NULL_TYPE; }));
+    auto const &records = runtime.Records();
+    EXPECT_NE(std::find(records.begin(), records.end(), &first), records.end());
+    auto count = records.size();
+    EXPECT_EQ(&runtime.Get(array), &first);
+    auto *expandedArray = checker->CreateArrayType(alias->GetTargetType());
+    EXPECT_EQ(&runtime.Get(expandedArray), &first);
+    auto *effectiveAlias = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(array);
+    auto *effectiveExpanded = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(expandedArray);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(effectiveAlias, effectiveExpanded));
+    EXPECT_EQ(runtime.Records().size(), count);
+}
+
+TEST_F(GlobalObjectTypeTest, UnionNormalizationRemovesRedundantUndefinedSubtraction)
+{
+    InitializeChecker("bounded_union_normalization.ets", "class Bounds<X extends short, Y extends short> {}");
+    auto *checker = Checker();
+    auto const &parameters = FindClassType(checker->Binder(), "Bounds")->AsObjectType()->TypeArguments();
+    auto *x = parameters[0];
+    auto *y = parameters[1];
+    auto *filtered = checker->RemoveUndefinedType(x);
+    EXPECT_EQ(checker->GetNormalizedType(filtered), x);
+    for (auto *sum :
+         {checker::CreateUnionType(checker, {filtered, x, y}), checker::CreateUnionType(checker, {x, filtered, y})}) {
+        auto *normalized = checker->GetNormalizedType(sum);
+        ASSERT_TRUE(normalized->IsUnionType());
+        auto const &members = normalized->AsUnionType()->ConstituentTypes();
+        ASSERT_EQ(members.size(), 2U);
+        EXPECT_EQ(members[0], x);
+        EXPECT_EQ(members[1], y);
+        EXPECT_EQ(checker->GetNormalizedType(normalized), normalized);
+    }
+    auto *unconstrained = Allocator()->New<checker::TypeParameter>(checker->Types());
+    unconstrained->SetConstraintType(checker->GlobalAnyType());
+    auto *narrowed = checker->RemoveUndefinedType(unconstrained);
+    // Absorption requires no bound: (T - undefined) is a subset of T.
+    EXPECT_EQ(checker->GetNormalizedType(checker::CreateUnionType(checker, {narrowed, unconstrained})), unconstrained);
+}
+
+TEST_F(GlobalObjectTypeTest, PartitionPreservesNumericConversionRules)
+{
+    InitializeChecker("scalar_partition_conversion.ets", "class Numeric<P extends Int, Q> {}");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto const &parameters = FindClassType(checker->Binder(), "Numeric")->AsObjectType()->TypeArguments();
+    auto *p = parameters[0];
+    auto *q = parameters[1];
+    auto *outside = checker::CreateDifferenceType(checker, p, q);
+    auto *inside = checker::CreateIntersectionType(checker, {p, q});
+    for (auto *part : {outside, inside}) {
+        EXPECT_EQ(relation->GetAssignmentResult(part, checker->GlobalLongType()),
+                  checker::AssignmentResult::ACCEPTED);
+    }
+    // Set partition, independent of any overlap between P and Q.
+    for (auto *partition :
+         {checker::CreateUnionType(checker, {outside, inside}), checker::CreateUnionType(checker, {inside, outside})}) {
+        ASSERT_TRUE(relation->IsIdenticalTo(partition, p));
+        EXPECT_EQ(checker->GetNormalizedType(partition), p);
+        EXPECT_EQ(relation->GetAssignmentResult(partition, checker->GlobalLongBuiltinType()),
+                  checker::AssignmentResult::ACCEPTED);
+        EXPECT_EQ(relation->GetCastResult(partition, checker->GlobalLongBuiltinType()),
+                  checker::TypeRelation::CastResult::REJECTED);
+    }
+    EXPECT_EQ(relation->GetAssignmentResult(p, checker->GlobalLongBuiltinType()), checker::AssignmentResult::ACCEPTED);
+    EXPECT_EQ(relation->GetCastResult(p, checker->GlobalLongBuiltinType()),
+              checker::TypeRelation::CastResult::REJECTED);
+}
+
+TEST_F(GlobalObjectTypeTest, CompoundRelationsAgreeWithBinderTruthTable)
+{
+    InitializeChecker("compound_membership_truth_table.ets", "");
+    auto *checker = Checker();
+    struct Model {
+        checker::Type *type;
+        unsigned values;
+    };
+    std::vector<Model> models;
+    // Each bit is one of all eight valuations of three independent memberships.
+    // This enumerated model does not use the frontend's proof or normalization.
+    for (unsigned variable = 0; variable < 3U; ++variable) {
+        auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+        parameter->SetConstraintType(checker->GlobalAnyType());
+        unsigned values = 0U;
+        for (unsigned valuation = 0; valuation < 8U; ++valuation)
+            if ((valuation & (1U << variable)) != 0U)
+                values |= 1U << valuation;
+        models.push_back({parameter, values});
+    }
+    models.push_back({checker->GlobalAnyType(), 255U});
+    models.push_back({checker->GlobalNeverType(), 0U});
+    for (size_t first = 0; first < 5U; ++first) {
+        auto left = models[first];
+        auto right = models[(first + 1U) % 5U];
+        models.push_back({checker::CreateUnionType(checker, {left.type, right.type}), left.values | right.values});
+        models.push_back(
+            {checker::CreateIntersectionType(checker, {left.type, right.type}), left.values & right.values});
+        models.push_back({checker::CreateDifferenceType(checker, left.type, right.type), left.values & ~right.values});
+        models.push_back(
+            {checker::CreateDifferenceType(checker, checker->GlobalAnyType(), left.type), 255U & ~left.values});
+    }
+    auto initial = models.size();
+    for (size_t index = 0; index < initial; ++index) {
+        auto left = models[index];
+        auto right = models[(index * 7U + 3U) % initial];
+        models.push_back({checker::CreateUnionType(checker, {left.type, right.type}), left.values | right.values});
+    }
+    for (size_t first = 0; first < models.size(); ++first) {
+        for (size_t second = 0; second < models.size(); ++second) {
+            SCOPED_TRACE(::testing::Message() << "models " << first << ", " << second);
+            auto left = models[first];
+            auto right = models[second];
+            EXPECT_EQ(checker->Relation()->IsIdenticalTo(left.type, right.type), left.values == right.values);
+            EXPECT_EQ(checker->Relation()->IsSubtypeOf(left.type, right.type), (left.values & ~right.values) == 0U);
+            EXPECT_EQ(checker->Relation()->IsAssignableTo(left.type, right.type), (left.values & ~right.values) == 0U);
+        }
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, DifferenceRightOperandReversesVarianceThroughAlias)
+{
+    InitializeChecker("contravariant_difference_operand.ets",
+                      R"(class Producer<out T> { readonly value: string = ""; })",
+                      [&](auto *) {
+                          auto *checker = Checker();
+                          auto *owner = FindClassType(checker->Binder(), "Producer")->AsObjectType();
+                          auto *declaration = owner->GetDeclNode()->AsClassDefinition();
+                          auto *field =
+                              declaration->FindChild([](ir::AstNode *node) { return node->IsClassProperty(); });
+                          ASSERT_NE(field, nullptr);
+                          auto *alias = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                                                 util::StringView("Negative"), nullptr);
+                          alias->SetTargetType(checker::CreateDifferenceType(checker, checker->GlobalAnyType(),
+                                                                             owner->TypeArguments()[0]));
+                          EXPECT_FALSE(checker->IsAnyError());
+                          // No source syntax exposes general difference. Supply a checked semantic
+                          // annotation to the existing variance entry point, not a new test API.
+                          field->AsClassProperty()->SetTsType(alias);
+                          checker->CheckTypeParameterVariance(declaration);
+                          ASSERT_TRUE(checker->IsAnyError());
+                          EXPECT_EQ(GetAnyError().GetId(), 333U);
+                      });
+}
+
+TEST_F(GlobalObjectTypeTest, IntersectionRetainsVarianceObligationsThroughAlias)
+{
+    InitializeChecker("covariant_intersection_operand.ets",
+                      R"(class Consumer<in T> { readonly value: string = ""; })",
+                      [&](auto *) {
+                          auto *checker = Checker();
+                          auto *owner = FindClassType(checker->Binder(), "Consumer")->AsObjectType();
+                          auto *declaration = owner->GetDeclNode()->AsClassDefinition();
+                          auto *field =
+                              declaration->FindChild([](ir::AstNode *node) { return node->IsClassProperty(); });
+                          ASSERT_NE(field, nullptr);
+                          auto *alias = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                                                 util::StringView("Positive"), nullptr);
+                          alias->SetTargetType(checker::CreateIntersectionType(
+                              checker, {owner->TypeArguments()[0], checker->GlobalBuiltinStringType()}));
+                          EXPECT_FALSE(checker->IsAnyError());
+                          field->AsClassProperty()->SetTsType(alias);
+                          checker->CheckTypeParameterVariance(declaration);
+                          ASSERT_TRUE(checker->IsAnyError());
+                          EXPECT_EQ(GetAnyError().GetId(), 332U);
+                      });
 }
 
 }  // namespace ark::es2panda

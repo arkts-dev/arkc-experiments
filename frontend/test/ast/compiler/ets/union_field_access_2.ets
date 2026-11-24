@@ -30,3 +30,7 @@
 /* @@? 18:51 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 18:54 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? 18:76 Error Syntax error ESY0227: Unexpected token ')'. */
+
+// Recovery checks the malformed conditional operands even when its condition is invalid.
+/* @@? 18:13 Error Semantic error ESE0143: Unresolved reference arguments */
+/* @@? 18:24 Error Semantic error ESE0062: need to specify target type for class composite */

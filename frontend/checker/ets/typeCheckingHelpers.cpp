@@ -18,14 +18,17 @@
 #include "checker/checkerContext.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/methodType.h"
-#include "checker/types/ets/nonNullishType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
@@ -105,7 +108,14 @@ void Checker::CheckTruthinessOfType(ir::Expression *expr)
 
 bool Checker::CheckNonNullish(ir::Expression const *expr)
 {
-    if (!expr->TsType()->PossiblyNullish()) {
+    // Selected declaration groups are not stored values. Their receiver has its
+    // own check; never pass these synthetic types to a source-value judgment.
+    if (expr->TsType()->IsMethodType() || expr->TsType()->IsExtensionFuncHelperType()) {
+        return true;
+    }
+    // Invalid recovered constituents are not evidence of a nullable value.
+    // Keep primary expression diagnostics without inventing a nullish cascade.
+    if (ContainsTypeError(expr->TsType()) || Relation()->IsDisjointFromNullish(expr->TsType())) {
         return true;
     }
 
@@ -115,234 +125,26 @@ bool Checker::CheckNonNullish(ir::Expression const *expr)
 
 Type *Checker::GetNonNullishType(Type *type)
 {
-    if (type->DefinitelyNotNullish()) {
-        return type;
-    }
-    if (type->IsAnyType()) {
-        return Allocator()->New<NonNullishType>(Types(), type);
-    }
-    if (type->IsTypeParameter()) {
-        return Allocator()->New<NonNullishType>(Types(), type->AsTypeParameter());
-    }
-    if (type->IsNullType() || type->IsUndefinedType()) {
-        return GetGlobalTypesHolder()->GlobalNeverType();
-    }
-
-    std::vector<Type *> copied;
-    for (auto const &t : type->AsUnionType()->ConstituentTypes()) {
-        if (t->IsNullType() || t->IsUndefinedType()) {
-            continue;
-        }
-        copied.push_back(GetNonNullishType(t));
-    }
-    return copied.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
-                          : checker::CreateUnionType(this, std::move(copied));
+    return CreateDifferenceType(this, type, GlobalUnionUndefinedNull());
 }
 
-Type *Checker::RemoveNullType(Type *const type)
+Type *Checker::RemoveNullType(Type *type)
 {
-    if (type->IsAnyType() || type->DefinitelyNotNullish() || type->IsUndefinedType()) {
-        return type;
-    }
-
-    if (type->IsTypeParameter()) {
-        // Strict equality produces incorrect NonNullish types #21526
-        return type;
-    }
-
-    if (type->IsNullType()) {
-        return GetGlobalTypesHolder()->GlobalNeverType();
-    }
-
-    ES2PANDA_ASSERT(type->IsUnionType());
-    std::vector<Type *> copiedTypes;
-
-    for (auto *constituentType : type->AsUnionType()->ConstituentTypes()) {
-        if (!constituentType->IsNullType()) {
-            copiedTypes.push_back(RemoveNullType(constituentType));
-        }
-    }
-
-    return copiedTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
-                               : checker::CreateUnionType(this, std::move(copiedTypes));
+    return CreateDifferenceType(this, type, GlobalNullType());
 }
 
-Type *Checker::RemoveUndefinedType(Type *const type)
+Type *Checker::RemoveUndefinedType(Type *type)
 {
-    if (type->IsAnyType() || type->DefinitelyNotNullish() || type->IsNullType()) {
-        return type;
-    }
-
-    if (type->IsTypeParameter()) {
-        // Strict equality produces incorrect NonNullish types #21526
-        return type;
-    }
-
-    if (type->IsUndefinedType()) {
-        return GetGlobalTypesHolder()->GlobalNeverType();
-    }
-
-    ES2PANDA_ASSERT(type->IsUnionType());
-    std::vector<Type *> copiedTypes;
-
-    for (auto *constituentType : type->AsUnionType()->ConstituentTypes()) {
-        if (!constituentType->IsUndefinedType()) {
-            copiedTypes.push_back(RemoveUndefinedType(constituentType));
-        }
-    }
-
-    return copiedTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
-                               : checker::CreateUnionType(this, std::move(copiedTypes));
-}
-
-std::pair<Type *, Type *> Checker::RemoveNullishTypes(Type *type)
-{
-    if (type->DefinitelyNotNullish()) {
-        return {GetGlobalTypesHolder()->GlobalNeverType(), type};
-    }
-
-    if (type->IsAnyType()) {
-        return {type, type};
-    }
-
-    if (type->IsTypeParameter()) {
-        return {GetGlobalTypesHolder()->GlobalUnionUndefinedNull(),
-                Allocator()->New<NonNullishType>(Types(), type->AsTypeParameter())};
-    }
-
-    if (type->IsUndefinedType() || type->IsNullType()) {
-        return {type, GetGlobalTypesHolder()->GlobalNeverType()};
-    }
-
-    ES2PANDA_ASSERT(type->IsUnionType());
-    std::vector<Type *> nullishTypes;
-    std::vector<Type *> notNullishTypes;
-
-    for (auto *constituentType : type->AsUnionType()->ConstituentTypes()) {
-        if (constituentType->IsUndefinedType() || constituentType->IsNullType()) {
-            nullishTypes.push_back(constituentType);
-        } else {
-            notNullishTypes.push_back(
-                !constituentType->IsTypeParameter()
-                    ? constituentType
-                    : Allocator()->New<NonNullishType>(Types(), constituentType->AsTypeParameter()));
-        }
-    }
-
-    Type *nullishType = nullishTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
-                                             : checker::CreateUnionType(this, std::move(nullishTypes));
-    Type *notNullishType = notNullishTypes.empty() ? GetGlobalTypesHolder()->GlobalNeverType()
-                                                   : checker::CreateUnionType(this, std::move(notNullishTypes));
-    return {nullishType, notNullishType};
-}
-
-// LEGACY rollback baseline: these queries mix upper-bound inspection with
-// value categories. They are not difference-type proofs; the Type APIs and
-// their operation-specific callers still require replacement.
-template <typename Pred, typename Trv>
-static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred, Trv const &trv)
-{
-    // A bound under construction has not excluded any possibility. Do not
-    // fabricate Any on the logical parameter or dereference an absent bound.
-    if (type == nullptr)
-        return true;
-    auto const traverse = [&pred, &trv](const Type *ttype) { return MatchConstituentOrConstraint(ttype, pred, trv); };
-    if (pred(type)) {
-        return true;
-    }
-    if (!trv(type)) {
-        return false;
-    }
-    if (type->IsUnionType()) {
-        for (auto const &ctype : type->AsUnionType()->ConstituentTypes()) {
-            if (traverse(ctype)) {
-                return true;
-            }
-        }
-        return false;
-    }
-    if (type->IsTypeParameter()) {
-        return traverse(type->AsTypeParameter()->GetConstraintType());
-    }
-    if (type->IsNonNullishType()) {
-        return traverse(type->AsNonNullishType()->GetConstraintOrUnderlying());
-    }
-    return false;
-}
-
-template <typename Pred>
-static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred)
-{
-    return MatchConstituentOrConstraint(type, pred, []([[maybe_unused]] const Type *t) { return true; });
-}
-
-bool Type::PossiblyNull() const
-{
-    return MatchConstituentOrConstraint(
-        this, [](const Type *t) { return t->IsAnyType() || t->IsNullType(); },
-        [](const Type *t) { return !t->IsNonNullishType(); });
-}
-
-bool Type::PossiblyUndefined() const
-{
-    return MatchConstituentOrConstraint(
-        this, [](const Type *t) { return t->IsAnyType() || t->IsUndefinedType(); },
-        [](const Type *t) { return !t->IsNonNullishType(); });
-}
-
-bool Type::PossiblyNullish() const
-{
-    return MatchConstituentOrConstraint(
-        this, [](const Type *t) { return t->IsAnyType() || t->IsNullType() || t->IsUndefinedType(); },
-        [](const Type *t) { return !t->IsNonNullishType(); });
-}
-
-bool Type::DefinitelyNullish() const
-{
-    return !MatchConstituentOrConstraint(
-        this, [](const Type *t) { return !(t->IsUnionType() || t->IsNullType() || t->IsUndefinedType()); },
-        [](const Type *t) { return !t->IsNonNullishType(); });
-}
-
-bool Type::DefinitelyNotNullish() const
-{
-    return !PossiblyNullish();
-}
-
-bool Type::PossiblyString() const
-{
-    return MatchConstituentOrConstraint(this, [](const Type *t) {
-        return t->IsAnyType() || t->IsStringType() || (t->IsObjectType() && t->AsObjectType()->IsGlobalObjectType());
-    });
-}
-
-static bool IsValueTypedObjectType(ObjectType const *t)
-{
-    ObjectFlags flags = ObjectFlags::FUNCTIONAL_REFERENCE | ObjectFlags::VALUE_TYPED | ObjectFlags::ENUM_OBJECT |
-                        ObjectFlags::FUNCTIONAL;
-    return t->IsGlobalObjectType() || t->HasObjectFlag(flags);
-}
-
-bool Type::PossiblyValueTyped() const
-{
-    return MatchConstituentOrConstraint(this, [](const Type *t) { return t->IsNullType() || t->IsUndefinedType(); }) ||
-           PossiblyValueTypedExceptNullish();
-}
-
-bool Type::PossiblyValueTypedExceptNullish() const
-{
-    return MatchConstituentOrConstraint(this, [](const Type *t) {
-        return t->IsAnyType() || t->IsArrowType() || (t->IsObjectType() && IsValueTypedObjectType(t->AsObjectType()));
-    });
+    return CreateDifferenceType(this, type, GlobalUndefinedType());
 }
 
 [[maybe_unused]] static bool IsSaneReferenceType(Type const *type)
 {
     static constexpr TypeFlag SANE_REFERENCE_TYPE =
         TypeFlag::TYPE_ERROR | TypeFlag::NULL_TYPE | TypeFlag::UNDEFINED | TypeFlag::OBJECT | TypeFlag::TYPE_PARAMETER |
-        TypeFlag::NONNULLISH | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION | TypeFlag::ARRAY | TypeFlag::ARROW |
-        TypeFlag::TUPLE | TypeFlag::ENUM | TypeFlag::READONLY_TYPE | TypeFlag::AWAITED | TypeFlag::RETURN_TYPE_UTILITY |
-        TypeFlag::WILDCARD;
+        TypeFlag::DIFFERENCE | TypeFlag::ANY | TypeFlag::NEVER | TypeFlag::UNION | TypeFlag::ARRAY | TypeFlag::ARROW |
+        TypeFlag::INTERSECTION | TypeFlag::TUPLE | TypeFlag::ENUM | TypeFlag::READONLY_TYPE | TypeFlag::AWAITED |
+        TypeFlag::RETURN_TYPE_UTILITY | TypeFlag::WILDCARD;
 
     // Issues
     if (type->IsTypeAliasType()) {  // NOTE(vpukhov): #20561
@@ -886,16 +688,53 @@ Type *Checker::GetNormalizedType(Type *tsType)
 
 Type const *Checker::GetNormalizedType(Type const *tsType)
 {
-    if (tsType == nullptr || !tsType->IsUnionType()) {
-        return tsType;
-    }
-    auto members = Relation()->GetUnionMembers(tsType->AsUnionType());
-    std::vector<Type *> values;
-    values.reserve(members.size());
-    for (auto *member : members) {
-        values.push_back(const_cast<Type *>(member));
-    }
-    return checker::CreateUnionType(this, std::move(values));
+    std::vector<Type const *> active;
+    auto normalize = [&](auto &&self, Type const *type) -> Type const * {
+        if (type == nullptr)
+            return nullptr;
+        if (std::find(active.begin(), active.end(), type) != active.end()) {
+            QueryCacheScope::MarkIncomplete();
+            return type;
+        }
+        active.push_back(type);
+        struct Pop final {
+            std::vector<Type const *> &values;
+            ~Pop()
+            {
+                values.pop_back();
+            }
+        } pop {active};
+        auto *reduced = Relation()->FindEquivalentType(type);
+        if (reduced != type)
+            return self(self, reduced);
+        if (type->IsUnionType() || type->IsIntersectionType()) {
+            std::vector<Type *> values;
+            auto append = [&](Type const *part) { values.push_back(const_cast<Type *>(self(self, part))); };
+            if (type->IsUnionType()) {
+                for (auto *part : Relation()->GetUnionMembers(type->AsUnionType()))
+                    append(part);
+            } else {
+                for (auto *part : type->AsIntersectionType()->ConstituentTypes())
+                    append(part);
+            }
+            auto *result = type->IsUnionType() ? checker::CreateUnionType(this, std::move(values))
+                                               : CreateIntersectionType(this, std::move(values));
+            return Relation()->FindEquivalentType(result);
+        }
+        if (type->IsDifferenceType()) {
+            auto *difference = type->AsDifferenceType();
+            auto *left = const_cast<Type *>(self(self, difference->Minuend()));
+            auto *right = const_cast<Type *>(self(self, difference->Subtrahend()));
+            return Relation()->FindEquivalentType(CreateDifferenceType(this, left, right));
+        }
+        if (type->IsReadonlyType()) {
+            auto *underlying = type->AsReadonlyType()->GetUnderlying();
+            auto *normalized = self(self, underlying);
+            return normalized == underlying ? type : GetReadonlyType(const_cast<Type *>(normalized));
+        }
+        return type;
+    };
+    return normalize(normalize, tsType);
 }
 
 static bool CheckAmbientAnnotationFieldInitializer(Checker *checker, ir::Expression *init, ir::Expression *expected)

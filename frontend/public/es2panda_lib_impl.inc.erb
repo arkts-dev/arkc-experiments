@@ -26,7 +26,9 @@ end %>::<%= name %> E2pToIr<%= name %>(Es2panda<%= SourceNames.public_name(name)
     auto irFlags = (<%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>)0U;
 % enum.flags&.each do |flag|
-    irFlags |= (e2pFlags & <%= Enums::public_flag_value(name, flag) %>ULL) != 0 ? <%= enum.namespace %><%=
+% value = Enums::public_flag_value(name, flag)
+% next unless value
+    irFlags |= (e2pFlags & <%= value %>ULL) != 0 ? <%= enum.namespace %><%=
     if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>::<%= flag %> : (<%= enum.namespace %><%= if enum.parent_class_name then "::" + enum.parent_class_name
 end %>::<%= name %>)0U;
@@ -58,9 +60,11 @@ enum.namespace %><%= if enum.parent_class_name then
 % if enum.type == 'unsigned'
     Es2panda<%= SourceNames.public_name(name) %> e2pFlags {(Es2panda<%= SourceNames.public_name(name) %>)0U};
 % enum.flags&.each do |flag|
+% value = Enums::public_flag_value(name, flag)
+% next unless value
     e2pFlags = static_cast<Es2panda<%= SourceNames.public_name(name) %>>((irFlags & <%= enum.namespace %><%= if enum.parent_class_name then
     "::" + enum.parent_class_name end %>::<%= name %>::<%= flag
-    %>) != 0 ? e2pFlags | <%= Enums::public_flag_value(name, flag) %>ULL : e2pFlags);
+    %>) != 0 ? e2pFlags | <%= value %>ULL : e2pFlags);
 % end
     return e2pFlags;
 % else

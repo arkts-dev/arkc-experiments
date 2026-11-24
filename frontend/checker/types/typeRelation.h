@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_TYPE_RELATION_H
 
+#include "checker/types/nullishDomain.h"
 #include "libarkbase/utils/hash.h"
 #include "util/eheap.h"
 
@@ -63,9 +64,32 @@ public:
     // possible success and target-erasure analysis are separate questions.
     CastResult GetCastResult(Type const *source, Type const *target);
 
-    // Read a declared upper-bound chain through aliases and reduced unions.
-    // Other constructors stay intact; unfinished/cyclic construction has no answer.
-    Type const *GetDeclaredBound(Type const *type);
+    // Source-set operations. Absent domain bits prove exclusion; present bits
+    // are conservative upper bounds and do not prove a value exists.
+    bool IsDisjointFromNull(Type const *type)
+    {
+        return !GetNullishDomain(type).nullValue;
+    }
+    bool IsDisjointFromUndefined(Type const *type)
+    {
+        return !GetNullishDomain(type).undefinedValue;
+    }
+    bool IsDisjointFromNullish(Type const *type)
+    {
+        auto domain = GetNullishDomain(type);
+        return !domain.nullValue && !domain.undefinedValue;
+    }
+    bool IsNullishOnly(Type const *type)
+    {
+        auto domain = GetNullishDomain(type);
+        return !domain.other && (domain.nullValue || domain.undefinedValue);
+    }
+    bool IsIntersectionSubtypeOf(Type const *first, Type const *second, Type const *super);
+    Type const *FindEquivalentType(Type const *type);
+
+    // Find an established upper bound for boxing, unboxing, numeric conversion,
+    // or enum value extraction. Unfinished and cyclic bound chains have no answer.
+    Type const *GetConversionBound(Type const *type);
 
     // Source-union normal form, without constructing semantic types.
     // Unfinished declarations and active recursive proofs are never memoized.
@@ -83,15 +107,24 @@ public:
 
 private:
     friend class RuntimeTypeQuery;
+    static bool IsAtomicSubtypeOperand(Type const *type);
     static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
-    Type const *SourceJudgmentType(Type const *type);
+    bool PreservesReadonlyAccess(Type const *target);
+    NullishDomain GetNullishDomain(Type const *type);
+    Type const *GetLegacyAwaitedOperand(Type const *operand);
+    class CompoundTypeRelation;
+    bool CheckCompoundIdentity(Type const *first, Type const *second);
+    bool CheckCompoundIdentityInclusion(Type const *sub, Type const *super);
+    bool CheckCompoundSubtype(Type const *sub, Type const *super);
+    bool CanRemoveUnionMember(Type const *member, Type const *other);
+    Type const *NormalizeRelationOperand(Type const *type);
+    Type const *GetConversionBound(Type const *type, std::vector<Type const *> &active);
     bool CheckIdentity(Type const *first, Type const *second);
     bool CheckFunctionIdentity(Signature const *first, Signature const *second);
     bool CanExpandAlias(TypeAliasType const *alias) const;
     AssignmentResult CheckImplicitConversion(Type const *source, Type const *target);
     bool CheckSubtype(Type const *sub, Type const *super);
     bool CheckObjectSubtype(ObjectType const *sub, Type const *super);
-    class CacheScope;
     void PreventCaching() const;
 
     using TypePair = std::pair<Type const *, Type const *>;
@@ -105,9 +138,11 @@ private:
     using AssignmentCache = ArenaUnorderedMap<TypePair, AssignmentResult, TypePairHash>;
     bool IsIdenticalRelationInProgress(TypePair types) const;
 
+    std::vector<Type const *> reducingTypes_;
+    std::unordered_map<Type const *, Type const *> reducedTypes_;
+    std::unordered_map<Type const *, NullishDomain> nullishDomains_;
     std::unordered_map<UnionType const *, std::vector<Type const *>> unionMembers_;
     std::vector<UnionType const *> normalizingUnions_;
-    CacheScope *cacheScope_ {nullptr};
     Checker *const checker_;
     Cache identicalResults_;
     AssignmentCache assignableResults_;

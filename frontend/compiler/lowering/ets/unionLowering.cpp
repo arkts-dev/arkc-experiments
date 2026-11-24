@@ -151,7 +151,7 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
             dispatch = arm;
             continue;
         }
-        auto *erased = checker::EffectiveTypeQuery(checker).Get(facet);
+        auto *erased = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(facet);
         dispatch = ctx->parser->CreateFormattedExpression(
             "(@@I1 instanceof @@T2) ? (@@E3) : (@@E4)", receiver->CloneReference(allocator, nullptr),
             ctx->AllocNode<ir::OpaqueTypeNode>(erased, allocator), arm, dispatch);

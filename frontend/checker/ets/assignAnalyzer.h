@@ -18,7 +18,6 @@
 
 #include "checker/checker.h"
 #include "checker/ets/baseAnalyzer.h"
-
 #include "libarkbase/utils/small_vector.h"
 
 namespace ark::es2panda::ir {
@@ -338,16 +337,15 @@ using Set = SmallDynBitset;
 
 class AssignPendingExit final : public PendingExit {
 public:
-    explicit AssignPendingExit(const ir::AstNode *node, Set &inits, Set &uninits, bool isInitialConstructor,
-                               bool hasTryFinallyBlock)
-        : PendingExit(node), inits_(&inits), uninits_(&uninits)
+    explicit AssignPendingExit(const ir::AstNode *node, Set &inits, Set &uninits)
+        : PendingExit(node), inits_(&inits), uninits_(&uninits), exitInits_(inits), exitUninits_(uninits)
     {
-        if (isInitialConstructor || hasTryFinallyBlock) {
-            exitInits_ = inits;
-        }
-        if (hasTryFinallyBlock) {
-            exitUninits_ = uninits;
-        }
+    }
+
+    void ResolveJump() const override
+    {
+        inits_->AndSet(exitInits_);
+        uninits_->AndSet(exitUninits_);
     }
     ~AssignPendingExit() override = default;
 
