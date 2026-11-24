@@ -358,7 +358,10 @@ varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Check
     }
 
     if (signatures.empty()) {
-        return nullptr;
+        // A rejected header still declares this member. Preserve its error
+        // binding instead of reporting that the declared method does not exist.
+        auto *declared = SearchOwnMethod(checker, name, flags);
+        return declared != nullptr && declared->TsType()->IsTypeError() ? declared : nullptr;
     }
 
     auto variableFlags = varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD;

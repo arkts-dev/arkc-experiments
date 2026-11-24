@@ -13,21 +13,9 @@
  * limitations under the License.
  */
 
-class A {}
-
-class B extends A {}
-
-function foo<T extends A>(a: T | string): T | string {
-    return a;
+class Holder<T> {
+    readonly value: T;
+    constructor(value: T) { this.value = value; }
 }
-
-function main() {
-    const a = new A();
-    foo(a);
-    const b = new B();
-    foo(b);
-    /* @@ label */foo("123");
-}
-
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo("123") */
-/* @@@ label Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */
+function read<T, U extends Holder<T>>(input: U): T { return input.value; }
+function main(): void { arktest.assertEQ(read(new Holder<string>("value")), "value"); }

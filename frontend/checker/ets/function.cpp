@@ -32,6 +32,7 @@
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
+#include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/type.h"
 #include "checker/types/typeError.h"
@@ -84,15 +85,27 @@
 #include "util/ustring.h"
 #include "varbinder/binder.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <cstdlib>
+#include <iterator>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace ark::es2panda::checker {
 
 static bool HasSameAssemblySignatures(Checker *checker, MethodType const *const func1, MethodType const *const func2,
                                       bool returnTypeCheck) noexcept;
 
-static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
-                                       Type *argumentType, Substitution *substitution);
+static bool InferTypeArguments(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
+                               Type *argumentType, Substitution *substitution);
 
 bool Checker::IsOverloadDeclaration(ir::Expression *expr)
 {
@@ -203,57 +216,8 @@ static Substitution ComposeTemporarySubstitution(Checker *checker, Substitution 
     return res;
 }
 
-static void InferUntilFail(Signature const *const signature, const ArenaVector<ir::Expression *> &arguments,
-                           Checker *checker, Substitution *substitution)
-{
-    auto *sigInfo = signature->GetSignatureInfo();
-    auto &sigParams = signature->GetSignatureInfo()->typeParams;
-    std::vector<bool> inferStatus(arguments.size(), false);
-    bool anyChange = true;
-    size_t lastSubsititutionSize = 0;
-
-    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_TYPE_INFER);
-    // some ets lib files require type infer from arg index 0,1,... , not fit to build graph
-    ES2PANDA_ASSERT(substitution != nullptr);
-    while (anyChange && substitution->size() < sigParams.size()) {
-        anyChange = false;
-        for (size_t ix = 0; ix < arguments.size(); ++ix) {
-            if (inferStatus[ix]) {
-                continue;
-            }
-
-            auto *arg = arguments[ix];
-            if (arg->IsObjectExpression()) {
-                continue;
-            }
-
-            Type *paramType = GetParamTypeForArgument(signature, checker, sigInfo, ix, arg->IsSpreadElement());
-            if (paramType == nullptr) {
-                continue;
-            }
-
-            if (!substitution->empty()) {
-                paramType = paramType->Substitute(checker->Relation(), substitution);
-            }
-
-            arg->SetPreferredType(paramType);
-            auto [argType, needContinue] = GetArgumentTypeForInfer(checker, arg);
-
-            if (needContinue) {
-                continue;
-            }
-
-            if (EnhanceSubstitutionForType(checker, sigInfo->typeParams, paramType, argType, substitution)) {
-                inferStatus[ix] = true;
-            }
-            if (lastSubsititutionSize != substitution->size()) {
-                lastSubsititutionSize = substitution->size();
-                anyChange = true;
-            }
-        }
-    }
-    checker->Analyzer().RemoveStatus(checker::CheckerStatus::IN_TYPE_INFER);
-}
+static void InferArguments(Signature const *signature, const ArenaVector<ir::Expression *> &arguments, Checker *checker,
+                           Substitution *substitution);
 
 static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam, Type *typeArgument,
                                      const Substitution *substitution);
@@ -363,6 +327,12 @@ static bool CompleteInferredConstraints(Checker *checker, Substitution *substitu
         auto *constraintType = it->second;
         auto *typeParameter = it->first->AsTypeParameter();
 
+        if (typeParameter->GetConstraintType() == nullptr) {
+            // Bound construction failed before this application. The owning
+            // declaration diagnosed it; an absent bound cannot be printed as
+            // a type or establish a successful application.
+            return false;
+        }
         if (!IsCompatibleTypeArgument(checker, typeParameter, constraintType, substitution)) {
             checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING,
                               {constraintType, typeParameter->GetConstraintType()}, pos);
@@ -370,6 +340,24 @@ static bool CompleteInferredConstraints(Checker *checker, Substitution *substitu
         }
     }
     return true;
+}
+
+static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node)
+{
+    // Provisional signature construction suppresses these diagnostics while
+    // other arguments can still supply context. If inference ends in an error
+    // type, report the unresolved source parameters rather than inferring from
+    // error-recovery types or inventing a missing generic argument.
+    if (node->IsArrowFunctionExpression()) {
+        for (auto *parameter : node->AsArrowFunctionExpression()->Function()->Params()) {
+            auto *identifier = parameter->AsParameterExpression()->Ident();
+            if (identifier->TypeAnnotation() == nullptr && identifier->TsType() != nullptr &&
+                identifier->TsType()->IsTypeError()) {
+                checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {identifier->Name()}, parameter->Start());
+            }
+        }
+    }
+    node->Iterate([&](ir::AstNode *child) { ReportUninferredLambdaParameters(checker, child); });
 }
 
 static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
@@ -383,7 +371,17 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     auto &sigParams = sigInfo->typeParams;
     ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
-    InferUntilFail(sigRenamed, arguments, checker, &substitution);
+    InferArguments(sigRenamed, arguments, checker, &substitution);
+    if (std::any_of(arguments.begin(), arguments.end(), [](auto *argument) {
+            return argument->TsType() != nullptr && ContainsTypeError(argument->TsType());
+        })) {
+        // An erroneous argument supplies no type evidence. Keep its primary
+        // diagnostic instead of reporting invented missing generic arguments.
+        for (auto *argument : arguments) {
+            ReportUninferredLambdaParameters(checker, argument);
+        }
+        return std::nullopt;
+    }
 
     auto const &sigArgs = signature->Params();
     auto noNeverArg = std::all_of(sigArgs.begin(), sigArgs.end(),
@@ -409,16 +407,15 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             continue;
         }
         auto dflt = newTypeParam->GetDefaultType()->Substitute(checker->Relation(), &substitution);
-        if (!EnhanceSubstitutionForType(checker, sigInfo->typeParams, newTypeParam, dflt, &substitution)) {
+        if (!InferTypeArguments(checker, sigInfo->typeParams, newTypeParam, dflt, &substitution)) {
             return std::nullopt;
         }
     }
     if (substitution.size() != sigParams.size() &&
         (signature->Function()->ReturnTypeAnnotation() == nullptr ||
          sigRenamed->Function()->ReturnTypeAnnotation()->TsType() == nullptr || sigRenamed->ReturnType() == nullptr ||
-         !EnhanceSubstitutionForType(checker, sigInfo->typeParams,
-                                     sigRenamed->Function()->ReturnTypeAnnotation()->TsType(), sigRenamed->ReturnType(),
-                                     &substitution))) {
+         !InferTypeArguments(checker, sigInfo->typeParams, sigRenamed->Function()->ReturnTypeAnnotation()->TsType(),
+                             sigRenamed->ReturnType(), &substitution))) {
         return std::nullopt;
     }
 
@@ -544,331 +541,680 @@ static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam,
     return checker->Relation()->IsSubtypeOf(typeArgument->Substitute(checker->Relation(), substitution), constraint);
 }
 
-static bool EnhanceSubstitutionForReadonly(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                           ReadonlyType *paramType, Type *argumentType, Substitution *substitution)
-{
-    return EnhanceSubstitutionForType(checker, typeParams, paramType->GetUnderlying(),
-                                      checker->GetReadonlyType(argumentType), substitution);
-}
+namespace {
 
-static bool ValidateTypeSubstitution(Checker *checker, const ArenaVector<Type *> &typeParams, Type *ctype,
-                                     Type *argumentType, Substitution *substitution)
-{
-    if (!EnhanceSubstitutionForType(checker, typeParams, ctype, argumentType, substitution)) {
-        return false;
-    }
-    return !ctype->IsTypeParameter() ||
-           (substitution->count(ctype->AsTypeParameter()) > 0 &&
-            checker->Relation()->IsAssignableTo(argumentType, substitution->at(ctype->AsTypeParameter())));
-}
-
-static bool EnhanceSubstitutionForUnion(Checker *checker, const ArenaVector<Type *> &typeParams, UnionType *paramUn,
-                                        Type *argumentType, Substitution *substitution)
-{
-    if (!argumentType->IsUnionType()) {
-        bool foundValid = false;
-        for (Type *ctype : paramUn->ConstituentTypes()) {
-            foundValid |= ValidateTypeSubstitution(checker, typeParams, ctype, argumentType, substitution);
+// Candidate bounds belong to a call. Alternative parameter arms keep separate
+// candidates, and each complete candidate must satisfy the original argument
+// obligations before it can become a substitution.
+class ArgumentConstraints final {
+public:
+    ArgumentConstraints(Checker *checker, ArenaVector<Type *> const &parameters, Substitution const &initial)
+        : checker_(checker), parameters_(parameters)
+    {
+        Candidate initialCandidate;
+        for (auto const &[parameter, value] : initial) {
+            initialCandidate.bounds[parameter->AsTypeParameter()->GetOriginal()].equal.push_back(value);
         }
-        return foundValid;
+        candidates_.push_back(std::move(initialCandidate));
     }
-    auto *const argUn = argumentType->AsUnionType();
 
-    std::vector<Type *> paramWlist;
-    std::vector<Type *> argWlist;
+    bool Add(Type *parameter, Type *argument)
+    {
+        auto next = Collect(parameter, argument, Direction::LOWER, candidates_);
+        if (next.empty()) {
+            return false;
+        }
+        for (auto &candidate : next) {
+            candidate.obligations.emplace_back(parameter, argument);
+        }
+        candidates_ = ExpandDeclaredBounds(std::move(next));
+        return true;
+    }
 
-    bool isIdenticalUpToTypeParams = false;
-    for (auto *pc : paramUn->ConstituentTypes()) {
-        for (auto *ac : argUn->ConstituentTypes()) {
-            {
-                // Type parameters are inferred separately, here we check the equality of the base classes
-                isIdenticalUpToTypeParams = checker->Relation()->IsRuntimeIdenticalTo(pc, ac);
-            }
-
-            if (!isIdenticalUpToTypeParams) {
-                paramWlist.push_back(pc);
-                argWlist.push_back(ac);
-                continue;
-            }
-
-            if (!EnhanceSubstitutionForType(checker, typeParams, pc, ac, substitution)) {
+    bool AddTupleSpread(Type *parameter, TupleType const *tuple)
+    {
+        auto saved = candidates_;
+        for (auto *element : tuple->GetTupleTypesList()) {
+            if (!Add(parameter, element)) {
+                candidates_ = std::move(saved);
                 return false;
             }
         }
-    }
-    auto *const newArg = checker::CreateUnionType(checker, std::move(argWlist));
-
-    for (auto *pc : paramWlist) {
-        if (!EnhanceSubstitutionForType(checker, typeParams, pc, newArg, substitution)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// LEGACY constraint inference proposes a candidate from the positive operand.
-// Subtraction is not invertible: do not discard an argument's own subtraction or
-// infer its minuend as an equality. The normal post-substitution assignment check
-// must validate the complete A - B parameter; this is not a relation proof.
-static bool InferFromDifferenceMinuend(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                             DifferenceType *paramType, Type *argumentType, Substitution *substitution)
-{
-    return EnhanceSubstitutionForType(checker, typeParams, paramType->Minuend(), argumentType, substitution);
-}
-
-static bool EnhanceSubstitutionTypeParameter(Checker *checker, ArenaVector<Type *> const &parameters,
-                                             TypeParameter *paramType, Type *argumentType, Substitution *substitution)
-{
-    auto *const originalTparam = paramType->GetOriginal();
-    if (argumentType->IsTypeParameter() && argumentType->AsTypeParameter()->GetOriginal() == originalTparam) {
-        return false;
-    }
-    if (!Checker::IsReferenceType(argumentType)) {
-        checker->LogError(diagnostic::INFERENCE_TYPE_INCOMPAT, {paramType, argumentType},
-                          paramType->GetDeclNode()->Start());
-        return false;
+        return true;
     }
 
-    auto *bound = paramType->GetConstraintType();
-    if (bound == nullptr) {
-        return false;
-    }
-    auto trialSubstitution = *substitution;
-    checker->EmplaceSubstituted(&trialSubstitution, originalTparam, argumentType);
-    // A dependent bound may mention another parameter of THIS call that has
-    // not been inferred yet: in <T extends D, D>(x: T, y: D), checking x cannot
-    // prove String <: D before y determines D. Keep the candidate local to the
-    // inference operation. CompleteInferredConstraints proves every original
-    // bound with the complete substitution before any call is accepted; neither
-    // the parameter state nor TypeRelation receives an optimistic subtype fact.
-    if (!ContainsLocalParameter(bound, parameters) &&
-        !IsCompatibleTypeArgument(checker, paramType, argumentType, &trialSubstitution)) {
-        return false;
-    }
-    checker->EmplaceSubstituted(substitution, originalTparam, argumentType);
-    return true;
-}
-
-static bool EnhanceSubstitutionForFunction(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                           ArrowType *paramType, Type *argumentType, Substitution *substitution)
-{
-    auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
-        return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
+    struct Solution {
+        Substitution arguments;
+        bool satisfiesConstraints;
     };
 
-    if (!argumentType->IsArrowType()) {
-        return true;
-    }
-
-    auto *paramSig = paramType->ArrowSignature();
-    auto *argSig = argumentType->AsArrowType()->ArrowSignature();
-
-    if (paramSig->MinArgCount() < argSig->MinArgCount()) {
-        return false;
-    }
-
-    bool res = true;
-    const size_t commonArity = std::min(argSig->ArgCount(), paramSig->ArgCount());
-
-    for (size_t idx = 0; idx < commonArity; idx++) {
-        res &= enhance(paramSig->Params()[idx]->TsType(), argSig->Params()[idx]->TsType());
-    }
-
-    if (argSig->HasRestParameter() && paramSig->HasRestParameter()) {
-        res &= enhance(paramSig->RestVar()->TsType(), argSig->RestVar()->TsType());
-    }
-    res &= enhance(paramSig->ReturnType(), argSig->ReturnType());
-
-    return res;
-}
-
-static bool EnhanceSubstitutionForAwaited(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                          AwaitedType *paramType, Type *argumentType, Substitution *substitution)
-{
-    auto *argumentAwaitedType =
-        argumentType->IsAwaitedType() ? argumentType->AsAwaitedType()->GetUnderlying() : argumentType;
-    auto *paramAwaitedType = paramType->GetUnderlying();
-    return EnhanceSubstitutionForType(checker, typeParams, paramAwaitedType, argumentAwaitedType, substitution);
-}
-
-// Try to find the base type somewhere in object subtypes. Incomplete, yet safe
-static ObjectType *FindEnhanceTargetInSupertypes(ObjectType *object, ObjectType *base)
-{
-    ES2PANDA_ASSERT(base == base->GetOriginalBaseType());
-    if (object->GetConstOriginalBaseType() == base) {
-        return object;
-    }
-    auto const traverse = [base](ObjectType *v) { return FindEnhanceTargetInSupertypes(v, base); };
-
-    for (auto itf : object->Interfaces()) {
-        auto res = traverse(itf);
-        if (res != nullptr) {
-            return res;
+    std::optional<Solution> Resolve() const
+    {
+        std::vector<Substitution> viable;
+        std::optional<Substitution> diagnostic;
+        size_t determined = 0;
+        for (auto const &candidate : candidates_) {
+            auto boundsByParameter = candidate.bounds;
+            PropagateDependentBounds(boundsByParameter);
+            Substitution solution;
+            bool valid = true;
+            for (auto const &[parameter, bounds] : boundsByParameter) {
+                Type *value = nullptr;
+                if (!bounds.equal.empty()) {
+                    value = bounds.equal.front();
+                    for (auto *other : bounds.equal) {
+                        valid = valid && checker_->Relation()->IsIdenticalTo(value, other);
+                    }
+                } else if (!bounds.lower.empty()) {
+                    value = checker_->GetNormalizedType(CreateUnionType(checker_, Span<Type *const>(bounds.lower)));
+                    if (!bounds.upper.empty()) {
+                        auto *upper = checker_->GetNormalizedType(
+                            CreateIntersectionType(checker_, Span<Type *const>(bounds.upper)));
+                        if (!ContainsLocalParameter(value, parameters_) &&
+                            !ContainsLocalParameter(upper, parameters_) &&
+                            !checker_->Relation()->IsSubtypeOf(value, upper)) {
+                            // Keep the input contract as the diagnostic proposal.
+                            // The original invocation/return checks will explain
+                            // which produced value violates that contract.
+                            value = upper;
+                            valid = false;
+                        }
+                    }
+                } else if (!bounds.upper.empty()) {
+                    value =
+                        checker_->GetNormalizedType(CreateIntersectionType(checker_, Span<Type *const>(bounds.upper)));
+                }
+                if (value != nullptr) {
+                    solution.emplace(parameter, value);
+                }
+            }
+            auto hasLocal = [&](Type const *type) { return ContainsLocalParameter(type, parameters_); };
+            bool declaredBoundsValid = true;
+            for (auto const &[parameter, bounds] : boundsByParameter) {
+                auto found = solution.find(parameter);
+                if (found == solution.end()) {
+                    continue;
+                }
+                auto *value = found->second->Substitute(checker_->Relation(), &solution);
+                if (hasLocal(value)) {
+                    continue;
+                }
+                for (auto *lower : bounds.lower) {
+                    lower = lower->Substitute(checker_->Relation(), &solution);
+                    valid = valid && (hasLocal(lower) || checker_->Relation()->IsSubtypeOf(lower, value));
+                }
+                for (auto *upper : bounds.upper) {
+                    upper = upper->Substitute(checker_->Relation(), &solution);
+                    valid = valid && (hasLocal(upper) || checker_->Relation()->IsSubtypeOf(value, upper));
+                }
+                auto *bound = parameter->GetConstraintType();
+                if (bound != nullptr) {
+                    bound = bound->Substitute(checker_->Relation(), &solution);
+                    declaredBoundsValid =
+                        declaredBoundsValid && (hasLocal(bound) || checker_->Relation()->IsSubtypeOf(value, bound));
+                }
+            }
+            for (auto const &[parameter, argument] : candidate.obligations) {
+                auto *target = parameter->Substitute(checker_->Relation(), &solution);
+                auto *source = argument->Substitute(checker_->Relation(), &solution);
+                valid = valid &&
+                        (hasLocal(target) || hasLocal(source) || checker_->Relation()->IsAssignableTo(source, target));
+            }
+            if (valid && declaredBoundsValid) {
+                if (determined < solution.size()) {
+                    viable.clear();
+                    determined = solution.size();
+                }
+                if (determined == solution.size()) {
+                    viable.push_back(std::move(solution));
+                }
+            } else if (!diagnostic.has_value() || diagnostic->size() < solution.size()) {
+                diagnostic = std::move(solution);
+            }
         }
-    }
-
-    if (object->SuperType() != nullptr) {
-        auto res = traverse(object->SuperType());
-        if (res != nullptr) {
-            return res;
+        for (auto &candidate : viable) {
+            if (std::all_of(viable.begin(), viable.end(),
+                            [&](auto const &other) { return IsPreferredSolution(candidate, other); })) {
+                return Solution {std::move(candidate), true};
+            }
         }
+        if (!viable.empty() || !diagnostic.has_value()) {
+            return std::nullopt;
+        }
+        // A failed proposal is used only for ordinary bound/argument diagnostics.
+        // It never supplies a contextual preferred type or accepts an invocation.
+        return Solution {std::move(*diagnostic), false};
     }
-    return nullptr;
-}
 
-static bool EnhanceSubstitutionForObject(Checker *checker, const ArenaVector<Type *> &typeParams, ObjectType *paramType,
-                                         Type *argumentType, Substitution *substitution)
-{
-    auto const enhance = [checker, &typeParams, substitution](Type *ptype, Type *atype) {
-        return EnhanceSubstitutionForType(checker, typeParams, ptype, atype, substitution);
+private:
+    enum class Direction { LOWER, UPPER, EQUAL };
+    struct Bounds {
+        std::vector<Type *> lower;
+        std::vector<Type *> upper;
+        std::vector<Type *> equal;
     };
+    struct Candidate {
+        std::map<TypeParameter *, Bounds> bounds;
+        std::vector<std::pair<Type *, Type *>> obligations;
+        std::set<std::pair<TypeParameter *, Type *>> expandedBounds;
+    };
+    using Candidates = std::vector<Candidate>;
 
-    if (!argumentType->IsObjectType()) {
-        return true;
-    }
-    auto enhanceType = FindEnhanceTargetInSupertypes(argumentType->AsObjectType(), paramType->GetOriginalBaseType());
-    if (enhanceType == nullptr) {
-        return true;
-    }
-    ES2PANDA_ASSERT(enhanceType->GetOriginalBaseType() == paramType->GetOriginalBaseType());
-    bool res = true;
-    for (size_t i = 0; i < enhanceType->TypeArguments().size(); i++) {
-        res &= enhance(paramType->TypeArguments()[i], enhanceType->TypeArguments()[i]);
-    }
-    return res;
-}
-
-static bool EnhanceSubstitutionForArray(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                        ArrayType *const paramType, Type *const argumentType,
-                                        Substitution *const substitution)
-{
-    auto *const elementType = argumentType->IsArrayType() ? argumentType->AsArrayType()->ElementType() : argumentType;
-
-    return EnhanceSubstitutionForType(checker, typeParams, paramType->ElementType(), elementType, substitution);
-}
-
-static bool EnhanceSubstitutionForResizableArray(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                                 ResizableArrayType *const paramType, Type *const argumentType,
-                                                 Substitution *const substitution)
-{
-    auto *const elementType =
-        argumentType->IsResizableArrayType() ? argumentType->AsResizableArrayType()->ElementType() : argumentType;
-
-    return EnhanceSubstitutionForType(checker, typeParams, paramType->ElementType(), elementType, substitution);
-}
-
-static bool EnhanceSubstitutionForReturnTypeUtilityType(Checker *checker, const ArenaVector<Type *> &typeParams,
-                                                        const ReturnTypeUtilityType *paramType, Type *argumentType,
-                                                        Substitution *substitution)
-{
-    // If the argument is not a ReturnType<T> type, then the best infer about T, is that it is a function type.
-    // (It can be a union of them, never type etc..., but these can be achieved with explicit instantiation)
-    auto *argumentReturnTypeType = argumentType->IsReturnTypeUtilityType()
-                                       ? argumentType->AsReturnTypeUtilityType()->GetUnderlying()
-                                       : static_cast<Type *>(checker->GlobalBuiltinFunctionType());
-    Type *paramReturnTypeType = paramType->IsReturnTypeUtilityType()
-                                    ? paramType->GetUnderlying()
-                                    : static_cast<Type *>(checker->GlobalBuiltinFunctionType());
-    return EnhanceSubstitutionForType(checker, typeParams, paramReturnTypeType, argumentReturnTypeType, substitution);
-}
-
-static bool EnhanceSubstitutionForUtilityType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
-                                              Type *argumentType, Substitution *substitution)
-{
-    if (paramType->IsReadonlyType()) {
-        return EnhanceSubstitutionForReadonly(checker, typeParams, paramType->AsReadonlyType(), argumentType,
-                                              substitution);
-    }
-    if (paramType->IsAwaitedType()) {
-        return EnhanceSubstitutionForAwaited(checker, typeParams, paramType->AsAwaitedType(), argumentType,
-                                             substitution);
-    }
-    if (paramType->IsReturnTypeUtilityType()) {
-        return EnhanceSubstitutionForReturnTypeUtilityType(checker, typeParams, paramType->AsReturnTypeUtilityType(),
-                                                           argumentType, substitution);
-    }
-    if (paramType->IsDifferenceType()) {
-        return InferFromDifferenceMinuend(checker, typeParams, paramType->AsDifferenceType(), argumentType,
-                                                substitution);
+    TypeParameter *LocalParameter(Type const *type) const
+    {
+        if (!type->IsTypeParameter()) {
+            return nullptr;
+        }
+        auto *binder = type->AsTypeParameter()->GetOriginal();
+        return std::find(parameters_.begin(), parameters_.end(), binder) == parameters_.end() ? nullptr : binder;
     }
 
-    return true;
-}
-
-/* A very rough and imprecise partial type inference */
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-static Type *FindArgumentShapeForInference(Checker *checker, Type *parameter, Type *argument)
-{
-    if (argument->IsDifferenceType()) {
-        return FindArgumentShapeForInference(checker, parameter, argument->AsDifferenceType()->Minuend());
-    }
-    if (argument->IsIntersectionType()) {
-        Type *shape = nullptr;
-        for (auto *member : argument->AsIntersectionType()->ConstituentTypes()) {
-            auto *candidate = FindArgumentShapeForInference(checker, parameter, member);
-            if (candidate == nullptr) {
+    void RecordEmptyInput(Type const *pattern, Candidates &candidates) const
+    {
+        for (auto *type : parameters_) {
+            auto *binder = type->AsTypeParameter()->GetOriginal();
+            if (binder->GetDefaultType() != nullptr || !pattern->TypeExpressionContains([binder](Type const *part) {
+                    return part->IsTypeParameter() && part->AsTypeParameter()->GetOriginal() == binder;
+                })) {
                 continue;
             }
-            if (shape != nullptr && !checker->Relation()->IsIdenticalTo(shape, candidate)) {
-                return nullptr;
+            for (auto &candidate : candidates) {
+                if (candidate.bounds.count(binder) == 0) {
+                    candidate.bounds[binder].lower.push_back(checker_->GlobalNeverType());
+                }
             }
-            shape = candidate;
         }
-        return shape;
     }
-    if (parameter->IsArrayType()) {
-        return argument->IsArrayType() ? argument : nullptr;
+
+    bool IsPreferredSolution(Substitution const &candidate, Substitution const &other) const
+    {
+        // Minimize determined arguments in declaration order. Distinct protocols
+        // that happen to be mutually subtype-related remain distinct candidates.
+        // Incomparable minimal solutions require explicit type arguments.
+        for (auto *parameter : parameters_) {
+            auto *binder = parameter->AsTypeParameter()->GetOriginal();
+            auto left = candidate.find(binder);
+            auto right = other.find(binder);
+            if (left == candidate.end() || right == other.end()) {
+                if (left != candidate.end() || right != other.end()) {
+                    return false;
+                }
+                continue;
+            }
+            if (checker_->Relation()->IsIdenticalTo(left->second, right->second)) {
+                continue;
+            }
+            return checker_->Relation()->IsSubtypeOf(left->second, right->second) &&
+                   !checker_->Relation()->IsSubtypeOf(right->second, left->second);
+        }
+        return true;
     }
-    if (parameter->IsArrowType()) {
-        return argument->IsArrowType() ? argument : nullptr;
+
+    Candidates ExpandDeclaredBounds(Candidates pending) const
+    {
+        Candidates completed;
+        while (!pending.empty()) {
+            auto candidate = std::move(pending.back());
+            pending.pop_back();
+            Type *pattern = nullptr;
+            Type *source = nullptr;
+            for (auto const &[parameter, bounds] : candidate.bounds) {
+                auto *bound = parameter->GetConstraintType();
+                if (bound == nullptr || !ContainsLocalParameter(bound, parameters_)) {
+                    continue;
+                }
+                for (auto const *facts : {&bounds.lower, &bounds.equal}) {
+                    for (auto *fact : *facts) {
+                        if (candidate.expandedBounds.emplace(parameter, fact).second) {
+                            pattern = bound;
+                            source = fact;
+                            break;
+                        }
+                    }
+                    if (source != nullptr) {
+                        break;
+                    }
+                }
+                if (source != nullptr) {
+                    break;
+                }
+            }
+            if (source == nullptr) {
+                completed.push_back(std::move(candidate));
+                continue;
+            }
+            Candidates input;
+            input.push_back(std::move(candidate));
+            auto alternatives = Collect(pattern, source, Direction::LOWER, input);
+            if (alternatives.empty()) {
+                // Retain the failed declaration obligation for the normal bound
+                // validator. A shape mismatch supplies no missing argument facts.
+                alternatives = std::move(input);
+            }
+            pending.insert(pending.end(), std::make_move_iterator(alternatives.begin()),
+                           std::make_move_iterator(alternatives.end()));
+        }
+        return completed;
     }
-    if (parameter->IsObjectType() && argument->IsObjectType()) {
-        return FindEnhanceTargetInSupertypes(argument->AsObjectType(), parameter->AsObjectType()->GetOriginalBaseType());
+
+    static bool AppendBounds(std::vector<Type *> &destination, std::vector<Type *> const &source)
+    {
+        bool changed = false;
+        for (auto *type : source) {
+            if (std::find(destination.begin(), destination.end(), type) == destination.end()) {
+                destination.push_back(type);
+                changed = true;
+            }
+        }
+        return changed;
     }
-    return nullptr;
+
+    void PropagateDependentBounds(std::map<TypeParameter *, Bounds> &bounds) const
+    {
+        // Expansion already collected lower facts through declared bounds.
+        // Direct T <: D edges also send D's upper/equality facts back to T.
+        // This finite fact set reaches a fixed point without changing types.
+        bool changed = true;
+        while (changed) {
+            changed = false;
+            for (auto *type : parameters_) {
+                auto *parameter = type->AsTypeParameter()->GetOriginal();
+                auto *bound = parameter->GetConstraintType();
+                if (bound == nullptr || !bound->IsTypeParameter()) {
+                    continue;
+                }
+                auto *upperParameter = bound->AsTypeParameter()->GetOriginal();
+                if (std::find(parameters_.begin(), parameters_.end(), upperParameter) == parameters_.end() ||
+                    upperParameter == parameter) {
+                    continue;
+                }
+                auto &lower = bounds[parameter];
+                auto &upper = bounds[upperParameter];
+                changed = AppendBounds(lower.upper, upper.upper) || changed;
+                changed = AppendBounds(lower.upper, upper.equal) || changed;
+            }
+        }
+    }
+
+    static Direction Reverse(Direction direction)
+    {
+        return direction == Direction::LOWER   ? Direction::UPPER
+               : direction == Direction::UPPER ? Direction::LOWER
+                                               : Direction::EQUAL;
+    }
+
+    static Direction Compose(Direction direction, TypeParameter::Variance variance)
+    {
+        if (variance == TypeParameter::Variance::INVARIANT) {
+            return Direction::EQUAL;
+        }
+        return variance == TypeParameter::Variance::IN ? Reverse(direction) : direction;
+    }
+
+    static void FindApplications(ObjectType *object, ObjectType const *base, std::vector<ObjectType *> &results,
+                                 std::set<ObjectType *> &visited)
+    {
+        if (!visited.insert(object).second) {
+            return;
+        }
+        if (object->GetConstOriginalBaseType() == base) {
+            results.push_back(object);
+            return;
+        }
+        for (auto *interface : object->Interfaces()) {
+            FindApplications(interface, base, results, visited);
+        }
+        if (object->SuperType() != nullptr) {
+            FindApplications(object->SuperType(), base, results, visited);
+        }
+    }
+
+    bool MatchesClosed(Type *parameter, Type *argument, Direction direction) const
+    {
+        if (direction == Direction::EQUAL) {
+            return checker_->Relation()->IsIdenticalTo(parameter, argument);
+        }
+        return direction == Direction::LOWER ? checker_->Relation()->IsAssignableTo(argument, parameter)
+                                             : checker_->Relation()->IsSubtypeOf(parameter, argument);
+    }
+
+    Candidates Collect(Type *parameter, Type *argument, Direction direction, Candidates const &input) const
+    {
+        parameter = checker_->GetNormalizedType(parameter);
+        argument = checker_->GetNormalizedType(argument);
+        auto key = std::make_tuple(parameter, argument, direction);
+        if (std::find(active_.begin(), active_.end(), key) != active_.end()) {
+            return {};
+        }
+        active_.push_back(key);
+        struct Pop final {
+            std::vector<std::tuple<Type *, Type *, Direction>> &active;
+            ~Pop()
+            {
+                active.pop_back();
+            }
+        } pop {active_};
+        if (parameter->IsTypeParameter()) {
+            auto *binder = parameter->AsTypeParameter()->GetOriginal();
+            if (std::find(parameters_.begin(), parameters_.end(), binder) != parameters_.end()) {
+                if (argument->IsTypeParameter() && argument->AsTypeParameter()->GetOriginal() == binder) {
+                    return input;
+                }
+                if (!Checker::IsReferenceType(argument)) {
+                    return {};
+                }
+                auto output = input;
+                for (auto &candidate : output) {
+                    auto &bounds = candidate.bounds[binder];
+                    auto &values = direction == Direction::LOWER   ? bounds.lower
+                                   : direction == Direction::UPPER ? bounds.upper
+                                                                   : bounds.equal;
+                    if (std::find(values.begin(), values.end(), argument) == values.end()) {
+                        values.push_back(argument);
+                    }
+                }
+                return output;
+            }
+        }
+        if (direction == Direction::LOWER && argument->IsNeverType()) {
+            auto output = input;
+            RecordEmptyInput(parameter, output);
+            return output;
+        }
+        if (!ContainsLocalParameter(parameter, parameters_)) {
+            return MatchesClosed(parameter, argument, direction) ? input : Candidates {};
+        }
+        if (parameter->IsTypeAliasType()) {
+            return Collect(parameter->AsTypeAliasType()->GetTargetType(), argument, direction, input);
+        }
+        if (argument->IsTypeAliasType()) {
+            return Collect(parameter, argument->AsTypeAliasType()->GetTargetType(), direction, input);
+        }
+        if (direction != Direction::UPPER && parameter->IsUnionType() && argument->IsUnionType()) {
+            auto const &targets = parameter->AsUnionType()->ConstituentTypes();
+            bool const bare = std::all_of(targets.begin(), targets.end(), [&](auto *target) {
+                return LocalParameter(target) != nullptr || !ContainsLocalParameter(target, parameters_);
+            });
+            if (bare) {
+                std::vector<Type *> remaining;
+                for (auto *source : argument->AsUnionType()->ConstituentTypes()) {
+                    bool const covered = std::any_of(targets.begin(), targets.end(), [&](auto *target) {
+                        return !ContainsLocalParameter(target, parameters_) && MatchesClosed(target, source, direction);
+                    });
+                    if (!covered) {
+                        remaining.push_back(source);
+                    }
+                }
+                // Bind each possible bare parameter to the whole residual union.
+                // Splitting each input independently creates a needless cross
+                // product for T | U with a large source union.
+                auto *residual = CreateUnionType(checker_, std::move(remaining));
+                Candidates output;
+                for (auto *target : targets) {
+                    if (LocalParameter(target) == nullptr) {
+                        continue;
+                    }
+                    auto alternatives = Collect(target, residual, Direction::LOWER, input);
+                    RecordEmptyInput(parameter, alternatives);
+                    output.insert(output.end(), std::make_move_iterator(alternatives.begin()),
+                                  std::make_move_iterator(alternatives.end()));
+                }
+                return output;
+            }
+        }
+        if (argument->IsUnionType()) {
+            if (direction == Direction::UPPER) {
+                Candidates output;
+                for (auto *arm : argument->AsUnionType()->ConstituentTypes()) {
+                    auto alternatives = Collect(parameter, arm, direction, input);
+                    output.insert(output.end(), std::make_move_iterator(alternatives.begin()),
+                                  std::make_move_iterator(alternatives.end()));
+                }
+                return output;
+            }
+            auto output = input;
+            for (auto *arm : argument->AsUnionType()->ConstituentTypes()) {
+                output = Collect(parameter, arm, direction, output);
+                if (output.empty()) {
+                    break;
+                }
+            }
+            return output;
+        }
+        if (parameter->IsUnionType()) {
+            auto const &arms = parameter->AsUnionType()->ConstituentTypes();
+            if (direction == Direction::UPPER) {
+                auto output = input;
+                for (auto *arm : arms) {
+                    output = Collect(arm, argument, direction, output);
+                }
+                return output;
+            }
+            // A closed arm already covers this input and contributes no binder
+            // constraints. This preserves T in T | undefined, for example.
+            for (auto *arm : arms) {
+                if (!ContainsLocalParameter(arm, parameters_) && MatchesClosed(arm, argument, direction)) {
+                    auto output = input;
+                    RecordEmptyInput(parameter, output);
+                    return output;
+                }
+            }
+            Candidates output;
+            Candidates bare;
+            for (auto *arm : arms) {
+                if (!ContainsLocalParameter(arm, parameters_)) {
+                    continue;
+                }
+                auto alternatives =
+                    Collect(arm, argument, direction == Direction::EQUAL ? Direction::LOWER : direction, input);
+                auto &destination = LocalParameter(arm) == nullptr ? output : bare;
+                destination.insert(destination.end(), std::make_move_iterator(alternatives.begin()),
+                                   std::make_move_iterator(alternatives.end()));
+            }
+            // Preserve explicit type-constructor information before considering
+            // a bare-binder catchall, avoiding one arbitrary choice per source arm.
+            auto chosen = output.empty() ? std::move(bare) : std::move(output);
+            RecordEmptyInput(parameter, chosen);
+            return chosen;
+        }
+        if (parameter->IsIntersectionType()) {
+            if (direction == Direction::UPPER) {
+                Candidates output;
+                for (auto *part : parameter->AsIntersectionType()->ConstituentTypes()) {
+                    auto alternatives = Collect(part, argument, direction, input);
+                    output.insert(output.end(), std::make_move_iterator(alternatives.begin()),
+                                  std::make_move_iterator(alternatives.end()));
+                }
+                return output;
+            }
+            auto output = input;
+            for (auto *part : parameter->AsIntersectionType()->ConstituentTypes()) {
+                output = Collect(part, argument, direction, output);
+            }
+            return output;
+        }
+        if (argument->IsIntersectionType()) {
+            if (direction == Direction::UPPER) {
+                auto output = input;
+                for (auto *part : argument->AsIntersectionType()->ConstituentTypes()) {
+                    output = Collect(parameter, part, direction, output);
+                }
+                return output;
+            }
+            Candidates output;
+            for (auto *part : argument->AsIntersectionType()->ConstituentTypes()) {
+                auto alternatives = Collect(parameter, part, direction, input);
+                output.insert(output.end(), std::make_move_iterator(alternatives.begin()),
+                              std::make_move_iterator(alternatives.end()));
+            }
+            return output;
+        }
+        if (argument->IsDifferenceType()) {
+            return Collect(parameter, argument->AsDifferenceType()->Minuend(), direction, input);
+        }
+        if (argument->IsTypeParameter()) {
+            auto *bound = argument->AsTypeParameter()->GetConstraintType();
+            return bound == nullptr ? Candidates {} : Collect(parameter, bound, direction, input);
+        }
+        if (parameter->IsDifferenceType()) {
+            // Subtraction is not invertible. The positive operand proposes a
+            // candidate; the original difference remains an obligation.
+            return Collect(parameter->AsDifferenceType()->Minuend(), argument, direction, input);
+        }
+        if (parameter->IsReadonlyType()) {
+            return Collect(parameter->AsReadonlyType()->GetUnderlying(), checker_->GetReadonlyType(argument), direction,
+                           input);
+        }
+        if (parameter->IsAwaitedType()) {
+            // Preserve the declared Awaited contract. Its runtime resolution
+            // mismatch is documented in awaitedType.cpp and is independent of
+            // choosing arguments for this source-level utility application.
+            auto *payload = argument->IsAwaitedType() ? argument->AsAwaitedType()->GetUnderlying() : argument;
+            return Collect(parameter->AsAwaitedType()->GetUnderlying(), payload, direction, input);
+        }
+        if (parameter->IsReturnTypeUtilityType()) {
+            // LEGACY inverse inference: a result type does not determine the
+            // function's parameter protocol. Only paired ReturnType terms can
+            // supply their original function; other inputs retain the previous
+            // builtin Function proposal, checked by the original obligation.
+            auto *function = argument->IsReturnTypeUtilityType()
+                                 ? argument->AsReturnTypeUtilityType()->GetUnderlying()
+                                 : static_cast<Type *>(checker_->GlobalBuiltinFunctionType());
+            return Collect(parameter->AsReturnTypeUtilityType()->GetUnderlying(), function, direction, input);
+        }
+        if (parameter->IsArrowType() && argument->IsArrowType()) {
+            auto *target = parameter->AsArrowType()->ArrowSignature();
+            auto *source = argument->AsArrowType()->ArrowSignature();
+            auto output = input;
+            for (size_t i = 0; i < std::min(target->ArgCount(), source->ArgCount()); ++i) {
+                output =
+                    Collect(target->Params()[i]->TsType(), source->Params()[i]->TsType(), Reverse(direction), output);
+            }
+            if (target->HasRestParameter() && source->HasRestParameter()) {
+                output = Collect(target->RestVar()->TsType(), source->RestVar()->TsType(), Reverse(direction), output);
+            }
+            return Collect(target->ReturnType(), source->ReturnType(), direction, output);
+        }
+        if (parameter->IsArrayType() && argument->IsArrayType()) {
+            auto *target = parameter->AsArrayType();
+            return Collect(target->ElementType(), argument->AsArrayType()->ElementType(),
+                           target->IsValueArray() ? Direction::EQUAL : direction, input);
+        }
+        if (parameter->IsTupleType() && argument->IsTupleType()) {
+            auto const &target = parameter->AsTupleType()->GetTupleTypesList();
+            auto const &source = argument->AsTupleType()->GetTupleTypesList();
+            if (target.size() != source.size()) {
+                return {};
+            }
+            auto output = input;
+            for (size_t i = 0; i < target.size(); ++i) {
+                output = Collect(target[i], source[i], direction, output);
+            }
+            return output;
+        }
+        if (parameter->IsObjectType() && argument->IsObjectType()) {
+            auto *target = parameter->AsObjectType();
+            auto *base = target->GetOriginalBaseType();
+            std::vector<ObjectType *> applications;
+            std::set<ObjectType *> visited;
+            FindApplications(argument->AsObjectType(), base, applications, visited);
+            Candidates output;
+            for (auto *source : applications) {
+                auto alternatives = input;
+                if (target->TypeArguments().size() != source->TypeArguments().size()) {
+                    continue;
+                }
+                for (size_t i = 0; i < target->TypeArguments().size(); ++i) {
+                    auto *binder = base->TypeArguments()[i]->AsTypeParameter();
+                    alternatives = Collect(target->TypeArguments()[i], source->TypeArguments()[i],
+                                           Compose(direction, binder->GetVariance()), alternatives);
+                }
+                output.insert(output.end(), std::make_move_iterator(alternatives.begin()),
+                              std::make_move_iterator(alternatives.end()));
+            }
+            return output;
+        }
+        return {};
+    }
+
+    Checker *const checker_;
+    ArenaVector<Type *> const &parameters_;
+    Candidates candidates_;
+    mutable std::vector<std::tuple<Type *, Type *, Direction>> active_;
+};
+
+}  // namespace
+
+static bool InferTypeArguments(Checker *checker, ArenaVector<Type *> const &parameters, Type *parameter, Type *argument,
+                               Substitution *substitution)
+{
+    ArgumentConstraints constraints(checker, parameters, *substitution);
+    if (!constraints.Add(parameter, argument)) {
+        return false;
+    }
+    auto solution = constraints.Resolve();
+    if (!solution.has_value()) {
+        return false;
+    }
+    *substitution = std::move(solution->arguments);
+    return true;
 }
 
-static bool EnhanceSubstitutionForType(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
-                                       Type *argumentType, Substitution *substitution)
+static void InferArguments(Signature const *signature, const ArenaVector<ir::Expression *> &arguments, Checker *checker,
+                           Substitution *substitution)
 {
-    ES2PANDA_ASSERT(argumentType != nullptr);
-    if (paramType->IsTypeParameter()) {
-        auto *const originalTparam = paramType->AsTypeParameter()->GetOriginal();
-        if (std::find(typeParams.begin(), typeParams.end(), originalTparam) != typeParams.end() &&
-            substitution->count(originalTparam) == 0) {
-            return EnhanceSubstitutionTypeParameter(checker, typeParams, paramType->AsTypeParameter(), argumentType,
-                                                    substitution);
+    auto *info = signature->GetSignatureInfo();
+    ArgumentConstraints constraints(checker, info->typeParams, *substitution);
+    std::vector<bool> inferred(arguments.size(), false);
+    bool progress = true;
+    checker->Analyzer().AddStatus(CheckerStatus::IN_TYPE_INFER);
+    // Contextual expressions can depend on candidates supplied by another
+    // argument. Each successful argument contributes constraints once. Knowing
+    // every binder does not justify skipping later argument contributions.
+    while (progress) {
+        progress = false;
+        for (size_t i = 0; i < arguments.size(); ++i) {
+            auto *argument = arguments[i];
+            if (inferred[i] || argument->IsObjectExpression()) {
+                continue;
+            }
+            auto *parameter = GetParamTypeForArgument(signature, checker, info, i, argument->IsSpreadElement());
+            if (parameter == nullptr) {
+                continue;
+            }
+            auto *preferred = parameter->Substitute(checker->Relation(), substitution);
+            argument->SetPreferredType(preferred);
+            auto [type, deferred] = GetArgumentTypeForInfer(checker, argument);
+            if (deferred) {
+                continue;
+            }
+            bool accepted;
+            if (argument->IsSpreadElement() && type->IsTupleType() && i >= signature->ArgCount() &&
+                info->restVar != nullptr && !info->restVar->TsType()->IsTupleType()) {
+                accepted = constraints.AddTupleSpread(parameter, type->AsTupleType());
+            } else {
+                accepted = constraints.Add(parameter, type);
+            }
+            if (!accepted) {
+                continue;
+            }
+            inferred[i] = true;
+            progress = true;
+            auto provisional = constraints.Resolve();
+            if (provisional.has_value() && provisional->satisfiesConstraints) {
+                *substitution = std::move(provisional->arguments);
+            } else {
+                substitution->clear();
+            }
         }
     }
-    if ((argumentType->IsDifferenceType() || argumentType->IsIntersectionType()) &&
-        (paramType->IsArrayType() || paramType->IsArrowType() || paramType->IsObjectType())) {
-        // Infer from a guaranteed declaration/application when the argument
-        // retains several simultaneous facts. The normal invocation check
-        // still validates the original argument against the applied signature.
-        argumentType = FindArgumentShapeForInference(checker, paramType, argumentType);
-        if (argumentType == nullptr) {
-            return true;
-        }
+    auto solution = constraints.Resolve();
+    if (solution.has_value()) {
+        *substitution = std::move(solution->arguments);
+    } else {
+        substitution->clear();
     }
-    if (paramType->IsArrowType()) {
-        return EnhanceSubstitutionForFunction(checker, typeParams, paramType->AsArrowType(), argumentType,
-                                              substitution);
-    }
-    if (paramType->IsUnionType()) {
-        return EnhanceSubstitutionForUnion(checker, typeParams, paramType->AsUnionType(), argumentType, substitution);
-    }
-    if (paramType->IsResizableArrayType()) {
-        return EnhanceSubstitutionForResizableArray(checker, typeParams, paramType->AsResizableArrayType(),
-                                                    argumentType, substitution);
-    }
-    if (paramType->IsObjectType()) {
-        return EnhanceSubstitutionForObject(checker, typeParams, paramType->AsObjectType(), argumentType, substitution);
-    }
-    if (paramType->IsArrayType()) {
-        return EnhanceSubstitutionForArray(checker, typeParams, paramType->AsArrayType(), argumentType, substitution);
-    }
-
-    return EnhanceSubstitutionForUtilityType(checker, typeParams, paramType, argumentType, substitution);
+    checker->Analyzer().RemoveStatus(CheckerStatus::IN_TYPE_INFER);
 }
 
 // #22952: optional arrow leftovers

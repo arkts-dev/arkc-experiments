@@ -43,7 +43,6 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 22:45 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 22:48 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 22:50 Error Syntax error ESY0227: Unexpected token 'MyAnno'. */
-/* @@? 22:50 Error Semantic error ESE0289: This expression is not callable. */
 /* @@? 22:50 Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
 /* @@? 22:78 Error Syntax error ESY0227: Unexpected token 'y'. */
 /* @@? 22:81 Error Syntax error ESY0038: Label must be followed by a loop statement. */
@@ -60,7 +59,6 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 25:48 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 25:50 Error Syntax error ESY0227: Unexpected token 'MyAnno'. */
 /* @@? 25:50 Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
-/* @@? 25:50 Error Semantic error ESE0289: This expression is not callable. */
 /* @@? 25:78 Error Syntax error ESY0227: Unexpected token 'y'. */
 /* @@? 25:81 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 25:81 Error Semantic error ESE0144: Type name 'string' used in the wrong context */

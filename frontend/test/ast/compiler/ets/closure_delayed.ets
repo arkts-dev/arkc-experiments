@@ -24,4 +24,3 @@ function read(value: Item | undefined): int {
 
 /* @@@ captured Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ call Error Semantic error ESE0127: No matching call signature for retain((() => Int)) */
-/* @@@ invalid Error Semantic error ESE0289: This expression is not callable. */

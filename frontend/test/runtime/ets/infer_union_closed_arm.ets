@@ -13,24 +13,20 @@
  * limitations under the License.
  */
 
-class A {
-    x: string | undefined
-}
+class A {}
+class B extends A {}
 
-interface I {
-    x: string
-}
-
-function foo<T extends A>(a: T | I): T | I {
+function foo<T extends A>(a: T | string): T | string {
     return a;
 }
 
 function main() {
     const a = new A();
-    foo(a);
-    const i: I = {x: "a"};
-    /* @@ label */foo(i);
+    arktest.assertTrue(foo(a) === a);
+    const b = new B();
+    arktest.assertTrue(foo(b) === b);
+    // The closed String arm contributes no produced T values. Never satisfies
+    // the declared A bound and the final ordinary application accepts String.
+    const text: string = foo("123");
+    arktest.assertEQ(text, "123");
 }
-
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(I) */
-/* @@@ label Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */

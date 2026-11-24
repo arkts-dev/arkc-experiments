@@ -26,4 +26,4 @@ function main() {
 }
 
 /* @@@ label Error Semantic error ESE0127: No matching call signature for f(X) */
-/* @@@ label Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'f'. Specify the type argument explicitly. */
+/* @@@ label Error Semantic error ESE0228: Type argument 'X' should be a subtype of 'A' constraint */

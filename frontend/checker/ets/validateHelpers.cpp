@@ -88,6 +88,9 @@ static bool IsStaticInvoke(ir::MemberExpression *const expr)
 
 void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type)
 {
+    if (type->IsTypeError()) {
+        return;
+    }
     ir::CallExpression *callExpr = nullptr;
     if (ident->Parent()->IsMemberExpression() && IsStaticInvoke(ident->Parent()->AsMemberExpression())) {
         callExpr = ident->Parent()->Parent()->AsCallExpression();

@@ -122,11 +122,11 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, i
     return true;
 }
 
-static void InitializeSignatureTypeParameters(Checker *checker, SignatureInfo *signatureInfo,
+static bool InitializeSignatureTypeParameters(Checker *checker, SignatureInfo *signatureInfo,
                                               ir::TSTypeParameterDeclaration *typeParams)
 {
     if (typeParams == nullptr) {
-        return;
+        return true;
     }
 
     auto [typeParamTypes, ok] = checker->CreateUnconstrainedTypeParameters(typeParams);
@@ -135,9 +135,13 @@ static void InitializeSignatureTypeParameters(Checker *checker, SignatureInfo *s
     if (ok) {
         ok = checker->PrecheckTypeParameterConstraintCycles(typeParams);
     }
-    if (ok) {
-        checker->AssignTypeParameterConstraints(typeParams);
+    if (!ok) {
+        // A rejected declaration has no published parameter bounds. Do not
+        // publish an invocable signature containing those unfinished binders.
+        return false;
     }
+    checker->AssignTypeParameterConstraints(typeParams);
+    return true;
 }
 
 static bool AppendSignatureInfoParams(Checker *checker, SignatureInfo *signatureInfo,
@@ -215,7 +219,9 @@ SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclara
                                     ArenaVector<ir::Expression *> const &params)
 {
     auto *const signatureInfo = checker->CreateSignatureInfo();
-    InitializeSignatureTypeParameters(checker, signatureInfo, typeParams);
+    if (!InitializeSignatureTypeParameters(checker, signatureInfo, typeParams)) {
+        return nullptr;
+    }
 
     if (!AppendSignatureInfoParams(checker, signatureInfo, params)) {
         return nullptr;

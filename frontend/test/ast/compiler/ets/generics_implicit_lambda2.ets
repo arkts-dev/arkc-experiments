@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-function foo<T, U>(first: (a: U, b: T, c: U) => T): T {}
+function /* @@ missingReturn */foo<T, U>(first: (a: U, b: T, c: U) => T): T {}
 
 function main() {
     foo(/* @@ label */(a: int, b: String, c: String): String => { return "XXX" });
 }
 
-/* @@@ label Error Semantic error ESE0046: Type '((p1: Int, p2: String, p3: String) => String)' is not compatible with type '((p1: Int, p2: String, p3: Int) => String)' at index 1 */
+/* @@@ missingReturn Error Semantic error ESE0103: Function with non-void/undefined return type must return a value. */

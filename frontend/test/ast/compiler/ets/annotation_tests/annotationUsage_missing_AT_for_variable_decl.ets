@@ -26,6 +26,4 @@ function main() : void {
 
 
 /* @@? 19:1 Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
-/* @@? 19:1 Error Semantic error ESE0289: This expression is not callable. */
 /* @@? 23:5 Error Semantic error ESE0230: Annotation missing '@' symbol before annotation name. */
-/* @@? 23:5 Error Semantic error ESE0289: This expression is not callable. */
