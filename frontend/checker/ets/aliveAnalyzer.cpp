@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-#include "aliveAnalyzer.h"
 #include "checker/checker.h"
-#include "checker/literalValue.h"
+#include "checker/ets/aliveAnalyzer.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/arrowType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
@@ -52,10 +51,9 @@
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "varbinder/declaration.h"
-#include "varbinder/variable.h"
 
 #include <cstddef>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -214,6 +212,18 @@ void AliveAnalyzer::AnalyzeStat(const ir::AstNode *node)
 
     if (status_ == LivenessStatus::DEAD) {
         checker_->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
+        // The surrounding statement cannot execute, but each nested function
+        // still has an independent entry and must satisfy its result contract.
+        // Do not simulate the dead statement's own execution or publish its
+        // jumps. Function visits preserve the enclosing state themselves.
+        auto visitBodies = [&](auto &&self, ir::AstNode const *child) -> void {
+            if (child->IsMethodDefinition() || child->IsArrowFunctionExpression()) {
+                AnalyzeNode(child);
+                return;
+            }
+            child->Iterate([&](ir::AstNode *nested) { self(self, nested); });
+        };
+        visitBodies(visitBodies, node);
         return;
     }
 
@@ -269,6 +279,13 @@ void AliveAnalyzer::AnalyzeFuncDef(const ir::ScriptFunction *func, Type *returnT
         return;
     }
 
+    // A nested function has its own entry and pending exits. An arrow after a
+    // non-returning argument cannot revive its caller, and analyzing its body
+    // must not erase a break already collected in the enclosing function.
+    auto const enclosingStatus = status_;
+    auto pending = std::move(PendingExits());
+    auto oldPending = std::move(OldPendingExits());
+    ClearPendingExits();
     status_ = LivenessStatus::ALIVE;
     AnalyzeStat(func->Body());
 
@@ -290,16 +307,16 @@ void AliveAnalyzer::AnalyzeFuncDef(const ir::ScriptFunction *func, Type *returnT
             } else {
                 checker_->LogError(diagnostic::MISSING_RETURN_STMT, {}, errorPos);
             }
-            ClearPendingExits();
-            return;
+        } else {
+            checker_->LogError(diagnostic::NONRETURNING_PATHS, {}, errorPos);
         }
-        checker_->LogError(diagnostic::NONRETURNING_PATHS, {}, errorPos);
     }
 
-    if (isArrow) {
-        status_ = LivenessStatus::ALIVE;
-    }
-    ClearPendingExits();
+    // Static initialization executes at the declaration. Ordinary function and
+    // arrow bodies do not execute when their declarations/values are visited.
+    status_ = func->IsStaticBlock() ? And(enclosingStatus, status_) : enclosingStatus;
+    PendingExits() = std::move(pending);
+    OldPendingExits() = std::move(oldPending);
 }
 
 void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
@@ -374,7 +391,7 @@ void AliveAnalyzer::AnalyzeDoLoop(const ir::DoWhileStatement *doWhile)
     status_ = Or(status_, ResolveContinues(doWhile));
     AnalyzeNode(doWhile->Test());
     ES2PANDA_ASSERT(doWhile->Test()->TsType());
-    auto const truth = GetLiteralTruthiness(doWhile->Test());
+    auto const truth = TryResolveConditionalTestValue(checker_, doWhile->Test());
     status_ = And(status_, From(!truth.value_or(false)));
     status_ = Or(status_, ResolveBreaks(doWhile));
 }
@@ -385,7 +402,7 @@ void AliveAnalyzer::AnalyzeWhileLoop(const ir::WhileStatement *whileStmt)
     AnalyzeNode(whileStmt->Test());
     ES2PANDA_ASSERT(whileStmt->Test()->TsType());
     auto const testCompletes = status_;
-    auto const truth = GetLiteralTruthiness(whileStmt->Test());
+    auto const truth = TryResolveConditionalTestValue(checker_, whileStmt->Test());
     status_ = And(status_, From(truth.value_or(true)));
     AnalyzeStat(whileStmt->Body());
     status_ = Or(status_, ResolveContinues(whileStmt));
@@ -401,7 +418,7 @@ void AliveAnalyzer::AnalyzeForLoop(const ir::ForUpdateStatement *forStmt)
     if (forStmt->Test() != nullptr) {
         AnalyzeNode(forStmt->Test());
         ES2PANDA_ASSERT(forStmt->Test()->TsType());
-        auto const truth = GetLiteralTruthiness(forStmt->Test());
+        auto const truth = TryResolveConditionalTestValue(checker_, forStmt->Test());
         normalExit = And(status_, From(!truth.value_or(false)));
         status_ = And(status_, From(truth.value_or(true)));
     }
@@ -431,16 +448,36 @@ void AliveAnalyzer::AnalyzeForOfLoop(const ir::ForOfStatement *forOfStmt)
 
 void AliveAnalyzer::AnalyzeIf(const ir::IfStatement *ifStmt)
 {
+    // LEGACY: liveness still reconstructs its own edges. Use the same known
+    // condition proof as semantic checking until both consume one graph.
     AnalyzeNode(ifStmt->Test());
-    AnalyzeStat(ifStmt->Consequent());
-    if (ifStmt->Alternate() != nullptr) {
-        LivenessStatus prevStatus = status_;
+    auto const entry = status_;
+    auto const truth = TryResolveConditionalTestValue(checker_, ifStmt->Test());
+    auto visit = [&](ir::Statement const *arm, bool whenTrue) {
+        bool const executable = entry == LivenessStatus::ALIVE && (!truth.has_value() || *truth == whenTrue);
+        if (arm == nullptr) {
+            return executable ? entry : LivenessStatus::DEAD;
+        }
+        if (executable) {
+            status_ = entry;
+            AnalyzeStat(arm);
+            return status_;
+        }
+        // Preserve ordinary checks, including nested function result contracts,
+        // without adding an optional always-unselected-arm warning or publishing
+        // the arm's pending jumps as real predecessors.
+        auto pending = std::move(PendingExits());
+        auto oldPending = std::move(OldPendingExits());
+        ClearPendingExits();
         status_ = LivenessStatus::ALIVE;
-        AnalyzeStat(ifStmt->Alternate());
-        status_ = Or(status_, prevStatus);
-    } else {
-        status_ = LivenessStatus::ALIVE;
-    }
+        AnalyzeStat(arm);
+        PendingExits() = std::move(pending);
+        OldPendingExits() = std::move(oldPending);
+        return LivenessStatus::DEAD;
+    };
+    auto const consequent = visit(ifStmt->Consequent(), true);
+    auto const alternate = visit(ifStmt->Alternate(), false);
+    status_ = Or(consequent, alternate);
 }
 
 void AliveAnalyzer::AnalyzeLabelled(const ir::LabelledStatement *labelledStmt)
@@ -463,8 +500,11 @@ void AliveAnalyzer::AnalyzeCall(const ir::CallExpression *callExpr)
     for (const auto *it : callExpr->Arguments()) {
         AnalyzeNode(it);
     }
-    if (callExpr->Signature() != nullptr && callExpr->Signature()->ReturnType() != nullptr &&
-        callExpr->Signature()->ReturnType()->IsNeverType()) {
+    // A bound/alias can prove an empty result without spelling Never directly.
+    // This remains a legacy call walk, not a complete expression-effect engine.
+    auto *result = callExpr->TsType();
+    if (result != nullptr && checker_->Relation()->IsSubtypeOf(result, checker_->GlobalNeverType()) &&
+        !ContainsTypeError(result)) {
         MarkDead();
     }
 }

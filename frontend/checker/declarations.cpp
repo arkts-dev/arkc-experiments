@@ -699,8 +699,7 @@ Signature const *ResolveInferredReturnType(Checker *checker, Signature const *si
     if (function->WasChecked()) {
         return signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) ? function->Signature() : signature;
     }
-    if (function->ReturnTypeAnnotation() != nullptr || !function->HasReturnStatement() || function->IsConstructor() ||
-        !function->HasBody()) {
+    if (function->ReturnTypeAnnotation() != nullptr || function->IsConstructor() || !function->HasBody()) {
         return signature;
     }
     if (auto *recursive = FunctionBodyCheck::AssumeActiveReturn(checker, function); recursive != nullptr) {
@@ -708,7 +707,9 @@ Signature const *ResolveInferredReturnType(Checker *checker, Signature const *si
     }
     // NEED_RETURN_TYPE only described the first return encountered. It cannot
     // establish completion: later returns may widen the result. Always complete
-    // the declaration before publishing a value signature. The body query's
+    // the declaration before publishing a value signature. A body with no return
+    // syntax can still be non-returning; its initial Undefined cover does not
+    // establish the completed result. The body query's
     // existing cycle guard requires an annotation when inference is recursive.
     // The declaration header already records its owner. The enclosing AST type
     // may still be unpublished when a derived class requests this body's result.

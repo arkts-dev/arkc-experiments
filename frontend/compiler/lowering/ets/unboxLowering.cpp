@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/methodType.h"
@@ -840,13 +841,23 @@ static checker::Signature const *LowerCallSignature(UnboxContext *uctx, checker:
                                                     ir::ScriptFunction *function)
 {
     auto *declaration = function->Signature();
+    auto const &resultSlot = checker::RuntimeTypeQuery(uctx->checker->Types())
+                                 .Get(declaration->ReturnType(), checker::RuntimeTypeUse::RETURN);
     return source->MapTypes(
         [&](checker::Type *type, size_t index) {
             return index < declaration->ArgCount() && declaration->Params()[index]->TsType()->IsPrimitiveType()
                        ? declaration->Params()[index]->TsType() : type;
         },
         [&](checker::Type *type) {
-            return declaration->ReturnType()->IsPrimitiveType() ? declaration->ReturnType() : NormalizeType(uctx, type);
+            // Recursive checking can borrow a wider source result before an
+            // overriding finalizer proves that the declaration never returns.
+            // The call still uses the completed declaration's novalue slot and
+            // must terminate before a consumer attempts to read an accumulator.
+            // Source subtyping of the final result alone cannot preserve an ABI.
+            return declaration->ReturnType()->IsPrimitiveType() ||
+                           resultSlot.kind == checker::RuntimeType::Kind::NON_RETURNING
+                       ? declaration->ReturnType()
+                       : NormalizeType(uctx, type);
         });
 }
 

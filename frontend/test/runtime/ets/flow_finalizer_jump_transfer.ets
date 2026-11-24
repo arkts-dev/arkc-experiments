@@ -1,0 +1,62 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+class Item { read(): int { return 7; } }
+function broken(value: Item | undefined): int {
+    done: while (true) {
+        try { break done; } finally { value = new Item(); }
+    }
+    return value.read();
+}
+function selective(value: Item | undefined, replace: boolean): int {
+    done: while (true) {
+        try { break done; } finally {
+            if (replace) { value = undefined; return 0; }
+            value = new Item();
+        }
+    }
+    return value.read();
+}
+function nested(value: Item | undefined): int {
+    done: while (true) {
+        try {
+            try { break done; } finally { value = undefined; }
+        } finally { value = new Item(); }
+    }
+    return value.read();
+}
+function scopedFinalizer(): int {
+    let result: Item | undefined = undefined;
+    done: while (true) {
+        let local: Item | undefined = new Item();
+        try { break done; } finally { result = local; }
+    }
+    return result.read();
+}
+function stop(): never { throw new Error("unreachable test"); }
+function replaced(): int {
+    done: do {
+        try { continue done; } finally { break done; }
+    } while (stop());
+    return 9;
+}
+function main() {
+    arktest.assertEQ(broken(undefined), 7);
+    arktest.assertEQ(replaced(), 9);
+    arktest.assertEQ(selective(undefined, true), 0);
+    arktest.assertEQ(selective(undefined, false), 7);
+    arktest.assertEQ(nested(undefined), 7);
+    arktest.assertEQ(scopedFinalizer(), 7);
+}

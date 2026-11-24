@@ -24,6 +24,7 @@
 #include <optional>
 #include <tuple>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::ir {
@@ -32,6 +33,7 @@ class ArrowFunctionExpression;
 class AstNode;
 class LoopStatement;
 class BreakStatement;
+class ContinueStatement;
 class Statement;
 class TryStatement;
 class Expression;
@@ -69,7 +71,6 @@ enum class CheckerStatus : uint32_t {
     IN_EXTENSION_METHOD = 1U << 15U,
     IN_LOCAL_CLASS = 1U << 16U,
     IN_INSTANCEOF_CONTEXT = 1U << 17U,
-    IN_LOOP = 1U << 19U,
     MEET_RETURN = 1U << 20U,
     MEET_BREAK = 1U << 21U,
     MEET_CONTINUE = 1U << 22U,
@@ -183,15 +184,8 @@ public:
 
     [[nodiscard]] SmartCastTypes AnalyzeCondition(ir::Expression *expression);
 
-    [[nodiscard]] bool EnterLoop() noexcept;
+    // LEGACY recurrent-header cover until value-definition flow replaces it.
     void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept;
-
-    [[nodiscard]] bool IsInLoop() const noexcept
-    {
-        return (status_ & CheckerStatus::IN_LOOP) != 0;
-    }
-
-    void ExitLoop(bool clearFlag, ir::LoopStatement *loopStatement) noexcept;
 
     // The current traversal retains abrupt kinds only when no normal edge remains.
     bool HasNormalContinuation() const noexcept
@@ -207,7 +201,6 @@ public:
         return returnStatements_;
     }
     void RecordReturn(ir::ReturnStatement *statement);
-    void DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement);
 
     void ClearCompletion() noexcept
     {
@@ -228,11 +221,14 @@ public:
 
     AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
 
-    void OnBreakStatement(ir::BreakStatement const *breakStatement);
-    void AddExitState(ir::Statement const *targetStatement, SmartCastArray &&smartCasts,
-                      ir::BreakStatement const *jump = nullptr);
-    void DiscardBreaksOverriddenByFinally(ir::TryStatement const *tryStatement);
-    [[nodiscard]] bool MergeExitStates(ir::Statement const *targetStatement);
+    void RecordJump(ir::BreakStatement const *statement);
+    void RecordJump(ir::ContinueStatement const *statement);
+    // Consume matching jump snapshots and restore their join with the optional
+    // normal predecessor. The result reports whether any predecessor exists.
+    bool JoinBreaks(ir::Statement const *target, std::optional<SmartCastArray> normal);
+    bool JoinContinues(ir::LoopStatement const *target, std::optional<SmartCastArray> normal);
+    void CompleteFinally(ir::TryStatement const *statement, std::optional<SmartCastArray> normal,
+                         SmartCastArray const &output, AssignedVariables const &written, CheckerStatus completion);
     friend class SavedCheckerContextStatus;
 
 private:
@@ -244,15 +240,19 @@ private:
     ir::ArrowFunctionExpression *containingLambda_ {nullptr};
     ir::ScriptFunction *containingFunction_ {nullptr};
 
-    struct ExitState {
+    struct JumpState {
+        ir::Statement const *target;
+        ir::Statement const *jump;
         SmartCastArray facts;
-        ir::BreakStatement const *jump;
     };
-    ArenaMultiMap<ir::Statement const *, ExitState> exitStates_;
+    std::vector<JumpState> jumps_;
     std::vector<ir::ReturnStatement *> returnStatements_;
 
-    void RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept;
-    [[nodiscard]] checker::Type *CombineTypes(checker::Type *typeOne, checker::Type *typeTwo) const noexcept;
+    void DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement);
+    void RecordJump(ir::Statement const *statement, ir::AstNode const *target, CheckerStatus completion);
+    bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<SmartCastArray> normal);
+    SmartCastArray TransferFinalizerFacts(SmartCastArray const &input, SmartCastArray const &output,
+                                         AssignedVariables const &written);
 };
 
 class SavedCheckerContextStatus final {

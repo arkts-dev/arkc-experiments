@@ -14,32 +14,30 @@
  */
 
 #include "checker/checker.h"
+#include "checker/checkerContext.h"
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/expression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/unaryExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
-#include "ir/statements/doWhileStatement.h"
+#include "ir/statements/continueStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/returnStatement.h"
-#include "ir/statements/switchStatement.h"
 #include "ir/statements/tryStatement.h"
-#include "ir/statements/whileStatement.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 #include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 
 namespace ark::es2panda::checker {
 
@@ -74,8 +72,7 @@ CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, Object
       capturedVars_(parent_->Allocator()->Adapter()),
       smartCasts_(parent_->Allocator()->Adapter()),
       containingClass_(containingClass),
-      containingFunction_(containingSignature != nullptr ? containingSignature->Function() : nullptr),
-      exitStates_(parent_->Allocator()->Adapter())
+      containingFunction_(containingSignature != nullptr ? containingSignature->Function() : nullptr)
 {
 }
 
@@ -146,70 +143,30 @@ void CheckerContext::RestoreSmartCasts(SmartCastArray const &otherSmartCasts)
     smartCasts_.insert(restored.begin(), restored.end());
 }
 
-void CheckerContext::RemoveSmartCasts(SmartCastArray const &otherSmartCasts) noexcept
-{
-    if (smartCasts_.empty() || otherSmartCasts.empty()) {
-        smartCasts_.clear();
-        return;
-    }
-    std::unordered_set<varbinder::Variable const *> variables;
-    variables.reserve(otherSmartCasts.size());
-    for (auto const &smartCast : otherSmartCasts) {
-        variables.insert(smartCast.first);
-    }
-    for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
-        if (variables.count(it->first) == 0) {
-            it = smartCasts_.erase(it);
-        } else {
-            ++it;
-        }
-    }
-}
-
-//  Auxiliary private method returning combined type (if types differ) or 'nullptr' if types are identical
-//  and no smart cast change is required.
-checker::Type *CheckerContext::CombineTypes(checker::Type *const typeOne, checker::Type *const typeTwo) const noexcept
-{
-    ES2PANDA_ASSERT(typeOne != nullptr && typeTwo != nullptr);
-    auto *const checker = parent_;
-
-    if (checker->Relation()->IsIdenticalTo(typeOne, typeTwo)) {
-        return nullptr;
-    }
-
-    return checker::CreateUnionType(checker, {typeOne, typeTwo});
-}
-
 void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
 {
-    auto *const checker = parent_;
-
-    for (auto [variable, type] : otherSmartCasts) {
-        auto const it = smartCasts_.find(variable);
-        if (it == smartCasts_.end()) {
+    std::unordered_map<varbinder::Variable const *, Type *> incoming;
+    incoming.reserve(otherSmartCasts.size());
+    for (auto const &[variable, type] : otherSmartCasts) {
+        incoming.emplace(variable, type);
+    }
+    for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
+        auto other = incoming.find(it->first);
+        if (other == incoming.end()) {
+            it = smartCasts_.erase(it);
             continue;
         }
-        // Smart cast presents in both sets
-        if (auto *const smartType = CombineTypes(it->second, type); smartType != nullptr) {
-            // Remove it or set to new combined value
-            if (checker->Relation()->IsIdenticalTo(it->first->TsType(), smartType)) {
-                smartCasts_.erase(it);
-            } else {
-                it->second = smartType;
+        ES2PANDA_ASSERT(it->second != nullptr && other->second != nullptr);
+        if (!parent_->Relation()->IsIdenticalTo(it->second, other->second)) {
+            auto *joined = CreateUnionType(parent_, {it->second, other->second});
+            if (parent_->Relation()->IsIdenticalTo(it->first->TsType(), joined)) {
+                it = smartCasts_.erase(it);
+                continue;
             }
+            it->second = joined;
         }
+        ++it;
     }
-
-    // Remove smart casts that don't present in the other set.
-    RemoveSmartCasts(otherSmartCasts);
-}
-
-// The return value shows if the 'IN_LOOP' flag should be cleared on exit from the loop (case of nested loops).
-bool CheckerContext::EnterLoop() noexcept
-{
-    bool const clearFlag = !IsInLoop();
-    status_ |= CheckerStatus::IN_LOOP;
-    return clearFlag;
 }
 
 void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept
@@ -247,119 +204,117 @@ void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &
     }
 }
 
-void CheckerContext::ExitLoop(bool const clearFlag, ir::LoopStatement *loopStatement) noexcept
-{
-    if (clearFlag) {
-        status_ &= ~CheckerStatus::IN_LOOP;
-    }
-    // A return/throw in a possibly unentered body does not terminate the whole
-    // loop. Until normal-completion edges are explicit, retaining such a marker
-    // would discard reachable paths in an enclosing if statement.
-    status_ &= ~(CheckerStatus::MEET_RETURN | CheckerStatus::MEET_THROW | CheckerStatus::MEET_BREAK |
-                 CheckerStatus::MEET_CONTINUE);
-
-    if (!exitStates_.empty()) {
-        auto it = exitStates_.begin();
-
-        while (it != exitStates_.end()) {
-            if (it->first != loopStatement) {
-                ++it;
-            } else {
-                CombineSmartCasts(it->second.facts);
-                it = exitStates_.erase(it);
-            }
-        }
-    }
-
-    // The caller installed the normal exit cover before this join. Breaks bypass
-    // the test's false edge, so never intersect their snapshots with that fact.
-    // Recurrent headers are still conservative: assigned bindings start at their
-    // declared types rather than an inferred loop fixed point.
-}
-
 checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *variable) const noexcept
 {
     auto const it = smartCasts_.find(variable);
     return it == smartCasts_.end() ? nullptr : it->second;
 }
 
-void CheckerContext::OnBreakStatement(ir::BreakStatement const *breakStatement)
+void CheckerContext::RecordJump(ir::BreakStatement const *statement)
 {
-    if (breakStatement->Target() == nullptr) {
+    RecordJump(statement, statement->Target(), CheckerStatus::MEET_BREAK);
+}
+
+void CheckerContext::RecordJump(ir::ContinueStatement const *statement)
+{
+    auto *target = statement->Target();
+    if (target != nullptr && target->IsLabelledStatement()) {
+        target = target->AsLabelledStatement()->Body();
+    }
+    RecordJump(statement, target, CheckerStatus::MEET_CONTINUE);
+}
+
+void CheckerContext::RecordJump(ir::Statement const *statement, ir::AstNode const *target, CheckerStatus completion)
+{
+    status_ |= completion;
+    if (target == nullptr || !target->IsStatement()) {
         ES2PANDA_ASSERT(parent_->IsAnyError());
         return;
     }
-
-    ir::Statement const *targetStatement = breakStatement->Target()->AsStatement();
-    ES2PANDA_ASSERT(targetStatement != nullptr);
-    // A labelled exit belongs to the label statement. Its body can still
-    // refer to the original loop while lowering checks the replacement body.
-
-    auto const inInnerScope = [targetStatement](varbinder::Scope const *scope, ir::AstNode const *parent) -> bool {
-        do {
-            parent = parent->Parent();
-            if (parent->IsScopeBearer() && parent->Scope() == scope) {
-                return true;
-            }
-        } while (parent != targetStatement);
-        return false;
-    };
-
-    status_ |= CheckerStatus::MEET_BREAK;
-
-    // The VM executes crossed finalizers before completing this jump. A snapshot
-    // taken here cannot retain facts for their writes. Stop at the actual jump
-    // target; a loop nested inside a try does not exit that try. A jump already
-    // inside a finalizer does not execute that same finalizer a second time.
-    AssignedVariables finalizerWrites;
-    auto *child = static_cast<ir::AstNode const *>(breakStatement);
-    for (; child != nullptr && child != targetStatement;) {
-        auto *ancestor = child->Parent();
-        if (ancestor == nullptr) {
-            child = nullptr;
-            break;
-        }
-        if (ancestor->IsTryStatement()) {
-            auto *tryStatement = ancestor->AsTryStatement();
-            if (tryStatement->HasFinalizer() && child != tryStatement->FinallyBlock()) {
-                CollectAssignments(tryStatement->FinallyBlock(), finalizerWrites);
-            }
-        }
-        child = ancestor;
+    auto *ancestor = statement->Parent();
+    while (ancestor != nullptr && ancestor != target) {
+        ancestor = ancestor->Parent();
     }
-    if (child != targetStatement) {
-        // Invalid cross-function labels have already been diagnosed. Valid
-        // generated nodes must have their jump targets rebound with their scope.
+    if (ancestor != target) {
         ES2PANDA_ASSERT(parent_->IsAnyError());
         return;
     }
-
-    SmartCastArray smartCasts {};
-    smartCasts.reserve(smartCasts_.size());
-
-    for (auto const [variable, type] : smartCasts_) {
-        if (finalizerWrites.count(variable) == 0 &&
-            !inInnerScope(variable->AsLocalVariable()->GetScope(), breakStatement)) {
-            smartCasts.emplace_back(variable, type);
-        }
-    }
-
-    AddExitState(targetStatement, std::move(smartCasts), breakStatement);
-
+    auto facts = CloneSmartCasts();
+    // Crossed finally blocks transform this snapshot when their protected
+    // region completes. A jump internal to a try never crosses its finalizer.
+    jumps_.push_back({target->AsStatement(), statement, std::move(facts)});
     ClearSmartCasts();
 }
 
-void CheckerContext::AddExitState(ir::Statement const *targetStatement, SmartCastArray &&smartCasts,
-                                  ir::BreakStatement const *jump)
+static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement const *target, SmartCastArray &facts)
 {
-    exitStates_.emplace(targetStatement, ExitState {std::move(smartCasts), jump});
+    std::unordered_set<ir::AstNode const *> exitedOwners;
+    auto *ancestor = jump->Parent();
+    for (; ancestor != nullptr && ancestor != target; ancestor = ancestor->Parent()) {
+        if (ancestor->IsScopeBearer()) {
+            exitedOwners.insert(ancestor->Scope()->Node());
+        }
+    }
+    ES2PANDA_ASSERT(ancestor == target);
+    if (jump->IsBreakStatement() && target->IsScopeBearer()) {
+        exitedOwners.insert(target->Scope()->Node());
+    }
+    // Scope exit occurs after crossed finalizers, which can still read and
+    // establish facts about these locals. Prune at arrival, not at the jump.
+    // A loop's declaration and execution scopes share one syntax owner; the
+    // initializer's bindings belong to the former, not the AST's Scope().
+    facts.erase(std::remove_if(facts.begin(), facts.end(), [&](auto const &fact) {
+                    auto *scope = fact.first->GetScope();
+                    return scope != nullptr && scope->Node() != nullptr && exitedOwners.count(scope->Node()) != 0;
+                }),
+                facts.end());
+}
+
+bool CheckerContext::JoinJumps(ir::Statement const *target, bool isContinue, std::optional<SmartCastArray> normal)
+{
+    auto retained = std::remove_if(jumps_.begin(), jumps_.end(), [&](JumpState &edge) {
+        if (edge.target != target || edge.jump->IsContinueStatement() != isContinue) {
+            return false;
+        }
+        RemoveExitedScopeFacts(edge.jump, target, edge.facts);
+        if (normal.has_value()) {
+            RestoreSmartCasts(*normal);
+            CombineSmartCasts(edge.facts);
+            normal = CloneSmartCasts();
+        } else {
+            normal = std::move(edge.facts);
+        }
+        return true;
+    });
+    jumps_.erase(retained, jumps_.end());
+    RestoreSmartCasts(normal.value_or(SmartCastArray {}));
+    return normal.has_value();
+}
+
+bool CheckerContext::JoinBreaks(ir::Statement const *target, std::optional<SmartCastArray> normal)
+{
+    bool const reachable = JoinJumps(target, false, std::move(normal));
+    if (target->IsScopeBearer()) {
+        for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
+            auto *scope = it->first->GetScope();
+            if (scope != nullptr && scope->Node() != nullptr && scope->Node() == target->Scope()->Node()) {
+                it = smartCasts_.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
+    return reachable;
+}
+
+bool CheckerContext::JoinContinues(ir::LoopStatement const *target, std::optional<SmartCastArray> normal)
+{
+    return JoinJumps(target, true, std::move(normal));
 }
 
 void CheckerContext::RecordReturn(ir::ReturnStatement *statement)
 {
-    if (std::find(returnStatements_.begin(), returnStatements_.end(), statement) == returnStatements_.end()) {
-        returnStatements_.push_back(statement);
-    }
+    returnStatements_.push_back(statement);
 }
 
 void CheckerContext::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement)
@@ -377,53 +332,71 @@ void CheckerContext::DiscardReturnsOverriddenByFinally(ir::TryStatement const *s
                    returnStatements_.end());
 }
 
-void CheckerContext::DiscardBreaksOverriddenByFinally(ir::TryStatement const *tryStatement)
+// LEGACY: finalizer output is checked once against the conservative input cover
+// assembled by the try visitor's syntactic write scan. Its normal postcondition
+// is valid for every covered entry, including pending jumps. This transfers that
+// postcondition; it neither computes exception-prefix states nor a loop fixed point.
+SmartCastArray CheckerContext::TransferFinalizerFacts(SmartCastArray const &input, SmartCastArray const &output,
+                                                      AssignedVariables const &written)
 {
-    // An abrupt finalizer replaces every break leaving its protected body or
-    // catches. Breaks from the finalizer itself still reach their own targets.
-    auto leavesProtectedBody = [&](auto const &entry) {
-        auto *child = static_cast<ir::AstNode const *>(entry.second.jump);
-        for (; child != nullptr && child != entry.first; child = child->Parent()) {
-            if (child->Parent() == tryStatement) {
-                return child != tryStatement->FinallyBlock();
+    RestoreSmartCasts(input);
+    for (auto *variable : written) {
+        RemoveSmartCast(variable);
+    }
+    for (auto [variable, type] : output) {
+        if (written.count(variable) == 0) {
+            auto *previous = GetSmartCast(variable);
+            if (previous == nullptr) {
+                previous = variable->TsType();
+            }
+            if (parent_->Relation()->IsSubtypeOf(previous, type)) {
+                continue;
+            }
+            if (!parent_->Relation()->IsSubtypeOf(type, previous)) {
+                // Internal scalar recovery facts have no reference intersection.
+                if (previous->IsPrimitiveType() || type->IsPrimitiveType()) {
+                    continue;
+                }
+                type = parent_->GetNormalizedType(CreateIntersectionType(parent_, {previous, type}));
+            }
+        }
+        SetSmartCast(variable, type);
+    }
+    return CloneSmartCasts();
+}
+
+void CheckerContext::CompleteFinally(ir::TryStatement const *statement, std::optional<SmartCastArray> normal,
+                                     SmartCastArray const &output, AssignedVariables const &written,
+                                     CheckerStatus completion)
+{
+    auto crossesFinalizer = [statement](JumpState const &edge) {
+        for (auto *child = static_cast<ir::AstNode const *>(edge.jump); child != nullptr && child != edge.target;
+             child = child->Parent()) {
+            if (child->Parent() == statement) {
+                return child != statement->FinallyBlock();
             }
         }
         return false;
     };
-    for (auto it = exitStates_.begin(); it != exitStates_.end();) {
-        if (leavesProtectedBody(*it)) {
-            it = exitStates_.erase(it);
-        } else {
-            ++it;
+    auto retained = std::remove_if(jumps_.begin(), jumps_.end(), [&](JumpState &edge) {
+        if (!crossesFinalizer(edge)) {
+            return false;
         }
-    }
-}
-
-bool CheckerContext::MergeExitStates(ir::Statement const *targetStatement)
-{
-    ES2PANDA_ASSERT((targetStatement->IsSwitchStatement() && targetStatement->AsSwitchStatement()->Cases().empty()) ||
-                    smartCasts_.empty());
-
-    bool firstCase = true;
-    if (!exitStates_.empty()) {
-        auto it = exitStates_.begin();
-
-        while (it != exitStates_.end()) {
-            if (it->first != targetStatement) {
-                ++it;
-                continue;
-            }
-
-            if (firstCase) {
-                firstCase = false;
-                RestoreSmartCasts(it->second.facts);
-            } else {
-                CombineSmartCasts(it->second.facts);
-            }
-
-            it = exitStates_.erase(it);
+        if (completion != CheckerStatus::NO_OPTS) {
+            return true;
         }
+        edge.facts = TransferFinalizerFacts(edge.facts, output, written);
+        return false;
+    });
+    jumps_.erase(retained, jumps_.end());
+    if (completion != CheckerStatus::NO_OPTS) {
+        DiscardReturnsOverriddenByFinally(statement);
     }
-    return !firstCase;
+    if (normal.has_value() && completion == CheckerStatus::NO_OPTS) {
+        auto transferred = TransferFinalizerFacts(*normal, output, written);
+        RestoreSmartCasts(transferred);
+    } else {
+        ClearSmartCasts();
+    }
 }
 }  // namespace ark::es2panda::checker

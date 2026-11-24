@@ -282,8 +282,7 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfS
     TransferForOfLoopBody(forOfStatement->Body(), loopBody);
 
     BindLoweredNode(varbinder, loweringResult);
-    // The transferred body now exits the lowered loop.
-    RebindUnlabelledJumps(varbinder, loopBody);
+    RebindLoweredLoopJumps(varbinder, forOfStatement, loweredLoop, loopBody);
 
     ES2PANDA_ASSERT(oldLoopVariable != nullptr);
     UpdateTransferredLoopBodyScope(forOfStatement->Body(), loopBody);

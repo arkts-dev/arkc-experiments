@@ -5655,7 +5655,7 @@ checker::Type *NodeChecker::Check(ir::BreakStatement *st)
 
     CheckJumpStatement(st, checker);
 
-    checker->Analyzer().State().OnBreakStatement(st);
+    checker->Analyzer().State().RecordJump(st);
     return ReturnTypeForStatement(st);
 }
 
@@ -5793,45 +5793,54 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
 
     CheckJumpStatement(st, checker);
 
-    checker->Analyzer().AddStatus(CheckerStatus::MEET_CONTINUE);
+    checker->Analyzer().State().RecordJump(st);
     return ReturnTypeForStatement(st);
 }
 
-// LEGACY loop analysis has no value versions or continue-edge snapshots. Body
-// fallthrough facts cannot describe an earlier continue reaching the test/update.
-// Drop only loop-written bindings in that case; facts about other locals survive.
-static void InvalidateFactsOnContinue(Checker *checker, ir::LoopStatement *loop)
+// A missing path is unreachable; an empty fact array is a reachable path
+// carrying only declared storage covers. Never use an empty array to invent
+// an exit from a known-true loop or a terminated body.
+static std::optional<SmartCastArray> NormalPath(CheckerContext &state)
 {
-    bool hasContinue = false;
-    auto visit = [&](auto &&self, ir::AstNode *node) -> void {
-        if (node->IsContinueStatement()) {
-            auto *target = node->AsContinueStatement()->Target();
-            if (target != nullptr && target->IsLabelledStatement()) {
-                target = target->AsLabelledStatement()->Body();
-            }
-            hasContinue |= target == loop;
-        }
-        node->Iterate([&](ir::AstNode *child) { self(self, child); });
-    };
-    auto *body = loop->IsDoWhileStatement() ? loop->AsDoWhileStatement()->Body() : loop->AsForUpdateStatement()->Body();
-    visit(visit, body);
-    if (hasContinue) {
-        checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*loop);
+    return state.HasNormalContinuation() ? std::make_optional(state.CloneSmartCasts()) : std::nullopt;
+}
+
+static void CompleteLoop(Checker *checker, ir::LoopStatement *loop, std::optional<SmartCastArray> normal,
+                         CheckerStatus completion)
+{
+    auto &state = checker->Analyzer().State();
+    state.ClearCompletion();
+    if (!state.JoinBreaks(loop, std::move(normal))) {
+        // LEGACY completion encoding uses MEET_THROW for a non-returning loop
+        // as well as a throw. This records absence of a normal edge only.
+        checker->Analyzer().AddStatus(completion == CheckerStatus::NO_OPTS ? CheckerStatus::MEET_THROW : completion);
     }
 }
 
 checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
 {
-    Checker *checker = GetChecker();
+    auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
-
-    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
-    bool const clearFlag = checker->Analyzer().State().EnterLoop();
-    checker->Analyzer().CheckNode(st->Body());
-    InvalidateFactsOnContinue(checker, st);
-    checker->CheckTruthinessOfType(st->Test());
-    ApplyTestedSmartCasts(checker, checker->Analyzer().State().AnalyzeCondition(st->Test()), false);
-    checker->Analyzer().State().ExitLoop(clearFlag, st);
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
+    state.InvalidateSmartCastsForLoopHeader(*st);
+    analyzer.CheckNode(st->Body());
+    auto normal = NormalPath(state);
+    auto completion = state.TakeCompletion();
+    bool const reachesTest = state.JoinContinues(st, std::move(normal));
+    if (reachesTest) {
+        checker->CheckTruthinessOfType(st->Test());
+    } else {
+        analyzer.CheckUnreachable(st->Test());
+    }
+    normal.reset();
+    auto known = reachesTest ? TryResolveConditionalTestValue(checker, st->Test()) : std::nullopt;
+    if (reachesTest && state.HasNormalContinuation() && known != true) {
+        ApplyTestedSmartCasts(checker, state.AnalyzeCondition(st->Test()), false);
+        normal = state.CloneSmartCasts();
+    }
+    completion |= state.TakeCompletion();
+    CompleteLoop(checker, st, std::move(normal), completion);
     return ReturnTypeForStatement(st);
 }
 
@@ -5977,11 +5986,12 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
         return checker->GlobalTypeError();
     };
 
-    bool const clearFlag = checker->Analyzer().State().EnterLoop();
+    auto &state = checker->Analyzer().State();
     checker->Analyzer().CheckNode(st->Body());
-
-    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-    checker->Analyzer().State().ExitLoop(clearFlag, st);
+    auto bodyNormal = NormalPath(state);
+    auto completion = state.TakeCompletion();
+    (void)state.JoinContinues(st, std::move(bodyNormal));
+    CompleteLoop(checker, st, std::move(smartCasts), completion);
     return ReturnTypeForStatement(st);
 }
 
@@ -6013,27 +6023,45 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         }
     }
 
-    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
-
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
+    bool const initCompletes = state.HasNormalContinuation();
+    auto completion = state.TakeCompletion();
+    state.InvalidateSmartCastsForLoopHeader(*st);
     if (st->Test() != nullptr) {
-        checker->CheckTruthinessOfType(st->Test());
+        if (initCompletes) {
+            checker->CheckTruthinessOfType(st->Test());
+        } else {
+            analyzer.CheckUnreachable(st->Test());
+        }
     }
-    auto smartCasts = checker->Analyzer().State().CloneSmartCasts();
-    if (st->Test() != nullptr) {
-        ApplyTestedSmartCasts(checker, checker->Analyzer().State().AnalyzeCondition(st->Test()), true);
+    bool const testCompletes = initCompletes && state.HasNormalContinuation();
+    completion |= state.TakeCompletion();
+    auto known =
+        st->Test() != nullptr ? TryResolveConditionalTestValue(checker, st->Test()) : std::optional<bool> {true};
+    auto entry = state.CloneSmartCasts();
+    auto tested = st->Test() != nullptr ? state.AnalyzeCondition(st->Test()) : SmartCastTypes {};
+    ApplyTestedSmartCasts(checker, tested, true);
+    if (testCompletes && known != false) {
+        analyzer.CheckNode(st->Body());
+    } else {
+        analyzer.CheckUnreachable(st->Body());
     }
-    bool const clearFlag = checker->Analyzer().State().EnterLoop();
-    checker->Analyzer().CheckNode(st->Body());
-    InvalidateFactsOnContinue(checker, st);
+    auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
+    completion |= state.TakeCompletion();
+    bool const reachesUpdate = state.JoinContinues(st, std::move(bodyNormal));
     if (st->Update() != nullptr) {
-        checker->Analyzer().CheckNode(st->Update());
+        if (reachesUpdate) {
+            analyzer.CheckNode(st->Update());
+        } else {
+            analyzer.CheckUnreachable(st->Update());
+        }
     }
-
-    checker->Analyzer().State().RestoreSmartCasts(smartCasts);
-    if (st->Test() != nullptr) {
-        ApplyTestedSmartCasts(checker, checker->Analyzer().State().AnalyzeCondition(st->Test()), false);
-    }
-    checker->Analyzer().State().ExitLoop(clearFlag, st);
+    completion |= state.TakeCompletion();
+    state.RestoreSmartCasts(entry);
+    ApplyTestedSmartCasts(checker, tested, false);
+    auto normal = testCompletes && known != true ? std::make_optional(state.CloneSmartCasts()) : std::nullopt;
+    CompleteLoop(checker, st, std::move(normal), completion);
     return ReturnTypeForStatement(st);
 }
 
@@ -6086,16 +6114,9 @@ checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
     Checker *checker = GetChecker();
     auto &state = checker->Analyzer().State();
     checker->Analyzer().CheckNode(st->body_);
+    auto normal = NormalPath(state);
     auto completion = state.TakeCompletion();
-    auto normal = state.CloneSmartCasts(true);
-    bool const hasLabelExit = state.MergeExitStates(st);
-    if (completion == CheckerStatus::NO_OPTS) {
-        if (hasLabelExit) {
-            state.CombineSmartCasts(normal);
-        } else {
-            state.RestoreSmartCasts(normal);
-        }
-    } else if (!hasLabelExit) {
+    if (!state.JoinBreaks(st, std::move(normal))) {
         checker->Analyzer().AddStatus(completion);
     }
     return ReturnTypeForStatement(st);
@@ -6432,14 +6453,16 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         fallthrough = entry.has_value() && caseCompletion == CheckerStatus::NO_OPTS ? Path {state.CloneSmartCasts()}
                                                                                     : std::nullopt;
     }
-    if (fallthrough.has_value()) {
-        state.AddExitState(st, std::move(*fallthrough));
-    }
     if (!hasDefault && search.has_value()) {
-        state.AddExitState(st, std::move(*search));
+        if (fallthrough.has_value()) {
+            state.RestoreSmartCasts(*fallthrough);
+            state.CombineSmartCasts(*search);
+            fallthrough = state.CloneSmartCasts();
+        } else {
+            fallthrough = std::move(search);
+        }
     }
-    state.ClearSmartCasts();
-    if (!state.MergeExitStates(st)) {
+    if (!state.JoinBreaks(st, std::move(fallthrough))) {
         checker->Analyzer().AddStatus(completion);
     }
     checker->CheckForSameSwitchCases(st->Cases());
@@ -6532,37 +6555,8 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         auto finalCompletion = state.TakeCompletion();
         auto finalFacts = state.CloneSmartCasts();
         auto finalWrites = state.GetReassignedVariablesInNode(st->FinallyBlock());
-        if (normal.has_value()) {
-            RemoveWrittenFacts(*normal, finalWrites);
-        }
-        state.RestoreSmartCasts(normal.value_or(SmartCastArray {}));
-        if (normal.has_value() && finalCompletion == CheckerStatus::NO_OPTS) {
-            for (auto [variable, type] : finalFacts) {
-                if (finalWrites.count(variable) == 0) {
-                    auto *previous = state.GetSmartCast(variable);
-                    if (previous == nullptr) {
-                        previous = variable->TsType();
-                    }
-                    if (checker->Relation()->IsSubtypeOf(previous, type)) {
-                        continue;
-                    }
-                    if (!checker->Relation()->IsSubtypeOf(type, previous)) {
-                        // Scalar recovery facts have no reference intersection.
-                        // Keeping the pre-finalizer fact is safe for an untouched
-                        // binding; ordinary value facts retain both constraints.
-                        if (previous->IsPrimitiveType() || type->IsPrimitiveType()) {
-                            continue;
-                        }
-                        type = checker->GetNormalizedType(CreateIntersectionType(checker, {previous, type}));
-                    }
-                }
-                state.SetSmartCast(variable, type);
-            }
-        }
+        state.CompleteFinally(st, normal, finalFacts, finalWrites, finalCompletion);
         if (finalCompletion != CheckerStatus::NO_OPTS) {
-            state.DiscardBreaksOverriddenByFinally(st);
-            state.DiscardReturnsOverriddenByFinally(st);
-            state.ClearSmartCasts();
             checker->Analyzer().AddStatus(finalCompletion);
         } else if (!normal.has_value()) {
             checker->Analyzer().AddStatus(completion);
@@ -6676,20 +6670,30 @@ checker::Type *NodeChecker::Check(ir::VariableDeclaration *st)
 
 checker::Type *NodeChecker::Check(ir::WhileStatement *st)
 {
-    Checker *checker = GetChecker();
+    auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
-
-    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
+    state.InvalidateSmartCastsForLoopHeader(*st);
     checker->CheckTruthinessOfType(st->Test());
-    SmartCastArray savedSmartCasts = checker->Analyzer().State().CloneSmartCasts();
-    SmartCastTypes testedTypes = checker->Analyzer().State().AnalyzeCondition(st->Test());
-    ApplyTestedSmartCasts(checker, testedTypes, true);
-
-    const bool clearFlag = checker->Analyzer().State().EnterLoop();
-    checker->Analyzer().CheckNode(st->Body());
-    checker->Analyzer().State().RestoreSmartCasts(savedSmartCasts);
-    ApplyTestedSmartCasts(checker, testedTypes, false);
-    checker->Analyzer().State().ExitLoop(clearFlag, st);
+    bool const testCompletes = state.HasNormalContinuation();
+    auto completion = state.TakeCompletion();
+    auto known = TryResolveConditionalTestValue(checker, st->Test());
+    auto entry = state.CloneSmartCasts();
+    auto tested = state.AnalyzeCondition(st->Test());
+    ApplyTestedSmartCasts(checker, tested, true);
+    if (testCompletes && known != false) {
+        analyzer.CheckNode(st->Body());
+    } else {
+        analyzer.CheckUnreachable(st->Body());
+    }
+    auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
+    completion |= state.TakeCompletion();
+    (void)state.JoinContinues(st, std::move(bodyNormal));
+    state.RestoreSmartCasts(entry);
+    ApplyTestedSmartCasts(checker, tested, false);
+    auto normal = testCompletes && known != true ? std::make_optional(state.CloneSmartCasts()) : std::nullopt;
+    CompleteLoop(checker, st, std::move(normal), completion);
     return ReturnTypeForStatement(st);
 }
 
@@ -7081,7 +7085,11 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
-    if (evaluated && type != nullptr && type->IsNeverType()) {
+    // A callee can denote a synthetic declaration group. Only its selected
+    // call result is a value; source-value judgments do not admit these groups.
+    if (evaluated && type != nullptr && !type->IsMethodType() && !type->IsExtensionFuncHelperType() &&
+        checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType()) &&
+        !ContainsTypeError(type)) {
         // LEGACY completion encoding: MEET_THROW covers a non-returning
         // expression too. It proves no normal edge, not a precise exception
         // effect. Catch-prefix analysis must remain conservative.

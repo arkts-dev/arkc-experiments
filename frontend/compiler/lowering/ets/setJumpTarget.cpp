@@ -15,11 +15,13 @@
 
 #include "checker/checker.h"
 #include "checker/types/globalTypesHolder.h"
+#include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
-#include "setJumpTarget.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/loopStatement.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
@@ -30,7 +32,7 @@ static void LogError(const public_lib::Context *ctx, const diagnostic::Diagnosti
     ctx->diagnosticEngine->LogDiagnostic(diagnostic, diagnosticParams, pos);
 }
 
-static void SetTarget(ir::AstNode *const node, ir::AstNode *const target)
+static void SetTarget(ir::AstNode *const node, ir::AstNode const *const target)
 {
     if (node->IsContinueStatement()) {
         node->AsContinueStatement()->SetTarget(target);
@@ -111,15 +113,24 @@ static void ForEachJump(ir::AstNode *root, Callback const &callback)
     visit(root);
 }
 
-void RebindUnlabelledJumps(varbinder::Binder *binder, ir::AstNode *root)
+void RebindLoweredLoopJumps(varbinder::Binder *binder, ir::LoopStatement const *source,
+                            ir::LoopStatement const *replacement, ir::AstNode *body)
 {
-    // Loop lowering preserves the label declaration and its target node. Only
-    // unlabelled jumps need to find a different enclosing loop after the move.
-    ForEachJump(root, [binder](ir::AstNode *jump) {
-        auto *label = jump->IsBreakStatement() ? jump->AsBreakStatement()->Ident()
-                                              : jump->AsContinueStatement()->Ident();
+    auto *sourceLabel = source->Parent() != nullptr && source->Parent()->IsLabelledStatement()
+                            ? source->Parent()->AsLabelledStatement()
+                            : nullptr;
+    ForEachJump(body, [=](ir::AstNode *jump) {
+        auto *label = jump->IsContinueStatement() ? jump->AsContinueStatement()->Ident()
+                                                 : jump->AsBreakStatement()->Ident();
         if (label == nullptr) {
             ResolveJumpTarget(binder, jump);
+        } else if (jump->IsContinueStatement() && sourceLabel != nullptr &&
+                   jump->AsContinueStatement()->Target() == sourceLabel) {
+            // During checking, the enclosing label still owns the original
+            // for-of subtree. Continue resumes the replacement loop's test or
+            // update, not that obsolete subtree. Break still exits the label.
+            // Retain the declaration/name for the final emission target pass.
+            SetTarget(jump, replacement);
         }
     });
 }
