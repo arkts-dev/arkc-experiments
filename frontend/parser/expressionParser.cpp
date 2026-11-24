@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,18 +13,16 @@
  * limitations under the License.
  */
 
+#include "generated/diagnostic.h"
+#include "generated/tokenType.h"
 #include "ir/astDump.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/scriptFunctionSignature.h"
-#include "ir/expressions/literal.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
-#include "ir/typeNode.h"
-#include "parser/parserFlags.h"
 #include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/expression.h"
@@ -38,11 +36,12 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literal.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
@@ -58,18 +57,18 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/typeNode.h"
 #include "ir/validationInfo.h"
 #include "lexer/lexer.h"
 #include "lexer/token/letters.h"
 #include "lexer/token/sourceLocation.h"
 #include "lexer/token/token.h"
-#include "util/es2pandaMacros.h"
-#include "util/errorRecovery.h"
-#include "generated/diagnostic.h"
-#include "generated/tokenType.h"
-
+#include "parser/parser.h"
+#include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"
-#include "parser.h"
+#include "util/errorRecovery.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::parser {
 
@@ -1195,30 +1194,20 @@ ir::CallExpression *Parser::ParseCallExpression(ir::Expression *callee, bool isO
     ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     bool trailingComma {};
 
-    while (true) {
-        lexer_->NextToken();
-        lexer::SourcePosition endLoc;
-        ArenaVector<ir::Expression *> arguments = ParseCallExpressionArguments(trailingComma, endLoc);
-        auto *callExpr =
-            AllocNode<ir::CallExpression>(callee, std::move(arguments), nullptr, isOptionalChain, trailingComma);
-        ES2PANDA_ASSERT(callExpr != nullptr);
-
-        callExpr->SetEnd(endLoc);
-        callExpr->SetStart(callee->Start());
-        isOptionalChain = false;
-
-        if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-            ParseTrailingBlock(callExpr);
-            if (callExpr->TrailingBlock() != nullptr) {
-                callExpr->SetRange({callee->Start(), callExpr->TrailingBlock()->End()});
-            }
-            return callExpr;
-        }
-
-        callee = callExpr;
+    // Parse one argument list. ParsePostPrimaryExpression owns the remaining
+    // suffixes, so explicit type arguments attach to this immediate call before
+    // a returned arrow is invoked by a following argument list.
+    lexer_->NextToken();
+    lexer::SourcePosition endLoc;
+    ArenaVector<ir::Expression *> arguments = ParseCallExpressionArguments(trailingComma, endLoc);
+    auto *callExpr = AllocNode<ir::CallExpression>(callee, std::move(arguments), nullptr, isOptionalChain, trailingComma);
+    ES2PANDA_ASSERT(callExpr != nullptr);
+    callExpr->SetRange({callee->Start(), endLoc});
+    ParseTrailingBlock(callExpr);
+    if (callExpr->TrailingBlock() != nullptr) {
+        callExpr->SetEnd(callExpr->TrailingBlock()->End());
     }
-
-    ES2PANDA_UNREACHABLE();
+    return callExpr;
 }
 
 ir::ArrowFunctionExpression *Parser::ParsePotentialArrowExpression(ir::Expression **returnExpression,
