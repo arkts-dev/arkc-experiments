@@ -158,7 +158,7 @@ void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
         }
         ES2PANDA_ASSERT(it->second != nullptr && other->second != nullptr);
         if (!parent_->Relation()->IsIdenticalTo(it->second, other->second)) {
-            auto *joined = CreateUnionType(parent_, {it->second, other->second});
+            auto *joined = parent_->GetNormalizedType(CreateUnionType(parent_, {it->second, other->second}));
             if (parent_->Relation()->IsIdenticalTo(it->first->TsType(), joined)) {
                 it = smartCasts_.erase(it);
                 continue;

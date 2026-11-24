@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "../utils/metadata_test.h"
 #include "assembler/assembly-program.h"
 #include "assembler/assembly-type.h"
 #include "checker/checker.h"
@@ -66,6 +65,7 @@
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "test/utils/checker_test.h"
+#include "test/utils/metadata_test.h"
 #include "util/arktsconfig.h"
 #include "util/eheap.h"
 #include "util/generateBin.h"
@@ -2609,6 +2609,29 @@ TEST_F(GlobalObjectTypeTest, NestedIdentityReturnsItsJudgment)
     for (int attempt = 0; attempt < 2; ++attempt) {
         EXPECT_TRUE(relation->IsIdenticalTo(left, same));
         EXPECT_FALSE(relation->IsIdenticalTo(left, different));
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, DistinctStringSingletonsNormalizeIntersectionsAndDifferences)
+{
+    InitializeChecker("string_singleton_facts.ets", "");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *first = checker->CreateStringLiteralType("a");
+    auto *second = checker->CreateStringLiteralType("b");
+    auto *parameter = Allocator()->New<checker::TypeParameter>(checker->Types());
+    parameter->SetConstraintType(first);
+    for (auto *source : {static_cast<checker::Type *>(first), static_cast<checker::Type *>(parameter)}) {
+        auto *excluded = checker::CreateDifferenceType(checker, source, second);
+        auto *intersection = checker::CreateIntersectionType(checker, {source, second});
+        auto *joined = checker::CreateUnionType(checker, {source, excluded});
+        EXPECT_TRUE(relation->IsIdenticalTo(excluded, source));
+        EXPECT_TRUE(relation->IsIdenticalTo(intersection, checker->GlobalNeverType()));
+        EXPECT_TRUE(relation->IsIdenticalTo(joined, source));
+        EXPECT_EQ(checker->GetNormalizedType(excluded), source);
+        EXPECT_EQ(checker->GetNormalizedType(joined), source);
+        EXPECT_EQ(checker->GetNormalizedType(intersection), checker->GlobalNeverType());
+        EXPECT_FALSE(relation->IsSubtypeOf(source, second));
     }
 }
 

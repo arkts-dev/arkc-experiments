@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/conditionFacts.h"
 #include "checker/declarations.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
@@ -3989,7 +3990,7 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     checker->CheckTruthinessOfType(expr->Test());
     auto testCompletion = state.TakeCompletion();
     auto entry = state.CloneSmartCasts();
-    auto tested = state.AnalyzeCondition(expr->Test());
+    auto tested = GetConditionRefinements(checker, expr->Test());
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
     std::optional<SmartCastArray> normal;
     auto completion = testCompletion;
@@ -5836,7 +5837,7 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
     normal.reset();
     auto known = reachesTest ? TryResolveConditionalTestValue(checker, st->Test()) : std::nullopt;
     if (reachesTest && state.HasNormalContinuation() && known != true) {
-        ApplyTestedSmartCasts(checker, state.AnalyzeCondition(st->Test()), false);
+        ApplyTestedSmartCasts(checker, GetConditionRefinements(checker, st->Test()), false);
         normal = state.CloneSmartCasts();
     }
     completion |= state.TakeCompletion();
@@ -6040,7 +6041,7 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     auto known =
         st->Test() != nullptr ? TryResolveConditionalTestValue(checker, st->Test()) : std::optional<bool> {true};
     auto entry = state.CloneSmartCasts();
-    auto tested = st->Test() != nullptr ? state.AnalyzeCondition(st->Test()) : SmartCastTypes {};
+    auto tested = st->Test() != nullptr ? GetConditionRefinements(checker, st->Test()) : SmartCastTypes {};
     ApplyTestedSmartCasts(checker, tested, true);
     if (testCompletes && known != false) {
         analyzer.CheckNode(st->Body());
@@ -6074,7 +6075,7 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     auto testCompletion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
     auto entry = state.CloneSmartCasts();
-    auto tested = state.AnalyzeCondition(st->Test());
+    auto tested = GetConditionRefinements(checker, st->Test());
     std::optional<SmartCastArray> normal;
     auto completion = testCompletion;
     auto visit = [&](ir::Statement *arm, bool whenTrue) {
@@ -6355,7 +6356,7 @@ static bool CheckSwitchCaseTest(Checker *checker, ir::SwitchCaseStatement *state
                                 Type *comparedExprType)
 {
     auto *relation = checker->Relation();
-    if (checker->Relation()->FindEquivalentType(caseType)->IsNeverType()) {
+    if (relation->IsSubtypeOf(caseType, checker->GlobalNeverType()) && !ContainsTypeError(caseType)) {
         return true;  // The test has no value to compare.
     }
     bool validCaseType = true;
@@ -6399,7 +6400,13 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     using Path = std::optional<SmartCastArray>;
     std::vector<Path> matches(st->Cases().size());
     std::vector<bool> valid(st->Cases().size(), true);
-    Path search = state.CloneSmartCasts();
+    Path search = NormalPath(state);
+    auto completion = state.TakeCompletion();
+    AssignedVariables testWrites;
+    for (auto *clause : st->Cases()) {
+        auto written = state.GetReassignedVariablesInNode(clause->Test());
+        testWrites.insert(written.begin(), written.end());
+    }
     bool hasDefault = false;
     for (size_t i = 0; i < st->Cases().size(); ++i) {
         auto *clause = st->Cases()[i];
@@ -6409,21 +6416,32 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         }
         state.RestoreSmartCasts(search.value_or(SmartCastArray {}));
         state.ClearCompletion();
-        Type *caseType = checker->Analyzer().CheckNode(clause->Test());
+        Type *caseType = search.has_value() ? checker->Analyzer().CheckNode(clause->Test())
+                                           : checker->Analyzer().CheckUnreachable(clause->Test());
         valid[i] = CheckSwitchCaseTest(checker, clause, caseType, comparedExprType);
-        (void)state.TakeCompletion();
         if (search.has_value()) {
-            if (checker->Relation()->FindEquivalentType(caseType)->IsNeverType()) {
+            if (!state.HasNormalContinuation()) {
                 search.reset();
             } else {
                 search = state.CloneSmartCasts();
+                // Case tests compare the saved discriminant. A replacement
+                // during the search severs its identity with the binding.
                 matches[i] = search;
+                if (auto tested = GetEqualityRefinement(checker, st->Discriminant(), caseType, false, testWrites);
+                    tested.has_value()) {
+                    auto [variable, matched, missed] = *tested;
+                    checker->ApplySmartCast(variable, matched);
+                    matches[i] = state.CloneSmartCasts();
+                    state.RestoreSmartCasts(*search);
+                    checker->ApplySmartCast(variable, missed);
+                    search = state.CloneSmartCasts();
+                }
             }
+            completion |= state.TakeCompletion();
         }
     }
 
     Path fallthrough;
-    auto completion = CheckerStatus::NO_OPTS;
     for (size_t i = 0; i < st->Cases().size(); ++i) {
         auto *clause = st->Cases()[i];
         Path entry = clause->Test() == nullptr ? search : matches[i];
@@ -6680,7 +6698,7 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     auto completion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
     auto entry = state.CloneSmartCasts();
-    auto tested = state.AnalyzeCondition(st->Test());
+    auto tested = GetConditionRefinements(checker, st->Test());
     ApplyTestedSmartCasts(checker, tested, true);
     if (testCompletes && known != false) {
         analyzer.CheckNode(st->Body());

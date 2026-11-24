@@ -88,13 +88,17 @@ unsigned GetExplicitNullishMembers(GlobalTypeContext const &types, Type const *t
     return visit(visit, type);
 }
 
-// Two unrelated class declarations cannot have a common subclass. A final
+// Distinct String singletons have no common value despite sharing one runtime
+// carrier. Two unrelated class declarations cannot have a common subclass. A final
 // class can only satisfy interfaces already implemented by its declaration.
 // The VM links fixed and value arrays as final classes extending Object with
 // no interface table. Resizable Array uses its ordinary nominal hierarchy.
 // Generic arguments and access qualifiers cannot create new class ancestry.
-static bool HaveDisjointRuntimeTypes(TypeRelation &relation, Type const *left, Type const *right)
+static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Type const *right)
 {
+    if (left != nullptr && right != nullptr && left->IsStringLiteralType() && right->IsStringLiteralType()) {
+        return left->AsStringType()->GetValue() != right->AsStringType()->GetValue();
+    }
     QueryCacheScope hierarchy;
     if (left != nullptr && right != nullptr && (left->IsArrayType() || right->IsArrayType())) {
         auto *array = left->IsArrayType() ? left : right;
@@ -622,7 +626,7 @@ private:
             }
             for (size_t j = i + 1; j < atoms_.size(); ++j) {
                 if (atoms_[j].projection == Projection::TYPE &&
-                    HaveDisjointRuntimeTypes(relation_, atoms_[i].type, atoms_[j].type)) {
+                    HaveDisjointAtomicTypes(relation_, atoms_[i].type, atoms_[j].type)) {
                     theory = And(theory, Not(And(Make(i, 0, 1), Make(j, 0, 1))));
                 }
             }

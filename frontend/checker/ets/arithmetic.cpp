@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/conditionFacts.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
@@ -1058,7 +1059,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                 takeRight = true;
             }
         } else {
-            facts = state.AnalyzeCondition(left);
+            facts = GetConditionRefinements(this, left);
             if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
                 takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
             }

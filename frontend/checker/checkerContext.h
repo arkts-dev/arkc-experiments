@@ -182,8 +182,6 @@ public:
     void RestoreSmartCasts(SmartCastArray const &otherSmartCasts);
     void CombineSmartCasts(SmartCastArray const &otherSmartCasts);
 
-    [[nodiscard]] SmartCastTypes AnalyzeCondition(ir::Expression *expression);
-
     // LEGACY recurrent-header cover until value-definition flow replaces it.
     void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept;
 
