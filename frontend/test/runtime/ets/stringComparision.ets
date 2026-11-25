@@ -17,7 +17,14 @@ function foo<T, U>(p: T, q: U): T|U {
     return (p! as object).toString() > (q! as object).toString() ? p : q
 }
 
+function isNumberStart(text: string): boolean {
+    return text === "-" || (text >= "0" && text <= "9");
+}
+
 function main() {
     let v = foo(1.0, 11.0)
     arktest.assertEQ(v as number, 11.0)
+    arktest.assertTrue(isNumberStart("-"));
+    arktest.assertTrue(isNumberStart("7"));
+    arktest.assertFalse(isNumberStart("z"));
 }

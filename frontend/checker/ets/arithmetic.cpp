@@ -588,9 +588,6 @@ static bool NonNumericTypesAreAppropriateForComparison(Checker *checker, Type *l
 {
     leftType = checker->MaybeUnboxType(leftType);
     rightType = checker->MaybeUnboxType(rightType);
-    if (rightType->IsStringType() && leftType->IsStringType()) {
-        return true;
-    }
     if (leftType->IsEnumType() && rightType->IsEnumType()) {
         return checker->Relation()->IsIdenticalTo(leftType, rightType);
     }
@@ -719,6 +716,12 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorLessGreater(Checker *checke
     }
 
     if (promotedType == nullptr) {
+        auto *stringType = checker->GlobalBuiltinStringType();
+        auto *relation = checker->Relation();
+        if (!leftType->IsNeverType() && !rightType->IsNeverType() && relation->IsSubtypeOf(leftType, stringType) &&
+            relation->IsSubtypeOf(rightType, stringType)) {
+            return {checker->GlobalBooleanBuiltinType(), stringType};
+        }
         if (!NonNumericTypesAreAppropriateForComparison(checker, leftType, rightType)) {
             checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, pos);
         }
