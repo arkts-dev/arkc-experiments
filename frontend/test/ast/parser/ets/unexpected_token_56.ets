@@ -28,8 +28,8 @@ for (let i? /* @@ label11 */: Number = 1;;)  { break; }
 /* @@? 16:135 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 17:20 Error Semantic error ESE0143: Unresolved reference result */
 /* @@? 17:29 Error Semantic error ESE0143: Unresolved reference result */
-/* @@? 17:53 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 17:53 Error Semantic error ESE0143: Unresolved reference p */
-/* @@? 17:95 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 17:95 Error Semantic error ESE0143: Unresolved reference a */
 /* @@? 19:29 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */

@@ -21,7 +21,7 @@ for /* @@ label */let i = 0; i < count; ++i) {
 /* @@? 16:34 Error Semantic error ESE0143: Unresolved reference count */
 /* @@? 17:5 Error Semantic error ESE0143: Unresolved reference result */
 /* @@? 17:14 Error Semantic error ESE0143: Unresolved reference result */
-/* @@? 17:23 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 17:23 Error Semantic error ESE0143: Unresolved reference p */
-/* @@? 17:64 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 17:64 Error Semantic error ESE0143: Unresolved reference a */

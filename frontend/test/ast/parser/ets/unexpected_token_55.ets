@@ -35,9 +35,16 @@ export class MathSpectralNorm {
 /* @@? 19:36 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 20:7 Error Semantic error ESE0143: Unresolved reference vbv */
 /* @@? 20:14 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 20:14 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 20:21 Error Semantic error ESE0143: Unresolved reference v */
-/* @@? 20:21 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 21:7 Error Semantic error ESE0143: Unresolved reference vv */
-/* @@? 21:14 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
-/* @@? 21:21 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
+
+/* @@? 19:23 Error Semantic error ESE0143: Unresolved reference i */
+/* @@? 19:31 Error Semantic error ESE0143: Unresolved reference i */
+/* @@? 21:14 Error Semantic error ESE0143: Unresolved reference v */
+/* @@? 21:21 Error Semantic error ESE0143: Unresolved reference v */
+/* @@? 24:12 Error Semantic error ESE0127: No matching call signature for sqrt(...) */
+/* @@? 24:17 Error Semantic error ESE0143: Unresolved reference vbv */
+/* @@? 24:23 Error Semantic error ESE0143: Unresolved reference vv */

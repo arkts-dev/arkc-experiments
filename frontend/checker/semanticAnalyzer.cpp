@@ -3744,16 +3744,18 @@ static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpre
     return checker->Analyzer().State().ContainingClass();
 }
 
+static Type *MethodReceiverType(Checker *checker, ir::Expression *use)
+{
+    if (use->IsMemberExpression() && !use->AsMemberExpression()->Object()->IsSuperExpression()) {
+        return use->AsMemberExpression()->Object()->TsType();
+    }
+    return checker->Analyzer().State().ContainingClass();
+}
+
 static Type *ResolveThisTypeForThisReturnCall(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
-    auto *callee = expr->Callee();
-    if (callee->IsMemberExpression() && callee->AsMemberExpression()->Object()->IsSuperExpression()) {
-        return checker->Analyzer().State().ContainingClass();
-    }
-    if (callee->IsMemberExpression()) {
-        return callee->AsMemberExpression()->Object()->TsType();
-    }
-    return GetCallExpressionCalleeObject(checker, expr, calleeType);
+    return expr->IsConstructorCall() ? GetCallExpressionCalleeObject(checker, expr, calleeType)
+                                     : MethodReceiverType(checker, expr->Callee());
 }
 
 static bool CalleeIsBuiltinArrayStaticCreate(ir::CallExpression *expr)
@@ -4217,6 +4219,20 @@ static Type *HandleNonMethodAndCallSite(Checker *checker, ir::Expression *use, T
     return nullptr;
 }
 
+// Binding a method fixes its receiver-dependent result. The declaration stays
+// unchanged; the value contract names the actual captured receiver, including a
+// symbolic membership or the derived object denoted by super.
+static Signature const *BindMethodResult(Signature const *signature, Type *receiver)
+{
+    if (!signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
+        return signature;
+    }
+    ES2PANDA_ASSERT(receiver != nullptr);
+    auto flags = signature->Flags();
+    flags &= ~SignatureFlags::THIS_RETURN_TYPE;
+    return signature->WithReturnType(receiver)->WithFlags(flags);
+}
+
 // Validates method reference usage and converts method types to arrow function types when valid.
 static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, Type *methodType)
 {
@@ -4248,15 +4264,7 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
     if (selected->ReturnType()->IsTypeError()) {
         return checker->GlobalTypeError();
     }
-    // A bound method's 'this' result describes its captured receiver, not the
-    // global object or the functional interface used to represent an arrow.
-    auto *receiver = use->IsMemberExpression() ? use->AsMemberExpression()->Object()->TsType()
-                                              : checker->Analyzer().State().ContainingClass();
-    if (selected->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        auto flags = selected->Flags();
-        flags &= ~SignatureFlags::THIS_RETURN_TYPE;
-        selected = selected->WithReturnType(receiver)->WithFlags(flags);
-    }
+    selected = BindMethodResult(selected, MethodReceiverType(checker, use));
     return checker->CreateArrowType(selected);
 }
 
@@ -4877,6 +4885,53 @@ static bool IsMoreSpecificMemberCall(Checker *checker, Signature const *candidat
     return relation->IsSubtypeOf(candidate->ReturnType(), other->ReturnType());
 }
 
+// A common complete contract can be selected without visiting arguments or
+// manufacturing a combined method/arrow. Keep the real declaration receiver.
+// Overloaded, unfinished or generic groups do not provide one closed value
+// contract here. Value/index access currently needs an explicit receiver in that
+// case; named calls still use the legacy applicability selection below.
+static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *expression,
+                                        std::vector<Type *> const &receivers)
+{
+    std::vector<std::pair<Type *, Signature const *>> contracts;
+    for (auto *receiver : receivers) {
+        if (!receiver->IsObjectType()) {
+            return nullptr;
+        }
+        auto *object = receiver->AsObjectType();
+        auto *property =
+            expression->IsComputed()
+                ? FindIndexMethod(checker, object,
+                                  IsMemberAssignment(expression) ? compiler::Signatures::SET_INDEX_METHOD
+                                                                 : compiler::Signatures::GET_INDEX_METHOD)
+                : PreferPartialInheritedField(
+                      checker, object, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
+                      GetSearchFlags(expression, GetTargetRef(expression)));
+        auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
+        if (type == nullptr || !type->IsMethodType() || type->AsMethodType()->IsAccessor()) {
+            return nullptr;
+        }
+        auto const &signatures = type->AsMethodType()->CallSignatures();
+        if (signatures.size() != 1U) {
+            return nullptr;
+        }
+        auto *signature = signatures.front();
+        if (!signature->TypeParams().empty() || signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) ||
+            ContainsTypeError(signature->ReturnType())) {
+            return nullptr;
+        }
+        contracts.emplace_back(receiver, BindMethodResult(signature, MethodReceiverType(checker, expression)));
+    }
+    for (auto const &candidate : contracts) {
+        if (std::all_of(contracts.begin(), contracts.end(), [&](auto const &other) {
+                return SignatureIsSubtypeOf(checker->Relation(), candidate.second, other.second);
+            })) {
+            return candidate.first;
+        }
+    }
+    return nullptr;
+}
+
 static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpression *expr,
                                               std::vector<Type *> const &receivers)
 {
@@ -4889,16 +4944,19 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
     auto *call = expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr
                      ? expr->Parent()->AsCallExpression()
                      : nullptr;
+    if (auto *receiver = SelectCommonMethodReceiver(checker, expr, receivers); receiver != nullptr) {
+        return receiver;
+    }
     std::vector<std::pair<Type *, Signature const *>> applicable;
     std::vector<std::pair<Type *, Type *>> properties;
-    auto name = expr->IsComputed() ? util::StringView {} : expr->Property()->AsIdentifier()->Name();
+    auto name = expr->IsComputed() ? util::StringView {"indexing"} : expr->Property()->AsIdentifier()->Name();
     for (auto *receiver : receivers) {
         if (!receiver->IsObjectType() || expr->IsComputed()) {
             continue;
         }
         auto *object = receiver->AsObjectType();
         auto *property = PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
-                                                      GetSearchFlags(expr, GetTargetRef(expr)));
+                                                     GetSearchFlags(expr, GetTargetRef(expr)));
         auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         if (type == nullptr) {
             continue;
@@ -4919,6 +4977,12 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         if (call == nullptr) {
             continue;
         }
+        // LEGACY contextual applicability trial. Restoring CheckerContext and
+        // cleaning argument types below is not a full transaction: declaration
+        // completion, binding changes and checker-side trailing-block rewrites
+        // can survive it. Do not attach new deferred obligations or value-flow
+        // caches to this path without explicit commit/discard ownership. The
+        // common value/index-contract path above deliberately performs no trial.
         auto savedState = checker->Analyzer().State();
         {
             InferMatchContext trial(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
@@ -4961,13 +5025,13 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
     // Ordinary property access can use a declaration from a narrower receiver.
     // Matching call diagnostics are produced by normal member/call checking.
     for (auto *receiver : receivers) {
-        if (std::all_of(receivers.begin(), receivers.end(), [&](auto *other) {
-                return checker->Relation()->IsSubtypeOf(receiver, other);
-            })) {
+        if (std::all_of(receivers.begin(), receivers.end(),
+                        [&](auto *other) { return checker->Relation()->IsSubtypeOf(receiver, other); })) {
             return receiver;
         }
     }
-    checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {name}, expr->Start());
+    checker->LogError(expr->IsComputed() ? diagnostic::AMBIGUOUS_CALL_2 : diagnostic::AMBIGUOUS_REFERENCE, {name},
+                      expr->Start());
     return checker->GlobalTypeError();
 }
 
@@ -5037,7 +5101,8 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
     Checker *checker = GetChecker();
-    if (expr->Object()->IsSuperExpression() && IsExpressionInClassPropertyInitializer(expr)) {
+    if (checker->IsCheckingSource() && expr->Object()->IsSuperExpression() &&
+        IsExpressionInClassPropertyInitializer(expr)) {
         checker->LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, expr->Object()->Start());
     }
     Type *sourceType = checker->Analyzer().CheckNode(expr->Object());
@@ -5073,6 +5138,9 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         }
     }
     expr->SetReceiverType(baseType);
+    if (baseType->IsTypeError()) {
+        return checker->InvalidateType(expr);
+    }
     if (expr->IsComputed()) {
         return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
     }
@@ -5084,10 +5152,6 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     if (checker->IsPromiseType(baseType) &&
         expr->Property()->AsIdentifier()->Name().Is(compiler::Signatures::AWAIT_SYNC)) {
         checker->LogDiagnostic(diagnostic::AWAIT_ASYNC_USAGE, {}, expr->Start());
-    }
-
-    if (baseType->IsTypeError()) {
-        return checker->InvalidateType(expr);
     }
 
     if (baseType->IsArrayType()) {

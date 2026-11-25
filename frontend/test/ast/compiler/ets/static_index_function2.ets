@@ -29,4 +29,3 @@ function main(): int {
 
 /* @@@ label Error Semantic error ESE0207: '$_set' is a static property of 'A' */
 /* @@@ label1 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@@ label1 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */

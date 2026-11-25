@@ -26,5 +26,5 @@ export function foo<T eStends keyof A,P extends keyof B[T]>
 /* @@? 16:49 Error Semantic error ESE0143: Unresolved reference keyof */
 /* @@? 16:55 Error Syntax error ESY0227: Unexpected token 'B'. */
 /* @@? 16:55 Error Semantic error ESE0143: Unresolved reference B */
-/* @@? 16:55 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 30:78 Error Syntax error ESY0227: Unexpected token 'end of stream'. */

@@ -16,8 +16,8 @@
 #ifndef ES2PANDA_IR_EXPRESSION_ARROW_FUNCTION_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_ARROW_FUNCTION_EXPRESSION_H
 
-#include "ir/expression.h"
 #include "ir/annotationAllowed.h"
+#include "ir/expression.h"
 
 namespace ark::es2panda::compiler {
 class AstCompiler;
@@ -60,8 +60,6 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
     void CleanCheckInformation() override;
-    ir::TypeNode *CreateTypeAnnotation(checker::Checker *checker);
-    ir::TypeNode *CreateReturnNodeFromType(checker::Checker *checker, checker::Type *returnType);
     bool IsVarFromSubscope(const varbinder::Variable *var) const;
 
     void Accept(ASTVisitorT *v) override

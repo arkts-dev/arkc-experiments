@@ -28,4 +28,3 @@ function main()
 
 
 /* @@? 26:5 Error Semantic error ESE0144: Function name 'a' used in the wrong context */
-/* @@? 26:5 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */

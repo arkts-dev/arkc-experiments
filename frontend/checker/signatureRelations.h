@@ -28,6 +28,9 @@ class Signature;
 // populate completed caches; they do not change source signatures.
 // Arrow functions may ignore extra arguments supplied by their caller.
 [[nodiscard]] bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target);
+// Completed value contracts: declaration-local type arguments must already be
+// applied. This is the arrow judgment, without allocating an ArrowType wrapper.
+[[nodiscard]] bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *source, Signature const *target);
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
 [[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);

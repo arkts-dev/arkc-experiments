@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-#include "asyncMethodLowering.h"
 #include "checker/checker.h"
 #include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/objectType.h"
+#include "compiler/lowering/ets/asyncMethodLowering.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -25,11 +26,15 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/typeNode.h"
+#include "varbinder/binder.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
 
@@ -82,6 +87,44 @@ static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Che
     return returnTypeAnn;
 }
 
+// LEGACY async construction copies checked parameter bindings and remaps the
+// moved body manually. It does not establish a new parameter contract. Keep this
+// protocol confined to async lowering until generated method construction owns
+// ordinary binding/checking end to end; checker clients must not reuse it as a
+// substitute for checking newly created syntax.
+static varbinder::FunctionParamScope *CopyAsyncParameters(
+    checker::Checker *checker, const ArenaVector<ir::Expression *> &params, ArenaVector<ir::Expression *> &outParams,
+    ArenaUnorderedMap<varbinder::Variable *, varbinder::Variable *> &paramVarMap)
+{
+    auto paramCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>(checker->Binder());
+
+    for (auto *const it : params) {
+        auto *const paramOld = it->AsParameterExpression();
+
+        auto *typeOld = paramOld->Clone(checker->Allocator(), paramOld->Parent());
+        ES2PANDA_ASSERT(typeOld != nullptr);
+        auto *const paramNew = typeOld->AsParameterExpression();
+
+        varbinder::Variable *var = checker->Binder()->AddParamDecl(paramNew);
+        auto *paramType = paramOld->Variable()->TsType();
+        var->SetTsType(paramType);
+        var->SetScope(paramCtx.GetScope());
+
+        paramNew->SetVariable(var);
+        paramNew->SetTsType(paramType);
+
+        if (auto *newTypeAnno = paramNew->TypeAnnotation(); newTypeAnno != nullptr) {
+            newTypeAnno->SetTsType(paramOld->TypeAnnotation()->TsType());
+            compiler::ScopesInitPhase::RunExternalNode(newTypeAnno, checker->Binder());
+        }
+
+        paramVarMap.emplace(paramOld->Ident()->Variable(), var);
+        outParams.emplace_back(paramNew);
+    }
+
+    return paramCtx.GetScope();
+}
+
 static ir::MethodDefinition *CreateAsyncImplMethod(checker::Checker *checker, ir::MethodDefinition *asyncMethod,
                                                    ir::ClassDefinition *classDef)
 {
@@ -112,7 +155,8 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::Checker *checker, ir
     ArenaVector<ir::Expression *> params(checker->Allocator()->Adapter());
     ArenaUnorderedMap<varbinder::Variable *, varbinder::Variable *> oldParam2NewParamMap(
         checker->Allocator()->Adapter());
-    varbinder::FunctionParamScope *paramScope = checker->CopyParams(asyncFunc->Params(), params, &oldParam2NewParamMap);
+    varbinder::FunctionParamScope *paramScope =
+        CopyAsyncParameters(checker, asyncFunc->Params(), params, oldParam2NewParamMap);
     body->IterateRecursively([&oldParam2NewParamMap](ir::AstNode *astNode) -> void {
         if (oldParam2NewParamMap.find(astNode->Variable()) != oldParam2NewParamMap.end()) {
             astNode->SetVariable(oldParam2NewParamMap.at(astNode->Variable()));
@@ -226,7 +270,8 @@ static void HandleMethod(checker::Checker *checker, ir::MethodDefinition *node)
 
 static void UpdateClassDefintion(checker::Checker *checker, ir::ClassDefinition *classDef)
 {
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(), classDef->TsType()->AsObjectType());
+    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
+                                              classDef->TsType()->AsObjectType());
     for (auto *it : classDef->Body()) {
         if (it->IsMethodDefinition()) {
             HandleMethod(checker, it->AsMethodDefinition());

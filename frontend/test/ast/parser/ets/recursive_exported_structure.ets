@@ -95,4 +95,3 @@ export default _exported;
 /* @@? 62:12 Error Semantic error ESE0144: Type name 'IndexableType' used in the wrong context */
 /* @@? 66:36 Error Semantic error ESE0179: Interface expected here. */
 /* @@? 73:6 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 85:1 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */

@@ -13,22 +13,19 @@
  * limitations under the License.
  */
 
-#include "arrowFunctionExpression.h"
-#include "checker/checker.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/scriptFunctionSignature.h"
-#include "ir/ets/functionType.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
-#include "ir/typeNode.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {
 void ArrowFunctionExpression::SetFunction(ScriptFunction *func)
@@ -78,8 +75,10 @@ void ArrowFunctionExpression::Dump(ir::SrcDumper *dumper) const
 ArrowFunctionExpression::ArrowFunctionExpression(ArrowFunctionExpression const &other, ArenaAllocator *const allocator)
     : AnnotationAllowed<Expression>(static_cast<Expression const &>(other), allocator)
 {
-    ES2PANDA_ASSERT(other.func_->Clone(allocator, this));
-    func_ = other.func_->Clone(allocator, this)->AsScriptFunction();
+    ES2PANDA_ASSERT(other.func_ != nullptr);
+    auto *function = other.func_->Clone(allocator, this);
+    ES2PANDA_ASSERT(function != nullptr);
+    func_ = function->AsScriptFunction();
 }
 
 ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -97,20 +96,6 @@ ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const al
 
     clone->SetRange(Range());
     return clone;
-}
-
-ir::TypeNode *ArrowFunctionExpression::CreateReturnNodeFromType(checker::Checker *checker, checker::Type *returnType)
-{
-    /*
-    Construct a synthetic Node with the correct ts_type_.
-    */
-    ES2PANDA_ASSERT(returnType != nullptr);
-    auto *ident = checker->AllocNode<ir::Identifier>(util::StringView(""), checker->Allocator());
-    auto *const part = checker->AllocNode<ir::TypeReferencePart>(ident, checker->Allocator());
-    auto *returnNode = checker->AllocNode<ir::TypeReference>(part, checker->Allocator());
-    ES2PANDA_ASSERT(returnNode);
-    returnNode->SetTsType(returnType);
-    return returnNode;
 }
 
 void ArrowFunctionExpression::CleanCheckInformation()
@@ -150,40 +135,6 @@ void ArrowFunctionExpression::CleanCheckInformation()
             node->AsTyped()->SetVariable(nullptr);
         }
     });
-}
-
-ir::TypeNode *ArrowFunctionExpression::CreateTypeAnnotation(checker::Checker *checker)
-{
-    ir::TypeNode *returnNode = nullptr;
-    /*
-    There are two scenarios for lambda type inference: defined or undefined return type.
-    example code:
-    ```
-    enum Color { Red, Blue}
-    // has Return Type Color
-    let x  = () : Color => {return Color.Red}
-    // No Return Type Color
-    let y  = () => {return Color.Red}
-    ```
-    */
-    if (Function()->ReturnTypeAnnotation() == nullptr) {
-        /*
-        When lambda expression does not declare a return type, we need to construct the
-        declaration node of lambda according to the Function()->Signature()->ReturnType().
-        */
-        returnNode = CreateReturnNodeFromType(checker, Function()->Signature()->ReturnType());
-    } else {
-        returnNode = Function()->ReturnTypeAnnotation()->Clone(checker->Allocator(), nullptr);
-        returnNode->SetTsType(Function()->ReturnTypeAnnotation()->TsType());
-    }
-
-    ArenaVector<ir::Expression *> params {checker->Allocator()->Adapter()};
-    checker->CopyParams(Function()->Params(), params, nullptr);
-
-    auto signature = ir::FunctionSignature(nullptr, std::move(params), returnNode);
-    auto *funcType =
-        checker->AllocNode<ir::FunctionType>(std::move(signature), ir::ScriptFunctionFlags::NONE, checker->Allocator());
-    return funcType;
 }
 
 bool ArrowFunctionExpression::IsVarFromSubscope(const varbinder::Variable *var) const

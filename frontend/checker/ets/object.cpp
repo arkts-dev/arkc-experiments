@@ -2405,11 +2405,14 @@ Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classTyp
         return GlobalTypeError();
     }
 
-    if (node->IsThisExpression() && IsExpressionInClassProperty(node)) {
+    // This warning describes source field initializers. Ordinary checking of
+    // lowered closure captures must still validate constructor access, but a
+    // generated capture is not another source use to warn about.
+    if (IsCheckingSource() && node->IsThisExpression() && IsExpressionInClassProperty(node)) {
         LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"this"}, node->Start());
     }
 
-    if (node->IsSuperExpression() && IsExpressionInClassProperty(node)) {
+    if (IsCheckingSource() && node->IsSuperExpression() && IsExpressionInClassProperty(node)) {
         LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, node->Start());
     }
 

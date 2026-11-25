@@ -2515,41 +2515,6 @@ ir::MethodDefinition *Checker::CreateMethod(const util::StringView &name, ir::Mo
     return method;
 }
 
-varbinder::FunctionParamScope *Checker::CopyParams(
-    const ArenaVector<ir::Expression *> &params, ArenaVector<ir::Expression *> &outParams,
-    ArenaUnorderedMap<varbinder::Variable *, varbinder::Variable *> *paramVarMap)
-{
-    auto paramCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>(Binder());
-
-    for (auto *const it : params) {
-        auto *const paramOld = it->AsParameterExpression();
-
-        auto *typeOld = paramOld->Clone(Allocator(), paramOld->Parent());
-        ES2PANDA_ASSERT(typeOld != nullptr);
-        auto *const paramNew = typeOld->AsParameterExpression();
-
-        varbinder::Variable *var = Binder()->AddParamDecl(paramNew);
-        Type *paramType = paramOld->Variable()->TsType();
-        var->SetTsType(paramType);
-        var->SetScope(paramCtx.GetScope());
-
-        paramNew->SetVariable(var);
-        paramNew->SetTsType(paramType);
-
-        if (auto *newTypeAnno = paramNew->TypeAnnotation(); newTypeAnno != nullptr) {
-            newTypeAnno->SetTsType(paramOld->TypeAnnotation()->TsType());
-            compiler::ScopesInitPhase::RunExternalNode(newTypeAnno, Binder());
-        }
-
-        if (paramVarMap != nullptr) {
-            paramVarMap->insert({paramOld->Ident()->Variable(), var});
-        }
-        outParams.emplace_back(paramNew);
-    }
-
-    return paramCtx.GetScope();
-}
-
 void Checker::ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder::Scope *newScope)
 {
     if (root == nullptr) {

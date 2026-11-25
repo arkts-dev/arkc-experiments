@@ -26,8 +26,8 @@ const a4 = (f<number>)<number>;
 /* @@? 16:20 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 16:20 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 16:26 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 18:12 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
-/* @@? 19:12 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
+
 /* @@? 21:22 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
 /* @@? 21:29 Error Syntax error ESY0227: Unexpected token ';'. */
 /* @@? 22:24 Error Semantic error ESE0144: Type name 'number' used in the wrong context */

@@ -25,7 +25,7 @@ type B = Object | string
 new B
 WeakSet [12] = new undefined()
 
-// *NOTE* error has printed twice, that is known issue #20560
+// Each rejected construction retains its own diagnostic.
 
 
 
@@ -36,5 +36,6 @@ WeakSet [12] = new undefined()
 /* @@? 20:1 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 23:1 Error Semantic error ESE0300: The union type is not constructible. */
 /* @@? 26:1 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@? 26:1 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 26:16 Error Semantic error ESE0290: Type 'undefined' is not constructible. */
+/* @@? 25:1 Error Semantic error ESE0300: The union type is not constructible. */

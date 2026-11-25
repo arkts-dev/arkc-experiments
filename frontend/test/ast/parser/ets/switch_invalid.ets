@@ -18,23 +18,23 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 
 /* @@? 16:7 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:7 Error Syntax error ESY0230: Expected '(', got ':'. */
-/* @@? 16:7 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 16:15 Error Syntax error ESY0231: Unexpected token ':', expected 'case' or 'default'. */
 /* @@? 16:15 Error Syntax error ESY0230: Expected ')', got ':'. */
 /* @@? 16:15 Error Syntax error ESY0230: Expected '{', got ':'. */
 /* @@? 16:21 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 16:22 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 16:22 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 16:28 Error Syntax error ESY0227: Unexpected token 'case'. */
 /* @@? 16:32 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 16:32 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 16:38 Error Syntax error ESY0227: Unexpected token '1'. */
 /* @@? 16:39 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:40 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 16:40 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 16:46 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 16:47 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 16:47 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 16:53 Error Syntax error ESY0227: Unexpected token 'q'. */
 /* @@? 16:56 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 16:56 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
@@ -42,7 +42,7 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 16:63 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:69 Error Syntax error ESY0227: Unexpected token '2'. */
 /* @@? 16:71 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 16:71 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+
 /* @@? 17:5 Error Syntax error ESY0227: Unexpected token 'try'. */
 /* @@? 17:5 Error Syntax error ESY0039: A try statement should contain either finally clause or at least one catch clause. */
 /* @@? 17:8 Error Syntax error ESY0230: Expected '{', got ':'. */

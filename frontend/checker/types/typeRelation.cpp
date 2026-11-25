@@ -34,8 +34,8 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeFlag.h"
+#include "checker/types/typeRelation.h"
 #include "libarkbase/compat/macros.h"
-#include "typeRelation.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
@@ -60,7 +60,6 @@ static bool IsStructuralGuard(Type const *first, Type const *second)
             first->AsObjectType()->GetConstOriginalBaseType() == second->AsObjectType()->GetConstOriginalBaseType());
 }
 static bool RemovesNullishFields(ObjectType const *type);
-static bool IsSignatureSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super);
 // Every judgment consumes the same normal form. Runtime projection is separate.
 Type const *TypeRelation::NormalizeRelationOperand(Type const *type)
 {
@@ -969,7 +968,7 @@ bool TypeRelation::CheckSubtype(Type const *sub, Type const *super)
     // Treating an arbitrary nominal invocation interface as an arrow also creates
     // transitive paths to interfaces the original object does not implement.
     if (sub->IsArrowType()) {
-        return super->IsArrowType() ? IsSignatureSubtypeOf(this, sub->AsArrowType()->ArrowSignature(),
+        return super->IsArrowType() ? SignatureIsSubtypeOf(this, sub->AsArrowType()->ArrowSignature(),
                                                            super->AsArrowType()->ArrowSignature())
                                     : IsSubtypeOf(checker_->GlobalBuiltinFunctionType(), super);
     }
@@ -993,8 +992,10 @@ static Type const *ParameterAt(TypeRelation *relation, Signature const *signatur
     return relation->GetChecker()->GetElementTypeOfArray(rest);
 }
 
-static bool IsSignatureSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super)
+bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, Signature const *super)
 {
+    sub->CheckDomain(relation->GetChecker()->Types());
+    super->CheckDomain(relation->GetChecker()->Types());
     if (super->MinimumParameterCount() < sub->MinimumParameterCount() ||
         (sub->HasRestParameter() && !super->HasRestParameter())) {
         return false;

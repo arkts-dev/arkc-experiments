@@ -417,9 +417,6 @@ public:
                                        ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
                                        varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
                                        ir::AstNode *body);
-    varbinder::FunctionParamScope *CopyParams(
-        const ArenaVector<ir::Expression *> &params, ArenaVector<ir::Expression *> &outParams,
-        ArenaUnorderedMap<varbinder::Variable *, varbinder::Variable *> *paramVarMap);
     void ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder::Scope *newScope);
 
     // Helpers
