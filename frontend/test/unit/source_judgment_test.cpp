@@ -1382,4 +1382,52 @@ TEST_F(GlobalObjectTypeTest, CommonNominalViewPreservesSharedArgumentsAndSourceM
     EXPECT_EQ(checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner), nullptr);
 }
 
+TEST_F(GlobalObjectTypeTest, AppliedMethodsOwnDependentBoundsWithoutChangingTheirDeclarations)
+{
+    InitializeChecker("applied_method_scope.ets", R"(
+        interface Tagged<K, V> {}
+        class Applied<T> {
+            choose<U extends T, V extends U = U>(value: V): V { return value; }
+            recursive<U extends Tagged<T, U>>(value: U): U { return value; }
+            independent<W>(value: W): W { return value; }
+        }
+    )");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *declaration = FindClassType(checker->Binder(), "Applied")->AsObjectType();
+    auto signature = [&](checker::ObjectType *object, char const *name) {
+        return object->InstanceMethods(checker).at(name)->TsType()->AsMethodType()->CallSignatures().front();
+    };
+    auto *original = signature(declaration, "choose");
+    auto *originalU = original->TypeParams()[0]->AsTypeParameter();
+    auto *originalV = original->TypeParams()[1]->AsTypeParameter();
+    auto *classParameter = declaration->TypeArguments().front();
+    EXPECT_TRUE(relation->IsIdenticalTo(originalU->GetConstraintType(), classParameter));
+    std::vector<checker::Type *> outerArguments {checker->GlobalBuiltinStringType(), checker->GlobalIntBuiltinType()};
+    for (auto *argument : outerArguments) {
+        ArenaVector<checker::Type *> arguments(Allocator()->Adapter());
+        arguments.push_back(argument);
+        auto *application = declaration->SubstituteArguments(relation, arguments);
+        auto *selected = signature(application, "choose");
+        auto *u = selected->TypeParams()[0]->AsTypeParameter();
+        auto *v = selected->TypeParams()[1]->AsTypeParameter();
+        EXPECT_FALSE(relation->IsIdenticalTo(u, originalU));
+        EXPECT_FALSE(relation->IsIdenticalTo(v, originalV));
+        EXPECT_TRUE(relation->IsIdenticalTo(u->GetConstraintType(), argument));
+        EXPECT_TRUE(relation->IsIdenticalTo(v->GetConstraintType(), u));
+        EXPECT_TRUE(relation->IsIdenticalTo(v->GetDefaultType(), u));
+        EXPECT_TRUE(relation->IsIdenticalTo(selected->Params().front()->TsType(), v));
+        EXPECT_TRUE(relation->IsIdenticalTo(selected->ReturnType(), v));
+        auto *recursive = signature(application, "recursive")->TypeParams().front()->AsTypeParameter();
+        auto const &bound = recursive->GetConstraintType()->AsObjectType()->TypeArguments();
+        EXPECT_TRUE(relation->IsIdenticalTo(bound[0], argument));
+        EXPECT_TRUE(relation->IsIdenticalTo(bound[1], recursive));
+        EXPECT_EQ(signature(application, "independent"), signature(declaration, "independent"));
+    }
+    EXPECT_TRUE(relation->IsIdenticalTo(originalU->GetConstraintType(), classParameter));
+    EXPECT_TRUE(relation->IsIdenticalTo(originalV->GetConstraintType(), originalU));
+    EXPECT_TRUE(relation->IsIdenticalTo(originalV->GetDefaultType(), originalU));
+    EXPECT_EQ(signature(declaration, "choose"), original);
+}
+
 }  // namespace ark::es2panda

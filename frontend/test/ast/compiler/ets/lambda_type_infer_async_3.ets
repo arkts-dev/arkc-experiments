@@ -21,5 +21,3 @@ p.then(obj => {
 
 /* @@? 18:1 Error Semantic error ESE0127: No matching call signature for then(((p1: undefined) => undefined)) */
 /* @@? 19:27 Error Semantic error ESE0010: Value is possibly nullish. */
-
-/* @@? 18:8 Error Semantic error ESE0046: Type '((p1: undefined) => undefined)' is not compatible with type '((p1: undefined) => PromiseLike<T>|T)' at index 1 */

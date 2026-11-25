@@ -14,14 +14,17 @@
  */
 
 #include "checker/checker.h"
+#include "checker/queryCacheScope.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/ets/typeParameter.h"
+#include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/util.h"
-#include "ets/objectType.h"
 #include "ir/base/scriptFunction.h"
-#include "signature.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
+
+#include <optional>
 
 namespace ark::es2panda::checker {
 
@@ -174,7 +177,71 @@ Signature const *Signature::ApplyTypeArguments(TypeRelation *relation, const Sub
     auto *info = Domain().Allocator()->New<SignatureInfo>(applied->GetSignatureInfo());
     info->typeParams.clear();
     return Domain().Allocator()->New<Signature>(info, applied->ReturnType(), applied->func_, applied->flags_,
-                                               applied->ownerObj_, applied->ownerVar_, applied->internalName_);
+                                                applied->ownerObj_, applied->ownerVar_, applied->internalName_);
+}
+
+// Specializing an enclosing declaration must also specialize its methods'
+// quantifiers. For C<T>.take<U extends T>(value: U), C<String> exposes a fresh
+// U constrained by String. Keeping the declaration's U rejects even String
+// arguments against the unrelated, universally quantified class binder T.
+// Replacing U by its upper bound would instead erase the method's quantifier
+// and admit arguments that do not satisfy the actual chosen U.
+//
+// Bounds and defaults can refer to other method parameters or recursively to
+// their own parameter. Reserve the whole remaining binder scope first, then
+// publish its bounds/defaults using the combined outer and local substitution.
+// Never mutate a declaration binder or capture a partly constructed bound in a
+// fresh signature. Explicitly supplied method arguments already replace their
+// binders; independent method scopes need no fresh allocation.
+//
+// LEGACY: general Substitute can temporarily retain applied values in the
+// typeParams array until ApplyTypeArguments clears it. Those values are not
+// quantifiers and must not be treated as binders during further substitution.
+static std::optional<Substitution> SpecializeSignatureBinders(Signature const *signature, TypeRelation *relation,
+                                                              Substitution const &outer)
+{
+    bool changed = false;
+    for (auto *type : signature->TypeParams()) {
+        if (!type->IsTypeParameter() || outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
+            continue;
+        }
+        auto *parameter = type->AsTypeParameter();
+        auto *bound = parameter->GetConstraintType();
+        if (bound == nullptr) {
+            QueryCacheScope::MarkIncomplete();
+            return std::nullopt;
+        }
+        auto *defaultType = parameter->GetDefaultType();
+        changed |= bound->Substitute(relation, &outer) != bound ||
+                   (defaultType != nullptr && defaultType->Substitute(relation, &outer) != defaultType);
+    }
+    if (!changed) {
+        return std::nullopt;
+    }
+    auto *checker = relation->GetChecker();
+    auto composed = outer;
+    for (auto *type : signature->TypeParams()) {
+        if (!type->IsTypeParameter() || outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
+            continue;
+        }
+        auto *parameter = type->AsTypeParameter();
+        auto *fresh = checker->Allocator()->New<TypeParameter>(
+            checker->Types(), parameter->GetDeclNode(), parameter->AllowsUnsafeVariance(), parameter->GetVariance());
+        fresh->SetVariable(parameter->Variable());
+        composed.emplace(parameter->GetOriginal(), fresh);
+    }
+    for (auto *type : signature->TypeParams()) {
+        if (!type->IsTypeParameter() || outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
+            continue;
+        }
+        auto *parameter = type->AsTypeParameter();
+        auto *fresh = composed.at(parameter->GetOriginal())->AsTypeParameter();
+        fresh->SetConstraintType(parameter->GetConstraintType()->Substitute(relation, &composed));
+        if (auto *defaultType = parameter->GetDefaultType(); defaultType != nullptr) {
+            fresh->SetDefaultType(defaultType->Substitute(relation, &composed));
+        }
+    }
+    return composed;
 }
 
 Signature const *Signature::Substitute(TypeRelation *relation, const Substitution *substitution) const
@@ -185,6 +252,10 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
     }
     auto *checker = relation->GetChecker();
     auto *allocator = checker->Allocator();
+    auto specialized = SpecializeSignatureBinders(this, relation, *substitution);
+    if (specialized.has_value()) {
+        substitution = &*specialized;
+    }
     SignatureInfo *newSigInfo = nullptr;
     size_t typeParamIndex = 0;
     size_t paramIndex = 0;
