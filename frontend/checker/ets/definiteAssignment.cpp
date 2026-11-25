@@ -514,8 +514,9 @@ static bool ShouldReportTopLevelAssignmentTargetUseBeforeInit(const ir::AstNode 
 }
 
 // LEGACY declaration policy remains separate from graph propagation. Field
-// default exemptions, constructor ownership, inherited readonly declarations and
-// accessor-to-field projection below retain their historical admission rules.
+// default exemptions, constructor initialization and accessor-to-field projection
+// below retain their historical admission rules. Readonly write permission is
+// checked independently of these slots during semantic expression checking.
 // They are not proofs supplied by the source type relation. The graph replaces
 // only the execution-edge reconstruction and arbitrary AST revisit schedule.
 class AssignmentAnalysis final {
@@ -555,7 +556,6 @@ private:
     bool ShouldSkipRegularInitCheck(ir::AstNode const *node, ir::AstNode const *declaration, InitializationSlot slot,
                                     ir::AstNode const *initializer);
     bool ShouldReportRegularUseBeforeInit(InitializationSlot slot) const;
-    void CheckInheritedReadonlyAssignment(ir::AstNode const *node, ir::AstNode const *declaration);
     void ReportUseBeforeInit(ir::AstNode const *node, ir::AstNode const *declaration);
 
     Checker *checker_;
@@ -1017,14 +1017,12 @@ void AssignmentAnalysis::LetInit(const ir::AstNode *node)
         return;
     }
 
-    InitializationSlot adr = GetSlot(declNode);
-    if (adr == INVALID_SLOT) {
+    if (OwnerDef(declNode) != classDef_) {
         return;
     }
 
-    auto ownerDef = OwnerDef(declNode);
-    if (ownerDef != classDef_) {
-        CheckInheritedReadonlyAssignment(node, declNode);
+    InitializationSlot adr = GetSlot(declNode);
+    if (adr == INVALID_SLOT) {
         return;
     }
 
@@ -1101,35 +1099,6 @@ bool AssignmentAnalysis::CheckClassProperty(const ir::AstNode *node, const ir::A
         }
     }
     return true;
-}
-
-void AssignmentAnalysis::CheckInheritedReadonlyAssignment(const ir::AstNode *node, const ir::AstNode *declNode)
-{
-    if (node == declNode) {
-        return;
-    }
-
-    if (!declNode->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-        return;
-    }
-
-    if (!declNode->IsClassProperty()) {
-        return;
-    }
-
-    if (classDef_ == declNode->Parent()) {
-        return;
-    }
-
-    InitializationSlot adr = GetSlot(declNode);
-    util::StringView name = GetVariableName(declNode);
-    const lexer::SourcePosition pos = GetVariablePosition(node);
-
-    if (inits_.IsMember(adr)) {
-        checker_->LogError(diagnostic::FIELD_REASSIGNMENT, {"readonly", name}, pos);
-    } else {
-        checker_->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {name}, pos);
-    }
 }
 
 bool AssignmentAnalysis::IsTopLevelDeclInitAssignment(const ir::AssignmentExpression *assignExpr,

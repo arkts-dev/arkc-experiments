@@ -36,4 +36,4 @@ function main() {
 }
 
 
-/* @@? 29:14 Error Semantic error ESE0209: Cannot assign to this property because it is readonly. */
+/* @@? 29:9 Error Semantic error ESE4002: Cannot assign to a readonly field a */

@@ -27,7 +27,6 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
@@ -671,22 +670,6 @@ std::string Checker::FunctionalInterfaceInvokeName(size_t arity, bool hasRest)
         return (hasRest ? "invokeR" : "invoke") + std::to_string(arity);
     }
     return "unsafeCall";
-}
-
-bool Checker::IsInGeneratedSetterForReadonlyProperty()
-{
-    auto *sig = Analyzer().State().ContainingSignature();
-    if (sig == nullptr || !sig->HasFunction()) {
-        return false;
-    }
-
-    if (!sig->HasSignatureFlag(SignatureFlags::SETTER)) {
-        return false;
-    }
-
-    const ir::ScriptFunction *func = sig->Function();
-    return (func->OriginalNode() != nullptr) && func->OriginalNode()->IsClassProperty() &&
-           func->OriginalNode()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY);
 }
 
 }  // namespace ark::es2panda::checker

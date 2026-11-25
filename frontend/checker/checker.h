@@ -441,7 +441,6 @@ public:
     Type *NormalizeSpreadType(Type *type);
     [[nodiscard]] bool IsValidSpreadType(Type *type);
     Type *GetElementTypeOfSpreadType(Type *type);
-    void ValidateUnaryOperatorOperand(varbinder::Variable *variable, ir::Expression *expr);
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);
@@ -525,7 +524,6 @@ public:
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *SelectGlobalIntegerTypeForNumeric(Type *type) const;
 
-    [[nodiscard]] bool IsInGeneratedSetterForReadonlyProperty();
     Type *GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident,
                                        std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
     // Utility type handler functions

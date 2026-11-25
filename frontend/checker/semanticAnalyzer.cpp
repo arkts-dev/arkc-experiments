@@ -155,6 +155,8 @@
 #include "util/helpers.h"
 
 #include <algorithm>
+#include <string_view>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 
@@ -2654,71 +2656,40 @@ static const varbinder::Variable *GetTargetRef(const ir::MemberExpression *const
     return nullptr;
 }
 
-static bool FindPropertyInAssignment(const ir::AstNode *it, const std::string &targetName)
+static bool CheckReadonlyFieldWrite(Checker *checker, ir::AstNode const *field, ir::Expression *target,
+                                   lexer::SourcePosition const &position)
 {
-    return it->AsClassProperty()->Value()->FindChild([&targetName](ir::AstNode *node) {
-        return node->IsIdentifier() && node->AsIdentifier()->Name().Is(targetName) && node->Parent() != nullptr &&
-               node->Parent()->IsMemberExpression();
-    }) != nullptr;
-}
-
-static bool IsInitializedProperty(const ir::ClassDefinition *classDefinition, const ir::ClassProperty *prop)
-{
-    std::string targetName = prop->Key()->AsIdentifier()->Name().Mutf8();
-
-    for (auto *it : classDefinition->Body()) {
-        if (it->IsClassProperty() && it->AsClassProperty()->Value() != nullptr) {
-            return FindPropertyInAssignment(it, targetName);
-        }
+    if (field == nullptr || !field->IsClassProperty() || !field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+        return true;
     }
 
-    return false;
-}
-
-static ir::ClassProperty *FindClassProperty(const ObjectType *const objectType, const MethodType *propType)
-{
-    auto propName = propType->Name();
-
-    ir::ClassProperty *classProp = nullptr;
-    if (objectType->GetDeclNode()->IsClassDefinition()) {
-        auto body = objectType->GetDeclNode()->AsClassDefinition()->Body();
-        auto foundValue = std::find_if(body.begin(), body.end(), [propName](ir::AstNode *node) {
-            return node->IsClassProperty() && node->AsClassProperty()->Key()->AsIdentifier()->Name() == propName;
-        });
-        if (foundValue != body.end()) {
-            classProp = (*foundValue)->AsClassProperty();
-        }
+    // Write permission belongs to the declaration and receiver, not to a
+    // definite-assignment slot. Inherited fields deliberately have no slot in
+    // this constructor's analysis. The absence of one cannot authorize writes.
+    // Likewise, being inside C's constructor does not put another C instance
+    // back under construction. This check applies to diagnostic-only syntax too.
+    auto *owner = checker->Analyzer().State().ContainingClass();
+    auto *enclosing = util::Helpers::FindAncestorGivenByType(target, ir::AstNodeType::SCRIPT_FUNCTION);
+    auto *function = enclosing == nullptr ? nullptr : enclosing->AsScriptFunction();
+    bool allowed = owner != nullptr && owner->GetDeclNode() == field->Parent() && function != nullptr;
+    if (field->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        allowed = allowed && function->IsStaticBlock();
+    } else {
+        auto withoutAssertions = [](ir::Expression *expression) {
+            while (expression->IsTSAsExpression() || expression->IsTSNonNullExpression()) {
+                expression = expression->IsTSAsExpression() ? expression->AsTSAsExpression()->Expr()
+                                                            : expression->AsTSNonNullExpression()->Expr();
+            }
+            return expression;
+        };
+        target = withoutAssertions(target);
+        allowed = allowed && function->IsConstructor() && target->IsMemberExpression() &&
+                  withoutAssertions(target->AsMemberExpression()->Object())->IsThisExpression();
     }
-
-    return classProp;
-}
-
-static void ValidateReadonlyProperty(Checker *checker, const ir::MemberExpression *const memberExpr,
-                                     const MethodType *propType, const lexer::SourcePosition sourcePos)
-{
-    ir::ClassProperty *classProp = nullptr;
-    ObjectType *currentObj = memberExpr->ObjType();
-    bool foundInThis = false;
-    while (classProp == nullptr && currentObj != nullptr) {
-        classProp = FindClassProperty(currentObj, propType);
-        if (classProp != nullptr && currentObj == memberExpr->ObjType()) {
-            foundInThis = true;
-        }
-
-        currentObj = currentObj->SuperType();
+    if (!allowed) {
+        checker->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {field->AsClassProperty()->Id()->Name()}, position);
     }
-
-    if (classProp != nullptr && checker->Analyzer().State().ContainingSignature() != nullptr &&
-        classProp->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-        if (!foundInThis || (!checker->Analyzer().State().ContainingSignature()->Function()->IsConstructor())) {
-            checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
-            return;
-        }
-
-        if (IsInitializedProperty(memberExpr->ObjType()->GetDeclNode()->AsClassDefinition(), classProp)) {
-            checker->LogError(diagnostic::READONLY_FIELD_MULTIPLE_INIT, {}, sourcePos);
-        }
-    }
+    return allowed;
 }
 
 static ir::Expression *AccessorWriteValue(ir::Expression *reference)
@@ -2736,7 +2707,7 @@ static ir::Expression *AccessorWriteValue(ir::Expression *reference)
 }
 
 static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExpression *expression,
-                                                   MethodType const *method, AccessorKind kind, bool reportErrors = false)
+                                                 MethodType const *method, AccessorKind kind, bool reportErrors = false)
 {
     if (method == nullptr) {
         return nullptr;
@@ -2791,7 +2762,6 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
         bool const hasOrdinarySetter = ordinary != nullptr && HasOrdinaryAccessor(ordinary, AccessorKind::SETTER);
         setter = ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::SETTER, !hasOrdinarySetter);
         if (setter == nullptr && ordinary != nullptr) {
-            ValidateReadonlyProperty(checker, expression, ordinary, position);
             setter = ResolveOrdinarySetter(checker, ordinary, AccessorWriteValue(expression),
                                             expression->Parent()->AsExpression());
         }
@@ -2806,6 +2776,10 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
             if (!hasOrdinarySetter && !hasExtensionSetter) {
                 checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, position);
             }
+            return nullptr;
+        }
+        if (setter->HasFunction() &&
+            !CheckReadonlyFieldWrite(checker, setter->Function()->OriginalNode(), expression, expression->Start())) {
             return nullptr;
         }
         checker->ValidateSignatureAccessibility(expression->ObjType(), setter, position);
@@ -3210,9 +3184,79 @@ static bool FitsNumericType(Type *ctype, const lexer::Number &number)
     return false;
 }
 
+static bool IsReadonlyFieldSetter(Checker *checker, varbinder::Variable const *variable)
+{
+    auto *sig = checker->Analyzer().State().ContainingSignature();
+    if (sig == nullptr || !sig->HasFunction()) {
+        return false;
+    }
+
+    if (!sig->HasSignatureFlag(SignatureFlags::SETTER)) {
+        return false;
+    }
+
+    const ir::ScriptFunction *func = sig->Function();
+    auto *declaration = variable->Declaration();
+    auto *field = declaration == nullptr ? nullptr : declaration->Node();
+    return field != nullptr && field->IsClassProperty() && field->HasAnyModifier(ir::ModifierFlags::READONLY) &&
+           func->OriginalNode() == field;
+}
+
+static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable, ir::Expression *expr)
+{
+    ES2PANDA_ASSERT(expr->IsAssignmentExpression() || expr->IsUpdateExpression());
+    auto *target = expr->IsAssignmentExpression() ? expr->AsAssignmentExpression()->Left()
+                                                  : expr->AsUpdateExpression()->Argument();
+    auto *declaration = variable->Declaration();
+    auto *field = declaration == nullptr ? nullptr : declaration->Node();
+    if (IsReadonlyFieldSetter(checker, variable) ||
+        !CheckReadonlyFieldWrite(checker, field, target, expr->Start()) ||
+        Checker::IsVariableGetterSetter(variable)) {
+        return;
+    }
+    const bool isConstVariable = variable->Declaration()->IsConstDecl();
+    const bool isReadonlyVariable =
+        variable->Declaration()->IsReadonlyDecl() || variable->HasFlag(varbinder::VariableFlags::READONLY);
+    if (isConstVariable || isReadonlyVariable) {
+        std::string_view fieldType = isConstVariable ? "constant" : "readonly";
+        const bool inCtorOrStaticBlock =
+            checker->Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR | CheckerStatus::IN_STATIC_BLOCK);
+        // LEGACY initialization admission: EXPLICIT_INIT_REQUIRED and the
+        // interface-property exemption still allow constructor/static writes;
+        // INIT_IN_STATIC_BLOCK/INITIALIZED records source-check visitation, not
+        // a converged per-path assignment fact. This is not a proof of unique
+        // initialization. Keep its existing policy separate from declaration
+        // and receiver permission above until initialization is migrated to
+        // the common execution graph (including generated backing fields).
+        const bool fieldAllowsExtraWriteInCtorOrStatic =
+            variable->HasFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED) ||
+            Checker::IsVariableGetterSetterClassProperty(variable);
+        const bool isRepeatWriteInStaticInitBlock = variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
+                                                    variable->HasFlag(varbinder::VariableFlags::INITIALIZED);
+        if ((inCtorOrStaticBlock && !fieldAllowsExtraWriteInCtorOrStatic) || isRepeatWriteInStaticInitBlock) {
+            std::ignore = checker->TypeError(expr, diagnostic::FIELD_REASSIGNMENT, {fieldType, variable->Name()},
+                                             variable->Declaration()->Node()->Start());
+            return;
+        }
+        if (checker->Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR)) {
+            if (variable->HasFlag(varbinder::VariableFlags::STATIC) && isReadonlyVariable) {
+                std::ignore =
+                    checker->TypeError(expr, diagnostic::FIELD_ASSIGN_TO_READONLY, {variable->Name()}, expr->Start());
+            }
+        } else if (!checker->Analyzer().HasStatus(CheckerStatus::IN_STATIC_BLOCK)) {
+            const auto &diagKind =
+                isConstVariable ? diagnostic::FIELD_ASSIGN_TO_CONST : diagnostic::FIELD_ASSIGN_TO_READONLY;
+            std::ignore = checker->TypeError(expr, diagKind, {variable->Name()}, expr->Start());
+        }
+        if (variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK)) {
+            variable->AddFlag(varbinder::VariableFlags::INITIALIZED);
+        }
+    }
+}
+
 // Resolve the target without giving a helper access to AssignmentExpression's private metadata.
 static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir::AssignmentExpression *const expr,
-                                                                            Checker *checker)
+                                                                              Checker *checker)
 {
     if (expr->Left()->IsIdentifier()) {
         return std::make_optional(expr->Left()->AsIdentifier()->Variable());
@@ -3327,6 +3371,12 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
     return initType;
 }
 
+// LEGACY destructuring admission checks read-side element types. It does not
+// resolve a source write operation (setter selection, readonly receiver and
+// binding permission) for each target. DestructuringPhase currently creates
+// checked assignments later; success here is not a source write certificate.
+// Replace this with explicit write contracts, without reconstructing accessors
+// by name or fabricating typed operands for a signature matcher.
 static checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *dstrNode,
                                                    ir::Expression *initializer)
 {
@@ -3442,7 +3492,7 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
     expr->target_ = *target;
 
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
-        checker->ValidateUnaryOperatorOperand(expr->target_, expr);
+        ValidateWriteTarget(checker, expr->target_, expr);
     }
 
     checker->InferLambdaInAssignmentExpression(expr);
@@ -5431,20 +5481,20 @@ checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
     FORWARD_TYPE_ERROR(checker, operandType, expr);
 
     if (expr->Argument()->IsIdentifier()) {
-        checker->ValidateUnaryOperatorOperand(expr->Argument()->AsIdentifier()->Variable(), expr);
+        ValidateWriteTarget(checker, expr->Argument()->AsIdentifier()->Variable(), expr);
     } else if (expr->Argument()->IsTSAsExpression()) {
         if (auto *const asExprVar = expr->Argument()->AsTSAsExpression()->Variable(); asExprVar != nullptr) {
-            checker->ValidateUnaryOperatorOperand(asExprVar, expr);
+            ValidateWriteTarget(checker, asExprVar, expr);
         }
     } else if (expr->Argument()->IsTSNonNullExpression()) {
         if (auto *const nonNullExprVar = expr->Argument()->AsTSNonNullExpression()->Variable();
             nonNullExprVar != nullptr) {
-            checker->ValidateUnaryOperatorOperand(nonNullExprVar, expr);
+            ValidateWriteTarget(checker, nonNullExprVar, expr);
         }
     } else if (expr->Argument()->IsMemberExpression()) {
         varbinder::LocalVariable *propVar = expr->argument_->AsMemberExpression()->PropVar();
         if (propVar != nullptr) {
-            checker->ValidateUnaryOperatorOperand(propVar, expr);
+            ValidateWriteTarget(checker, propVar, expr);
         }
     } else {
         ES2PANDA_ASSERT(checker->IsAnyError());
