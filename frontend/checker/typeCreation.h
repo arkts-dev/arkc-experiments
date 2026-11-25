@@ -38,6 +38,11 @@ class ObjectType;
 // Header and body checking remain with the normal declaration checker.
 ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration);
 
+// Preserve equal arguments of a nominated declaration and existentially hide
+// differing ones. Return a completed source supertype of every input, or null;
+// this does not infer a least upper bound or use runtime erasure as a proof.
+Type *CreateCommonNominalSupertype(Checker *checker, Span<Type *const> sources, ObjectType *declaration);
+
 // Semantic conversions preserve the current specialization cache and checking effects.
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type);
 ObjectType *ArrowToFunctionalInterface(Checker *checker, ArrowType const *type, size_t arity);

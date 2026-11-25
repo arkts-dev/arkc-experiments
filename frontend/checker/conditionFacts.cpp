@@ -184,34 +184,10 @@ static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
                        [&](auto *member) { return HasReadonlyAccess(member, visited); });
 }
 
-// Every value of these types passes its own runtime test. The predicate can
-// also accept additional values after erasure. Subtract the written type on
-// failure only when this inclusion is known. In particular an upper bound on
-// the values accepted by the predicate cannot justify a negative refinement.
-static bool CanExcludeFailedInstanceofTarget(Type const *type, std::set<Type const *> &active)
-{
-    if (type == nullptr || !active.insert(type).second) {
-        return false;
-    }
-    bool result;
-    if (type->IsTypeAliasType()) {
-        result = CanExcludeFailedInstanceofTarget(type->AsTypeAliasType()->GetTargetType(), active);
-    } else if (type->IsUnionType()) {
-        auto const &members = type->AsUnionType()->ConstituentTypes();
-        result = std::all_of(members.begin(), members.end(),
-                             [&](auto *member) { return CanExcludeFailedInstanceofTarget(member, active); });
-    } else {
-        result = type->IsObjectType() || type->IsArrayType() || type->IsTupleType() || type->IsNullType() ||
-                 type->IsUndefinedType() || type->IsVoidType() || type->IsNeverType() || type->IsAnyType();
-    }
-    active.erase(type);
-    return result;
-}
-
 static std::pair<Type *, Type *> NarrowByInstanceof(Checker *checker, Type *source, Type *target)
 {
     std::set<Type const *> visited;
-    bool const canExclude = CanExcludeFailedInstanceofTarget(target, visited);
+    bool const canExclude = checker->Relation()->IsCoveredByInstanceof(target, GetInstanceofCheck(checker, target));
     source = checker->GetNormalizedType(source);
     std::vector<Type *> alternatives {source};
     if (source->IsUnionType()) {

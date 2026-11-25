@@ -343,13 +343,21 @@ bool TypeRelation::IsSubtypeOf(Type const *sub, Type const *super)
                            [](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
     }
     subtypeRelationStack_.push_back(key);
-    // Exact atomic union introduction precedes identity/normalization: building
-    // a whole Boolean theory would compare unrelated target arms, recursively
-    // reopening array/alias proofs even when this goal has no matching arm.
-    bool related = atomicUnion ? std::any_of(super->AsUnionType()->ConstituentTypes().begin(),
-                                             super->AsUnionType()->ConstituentTypes().end(),
-                                             [&](auto *arm) { return IsSubtypeOf(sub, arm); })
-                               : IsIdenticalTo(super, sub) || CheckSubtype(sub, super);
+    // Union elimination is exact: every source alternative must satisfy the
+    // target. Keep the alternatives separate instead of comparing unrelated
+    // arms in a whole Boolean theory (notably at each dispatcher residual).
+    bool related;
+    if (sub->IsUnionType()) {
+        auto const &arms = sub->AsUnionType()->ConstituentTypes();
+        related = std::all_of(arms.begin(), arms.end(), [&](auto *arm) { return IsSubtypeOf(arm, super); });
+    } else if (atomicUnion) {
+        // An atomic source needs just one target arm. Compound source operands
+        // can require coverage by several target arms and keep the general proof.
+        auto const &arms = super->AsUnionType()->ConstituentTypes();
+        related = std::any_of(arms.begin(), arms.end(), [&](auto *arm) { return IsSubtypeOf(sub, arm); });
+    } else {
+        related = IsIdenticalTo(super, sub) || CheckSubtype(sub, super);
+    }
     subtypeRelationStack_.pop_back();
     cacheScope.CacheResult(subtypeResults_, key, related);
     return related;
@@ -496,6 +504,33 @@ bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
 bool TypeRelation::IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super)
 {
     return IsRuntimeSubtypeOf(checker_->Types(), sub, super);
+}
+
+bool TypeRelation::IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check)
+{
+    checker_->Types().CheckType(source);
+    checker_->Types().CheckType(check.target);
+    QueryCacheScope publication;
+    if (source == nullptr || check.target == nullptr) {
+        PreventCaching();
+        return false;
+    }
+    if (ContainsTypeError(source) || source->IsMethodType() || source->IsExtensionFuncHelperType()) {
+        return false;
+    }
+    bool covered = IsSubtypeOf(source, checker_->GlobalNeverType());
+    if (!covered) {
+        if ((!check.acceptsNull && !IsDisjointFromNull(source)) ||
+            (!check.acceptsUndefined && !IsDisjointFromUndefined(source))) {
+            return false;
+        }
+        covered = check.carrier == nullptr
+                      ? IsNullishOnly(source)
+                      : IsRuntimeSubtypeOf(RuntimeTypeQuery(checker_->Types()).Get(source), *check.carrier);
+    }
+    // A provisional erased representative cannot certify negative flow or
+    // justify dropping a source alternative after a dispatch guard fails.
+    return covered && publication.IsComplete();
 }
 
 // Judgment implementation and proof/cache helpers.

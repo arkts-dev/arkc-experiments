@@ -29,6 +29,7 @@ namespace ark::es2panda::checker {
 class Signature;
 class GlobalTypeContext;
 struct RuntimeType;
+struct InstanceofCheck;
 class Type;
 class Checker;
 class ObjectType;
@@ -99,6 +100,9 @@ public:
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
     bool IsRuntimeSubtypeOf(Type const *sub, Type const *super);
     bool IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super);
+    // Every source value passes this actual emitted predicate, including its
+    // nullish branches. This is not source inclusion in the written test type.
+    bool IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check);
 
     Checker *GetChecker() const
     {

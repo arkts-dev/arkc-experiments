@@ -1282,4 +1282,104 @@ TEST_F(GlobalObjectTypeTest, IntersectionRetainsVarianceObligationsThroughAlias)
                       });
 }
 
+TEST_F(GlobalObjectTypeTest, RuntimeTestCoverageIncludesNullishGuardsAndErasedArguments)
+{
+    InitializeChecker("runtime_test_coverage.ets", R"(
+        class Item {}
+        class Other {}
+        class CoverageBox<T> {}
+        class Bounded<T extends Item | undefined> {}
+        type ItemBox = CoverageBox<Item>;
+        type OtherBox = CoverageBox<Other>;
+        type Row = Item[];
+        type Matrix = Item[][];
+        type FixedRow = FixedArray<Item>;
+        type FixedMatrix = FixedArray<FixedArray<Item>>;
+        type ReadRow = Readonly<Item[]>;
+        type Maybe = Item | undefined | null;
+        type Callback = () => Item;
+    )");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *item = FindClassType(checker->Binder(), "Item");
+    std::vector<checker::Type *> types {
+        checker->GlobalAnyType(),
+        checker->GlobalNeverType(),
+        checker->GlobalNullType(),
+        checker->GlobalUndefinedType(),
+        item,
+        FindTypeAlias(checker, "ItemBox"),
+        FindTypeAlias(checker, "Row"),
+        FindTypeAlias(checker, "Matrix"),
+        FindTypeAlias(checker, "ReadRow"),
+        FindTypeAlias(checker, "FixedRow"),
+        FindTypeAlias(checker, "FixedMatrix"),
+        FindTypeAlias(checker, "Maybe"),
+        FindTypeAlias(checker, "Callback"),
+        FindClassType(checker->Binder(), "Bounded")->AsObjectType()->TypeArguments().front()};
+    for (auto *type : types) {
+        auto check = checker::GetInstanceofCheck(checker, type);
+        EXPECT_TRUE(relation->IsCoveredByInstanceof(type, check));
+        EXPECT_TRUE(relation->IsCoveredByInstanceof(checker->GlobalNeverType(), check));
+    }
+    EXPECT_FALSE(relation->IsCoveredByInstanceof(checker->GlobalUndefinedType(),
+                                                 checker::GetInstanceofCheck(checker, checker->GlobalNeverType())));
+    EXPECT_FALSE(relation->IsCoveredByInstanceof(checker->GlobalNullType(),
+                                                 checker::GetInstanceofCheck(checker, checker->GlobalUndefinedType())));
+    EXPECT_FALSE(
+        relation->IsCoveredByInstanceof(FindTypeAlias(checker, "Maybe"), checker::GetInstanceofCheck(checker, item)));
+    // [] is the generic Array wrapper: nested element arguments are erased.
+    // FixedArray retains its actual array dimensions in the emitted descriptor.
+    EXPECT_TRUE(relation->IsCoveredByInstanceof(
+        FindTypeAlias(checker, "Row"), checker::GetInstanceofCheck(checker, FindTypeAlias(checker, "Matrix"))));
+    EXPECT_FALSE(
+        relation->IsCoveredByInstanceof(FindTypeAlias(checker, "FixedRow"),
+                                        checker::GetInstanceofCheck(checker, FindTypeAlias(checker, "FixedMatrix"))));
+    auto *first = FindTypeAlias(checker, "ItemBox");
+    auto *second = FindTypeAlias(checker, "OtherBox");
+    EXPECT_FALSE(relation->IsSubtypeOf(first, second));
+    EXPECT_TRUE(relation->IsCoveredByInstanceof(first, checker::GetInstanceofCheck(checker, second)));
+}
+
+TEST_F(GlobalObjectTypeTest, CommonNominalViewPreservesSharedArgumentsAndSourceMembership)
+{
+    InitializeChecker("common_nominal_view.ets", R"(
+        class Item {}
+        class Other {}
+        class Keyed<K, V> { echo(key: K): K { return key; } }
+        class Nested<T> {}
+        class First extends Keyed<string, Item> {}
+        class Second extends Keyed<string, Other> {}
+        class Bound<T extends Keyed<string, Item> | Keyed<string, Other>> {}
+        type ReadFirst = Readonly<First>;
+        type ReadSecond = Readonly<Second>;
+        type NestedKey = Nested<Keyed<string, Item>>;
+    )");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *owner = FindClassType(checker->Binder(), "Keyed")->AsObjectType();
+    std::vector<checker::Type *> sources {FindClassType(checker->Binder(), "First"),
+                                          FindClassType(checker->Binder(), "Second")};
+    auto *view = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner);
+    ASSERT_NE(view, nullptr);
+    EXPECT_TRUE(
+        relation->IsIdenticalTo(view->AsObjectType()->TypeArguments().front(), checker->GlobalBuiltinStringType()));
+    for (auto *source : sources) {
+        EXPECT_TRUE(relation->IsSubtypeOf(source, view));
+    }
+    sources = {FindTypeAlias(checker, "ReadFirst"), FindTypeAlias(checker, "ReadSecond")};
+    auto *readonly = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner);
+    ASSERT_NE(readonly, nullptr);
+    EXPECT_TRUE(readonly->HasTypeFlag(checker::TypeFlag::READONLY));
+    for (auto *source : sources) {
+        EXPECT_TRUE(relation->IsSubtypeOf(source, readonly));
+    }
+    sources = {FindClassType(checker->Binder(), "Bound")->AsObjectType()->TypeArguments().front()};
+    EXPECT_NE(checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner), nullptr);
+    // Nested type arguments are not nominal ancestors. Finding an application
+    // in one input alone must not certify that every input belongs to the view.
+    sources = {FindClassType(checker->Binder(), "First"), FindTypeAlias(checker, "NestedKey")};
+    EXPECT_EQ(checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner), nullptr);
+}
+
 }  // namespace ark::es2panda

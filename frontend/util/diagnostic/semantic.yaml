@@ -477,6 +477,10 @@ semantic:
   id: 18871
   message: "Cannot check for an instance of erased type '{}'."
 
+- name: ERASED_UNION_MEMBER
+  id: 293850
+  message: "Cannot select an implementation of '{}' on type '{}' after type erasure."
+
 - name: ERROR_ARKTS_NO_CONDITIONAL_TYPES
   id: 136365
   message: "Conditional type aliases are not supported. Introduce a new type with constraints explicitly, or rewrite logic

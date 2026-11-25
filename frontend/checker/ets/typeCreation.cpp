@@ -23,12 +23,14 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/intersectionType.h"
+#include "checker/types/ets/readonlyType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
+#include "checker/types/ets/wildcardType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
@@ -44,10 +46,115 @@
 #include "util/helpers.h"
 
 #include <algorithm>
+#include <unordered_set>
 
 namespace ark::es2panda::checker {
 
 static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags);
+
+static bool CollectNominalApplications(Span<Type *const> sources, ObjectType *declaration,
+                                       std::vector<ObjectType *> &applications)
+{
+    std::vector<Type *> pending(sources.begin(), sources.end());
+    std::unordered_set<Type *> visited;
+    while (!pending.empty()) {
+        auto *type = pending.back();
+        pending.pop_back();
+        if (type == nullptr || !visited.insert(type).second) {
+            continue;
+        }
+        if (type->IsObjectType()) {
+            auto *object = type->AsObjectType();
+            if (!object->IsHeaderComplete()) {
+                QueryCacheScope::MarkIncomplete();
+                return false;
+            }
+            if (object->GetOriginalBaseType() == declaration) {
+                applications.push_back(object);
+            } else {
+                pending.push_back(object->SuperType());
+                for (auto *interface : object->Interfaces()) {
+                    pending.push_back(interface);
+                }
+            }
+        } else if (type->IsTypeAliasType()) {
+            auto *target = type->AsTypeAliasType()->GetTargetType();
+            if (target == nullptr) {
+                QueryCacheScope::MarkIncomplete();
+                return false;
+            }
+            pending.push_back(target);
+        } else if (type->IsTypeParameter()) {
+            auto *bound = type->AsTypeParameter()->GetConstraintType();
+            if (bound == nullptr) {
+                QueryCacheScope::MarkIncomplete();
+                return false;
+            }
+            pending.push_back(bound);
+        } else if (type->IsReadonlyType()) {
+            pending.push_back(type->AsReadonlyType()->GetUnderlying());
+        } else if (type->IsWildcardType()) {
+            pending.push_back(type->AsWildcardType()->GetUnderlying());
+        } else if (type->IsDifferenceType()) {
+            pending.push_back(type->AsDifferenceType()->Minuend());
+        } else if (type->IsTupleType()) {
+            pending.push_back(type->AsTupleType()->GetWrapperType());
+        } else if (type->IsUnionType()) {
+            auto const &members = type->AsUnionType()->ConstituentTypes();
+            pending.insert(pending.end(), members.begin(), members.end());
+        } else if (type->IsIntersectionType()) {
+            auto const &members = type->AsIntersectionType()->ConstituentTypes();
+            pending.insert(pending.end(), members.begin(), members.end());
+        }
+    }
+    return !applications.empty();
+}
+
+Type *CreateCommonNominalSupertype(Checker *checker, Span<Type *const> sources, ObjectType *declaration)
+{
+    ES2PANDA_ASSERT(!sources.Empty());
+    checker->Types().CheckType(declaration);
+    for (auto *source : sources) {
+        checker->Types().CheckType(source);
+    }
+    QueryCacheScope publication;
+    declaration = declaration->GetOriginalBaseType();
+    if (!declaration->IsHeaderComplete()) {
+        QueryCacheScope::MarkIncomplete();
+        return nullptr;
+    }
+    std::vector<ObjectType *> applications;
+    if (!CollectNominalApplications(sources, declaration, applications)) {
+        return nullptr;
+    }
+    Substitution substitution;
+    auto const &parameters = declaration->TypeArguments();
+    for (size_t i = 0; i < parameters.size(); ++i) {
+        auto *binder = parameters[i]->AsTypeParameter();
+        auto *argument = applications.front()->TypeArguments()[i];
+        for (auto *application : applications) {
+            if (!checker->Relation()->IsIdenticalTo(argument, application->TypeArguments()[i])) {
+                // Keep the declaration binder's existential identity, including
+                // dependent bounds. Its upper bound is not a writable argument.
+                argument = checker->Allocator()->New<WildcardType>(checker->Types(), binder);
+                break;
+            }
+        }
+        substitution.emplace(binder, argument);
+    }
+    Type *result = declaration->Substitute(checker->Relation(), &substitution);
+    auto covers = [&](Type *candidate) {
+        return std::all_of(sources.begin(), sources.end(),
+                           [&](auto *source) { return checker->Relation()->IsSubtypeOf(source, candidate); });
+    };
+    if (!covers(result)) {
+        result = checker->GetReadonlyType(result);
+        if (!covers(result)) {
+            return nullptr;
+        }
+    }
+    return publication.IsComplete() ? result : nullptr;
+}
 
 static size_t FunctionalInterfaceArity(Signature const *signature, size_t arity)
 {

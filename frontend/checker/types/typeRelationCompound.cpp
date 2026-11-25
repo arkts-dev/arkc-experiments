@@ -667,6 +667,20 @@ NullishDomain TypeRelation::GetNullishDomain(Type const *type)
     if (auto it = nullishDomains_.find(type); it != nullishDomains_.end())
         return it->second;
     QueryCacheScope publication;
+    if (type != nullptr && type->IsUnionType()) {
+        // A disjunction admits a domain when one of its alternatives can admit
+        // it. No all-pairs theory of unrelated alternatives is needed. These
+        // remain possible-domain bits, never witnesses that a value exists.
+        NullishDomain result {false, false, false};
+        for (auto *member : type->AsUnionType()->ConstituentTypes()) {
+            auto domain = GetNullishDomain(member);
+            result.nullValue = result.nullValue || domain.nullValue;
+            result.undefinedValue = result.undefinedValue || domain.undefinedValue;
+            result.other = result.other || domain.other;
+        }
+        publication.CacheResult(nullishDomains_, type, result);
+        return result;
+    }
     CompoundTypeRelation compound(*this);
     compound.PrepareOperands({type});
     auto result = compound.GetNullishDomain(compound.Build(type));
@@ -700,6 +714,14 @@ bool TypeRelation::IsIntersectionSubtypeOf(Type const *first, Type const *second
     checker_->Types().CheckType(second);
     checker_->Types().CheckType(super);
     QueryCacheScope publication;
+    // Each conjunct is an upper bound of the intersection. Discharge these
+    // ordinary inclusions before building a Boolean theory of unrelated arms.
+    if (first == super || second == super || IsSubtypeOf(first, super) || IsSubtypeOf(second, super)) {
+        return true;
+    }
+    if (super != nullptr && super->IsNeverType() && HaveDisjointAtomicTypes(*this, first, second)) {
+        return true;
+    }
     CompoundTypeRelation compound(*this);
     compound.PrepareOperands({first, second, super});
     auto left = compound.Build(first);

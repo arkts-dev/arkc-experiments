@@ -13,12 +13,21 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/declarations.h"
+#include "checker/queryCacheScope.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
+#include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/util.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -26,8 +35,12 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
-#include "unionLowering.h"
+#include "util/perfMetrics.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variable.h"
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -42,42 +55,203 @@ static ir::MemberExpression *UnionMember(ir::AstNode *node)
     return member->GetComponentTypeMemberAccessors().empty() ? nullptr : member;
 }
 
-// Test a stricter erased receiver before a broader one. Source alternatives
-// need not be subtypes after generic application even when their erased classes
-// inherit: Base<Int> must not steal the operation of Derived : Base<String>.
-// This orders concrete runtime predicates; it is not an overlap/type computer.
-static std::vector<size_t> DispatchOrder(checker::TypeRelation *relation,
-                                         ir::MemberExpression::ComponentAccessorView bindings)
+struct UnionDispatchArm final {
+    size_t binding;
+    checker::Type *receiver;
+    checker::Type *test;  // Null only for the unconditional final operation.
+};
+
+// Declaration identity is independent of the receiver application. A common
+// operation still needs its complete applied contract checked below; equal
+// erased owners or equal member names do not establish that contract.
+static checker::ObjectType *CommonOperationOwner(ir::MemberExpression::ComponentAccessorView bindings,
+                                                 std::vector<size_t> const &candidates, bool store)
 {
-    std::vector<std::vector<size_t>> successors(bindings.size());
-    std::vector<size_t> predecessors(bindings.size());
-    for (size_t i = 0; i < bindings.size(); ++i) {
-        for (size_t j = i + 1; j < bindings.size(); ++j) {
-            bool below = relation->IsRuntimeSubtypeOf(bindings[i].first, bindings[j].first);
-            bool above = relation->IsRuntimeSubtypeOf(bindings[j].first, bindings[i].first);
-            if (below != above) {
-                auto first = below ? i : j;
-                auto second = below ? j : i;
-                successors[first].push_back(second);
-                ++predecessors[second];
+    auto const &first = bindings[candidates.front()].second;
+    if (auto *match = std::get_if<checker::SignatureMatch const *>(&first)) {
+        auto *function = (*match)->source->Function();
+        for (auto index : candidates) {
+            auto *candidate = std::get_if<checker::SignatureMatch const *>(&bindings[index].second);
+            if (candidate == nullptr || (*candidate)->source->Function() != function) {
+                return nullptr;
+            }
+        }
+        return function->Signature()->Owner();
+    }
+    if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&first)) {
+        auto *selected = store ? (*accessors)->Setter() : (*accessors)->Getter();
+        if (selected == nullptr) {
+            return nullptr;
+        }
+        for (auto index : candidates) {
+            auto *candidate = std::get_if<checker::AccessorResolution const *>(&bindings[index].second);
+            auto *signature = candidate == nullptr ? nullptr : store ? (*candidate)->Setter() : (*candidate)->Getter();
+            if (signature == nullptr || signature->Function() != selected->Function()) {
+                return nullptr;
+            }
+        }
+        return selected->Function()->Signature()->Owner();
+    }
+    auto *field = std::get<varbinder::LocalVariable *>(first);
+    if (field == nullptr || field->Declaration()->Node() == nullptr ||
+        !field->Declaration()->Node()->IsClassProperty()) {
+        return nullptr;  // Array intrinsics and other operation kinds keep their own facet.
+    }
+    auto *declaration = field->Declaration()->Node();
+    for (auto index : candidates) {
+        auto *candidate = std::get_if<varbinder::LocalVariable *>(&bindings[index].second);
+        if (candidate == nullptr || *candidate == nullptr || (*candidate)->Declaration()->Node() != declaration) {
+            return nullptr;
+        }
+    }
+    for (auto *owner = declaration->Parent(); owner != nullptr; owner = owner->Parent()) {
+        if (owner->IsClassDefinition() || owner->IsTSInterfaceDeclaration()) {
+            return owner->AsTyped()->TsType()->AsObjectType();
+        }
+    }
+    return nullptr;
+}
+
+static bool MatchesProjectedMethod(checker::Checker *checker, checker::SignatureMatch const *match,
+                                   checker::Substitution const &classArguments)
+{
+    auto *declaration = match->source->Function()->Signature();
+    if (declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
+        declaration->TypeParams().size() != match->typeArguments.size()) {
+        return false;  // A receiver-dependent result must retain its original source facet.
+    }
+    auto substitution = classArguments;
+    for (size_t i = 0; i < match->typeArguments.size(); ++i) {
+        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter(), match->typeArguments[i]);
+    }
+    for (size_t i = 0; i < match->typeArguments.size(); ++i) {
+        auto *bound = declaration->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
+        if (bound == nullptr || !checker->Relation()->IsSubtypeOf(
+                                    match->typeArguments[i], bound->Substitute(checker->Relation(), &substitution))) {
+            return false;
+        }
+    }
+    auto *applied = declaration->ApplyTypeArguments(checker->Relation(), &substitution);
+    return checker::SignatureIsIdenticalTo(checker->Relation(), applied, match->applied);
+}
+
+static checker::Type *CommonOperationReceiver(checker::Checker *checker,
+                                              ir::MemberExpression::ComponentAccessorView bindings,
+                                              std::vector<size_t> const &candidates, bool store)
+{
+    auto *owner = CommonOperationOwner(bindings, candidates, store);
+    if (owner == nullptr) {
+        return nullptr;
+    }
+    checker::QueryCacheScope publication;
+    std::vector<checker::Type *> sources;
+    for (auto index : candidates) {
+        sources.push_back(bindings[index].first);
+    }
+    auto *receiver = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner);
+    if (receiver == nullptr) {
+        return nullptr;
+    }
+    auto *application = receiver->AsObjectType();
+    if (auto *projection = application->GetUtilityProjection(); projection != nullptr) {
+        application = projection->source;  // The factory only adds readonly access qualification.
+    }
+    auto substitution = checker::BuildApplicationSubstitution(application);
+    auto const &first = bindings[candidates.front()].second;
+    for (auto index : candidates) {
+        auto const &operation = bindings[index].second;
+        if (auto *match = std::get_if<checker::SignatureMatch const *>(&operation)) {
+            auto *initial = std::get<checker::SignatureMatch const *>(first);
+            if ((*match)->typeArguments.size() != initial->typeArguments.size()) {
+                return nullptr;
+            }
+            for (size_t i = 0; i < initial->typeArguments.size(); ++i) {
+                if (!checker->Relation()->IsIdenticalTo(initial->typeArguments[i], (*match)->typeArguments[i])) {
+                    return nullptr;
+                }
+            }
+            if (!MatchesProjectedMethod(checker, *match, substitution)) {
+                return nullptr;
+            }
+        } else if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
+            auto *selected = store ? (*accessors)->Setter() : (*accessors)->Getter();
+            auto *declaration = selected->Function()->Signature();
+            if (declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
+                !checker::SignatureIsIdenticalTo(
+                    checker->Relation(), declaration->Substitute(checker->Relation(), &substitution), selected)) {
+                return nullptr;
+            }
+        } else {
+            auto *field = std::get<varbinder::LocalVariable *>(operation);
+            auto *declared = field->Declaration()->Node()->AsClassProperty()->TsType();
+            if (declared == nullptr || !checker->Relation()->IsIdenticalTo(
+                                           declared->Substitute(checker->Relation(), &substitution), field->TsType())) {
+                return nullptr;
             }
         }
     }
-    std::vector<size_t> order;
-    std::vector<bool> emitted(bindings.size());
-    while (order.size() < bindings.size()) {
-        size_t next = 0;
-        while (next < bindings.size() && (emitted[next] || predecessors[next] != 0)) {
-            ++next;
-        }
-        ES2PANDA_ASSERT(next < bindings.size());
-        order.push_back(next);
-        emitted[next] = true;
-        for (auto successor : successors[next]) {
-            --predecessors[successor];
-        }
+    return publication.IsComplete() ? receiver : nullptr;
+}
+
+// Each guard must establish its own source facet relative to the remaining
+// input, not merely match that facet's erased class. Removing a facet on the
+// false edge additionally requires that every value of the facet passes the
+// actual guard. The final operation needs no check when the remaining input
+// already belongs to its facet. This finite elimination constructs no overlap
+// approximation and never treats erased generic applications as source types.
+static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checker *checker, checker::Type *source,
+                                                                 ir::MemberExpression::ComponentAccessorView bindings,
+                                                                 bool store)
+{
+    ES2PANDA_PERF_SCOPE("@union dispatch planning");
+    auto *relation = checker->Relation();
+    checker::EffectiveTypeQuery effective(checker);
+    auto *remaining = source;
+    std::vector<UnionDispatchArm> plan;
+    std::vector<size_t> candidates;
+    for (size_t i = 0; i < bindings.size(); ++i) {
+        candidates.push_back(i);
     }
-    return order;
+    std::vector<checker::Type *> tests(bindings.size());
+    while (!candidates.empty()) {
+        for (auto i : candidates) {
+            if (relation->IsSubtypeOf(remaining, bindings[i].first)) {
+                plan.push_back({i, bindings[i].first, nullptr});
+                return plan;
+            }
+        }
+        if (auto *receiver = CommonOperationReceiver(checker, bindings, candidates, store);
+            receiver != nullptr && relation->IsSubtypeOf(remaining, receiver)) {
+            plan.push_back({candidates.front(), receiver, nullptr});
+            return plan;
+        }
+        size_t next = candidates.size();
+        for (size_t position = 0; position < candidates.size(); ++position) {
+            auto i = candidates[position];
+            if (tests[i] == nullptr) {
+                tests[i] = effective.GetInstanceofUpperBound(bindings[i].first);
+            }
+            auto *test = tests[i];
+            if (test->IsTypeError()) {
+                continue;
+            }
+            auto check = checker::GetInstanceofCheck(checker, test);
+            auto *accepted = effective.GetInstanceofUpperBound(test);
+            if (!accepted->IsTypeError() && relation->IsCoveredByInstanceof(bindings[i].first, check) &&
+                relation->IsIntersectionSubtypeOf(remaining, accepted, bindings[i].first)) {
+                next = position;
+                break;
+            }
+        }
+        if (next == candidates.size()) {
+            return std::nullopt;
+        }
+        auto selected = candidates[next];
+        plan.push_back({selected, bindings[selected].first, tests[selected]});
+        candidates.erase(candidates.begin() + static_cast<std::ptrdiff_t>(next));
+        remaining = checker->GetNormalizedType(CreateDifferenceType(checker, remaining, bindings[selected].first));
+    }
+    return std::nullopt;  // No unconditional tail was established by completed source proofs.
 }
 
 static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberExpression *member,
@@ -123,6 +297,13 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
 {
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
+    auto bindings = member->GetComponentTypeMemberAccessors();
+    auto plan = PlanDispatch(checker, member->Object()->TsType(), bindings, assignment != nullptr);
+    if (!plan.has_value()) {
+        checker->LogError(diagnostic::ERASED_UNION_MEMBER,
+                          {member->Property()->AsIdentifier()->Name(), member->Object()->TsType()}, member->Start());
+        return original;
+    }
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     CheckedInitializers initializers;
     auto *receiver = CaptureLoweredInput(ctx, member->Object(), statements, initializers);
@@ -135,47 +316,41 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
     }
     auto *storedValue =
         assignment == nullptr ? nullptr : CaptureLoweredInput(ctx, assignment->Right(), statements, initializers);
-    auto bindings = member->GetComponentTypeMemberAccessors();
-    auto order = DispatchOrder(checker->Relation(), bindings);
     ir::Expression *dispatch = nullptr;
     std::vector<std::pair<ir::CallExpression *, checker::SignatureMatch const *>> invocations;
-    for (size_t i = bindings.size(); i > 0; --i) {
-        auto const &[facet, operation] = bindings[order[i - 1]];
+    for (size_t i = plan->size(); i > 0; --i) {
+        auto const &branch = (*plan)[i - 1];
+        auto const &operation = bindings[branch.binding].second;
         auto *match = std::get_if<checker::SignatureMatch const *>(&operation);
-        auto *arm = CreateArmOperation(ctx, member, facet, match == nullptr ? nullptr : *match, receiver, arguments,
+        auto *arm = CreateArmOperation(ctx, member, branch.receiver, match == nullptr ? nullptr : *match, receiver, arguments,
                                        call, storedValue);
         if (call != nullptr) {
             invocations.emplace_back(arm->AsCallExpression(), *match);
         }
         if (dispatch == nullptr) {
+            ES2PANDA_ASSERT(branch.test == nullptr);
             dispatch = arm;
             continue;
         }
-        auto *erased = checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(facet);
+        ES2PANDA_ASSERT(branch.test != nullptr);
         dispatch = ctx->parser->CreateFormattedExpression(
             "(@@I1 instanceof @@T2) ? (@@E3) : (@@E4)", receiver->CloneReference(allocator, nullptr),
-            ctx->AllocNode<ir::OpaqueTypeNode>(erased, allocator), arm, dispatch);
+            ctx->AllocNode<ir::OpaqueTypeNode>(branch.test, allocator), arm, dispatch);
     }
     ES2PANDA_ASSERT(dispatch != nullptr);
     statements.push_back(ctx->parser->CreateFormattedStatement("@@E1;", dispatch));
     auto *result = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
     result->SetParent(original->Parent());
     result->SetRange(original->Range());
-    // The original checker has validated this exposed operation on every source
-    // alternative. Erased tests select its declaration protocol; they do not
-    // establish arbitrary generic membership. Only these real member operations
-    // consume the localized facet assertions.
-    // LEGACY: incomparable/equal erased receiver predicates retain source order.
-    // That policy is not a proof of generic membership. An object can implement
-    // I<First> and J<Second>, satisfy the source alternative J<Second>, yet match
-    // the erased test for I<Second> first. Even with distinct, correctly emitted
-    // bridge protocols, invoking I's operation can then reject a valid J input.
-    // The remaining erasure obligation needs an operation-specific source proof
-    // or diagnostic; changing order alone cannot solve incomparable interfaces.
-    // Do not reuse this dispatch as an algebraic intersection or a flow fact.
-    // Ordinary checking resolves every binding, then later lowerings adapt each
-    // declaration's actual slots. No dummy class, field or signature is installed.
-    CheckLoweredNode(checker->Binder(), checker, result, initializers);
+    // Every source alternative admitted this operation. The plan separately
+    // proves that each emitted guard selects a valid source facet and that its
+    // residual input reaches a valid unconditional tail. Ordinary checking of
+    // these real member expressions then establishes each declaration's actual
+    // field/call protocol; no synthetic field, class or signature is installed.
+    {
+        ES2PANDA_PERF_SCOPE("@union dispatch checking");
+        CheckLoweredNode(checker->Binder(), checker, result, initializers);
+    }
     for (auto [invocation, match] : invocations) {
         ES2PANDA_ASSERT(invocation->Signature() != nullptr);
         ES2PANDA_ASSERT(invocation->Signature()->Function() == match->source->Function());
@@ -210,7 +385,7 @@ bool UnionLowering::PerformForProgram(parser::Program *program)
         }
         return node;
     });
-    return true;
+    return !Context()->GetChecker()->IsAnyError();
 }
 
 bool UnionLowering::PostconditionForProgram(const parser::Program *program)

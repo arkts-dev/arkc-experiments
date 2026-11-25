@@ -20,9 +20,9 @@
 //!
 //! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkElimination"
 //! PASS_AFTER      "IrBuilder"
-//! INST_COUNT      "IsInstance", 3
-//! PASS_AFTER      "Codegen"
 //! INST_COUNT      "IsInstance", 2
+//! PASS_AFTER      "Codegen"
+//! INST_NOT        "IsInstance"
 //!
 //! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkEliminationForBaseType"
 //! PASS_BEFORE     "Peepholes"
@@ -34,7 +34,7 @@
 //! PASS_BEFORE     "Peepholes"
 //! INST_COUNT      "IsInstance", 3
 //! PASS_AFTER      "Codegen"
-//! INST_COUNT      "IsInstance", 1
+//! INST_NOT        "IsInstance"
 //!
 //! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkEliminationForNonnullUnionType"
 //! PASS_AFTER      "IrBuilder"
