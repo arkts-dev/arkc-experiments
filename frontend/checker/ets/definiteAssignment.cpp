@@ -1188,7 +1188,11 @@ bool AssignmentAnalysis::ShouldSkipRegularInitCheck(const ir::AstNode *node, con
         return true;
     }
 
-    if (VariableHasDefaultValue(declNode) && CanUseDefaultValueAtCurrentPoint(declNode, node, currentTopLevelDecl)) {
+    // Field defaults retain their legacy constructor/storage policy. A local
+    // default is an execution event in the graph, never a type-based exemption
+    // from definite initialization: another switch entry can skip its declaration.
+    if (declNode->IsClassProperty() && VariableHasDefaultValue(declNode) &&
+        CanUseDefaultValueAtCurrentPoint(declNode, node, currentTopLevelDecl)) {
         return true;
     }
 
@@ -1324,6 +1328,14 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
                 output.initialized.Incl(slot);
                 output.unassigned.Excl(slot);
             }
+        } else if (operation.operation == FlowOperation::DEFAULT_INITIALIZATION &&
+                   VariableHasDefaultValue(operation.source)) {
+            auto *declaration = GetDeclaringNode(operation.source);
+            auto slot = declaration != nullptr ? GetSlot(declaration) : INVALID_SLOT;
+            // A readable default does not consume the legacy allowance for an
+            // explicit deferred initialization. Keep that separate assignment
+            // policy unchanged while locating the default at its actual store.
+            output.initialized.Incl(slot);
         }
         for (auto successor : operation.successors) {
             bool changed;

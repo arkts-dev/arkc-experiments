@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-#include "boxingForLocals.h"
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
@@ -27,6 +28,7 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/variableDeclaration.h"
@@ -92,7 +94,6 @@ static ArenaSet<varbinder::Variable *> FindCaptured(public_lib::Context *ctx, ir
 
     func->Iterate(walker);
 
-    auto varsToBox = ArenaSet<varbinder::Variable *>(allocator->Adapter());
     return captured;
 }
 
@@ -287,6 +288,14 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     if (declarator->Init() != nullptr) {
         auto *arg = ConvertInitExpression(ctx, declarator->Init(), type);
         initArgs.push_back(arg);
+    } else if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
+        // Box<T>() contains a null sentinel. That is not the source default of
+        // a local admitting undefined. Preserve the declaration's actual value
+        // through the ordinary checked constructor argument; a nullable upper
+        // bound alone never authorizes an undefined write to an unknown T.
+        auto *value = allocator->New<ir::UndefinedLiteral>();
+        value->SetRange(declarator->Range());
+        initArgs.push_back(value);
     }
 
     auto *newDeclarator = CreateBoxedDeclarator(allocator, declarator, boxedType, std::move(initArgs));

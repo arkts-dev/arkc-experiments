@@ -17,6 +17,7 @@
 #include "checker/controlFlow.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/typeError.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
@@ -579,14 +580,26 @@ private:
                 }
                 return entry;
             }
-            auto initialized = next;
-            if (auto *initializer = declaration->Init(); initializer != nullptr) {
-                initialized = Add(FlowOperation::WRITE, node, {next});
-                auto *variable = declaration->Id()->AsIdentifier()->Variable();
-                ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
+            auto *initializer = declaration->Init();
+            auto initialized = Add(initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE,
+                                   node, {next});
+            auto *variable = declaration->Id()->AsIdentifier()->Variable();
+            ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
+            if (initializer != nullptr) {
                 if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
                     // Storage conversion follows initializer evaluation. A boxing
                     // allocation may fail before this declaration is initialized.
+                    initialized = Add(FlowOperation::NONE, node, {initialized, Exception(context)});
+                }
+            } else {
+                // A default is published only after this declaration executes.
+                // LEGACY lowering effects: a boxed default can invoke a constructor
+                // before its store. Primitive lowering often removes that allocation;
+                // until it publishes effects, keep the possible exceptional prefix.
+                bool mayAllocate = checker_ == nullptr || variable == nullptr ||
+                                   (variable->TsType()->IsObjectType() &&
+                                    variable->TsType()->AsObjectType()->IsBoxedPrimitive());
+                if (mayAllocate) {
                     initialized = Add(FlowOperation::NONE, node, {initialized, Exception(context)});
                 }
             }

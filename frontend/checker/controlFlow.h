@@ -33,6 +33,7 @@ enum class FlowOperation {
     NONE,
     STATEMENT,
     DECLARATION,
+    DEFAULT_INITIALIZATION,
     READ,
     WRITE,
     FUNCTION,
