@@ -80,7 +80,6 @@
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
-#include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -2006,87 +2005,10 @@ varbinder::VariableFlags Checker::GetAccessFlagFromNode(const ir::AstNode *node)
     return varbinder::VariableFlags::PUBLIC;
 }
 
-Type *Checker::CheckSwitchDiscriminant(ir::Expression *discriminant)
-{
-    Type *discriminantType = Analyzer().CheckNode(discriminant);
-    discriminantType = WidenStringLiterals(discriminantType);
-    ES2PANDA_ASSERT(discriminantType != nullptr);
-
-    return discriminantType;
-}
-
 Type *Checker::MaybeBoxExpression(ir::Expression *expr)
 {
     auto *promoted = MaybeBoxType(expr->TsType());
     return promoted;
-}
-
-static bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression)
-{
-    varbinder::Variable *var = nullptr;
-    if (expression->IsIdentifier()) {
-        var = expression->AsIdentifier()->Variable();
-    } else if (expression->IsMemberExpression()) {
-        var = expression->AsMemberExpression()->PropVar();
-    }
-
-    if (var == nullptr) {
-        return false;
-    }
-    ES2PANDA_ASSERT(var->TsType() != nullptr);
-    return (var->Declaration()->IsConstDecl() ||
-            (var->Declaration()->IsReadonlyDecl() && var->HasFlag(varbinder::VariableFlags::STATIC)));
-}
-
-static void CheckEnumCaseUnqualified(Checker *checker, ir::Expression const *const caseTest)
-{
-    if (!caseTest->IsMemberExpression()) {
-        checker->LogError(diagnostic::SWITCH_ENUM_NOT_UNQUALIFIED_ENUM_CONST, {}, caseTest->Start());
-        return;
-    }
-
-    auto caseMember = caseTest->AsMemberExpression();
-    auto baseObject = caseMember->Object();
-
-    util::StringView enumName;
-    if (baseObject->IsIdentifier()) {
-        enumName = baseObject->AsIdentifier()->Name();
-    } else if (baseObject->IsMemberExpression()) {
-        enumName = baseObject->AsMemberExpression()->Property()->AsIdentifier()->Name();
-    } else {
-        checker->LogError(diagnostic::SWITCH_ENUM_NOT_UNQUALIFIED_ENUM_CONST, {}, caseTest->Start());
-    }
-
-    auto enumType = caseTest->TsType()->AsObjectType();
-    if (enumName != enumType->Name()) {
-        checker->LogError(diagnostic::SWITCH_ENUM_NOT_UNQUALIFIED_ENUM_CONST, {}, caseTest->Start());
-    }
-}
-
-void Checker::CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases)
-{
-    for (auto &it : cases) {
-        auto *caseTest = it->Test();
-        if (caseTest == nullptr) {
-            continue;
-        }
-        auto *caseType = MaybeUnboxType(caseTest->TsType());
-        if (caseType->HasTypeFlag(TypeFlag::TYPE_ERROR)) {
-            continue;
-        }
-
-        if (caseTest->TsType()->IsEnumType()) {
-            CheckEnumCaseUnqualified(this, caseTest);
-            continue;
-        }
-
-        if (caseTest->IsIdentifier() || caseTest->IsMemberExpression()) {
-            if (!IsConstantMemberOrIdentifierExpression(caseTest)) {
-                LogError(diagnostic::NOT_CONSTANT, {}, it->Start());
-                continue;
-            }
-        }
-    }
 }
 
 bool Checker::IsSameDeclarationType(varbinder::LocalVariable *target, varbinder::LocalVariable *compare)

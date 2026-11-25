@@ -16,6 +16,8 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/semanticAnalyzer.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typePrinter.h"
 #include "checker/types/ets/arrowType.h"
@@ -35,8 +37,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
-#include "semanticAnalyzer.h"
-#include "semanticAnalyzerHelpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
@@ -498,6 +498,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             matchingObjectTypes.emplace_back(potentialObjType);
         }
+        checker->Analyzer().DiscardUnreachableChecks(expr);
         expr->CleanCheckInformation();
         expr->SetPreferredType(preferredType);
     }

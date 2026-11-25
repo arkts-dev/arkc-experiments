@@ -17,6 +17,7 @@
 #include "checker/declarations.h"
 #include "checker/literalValue.h"
 #include "checker/scopeContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
@@ -53,7 +54,6 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "semanticAnalyzerHelpers.h"
 #include "util/diagnostic.h"
 #include "util/helpers.h"
 
@@ -514,6 +514,7 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     }
     // Contextual inference from a rejected method must not constrain extensions.
     for (auto *argument : expr->Arguments()) {
+        checker->Analyzer().DiscardUnreachableChecks(argument);
         argument->CleanCheckInformation();
     }
     auto match = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
@@ -646,17 +647,21 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
     auto *conditional = stArgument != nullptr && stArgument->IsConditionalExpression() && argumentType->IsUnionType()
                             ? stArgument->AsConditionalExpression()
                             : nullptr;
-    auto *firstType = conditional == nullptr ? nullptr : conditional->Consequent()->TsType();
-    auto *secondType = conditional == nullptr ? nullptr : conditional->Alternate()->TsType();
+    auto operands = conditional == nullptr ? std::array<ir::Expression *, 2> {}
+                                           : GetConditionalValueOperands(checker, conditional);
+    std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
+                                 operands[1] == nullptr ? nullptr : operands[1]->TsType()};
     if (checker->Analyzer().DeferArgumentCheck(argumentType, funcReturnType, [=](Substitution const &substitution) {
             if (conditional != nullptr) {
                 auto *target = funcReturnType->Substitute(checker->Relation(), &substitution);
-                bool first = CheckReturnType(checker, target, firstType->Substitute(checker->Relation(), &substitution),
-                                             conditional->Consequent(), containingFunc);
-                bool second =
-                    CheckReturnType(checker, target, secondType->Substitute(checker->Relation(), &substitution),
-                                    conditional->Alternate(), containingFunc);
-                return first && second;
+                bool accepted = true;
+                for (size_t index = 0; index < operands.size(); ++index) {
+                    if (operands[index] != nullptr) {
+                        auto *type = types[index]->Substitute(checker->Relation(), &substitution);
+                        accepted = CheckReturnType(checker, target, type, operands[index], containingFunc) && accepted;
+                    }
+                }
+                return accepted;
             }
 
             return CheckReturnType(checker, funcReturnType->Substitute(checker->Relation(), &substitution),
@@ -1052,6 +1057,14 @@ std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::E
     }
 
     return TryResolveNullishEqualityTestValue(checker, test);
+}
+
+std::array<ir::Expression *, 2> GetConditionalValueOperands(Checker *checker, ir::ConditionalExpression *expression)
+{
+    if (auto known = TryResolveConditionalTestValue(checker, expression->Test()); known.has_value()) {
+        return {*known ? expression->Consequent() : expression->Alternate(), nullptr};
+    }
+    return {expression->Consequent(), expression->Alternate()};
 }
 
 

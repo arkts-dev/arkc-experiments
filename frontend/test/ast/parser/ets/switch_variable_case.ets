@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,19 +13,16 @@
  * limitations under the License.
  */
 
-class A<T> {
-    public value: T;
-}
-
-function main(): void {
-    let a_int: A<int> = new A<int>();
-    let prim_int = 5;
-
-    switch(prim_int) {
-        /* @@ label */case a_int.value: // not allowed, because type of a_int.value is Int
-        default:
+function main() {
+    let a = 97
+    let b = c'a'
+    switch (a) {
+        /* @@ label */case b:
+            break;
+        case 98:
+            break;
     }
 }
 
 
-/* @@@ label Error Semantic error ESE0163: Constant expression required */
+/* @@@ label Node {"type":"SwitchCase"} */

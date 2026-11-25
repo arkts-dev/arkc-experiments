@@ -169,6 +169,7 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
         InferMatchContext inferMatchContext(checker, util::DiagnosticType::SEMANTIC, arg->Range(), false);
         auto *argType = GetArgumentType(checker, arg);
         if (!inferMatchContext.ValidMatchStatus()) {
+            checker->Analyzer().DiscardUnreachableChecks(arg);
             arg->CleanCheckInformation();
             return {nullptr, true};
         }
@@ -255,14 +256,22 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
     return invalid;
 }
 
-static void DiscardProvisionalArgumentTypes(ArenaVector<ir::Expression *> const &arguments,
+static void DiscardProvisionalArgumentTypes(Checker *checker, ArenaVector<ir::Expression *> const &arguments,
                                             ArenaVector<Type *> const &parameters)
 {
     // Argument checking already runs again with the selected signature. Discard
     // this call's temporary answers and their dependents, keeping syntax and
     // bindings intact. The normal checker publishes completed contextual types.
-    for (auto *argument : arguments)
-        DiscardProvisionalTypes(argument, parameters);
+    for (auto *argument : arguments) {
+        // An unchecked dead operand can depend on a temporary parameter even
+        // when its enclosing live result does not. It must be checked in the
+        // selected completed context, never after borrowing this inference scope.
+        if (checker->Analyzer().DiscardUnreachableChecks(argument)) {
+            argument->CleanCheckInformation();
+        } else {
+            DiscardProvisionalTypes(argument, parameters);
+        }
+    }
 }
 
 // Inference can bind R to a still-local T before T is determined by another
@@ -391,7 +400,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             !CompleteInferredConstraints(checker, &substitution, pos) || !inference.Check(substitution)) {
             return std::nullopt;
         }
-        DiscardProvisionalArgumentTypes(arguments, sigParams);
+        DiscardProvisionalArgumentTypes(checker, arguments, sigParams);
         return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
     }
     for (const auto typeParam : sigParams) {
@@ -423,7 +432,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
         !CompleteInferredConstraints(checker, &substitution, pos) || !inference.Check(substitution)) {
         return std::nullopt;
     }
-    DiscardProvisionalArgumentTypes(arguments, sigParams);
+    DiscardProvisionalArgumentTypes(checker, arguments, sigParams);
     return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
 }
 
@@ -1527,6 +1536,7 @@ static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, 
         array->SetPreferredType(param);
     } else {
         for (auto *const elem : array->Elements()) {
+            checker->Analyzer().DiscardUnreachableChecks(elem);
             elem->CleanCheckInformation();
         }
     }
@@ -2758,12 +2768,13 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
     return ResolveTrailingLambda(this, signatures, arguments, expr);
 }
 
-static void CleanArgumentsInformation(const ArenaVector<ir::Expression *> &arguments)
+static void CleanArgumentsInformation(Checker *checker, const ArenaVector<ir::Expression *> &arguments)
 {
     if (arguments.empty()) {
         return;
     }
     for (auto *argument : arguments) {
+        checker->Analyzer().DiscardUnreachableChecks(argument);
         argument->CleanCheckInformation();
     }
 }
@@ -2826,13 +2837,13 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
                                    arguments, expr->Range(), argTypeInferenceRequired);
         if (!match.has_value()) {
             if (!reportErrorsWhileChecking) {
-                CleanArgumentsInformation(arguments);
+                CleanArgumentsInformation(this, arguments);
             }
             continue;
         }
         if (notVisibleSignature == nullptr && !IsSignatureAccessible(sig, Analyzer().State().ContainingClass(), Relation())) {
             if (!reportErrorsWhileChecking) {
-                CleanArgumentsInformation(arguments);
+                CleanArgumentsInformation(this, arguments);
             }
             notVisibleSignature = match->applied;
         } else {
@@ -3101,6 +3112,7 @@ static std::optional<SignatureMatch> ResolvePotentialTrailingLambda(Checker *che
             return signature;
         }
         sigContainLambdaWithReceiverAsParam.clear();
+        checker->Analyzer().DiscardUnreachableChecks(trailingLambda);
         trailingLambda->Function()->ClearParams();
     }
 

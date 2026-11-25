@@ -15,8 +15,9 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
-#include "checker/ets/reachability.h"
+#include "checker/diagnosticChecks.h"
 #include "checker/ets/definiteAssignment.h"
+#include "checker/ets/reachability.h"
 #include "checker/ets/warningAnalyzer.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
@@ -320,8 +321,11 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
+    DiagnosticChecks diagnostics(this);
     if (runAnalysis) {
         Analyzer().CheckNode(Program()->Ast());
+        ES2PANDA_ASSERT(root_.bodyCheck_ == nullptr);
+        diagnostics.Drain();
         if (!IsAnyError()) {
             ControlFlowGraphs graphs(this);
             CheckReachability(this, &graphs, Program()->Ast());
@@ -329,6 +333,8 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         }
     } else if (!Binder()->GetContext()->lazyCheck) {
         Analyzer().CheckNode(Program()->Ast());
+        ES2PANDA_ASSERT(root_.bodyCheck_ == nullptr);
+        diagnostics.Drain();
     }
 
     ES2PANDA_ASSERT(Binder()->CheckRecordTablesConsistency(program));

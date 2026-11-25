@@ -31,6 +31,7 @@ class Checker;
 class VerifiedType;
 class Type;
 class ArgumentInferenceScope;
+class DiagnosticChecks;
 
 // Runs semantic checks for declarations and bodies within one checker generation,
 // owning the current lexical/flow state. Nested bodies retain the existing
@@ -42,7 +43,9 @@ public:
     VerifiedType CheckNode(ir::AstNode *node);
     // Check syntax without publishing execution facts or inferred return exits.
     // Nested function bodies still have their own executable entry.
-    VerifiedType CheckUnreachable(ir::AstNode *node);
+    void CheckUnreachable(ir::AstNode *node, std::function<void()> check = {});
+    // A discarded contextual source attempt owns none of its pending checks.
+    bool DiscardUnreachableChecks(ir::AstNode const *owner);
     bool IsCheckingUnreachable() const;
 
     CheckerContext &State() noexcept
@@ -84,6 +87,9 @@ public:
 
 private:
     friend class ArgumentInferenceScope;
+    friend class DiagnosticChecks;
+    void CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check);
+    DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
     Checker *checker_;
     CheckerContext state_;

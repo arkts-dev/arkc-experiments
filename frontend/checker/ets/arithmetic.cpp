@@ -73,15 +73,6 @@ struct RelationalContext final {
     lexer::SourcePosition pos;
 };
 
-static BinaryArithmOperands GetBinaryOperands(Checker *checker, ir::BinaryExpression *expr)
-{
-    auto typeL = checker->Analyzer().CheckNode(expr->Left());
-    auto typeR = checker->Analyzer().CheckNode(expr->Right());
-    auto unboxedL = checker->MaybeUnboxType(typeL);
-    auto unboxedR = checker->MaybeUnboxType(typeR);
-    return {expr, typeL, typeR, unboxedL, unboxedR};
-}
-
 static void LogOperatorCannotBeApplied(Checker *checker, lexer::TokenType op, Type *typeL, Type *typeR,
                                        lexer::SourcePosition pos)
 {
@@ -784,10 +775,14 @@ static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, ir::Expressi
         checker->LogError(diagnostic::COALESCE_NOT_REF, {}, pos);
     }
 
+    if (alwaysLeft) {
+        return leftType;
+    }
     auto *rightType = checker->MaybeBoxType(right->TsType());
-    if (alwaysRight)
+    if (alwaysRight) {
         return rightType;
-    if (alwaysLeft || checker->IsTypeIdenticalTo(leftType, rightType)) {
+    }
+    if (checker->IsTypeIdenticalTo(leftType, rightType)) {
         return leftType;
     }
 
@@ -843,7 +838,10 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
     checker::Type *const rightType = op.rightType;
     checker::Type *tsType {};
 
-    BinaryArithmOperands ops = GetBinaryOperands(checker, op.expr->AsBinaryExpression());
+    // Both operands were already checked in evaluation order. Reading their
+    // completed types must not replay operand completion or flow transfers.
+    BinaryArithmOperands ops {op.expr->AsBinaryExpression(), op.leftType, op.rightType,
+                              checker->MaybeUnboxType(op.leftType), checker->MaybeUnboxType(op.rightType)};
     BinaryArithmOperands opsRepaired = RepairTypeErrorsInOperands(checker, ops);
 
     switch (op.operationType) {
@@ -1081,20 +1079,30 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             right->SetPreferredType(preferred);
         }
     }
-    checker::Type *rightType;
     if (shortCircuit && (takeRight == false || leftCompletion != CheckerStatus::NO_OPTS)) {
-        rightType = Analyzer().CheckUnreachable(right);
-    } else {
-        rightType = Analyzer().CheckNode(right);
-    }
-    if (shortCircuit) {
-        auto rightCompletion = state.TakeCompletion();
+        // The skipped operand has no produced value. Complete its source checks
+        // later, without giving this expression a provisional RHS type or
+        // borrowing an active recursive declaration's return convention.
+        Analyzer().CheckUnreachable(right);
         if (leftCompletion != CheckerStatus::NO_OPTS) {
             state.RestoreSmartCasts(entry);
             Analyzer().AddStatus(leftCompletion);
             return {leftType, leftType};
         }
-        if (takeRight == false || (!takeRight.has_value() && rightCompletion != CheckerStatus::NO_OPTS)) {
+        state.RestoreSmartCasts(skippedState);
+        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            auto *type = CheckBinaryOperatorNullishCoalescing(this, left, right, pos);
+            return {type, type};
+        }
+        if (leftType->IsEnumType()) {
+            left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        }
+        return {leftType, leftType};
+    }
+    checker::Type *rightType = Analyzer().CheckNode(right);
+    if (shortCircuit) {
+        auto rightCompletion = state.TakeCompletion();
+        if (!takeRight.has_value() && rightCompletion != CheckerStatus::NO_OPTS) {
             state.RestoreSmartCasts(skippedState);
         } else if (!takeRight.has_value()) {
             state.CombineSmartCasts(skippedState);

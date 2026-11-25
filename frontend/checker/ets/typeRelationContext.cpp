@@ -14,6 +14,8 @@
  */
 
 #include "checker/checker.h"
+#include "checker/ets/typeRelationContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/type.h"
@@ -21,10 +23,10 @@
 #include "ir/expression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
-#include "typeRelationContext.h"
 #include "util/helpers.h"
 #include "varbinder/variable.h"
 
+#include <array>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -82,15 +84,20 @@ static AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir
     if (!node->IsConditionalExpression()) {
         return result;
     }
-    auto *conditional = node->AsConditionalExpression();
-    auto *consequent = conditional->Consequent();
-    auto *alternate = conditional->Alternate();
-    auto first = GetExpressionAssignmentResult(relation, consequent, consequent->TsType(), target);
-    auto second = GetExpressionAssignmentResult(relation, alternate, alternate->TsType(), target);
-    if (first == AssignmentResult::REJECTED || second == AssignmentResult::REJECTED)
-        return AssignmentResult::REJECTED;
-    return first == AssignmentResult::AMBIGUOUS || second == AssignmentResult::AMBIGUOUS ? AssignmentResult::AMBIGUOUS
-                                                                                         : AssignmentResult::ACCEPTED;
+    auto accepted = AssignmentResult::ACCEPTED;
+    for (auto *operand : GetConditionalValueOperands(relation->GetChecker(), node->AsConditionalExpression())) {
+        if (operand == nullptr) {
+            continue;
+        }
+        auto branch = GetExpressionAssignmentResult(relation, operand, operand->TsType(), target);
+        if (branch == AssignmentResult::REJECTED) {
+            return branch;
+        }
+        if (branch == AssignmentResult::AMBIGUOUS) {
+            accepted = branch;
+        }
+    }
+    return accepted;
 }
 
 // Expression checking owns the existing lowering annotation. Type judgments
@@ -101,9 +108,11 @@ static void MarkEnumValueExtraction(TypeRelation *relation, ir::Expression *node
         return;
     if (node->IsConditionalExpression() &&
         relation->GetAssignmentResult(node->TsType(), target) != AssignmentResult::ACCEPTED) {
-        auto *conditional = node->AsConditionalExpression();
-        MarkEnumValueExtraction(relation, conditional->Consequent(), target);
-        MarkEnumValueExtraction(relation, conditional->Alternate(), target);
+        for (auto *operand : GetConditionalValueOperands(relation->GetChecker(), node->AsConditionalExpression())) {
+            if (operand != nullptr) {
+                MarkEnumValueExtraction(relation, operand, target);
+            }
+        }
         return;
     }
     auto *source = relation->GetConversionBound(node->TsType());
@@ -126,23 +135,22 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
     auto *conditional = node != nullptr && node->IsConditionalExpression() && source->IsUnionType()
                             ? node->AsConditionalExpression()
                             : nullptr;
-    auto *firstType = conditional == nullptr ? nullptr : conditional->Consequent()->TsType();
-    auto *secondType = conditional == nullptr ? nullptr : conditional->Alternate()->TsType();
+    auto operands = conditional == nullptr ? std::array<ir::Expression *, 2> {}
+                                           : GetConditionalValueOperands(relation->GetChecker(), conditional);
+    std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
+                                 operands[1] == nullptr ? nullptr : operands[1]->TsType()};
     if (checker->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
             if (conditional != nullptr) {
-                AssignmentContext first {relation,
-                                         conditional->Consequent(),
-                                         firstType->Substitute(relation, &substitution),
-                                         target->Substitute(relation, &substitution),
-                                         pos,
-                                         diag};
-                AssignmentContext second {relation,
-                                          conditional->Alternate(),
-                                          secondType->Substitute(relation, &substitution),
-                                          target->Substitute(relation, &substitution),
-                                          pos,
-                                          diag};
-                return first.IsAssignable() && second.IsAssignable();
+                auto *appliedTarget = target->Substitute(relation, &substitution);
+                bool accepted = true;
+                for (size_t index = 0; index < operands.size(); ++index) {
+                    if (operands[index] != nullptr) {
+                        auto *type = types[index]->Substitute(relation, &substitution);
+                        AssignmentContext branch {relation, operands[index], type, appliedTarget, pos, diag};
+                        accepted = branch.IsAssignable() && accepted;
+                    }
+                }
+                return accepted;
             }
 
             AssignmentContext completed {relation,
@@ -181,23 +189,22 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
     auto *conditional = node != nullptr && node->IsConditionalExpression() && source->IsUnionType()
                             ? node->AsConditionalExpression()
                             : nullptr;
-    auto *firstType = conditional == nullptr ? nullptr : conditional->Consequent()->TsType();
-    auto *secondType = conditional == nullptr ? nullptr : conditional->Alternate()->TsType();
+    auto operands = conditional == nullptr ? std::array<ir::Expression *, 2> {}
+                                           : GetConditionalValueOperands(relation->GetChecker(), conditional);
+    std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
+                                 operands[1] == nullptr ? nullptr : operands[1]->TsType()};
     if (relation->GetChecker()->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
             if (conditional != nullptr) {
-                InvocationContext first {relation,
-                                         conditional->Consequent(),
-                                         firstType->Substitute(relation, &substitution),
-                                         target->Substitute(relation, &substitution),
-                                         pos,
-                                         diag};
-                InvocationContext second {relation,
-                                          conditional->Alternate(),
-                                          secondType->Substitute(relation, &substitution),
-                                          target->Substitute(relation, &substitution),
-                                          pos,
-                                          diag};
-                return first.IsInvocable() && second.IsInvocable();
+                auto *appliedTarget = target->Substitute(relation, &substitution);
+                bool accepted = true;
+                for (size_t index = 0; index < operands.size(); ++index) {
+                    if (operands[index] != nullptr) {
+                        auto *type = types[index]->Substitute(relation, &substitution);
+                        InvocationContext branch {relation, operands[index], type, appliedTarget, pos, diag};
+                        accepted = branch.IsInvocable() && accepted;
+                    }
+                }
+                return accepted;
             }
 
             InvocationContext completed {relation,

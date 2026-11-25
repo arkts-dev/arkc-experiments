@@ -489,7 +489,6 @@ public:
     }
     void ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, ir::Expression const *expr);
     varbinder::VariableFlags GetAccessFlagFromNode(const ir::AstNode *node);
-    Type *CheckSwitchDiscriminant(ir::Expression *discriminant);
     Type *MaybeUnboxInRelation(Type *objectType);
     Type *MaybeUnboxConditionalInRelation(Type *objectType);
     Type *MaybeBoxInRelation(Type *objectType);
@@ -498,7 +497,6 @@ public:
     Type *MaybeUnboxType(Type *type) const;
     Type const *MaybeBoxType(Type const *type) const;
     Type const *MaybeUnboxType(Type const *type) const;
-    void CheckForSameSwitchCases(ArenaVector<ir::SwitchCaseStatement *> const &cases);
     varbinder::Variable *FindVariableInFunctionScope(
         util::StringView name, const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
     void ValidateResolvedIdentifier(ir::Identifier *ident);

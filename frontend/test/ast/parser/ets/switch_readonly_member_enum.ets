@@ -42,5 +42,5 @@ function main() {
 
 
 
-/* @@@ label Error Semantic error ESE0334: Enum switch case must be unqualified name of an enum constant */
-/* @@@ label1 Error Semantic error ESE0334: Enum switch case must be unqualified name of an enum constant */
+/* @@@ label Node {"type":"MemberExpression"} */
+/* @@@ label1 Node {"type":"MemberExpression"} */

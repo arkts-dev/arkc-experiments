@@ -68,4 +68,4 @@ function main(): void {
 
 
 /* @@@ label Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@@ label1 Error Semantic error ESE0334: Enum switch case must be unqualified name of an enum constant */
+/* @@@ label1 Node {"type":"Identifier","name":"red"} */

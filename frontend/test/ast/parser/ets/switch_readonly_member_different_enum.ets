@@ -42,6 +42,6 @@ function main() {
 
 
 /* @@@ label Error Semantic error ESE0262: Switch case type 'A' is not comparable to discriminant type 'E' */
-/* @@@ label Error Semantic error ESE0334: Enum switch case must be unqualified name of an enum constant */
+/* @@@ label Node {"type":"MemberExpression"} */
 /* @@@ label1 Error Semantic error ESE0262: Switch case type 'A' is not comparable to discriminant type 'E' */
-/* @@@ label1 Error Semantic error ESE0334: Enum switch case must be unqualified name of an enum constant */
+/* @@@ label1 Node {"type":"MemberExpression"} */

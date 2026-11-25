@@ -105,16 +105,16 @@ public:
         AstNode::AsMutable<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
     }
 
-    BlockStatement *SearchStatementInTrailingBlock(Statement *item)
+    BlockStatement *TakeTrailingBlock(Statement *item)
     {
-        auto &trailingBlock = AstNode::AsMutable<BlockStatement>()->trailingBlocks_;
-        auto nowNode = item;
-        for (auto &it : trailingBlock) {
-            if (it.first == nowNode) {
-                return it.second;
-            }
+        auto &blocks = AstNode::AsMutable<BlockStatement>()->trailingBlocks_;
+        auto found = blocks.find(item);
+        if (found == blocks.end()) {
+            return nullptr;
         }
-        return nullptr;
+        auto *block = found->second;
+        blocks.erase(found);
+        return block;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,16 +13,10 @@
  * limitations under the License.
  */
 
-function main() {
-    let a = 97
-    let b = c'a'
-    switch (a) {
-        /* @@ label */case b:
-            break;
-        case 98:
-            break;
-    }
+function deadFunction(): void {
+    return;
+    const missing = (): int => {};
 }
 
-
-/* @@@ label Error Semantic error ESE0163: Constant expression required */
+/* @@? 18:5 Warning Warning W0026: Unreachable statement. */
+/* @@? 18:21 Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */

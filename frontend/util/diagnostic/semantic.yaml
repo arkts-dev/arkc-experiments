@@ -1078,10 +1078,6 @@ semantic:
   id: 1195013
   message: "The type of array literal {} cannot be inferred as {}, as interface {} is not a superinterface of Array."
 
-- name: NOT_CONSTANT
-  id: 163
-  message: "Constant expression required"
-
 - name: NOT_EXPORTED
   id: 206
   message: "'{}' is not exported in '{}'"
@@ -1470,10 +1466,6 @@ semantic:
 - name: SWITCH_CASE_TYPE_INCOMPARABLE
   id: 262
   message: "Switch case type '{}' is not comparable to discriminant type '{}'"
-
-- name: SWITCH_ENUM_NOT_UNQUALIFIED_ENUM_CONST
-  id: 334
-  message: "Enum switch case must be unqualified name of an enum constant"
 
 - name: TEMPLATE_COUNT_MISMATCH
   id: 28

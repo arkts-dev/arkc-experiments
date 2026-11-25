@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/declarations.h"
+#include "checker/diagnosticChecks.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -1842,6 +1843,7 @@ static Type *ValidatePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExp
         valid = CheckElementTypeAssignabilityToTuple(checker, candidate->AsTupleType(), arrayLiteral);
     }
     valid &= specificTypeMatchCtx.ValidMatchStatus();
+    checker->Analyzer().DiscardUnreachableChecks(arrayLiteral);
     arrayLiteral->CleanCheckInformation();
     return valid ? candidate : nullptr;
 }
@@ -2229,6 +2231,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             return true;
         }
+        checker->Analyzer().DiscardUnreachableChecks(expr);
         expr->CleanCheckInformation();
         // Failed contextual alternatives own no executable exits or refinements.
         checker->Analyzer().State() = entry;
@@ -4066,8 +4069,13 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             // LEGACY policy suppresses semantic diagnostics in a statically
             // unselected conditional operand. Its execution effects and return
             // exits must still be discarded independently of that policy.
-            InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, branch->Range(), false);
-            return analyzer.CheckUnreachable(branch);
+            analyzer.CheckUnreachable(branch, [checker, branch] {
+                InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, branch->Range(), false);
+                DiagnosticChecks nested(checker);
+                checker->Analyzer().CheckNode(branch);
+                nested.Drain();
+            });
+            return nullptr;
         }
         Type *type = analyzer.CheckNode(branch);
         auto branchCompletion = state.TakeCompletion();
@@ -4093,7 +4101,7 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         return expr->SetTsType(checker->GetNormalizedType(*known ? consequentType : alternateType));
     }
 
-    if (checker->Relation()->IsSubtypeOf(expr->Test()->TsType(), checker->GlobalNeverType())) {
+    if (testCompletion != CheckerStatus::NO_OPTS) {
         expr->SetTsType(checker->GlobalNeverType());
     } else if (consequentType->IsNeverType()) {
         expr->SetTsType(alternateType);
@@ -4980,9 +4988,10 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         // LEGACY contextual applicability trial. Restoring CheckerContext and
         // cleaning argument types below is not a full transaction: declaration
         // completion, binding changes and checker-side trailing-block rewrites
-        // can survive it. Do not attach new deferred obligations or value-flow
-        // caches to this path without explicit commit/discard ownership. The
-        // common value/index-contract path above deliberately performs no trial.
+        // can survive it. Pending diagnostic syntax is explicitly discarded
+        // below with the argument metadata. That limited ownership does not
+        // make other check effects transactional; value-flow caches still need
+        // a real attempt owner. The common-contract path performs no trial.
         auto savedState = checker->Analyzer().State();
         {
             InferMatchContext trial(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
@@ -4996,6 +5005,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         // selected declaration checks them once in the caller's actual state.
         checker->Analyzer().State() = std::move(savedState);
         for (auto *argument : call->Arguments()) {
+            checker->Analyzer().DiscardUnreachableChecks(argument);
             argument->CleanCheckInformation();
         }
     }
@@ -5633,6 +5643,35 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
     return checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier());
 }
 
+// LEGACY source transformation: trailing-call fallback can detach a parsed
+// block during contextual checking. This must eventually move to lowering with
+// an explicit source schedule. For now normal and deferred statement visits
+// consume the same transfer exactly once; deferral must not lose original source
+// or substitute manufactured checked syntax for that block.
+static void CheckTransferredTrailingBlock(Checker *checker, ir::BlockStatement *owner, ir::Statement *statement)
+{
+    auto *block = owner->TakeTrailingBlock(statement);
+    if (block == nullptr) {
+        return;
+    }
+    bool const restricted = checker->Analyzer().HasStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
+    if (checker->Analyzer().State().ContainingSignature() == nullptr && !restricted) {
+        checker->Analyzer().AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
+    }
+    if (!checker->Analyzer().State().HasNormalContinuation() || checker->Analyzer().IsCheckingUnreachable()) {
+        checker->Analyzer().CheckUnreachable(block);
+    } else {
+        checker->Analyzer().CheckNode(block);
+    }
+    if (!restricted) {
+        checker->Analyzer().RemoveStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
+    }
+    auto const &statements = owner->Statements();
+    auto position = std::find(statements.begin(), statements.end(), statement);
+    ES2PANDA_ASSERT(position != statements.end());
+    owner->AddStatement(static_cast<size_t>(position - statements.begin()), block);
+}
+
 // compile methods for STATEMENTS in alphabetical order
 checker::Type *NodeChecker::Check(ir::BlockStatement *st)
 {
@@ -5651,27 +5690,9 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
             checker->Analyzer().CheckNode(stmt);
         }
 
-        //  NOTE! Processing of trailing blocks was moved here so that smart casts could be applied correctly
-        if (auto *const trailingBlock = st->SearchStatementInTrailingBlock(stmt); trailingBlock != nullptr) {
-            // For now, an additional check is needed here to see whether there is a return stmt at top-level.
-            // If there is, it is required to throw a CTE. However, it would be better to move the entire trailing
-            // lambda handling into a lowering step, so this check could run as part of the regular return statement
-            // validations.
-            bool isReturnAllowed = !checker->Analyzer().HasStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-            if (checker->Analyzer().State().ContainingSignature() == nullptr && isReturnAllowed) {
-                checker->Analyzer().AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-            }
-
-            if (!checker->Analyzer().State().HasNormalContinuation()) {
-                checker->Analyzer().CheckUnreachable(trailingBlock);
-            } else {
-                checker->Analyzer().CheckNode(trailingBlock);
-            }
-            if (isReturnAllowed) {
-                checker->Analyzer().RemoveStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-            }
-
-            st->AddStatement(idx, trailingBlock);
+        auto const count = st->Statements().size();
+        CheckTransferredTrailingBlock(checker, st, stmt);
+        if (st->Statements().size() != count) {
             ++idx;
         }
     }
@@ -6221,9 +6242,10 @@ static bool ValidateThisReturnOperand(ir::Expression *arg, ir::ReturnStatement *
         }
     }
     if (arg->IsConditionalExpression()) {
-        auto *br = arg->AsConditionalExpression();
-        return ValidateThisReturnOperand(br->Consequent(), st, checker) &&
-               ValidateThisReturnOperand(br->Alternate(), st, checker);
+        auto operands = GetConditionalValueOperands(checker, arg->AsConditionalExpression());
+        return std::all_of(operands.begin(), operands.end(), [&](auto *operand) {
+            return operand == nullptr || ValidateThisReturnOperand(operand, st, checker);
+        });
     }
     checker->LogError(diagnostic::RETURN_THIS_OUTSIDE_METHOD, {}, st->Start());
     return false;
@@ -6438,6 +6460,14 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     return ReturnTypeForStatement(st);
 }
 
+// LEGACY switch representation-admission policy. Emission currently stores the
+// discriminant in one target slot; primitive lowering adapts case values to that
+// slot, and enum lowering compares ordinals. These assignment/char/enum checks
+// protect that old protocol. They do not prove that source value sets overlap,
+// that a comparison can succeed, or that a case is a compile-time constant.
+// Removing arbitrary case-type restrictions needs ordinary equality lowering
+// for independently represented operands, rather than another comparability or
+// intersection computer hidden in the relation.
 static bool CheckSwitchCaseTest(Checker *checker, ir::SwitchCaseStatement *statement, Type *caseType,
                                 Type *comparedExprType)
 {
@@ -6478,7 +6508,8 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &state = checker->Analyzer().State();
-    auto *comparedExprType = checker->CheckSwitchDiscriminant(st->Discriminant());
+    auto *comparedExprType = checker->WidenStringLiterals(checker->Analyzer().CheckNode(st->Discriminant()));
+    ES2PANDA_ASSERT(comparedExprType != nullptr);
 
     // Bytecode searches every non-default test before dispatching to default,
     // even when default is in the middle. Fallthrough enters a body without
@@ -6502,29 +6533,32 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         }
         state.RestoreSmartCasts(search.value_or(SmartCastArray {}));
         state.ClearCompletion();
-        Type *caseType = search.has_value() ? checker->Analyzer().CheckNode(clause->Test())
-                                           : checker->Analyzer().CheckUnreachable(clause->Test());
-        valid[i] = CheckSwitchCaseTest(checker, clause, caseType, comparedExprType);
-        if (search.has_value()) {
-            if (!state.HasNormalContinuation()) {
-                search.reset();
-            } else {
-                search = state.CloneSmartCasts();
-                // Case tests compare the saved discriminant. A replacement
-                // during the search severs its identity with the binding.
-                matches[i] = search;
-                if (auto tested = GetEqualityRefinement(checker, st->Discriminant(), caseType, false, testWrites);
-                    tested.has_value()) {
-                    auto [variable, matched, missed] = *tested;
-                    checker->ApplySmartCast(variable, matched);
-                    matches[i] = state.CloneSmartCasts();
-                    state.RestoreSmartCasts(*search);
-                    checker->ApplySmartCast(variable, missed);
-                    search = state.CloneSmartCasts();
-                }
-            }
-            completion |= state.TakeCompletion();
+        if (!search.has_value()) {
+            checker->Analyzer().CheckUnreachable(clause->Test(), [checker, clause, comparedExprType] {
+                CheckSwitchCaseTest(checker, clause, checker->Analyzer().CheckNode(clause->Test()), comparedExprType);
+            });
+            continue;
         }
+        auto *caseType = static_cast<Type *>(checker->Analyzer().CheckNode(clause->Test()));
+        valid[i] = CheckSwitchCaseTest(checker, clause, caseType, comparedExprType);
+        if (!state.HasNormalContinuation()) {
+            search.reset();
+        } else {
+            search = state.CloneSmartCasts();
+            // Case tests compare the saved discriminant. A replacement
+            // during the search severs its identity with the binding.
+            matches[i] = search;
+            if (auto tested = GetEqualityRefinement(checker, st->Discriminant(), caseType, false, testWrites);
+                tested.has_value()) {
+                auto [variable, matched, missed] = *tested;
+                checker->ApplySmartCast(variable, matched);
+                matches[i] = state.CloneSmartCasts();
+                state.RestoreSmartCasts(*search);
+                checker->ApplySmartCast(variable, missed);
+                search = state.CloneSmartCasts();
+            }
+        }
+        completion |= state.TakeCompletion();
     }
 
     Path fallthrough;
@@ -6569,7 +6603,6 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     if (!state.JoinBreaks(st, std::move(fallthrough))) {
         checker->Analyzer().AddStatus(completion);
     }
-    checker->CheckForSameSwitchCases(st->Cases());
     return ReturnTypeForStatement(st);
 }
 
@@ -7209,16 +7242,42 @@ bool SemanticAnalyzer::IsCheckingUnreachable() const
     return !diagnosticBodies_.empty() && diagnosticBodies_.back() == function;
 }
 
-VerifiedType SemanticAnalyzer::CheckUnreachable(ir::AstNode *node)
+void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node, std::function<void()> check)
 {
-    auto saved = state_;
+    if (diagnosticChecks_ != nullptr) {
+        diagnosticChecks_->Schedule(node, std::move(check));
+    } else {
+        auto saved = state_;
+        CheckDiagnosticNow(node, check);
+        state_ = std::move(saved);
+    }
+}
+
+bool SemanticAnalyzer::DiscardUnreachableChecks(ir::AstNode const *owner)
+{
+    bool discarded = false;
+    for (auto *checks = diagnosticChecks_; checks != nullptr; checks = checks->previous_) {
+        discarded = checks->Discard(owner) || discarded;
+    }
+    return discarded;
+}
+
+void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check)
+{
+    // The caller owns this disposable context. A queued visit already has its
+    // own snapshot; cloning it again would double retained fact-map storage.
     auto *signature = state_.ContainingSignature();
     diagnosticBodies_.push_back(signature != nullptr ? signature->Function() : nullptr);
     state_.ClearCompletion();
-    auto result = CheckNode(node);
+    if (check) {
+        check();
+    } else {
+        CheckNode(node);
+    }
+    if (node->IsStatement() && node->Parent() != nullptr && node->Parent()->IsBlockStatement()) {
+        CheckTransferredTrailingBlock(checker_, node->Parent()->AsBlockStatement(), node->AsStatement());
+    }
     diagnosticBodies_.pop_back();
-    state_ = std::move(saved);
-    return result;
 }
 
 checker::Type *NodeChecker::Check(ir::AstNode *node)

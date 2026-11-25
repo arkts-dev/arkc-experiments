@@ -22,6 +22,7 @@
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
+#include <array>
 #include <memory>
 #include <optional>
 
@@ -53,6 +54,9 @@ bool CheckReturnTypeNecessity(ir::MethodDefinition *node);
 
 void CheckAllConstPropertyInitialized(checker::Checker *checker, ir::Module *pkg);
 std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::Expression *test);
+// The legacy known-condition computer selects the same value arms as ordinary
+// checking. A null entry supplies no value; it does not stand for an AST type.
+std::array<ir::Expression *, 2> GetConditionalValueOperands(Checker *checker, ir::ConditionalExpression *expression);
 }  // namespace ark::es2panda::checker
 
 #endif  // ES2PANDA_CHECKER_SEMANTIC_ANALYZER_HELPERS_H
