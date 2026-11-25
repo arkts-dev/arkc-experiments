@@ -44,13 +44,16 @@ enum class FlowOperation {
     CASE_MATCH,
     CASE_MISS,
     CASE_END,
-    RETURN_EXIT
+    RETURN_EXIT,
+    LOOP_HEADER
 };
 
 using FlowPoint = size_t;
 
-// Built once from completed checked syntax. Graph edges express execution;
-// separate domains attach facts to its program points without retyping syntax.
+// Graph edges express execution. The checked-syntax constructor may use
+// completed expression types. The bound-syntax constructor deliberately ignores
+// all type metadata and retains every type-dependent continuation. Separate
+// domains attach facts to program points without retyping syntax.
 class ControlFlowGraph final {
 public:
     struct Node final {
@@ -60,6 +63,7 @@ public:
     };
 
     ControlFlowGraph(Checker *checker, ir::AstNode const *root);
+    explicit ControlFlowGraph(ir::AstNode const *boundRoot);
 
     std::vector<Node> const &Nodes() const noexcept
     {

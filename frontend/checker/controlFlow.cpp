@@ -15,14 +15,17 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/typeError.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/property.h"
 #include "ir/ets/destructuring.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -138,7 +141,7 @@ private:
 
     bool IsEmptyResult(ir::AstNode const *node) const
     {
-        if (!node->IsExpression() || node->AsExpression()->TsType() == nullptr) {
+        if (checker_ == nullptr || !node->IsExpression() || node->AsExpression()->TsType() == nullptr) {
             return false;
         }
         auto *type = node->AsExpression()->TsType();
@@ -163,7 +166,17 @@ private:
     FlowPoint Sequence(ir::AstNode const *node, FlowPoint next, Context const &context, bool betweenChildren = false)
     {
         std::vector<ir::AstNode const *> children;
-        node->Iterate([&](auto *child) { children.push_back(child); });
+        node->Iterate([&](auto *child) {
+            // LEGACY trailing blocks have not yet been disambiguated as callback
+            // syntax or a separate statement. Neither interpretation permits a
+            // return in that block to terminate this call's source continuation.
+            // Unknown binding effects are supplied separately below.
+            if (checker_ == nullptr && node->IsCallExpression() &&
+                child == node->AsCallExpression()->TrailingBlock()) {
+                return;
+            }
+            children.push_back(child);
+        });
         for (auto it = children.rbegin(); it != children.rend(); ++it) {
             if (betweenChildren) {
                 // A conversion between operands can throw after a proper prefix
@@ -178,7 +191,7 @@ private:
     FlowPoint Predicate(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
                         Context const &context)
     {
-        ES2PANDA_ASSERT(expression->TsType() != nullptr);
+        ES2PANDA_ASSERT(checker_ == nullptr || expression->TsType() != nullptr);
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
             return Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context);
@@ -207,7 +220,8 @@ private:
         // loop induction, cast-overlap proof or relational branch environment.
         // Those facts must come from a flow domain over these edges, not from
         // treating this stored expression type as a new program-point query.
-        auto known = TryResolveConditionalTestValue(checker_, expression);
+        auto known = checker_ != nullptr ? TryResolveConditionalTestValue(checker_, expression)
+                                         : GetLiteralTruthiness(expression);
         auto decision = Add(FlowOperation::NONE, expression);
         if (known.value_or(true)) {
             Connect(decision, Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue}));
@@ -223,11 +237,11 @@ private:
     {
         auto decision = Add(FlowOperation::NONE, expression);
         auto *type = expression->TsType();
-        ES2PANDA_ASSERT(type != nullptr);
-        if (!checker_->Relation()->IsDisjointFromNullish(type)) {
+        ES2PANDA_ASSERT(checker_ == nullptr || type != nullptr);
+        if (checker_ == nullptr || !checker_->Relation()->IsDisjointFromNullish(type)) {
             Connect(decision, Add(FlowOperation::NULLISH, expression, {whenNullish}));
         }
-        if (!checker_->Relation()->IsNullishOnly(type)) {
+        if (checker_ == nullptr || !checker_->Relation()->IsNullishOnly(type)) {
             Connect(decision, Add(FlowOperation::NON_NULLISH, expression, {whenPresent}));
         }
         return Expression(expression, decision, context);
@@ -253,6 +267,11 @@ private:
 
     FlowPoint PatternStores(ir::Destructuring const *pattern, FlowPoint next, Context const &context)
     {
+        if (checker_ == nullptr) {
+            // Source patterns have not yet been validated or converted. Cover
+            // their binding effects without assuming checked element protocols.
+            return UnknownWrites(pattern, Add(FlowOperation::NONE, pattern, {next, Exception(context)}));
+        }
         auto const &elements = pattern->Elements();
         for (auto element = elements.rbegin(); element != elements.rend(); ++element) {
             if ((*element)->IsOmittedExpression()) {
@@ -270,7 +289,8 @@ private:
 
     bool HasNonthrowingStore(Type const *source, Type const *target) const
     {
-        if (!checker_->Relation()->IsSubtypeOf(source, target)) {
+        if (checker_ == nullptr || source == nullptr || target == nullptr ||
+            !checker_->Relation()->IsSubtypeOf(source, target)) {
             return false;
         }
         // Source subtyping does not describe the representation chosen by
@@ -306,10 +326,27 @@ private:
         return Lvalue(left, rhs, context, assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     }
 
+    FlowPoint UnknownWrites(ir::AstNode const *node, FlowPoint next)
+    {
+        if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
+            return Add(FlowOperation::WRITE, node, {next});
+        }
+        node->Iterate([&](auto *child) { next = UnknownWrites(child, next); });
+        return next;
+    }
+
     FlowPoint Expression(ir::Expression const *expression, FlowPoint next, Context const &context)
     {
         if (expression->IsTypeNode()) {
             return next;
+        }
+        if (checker_ == nullptr && expression->IsCallExpression()) {
+            if (auto *trailing = expression->AsCallExpression()->TrailingBlock(); trailing != nullptr) {
+                // LEGACY unresolved trailing-block protocol: preserve every
+                // potentially replaced binding without assuming callback timing
+                // or interpreting its abrupt completions as call completions.
+                next = UnknownWrites(trailing, next);
+            }
         }
         if (expression->IsArrowFunctionExpression()) {
             // Materializing the closure can allocate before its value exists.
@@ -375,7 +412,7 @@ private:
 
     FlowPoint Loop(ir::AstNode const *node, FlowPoint next, Context context)
     {
-        auto head = Add(FlowOperation::NONE, nullptr);
+        auto head = Add(FlowOperation::LOOP_HEADER, node);
         auto update = Add(FlowOperation::NONE, nullptr);
         context.breaks[node] = {next, context.finalizers.size()};
         context.continues[node] = {update, context.finalizers.size()};
@@ -389,7 +426,7 @@ private:
         if (node->IsDoWhileStatement()) {
             auto *loop = node->AsDoWhileStatement();
             auto body = Build(loop->Body(), update, context);
-            Connect(update, Predicate(loop->Test(), body, next, context));
+            Connect(update, Predicate(loop->Test(), head, next, context));
             Connect(head, body);
             return head;
         }
@@ -514,12 +551,13 @@ private:
             auto found = destinations.find(target);
             // Graphs for diagnostic-only subtrees can jump outside their root.
             // That completion is terminal; it cannot revive the subtree's exit.
-            entry = found == destinations.end() ? Add(FlowOperation::NONE, node) : Route(found->second, context);
+            entry = found == destinations.end() ? Route({Add(FlowOperation::NONE, node), 0}, context)
+                                                 : Route(found->second, context);
         } else if (node->IsReturnStatement()) {
             auto exit = Add(FlowOperation::RETURN_EXIT, node);
             auto *statement = node->AsReturnStatement();
             auto continuation = Route({exit, 0}, context);
-            if (statement->Argument() != nullptr && statement->ReturnType() != nullptr &&
+            if (statement->Argument() != nullptr &&
                 !HasNonthrowingStore(statement->Argument()->TsType(), statement->ReturnType())) {
                 // The return conversion happens before crossing finalizers and
                 // can itself throw (for example while allocating a boxed value).
@@ -545,8 +583,8 @@ private:
             if (auto *initializer = declaration->Init(); initializer != nullptr) {
                 initialized = Add(FlowOperation::WRITE, node, {next});
                 auto *variable = declaration->Id()->AsIdentifier()->Variable();
-                ES2PANDA_ASSERT(variable != nullptr && variable->TsType() != nullptr);
-                if (!HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
+                ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
+                if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
                     // Storage conversion follows initializer evaluation. A boxing
                     // allocation may fail before this declaration is initialized.
                     initialized = Add(FlowOperation::NONE, node, {initialized, Exception(context)});
@@ -563,6 +601,8 @@ private:
     Checker *const checker_;
     ControlFlowGraph *const graph_;
 };
+
+ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
 
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}}, entry_(ControlFlowBuilder(checker, this).Build(root, NORMAL_EXIT))
