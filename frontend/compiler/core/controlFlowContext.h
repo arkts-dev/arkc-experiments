@@ -131,10 +131,11 @@ public:
     ~TryContext();
 
     void EmitFinalizer(LabelPair trycatchLabelPair);
-    void EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement);
 
 private:
-    const ir::TryStatement *tryStmt_ {};
+    void EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement);
+
+    ir::TryStatement const *const tryStmt_;
     friend class CodeGen;
     // Labels are owned by this execution of the try, never by shared syntax.
     std::vector<std::pair<LabelPair, ir::Statement const *>> finalizerInsertions_;

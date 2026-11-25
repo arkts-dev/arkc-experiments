@@ -14,7 +14,6 @@
  */
 
 #include "checker/typeErasure.h"
-#include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
@@ -97,6 +96,17 @@ TryContext::~TryContext()
     ES2PANDA_ASSERT(erased == 1);
 }
 
+static void CompileFinalizerBody(CodeGen *cg, ir::TryStatement const *statement)
+{
+    cg->Compile(statement->FinallyBlock());
+    if (!statement->FinallyCanCompleteNormally()) {
+        // The source graph proves this continuation empty. A bytecode verifier
+        // need not prove constant conditions, so terminate the physical edge as
+        // well instead of letting it resume a replaced return/break/continue.
+        cg->EmitNeverError(statement->FinallyBlock());
+    }
+}
+
 void TryContext::EmitFinalizer(LabelPair trycatchLabelPair)
 {
     ES2PANDA_ASSERT(tryStmt_);
@@ -109,8 +119,8 @@ void TryContext::EmitFinalizer(LabelPair trycatchLabelPair)
     CatchTable *finalizerTable = AddNewCathTable("", trycatchLabelPair);
     ES2PANDA_ASSERT(finalizerTable != nullptr);
 
-    // First compile of the finaly clause, executed if the statement executed normally
-    etsg->Compile(tryStmt_->FinallyBlock());
+    // Emit the normal-entry copy of the finalizer.
+    CompileFinalizerBody(etsg, tryStmt_);
 
     ES2PANDA_ASSERT(finalizerTable != nullptr);
     etsg->Branch(tryStmt_, finalizerTable->LabelSet().CatchEnd());
@@ -122,8 +132,8 @@ void TryContext::EmitFinalizer(LabelPair trycatchLabelPair)
     etsg->SetLabel(tryStmt_, finalizerTable->LabelSet().CatchBegin());
 
     compiler::VReg error = etsg->StoreError(tryStmt_);
-    // Third compile of the finaly clause, executed if the statement executed abruptly
-    etsg->Compile(tryStmt_->FinallyBlock());
+    // Emit the exceptional-entry copy of the finalizer.
+    CompileFinalizerBody(etsg, tryStmt_);
 
     etsg->LoadAccumulator(tryStmt_, error);
     etsg->EmitThrow(tryStmt_, error);
@@ -131,57 +141,45 @@ void TryContext::EmitFinalizer(LabelPair trycatchLabelPair)
     etsg->SetLabel(tryStmt_, finalizerTable->LabelSet().CatchEnd());
 }
 
-struct FinalizerReturnState final {
-    bool isReturn;
-    const ir::ReturnStatement *returnStmt;
-    const checker::Type *returnType;
-    bool isReturnVoid;
-};
-
-static auto GetFinalizerReturnState(CodeGen *etsg, const ir::Statement *statement) -> FinalizerReturnState
-{
-    FinalizerReturnState state {false, nullptr, etsg->ReturnType(), false};
-    state.isReturn = statement->IsReturnStatement();
-    if (!state.isReturn) {
-        return state;
-    }
-
-    state.returnStmt = statement->AsReturnStatement();
-    state.isReturnVoid =
-        state.returnType->IsVoidType() || checker::RuntimeTypeQuery(state.returnType->Domain())
-                                                  .Get(state.returnType, checker::RuntimeTypeUse::RETURN)
-                                                  .kind == checker::RuntimeType::Kind::NON_RETURNING;
-
-    return state;
-}
-
 void TryContext::EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair labelPair, const ir::Statement *statement)
 {
     etsg->SetLabel(tryStmt_, labelPair.Begin());
 
     ES2PANDA_ASSERT(statement != nullptr);
-    const auto [isReturn, returnStmt, returnType, isReturnVoid] = GetFinalizerReturnState(etsg, statement);
-
     compiler::RegScope rs(etsg);
+    if (!tryStmt_->FinallyCanCompleteNormally()) {
+        CompileFinalizerBody(etsg, tryStmt_);
+        return;
+    }
+    bool const isReturn = statement->IsReturnStatement();
+    auto *returnStmt = isReturn ? statement->AsReturnStatement() : nullptr;
+    auto *returnType = etsg->ReturnType();
+    bool const isReturnVoid =
+        isReturn &&
+        (returnType->IsVoidType() ||
+         checker::RuntimeTypeQuery(returnType->Domain()).Get(returnType, checker::RuntimeTypeUse::RETURN).kind ==
+             checker::RuntimeType::Kind::NON_RETURNING);
     compiler::VReg res = etsg->AllocReg();
     if (isReturn && !isReturnVoid) {
+        // The accumulator arrives from this return's checked conversion, not
+        // from the function's other escaping returns. Preserve that actual
+        // slot across the finalizer; StoreAccumulator records its register type.
+        auto *pendingType = returnStmt->ReturnType();
+        ES2PANDA_ASSERT(pendingType != nullptr);
         if (returnStmt->Argument() == nullptr || returnStmt->Argument()->TsType()->IsVoidType()) {
             // A void operand has already run for its effects but supplies no
             // accumulator value. Materialize undefined for a value result slot.
-            etsg->LoadDefaultValue(tryStmt_, returnType);
+            etsg->LoadDefaultValue(tryStmt_, pendingType);
         } else {
-            etsg->SetAccumulatorType(returnType);
+            etsg->SetAccumulatorType(pendingType);
         }
         etsg->StoreAccumulator(tryStmt_, res);
-        etsg->SetVRegType(res, returnType);
     }
 
-    // Second compile of the finaly clause, executed if the statement executed normally, but abrupted by
-    // return, break, or continue statements.
-    etsg->Compile(tryStmt_->FinallyBlock());
+    // Emit the pending-completion copy of the finalizer.
+    CompileFinalizerBody(etsg, tryStmt_);
 
     if (isReturn && !isReturnVoid) {
-        etsg->SetAccumulatorType(returnType);
         etsg->LoadAccumulator(tryStmt_, res);
     }
 

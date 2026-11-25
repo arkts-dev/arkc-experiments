@@ -1263,3 +1263,13 @@
 09.classes/06.field_declarations/02.readonly_constant_fields/readonly_static_field_class/readonly_static_field_neg.derived_class_init_static_blocks_7.ets
 09.classes/06.field_declarations/02.readonly_constant_fields/readonly_static_field_class/readonly_static_field_neg.derived_class_init_static_blocks_8.ets
 09.classes/06.field_declarations/02.readonly_constant_fields/readonly_static_field_class/readonly_static_field_neg.derived_class_init_static_blocks_9.ets
+
+# Return results follow executable exits; these programs compile, verify and run.
+# The tests require missing-return or wrong-return diagnostics on known conditions/dead returns.
+# Frontend flow_dead_return_values exercises the corresponding executed results.
+04.names_declarations_and_scopes/07.function_declarations/07.return_type/ret_type_n_1.ets
+04.names_declarations_and_scopes/07.function_declarations/07.return_type/ret_type_n_2.ets
+04.names_declarations_and_scopes/07.function_declarations/07.return_type/ret_type_n_3.ets
+04.names_declarations_and_scopes/07.function_declarations/07.return_type/ret_type_n_4.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_2.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_4.ets

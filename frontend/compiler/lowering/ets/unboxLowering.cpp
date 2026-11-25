@@ -15,6 +15,8 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/controlFlow.h"
+#include "checker/scopeContext.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
@@ -60,12 +62,14 @@
 #include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
+#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
@@ -74,6 +78,8 @@
 #include "ir/visitor/IterateAstVisitor.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
+
+#include <unordered_set>
 
 namespace ark::es2panda::compiler {
 
@@ -914,6 +920,9 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
     void VisitReturnStatement(ir::ReturnStatement *retStmt) override
     {
+        if (retStmt->Argument() == nullptr) {
+            return;
+        }
         ir::ScriptFunction *nearestScriptFunction = nullptr;
         for (ir::AstNode *curr = retStmt; curr != nullptr; curr = curr->Parent()) {
             if (curr->IsScriptFunction()) {
@@ -922,10 +931,22 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             }
         }
 
-        if (nearestScriptFunction != nullptr && retStmt != nullptr) {
-            retStmt->SetArgument(
-                AdjustType(uctx_, retStmt->Argument(), nearestScriptFunction->Signature()->ReturnType()));
+        ES2PANDA_ASSERT(nearestScriptFunction != nullptr && retStmt->ReturnType() != nullptr);
+        // Each return owns its checked operand contract. A pending completion
+        // need not escape its function: `try { return 2.5; } finally { return
+        // "ok"; }` infers String, but evaluating its first return still produces
+        // Double. Converting that operand to String would insert a throwing
+        // cast before the finalizer and could enter an otherwise untaken catch.
+        // Diagnostic-only returns likewise have no obligation to produce the
+        // function's result. Do not manufacture a conversion to that result.
+        auto *type = retStmt->ReturnType();
+        if (!uctx_->checker->Relation()->IsIdenticalTo(type, nearestScriptFunction->Signature()->ReturnType())) {
+            type = MaybeRecursivelyUnboxType(uctx_, type);
         }
+        // An already matching slot can intentionally remain boxed, notably a
+        // generic bridge result and the primitive boxing entry point.
+        retStmt->SetReturnType(type);
+        retStmt->SetArgument(AdjustType(uctx_, retStmt->Argument(), type));
     }
 
     void VisitIfStatement(ir::IfStatement *ifStmt) override
@@ -1573,8 +1594,72 @@ void UnboxPhase::Setup()
     SetUpBuiltinConstructorsAndMethods(&uctx_);
 }
 
+static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root)
+{
+    std::unordered_set<ir::AstNode const *> unreachable;
+    root->IterateRecursively([&](ir::AstNode *node) {
+        if (!node->IsScriptFunction() || node->AsScriptFunction()->Body() == nullptr) {
+            return;
+        }
+        checker::ControlFlowGraph graph(uctx->checker, node->AsScriptFunction()->Body());
+        for (auto const &point : graph.Nodes()) {
+            if (point.operation == checker::FlowOperation::STATEMENT && point.source->IsReturnStatement() &&
+                !graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
+                unreachable.insert(point.source);
+            }
+        }
+    });
+    root->TransformChildrenRecursively([&](ir::AstNode *node) -> ir::AstNode * {
+        if (unreachable.count(node) == 0) {
+            return node;
+        }
+        // A dead return can have a checked operand unrelated to its function's
+        // result. Emitting its return opcode would violate the method's ABI,
+        // even though source execution cannot reach it. Remove the completion,
+        // retaining its checked operand and all nested function/scope identities
+        // for the remaining lowerings. RETURN_EXIT reachability is insufficient:
+        // a finalizer can replace a return whose operand really does execute.
+        auto *statement = node->AsReturnStatement();
+        auto *argument = statement->Argument();
+        statement->SetArgument(nullptr);
+        ir::Statement *replacement;
+        if (argument == nullptr) {
+            replacement = uctx->allocator->New<ir::EmptyStatement>();
+        } else {
+            ES2PANDA_ASSERT(argument->TsType() != nullptr);
+            replacement = uctx->allocator->New<ir::ExpressionStatement>(argument);
+            argument->SetParent(replacement);
+        }
+        replacement->SetParent(node->Parent());
+        replacement->SetRange(node->Range());
+        auto *function =
+            util::Helpers::FindAncestorGivenByType(replacement, ir::AstNodeType::SCRIPT_FUNCTION)->AsScriptFunction();
+        // The wrapper introduces no binding or scope. Check that real statement
+        // against its already checked input; rebinding the input would corrupt
+        // its existing nested declarations. Keep completion effects disposable.
+        checker::SavedCheckerContext context(uctx->checker, checker::CheckerStatus::NO_OPTS,
+                                             ContainingClass(replacement), function->Signature());
+        checker::ScopeContext scope(uctx->checker, NearestScope(replacement));
+        uctx->checker->Analyzer().CheckNode(replacement);
+        return replacement;
+    });
+}
+
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
+    LowerUnreachableReturns(&uctx_, program->Ast());
+    program->Ast()->IterateRecursively([checker = uctx_.checker](ir::AstNode *node) {
+        if (node->IsTryStatement() && node->AsTryStatement()->HasFinalizer()) {
+            auto *statement = node->AsTryStatement();
+            // Refresh generated/rewritten finalizers before types describe
+            // primitive slots instead of source values. Emission consumes this
+            // existing completion product, without reinterpreting erased types.
+            // LEGACY condition/effect computers remain documented in the common
+            // graph; this query adds no independent value-flow proof.
+            checker::ControlFlowGraph graph(checker, statement->FinallyBlock());
+            statement->SetFinallyCanCompleteNormally(graph.IsReachable(graph.NormalExit()));
+        }
+    });
     NormalizeAllTypes(&uctx_, program->Ast());
 
     program->Ast()->IterateRecursivelyPostorder([uctx = &uctx_](ir::AstNode *ast) {

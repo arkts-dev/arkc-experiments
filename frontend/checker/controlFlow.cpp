@@ -60,9 +60,12 @@ namespace ark::es2panda::checker {
 
 static bool IsLocalValue(varbinder::Variable const *variable)
 {
-    return variable != nullptr &&
-           (variable->Declaration()->IsParameterDecl() || variable->HasFlag(varbinder::VariableFlags::LOCAL)) &&
-           !variable->Declaration()->IsMethodDecl() && !variable->Declaration()->IsFunctionDecl();
+    // Synthetic overload groups need not have a declaration. Without one,
+    // their materialization is not certified as a nonthrowing local load.
+    auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
+    return declaration != nullptr &&
+           (declaration->IsParameterDecl() || variable->HasFlag(varbinder::VariableFlags::LOCAL)) &&
+           !declaration->IsMethodDecl() && !declaration->IsFunctionDecl();
 }
 
 class ControlFlowBuilder final {

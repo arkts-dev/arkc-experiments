@@ -2637,6 +2637,8 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
     }
 
     if (node->IsTryStatement() && node->AsTryStatement()->HasFinalizer()) {
+        auto context = activeTryContexts_.find(node->AsTryStatement());
+        ES2PANDA_ASSERT(context != activeTryContexts_.end());
         Label *beginLabel = nullptr;
 
         if (prevFinnaly == nullptr) {
@@ -2648,7 +2650,11 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
 
         Label *endLabel = AllocLabel();
 
-        if (node->Parent() != nullptr && node->Parent()->IsStatement()) {
+        // An abrupt finalizer replaces this pending completion. Its own source
+        // jumps will unwind outer finalizers; do not also schedule the replaced
+        // return through them with an unrelated operand/result convention.
+        if (node->AsTryStatement()->FinallyCanCompleteNormally() && node->Parent() != nullptr &&
+            node->Parent()->IsStatement()) {
             if (!ExtendWithFinalizer(node->Parent(), originalNode, endLabel)) {
                 endLabel = nullptr;
             }
@@ -2658,8 +2664,6 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
 
         LabelPair insertion = compiler::LabelPair(beginLabel, endLabel);
 
-        auto context = activeTryContexts_.find(node->AsTryStatement());
-        ES2PANDA_ASSERT(context != activeTryContexts_.end());
         context->second->finalizerInsertions_.emplace_back(insertion, originalNode->AsStatement());
 
         return true;

@@ -14,6 +14,7 @@
  */
 
 let evaluations: int = 0;
+let caughtReturns: int = 0;
 function original(): int {
     evaluations++;
     return 1;
@@ -21,6 +22,8 @@ function original(): int {
 function result() {
     try {
         return original();
+    } catch (error) {
+        caughtReturns++;
     } finally {
         return "done";
     }
@@ -28,9 +31,32 @@ function result() {
 function throwing() {
     try {
         return original();
+    } catch (error) {
+        caughtReturns++;
     } finally {
         throw new Error("done");
     }
+}
+function breakResult() {
+    while (true) {
+        try { return original(); }
+        catch (error) { caughtReturns++; }
+        finally { break; }
+    }
+    return "done";
+}
+function conditionalResult() {
+    try { return original(); }
+    catch (error) { caughtReturns++; }
+    finally { if (true) { return "done"; } }
+}
+let outerFinalizers: int = 0;
+function nestedResult() {
+    try {
+        try { return original(); }
+        catch (error) { caughtReturns++; }
+        finally { if (true) { return "done"; } }
+    } finally { outerFinalizers++; }
 }
 function main() {
     const text: string = result();
@@ -41,4 +67,11 @@ function main() {
     try { action(); } catch (error) { caught = true; }
     arktest.assertTrue(caught);
     arktest.assertEQ(evaluations, 2);
+    arktest.assertEQ(breakResult(), "done");
+    arktest.assertEQ(evaluations, 3);
+    arktest.assertEQ(conditionalResult(), "done");
+    arktest.assertEQ(nestedResult(), "done");
+    arktest.assertEQ(evaluations, 5);
+    arktest.assertEQ(outerFinalizers, 1);
+    arktest.assertEQ(caughtReturns, 0);
 }
