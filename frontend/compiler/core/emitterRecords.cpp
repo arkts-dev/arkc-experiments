@@ -59,6 +59,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <unordered_set>
@@ -359,7 +360,15 @@ void FunctionEmitter::GenVariableSignature(pandasm::debuginfo::LocalVariable &va
 void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 {
     auto *program = GetProgram(const_cast<ir::AstNode *>(Cg()->RootNode()));
-    func->sourceFile = Emitter::NormalizePathSeparators(program->GetCachedRelativeFilePath(Cg()->Context()));
+    {
+        // LEGACY: the lazy path cache allocates in the program's shared arena.
+        // Record encoding runs outside instruction selection's checker lock;
+        // concurrent cache misses can corrupt that arena or read a partially
+        // constructed string. Use the same lock as other checking-arena users,
+        // including for the cache read. The rest of record encoding stays local.
+        std::lock_guard<std::recursive_mutex> lock(*Cg()->Context()->GetChecker()->Mutex());
+        func->sourceFile = Emitter::NormalizePathSeparators(program->GetCachedRelativeFilePath(Cg()->Context()));
+    }
 
     if (!Cg()->IsDebug()) {
         return;

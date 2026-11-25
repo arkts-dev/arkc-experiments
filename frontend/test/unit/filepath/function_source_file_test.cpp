@@ -13,10 +13,14 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
 #include "test/utils/asm_test.h"
 
 #include <filesystem>
+#include <fstream>
+#include <gtest/gtest.h>
+#include <memory>
+#include <string>
+#include <string_view>
 
 namespace test::unit {
 
@@ -201,8 +205,8 @@ TEST_F(SourceFilePathSeparatorTest, SourceFileFallbackToFilenameOutsideRootDir)
 }
 
 // Validates that the cached relative file path (GetCachedRelativeFilePath) produces a
-// consistent sourceFile across all functions in a single Program.  A file with many
-// functions exercises the per-function GenSourceFileDebugInfo call path — before the
+// consistent sourceFile across parallel function jobs in a single Program. A file
+// with many functions exercises the per-function GenSourceFileDebugInfo call path; before the
 // cache was added TryRelativeFilePathViaArkTsPaths scanned the entire ArkTSConfig
 // Paths() table once per function.
 TEST_F(SourceFilePathSeparatorTest, ManyFunctionsProduceConsistentSourceFile)
@@ -224,12 +228,16 @@ TEST_F(SourceFilePathSeparatorTest, ManyFunctionsProduceConsistentSourceFile)
         }
     )";
 
+    constexpr size_t EXTRA_FUNCTIONS = 256;
+    for (size_t index = 0; index < EXTRA_FUNCTIONS; ++index) {
+        src += "function worker" + std::to_string(index) + "(): int { return " + std::to_string(index) + "; }\n";
+    }
     std::string realPath = CreateFileInCwd("src/module/MultiFunc.ets", src);
-    const char *args[] = {ES2PANDA_BIN_PATH};
-    auto program = GetProgram(ark::Span<const char *const>(args, 1), realPath.c_str(), src);
+    const char *args[] = {ES2PANDA_BIN_PATH, "--thread=4"};
+    auto program = GetProgram(ark::Span<const char *const>(args, 2), realPath.c_str(), src);
     ASSERT_NE(program, nullptr);
 
-    constexpr size_t kMinUserFuncCount = 4;
+    constexpr size_t kMinUserFuncCount = EXTRA_FUNCTIONS + 4;
     std::string firstSourceFile;
     size_t userFuncCount = 0;
 
