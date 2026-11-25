@@ -364,4 +364,3 @@
     }
   }
 }
-[switch_char_compare_num.ets:21:14] Semantic error ESE0262: Switch case type 'Int' is not comparable to discriminant type 'Char'

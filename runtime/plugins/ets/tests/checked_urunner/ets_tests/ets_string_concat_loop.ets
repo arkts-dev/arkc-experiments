@@ -1051,31 +1051,31 @@
 //! INST_COUNT    /Intrinsic.StdCoreSbAppendDouble/,1
 //! INST_COUNT    /Intrinsic.StdCoreSbToString/,1
 
+// Check constructor hoisting without depending on the loop numbers assigned to
+// the switch branches. Both builders remain; one is initialized in its preheader.
 //! CHECKER       Invalid save states JIT (#I932LA/15833)
 //! SKIP_IF       @architecture == "arm32"
-//! RUN           force_jit: true,
-//!               options: "--compiler-inlining=false --compiler-regex='.*bugfixConcatLoop1'",
+//! RUN           force_jit: true, log_file: true,
+//!               options: "--compiler-inlining=false --compiler-regex='.*bugfixConcatLoop1' --log-level=debug --log-components=compiler --compiler-log=simplify-sb",
 //!               entry: "ets_string_concat_loop.ETSGLOBAL::main"
 //!
 //! METHOD        "bugfixConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
-//! IN_BLOCK      /loop 1/
-//! INST          /StringBuilder::<ctor>/
+//! INST_COUNT    /StringBuilder::<ctor>/,2
 //! PASS_AFTER    "SimplifyStringBuilder"
-//! IN_BLOCK      /loop 1/
-//! INST_NOT      /StringBuilder::<ctor>/
+//! INST_COUNT    /NewObject/,2
+//! LOG_COMPILER  /Hoist instruction id=\d+ \(CallStatic\) from loop block id=\d+ to preheader block id=\d+/
 
 //! CHECKER       Invalid save states AOT (#I932LA/15833)
 //! SKIP_IF       @architecture == "arm32"
-//! RUN_PAOC      options: "--compiler-regex='.*bugfixConcatLoop1'"
+//! RUN_PAOC      log_file: true, options: "--compiler-regex='.*bugfixConcatLoop1' --log-level=debug --log-components=compiler --compiler-log=simplify-sb"
 //!
 //! METHOD        "bugfixConcatLoop1"
 //! PASS_BEFORE   "BranchElimination"
-//! IN_BLOCK      /loop 1/
-//! INST          /StringBuilder::<ctor>/
+//! INST_COUNT    /StringBuilder::<ctor>/,2
 //! PASS_AFTER    "SimplifyStringBuilder"
-//! IN_BLOCK      /loop 1/
-//! INST_NOT      /StringBuilder::<ctor>/
+//! INST_COUNT    /NewObject/,2
+//! LOG_COMPILER  /Hoist instruction id=\d+ \(CallStatic\) from loop block id=\d+ to preheader block id=\d+/
 //!
 //! RUN           options: "--compiler-regex='.*bugfixConcatLoop1'", entry: "ets_string_concat_loop.ETSGLOBAL::main"
 

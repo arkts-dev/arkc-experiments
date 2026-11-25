@@ -16,8 +16,8 @@
 #include "checker/checker.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/type.h"
+#include "compiler/lowering/ets/enumPostCheckLowering.h"
 #include "compiler/lowering/util.h"
-#include "enumPostCheckLowering.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/expression.h"
@@ -26,8 +26,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/statements/switchCaseStatement.h"
-#include "ir/statements/switchStatement.h"
 #include "util/es2pandaMacros.h"
 
 #include <string_view>
@@ -121,23 +119,6 @@ static ir::AstNode *GenerateValueOfCall(public_lib::Context *ctx, ir::AstNode *c
     return value;
 }
 
-static ir::SwitchStatement *GenerateGetOrdinalCallForSwitch(public_lib::Context *ctx, ir::SwitchStatement *const node)
-{
-    auto *discrminant =
-        CreateCallInstanceEnumExpression(ctx, node->Discriminant(), checker::EnumType::GET_ORDINAL_METHOD_NAME);
-    node->SetDiscriminant(discrminant);
-
-    for (auto *ele : node->Cases()) {
-        // Default case will not handle.
-        if (ele->Test() == nullptr) {
-            continue;
-        }
-        auto *newTest = CreateCallInstanceEnumExpression(ctx, ele->Test(), checker::EnumType::GET_ORDINAL_METHOD_NAME);
-        ele->SetTest(newTest);
-    }
-    return node;
-}
-
 bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursivelyPostorder(
@@ -148,10 +129,6 @@ bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
             }
             if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
                 return GenerateValueOfCall(Context(), node);
-            }
-            if (node->IsSwitchStatement() && (node->AsSwitchStatement()->Discriminant()->TsType() != nullptr) &&
-                node->AsSwitchStatement()->Discriminant()->TsType()->IsEnumType()) {
-                return GenerateGetOrdinalCallForSwitch(Context(), node->AsSwitchStatement());
             }
             return node;
         });

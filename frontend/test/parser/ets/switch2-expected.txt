@@ -713,6 +713,3 @@
     }
   }
 }
-[switch2.ets:21:8] Semantic error ESE0262: Switch case type 'Int' is not comparable to discriminant type 'Byte'
-[switch2.ets:22:8] Semantic error ESE0262: Switch case type 'Int' is not comparable to discriminant type 'Byte'
-[switch2.ets:25:8] Semantic error ESE0262: Switch case type 'Int' is not comparable to discriminant type 'Byte'

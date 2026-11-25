@@ -918,8 +918,15 @@ static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenT
         case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            if (lType->IsEnumType() && rType->IsEnumType() && !checker->Relation()->IsIdenticalTo(lType, rType)) {
+            if (lType->IsEnumType() && rType->IsEnumType() && !checker->Relation()->IsIdenticalTo(lType, rType) &&
+                !(lType->IsStringEnumType() && rType->IsStringEnumType())) {
                 checker->LogDiagnostic(diagnostic::DIFFERENT_ENUM_EQUALITY, {}, expression->Start());
+            }
+            // Reference equality retains the identity fast path for the same
+            // enum value, then compares payloads for distinct enum objects.
+            // Converting string enums here would bypass that shared operation.
+            if (IsEqualityOperator(opType) && (lType->IsStringEnumType() || rType->IsStringEnumType())) {
+                break;
             }
             [[fallthrough]];
         }

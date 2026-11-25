@@ -15,7 +15,7 @@
 
 function f(i: int): void {
     switch (i) {
-        case undefined: break; // expected CTE
+        case undefined: break;
         case 1: break;
     }
 }
@@ -23,5 +23,3 @@ function f(i: int): void {
 function main(): void {
     f(0);
 }
-
-/* @@? 18:14 Error Semantic error ESE0262: Switch case type 'undefined' is not comparable to discriminant type 'Int' */

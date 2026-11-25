@@ -25,6 +25,3 @@ function main() {
             break;
     }
 }
-
-
-/* @@? 20:28 Error Semantic error ESE0262: Switch case type 'Int' is not comparable to discriminant type 'Char' */

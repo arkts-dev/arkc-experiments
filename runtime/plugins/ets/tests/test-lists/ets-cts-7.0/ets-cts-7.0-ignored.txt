@@ -1343,6 +1343,12 @@
 # The template metadata instead requires the obsolete cannot-infer diagnostic ESE8745.
 05.generics/02.generic_instantiations/03.implicit_generic_instantiations/meth_n_4.ets
 
+# Switch cases use ordinary == checking, without an additional assignability gate.
+# These negative cases compare an int with String, a numeric enum, or null.
+08.statements/13.switch_statements/switch_n_1.ets
+08.statements/13.switch_statements/switch_n_2.ets
+08.statements/13.switch_statements/switch_n_3.ets
+
 # A union call checks actual arguments against each selected ordinary overload.
 # This negative test requires the retired identical-member-signature gate.
 # Frontend union_call_overload_selection covers declaration-order selection.

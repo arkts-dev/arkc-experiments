@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,17 +17,23 @@ enum Color {Red = 0, Green = 1, Blue = 0}
 enum Commands { Open = "fopen", Close = "fclose", Open2 = "fopen" }
 
 function main():void {
+    // Equal enum payloads match the first case, as with ordinary ==.
+    arktest.assertTrue(Color.Blue == Color.Red);
+    let matched = false;
     let ie : Color = Color.Blue;
     switch (ie) {
         case Color.Red:
-            arktest.assertTrue(false)
+            matched = true
             break;
         case Color.Green:
             arktest.assertTrue(false)
             break;
         case Color.Blue:
+            arktest.assertTrue(false)
             break;
     }
+
+    arktest.assertTrue(matched);
 
     let se : Commands = Commands.Close;
     switch (se) {

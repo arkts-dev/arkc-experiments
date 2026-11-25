@@ -22,6 +22,3 @@ function main(): void {
 			break;
 	}
 }
-
-
-/* @@@ label Error Semantic error ESE0262: Switch case type 'Int' is not comparable to discriminant type 'Color' */

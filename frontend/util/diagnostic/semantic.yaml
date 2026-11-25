@@ -1467,10 +1467,6 @@ semantic:
   id: 377
   message: "Class field '{}' defined by the parent class is not accessible in the child class via super."
 
-- name: SWITCH_CASE_TYPE_INCOMPARABLE
-  id: 262
-  message: "Switch case type '{}' is not comparable to discriminant type '{}'"
-
 - name: TEMPLATE_COUNT_MISMATCH
   id: 28
   message: "Invalid string template expression"

@@ -72,6 +72,7 @@
 #include "compiler/lowering/ets/stringComparison.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/stringConstructorLowering.h"
+#include "compiler/lowering/ets/switchLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/typeFromLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -127,6 +128,7 @@ std::vector<Phase *> GetPhaseList()
         new InternalAPICheck,
         // pluginsAfterCheck has to go right after checkerPhase
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        new SwitchLoweringPhase,
         new ConstructorInitLowering,
         new AwaitLoweringPhase,
         new FixedArrayLowering,

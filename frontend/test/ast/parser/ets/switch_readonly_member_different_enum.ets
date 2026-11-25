@@ -41,7 +41,9 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0262: Switch case type 'A' is not comparable to discriminant type 'E' */
 /* @@@ label Node {"type":"MemberExpression"} */
-/* @@@ label1 Error Semantic error ESE0262: Switch case type 'A' is not comparable to discriminant type 'E' */
 /* @@@ label1 Node {"type":"MemberExpression"} */
+
+// Ordinary equality retains this legacy optional warning for distinct numeric enums.
+/* @@@ label Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */
+/* @@@ label1 Warning Warning W65002: Comparison of different enumeration types appears to be unintentional. */

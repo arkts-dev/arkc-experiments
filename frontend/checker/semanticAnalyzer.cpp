@@ -6518,63 +6518,18 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-// LEGACY switch representation-admission policy. Emission currently stores the
-// discriminant in one target slot; primitive lowering adapts case values to that
-// slot, and enum lowering compares ordinals. These assignment/char/enum checks
-// protect that old protocol. They do not prove that source value sets overlap,
-// that a comparison can succeed, or that a case is a compile-time constant.
-// Removing arbitrary case-type restrictions needs ordinary equality lowering
-// for independently represented operands, rather than another comparability or
-// intersection computer hidden in the relation.
-static bool CheckSwitchCaseTest(Checker *checker, ir::SwitchCaseStatement *statement, Type *caseType,
-                                Type *comparedExprType)
-{
-    auto *relation = checker->Relation();
-    if (relation->IsSubtypeOf(caseType, checker->GlobalNeverType()) && !ContainsTypeError(caseType)) {
-        return true;  // The test has no value to compare.
-    }
-    bool validCaseType = true;
-
-    if (relation->IsSubtypeOf(caseType, checker->GlobalCharBuiltinType())) {
-        // No easier way to check for integral types
-        validCaseType = checker->MaybeUnboxType(comparedExprType)->HasTypeFlag(checker::TypeFlag::INTEGRAL);
-    } else if (caseType->IsEnumType() || comparedExprType->IsEnumType()) {
-        validCaseType = checker->Relation()->IsIdenticalTo(caseType, comparedExprType);
-    } else {
-        const checker::AssignmentContext ctx {
-            checker->Relation(),
-            statement->Test(),
-            caseType,
-            comparedExprType,
-            statement->Test()->Start(),
-            util::DiagnosticWithParams {diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType}}};
-        if (!ctx.IsAssignable()) {
-            return false;
-        }
-    }
-
-    if (!validCaseType) {
-        checker->LogError(diagnostic::SWITCH_CASE_TYPE_INCOMPARABLE, {caseType, comparedExprType},
-                          statement->Test()->Start());
-        return false;
-    }
-    return true;
-}
-
 checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 {
     auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &state = checker->Analyzer().State();
-    auto *comparedExprType = checker->WidenStringLiterals(checker->Analyzer().CheckNode(st->Discriminant()));
-    ES2PANDA_ASSERT(comparedExprType != nullptr);
+    checker->Analyzer().CheckNode(st->Discriminant());
 
     // Bytecode searches every non-default test before dispatching to default,
     // even when default is in the middle. Fallthrough enters a body without
     // evaluating that body's test. Mixing tests and bodies loses both effects.
     using Path = std::optional<FlowFacts>;
     std::vector<Path> matches(st->Cases().size());
-    std::vector<bool> valid(st->Cases().size(), true);
     Path search = NormalPath(state);
     auto completion = state.TakeCompletion();
     AssignedVariables testWrites;
@@ -6592,13 +6547,10 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         state.RestoreFlowFacts(search.value_or(FlowFacts {}));
         state.ClearCompletion();
         if (!search.has_value()) {
-            checker->Analyzer().CheckUnreachable(clause->Test(), [checker, clause, comparedExprType] {
-                CheckSwitchCaseTest(checker, clause, checker->Analyzer().CheckNode(clause->Test()), comparedExprType);
-            });
+            checker->Analyzer().CheckUnreachable(clause->Test());
             continue;
         }
         auto *caseType = static_cast<Type *>(checker->Analyzer().CheckNode(clause->Test()));
-        valid[i] = CheckSwitchCaseTest(checker, clause, caseType, comparedExprType);
         if (!state.HasNormalContinuation()) {
             search.reset();
         } else {
@@ -6633,13 +6585,11 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             }
         }
         state.ClearCompletion();
-        if (valid[i]) {
-            for (auto *statement : clause->Consequent()) {
-                if (!entry.has_value() || !state.HasNormalContinuation()) {
-                    checker->Analyzer().CheckUnreachable(statement);
-                } else {
-                    checker->Analyzer().CheckNode(statement);
-                }
+        for (auto *statement : clause->Consequent()) {
+            if (!entry.has_value() || !state.HasNormalContinuation()) {
+                checker->Analyzer().CheckUnreachable(statement);
+            } else {
+                checker->Analyzer().CheckNode(statement);
             }
         }
         auto caseCompletion = state.TakeCompletion();
