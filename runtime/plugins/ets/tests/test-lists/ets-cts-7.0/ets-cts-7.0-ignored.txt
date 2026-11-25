@@ -1342,3 +1342,8 @@
 # The invalid inferred argument X is diagnosed against its declared A bound (ESE0228).
 # The template metadata instead requires the obsolete cannot-infer diagnostic ESE8745.
 05.generics/02.generic_instantiations/03.implicit_generic_instantiations/meth_n_4.ets
+
+# A union call checks actual arguments against each selected ordinary overload.
+# This negative test requires the retired identical-member-signature gate.
+# Frontend union_call_overload_selection covers declaration-order selection.
+03.types/19.union_types/02.access_to_common_union_members/overload/overload_neg_2.ets

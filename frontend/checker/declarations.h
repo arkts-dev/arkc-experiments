@@ -22,6 +22,7 @@
 #include "ir/astNodeFlags.h"
 #include "util/eheap.h"
 #include "lexer/token/sourceLocation.h"
+#include "libarkbase/utils/span.h"
 
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -82,6 +83,12 @@ Substitution BuildApplicationSubstitution(ObjectType const *object);
 void ResolveMembers(Checker *checker, ObjectType const *object);
 void ConstructObjectHeader(Checker *checker, ObjectType *source, ObjectType *result, Substitution const &substitution);
 void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source);
+
+// Declaration-scope instantiation: rename implementation binders into the
+// required scope before comparing bounds. This may intern bound applications;
+// the subtype relation itself only reads the resulting immutable terms.
+bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> implementation,
+                                 Span<Type const *const> required);
 
 // Traverse actual applied edges; do not snapshot an ancestor's unfinished graph.
 std::vector<ObjectType const *> CollectSupertypes(ObjectType const *type);

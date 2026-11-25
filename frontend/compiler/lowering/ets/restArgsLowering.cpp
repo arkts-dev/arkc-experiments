@@ -36,7 +36,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <iterator>
 #include <sstream>
 
 namespace ark::es2panda::compiler {
@@ -308,65 +307,20 @@ static bool HasMaterializedSpreadArgument(const ArenaVector<ir::Expression *> &a
     });
 }
 
-static bool ShouldSkipParamCheck(checker::Signature const *signature, const ArenaVector<ir::Expression *> &args)
-{
-    if (signature == nullptr || signature->Params().empty() || !signature->HasRestParameter() ||
-        signature->RestVar() == nullptr) {
-        return false;
-    }
-
-    bool hasOptional = false;
-    for (auto *param : signature->Params()) {
-        if (param == nullptr || param->Declaration() == nullptr) {
-            return false;
-        }
-        auto *node = param->Declaration()->Node();
-        if (node == nullptr || !node->IsParameterExpression()) {
-            return false;
-        }
-        hasOptional |= node->AsParameterExpression()->IsOptional();
-    }
-    return args.size() < signature->Params().size() && hasOptional;
-}
-
 static bool ShouldProcessRestParameters(checker::Signature const *signature, const ArenaVector<ir::Expression *> &arguments)
 {
-    if (signature == nullptr || !signature->HasRestParameter()) {
-        return false;
-    }
-
-    auto *restVar = signature->RestVar();
-    if (restVar == nullptr) {
-        return false;
-    }
-
-    auto *restVarType = restVar->TsType();
-    if (restVarType == nullptr) {
-        return false;
-    }
-
-    bool isRestVarTupleType = restVarType->IsTupleType();
-    if (isRestVarTupleType) {
-        return false;
-    }
-
-    bool hasEnoughArguments = arguments.size() >= signature->Params().size();
-    bool shouldSkipParamCheck = ShouldSkipParamCheck(signature, arguments);
-    if (!hasEnoughArguments && !shouldSkipParamCheck) {
-        return false;
-    }
-
-    return true;
+    return signature != nullptr && signature->HasRestParameter() &&
+           !signature->RestVar()->TsType()->IsTupleType() && arguments.size() >= signature->MinArgCount();
 }
 
 static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *context,
                                                         ArenaVector<ir::Expression *> &copiedArguments,
-                                                        checker::Type *restParamType)
+                                                        checker::Type *restParamType,
+                                                        lexer::SourceRange const &range)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser;
     auto *checker = context->GetChecker();
-    const lexer::SourceRange range = {copiedArguments.front()->Start(), copiedArguments.back()->End()};
     auto elemType = checker->GetElementTypeOfArray(restParamType);
     auto arrayTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(elemType, allocator);
     auto *arrayExpr = checker->AllocNode<ir::ArrayExpression>(std::move(copiedArguments), allocator);
@@ -463,7 +417,8 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
         return parser->CreateFormattedExpression("new Array<@@T1>()", arrayTypeNode);
     }
 
-    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + numRegularParams, arguments.end(),
+    auto const prefixCount = std::min(numRegularParams, arguments.size());
+    ArenaVector<ir::Expression *> copiedArguments(arguments.begin() + prefixCount, arguments.end(),
                                                   allocator->Adapter());
     bool hasSpreadArg = std::any_of(copiedArguments.begin(), copiedArguments.end(),
                                     [](ir::Expression *arg) { return arg->IsSpreadElement(); });
@@ -484,36 +439,33 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
     //  NOTE (DZ): will be redundant after smart-types processing refactoring.
     //  Add cast to actual smart type to preserve it if required:
     PreserveRestArgSmartTypes(context, copiedArguments);
-    return CreateRestArgsArrayWithoutSpread(context, copiedArguments, restParamType);
+    return CreateRestArgsArrayWithoutSpread(context, copiedArguments, restParamType, expr->Range());
+}
+
+static ArenaVector<ir::Expression *> BuildRestCallArguments(public_lib::Context *context,
+                                                            checker::Signature const *signature,
+                                                            ArenaVector<ir::Expression *> const &arguments,
+                                                            ir::Expression *restArgsArray)
+{
+    ES2PANDA_ASSERT(arguments.size() >= signature->MinArgCount());
+    ArenaVector<ir::Expression *> result(context->Allocator()->Adapter());
+    result.reserve(signature->ArgCount() + 1U);
+    for (size_t i = 0; i < signature->ArgCount(); ++i) {
+        // Omitted optional positions contain actual undefined values. Create
+        // distinct syntax nodes and let ordinary checking establish their types.
+        result.push_back(i < arguments.size() ? arguments[i] : context->AllocNode<ir::UndefinedLiteral>());
+    }
+    result.push_back(restArgsArray);
+    return result;
 }
 
 static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, ir::CallExpression *originalCall,
                                                  checker::Signature const *signature, ir::Expression *restArgsArray,
                                                  const CheckedInitializers &initializers)
-
 {
     auto *allocator = context->allocator;
     auto *varbinder = context->GetChecker()->Binder();
-    ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
-
-    if (!originalCall->Arguments().empty()) {
-        for (size_t i = 0; i < signature->Params().size() && i < originalCall->Arguments().size(); ++i) {
-            newArgs.push_back(originalCall->Arguments()[i]);
-        }
-    }
-    if (ShouldSkipParamCheck(signature, originalCall->Arguments())) {
-        auto *checker = context->GetChecker();
-        auto *undefinedExpr = checker->AllocNode<ir::UndefinedLiteral>();
-        size_t nMissing = signature->Params().size() - originalCall->Arguments().size();
-        auto it = signature->Params().begin();
-        std::advance(it, originalCall->Arguments().size());
-        for (size_t i = 0; i < nMissing; ++i) {
-            undefinedExpr->SetTsType((*it)->TsType());
-            newArgs.push_back(undefinedExpr);
-            ++it;
-        }
-    }
-    newArgs.push_back(restArgsArray);
+    auto newArgs = BuildRestCallArguments(context, signature, originalCall->Arguments(), restArgsArray);
 
     auto *newCall = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, originalCall->Callee(),
                                                                             std::move(newArgs), nullptr, false);
@@ -539,13 +491,7 @@ static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_
                                                                          const CheckedInitializers &initializers = {})
 {
     auto *allocator = context->allocator;
-    ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
-
-    for (size_t i = 0; i < signature->Params().size(); ++i) {
-        newArgs.push_back(originalCall->GetArguments()[i]);
-    }
-
-    newArgs.push_back(restArgsArray);
+    auto newArgs = BuildRestCallArguments(context, signature, originalCall->GetArguments(), restArgsArray);
 
     auto *newCall = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, originalCall->GetTypeRef(), std::move(newArgs));
@@ -579,9 +525,10 @@ static ir::SpreadElement *PackTupleRestArguments(public_lib::Context *context,
         std::any_of(arguments.begin(), arguments.end(), [](auto *arg) { return arg->IsSpreadElement(); })) {
         return nullptr;
     }
-    ES2PANDA_ASSERT(arguments.size() >= signature->ArgCount());
+    ES2PANDA_ASSERT(arguments.size() >= signature->MinimumParameterCount());
     auto *allocator = context->allocator;
-    ArenaVector<ir::Expression *> elements(arguments.begin() + signature->ArgCount(), arguments.end(),
+    auto const prefixCount = std::min(signature->ArgCount(), arguments.size());
+    ArenaVector<ir::Expression *> elements(arguments.begin() + prefixCount, arguments.end(),
                                            allocator->Adapter());
     PreserveRestArgSmartTypes(context, elements);
     auto *tuple = context->AllocNode<ir::ArrayExpression>(std::move(elements), allocator);

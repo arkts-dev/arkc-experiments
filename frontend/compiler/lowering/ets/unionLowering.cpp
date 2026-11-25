@@ -199,6 +199,44 @@ static checker::Type *CommonOperationReceiver(checker::Checker *checker,
 // actual guard. The final operation needs no check when the remaining input
 // already belongs to its facet. This finite elimination constructs no overlap
 // approximation and never treats erased generic applications as source types.
+static bool SameMethodApplication(checker::Checker *checker, checker::SignatureMatch const &first,
+                                  checker::SignatureMatch const &second)
+{
+    auto *relation = checker->Relation();
+    if (first.typeArguments.size() != second.typeArguments.size() ||
+        !checker::SignatureIsIdenticalTo(relation, first.applied, second.applied)) {
+        return false;
+    }
+    auto *left = first.source->Function();
+    auto *right = second.source->Function();
+    if (left != right &&
+        (!(checker->Overrides(left, right) || checker->Overrides(right, left)) ||
+         !checker::RuntimeSignatureOverrides(relation, left->Signature(), right->Signature()) ||
+         !checker::RuntimeSignatureOverrides(relation, right->Signature(), left->Signature()))) {
+        return false;
+    }
+    return std::equal(first.typeArguments.begin(), first.typeArguments.end(), second.typeArguments.begin(),
+                      [relation](auto *left, auto *right) { return relation->IsIdenticalTo(left, right); });
+}
+
+static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type const *first,
+                                        checker::Type const *second)
+{
+    checker::QueryCacheScope publication;
+    checker::RuntimeTypeQuery query(checker->Types());
+    auto const &left = query.Get(first);
+    auto const &right = query.Get(second);
+    using Kind = checker::RuntimeType::Kind;
+    if (left.kind != Kind::NOMINAL || right.kind != Kind::NOMINAL ||
+        !left.nominal->HasObjectFlag(checker::ObjectFlags::CLASS) ||
+        !right.nominal->HasObjectFlag(checker::ObjectFlags::CLASS)) {
+        return false;
+    }
+    auto *relation = checker->Relation();
+    return relation->IsRuntimeSubtypeOf(left, right) && !relation->IsRuntimeSubtypeOf(right, left) &&
+           publication.IsComplete();
+}
+
 static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checker *checker, checker::Type *source,
                                                                  ir::MemberExpression::ComponentAccessorView bindings,
                                                                  bool store)
@@ -212,10 +250,25 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
     for (size_t i = 0; i < bindings.size(); ++i) {
         candidates.push_back(i);
     }
+    bool const methodCall = std::holds_alternative<checker::SignatureMatch const *>(bindings[0].second);
     std::vector<checker::Type *> tests(bindings.size());
     while (!candidates.empty()) {
+        // A method call cannot select a declaration by union order. A strict
+        // subclass carrier takes precedence over its erased base. Its test
+        // must still prove the selected source facet below. Otherwise prove
+        // that overlapping candidates select one applied operation.
+        auto canSelect = [&](size_t index) {
+            return !methodCall || std::all_of(candidates.begin(), candidates.end(), [&](size_t other) {
+                return index == other ||
+                       SameMethodApplication(checker, *std::get<checker::SignatureMatch const *>(bindings[index].second),
+                                             *std::get<checker::SignatureMatch const *>(bindings[other].second)) ||
+                       HasMoreSpecificClassCarrier(checker, bindings[index].first, bindings[other].first) ||
+                       relation->IsIntersectionSubtypeOf(bindings[index].first, bindings[other].first,
+                                                         checker->GlobalNeverType());
+            });
+        };
         for (auto i : candidates) {
-            if (relation->IsSubtypeOf(remaining, bindings[i].first)) {
+            if (relation->IsSubtypeOf(remaining, bindings[i].first) && canSelect(i)) {
                 plan.push_back({i, bindings[i].first, nullptr});
                 return plan;
             }
@@ -228,6 +281,9 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
         size_t next = candidates.size();
         for (size_t position = 0; position < candidates.size(); ++position) {
             auto i = candidates[position];
+            if (!canSelect(i)) {
+                continue;
+            }
             if (tests[i] == nullptr) {
                 tests[i] = effective.GetInstanceofUpperBound(bindings[i].first);
             }
@@ -326,6 +382,15 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
                                        call, storedValue);
         if (call != nullptr) {
             invocations.emplace_back(arm->AsCallExpression(), *match);
+            auto *branchType = (*match)->applied->ReturnType();
+            if (!branchType->IsNeverType() && !(*match)->applied->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) &&
+                !checker->Relation()->IsIdenticalTo(branchType, call->TsType())) {
+                // The source check already proved each produced value belongs
+                // to this result. Widen the view before joining, so ordinary
+                // conditional typing cannot promote numeric alternatives.
+                arm = ctx->parser->CreateFormattedExpression("(@@E1 as @@T2)", arm,
+                                                              ctx->AllocNode<ir::OpaqueTypeNode>(call->TsType(), allocator));
+            }
         }
         if (dispatch == nullptr) {
             ES2PANDA_ASSERT(branch.test == nullptr);

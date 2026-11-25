@@ -752,6 +752,28 @@ static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalV
     return copiedProp;
 }
 
+bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> implementation,
+                                 Span<Type const *const> required)
+{
+    if (implementation.Size() != required.Size()) {
+        return false;
+    }
+    Substitution renaming;
+    for (size_t index = 0; index < required.Size(); ++index) {
+        checker->EmplaceSubstituted(&renaming, const_cast<TypeParameter *>(implementation[index]->AsTypeParameter()),
+                                    const_cast<Type *>(required[index]));
+    }
+    for (size_t index = 0; index < required.Size(); ++index) {
+        auto *requiredBound = required[index]->AsTypeParameter()->GetConstraintType();
+        auto *implementationBound = implementation[index]->AsTypeParameter()->GetConstraintType();
+        auto *appliedBound = implementationBound->Substitute(checker->Relation(), &renaming);
+        if (!checker->Relation()->IsSubtypeOf(requiredBound, appliedBound)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 std::vector<ObjectType const *> CollectSupertypes(ObjectType const *type)
 {
     std::vector<ObjectType const *> result;

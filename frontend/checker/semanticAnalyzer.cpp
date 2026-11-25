@@ -3776,6 +3776,10 @@ static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::Call
         if (!bindings.empty()) {
             auto *match = std::get_if<SignatureMatch const *>(&bindings[0].second);
             ES2PANDA_ASSERT(match != nullptr);
+            if (expr->Signature() == (*match)->applied) {
+                // The common input check already checked these arguments once.
+                return **match;
+            }
             // Every alternative selected a concrete source declaration. A
             // lowering may reuse this callee with newly constructed arguments,
             // which still require ordinary checking. Check the selected source
@@ -3853,6 +3857,23 @@ static void EmitBuiltinArrayCreateMismatch(Checker *checker, ir::CallExpression 
                                   expr->Start(), SIG_KIND_CALL);
 }
 
+static Type *WildcardReadType(Type *type)
+{
+    // A wildcard's upper bound is available on reads, never on writes.
+    return type->IsWildcardType() ? type->AsWildcardType()->GetUnderlying()->GetConstraintType() : type;
+}
+
+static ir::MemberExpression::ComponentAccessorView UnionCallBindings(ir::CallExpression const *call)
+{
+    if (!call->Callee()->IsMemberExpression()) {
+        return {};
+    }
+    auto bindings = call->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors();
+    return !bindings.empty() && std::holds_alternative<SignatureMatch const *>(bindings[0].second)
+               ? bindings
+               : ir::MemberExpression::ComponentAccessorView {};
+}
+
 static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
     if (calleeType->IsTypeError()) {
@@ -3890,6 +3911,24 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     }
     auto *signature = match->applied;
     CheckObjectLiteralArguments(checker, signature, expr->Arguments());
+
+    if (auto bindings = UnionCallBindings(expr); !bindings.empty()) {
+        std::vector<Type *> results;
+        results.reserve(bindings.size());
+        for (auto const &[receiver, binding] : bindings) {
+            auto *branch = std::get<SignatureMatch const *>(binding)->applied;
+            auto *owner = checker->GetApparentType(receiver);
+            if (owner->IsObjectType()) {
+                checker->ValidateSignatureAccessibility(owner->AsObjectType(), branch, expr->Start());
+            }
+            auto *result = branch->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)
+                               ? receiver
+                               : WildcardReadType(branch->ReturnType());
+            results.push_back(result);
+        }
+        expr->SetSignature(signature);
+        return checker->GetNormalizedType(CreateUnionType(checker, Span<Type *const>(results)));
+    }
 
     if (calleeType->IsMethodType()) {
         ObjectType *calleeObj = GetCallExpressionCalleeObject(checker, expr, calleeType);
@@ -3941,11 +3980,15 @@ static bool IsDirectlyInStaticInit(const ir::AstNode *node)
 
 static void CheckAsyncCallInStaticInit(Checker *checker, ir::CallExpression *expr)
 {
-    auto *sig = expr->Signature();
-    if (sig == nullptr || !sig->HasFunction() || !sig->Function()->IsAsyncFunc()) {
-        return;
-    }
-    if (IsDirectlyInStaticInit(expr)) {
+    auto isAsync = [](Signature const *signature) {
+        return signature != nullptr && signature->HasFunction() && signature->Function()->IsAsyncFunc();
+    };
+    auto bindings = UnionCallBindings(expr);
+    bool const async = bindings.empty() ? isAsync(expr->Signature())
+                                        : std::any_of(bindings.begin(), bindings.end(), [&](auto const &entry) {
+                                              return isAsync(std::get<SignatureMatch const *>(entry.second)->applied);
+                                          });
+    if (async && IsDirectlyInStaticInit(expr)) {
         checker->LogError(diagnostic::ASYNC_CALL_IN_STATIC_INIT, {}, expr->Start());
     }
 }
@@ -3995,13 +4038,6 @@ static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
     }
 }
 
-// A wildcard denotes an unknown writable argument. Reading it exposes only its
-// upper bound; the wildcard itself remains on parameters and assignment targets.
-static Type *WildcardReadType(Type *type)
-{
-    return type->IsWildcardType() ? type->AsWildcardType()->GetUnderlying()->GetConstraintType() : type;
-}
-
 checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 {
     Checker *checker = GetChecker();
@@ -4035,7 +4071,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     if (expr->ArrowView() != nullptr) {
         expr->SetUncheckedType(
             checker->GuaranteedTypeForUncheckedCast(checker->GlobalAnyType(), expr->Signature()->ReturnType()));
-    } else {
+    } else if (UnionCallBindings(expr).empty()) {
         expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCallReturn(expr->Signature()));
     }
 
@@ -4478,68 +4514,32 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
     }
 }
 
-static void CollectUnionSignatures(Checker *checker, ir::MemberExpression *expr, checker::Type *memberType,
-                                              checker::Type *const type, checker::Type **commonPropType,
-                                              varbinder::LocalVariable *prop)
+static void CollectUnionAccessor(Checker *checker, ir::MemberExpression *expr, checker::Type *memberType,
+                                 checker::Type *const type, checker::Type **commonPropType,
+                                 varbinder::LocalVariable *prop)
 {
     if (memberType == nullptr) {
         checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
         *commonPropType = checker->GlobalTypeError();
         return;
     }
-    if (!memberType->IsMethodType()) {
-        expr->AddComponentTypeMemberAccessor(type, expr->Accessors() != nullptr
-                                                      ? ir::MemberExpression::MemberAccessor(expr->Accessors())
-                                                      : ir::MemberExpression::MemberAccessor(prop));
-        return;
-    }
-
-    const auto memberFunctionType = memberType->AsMethodType();
-    if (expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr) {
-        const auto parentCallExpression = expr->Parent()->AsCallExpression();
-        const auto match =
-            checker->FirstMatchSignatures(Span<Signature const *const>(memberFunctionType->CallSignatures()),
-                                          parentCallExpression->Arguments(), parentCallExpression);
-        if (match.has_value()) {
-            expr->AddComponentTypeMemberAccessor(type, checker->Allocator()->New<SignatureMatch>(*match));
-        } else {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            *commonPropType = checker->GlobalTypeError();
-        }
-        return;
-    }
-
-    if ((memberFunctionType->IsMethodType() && memberFunctionType->AsMethodType()->HasGetter()) ||
-        (memberFunctionType->IsMethodType() && memberFunctionType->AsMethodType()->HasSetter())) {
-        ES2PANDA_ASSERT(expr->Accessors() != nullptr);
+    if (expr->Accessors() != nullptr) {
         expr->AddComponentTypeMemberAccessor(type, expr->Accessors());
+    } else if (!memberType->IsMethodType()) {
+        expr->AddComponentTypeMemberAccessor(type, prop);
     }
 }
 
-// LEGACY union-call policy requires identical applied parameter/result layouts.
-// It is a conservative call-admission rule, not an intersection of method groups.
-static bool HaveDifferentSignatures(checker::Checker *checker,
-                                    ir::MemberExpression::ComponentAccessorView typeSignatures)
-{
-    if (typeSignatures.size() < 2U ||
-        !std::holds_alternative<checker::SignatureMatch const *>(typeSignatures[0].second)) {
-        return false;
-    }
-
-    const auto first = std::get<checker::SignatureMatch const *>(typeSignatures[0].second)->applied;
-    for (size_t i = 1; i < typeSignatures.size(); ++i) {
-        auto *current = std::get_if<checker::SignatureMatch const *>(&typeSignatures[i].second);
-        if (current == nullptr || !checker::SignatureIsIdenticalTo(checker->Relation(), first, (*current)->applied)) {
-            return true;
-        }
-    }
-    return false;
-}
+using UnionMethods = std::vector<std::pair<Type *, MethodType *>>;
 
 static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression *expr, checker::UnionType *unionType,
                                          std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
 {
     checker::Type *commonPropType = nullptr;
+    UnionMethods methods;
+    auto *call = expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr
+                     ? expr->Parent()->AsCallExpression()
+                     : nullptr;
 
     auto const addPropType = [expr, checker, &commonPropType](checker::Type *memberType) {
         if (memberType == nullptr) {
@@ -4590,8 +4590,7 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
         }
 
         // The receiver is a disjunction, not a synthetic method declaration.
-        // CollectUnionSignatures checks this concrete call on each alternative;
-        // HaveDifferentSignatures compares its applied contracts afterwards.
+        // Each call is checked against the selected declarations below.
         // Borrow the first group only for declaration metadata. No intersection
         // of unapplied generic binders is required or meaningful here.
     };
@@ -4611,7 +4610,11 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
                 return checker->GlobalTypeError();
             }
             addPropType(memberType);
-            CollectUnionSignatures(checker, expr, memberType, type, &commonPropType, resolvedMember.second);
+            if (call != nullptr && memberType != nullptr && memberType->IsMethodType()) {
+                methods.emplace_back(type, memberType->AsMethodType());
+            } else {
+                CollectUnionAccessor(checker, expr, memberType, type, &commonPropType, resolvedMember.second);
+            }
         } else if (type->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
             addPropType(checker->GlobalIntBuiltinType());
             expr->AddComponentTypeMemberAccessor(type, static_cast<varbinder::LocalVariable *>(nullptr));
@@ -4620,9 +4623,10 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
             commonPropType = checker->GlobalTypeError();
         }
     }
-    if (HaveDifferentSignatures(checker, expr->GetComponentTypeMemberAccessors())) {
+    if (commonPropType != nullptr && !commonPropType->IsTypeError() && !methods.empty() &&
+        !CheckUnionCall(checker, call, Span<std::pair<Type *, MethodType *> const>(methods))) {
         checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-        commonPropType = checker->GlobalTypeError();
+        return checker->GlobalTypeError();
     }
     return commonPropType;
 }

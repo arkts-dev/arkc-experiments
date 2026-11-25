@@ -38,14 +38,19 @@ function f1(x: I1 | C) {
     return x.name();
 }
 
-function f2(x: I1 | I2) {
-    return x.name();
-}
-
 function f3(x: A | B | I2) {
     return x.name();
 }
 
 arktest.assertEQ(f1(new A), "I am A")
-arktest.assertEQ(f2(new C), "I am C")
 arktest.assertEQ(f3(new B), "I am B")
+arktest.assertEQ(f1(new C), "I am C")
+
+interface Default1 extends I1 { name(): string { return "first"; } }
+interface Default2 extends I2 { name(): string { return "second"; } }
+class Both implements Default1, Default2 {}
+function viaFirst(x: I1): string { return x.name(); }
+function viaSecond(x: I2): string { return x.name(); }
+const both = new Both();
+arktest.assertEQ(viaFirst(both), "first");
+arktest.assertEQ(viaSecond(both), "second");

@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -247,8 +248,25 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
     invalid = invalid || provisionalType || provisionalVariable;
     // A stable result type can still cache work depending on a provisional
     // child. Invalidate the path to that child so ordinary checking revisits it.
-    if (invalid)
+    if (invalid) {
         typed->SetTsType(nullptr);
+        if (node->IsCallExpression()) {
+            auto *call = node->AsCallExpression();
+            call->SetSignature(nullptr);
+            if (call->Callee()->IsMemberExpression() &&
+                !call->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors().Empty()) {
+                // LEGACY contextual inference still checks lambda bodies with
+                // temporary parameters before checking the selected context.
+                // Union invocation bindings depend on argument types, even
+                // when the callee's declaration type contains no temporary
+                // parameter. Invalidating only the call result would let
+                // ResolveSignature reuse those old applications and leak a
+                // temporary T into the completed lambda. Make ordinary member
+                // checking rebuild the bindings from the completed operands.
+                call->Callee()->SetTsType(nullptr);
+            }
+        }
+    }
     if (provisionalContext)
         typed->SetPreferredType(nullptr);
     if (provisionalVariable)
@@ -2943,6 +2961,372 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
                                                  const ArenaVector<ir::Expression *> &arguments, CallMode flags,
                                                  const std::vector<bool> &argTypeInferenceRequired);
 
+static SignatureMatch CompleteSignatureMatch(Checker *checker, Signature const *source, Signature const *applied,
+                                              Substitution const &substitution)
+{
+    auto *completed = ResolveInferredReturnType(checker, source);
+    if (completed != source) {
+        applied = completed->ApplyTypeArguments(checker->Relation(), &substitution);
+    }
+    Span<Type *const> arguments;
+    if (!source->TypeParams().empty()) {
+        auto *resolved = checker->Allocator()->New<ArenaVector<Type *>>(checker->Allocator()->Adapter());
+        resolved->reserve(source->TypeParams().size());
+        for (auto *parameter : source->TypeParams()) {
+            auto found = substitution.find(parameter->AsTypeParameter());
+            ES2PANDA_ASSERT(found != substitution.end());
+            resolved->push_back(found->second);
+        }
+        arguments = {resolved->data(), resolved->size()};
+    }
+    return {source, applied, arguments};
+}
+
+// Infer from completed operand types, never by revisiting source expressions.
+// The ordinary contextual call check remains the sole owner of expression
+// inference and conversions; each other receiver gets its own application.
+static std::optional<Substitution> InferCheckedCallArguments(Checker *checker, Signature const *signature,
+                                                            Span<Type *const> arguments, ir::CallExpression const *call)
+{
+    if (signature->TypeParams().empty()) {
+        return Substitution {};
+    }
+    auto *relation = checker->Relation();
+    auto renaming = RenameParameters(checker, signature);
+    auto *fresh = signature->Substitute(relation, &renaming);
+    Substitution substitution;
+    ArgumentConstraints constraints(checker, fresh->TypeParams(), substitution);
+    for (size_t i = 0; i < arguments.Size(); ++i) {
+        bool const spread = call->Arguments()[i]->IsSpreadElement();
+        auto *parameter = GetParamTypeForArgument(fresh, checker, fresh->GetSignatureInfo(), i, spread);
+        if (parameter == nullptr) {
+            return std::nullopt;
+        }
+        auto *argument = arguments[i];
+        if (spread && fresh->RestVar() != nullptr && util::Helpers::IsArrayType(fresh->RestVar()->TsType())) {
+            argument = checker->GetElementTypeOfSpreadType(argument);
+        }
+        if (!constraints.Add(parameter, argument)) {
+            return std::nullopt;
+        }
+    }
+    auto solution = constraints.Resolve();
+    if (!solution.has_value() || !solution->satisfiesConstraints) {
+        return std::nullopt;
+    }
+    auto &inferred = solution->arguments;
+    for (auto *parameter : fresh->TypeParams()) {
+        auto *binder = parameter->AsTypeParameter();
+        if (inferred.count(binder) != 0) {
+            continue;
+        }
+        auto *fallback = binder->GetDefaultType();
+        if (fallback == nullptr ||
+            !InferTypeArguments(checker, fresh->TypeParams(), binder, fallback->Substitute(relation, &inferred),
+                                &inferred)) {
+            return std::nullopt;
+        }
+    }
+    if (!ResolveInferredArguments(checker, fresh, &inferred, call->Start()) ||
+        !CompleteInferredConstraints(checker, &inferred, call->Start())) {
+        return std::nullopt;
+    }
+    return ComposeTemporarySubstitution(checker, &renaming, &inferred);
+}
+
+// A context is chosen only to type source expressions. It is not a synthetic
+// common signature or a proof that the union call is applicable. Completed
+// operands must still satisfy every independently applied declaration below.
+static bool CanContextualizeUnionCall(Checker *checker, Signature const *candidate, Signature const *other,
+                                      ir::CallExpression const *call)
+{
+    if (!other->TypeParams().empty()) {
+        if (candidate->TypeParams().empty()) {
+            // A concrete context can supply values for subsequent inference.
+            return true;
+        }
+        if (!CheckOverrideTypeParameters(checker, Span<Type const *const>(other->TypeParams()),
+                                         Span<Type const *const>(candidate->TypeParams()))) {
+            return false;
+        }
+        other = checker->AdjustForTypeParameters(candidate, other);
+        ES2PANDA_ASSERT(other != nullptr);
+    } else if (!candidate->TypeParams().empty()) {
+        return false;
+    }
+    size_t const count = call->Arguments().size() + (call->TrailingBlock() != nullptr ? 1U : 0U);
+    if (count < candidate->MinArgCount() || (!candidate->HasRestParameter() && count > candidate->ArgCount())) {
+        return false;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        bool const spread = i < call->Arguments().size() && call->Arguments()[i]->IsSpreadElement();
+        auto *input = GetParamTypeForArgument(candidate, checker, candidate->GetSignatureInfo(), i, spread);
+        auto *required = GetParamTypeForArgument(other, checker, other->GetSignatureInfo(), i, spread);
+        if (input == nullptr || required == nullptr || !checker->Relation()->IsSubtypeOf(input, required)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+struct UnionCallApplication final {
+    size_t const group;
+    Signature const *const source;
+    Signature const *const applied;
+    Substitution substitution;
+};
+
+static bool ValidateCheckedCallArity(Checker *checker, Signature const *signature, ir::CallExpression const *call)
+{
+    if (!ValidateRestParameter(checker, signature, call->Arguments(), call->Start(), CallMode::NORMAL)) {
+        return false;
+    }
+    if (!signature->HasRestParameter() || !signature->RestVar()->TsType()->IsTupleType()) {
+        return true;
+    }
+    auto const count = call->Arguments().size();
+    bool const tupleSpread = count == signature->ArgCount() + 1U && call->Arguments().back()->IsSpreadElement();
+    auto const prefixCount = std::min(count, signature->ArgCount());
+    return tupleSpread || count - prefixCount == signature->RestVar()->TsType()->AsTupleType()->GetTupleSize();
+}
+
+static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature, Span<Type *const> arguments,
+                                    ir::CallExpression const *call)
+{
+    if (!ValidateCheckedCallArity(checker, signature, call)) {
+        return false;
+    }
+    for (size_t i = 0; i < arguments.Size(); ++i) {
+        bool const spread = call->Arguments()[i]->IsSpreadElement();
+        if (spread && (signature->RestVar() == nullptr || i < signature->ArgCount())) {
+            return false;
+        }
+        auto *target = GetParamTypeForArgument(signature, checker, signature->GetSignatureInfo(), i, spread);
+        auto *operand = arguments[i];
+        if (spread && util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
+            operand = checker->GetElementTypeOfSpreadType(operand);
+        }
+        if (target == nullptr || !checker->Relation()->IsAssignableTo(operand, target)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Preserve ordinary overload order using completed operand types. Applicability
+// may admit an implicit conversion; agreement between receivers is proved only
+// after every group has selected its declaration. Never skip an earlier overload
+// merely because a later one would agree with a different receiver's conversion.
+static std::optional<UnionCallApplication> SelectCheckedUnionOverload(
+    Checker *checker, size_t group, MethodType const *method, Span<Type *const> arguments, ir::CallExpression const *call)
+{
+    auto const &signatures = method->CallSignatures();
+    Signature const *invisible = nullptr;
+    for (size_t i = 0; i < signatures.size(); ++i) {
+        auto *source = signatures[i];
+        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call->Range(), i + 1U == signatures.size());
+        auto substitution = call->TypeParams() != nullptr
+                                ? BuildExplicitSubstitutionForArguments(checker, source, call->TypeParams()->Params(),
+                                                                          call->Start())
+                                : InferCheckedCallArguments(checker, source, arguments, call);
+        if (!substitution.has_value()) {
+            continue;
+        }
+        auto *applied = source->ApplyTypeArguments(checker->Relation(), &*substitution);
+        if (!AcceptsCheckedArguments(checker, applied, arguments, call)) {
+            continue;
+        }
+        if (!IsSignatureAccessible(source, checker->Analyzer().State().ContainingClass(), checker->Relation())) {
+            invisible = source;
+            continue;
+        }
+        return UnionCallApplication {group, source, applied, std::move(*substitution)};
+    }
+    if (invisible != nullptr) {
+        checker->LogError(diagnostic::SIG_INVISIBLE, {invisible->Function()->Id()->Name(), invisible}, call->Start());
+    }
+    return std::nullopt;
+}
+
+static bool ValidateUnionCallInputs(Checker *checker, ir::CallExpression const *call,
+                                     std::vector<UnionCallApplication> const &applications,
+                                     std::vector<Type *> const &arguments, Signature const *context)
+{
+    auto *relation = checker->Relation();
+    auto *first = applications.front().applied;
+    for (auto const &application : applications) {
+        auto *signature = application.applied;
+        if (!ValidateCheckedCallArity(checker, signature, call)) {
+            return false;
+        }
+        // Rest packing currently precedes union dispatch. Keep one identical
+        // applied packet layout; per-receiver packing is a separate lowering
+        // change. Parameter conversions and declaration ABI remain distinct.
+        if (signature->HasRestParameter() != first->HasRestParameter() ||
+            (signature->HasRestParameter() &&
+             (signature->ArgCount() != first->ArgCount() ||
+              !relation->IsIdenticalTo(signature->RestVar()->TsType(), first->RestVar()->TsType())))) {
+            return false;
+        }
+
+    }
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        bool const spread = call->Arguments()[i]->IsSpreadElement();
+        if (spread && (first->RestVar() == nullptr || i < first->ArgCount())) {
+            return false;
+        }
+        auto *operand = arguments[i];
+        if (spread && util::Helpers::IsArrayType(first->RestVar()->TsType())) {
+            operand = checker->GetElementTypeOfSpreadType(operand);
+        }
+        if (context != nullptr) {
+            auto *converted = GetParamTypeForArgument(context, checker, context->GetSignatureInfo(), i, spread);
+            ES2PANDA_ASSERT(converted != nullptr);
+            bool const shared = std::all_of(applications.begin(), applications.end(), [&](auto const &other) {
+                auto *required = GetParamTypeForArgument(other.applied, checker, other.applied->GetSignatureInfo(),
+                                                         i, spread);
+                return required != nullptr && relation->IsIdenticalTo(converted, required);
+            });
+            if (shared) {
+                operand = converted;
+            }
+        }
+        // The same source operand must satisfy every selected invocation.
+        // Identical applied targets share the ordinary checked conversion.
+        // Different targets require an unchanged operand via subtyping.
+        for (auto const &application : applications) {
+            auto *signature = application.applied;
+            auto *target = GetParamTypeForArgument(signature, checker, signature->GetSignatureInfo(), i, spread);
+            if (target == nullptr || !relation->IsSubtypeOf(operand, target)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool CheckUnionCall(Checker *checker, ir::CallExpression *call,
+                     Span<std::pair<Type *, MethodType *> const> methods)
+{
+    ES2PANDA_ASSERT(call != nullptr && !methods.Empty());
+    if (call->TypeParams() != nullptr) {
+        // Resolve source type arguments once with their diagnostics enabled.
+        // Candidate-specific bound failures below must not swallow an error
+        // by caching a TypeError on the shared source annotation.
+        for (auto *argument : call->TypeParams()->Params()) {
+            if (ContainsTypeError(TypeResolver(checker).Resolve(argument))) {
+                return false;
+            }
+        }
+    }
+    std::vector<UnionCallApplication> candidates;
+    auto *relation = checker->Relation();
+    for (size_t group = 0; group < methods.Size(); ++group) {
+        auto const &signatures = methods[group].second->CallSignatures();
+        if (!signatures.empty() && std::none_of(signatures.begin(), signatures.end(), [&](auto *signature) {
+                return IsSignatureAccessible(signature, checker->Analyzer().State().ContainingClass(), relation);
+            })) {
+            // An inaccessible group cannot admit this call. Use the ordinary
+            // diagnostic path once, preserving its argument context; an
+            // unannotated lambda must not acquire an invented inference error.
+            checker->FirstMatchSignatures(Span<Signature const *const>(signatures), call->Arguments(), call);
+            return false;
+        }
+        for (auto *source : signatures) {
+            if (!IsSignatureAccessible(source, checker->Analyzer().State().ContainingClass(), relation)) {
+                continue;
+            }
+            InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
+            Substitution substitution;
+            if (call->TypeParams() != nullptr) {
+                auto explicitArguments = BuildExplicitSubstitutionForArguments(checker, source,
+                                                                                call->TypeParams()->Params(), call->Start());
+                if (!explicitArguments.has_value()) {
+                    continue;
+                }
+                substitution = std::move(*explicitArguments);
+            }
+            auto *input = call->TypeParams() != nullptr ? source->ApplyTypeArguments(relation, &substitution) : source;
+            candidates.push_back({group, source, input, {}});
+        }
+    }
+    auto context = std::find_if(candidates.begin(), candidates.end(), [&](auto const &candidate) {
+        for (size_t group = 0; group < methods.Size(); ++group) {
+            if (std::none_of(candidates.begin(), candidates.end(), [&](auto const &other) {
+                    return other.group == group && CanContextualizeUnionCall(checker, candidate.applied, other.applied, call);
+                })) {
+                return false;
+            }
+        }
+        return true;
+    });
+    std::optional<SignatureMatch> checked;
+    size_t const checkedGroup = context != candidates.end() ? context->group : methods.Size();
+    if (context != candidates.end()) {
+        // LEGACY boundary: ordinary ordered overload resolution still has
+        // contextual lambda backtracking and checker-side trailing-block
+        // transformations. Invoke it once for one source group. Other receiver
+        // selections must not clear/recheck operands or repeat those AST effects.
+        auto const &signatures = methods[checkedGroup].second->CallSignatures();
+        auto match = checker->FirstMatchSignatures(Span<Signature const *const>(signatures), call->Arguments(), call);
+        if (!match.has_value()) {
+            return false;
+        }
+        checked.emplace(*match);
+    } else if (call->TrailingBlock() != nullptr) {
+        return false;
+    }
+    std::vector<Type *> arguments;
+    arguments.reserve(call->Arguments().size());
+    for (auto *argument : call->Arguments()) {
+        auto *type = checked.has_value() ? argument->TsType() : checker->Analyzer().CheckNode(argument);
+        if (ContainsTypeError(type)) {
+            return false;
+        }
+        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(checker->Scope(), argument->AsIdentifier())) {
+            checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
+            return false;
+        }
+        arguments.push_back(type);
+    }
+    std::vector<UnionCallApplication> applications;
+    applications.reserve(methods.Size());
+    for (size_t group = 0; group < methods.Size(); ++group) {
+        if (group == checkedGroup) {
+            applications.push_back({group, checked->source, checked->applied, {}});
+            continue;
+        }
+        auto application = SelectCheckedUnionOverload(checker, group, methods[group].second,
+                                                       Span<Type *const>(arguments), call);
+        if (!application.has_value()) {
+            return false;
+        }
+        applications.push_back(std::move(*application));
+    }
+    if (!ValidateUnionCallInputs(checker, call, applications, arguments,
+                                 checked.has_value() ? checked->applied : nullptr)) {
+        return false;
+    }
+    auto *member = call->Callee()->AsMemberExpression();
+    auto publish = [&](UnionCallApplication const &application) {
+        auto match = application.group == checkedGroup
+                         ? *checked
+                         : CompleteSignatureMatch(checker, application.source, application.applied,
+                                                    application.substitution);
+        member->AddComponentTypeMemberAccessor(methods[application.group].first,
+                                               checker->Allocator()->New<SignatureMatch>(match));
+        return match.applied;
+    };
+    size_t const selected = checked.has_value() ? checkedGroup : 0U;
+    call->SetSignature(publish(applications[selected]));
+    for (size_t i = 0; i < applications.size(); ++i) {
+        if (i != selected) {
+            publish(applications[i]);
+        }
+    }
+    return true;
+}
+
 static std::optional<SignatureMatch> ValidateOrderSignature(
     Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
@@ -2983,22 +3367,7 @@ static std::optional<SignatureMatch> ValidateOrderSignature(
     // Return inference belongs to the applicable declaration, not every overload
     // considered along the way. Completing an inapplicable recursive overload
     // would incorrectly diagnose a cycle before its parameters reject the call.
-    auto *completed = ResolveInferredReturnType(checker, baseSignature);
-    auto *applied = completed == baseSignature
-                        ? signature
-                        : completed->ApplyTypeArguments(checker->Relation(), &substitution.value());
-    Span<Type *const> argumentsOfApplication;
-    if (!baseSignature->TypeParams().empty()) {
-        auto *resolved = checker->Allocator()->New<ArenaVector<Type *>>(checker->Allocator()->Adapter());
-        resolved->reserve(baseSignature->TypeParams().size());
-        for (auto *parameter : baseSignature->TypeParams()) {
-            auto found = substitution->find(parameter->AsTypeParameter());
-            ES2PANDA_ASSERT(found != substitution->end());
-            resolved->push_back(found->second);
-        }
-        argumentsOfApplication = {resolved->data(), resolved->size()};
-    }
-    return SignatureMatch {baseSignature, applied, argumentsOfApplication};
+    return CompleteSignatureMatch(checker, baseSignature, signature, *substitution);
 }
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
