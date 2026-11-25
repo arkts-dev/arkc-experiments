@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
+#include "ast_verifier/invariants/identifierHasVariable.h"
 #include "generated/signatures.h"
-#include "identifierHasVariable.h"
 #include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
@@ -106,6 +106,14 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
+    if (ast->AsIdentifier()->IsLabel()) {
+        // Labels denote control destinations, never storage or value bindings.
+        if (ast->AsIdentifier()->Variable() == nullptr) {
+            return {CheckDecision::CORRECT, CheckAction::CONTINUE};
+        }
+        AddCheckMessage("LABEL_HAS_VARIABLE", *ast);
+        return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
+    }
     if (ast->AsIdentifier()->Variable() != nullptr) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }

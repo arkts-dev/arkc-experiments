@@ -27,7 +27,6 @@
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/labelledStatement.h"
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
@@ -217,11 +216,7 @@ void CheckerContext::RecordJump(ir::BreakStatement const *statement)
 
 void CheckerContext::RecordJump(ir::ContinueStatement const *statement)
 {
-    auto *target = statement->Target();
-    if (target != nullptr && target->IsLabelledStatement()) {
-        target = target->AsLabelledStatement()->Body();
-    }
-    RecordJump(statement, target, CheckerStatus::MEET_CONTINUE);
+    RecordJump(statement, statement->Target(), CheckerStatus::MEET_CONTINUE);
 }
 
 void CheckerContext::RecordJump(ir::Statement const *statement, ir::AstNode const *target, CheckerStatus completion)

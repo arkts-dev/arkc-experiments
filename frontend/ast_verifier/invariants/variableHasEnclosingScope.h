@@ -24,9 +24,6 @@ class VariableHasEnclosingScope final : public InvariantBase<VerifierInvariants:
 public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
-    bool CheckCatchClause(const ir::AstNode *ast, const ir::AstNode *node) const;
-    bool CheckScopeNodeExceptions(const ir::AstNode *node) const;
-    bool CheckAstExceptions(const ir::AstNode *ast) const;
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier

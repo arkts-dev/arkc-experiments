@@ -36,6 +36,7 @@
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
+#include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -46,11 +47,9 @@
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
-#include "ir/statements/labelledStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/whileStatement.h"
 #include "libarkbase/macros.h"
-#include "objectIterator.h"
 #include "parser/parser.h"
 #include "util/options.h"
 
@@ -61,12 +60,10 @@ static constexpr std::size_t const WHILE_LOOP_SIZE = 3U;
 
 std::string_view ObjectIteratorLowering::Name() const
 {
-    static std::string const NAME = "ObjectIteratorLowering";
-    return NAME;
+    return "ObjectIteratorLowering";
 }
 
-void ObjectIteratorLowering::TransferForOfLoopBody(ir::Statement *const forBody,
-                                                   ir::BlockStatement *const whileBody) const noexcept
+static void TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const whileBody) noexcept
 {
     ES2PANDA_ASSERT(forBody != nullptr && whileBody != nullptr);
     auto &whileStatements = whileBody->StatementsForUpdates();
@@ -207,14 +204,15 @@ static std::string GetDeclarationPrefix(ir::ForOfStatement *forOfStatement)
     return "";
 }
 
-ir::Statement *ObjectIteratorLowering::GenerateLoweredStatement(parser::Parser *parser,
-                                                                ir::ForOfStatement *forOfStatement,
-                                                                ir::AstNode *typeNode) const
+static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir::ForOfStatement *forOfStatement,
+                                               ir::AstNode *typeNode)
 {
-    auto *const allocator = Context()->Allocator();
-    auto *iterIdent = Gensym(Context());
-    auto *nextIdent = Gensym(Context());
-    auto *loopVariableIdent = GetLoopVariable(Context(), forOfStatement);
+    auto *const parser = context->parser;
+    ES2PANDA_ASSERT(parser != nullptr);
+    auto *const allocator = context->Allocator();
+    auto *iterIdent = Gensym(context);
+    auto *nextIdent = Gensym(context);
+    auto *loopVariableIdent = GetLoopVariable(context, forOfStatement);
     auto exprType = forOfStatement->Right()->TsType();
     std::string declPrefix = GetDeclarationPrefix(forOfStatement);
 
@@ -245,14 +243,14 @@ ir::Statement *ObjectIteratorLowering::GenerateLoweredStatement(parser::Parser *
                                             loopVariableIdent, nextIdent->Clone(allocator, nullptr), typeNode);
 }
 
-ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement *forOfStatement) const
+static ir::Statement *ProcessObjectIterator(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
 {
     //  Note! We assume that parser, varbinder and checker phases have been already passed correctly, thus the
     //  class has required accessible iterator method and all the types and scopes are properly resolved.
-    auto *const allocator = Context()->Allocator();
-    auto *const checker = Context()->GetChecker();
+    auto *const allocator = context->Allocator();
+    auto *const checker = context->GetChecker();
 
-    auto *const varbinder = Context()->GetChecker()->Binder();
+    auto *const varbinder = context->GetChecker()->Binder();
     ES2PANDA_ASSERT(varbinder != nullptr);
     auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(forOfStatement));
 
@@ -265,10 +263,7 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
     }
     auto *typeNode = allocator->New<ir::OpaqueTypeNode>(returnType, allocator);
 
-    auto *const parser = Context()->parser;
-    ES2PANDA_ASSERT(parser != nullptr);
-
-    ir::Statement *loweringResult = GenerateLoweredStatement(parser, forOfStatement, typeNode);
+    ir::Statement *loweringResult = GenerateLoweredStatement(context, forOfStatement, typeNode);
 
     ES2PANDA_ASSERT(loweringResult != nullptr);
     loweringResult->SetParent(forOfStatement->Parent());
@@ -277,14 +272,11 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(ir::ForOfStatement 
     auto loweredWhile = loweringResult->AsBlockStatement()->Statements()[WHILE_LOOP_POSITION]->AsWhileStatement();
     auto whileBody = loweredWhile->Body()->AsBlockStatement();
     TransferForOfLoopBody(forOfStatement->Body(), whileBody);
-    RebindLoweredLoopJumps(varbinder, forOfStatement, loweredWhile, whileBody);
+    RetargetLoopJumps(forOfStatement, loweredWhile, whileBody);
 
     ES2PANDA_ASSERT(checker != nullptr);
     CheckLoweredNode(varbinder, checker, loweringResult);
 
-    if (loweringResult->Parent()->IsLabelledStatement()) {
-        loweringResult->Parent()->AsLabelledStatement()->Ident()->Variable()->GetScope()->BindNode(loweringResult);
-    }
     return loweringResult;
 }
 
@@ -297,13 +289,13 @@ bool ObjectIteratorLowering::PerformForProgram(parser::Program *program)
 
     program->Ast()->TransformChildrenRecursively(
         // clang-format off
-        [this, &hasIterator](ir::AstNode *ast) -> ir::AstNode* {
+        [context = Context(), &hasIterator](ir::AstNode *ast) -> ir::AstNode* {
             // clang-format on
             if (ast->IsForOfStatement()) {
                 if (auto const *const exprType = ast->AsForOfStatement()->Right()->TsType();
                     hasIterator(exprType) || (exprType != nullptr && exprType->IsUnionType() &&
                                               exprType->AsUnionType()->AllOfConstituentTypes(hasIterator))) {
-                    return ProcessObjectIterator(ast->AsForOfStatement());
+                    return ProcessObjectIterator(context, ast->AsForOfStatement());
                 }
             }
             return ast;

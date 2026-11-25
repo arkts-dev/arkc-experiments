@@ -249,7 +249,8 @@ std::vector<Phase *> PhaseManager::GetSubPhases(const std::vector<std::string_vi
 
 std::vector<Phase *> PhaseManager::RecheckPhases()
 {
-    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, "CapturedVariables", CheckerPhase::NAME});
+    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, "CapturedVariables", SetJumpTargetPhase::NAME,
+                         CheckerPhase::NAME});
 }
 
 }  // namespace ark::es2panda::compiler

@@ -41,5 +41,3 @@ let a = foo() {
 }
 
 /* @@? 33:9 Warning Warning W0026: Unreachable statement. */
-/* @@? 36:5 Warning Warning W0026: Unreachable statement. */
-/* @@? 40:5 Warning Warning W0026: Unreachable statement. */

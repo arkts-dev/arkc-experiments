@@ -111,9 +111,11 @@ public:
         }
     }
 
+    [[nodiscard]] bool IsLabel() const noexcept;
+
     [[nodiscard]] bool IsReference() const noexcept
     {
-        return !IsDeclaration();
+        return !IsLabel() && !IsDeclaration();
     }
 
     [[nodiscard]] bool IsTdz() const noexcept

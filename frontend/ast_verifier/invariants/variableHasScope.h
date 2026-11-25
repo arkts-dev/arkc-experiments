@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,7 +18,9 @@
 
 #include "ast_verifier/invariantBase.h"
 
-#include "varbinder/binder.h"
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
 
 namespace ark::es2panda::compiler::ast_verifier {
 
@@ -29,7 +31,6 @@ public:
 
 private:
     bool ScopeEncloseVariable(const varbinder::LocalVariable *var);
-    bool CheckAstExceptions(const ir::AstNode *ast);
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier

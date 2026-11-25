@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,35 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
-#include "variableHasEnclosingScope.h"
-#include "variableHasScope.h"
 #include "ast_verifier/helpers.h"
+#include "ast_verifier/invariants/variableHasEnclosingScope.h"
+#include "ir/astNode.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
+#include "variableHasScope.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
+
+static bool CheckCatchClause(const ir::AstNode *ast, const ir::AstNode *node)
+{
+    if (node == nullptr) {
+        return false;
+    }
+
+    // Check that ast node is contained within node parent for Catch Clause:
+    // Catch Clause {
+    //      Catch Body {
+    //          AST that we need to check
+    //      }
+    //      Param (Scope Node) {
+    //      }
+    // }
+    if (node->Parent() != nullptr && node->Parent()->IsCatchClause()) {
+        return IsContainedIn(ast, node->Parent());
+    }
+
+    return false;
+}
 
 [[nodiscard]] CheckResult VariableHasEnclosingScope::operator()(const ir::AstNode *ast)
 {
@@ -46,10 +69,6 @@ namespace ark::es2panda::compiler::ast_verifier {
             return {CheckDecision::CORRECT, CheckAction::CONTINUE};
         }
 
-        if (CheckAstExceptions(ast)) {
-            return {CheckDecision::CORRECT, CheckAction::CONTINUE};
-        }
-
         result = {CheckDecision::INCORRECT, CheckAction::CONTINUE};
         AddCheckMessage("VARIABLE_NOT_ENCLOSE_SCOPE", *ast);
     }
@@ -60,38 +79,6 @@ namespace ark::es2panda::compiler::ast_verifier {
     }
 
     return result;
-}
-
-bool VariableHasEnclosingScope::CheckCatchClause(const ir::AstNode *ast, const ir::AstNode *node) const
-{
-    if (node == nullptr) {
-        return false;
-    }
-
-    // Check that ast node is contained within node parent for Catch Clause:
-    // Catch Clause {
-    //      Catch Body {
-    //          AST that we need to check
-    //      }
-    //      Param (Scope Node) {
-    //      }
-    // }
-    if (node->Parent() != nullptr && node->Parent()->IsCatchClause()) {
-        return IsContainedIn(ast, node->Parent());
-    }
-
-    return false;
-}
-
-bool VariableHasEnclosingScope::CheckAstExceptions(const ir::AstNode *ast) const
-{
-    // Labels are attached to loop scopes,
-    // however label identifier is outside of loop.
-    // Example:
-    //
-    // loop: for (let i = 0; i < 10; i++) {
-    // }
-    return (ast->Parent()->IsLabelledStatement());
 }
 
 }  // namespace ark::es2panda::compiler::ast_verifier

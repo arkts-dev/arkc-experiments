@@ -290,9 +290,6 @@ private:
     void VisitClassDefinition(ir::ClassDefinition *classDef) override;
     void VisitTSInterfaceBody(ir::TSInterfaceBody *interfBody) override;
     void VisitClassProperty(ir::ClassProperty *classProp) override;
-    void VisitBreakStatement(ir::BreakStatement *stmt) override;
-    void VisitContinueStatement(ir::ContinueStatement *stmt) override;
-    void AttachLabelToScope(ir::AstNode *node);
     void VisitArrowFunctionExpression(ir::ArrowFunctionExpression *arrowExpr) override
     {
         Iterate(arrowExpr);

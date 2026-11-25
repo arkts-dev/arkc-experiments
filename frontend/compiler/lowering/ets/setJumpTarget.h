@@ -26,17 +26,18 @@ namespace ark::es2panda::compiler {
 
 class SetJumpTargetPhase final : public PhaseForProgramsToBeEmitted {
 public:
+    static constexpr std::string_view NAME = "SetJumpTargetPhase";
+
     std::string_view Name() const override
     {
-        return "SetJumpTargetPhase";
+        return NAME;
     }
 
     bool PerformForProgram(parser::Program *program) override;
 };
 
 void ResolveJumpTarget(varbinder::Binder *binder, ir::AstNode *node);
-void RebindLoweredLoopJumps(varbinder::Binder *binder, ir::LoopStatement const *source,
-                            ir::LoopStatement const *replacement, ir::AstNode *body);
+void RetargetLoopJumps(ir::LoopStatement *source, ir::LoopStatement const *replacement, ir::AstNode *body);
 
 }  // namespace ark::es2panda::compiler
 

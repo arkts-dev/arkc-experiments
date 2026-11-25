@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,10 +16,10 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 #define ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 
-#include "varbinder/variableFlags.h"
-#include "util/es2pandaMacros.h"
 #include "util/diagnosticEngine.h"
+#include "util/es2pandaMacros.h"
 #include "util/ustring.h"
+#include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::ir {
 class AstNode;
@@ -300,17 +300,6 @@ public:
     DeclType Type() const override
     {
         return DeclType::CONST;
-    }
-};
-
-class LabelDecl final : public Decl {
-public:
-    explicit LabelDecl(util::StringView name) : Decl(name) {}
-    explicit LabelDecl(util::StringView name, ir::AstNode *declNode) : Decl(name, declNode) {}
-
-    DeclType Type() const override
-    {
-        return DeclType::LABEL;
     }
 };
 

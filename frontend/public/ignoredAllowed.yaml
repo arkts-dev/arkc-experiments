@@ -55,7 +55,9 @@ ignored_list:
       UtilityProjection: [source, removeNullish, optional]
       ClassDefinition: [PartialSource, SetPartialSource]
       TSInterfaceDeclaration: [PartialSource, SetPartialSource]
-      Identifier: [Accessors, SetAccessors]
+      Identifier: [Accessors, SetAccessors, IsLabel]
+      # Physical loop destinations are internal binding/lowering state.
+      LabelledStatement: [ContinueTarget, SetContinueTarget]
       MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
       CallExpression: [ArrowView, SetArrowView]
 

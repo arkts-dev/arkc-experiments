@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "binder.h"
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
 #include "compiler/lowering/util.h"
@@ -55,6 +54,7 @@
 #include "public/public.h"
 #include "util/helpers.h"
 #include "util/nameMangler.h"
+#include "varbinder/binder.h"
 
 namespace ark::es2panda::varbinder {
 
@@ -213,7 +213,7 @@ void Binder::ResolveReferenceForScope(ir::AstNode *const node, Scope *const scop
     switch (node->Type()) {
         case ir::AstNodeType::IDENTIFIER: {
             auto *ident = node->AsIdentifier();
-            if (ident->Variable() != nullptr) {
+            if (ident->Variable() != nullptr || ident->IsLabel()) {
                 break;
             }
             if (auto const res = scope->Find(ident->Name(), ResolveBindingOptions::ALL); res.variable != nullptr) {
@@ -304,7 +304,7 @@ std::pair<util::StringView, const ir::AstNode *> Binder::FindNameAndNodeInAliasM
 
 void Binder::LookupIdentReference(ir::Identifier *ident)
 {
-    if (ident->IsErrorPlaceHolder()) {
+    if (ident->IsErrorPlaceHolder() || ident->IsLabel()) {
         return;
     }
 

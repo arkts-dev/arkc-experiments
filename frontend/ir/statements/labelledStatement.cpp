@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,13 +13,15 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/identifier.h"
-#include "util/helpers.h"
-#include "ir/astNode.h"
-#include "labelledStatement.h"
-
 #include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/loopStatement.h"
+#include "util/helpers.h"
+
+#include <vector>
 
 namespace ark::es2panda::ir {
 void LabelledStatement::TransformChildren(const NodeTransformer &cb)
@@ -55,25 +57,47 @@ void LabelledStatement::Dump(ir::SrcDumper *dumper) const
     body_->Dump(dumper);
 }
 
-const ir::AstNode *LabelledStatement::GetReferencedStatement() const
+// Cloning must preserve a lowered label's physical continuation without keeping
+// a pointer into the original tree. The loop may be inside a generated wrapper,
+// so rebinding the direct labelled body is insufficient. Follow the original
+// target's child positions into the structurally identical cloned body; do not
+// guess a continuation by searching for the first syntactic loop.
+static LoopStatement const *CloneContinuation(Statement const *sourceBody, Statement *copyBody,
+                                              LoopStatement const *target)
 {
-    const auto *iter = body_;
-    while (iter->IsLabelledStatement()) {
-        iter = iter->AsLabelledStatement()->Body();
+    if (target == nullptr) {
+        return nullptr;
     }
-
-    switch (iter->Type()) {
-        case ir::AstNodeType::DO_WHILE_STATEMENT:
-        case ir::AstNodeType::SWITCH_STATEMENT:
-        case ir::AstNodeType::FOR_UPDATE_STATEMENT:
-        case ir::AstNodeType::FOR_IN_STATEMENT:
-        case ir::AstNodeType::WHILE_STATEMENT: {
-            return iter;
-        }
-        default: {
-            return this;
-        }
+    std::vector<size_t> positions;
+    for (AstNode const *node = target; node != sourceBody; node = node->Parent()) {
+        auto *parent = node->Parent();
+        ES2PANDA_ASSERT(parent != nullptr);
+        size_t position = 0;
+        bool found = false;
+        parent->Iterate([&](AstNode *child) {
+            if (child == node) {
+                found = true;
+            } else if (!found) {
+                ++position;
+            }
+        });
+        ES2PANDA_ASSERT(found);
+        positions.push_back(position);
     }
+    AstNode *copy = copyBody;
+    for (auto position = positions.rbegin(); position != positions.rend(); ++position) {
+        AstNode *childCopy = nullptr;
+        size_t index = 0;
+        copy->Iterate([&](AstNode *child) {
+            if (index++ == *position) {
+                childCopy = child;
+            }
+        });
+        ES2PANDA_ASSERT(childCopy != nullptr);
+        copy = childCopy;
+    }
+    ES2PANDA_ASSERT(copy->Type() == target->Type());
+    return static_cast<LoopStatement *>(copy->AsStatement());
 }
 
 LabelledStatement *LabelledStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -86,6 +110,7 @@ LabelledStatement *LabelledStatement::Clone(ArenaAllocator *const allocator, Ast
         clone->SetParent(parent);
     }
 
+    clone->SetContinueTarget(CloneContinuation(body_, body, continueTarget_));
     clone->SetRange(Range());
     return clone;
 }

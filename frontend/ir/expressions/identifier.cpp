@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "identifier.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
@@ -23,6 +22,7 @@
 #include "ir/base/spreadElement.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/srcDump.h"
 #include "ir/statements/forOfStatement.h"
@@ -59,6 +59,13 @@ bool IsBindingWrite(Identifier const *identifier) noexcept
         }
     }
     return false;
+}
+
+bool Identifier::IsLabel() const noexcept
+{
+    auto *parent = Parent();
+    return parent != nullptr &&
+           (parent->IsLabelledStatement() || parent->IsBreakStatement() || parent->IsContinueStatement());
 }
 
 bool Identifier::IsReceiver() const noexcept

@@ -1316,5 +1316,99 @@
         ]
       }
     ]
+  },
+  "DeclType": {
+    "kind": "simple",
+    "namespace": "varbinder",
+    "values": [
+      [
+        "NONE",
+        0
+      ],
+      [
+        "VAR",
+        1
+      ],
+      [
+        "LET",
+        2
+      ],
+      [
+        "CONST",
+        3
+      ],
+      [
+        "LABEL",
+        4
+      ],
+      [
+        "READONLY",
+        5
+      ],
+      [
+        "FUNC",
+        6
+      ],
+      [
+        "PARAM",
+        7
+      ],
+      [
+        "IMPORT",
+        8
+      ],
+      [
+        "RETIRED_IMPORT_TAG",
+        9
+      ],
+      [
+        "EXPORT",
+        10
+      ],
+      [
+        "ANNOTATIONDECL",
+        11
+      ],
+      [
+        "ANNOTATIONUSAGE",
+        12
+      ],
+      [
+        "TYPE_ALIAS",
+        13
+      ],
+      [
+        "NAMESPACE",
+        14
+      ],
+      [
+        "INTERFACE",
+        15
+      ],
+      [
+        "ENUM_LITERAL",
+        16
+      ],
+      [
+        "TYPE_PARAMETER",
+        17
+      ],
+      [
+        "PROPERTY",
+        18
+      ],
+      [
+        "CLASS",
+        19
+      ],
+      [
+        "METHOD",
+        20
+      ],
+      [
+        "ENUM",
+        21
+      ]
+    ]
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,6 +25,7 @@ class NodeChecker;
 
 namespace ark::es2panda::ir {
 class Identifier;
+class LoopStatement;
 
 class LabelledStatement final : public Statement {
 public:
@@ -56,7 +57,18 @@ public:
         return ident_;
     }
 
-    const ir::AstNode *GetReferencedStatement() const;
+    // This label exits the whole labelled region. Its continuation is a physical
+    // loop that can change during lowering while the labelled region survives.
+    // Switch labels have no continuation. Clones bind their own source syntax.
+    LoopStatement const *ContinueTarget() const noexcept
+    {
+        return continueTarget_;
+    }
+
+    void SetContinueTarget(LoopStatement const *target) noexcept
+    {
+        continueTarget_ = target;
+    }
 
     void TransformChildren(const NodeTransformer &cb) override;
 
@@ -74,6 +86,7 @@ public:
 private:
     Identifier *ident_;
     Statement *body_;
+    LoopStatement const *continueTarget_ {nullptr};
 };
 }  // namespace ark::es2panda::ir
 

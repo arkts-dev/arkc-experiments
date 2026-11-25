@@ -19,9 +19,9 @@
 #include "compiler/base/catchTable.h"
 #include "compiler/base/literals.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/core/emitter.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/core/runtimeTypeEncoding.h"
-#include "emitter.h"
 #include "es2panda.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
@@ -267,9 +267,9 @@ void FunctionEmitter::GenScopeVariableInfoEnd(pandasm::Function *func, const var
     for (const auto &[_, variable] : bindings) {
         (void)_;
         const auto *decl = variable->Declaration();
-        // NOTE(dslynko, #19203): do not generate debug-info for labels and local classes and interfaces
+        // Type declarations have no runtime local-variable debug information.
         if (!variable->IsLocalVariable() || variable->LexicalBound() || decl->IsTypeAliasDecl() ||
-            decl->IsLabelDecl() || decl->IsClassDecl() || decl->IsInterfaceDecl()) {
+            decl->IsClassDecl() || decl->IsInterfaceDecl()) {
             continue;
         }
         if (decl->IsParameterDecl() && !scope->IsCatchParamScope()) {

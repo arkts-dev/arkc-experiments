@@ -14,6 +14,7 @@
  */
 
 #include "compiler/lowering/scopesInit/savedBindingsCtx.h"
+#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -47,9 +48,7 @@
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/breakStatement.h"
 #include "ir/statements/classDeclaration.h"
-#include "ir/statements/continueStatement.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/forInStatement.h"
 #include "ir/statements/forOfStatement.h"
@@ -74,7 +73,6 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "scopesInitPhase.h"
 #include "util/helpers.h"
 #include "varbinder/variableFlags.h"
 
@@ -103,6 +101,13 @@ static T *AddOrGetDecl(varbinder::Binder *varBinder, util::StringView name, ir::
     }
 
     return varBinder->AddDecl<T>(pos, args...);
+}
+
+static void BindLabelContinuation(ir::AstNode *node, ir::LoopStatement const *target)
+{
+    if (auto *parent = node->Parent(); parent != nullptr && parent->IsLabelledStatement()) {
+        parent->AsLabelledStatement()->SetContinueTarget(target);
+    }
 }
 
 void ScopesInitPhase::VisitScriptFunction(ir::ScriptFunction *scriptFunction)
@@ -203,7 +208,7 @@ void ScopesInitPhase::VisitForUpdateStatement(ir::ForUpdateStatement *forUpdateS
     }
 
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), forUpdateStmt);
-    AttachLabelToScope(forUpdateStmt);
+    BindLabelContinuation(forUpdateStmt, forUpdateStmt);
     CallNode(forUpdateStmt->Test());
     CallNode(forUpdateStmt->Update());
     CallNode(forUpdateStmt->Body());
@@ -234,7 +239,7 @@ void ScopesInitPhase::VisitForOfStatement(ir::ForOfStatement *forOfStmt)
     CallNode(forOfStmt->Left());
 
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), forOfStmt);
-    AttachLabelToScope(forOfStmt);
+    BindLabelContinuation(forOfStmt, forOfStmt);
     CallNode(forOfStmt->Right());
     CallNode(forOfStmt->Body());
     HandleFor(declCtx.GetScope(), lexicalScope.GetScope(), forOfStmt);
@@ -297,7 +302,7 @@ void ScopesInitPhase::VisitSwitchStatement(ir::SwitchStatement *switchStmt)
 {
     CallNode(switchStmt->Discriminant());
     auto localCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), switchStmt);
-    AttachLabelToScope(switchStmt);
+    BindLabelContinuation(switchStmt, nullptr);
     BindScopeNode(localCtx.GetScope(), switchStmt);
     CallNode(switchStmt->Cases());
 }
@@ -306,7 +311,7 @@ void ScopesInitPhase::VisitWhileStatement(ir::WhileStatement *whileStmt)
 {
     CallNode(whileStmt->Test());
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), whileStmt);
-    AttachLabelToScope(whileStmt);
+    BindLabelContinuation(whileStmt, whileStmt);
     BindScopeNode(lexicalScope.GetScope(), whileStmt);
     CallNode(whileStmt->Body());
 }
@@ -349,7 +354,7 @@ void ScopesInitPhase::VisitAnnotationUsage(ir::AnnotationUsage *annoUsage)
 void ScopesInitPhase::VisitDoWhileStatement(ir::DoWhileStatement *doWhileStmt)
 {
     auto lexicalScope = LexicalScopeCreateOrEnter<varbinder::LoopScope>(Binder(), doWhileStmt);
-    AttachLabelToScope(doWhileStmt);
+    BindLabelContinuation(doWhileStmt, doWhileStmt);
     BindScopeNode(lexicalScope.GetScope(), doWhileStmt);
     Iterate(doWhileStmt);
 }
@@ -1166,57 +1171,6 @@ void ScopesInitPhase::VisitClassProperty(ir::ClassProperty *classProp)
         AddOrGetDecl<varbinder::LetDecl>(Binder(), name, classProp, classProp->Key()->Start(), name, classProp);
     }
     Iterate(classProp);
-}
-
-void ScopesInitPhase::VisitBreakStatement(ir::BreakStatement *stmt)
-{
-    auto label = stmt->Ident();
-    if (label != nullptr) {
-        auto scope = Binder()->GetScope();
-        auto var = scope->FindInFunctionScope(label->Name(), varbinder::ResolveBindingOptions::ALL).variable;
-        label->SetVariable(var);
-    }
-}
-
-void ScopesInitPhase::VisitContinueStatement(ir::ContinueStatement *stmt)
-{
-    auto label = stmt->Ident();
-    if (label != nullptr) {
-        auto scope = Binder()->GetScope();
-        auto var = scope->FindInFunctionScope(label->Name(), varbinder::ResolveBindingOptions::ALL).variable;
-        label->SetVariable(var);
-    }
-}
-
-void ScopesInitPhase::AttachLabelToScope(ir::AstNode *node)
-{
-    if (node->Parent() == nullptr) {
-        return;
-    }
-
-    if (!node->Parent()->IsLabelledStatement()) {
-        return;
-    }
-
-    auto stmt = node->Parent()->AsLabelledStatement();
-    auto label = stmt->Ident();
-    if (label == nullptr) {
-        return;
-    }
-
-    auto decl = AddOrGetDecl<varbinder::LabelDecl>(Binder(), label->Name(), stmt, label->Start(), label->Name());
-    if (decl == nullptr) {
-        return;
-    }
-
-    decl->BindNode(stmt);
-
-    auto var = Binder()->GetScope()->FindLocal(label->Name(), varbinder::ResolveBindingOptions::BINDINGS);
-    if (var != nullptr) {
-        label->SetVariable(var);
-        var->SetScope(Binder()->GetScope());
-        var->AddFlag(varbinder::VariableFlags::LOCAL);
-    }
 }
 
 void ScopesInitPhase::ParseGlobalClass(ir::ClassDefinition *global)

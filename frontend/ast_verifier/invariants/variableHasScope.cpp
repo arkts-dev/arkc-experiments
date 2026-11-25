@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,12 +13,14 @@
  * limitations under the License.
  */
 
-#include "ir/astNode.h"
 #include "ast_verifier/helpers.h"
-#include "variableHasScope.h"
+#include "ast_verifier/invariants/variableHasScope.h"
+#include "ir/astNode.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/typeNode.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
@@ -70,38 +72,20 @@ bool VariableHasScope::ScopeEncloseVariable(const varbinder::LocalVariable *var)
 
     const auto scopeNode = scope->Node();
     const auto varNode = node;
-    bool skip = CheckAstExceptions(varNode);
 
     if (!IsContainedIn(varNode, scopeNode) || scopeNode == nullptr) {
-        if (!skip) {
-            AddCheckMessage("SCOPE_NODE_DONT_DOMINATE_VAR_NODE", *node);
-            isOk = false;
-        }
+        AddCheckMessage("SCOPE_NODE_DONT_DOMINATE_VAR_NODE", *node);
+        isOk = false;
     }
 
     const auto &decls = scope->Decls();
     const auto declDominate = std::count(decls.begin(), decls.end(), var->Declaration());
     if (declDominate == 0) {
-        if (!skip) {
-            AddCheckMessage("SCOPE_DECL_DONT_DOMINATE_VAR_DECL", *node);
-            isOk = false;
-        }
+        AddCheckMessage("SCOPE_DECL_DONT_DOMINATE_VAR_DECL", *node);
+        isOk = false;
     }
 
     return isOk;
-}
-
-bool VariableHasScope::CheckAstExceptions(const ir::AstNode *ast)
-{
-    // Labels are attached to loop scopes,
-    // however label identifier is outside of loop.
-    // Example:
-    //
-    // ```
-    // loop: for (let i = 0; i < 10; i++) {
-    // }
-    // ```
-    return ast->IsLabelledStatement();
 }
 
 }  // namespace ark::es2panda::compiler::ast_verifier

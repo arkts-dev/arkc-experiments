@@ -587,6 +587,21 @@ void AliveAnalyzer::AnalyzeTry(const ir::TryStatement *tryStmt)
         const_cast<ir::TryStatement *>(tryStmt)->SetFinallyCanCompleteNormally(status_ == LivenessStatus::ALIVE);
         if (status_ == LivenessStatus::DEAD) {
             isAlive = false;
+            // LEGACY: pending exits are collected separately from normal status.
+            // An abrupt finalizer replaces protected exits, but keeps unrelated
+            // outer exits and the new jumps made by the finalizer itself.
+            auto &pending = PendingExits();
+            for (auto it = pending.begin(); it != pending.end();) {
+                auto *child = it->Node();
+                while (child != nullptr && child->Parent() != tryStmt) {
+                    child = child->Parent();
+                }
+                if (child != nullptr && child != tryStmt->FinallyBlock()) {
+                    it = pending.erase(it);
+                } else {
+                    ++it;
+                }
+            }
             // NOTE(user) Add lint categories and option to enable/disable compiler warnings
             checker_->LogDiagnostic(diagnostic::FINALLY_CANT_COMPLETE, tryStmt->FinallyBlock()->Start());
         }

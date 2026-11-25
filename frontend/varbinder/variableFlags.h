@@ -16,8 +16,9 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_VARIABLE_FLAGS_H
 #define ES2PANDA_COMPILER_SCOPES_VARIABLE_FLAGS_H
 
-#include <cstdint>
 #include "util/enumbitops.h"
+
+#include <cstdint>
 
 namespace ark::es2panda::varbinder {
 // CC-OFFNXT(G.PRE.06) solid logic
@@ -26,12 +27,10 @@ namespace ark::es2panda::varbinder {
     _(VAR, VarDecl)                          \
     _(LET, LetDecl)                          \
     _(CONST, ConstDecl)                      \
-    _(LABEL, LabelDecl)                      \
     _(READONLY, ReadonlyDecl)                \
     _(FUNC, FunctionDecl)                    \
     _(PARAM, ParameterDecl)                  \
     _(IMPORT, ImportDecl)                    \
-    _(RETIRED_IMPORT_TAG, RetiredImportDecl) \
     _(EXPORT, ExportDecl)                    \
     _(ANNOTATIONDECL, AnnotationDecl)        \
     _(ANNOTATIONUSAGE, AnnotationUsage)      \
@@ -46,7 +45,6 @@ namespace ark::es2panda::varbinder {
     _(METHOD, MethodDecl)                    \
     _(ENUM, EnumDecl)
 
-// The retired import tag reserves published enum value 9; it has no declaration implementation.
 enum class DeclType {
     NONE,
 // CC-OFFNXT(G.PRE.02) name part

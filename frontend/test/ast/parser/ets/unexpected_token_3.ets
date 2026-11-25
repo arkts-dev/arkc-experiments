@@ -40,4 +40,4 @@ function labeledTest01(): int {
 /* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '^'. */
 /* @@? 27:57 Error Syntax error ESY0227: Unexpected token 'label1'. */
-/* @@? 27:57 Error Semantic error ESE0330: Identifier 'label1' is used in wrong context. */
+/* @@? 27:57 Error Semantic error ESE0143: Unresolved reference label1 */

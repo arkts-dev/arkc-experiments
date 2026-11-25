@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#include "arrayForOfLowering.h"
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
 #include "checker/types/ets/unionType.h"
+#include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -27,7 +27,6 @@
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
-#include "ir/statements/labelledStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "parser/parser.h"
 
@@ -37,8 +36,7 @@ static constexpr std::size_t const LOOP_STATEMENT_POSITION = 2U;
 
 std::string_view ArrayForOfLowering::Name() const
 {
-    static std::string const NAME = "ArrayForOfLowering";
-    return NAME;
+    return "ArrayForOfLowering";
 }
 
 static void TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const loopBody) noexcept
@@ -282,7 +280,7 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfS
     TransferForOfLoopBody(forOfStatement->Body(), loopBody);
 
     BindLoweredNode(varbinder, loweringResult);
-    RebindLoweredLoopJumps(varbinder, forOfStatement, loweredLoop, loopBody);
+    RetargetLoopJumps(forOfStatement, loweredLoop, loopBody);
 
     ES2PANDA_ASSERT(oldLoopVariable != nullptr);
     UpdateTransferredLoopBodyScope(forOfStatement->Body(), loopBody);
@@ -296,9 +294,6 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfS
     checker::ScopeContext scopeContext(checker, NearestScope(loweringResult));
     checker->Analyzer().CheckNode(loweringResult);
 
-    if (loweringResult->Parent()->IsLabelledStatement()) {
-        loweringResult->Parent()->AsLabelledStatement()->Ident()->Variable()->GetScope()->BindNode(loweringResult);
-    }
     return loweringResult;
 }
 

@@ -59,6 +59,9 @@
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/breakStatement.h"
+#include "ir/statements/continueStatement.h"
+#include "ir/statements/forOfStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -76,6 +79,7 @@
 #include <atomic>
 #include <gtest/gtest.h>
 #include <thread>
+#include <vector>
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
 
@@ -1526,6 +1530,44 @@ TEST_F(GlobalObjectTypeTest, ProgramRecheckKeepsOneCheckingOwner)
             EXPECT_EQ(checker->GlobalIntType(), integer);
             EXPECT_FALSE(checker->IsAnyError());
         }
+    });
+}
+
+TEST_F(GlobalObjectTypeTest, ProgramRecheckResolvesMovedLoopJumps)
+{
+    InitializeChecker("jump_recheck.ets", R"(
+        function run(values: int[]): void {
+            for (const value of values) {
+                if (value == 0) { continue; }
+                break;
+            }
+            for (const value of values) {}
+        }
+    )", [](public_lib::Context *context) {
+        auto *program = context->parserProgram;
+        std::vector<ir::ForOfStatement *> loops;
+        program->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsForOfStatement()) {
+                loops.push_back(node->AsForOfStatement());
+            }
+        });
+        ASSERT_EQ(loops.size(), 2U);
+        auto *movedBody = loops[0]->Body();
+        auto *continued = movedBody->FindChild([](ir::AstNode *node) { return node->IsContinueStatement(); });
+        auto *broken = movedBody->FindChild([](ir::AstNode *node) { return node->IsBreakStatement(); });
+        ASSERT_NE(continued, nullptr);
+        ASSERT_NE(broken, nullptr);
+        EXPECT_EQ(continued->AsContinueStatement()->Target(), loops[0]);
+        EXPECT_EQ(broken->AsBreakStatement()->Target(), loops[0]);
+
+        loops[0]->SetBody(loops[1]->Body());
+        loops[1]->SetBody(movedBody);
+        program->SetProgramModified(true);
+        auto *checker = context->GetChecker();
+        ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
+        EXPECT_EQ(continued->AsContinueStatement()->Target(), loops[1]);
+        EXPECT_EQ(broken->AsBreakStatement()->Target(), loops[1]);
+        EXPECT_FALSE(checker->IsAnyError());
     });
 }
 

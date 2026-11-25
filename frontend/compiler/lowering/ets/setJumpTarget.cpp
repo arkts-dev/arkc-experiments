@@ -13,10 +13,7 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
-#include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
-#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
@@ -49,25 +46,30 @@ void ResolveJumpTarget(varbinder::Binder *binder, ir::AstNode *node)
     bool isContinue = node->IsContinueStatement();
     auto label = isContinue ? node->AsContinueStatement()->Ident() : node->AsBreakStatement()->Ident();
     if (label != nullptr) {
-        if (auto var = label->Variable(); var == nullptr) {
-            varbinder::LetDecl *decl;
-            std::tie(decl, var) = binder->NewVarDecl<varbinder::LetDecl>(
-                label->Start(),
-                !label->IsErrorPlaceHolder() ? label->Name() : compiler::GenName(context).View());
-            var->SetScope(binder->GetScope());
-            label->SetVariable(var);
-            decl->BindNode(label);
-            label->SetTsType(var->SetTsType(context->GetChecker()->GetGlobalTypesHolder()->GlobalTypeError()));
-        } else if (var->Declaration()->IsLabelDecl()) {
-            SetTarget(node, var->Declaration()->Node());
+        // Label names belong to control syntax, independently of local variables.
+        // Keep an out-of-function target for the ordinary checker diagnostic.
+        for (auto *parent = node->Parent(); parent != nullptr; parent = parent->Parent()) {
+            if (!parent->IsLabelledStatement()) {
+                continue;
+            }
+            auto *statement = parent->AsLabelledStatement();
+            if (statement->Ident()->Name() != label->Name()) {
+                continue;
+            }
+            if (isContinue) {
+                auto *target = statement->ContinueTarget();
+                if (target == nullptr) {
+                    LogError(context, diagnostic::ILLEGALE_CONTINUE, {}, node->Start());
+                }
+                SetTarget(node, target);
+            } else {
+                SetTarget(node, statement);
+            }
             return;
         }
-
-        // Failed to resolve variable for label
         if (!label->IsErrorPlaceHolder()) {
             LogError(context, diagnostic::UNRESOLVED_REF, {label->Name()}, label->Start());
         }
-
         SetTarget(node, nullptr);
         return;
     }
@@ -113,23 +115,21 @@ static void ForEachJump(ir::AstNode *root, Callback const &callback)
     visit(root);
 }
 
-void RebindLoweredLoopJumps(varbinder::Binder *binder, ir::LoopStatement const *source,
-                            ir::LoopStatement const *replacement, ir::AstNode *body)
+void RetargetLoopJumps(ir::LoopStatement *source, ir::LoopStatement const *replacement, ir::AstNode *body)
 {
     auto *sourceLabel = source->Parent() != nullptr && source->Parent()->IsLabelledStatement()
                             ? source->Parent()->AsLabelledStatement()
                             : nullptr;
+    if (sourceLabel != nullptr) {
+        ES2PANDA_ASSERT(sourceLabel->ContinueTarget() == source);
+        sourceLabel->SetContinueTarget(replacement);
+    }
+    // Transferred checked jumps refer to source control nodes, independently of
+    // scope rebinding. New jumps acquire targets during ordinary checking.
     ForEachJump(body, [=](ir::AstNode *jump) {
-        auto *label = jump->IsContinueStatement() ? jump->AsContinueStatement()->Ident()
-                                                 : jump->AsBreakStatement()->Ident();
-        if (label == nullptr) {
-            ResolveJumpTarget(binder, jump);
-        } else if (jump->IsContinueStatement() && sourceLabel != nullptr &&
-                   jump->AsContinueStatement()->Target() == sourceLabel) {
-            // During checking, the enclosing label still owns the original
-            // for-of subtree. Continue resumes the replacement loop's test or
-            // update, not that obsolete subtree. Break still exits the label.
-            // Retain the declaration/name for the final emission target pass.
+        auto *target =
+            jump->IsContinueStatement() ? jump->AsContinueStatement()->Target() : jump->AsBreakStatement()->Target();
+        if (target == source) {
             SetTarget(jump, replacement);
         }
     });

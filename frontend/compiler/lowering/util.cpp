@@ -20,6 +20,7 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/objectType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/methodDefinition.h"
@@ -36,7 +37,6 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "parser/program/program.h"
-#include "util.h"
 #include "util/helpers.h"
 #include "util/ustring.h"
 #include "varbinder/binder.h"
@@ -147,28 +147,27 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node)
 // Function to clear expression node types and identifier node variables (for correct re-binding and re-checking)
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
 {
-    std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *nn) {
-        if (nn->IsOpaqueTypeNode()) {
-            return;
-        }
-        if (nn->IsScopeBearer()) {
-            nn->ClearScope();
-        }
-        if (nn->IsTyped() && !(nn->IsExpression() && nn->AsExpression()->IsTypeNode())) {
-            nn->AsTyped()->SetTsType(nullptr);
-        }
-        if (nn->IsIdentifier()) {
-            nn->AsIdentifier()->SetVariable(nullptr);
-            nn->AsIdentifier()->SetAccessors(nullptr);
-        } else if (nn->IsMemberExpression()) {
-            nn->AsMemberExpression()->SetAccessors(nullptr);
-        }
-        if (!nn->IsTypeReference() && !nn->IsLabelledStatement()) {
-            nn->Iterate([&](ir::AstNode *child) { doNode(child); });
-        }
-    };
-
-    doNode(node);
+    if (node->IsOpaqueTypeNode()) {
+        return;
+    }
+    if (node->IsScopeBearer()) {
+        node->ClearScope();
+    }
+    if (node->IsTyped() && !(node->IsExpression() && node->AsExpression()->IsTypeNode())) {
+        node->AsTyped()->SetTsType(nullptr);
+    }
+    if (node->IsIdentifier()) {
+        node->AsIdentifier()->SetVariable(nullptr);
+        node->AsIdentifier()->SetAccessors(nullptr);
+    } else if (node->IsMemberExpression()) {
+        node->AsMemberExpression()->SetAccessors(nullptr);
+    }
+    // Labels carry control destinations, not variable bindings. Their copied
+    // bodies must undergo ordinary scope/variable cleanup too: retaining those
+    // bindings would refer into the discarded source method after cloning.
+    if (!node->IsTypeReference()) {
+        node->Iterate(ClearTypesVariablesAndScopes);
+    }
 }
 
 ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept
@@ -187,7 +186,7 @@ ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstN
                 scopes.insert(ast->Scope()->Parent());
             }
         }
-        if (ast->IsIdentifier() && !ast->Parent()->IsLabelledStatement()) {
+        if (ast->IsIdentifier()) {
             auto *var = ast->AsIdentifier()->Variable();
             if (var == nullptr || !var->HasFlag(varbinder::VariableFlags::LOCAL)) {
                 return;
