@@ -72,7 +72,7 @@ public:
     FlowPoint Build(ir::AstNode const *root, FlowPoint exit)
     {
         Context context;
-        context.exception = {Add(FlowOperation::NONE, nullptr), 0};
+        context.exception = {graph_->ExceptionExit(), 0};
         return Build(root, exit, context);
     }
 
@@ -192,6 +192,11 @@ private:
     FlowPoint Predicate(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
                         Context const &context)
     {
+        if (checker_ != nullptr && expression->TsType() == nullptr) {
+            // A skipped source operand may still await its diagnostic visit.
+            // It supplies no completed control/effect information to this query.
+            return ControlFlowBuilder(nullptr, graph_).Predicate(expression, whenTrue, whenFalse, context);
+        }
         ES2PANDA_ASSERT(checker_ == nullptr || expression->TsType() != nullptr);
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
@@ -341,6 +346,9 @@ private:
         if (expression->IsTypeNode()) {
             return next;
         }
+        if (checker_ != nullptr && expression->TsType() == nullptr) {
+            return ControlFlowBuilder(nullptr, graph_).Expression(expression, next, context);
+        }
         if (checker_ == nullptr && expression->IsCallExpression()) {
             if (auto *trailing = expression->AsCallExpression()->TrailingBlock(); trailing != nullptr) {
                 // LEGACY unresolved trailing-block protocol: preserve every
@@ -404,8 +412,11 @@ private:
         // children would falsely initialize catches when allocation fails first;
         // entry and completion alone would miss intermediate overwritten values.
         // These are conservative effect covers, not claims of actual throws.
+        // Scalar literal instructions only materialize constants. Any later
+        // boxing belongs to the enclosing store/call conversion, not this value.
         bool pure = expression->IsThisExpression() || expression->IsSuperExpression() || expression->IsNullLiteral() ||
-                    expression->IsUndefinedLiteral();
+                    expression->IsUndefinedLiteral() || expression->IsBooleanLiteral() ||
+                    expression->IsNumberLiteral() || expression->IsCharLiteral();
         auto completion = Complete(expression, next, context, !pure);
         auto entry = Sequence(expression, completion, context, !pure);
         return pure ? entry : Add(FlowOperation::NONE, expression, {entry, Exception(context)});
@@ -580,10 +591,13 @@ private:
                 }
                 return entry;
             }
+            auto *variable = declaration->Id()->AsIdentifier()->Variable();
+            if (checker_ != nullptr && (variable == nullptr || variable->TsType() == nullptr)) {
+                return ControlFlowBuilder(nullptr, graph_).Build(node, next, context);
+            }
             auto *initializer = declaration->Init();
             auto initialized = Add(initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE,
                                    node, {next});
-            auto *variable = declaration->Id()->AsIdentifier()->Variable();
             ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
             if (initializer != nullptr) {
                 if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
@@ -618,7 +632,8 @@ private:
 ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
 
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
-    : nodes_ {{FlowOperation::NONE, nullptr, {}}}, entry_(ControlFlowBuilder(checker, this).Build(root, NORMAL_EXIT))
+    : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
+      entry_(ControlFlowBuilder(checker, this).Build(root, NORMAL_EXIT))
 {
     reachable_.resize(nodes_.size());
     std::vector<FlowPoint> work {entry_};

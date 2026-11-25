@@ -72,10 +72,9 @@ static varbinder::Variable const *GetRefinableVariable(ir::Expression const *val
     return value->TsType()->IsPrimitiveType() ? nullptr : variable;
 }
 
-std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested, bool strict,
-                                                    AssignedVariables const &changed)
+static std::optional<EqualityRefinement> RefineEqualitySource(Checker *checker, varbinder::Variable const *variable,
+                                                               Type *source, Type *tested, bool strict)
 {
-    auto *variable = GetRefinableVariable(value, changed);
     if (variable == nullptr || tested == nullptr || ContainsTypeError(tested)) {
         return std::nullopt;
     }
@@ -89,15 +88,6 @@ std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Ex
         if (tested == nullptr) {
             return std::nullopt;
         }
-    }
-    auto *source = value->TsType();
-    if (auto *current = checker->Analyzer().State().GetSmartCast(variable); current != nullptr) {
-        if (current->IsPrimitiveType()) {
-            return std::nullopt;  // Internal scalar facts do not carry reference membership.
-        }
-        // Switch compares a saved discriminant. With no intervening replacement,
-        // both its checked type and earlier case misses still describe this value.
-        source = CreateIntersectionType(checker, {source, current});
     }
     auto *relation = checker->Relation();
     if (relation->IsNullishOnly(tested)) {
@@ -126,6 +116,25 @@ std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Ex
     auto *yes = checker->GetNormalizedType(CreateIntersectionType(checker, {source, tested}));
     auto *no = checker->GetNormalizedType(CreateDifferenceType(checker, source, tested));
     return EqualityRefinement {variable, yes, no};
+}
+
+std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested, bool strict,
+                                                       AssignedVariables const &changed)
+{
+    auto *variable = GetRefinableVariable(value, changed);
+    if (variable == nullptr) {
+        return std::nullopt;
+    }
+    auto *source = value->TsType();
+    if (auto *current = checker->Analyzer().State().GetSmartCast(variable); current != nullptr) {
+        if (current->IsPrimitiveType()) {
+            return std::nullopt;  // Internal scalar facts do not carry reference membership.
+        }
+        // Switch compares a saved discriminant. With no intervening replacement,
+        // both its checked type and earlier case misses still describe this value.
+        source = CreateIntersectionType(checker, {source, current});
+    }
+    return RefineEqualitySource(checker, variable, source, tested, strict);
 }
 
 // LEGACY instanceof refinement policy: recursive readonly qualification,
@@ -257,12 +266,12 @@ static Type *JoinConditionFacts(Checker *checker, Type *left, Type *right)
 }
 
 static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *expression,
-                                            AssignedVariables const &changed)
+                                            AssignedVariables const &changed, bool declaredInputs)
 {
     if (expression->IsUnaryExpression()) {
         auto *unary = expression->AsUnaryExpression();
         if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            auto facts = ComputeConditionFacts(checker, unary->Argument(), changed);
+            auto facts = ComputeConditionFacts(checker, unary->Argument(), changed, declaredInputs);
             for (auto &entry : facts) {
                 std::swap(entry.second.first, entry.second.second);
             }
@@ -278,8 +287,8 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
         operation = binary->OperatorType();
         if (operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
             operation == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-            auto left = ComputeConditionFacts(checker, binary->Left(), changed);
-            auto right = ComputeConditionFacts(checker, binary->Right(), changed);
+            auto left = ComputeConditionFacts(checker, binary->Left(), changed, declaredInputs);
+            auto right = ComputeConditionFacts(checker, binary->Right(), changed, declaredInputs);
             for (auto const &entry : right) {
                 left.try_emplace(entry.first, nullptr, nullptr);
             }
@@ -322,8 +331,16 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
                     facts.emplace(variable, std::make_pair(yes, no));
                 }
             };
-            collect(GetEqualityRefinement(checker, value, literal->TsType(), strict, changed));
-            collect(GetEqualityRefinement(checker, literal, value->TsType(), strict, changed));
+            auto refine = [&](ir::Expression *operand, Type *target) {
+                if (!declaredInputs) {
+                    return GetEqualityRefinement(checker, operand, target, strict, changed);
+                }
+                auto *variable = GetRefinableVariable(operand, changed);
+                return variable == nullptr ? std::nullopt
+                                           : RefineEqualitySource(checker, variable, variable->TsType(), target, strict);
+            };
+            collect(refine(value, literal->TsType()));
+            collect(refine(literal, value->TsType()));
             return facts;
         }
     }
@@ -335,7 +352,7 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
     if (variable == nullptr) {
         return {};
     }
-    auto *source = identifier->TsType();
+    auto *source = declaredInputs ? variable->TsType() : identifier->TsType();
     std::pair<Type *, Type *> paths;
     if (tested == nullptr) {
         // False truthiness also admits zero, NaN, false and empty String.
@@ -346,13 +363,14 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
     return {{variable, paths}};
 }
 
-static std::vector<EqualityRefinement> GetIndependentConditionRefinements(Checker *checker, ir::Expression *expression)
+static std::vector<EqualityRefinement> GetIndependentConditionRefinements(Checker *checker, ir::Expression *expression,
+                                                                        bool declaredInputs)
 {
     // A fact observed before a write is not a fact about the binding after it.
     // Conservatively discard facts for bindings written anywhere in this condition
     // until flow tracks value versions. Captured mutable bindings are excluded too.
     auto const changed = checker->Analyzer().State().GetReassignedVariablesInNode(expression);
-    auto facts = ComputeConditionFacts(checker, expression, changed);
+    auto facts = ComputeConditionFacts(checker, expression, changed, declaredInputs);
     std::vector<EqualityRefinement> result;
     for (auto const &[variable, paths] : facts) {
         if (paths.first != nullptr || paths.second != nullptr) {
@@ -491,7 +509,7 @@ public:
         return std::nullopt;
     }
 
-    void Refine()
+    void Refine(bool declaredInputs)
     {
         if (predicates_.empty() || !Propagate()) {
             // An inconsistent path has no runtime execution. Keep the existing
@@ -507,28 +525,44 @@ public:
             if (variable->TsType()->IsPrimitiveType()) {
                 continue;
             }
-            auto *type = state.GetSmartCast(variable);
+            auto *type = declaredInputs ? nullptr : state.GetSmartCast(variable);
             if (type == nullptr) {
                 type = variable->TsType();
             }
             if (type->IsPrimitiveType()) {
                 continue;
             }
-            std::vector<Type *> excluded;
-            for (auto predicate : {Predicate::NULL_VALUE, Predicate::UNDEFINED_VALUE}) {
-                auto value = values_[predicates[static_cast<size_t>(predicate)]];
-                auto *target = predicate == Predicate::NULL_VALUE ? checker_->GlobalNullType()
-                                                                  : checker_->GlobalUndefinedType();
-                if (value > 0) {
-                    type = CreateIntersectionType(checker_, {type, target});
-                } else if (value < 0) {
-                    excluded.push_back(target);
+            auto narrow = [&, bindingPredicates = predicates](Type *source) {
+                std::vector<Type *> excluded;
+                for (auto predicate : {Predicate::NULL_VALUE, Predicate::UNDEFINED_VALUE}) {
+                    auto value = values_[bindingPredicates[static_cast<size_t>(predicate)]];
+                    auto *target = predicate == Predicate::NULL_VALUE ? checker_->GlobalNullType()
+                                                                      : checker_->GlobalUndefinedType();
+                    if (value > 0) {
+                        source = CreateIntersectionType(checker_, {source, target});
+                    } else if (value < 0) {
+                        excluded.push_back(target);
+                    }
                 }
+                if (!excluded.empty()) {
+                    source = CreateDifferenceType(checker_, source, CreateUnionType(checker_, std::move(excluded)));
+                }
+                return checker_->GetNormalizedType(source);
+            };
+            type = narrow(type);
+            if (!declaredInputs && checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
+                // LEGACY empty-edge diagnostic recovery, like the independent
+                // instanceof computer above. The supported implication plus the
+                // prefix excludes execution, but the structured controller and
+                // lowering do not own a shared proof of that absent edge. Keep
+                // checking this arm against its declared predicate domain. This
+                // counterfactual cover is safe on an empty input; it does NOT
+                // establish a reachable value or exclude an inferred return.
+                // Retiring this recovery requires the controller, graph, result
+                // collection and lowering to consume the same edge certificate.
+                type = narrow(variable->TsType());
             }
-            if (!excluded.empty()) {
-                type = CreateDifferenceType(checker_, type, CreateUnionType(checker_, std::move(excluded)));
-            }
-            checker_->ApplySmartCast(variable, checker_->GetNormalizedType(type));
+            checker_->ApplySmartCast(variable, type);
         }
     }
 
@@ -897,10 +931,55 @@ void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variabl
     inputs.Synchronize(state.aliases_);
 }
 
+void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value)
+{
+    // An unselected arm has no executable input. Check its predicate against the
+    // declared domain, preserving unrelated lexical facts, instead of imposing
+    // an impossible prefix intersection (for example null & String). These
+    // counterfactual covers belong only to the disposable diagnostic context.
+    // LEGACY: predicate extraction below still uses the independent binding
+    // computer. This is diagnostic recovery, never a reachable flow proof.
+    auto &state = checker->Analyzer().State();
+    state.conditions_.clear();
+    for (auto [variable, yes, no] : GetIndependentConditionRefinements(checker, expression, true)) {
+        state.RemoveSmartCast(GetRefinementOrigin(state, variable));
+        checker->ApplySmartCast(variable, value ? yes : no);
+    }
+    if (state.conditionInputs_ == nullptr) {
+        state.conditionInputs_ = std::make_shared<ConditionInputs>();
+    }
+    state.conditionInputs_->Synchronize(state.aliases_);
+    StableConditions inference(checker, *state.conditionInputs_);
+    if (inference.Observe(expression, value)) {
+        // Alias implications are valid in this counterfactual declared domain,
+        // but prefix observations and prefix-specific type covers are not inputs.
+        state.conditions_.push_back({expression, value});
+        inference.Refine(true);
+    }
+}
+
 void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value)
 {
-    for (auto [variable, yes, no] : GetIndependentConditionRefinements(checker, expression)) {
-        checker->ApplySmartCast(variable, value ? yes : no);
+    std::optional<std::vector<EqualityRefinement>> diagnosticFacts;
+    for (auto [variable, yes, no] : GetIndependentConditionRefinements(checker, expression, false)) {
+        auto *selected = value ? yes : no;
+        if (selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())) {
+            // LEGACY empty-edge recovery: the structured controller has no
+            // shared edge certificate for every supported predicate. Retain
+            // source diagnostics in its declared domain instead of producing
+            // spurious member errors from a newly precise, impossible prefix.
+            // This does not remove the arm from execution/result computers;
+            // their joint graph migration must retire this conservative policy.
+            if (!diagnosticFacts.has_value()) {
+                diagnosticFacts = GetIndependentConditionRefinements(checker, expression, true);
+            }
+            auto found = std::find_if(diagnosticFacts->begin(), diagnosticFacts->end(),
+                                      [binding = variable](auto const &fact) { return fact.variable == binding; });
+            selected = found == diagnosticFacts->end() ? nullptr : value ? found->matched : found->unmatched;
+            auto &state = checker->Analyzer().State();
+            state.RemoveSmartCast(GetRefinementOrigin(state, variable));
+        }
+        checker->ApplySmartCast(variable, selected);
     }
     auto &state = checker->Analyzer().State();
     if (state.conditionInputs_ == nullptr) {
@@ -923,7 +1002,7 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
     if (std::find(conditions.begin(), conditions.end(), observation) == conditions.end()) {
         conditions.push_back(observation);
     }
-    inference.Refine();
+    inference.Refine(false);
 }
 
 }  // namespace ark::es2panda::checker

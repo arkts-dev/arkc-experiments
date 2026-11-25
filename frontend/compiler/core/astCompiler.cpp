@@ -1313,6 +1313,15 @@ void AstCompiler::Compile(const ir::ReturnStatement *st) const
     }
     auto ttctx = compiler::TargetTypeContext(etsg, st->ReturnType());
     etsg->Compile(argument);
+    if (argument->TsType()->IsNeverType()) {
+        // An empty source result supplies no value to convert or return. Its
+        // reference N carrier is not the enclosing method's result convention;
+        // emitting return.obj here is invalid for a scalar result slot. Preserve
+        // the operand's effects and terminate even if its guard returns. A throw
+        // crosses finalizers through their ordinary exception paths.
+        etsg->EmitNeverError(st);
+        return;
+    }
     etsg->ApplyConversion(argument, st->ReturnType());
     if (etsg->ExtendWithFinalizer(st->Parent(), st)) {
         return;

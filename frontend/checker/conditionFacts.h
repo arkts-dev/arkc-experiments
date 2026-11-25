@@ -46,6 +46,8 @@ struct EqualityRefinement final {
 // Applies the selected predicate edge. Stable-value observations retain their
 // Boolean implications; other bindings use the documented legacy local covers.
 void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
+// Counterfactual predicate covers for a disposable, unselected source arm only.
+void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
 // Ordinary source initialization only; a lazy initializer type query is not an execution.
 void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer);
 varbinder::Variable const *GetRefinementOrigin(CheckerContext const &state, varbinder::Variable const *variable);

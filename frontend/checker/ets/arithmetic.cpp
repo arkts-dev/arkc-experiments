@@ -1033,15 +1033,24 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
     auto leftCompletion = shortCircuit ? state.TakeCompletion() : CheckerStatus::NO_OPTS;
     std::optional<bool> takeRight;
-    auto refine = [&](bool evaluatedRight) {
+    auto refine = [&](bool evaluatedRight, bool diagnostic = false) {
+        bool const trueEdge = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
+        if (diagnostic) {
+            ApplyDiagnosticConditionRefinements(this, left, trueEdge == evaluatedRight);
+        }
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-            if (left->IsIdentifier() && left->AsIdentifier()->Variable() != nullptr && !leftType->IsTypeError()) {
-                auto *partition = evaluatedRight ? CreateIntersectionType(this, {leftType, GlobalUnionUndefinedNull()})
-                                                 : GetNonNullishType(leftType);
-                ApplySmartCast(left->AsIdentifier()->Variable(), GetNormalizedType(partition));
+            auto *variable = left->IsIdentifier() ? left->AsIdentifier()->Variable() : nullptr;
+            // A named method's binding describes a declaration, while evaluating
+            // its reference produces an arrow value. Neither that descriptor nor
+            // an extension lookup descriptor is a refinable source-value binding.
+            if (variable != nullptr && variable->TsType() != nullptr && !leftType->IsTypeError() &&
+                !variable->TsType()->IsMethodType() && !variable->TsType()->IsExtensionFuncHelperType()) {
+                auto *source = diagnostic ? variable->TsType() : leftType;
+                auto *partition = evaluatedRight ? CreateIntersectionType(this, {source, GlobalUnionUndefinedNull()})
+                                                 : GetNonNullishType(source);
+                ApplySmartCast(variable, GetNormalizedType(partition));
             }
-        } else {
-            bool const trueEdge = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
+        } else if (!diagnostic) {
             ApplyConditionRefinements(this, left, trueEdge == evaluatedRight);
         }
     };
@@ -1061,7 +1070,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         refine(false);
         skippedState = state.SaveFlowFacts();
         state.RestoreFlowFacts(entry);
-        refine(true);
+        refine(true, takeRight == false || leftCompletion != CheckerStatus::NO_OPTS);
     }
     // Contextualize a fresh integer literal through the ordinary literal checker.
     // Bounds of T are read covers, not literal write targets. Fractional/suffixed

@@ -52,7 +52,8 @@ enum class FlowOperation {
 using FlowPoint = size_t;
 
 // Graph edges express execution. The checked-syntax constructor may use
-// completed expression types. The bound-syntax constructor deliberately ignores
+// completed expression types. Unchecked diagnostic subtrees retain the bound
+// graph's conservative edges. The bound-syntax constructor deliberately ignores
 // all type metadata and retains every type-dependent continuation. Separate
 // domains attach facts to program points without retyping syntax.
 class ControlFlowGraph final {
@@ -81,6 +82,11 @@ public:
         return NORMAL_EXIT;
     }
 
+    FlowPoint ExceptionExit() const noexcept
+    {
+        return EXCEPTION_EXIT;
+    }
+
     bool IsReachable(FlowPoint point) const noexcept
     {
         return reachable_[point];
@@ -94,6 +100,7 @@ private:
     std::vector<bool> reachable_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
     static constexpr FlowPoint NORMAL_EXIT = 0;
+    static constexpr FlowPoint EXCEPTION_EXIT = 1;
     FlowPoint const entry_;
 };
 

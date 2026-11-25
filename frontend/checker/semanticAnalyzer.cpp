@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/controlFlow.h"
 #include "checker/declarations.h"
 #include "checker/diagnosticChecks.h"
 #include "checker/scopeContext.h"
@@ -425,9 +426,11 @@ static void CheckExportForTypeAlias(checker::Checker *checker, const ir::AstNode
 }
 
 //  from base folder
-checker::Type *NodeChecker::Check(ir::CatchClause *st)
+static Type *CheckCatchParameter(Checker *checker, ir::CatchClause *st)
 {
-    Checker *checker = GetChecker();
+    if (st->TsType() != nullptr) {
+        return st->TsType();
+    }
     checker::Type *exceptionType = checker->GlobalTypeError();
 
     if (st->Param() != nullptr) {
@@ -449,6 +452,13 @@ checker::Type *NodeChecker::Check(ir::CatchClause *st)
         ES2PANDA_ASSERT(checker->IsAnyError());
     }
 
+    return st->SetTsType(exceptionType);
+}
+
+checker::Type *NodeChecker::Check(ir::CatchClause *st)
+{
+    auto *checker = GetChecker();
+    auto *exceptionType = CheckCatchParameter(checker, st);
     const varbinder::Variable *catchVar = nullptr;
     if (st->Param() != nullptr && st->Param()->IsIdentifier()) {
         catchVar = st->Param()->AsIdentifier()->Variable();
@@ -4051,8 +4061,8 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
         state.RestoreFlowFacts(entry);
         state.ClearCompletion();
-        ApplyConditionRefinements(checker, expr->Test(), whenTrue);
         if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
+            ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
             // LEGACY policy suppresses semantic diagnostics in a statically
             // unselected conditional operand. Its execution effects and return
             // exits must still be discarded independently of that policy.
@@ -4064,6 +4074,7 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             });
             return nullptr;
         }
+        ApplyConditionRefinements(checker, expr->Test(), whenTrue);
         Type *type = analyzer.CheckNode(branch);
         auto branchCompletion = state.TakeCompletion();
         completion |= branchCompletion;
@@ -6135,12 +6146,15 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     auto known =
         st->Test() != nullptr ? TryResolveConditionalTestValue(checker, st->Test()) : std::optional<bool> {true};
     auto entry = state.SaveFlowFacts();
-    if (st->Test() != nullptr) {
-        ApplyConditionRefinements(checker, st->Test(), true);
-    }
     if (testCompletes && known != false) {
+        if (st->Test() != nullptr) {
+            ApplyConditionRefinements(checker, st->Test(), true);
+        }
         analyzer.CheckNode(st->Body());
     } else {
+        if (st->Test() != nullptr) {
+            ApplyDiagnosticConditionRefinements(checker, st->Test(), true);
+        }
         analyzer.CheckUnreachable(st->Body());
     }
     auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
@@ -6177,13 +6191,14 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     auto visit = [&](ir::Statement *arm, bool whenTrue) {
         state.RestoreFlowFacts(entry);
         state.ClearCompletion();
-        ApplyConditionRefinements(checker, st->Test(), whenTrue);
         if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
+            ApplyDiagnosticConditionRefinements(checker, st->Test(), whenTrue);
             if (arm != nullptr) {
                 analyzer.CheckUnreachable(arm);
             }
             return;
         }
+        ApplyConditionRefinements(checker, st->Test(), whenTrue);
         if (arm != nullptr) {
             analyzer.CheckNode(arm);
         }
@@ -6624,6 +6639,105 @@ static void RemoveWrittenFacts(FlowFacts &facts, AssignedVariables const &writte
                 facts.types.end());
 }
 
+// A completed assignment result describes the value after its accepted storage
+// conversion. Do not substitute a parameter's bound or an unchecked RHS type.
+// LEGACY: assignment checking still obtains this cover from
+// ResolveLegacySmartType. Keep that dependency explicit; this query does not
+// validate or extend that computer. If it supplies no source inclusion proof,
+// retain the declared cover instead.
+static Type *CompletedStoreCover(Checker *checker, ir::AstNode const *write, varbinder::Variable const *variable)
+{
+    auto *parent = write->Parent();
+    if (parent != nullptr && parent->IsAssignmentExpression() &&
+        parent->AsAssignmentExpression()->Left() == write) {
+        auto *stored = parent->AsAssignmentExpression()->TsType();
+        if (stored != nullptr && !ContainsTypeError(stored) &&
+            checker->Relation()->IsSubtypeOf(stored, variable->TsType())) {
+            return const_cast<Type *>(stored);
+        }
+    }
+    return variable->TsType();
+}
+
+static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockStatement const *body, FlowFacts entry,
+                                               AssignedVariables const &written)
+{
+    ControlFlowGraph graph(checker, body);
+    if (!graph.IsReachable(graph.ExceptionExit())) {
+        return std::nullopt;
+    }
+    auto const &nodes = graph.Nodes();
+    std::vector<std::vector<FlowPoint>> predecessors(nodes.size());
+    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+        if (graph.IsReachable(point)) {
+            for (auto successor : nodes[point].successors) {
+                predecessors[successor].push_back(point);
+            }
+        }
+    }
+    for (auto *variable : written) {
+        auto *declaration = variable->Declaration();
+        if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) || variable->TsType() == nullptr ||
+            declaration == nullptr || declaration->Node() == nullptr ||
+            (!declaration->IsParameterDecl() && !variable->HasFlag(varbinder::VariableFlags::LOCAL)) ||
+            declaration->IsMethodDecl() || declaration->IsFunctionDecl() ||
+            declaration->Node()->IsClassProperty()) {
+            continue;
+        }
+        bool visible = false;
+        for (auto *scope = checker->Scope(); scope != nullptr; scope = scope->Parent()) {
+            if (scope == variable->GetScope()) {
+                visible = !scope->IsGlobalScope() &&
+                          (scope->Parent() == nullptr || !scope->Parent()->IsGlobalScope());
+                break;
+            }
+        }
+        if (!visible) {
+            continue;
+        }
+        auto original = std::find_if(entry.types.begin(), entry.types.end(),
+                                     [variable](auto const &fact) { return fact.first == variable; });
+        auto *initial = original == entry.types.end() ? variable->TsType() : original->second;
+        std::vector<Type *> covers;
+        std::vector<bool> visited(nodes.size());
+        std::vector<FlowPoint> work {graph.ExceptionExit()};
+        visited[work.back()] = true;
+        while (!work.empty()) {
+            auto point = work.back();
+            work.pop_back();
+            auto const &node = nodes[point];
+            bool store = node.operation == FlowOperation::WRITE && node.source->IsIdentifier() &&
+                         node.source->AsIdentifier()->Variable() == variable;
+            if (store || point == graph.Entry()) {
+                auto *cover = store ? CompletedStoreCover(checker, node.source, variable) : initial;
+                if (std::find(covers.begin(), covers.end(), cover) == covers.end()) {
+                    covers.push_back(cover);
+                }
+            }
+            if (store) {
+                continue;
+            }
+            for (auto predecessor : predecessors[point]) {
+                if (!visited[predecessor]) {
+                    visited[predecessor] = true;
+                    work.push_back(predecessor);
+                }
+            }
+        }
+        // Reaching definitions form a finite set of existing checked covers.
+        // Cycles revisit graph points, not AST checks or growing type expressions.
+        ES2PANDA_ASSERT(!covers.empty());
+        auto *cover = checker->GetNormalizedType(CreateUnionType(checker, std::move(covers)));
+        if (original != entry.types.end()) {
+            entry.types.erase(original);
+        }
+        if (!checker->Relation()->IsIdenticalTo(cover, variable->TsType())) {
+            entry.types.emplace_back(variable, cover);
+        }
+    }
+    return entry;
+}
+
 checker::Type *NodeChecker::Check(ir::TryStatement *st)
 {
     auto *checker = GetChecker();
@@ -6631,8 +6745,6 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     std::vector<checker::ObjectType *> exceptions {};
     auto entry = state.SaveFlowFacts();
     auto protectedWrites = state.GetReassignedVariablesInNode(st->Block());
-    auto catchEntry = entry;
-    RemoveWrittenFacts(catchEntry, protectedWrites);
 
     // A catch may observe any completed prefix of the try, not its normal exit.
     // Conversely the continuation must include the normal try exit itself.
@@ -6643,21 +6755,30 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     if (completion == CheckerStatus::NO_OPTS) {
         normal = state.SaveFlowFacts();
     }
+    auto catchEntry = st->CatchClauses().empty() ? std::optional<FlowFacts>(entry)
+                                               : CatchEntryFacts(checker, st->Block(), entry, protectedWrites);
     bool defaultCatchFound = false;
     for (auto *catchClause : st->CatchClauses()) {
         if (defaultCatchFound) {
             checker->LogError(diagnostic::CATCH_DEFAULT_NOT_LAST, {}, catchClause->Start());
             return checker->GlobalTypeError();
         }
-        auto writes = state.GetReassignedVariablesInNode(catchClause);
-        protectedWrites.insert(writes.begin(), writes.end());
-        state.RestoreFlowFacts(catchEntry);
-        state.ClearCompletion();
-        if (auto const exceptionType = checker->Analyzer().CheckNode(catchClause); !exceptionType->IsTypeError()) {
+        auto *exceptionType = CheckCatchParameter(checker, catchClause);
+        if (!exceptionType->IsTypeError()) {
             auto *clauseType = exceptionType->AsObjectType();
             checker->CheckExceptionClauseType(exceptions, catchClause, clauseType);
             exceptions.emplace_back(clauseType);
         }
+        defaultCatchFound = catchClause->IsDefaultCatchClause();
+        if (!catchEntry.has_value()) {
+            checker->Analyzer().CheckUnreachable(catchClause);
+            continue;
+        }
+        auto writes = state.GetReassignedVariablesInNode(catchClause);
+        protectedWrites.insert(writes.begin(), writes.end());
+        state.RestoreFlowFacts(*catchEntry);
+        state.ClearCompletion();
+        checker->Analyzer().CheckNode(catchClause);
         auto catchCompletion = state.TakeCompletion();
         completion |= catchCompletion;
         if (catchCompletion == CheckerStatus::NO_OPTS) {
@@ -6666,7 +6787,6 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
             }
             normal = state.SaveFlowFacts();
         }
-        defaultCatchFound = catchClause->IsDefaultCatchClause();
     }
 
     if (st->HasFinalizer()) {
@@ -6815,12 +6935,15 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     auto completion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
     auto entry = state.SaveFlowFacts();
-    if (st->Test() != nullptr) {
-        ApplyConditionRefinements(checker, st->Test(), true);
-    }
     if (testCompletes && known != false) {
+        if (st->Test() != nullptr) {
+            ApplyConditionRefinements(checker, st->Test(), true);
+        }
         analyzer.CheckNode(st->Body());
     } else {
+        if (st->Test() != nullptr) {
+            ApplyDiagnosticConditionRefinements(checker, st->Test(), true);
+        }
         analyzer.CheckUnreachable(st->Body());
     }
     auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;

@@ -25,4 +25,6 @@ function /* @@ label */foo(): int {
 }
 
 
-/* @@@ label Error Semantic error ESE0104: Not all code paths return a value. */
+// Returning a scalar constant cannot enter this handler. The handler still
+// receives ordinary source diagnostics; it contributes no fallthrough path.
+/* @@@ label Node {"type":"Identifier"} */
