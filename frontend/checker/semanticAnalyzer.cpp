@@ -4579,41 +4579,6 @@ static checker::Type *CheckUnionMember(Checker *checker, ir::MemberExpression *e
     return commonPropType;
 }
 
-static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type *objType)
-{
-    auto *recordKeyType = objType->AsObjectType()->TypeArguments()[0];
-    auto *recordValueType = objType->AsObjectType()->TypeArguments()[1];
-
-    auto const isStringLiteralOrConstantUnion = [](checker::Type *recordKey) {
-        if (recordKey->IsStringLiteralType()) {
-            return true;
-        }
-        if (!recordKey->IsUnionType()) {
-            return false;
-        }
-        auto constituentTypes = recordKey->AsUnionType()->ConstituentTypes();
-        return std::all_of(constituentTypes.begin(), constituentTypes.end(),
-                           [](auto *it) { return it->IsStringLiteralType(); });
-    };
-    if (isStringLiteralOrConstantUnion(recordKeyType)) {
-        if (type->IsUnionType()) {
-            return recordValueType;
-        }
-
-        if (type->IsMethodType() &&
-            type->AsMethodType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
-            auto *method = type->AsMethodType();
-            auto signatures = method->CallSignatures();
-            for (auto *&signature : signatures) {
-                signature = signature->WithReturnType(recordValueType);
-            }
-            return method->WithSignatures(std::move(signatures));
-        }
-    }
-
-    return type;
-}
-
 static checker::Type *GetUnionMemberGuardType(Checker *checker, ir::MemberExpression const *expression)
 {
     std::vector<checker::Type *> guards;
@@ -4640,11 +4605,6 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
 {
     auto *const objType = expr->ReceiverType();
     ES2PANDA_ASSERT(objType != nullptr);
-    if (type != nullptr && objType->IsObjectType() &&
-        checker::RuntimeTypeQuery(objType->Domain()).Get(objType).name == compiler::Signatures::BUILTIN_RECORD) {
-        type = AdjustRecordReturnType(type, objType);
-    }
-
     if (objType->IsUnionType()) {
         uncheckedType = GetUnionMemberGuardType(checker, expr);
     } else if (auto *accessors = expr->Accessors(); accessors != nullptr && accessors->Getter() != nullptr) {
