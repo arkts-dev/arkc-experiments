@@ -1,0 +1,603 @@
+/**
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "checker/checker.h"
+#include "checker/controlFlow.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/types/typeError.h"
+#include "ir/astNode.h"
+#include "ir/base/catchClause.h"
+#include "ir/base/property.h"
+#include "ir/ets/destructuring.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/expressions/updateExpression.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/breakStatement.h"
+#include "ir/statements/continueStatement.h"
+#include "ir/statements/doWhileStatement.h"
+#include "ir/statements/expressionStatement.h"
+#include "ir/statements/forOfStatement.h"
+#include "ir/statements/forUpdateStatement.h"
+#include "ir/statements/ifStatement.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/returnStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/switchStatement.h"
+#include "ir/statements/throwStatement.h"
+#include "ir/statements/tryStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/statements/whileStatement.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variable.h"
+
+#include <algorithm>
+#include <memory>
+#include <utility>
+
+namespace ark::es2panda::checker {
+
+static bool IsLocalValue(varbinder::Variable const *variable)
+{
+    return variable != nullptr &&
+           (variable->Declaration()->IsParameterDecl() || variable->HasFlag(varbinder::VariableFlags::LOCAL)) &&
+           !variable->Declaration()->IsMethodDecl() && !variable->Declaration()->IsFunctionDecl();
+}
+
+class ControlFlowBuilder final {
+public:
+    ControlFlowBuilder(Checker *checker, ControlFlowGraph *graph) : checker_(checker), graph_(graph) {}
+
+    FlowPoint Build(ir::AstNode const *root, FlowPoint exit)
+    {
+        Context context;
+        context.exception = {Add(FlowOperation::NONE, nullptr), 0};
+        return Build(root, exit, context);
+    }
+
+private:
+    struct Destination final {
+        FlowPoint point;
+        size_t depth;
+    };
+
+    struct Finalizer;
+    struct Context final {
+        std::unordered_map<ir::AstNode const *, Destination> breaks;
+        std::unordered_map<ir::AstNode const *, Destination> continues;
+        std::vector<std::shared_ptr<Finalizer>> finalizers;
+        Destination exception {};
+    };
+
+    struct Finalizer final {
+        ir::AstNode const *body;
+        Context outer;
+        std::unordered_map<FlowPoint, FlowPoint> entries;
+    };
+
+    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {})
+    {
+        auto point = graph_->nodes_.size();
+        graph_->nodes_.push_back({operation, source, std::move(successors)});
+        if (source != nullptr) {
+            graph_->sourcePoints_[source].push_back(point);
+        }
+        return point;
+    }
+
+    void Connect(FlowPoint from, FlowPoint to)
+    {
+        auto &successors = graph_->nodes_[from].successors;
+        if (std::find(successors.begin(), successors.end(), to) == successors.end()) {
+            successors.push_back(to);
+        }
+    }
+
+    FlowPoint Finalize(Finalizer &finalizer, FlowPoint destination)
+    {
+        if (auto found = finalizer.entries.find(destination); found != finalizer.entries.end()) {
+            return found->second;
+        }
+        auto entry = Add(FlowOperation::NONE, nullptr);
+        finalizer.entries.emplace(destination, entry);
+        Connect(entry, Build(finalizer.body, destination, finalizer.outer));
+        return entry;
+    }
+
+    FlowPoint Route(Destination destination, Context const &context)
+    {
+        ES2PANDA_ASSERT(destination.depth <= context.finalizers.size());
+        auto point = destination.point;
+        for (size_t i = destination.depth; i < context.finalizers.size(); ++i) {
+            point = Finalize(*context.finalizers[i], point);
+        }
+        return point;
+    }
+
+    FlowPoint Exception(Context const &context)
+    {
+        return Route(context.exception, context);
+    }
+
+    bool IsEmptyResult(ir::AstNode const *node) const
+    {
+        if (!node->IsExpression() || node->AsExpression()->TsType() == nullptr) {
+            return false;
+        }
+        auto *type = node->AsExpression()->TsType();
+        // Invocation descriptors are not expression results. Only the selected
+        // call produces a source value whose result can be empty.
+        return !type->IsMethodType() && !type->IsExtensionFuncHelperType() && !ContainsTypeError(type) &&
+               checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType());
+    }
+
+    FlowPoint Complete(ir::AstNode const *node, FlowPoint next, Context const &context, bool mayThrow)
+    {
+        auto point = Add(FlowOperation::NONE, node);
+        if (!IsEmptyResult(node)) {
+            Connect(point, next);
+        }
+        if (mayThrow) {
+            Connect(point, Exception(context));
+        }
+        return point;
+    }
+
+    FlowPoint Sequence(ir::AstNode const *node, FlowPoint next, Context const &context, bool betweenChildren = false)
+    {
+        std::vector<ir::AstNode const *> children;
+        node->Iterate([&](auto *child) { children.push_back(child); });
+        for (auto it = children.rbegin(); it != children.rend(); ++it) {
+            if (betweenChildren) {
+                // A conversion between operands can throw after a proper prefix
+                // of their effects, even when entry and final values coincide.
+                next = Add(FlowOperation::NONE, node, {next, Exception(context)});
+            }
+            next = Build(*it, next, context);
+        }
+        return next;
+    }
+
+    FlowPoint Predicate(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
+                        Context const &context)
+    {
+        ES2PANDA_ASSERT(expression->TsType() != nullptr);
+        if (expression->IsUnaryExpression() &&
+            expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
+            return Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context);
+        }
+        if (expression->IsBinaryExpression()) {
+            auto *binary = expression->AsBinaryExpression();
+            if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
+                return Predicate(binary->Left(), Predicate(binary->Right(), whenTrue, whenFalse, context), whenFalse,
+                                 context);
+            }
+            if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
+                return Predicate(binary->Left(), whenTrue, Predicate(binary->Right(), whenTrue, whenFalse, context),
+                                 context);
+            }
+        }
+        if (expression->IsConditionalExpression()) {
+            auto *conditional = expression->AsConditionalExpression();
+            auto trueResult = Complete(expression, whenTrue, context, true);
+            auto falseResult = Complete(expression, whenFalse, context, true);
+            return Predicate(conditional->Test(),
+                             Predicate(conditional->Consequent(), trueResult, falseResult, context),
+                             Predicate(conditional->Alternate(), trueResult, falseResult, context), context);
+        }
+        // LEGACY constant-condition computer shared with source checking. It
+        // consumes already checked syntax; it supplies no value identities,
+        // loop induction, cast-overlap proof or relational branch environment.
+        // Those facts must come from a flow domain over these edges, not from
+        // treating this stored expression type as a new program-point query.
+        auto known = TryResolveConditionalTestValue(checker_, expression);
+        auto decision = Add(FlowOperation::NONE, expression);
+        if (known.value_or(true)) {
+            Connect(decision, Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue}));
+        }
+        if (!known.value_or(false)) {
+            Connect(decision, Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse}));
+        }
+        return Expression(expression, decision, context);
+    }
+
+    FlowPoint Nullish(ir::Expression const *expression, FlowPoint whenNullish, FlowPoint whenPresent,
+                      Context const &context)
+    {
+        auto decision = Add(FlowOperation::NONE, expression);
+        auto *type = expression->TsType();
+        ES2PANDA_ASSERT(type != nullptr);
+        if (!checker_->Relation()->IsDisjointFromNullish(type)) {
+            Connect(decision, Add(FlowOperation::NULLISH, expression, {whenNullish}));
+        }
+        if (!checker_->Relation()->IsNullishOnly(type)) {
+            Connect(decision, Add(FlowOperation::NON_NULLISH, expression, {whenPresent}));
+        }
+        return Expression(expression, decision, context);
+    }
+
+    FlowPoint Lvalue(ir::Expression const *expression, FlowPoint next, Context const &context, bool read)
+    {
+        if (expression->IsIdentifier()) {
+            return read ? Add(FlowOperation::READ, expression, {next}) : next;
+        }
+        if (expression->IsMemberExpression()) {
+            auto *member = expression->AsMemberExpression();
+            if (read) {
+                next = Add(FlowOperation::READ, expression, {next});
+            }
+            if (member->IsComputed()) {
+                next = Build(member->Property(), next, context);
+            }
+            return Build(member->Object(), next, context);
+        }
+        return Build(expression, next, context);
+    }
+
+    FlowPoint PatternStores(ir::Destructuring const *pattern, FlowPoint next, Context const &context)
+    {
+        auto const &elements = pattern->Elements();
+        for (auto element = elements.rbegin(); element != elements.rend(); ++element) {
+            if ((*element)->IsOmittedExpression()) {
+                continue;
+            }
+            ES2PANDA_ASSERT(!(*element)->IsRestElement() && !(*element)->IsAssignmentPattern());
+            auto store = Add(FlowOperation::WRITE, *element, {next});
+            // The lowering evaluates a target reference, extracts its element,
+            // then stores it. Extraction/conversion can fail before that store.
+            auto extracted = Add(FlowOperation::NONE, pattern, {store, Exception(context)});
+            next = Lvalue(*element, extracted, context, false);
+        }
+        return next;
+    }
+
+    bool HasNonthrowingStore(Type const *source, Type const *target) const
+    {
+        if (!checker_->Relation()->IsSubtypeOf(source, target)) {
+            return false;
+        }
+        // Source subtyping does not describe the representation chosen by
+        // primitive lowering. Int <: Object still needs an allocating box when
+        // the Int expression uses a scalar slot. Use the lowering's primitive
+        // projection without unboxing symbolic bounds. The general ordered
+        // lowering-effect inventory remains LEGACY, as documented below.
+        auto *from = checker_->MaybeUnboxType(checker_->GetNormalizedType(source));
+        auto *to = checker_->MaybeUnboxType(checker_->GetNormalizedType(target));
+        return from->IsPrimitiveType() == to->IsPrimitiveType() && checker_->Relation()->IsSubtypeOf(from, to);
+    }
+
+    FlowPoint Assignment(ir::AssignmentExpression const *assignment, FlowPoint next, Context const &context)
+    {
+        auto *left = assignment->Left();
+        auto *right = assignment->Right();
+        if (left->IsDestructuring()) {
+            // Targets receive no initialization fact until the RHS has finished.
+            return Build(right, PatternStores(left->AsDestructuring(), next, context), context);
+        }
+        auto store = Add(FlowOperation::WRITE, left, {next});
+        // A local reference copy with a subtype-preserving store cannot throw.
+        // Other stores may invoke a setter or a boxing/conversion operation;
+        // those exceptions precede publication of the new binding value.
+        bool copy = assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION && left->IsIdentifier() &&
+                    IsLocalValue(left->AsIdentifier()->Variable()) &&
+                    HasNonthrowingStore(right->TsType(), left->AsIdentifier()->Variable()->TsType());
+        auto converted = Complete(assignment, store, context, !copy);
+        auto rhs = Build(right, converted, context);
+        if (!copy) {
+            rhs = Add(FlowOperation::NONE, assignment, {rhs, Exception(context)});
+        }
+        return Lvalue(left, rhs, context, assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+    }
+
+    FlowPoint Expression(ir::Expression const *expression, FlowPoint next, Context const &context)
+    {
+        if (expression->IsTypeNode()) {
+            return next;
+        }
+        if (expression->IsArrowFunctionExpression()) {
+            // Materializing the closure can allocate before its value exists.
+            return Add(FlowOperation::FUNCTION, expression, {next, Exception(context)});
+        }
+        if (expression->IsIdentifier()) {
+            auto *identifier = expression->AsIdentifier();
+            if (!identifier->IsReference()) {
+                return next;
+            }
+            auto *parent = identifier->Parent();
+            if (parent != nullptr && parent->IsProperty()) {
+                auto *property = parent->AsProperty();
+                if (property->Key() == identifier && property->Value() != identifier && !property->IsComputed()) {
+                    return next;
+                }
+            }
+            auto *variable = identifier->Variable();
+            return Add(FlowOperation::READ, expression, {Complete(expression, next, context, !IsLocalValue(variable))});
+        }
+        if (expression->IsAssignmentExpression()) {
+            return Assignment(expression->AsAssignmentExpression(), next, context);
+        }
+        if (expression->IsUpdateExpression()) {
+            auto *operand = expression->AsUpdateExpression()->Argument();
+            auto write = Add(FlowOperation::WRITE, operand, {next});
+            return Lvalue(operand, Complete(expression, write, context, true), context, true);
+        }
+        if (expression->IsConditionalExpression()) {
+            auto *conditional = expression->AsConditionalExpression();
+            auto result = Complete(expression, next, context, true);
+            return Predicate(conditional->Test(), Build(conditional->Consequent(), result, context),
+                             Build(conditional->Alternate(), result, context), context);
+        }
+        if (expression->IsBinaryExpression()) {
+            auto *binary = expression->AsBinaryExpression();
+            if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
+                binary->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
+                auto result = Complete(expression, next, context, true);
+                return Predicate(expression, result, result, context);
+            }
+            if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+                auto result = Complete(expression, next, context, true);
+                return Nullish(binary->Left(), Build(binary->Right(), result, context), result, context);
+            }
+        }
+        if (expression->IsMemberExpression()) {
+            return Lvalue(expression, Complete(expression, next, context, true), context, true);
+        }
+        // LEGACY operation-effect coverage: source expressions do not yet expose
+        // their ordered lowering effects. Conservatively allow exceptions both
+        // before and after child evaluation for allocation/conversion-capable
+        // operations, and between every evaluated child. An edge only after
+        // children would falsely initialize catches when allocation fails first;
+        // entry and completion alone would miss intermediate overwritten values.
+        // These are conservative effect covers, not claims of actual throws.
+        bool pure = expression->IsThisExpression() || expression->IsSuperExpression() || expression->IsNullLiteral() ||
+                    expression->IsUndefinedLiteral();
+        auto completion = Complete(expression, next, context, !pure);
+        auto entry = Sequence(expression, completion, context, !pure);
+        return pure ? entry : Add(FlowOperation::NONE, expression, {entry, Exception(context)});
+    }
+
+    FlowPoint Loop(ir::AstNode const *node, FlowPoint next, Context context)
+    {
+        auto head = Add(FlowOperation::NONE, nullptr);
+        auto update = Add(FlowOperation::NONE, nullptr);
+        context.breaks[node] = {next, context.finalizers.size()};
+        context.continues[node] = {update, context.finalizers.size()};
+        if (node->IsWhileStatement()) {
+            auto *loop = node->AsWhileStatement();
+            Connect(update, head);
+            auto body = Build(loop->Body(), head, context);
+            Connect(head, Predicate(loop->Test(), body, next, context));
+            return head;
+        }
+        if (node->IsDoWhileStatement()) {
+            auto *loop = node->AsDoWhileStatement();
+            auto body = Build(loop->Body(), update, context);
+            Connect(update, Predicate(loop->Test(), body, next, context));
+            Connect(head, body);
+            return head;
+        }
+        if (node->IsForUpdateStatement()) {
+            auto *loop = node->AsForUpdateStatement();
+            Connect(update, Build(loop->Update(), head, context));
+            auto body = Build(loop->Body(), update, context);
+            Connect(head, loop->Test() == nullptr ? body : Predicate(loop->Test(), body, next, context));
+            return Build(loop->Init(), head, context);
+        }
+        auto *loop = node->AsForOfStatement();
+        Connect(update, head);
+        auto body = Build(loop->Body(), head, context);
+        auto *left = loop->Left();
+        if (left->IsVariableDeclaration()) {
+            auto const &declarations = left->AsVariableDeclaration()->Declarators();
+            for (auto it = declarations.rbegin(); it != declarations.rend(); ++it) {
+                body = Add(FlowOperation::DECLARATION, *it, {Add(FlowOperation::WRITE, *it, {body})});
+            }
+        } else {
+            body = Lvalue(left->AsExpression(), Add(FlowOperation::WRITE, left, {body}), context, false);
+        }
+        // Iterator creation/next may throw before the next iteration's store.
+        Connect(head, body);
+        Connect(head, next);
+        Connect(head, Exception(context));
+        return Build(loop->Right(), head, context);
+    }
+
+    FlowPoint Switch(ir::SwitchStatement const *statement, FlowPoint next, Context context)
+    {
+        context.breaks[statement] = {next, context.finalizers.size()};
+        auto const &cases = statement->Cases();
+        std::vector<FlowPoint> bodies(cases.size());
+        auto fallthrough = next;
+        for (size_t i = cases.size(); i > 0; --i) {
+            auto *clause = cases[i - 1];
+            auto body = Add(FlowOperation::CASE_END, clause, {fallthrough});
+            auto const &statements = clause->Consequent();
+            for (auto it = statements.rbegin(); it != statements.rend(); ++it) {
+                body = Build(*it, body, context);
+            }
+            bodies[i - 1] = body;
+            fallthrough = body;
+        }
+        auto search = next;
+        for (size_t i = 0; i < cases.size(); ++i) {
+            if (cases[i]->Test() == nullptr) {
+                search = bodies[i];
+                break;
+            }
+        }
+        for (size_t i = cases.size(); i > 0; --i) {
+            auto *clause = cases[i - 1];
+            if (clause->Test() != nullptr) {
+                auto match = Add(FlowOperation::CASE_MATCH, clause, {bodies[i - 1]});
+                auto miss = Add(FlowOperation::CASE_MISS, clause, {search});
+                search = Build(clause->Test(), Add(FlowOperation::NONE, clause, {match, miss}), context);
+            }
+        }
+        return Build(statement->Discriminant(), search, context);
+    }
+
+    FlowPoint Try(ir::TryStatement const *statement, FlowPoint next, Context context)
+    {
+        auto const depth = context.finalizers.size();
+        if (statement->FinallyBlock() != nullptr) {
+            auto finalizer = std::make_shared<Finalizer>();
+            finalizer->body = statement->FinallyBlock();
+            finalizer->outer = context;
+            context.finalizers.push_back(std::move(finalizer));
+        }
+        auto normal = Route({next, depth}, context);
+        auto dispatch = Add(FlowOperation::NONE, statement);
+        // Catch types may be erased; do not omit a possible handler on the
+        // strength of source syntax alone. Typed exception filtering is a
+        // separate precision improvement over this conservative dispatch.
+        Connect(dispatch, Exception(context));
+        for (auto *clause : statement->CatchClauses()) {
+            Connect(dispatch, Build(clause->Body(), normal, context));
+        }
+        context.exception = {dispatch, context.finalizers.size()};
+        return Build(statement->Block(), normal, context);
+    }
+
+    FlowPoint Build(ir::AstNode const *node, FlowPoint next, Context const &context)
+    {
+        if (node == nullptr || (node->IsExpression() && node->AsExpression()->IsTypeNode()) ||
+            node->IsTSTypeParameterInstantiation() || node->IsTSTypeParameterDeclaration() ||
+            node->IsAnnotationUsage() || node->IsParameterExpression()) {
+            // Type argument lists and annotations can inherit Expression or
+            // Statement without representing runtime evaluation of their children.
+            return next;
+        }
+        if (node->IsExpression()) {
+            return Expression(node->AsExpression(), next, context);
+        }
+        FlowPoint entry = next;
+        if (node->IsScriptFunction() || node->IsMethodDefinition()) {
+            entry = Add(FlowOperation::FUNCTION, node, {next});
+        } else if (node->IsClassDeclaration() || node->IsClassDefinition() || node->IsStructDeclaration()) {
+            entry = Add(FlowOperation::CLASS, node, {next});
+        } else if (node->IsWhileStatement() || node->IsDoWhileStatement() || node->IsForUpdateStatement() ||
+                   node->IsForOfStatement()) {
+            entry = Loop(node, next, context);
+        } else if (node->IsIfStatement()) {
+            auto *statement = node->AsIfStatement();
+            entry = Predicate(statement->Test(), Build(statement->Consequent(), next, context),
+                              Build(statement->Alternate(), next, context), context);
+        } else if (node->IsSwitchStatement()) {
+            entry = Switch(node->AsSwitchStatement(), next, context);
+        } else if (node->IsLabelledStatement()) {
+            auto labelledContext = context;
+            labelledContext.breaks[node] = {next, context.finalizers.size()};
+            entry = Build(node->AsLabelledStatement()->Body(), next, labelledContext);
+        } else if (node->IsTryStatement()) {
+            entry = Try(node->AsTryStatement(), next, context);
+        } else if (node->IsBreakStatement() || node->IsContinueStatement()) {
+            bool isContinue = node->IsContinueStatement();
+            auto *target = isContinue ? node->AsContinueStatement()->Target() : node->AsBreakStatement()->Target();
+            auto const &destinations = isContinue ? context.continues : context.breaks;
+            auto found = destinations.find(target);
+            // Graphs for diagnostic-only subtrees can jump outside their root.
+            // That completion is terminal; it cannot revive the subtree's exit.
+            entry = found == destinations.end() ? Add(FlowOperation::NONE, node) : Route(found->second, context);
+        } else if (node->IsReturnStatement()) {
+            auto exit = Add(FlowOperation::RETURN_EXIT, node);
+            auto *statement = node->AsReturnStatement();
+            auto continuation = Route({exit, 0}, context);
+            if (statement->Argument() != nullptr && statement->ReturnType() != nullptr &&
+                !HasNonthrowingStore(statement->Argument()->TsType(), statement->ReturnType())) {
+                // The return conversion happens before crossing finalizers and
+                // can itself throw (for example while allocating a boxed value).
+                continuation = Add(FlowOperation::NONE, node, {continuation, Exception(context)});
+            }
+            entry = Build(statement->Argument(), continuation, context);
+        } else if (node->IsThrowStatement()) {
+            entry = Build(node->AsThrowStatement()->Argument(), Exception(context), context);
+        } else if (node->IsVariableDeclarator()) {
+            auto *declaration = node->AsVariableDeclarator();
+            if (declaration->Id()->IsDestructuring()) {
+                auto *pattern = declaration->Id()->AsDestructuring();
+                entry = Build(declaration->Init(), PatternStores(pattern, next, context), context);
+                auto const &elements = pattern->Elements();
+                for (auto element = elements.rbegin(); element != elements.rend(); ++element) {
+                    if (!(*element)->IsOmittedExpression()) {
+                        entry = Add(FlowOperation::DECLARATION, *element, {entry});
+                    }
+                }
+                return entry;
+            }
+            auto initialized = next;
+            if (auto *initializer = declaration->Init(); initializer != nullptr) {
+                initialized = Add(FlowOperation::WRITE, node, {next});
+                auto *variable = declaration->Id()->AsIdentifier()->Variable();
+                ES2PANDA_ASSERT(variable != nullptr && variable->TsType() != nullptr);
+                if (!HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
+                    // Storage conversion follows initializer evaluation. A boxing
+                    // allocation may fail before this declaration is initialized.
+                    initialized = Add(FlowOperation::NONE, node, {initialized, Exception(context)});
+                }
+            }
+            entry = Add(FlowOperation::DECLARATION, node, {Build(declaration->Init(), initialized, context)});
+        } else {
+            entry = Sequence(node, next, context);
+        }
+        return node->IsStatement() && !node->IsVariableDeclarator() ? Add(FlowOperation::STATEMENT, node, {entry})
+                                                                    : entry;
+    }
+
+    Checker *const checker_;
+    ControlFlowGraph *const graph_;
+};
+
+ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
+    : nodes_ {{FlowOperation::NONE, nullptr, {}}}, entry_(ControlFlowBuilder(checker, this).Build(root, NORMAL_EXIT))
+{
+    reachable_.resize(nodes_.size());
+    std::vector<FlowPoint> work {entry_};
+    reachable_[entry_] = true;
+    while (!work.empty()) {
+        auto point = work.back();
+        work.pop_back();
+        for (auto successor : nodes_[point].successors) {
+            if (!reachable_[successor]) {
+                reachable_[successor] = true;
+                work.push_back(successor);
+            }
+        }
+    }
+}
+
+bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation operation) const
+{
+    auto found = sourcePoints_.find(source);
+    if (found == sourcePoints_.end()) {
+        return false;
+    }
+    return std::any_of(found->second.begin(), found->second.end(),
+                       [&](auto point) { return nodes_[point].operation == operation && reachable_[point]; });
+}
+
+ControlFlowGraph const &ControlFlowGraphs::For(ir::AstNode const *root)
+{
+    auto found = graphs_.find(root);
+    if (found != graphs_.end()) {
+        return *found->second;
+    }
+    return *graphs_.emplace(root, std::make_unique<ControlFlowGraph>(checker_, root)).first->second;
+}
+}  // namespace ark::es2panda::checker

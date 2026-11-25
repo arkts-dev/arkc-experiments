@@ -24,3 +24,8 @@ let j: Any = neverFunction();
 function neverFunction(): never {
 	throw new Error("This function never returns")
 }
+
+// Initializers execute in order; no later initializer or statement runs after neverFunction().
+/* @@? 18:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 20:5 Warning Warning W0026: Unreachable statement. */
+/* @@? 22:5 Warning Warning W0026: Unreachable statement. */

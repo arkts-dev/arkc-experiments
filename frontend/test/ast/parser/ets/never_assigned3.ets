@@ -42,3 +42,22 @@ test(n_7);
 test(n_8);
 
 test(m);
+
+// Initializers execute in order; no later initializer or statement runs after neverFunction().
+/* @@? 17:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 18:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 19:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 20:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 21:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 22:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 23:7 Warning Warning W0026: Unreachable statement. */
+/* @@? 25:5 Warning Warning W0026: Unreachable statement. */
+/* @@? 35:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 36:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 37:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 38:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 39:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 40:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 41:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 42:1 Warning Warning W0026: Unreachable statement. */
+/* @@? 44:1 Warning Warning W0026: Unreachable statement. */

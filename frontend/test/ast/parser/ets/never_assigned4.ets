@@ -25,3 +25,6 @@ function neverFunction(): never {
 
 test(n, m);
 
+// Initializers execute in order; no later initializer or statement runs after neverFunction().
+/* @@? 16:36 Warning Warning W0026: Unreachable statement. */
+/* @@? 26:1 Warning Warning W0026: Unreachable statement. */

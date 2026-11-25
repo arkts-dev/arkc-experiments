@@ -13,13 +13,15 @@
  * limitations under the License.
  */
 
-#include "checker.h"
-#include "checker/ets/aliveAnalyzer.h"
-#include "checker/ets/assignAnalyzer.h"
+#include "checker/checker.h"
+#include "checker/controlFlow.h"
+#include "checker/ets/reachability.h"
+#include "checker/ets/definiteAssignment.h"
 #include "checker/ets/warningAnalyzer.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/type.h"
 #include "es2panda.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -33,11 +35,10 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/typed.h"
 #include "parser/program/program.h"
-#include "types/type.h"
+#include "public/public.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
-#include <public/public.h>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -322,8 +323,9 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
     if (runAnalysis) {
         Analyzer().CheckNode(Program()->Ast());
         if (!IsAnyError()) {
-            AliveAnalyzer aliveAnalyzer(Program()->Ast(), this);
-            AssignAnalyzer(this).Analyze(Program()->Ast());
+            ControlFlowGraphs graphs(this);
+            CheckReachability(this, &graphs, Program()->Ast());
+            CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }
     } else if (!Binder()->GetContext()->lazyCheck) {
         Analyzer().CheckNode(Program()->Ast());

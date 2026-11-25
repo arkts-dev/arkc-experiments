@@ -1,0 +1,54 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+class Item { read(): int { return 7; } }
+function explicitThrow(value: Item): int {
+    const failure = new Error("after copy");
+    let result: Item;
+    try { result = value; throw failure; }
+    catch (error) { return result.read(); }
+}
+function normalOrCatch(value: Item, fail: boolean): int {
+    const failure = new Error("after copy");
+    let result: Item;
+    try {
+        result = value;
+        if (fail) { throw failure; }
+    } catch (error) { return result.read(); }
+    return result.read();
+}
+function crossedFinalizer(value: Item): int {
+    const failure = new Error("before finally");
+    let result: Item;
+    try {
+        try { throw failure; } finally { result = value; }
+    } catch (error) { return result.read(); }
+}
+function genericReference<T extends int>(value: T, item: Item): int {
+    const failure = new Error("generic reference copy");
+    let result: Item;
+    try {
+        let view: Object = value;
+        result = item;
+        throw failure;
+    } catch (error) { return result.read(); }
+}
+function main() {
+    arktest.assertEQ(explicitThrow(new Item()), 7);
+    arktest.assertEQ(normalOrCatch(new Item(), true), 7);
+    arktest.assertEQ(normalOrCatch(new Item(), false), 7);
+    arktest.assertEQ(crossedFinalizer(new Item()), 7);
+    arktest.assertEQ(genericReference<int>(1, new Item()), 7);
+}

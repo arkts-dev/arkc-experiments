@@ -2239,6 +2239,63 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     return false;
 }
 
+static ir::Identifier const *WrittenIdentifier(ir::AstNode const *node)
+{
+    if (node->IsVariableDeclarator()) {
+        node = node->AsVariableDeclarator()->Id();
+    }
+    return node->IsIdentifier() ? node->AsIdentifier() : nullptr;
+}
+
+static AssignedVariables WritesAfterClosure(ir::ArrowFunctionExpression const *closure, ir::AstNode const *body,
+                                            AssignedVariables const &replacements)
+{
+    ControlFlowGraph graph(body);
+    auto const &nodes = graph.Nodes();
+    std::vector<bool> reached(nodes.size());
+    std::vector<FlowPoint> pending;
+    std::unordered_set<ir::Identifier const *> modeled;
+    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+        auto const &node = nodes[point];
+        if (node.operation == FlowOperation::FUNCTION && node.source == closure) {
+            pending.push_back(point);
+        } else if (node.operation == FlowOperation::WRITE) {
+            if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
+                modeled.insert(identifier);
+            }
+        }
+    }
+    if (pending.empty()) {
+        return replacements;
+    }
+
+    AssignedVariables written;
+    // Each occurrence matters in shared finalizer syntax. A write with no
+    // modeled evaluation point cannot establish stability for a capture.
+    body->IterateRecursively([&](ir::AstNode const *node) {
+        if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) &&
+            modeled.count(node->AsIdentifier()) == 0) {
+            written.insert(node->AsIdentifier()->Variable());
+        }
+    });
+    while (!pending.empty()) {
+        auto point = pending.back();
+        pending.pop_back();
+        if (reached[point]) {
+            continue;
+        }
+        reached[point] = true;
+        auto const &node = nodes[point];
+        if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::DEFAULT_INITIALIZATION) {
+            if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
+                written.insert(identifier->Variable());
+            }
+        }
+        pending.insert(pending.end(), node.successors.begin(), node.successors.end());
+    }
+    return written;
+}
+
 checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
 {
     Checker *checker = GetChecker();
@@ -2283,15 +2340,20 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
                                [&](auto const &fact) { return written.count(fact.first) != 0; }),
                 lambdaSavedSmartCasts.end());
         } else {
-            // An argument can escape its call and run after an enclosing assignment.
-            // Only bindings with no replacement writes in their defining body may
-            // inherit the creation point's refinements into an escaping closure.
-            // Scan each enclosing body because a nested closure may capture through
-            // several levels. Initializers define the value and are not replacements.
             AssignedVariables written;
-            for (auto *function = util::Helpers::GetContainingFunction(expr); function != nullptr;
+            auto *enclosing = util::Helpers::GetContainingFunction(expr);
+            for (auto *function = enclosing; function != nullptr;
                  function = util::Helpers::GetContainingFunction(function)) {
                 auto replacements = checker->Analyzer().State().GetReassignedVariablesInNode(function->Body());
+                if (function == enclosing && std::any_of(lambdaFacts.types.begin(), lambdaFacts.types.end(),
+                                                        [&](auto const &fact) {
+                                                            return replacements.count(fact.first) != 0;
+                                                        })) {
+                    // The current frame may replace a captured binding after
+                    // creating the closure. Earlier writes only establish its
+                    // present value. Enclosing callers still need the wider cover.
+                    replacements = WritesAfterClosure(expr, function->Body(), replacements);
+                }
                 written.insert(replacements.begin(), replacements.end());
             }
             lambdaSavedSmartCasts.erase(

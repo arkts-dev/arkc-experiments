@@ -17,6 +17,5 @@ class A {};
 
 let x: (this: A, n: number) => this
 let y: (this: A, n: number) => this;
-(this: A, n: number):this => {};
 function foo(a: A, ff:(this: A, n: number) => this) {};
 function foo2(ff:(this: A, n: number) => this, a:A) {};

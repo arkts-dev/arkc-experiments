@@ -14,8 +14,8 @@
  */
 
 #include "checker/checker.h"
+#include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/util.h"
-#include "destructuringPhase.h"
 #include "ir/astNode.h"
 #include "ir/ets/destructuring.h"
 #include "ir/expression.h"
@@ -42,19 +42,15 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
     }
 
     auto blockStmt = ArenaVector<ir::Statement *>(allocator->Adapter());
-    ir::Identifier *rhsArrayExp = nullptr;
-    ir::VariableDeclarator *temporary = nullptr;
-    if (assignmentExpr->Right()->IsIdentifier()) {
-        rhsArrayExp = assignmentExpr->Right()->AsIdentifier();
-    } else {
-        rhsArrayExp = Gensym(ctx);
-        temporary = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET,
-                                                          rhsArrayExp->Clone(allocator, nullptr));
-        ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
-        declarators.push_back(temporary);
-        blockStmt.push_back(ctx->AllocNode<ir::VariableDeclaration>(
-            ir::VariableDeclaration::VariableDeclarationKind::LET, allocator, std::move(declarators)));
-    }
+    auto *rhsArrayExp = Gensym(ctx);
+    auto *temporary =
+        ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, rhsArrayExp->Clone(allocator, nullptr));
+    ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
+    declarators.push_back(temporary);
+    blockStmt.push_back(ctx->AllocNode<ir::VariableDeclaration>(ir::VariableDeclaration::VariableDeclarationKind::LET,
+                                                                allocator, std::move(declarators)));
+    // Capture the RHS value once. Re-reading an identifier after a target setter
+    // has replaced that binding would destructure a different object.
 
     const auto &elements = assignmentExpr->Left()->AsDestructuring()->Elements();
     size_t i = 0;
@@ -64,7 +60,7 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
             i++;
             continue;
         }
-        const std::string copyStr = "@@I1 = @@I2[" + std::to_string(i++) + "];";
+        const std::string copyStr = "@@E1 = @@I2[" + std::to_string(i++) + "];";
         blockStmt.push_back(parser->CreateFormattedStatement(copyStr, e->Clone(allocator, nullptr),
                                                              rhsArrayExp->Clone(allocator, nullptr)));
     }
@@ -76,9 +72,7 @@ static ir::AstNode *ProcessAssignmentExpression(public_lib::Context *ctx, ir::As
     // Keep the checked source initializer outside the binding traversal.
     auto bindingScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, NearestScope(blockExpr->Parent()));
     CheckedInitializers initializers;
-    if (temporary != nullptr) {
-        initializers.emplace_back(temporary, assignmentExpr->Right());
-    }
+    initializers.emplace_back(temporary, assignmentExpr->Right());
     CheckLoweredNode(varBinder, checker, blockExpr, initializers);
 
     return blockExpr;
@@ -146,16 +140,15 @@ static ir::AstNode *ProcessVariableDeclaration(public_lib::Context *ctx, ir::Var
 
 bool DestructuringPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursivelyPreorder(
-        [ctx = Context()](ir::AstNode *node) {
-            if (node->IsAssignmentExpression()) {
-                return ProcessAssignmentExpression(ctx, node->AsAssignmentExpression());
-            }
-            if (node->IsVariableDeclaration()) {
-                return ProcessVariableDeclaration(ctx, node->AsVariableDeclaration());
-            }
-            return node;
-        });
+    program->Ast()->TransformChildrenRecursivelyPreorder([ctx = Context()](ir::AstNode *node) {
+        if (node->IsAssignmentExpression()) {
+            return ProcessAssignmentExpression(ctx, node->AsAssignmentExpression());
+        }
+        if (node->IsVariableDeclaration()) {
+            return ProcessVariableDeclaration(ctx, node->AsVariableDeclaration());
+        }
+        return node;
+    });
 
     return true;
 }

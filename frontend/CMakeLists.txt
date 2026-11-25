@@ -517,15 +517,15 @@ set(ES2PANDA_LIB_SRC
   checker/checker.cpp
   checker/checkerContext.cpp
   checker/conditionFacts.cpp
+  checker/controlFlow.cpp
   checker/semanticAnalyzer.cpp
   checker/semanticAnalyzerObjectExpression.cpp
   checker/semanticAnalyzerHelpers.cpp
   checker/checkerTypes.cpp
-  checker/ets/aliveAnalyzer.cpp
+  checker/ets/reachability.cpp
   checker/ets/warningAnalyzer.cpp
   checker/ets/arithmetic.cpp
-  checker/ets/assignAnalyzer.cpp
-  checker/ets/baseAnalyzer.cpp
+  checker/ets/definiteAssignment.cpp
   checker/ets/function.cpp
   checker/ets/validateHelpers.cpp
   checker/ets/typeCheckingHelpers.cpp

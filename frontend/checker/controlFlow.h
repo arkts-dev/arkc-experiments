@@ -1,0 +1,108 @@
+/**
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef ES2PANDA_CHECKER_CONTROL_FLOW_H
+#define ES2PANDA_CHECKER_CONTROL_FLOW_H
+
+#include <cstddef>
+#include <memory>
+#include <unordered_map>
+#include <vector>
+
+namespace ark::es2panda::ir {
+class AstNode;
+}
+
+namespace ark::es2panda::checker {
+class Checker;
+class ControlFlowBuilder;
+
+enum class FlowOperation {
+    NONE,
+    STATEMENT,
+    DECLARATION,
+    READ,
+    WRITE,
+    FUNCTION,
+    CLASS,
+    CONDITION_TRUE,
+    CONDITION_FALSE,
+    NULLISH,
+    NON_NULLISH,
+    CASE_MATCH,
+    CASE_MISS,
+    CASE_END,
+    RETURN_EXIT
+};
+
+using FlowPoint = size_t;
+
+// Built once from completed checked syntax. Graph edges express execution;
+// separate domains attach facts to its program points without retyping syntax.
+class ControlFlowGraph final {
+public:
+    struct Node final {
+        FlowOperation const operation;
+        ir::AstNode const *const source;
+        std::vector<FlowPoint> successors;
+    };
+
+    ControlFlowGraph(Checker *checker, ir::AstNode const *root);
+
+    std::vector<Node> const &Nodes() const noexcept
+    {
+        return nodes_;
+    }
+
+    FlowPoint Entry() const noexcept
+    {
+        return entry_;
+    }
+
+    FlowPoint NormalExit() const noexcept
+    {
+        return NORMAL_EXIT;
+    }
+
+    bool IsReachable(FlowPoint point) const noexcept
+    {
+        return reachable_[point];
+    }
+
+    bool IsReachable(ir::AstNode const *source, FlowOperation operation) const;
+
+private:
+    friend class ControlFlowBuilder;
+    std::vector<Node> nodes_;
+    std::vector<bool> reachable_;
+    std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
+    static constexpr FlowPoint NORMAL_EXIT = 0;
+    FlowPoint const entry_;
+};
+
+// Owned by one program check, shared by the analysis consumers. Never retained
+// in Checker or the AST after lowerings start replacing the source control tree.
+class ControlFlowGraphs final {
+public:
+    explicit ControlFlowGraphs(Checker *checker) : checker_(checker) {}
+    ControlFlowGraph const &For(ir::AstNode const *root);
+
+private:
+    Checker *const checker_;
+    std::unordered_map<ir::AstNode const *, std::unique_ptr<ControlFlowGraph>> graphs_;
+};
+}  // namespace ark::es2panda::checker
+
+#endif
