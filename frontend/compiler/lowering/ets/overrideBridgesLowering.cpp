@@ -629,15 +629,52 @@ static void AllSignaturesNeedingBridge(Locator const &locator, ObjectType const 
     }
 }
 
-// Process all signatures of a method and create bridges for overridden methods
-static void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ObjectType *clsType,
-                            [[maybe_unused]] ir::MethodDefinition *methodDef, MethodType *method)
+static bool HasErasedMethodConflict(Checker *checker, Span<ObjectType const *const> ancestors,
+                                    Signature const *signature)
 {
-    for (auto const *const subSign : method->CallSignatures()) {
+    auto const *function = signature->Function();
+    if (function->IsSynthetic() ||
+        signature->HasSignatureFlag(SignatureFlags::CONSTRUCTOR | SignatureFlags::PRIVATE | SignatureFlags::STATIC)) {
+        return false;
+    }
+    for (auto *ancestor : ancestors) {
+        auto const &methods = ancestor->GetConstOriginalBaseType()->InstanceMethods(checker);
+        auto found = methods.find(function->Id()->Name());
+        if (found == methods.end() || found->second->TsType() == nullptr ||
+            !found->second->TsType()->IsMethodType()) {
+            continue;
+        }
+        for (auto *candidate : found->second->TsType()->AsMethodType()->CallSignatures()) {
+            if (!candidate->HasFunction() ||
+                candidate->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::STATIC | SignatureFlags::BRIDGE) ||
+                signature->TypeParams().size() == candidate->TypeParams().size()) {
+                continue;
+            }
+            // Source overrides require the same method type-parameter count.
+            // These two declarations can still compete for the inherited slot
+            // because the linker uses variance after erasure. There is no
+            // ordinary bridge that can preserve this distinction by name.
+            if (RuntimeSignatureOverrides(checker->Relation(), candidate, signature)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+static void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDefinition, ObjectType *clsType,
+                            ir::MethodDefinition *methodDef, Span<ObjectType const *const> ancestors)
+{
+    for (auto const *const subSign : methodDef->TsType()->AsMethodType()->CallSignatures()) {
         if (subSign->HasSignatureFlag(checker::SignatureFlags::BRIDGE)) {
             continue;
         }
 
+        if (subSign->Owner() == clsType && HasErasedMethodConflict(locator.Checker(), ancestors, subSign)) {
+            locator.Checker()->LogError(diagnostic::ERASED_OVERRIDE_CONFLICT,
+                                        {subSign->Function()->Id()->Name(), clsType}, subSign->Function()->Id()->Start());
+            continue;
+        }
         AllSignaturesNeedingBridge(locator, clsType, subSign,
                                    [&locator, classDefinition, methodDef, subSign](Signature const *superSign) -> void {
                                        CreateBridge(locator, classDefinition, methodDef, superSign, subSign);
@@ -646,7 +683,8 @@ static void ProcessFunction(Locator const &locator, ir::ClassDefinition *classDe
 }
 
 // Process a single method definition for override bridge creation
-static void Process(Locator const &locator, ir::ClassDefinition *classDefinition, ir::MethodDefinition *method)
+static void Process(Locator const &locator, ir::ClassDefinition *classDefinition, ir::MethodDefinition *method,
+                    Span<ObjectType const *const> ancestors)
 {
     ES2PANDA_ASSERT(classDefinition != nullptr);
     ES2PANDA_ASSERT(classDefinition->TsType() != nullptr);
@@ -656,20 +694,22 @@ static void Process(Locator const &locator, ir::ClassDefinition *classDefinition
     ES2PANDA_ASSERT(method->TsType() != nullptr);
     ES2PANDA_ASSERT(method->TsType()->IsMethodType());
 
-    ProcessFunction(locator, classDefinition, classDefinition->TsType()->AsObjectType(), method,
-                    method->TsType()->AsMethodType());
+    ProcessFunction(locator, classDefinition, classDefinition->TsType()->AsObjectType(), method, ancestors);
 }
 
 // Process all methods in a class definition for override bridge creation
 // Returns the class definition for chaining
 static ir::ClassDefinition *Process(Locator const &locator, ir::ClassDefinition *classDefinition)
 {
-    ForEachByMethod(classDefinition, locator.Allocator(), [&locator, classDefinition](ir::MethodDefinition *method) {
+    auto *type = classDefinition->TsType();
+    auto ancestors = type != nullptr && type->IsObjectType() ? CollectSupertypes(type->AsObjectType())
+                                                            : std::vector<ObjectType const *> {};
+    ForEachByMethod(classDefinition, locator.Allocator(), [&](ir::MethodDefinition *method) {
         auto const &name = method->Id()->Name();
         if (name.Utf8().find("lambda_invoke-") != std::string_view::npos) {
             return false;
         }
-        Process(locator, classDefinition, method);
+        Process(locator, classDefinition, method, Span<ObjectType const *const>(ancestors));
         return false;
     });
 

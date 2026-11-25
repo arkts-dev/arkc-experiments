@@ -473,13 +473,13 @@ semantic:
   id: 154289
   message: "Enum '{}' cannot be used as object"
 
+- name: ERASED_OVERRIDE_CONFLICT
+  id: 293850
+  message: "Method '{}' in '{}' conflicts with an inherited method at runtime."
+
 - name: ERASED_TYPE_TEST
   id: 18871
   message: "Cannot check for an instance of erased type '{}'."
-
-- name: ERASED_UNION_MEMBER
-  id: 293850
-  message: "Cannot select an implementation of '{}' on type '{}' after type erasure."
 
 - name: ERROR_ARKTS_NO_CONDITIONAL_TYPES
   id: 136365
@@ -1620,6 +1620,11 @@ semantic:
   id: 143
   message: "Unresolved reference {}"
   code_fix_ids: [FixSpelling, AddLocalVariable, FixImportSource]
+
+- name: UNRESOLVED_UNION_MEMBER
+  id: 1010340
+  message: "Cannot resolve access to '{}' for receiver type '{}'."
+
 
 - name: UNSAFE_VARIANCE_ONLY_IN_STDLIB
   id: 154779

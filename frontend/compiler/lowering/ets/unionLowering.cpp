@@ -356,7 +356,7 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
     auto bindings = member->GetComponentTypeMemberAccessors();
     auto plan = PlanDispatch(checker, member->Object()->TsType(), bindings, assignment != nullptr);
     if (!plan.has_value()) {
-        checker->LogError(diagnostic::ERASED_UNION_MEMBER,
+        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER,
                           {member->Property()->AsIdentifier()->Name(), member->Object()->TsType()}, member->Start());
         return original;
     }

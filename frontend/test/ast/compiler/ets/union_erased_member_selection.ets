@@ -30,5 +30,5 @@ function readReverse(value: J<Special> | I<Special>, argument: Special): int {
     return /* @@ reverse */value.read(argument);
 }
 
-/* @@@ dispatch Error Semantic error ESE293850: Cannot select an implementation of 'read' on type 'I<Special>|J<Special>' after type erasure. */
-/* @@@ reverse Error Semantic error ESE293850: Cannot select an implementation of 'read' on type 'J<Special>|I<Special>' after type erasure. */
+/* @@@ dispatch Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'I<Special>|J<Special>'. */
+/* @@@ reverse Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'J<Special>|I<Special>'. */

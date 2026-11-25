@@ -20,7 +20,7 @@ function read(x: ReadWide | ReadNarrow, key: string): string | int {
     return /* @@ call */x.read(key);
 }
 
-/* @@@ call Error Semantic error ESE293850: Cannot select an implementation of 'read' on type 'ReadWide|ReadNarrow' after type erasure. */
+/* @@@ call Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'ReadWide|ReadNarrow'. */
 
 interface AbstractFirst { name(): string }
 interface AbstractSecond { name(): string }
@@ -31,4 +31,18 @@ function name(x: AbstractFirst | AbstractSecond): string {
     return /* @@ name */x.name();
 }
 
-/* @@@ name Error Semantic error ESE293850: Cannot select an implementation of 'name' on type 'AbstractFirst|AbstractSecond' after type erasure. */
+/* @@@ name Error Semantic error ESE1010340: Cannot resolve access to 'name' for receiver type 'AbstractFirst|AbstractSecond'. */
+
+interface StringReader { read(key: string): int }
+class OverloadedReader {
+    read(key: string): int { return 1; }
+    read(key: Object): int { return 2; }
+}
+
+// A subclass can implement StringReader with these inherited methods. The
+// class view selects read(string); the interface call can reach read(Object).
+function fromClassOrInterface(x: StringReader | OverloadedReader): int {
+    return /* @@ class_overlap */x.read("a");
+}
+
+/* @@@ class_overlap Error Semantic error ESE1010340: Cannot resolve access to 'read' for receiver type 'StringReader|OverloadedReader'. */
