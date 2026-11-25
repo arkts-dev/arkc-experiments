@@ -2327,21 +2327,21 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
             checker->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->TsType()->AsObjectType());
     }
 
-    auto lambdaSavedSmartCasts = checker->Analyzer().State().CloneSmartCasts();
+    auto lambdaFacts = checker->Analyzer().State().SaveFlowFacts();
     checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
                                               checker->Analyzer().State().ContainingClass());
 
-    if (!lambdaSavedSmartCasts.empty()) {
+    if (!lambdaFacts.types.empty() || !lambdaFacts.conditions.empty()) {
         auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
         bool const invokedHere = call != nullptr && call->Callee() == expr && !expr->Function()->IsAsyncFunc();
         if (invokedHere) {
             // Arguments execute after evaluating the callee and before entering its
             // body. Even an immediate invocation must kill facts for their writes.
             auto written = checker->Analyzer().State().GetReassignedVariablesInNode(call);
-            lambdaSavedSmartCasts.erase(
-                std::remove_if(lambdaSavedSmartCasts.begin(), lambdaSavedSmartCasts.end(),
+            lambdaFacts.types.erase(
+                std::remove_if(lambdaFacts.types.begin(), lambdaFacts.types.end(),
                                [&](auto const &fact) { return written.count(fact.first) != 0; }),
-                lambdaSavedSmartCasts.end());
+                lambdaFacts.types.end());
         } else {
             AssignedVariables written;
             auto *enclosing = util::Helpers::GetContainingFunction(expr);
@@ -2359,13 +2359,13 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
                 }
                 written.insert(replacements.begin(), replacements.end());
             }
-            lambdaSavedSmartCasts.erase(
-                std::remove_if(lambdaSavedSmartCasts.begin(), lambdaSavedSmartCasts.end(),
+            lambdaFacts.types.erase(
+                std::remove_if(lambdaFacts.types.begin(), lambdaFacts.types.end(),
                                [&](auto const &fact) { return written.count(fact.first) != 0; }),
-                lambdaSavedSmartCasts.end());
+                lambdaFacts.types.end());
         }
     }
-    checker->Analyzer().State().RestoreSmartCasts(lambdaSavedSmartCasts);
+    checker->Analyzer().State().RestoreFlowFacts(lambdaFacts);
 
     checker->Analyzer().AddStatus(checker::CheckerStatus::IN_LAMBDA);
     checker->Analyzer().State().SetContainingLambda(expr);
@@ -4032,18 +4032,6 @@ static Type *BiggerNumericType(Checker *checker, Type *t1, Type *t2)
     ES2PANDA_UNREACHABLE();
 }
 
-static void ApplyTestedSmartCasts(Checker *const checker, const SmartCastTypes &testedTypes,
-                                  bool const consequentBranch)
-{
-    if (!testedTypes.has_value()) {
-        return;
-    }
-
-    for (auto [variable, consequentType, alternateType] : *testedTypes) {
-        checker->ApplySmartCast(variable, consequentBranch ? consequentType : alternateType);
-    }
-}
-
 checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 {
     if (expr->TsType() != nullptr) {
@@ -4056,15 +4044,14 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     auto &state = analyzer.State();
     checker->CheckTruthinessOfType(expr->Test());
     auto testCompletion = state.TakeCompletion();
-    auto entry = state.CloneSmartCasts();
-    auto tested = GetConditionRefinements(checker, expr->Test());
+    auto entry = state.SaveFlowFacts();
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
-    std::optional<SmartCastArray> normal;
+    std::optional<FlowFacts> normal;
     auto completion = testCompletion;
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
-        state.RestoreSmartCasts(entry);
+        state.RestoreFlowFacts(entry);
         state.ClearCompletion();
-        ApplyTestedSmartCasts(checker, tested, whenTrue);
+        ApplyConditionRefinements(checker, expr->Test(), whenTrue);
         if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
             // LEGACY policy suppresses semantic diagnostics in a statically
             // unselected conditional operand. Its execution effects and return
@@ -4082,9 +4069,9 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         completion |= branchCompletion;
         if (branchCompletion == CheckerStatus::NO_OPTS) {
             if (normal.has_value()) {
-                state.CombineSmartCasts(*normal);
+                state.JoinFlowFacts(*normal);
             }
-            normal = state.CloneSmartCasts();
+            normal = state.SaveFlowFacts();
         }
         return type;
     };
@@ -4092,7 +4079,7 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     auto *alternate = expr->Alternate();
     Type *consequentType = visit(consequent, true);
     Type *alternateType = visit(alternate, false);
-    state.RestoreSmartCasts(normal.value_or(entry));
+    state.RestoreFlowFacts(normal.value_or(entry));
     state.ClearCompletion();
     if (!normal.has_value()) {
         analyzer.AddStatus(completion);
@@ -5705,7 +5692,7 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
     //  Remove possible smart casts for variables declared in inner scope:
     if (scope->IsFunctionScope() && st->Parent()->Parent()->Parent()->IsMethodDefinition()) {
         // When exiting method definition, just clear all smart casts
-        checker->Analyzer().State().ClearSmartCasts();
+        checker->Analyzer().State().ClearFlowFacts();
     } else if (!scope->IsGlobalScope()) {
         // otherwise only check inner declarations
         for (auto const *const decl : scope->Decls()) {
@@ -5908,12 +5895,12 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
 // A missing path is unreachable; an empty fact array is a reachable path
 // carrying only declared storage covers. Never use an empty array to invent
 // an exit from a known-true loop or a terminated body.
-static std::optional<SmartCastArray> NormalPath(CheckerContext &state)
+static std::optional<FlowFacts> NormalPath(CheckerContext &state)
 {
-    return state.HasNormalContinuation() ? std::make_optional(state.CloneSmartCasts()) : std::nullopt;
+    return state.HasNormalContinuation() ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
 }
 
-static void CompleteLoop(Checker *checker, ir::LoopStatement *loop, std::optional<SmartCastArray> normal,
+static void CompleteLoop(Checker *checker, ir::LoopStatement *loop, std::optional<FlowFacts> normal,
                          CheckerStatus completion)
 {
     auto &state = checker->Analyzer().State();
@@ -5944,8 +5931,8 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
     normal.reset();
     auto known = reachesTest ? TryResolveConditionalTestValue(checker, st->Test()) : std::nullopt;
     if (reachesTest && state.HasNormalContinuation() && known != true) {
-        ApplyTestedSmartCasts(checker, GetConditionRefinements(checker, st->Test()), false);
-        normal = state.CloneSmartCasts();
+        ApplyConditionRefinements(checker, st->Test(), false);
+        normal = state.SaveFlowFacts();
     }
     completion |= state.TakeCompletion();
     CompleteLoop(checker, st, std::move(normal), completion);
@@ -6087,7 +6074,7 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
     }
 
     checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
-    auto smartCasts = checker->Analyzer().State().CloneSmartCasts();
+    auto smartCasts = checker->Analyzer().State().SaveFlowFacts();
     checker->Analyzer().CheckNode(st->Left());
 
     if (!ValidateAndProcessIteratorType(checker, elemType, st)) {
@@ -6147,9 +6134,10 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     completion |= state.TakeCompletion();
     auto known =
         st->Test() != nullptr ? TryResolveConditionalTestValue(checker, st->Test()) : std::optional<bool> {true};
-    auto entry = state.CloneSmartCasts();
-    auto tested = st->Test() != nullptr ? GetConditionRefinements(checker, st->Test()) : SmartCastTypes {};
-    ApplyTestedSmartCasts(checker, tested, true);
+    auto entry = state.SaveFlowFacts();
+    if (st->Test() != nullptr) {
+        ApplyConditionRefinements(checker, st->Test(), true);
+    }
     if (testCompletes && known != false) {
         analyzer.CheckNode(st->Body());
     } else {
@@ -6166,9 +6154,11 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         }
     }
     completion |= state.TakeCompletion();
-    state.RestoreSmartCasts(entry);
-    ApplyTestedSmartCasts(checker, tested, false);
-    auto normal = testCompletes && known != true ? std::make_optional(state.CloneSmartCasts()) : std::nullopt;
+    state.RestoreFlowFacts(entry);
+    if (st->Test() != nullptr) {
+        ApplyConditionRefinements(checker, st->Test(), false);
+    }
+    auto normal = testCompletes && known != true ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
     CompleteLoop(checker, st, std::move(normal), completion);
     return ReturnTypeForStatement(st);
 }
@@ -6181,14 +6171,13 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     checker->CheckTruthinessOfType(st->Test());
     auto testCompletion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
-    auto entry = state.CloneSmartCasts();
-    auto tested = GetConditionRefinements(checker, st->Test());
-    std::optional<SmartCastArray> normal;
+    auto entry = state.SaveFlowFacts();
+    std::optional<FlowFacts> normal;
     auto completion = testCompletion;
     auto visit = [&](ir::Statement *arm, bool whenTrue) {
-        state.RestoreSmartCasts(entry);
+        state.RestoreFlowFacts(entry);
         state.ClearCompletion();
-        ApplyTestedSmartCasts(checker, tested, whenTrue);
+        ApplyConditionRefinements(checker, st->Test(), whenTrue);
         if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
             if (arm != nullptr) {
                 analyzer.CheckUnreachable(arm);
@@ -6202,14 +6191,14 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
         completion |= armCompletion;
         if (armCompletion == CheckerStatus::NO_OPTS) {
             if (normal.has_value()) {
-                state.CombineSmartCasts(*normal);
+                state.JoinFlowFacts(*normal);
             }
-            normal = state.CloneSmartCasts();
+            normal = state.SaveFlowFacts();
         }
     };
     visit(st->Consequent(), true);
     visit(st->Alternate(), false);
-    state.RestoreSmartCasts(normal.value_or(entry));
+    state.RestoreFlowFacts(normal.value_or(entry));
     state.ClearCompletion();
     if (!normal.has_value()) {
         analyzer.AddStatus(completion);
@@ -6514,7 +6503,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     // Bytecode searches every non-default test before dispatching to default,
     // even when default is in the middle. Fallthrough enters a body without
     // evaluating that body's test. Mixing tests and bodies loses both effects.
-    using Path = std::optional<SmartCastArray>;
+    using Path = std::optional<FlowFacts>;
     std::vector<Path> matches(st->Cases().size());
     std::vector<bool> valid(st->Cases().size(), true);
     Path search = NormalPath(state);
@@ -6531,7 +6520,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             hasDefault = true;
             continue;
         }
-        state.RestoreSmartCasts(search.value_or(SmartCastArray {}));
+        state.RestoreFlowFacts(search.value_or(FlowFacts {}));
         state.ClearCompletion();
         if (!search.has_value()) {
             checker->Analyzer().CheckUnreachable(clause->Test(), [checker, clause, comparedExprType] {
@@ -6544,7 +6533,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         if (!state.HasNormalContinuation()) {
             search.reset();
         } else {
-            search = state.CloneSmartCasts();
+            search = state.SaveFlowFacts();
             // Case tests compare the saved discriminant. A replacement
             // during the search severs its identity with the binding.
             matches[i] = search;
@@ -6552,10 +6541,10 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
                 tested.has_value()) {
                 auto [variable, matched, missed] = *tested;
                 checker->ApplySmartCast(variable, matched);
-                matches[i] = state.CloneSmartCasts();
-                state.RestoreSmartCasts(*search);
+                matches[i] = state.SaveFlowFacts();
+                state.RestoreFlowFacts(*search);
                 checker->ApplySmartCast(variable, missed);
-                search = state.CloneSmartCasts();
+                search = state.SaveFlowFacts();
             }
         }
         completion |= state.TakeCompletion();
@@ -6565,12 +6554,12 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     for (size_t i = 0; i < st->Cases().size(); ++i) {
         auto *clause = st->Cases()[i];
         Path entry = clause->Test() == nullptr ? search : matches[i];
-        state.RestoreSmartCasts(entry.value_or(SmartCastArray {}));
+        state.RestoreFlowFacts(entry.value_or(FlowFacts {}));
         if (fallthrough.has_value()) {
             if (entry.has_value()) {
-                state.CombineSmartCasts(*fallthrough);
+                state.JoinFlowFacts(*fallthrough);
             } else {
-                state.RestoreSmartCasts(*fallthrough);
+                state.RestoreFlowFacts(*fallthrough);
                 entry = fallthrough;
             }
         }
@@ -6588,14 +6577,14 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         if (entry.has_value()) {
             completion |= caseCompletion;
         }
-        fallthrough = entry.has_value() && caseCompletion == CheckerStatus::NO_OPTS ? Path {state.CloneSmartCasts()}
+        fallthrough = entry.has_value() && caseCompletion == CheckerStatus::NO_OPTS ? Path {state.SaveFlowFacts()}
                                                                                     : std::nullopt;
     }
     if (!hasDefault && search.has_value()) {
         if (fallthrough.has_value()) {
-            state.RestoreSmartCasts(*fallthrough);
-            state.CombineSmartCasts(*search);
-            fallthrough = state.CloneSmartCasts();
+            state.RestoreFlowFacts(*fallthrough);
+            state.JoinFlowFacts(*search);
+            fallthrough = state.SaveFlowFacts();
         } else {
             fallthrough = std::move(search);
         }
@@ -6628,11 +6617,11 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-static void RemoveWrittenFacts(SmartCastArray &facts, AssignedVariables const &written)
+static void RemoveWrittenFacts(FlowFacts &facts, AssignedVariables const &written)
 {
-    facts.erase(std::remove_if(facts.begin(), facts.end(),
+    facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(),
                                [&written](auto const &fact) { return written.count(fact.first) != 0; }),
-                facts.end());
+                facts.types.end());
 }
 
 checker::Type *NodeChecker::Check(ir::TryStatement *st)
@@ -6640,7 +6629,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     auto *checker = GetChecker();
     auto &state = checker->Analyzer().State();
     std::vector<checker::ObjectType *> exceptions {};
-    auto entry = state.CloneSmartCasts();
+    auto entry = state.SaveFlowFacts();
     auto protectedWrites = state.GetReassignedVariablesInNode(st->Block());
     auto catchEntry = entry;
     RemoveWrittenFacts(catchEntry, protectedWrites);
@@ -6649,10 +6638,10 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     // Conversely the continuation must include the normal try exit itself.
     state.ClearCompletion();
     checker->Analyzer().CheckNode(st->Block());
-    std::optional<SmartCastArray> normal;
+    std::optional<FlowFacts> normal;
     auto completion = state.TakeCompletion();
     if (completion == CheckerStatus::NO_OPTS) {
-        normal = state.CloneSmartCasts();
+        normal = state.SaveFlowFacts();
     }
     bool defaultCatchFound = false;
     for (auto *catchClause : st->CatchClauses()) {
@@ -6662,7 +6651,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         }
         auto writes = state.GetReassignedVariablesInNode(catchClause);
         protectedWrites.insert(writes.begin(), writes.end());
-        state.RestoreSmartCasts(catchEntry);
+        state.RestoreFlowFacts(catchEntry);
         state.ClearCompletion();
         if (auto const exceptionType = checker->Analyzer().CheckNode(catchClause); !exceptionType->IsTypeError()) {
             auto *clauseType = exceptionType->AsObjectType();
@@ -6673,9 +6662,9 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         completion |= catchCompletion;
         if (catchCompletion == CheckerStatus::NO_OPTS) {
             if (normal.has_value()) {
-                state.CombineSmartCasts(*normal);
+                state.JoinFlowFacts(*normal);
             }
-            normal = state.CloneSmartCasts();
+            normal = state.SaveFlowFacts();
         }
         defaultCatchFound = catchClause->IsDefaultCatchClause();
     }
@@ -6686,11 +6675,11 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         // in the protected try/catches, including writes on abrupt paths.
         // This is deliberately a conservative cover, not an exception-edge CFG.
         RemoveWrittenFacts(entry, protectedWrites);
-        state.RestoreSmartCasts(entry);
+        state.RestoreFlowFacts(entry);
         state.ClearCompletion();
         checker->Analyzer().CheckNode(st->FinallyBlock());
         auto finalCompletion = state.TakeCompletion();
-        auto finalFacts = state.CloneSmartCasts();
+        auto finalFacts = state.SaveFlowFacts();
         auto finalWrites = state.GetReassignedVariablesInNode(st->FinallyBlock());
         state.CompleteFinally(st, normal, finalFacts, finalWrites, finalCompletion);
         if (finalCompletion != CheckerStatus::NO_OPTS) {
@@ -6699,7 +6688,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
             checker->Analyzer().AddStatus(completion);
         }
     } else {
-        state.RestoreSmartCasts(normal.value_or(SmartCastArray {}));
+        state.RestoreFlowFacts(normal.value_or(FlowFacts {}));
         if (!normal.has_value()) {
             checker->Analyzer().AddStatus(completion);
         }
@@ -6798,8 +6787,17 @@ checker::Type *NodeChecker::Check(ir::VariableDeclaration *st)
 
     checker->CheckAnnotations(st);
 
-    for (auto *it : st->Declarators()) {
-        checker->Analyzer().CheckNode(it);
+    auto &analyzer = checker->Analyzer();
+    for (auto *declaration : st->Declarators()) {
+        if (!analyzer.State().HasNormalContinuation() || analyzer.IsCheckingUnreachable()) {
+            analyzer.CheckUnreachable(declaration);
+            continue;
+        }
+        analyzer.CheckNode(declaration);
+        if (analyzer.State().HasNormalContinuation() && declaration->Id()->IsIdentifier() &&
+            declaration->Init() != nullptr) {
+            RecordInitializedAlias(checker, declaration->Id()->AsIdentifier()->Variable(), declaration->Init());
+        }
     }
 
     return ReturnTypeForStatement(st);
@@ -6816,9 +6814,10 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     bool const testCompletes = state.HasNormalContinuation();
     auto completion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
-    auto entry = state.CloneSmartCasts();
-    auto tested = GetConditionRefinements(checker, st->Test());
-    ApplyTestedSmartCasts(checker, tested, true);
+    auto entry = state.SaveFlowFacts();
+    if (st->Test() != nullptr) {
+        ApplyConditionRefinements(checker, st->Test(), true);
+    }
     if (testCompletes && known != false) {
         analyzer.CheckNode(st->Body());
     } else {
@@ -6827,9 +6826,11 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
     completion |= state.TakeCompletion();
     (void)state.JoinContinues(st, std::move(bodyNormal));
-    state.RestoreSmartCasts(entry);
-    ApplyTestedSmartCasts(checker, tested, false);
-    auto normal = testCompletes && known != true ? std::make_optional(state.CloneSmartCasts()) : std::nullopt;
+    state.RestoreFlowFacts(entry);
+    if (st->Test() != nullptr) {
+        ApplyConditionRefinements(checker, st->Test(), false);
+    }
+    auto normal = testCompletes && known != true ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
     CompleteLoop(checker, st, std::move(normal), completion);
     return ReturnTypeForStatement(st);
 }
@@ -7274,8 +7275,15 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, std::function<void(
     } else {
         CheckNode(node);
     }
-    if (node->IsStatement() && node->Parent() != nullptr && node->Parent()->IsBlockStatement()) {
-        CheckTransferredTrailingBlock(checker_, node->Parent()->AsBlockStatement(), node->AsStatement());
+    // A dead sibling declarator can finish after its enclosing declaration
+    // statement was visited. Consume any original trailing-block fallback using
+    // that actual statement owner, just as for a deferred whole statement.
+    auto *statement = node->IsVariableDeclarator() && node->Parent() != nullptr &&
+                              node->Parent()->IsVariableDeclaration()
+                          ? node->Parent()
+                          : node;
+    if (statement->IsStatement() && statement->Parent() != nullptr && statement->Parent()->IsBlockStatement()) {
+        CheckTransferredTrailingBlock(checker_, statement->Parent()->AsBlockStatement(), statement->AsStatement());
     }
     diagnosticBodies_.pop_back();
 }

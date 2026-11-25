@@ -1030,10 +1030,9 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                               operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
                               operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
     auto &state = Analyzer().State();
-    auto entry = shortCircuit ? state.CloneSmartCasts() : SmartCastArray {};
+    auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
     auto leftCompletion = shortCircuit ? state.TakeCompletion() : CheckerStatus::NO_OPTS;
     std::optional<bool> takeRight;
-    SmartCastTypes facts;
     auto refine = [&](bool evaluatedRight) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             if (left->IsIdentifier() && left->AsIdentifier()->Variable() != nullptr && !leftType->IsTypeError()) {
@@ -1041,14 +1040,12 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                                                  : GetNonNullishType(leftType);
                 ApplySmartCast(left->AsIdentifier()->Variable(), GetNormalizedType(partition));
             }
-        } else if (facts.has_value()) {
+        } else {
             bool const trueEdge = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
-            for (auto [variable, yes, no] : *facts) {
-                ApplySmartCast(variable, trueEdge == evaluatedRight ? yes : no);
-            }
+            ApplyConditionRefinements(this, left, trueEdge == evaluatedRight);
         }
     };
-    SmartCastArray skippedState;
+    FlowFacts skippedState;
     if (shortCircuit) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             if (Relation()->IsDisjointFromNullish(leftType)) {
@@ -1057,14 +1054,13 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                 takeRight = true;
             }
         } else {
-            facts = GetConditionRefinements(this, left);
             if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
                 takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
             }
         }
         refine(false);
-        skippedState = state.CloneSmartCasts();
-        state.RestoreSmartCasts(entry);
+        skippedState = state.SaveFlowFacts();
+        state.RestoreFlowFacts(entry);
         refine(true);
     }
     // Contextualize a fresh integer literal through the ordinary literal checker.
@@ -1085,11 +1081,11 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         // borrowing an active recursive declaration's return convention.
         Analyzer().CheckUnreachable(right);
         if (leftCompletion != CheckerStatus::NO_OPTS) {
-            state.RestoreSmartCasts(entry);
+            state.RestoreFlowFacts(entry);
             Analyzer().AddStatus(leftCompletion);
             return {leftType, leftType};
         }
-        state.RestoreSmartCasts(skippedState);
+        state.RestoreFlowFacts(skippedState);
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             auto *type = CheckBinaryOperatorNullishCoalescing(this, left, right, pos);
             return {type, type};
@@ -1103,9 +1099,9 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     if (shortCircuit) {
         auto rightCompletion = state.TakeCompletion();
         if (!takeRight.has_value() && rightCompletion != CheckerStatus::NO_OPTS) {
-            state.RestoreSmartCasts(skippedState);
+            state.RestoreFlowFacts(skippedState);
         } else if (!takeRight.has_value()) {
-            state.CombineSmartCasts(skippedState);
+            state.JoinFlowFacts(skippedState);
         } else if (rightCompletion != CheckerStatus::NO_OPTS) {
             Analyzer().AddStatus(rightCompletion);
         }

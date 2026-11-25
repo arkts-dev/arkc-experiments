@@ -18,14 +18,39 @@
 
 #include "checker/checkerContext.h"
 
+#include <cstddef>
 #include <optional>
 
 namespace ark::es2panda::checker {
-// Conservative binding refinements for the legacy structured flow traversal.
-// These do not retain aliases, value versions or cross-binding correlations.
-SmartCastTypes GetConditionRefinements(Checker *checker, ir::Expression *expression);
-std::optional<SmartCastTuple> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested, bool strict,
-                                                    AssignedVariables const &changed);
+// Persistent, immutable initialization equations. The checking arena owns the
+// nodes; snapshots retain a prefix, and joins retain their common ancestor.
+struct ConditionAlias final {
+    ConditionAlias(varbinder::Variable const *target, ir::Expression const *value,
+                   varbinder::Variable const *valueOrigin, ConditionAlias const *parent,
+                   ConditionAlias const *olderBinding);
+
+    varbinder::Variable const *const variable;
+    ir::Expression const *const initializer;
+    varbinder::Variable const *const origin;
+    ConditionAlias const *const previous;
+    ConditionAlias const *const previousBinding;
+    size_t const depth;
+};
+
+struct EqualityRefinement final {
+    varbinder::Variable const *variable;
+    Type *matched;
+    Type *unmatched;
+};
+
+// Applies the selected predicate edge. Stable-value observations retain their
+// Boolean implications; other bindings use the documented legacy local covers.
+void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
+// Ordinary source initialization only; a lazy initializer type query is not an execution.
+void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer);
+varbinder::Variable const *GetRefinementOrigin(CheckerContext const &state, varbinder::Variable const *variable);
+std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested,
+                                                       bool strict, AssignedVariables const &changed);
 }  // namespace ark::es2panda::checker
 
 #endif

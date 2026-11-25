@@ -21,8 +21,8 @@
 #include "util/enumbitops.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
-#include <tuple>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -49,6 +49,8 @@ class ObjectType;
 class Signature;
 class Type;
 class Checker;
+struct ConditionInputs;
+struct ConditionAlias;
 
 using ENUMBITOPS_OPERATORS;
 
@@ -90,14 +92,24 @@ struct enumbitops::IsAllowedType<ark::es2panda::checker::CheckerStatus> final : 
 namespace ark::es2panda::checker {
 
 using CapturedVarsMap = ArenaUnorderedMap<varbinder::Variable *, lexer::SourcePosition>;
-using SmartCastMap = ArenaMap<varbinder::Variable const *, checker::Type *>;
-using SmartCastArray = std::vector<std::pair<varbinder::Variable const *, checker::Type *>>;
-using SmartCastTuple = std::tuple<varbinder::Variable const *, checker::Type *, checker::Type *>;
-using SmartCastTestArray = std::vector<SmartCastTuple>;
+struct ConditionObservation final {
+    ir::Expression const *expression;
+    bool value;
+
+    bool operator==(ConditionObservation const &other) const noexcept
+    {
+        return expression == other.expression && value == other.value;
+    }
+};
+
+struct FlowFacts final {
+    std::vector<std::pair<varbinder::Variable const *, checker::Type *>> types;
+    // Only predicates of stable source values may enter this path environment.
+    std::vector<ConditionObservation> conditions;
+    ConditionAlias const *aliases {nullptr};
+};
 
 using AssignedVariables = std::unordered_set<varbinder::Variable const *>;
-
-using SmartCastTypes = std::optional<SmartCastTestArray>;
 
 class CheckerContext final {
 public:
@@ -165,11 +177,14 @@ public:
         containingLambda_ = containingLambda;
     }
 
-    void ClearSmartCasts() noexcept
+    void ClearFlowFacts() noexcept
     {
         smartCasts_.clear();
+        conditions_.clear();
+        aliases_ = nullptr;
     }
 
+    // Scope cleanup erases this binding's entry, never an outer alias origin.
     void RemoveSmartCast(varbinder::Variable const *const variable) noexcept
     {
         smartCasts_.erase(variable);
@@ -178,9 +193,9 @@ public:
     void SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept;
 
     [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
-    [[nodiscard]] SmartCastArray CloneSmartCasts(bool clearData = false) noexcept;
-    void RestoreSmartCasts(SmartCastArray const &otherSmartCasts);
-    void CombineSmartCasts(SmartCastArray const &otherSmartCasts);
+    [[nodiscard]] FlowFacts SaveFlowFacts() const;
+    void RestoreFlowFacts(FlowFacts const &other);
+    void JoinFlowFacts(FlowFacts const &other);
 
     // LEGACY recurrent-header cover until value-definition flow replaces it.
     void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept;
@@ -223,17 +238,25 @@ public:
     void RecordJump(ir::ContinueStatement const *statement);
     // Consume matching jump snapshots and restore their join with the optional
     // normal predecessor. The result reports whether any predecessor exists.
-    bool JoinBreaks(ir::Statement const *target, std::optional<SmartCastArray> normal);
-    bool JoinContinues(ir::LoopStatement const *target, std::optional<SmartCastArray> normal);
-    void CompleteFinally(ir::TryStatement const *statement, std::optional<SmartCastArray> normal,
-                         SmartCastArray const &output, AssignedVariables const &written, CheckerStatus completion);
+    bool JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal);
+    bool JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal);
+    void CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
+                         FlowFacts const &output, AssignedVariables const &written, CheckerStatus completion);
     friend class SavedCheckerContextStatus;
 
 private:
     Checker *parent_;
     CheckerStatus status_;
     CapturedVarsMap capturedVars_;
-    SmartCastMap smartCasts_;
+    ArenaMap<varbinder::Variable const *, checker::Type *> smartCasts_;
+    std::vector<ConditionObservation> conditions_;
+    ConditionAlias const *aliases_ {nullptr};
+    mutable std::shared_ptr<ConditionInputs> conditionInputs_;
+    friend varbinder::Variable const *GetRefinementOrigin(CheckerContext const &state,
+                                                         varbinder::Variable const *variable);
+    friend void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable,
+                                       ir::Expression const *initializer);
+    friend void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     const ObjectType *containingClass_ {nullptr};
     ir::ArrowFunctionExpression *containingLambda_ {nullptr};
     ir::ScriptFunction *containingFunction_ {nullptr};
@@ -241,16 +264,16 @@ private:
     struct JumpState {
         ir::Statement const *target;
         ir::Statement const *jump;
-        SmartCastArray facts;
+        FlowFacts facts;
     };
     std::vector<JumpState> jumps_;
     std::vector<ir::ReturnStatement *> returnStatements_;
 
     void DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement);
     void RecordJump(ir::Statement const *statement, ir::AstNode const *target, CheckerStatus completion);
-    bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<SmartCastArray> normal);
-    SmartCastArray TransferFinalizerFacts(SmartCastArray const &input, SmartCastArray const &output,
-                                         AssignedVariables const &written);
+    bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);
+    FlowFacts TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output,
+                                    AssignedVariables const &written);
 };
 
 class SavedCheckerContextStatus final {

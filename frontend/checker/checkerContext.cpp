@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
+#include "checker/conditionFacts.h"
 #include "checker/controlFlow.h"
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
@@ -27,8 +28,6 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
-#include "ir/statements/forOfStatement.h"
-#include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
@@ -95,44 +94,45 @@ void CheckerContext::SetContainingSignature(Signature const *signature) noexcept
 
 void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
 {
-    // Just block captured and modified variables here instead of finding all their usage occurrences.
-    auto *scope = variable->GetScope();
+    // Immutable initialized copies denote the same value at this point.
+    auto *binding = GetRefinementOrigin(*this, variable);
+    auto *scope = binding->GetScope();
     bool global = scope != nullptr &&
                   (scope->IsGlobalScope() || (scope->Parent() != nullptr && scope->Parent()->IsGlobalScope()));
-    if (!global && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-        smartCasts_.insert_or_assign(variable, smartType);
+    if (!global && !binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+        smartCasts_.insert_or_assign(binding, smartType);
     }
 }
 
-SmartCastArray CheckerContext::CloneSmartCasts(bool const clearData) noexcept
+FlowFacts CheckerContext::SaveFlowFacts() const
 {
-    SmartCastArray smartCasts {};
+    FlowFacts facts {};
 
     if (!smartCasts_.empty()) {
-        smartCasts.reserve(smartCasts_.size());
+        facts.types.reserve(smartCasts_.size());
 
         for (auto const [variable, type] : smartCasts_) {
-            smartCasts.emplace_back(variable, type);
+            facts.types.emplace_back(variable, type);
         }
     }
 
-    if (clearData) {
-        ClearSmartCasts();
-    }
-
-    return smartCasts;
+    facts.conditions = conditions_;
+    facts.aliases = aliases_;
+    return facts;
 }
 
-void CheckerContext::RestoreSmartCasts(SmartCastArray const &otherSmartCasts)
+void CheckerContext::RestoreFlowFacts(FlowFacts const &other)
 {
-    if (otherSmartCasts.empty()) {
+    conditions_ = other.conditions;
+    aliases_ = other.aliases;
+    if (other.types.empty()) {
         smartCasts_.clear();
         return;
     }
     std::unordered_map<varbinder::Variable const *, checker::Type *> restored;
-    restored.reserve(otherSmartCasts.size());
+    restored.reserve(other.types.size());
     // Preserve the first value if a snapshot contains a repeated variable.
-    for (auto [variable, type] : otherSmartCasts) {
+    for (auto [variable, type] : other.types) {
         restored.emplace(variable, type);
     }
 
@@ -148,22 +148,40 @@ void CheckerContext::RestoreSmartCasts(SmartCastArray const &otherSmartCasts)
     smartCasts_.insert(restored.begin(), restored.end());
 }
 
-void CheckerContext::CombineSmartCasts(SmartCastArray const &otherSmartCasts)
+static ConditionAlias const *CommonAliases(ConditionAlias const *left, ConditionAlias const *right)
 {
+    while (left != right) {
+        if (left != nullptr && (right == nullptr || left->depth >= right->depth)) {
+            left = left->previous;
+        } else {
+            right = right->previous;
+        }
+    }
+    return left;
+}
+
+void CheckerContext::JoinFlowFacts(FlowFacts const &other)
+{
+    aliases_ = CommonAliases(aliases_, other.aliases);
+    conditions_.erase(std::remove_if(conditions_.begin(), conditions_.end(), [&](auto const &condition) {
+                          return std::find(other.conditions.begin(), other.conditions.end(),
+                                           condition) == other.conditions.end();
+                      }),
+                      conditions_.end());
     std::unordered_map<varbinder::Variable const *, Type *> incoming;
-    incoming.reserve(otherSmartCasts.size());
-    for (auto const &[variable, type] : otherSmartCasts) {
+    incoming.reserve(other.types.size());
+    for (auto const &[variable, type] : other.types) {
         incoming.emplace(variable, type);
     }
     for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
-        auto other = incoming.find(it->first);
-        if (other == incoming.end()) {
+        auto candidate = incoming.find(it->first);
+        if (candidate == incoming.end()) {
             it = smartCasts_.erase(it);
             continue;
         }
-        ES2PANDA_ASSERT(it->second != nullptr && other->second != nullptr);
-        if (!parent_->Relation()->IsIdenticalTo(it->second, other->second)) {
-            auto *joined = parent_->GetNormalizedType(CreateUnionType(parent_, {it->second, other->second}));
+        ES2PANDA_ASSERT(it->second != nullptr && candidate->second != nullptr);
+        if (!parent_->Relation()->IsIdenticalTo(it->second, candidate->second)) {
+            auto *joined = parent_->GetNormalizedType(CreateUnionType(parent_, {it->second, candidate->second}));
             if (parent_->Relation()->IsIdenticalTo(it->first->TsType(), joined)) {
                 it = smartCasts_.erase(it);
                 continue;
@@ -365,7 +383,7 @@ void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &
 
 checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *variable) const noexcept
 {
-    auto const it = smartCasts_.find(variable);
+    auto const it = smartCasts_.find(GetRefinementOrigin(*this, variable));
     return it == smartCasts_.end() ? nullptr : it->second;
 }
 
@@ -394,14 +412,14 @@ void CheckerContext::RecordJump(ir::Statement const *statement, ir::AstNode cons
         ES2PANDA_ASSERT(parent_->IsAnyError());
         return;
     }
-    auto facts = CloneSmartCasts();
+    auto facts = SaveFlowFacts();
     // Crossed finally blocks transform this snapshot when their protected
     // region completes. A jump internal to a try never crosses its finalizer.
     jumps_.push_back({target->AsStatement(), statement, std::move(facts)});
-    ClearSmartCasts();
+    ClearFlowFacts();
 }
 
-static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement const *target, SmartCastArray &facts)
+static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement const *target, FlowFacts &facts)
 {
     std::unordered_set<ir::AstNode const *> exitedOwners;
     auto *ancestor = jump->Parent();
@@ -418,14 +436,24 @@ static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement cons
     // establish facts about these locals. Prune at arrival, not at the jump.
     // A loop's declaration and execution scopes share one syntax owner; the
     // initializer's bindings belong to the former, not the AST's Scope().
-    facts.erase(std::remove_if(facts.begin(), facts.end(), [&](auto const &fact) {
-                    auto *scope = fact.first->GetScope();
-                    return scope != nullptr && scope->Node() != nullptr && exitedOwners.count(scope->Node()) != 0;
-                }),
-                facts.end());
+    facts.conditions.erase(std::remove_if(facts.conditions.begin(), facts.conditions.end(), [&](auto const &condition) {
+                               for (auto *node = static_cast<ir::AstNode const *>(condition.expression); node != nullptr;
+                                    node = node->Parent()) {
+                                   if (exitedOwners.count(node) != 0) {
+                                       return true;
+                                   }
+                               }
+                               return false;
+                           }),
+                           facts.conditions.end());
+    facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(), [&](auto const &fact) {
+                          auto *scope = fact.first->GetScope();
+                          return scope != nullptr && scope->Node() != nullptr && exitedOwners.count(scope->Node()) != 0;
+                      }),
+                      facts.types.end());
 }
 
-bool CheckerContext::JoinJumps(ir::Statement const *target, bool isContinue, std::optional<SmartCastArray> normal)
+bool CheckerContext::JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal)
 {
     auto retained = std::remove_if(jumps_.begin(), jumps_.end(), [&](JumpState &edge) {
         if (edge.target != target || edge.jump->IsContinueStatement() != isContinue) {
@@ -433,20 +461,20 @@ bool CheckerContext::JoinJumps(ir::Statement const *target, bool isContinue, std
         }
         RemoveExitedScopeFacts(edge.jump, target, edge.facts);
         if (normal.has_value()) {
-            RestoreSmartCasts(*normal);
-            CombineSmartCasts(edge.facts);
-            normal = CloneSmartCasts();
+            RestoreFlowFacts(*normal);
+            JoinFlowFacts(edge.facts);
+            normal = SaveFlowFacts();
         } else {
             normal = std::move(edge.facts);
         }
         return true;
     });
     jumps_.erase(retained, jumps_.end());
-    RestoreSmartCasts(normal.value_or(SmartCastArray {}));
+    RestoreFlowFacts(normal.value_or(FlowFacts {}));
     return normal.has_value();
 }
 
-bool CheckerContext::JoinBreaks(ir::Statement const *target, std::optional<SmartCastArray> normal)
+bool CheckerContext::JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal)
 {
     bool const reachable = JoinJumps(target, false, std::move(normal));
     if (target->IsScopeBearer()) {
@@ -462,7 +490,7 @@ bool CheckerContext::JoinBreaks(ir::Statement const *target, std::optional<Smart
     return reachable;
 }
 
-bool CheckerContext::JoinContinues(ir::LoopStatement const *target, std::optional<SmartCastArray> normal)
+bool CheckerContext::JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal)
 {
     return JoinJumps(target, true, std::move(normal));
 }
@@ -491,14 +519,19 @@ void CheckerContext::DiscardReturnsOverriddenByFinally(ir::TryStatement const *s
 // assembled by the try visitor's syntactic write scan. Its normal postcondition
 // is valid for every covered entry, including pending jumps. This transfers that
 // postcondition; it neither computes exception-prefix states nor a loop fixed point.
-SmartCastArray CheckerContext::TransferFinalizerFacts(SmartCastArray const &input, SmartCastArray const &output,
-                                                      AssignedVariables const &written)
+FlowFacts CheckerContext::TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output,
+                                                AssignedVariables const &written)
 {
-    RestoreSmartCasts(input);
+    RestoreFlowFacts(input);
     for (auto *variable : written) {
         RemoveSmartCast(variable);
     }
-    for (auto [variable, type] : output) {
+    for (auto const &condition : output.conditions) {
+        if (std::find(conditions_.begin(), conditions_.end(), condition) == conditions_.end()) {
+            conditions_.push_back(condition);
+        }
+    }
+    for (auto [variable, type] : output.types) {
         if (written.count(variable) == 0) {
             auto *previous = GetSmartCast(variable);
             if (previous == nullptr) {
@@ -517,11 +550,11 @@ SmartCastArray CheckerContext::TransferFinalizerFacts(SmartCastArray const &inpu
         }
         SetSmartCast(variable, type);
     }
-    return CloneSmartCasts();
+    return SaveFlowFacts();
 }
 
-void CheckerContext::CompleteFinally(ir::TryStatement const *statement, std::optional<SmartCastArray> normal,
-                                     SmartCastArray const &output, AssignedVariables const &written,
+void CheckerContext::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
+                                     FlowFacts const &output, AssignedVariables const &written,
                                      CheckerStatus completion)
 {
     auto crossesFinalizer = [statement](JumpState const &edge) {
@@ -549,9 +582,9 @@ void CheckerContext::CompleteFinally(ir::TryStatement const *statement, std::opt
     }
     if (normal.has_value() && completion == CheckerStatus::NO_OPTS) {
         auto transferred = TransferFinalizerFacts(*normal, output, written);
-        RestoreSmartCasts(transferred);
+        RestoreFlowFacts(transferred);
     } else {
-        ClearSmartCasts();
+        ClearFlowFacts();
     }
 }
 }  // namespace ark::es2panda::checker

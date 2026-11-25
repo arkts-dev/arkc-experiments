@@ -127,8 +127,8 @@ ignored_list:
       namespace: varbinder
     - name: auto
     - name: recursive_mutex
-    - name: SmartCastArray
-    - name: SmartCastTypes
+    - name: FlowFacts
+    - name: ConditionObservation
     - name: SemanticAnalyzer
     - name: optional
       namespace: std
@@ -201,9 +201,9 @@ ignored_list:
   - type:
       name: auto
   - type:
-      name: SmartCastArray
+      name: FlowFacts
   - type:
-      name: SmartCastTypes
+      name: ConditionObservation
   - type:
       name: ConstraintCheckRecord
   - type:
