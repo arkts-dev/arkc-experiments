@@ -257,7 +257,11 @@ static bool RefIsAssignableToImpl(const ClassLinkerContext *ctx, RefTypeLink sub
         return IsAssignableToUnion(ctx, sub, super, depth);
     }
     if (ClassHelper::IsArrayDescriptor(sub.GetDescriptor())) {
-        return false;
+        // Array classes use the ETS Object root as their base and inherit its
+        // vtable. They have no class record to walk through RefExtendsOrImplements.
+        auto *linker = Runtime::GetCurrent()->GetClassLinker();
+        auto *object = linker->GetExtension(panda_file::SourceLang::ETS)->GetClassRoot(ClassRoot::OBJECT);
+        return object != nullptr && RefTypeLink::AreEqual(super, RefTypeLink(ctx, object->GetDescriptor()));
     }
 
     return RefExtendsOrImplements(ctx, sub, super, depth);
