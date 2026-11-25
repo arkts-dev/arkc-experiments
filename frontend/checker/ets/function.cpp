@@ -558,34 +558,39 @@ namespace {
 class ArgumentConstraints final {
 public:
     ArgumentConstraints(Checker *checker, ArenaVector<Type *> const &parameters, Substitution const &initial)
-        : checker_(checker), parameters_(parameters)
+        : checker_(checker), parameters_(parameters), initial_(initial)
     {
-        Candidate initialCandidate;
-        for (auto const &[parameter, value] : initial) {
-            initialCandidate.bounds[parameter->AsTypeParameter()->GetOriginal()].equal.push_back(value);
-        }
-        candidates_.push_back(std::move(initialCandidate));
+        ResetCandidates();
     }
 
     bool Add(Type *parameter, Type *argument)
     {
-        auto next = Collect(parameter, argument, Direction::LOWER, candidates_);
-        if (next.empty()) {
+        inputs_.emplace_back(parameter, argument);
+        if (AddConstraint(parameter, argument)) {
+            return true;
+        }
+        if (includeBareAlternatives_) {
             return false;
         }
-        for (auto &candidate : next) {
-            candidate.obligations.emplace_back(parameter, argument);
+        auto retry = *this;
+        if (!retry.RetryAllAlternatives()) {
+            return false;
         }
-        candidates_ = ExpandDeclaredBounds(std::move(next));
+        candidates_ = std::move(retry.candidates_);
+        includeBareAlternatives_ = true;
         return true;
     }
 
     bool AddTupleSpread(Type *parameter, TupleType const *tuple)
     {
         auto saved = candidates_;
+        auto inputCount = inputs_.size();
+        bool includedBareAlternatives = includeBareAlternatives_;
         for (auto *element : tuple->GetTupleTypesList()) {
             if (!Add(parameter, element)) {
                 candidates_ = std::move(saved);
+                inputs_.resize(inputCount);
+                includeBareAlternatives_ = includedBareAlternatives;
                 return false;
             }
         }
@@ -598,6 +603,21 @@ public:
     };
 
     std::optional<Solution> Resolve() const
+    {
+        auto result = ResolveCandidates();
+        if (!result.has_value() || result->satisfiesConstraints || includeBareAlternatives_) {
+            return result;
+        }
+        // Constructor matches remain the preferred inference attempt. Only a
+        // failed complete attempt reopens its bare-parameter alternatives. This
+        // keeps factored input unions linear on the ordinary successful path,
+        // while later arguments can invalidate the initial constructor choice.
+        auto retry = *this;
+        return retry.RetryAllAlternatives() ? retry.ResolveCandidates() : result;
+    }
+
+private:
+    std::optional<Solution> ResolveCandidates() const
     {
         std::vector<Substitution> viable;
         std::optional<Substitution> diagnostic;
@@ -619,9 +639,14 @@ public:
                     if (!bounds.upper.empty()) {
                         auto *upper = checker_->GetNormalizedType(
                             CreateIntersectionType(checker_, Span<Type *const>(bounds.upper)));
-                        if (!ContainsLocalParameter(value, parameters_) &&
-                            !ContainsLocalParameter(upper, parameters_) &&
-                            !checker_->Relation()->IsSubtypeOf(value, upper)) {
+                        if (value->IsNeverType()) {
+                            // A callback producing no value does not narrow its
+                            // input domain. Prefer the domain inferred from its
+                            // parameters when there is no non-bottom result.
+                            value = upper;
+                        } else if (!ContainsLocalParameter(value, parameters_) &&
+                                   !ContainsLocalParameter(upper, parameters_) &&
+                                   !checker_->Relation()->IsSubtypeOf(value, upper)) {
                             // Keep the input contract as the diagnostic proposal.
                             // The original invocation/return checks will explain
                             // which produced value violates that contract.
@@ -695,7 +720,6 @@ public:
         return Solution {std::move(*diagnostic), false};
     }
 
-private:
     enum class Direction { LOWER, UPPER, EQUAL };
     struct Bounds {
         std::vector<Type *> lower;
@@ -708,6 +732,41 @@ private:
         std::set<std::pair<TypeParameter *, Type *>> expandedBounds;
     };
     using Candidates = std::vector<Candidate>;
+
+    void ResetCandidates()
+    {
+        Candidate candidate;
+        for (auto const &[parameter, value] : initial_) {
+            candidate.bounds[parameter->AsTypeParameter()->GetOriginal()].equal.push_back(value);
+        }
+        candidates_ = {std::move(candidate)};
+    }
+
+    bool AddConstraint(Type *parameter, Type *argument)
+    {
+        auto next = Collect(parameter, argument, Direction::LOWER, candidates_);
+        for (auto &candidate : next) {
+            candidate.obligations.emplace_back(parameter, argument);
+        }
+        next = ExpandDeclaredBounds(std::move(next));
+        if (next.empty()) {
+            return false;
+        }
+        candidates_ = std::move(next);
+        return true;
+    }
+
+    bool RetryAllAlternatives()
+    {
+        includeBareAlternatives_ = true;
+        ResetCandidates();
+        for (auto const &[parameter, argument] : inputs_) {
+            if (!AddConstraint(parameter, argument)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     TypeParameter *LocalParameter(Type const *type) const
     {
@@ -925,11 +984,6 @@ private:
                 return output;
             }
         }
-        if (direction == Direction::LOWER && argument->IsNeverType()) {
-            auto output = input;
-            RecordEmptyInput(parameter, output);
-            return output;
-        }
         if (!ContainsLocalParameter(parameter, parameters_)) {
             return MatchesClosed(parameter, argument, direction) ? input : Candidates {};
         }
@@ -939,7 +993,19 @@ private:
         if (argument->IsTypeAliasType()) {
             return Collect(parameter, argument->AsTypeAliasType()->GetTargetType(), direction, input);
         }
-        if (direction != Direction::UPPER && parameter->IsUnionType() && argument->IsUnionType()) {
+        if (parameter->IsUnionType() &&
+            (direction == Direction::UPPER || (direction == Direction::LOWER && argument->IsNeverType()))) {
+            // For P | Q <: S, collect both P <: S and Q <: S. Keep all of S
+            // available to each member: P and Q can fit different members of S.
+            // A Never input also fits every member. It supplies a bottom fact
+            // for a bare parameter and no payload for a structured type.
+            auto output = input;
+            for (auto *arm : parameter->AsUnionType()->ConstituentTypes()) {
+                output = Collect(arm, argument, direction, output);
+            }
+            return output;
+        }
+        if (parameter->IsUnionType() && argument->IsUnionType()) {
             auto const &targets = parameter->AsUnionType()->ConstituentTypes();
             bool const bare = std::all_of(targets.begin(), targets.end(), [&](auto *target) {
                 return LocalParameter(target) != nullptr || !ContainsLocalParameter(target, parameters_);
@@ -992,13 +1058,6 @@ private:
         }
         if (parameter->IsUnionType()) {
             auto const &arms = parameter->AsUnionType()->ConstituentTypes();
-            if (direction == Direction::UPPER) {
-                auto output = input;
-                for (auto *arm : arms) {
-                    output = Collect(arm, argument, direction, output);
-                }
-                return output;
-            }
             // A closed arm already covers this input and contributes no binder
             // constraints. This preserves T in T | undefined, for example.
             for (auto *arm : arms) {
@@ -1020,8 +1079,10 @@ private:
                 destination.insert(destination.end(), std::make_move_iterator(alternatives.begin()),
                                    std::make_move_iterator(alternatives.end()));
             }
-            // Preserve explicit type-constructor information before considering
-            // a bare-binder catchall, avoiding one arbitrary choice per source arm.
+            if (includeBareAlternatives_) {
+                output.insert(output.end(), std::make_move_iterator(bare.begin()),
+                              std::make_move_iterator(bare.end()));
+            }
             auto chosen = output.empty() ? std::move(bare) : std::move(output);
             RecordEmptyInput(parameter, chosen);
             return chosen;
@@ -1080,6 +1141,14 @@ private:
             // choosing arguments for this source-level utility application.
             auto *payload = argument->IsAwaitedType() ? argument->AsAwaitedType()->GetUnderlying() : argument;
             return Collect(parameter->AsAwaitedType()->GetUnderlying(), payload, direction, input);
+        }
+        if (direction == Direction::LOWER && argument->IsNeverType()) {
+            // Algebraic operands above can expose a result binder. A structural
+            // constructor cannot: no value means no array element, function
+            // signature or class argument from which to infer its parameters.
+            auto output = input;
+            RecordEmptyInput(parameter, output);
+            return output;
         }
         if (parameter->IsReturnTypeUtilityType()) {
             // LEGACY inverse inference: a result type does not determine the
@@ -1148,6 +1217,9 @@ private:
 
     Checker *const checker_;
     ArenaVector<Type *> const &parameters_;
+    Substitution const initial_;
+    std::vector<std::pair<Type *, Type *>> inputs_;
+    bool includeBareAlternatives_ {false};
     Candidates candidates_;
     mutable std::vector<std::tuple<Type *, Type *, Direction>> active_;
 };

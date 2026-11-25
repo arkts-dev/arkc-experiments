@@ -20,6 +20,7 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -1056,7 +1057,24 @@ std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::E
         return value;
     }
 
-    return TryResolveNullishEqualityTestValue(checker, test);
+    if (auto value = TryResolveNullishEqualityTestValue(checker, test); value.has_value()) {
+        return value;
+    }
+
+    if (test->IsBinaryExpression()) {
+        auto *binary = test->AsBinaryExpression();
+        auto *source = binary->Left()->TsType();
+        auto *target = binary->Right()->TsType();
+        if (binary->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF && source != nullptr && target != nullptr &&
+            !checker->Relation()->IsSubtypeOf(source, checker->GlobalNeverType()) &&
+            checker->Relation()->IsCoveredByInstanceof(source, GetInstanceofCheck(checker, target))) {
+            // This certifies the actual emitted predicate, including its nil
+            // branches. Source subtyping alone does not certify a carrier test.
+            // Failure to prove coverage supplies no prediction of failure.
+            return true;
+        }
+    }
+    return std::nullopt;
 }
 
 std::array<ir::Expression *, 2> GetConditionalValueOperands(Checker *checker, ir::ConditionalExpression *expression)
