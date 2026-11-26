@@ -29,6 +29,40 @@ function loose<T extends string | null | undefined>(value: T): int {
     if (value != null) { let local = value; return local ? 1 : 2; }
     return 0;
 }
+
+class TreeNode {}
+class Parent extends TreeNode {}
+class Component extends Parent {}
+
+function parent(value: Parent | undefined): Component | undefined {
+    if (value) {
+        return value as Component;
+    }
+    return value;
+}
+
+function absent<T extends Parent | undefined>(value: T): boolean {
+    if (value) {
+        return false;
+    }
+    let missing: undefined = value;
+    return missing === undefined;
+}
+
+function mixed(value: Parent | string | undefined): int {
+    if (value) {
+        return 1;
+    }
+    return value === undefined ? 2 : 3;
+}
+
+function readonlyRoot(value: Readonly<Object> | undefined): int {
+    if (value) {
+        return 2;
+    }
+    return value === undefined ? 0 : 1;
+}
+
 function main(): void {
     arktest.assertEQ(text<string | null>(""), 2);
     arktest.assertEQ(text<string | null>("text"), 1);
@@ -43,4 +77,17 @@ function main(): void {
     arktest.assertEQ(loose<string | null | undefined>("text"), 1);
     arktest.assertEQ(loose<string | null | undefined>(null), 0);
     arktest.assertEQ(loose<string | null | undefined>(undefined), 0);
+    arktest.assertEQ(parent(undefined), undefined);
+    arktest.assertTrue(parent(new Component()) instanceof Component);
+    arktest.assertTrue(absent<Parent | undefined>(undefined));
+    arktest.assertFalse(absent<Parent | undefined>(new Component()));
+    arktest.assertEQ(mixed(new Component()), 1);
+    arktest.assertEQ(mixed(undefined), 2);
+    arktest.assertEQ(mixed(""), 3);
+    arktest.assertEQ(readonlyRoot(undefined), 0);
+    arktest.assertEQ(readonlyRoot(false), 1);
+    arktest.assertEQ(readonlyRoot(0), 1);
+    arktest.assertEQ(readonlyRoot(""), 1);
+    arktest.assertEQ(readonlyRoot(true), 2);
+    arktest.assertEQ(readonlyRoot(new Component()), 2);
 }

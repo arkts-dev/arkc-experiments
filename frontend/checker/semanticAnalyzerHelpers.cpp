@@ -1003,25 +1003,6 @@ static std::optional<bool> TryResolveNullishEqualityTestValue(Checker *checker, 
     return negate ? !result.value() : result.value();
 }
 
-// ets.istrue checks payloads for the VM's value classes. A direct, ordinary
-// nongeneric subclass of Object uses reference truthiness. Leave interface,
-// generic and other inherited representations to the runtime until this query
-// can classify the full nominal hierarchy, including the enum carrier.
-static bool IsOrdinaryObjectClass(Checker *checker, Type const *type)
-{
-    if (!type->IsObjectType()) {
-        return false;
-    }
-    auto *object = type->AsObjectType();
-    auto *base = object->GetConstOriginalBaseType();
-    auto *declaration = base->GetDeclNode();
-    return base->IsHeaderComplete() && base->HasObjectFlag(ObjectFlags::CLASS) &&
-           !base->HasObjectFlag(ObjectFlags::VALUE_TYPED | ObjectFlags::ENUM_OBJECT | ObjectFlags::INTERFACE) &&
-           base->TypeArguments().empty() && base->SuperType() == checker->GlobalObjectType() &&
-           declaration != nullptr && declaration->IsClassDefinition() &&
-           !declaration->HasAnyModifier(ir::ModifierFlags::DECLARE);
-}
-
 static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const ir::Expression *const test)
 {
     ES2PANDA_ASSERT(test != nullptr);
@@ -1044,7 +1025,8 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const
         return std::nullopt;
     }
 
-    if (IsOrdinaryObjectClass(checker, testType)) {
+    if (checker->Relation()->IsDisjointFromNullish(testType) &&
+        checker->Relation()->HasOnlyTruthyNonNullishValues(testType)) {
         return true;
     }
 

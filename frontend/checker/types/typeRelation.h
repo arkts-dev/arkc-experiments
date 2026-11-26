@@ -103,6 +103,7 @@ public:
     // Every source value passes this actual emitted predicate, including its
     // nullish branches. This is not source inclusion in the written test type.
     bool IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check);
+    bool HasOnlyTruthyNonNullishValues(Type const *type);
 
     Checker *GetChecker() const
     {
@@ -145,6 +146,7 @@ private:
     std::vector<Type const *> reducingTypes_;
     std::unordered_map<Type const *, Type const *> reducedTypes_;
     std::unordered_map<Type const *, NullishDomain> nullishDomains_;
+    std::unordered_map<Type const *, bool> truthyNonNullish_;
     std::unordered_map<UnionType const *, std::vector<Type const *>> unionMembers_;
     std::vector<UnionType const *> normalizingUnions_;
     Checker *const checker_;

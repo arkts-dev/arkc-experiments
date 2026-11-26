@@ -331,8 +331,10 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
     auto *source = declaredInputs ? variable->TsType() : identifier->TsType();
     std::pair<Type *, Type *> paths;
     if (tested == nullptr) {
-        // False truthiness also admits zero, NaN, false and empty String.
-        paths = {checker->GetNonNullishType(source), nullptr};
+        auto *falsy = checker->Relation()->HasOnlyTruthyNonNullishValues(source)
+                          ? CreateIntersectionType(checker, {source, checker->GlobalUnionUndefinedNull()})
+                          : nullptr;
+        paths = {checker->GetNonNullishType(source), falsy};
     } else {
         paths = NarrowByInstanceof(checker, source, tested);
     }
