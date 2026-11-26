@@ -1126,7 +1126,10 @@ void Checker::ApplySmartCast(varbinder::Variable const *const variable, checker:
     if (smartType != nullptr) {
         auto *variableType = variable->TsType();
 
-        if (Relation()->IsIdenticalTo(variableType, smartType)) {
+        // Facts retain their immutable set expressions. A checked read requests
+        // the normal form; recording an edge need not prove this fact distinct
+        // from the declared type merely to decide whether to store it.
+        if (variableType == smartType) {
             Analyzer().State().RemoveSmartCast(variable);
         } else {
             Analyzer().State().SetSmartCast(variable, smartType);

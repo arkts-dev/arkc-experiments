@@ -113,8 +113,8 @@ static std::optional<EqualityRefinement> RefineEqualitySource(Checker *checker, 
     } else {
         return std::nullopt;
     }
-    auto *yes = checker->GetNormalizedType(CreateIntersectionType(checker, {source, tested}));
-    auto *no = checker->GetNormalizedType(CreateDifferenceType(checker, source, tested));
+    auto *yes = CreateIntersectionType(checker, {source, tested});
+    auto *no = CreateDifferenceType(checker, source, tested);
     return EqualityRefinement {variable, yes, no};
 }
 
@@ -125,16 +125,20 @@ std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Ex
     if (variable == nullptr) {
         return std::nullopt;
     }
-    auto *source = value->TsType();
+    auto refinement = RefineEqualitySource(checker, variable, value->TsType(), tested, strict);
+    if (!refinement.has_value()) {
+        return std::nullopt;
+    }
     if (auto *current = checker->Analyzer().State().GetSmartCast(variable); current != nullptr) {
         if (current->IsPrimitiveType()) {
             return std::nullopt;  // Internal scalar facts do not carry reference membership.
         }
         // Switch compares a saved discriminant. With no intervening replacement,
         // both its checked type and earlier case misses still describe this value.
-        source = CreateIntersectionType(checker, {source, current});
+        refinement->matched = CreateIntersectionType(checker, {refinement->matched, current});
+        refinement->unmatched = CreateIntersectionType(checker, {refinement->unmatched, current});
     }
-    return RefineEqualitySource(checker, variable, source, tested, strict);
+    return refinement;
 }
 
 // LEGACY instanceof refinement policy: recursive readonly qualification,

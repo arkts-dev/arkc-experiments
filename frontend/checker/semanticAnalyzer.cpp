@@ -4394,7 +4394,9 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
     if (expr->Parent() != nullptr && (!ir::IsBindingWrite(expr) || expr->Parent()->IsUpdateExpression())) {
         auto *const smartType = checker->Analyzer().State().GetSmartCast(expr->Variable());
         if (smartType != nullptr) {
-            identType = smartType;
+            auto *declared = checker->GetNormalizedType(identType);
+            auto *refined = checker->GetNormalizedType(smartType);
+            identType = checker->Relation()->IsIdenticalTo(declared, refined) ? declared : refined;
         }
     }
 

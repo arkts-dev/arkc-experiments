@@ -41,6 +41,7 @@
 
 #include <algorithm>
 #include <gtest/gtest.h>
+#include <sstream>
 #include <type_traits>
 #include <vector>
 
@@ -1428,6 +1429,28 @@ TEST_F(GlobalObjectTypeTest, AppliedMethodsOwnDependentBoundsWithoutChangingThei
     EXPECT_TRUE(relation->IsIdenticalTo(originalV->GetConstraintType(), originalU));
     EXPECT_TRUE(relation->IsIdenticalTo(originalV->GetDefaultType(), originalU));
     EXPECT_EQ(signature(declaration, "choose"), original);
+}
+
+TEST_F(GlobalObjectTypeTest, LargeSwitchPublishesNormalizedObservedRefinements)
+{
+    std::ostringstream source;
+    source << "function first(value: \"key0\"): int { return 1; }\n"
+              "function last(value: \"key511\"): int { return 2; }\n"
+              "function lookup(key: string): int { switch (key) {\n";
+    for (size_t index = 0; index < 512U; ++index) {
+        source << "case \"key" << index << "\": return ";
+        if (index == 0U) {
+            source << "first(key)";
+        } else if (index == 511U) {
+            source << "last(key)";
+        } else {
+            source << "0";
+        }
+        source << ";\n";
+    }
+    source << "default: return 0; } }\n";
+    InitializeChecker("large_switch_observed_refinements.ets", source.str());
+    EXPECT_FALSE(Checker()->IsAnyError());
 }
 
 }  // namespace ark::es2panda

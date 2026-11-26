@@ -180,9 +180,9 @@ void CheckerContext::JoinFlowFacts(FlowFacts const &other)
             continue;
         }
         ES2PANDA_ASSERT(it->second != nullptr && candidate->second != nullptr);
-        if (!parent_->Relation()->IsIdenticalTo(it->second, candidate->second)) {
-            auto *joined = parent_->GetNormalizedType(CreateUnionType(parent_, {it->second, candidate->second}));
-            if (parent_->Relation()->IsIdenticalTo(it->first->TsType(), joined)) {
+        if (it->second != candidate->second) {
+            auto *joined = CreateUnionType(parent_, {it->second, candidate->second});
+            if (it->first->TsType() == joined) {
                 it = smartCasts_.erase(it);
                 continue;
             }
