@@ -35,6 +35,7 @@ class Checker;
 class ObjectType;
 class TypeAliasType;
 class UnionType;
+class ArrowType;
 
 enum class AssignmentResult { REJECTED, ACCEPTED, AMBIGUOUS };
 
@@ -95,6 +96,9 @@ public:
     // Source-union normal form, without constructing semantic types.
     // Unfinished declarations and active recursive proofs are never memoized.
     std::vector<Type const *> GetUnionMembers(UnionType const *type);
+    // Existing arrow memberships established by source inclusion, including
+    // compound refinements. This never creates a signature or an arrow type.
+    std::vector<ArrowType const *> GetArrowTypes(Type const *source);
 
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
@@ -148,6 +152,7 @@ private:
     std::unordered_map<Type const *, NullishDomain> nullishDomains_;
     std::unordered_map<Type const *, bool> truthyNonNullish_;
     std::unordered_map<UnionType const *, std::vector<Type const *>> unionMembers_;
+    std::unordered_map<Type const *, std::vector<ArrowType const *>> arrowTypes_;
     std::vector<UnionType const *> normalizingUnions_;
     Checker *const checker_;
     Cache identicalResults_;

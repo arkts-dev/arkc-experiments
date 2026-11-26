@@ -3711,34 +3711,6 @@ static bool LambdaIsField(ir::CallExpression *expr)
     return me->PropVar() != nullptr;
 }
 
-// An invocation selects an existing arrow membership, independently of method
-// declaration groups. Each alternative of a source union must establish that
-// membership; collecting a candidate from just one arm is insufficient.
-static std::vector<ArrowType const *> GetArrowInvocationViews(Checker *checker, Type const *source, Type const *lookup)
-{
-    std::vector<ArrowType const *> views;
-    std::vector<Type const *> visited;
-    auto collect = [&](auto &&self, Type const *type) -> void {
-        if (std::find(visited.begin(), visited.end(), type) != visited.end()) {
-            return;
-        }
-        visited.push_back(type);
-        if (type->IsArrowType()) {
-            if (checker->Relation()->IsSubtypeOf(source, type) &&
-                std::none_of(views.begin(), views.end(),
-                             [&](auto *view) { return checker->Relation()->IsIdenticalTo(view, type); })) {
-                views.push_back(type->AsArrowType());
-            }
-        } else if (type->IsUnionType()) {
-            for (auto *member : checker->Relation()->GetUnionMembers(type->AsUnionType())) {
-                self(self, member);
-            }
-        }
-    };
-    collect(collect, lookup);
-    return views;
-}
-
 static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::CallExpression *expr,
                                                       checker::Type *calleeType,
                                                       std::vector<ArrowType const *> const &arrows)
@@ -3880,7 +3852,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         return checker->GlobalTypeError();
     }
 
-    auto arrows = GetArrowInvocationViews(checker, expr->Callee()->TsType(), calleeType);
+    auto arrows = checker->Relation()->GetArrowTypes(expr->Callee()->TsType());
     if (arrows.empty() && !calleeType->IsMethodType() && !expr->IsConstructorCall() &&
         !calleeType->IsExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());

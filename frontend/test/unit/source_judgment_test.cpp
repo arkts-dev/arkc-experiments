@@ -1453,4 +1453,39 @@ TEST_F(GlobalObjectTypeTest, LargeSwitchPublishesNormalizedObservedRefinements)
     EXPECT_FALSE(Checker()->IsAnyError());
 }
 
+TEST_F(GlobalObjectTypeTest, ArrowMembershipQueriesRetainRefinementsAndWaitForPublishedBounds)
+{
+    InitializeChecker("refined_arrow_membership.ets", R"(
+        class Alternative {}
+        type Other = Alternative;
+        type Callback = () => int;
+    )");
+    auto *checker = Checker();
+    auto *relation = checker->Relation();
+    auto *callback = FindTypeAlias(checker, "Callback");
+    auto *other = FindTypeAlias(checker, "Other");
+    auto *sum = checker::CreateUnionType(checker, {callback, other});
+    EXPECT_TRUE(relation->GetArrowTypes(sum).empty());
+    auto *refined = checker::CreateDifferenceType(checker, sum, other);
+    auto views = relation->GetArrowTypes(refined);
+    ASSERT_EQ(views.size(), 1U);
+    EXPECT_TRUE(relation->IsIdenticalTo(views.front(), callback));
+    EXPECT_TRUE(relation->IsSubtypeOf(refined, views.front()));
+
+    auto *pending = Allocator()->New<checker::TypeParameter>(checker->Types());
+    EXPECT_TRUE(relation->GetArrowTypes(pending).empty());
+    pending->SetConstraintType(callback);
+    views = relation->GetArrowTypes(pending);
+    ASSERT_EQ(views.size(), 1U);
+    EXPECT_TRUE(relation->IsIdenticalTo(views.front(), callback));
+
+    auto *alias = Allocator()->New<checker::TypeAliasType>(checker->Types(), Allocator(),
+                                                        util::StringView("PendingArrow"), nullptr);
+    EXPECT_TRUE(relation->GetArrowTypes(alias).empty());
+    alias->SetTargetType(callback);
+    views = relation->GetArrowTypes(alias);
+    ASSERT_EQ(views.size(), 1U);
+    EXPECT_TRUE(relation->IsIdenticalTo(views.front(), callback));
+}
+
 }  // namespace ark::es2panda

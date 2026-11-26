@@ -217,8 +217,14 @@ public:
             return Atom(type);
         }
         Formula result;
-        if (type->IsTypeAliasType() && type->AsTypeAliasType()->GetTargetType() != nullptr) {
-            result = Build(type->AsTypeAliasType()->GetTargetType());
+        if (type->IsTypeAliasType()) {
+            auto *target = type->AsTypeAliasType()->GetTargetType();
+            if (target == nullptr) {
+                relation_.PreventCaching();
+                result = Atom(type);
+            } else {
+                result = Build(target);
+            }
         } else if (type->IsAwaitedType())
             result = BuildLegacyAwaited(type->AsAwaitedType()->GetUnderlying());
         else if (type->IsNeverType())
@@ -261,6 +267,27 @@ public:
     bool Subtype(Formula sub, Formula super)
     {
         return !CanSatisfy(And(sub, Not(super)), Judgment::SUBTYPE);
+    }
+
+    std::vector<ArrowType const *> ArrowTypes(Formula source)
+    {
+        // Complete binder/projection bounds before enumerating existing atoms.
+        // This reuses the same representation as inclusion; no second compound
+        // traversal or distribution policy belongs in invocation checking.
+        GetConstraints(Judgment::SUBTYPE);
+        std::vector<ArrowType const *> candidates;
+        for (auto const &atom : atoms_) {
+            if (atom.type != nullptr && atom.type->IsArrowType() &&
+                std::none_of(candidates.begin(), candidates.end(), [&](auto *other) {
+                    return relation_.IsIdenticalTo(atom.type, other);
+                })) {
+                candidates.push_back(atom.type->AsArrowType());
+            }
+        }
+        candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
+                                         [&](auto *arrow) { return !Subtype(source, Build(arrow)); }),
+                         candidates.end());
+        return candidates;
     }
 
     template <typename Predicate>
@@ -823,6 +850,34 @@ private:
     std::unordered_set<Type const *> qualifying_;
     std::optional<Constraints> constraints_;
 };
+
+std::vector<ArrowType const *> TypeRelation::GetArrowTypes(Type const *source)
+{
+    checker_->Types().CheckType(source);
+    if (source == nullptr) {
+        PreventCaching();
+        return {};
+    }
+    if (ContainsTypeError(source) || source->IsMethodType() || source->IsExtensionFuncHelperType()) {
+        return {};
+    }
+    if (source->IsArrowType()) {
+        return {source->AsArrowType()};
+    }
+    if (IsAtomicSubtypeOperand(source) || source->IsPrimitiveType() || source->IsNeverType() ||
+        source->IsAnyType()) {
+        return {};
+    }
+    if (auto found = arrowTypes_.find(source); found != arrowTypes_.end()) {
+        return found->second;
+    }
+    QueryCacheScope publication;
+    CompoundTypeRelation compound(*this);
+    compound.PrepareOperands({source});
+    auto result = compound.ArrowTypes(compound.Build(source));
+    publication.CacheResult(arrowTypes_, source, result);
+    return result;
+}
 
 NullishDomain TypeRelation::GetNullishDomain(Type const *type)
 {

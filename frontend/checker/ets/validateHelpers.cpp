@@ -139,10 +139,10 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
         ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
         std::ignore = TypeError(ident, diagnostic::NAMESPACE_CALL, {ident->ToString()}, ident->Start());
     }
-    if (type->IsArrowType()) {
+    if (type->IsMethodType()) {
         return;
     }
-    if (type->IsMethodType()) {
+    if (!Relation()->GetArrowTypes(type).empty()) {
         return;
     }
 
