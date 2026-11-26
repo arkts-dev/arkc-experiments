@@ -1039,6 +1039,9 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
                               operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
                               operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+    if (shortCircuit && operationType != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+        RecordConditionValue(this, left);
+    }
     auto &state = Analyzer().State();
     auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
     auto leftCompletion = shortCircuit ? state.TakeCompletion() : CheckerStatus::NO_OPTS;

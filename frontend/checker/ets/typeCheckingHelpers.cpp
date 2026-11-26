@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
+#include "checker/conditionFacts.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/queryCacheScope.h"
@@ -104,6 +105,7 @@ void Checker::CheckTruthinessOfType(ir::Expression *expr)
     if (testType->IsEnumType()) {
         expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
+    RecordConditionValue(this, expr);
 }
 
 bool Checker::CheckNonNullish(ir::Expression const *expr)

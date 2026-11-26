@@ -156,6 +156,9 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
     if (node->IsTyped() && !(node->IsExpression() && node->AsExpression()->IsTypeNode())) {
         node->AsTyped()->SetTsType(nullptr);
     }
+    if (node->IsExpression()) {
+        node->AsExpression()->SetConditionValue(std::nullopt);
+    }
     if (node->IsIdentifier()) {
         node->AsIdentifier()->SetVariable(nullptr);
         node->AsIdentifier()->SetAccessors(nullptr);

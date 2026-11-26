@@ -18,6 +18,8 @@
 
 #include "ir/typed.h"
 
+#include <optional>
+
 namespace ark::es2panda::ir {
 class Literal;
 class TypeNode;
@@ -30,6 +32,24 @@ public:
 
     Expression &operator=(const Expression &) = delete;
     NO_MOVE_SEMANTIC(Expression);
+
+    checker::Type *SetTsType(checker::Type *type) noexcept
+    {
+        if (type == nullptr) {
+            conditionValue_.reset();
+        }
+        return TypedAstNode::SetTsType(type);
+    }
+
+    [[nodiscard]] std::optional<bool> ConditionValue() const noexcept
+    {
+        return TsType() == nullptr ? std::nullopt : conditionValue_;
+    }
+
+    void SetConditionValue(std::optional<bool> value) noexcept
+    {
+        conditionValue_ = value;
+    }
 
     [[nodiscard]] bool IsGrouped() const noexcept
     {
@@ -110,6 +130,9 @@ protected:
     Expression(Expression const &other) : TypedAstNode(static_cast<TypedAstNode const &>(other)) {}
 
 private:
+    // Completed predicate evidence belongs to this checked expression. Like
+    // checked types, it is discarded by source cloning and semantic cleanup.
+    std::optional<bool> conditionValue_;
 };
 
 class AnnotatedExpression : public Annotated<Expression> {

@@ -201,6 +201,15 @@ private:
             return ControlFlowBuilder(nullptr, graph_).Predicate(expression, whenTrue, whenFalse, context);
         }
         ES2PANDA_ASSERT(checker_ == nullptr || expression->TsType() != nullptr);
+        if (checker_ != nullptr) {
+            if (auto known = expression->ConditionValue(); known.has_value()) {
+                // Preserve operand evaluation and short-circuit effects below,
+                // while sharing the checker's completed whole-predicate result.
+                auto selected = *known ? whenTrue : whenFalse;
+                whenTrue = selected;
+                whenFalse = selected;
+            }
+        }
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
             return Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context);

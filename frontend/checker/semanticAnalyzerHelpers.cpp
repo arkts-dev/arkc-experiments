@@ -1035,6 +1035,9 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const
 
 std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::Expression *const test)
 {
+    if (auto value = test->ConditionValue(); value.has_value()) {
+        return value;
+    }
     if (auto const value = TryResolveTypeKnownTruthiness(checker, test); value.has_value()) {
         return value;
     }
@@ -1048,12 +1051,17 @@ std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::E
         auto *source = binary->Left()->TsType();
         auto *target = binary->Right()->TsType();
         if (binary->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF && source != nullptr && target != nullptr &&
-            !checker->Relation()->IsSubtypeOf(source, checker->GlobalNeverType()) &&
-            checker->Relation()->IsCoveredByInstanceof(source, GetInstanceofCheck(checker, target))) {
-            // This certifies the actual emitted predicate, including its nil
-            // branches. Source subtyping alone does not certify a carrier test.
-            // Failure to prove coverage supplies no prediction of failure.
-            return true;
+            !checker->Relation()->IsSubtypeOf(source, checker->GlobalNeverType())) {
+            if (checker->Relation()->IsCoveredByInstanceof(source, GetInstanceofCheck(checker, target))) {
+                // This certifies the actual emitted predicate, including its nil
+                // branches. Source subtyping alone does not certify a carrier test.
+                return true;
+            }
+            auto *accepted = EffectiveTypeQuery(checker).GetInstanceofUpperBound(const_cast<Type *>(target));
+            if (!ContainsTypeError(accepted) &&
+                checker->Relation()->IsIntersectionSubtypeOf(source, accepted, checker->GlobalNeverType())) {
+                return false;
+            }
         }
     }
     return std::nullopt;

@@ -257,6 +257,7 @@ private:
     friend void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable,
                                        ir::Expression const *initializer);
     friend void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
+    friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     const ObjectType *containingClass_ {nullptr};
     ir::ArrowFunctionExpression *containingLambda_ {nullptr};

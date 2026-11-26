@@ -16,8 +16,9 @@
 //! CHECKER         Check IsInstance elimination for LoadStatic result
 //! RUN             force_jit: true, options: "--compiler-regex='.*finalInstanceof.*'", entry: "isinstance_elim_load_static.ETSGLOBAL::finalInstanceof"
 //! METHOD          "isinstance_elim_load_static.ETSGLOBAL::finalInstanceof"
-//! PASS_BEFORE     "Peepholes"
-//! INST            "IsInstance"
+//! PASS_AFTER      "IrBuilder"
+//! INST            /LoadStatic.*ETSGLOBAL.asFinal/
+//! INST_NOT        "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "IsInstance"
@@ -26,8 +27,9 @@
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*finalInstanceof.*'"
 //! METHOD          "isinstance_elim_load_static.ETSGLOBAL::finalInstanceof"
-//! PASS_BEFORE     "Peepholes"
-//! INST            "IsInstance"
+//! PASS_AFTER      "IrBuilder"
+//! INST            /LoadStatic.*ETSGLOBAL.asFinal/
+//! INST_NOT        "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "IsInstance"
@@ -46,7 +48,7 @@ function finalInstanceof(): int {
     return 0
 }
 
-//! CHECKER         Check checkcast elimination and complex instanceof non-elimination for LoadStatic result
+//! CHECKER         Check upcast elimination with a disjoint class predicate
 //! RUN             force_jit: true, options: "--compiler-regex='.*upcastInstanceof.*'", entry: "isinstance_elim_load_static.ETSGLOBAL::upcastInstanceof"
 //! METHOD          "isinstance_elim_load_static.ETSGLOBAL::upcastInstanceof"
 //! PASS_BEFORE     "ObjectTypeCheckElimination"
@@ -54,12 +56,12 @@ function finalInstanceof(): int {
 //! PASS_AFTER      "ObjectTypeCheckElimination"
 //! INST_NOT        "CheckCast"
 //! PASS_BEFORE     "Peepholes"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 
-//! CHECKER         Check checkcast elimination and complex instanceof non-elimination for LoadStatic result (AOT)
+//! CHECKER         Check upcast elimination with a disjoint class predicate (AOT)
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*upcastInstanceof.*'"
 //! METHOD          "isinstance_elim_load_static.ETSGLOBAL::upcastInstanceof"
@@ -68,10 +70,10 @@ function finalInstanceof(): int {
 //! PASS_AFTER      "ObjectTypeCheckElimination"
 //! INST_NOT        "CheckCast"
 //! PASS_BEFORE     "Peepholes"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 //! RUN             options: "", entry: "isinstance_elim_load_static.ETSGLOBAL::upcastInstanceof"
 
 class Base {}
@@ -87,7 +89,7 @@ function upcastInstanceof(): int {
     return 0
 }
 
-//! CHECKER         Check complex checkcast and instanceof non-elimination for LoadStatic result
+//! CHECKER         Check downcast preservation with a disjoint class predicate
 //! RUN             force_jit: true, options: "--compiler-regex='.*downcastNonfinalInstanceof.*'", entry: "isinstance_elim_load_static.ETSGLOBAL::downcastNonfinalInstanceof"
 //! METHOD          "isinstance_elim_load_static.ETSGLOBAL::downcastNonfinalInstanceof"
 //! PASS_BEFORE     "ObjectTypeCheckElimination"
@@ -95,12 +97,12 @@ function upcastInstanceof(): int {
 //! PASS_AFTER      "ObjectTypeCheckElimination"
 //! INST            "CheckCast"
 //! PASS_BEFORE     "Peepholes"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 
-//! CHECKER         Check complex checkcast and instanceof non-elimination for LoadStatic result (AOT)
+//! CHECKER         Check downcast preservation with a disjoint class predicate (AOT)
 //! SKIP_IF         @architecture == "arm32"
 //! RUN_PAOC        options: "--compiler-regex='.*downcastNonfinalInstanceof.*'"
 //! METHOD          "isinstance_elim_load_static.ETSGLOBAL::downcastNonfinalInstanceof"
@@ -109,10 +111,10 @@ function upcastInstanceof(): int {
 //! PASS_AFTER      "ObjectTypeCheckElimination"
 //! INST            "CheckCast"
 //! PASS_BEFORE     "Peepholes"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
-//! INST            "IsInstance"
+//! INST_NOT        "IsInstance"
 //! RUN             options: "", entry: "isinstance_elim_load_static.ETSGLOBAL::downcastNonfinalInstanceof"
 
 const asBase: Base = new Child;

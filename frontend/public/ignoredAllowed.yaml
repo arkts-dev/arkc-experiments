@@ -60,6 +60,8 @@ ignored_list:
       LabelledStatement: [ContinueTarget, SetContinueTarget]
       MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
       CallExpression: [ArrowView, SetArrowView]
+      # Checked predicate evidence and type mutation are internal semantic state.
+      Expression: [SetTsType, ConditionValue, SetConditionValue]
       # Consuming checker-side source transfers are not plugin operations.
       BlockStatement: [TakeTrailingBlock]
 

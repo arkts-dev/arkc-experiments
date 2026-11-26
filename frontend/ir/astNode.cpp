@@ -1,4 +1,3 @@
-#include "checker/checker.h"
 /**
  * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,8 +13,9 @@
  * limitations under the License.
  */
 
+#include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "astNode.h"
+#include "ir/expression.h"
 #include "ir/typed.h"
 
 namespace ark::es2panda::ir {
@@ -81,6 +81,9 @@ void AstNode::CleanUp()
         this->AsTyped()->SetTsType(nullptr);
         this->AsTyped()->SetPreferredType(nullptr);
     }
+    if (IsExpression()) {
+        AsExpression()->SetConditionValue(std::nullopt);
+    }
 }
 
 // NOTE: For readonly parameter type
@@ -125,6 +128,9 @@ void AstNode::CleanCheckInformation()
         node->SetPreferredType(nullptr);
     } else {
         return;
+    }
+    if (IsExpression()) {
+        AsExpression()->SetConditionValue(std::nullopt);
     }
 
     Iterate([&](auto *childNode) { childNode->CleanCheckInformation(); });

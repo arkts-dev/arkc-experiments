@@ -16,6 +16,8 @@
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/literalValue.h"
+#include "checker/queryCacheScope.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/differenceType.h"
@@ -141,13 +143,8 @@ std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Ex
     return refinement;
 }
 
-// LEGACY instanceof refinement policy: recursive readonly qualification,
-// whole-alternative subtraction and empty-success diagnostic recovery remain
-// from the structured checker. This is a conservative binding computer, not a
-// complete set-difference engine or a shared execution graph. In particular,
-// the negative branch retains whole source alternatives; it does not compute
-// their residual membership. Keep these limitations visible until value-flow
-// analysis replaces this policy rather than hiding it in the type relation.
+// LEGACY readonly qualification policy. This recursive access-view query still
+// belongs to the structured checker; it does not define value-set intersection.
 // A runtime test checks value membership. Preserve any readonly access
 // restriction of the source when adding the tested membership.
 static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
@@ -188,10 +185,14 @@ static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
                        [&](auto *member) { return HasReadonlyAccess(member, visited); });
 }
 
-static std::pair<Type *, Type *> NarrowByInstanceof(Checker *checker, Type *source, Type *target)
+static std::pair<Type *, Type *> NarrowByInstanceof(Checker *checker, Type *source, Type *target, bool diagnostic)
 {
     std::set<Type const *> visited;
     bool const canExclude = checker->Relation()->IsCoveredByInstanceof(target, GetInstanceofCheck(checker, target));
+    auto *accepted = EffectiveTypeQuery(checker).GetInstanceofUpperBound(target);
+    if (ContainsTypeError(accepted)) {
+        return {nullptr, nullptr};
+    }
     source = checker->GetNormalizedType(source);
     std::vector<Type *> alternatives {source};
     if (source->IsUnionType()) {
@@ -201,28 +202,23 @@ static std::pair<Type *, Type *> NarrowByInstanceof(Checker *checker, Type *sour
     auto *relation = checker->Relation();
     auto *never = checker->GlobalNeverType();
     std::vector<Type *> matched;
-    std::vector<Type *> unmatched;
     for (auto *alternative : alternatives) {
-        if (!relation->IsIntersectionSubtypeOf(alternative, target, never)) {
+        if (!relation->IsIntersectionSubtypeOf(alternative, accepted, never)) {
             visited.clear();
-            auto *tested = HasReadonlyAccess(alternative, visited) ? checker->GetReadonlyType(target) : target;
+            auto *tested = HasReadonlyAccess(alternative, visited) ? checker->GetReadonlyType(accepted) : accepted;
             matched.push_back(checker->GetNormalizedType(CreateIntersectionType(checker, {alternative, tested})));
         }
-        if (canExclude && !relation->IsSubtypeOf(alternative, target)) {
-            unmatched.push_back(alternative);
-        }
     }
-    // Keep the full successful membership. On failure, subtract only whole
-    // alternatives that the test always accepts. A remaining alternative is
-    // an upper bound on that edge and retains its declaration's generic shape.
-    // Body checking still checks unreachable branches for diagnostics. Use
-    // the target in an empty success branch, preserving access restrictions.
-    if (matched.empty()) {
+    // Counterfactual member checking on an absent edge uses the tested access
+    // view. Executable flow retains the actual empty intersection instead.
+    if (diagnostic && matched.empty()) {
         visited.clear();
         matched.push_back(HasReadonlyAccess(source, visited) ? checker->GetReadonlyType(target) : target);
     }
     auto *yes = checker->GetNormalizedType(CreateUnionType(checker, std::move(matched)));
-    auto *no = unmatched.empty() ? nullptr : checker->GetNormalizedType(CreateUnionType(checker, std::move(unmatched)));
+    // Failure excludes every source value known to pass the emitted predicate.
+    // Keep the exact residual, including exclusions within one nominal type.
+    auto *no = canExclude ? CreateDifferenceType(checker, source, target) : nullptr;
     return {yes, no};
 }
 
@@ -340,7 +336,7 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
                           : nullptr;
         paths = {checker->GetNonNullishType(source), falsy};
     } else {
-        paths = NarrowByInstanceof(checker, source, tested);
+        paths = NarrowByInstanceof(checker, source, tested, declaredInputs);
     }
     return {{variable, paths}};
 }
@@ -456,6 +452,15 @@ class StableConditions final {
         UNDEFINED_VALUE,
         TRUTH
     };
+    struct ValueTest final {
+        Type *target;
+        bool instanceOf;
+        Literal literal;
+    };
+    struct BindingPredicates final {
+        std::array<Literal, 3> nullish {};
+        std::vector<ValueTest> tests;
+    };
 
 public:
     StableConditions(Checker *checker, ConditionInputs &inputs) : checker_(checker), inputs_(inputs)
@@ -471,6 +476,16 @@ public:
         }
         Clause({value ? *literal : -*literal});
         return true;
+    }
+
+    std::optional<bool> Evaluate(ir::Expression const *expression)
+    {
+        auto literal = Build(expression);
+        if (!literal.has_value() || !Propagate()) {
+            return std::nullopt;
+        }
+        auto value = values_[static_cast<size_t>(std::abs(*literal))];
+        return value == 0 ? std::nullopt : std::make_optional((*literal > 0) == (value > 0));
     }
 
     std::optional<varbinder::Variable const *> InitializedOrigin(varbinder::Variable const *variable,
@@ -514,10 +529,10 @@ public:
             if (type->IsPrimitiveType()) {
                 continue;
             }
-            auto narrow = [&, bindingPredicates = predicates](Type *source) {
+            auto narrow = [&, bindingPredicates = &predicates, binding = variable](Type *source) {
                 std::vector<Type *> excluded;
                 for (auto predicate : {Predicate::NULL_VALUE, Predicate::UNDEFINED_VALUE}) {
-                    auto value = values_[bindingPredicates[static_cast<size_t>(predicate)]];
+                    auto value = values_[bindingPredicates->nullish[static_cast<size_t>(predicate)]];
                     auto *target = predicate == Predicate::NULL_VALUE ? checker_->GlobalNullType()
                                                                       : checker_->GlobalUndefinedType();
                     if (value > 0) {
@@ -529,19 +544,33 @@ public:
                 if (!excluded.empty()) {
                     source = CreateDifferenceType(checker_, source, CreateUnionType(checker_, std::move(excluded)));
                 }
+                for (auto const &test : bindingPredicates->tests) {
+                    auto value = values_[static_cast<size_t>(test.literal)];
+                    if (value == 0) {
+                        continue;
+                    }
+                    if (test.instanceOf) {
+                        auto [yes, no] = NarrowByInstanceof(checker_, source, test.target, declaredInputs);
+                        auto *selected = value > 0 ? yes : no;
+                        source = selected == nullptr ? source : selected;
+                    } else if (auto fact = RefineEqualitySource(checker_, binding, source, test.target, true)) {
+                        source = value > 0 ? fact->matched : fact->unmatched;
+                    }
+                }
                 return checker_->GetNormalizedType(source);
             };
             type = narrow(type);
-            if (!declaredInputs && checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
-                // LEGACY empty-edge diagnostic recovery, like the independent
-                // instanceof computer above. The supported implication plus the
-                // prefix excludes execution, but the structured controller and
-                // lowering do not own a shared proof of that absent edge. Keep
-                // checking this arm against its declared predicate domain. This
-                // counterfactual cover is safe on an empty input; it does NOT
-                // establish a reachable value or exclude an inferred return.
-                // Retiring this recovery requires the controller, graph, result
-                // collection and lowering to consume the same edge certificate.
+            if (declaredInputs && checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
+                // An absent edge still receives ordinary source diagnostics.
+                // Its counterfactual input is the declared type, never bottom.
+                type = variable->TsType();
+            } else if (!declaredInputs && checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
+                // LEGACY recovery for contradictions not decided by the
+                // completed predicate result. This local empty cover supplies
+                // no shared execution decision. Keep diagnostic checking in
+                // the declared domain; return inference may still retain exits
+                // from these unproved arms. Extending predicate evidence must
+                // retire this recovery, rather than silently widening flow.
                 type = narrow(variable->TsType());
             }
             checker_->ApplySmartCast(variable, type);
@@ -693,10 +722,10 @@ private:
     Literal PredicateFor(varbinder::Variable const *variable, Predicate predicate)
     {
         variable = Canonical(variable);
-        auto found = predicates_.find(variable);
-        if (found == predicates_.end()) {
+        auto &binding = predicates_[variable];
+        if (binding.nullish[0] == 0) {
             std::array<Literal, 3> literals {NewAtom(), NewAtom(), NewAtom()};
-            found = predicates_.emplace(variable, literals).first;
+            binding.nullish = literals;
             auto [nullValue, undefinedValue, truth] = literals;
             Clause({-nullValue, -undefinedValue});
             Clause({-truth, -nullValue});
@@ -717,7 +746,53 @@ private:
                 Clause({nullValue, undefinedValue});
             }
         }
-        return found->second[static_cast<size_t>(predicate)];
+        return binding.nullish[static_cast<size_t>(predicate)];
+    }
+
+    std::optional<Literal> PredicateForTest(varbinder::Variable const *variable, Type *target, bool instanceOf)
+    {
+        if (target->IsMethodType() || target->IsExtensionFuncHelperType()) {
+            return std::nullopt;
+        }
+        variable = Canonical(variable);
+        auto &tests = predicates_[variable].tests;
+        auto *relation = checker_->Relation();
+        for (auto const &test : tests) {
+            if (test.instanceOf == instanceOf && relation->IsIdenticalTo(test.target, target)) {
+                return test.literal;
+            }
+        }
+        Type *yes = nullptr;
+        Type *no = nullptr;
+        if (instanceOf) {
+            // Use the actual predicate's accepted upper bound for the global
+            // equation. A prefix-specific generic restriction is not a fact
+            // established by the erased test on every declared source value.
+            std::tie(yes, no) = NarrowByInstanceof(checker_, variable->TsType(), target, false);
+        } else {
+            target = checker_->GetNormalizedType(target);
+            if (!target->IsStringLiteralType()) {
+                return std::nullopt;
+            }
+            auto fact = RefineEqualitySource(checker_, variable, variable->TsType(), target, true);
+            if (!fact.has_value()) {
+                return std::nullopt;
+            }
+            yes = fact->matched;
+            no = fact->unmatched;
+        }
+        if (yes == nullptr && no == nullptr) {
+            return std::nullopt;
+        }
+        auto literal = NewAtom();
+        tests.push_back({target, instanceOf, literal});
+        if (yes != nullptr && relation->IsSubtypeOf(yes, checker_->GlobalNeverType())) {
+            Clause({-literal});
+        }
+        if (no != nullptr && relation->IsSubtypeOf(no, checker_->GlobalNeverType())) {
+            Clause({literal});
+        }
+        return literal;
     }
 
     Literal Connect(Literal left, Literal right, bool conjunction)
@@ -795,6 +870,15 @@ private:
             step.second = binary->Right();
             return step;
         }
+        if (operation == lexer::TokenType::KEYW_INSTANCEOF) {
+            auto *value = binary->Left();
+            if (value->IsIdentifier() && IsStable(value->AsIdentifier()->Variable()) &&
+                binary->Right()->TsType() != nullptr && !ContainsTypeError(binary->Right()->TsType())) {
+                step.value = PredicateForTest(value->AsIdentifier()->Variable(),
+                                             const_cast<Type *>(binary->Right()->TsType()), true);
+            }
+            return step;
+        }
         bool strict = operation == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
                       operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
         bool negate = operation == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
@@ -807,11 +891,20 @@ private:
         if (!value->IsIdentifier()) {
             std::swap(value, marker);
         }
-        if (!value->IsIdentifier() || (!marker->IsNullLiteral() && !marker->IsUndefinedLiteral())) {
+        if (!value->IsIdentifier()) {
             return step;
         }
         auto *variable = value->AsIdentifier()->Variable();
         if (!IsStable(variable)) {
+            return step;
+        }
+        if (!marker->IsNullLiteral() && !marker->IsUndefinedLiteral()) {
+            if (marker->TsType() != nullptr && !ContainsTypeError(marker->TsType())) {
+                step.value = PredicateForTest(variable, const_cast<Type *>(marker->TsType()), false);
+                if (negate && step.value.has_value()) {
+                    step.value = -*step.value;
+                }
+            }
             return step;
         }
         auto result = strict ? PredicateFor(variable, marker->IsNullLiteral() ? Predicate::NULL_VALUE
@@ -874,7 +967,7 @@ private:
     ConditionInputs &inputs_;
     static constexpr Literal TRUE_LITERAL = 1;
     Literal nextAtom_ {2};
-    std::unordered_map<varbinder::Variable const *, std::array<Literal, 3>> predicates_;
+    std::unordered_map<varbinder::Variable const *, BindingPredicates> predicates_;
     std::unordered_map<varbinder::Variable const *, bool> stable_;
     std::unordered_map<ir::ScriptFunction const *, AssignedVariables> writes_;
     std::map<std::tuple<bool, Literal, Literal>, Literal> connectives_;
@@ -883,6 +976,32 @@ private:
     std::vector<std::vector<Literal>> clauses_;
     std::vector<int> values_;
 };
+
+void RecordConditionValue(Checker *checker, ir::Expression *expression)
+{
+    expression->SetConditionValue(std::nullopt);
+    if (expression->TsType() == nullptr || ContainsTypeError(expression->TsType()) ||
+        expression->TsType()->IsMethodType() || expression->TsType()->IsExtensionFuncHelperType()) {
+        return;
+    }
+    QueryCacheScope publication;
+    auto value = TryResolveConditionalTestValue(checker, expression);
+    if (!value.has_value()) {
+        auto &state = checker->Analyzer().State();
+        if (state.conditionInputs_ == nullptr) {
+            state.conditionInputs_ = std::make_shared<ConditionInputs>();
+        }
+        state.conditionInputs_->Synchronize(state.aliases_);
+        StableConditions inference(checker, *state.conditionInputs_);
+        for (auto const &condition : state.conditions_) {
+            inference.Observe(condition.expression, condition.value);
+        }
+        value = inference.Evaluate(expression);
+    }
+    if (publication.IsComplete()) {
+        expression->SetConditionValue(value);
+    }
+}
 
 void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer)
 {
@@ -925,7 +1044,11 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     state.conditions_.clear();
     for (auto [variable, yes, no] : GetIndependentConditionRefinements(checker, expression, true)) {
         state.RemoveSmartCast(GetRefinementOrigin(state, variable));
-        checker->ApplySmartCast(variable, value ? yes : no);
+        auto *selected = value ? yes : no;
+        if (selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())) {
+            selected = variable->TsType();
+        }
+        checker->ApplySmartCast(variable, selected);
     }
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
