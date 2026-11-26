@@ -30,7 +30,7 @@ public:
     bool PerformForProgram(parser::Program *program) override;
 
 private:
-    void ProcessClassWithGenericSupertype(const ir::ClassDefinition *classDefinition,
+    void ProcessClassWithGenericSupertype(ir::ClassDefinition *classDefinition,
                                           const checker::ObjectType *superType,
                                           const ArenaVector<checker::Type *> &typeParameters) const;
 
@@ -40,16 +40,16 @@ private:
 
     checker::Substitution GetBaseConstraints(ArenaVector<checker::Type *> const &typeParameters) const;
 
-    void CreateGenericBridges(ir::ClassDefinition const *classDefinition, checker::Substitution const &baseConstraints,
+    void CreateGenericBridges(ir::ClassDefinition *classDefinition, checker::Substitution const &baseConstraints,
                               ArenaVector<ir::AstNode *> const &items) const;
 
-    void MaybeAddGenericBridges(ir::ClassDefinition const *classDefinition, ir::MethodDefinition *baseMethod,
+    void MaybeAddGenericBridges(ir::ClassDefinition *classDefinition, ir::MethodDefinition *baseMethod,
                                 ir::MethodDefinition *derivedMethod, checker::Substitution const &baseConstraints) const;
 
-    void ProcessScriptFunction(ir::ClassDefinition const *classDefinition, ir::ScriptFunction *baseFunction,
+    void ProcessScriptFunction(ir::ClassDefinition *classDefinition, ir::ScriptFunction *baseFunction,
                                ir::MethodDefinition *derivedMethod, checker::Substitution const &baseConstraints) const;
 
-    void AddGenericBridge(ir::ClassDefinition const *classDefinition, ir::MethodDefinition *methodDefinition,
+    void AddGenericBridge(ir::ClassDefinition *classDefinition, ir::MethodDefinition *methodDefinition,
                           checker::Signature const *baseSignature, ir::ScriptFunction *derivedFunction) const;
 
     std::string CreateMethodDefinitionString(ir::ClassDefinition const *classDefinition,

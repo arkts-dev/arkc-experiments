@@ -13,29 +13,39 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "checker/typePrinter.h"
 #include "checker/declarations.h"
-#include "ir/statements/blockStatement.h"
+#include "checker/typePrinter.h"
 #include "ir/annotationAllowed.h"
+#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
-#include "scriptFunction.h"
-
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::ir {
 
 void ScriptFunction::SetBody(AstNode *body)
 {
     this->AsMutable<ScriptFunction>()->body_ = body;
+}
+
+checker::Signature const *ScriptFunction::BridgeDeclaration() const noexcept
+{
+    auto *parent = Parent();
+    if (parent != nullptr && parent->IsFunctionExpression()) {
+        parent = parent->Parent();
+    }
+    return parent != nullptr && parent->IsMethodDefinition() ? parent->AsMethodDefinition()->BridgeDeclaration()
+                                                            : nullptr;
 }
 
 void ScriptFunction::SetSignature(checker::Signature const *signature)

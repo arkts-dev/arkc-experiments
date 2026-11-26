@@ -52,6 +52,9 @@ Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, Si
 {
     auto *owner = checker->Analyzer().State().ContainingClass();
     auto flags = SignatureFlags::NO_OPTS;
+    if (func->BridgeDeclaration() != nullptr) {
+        flags |= SignatureFlags::BRIDGE;
+    }
     const auto *returnTypeAnnotation = func->ReturnTypeAnnotation();
     if (returnTypeAnnotation == nullptr && func->HasReturnStatement()) {
         flags |= SignatureFlags::NEED_RETURN_TYPE;
@@ -319,8 +322,7 @@ static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *met
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
         // Runtime adapters retain their own checked signature on the AST, but
         // do not become source overloads of the declaration they implement.
-        if (auto *signature = currentFunc->Function()->Signature();
-            signature != nullptr && signature->HasSignatureFlag(SignatureFlags::BRIDGE)) {
+        if (currentFunc->BridgeDeclaration() != nullptr) {
             continue;
         }
         currentFunc->Function()->Id()->SetVariable(currentFunc->Id()->Variable());
@@ -357,7 +359,7 @@ checker::Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *meth
         return methodId->Variable()->SetTsType(checker->GlobalTypeError());
     }
     auto *funcType = BuildMethodType(checker, method->Function());
-    if (!CollectOverload(checker, method, funcType)) {
+    if (method->BridgeDeclaration() == nullptr && !CollectOverload(checker, method, funcType)) {
         return checker->GlobalTypeError();
     }
 
@@ -402,7 +404,7 @@ static void ResolveDeclaredMethodsOfObject(Checker *checker, const ObjectType *t
             auto *method = it->Declaration()->Node()->AsMethodDefinition();
             auto *function = method->Function();
             ES2PANDA_ASSERT(function != nullptr);
-            if (function->IsProxy()) {
+            if (function->IsProxy() || method->BridgeDeclaration() != nullptr) {
                 continue;
             }
 
@@ -613,7 +615,9 @@ void PublishDeclarationSignature(ir::ScriptFunction *function, Signature const *
         parent = parent->Parent();
     }
     updateDeclaration(parent);
-    ObjectMemberQuery::ReplaceDeclarationSignature(header, completed);
+    if (function->BridgeDeclaration() == nullptr) {
+        ObjectMemberQuery::ReplaceDeclarationSignature(header, completed);
+    }
 }
 
 FunctionBodyCheck::FunctionBodyCheck(Checker *checker, ir::ScriptFunction *function)

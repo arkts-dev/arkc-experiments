@@ -286,9 +286,8 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
         util::Helpers::GetContainingObjectType(func)->AsObjectType()->IsBoxedPrimitive() && source->ArgCount() == 1;
 
     auto *declaration = source;
-    if (auto *origin = func->OriginalNode(); source->HasSignatureFlag(checker::SignatureFlags::BRIDGE) &&
-        origin != nullptr && origin->IsScriptFunction()) {
-        declaration = origin->AsScriptFunction()->Signature();
+    if (auto *bridge = func->BridgeDeclaration(); bridge != nullptr) {
+        declaration = bridge;
     }
     auto *lowered = source->MapTypes(
         [&](checker::Type *type, size_t index) {

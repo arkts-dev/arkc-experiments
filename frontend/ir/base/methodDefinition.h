@@ -16,8 +16,8 @@
 #ifndef ES2PANDA_PARSER_INCLUDE_AST_METHOD_DEFINITION_H
 #define ES2PANDA_PARSER_INCLUDE_AST_METHOD_DEFINITION_H
 
-#include "scriptFunction.h"
 #include "ir/base/classElement.h"
+#include "ir/base/scriptFunction.h"
 
 namespace ark::es2panda::checker {
 class NodeChecker;
@@ -101,6 +101,19 @@ public:
     }
 
     void SetDefaultAccessModifier(bool isDefault);
+
+    // A generated adapter implements this declaration's calling convention.
+    // Its own signature and body are still produced by ordinary method checking.
+    [[nodiscard]] checker::Signature const *BridgeDeclaration() const noexcept
+    {
+        return bridgeDeclaration_;
+    }
+
+    void SetBridgeDeclaration(checker::Signature const *declaration) noexcept
+    {
+        ES2PANDA_ASSERT(bridgeDeclaration_ == nullptr && declaration != nullptr);
+        bridgeDeclaration_ = declaration;
+    }
 
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
@@ -198,6 +211,7 @@ private:
     // Pair method points at the original async method in case of an implement method and vice versa an implement
     // method's point at the async method
     EPtr<MethodDefinition> asyncPairMethod_;
+    EPtr<checker::Signature const> bridgeDeclaration_ {};
     MethodDefinitionKind kind_;
     bool isDefault_ = false;
 };

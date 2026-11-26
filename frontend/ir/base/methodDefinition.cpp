@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 
-#include "classDefinition.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/srcDump.h"
 #include "ir/ts/tsInterfaceBody.h"
-#include "methodDefinition.h"
 
 namespace ark::es2panda::ir {
 
@@ -377,6 +377,9 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
     value->SetParent(clone);
 
     clone->SetBaseOverloadMethod(BaseOverloadMethod());
+    if (BridgeDeclaration() != nullptr) {
+        clone->SetBridgeDeclaration(BridgeDeclaration());
+    }
 
     for (auto *const overloads : Overloads()) {
         clone->AddOverload(overloads->Clone(allocator, clone));

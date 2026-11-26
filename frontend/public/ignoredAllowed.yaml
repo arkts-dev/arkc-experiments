@@ -62,6 +62,8 @@ ignored_list:
       CallExpression: [ArrowView, SetArrowView]
       # Checked predicate evidence and type mutation are internal semantic state.
       Expression: [SetTsType, ConditionValue, SetConditionValue]
+      MethodDefinition: [BridgeDeclaration, SetBridgeDeclaration]
+      ScriptFunction: [BridgeDeclaration]
       # Consuming checker-side source transfers are not plugin operations.
       BlockStatement: [TakeTrailingBlock]
 

@@ -13,15 +13,14 @@
  * limitations under the License.
  */
 
-#include "checker/declarations.h"
 #include "checker/scopeContext.h"
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/typeParameter.h"
+#include "compiler/lowering/ets/genericBridgesLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
-#include "genericBridgesLowering.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -180,7 +179,7 @@ std::string GenericBridgesPhase::CreateMethodDefinitionString(ir::ClassDefinitio
     return result;
 }
 
-void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const classDefinition,
+void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition *const classDefinition,
                                            ir::MethodDefinition *const methodDefinition,
                                            checker::Signature const *baseSignature,
                                            ir::ScriptFunction *const derivedFunction) const
@@ -207,50 +206,45 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     bridgeMethod->SetParent(const_cast<ir::ClassDefinition *>(classDefinition));
     configureModifiersAndFlags(bridgeMethod->Function(), methodDefinition->Function());
     // The adapter implements this declaration's erased calling convention.
-    bridgeMethod->Function()->SetOriginalNode(const_cast<ir::ScriptFunction *>(baseSignature->Function()));
+    bridgeMethod->SetBridgeDeclaration(baseSignature->Function()->Signature());
+    classDefinition->EmplaceBody(bridgeMethod);
 
     auto *varBinder = Context()->GetChecker()->Binder();
     auto *scope = NearestScope(methodDefinition);
     auto scopeGuard = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
     ScopesInitPhase::RunExternalNode(bridgeMethod, varBinder);
 
-    varbinder::BoundContext boundCtx {varBinder->GetRecordTable(), const_cast<ir::ClassDefinition *>(classDefinition),
+    varbinder::BoundContext boundCtx {varBinder->GetRecordTable(), classDefinition,
                                       true};
     varBinder->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto *checker = Context()->GetChecker();
     auto const checkerCtx = checker::SavedCheckerContext(
-        checker, checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY,
+        checker, checker::CheckerStatus::IN_CLASS,
         classDefinition->TsType()->AsObjectType());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
-    checker::BuildFunctionSignature(checker, bridgeMethod->Function());
-    auto *signature = bridgeMethod->Function()->Signature();
-    auto flags = signature->Flags();
-    flags |= checker::SignatureFlags::BRIDGE;
-    bridgeMethod->Function()->SetSignature(signature->WithFlags(flags));
-
-    auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
-    // A source overload check would conflate a concrete primitive with an
-    // erased parameter bound before primitive lowering establishes their ABIs.
-    bridgeMethod->SetTsType(bridgeMethodType);
-
-    checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
+    checker->Analyzer().CheckNode(bridgeMethod);
 }
 
-static bool HasRuntimeBridge(ir::MethodDefinition const *method, checker::Signature const *base,
+static bool HasRuntimeBridge(ir::ClassDefinition const *definition, checker::Signature const *base,
                              checker::TypeRelation *relation)
 {
-    auto *signature = method->Function()->Signature();
-    if (signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::BRIDGE) &&
-        checker::RuntimeSignatureOverrides(relation, base, signature)) {
-        return true;
+    for (auto *member : definition->Body()) {
+        if (!member->IsMethodDefinition()) {
+            continue;
+        }
+        auto *method = member->AsMethodDefinition();
+        if (method->BridgeDeclaration() != nullptr && method->Id()->Name() == base->Function()->Id()->Name() &&
+            method->Function()->Signature() != nullptr &&
+            checker::RuntimeSignatureOverrides(relation, base, method->Function()->Signature())) {
+            return true;
+        }
     }
-    return std::any_of(method->Overloads().begin(), method->Overloads().end(),
-                       [&](auto *overload) { return HasRuntimeBridge(overload, base, relation); });
+    return false;
 }
 
-void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const classDefinition,
+void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition *const classDefinition,
                                                 ir::ScriptFunction *const baseFunction,
                                                 ir::MethodDefinition *const derivedMethod,
                                                 checker::Substitution const &baseConstraints) const
@@ -260,7 +254,7 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
 
     ES2PANDA_ASSERT(baseFunction != nullptr && baseFunction->Signature() != nullptr);
     if (baseFunction->Signature()->HasSignatureFlag(checker::SignatureFlags::BRIDGE) ||
-        HasRuntimeBridge(derivedMethod, baseFunction->Signature(), relation)) {
+        HasRuntimeBridge(classDefinition, baseFunction->Signature(), relation)) {
         return;
     }
 
@@ -289,7 +283,7 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
     }
 }
 
-void GenericBridgesPhase::MaybeAddGenericBridges(ir::ClassDefinition const *const classDefinition,
+void GenericBridgesPhase::MaybeAddGenericBridges(ir::ClassDefinition *const classDefinition,
                                                  ir::MethodDefinition *const baseMethod,
                                                  ir::MethodDefinition *const derivedMethod,
                                                  checker::Substitution const &baseConstraints) const
@@ -339,7 +333,7 @@ static bool HasBridgeCandidates(ir::ClassDefinition const *const classDefinition
     return false;
 }
 
-void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const classDefinition,
+void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition *const classDefinition,
                                                checker::Substitution const &baseConstraints,
                                                ArenaVector<ir::AstNode *> const &items) const
 {
@@ -400,7 +394,7 @@ void GenericBridgesPhase::ProcessInterfaces(ir::ClassDefinition *const classDefi
     }
 }
 
-void GenericBridgesPhase::ProcessClassWithGenericSupertype(const ir::ClassDefinition *const classDefinition,
+void GenericBridgesPhase::ProcessClassWithGenericSupertype(ir::ClassDefinition *const classDefinition,
                                                            const checker::ObjectType *const superType,
                                                            const ArenaVector<checker::Type *> &typeParameters) const
 {
@@ -418,6 +412,9 @@ void GenericBridgesPhase::ProcessClassWithGenericSupertype(const ir::ClassDefini
 
 ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefinition *const classDefinition) const
 {
+    if (classDefinition->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+        return classDefinition;
+    }
     //  Check class interfaces.
     ProcessInterfaces(classDefinition);
 

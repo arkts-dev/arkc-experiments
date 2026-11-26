@@ -807,6 +807,11 @@ static void CheckAsyncFunctionReturnType(Checker *checker, ir::ScriptFunction *s
 //  Extracted from 'NodeChecker::Check(ir::MethodDefinition *node)' to reduce its size
 static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDefinition *method) noexcept
 {
+    if (method->BridgeDeclaration() != nullptr) {
+        // The generated method implements a runtime entry. Source overload and
+        // override checks describe the declarations from which it was derived.
+        return method->TsType();
+    }
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
     // Don't check overriding for synthetic functional classes.
     if ((method->Parent()->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {

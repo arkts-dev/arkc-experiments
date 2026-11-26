@@ -24,13 +24,15 @@ namespace ark::es2panda::checker {
 bool RuntimeSignatureOverrides(TypeRelation *relation, Signature const *base, Signature const *derived)
 {
     auto declaration = [](Signature const *signature) {
-        if (signature->HasSignatureFlag(SignatureFlags::BRIDGE)) {
-            auto *origin = signature->Function()->OriginalNode();
-            if (origin != nullptr && origin->IsScriptFunction()) {
-                return static_cast<Signature const *>(origin->AsScriptFunction()->Signature());
-            }
+        if (!signature->HasFunction()) {
+            return signature;
         }
-        return signature;
+        auto *function = signature->Function();
+        if (auto *bridge = function->BridgeDeclaration(); bridge != nullptr) {
+            return bridge;
+        }
+        // An applied inherited view does not change its declaration's header.
+        return function->Signature();
     };
     base = declaration(base);
     derived = declaration(derived);

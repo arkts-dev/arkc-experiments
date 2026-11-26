@@ -739,6 +739,17 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
 {
     ES2PANDA_ASSERT(Binder()->GetScope()->IsClassScope() && method->AsMethodDefinition()->Function() != nullptr);
 
+    if (method->BridgeDeclaration() != nullptr) {
+        // Runtime adapters have real declarations and checked bodies, but do
+        // not enter source lookup or mutate the source method's overload group.
+        auto *name = method->Id();
+        auto *declaration = Allocator()->New<varbinder::FunctionDecl>(Allocator(), name->Name(), method);
+        auto *variable = Allocator()->New<varbinder::LocalVariable>(declaration, varbinder::VariableFlags::METHOD);
+        variable->SetScope(Binder()->GetScope());
+        name->SetVariable(variable);
+        return;
+    }
+
     if ((method->AsMethodDefinition()->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) != 0) {
         return;
     }

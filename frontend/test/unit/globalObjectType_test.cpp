@@ -44,6 +44,7 @@
 #include "compiler/core/regSpiller.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
+#include "compiler/lowering/ets/genericBridgesLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
@@ -89,6 +90,62 @@ static void ExpectValidParents(ir::AstNode *root)
     root->IterateRecursively([](ir::AstNode *parent) {
         parent->Iterate([parent](ir::AstNode *child) { EXPECT_EQ(child->Parent(), parent); });
     });
+}
+
+TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
+{
+    bool checked = false;
+    InitializeChecker("_.ets", R"(
+        interface Entry<T> { read(value: T): T }
+        class Reader implements Entry<int> {
+            read(value: int): int { return value; }
+        }
+        declare class AmbientReader implements Entry<int> {
+            read(value: int): int;
+        }
+    )", [&](public_lib::Context *context) {
+        auto *checker = context->GetChecker();
+        auto *type = FindClassType(checker->Binder(), "Reader")->AsObjectType();
+        auto *definition = type->GetDeclNode()->AsClassDefinition();
+        varbinder::LocalVariable *source = type->InstanceMethods(checker).at("read");
+        auto *method = source->Declaration()->Node()->AsMethodDefinition();
+        auto *group = source->TsType();
+        auto *signature = method->Function()->Signature();
+        auto overloads = method->Overloads().size();
+
+        compiler::GenericBridgesPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(definition);
+        auto *ambient = FindClassType(checker->Binder(), "AmbientReader")->AsObjectType()->GetDeclNode();
+        EXPECT_FALSE(ambient->IsAnyChild([](ir::AstNode const *node) {
+            return node->IsMethodDefinition() && node->AsMethodDefinition()->BridgeDeclaration() != nullptr;
+        }));
+        EXPECT_EQ(type->InstanceMethods(checker).at("read"), source);
+        EXPECT_EQ(source->TsType(), group);
+        EXPECT_EQ(method->Function()->Signature(), signature);
+        EXPECT_EQ(method->Overloads().size(), overloads);
+
+        size_t adapters = 0;
+        for (auto *member : definition->Body()) {
+            if (!member->IsMethodDefinition() || member->AsMethodDefinition()->BridgeDeclaration() == nullptr) {
+                continue;
+            }
+            auto *bridge = member->AsMethodDefinition();
+            ASSERT_NE(bridge->TsType(), nullptr);
+            ASSERT_NE(bridge->Function()->Signature(), nullptr);
+            EXPECT_NE(bridge->Id()->Variable(), source);
+            EXPECT_EQ(bridge->Id()->Variable()->Declaration()->Node(), bridge);
+            EXPECT_EQ(bridge->Parent(), definition);
+            EXPECT_TRUE(bridge->Function()->Signature()->HasSignatureFlag(checker::SignatureFlags::BRIDGE));
+            EXPECT_TRUE(checker::RuntimeSignatureOverrides(checker->Relation(), bridge->BridgeDeclaration(),
+                                                           bridge->Function()->Signature()));
+            EXPECT_FALSE(checker::RuntimeSignatureOverrides(checker->Relation(), bridge->BridgeDeclaration(), signature));
+            ++adapters;
+        }
+        EXPECT_EQ(adapters, 1);
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
 }
 
 TEST_F(GlobalObjectTypeTest, DestructuringKeepsCheckedInitializer)

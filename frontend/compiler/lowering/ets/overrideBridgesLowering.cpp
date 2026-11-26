@@ -23,6 +23,7 @@
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/overrideBridgesLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -30,7 +31,6 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/opaqueTypeNode.h"
 #include "libarkbase/utils/logger.h"
-#include "overrideBridgesLowering.h"
 #include "parser/parser.h"
 #include "util/eheap.h"
 #include "util/es2pandaMacros.h"
@@ -550,17 +550,7 @@ static void InitializeBridgeMethod(Locator const &locator, ir::ClassDefinition *
                                      classDefinition->TsType()->AsObjectType());
     auto const scopeCtx = checker::ScopeContext(checker, scope);
 
-    checker::BuildFunctionSignature(checker, bridgeMethod->Function());
-    auto *signature = bridgeMethod->Function()->Signature();
-    auto flags = signature->Flags();
-    flags |= checker::SignatureFlags::BRIDGE;
-    bridgeMethod->Function()->SetSignature(signature->WithFlags(flags));
-
-    auto *const bridgeMethodType = checker::BuildMethodType(checker, bridgeMethod->Function());
-
-    bridgeMethod->SetTsType(bridgeMethodType);
-
-    checker->Analyzer().CheckNode(bridgeMethod->Function()->Body());
+    checker->Analyzer().CheckNode(bridgeMethod);
 
     LOG(DEBUG, ES2PANDA) << "[CreateOverrideBridges] Bridge created: `" << classDefinition->Ident()->Name() << "."
                          << *bridgeMethod << "` for `" << *originalMethod << "`";
@@ -578,6 +568,8 @@ static void CreateBridge(Locator const &locator, ir::ClassDefinition *classDefin
     auto *bridgeMethod = BuildBridgeMethod(locator, classDefinition, superSign, subSign);
     ES2PANDA_ASSERT(bridgeMethod != nullptr);
     ConfigureBridgeMethod(bridgeMethod, classDefinition, subSign);
+    bridgeMethod->SetBridgeDeclaration(superSign->Function()->Signature());
+    classDefinition->EmplaceBody(bridgeMethod);
 
     InitializeBridgeMethod(locator, classDefinition, bridgeMethod, originalMethod);
 }
@@ -701,6 +693,9 @@ static void Process(Locator const &locator, ir::ClassDefinition *classDefinition
 // Returns the class definition for chaining
 static ir::ClassDefinition *Process(Locator const &locator, ir::ClassDefinition *classDefinition)
 {
+    if (classDefinition->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+        return classDefinition;
+    }
     auto *type = classDefinition->TsType();
     auto ancestors = type != nullptr && type->IsObjectType() ? CollectSupertypes(type->AsObjectType())
                                                             : std::vector<ObjectType const *> {};

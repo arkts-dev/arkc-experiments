@@ -69,6 +69,8 @@ public:
         return signature_;
     }
 
+    [[nodiscard]] checker::Signature const *BridgeDeclaration() const noexcept;
+
     [[nodiscard]] const ArenaVector<ir::Expression *> &Params() const noexcept
     {
         return AsMutable<ScriptFunction>()->irSignature_.Params();
