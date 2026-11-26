@@ -21,6 +21,7 @@
 #include "optimizer/analysis/dominators_tree.h"
 #include "optimizer/analysis/linear_order.h"
 #include "optimizer/analysis/loop_analyzer.h"
+#include "optimizer/analysis/rpo.h"
 #include "optimizer/ir/basicblock.h"
 
 namespace ark::compiler {
@@ -264,12 +265,18 @@ bool Cleanup::ProcessBB(BasicBlock *bb, Marker deadMrk, ArenaSet<BasicBlock *> *
             }
         }
         succ->RemovePred(pred);
-        // Fixing LoopAnalysis or DomTree is no necessary here, because there would be another edge
     }
+    bool removedShortcut = !savedPreds_.empty();
     savedPreds_.clear();
-    bool badLoop = bb->GetLoop()->IsIrreducible() || GetGraph()->IsThrowApplied();
-    if (!GetGraph()->IsThrowApplied()) {
+    bool keepBlock = GetGraph()->IsThrowApplied();
+    bool badLoop = bb->GetLoop()->IsIrreducible() || keepBlock;
+    if (!keepBlock) {
         GetGraph()->RemoveEmptyBlockWithPhis(bb, badLoop);
+    } else if (removedShortcut) {
+        // The retained block can now dominate its successor. Recompute
+        // dominance before LoopAnalyzer reuses the old tree.
+        GetGraph()->InvalidateAnalysis<Rpo>();
+        GetGraph()->InvalidateAnalysis<DominatorsTree>();
     }
     if (badLoop) {
         GetGraph()->InvalidateAnalysis<LoopAnalyzer>();
