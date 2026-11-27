@@ -209,8 +209,6 @@
 15.semantic_rules/08.overriding/03.override-compatible_signatures/object_literal_7.ets
 15.semantic_rules/08.overriding/03.override-compatible_signatures/object_literal_11.ets
 
-#31862 verifier error on conflicting default implementations in interfaces
-15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_5.ets
 
 
 15.semantic_rules/10.overload_resolution/03.overload_set_for_interface_methods/combination_overloaded_methods_negative_1.ets
@@ -1449,3 +1447,11 @@
 15.semantic_rules/08.overriding/03.override-compatible_signatures/spec_example_4.ets
 15.semantic_rules/08.overriding/overriding_conflict/deep_inheritance_overriding_generics_0.ets
 15.semantic_rules/08.overriding/overriding_conflict/deep_inheritance_overriding_generics_1.ets
+
+# Language decision: reject inherited overloads that become ambiguous after
+# generic substitution; source order must not choose an implementation.
+15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_0.ets
+15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_1.ets
+15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_3.ets
+15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_4.ets
+15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_5.ets
