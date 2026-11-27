@@ -13,14 +13,9 @@
  * limitations under the License.
  */
 
-#include <algorithm>
-#include <unordered_set>
-
 #include "include/managed_thread.h"
-#include "runtime/mem/heap_manager.h"
-#include "runtime/runtime_helpers.h"
-#include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_exceptions.h"
+#include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_panda_file_items.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_vm.h"
@@ -29,15 +24,22 @@
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_string.h"
 #include "plugins/ets/runtime/types/ets_typeapi_type.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
 #include "runtime/execution/job_execution_context.h"
-#include "runtime/include/thread_scopes.h"
-
-#include "runtime/include/stack_walker.h"
-#include "runtime/interpreter/runtime_interface.h"
-#include "runtime/handle_scope.h"
 #include "runtime/handle_scope-inl.h"
+#include "runtime/handle_scope.h"
+#include "runtime/include/stack_walker.h"
+#include "runtime/include/thread_scopes.h"
+#include "runtime/interpreter/runtime_interface.h"
+#include "runtime/mem/heap_manager.h"
+#include "runtime/runtime_helpers.h"
 #include "types/ets_primitives.h"
+
+#include <algorithm>
+#include <array>
+#include <sstream>
+#include <string>
+#include <unordered_set>
+#include <vector>
 
 #ifndef UINT8_MAX
 #define UINT8_MAX (255)
@@ -395,18 +397,18 @@ extern "C" void StdSystemSetTaskPoolIdleThreshold(int32_t threshold)
 
 extern "C" void StdSystemSetTaskPoolBlockedWorkerThreshold(int32_t thresholdMs)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *method = PlatformTypes(coro)->stdConcurrencyTaskpoolSetTaskPoolBlockedWorkerThreshold;
+    auto *executionCtx = EtsExecutionContext::GetCurrent();
+    auto *method = PlatformTypes(executionCtx)->stdConcurrencyTaskpoolSetTaskPoolBlockedWorkerThreshold;
     std::array args = {Value {thresholdMs}};
-    method->GetPandaMethod()->Invoke(coro, args.data());
+    method->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
 }
 
 extern "C" void StdSystemSetTaskPoolBlockedWorkerMonitorInterval(int32_t intervalMs)
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *method = PlatformTypes(coro)->stdConcurrencyTaskpoolSetTaskPoolBlockedWorkerMonitorInterval;
+    auto *executionCtx = EtsExecutionContext::GetCurrent();
+    auto *method = PlatformTypes(executionCtx)->stdConcurrencyTaskpoolSetTaskPoolBlockedWorkerMonitorInterval;
     std::array args = {Value {intervalMs}};
-    method->GetPandaMethod()->Invoke(coro, args.data());
+    method->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
 }
 
 extern "C" EtsInt StdSystemGetTaskPoolWorkersNum()
@@ -425,9 +427,9 @@ extern "C" EtsInt StdSystemGetTaskPoolWorkersNum()
 
 extern "C" EtsInt StdSystemGetTaskPoolWorkersLimit()
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *method = PlatformTypes(coro)->stdConcurrencyTaskpoolGetTaskPoolWorkersLimit;
-    ark::Value res = method->GetPandaMethod()->Invoke(coro, nullptr);
+    auto *executionCtx = EtsExecutionContext::GetCurrent();
+    auto *method = PlatformTypes(executionCtx)->stdConcurrencyTaskpoolGetTaskPoolWorkersLimit;
+    ark::Value res = method->GetPandaMethod()->Invoke(executionCtx->GetMT(), nullptr);
     return res.GetAs<int>();
 }
 
@@ -460,9 +462,9 @@ extern "C" void StdSystemRetriggerTaskPoolShrink()
 
 extern "C" void StdSystemRetriggerTaskPoolBlockedExpandMonitor()
 {
-    auto *coro = EtsCoroutine::GetCurrent();
-    auto *method = PlatformTypes(coro)->stdConcurrencyTaskpoolRetriggerTaskPoolBlockedExpandMonitor;
-    method->GetPandaMethod()->Invoke(coro, nullptr);
+    auto *executionCtx = EtsExecutionContext::GetCurrent();
+    auto *method = PlatformTypes(executionCtx)->stdConcurrencyTaskpoolRetriggerTaskPoolBlockedExpandMonitor;
+    method->GetPandaMethod()->Invoke(executionCtx->GetMT(), nullptr);
 }
 
 extern "C" void StdSystemAtomicFlagSet(EtsAtomicFlag *instance, EtsBoolean v)
