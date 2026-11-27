@@ -504,11 +504,6 @@ bool TypeRelation::IsRuntimeSubtypeOf(Type const *sub, Type const *super)
     return IsRuntimeSubtypeOf(checker_->Types(), query.Get(sub), query.Get(super));
 }
 
-bool TypeRelation::IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super)
-{
-    return IsRuntimeSubtypeOf(checker_->Types(), sub, super);
-}
-
 bool TypeRelation::IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check)
 {
     checker_->Types().CheckType(source);
@@ -529,7 +524,8 @@ bool TypeRelation::IsCoveredByInstanceof(Type const *source, InstanceofCheck con
         }
         covered = check.carrier == nullptr
                       ? IsNullishOnly(source)
-                      : IsRuntimeSubtypeOf(RuntimeTypeQuery(checker_->Types()).Get(source), *check.carrier);
+                      : IsRuntimeSubtypeOf(checker_->Types(), RuntimeTypeQuery(checker_->Types()).Get(source),
+                                           *check.carrier);
     }
     // A provisional erased representative cannot certify negative flow or
     // justify dropping a source alternative after a dispatch guard fails.

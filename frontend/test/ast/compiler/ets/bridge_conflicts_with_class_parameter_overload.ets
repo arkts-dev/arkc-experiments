@@ -15,9 +15,9 @@
 
 class Token {}
 interface Entry<T> { read(value: T): int }
-class /* @@ collision */Reader<T> implements Entry<Token> {
+class Reader<T> implements Entry<Token> {
     read(value: T): int { return 11; }
     read(value: Token): int { return 22; }
 }
 
-/* @@@ collision Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Reader<T>'. */
+/* @@? 19:9 Error Semantic error ESE293850: Method 'read' in 'Reader<T>' conflicts with an inherited method at runtime. */

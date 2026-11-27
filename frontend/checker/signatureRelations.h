@@ -20,9 +20,9 @@ namespace ark::es2panda::checker {
 class TypeRelation;
 class Signature;
 
-// Borrow a header and its declaration's slot conventions. The second form also
-// projects planned adapter annotations before constructing their AST. Generated
-// methods must still be bound and checked normally against that layout.
+// Borrow a header and its declaration's slot conventions. The explicit form
+// keeps a supplied projection instead of recovering its function's declaration.
+// Planned adapters must still be constructed, bound and checked normally.
 struct RuntimeSignature final {
     explicit RuntimeSignature(Signature const *signature);
     RuntimeSignature(Signature const *checkedHeader, Signature const *originalDeclaration)
@@ -40,13 +40,14 @@ struct RuntimeSignature final {
 // Completed value contracts: declaration-local type arguments must already be
 // applied. This is the arrow judgment, without allocating an ArrowType wrapper.
 [[nodiscard]] bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *source, Signature const *target);
+[[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
 [[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 // Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
-[[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, Signature const *base, Signature const *derived);
-[[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, RuntimeSignature const &base, RuntimeSignature const &derived);
-[[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
+// Queries borrow the signatures' compilation domain, not active source proof state.
+[[nodiscard]] bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived);
+[[nodiscard]] bool RuntimeSignatureOverrides(RuntimeSignature const &base, RuntimeSignature const &derived);
 // LEGACY overload-domain approximation: assignment-compatible parameters and
 // optional/rest counts are not a normalized inclusion proof for callable domains.
 [[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature const *, Signature const *);

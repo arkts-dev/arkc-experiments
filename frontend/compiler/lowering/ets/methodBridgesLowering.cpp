@@ -37,6 +37,7 @@
 #include "varbinder/binder.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <map>
 #include <optional>
 #include <sstream>
@@ -88,6 +89,17 @@ static void ReportAmbiguousImplementation(checker::Checker *checker, ObjectType 
                       position);
 }
 
+static bool CanImplementMethod(checker::Checker *checker, Signature const *required, Signature const *candidate)
+{
+    if (!SameMethodRole(required, candidate) ||
+        !checker::CheckOverrideTypeParameters(checker, Span<checker::Type const *const>(candidate->TypeParams()),
+                                              Span<checker::Type const *const>(required->TypeParams()))) {
+        return false;
+    }
+    auto *adapted = checker->AdjustForTypeParameters(required, candidate);
+    return adapted != nullptr && checker::SignatureCanOverride(checker->Relation(), required, adapted);
+}
+
 static Signature const *FindImplementation(checker::Checker *checker, ObjectType const *owner,
                                            Signature const *required, bool recordedOverride,
                                            ObjectType const *implementingType)
@@ -103,19 +115,13 @@ static Signature const *FindImplementation(checker::Checker *checker, ObjectType
     // header gives one of several satisfying declarations priority. Establish
     // uniqueness before deciding whether an adapter is necessary.
     for (auto *candidate : entry->second->TsType()->AsMethodType()->CallSignatures()) {
-        if (!IsInstanceEntry(candidate) || !SameMethodRole(required, candidate) ||
-            candidate->Owner()->GetDeclNode() != owner->GetDeclNode()) {
+        if (!IsInstanceEntry(candidate) || candidate->Owner()->GetDeclNode() != owner->GetDeclNode()) {
             continue;
         }
         if (recordedOverride && !checker->Overrides(candidate->Function(), required->Function())) {
             continue;
         }
-        if (!checker::CheckOverrideTypeParameters(checker, Span<checker::Type const *const>(candidate->TypeParams()),
-                                                  Span<checker::Type const *const>(required->TypeParams()))) {
-            continue;
-        }
-        auto *adapted = checker->AdjustForTypeParameters(required, candidate);
-        if (adapted != nullptr && checker::SignatureCanOverride(checker->Relation(), required, adapted)) {
+        if (CanImplementMethod(checker, required, candidate)) {
             if (selected != nullptr && selected->Function() != candidate->Function()) {
                 ReportAmbiguousImplementation(checker, implementingType, required);
                 return nullptr;
@@ -190,8 +196,7 @@ static Signature const *ApplyMethodBounds(checker::Checker *checker, Signature c
     return signature->Substitute(checker->Relation(), &constraints);
 }
 
-static ir::MethodDefinition const *FindAdapter(checker::Checker *checker, ir::ClassDefinition const *definition,
-                                               Signature const *required)
+static ir::MethodDefinition const *FindAdapter(ir::ClassDefinition const *definition, Signature const *required)
 {
     for (auto *member : definition->Body()) {
         if (!member->IsMethodDefinition()) {
@@ -201,7 +206,7 @@ static ir::MethodDefinition const *FindAdapter(checker::Checker *checker, ir::Cl
         if (method->BridgeDeclaration() != nullptr && method->Function()->Signature() != nullptr &&
             method->Id()->Name() == required->Function()->Id()->Name() &&
             SameMethodRole(required, method->Function()->Signature()) &&
-            checker::RuntimeSignatureOverrides(checker->Relation(), required, method->Function()->Signature())) {
+            checker::RuntimeSignatureOverrides(required, method->Function()->Signature())) {
             return method;
         }
     }
@@ -225,13 +230,7 @@ static bool SourceImplementationOverrides(checker::Checker *checker, Signature c
          !checker::IsDerivedFromDeclaration(implementation->Owner(), base->Owner()->GetDeclNode()))) {
         return false;
     }
-    if (!checker::CheckOverrideTypeParameters(checker, Span<checker::Type const *const>(implementation->TypeParams()),
-                                              Span<checker::Type const *const>(base->TypeParams()))) {
-        return false;
-    }
-    auto *adapted = checker->AdjustForTypeParameters(base, implementation);
-    return adapted != nullptr && SameMethodRole(base, adapted) &&
-           checker::SignatureCanOverride(checker->Relation(), base, adapted);
+    return CanImplementMethod(checker, base, implementation);
 }
 
 static bool AdapterConflictsWith(checker::Checker *checker, Signature const *required,
@@ -245,9 +244,9 @@ static bool AdapterConflictsWith(checker::Checker *checker, Signature const *req
         // Own declarations are overloads, not overridden methods. A second
         // own method matching the required entry makes interface dispatch
         // ambiguous; a narrower overload does not match that entry.
-        return checker::RuntimeSignatureOverrides(checker->Relation(), header, checker::RuntimeSignature(existing));
+        return checker::RuntimeSignatureOverrides(header, checker::RuntimeSignature(existing));
     }
-    return checker::RuntimeSignatureOverrides(checker->Relation(), checker::RuntimeSignature(existing), header) &&
+    return checker::RuntimeSignatureOverrides(checker::RuntimeSignature(existing), header) &&
            (existing->HasSignatureFlag(SignatureFlags::FINAL) ||
             !SourceImplementationOverrides(checker, implementation, existing));
 }
@@ -286,9 +285,56 @@ static std::vector<RuntimeMethod> OwnRuntimeMethods(checker::Checker *checker, O
     return result;
 }
 
-static bool RuntimeMethodOverrides(checker::Checker *checker, Signature const *base, Signature const *derived)
+static bool RuntimeMethodOverrides(Signature const *base, Signature const *derived)
 {
-    return SameMethodRole(base, derived) && checker::RuntimeSignatureOverrides(checker->Relation(), base, derived);
+    return SameMethodRole(base, derived) && checker::RuntimeSignatureOverrides(base, derived);
+}
+
+static bool InterfaceDispatchMatchesImplementation(checker::Checker *checker, ObjectType const *requiredOwner,
+                                                   Signature const *required, MethodDeclaration const &implementation,
+                                                   std::vector<ObjectType const *> const &ancestors)
+{
+    std::vector<RuntimeMethod> candidates;
+    std::unordered_set<ir::ScriptFunction const *> declarations;
+    for (auto *owner : ancestors) {
+        if (!owner->IsInterface() || !checker::IsDerivedFromDeclaration(owner, requiredOwner->GetDeclNode())) {
+            continue;
+        }
+        for (auto const &method : OwnRuntimeMethods(checker, owner, required->Function()->Id()->Name())) {
+            if (RuntimeMethodOverrides(required, method.header) &&
+                declarations.insert(method.header->Function()).second) {
+                candidates.push_back(method);
+            }
+        }
+    }
+
+    // The VM eliminates interface candidates using their emitted headers and
+    // declaring-interface ancestry. Source substitution can make a different
+    // method applicable: read(T) with T = Other emits read(A), which can replace
+    // read(B) although Other and B are unrelated. Matching the selected body's
+    // own header to the required entry alone does not establish correct dispatch.
+    // A checked class adapter must anchor that entry when the unique source
+    // implementation would otherwise be replaced or conflict after erasure.
+    RuntimeMethod const *selected = nullptr;
+    for (auto const &candidate : candidates) {
+        auto *owner = candidate.header->Owner();
+        bool replaced = std::any_of(candidates.begin(), candidates.end(), [&](RuntimeMethod const &other) {
+            auto *otherOwner = other.header->Owner();
+            return candidate.header->Function() != other.header->Function() &&
+                   checker::IsDerivedFromDeclaration(otherOwner, owner->GetDeclNode()) &&
+                   RuntimeMethodOverrides(candidate.header, other.header) &&
+                   (otherOwner->GetDeclNode() != owner->GetDeclNode() ||
+                    !RuntimeMethodOverrides(other.header, candidate.header));
+        });
+        if (!replaced) {
+            if (selected != nullptr) {
+                return false;
+            }
+            selected = &candidate;
+        }
+    }
+    return selected != nullptr && SameImplementation(checker, implementation.signature,
+                                                      selected->implementation.signature);
 }
 
 static std::vector<RuntimeMethod> InheritedRuntimeMethods(checker::Checker *checker, ObjectType const *type,
@@ -306,7 +352,7 @@ static std::vector<RuntimeMethod> InheritedRuntimeMethods(checker::Checker *chec
     inherited.erase(std::remove_if(inherited.begin(), inherited.end(),
                                    [&](RuntimeMethod const &base) {
                                        return std::any_of(own.begin(), own.end(), [&](RuntimeMethod const &method) {
-                                           return RuntimeMethodOverrides(checker, base.header, method.header);
+                                           return RuntimeMethodOverrides(base.header, method.header);
                                        });
                                    }),
                     inherited.end());
@@ -324,8 +370,7 @@ static ObjectType const *FindAdapterConflict(checker::Checker *checker, ObjectTy
     for (auto const &method : OwnRuntimeMethods(checker, type, name)) {
         if (method.header->HasSignatureFlag(SignatureFlags::BRIDGE)) {
             if (SameMethodRole(required, method.header) &&
-                checker::RuntimeSignatureOverrides(checker->Relation(), checker::RuntimeSignature(method.header),
-                                                   header)) {
+                checker::RuntimeSignatureOverrides(checker::RuntimeSignature(method.header), header)) {
                 return type;
             }
         } else if (AdapterConflictsWith(checker, required, header, implementation, method.header, false)) {
@@ -334,7 +379,7 @@ static ObjectType const *FindAdapterConflict(checker::Checker *checker, ObjectTy
     }
     for (auto const &method : InheritedRuntimeMethods(checker, type, name)) {
         if (SameMethodRole(required, method.header) &&
-            checker::RuntimeSignatureOverrides(checker->Relation(), checker::RuntimeSignature(method.header), header) &&
+            checker::RuntimeSignatureOverrides(checker::RuntimeSignature(method.header), header) &&
             (method.header->HasSignatureFlag(SignatureFlags::FINAL) ||
              !SourceImplementationOverrides(checker, implementation, method.implementation.signature))) {
             return method.implementation.owner;
@@ -353,8 +398,7 @@ static ObjectType const *FindAdapterConflict(checker::Checker *checker, ObjectTy
     return nullptr;
 }
 
-static bool HasAmbiguousRuntimeImplementation(checker::Checker *checker, ObjectType const *type,
-                                              Signature const *required)
+static bool CheckRuntimeImplementation(checker::Checker *checker, ObjectType const *type, Signature const *required)
 {
     auto name = required->Function()->Id()->Name();
     auto inherited = InheritedRuntimeMethods(checker, type, name);
@@ -366,21 +410,37 @@ static bool HasAmbiguousRuntimeImplementation(checker::Checker *checker, ObjectT
     // including an original source method and a generated bridge to that body.
     auto count = [&](Signature const *target) {
         return std::count_if(own.begin(), own.end(), [&](RuntimeMethod const &method) {
-            return RuntimeMethodOverrides(checker, target, method.header);
+            return RuntimeMethodOverrides(target, method.header);
         });
     };
+    bool inheritedImplementation = false;
     for (auto const &base : inherited) {
-        if (!RuntimeMethodOverrides(checker, required, base.header)) {
+        if (!RuntimeMethodOverrides(required, base.header)) {
             continue;
         }
         bool replaced = std::any_of(own.begin(), own.end(), [&](RuntimeMethod const &method) {
-            return RuntimeMethodOverrides(checker, base.header, method.header);
+            return RuntimeMethodOverrides(base.header, method.header);
         });
         if (!replaced) {
-            return false;
+            // Erasure can make an inherited read(T) header match read(B)
+            // although its applied parameter Other does not accept B. A new
+            // narrow adapter cannot displace that superclass entry; widening
+            // it would also replace the independent Parent<Other> contract.
+            if (!CanImplementMethod(checker, required, base.implementation.signature)) {
+                auto *definition = type->GetDeclNode()->AsClassDefinition();
+                auto const &position = definition->Ident() != nullptr ? definition->Ident()->Start()
+                                                                     : definition->Start();
+                checker->LogError(diagnostic::BRIDGE_MEMBER_CONFLICT, {name, base.implementation.owner}, position);
+                return false;
+            }
+            inheritedImplementation = true;
         }
     }
-    return count(required) > 1;
+    if (!inheritedImplementation && count(required) > 1) {
+        ReportAmbiguousImplementation(checker, type, required);
+        return false;
+    }
+    return true;
 }
 
 static ir::MethodDefinition *BuildAdapter(public_lib::Context *context, ir::ClassDefinition *definition,
@@ -524,28 +584,34 @@ static void CheckAdapter(public_lib::Context *context, ir::ClassDefinition *defi
     // Coverage is directional: a nonreturning adapter can implement a returning
     // entry. Its actual checked header must still accept the required inputs.
     ES2PANDA_ASSERT(checker->IsAnyError() ||
-                    checker::RuntimeSignatureOverrides(checker->Relation(), method->BridgeDeclaration(),
-                                                       method->Function()->Signature()));
+                    checker::RuntimeSignatureOverrides(method->BridgeDeclaration(), method->Function()->Signature()));
 }
 
-// Source overrides require matching method-binder counts. Erased variance can
-// nevertheless merge their runtime entries. No same-named forwarding method
-// can preserve two independent implementations of that merged entry.
-static bool HasErasedMethodConflict(checker::Checker *checker, std::vector<ObjectType const *> const &ancestors,
-                                    Signature const *signature)
+// Emitted class methods must not replace ancestor methods that they do not
+// override in the source hierarchy. This includes unrelated applied parameters
+// as well as different method-binder counts; checking counts alone misses a
+// class parameter whose erased bound accepts more than the symbolic type.
+// Fixed/rest declarations can also lower to the same parameter slots.
+static bool HasRuntimeOverrideConflict(checker::Checker *checker, std::vector<ObjectType const *> const &ancestors,
+                                       Signature const *signature)
 {
+    // LEGACY: synthetic functions are omitted from this declaration check.
+    // Generated bridges have separate collision validation; other synthetic
+    // method families still require an audit before removing this exemption.
     if (signature->Function()->IsSynthetic() || !IsInstanceEntry(signature)) {
         return false;
     }
     for (auto *ancestor : ancestors) {
-        auto const &methods = ancestor->GetConstOriginalBaseType()->InstanceMethods(checker);
+        auto const &methods = ancestor->InstanceMethods(checker);
         auto found = methods.find(signature->Function()->Id()->Name());
         if (found == methods.end() || !found->second->TsType()->IsMethodType()) {
             continue;
         }
         for (auto *candidate : found->second->TsType()->AsMethodType()->CallSignatures()) {
-            if (IsInstanceEntry(candidate) && signature->TypeParams().size() != candidate->TypeParams().size() &&
-                checker::RuntimeSignatureOverrides(checker->Relation(), candidate, signature)) {
+            if (!IsInstanceEntry(candidate) || !RuntimeMethodOverrides(candidate, signature)) {
+                continue;
+            }
+            if (!SourceImplementationOverrides(checker, signature, candidate)) {
                 return true;
             }
         }
@@ -565,8 +631,9 @@ static void CreateAdapters(public_lib::Context *context, ir::ClassDefinition *de
     for (auto const &[name, member] : type->InstanceMethods(checker)) {
         (void)name;
         for (auto *signature : member->TsType()->AsMethodType()->CallSignatures()) {
-            if (HasErasedMethodConflict(checker, ancestors, signature)) {
-                checker->LogError(diagnostic::ERASED_OVERRIDE_CONFLICT, {signature->Function()->Id()->Name(), type},
+            if (signature->Owner()->GetDeclNode() == type->GetDeclNode() &&
+                HasRuntimeOverrideConflict(checker, ancestors, signature)) {
+                checker->LogError(diagnostic::RUNTIME_OVERRIDE_CONFLICT, {signature->Function()->Id()->Name(), type},
                                   signature->Function()->Id()->Start());
             }
         }
@@ -611,7 +678,9 @@ static void CreateAdapters(public_lib::Context *context, ir::ClassDefinition *de
                 // An abstract class method is still the implementation. When
                 // its declaration needs another runtime header, emit an abstract
                 // adapter declaration; never revive an interface default body.
-                if (checker::RuntimeSignatureOverrides(checker->Relation(), required, implementation->signature)) {
+                if (checker::RuntimeSignatureOverrides(required, implementation->signature) &&
+                    (!implementation->owner->IsInterface() ||
+                     InterfaceDispatchMatchesImplementation(checker, owner, required, *implementation, ancestors))) {
                     continue;
                 }
                 BridgePlan plan {required, *implementation,
@@ -622,8 +691,8 @@ static void CreateAdapters(public_lib::Context *context, ir::ClassDefinition *de
                 // matching methods into an interface's runtime implementation.
                 auto before = std::find_if(family.begin(), family.end(), [&](BridgePlan const &existing) {
                     return SameMethodRole(existing.requirement, required) &&
-                           checker::RuntimeSignatureOverrides(checker->Relation(), existing.Header(), plan.Header()) &&
-                           !checker::RuntimeSignatureOverrides(checker->Relation(), plan.Header(), existing.Header());
+                           checker::RuntimeSignatureOverrides(existing.Header(), plan.Header()) &&
+                           !checker::RuntimeSignatureOverrides(plan.Header(), existing.Header());
                 });
                 family.insert(before, plan);
             }
@@ -631,7 +700,7 @@ static void CreateAdapters(public_lib::Context *context, ir::ClassDefinition *de
     }
     for (auto const &[name, family] : plans) {
         for (auto const &plan : family) {
-            if (auto *adapter = FindAdapter(checker, definition, plan.requirement); adapter != nullptr) {
+            if (auto *adapter = FindAdapter(definition, plan.requirement); adapter != nullptr) {
                 if (!SameImplementation(checker, adapter->Bridge()->implementation, plan.implementation.signature)) {
                     checker->LogError(diagnostic::BRIDGE_MEMBER_CONFLICT, {name, type}, position);
                     return;
@@ -645,9 +714,8 @@ static void CreateAdapters(public_lib::Context *context, ir::ClassDefinition *de
             auto *adapter = BuildAdapter(context, definition, plan);
             CheckAdapter(context, definition, adapter);
             auto actual = checker::RuntimeSignature(adapter->Function()->Signature());
-            ES2PANDA_ASSERT(checker->IsAnyError() ||
-                            (checker::RuntimeSignatureOverrides(checker->Relation(), plan.Header(), actual) &&
-                             checker::RuntimeSignatureOverrides(checker->Relation(), actual, plan.Header())));
+            ES2PANDA_ASSERT(checker->IsAnyError() || (checker::RuntimeSignatureOverrides(plan.Header(), actual) &&
+                                                      checker::RuntimeSignatureOverrides(actual, plan.Header())));
         }
     }
     for (auto *owner : ancestors) {
@@ -658,8 +726,7 @@ static void CreateAdapters(public_lib::Context *context, ir::ClassDefinition *de
         for (auto const &[name, member] : owner->InstanceMethods(checker)) {
             (void)name;
             for (auto *required : member->TsType()->AsMethodType()->CallSignatures()) {
-                if (IsInstanceEntry(required) && HasAmbiguousRuntimeImplementation(checker, type, required)) {
-                    ReportAmbiguousImplementation(checker, type, required);
+                if (IsInstanceEntry(required) && !CheckRuntimeImplementation(checker, type, required)) {
                     return;
                 }
             }

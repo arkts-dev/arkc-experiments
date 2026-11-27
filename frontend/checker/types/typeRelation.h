@@ -103,7 +103,8 @@ public:
     // Runtime class judgments never establish source generic variance.
     bool IsRuntimeIdenticalTo(Type const *first, Type const *second);
     bool IsRuntimeSubtypeOf(Type const *sub, Type const *super);
-    bool IsRuntimeSubtypeOf(RuntimeType const &sub, RuntimeType const &super);
+    // Descriptor judgments need their compilation domain, not active source proof state.
+    static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
     // Every source value passes this actual emitted predicate, including its
     // nullish branches. This is not source inclusion in the written test type.
     bool IsCoveredByInstanceof(Type const *source, InstanceofCheck const &check);
@@ -115,9 +116,7 @@ public:
     }
 
 private:
-    friend class RuntimeTypeQuery;
     static bool IsAtomicSubtypeOperand(Type const *type);
-    static bool IsRuntimeSubtypeOf(GlobalTypeContext const &types, RuntimeType const &sub, RuntimeType const &super);
     bool PreservesReadonlyAccess(Type const *target);
     NullishDomain GetNullishDomain(Type const *type);
     Type const *GetLegacyAwaitedOperand(Type const *operand);

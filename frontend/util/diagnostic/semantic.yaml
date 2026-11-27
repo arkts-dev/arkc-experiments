@@ -481,10 +481,6 @@ semantic:
   id: 154289
   message: "Enum '{}' cannot be used as object"
 
-- name: ERASED_OVERRIDE_CONFLICT
-  id: 293850
-  message: "Method '{}' in '{}' conflicts with an inherited method at runtime."
-
 - name: ERASED_TYPE_TEST
   id: 18871
   message: "Cannot check for an instance of erased type '{}'."
@@ -1409,6 +1405,10 @@ semantic:
 - name: RTYPE_PARAM_COUNT_MISMATCH
   id: 273
   message: "Expected {} type arguments, got {} ."
+
+- name: RUNTIME_OVERRIDE_CONFLICT
+  id: 293850
+  message: "Method '{}' in '{}' conflicts with an inherited method at runtime."
 
 - name: SETTER_MISSING_IMPL
   id: 189

@@ -4777,7 +4777,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
         // A recursive descriptor may use a wider reference carrier. Reads still
         // need the source element's guard after writes through a broader view.
         if (slot.kind != RuntimeType::Kind::PRIMITIVE &&
-            !checker->Relation()->IsRuntimeSubtypeOf(slot, query.Get(element))) {
+            !TypeRelation::IsRuntimeSubtypeOf(objType->Domain(), slot, query.Get(element))) {
             element = checker->GlobalAnyType();
         }
         uncheckedType = checker->GuaranteedTypeForUncheckedCast(element, type);

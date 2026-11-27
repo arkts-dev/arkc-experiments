@@ -13,12 +13,13 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
+
+#include <cstddef>
 
 namespace ark::es2panda::checker {
 RuntimeSignature::RuntimeSignature(Signature const *signature)
@@ -28,56 +29,78 @@ RuntimeSignature::RuntimeSignature(Signature const *signature)
 {
 }
 
-bool RuntimeSignatureOverrides(TypeRelation *relation, Signature const *base, Signature const *derived)
+// A source rest parameter occupies one emitted slot, including a tuple rest.
+// Its source argument positions and varargs metadata are not VM prototype slots.
+static size_t RuntimeParameterCount(Signature const *signature)
 {
-    return RuntimeSignatureOverrides(relation, RuntimeSignature(base), RuntimeSignature(derived));
+    return signature->ArgCount() + (signature->HasRestParameter() ? 1U : 0U);
 }
 
-bool RuntimeSignatureOverrides(TypeRelation *relation, RuntimeSignature const &baseView,
-                                 RuntimeSignature const &derivedView)
+static Type const *RuntimeParameterType(Signature const *signature, size_t index)
 {
-    auto *base = baseView.header;
-    auto *derived = derivedView.header;
-    if (base->ArgCount() != derived->ArgCount() || base->HasRestParameter() != derived->HasRestParameter()) {
+    return index < signature->ArgCount() ? signature->Params()[index]->TsType() : signature->RestVar()->TsType();
+}
+
+static bool HaveSameRuntimeParameterCount(RuntimeSignature const &first, RuntimeSignature const &second)
+{
+    auto count = RuntimeParameterCount(first.header);
+    return count == RuntimeParameterCount(second.header) && count == RuntimeParameterCount(first.declaration) &&
+           count == RuntimeParameterCount(second.declaration);
+}
+
+static RuntimeType const &RuntimeParameter(RuntimeTypeQuery &query, RuntimeSignature const &view, size_t index)
+{
+    auto *original = RuntimeParameterType(view.declaration, index);
+    auto const &slot = query.Get(original, RuntimeTypeUse::DECLARATION_PARAMETER);
+    if (view.header == view.declaration) {
+        return slot;
+    }
+    return query.Get(RuntimeParameterType(view.header, index), slot.kind == RuntimeType::Kind::PRIMITIVE
+                                                                   ? RuntimeTypeUse::DECLARATION_PARAMETER
+                                                                   : RuntimeTypeUse::VALUE);
+}
+
+static RuntimeType const &RuntimeResult(RuntimeTypeQuery &query, RuntimeSignature const &view)
+{
+    auto const &slot = query.Get(view.declaration->ReturnType(), RuntimeTypeUse::DECLARATION_RETURN);
+    if (view.header == view.declaration) {
+        return slot;
+    }
+    return query.Get(view.header->ReturnType(), slot.kind == RuntimeType::Kind::PRIMITIVE
+                                                    ? RuntimeTypeUse::DECLARATION_RETURN
+                                                    : RuntimeTypeUse::RETURN);
+}
+
+bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived)
+{
+    return RuntimeSignatureOverrides(RuntimeSignature(base), RuntimeSignature(derived));
+}
+
+bool RuntimeSignatureOverrides(RuntimeSignature const &base, RuntimeSignature const &derived)
+{
+    auto const &types = base.header->Domain();
+    derived.header->CheckDomain(types);
+    if (!HaveSameRuntimeParameterCount(base, derived)) {
         return false;
     }
-    auto *baseOrigin = baseView.declaration;
-    auto *derivedOrigin = derivedView.declaration;
-    if (baseOrigin->ArgCount() != base->ArgCount() || derivedOrigin->ArgCount() != derived->ArgCount() ||
-        baseOrigin->HasRestParameter() != base->HasRestParameter() ||
-        derivedOrigin->HasRestParameter() != derived->HasRestParameter()) {
+    // Read the checked header; its declaration determines the calling convention.
+    // Do not substitute an applied source signature or erase a generic slot into
+    // an unboxed bound. The source prefix/rest distinction is irrelevant here.
+    RuntimeTypeQuery query(types);
+    auto const &result = RuntimeResult(query, derived);
+    // A VM novalue return overrides every return slot. Source emptiness alone
+    // does not change a generic declaration's reference return convention.
+    if (result.kind != RuntimeType::Kind::NON_RETURNING &&
+        !TypeRelation::IsRuntimeSubtypeOf(types, result, RuntimeResult(query, base))) {
         return false;
     }
-    // Read the actual checked header. The origin determines primitive/reference
-    // conventions, including reference slots of generic and compound types.
-    // Replacing an adapter's whole signature with its origin would hide missing
-    // parameters, rest slots and erroneous bound substitutions in its AST.
-    RuntimeTypeQuery query(relation->GetChecker()->Types());
-    auto parameter = [&query](Type const *type, Type const *original) -> RuntimeType const & {
-        auto const &slot = query.Get(original, RuntimeTypeUse::DECLARATION_PARAMETER);
-        return query.Get(type, slot.kind == RuntimeType::Kind::PRIMITIVE ? RuntimeTypeUse::DECLARATION_PARAMETER
-                                                                        : RuntimeTypeUse::VALUE);
-    };
-    auto result = [&query](Type const *type, Type const *original) -> RuntimeType const & {
-        auto const &slot = query.Get(original, RuntimeTypeUse::DECLARATION_RETURN);
-        return query.Get(type, slot.kind == RuntimeType::Kind::PRIMITIVE ? RuntimeTypeUse::DECLARATION_RETURN
-                                                                        : RuntimeTypeUse::RETURN);
-    };
-    // The VM accepts a never return for every base return type.
-    if (!derived->ReturnType()->IsNeverType() &&
-        !relation->IsRuntimeSubtypeOf(result(derived->ReturnType(), derivedOrigin->ReturnType()),
-                                      result(base->ReturnType(), baseOrigin->ReturnType()))) {
-        return false;
-    }
-    for (size_t i = 0; i < base->ArgCount(); ++i) {
-        if (!relation->IsRuntimeSubtypeOf(parameter(base->Params()[i]->TsType(), baseOrigin->Params()[i]->TsType()),
-                                          parameter(derived->Params()[i]->TsType(), derivedOrigin->Params()[i]->TsType()))) {
+    for (size_t index = 0; index < RuntimeParameterCount(base.header); ++index) {
+        if (!TypeRelation::IsRuntimeSubtypeOf(types, RuntimeParameter(query, base, index),
+                                              RuntimeParameter(query, derived, index))) {
             return false;
         }
     }
-    return !base->HasRestParameter() ||
-           relation->IsRuntimeSubtypeOf(parameter(base->RestVar()->TsType(), baseOrigin->RestVar()->TsType()),
-                                         parameter(derived->RestVar()->TsType(), derivedOrigin->RestVar()->TsType()));
+    return true;
 }
 
 }  // namespace ark::es2panda::checker

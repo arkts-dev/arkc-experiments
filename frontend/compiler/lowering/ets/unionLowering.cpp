@@ -209,10 +209,9 @@ static bool SameMethodApplication(checker::Checker *checker, checker::SignatureM
     }
     auto *left = first.source->Function();
     auto *right = second.source->Function();
-    if (left != right &&
-        (!(checker->Overrides(left, right) || checker->Overrides(right, left)) ||
-         !checker::RuntimeSignatureOverrides(relation, left->Signature(), right->Signature()) ||
-         !checker::RuntimeSignatureOverrides(relation, right->Signature(), left->Signature()))) {
+    if (left != right && (!(checker->Overrides(left, right) || checker->Overrides(right, left)) ||
+                          !checker::RuntimeSignatureOverrides(left->Signature(), right->Signature()) ||
+                          !checker::RuntimeSignatureOverrides(right->Signature(), left->Signature()))) {
         return false;
     }
     return std::equal(first.typeArguments.begin(), first.typeArguments.end(), second.typeArguments.begin(),
@@ -232,8 +231,8 @@ static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type
         !right.nominal->HasObjectFlag(checker::ObjectFlags::CLASS)) {
         return false;
     }
-    auto *relation = checker->Relation();
-    return relation->IsRuntimeSubtypeOf(left, right) && !relation->IsRuntimeSubtypeOf(right, left) &&
+    return checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), left, right) &&
+           !checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), right, left) &&
            publication.IsComplete();
 }
 

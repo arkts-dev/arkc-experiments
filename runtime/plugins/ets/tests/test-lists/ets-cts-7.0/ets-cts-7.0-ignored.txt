@@ -1455,3 +1455,16 @@
 15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_3.ets
 15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_4.ets
 15.semantic_rules/09.overloading/02.implicit_method_overloading/instantiation_generic_interface_overload_equivalent_5.ets
+
+# These declarations have incompatible source parameter contracts that collide
+# after erasure (ESE293850): mutable tuple applications, a String input narrowed
+# to a literal, or unrelated symbolic T/S inputs. This is a declaration conflict,
+# not a rejection caused by satisfying a generic instantiation. Frontend
+# override_erased_parameter_conflicts retains the negative coverage.
+03.types/15.literal_types/overriding_literal_types_0.ets
+15.semantic_rules/08.overriding/01.overriding_in_classes/class_method_over_10.ets
+15.semantic_rules/08.overriding/01.overriding_in_classes/class_method_over_7.ets
+15.semantic_rules/08.overriding/01.overriding_in_classes/class_method_over_8.ets
+15.semantic_rules/08.overriding/03.override-compatible_signatures/access_modifier_over_compatible_3.ets
+15.semantic_rules/08.overriding/03.override-compatible_signatures/override_compatibility_tuple_1.ets
+15.semantic_rules/08.overriding/03.override-compatible_signatures/override_compatibility_tuple_2.ets

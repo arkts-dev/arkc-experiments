@@ -137,9 +137,9 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
             EXPECT_EQ(bridge->Id()->Variable()->Declaration()->Node(), bridge);
             EXPECT_EQ(bridge->Parent(), definition);
             EXPECT_TRUE(bridge->Function()->Signature()->HasSignatureFlag(checker::SignatureFlags::BRIDGE));
-            EXPECT_TRUE(checker::RuntimeSignatureOverrides(checker->Relation(), bridge->BridgeDeclaration(),
-                                                           bridge->Function()->Signature()));
-            EXPECT_FALSE(checker::RuntimeSignatureOverrides(checker->Relation(), bridge->BridgeDeclaration(), signature));
+            EXPECT_TRUE(
+                checker::RuntimeSignatureOverrides(bridge->BridgeDeclaration(), bridge->Function()->Signature()));
+            EXPECT_FALSE(checker::RuntimeSignatureOverrides(bridge->BridgeDeclaration(), signature));
             ++adapters;
         }
         EXPECT_EQ(adapters, 1);
