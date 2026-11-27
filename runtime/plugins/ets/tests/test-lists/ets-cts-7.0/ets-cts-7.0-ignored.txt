@@ -1422,7 +1422,30 @@
 08.statements/13.switch_statements/switch_n_2.ets
 08.statements/13.switch_statements/switch_n_3.ets
 
+# A default declared in an unrelated interface cannot implement an abstract entry.
+# These concrete classes provide no implementation of that entry. Frontend
+# unrelated_interface_default_is_not_implementation covers the required rejection.
+09.classes/03.class_implementation_clause/abstract_method_override_by_superinterface.ets
+15.semantic_rules/09.overloading/first_match/first_match_2c_5i.ets
+
+# Both programs are still rejected. The conditional's known-true result is "Hello",
+# without the unselected Boolean alternative; the forbidden union overload call
+# retains ESE0391 without the old redundant missing-argument cascade.
+03.types/19.union_types/02.access_to_common_union_members/overload/overload_neg_0.ets
+07.expressions/33.ternary_conditional_expressions/boolean_cond_ex_n.ets
+
 # A union call checks actual arguments against each selected ordinary overload.
 # This negative test requires the retired identical-member-signature gate.
 # Frontend union_call_overload_selection covers declaration-order selection.
 03.types/19.union_types/02.access_to_common_union_members/overload/overload_neg_2.ets
+
+# The original method and a required bridge both match one interface entry.
+# With only the compiler's ambiguity diagnostic disabled, calls through that
+# interface throw LinkerMethodConflictError in both interpreter modes. The source
+# declarations are correctly rejected; these tests exercise only direct calls.
+# Frontend bridge_generic_return_conflict and bridge_applied_bound_conflict retain
+# the rejection coverage. CTS declarations and method bodies remain unchanged.
+15.semantic_rules/08.overriding/03.override-compatible_signatures/spec_example_3.ets
+15.semantic_rules/08.overriding/03.override-compatible_signatures/spec_example_4.ets
+15.semantic_rules/08.overriding/overriding_conflict/deep_inheritance_overriding_generics_0.ets
+15.semantic_rules/08.overriding/overriding_conflict/deep_inheritance_overriding_generics_1.ets
