@@ -156,7 +156,7 @@ class Method {
      * @returns { Any } Returns the result of method execution.
      * 
      */
-    protected invoke(thisObj: Object | undefined, args?: FixedArray<Any>): Any {
+    protected invokeWithReceiver(thisObj: Object | undefined, args?: FixedArray<Any>): Any {
         this.ownerType.initialize()
         return this.invokeInternal(thisObj, args)
     }

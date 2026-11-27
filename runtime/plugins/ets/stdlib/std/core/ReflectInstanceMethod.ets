@@ -125,7 +125,7 @@ export final class InstanceMethod extends Method {
      * @FaAndStageModel
      */
     public invoke(thisObj: Object, args?: FixedArray<Any>): Any {
-        return super.invoke(thisObj, args)
+        return super.invokeWithReceiver(thisObj, args)
     }
 }
 

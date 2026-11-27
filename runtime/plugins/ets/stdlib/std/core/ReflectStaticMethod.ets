@@ -87,7 +87,7 @@ export final class StaticMethod extends Method {
      * @FaAndStageModel
      */
     public invoke(args?: FixedArray<Any>): Any {
-        return super.invoke(undefined, args)
+        return super.invokeWithReceiver(undefined, args)
     }
 }
 

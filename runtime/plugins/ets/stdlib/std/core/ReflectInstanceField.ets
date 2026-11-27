@@ -59,27 +59,28 @@ export final class InstanceField extends Field {
     /**
      * Reads the value from the instance field.
      *
-     * @param { Object } thisObj The target object as the `this` context.
+     * @param { Object | undefined } thisObj The target object as the `this` context.
      * @returns { Any } Returns the value read from the instance field.
+     * @throws { NullPointerError } Throws when `thisObj` is undefined.
      * @throws { TypeError } Throws when `thisObj` is incompatible with the field.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public getValue(thisObj: Object): Any {
+    public getValue(thisObj: Object | undefined): Any {
         return super.getValueInternal(thisObj)
     }
 
     /**
      * Writes a value to the instance field.
      *
-     * @param { Object } thisObj The target object as the `this` context.
+     * @param { Object | undefined } thisObj The target object as the `this` context.
      * @param { Any } value The value to write.
      * @throws { TypeError } Throws when `thisObj` is incompatible with the field or the value type doesn't match.
      * @throws { TypeError } Throws when the field is readonly.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public setValue(thisObj: Object, value: Any): void {
+    public setValue(thisObj: Object | undefined, value: Any): void {
         if (this.isReadonly()) {
             throw new TypeError("setValue to a readonly field")
         }
