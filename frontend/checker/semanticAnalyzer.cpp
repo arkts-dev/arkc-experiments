@@ -2435,13 +2435,88 @@ static bool IsInvalidArrayMemberAssignment(const ir::AssignmentExpression *const
     return false;
 }
 
+static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceType, checker::Type *targetType)
+{
+    //  For left-hand variable of builtin type leave it as is.
+    if (targetType->IsBuiltinNumeric()) {
+        return targetType;
+    }
+
+    // Preserve 'Readonly' type flag in smart type if it exists in declared type
+    if (targetType->HasTypeFlag(TypeFlag::READONLY) && !sourceType->HasTypeFlag(TypeFlag::READONLY)) {
+        // Array cloning may return its interned mutable type. Qualification
+        // must construct a separate view instead of changing published facts.
+        sourceType = checker->GetReadonlyType(sourceType);
+    }
+
+    if (targetType->IsReadonlyArrayType() && !sourceType->IsReadonlyArrayType()) {
+        return targetType;
+    }
+    return sourceType;
+}
+
+// LEGACY binding refinement: retain the existing qualification and unique
+// conversion-destination approximations while flow facts are migrated. This is
+// a cover for a successful store, with invalid inputs used only for error
+// recovery. Ordinary assignment checking decides whether the store is allowed.
+static checker::Type *GetStoredValueType(Checker *checker, checker::Type *sourceType, checker::Type *targetType)
+{
+    // This legacy consumer needs materialized source views. Structural unions no
+    // longer freeze a reduced snapshot, including readonly-dominated alternatives.
+    sourceType = checker->GetNormalizedType(sourceType);
+    targetType = checker->GetNormalizedType(targetType);
+    //  For left-hand variable of primitive type leave it as is.
+    ES2PANDA_ASSERT(!targetType->IsPrimitiveType() && !sourceType->IsPrimitiveType());
+
+    //  For left-hand invalid variable set smart type to right-hand type.
+    if (targetType->IsTypeError() || targetType->IsWildcardType()) {
+        return sourceType;
+    }
+
+    if (checker->Relation()->IsNullishOnly(sourceType)) {
+        return sourceType;
+    }
+
+    // A parameter is preserved only when assignment leaves its source value
+    // unchanged. T extends int can be implicitly converted to long; the stored
+    // value and the assignment expression then have type Long, not T. Retaining
+    // T inserts an invalid cast back to Int when the result is materialized.
+    // Enum-bounded parameters expose the same defect. The subtype proof must
+    // precede parameter preservation; reading a bound is not an identity proof.
+    if (checker->Relation()->IsSubtypeOf(sourceType, targetType)) {
+        // Preserve the existing parameter/qualification policy for unchanged
+        // values. In particular, a numeric target must not discard T merely
+        // because MaybeReadonlyType retains that target's numeric representation.
+        return sourceType->IsTypeParameter() ? sourceType : MaybeReadonlyType(checker, sourceType, targetType);
+    }
+
+    // LEGACY assignment-flow selection: the stored value has undergone the
+    // accepted assignment conversion. For Int -> Long | undefined, retaining
+    // Int is false and retaining the full union loses the established Long fact.
+    // Select only a unique accepted conversion destination; this is not an
+    // intersection or a proof that the original source was already its subtype.
+    if (targetType->IsUnionType() &&
+        checker->Relation()->GetAssignmentResult(sourceType, targetType) == AssignmentResult::ACCEPTED) {
+        Type *convertedType = nullptr;
+        for (auto *member : targetType->AsUnionType()->ConstituentTypes()) {
+            if (checker->Relation()->GetAssignmentResult(sourceType, member) == AssignmentResult::ACCEPTED) {
+                if (convertedType != nullptr) {
+                    return targetType;
+                }
+                convertedType = member;
+            }
+        }
+        if (convertedType != nullptr) {
+            return MaybeReadonlyType(checker, convertedType, targetType);
+        }
+    }
+    return targetType;
+}
+
 static checker::Type *GetSmartType(Checker *checker, ir::Identifier *ident, varbinder::Variable const *variable,
                                    checker::Type *sourceType, checker::Type *targetType)
 {
-    checker::Type *smartType = targetType;
-
-    //  Now try to define the actual type of Identifier so that smart cast can be used in further checker processing
-    smartType = checker->ResolveLegacySmartType(sourceType, targetType);
+    auto *const smartType = GetStoredValueType(checker, sourceType, targetType);
 
     //  Add/Remove/Modify smart cast for identifier
     //  (excluding the variables defined at top-level scope or captured in lambda-functions!)
@@ -6063,7 +6138,7 @@ static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir:
     const auto variable = ident->Variable();
     if (variable != nullptr) {
         // Set smart type for variable of 'for-of' statement
-        const auto smartType = checker->ResolveLegacySmartType(elemType, variable->TsType());
+        const auto smartType = GetStoredValueType(checker, elemType, variable->TsType());
         checker->Analyzer().State().SetSmartCast(variable, smartType);
     }
 
@@ -6643,7 +6718,7 @@ static void RemoveWrittenFacts(FlowFacts &facts, AssignedVariables const &writte
 // A completed assignment result describes the value after its accepted storage
 // conversion. Do not substitute a parameter's bound or an unchecked RHS type.
 // LEGACY: assignment checking still obtains this cover from
-// ResolveLegacySmartType. Keep that dependency explicit; this query does not
+// GetStoredValueType. Keep that dependency explicit; this query does not
 // validate or extend that computer. If it supplies no source inclusion proof,
 // retain the declared cover instead.
 static Type *CompletedStoreCover(Checker *checker, ir::AstNode const *write, varbinder::Variable const *variable)
@@ -6836,7 +6911,7 @@ static checker::Type *InferSmartType(Checker *checker, Type *variableType, ir::I
     }
 
     if (initType != nullptr) {
-        smartType = checker->ResolveLegacySmartType(initType, variableType);
+        smartType = GetStoredValueType(checker, initType, variableType);
         //  Set smart type for identifier if it differs from annotated type
         //  Top-level and captured variables are not processed here!
         if (!relation->IsIdenticalTo(variableType, smartType)) {
@@ -6891,8 +6966,7 @@ checker::Type *NodeChecker::Check(ir::VariableDeclarator *st)
         }
     }
 
-    //  Now try to define the actual type of Identifier so that smart cast can be used in further checker processing
-    //  NOTE: T_S and K_o_t_l_i_n don't act in such way, but we can try - why not? :)
+    // Record a cover of the value after its successful initialization conversion.
     auto *smartType = InferSmartType(checker, variableType, ident, init);
 
     if (variableType != nullptr && variableType->IsUnionType() && init != nullptr) {

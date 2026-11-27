@@ -2859,19 +2859,34 @@ TEST_F(GlobalObjectTypeTest, DeferredArgumentChecksRejectIncompatibleSubstitutio
 
 TEST_F(GlobalObjectTypeTest, ReadonlySmartArrayDoesNotQualifyInternedMutableArray)
 {
-    InitializeChecker("readonly_smart_array.ets", "");
-    auto *checker = Checker();
-    auto *mutableArray = checker->CreateArrayType(checker->GlobalObjectType());
-    auto *readonlyArray = checker->GetReadonlyType(mutableArray);
-    auto *relation = checker->Relation();
-    EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
-    auto *smart = checker->ResolveLegacySmartType(mutableArray, readonlyArray);
-    EXPECT_TRUE(smart->HasTypeFlag(checker::TypeFlag::READONLY));
-    EXPECT_FALSE(mutableArray->HasTypeFlag(checker::TypeFlag::READONLY));
-    EXPECT_EQ(checker->CreateArrayType(checker->GlobalObjectType()), mutableArray);
-    EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
-    EXPECT_TRUE(relation->IsSubtypeOf(mutableArray, readonlyArray));
-    EXPECT_FALSE(relation->IsSubtypeOf(readonlyArray, mutableArray));
+    bool checked = false;
+    InitializeChecker("readonly_smart_array.ets", R"(
+        function store(value: Object[]): void {
+            let target: readonly Object[] = value;
+        }
+    )", [&](public_lib::Context *context) {
+        auto *checker = context->GetChecker();
+        auto *declaration = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
+            return node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
+                   node->AsVariableDeclarator()->Id()->AsIdentifier()->Name().Is("target");
+        });
+        ASSERT_NE(declaration, nullptr);
+        auto *mutableArray = checker->CreateArrayType(checker->GlobalObjectType());
+        auto *readonlyArray = checker->GetReadonlyType(mutableArray);
+        auto *relation = checker->Relation();
+        EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
+        auto *smart = declaration->AsVariableDeclarator()->TsType();
+        ASSERT_NE(smart, nullptr);
+        EXPECT_TRUE(smart->HasTypeFlag(checker::TypeFlag::READONLY));
+        EXPECT_FALSE(mutableArray->HasTypeFlag(checker::TypeFlag::READONLY));
+        EXPECT_EQ(checker->CreateArrayType(checker->GlobalObjectType()), mutableArray);
+        EXPECT_FALSE(relation->IsIdenticalTo(mutableArray, readonlyArray));
+        EXPECT_TRUE(relation->IsSubtypeOf(mutableArray, readonlyArray));
+        EXPECT_FALSE(relation->IsSubtypeOf(readonlyArray, mutableArray));
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+    EXPECT_FALSE(Checker()->IsAnyError());
 }
 
 TEST_F(GlobalObjectTypeTest, EnumRelationQueriesDoNotChangeExpressionMetadata)

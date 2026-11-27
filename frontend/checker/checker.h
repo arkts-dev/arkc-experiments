@@ -548,9 +548,6 @@ public:
     void ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type);
 
     // Smart cast support
-    // Legacy one-type flow view selection, not an intersection/refinement judgment.
-    [[nodiscard]] checker::Type *ResolveLegacySmartType(checker::Type *sourceType, checker::Type *targetType);
-
     void ApplySmartCast(varbinder::Variable const *variable, checker::Type *smartType) noexcept;
 
     // Exception
