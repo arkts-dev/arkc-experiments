@@ -1,0 +1,57 @@
+/**
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef ES2PANDA_CHECKER_FLOW_TYPES_H
+#define ES2PANDA_CHECKER_FLOW_TYPES_H
+
+#include "checker/controlFlow.h"
+
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+namespace ark::es2panda::checker {
+struct FlowFacts;
+
+bool CanRefineVariable(varbinder::Variable const *variable);
+
+// Finite reaching-store queries. Copies carry type covers, never equality of
+// runtime values. Checked stores contribute only the graph's completed storage
+// conversions; absent evidence retains the declared storage cover.
+class FlowTypes final {
+public:
+    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts);
+    Type *At(FlowPoint point, varbinder::Variable const *variable) const;
+
+    bool IsReachable(FlowPoint point) const
+    {
+        return reachable_[point];
+    }
+
+private:
+    Type *EntryType(varbinder::Variable const *variable) const;
+
+    Checker *const checker_;
+    ControlFlowGraph const &graph_;
+    FlowPoint const entry_;
+    std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
+    std::vector<std::vector<FlowPoint>> predecessors_;
+    std::vector<bool> reachable_;
+    std::vector<varbinder::Variable const *> typeInputs_;
+    std::unordered_set<varbinder::Variable const *> needsQuery_;
+};
+}  // namespace ark::es2panda::checker
+
+#endif

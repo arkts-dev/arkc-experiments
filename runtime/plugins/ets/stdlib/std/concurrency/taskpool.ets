@@ -3240,10 +3240,11 @@ export namespace taskpool {
 
                 if (managerWorker === undefined) {
                     // Create managerWorker, and start to trigger shrink.
-                    managerWorker = new GlobalQueueWorker();
-                    managerWorker.retriggerShrink();
+                    const worker = new GlobalQueueWorker();
+                    managerWorker = worker;
+                    worker.retriggerShrink();
                     // Start blocked-worker expansion monitor separately from shrink logic.
-                    managerWorker.retriggerBlockedExpandMonitor();
+                    worker.retriggerBlockedExpandMonitor();
                 }
 
                 // Init taskpool worker pool.
@@ -3277,12 +3278,11 @@ export namespace taskpool {
 
             if (managerWorker === undefined) {
                 // Create managerWorker, and start to trigger shrink.
-                managerWorker = new GlobalQueueWorker();
-                // @SuppressWarnings("W0015")
-                managerWorker!.retriggerShrink();
+                const worker = new GlobalQueueWorker();
+                managerWorker = worker;
+                worker.retriggerShrink();
                 // Start blocked-worker expansion monitor separately from shrink logic.
-                // @SuppressWarnings("W0015")
-                managerWorker!.retriggerBlockedExpandMonitor();
+                worker.retriggerBlockedExpandMonitor();
             }
 
             for (let i = 0; i < initialWorkersNumber; ++i) {

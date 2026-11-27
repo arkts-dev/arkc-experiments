@@ -15,10 +15,12 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeError.h"
+#include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
@@ -99,10 +101,11 @@ private:
         std::unordered_map<FlowPoint, FlowPoint> entries;
     };
 
-    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {})
+    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {},
+                  Type const *storedType = nullptr)
     {
         auto point = graph_->nodes_.size();
-        graph_->nodes_.push_back({operation, source, std::move(successors)});
+        graph_->nodes_.push_back({operation, source, std::move(successors), storedType});
         if (source != nullptr) {
             graph_->sourcePoints_[source].push_back(point);
         }
@@ -321,6 +324,20 @@ private:
         return from->IsPrimitiveType() == to->IsPrimitiveType() && checker_->Relation()->IsSubtypeOf(from, to);
     }
 
+    Type const *CompletedStoreType(Type const *stored, varbinder::Variable const *variable) const
+    {
+        // LEGACY: assignment/declaration checking obtains this value cover from
+        // GetStoredValueType. Record its completed storage-conversion result,
+        // never the raw RHS or a type parameter's bound. This graph does not
+        // validate or extend that computer. Retain the declared cover unless
+        // the checked result proves source inclusion in the binding's type.
+        return checker_ != nullptr && CanRefineVariable(variable) && stored != nullptr &&
+                       variable->TsType() != nullptr && !ContainsTypeError(stored) &&
+                       checker_->Relation()->IsSubtypeOf(stored, variable->TsType())
+                   ? stored
+                   : nullptr;
+    }
+
     FlowPoint Assignment(ir::AssignmentExpression const *assignment, FlowPoint next, Context const &context)
     {
         auto *left = assignment->Left();
@@ -329,7 +346,10 @@ private:
             // Targets receive no initialization fact until the RHS has finished.
             return Build(right, PatternStores(left->AsDestructuring(), next, context), context);
         }
-        auto store = Add(FlowOperation::WRITE, left, {next});
+        auto *stored = left->IsIdentifier()
+                           ? CompletedStoreType(assignment->TsType(), left->AsIdentifier()->Variable())
+                           : nullptr;
+        auto store = Add(FlowOperation::WRITE, left, {next}, stored);
         // A local reference copy with a subtype-preserving store cannot throw.
         // Other stores may invoke a setter or a boxing/conversion operation;
         // those exceptions precede publication of the new binding value.
@@ -347,7 +367,7 @@ private:
     FlowPoint UnknownWrites(ir::AstNode const *node, FlowPoint next)
     {
         if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
-            return Add(FlowOperation::WRITE, node, {next});
+            return Add(FlowOperation::UNKNOWN_WRITE, node, {next});
         }
         node->Iterate([&](auto *child) { next = UnknownWrites(child, next); });
         return next;
@@ -609,7 +629,9 @@ private:
             }
             auto *initializer = declaration->Init();
             auto initialized = Add(initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE,
-                                   node, {next});
+                                   node, {next}, initializer != nullptr
+                                                     ? CompletedStoreType(declaration->TsType(), variable)
+                                                     : nullptr);
             ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
             if (initializer != nullptr) {
                 if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
@@ -642,6 +664,21 @@ private:
 };
 
 ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
+
+varbinder::Variable const *ControlFlowGraph::Node::WrittenVariable() const
+{
+    if (operation != FlowOperation::WRITE && operation != FlowOperation::UNKNOWN_WRITE &&
+        operation != FlowOperation::DECLARATION && operation != FlowOperation::DEFAULT_INITIALIZATION) {
+        return nullptr;
+    }
+    if (source->IsIdentifier()) {
+        return source->AsIdentifier()->Variable();
+    }
+    if (source->IsVariableDeclarator() && source->AsVariableDeclarator()->Id()->IsIdentifier()) {
+        return source->AsVariableDeclarator()->Id()->AsIdentifier()->Variable();
+    }
+    return nullptr;
+}
 
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},

@@ -1297,6 +1297,12 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
                 output.initialized.Incl(slot);
                 output.unassigned.Excl(slot);
             }
+        } else if (operation.operation == FlowOperation::UNKNOWN_WRITE) {
+            // An unresolved effect may replace the binding, but supplies no
+            // proof that initialization occurred on this path.
+            auto *declaration = GetDeclaringNode(operation.source);
+            auto slot = declaration != nullptr ? GetSlot(declaration) : INVALID_SLOT;
+            output.unassigned.Excl(slot);
         } else if (operation.operation == FlowOperation::DEFAULT_INITIALIZATION &&
                    VariableHasDefaultValue(operation.source)) {
             auto *declaration = GetDeclaringNode(operation.source);

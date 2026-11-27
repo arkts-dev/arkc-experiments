@@ -197,9 +197,6 @@ public:
     void RestoreFlowFacts(FlowFacts const &other);
     void JoinFlowFacts(FlowFacts const &other);
 
-    // LEGACY recurrent-header cover until value-definition flow replaces it.
-    void InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept;
-
     // The current traversal retains abrupt kinds only when no normal edge remains.
     bool HasNormalContinuation() const noexcept
     {

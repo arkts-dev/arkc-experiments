@@ -16,13 +16,12 @@
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
 #include "checker/conditionFacts.h"
-#include "checker/controlFlow.h"
+#include "checker/flowTypes.h"
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
@@ -31,13 +30,10 @@
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
-#include "ir/statements/variableDeclarator.h"
-#include "varbinder/declaration.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
-#include <cstddef>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -96,10 +92,7 @@ void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, che
 {
     // Immutable initialized copies denote the same value at this point.
     auto *binding = GetRefinementOrigin(*this, variable);
-    auto *scope = binding->GetScope();
-    bool global = scope != nullptr &&
-                  (scope->IsGlobalScope() || (scope->Parent() != nullptr && scope->Parent()->IsGlobalScope()));
-    if (!global && !binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+    if (CanRefineVariable(binding)) {
         smartCasts_.insert_or_assign(binding, smartType);
     }
 }
@@ -189,195 +182,6 @@ void CheckerContext::JoinFlowFacts(FlowFacts const &other)
             it->second = joined;
         }
         ++it;
-    }
-}
-
-static varbinder::Variable const *WrittenBinding(ControlFlowGraph::Node const &node)
-{
-    if (node.operation != FlowOperation::WRITE && node.operation != FlowOperation::DECLARATION) {
-        return nullptr;
-    }
-    if (node.source->IsIdentifier()) {
-        return node.source->AsIdentifier()->Variable();
-    }
-    if (node.source->IsVariableDeclarator() && node.source->AsVariableDeclarator()->Id()->IsIdentifier()) {
-        return node.source->AsVariableDeclarator()->Id()->AsIdentifier()->Variable();
-    }
-    return nullptr;
-}
-
-static bool IsLocalCopyBinding(varbinder::Variable const *variable)
-{
-    auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
-    return declaration != nullptr &&
-           (declaration->IsParameterDecl() || variable->HasFlag(varbinder::VariableFlags::LOCAL)) &&
-           !declaration->IsMethodDecl() && !declaration->IsFunctionDecl() &&
-           !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED);
-}
-
-static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGraph::Node const &node)
-{
-    if (node.operation != FlowOperation::WRITE || !node.source->IsIdentifier()) {
-        return nullptr;
-    }
-    auto *target = node.source->AsIdentifier()->Variable();
-    auto *parent = node.source->Parent();
-    if (parent == nullptr) {
-        return nullptr;
-    }
-    // Every successfully compiled ++/-- preserves its operand's value type,
-    // including numeric width overflow and boxed operands. Invalid operands are
-    // diagnosed by ordinary checking; this transfer needs no numeric whitelist.
-    if (parent->IsUpdateExpression()) {
-        return target;
-    }
-    if (!parent->IsAssignmentExpression()) {
-        return nullptr;
-    }
-    auto *assignment = parent->AsAssignmentExpression();
-    if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
-        assignment->Left() != node.source || !assignment->Right()->IsIdentifier()) {
-        return nullptr;
-    }
-    auto *source = assignment->Right()->AsIdentifier()->Variable();
-    // Identical storage types rule out assignment conversions and changes of
-    // readonly access. This copies a type cover, not a runtime value identity.
-    // Subtype-preserving copies between different storage types require the
-    // assignment qualification transfer before this domain can retain them.
-    return IsLocalCopyBinding(target) && IsLocalCopyBinding(source) && target->TsType() != nullptr &&
-                   source->TsType() != nullptr && checker->Relation()->IsIdenticalTo(target->TsType(), source->TsType())
-               ? source
-               : nullptr;
-}
-
-static FlowPoint FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
-{
-    auto const &nodes = graph.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        if (nodes[point].operation == FlowOperation::LOOP_HEADER && nodes[point].source == &loop) {
-            return point;
-        }
-    }
-    ES2PANDA_UNREACHABLE();
-}
-
-namespace {
-// Finite backward value flow through the bound execution graph. A query visits
-// (program point, binding) pairs, following copies and type-preserving updates
-// until it reaches an entry value or an opaque store. Repeated definition sites
-// establish no identity between values from different iterations.
-class LoopHeaderTypes final {
-public:
-    LoopHeaderTypes(Checker *checker, CheckerContext const &entry, ir::LoopStatement const &loop)
-        : checker_(checker), entry_(entry), graph_(&loop), header_(FindLoopHeader(graph_, loop)),
-          predecessors_(graph_.Nodes().size()), reachable_(graph_.Nodes().size()), typeInputs_(graph_.Nodes().size())
-    {
-        auto const &nodes = graph_.Nodes();
-        for (FlowPoint point = 0; point < nodes.size(); ++point) {
-            typeInputs_[point] = StoreTypeInput(checker, nodes[point]);
-            for (auto next : nodes[point].successors) {
-                predecessors_[next].push_back(point);
-            }
-        }
-        std::vector<FlowPoint> work {header_};
-        reachable_[header_] = true;
-        while (!work.empty()) {
-            auto point = work.back();
-            work.pop_back();
-            if (auto *written = WrittenBinding(nodes[point]); written != nullptr && typeInputs_[point] != written) {
-                needsQuery_.insert(written);
-            }
-            for (auto next : nodes[point].successors) {
-                if (!reachable_[next]) {
-                    reachable_[next] = true;
-                    work.push_back(next);
-                }
-            }
-        }
-    }
-
-    Type *TypeFor(varbinder::Variable const *variable) const
-    {
-        ES2PANDA_ASSERT(variable->TsType() != nullptr);
-        // Updates and self-copies retain the input cover. A loop with only
-        // those stores needs no separate graph walk for each numeric binding.
-        if (needsQuery_.find(variable) == needsQuery_.end()) {
-            auto *input = entry_.GetSmartCast(variable);
-            return input != nullptr ? input : variable->TsType();
-        }
-        auto const &nodes = graph_.Nodes();
-        std::unordered_map<varbinder::Variable const *, std::vector<bool>> visited;
-        std::vector<std::pair<FlowPoint, varbinder::Variable const *>> work {{header_, variable}};
-        std::vector<Type *> origins;
-        while (!work.empty()) {
-            auto [point, binding] = work.back();
-            work.pop_back();
-            auto [found, inserted] = visited.try_emplace(binding, nodes.size(), false);
-            (void)inserted;
-            if (found->second[point]) {
-                continue;
-            }
-            found->second[point] = true;
-            if (point == header_) {
-                auto *input = entry_.GetSmartCast(binding);
-                origins.push_back(input != nullptr ? input : binding->TsType());
-            }
-            for (auto predecessor : predecessors_[point]) {
-                if (!reachable_[predecessor]) {
-                    continue;
-                }
-                if (WrittenBinding(nodes[predecessor]) == binding) {
-                    if (auto *source = typeInputs_[predecessor]; source != nullptr) {
-                        work.emplace_back(predecessor, source);
-                    } else {
-                        // LEGACY precision boundary: an opaque successful store
-                        // still contributes its declared storage cover. Querying
-                        // its checked result requires an operation-checking and
-                        // flow-effect owner; do not estimate unchecked RHS types
-                        // or publish optimistic expression metadata here.
-                        return variable->TsType();
-                    }
-                } else {
-                    work.emplace_back(predecessor, binding);
-                }
-            }
-        }
-        ES2PANDA_ASSERT(!origins.empty());
-        return CreateUnionType(checker_, std::move(origins));
-    }
-
-private:
-    Checker *const checker_;
-    CheckerContext const &entry_;
-    ControlFlowGraph const graph_;
-    FlowPoint const header_;
-    std::vector<std::vector<FlowPoint>> predecessors_;
-    std::vector<bool> reachable_;
-    std::vector<varbinder::Variable const *> typeInputs_;
-    std::unordered_set<varbinder::Variable const *> needsQuery_;
-};
-}  // namespace
-
-void CheckerContext::InvalidateSmartCastsForLoopHeader(const ir::LoopStatement &loop) noexcept
-{
-    if (smartCasts_.empty()) {
-        return;
-    }
-    LoopHeaderTypes values(parent_, *this, loop);
-    std::vector<std::pair<varbinder::Variable const *, Type *>> covers;
-    covers.reserve(smartCasts_.size());
-    // All queries see the same entry. Updating facts while querying another
-    // binding would make a copy cycle depend on unordered-map iteration order.
-    for (auto const &[variable, type] : smartCasts_) {
-        (void)type;
-        covers.emplace_back(variable, values.TypeFor(variable));
-    }
-    for (auto const &[variable, type] : covers) {
-        if (parent_->Relation()->IsIdenticalTo(type, variable->TsType())) {
-            smartCasts_.erase(variable);
-        } else {
-            smartCasts_.insert_or_assign(variable, type);
-        }
     }
 }
 

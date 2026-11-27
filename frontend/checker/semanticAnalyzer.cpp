@@ -19,6 +19,7 @@
 #include "checker/controlFlow.h"
 #include "checker/declarations.h"
 #include "checker/diagnosticChecks.h"
+#include "checker/flowTypes.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -2279,7 +2280,7 @@ static AssignedVariables WritesAfterClosure(ir::ArrowFunctionExpression const *c
         auto const &node = nodes[point];
         if (node.operation == FlowOperation::FUNCTION && node.source == closure) {
             pending.push_back(point);
-        } else if (node.operation == FlowOperation::WRITE) {
+        } else if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE) {
             if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
                 modeled.insert(identifier);
             }
@@ -2306,7 +2307,8 @@ static AssignedVariables WritesAfterClosure(ir::ArrowFunctionExpression const *c
         }
         reached[point] = true;
         auto const &node = nodes[point];
-        if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::DEFAULT_INITIALIZATION) {
+        if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE ||
+            node.operation == FlowOperation::DEFAULT_INITIALIZATION) {
             if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
                 written.insert(identifier->Variable());
             }
@@ -2519,12 +2521,8 @@ static checker::Type *GetSmartType(Checker *checker, ir::Identifier *ident, varb
     auto *const smartType = GetStoredValueType(checker, sourceType, targetType);
 
     //  Add/Remove/Modify smart cast for identifier
-    //  (excluding the variables defined at top-level scope or captured in lambda-functions!)
-    auto const *const variableScope = variable->GetScope();
-    auto const topLevelVariable =
-        variableScope != nullptr && (variableScope->IsGlobalScope() ||
-                                     (variableScope->Parent() != nullptr && variableScope->Parent()->IsGlobalScope()));
-    if (!topLevelVariable) {
+    // Shared fields and captured-modified bindings have no stable local fact.
+    if (CanRefineVariable(variable)) {
         if (checker->Relation()->IsIdenticalTo(targetType, smartType)) {
             checker->Analyzer().State().RemoveSmartCast(variable);
         } else {
@@ -6029,6 +6027,106 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     return ReturnTypeForStatement(st);
 }
 
+namespace {
+// Entry uses bound syntax; exit uses only completed checking evidence. This
+// owner never checks future operations or publishes provisional AST types.
+class LoopFlow final {
+public:
+    LoopFlow(Checker *checker, ir::LoopStatement const &loop);
+    void RefineExit() const;
+
+    NO_COPY_SEMANTIC(LoopFlow);
+    NO_MOVE_SEMANTIC(LoopFlow);
+
+private:
+    Checker *const checker_;
+    ir::LoopStatement const &loop_;
+    FlowFacts const entry_;
+};
+
+static FlowPoint FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
+{
+    auto const &nodes = graph.Nodes();
+    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+        if (nodes[point].operation == FlowOperation::LOOP_HEADER && nodes[point].source == &loop) {
+            return point;
+        }
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
+LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
+    : checker_(checker), loop_(loop), entry_(checker->Analyzer().State().SaveFlowFacts())
+{
+    if (entry_.types.empty()) {
+        return;
+    }
+    ControlFlowGraph graph(&loop);
+    auto header = FindLoopHeader(graph, loop);
+    FlowTypes values(checker_, graph, header, entry_);
+    std::vector<std::pair<varbinder::Variable const *, Type *>> covers;
+    covers.reserve(entry_.types.size());
+    // All queries see the same entry. Updating facts while querying another
+    // binding would make a copy cycle depend on unordered-map iteration order.
+    for (auto const &[variable, type] : entry_.types) {
+        (void)type;
+        covers.emplace_back(variable, values.At(header, variable));
+    }
+    auto &state = checker_->Analyzer().State();
+    for (auto const &[variable, type] : covers) {
+        if (checker_->Relation()->IsIdenticalTo(type, variable->TsType())) {
+            state.RemoveSmartCast(variable);
+        } else {
+            state.SetSmartCast(variable, type);
+        }
+    }
+}
+
+void LoopFlow::RefineExit() const
+{
+    auto &state = checker_->Analyzer().State();
+    if (!state.HasNormalContinuation()) {
+        return;
+    }
+    ControlFlowGraph graph(checker_, &loop_);
+    FlowTypes values(checker_, graph, FindLoopHeader(graph, loop_), entry_);
+    if (!values.IsReachable(graph.NormalExit())) {
+        return;
+    }
+    AssignedVariables bindings;
+    for (auto const &[variable, type] : entry_.types) {
+        (void)type;
+        bindings.insert(variable);
+    }
+    for (auto const &node : graph.Nodes()) {
+        auto *variable = node.WrittenVariable();
+        if (!CanRefineVariable(variable) || variable->TsType() == nullptr) {
+            continue;
+        }
+        auto *declaration = variable->Declaration()->Node();
+        auto *ancestor = declaration;
+        while (ancestor != nullptr && ancestor != &loop_) {
+            ancestor = ancestor->Parent();
+        }
+        if (ancestor == nullptr) {
+            bindings.insert(variable);
+        }
+    }
+    for (auto *variable : bindings) {
+        auto *cover = values.At(graph.NormalExit(), variable);
+        auto *current = state.GetSmartCast(variable);
+        current = current != nullptr ? current : variable->TsType();
+        // Preserve facts established by the exit predicate and joined breaks.
+        // The reaching-store domain only tightens that cover; it does not
+        // replace a predicate computer or infer feasibility of an edge.
+        if (!checker_->Relation()->IsIdenticalTo(cover, current) && checker_->Relation()->IsSubtypeOf(cover, current)) {
+            state.SetSmartCast(variable, cover);
+        }
+    }
+}
+
+}  // namespace
+
 // A missing path is unreachable; an empty fact array is a reachable path
 // carrying only declared storage covers. Never use an empty array to invent
 // an exit from a known-true loop or a terminated body.
@@ -6055,7 +6153,7 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
-    state.InvalidateSmartCastsForLoopHeader(*st);
+    LoopFlow flow(checker, *st);
     analyzer.CheckNode(st->Body());
     auto normal = NormalPath(state);
     auto completion = state.TakeCompletion();
@@ -6073,6 +6171,7 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
     }
     completion |= state.TakeCompletion();
     CompleteLoop(checker, st, std::move(normal), completion);
+    flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
 
@@ -6202,7 +6301,7 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
         return elemType;
     }
 
-    checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);
+    LoopFlow flow(checker, *st);
     auto smartCasts = checker->Analyzer().State().SaveFlowFacts();
     checker->Analyzer().CheckNode(st->Left());
 
@@ -6216,6 +6315,7 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
     auto completion = state.TakeCompletion();
     (void)state.JoinContinues(st, std::move(bodyNormal));
     CompleteLoop(checker, st, std::move(smartCasts), completion);
+    flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
 
@@ -6251,7 +6351,7 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     auto &state = analyzer.State();
     bool const initCompletes = state.HasNormalContinuation();
     auto completion = state.TakeCompletion();
-    state.InvalidateSmartCastsForLoopHeader(*st);
+    LoopFlow flow(checker, *st);
     if (st->Test() != nullptr) {
         if (initCompletes) {
             checker->CheckTruthinessOfType(st->Test());
@@ -6292,6 +6392,7 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     }
     auto normal = testCompletes && known != true ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
     CompleteLoop(checker, st, std::move(normal), completion);
+    flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
 
@@ -6707,26 +6808,6 @@ static void RemoveWrittenFacts(FlowFacts &facts, AssignedVariables const &writte
                 facts.types.end());
 }
 
-// A completed assignment result describes the value after its accepted storage
-// conversion. Do not substitute a parameter's bound or an unchecked RHS type.
-// LEGACY: assignment checking still obtains this cover from
-// GetStoredValueType. Keep that dependency explicit; this query does not
-// validate or extend that computer. If it supplies no source inclusion proof,
-// retain the declared cover instead.
-static Type *CompletedStoreCover(Checker *checker, ir::AstNode const *write, varbinder::Variable const *variable)
-{
-    auto *parent = write->Parent();
-    if (parent != nullptr && parent->IsAssignmentExpression() &&
-        parent->AsAssignmentExpression()->Left() == write) {
-        auto *stored = parent->AsAssignmentExpression()->TsType();
-        if (stored != nullptr && !ContainsTypeError(stored) &&
-            checker->Relation()->IsSubtypeOf(stored, variable->TsType())) {
-            return const_cast<Type *>(stored);
-        }
-    }
-    return variable->TsType();
-}
-
 static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockStatement const *body, FlowFacts entry,
                                                AssignedVariables const &written)
 {
@@ -6734,29 +6815,16 @@ static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockState
     if (!graph.IsReachable(graph.ExceptionExit())) {
         return std::nullopt;
     }
-    auto const &nodes = graph.Nodes();
-    std::vector<std::vector<FlowPoint>> predecessors(nodes.size());
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        if (graph.IsReachable(point)) {
-            for (auto successor : nodes[point].successors) {
-                predecessors[successor].push_back(point);
-            }
-        }
-    }
+    FlowTypes values(checker, graph, graph.Entry(), entry);
     for (auto *variable : written) {
         auto *declaration = variable->Declaration();
-        if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) || variable->TsType() == nullptr ||
-            declaration == nullptr || declaration->Node() == nullptr ||
-            (!declaration->IsParameterDecl() && !variable->HasFlag(varbinder::VariableFlags::LOCAL)) ||
-            declaration->IsMethodDecl() || declaration->IsFunctionDecl() ||
-            declaration->Node()->IsClassProperty()) {
+        if (!CanRefineVariable(variable) || variable->TsType() == nullptr || declaration->Node() == nullptr) {
             continue;
         }
         bool visible = false;
         for (auto *scope = checker->Scope(); scope != nullptr; scope = scope->Parent()) {
             if (scope == variable->GetScope()) {
-                visible = !scope->IsGlobalScope() &&
-                          (scope->Parent() == nullptr || !scope->Parent()->IsGlobalScope());
+                visible = true;
                 break;
             }
         }
@@ -6765,37 +6833,7 @@ static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockState
         }
         auto original = std::find_if(entry.types.begin(), entry.types.end(),
                                      [variable](auto const &fact) { return fact.first == variable; });
-        auto *initial = original == entry.types.end() ? variable->TsType() : original->second;
-        std::vector<Type *> covers;
-        std::vector<bool> visited(nodes.size());
-        std::vector<FlowPoint> work {graph.ExceptionExit()};
-        visited[work.back()] = true;
-        while (!work.empty()) {
-            auto point = work.back();
-            work.pop_back();
-            auto const &node = nodes[point];
-            bool store = node.operation == FlowOperation::WRITE && node.source->IsIdentifier() &&
-                         node.source->AsIdentifier()->Variable() == variable;
-            if (store || point == graph.Entry()) {
-                auto *cover = store ? CompletedStoreCover(checker, node.source, variable) : initial;
-                if (std::find(covers.begin(), covers.end(), cover) == covers.end()) {
-                    covers.push_back(cover);
-                }
-            }
-            if (store) {
-                continue;
-            }
-            for (auto predecessor : predecessors[point]) {
-                if (!visited[predecessor]) {
-                    visited[predecessor] = true;
-                    work.push_back(predecessor);
-                }
-            }
-        }
-        // Reaching definitions form a finite set of existing checked covers.
-        // Cycles revisit graph points, not AST checks or growing type expressions.
-        ES2PANDA_ASSERT(!covers.empty());
-        auto *cover = checker->GetNormalizedType(CreateUnionType(checker, std::move(covers)));
+        auto *cover = checker->GetNormalizedType(values.At(graph.ExceptionExit(), variable));
         if (original != entry.types.end()) {
             entry.types.erase(original);
         }
@@ -6996,7 +7034,7 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
-    state.InvalidateSmartCastsForLoopHeader(*st);
+    LoopFlow flow(checker, *st);
     checker->CheckTruthinessOfType(st->Test());
     bool const testCompletes = state.HasNormalContinuation();
     auto completion = state.TakeCompletion();
@@ -7022,6 +7060,7 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     }
     auto normal = testCompletes && known != true ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
     CompleteLoop(checker, st, std::move(normal), completion);
+    flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
 

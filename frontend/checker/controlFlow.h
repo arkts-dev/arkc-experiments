@@ -24,10 +24,14 @@
 namespace ark::es2panda::ir {
 class AstNode;
 }
+namespace ark::es2panda::varbinder {
+class Variable;
+}
 
 namespace ark::es2panda::checker {
 class Checker;
 class ControlFlowBuilder;
+class Type;
 
 enum class FlowOperation {
     NONE,
@@ -36,6 +40,7 @@ enum class FlowOperation {
     DEFAULT_INITIALIZATION,
     READ,
     WRITE,
+    UNKNOWN_WRITE,
     FUNCTION,
     CLASS,
     CONDITION_TRUE,
@@ -62,6 +67,11 @@ public:
         FlowOperation const operation;
         ir::AstNode const *const source;
         std::vector<FlowPoint> successors;
+        // Present only for a completed, checked storage conversion. Bound
+        // syntax and possible writes supply no checked value evidence.
+        Type const *const storedType {nullptr};
+
+        varbinder::Variable const *WrittenVariable() const;
     };
 
     ControlFlowGraph(Checker *checker, ir::AstNode const *root);
