@@ -73,6 +73,7 @@ Before making changes, locate the relevant code paths by scenario and read the c
 - Native calls involving third-party C libraries (PCRE2, ICU4C, etc.) must go through ANI bindings to `native/core/` — third-party library execution times are unpredictable and their source code cannot be modified, so they cannot use intrinsics
 - High-frequency hot-path native calls use intrinsics (YAML bindings), but the intrinsic execution time must be reasonable — see `docs/knowledge/performance.md` for rationale
 - The declaration order of fields in an ETS class does **not** necessarily match the actual memory layout of the corresponding native mirror class (`EtsType*`) — the frontend compiler and runtime reorder and align fields for layout optimization. When adding or modifying mirror class fields, you must verify the field offsets match between the managed class and the C++ mirror class via offset tests. Reference: `static_core/plugins/ets/tests/runtime/types/` contains mirror class offset self-tests (e.g., `ets_map_test.cpp` — see `MapMemoryLayout` test using `MirrorFieldInfo::CompareMemberOffsets`)
+- Public API changes do not require separate approval. Audit callers and inherited contracts, update declarations and documentation together, and test the affected source calls and native bindings.
 
 ### Do Not
 
@@ -87,8 +88,6 @@ Before making changes, locate the relevant code paths by scenario and read the c
 
 ### Ask Before
 
-- Modifying the public API signatures or semantics of implicitly imported modules (std/core, std/containers, etc.) — this affects all ArkTS users and downstream impact cannot be fully assessed
-- Deleting or renaming exported APIs — these may be compile-time dependencies for other modules or external code
 - Adding or modifying intrinsic registrations (`ets_compiler_intrinsics.yaml`, etc.) — this affects safepoint/GC behavior and requires performance evaluation
 - Adding third-party library dependencies — not all third-party libraries are approved for use; license, security, and size impact must be reviewed
 
