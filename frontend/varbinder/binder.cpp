@@ -55,6 +55,8 @@
 #include "util/helpers.h"
 #include "util/nameMangler.h"
 #include "varbinder/binder.h"
+#include "varbinder/scope.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::varbinder {
 
@@ -302,6 +304,37 @@ std::pair<util::StringView, const ir::AstNode *> Binder::FindNameAndNodeInAliasM
     return std::pair<util::StringView, const ir::AstNode *>("", nullptr);
 }
 
+static Scope const *EnclosingCaptureScope(Scope const *scope)
+{
+    for (; scope != nullptr; scope = scope->Parent()) {
+        // Parameters and a function's body have the same capture boundary.
+        if (scope->IsFunctionParamScope()) {
+            return scope->AsFunctionParamScope()->GetFunctionScope();
+        }
+        if (scope->IsFunctionScope() || scope->IsClassScope() || scope->IsGlobalScope() || scope->IsModuleScope()) {
+            return scope;
+        }
+    }
+    return nullptr;
+}
+
+static void RecordCapturedWrite(Scope const *scope, ir::Identifier const *identifier)
+{
+    auto *variable = identifier->Variable();
+    if (variable == nullptr || !ir::IsBindingWrite(identifier) || !variable->HasFlag(VariableFlags::LOCAL) ||
+        variable->IsGlobalVariable() || variable->HasFlag(VariableFlags::PROPERTY)) {
+        return;
+    }
+    ES2PANDA_ASSERT(variable->GetScope() != nullptr);
+    // Binding owns this annotation, including every fresh binding generation
+    // created by a lowering. A one-time program pass misses writes after source
+    // bodies are rebound and lets checking retain obsolete initializer facts.
+    // Class initializers form a capture boundary too, even inside a function.
+    if (EnclosingCaptureScope(scope) != EnclosingCaptureScope(variable->GetScope())) {
+        variable->AddFlag(VariableFlags::CAPTURED_MODIFIED);
+    }
+}
+
 void Binder::LookupIdentReference(ir::Identifier *ident)
 {
     if (ident->IsErrorPlaceHolder() || ident->IsLabel()) {
@@ -340,6 +373,7 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
             ident->SetVariable(local);
         }
     }
+    RecordCapturedWrite(GetScope(), ident);
 }
 
 void Binder::BuildClassProperty(const ir::ClassProperty *prop)

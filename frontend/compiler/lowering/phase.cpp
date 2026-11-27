@@ -27,7 +27,6 @@
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/binaryExpressionLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
-#include "compiler/lowering/ets/capturedVariables.h"
 #include "compiler/lowering/ets/classFromExpressionLowering.h"
 #include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
@@ -116,7 +115,6 @@ std::vector<Phase *> GetPhaseList()
         new MetadataDeserializationPhase,
         new ResolveIdentifiers,
         new PluginPhase {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
-        new CapturedVariables,
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,
         // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
@@ -249,8 +247,7 @@ std::vector<Phase *> PhaseManager::GetSubPhases(const std::vector<std::string_vi
 
 std::vector<Phase *> PhaseManager::RecheckPhases()
 {
-    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, "CapturedVariables", SetJumpTargetPhase::NAME,
-                         CheckerPhase::NAME});
+    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, SetJumpTargetPhase::NAME, CheckerPhase::NAME});
 }
 
 }  // namespace ark::es2panda::compiler

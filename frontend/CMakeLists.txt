@@ -306,7 +306,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/methodBridgesLowering.cpp
   compiler/lowering/ets/arrayLiteralLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
-  compiler/lowering/ets/capturedVariables.cpp
   compiler/lowering/ets/destructuringPhase.cpp
   compiler/lowering/ets/constantExpressionLowering.cpp
   compiler/lowering/ets/conditionalSimplifyLowering.cpp

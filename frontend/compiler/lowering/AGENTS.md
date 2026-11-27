@@ -21,7 +21,7 @@ compiler/lowering/
     ├── *Lowering.cpp/h    # Literals, lambda, enum, optional, rest/spread, boxing, etc.
     ├── *Phase.cpp/h      # Destructuring, decl gen, primitive conversion, etc.
     ├── topLevelStmts/    # Top-level statement handling
-    └── Other helpers (capturedVariables, boxingForLocals, etc.)
+    └── Other helpers (boxingForLocals, etc.)
 ```
 
 ## Ways to Create AST Nodes
