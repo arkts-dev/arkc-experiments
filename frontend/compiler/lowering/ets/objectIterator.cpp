@@ -13,32 +13,16 @@
  * limitations under the License.
  */
 
-//
-//  desc:   For-of-loop syntax is translated to the while-loop syntax by calling of special method
-//          providing predefined 'iterator' interface:
-//  for (let x of c) {    // c is an object of 'iterable' class
-//    <body>
-//  }
-//  ...
-//  let_ci_=_c.$_iterator()
-//  let_it_=_ci.next()
-//  while_(!it.done)_{
-//    x_=_it.value!
-//    <body>
-//    it_=_ci.next()
-//  }
-//
-
 #include "checker/checker.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
-#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "compiler/lowering/loopBody.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -51,130 +35,25 @@
 #include "ir/statements/whileStatement.h"
 #include "libarkbase/macros.h"
 #include "parser/parser.h"
-#include "util/options.h"
+
+#include <cstddef>
+#include <string>
+#include <string_view>
 
 namespace ark::es2panda::compiler {
 
 static constexpr std::size_t const WHILE_LOOP_POSITION = 1U;
-static constexpr std::size_t const WHILE_LOOP_SIZE = 3U;
 
 std::string_view ObjectIteratorLowering::Name() const
 {
     return "ObjectIteratorLowering";
 }
 
-static void TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const whileBody) noexcept
+// Tuples expose their checked wrapper protocol only at this lowering boundary.
+static checker::Type const *IteratorObjectView(checker::Checker *checker, checker::Type const *type)
 {
-    ES2PANDA_ASSERT(forBody != nullptr && whileBody != nullptr);
-    auto &whileStatements = whileBody->StatementsForUpdates();
-
-    //  Currently while loop body consists of 2 statements: 'x = it.value!' and 'it = ci.next()'
-    //  We need to insert the body of original for-of-loop between them, change their parent and
-    //  probably clean types for expressions and variables for identifier for subsequent re-check.
-    if (forBody->IsBlockStatement()) {
-        auto &forStatements = forBody->AsBlockStatement()->Statements();
-        std::size_t const forSize = forStatements.size();
-
-        whileStatements.resize(WHILE_LOOP_SIZE + forSize);
-
-        for (std::size_t i = 0U; i < forSize; ++i) {
-            auto &statement = forStatements[i];
-            statement->SetParent(whileBody);
-            ClearTypesVariablesAndScopes(statement);
-            whileStatements[WHILE_LOOP_SIZE + i] = statement;
-        }
-    } else {
-        whileStatements.resize(WHILE_LOOP_SIZE + 1U);
-
-        forBody->SetParent(whileBody);
-        ClearTypesVariablesAndScopes(forBody);
-        whileStatements[WHILE_LOOP_SIZE] = forBody;
-    }
-}
-
-// interface Iterator<T> maybe implements by other classes
-// we need the instantiated <T>
-// so to find in interface and super
-static checker::Type *FindInstantiatedTypeParamFromIterator(checker::ObjectType *itor)
-{
-    if (itor == nullptr) {
-        return nullptr;
-    }
-    if (itor->Name() == compiler::Signatures::ITERATOR_CLASS) {
-        return itor->TypeArguments().front();
-    }
-    for (auto interface : itor->Interfaces()) {
-        if (auto type = FindInstantiatedTypeParamFromIterator(interface); type != nullptr) {
-            return type;
-        }
-    }
-    if (auto type = FindInstantiatedTypeParamFromIterator(itor->SuperType()); type != nullptr) {
-        return type;
-    }
-    return nullptr;
-}
-
-// Tuples keep their semantic type through checking. Only iterator lowering needs the wrapper view.
-static checker::Type const *IteratorObjectView(checker::Type const *type)
-{
-    return type != nullptr && type->IsTupleType() ? type->AsTupleType()->GetWrapperType() : type;
-}
-
-static checker::ObjectType *GetIteratorMethodReturnType(checker::Checker *checker, const checker::ObjectType *type)
-{
-    auto *const itor = type->GetProperty(checker, compiler::Signatures::ITERATOR_METHOD,
-                                         checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
-                                             checker::PropertySearchFlags::SEARCH_IN_INTERFACES |
-                                             checker::PropertySearchFlags::SEARCH_IN_BASE);
-    ES2PANDA_ASSERT(itor != nullptr);
-    auto const &sigs = itor->TsType()->AsMethodType()->CallSignatures();
-    checker::ObjectType *itorReturnType = nullptr;
-    for (auto &sig : sigs) {
-        if (sig->Params().empty()) {
-            itorReturnType = sig->ReturnType()->AsObjectType();
-            break;
-        }
-    }
-    ES2PANDA_ASSERT(itorReturnType);
-    return itorReturnType;
-}
-
-static std::vector<checker::Type *> CollectUnionIteratorTypes(checker::Checker *checker,
-                                                              const checker::UnionType *unionType)
-{
-    std::vector<checker::Type *> iteratorTypes;
-    for (auto &constituentType : unionType->ConstituentTypes()) {
-        if (constituentType->IsUnionType()) {
-            auto nestedTypes = CollectUnionIteratorTypes(checker, constituentType->AsUnionType());
-            iteratorTypes.insert(iteratorTypes.end(), nestedTypes.begin(), nestedTypes.end());
-            continue;
-        }
-
-        if (auto *objectType = IteratorObjectView(constituentType); objectType->IsObjectType()) {
-            auto *const methodReturnType = GetIteratorMethodReturnType(checker, objectType->AsObjectType());
-            auto *const iterValueType = FindInstantiatedTypeParamFromIterator(methodReturnType);
-            iteratorTypes.emplace_back(iterValueType);
-        }
-    }
-    return iteratorTypes;
-}
-
-static checker::Type *ResolveIteratorValueType(checker::Checker *checker, checker::Type const *exprType)
-{
-    exprType = IteratorObjectView(exprType);
-    if (exprType == nullptr) {
-        return nullptr;
-    }
-    if (exprType->IsObjectType()) {
-        auto *const methodReturnType = GetIteratorMethodReturnType(checker, exprType->AsObjectType());
-        return FindInstantiatedTypeParamFromIterator(methodReturnType);
-    }
-    if (exprType->IsUnionType()) {
-        auto iteratorTypes = CollectUnionIteratorTypes(checker, exprType->AsUnionType());
-        ArenaVector<checker::Type *> types(iteratorTypes.begin(), iteratorTypes.end(), checker->Allocator()->Adapter());
-        return checker::CreateUnionType(checker, Span<checker::Type *const>(types));
-    }
-    return nullptr;
+    type = checker->GetApparentType(type);
+    return type->IsTupleType() ? type->AsTupleType()->GetWrapperType() : type;
 }
 
 static ir::Identifier *GetLoopVariable(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
@@ -205,7 +84,7 @@ static std::string GetDeclarationPrefix(ir::ForOfStatement *forOfStatement)
 }
 
 static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir::ForOfStatement *forOfStatement,
-                                               ir::AstNode *typeNode)
+                                               ir::AstNode *typeNode, checker::Type *receiverType, checker::Type *bindingType)
 {
     auto *const parser = context->parser;
     ES2PANDA_ASSERT(parser != nullptr);
@@ -213,22 +92,13 @@ static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir:
     auto *iterIdent = Gensym(context);
     auto *nextIdent = Gensym(context);
     auto *loopVariableIdent = GetLoopVariable(context, forOfStatement);
-    auto exprType = forOfStatement->Right()->TsType();
+    loopVariableIdent->SetVariable(nullptr);
+    loopVariableIdent->SetTsType(nullptr);
+    loopVariableIdent->SetTypeAnnotation(nullptr);
     std::string declPrefix = GetDeclarationPrefix(forOfStatement);
-
-    if (exprType->IsUnionType()) {
-        std::string const unionWhile = "let @@I1 = (@@E2 as Iterable<@@T3>)." +
-                                       std::string {compiler::Signatures::ITERATOR_METHOD} +
-                                       "(); "
-                                       "while (true) { "
-                                       "let @@I4 = @@I5.next(); "
-                                       "if (@@I6.done) break; " +
-                                       declPrefix + "@@I7 = (@@I8.value as @@T9); }";
-
-        return parser->CreateFormattedStatement(
-            unionWhile, iterIdent, forOfStatement->Right(), typeNode, nextIdent, iterIdent->Clone(allocator, nullptr),
-            nextIdent->Clone(allocator, nullptr), loopVariableIdent, nextIdent->Clone(allocator, nullptr),
-            typeNode->Clone(allocator, nullptr));
+    auto *source = forOfStatement->Right();
+    if (receiverType != nullptr) {
+        source = parser->CreateFormattedExpression("@@E1 as @@T2", source, receiverType);
     }
 
     std::string const stdWhile = "let @@I1 = (@@E2)." + std::string {compiler::Signatures::ITERATOR_METHOD} +
@@ -236,17 +106,30 @@ static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir:
                                  "while (true) { "
                                  "let @@I3 = @@I4.next(); "
                                  "if (@@I5.done) break; " +
-                                 declPrefix + "@@I6 = (@@I7.value as @@T8); }";
+                                 declPrefix + "@@I6" + (declPrefix.empty() ? "" : ": @@T9") + " = (@@I7.value as @@T8); }";
 
-    return parser->CreateFormattedStatement(stdWhile, iterIdent, forOfStatement->Right(), nextIdent,
+    return parser->CreateFormattedStatement(stdWhile, iterIdent, source, nextIdent,
                                             iterIdent->Clone(allocator, nullptr), nextIdent->Clone(allocator, nullptr),
-                                            loopVariableIdent, nextIdent->Clone(allocator, nullptr), typeNode);
+                                            loopVariableIdent, nextIdent->Clone(allocator, nullptr), typeNode, bindingType);
+}
+
+static checker::Type *CommonIterableReceiver(checker::Checker *checker, checker::Type *source)
+{
+    auto *view = checker->GetApparentType(source);
+    if (!view->IsUnionType()) {
+        return nullptr;
+    }
+    auto const &members = view->AsUnionType()->ConstituentTypes();
+    auto *receiver = checker::CreateCommonNominalSupertype(
+        checker, Span<checker::Type *const>(members.data(), members.size()), checker->GlobalBuiltinIterableType());
+    // A nominal covariant Iterable view avoids dispatching independently over
+    // IteratorResult<T> fields. The source must prove this upcast: structural
+    // iterables without that interface retain their ordinary checked calls.
+    return receiver != nullptr && checker->Relation()->IsSubtypeOf(source, receiver) ? receiver : nullptr;
 }
 
 static ir::Statement *ProcessObjectIterator(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
 {
-    //  Note! We assume that parser, varbinder and checker phases have been already passed correctly, thus the
-    //  class has required accessible iterator method and all the types and scopes are properly resolved.
     auto *const allocator = context->Allocator();
     auto *const checker = context->GetChecker();
 
@@ -254,16 +137,29 @@ static ir::Statement *ProcessObjectIterator(public_lib::Context *context, ir::Fo
     ES2PANDA_ASSERT(varbinder != nullptr);
     auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(forOfStatement));
 
-    // find $_iterator->ReturnType->Iterator<number>->number
-    // we cannot simply use next().value! , because value itself maybe undefined or null
-    auto exprType = forOfStatement->Right()->TsType();
-    auto returnType = ResolveIteratorValueType(checker, exprType);
-    if (returnType == nullptr) {
+    // Protocol lookup checks source visibility. Binder scope alone does not
+    // establish the class that owns this loop: private/protected iterators can
+    // be accessible here even though lookup from the lowering's outer context
+    // would reject them. Generated calls still undergo ordinary checking below.
+    checker::SavedCheckerContext checkerContext(checker, checker::CheckerStatus::NO_OPTS,
+                                                ContainingClass(forOfStatement));
+
+    // Termination is carried by done; a yielded element may itself be nullish.
+    auto *const elementType =
+        checker::GetForOfElementType(checker, forOfStatement->Right()->TsType(), forOfStatement->Right());
+    if (elementType->IsTypeError()) {
         return forOfStatement;
     }
-    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(returnType, allocator);
+    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
 
-    ir::Statement *loweringResult = GenerateLoweredStatement(context, forOfStatement, typeNode);
+    auto *left = forOfStatement->Left();
+    auto *binding = left->IsVariableDeclaration()
+                        ? left->AsVariableDeclaration()->Declarators()[0]->Id()->Variable()
+                        : left->AsIdentifier()->Variable();
+    ES2PANDA_ASSERT(binding != nullptr && binding->TsType() != nullptr);
+    auto *receiverType = CommonIterableReceiver(checker, forOfStatement->Right()->TsType());
+    ir::Statement *loweringResult =
+        GenerateLoweredStatement(context, forOfStatement, typeNode, receiverType, binding->TsType());
 
     ES2PANDA_ASSERT(loweringResult != nullptr);
     loweringResult->SetParent(forOfStatement->Parent());
@@ -271,28 +167,29 @@ static ir::Statement *ProcessObjectIterator(public_lib::Context *context, ir::Fo
 
     auto loweredWhile = loweringResult->AsBlockStatement()->Statements()[WHILE_LOOP_POSITION]->AsWhileStatement();
     auto whileBody = loweredWhile->Body()->AsBlockStatement();
-    TransferForOfLoopBody(forOfStatement->Body(), whileBody);
-    RetargetLoopJumps(forOfStatement, loweredWhile, whileBody);
-
     ES2PANDA_ASSERT(checker != nullptr);
     CheckLoweredNode(varbinder, checker, loweringResult);
+    auto *body = forOfStatement->Body();
+    whileBody->AddStatement(body);
+    RetargetLoopJumps(forOfStatement, loweredWhile, whileBody);
+    BindTransferredLoopBody(varbinder, body, whileBody->Scope(), left->IsVariableDeclaration() ? binding : nullptr);
 
     return loweringResult;
 }
 
 bool ObjectIteratorLowering::PerformForProgram(parser::Program *program)
 {
-    auto hasIterator = [](checker::Type const *exprType) -> bool {
-        exprType = IteratorObjectView(exprType);
-        return exprType != nullptr && (exprType->IsObjectType() || exprType->IsTypeParameter());
+    auto *checker = Context()->GetChecker();
+    auto hasIterator = [checker](checker::Type const *exprType) -> bool {
+        return IteratorObjectView(checker, exprType)->IsObjectType();
     };
 
     program->Ast()->TransformChildrenRecursively(
         // clang-format off
-        [context = Context(), &hasIterator](ir::AstNode *ast) -> ir::AstNode* {
+        [context = Context(), checker, &hasIterator](ir::AstNode *ast) -> ir::AstNode* {
             // clang-format on
             if (ast->IsForOfStatement()) {
-                if (auto const *const exprType = ast->AsForOfStatement()->Right()->TsType();
+                if (auto const *const exprType = checker->GetApparentType(ast->AsForOfStatement()->Right()->TsType());
                     hasIterator(exprType) || (exprType != nullptr && exprType->IsUnionType() &&
                                               exprType->AsUnionType()->AllOfConstituentTypes(hasIterator))) {
                     return ProcessObjectIterator(context, ast->AsForOfStatement());

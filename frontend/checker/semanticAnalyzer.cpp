@@ -6087,36 +6087,26 @@ checker::Type *NodeChecker::Check(ir::ExpressionStatement *st)
     return checker->Analyzer().CheckNode(st->GetExpression());
 }
 
-static bool IsArrayOrStringIterableType(Type *type)
-{
-    return type != nullptr && type->IsArrayType();
-}
-
-static bool IsNeutralIterableType(Type *type)
-{
-    return type != nullptr && (type->IsResizableArrayType() || type->IsStringType());
-}
-
 static bool IsUnsupportedMixedIterableUnion(Type *type)
 {
     if (type == nullptr || !type->IsUnionType()) {
         return false;
     }
 
-    bool hasArrayOrString = false;
+    bool hasFixedArray = false;
     bool hasOtherIterable = false;
     for (auto *const ct : type->AsUnionType()->ConstituentTypes()) {
-        if (IsNeutralIterableType(ct)) {
+        if (ct->IsResizableArrayType() || ct->IsStringType()) {
             continue;
         }
-        if (IsArrayOrStringIterableType(ct)) {
-            hasArrayOrString = true;
+        if (ct->IsArrayType()) {
+            hasFixedArray = true;
         } else {
             hasOtherIterable = true;
         }
     }
 
-    return hasArrayOrString && hasOtherIterable;
+    return hasFixedArray && hasOtherIterable;
 }
 
 static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir::ForOfStatement *const st)
@@ -6145,7 +6135,7 @@ static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir:
     return true;
 }
 
-static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *statement, checker::UnionType *exprType)
+static Type *CreateUnionIteratorTypes(Checker *checker, ir::Expression const *source, checker::UnionType *exprType)
 {
     std::vector<checker::Type *> types {};
 
@@ -6153,7 +6143,7 @@ static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *stat
         if (it->IsStringType()) {
             types.emplace_back(checker->GlobalBuiltinStringType());
         } else if (it->IsObjectType()) {
-            types.emplace_back(checker->GetElementTypeOfIteratorMethod(it->AsObjectType(), statement->Right(), true));
+            types.emplace_back(checker->GetElementTypeOfIteratorMethod(it->AsObjectType(), source, true));
         } else if (it->IsArrayType()) {
             // Literal types may be interned, and Clone can return the same type.
             // Widen the iteration result without changing published type facts.
@@ -6168,28 +6158,16 @@ static Type *CreateUnionIteratorTypes(Checker *checker, ir::ForOfStatement *stat
     return checker::CreateUnionType(checker, std::move(types));
 }
 
-static Type *CheckIteratorMethod(Checker *checker, ir::ForOfStatement *statement)
+Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source)
 {
-    if (checker::Type *exprType = checker->Analyzer().CheckNode(statement->Right()); exprType != nullptr) {
-        if (exprType->IsObjectType()) {
-            return checker->GetElementTypeOfIteratorMethod(exprType->AsObjectType(), statement->Right(), true);
-        }
-
-        if (exprType->IsUnionType()) {
-            return CreateUnionIteratorTypes(checker, statement, exprType->AsUnionType());
-        }
-    }
-
-    return checker->GlobalTypeError();
-}
-checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
-{
-    Checker *checker = GetChecker();
-    checker::ScopeContext scopeCtx(checker, st->Scope());
-
-    checker::Type *const exprType = checker->Analyzer().CheckNode(st->Right());
+    // Protocol lookup reads the bound without replacing the source expression's
+    // type. Checking and lowering must use this same element projection.
+    // LEGACY: tuple iteration retains its Any cover, mixed indexed/method
+    // iteration remains restricted, and iterator signatures are selected by
+    // the existing declaration checker. Those policies need a separate audit.
+    auto *const exprType = checker->GetApparentType(sourceType);
     if (IsUnsupportedMixedIterableUnion(exprType)) {
-        checker->LogError(diagnostic::FOROF_UNSUPPORTED_MIXED_ITERABLE_UNION, {exprType}, st->Right()->Start());
+        checker->LogError(diagnostic::FOROF_UNSUPPORTED_MIXED_ITERABLE_UNION, {sourceType}, source->Start());
         return checker->GlobalTypeError();
     }
 
@@ -6199,15 +6177,29 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
         elemType = checker->GlobalBuiltinStringType();
     } else if (exprType->IsArrayType() || exprType->IsResizableArrayType()) {
         elemType = checker->GetElementTypeOfArray(exprType);
-    } else if (exprType->IsObjectType() || exprType->IsUnionType() || exprType->IsTypeParameter()) {
-        elemType = CheckIteratorMethod(checker, st);
+    } else if (exprType->IsObjectType()) {
+        elemType = checker->GetElementTypeOfIteratorMethod(exprType->AsObjectType(), source, true);
+    } else if (exprType->IsUnionType()) {
+        elemType = CreateUnionIteratorTypes(checker, source, exprType->AsUnionType());
     } else if (exprType->IsTupleType()) {
         elemType = checker->GlobalAnyType();
     }
 
-    if (elemType == checker->GlobalTypeError()) {
-        checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, st->Right()->Start());
+    if (elemType->IsTypeError()) {
+        checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
         return checker->GlobalTypeError();
+    }
+    return elemType;
+}
+
+checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
+{
+    Checker *checker = GetChecker();
+    checker::ScopeContext scopeCtx(checker, st->Scope());
+    Type *const sourceType = checker->Analyzer().CheckNode(st->Right());
+    auto *const elemType = GetForOfElementType(checker, sourceType, st->Right());
+    if (elemType->IsTypeError()) {
+        return elemType;
     }
 
     checker->Analyzer().State().InvalidateSmartCastsForLoopHeader(*st);

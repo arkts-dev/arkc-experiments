@@ -18,6 +18,7 @@
 #include "checker/types/ets/unionType.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
+#include "compiler/lowering/loopBody.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
@@ -30,6 +31,11 @@
 #include "ir/statements/variableDeclaration.h"
 #include "parser/parser.h"
 
+#include <cstddef>
+#include <string>
+#include <string_view>
+#include <tuple>
+
 namespace ark::es2panda::compiler {
 
 static constexpr std::size_t const LOOP_STATEMENT_POSITION = 2U;
@@ -37,42 +43,6 @@ static constexpr std::size_t const LOOP_STATEMENT_POSITION = 2U;
 std::string_view ArrayForOfLowering::Name() const
 {
     return "ArrayForOfLowering";
-}
-
-static void TransferForOfLoopBody(ir::Statement *const forBody, ir::BlockStatement *const loopBody) noexcept
-{
-    ES2PANDA_ASSERT(forBody != nullptr && loopBody != nullptr);
-    auto &loopStatements = loopBody->StatementsForUpdates();
-    loopStatements.push_back(forBody);
-    forBody->SetParent(loopBody);
-}
-
-static void UpdateTransferredLoopBodyScope(ir::Statement *const forBody, ir::BlockStatement *const loopBody) noexcept
-{
-    ES2PANDA_ASSERT(forBody != nullptr && loopBody != nullptr);
-    if (forBody->IsBlockStatement() && forBody->AsBlockStatement()->Scope() != nullptr) {
-        forBody->AsBlockStatement()->Scope()->SetParent(loopBody->Scope());
-    }
-}
-
-static void RebindTransferredLoopVariableReferences(ir::Statement *const forBody,
-                                                    varbinder::Variable *const oldVariable,
-                                                    varbinder::Variable *const newVariable) noexcept
-{
-    ES2PANDA_ASSERT(forBody != nullptr);
-    ES2PANDA_ASSERT(oldVariable != nullptr);
-    ES2PANDA_ASSERT(newVariable != nullptr);
-
-    forBody->IterateRecursively([oldVariable, newVariable](ir::AstNode *node) {
-        if (!node->IsIdentifier()) {
-            return;
-        }
-
-        auto *ident = node->AsIdentifier();
-        if (ident->Variable() == oldVariable) {
-            ident->SetVariable(newVariable);
-        }
-    });
 }
 
 static ir::Identifier *GetLoopVariable(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
@@ -153,7 +123,8 @@ static ir::IfStatement *CreateLoopVariableTypeGuard(
 
 static ir::Statement *CreateUnionLoopVariableLoad(
     ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType)
+    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType,
+    checker::UnionType *iterableType)
 {
     auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
@@ -163,7 +134,7 @@ static ir::Statement *CreateUnionLoopVariableLoad(
                                                               loopVariableType));
     }
 
-    auto const &constituentTypes = forOfStatement->Right()->TsType()->AsUnionType()->ConstituentTypes();
+    auto const &constituentTypes = iterableType->ConstituentTypes();
     ES2PANDA_ASSERT(!constituentTypes.empty());
 
     ir::IfStatement *ifRoot = nullptr;
@@ -195,15 +166,15 @@ static ir::Statement *CreateUnionLoopVariableLoad(
 
 static ir::Statement *GenerateLoopVariableLoad(
     ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType)
+    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType,
+    checker::Type *iterableType)
 {
-    auto *exprType = forOfStatement->Right()->TsType();
-    ES2PANDA_ASSERT(exprType != nullptr);
-    if (!exprType->IsUnionType()) {
+    if (!iterableType->IsUnionType()) {
         return CreateSimpleLoopVariableLoad(allocator, parser, forOfStatement, idents, loopVariableType);
     }
 
-    return CreateUnionLoopVariableLoad(allocator, parser, forOfStatement, idents, loopVariableType);
+    return CreateUnionLoopVariableLoad(allocator, parser, forOfStatement, idents, loopVariableType,
+                                        iterableType->AsUnionType());
 }
 
 static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
@@ -226,8 +197,9 @@ static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir:
         loopVariableType = loopLeft->AsIdentifier()->Variable()->TsType();
     }
     ES2PANDA_ASSERT(loopVariableType != nullptr);
+    auto *iterableType = context->GetChecker()->GetApparentType(forOfStatement->Right()->TsType());
     auto *load = GenerateLoopVariableLoad(allocator, parser, forOfStatement,
-                                          {iterableIdent, indexIdent, loopVariableIdent}, loopVariableType);
+                                          {iterableIdent, indexIdent, loopVariableIdent}, loopVariableType, iterableType);
 
     auto *lowered = parser->CreateFormattedStatement(
         "let @@I1 = @@E2; let @@I3: int = @@I4.length; for (let @@I5: int = 0; @@I6 < @@I7; @@I8 = @@I9 + 1) { }",
@@ -277,22 +249,13 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfS
     auto loweredLoop =
         loweringResult->AsBlockStatement()->Statements()[LOOP_STATEMENT_POSITION]->AsForUpdateStatement();
     auto loopBody = loweredLoop->Body()->AsBlockStatement();
-    TransferForOfLoopBody(forOfStatement->Body(), loopBody);
-
-    BindLoweredNode(varbinder, loweringResult);
+    // Bind/check the new header while the checked source body remains separate.
+    CheckLoweredNode(varbinder, checker, loweringResult);
+    auto *body = forOfStatement->Body();
+    loopBody->AddStatement(body);
     RetargetLoopJumps(forOfStatement, loweredLoop, loopBody);
-
-    ES2PANDA_ASSERT(oldLoopVariable != nullptr);
-    UpdateTransferredLoopBodyScope(forOfStatement->Body(), loopBody);
-    if (loopLeft->IsVariableDeclaration()) {
-        auto *newLoopVariable = loopBody->Statements()[0]->AsVariableDeclaration()->Declarators()[0]->Id()->Variable();
-        ES2PANDA_ASSERT(newLoopVariable != nullptr);
-        RebindTransferredLoopVariableReferences(forOfStatement->Body(), oldLoopVariable, newLoopVariable);
-    }
-
-    checker::SavedCheckerContext savedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
-    checker::ScopeContext scopeContext(checker, NearestScope(loweringResult));
-    checker->Analyzer().CheckNode(loweringResult);
+    BindTransferredLoopBody(varbinder, body, loopBody->Scope(),
+                            loopLeft->IsVariableDeclaration() ? oldLoopVariable : nullptr);
 
     return loweringResult;
 }
@@ -304,7 +267,7 @@ bool ArrayForOfLowering::PerformForProgram(parser::Program *program)
         [ctx = Context()](ir::AstNode *ast) -> ir::AstNode* {
             // clang-format on
             if (ast->IsForOfStatement()) {
-                if (auto *const exprType = ast->AsForOfStatement()->Right()->TsType();
+                if (auto *const exprType = ctx->GetChecker()->GetApparentType(ast->AsForOfStatement()->Right()->TsType());
                     exprType != nullptr && (IsArrayOrStringType(exprType) || IsArrayOrStringUnion(exprType))) {
                     return ProcessArrayForOf(ctx, ast->AsForOfStatement());
                 }

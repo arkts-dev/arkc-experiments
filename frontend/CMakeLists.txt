@@ -292,6 +292,7 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
   compiler/lowering/scopesInit/scopesInitPhase.cpp
+  compiler/lowering/loopBody.cpp
   compiler/lowering/phase.cpp
   compiler/lowering/plugin_phase.cpp
   compiler/lowering/resolveIdentifiers.cpp
