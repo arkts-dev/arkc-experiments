@@ -14,21 +14,25 @@
  */
 
 #include "checker/checker.h"
+#include "checker/declarations.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/codeGen.h"
-#include "intrinsicNode.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/intrinsicInfo.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "public/public.h"
 
+#include <algorithm>
 #include <memory>
 
 namespace ark::es2panda::ir {
@@ -64,10 +68,6 @@ IntrinsicInfo const *GetIntrinsicInfoFor(IntrinsicNode const *node)
     return node->info_;
 }
 
-
-
-
-
 IntrinsicNode::IntrinsicNode(IntrinsicNode const &other, ArenaAllocator *const allocator)
     : Expression(static_cast<Expression const &>(other)), info_(other.info_), arguments_(allocator->Adapter())
 {
@@ -86,7 +86,7 @@ void IntrinsicNode::TransformChildren(const NodeTransformer &cb)
     for (auto *&args : arguments_) {
         if (auto *transformedNode = cb(args); args != transformedNode) {
             args->SetTransformedNode(transformedNode);
-            args = static_cast<TypeNode *>(transformedNode);
+            args = transformedNode->AsExpression();
         }
     }
 }
@@ -103,8 +103,6 @@ checker::Type *IntrinsicNode::ExpectedTypeAt(checker::Checker *checker, size_t i
     }
     return nullptr;
 }
-
-
 
 IntrinsicNode *IntrinsicNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
@@ -143,6 +141,70 @@ public:
         auto *type = intrin->Arguments()[0]->TsType();
         etsg->EmitLdaType(intrin, checker::RuntimeTypeQuery(type->Domain()).GetForEmission(type).name);
     }
+};
+
+// An explicit reference to one published declaration of an applied owner. The
+// surrounding ordinary CallExpression checks arguments, method type arguments,
+// visibility and results. The reference itself has no standalone runtime value.
+// "directmethod" bypasses virtual dispatch, including for interface defaults;
+// "virtualmethod" selects the declaration but retains dynamic overriding.
+class IntrinsicMethodReference final : public IntrinsicInfo {
+public:
+    explicit IntrinsicMethodReference(util::StringView name) : name_(name) {}
+
+    util::StringView Name() const override
+    {
+        return name_;
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *intrin) const override
+    {
+        auto const &args = intrin->Arguments();
+        if (args.size() != 3 || !args[0]->IsTypeNode() || !args[1]->IsTypeNode() || intrin->Parent() == nullptr ||
+            !intrin->Parent()->IsCallExpression() || intrin->Parent()->AsCallExpression()->Callee() != intrin ||
+            !CheckParams(checker, intrin)) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        auto *owner = args[0]->TsType();
+        auto *reference = args[1]->TsType();
+        auto *receiver = args[2]->TsType();
+        if (!owner->IsObjectType() || !reference->IsMethodType() ||
+            reference->AsMethodType()->CallSignatures().size() != 1 ||
+            !checker->GetApparentType(receiver)->IsObjectType() || !checker->Relation()->IsSubtypeOf(receiver, owner)) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        auto *method = reference->AsMethodType()->CallSignatures().front();
+        using Flags = checker::SignatureFlags;
+        if (!method->HasFunction() || method->HasSignatureFlag(Flags::STATIC | Flags::CONSTRUCTOR) ||
+            (name_ == "directmethod" && method->HasSignatureFlag(Flags::ABSTRACT) &&
+             !checker::IsInterfaceDefaultMethod(method))) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        auto const &members = owner->AsObjectType()->InstanceMethods(checker);
+        auto found = members.find(method->Function()->Id()->Name());
+        if (found == members.end() || !found->second->TsType()->IsMethodType()) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        // This is declaration/application membership, not pointer-based type
+        // equality: an independently manufactured signature is not a reference
+        // to a published member, even if its parameter types have the same text.
+        auto const &signatures = found->second->TsType()->AsMethodType()->CallSignatures();
+        if (std::find(signatures.begin(), signatures.end(), method) == signatures.end()) {
+            return InvalidateIntrinsic(checker, intrin);
+        }
+        return intrin->SetTsType(reference);
+    }
+
+private:
+    void CompileImpl([[maybe_unused]] compiler::CodeGen *etsg,
+                     [[maybe_unused]] IntrinsicNode const *intrin) const override
+    {
+        // Only the enclosing call evaluates the receiver and emits the selected
+        // invocation. Compiling a method reference as a value is invalid.
+        ES2PANDA_UNREACHABLE();
+    }
+
+    util::StringView const name_;
 };
 
 // Generated field reads retain their storage type until the surrounding cast.
@@ -354,6 +416,8 @@ IntrinsicInfo::InfosMap IntrinsicInfo::InitIntrinsicInfos()
     };
 
     registerIntrin(std::make_unique<IntrinsicTypeReference>());
+    registerIntrin(std::make_unique<IntrinsicMethodReference>("directmethod"));
+    registerIntrin(std::make_unique<IntrinsicMethodReference>("virtualmethod"));
     registerIntrin(std::make_unique<IntrinsicCheckDefined>());
     registerIntrin(std::make_unique<IntrinsicCreateRawFixedArray>());
     registerIntrin(std::make_unique<IntrinsicCreateRawResizableArray>());

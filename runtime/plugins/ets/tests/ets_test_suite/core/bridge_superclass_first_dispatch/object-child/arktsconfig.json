@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "package": "@dep",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/contracts": ["../contracts/contracts"],
+            "@dep/parent": ["../parent-view/parent"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [{"path": "../contracts"}, {"path": "../parent-view"}]
+}

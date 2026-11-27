@@ -101,6 +101,10 @@ semantic:
   id: 126
   message: "Reference to {} is ambiguous"
 
+- name: AMBIGUOUS_METHOD_IMPLEMENTATION
+  id: 293852
+  message: "Ambiguous implementation of member '{}' in '{}'."
+
 - name: AMBIGUOUS_REFERENCE
   id: 61
   message: "Ambiguous reference to '{}'"
@@ -261,6 +265,10 @@ semantic:
 - name: BINOP_UNION
   id: 109
   message: "Bad operand type, unions are not allowed in binary expressions except equality."
+
+- name: BRIDGE_MEMBER_CONFLICT
+  id: 293851
+  message: "Bridge for member '{}' conflicts with a member of '{}'."
 
 - name: CALLEE_NONCONSTRUCTIBLE
   id: 290

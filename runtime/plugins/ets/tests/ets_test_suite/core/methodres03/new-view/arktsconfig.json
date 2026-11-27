@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "package": "@dep",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/contracts": ["../new-view/contracts"],
+            "@dep/implementation": ["../new-view/implementation"],
+            "@dep/subclass": ["../new-view/subclass"],
+            "@dep/subclass2": ["../new-view/subclass2"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": []
+}

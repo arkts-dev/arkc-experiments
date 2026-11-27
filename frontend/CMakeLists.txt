@@ -302,7 +302,7 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/topLevelStmts/topLevelStmts.cpp
   compiler/lowering/ets/expressionLambdaLowering.cpp
   compiler/lowering/ets/extensionAccessorLowering.cpp
-  compiler/lowering/ets/genericBridgesLowering.cpp
+  compiler/lowering/ets/methodBridgesLowering.cpp
   compiler/lowering/ets/arrayLiteralLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
   compiler/lowering/ets/capturedVariables.cpp
@@ -339,7 +339,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/optionalArgumentsLowering.cpp
   compiler/lowering/ets/optionalLowering.cpp
   compiler/lowering/ets/overloadMappingLowering.cpp
-  compiler/lowering/ets/overrideBridgesLowering.cpp
   compiler/lowering/ets/recordLowering.cpp
   compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/restArgsLowering.cpp

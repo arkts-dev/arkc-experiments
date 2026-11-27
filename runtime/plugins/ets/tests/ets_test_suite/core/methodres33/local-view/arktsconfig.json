@@ -1,0 +1,16 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/contracts": ["../old-view/contracts"],
+            "@dep/implementation": ["../old-view/implementation"],
+            "@entry/subclass2": ["../local-view/subclass2"],
+            "@entry/implementation": ["../local-view/implementation"],
+            "@entry/subclass": ["../local-view/subclass"],
+            "@entry/contracts": ["../local-view/contracts"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [{"path": "../old-view"}]
+}

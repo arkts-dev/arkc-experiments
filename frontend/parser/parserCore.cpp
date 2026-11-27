@@ -330,7 +330,9 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
         lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
-        return ParseExpressionsArrayFormatPlaceholder();
+        auto parameters = ParseExpressionsArrayFormatPlaceholder();
+        ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+        return parameters;
     }
     ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE, parseFunc, nullptr,
               ParseListOptions::ALLOW_TRAILING_SEP);

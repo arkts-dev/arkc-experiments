@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/contracts": ["../old/contracts"],
+            "@dep/implementation": ["../old/implementation"],
+            "@entry/implementation": ["../local/implementation"],
+            "@entry/contracts": ["../local/contracts"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [{"path": "../old"}, {"path": "../local"}]
+}

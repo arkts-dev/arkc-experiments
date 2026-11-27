@@ -16,13 +16,14 @@
 #ifndef ES2PANDA_CHECKER_DECLARATIONS_H
 #define ES2PANDA_CHECKER_DECLARATIONS_H
 
-#include <vector>
 #include "checker/types/type.h"
-#include "ir/astNodeForwards.h"
 #include "ir/astNodeFlags.h"
-#include "util/eheap.h"
+#include "ir/astNodeForwards.h"
 #include "lexer/token/sourceLocation.h"
 #include "libarkbase/utils/span.h"
+#include "util/eheap.h"
+
+#include <vector>
 
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -89,6 +90,19 @@ void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source);
 // the subtype relation itself only reads the resulting immutable terms.
 bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> implementation,
                                  Span<Type const *const> required);
+
+struct MethodDeclaration final {
+    ObjectType const *owner;
+    Signature const *signature;
+};
+
+bool IsInterfaceDefaultMethod(Signature const *signature);
+
+// Resolve interface declarations in the source hierarchy before erasure.
+// Abstract declarations participate: a redeclaration can cancel an older default.
+std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Span<ObjectType const *const> interfaces,
+                                                            ObjectType const *declaringInterface,
+                                                            Signature const *required);
 
 // Traverse actual applied edges; do not snapshot an ancestor's unfinished graph.
 std::vector<ObjectType const *> CollectSupertypes(ObjectType const *type);

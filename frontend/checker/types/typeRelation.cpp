@@ -1128,26 +1128,6 @@ bool SignatureParametersCoveredBy(TypeRelation *relation, Signature const *super
     return IsCoveredByDetailedCheck(relation, super, sub);
 }
 
-bool CheckTypeParameterConstraints(TypeRelation *relation, Span<Type const *const> typeParameters1,
-                                   Span<Type const *const> typeParameters2)
-{
-    auto const paramNumber = typeParameters1.Size();
-    if (paramNumber != typeParameters2.Size()) {
-        return false;
-    }
-
-    if (paramNumber > 0U) {
-        for (std::size_t i = 0U; i < paramNumber; ++i) {
-            auto const *const c1 = typeParameters1[i]->AsTypeParameter()->GetConstraintType();
-            auto const *const c2 = typeParameters2[i]->AsTypeParameter()->GetConstraintType();
-            if (!relation->IsSubtypeOf(c2, c1)) {  // contravariance check
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
 bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target)
 {
     source->CheckDomain(relation->GetChecker()->Types());

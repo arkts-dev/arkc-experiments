@@ -21,48 +21,63 @@
 #include "ir/base/scriptFunction.h"
 
 namespace ark::es2panda::checker {
+RuntimeSignature::RuntimeSignature(Signature const *signature)
+    : header(signature->HasFunction() ? signature->Function()->Signature() : signature),
+      declaration(header->HasFunction() && header->Function()->BridgeDeclaration() != nullptr
+                      ? header->Function()->BridgeDeclaration() : header)
+{
+}
+
 bool RuntimeSignatureOverrides(TypeRelation *relation, Signature const *base, Signature const *derived)
 {
-    auto declaration = [](Signature const *signature) {
-        if (!signature->HasFunction()) {
-            return signature;
-        }
-        auto *function = signature->Function();
-        if (auto *bridge = function->BridgeDeclaration(); bridge != nullptr) {
-            return bridge;
-        }
-        // An applied inherited view does not change its declaration's header.
-        return function->Signature();
-    };
-    base = declaration(base);
-    derived = declaration(derived);
+    return RuntimeSignatureOverrides(relation, RuntimeSignature(base), RuntimeSignature(derived));
+}
+
+bool RuntimeSignatureOverrides(TypeRelation *relation, RuntimeSignature const &baseView,
+                                 RuntimeSignature const &derivedView)
+{
+    auto *base = baseView.header;
+    auto *derived = derivedView.header;
     if (base->ArgCount() != derived->ArgCount() || base->HasRestParameter() != derived->HasRestParameter()) {
         return false;
     }
-    // Bridges precede primitive lowering. Concrete boxed primitives are unboxed
-    // in method headers; type parameters retain their reference bounds. Compare
-    // the original declarations, since substituting a bound first changes that
-    // distinction. Undefined return annotations become void headers.
+    auto *baseOrigin = baseView.declaration;
+    auto *derivedOrigin = derivedView.declaration;
+    if (baseOrigin->ArgCount() != base->ArgCount() || derivedOrigin->ArgCount() != derived->ArgCount() ||
+        baseOrigin->HasRestParameter() != base->HasRestParameter() ||
+        derivedOrigin->HasRestParameter() != derived->HasRestParameter()) {
+        return false;
+    }
+    // Read the actual checked header. The origin determines primitive/reference
+    // conventions, including reference slots of generic and compound types.
+    // Replacing an adapter's whole signature with its origin would hide missing
+    // parameters, rest slots and erroneous bound substitutions in its AST.
     RuntimeTypeQuery query(relation->GetChecker()->Types());
-    auto parameter = [&query](Type const *type) -> RuntimeType const & {
-        return query.Get(type, RuntimeTypeUse::DECLARATION_PARAMETER);
+    auto parameter = [&query](Type const *type, Type const *original) -> RuntimeType const & {
+        auto const &slot = query.Get(original, RuntimeTypeUse::DECLARATION_PARAMETER);
+        return query.Get(type, slot.kind == RuntimeType::Kind::PRIMITIVE ? RuntimeTypeUse::DECLARATION_PARAMETER
+                                                                        : RuntimeTypeUse::VALUE);
     };
-    auto result = [&query](Type const *type) -> RuntimeType const & {
-        return query.Get(type, RuntimeTypeUse::DECLARATION_RETURN);
+    auto result = [&query](Type const *type, Type const *original) -> RuntimeType const & {
+        auto const &slot = query.Get(original, RuntimeTypeUse::DECLARATION_RETURN);
+        return query.Get(type, slot.kind == RuntimeType::Kind::PRIMITIVE ? RuntimeTypeUse::DECLARATION_RETURN
+                                                                        : RuntimeTypeUse::RETURN);
     };
     // The VM accepts a never return for every base return type.
     if (!derived->ReturnType()->IsNeverType() &&
-        !relation->IsRuntimeSubtypeOf(result(derived->ReturnType()), result(base->ReturnType()))) {
+        !relation->IsRuntimeSubtypeOf(result(derived->ReturnType(), derivedOrigin->ReturnType()),
+                                      result(base->ReturnType(), baseOrigin->ReturnType()))) {
         return false;
     }
     for (size_t i = 0; i < base->ArgCount(); ++i) {
-        if (!relation->IsRuntimeSubtypeOf(parameter(base->Params()[i]->TsType()),
-                                          parameter(derived->Params()[i]->TsType()))) {
+        if (!relation->IsRuntimeSubtypeOf(parameter(base->Params()[i]->TsType(), baseOrigin->Params()[i]->TsType()),
+                                          parameter(derived->Params()[i]->TsType(), derivedOrigin->Params()[i]->TsType()))) {
             return false;
         }
     }
     return !base->HasRestParameter() ||
-           relation->IsRuntimeSubtypeOf(parameter(base->RestVar()->TsType()), parameter(derived->RestVar()->TsType()));
+           relation->IsRuntimeSubtypeOf(parameter(base->RestVar()->TsType(), baseOrigin->RestVar()->TsType()),
+                                         parameter(derived->RestVar()->TsType(), derivedOrigin->RestVar()->TsType()));
 }
 
 }  // namespace ark::es2panda::checker

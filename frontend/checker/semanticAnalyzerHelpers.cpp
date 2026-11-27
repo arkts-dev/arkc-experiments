@@ -360,6 +360,15 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
 
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc)
 {
+    // These restrictions belong to the source declaration. An adapter's carrier
+    // annotation can spell undefined for a boxed generic result; that does not
+    // turn its source getter into a void getter. The body and runtime layout of
+    // the generated method are checked separately.
+    // LEGACY: the predefined-method restrictions below still inspect the exact
+    // source return form, rather than defining a general type-equivalence rule.
+    if (auto *declaration = scriptFunc->BridgeDeclaration(); declaration != nullptr) {
+        scriptFunc = declaration->Function();
+    }
     if (scriptFunc->Signature() == nullptr) {
         ES2PANDA_ASSERT(checker->IsAnyError());
         return;

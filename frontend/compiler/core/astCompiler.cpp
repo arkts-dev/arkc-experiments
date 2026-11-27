@@ -668,6 +668,8 @@ void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
         } else {
             etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
         }
+    } else if (expr->Callee()->IsIntrinsicNode() && expr->Callee()->AsIntrinsicNode()->Id() == "directmethod") {
+        etsg->CallExact(expr, signature, calleeReg, expr->Arguments());
     } else {
         etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
     }
@@ -715,6 +717,18 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
     } else if (callee->IsSuperExpression() || callee->IsThisExpression()) {
         ES2PANDA_ASSERT(expr->IsConstructorCall());
         etsg->Compile(callee);  // ctor is not a value!
+        etsg->StoreAccumulator(expr, calleeReg);
+    } else if (callee->IsIntrinsicNode()) {
+        auto *reference = callee->AsIntrinsicNode();
+        ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
+        auto *receiver = reference->Arguments()[2];
+        etsg->Compile(receiver);
+        if (etsg->GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        auto *owner = reference->Arguments()[0]->TsType();
+        etsg->ApplyConversion(receiver, owner);
+        etsg->SetAccumulatorType(owner);
         etsg->StoreAccumulator(expr, calleeReg);
     } else {
         ES2PANDA_UNREACHABLE();

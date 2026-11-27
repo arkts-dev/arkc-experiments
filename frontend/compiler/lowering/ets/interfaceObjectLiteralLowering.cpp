@@ -17,7 +17,6 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/scopeContext.h"
-#include "checker/signatureRelations.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -517,116 +516,41 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
     abstractClassNode->SetAnonClass(classDecl);
 }
 
-using InterfaceMethod = std::tuple<util::StringView, checker::Signature const *, bool>;
-using InterfaceMethods = std::vector<InterfaceMethod>;
-
-static bool AreSignaturesMatching(checker::Checker *checker, checker::TypeRelation *relation,
-                                  checker::Signature const *existingSig, checker::Signature const *newSig)
-{
-    // Direct comparison first
-    if (checker::SignatureIsIdenticalTo(relation, existingSig, newSig)) {
-        return true;
-    }
-
-    // For generic methods, type parameters from different interfaces are distinct objects.
-    // Use CheckTypeParameterConstraints + AdjustForTypeParameters to handle this,
-    // following the same pattern as CheckOverride and IsMethodPropertyAssignable.
-    auto const &existingTypeParams = existingSig->TypeParams();
-    auto const &newTypeParams = newSig->TypeParams();
-    if (existingTypeParams.empty() || newTypeParams.empty()) {
-        return false;
-    }
-
-    if (!checker::CheckTypeParameterConstraints(relation, Span<checker::Type const *const>(existingTypeParams),
-                                               Span<checker::Type const *const>(newTypeParams))) {
-        return false;
-    }
-
-    auto *substSig = checker->AdjustForTypeParameters(existingSig, newSig);
-    if (substSig == nullptr) {
-        return false;
-    }
-
-    return checker::SignatureCanOverride(relation, substSig, existingSig);
-}
-
-static void MethodsHaveBody(checker::TypeRelation *relation, ir::TSInterfaceDeclaration *interfaceDecl,
-                            InterfaceMethods &methods)
-{
-    ES2PANDA_ASSERT(interfaceDecl->Body() != nullptr);
-
-    //  Collect all the methods declared in interface and check if it has default implementation somewhere
-    auto const addMethod = [&methods, relation](ir::MethodDefinition const *const methodDef) -> void {
-        auto *checker = relation->GetChecker();
-        auto const *const function = methodDef->Function();
-        auto const &name = function->Id()->Name();
-        auto *const signature = const_cast<checker::Signature const *>(function->Signature());
-        auto const hasBody = function->HasBody() || (methodDef->Modifiers() & ir::ModifierFlags::DEFAULT) != 0;
-
-        auto const hasMatchingMethod = [&name, signature, relation, checker](InterfaceMethod const &item) -> bool {
-            auto const sameName = std::get<0U>(item) == name;
-            if (!sameName) {
-                return false;
-            }
-            auto *const existingSignature = std::get<1U>(item);
-            return AreSignaturesMatching(checker, relation, existingSignature, signature);
-        };
-
-        auto const it = std::find_if(methods.begin(), methods.end(), hasMatchingMethod);
-        if (it == methods.end()) {
-            methods.emplace_back(name, signature, hasBody);
-        } else if (hasBody) {
-            std::get<2U>(*it) = true;
-        }
-    };
-
-    for (auto const *const node : interfaceDecl->Body()->Body()) {
-        if (node->IsOverloadDeclaration()) {
-            continue;
-        }
-
-        ES2PANDA_ASSERT(node->IsMethodDefinition());
-        auto methodDef = node->AsMethodDefinition();
-        ES2PANDA_ASSERT(methodDef->Function());
-        if (!methodDef->Function()->IsGetterOrSetter()) {
-            addMethod(methodDef);
-        }
-
-        for (auto const *const overload : methodDef->Overloads()) {
-            ES2PANDA_ASSERT(overload->Function());
-            if (!overload->Function()->IsGetterOrSetter()) {
-                addMethod(overload);
-            }
-        }
-    }
-}
-
 static bool CheckInterfaceShouldGenerateAnonClass(checker::Checker *checker, ir::TSInterfaceDeclaration *interfaceDecl)
 {
-    InterfaceMethods methods {};
-
-    // Iterate through all the implemented interfaces
-    auto const checkMethods = [&methods, checker](auto &&self, checker::ObjectType const *interfaceType) -> void {
-        MethodsHaveBody(checker->Relation(), interfaceType->GetDeclNode()->AsTSInterfaceDeclaration(), methods);
-
-        for (auto const *type : interfaceType->Interfaces()) {
-            self(self, type);
-        }
-    };
-
-    checker::Type const *const iType = checker->Analyzer().CheckNode(interfaceDecl);
-    if (iType == nullptr || !iType->IsObjectType()) {
+    checker::Type *type = checker->Analyzer().CheckNode(interfaceDecl);
+    if (type == nullptr || !type->IsObjectType()) {
         return false;
     }
-
-    checkMethods(checkMethods, iType->AsObjectType());
-
-    for (auto const &[_1, _2, hasBody] : methods) {
-        if (!hasBody) {
-            return false;
+    auto *interface = type->AsObjectType();
+    auto interfaces = checker::CollectSupertypes(interface);
+    interfaces.push_back(interface);
+    // Exported interfaces are legal even when no field-only object can
+    // implement them. Do not publish an unusable constructor merely because
+    // every method has some default somewhere in its ancestry. Abstract
+    // redeclarations and competing defaults must participate in resolution.
+    for (auto *owner : interfaces) {
+        if (!owner->IsInterface()) {
+            continue;
+        }
+        for (auto const &[name, member] : owner->InstanceMethods(checker)) {
+            (void)name;
+            for (auto *required : member->TsType()->AsMethodType()->CallSignatures()) {
+                // The generated storage fields implement property accessors.
+                if (required->HasSignatureFlag(checker::SignatureFlags::GETTER_OR_SETTER |
+                                               checker::SignatureFlags::PRIVATE | checker::SignatureFlags::STATIC |
+                                               checker::SignatureFlags::BRIDGE |
+                                               checker::SignatureFlags::CONSTRUCTOR)) {
+                    continue;
+                }
+                auto methods = checker::MostSpecificInterfaceMethods(
+                    checker, Span<checker::ObjectType const *const>(interfaces), owner, required);
+                if (methods.size() != 1 || !checker::IsInterfaceDefaultMethod(methods.front().signature)) {
+                    return false;
+                }
+            }
         }
     }
-
     return true;
 }
 

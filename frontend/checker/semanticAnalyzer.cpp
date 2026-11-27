@@ -3784,6 +3784,11 @@ static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpre
     if (callee->IsMemberExpression()) {
         return callee->AsMemberExpression()->ObjType();
     }
+    if (callee->IsIntrinsicNode()) {
+        auto *reference = callee->AsIntrinsicNode();
+        ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
+        return checker->GetApparentType(reference->Arguments()[2]->TsType())->AsObjectType();
+    }
     ES2PANDA_ASSERT(callee->IsIdentifier());
     return checker->Analyzer().State().ContainingClass();
 }
@@ -3792,6 +3797,11 @@ static Type *MethodReceiverType(Checker *checker, ir::Expression *use)
 {
     if (use->IsMemberExpression() && !use->AsMemberExpression()->Object()->IsSuperExpression()) {
         return use->AsMemberExpression()->Object()->TsType();
+    }
+    if (use->IsIntrinsicNode()) {
+        auto *reference = use->AsIntrinsicNode();
+        ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
+        return reference->Arguments()[2]->TsType();
     }
     return checker->Analyzer().State().ContainingClass();
 }
@@ -3973,16 +3983,24 @@ static void CheckAsyncCallInStaticInit(Checker *checker, ir::CallExpression *exp
 static void CheckCallee(Checker *checker, ir::CallExpression *expr)
 {
     checker->CheckNonNullish(expr->Callee());
-    if (!expr->Callee()->IsMemberExpression()) {
+    Type *baseType = nullptr;
+    if (expr->Callee()->IsMemberExpression()) {
+        auto *memberExpr = expr->Callee()->AsMemberExpression();
+        if (memberExpr->Object() == nullptr) {
+            return;
+        }
+        baseType = memberExpr->ReceiverType();
+        if (baseType == nullptr) {
+            baseType = checker->GetApparentType(memberExpr->Object()->TsType());
+        }
+    } else if (expr->Callee()->IsIntrinsicNode()) {
+        auto *reference = expr->Callee()->AsIntrinsicNode();
+        ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
+        auto *receiver = reference->Arguments()[2];
+        checker->CheckNonNullish(receiver);
+        baseType = checker->GetApparentType(receiver->TsType());
+    } else {
         return;
-    }
-    auto memberExpr = expr->Callee()->AsMemberExpression();
-    if (memberExpr->Object() == nullptr) {
-        return;
-    }
-    auto *baseType = memberExpr->ReceiverType();
-    if (baseType == nullptr) {
-        baseType = checker->GetApparentType(memberExpr->Object()->TsType());
     }
     auto *baseTypeObj = baseType->IsObjectType() ? baseType->AsObjectType() : nullptr;
     if (baseTypeObj != nullptr && baseTypeObj->HasTypeFlag(TypeFlag::READONLY) && !baseType->IsAnyArrayOrTupleType()) {

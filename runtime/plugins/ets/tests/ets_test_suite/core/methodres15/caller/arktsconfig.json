@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/contracts": ["../old-api/contracts"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [{"path": "../old-api"}]
+}

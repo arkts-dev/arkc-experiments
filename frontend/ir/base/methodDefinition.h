@@ -28,6 +28,13 @@ namespace ark::es2panda::ir {
 class Expression;
 class ScriptFunction;
 
+// Source contracts selected before constructing and checking an adapter AST.
+// Keep these identities separate from its normally checked, then lowered header.
+struct MethodBridge final {
+    checker::Signature const *const requirement;
+    checker::Signature const *const implementation;
+};
+
 enum class MethodDefinitionKind : uint8_t {
     NONE,
     CONSTRUCTOR,
@@ -104,15 +111,17 @@ public:
 
     // A generated adapter implements this declaration's calling convention.
     // Its own signature and body are still produced by ordinary method checking.
-    [[nodiscard]] checker::Signature const *BridgeDeclaration() const noexcept
+    [[nodiscard]] checker::Signature const *BridgeDeclaration() const noexcept;
+
+    [[nodiscard]] MethodBridge const *Bridge() const noexcept
     {
-        return bridgeDeclaration_;
+        return bridge_;
     }
 
-    void SetBridgeDeclaration(checker::Signature const *declaration) noexcept
+    void SetBridge(MethodBridge const *bridge) noexcept
     {
-        ES2PANDA_ASSERT(bridgeDeclaration_ == nullptr && declaration != nullptr);
-        bridgeDeclaration_ = declaration;
+        ES2PANDA_ASSERT(bridge_ == nullptr && bridge != nullptr);
+        bridge_ = bridge;
     }
 
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
@@ -211,7 +220,7 @@ private:
     // Pair method points at the original async method in case of an implement method and vice versa an implement
     // method's point at the async method
     EPtr<MethodDefinition> asyncPairMethod_;
-    EPtr<checker::Signature const> bridgeDeclaration_ {};
+    EPtr<MethodBridge const> bridge_ {};
     MethodDefinitionKind kind_;
     bool isDefault_ = false;
 };

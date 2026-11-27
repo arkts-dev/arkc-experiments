@@ -2226,7 +2226,7 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
 
     for (auto *it : target->TsType()->AsMethodType()->CallSignatures()) {
         bool typeParamError = false;
-        if (!checker::CheckTypeParameterConstraints(checker->Relation(),
+        if (!checker::CheckOverrideTypeParameters(checker,
                                                     Span<Type const *const>(signature->TypeParams()),
                                                     Span<Type const *const>(it->TypeParams()))) {
             typeParamError = true;

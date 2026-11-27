@@ -17,6 +17,7 @@
 #include "assembly-program.h"
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/globalTypesHolder.h"
@@ -128,9 +129,7 @@ static const std::unordered_set<std::string> ALWAYS_EMIT_RECORDS_LIST {
     // In JIT/AOT we use stringLength field instead of get-stringLength method
     // We need to emit std.core.StringBuilder too because
     // without it we can't emit methods of this object
-    "std.core.StringBuilder", "std.core.StringBuilder.%%get-stringLength:i32;",
-    // Necessary for StringBuilder internal buffer optimization in JIT/AOT mode
-    "std.core.Object[]"};
+    "std.core.StringBuilder", "std.core.StringBuilder.%%get-stringLength:i32;"};
 
 // NOTE(aantipina): Issue #32028
 // The Null class has no methods or constructors.
@@ -454,6 +453,16 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
     auto *varbinder = Context()->parserProgram->Binder();
 
     Program()->lang = EXTENSION;
+    if (Context()->config->options->GetOptLevel() != 0) {
+        // StringBuilder buffer optimization can introduce Object[] even when
+        // no source expression uses arrays. Register its runtime descriptor
+        // explicitly; incidental queries while checking or adapting imported
+        // signatures must not determine which optimizer dependencies are emitted.
+        auto *checker = Context()->GetChecker();
+        auto *buffer = checker->CreateArrayType(checker->GlobalObjectType());
+        auto const &view = checker::RuntimeTypeQuery(checker->Types()).GetForEmission(buffer);
+        dependencies->AddDependence(view.name.Mutf8());
+    }
     auto const traverseRecords = [this, dependencies, varbinder, isIncrementalBuild](bool traverseExternals) {
         EmitRecordTable(dependencies, varbinder->GetGlobalRecordTable(), false, traverseExternals);
 

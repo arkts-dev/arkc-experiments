@@ -22,7 +22,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
-#include <sstream>
+#include <string>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -33,7 +33,6 @@ class Type;
 class ObjectType;
 class UnionType;
 class IntersectionType;
-class Signature;
 
 // Immutable, compilation-owned representation. Arrays carry one base view and
 // their actual emitted dimensions; unions contain canonical representation views.
@@ -86,7 +85,6 @@ public:
     RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetForEmission(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetArrayElement(Type const *array);
-    void PrintSignature(Signature const *signature, std::stringstream &ss);
     RuntimeArrayConstructor const &GetArrayConstructor(Type const *type, uint32_t dimensions);
     RuntimeArrayConstructor const &GetArrayConstructorForEmission(Type const *type, uint32_t dimensions);
     // Enumeration requires the code-generation join barrier; emission may register
@@ -154,12 +152,16 @@ public:
     explicit EffectiveTypeQuery(Checker *checker);
     Type *GetInstanceofUpperBound(Type *type);
     Type *GetCastUpperBound(Type const *source, Type *target);
+    // Carrier annotations for generated declarations only. They describe VM
+    // slots, not source permissions or the type established by a cast/test.
+    Type *GetRuntimeHeaderType(Type const *type, RuntimeTypeUse use);
 
 private:
     Type *Read(Type *type);
     Type *ReadNominal(ObjectType *type);
     Type *ReadArrayElement(Type *type);
     Type *ReadReferenceUpperBound(Type *type);
+    Type *ReadRuntimeHeader(RuntimeType const &type);
     Checker *const checker_;
     RuntimeTypeStorage::Impl &storage_;
     std::vector<Type *> active_;

@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -652,7 +653,7 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
             continue;
         }
 
-        if (checker::CheckTypeParameterConstraints(relation, Span<Type const *const>(sourceSignature->TypeParams()),
+        if (checker::CheckOverrideTypeParameters(checker, Span<Type const *const>(sourceSignature->TypeParams()),
                                                    Span<Type const *const>(targetSignature->TypeParams()))) {
             auto *const substSignature = checker->AdjustForTypeParameters(sourceSignature, targetSignature);
 

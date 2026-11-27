@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { Token, MarkEntry, ObjectEntry } from "@dep/contracts";
+import { Parent } from "@dep/parent";
+
+import { MarkChild } from "@dep/markerChild";
+import { ObjectChild } from "@dep/objectChild";
+
+function throughParent(value: Parent, argument: Token): int { return value.read(argument); }
+function throughMarker(value: MarkEntry<Token>, argument: Token): int { return value.read(argument); }
+function throughObject(value: ObjectEntry<Token>, argument: Token): int { return value.read(argument); }
+function main(): void {
+    const argument = new Token();
+    const marker = new MarkChild();
+    arktest.assertEQ(marker.read(argument), 22);
+    arktest.assertEQ(throughParent(marker, argument), 11);
+    arktest.assertEQ(throughMarker(marker, argument), 11);
+    const objectChild = new ObjectChild();
+    arktest.assertEQ(objectChild.read(argument), 33);
+    arktest.assertEQ(throughParent(objectChild, argument), 33);
+    arktest.assertEQ(throughObject(objectChild, argument), 33);
+}

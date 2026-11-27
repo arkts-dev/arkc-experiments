@@ -1346,6 +1346,21 @@ void Binder::AddCompilableFunction(ir::ScriptFunction *func)
     AddCompilableFunctionScope(func->Scope());
 }
 
+static void AppendSignatureName(checker::Signature const *signature, std::stringstream &stream)
+{
+    checker::RuntimeTypeQuery runtime(signature->Domain());
+    stream << compiler::Signatures::MANGLE_BEGIN;
+    for (auto *parameter : signature->Params()) {
+        stream << runtime.Get(parameter->TsType()).name << compiler::Signatures::MANGLE_SEPARATOR;
+    }
+    if (signature->RestVar() != nullptr) {
+        stream << runtime.Get(signature->RestVar()->TsType()).name << compiler::Signatures::MANGLE_SEPARATOR;
+    }
+    // Names use value descriptors, including N for never. Return metadata
+    // separately records the declaration's nonreturning convention.
+    stream << runtime.Get(signature->ReturnType()).name << compiler::Signatures::MANGLE_SEPARATOR;
+}
+
 void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
 {
     auto *funcScope = func->Scope();
@@ -1377,7 +1392,7 @@ void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
         }
     }
 
-    checker::RuntimeTypeQuery(signature->Domain()).PrintSignature(signature, ss);
+    AppendSignatureName(signature, ss);
     auto newName = ss.str();
     if (funcScope->InternalName().Utf8() == newName) {
         return;

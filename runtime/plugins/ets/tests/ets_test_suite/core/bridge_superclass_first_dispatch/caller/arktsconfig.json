@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/contracts": ["../contracts/contracts"],
+            "@dep/parent": ["../parent/parent"],
+            "@dep/markerChild": ["../marker-child/markerChild"],
+            "@dep/objectChild": ["../object-child/objectChild"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [
+        {"path": "../contracts"},
+        {"path": "../marker-child"},
+        {"path": "../object-child"},
+        {"path": "../parent"}
+    ]
+}

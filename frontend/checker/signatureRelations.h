@@ -16,12 +16,21 @@
 #ifndef ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 #define ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 
-#include "libarkbase/utils/span.h"
-
 namespace ark::es2panda::checker {
-class Type;
 class TypeRelation;
 class Signature;
+
+// Borrow a header and its declaration's slot conventions. The second form also
+// projects planned adapter annotations before constructing their AST. Generated
+// methods must still be bound and checked normally against that layout.
+struct RuntimeSignature final {
+    explicit RuntimeSignature(Signature const *signature);
+    RuntimeSignature(Signature const *checkedHeader, Signature const *originalDeclaration)
+        : header(checkedHeader), declaration(originalDeclaration) {}
+
+    Signature const *const header;
+    Signature const *const declaration;
+};
 
 // Signature judgments borrow read-only type terms and relation proof state.
 // They neither convert expressions nor perform inference. Failed proofs may
@@ -36,11 +45,11 @@ class Signature;
 [[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 // Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
 [[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, Signature const *base, Signature const *derived);
+[[nodiscard]] bool RuntimeSignatureOverrides(TypeRelation *, RuntimeSignature const &base, RuntimeSignature const &derived);
 [[nodiscard]] bool SignatureCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
 // LEGACY overload-domain approximation: assignment-compatible parameters and
 // optional/rest counts are not a normalized inclusion proof for callable domains.
 [[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature const *, Signature const *);
-[[nodiscard]] bool CheckTypeParameterConstraints(TypeRelation *relation, Span<Type const *const> first,
-                                                 Span<Type const *const> second);
+
 }  // namespace ark::es2panda::checker
 #endif

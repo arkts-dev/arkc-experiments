@@ -289,25 +289,34 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
     if (auto *bridge = func->BridgeDeclaration(); bridge != nullptr) {
         declaration = bridge;
     }
+    checker::RuntimeTypeQuery runtime(uctx->checker->Types());
+    auto normalizeSlot = [&](checker::Type *type, checker::Type const *original, checker::RuntimeTypeUse use) {
+        auto const &slot = runtime.Get(original, use);
+        if (type->IsUndefinedType() && slot.kind == checker::RuntimeType::Kind::PRIMITIVE &&
+            slot.primitive == checker::TypeFlag::VOID) {
+            return static_cast<checker::Type *>(uctx->checker->GlobalVoidType());
+        }
+        // A bound substitution can turn a compound reference slot into Int.
+        // Its declaration's runtime layout, not the resulting source spelling,
+        // determines whether that top-level primitive wrapper may be unboxed.
+        if (slot.kind != checker::RuntimeType::Kind::PRIMITIVE && TypeIsBoxedPrimitive(type)) {
+            return type;
+        }
+        return IsUnboxingApplicable(type) ? MaybeRecursivelyUnboxType(uctx, type) : type;
+    };
     auto *lowered = source->MapTypes(
         [&](checker::Type *type, size_t index) {
             if (boxingFactory || index == source->ArgCount()) {
                 return MaybeRecursivelyUnboxType(uctx, type);
             }
-            // Generic adapters keep reference slots originating in a parameter,
-            // even when their checked AST spells that parameter's concrete bound.
-            return !declaration->Params()[index]->TsType()->IsTypeParameter() && IsUnboxingApplicable(type)
-                       ? MaybeRecursivelyUnboxType(uctx, type) : type;
+            return normalizeSlot(type, declaration->Params()[index]->TsType(),
+                                 checker::RuntimeTypeUse::DECLARATION_PARAMETER);
         },
         [&](checker::Type *type) {
             if (boxingFactory) {
                 return type;
             }
-            if (type->IsUndefinedType()) {
-                return static_cast<checker::Type *>(uctx->checker->GlobalVoidType());
-            }
-            return !declaration->ReturnType()->IsTypeParameter() && IsUnboxingApplicable(type)
-                       ? MaybeRecursivelyUnboxType(uctx, type) : type;
+            return normalizeSlot(type, declaration->ReturnType(), checker::RuntimeTypeUse::DECLARATION_RETURN);
         });
     func->SetSignature(lowered);
     for (size_t index = 0; index < lowered->ArgCount(); ++index) {
@@ -1012,14 +1021,14 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         for (size_t i = 0; i < intrin->Arguments().size(); i++) {
             auto arg = intrin->Arguments()[i];
-
+            // Type operands describe an intrinsic operation; they are not
+            // runtime values and must never be boxed or converted to Any.
+            if (arg->IsTypeNode()) {
+                continue;
+            }
             auto expectedType = intrin->ExpectedTypeAt(uctx_->checker, i);
             expectedType = expectedType == nullptr ? uctx_->checker->GlobalAnyType() : expectedType;
-            if (expectedType->IsPrimitiveType()) {
-                intrin->Arguments()[i] = AdjustType(uctx_, arg, expectedType);
-            } else {
-                intrin->Arguments()[i] = AdjustType(uctx_, arg, expectedType);
-            }
+            intrin->Arguments()[i] = AdjustType(uctx_, arg, expectedType);
         }
     }
 

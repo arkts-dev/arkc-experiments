@@ -1424,6 +1424,25 @@ static void ValidateAbstractSignature(Checker *checker, std::vector<MethodType *
         isGetSetExternal.isExternal = (*abstractSignature)->Function()->IsExternal();
         for (auto *const implemented : implementedSignatures) {
             auto *completed = ResolveInferredReturnType(checker, implemented);
+            // A default belongs to its declaring interface's hierarchy. A
+            // matching signature outside that hierarchy is not an override.
+            // This ancestry rule does not depend on whether either body is
+            // abstract; body availability is a separate obligation.
+            if (completed->Owner() != nullptr && completed->Owner()->IsInterface() &&
+                !checker::IsDerivedFromDeclaration(completed->Owner(), (*abstractSignature)->Owner()->GetDeclNode())) {
+                continue;
+            }
+            // Adapting method binders below replaces the implementation's
+            // parameters with the required binders. That substitution erases
+            // evidence of a narrower implementation bound: read<U extends
+            // String>(U) would appear to implement read<T>(T), although an
+            // interface caller can supply Int. Check the universal input
+            // contract before replacing the signature binders, including
+            // inherited methods.
+            if (!checker::CheckOverrideTypeParameters(checker, Span<Type const *const>(completed->TypeParams()),
+                                                      Span<Type const *const>((*abstractSignature)->TypeParams()))) {
+                continue;
+            }
             Signature const *substImplemented = checker->AdjustForTypeParameters(*abstractSignature, completed);
 
             if (substImplemented == nullptr) {

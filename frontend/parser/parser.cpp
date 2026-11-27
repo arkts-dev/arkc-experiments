@@ -1799,7 +1799,7 @@ bool Parser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::
                                                bool ignoreCallExpression)
 {
     if (Lexer()->Lookahead() == lexer::LEX_CHAR_LESS_THAN ||
-        (!primaryExpr->IsIdentifier() && !primaryExpr->IsMemberExpression())) {
+        (!primaryExpr->IsIdentifier() && !primaryExpr->IsMemberExpression() && !primaryExpr->IsIntrinsicNode())) {
         return true;
     }
 

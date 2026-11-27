@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@entry/subclass": ["../local-api/subclass"],
+            "@entry/contracts": ["../local-api/contracts"],
+            "@entry/implementation": ["../local-api/implementation"]
+        }
+    },
+    "include": ["./*.ets"],
+    "references": [{"path": "../local-api"}]
+}

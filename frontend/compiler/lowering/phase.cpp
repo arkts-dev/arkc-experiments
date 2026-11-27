@@ -42,7 +42,6 @@
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fixedarrayLowering.h"
-#include "compiler/lowering/ets/genericBridgesLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/insertOptionalParametersAnnotation.h"
 #include "compiler/lowering/ets/instantiateMethodsPhase.h"
@@ -51,6 +50,7 @@
 #include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/lateInitialization.h"
+#include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/objectLiteralLowering.h"
@@ -58,7 +58,6 @@
 #include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/overloadMappingLowering.h"
-#include "compiler/lowering/ets/overrideBridgesLowering.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/primitiveConversionPhase.h"
@@ -168,8 +167,7 @@ std::vector<Phase *> GetPhaseList()
         new ConstructorInitLowering,
         new OptionalArgumentsLowering, // #22952 could be moved to earlier phase
         new ObjectIndexLowering,
-        new GenericBridgesPhase,
-        new OverrideBridgesPhase,
+        new MethodBridgesPhase,
         new TypeFromLowering,
         new ClassFromExpressionLowering,
         new PrimitiveConversionPhase,

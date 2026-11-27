@@ -44,8 +44,8 @@
 #include "compiler/core/regSpiller.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/lowering/ets/destructuringPhase.h"
-#include "compiler/lowering/ets/genericBridgesLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
+#include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -113,7 +113,7 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
         auto *signature = method->Function()->Signature();
         auto overloads = method->Overloads().size();
 
-        compiler::GenericBridgesPhase phase;
+        compiler::MethodBridgesPhase phase;
         ASSERT_TRUE(phase.Apply(context));
         ExpectValidParents(definition);
         auto *ambient = FindClassType(checker->Binder(), "AmbientReader")->AsObjectType()->GetDeclNode();
@@ -140,6 +140,36 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
             EXPECT_TRUE(checker::RuntimeSignatureOverrides(checker->Relation(), bridge->BridgeDeclaration(),
                                                            bridge->Function()->Signature()));
             EXPECT_FALSE(checker::RuntimeSignatureOverrides(checker->Relation(), bridge->BridgeDeclaration(), signature));
+            ++adapters;
+        }
+        EXPECT_EQ(adapters, 1);
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, AbstractMethodImplementsInterfaceWithAbstractBridge)
+{
+    bool checked = false;
+    InitializeChecker("_.ets", R"(
+        interface Entry<T extends Object> { read(value: T): int { return 1; } }
+        abstract class Reader implements Entry<int> {
+            abstract read(value: int): int;
+        }
+    )", [&](public_lib::Context *context) {
+        auto *definition = FindClassType(context->GetChecker()->Binder(), "Reader")->AsObjectType()->GetDeclNode();
+        compiler::MethodBridgesPhase phase;
+        ASSERT_TRUE(phase.Apply(context));
+        ExpectValidParents(definition);
+        size_t adapters = 0;
+        for (auto *member : definition->AsClassDefinition()->Body()) {
+            if (!member->IsMethodDefinition() || member->AsMethodDefinition()->BridgeDeclaration() == nullptr) {
+                continue;
+            }
+            auto *method = member->AsMethodDefinition();
+            EXPECT_FALSE(method->Function()->HasBody());
+            EXPECT_TRUE(method->Function()->Signature()->HasSignatureFlag(checker::SignatureFlags::ABSTRACT));
+            EXPECT_TRUE(method->Function()->Signature()->HasSignatureFlag(checker::SignatureFlags::BRIDGE));
             ++adapters;
         }
         EXPECT_EQ(adapters, 1);
@@ -3225,6 +3255,29 @@ TEST_F(GlobalObjectTypeTest, RuntimeUnionOfUndefinedBoundsRetainsUndefinedRepres
     EXPECT_EQ(compiler::EncodeRuntimeType(query.Get(checker->GlobalNeverType(), checker::RuntimeTypeUse::RETURN))
                   .GetDescriptor(),
               "X");
+}
+
+TEST_F(GlobalObjectTypeTest, RuntimeQueryNamesDoNotAllocateInFrontendHeap)
+{
+    checker::GlobalTypeContext types(Allocator());
+    std::array<checker::Type *, 16> arrays {};
+    checker::Type *element = types.GlobalTypes()->GlobalIntType();
+    for (auto &array : arrays) {
+        array = types.InternArray(element, false).first;
+        element = array;
+    }
+    auto const allocated = EHeap::AllocatedSize();
+    checker::RuntimeTypeQuery query(types);
+    auto const &first = query.Get(arrays.front());
+    for (auto *array : arrays) {
+        query.Get(array);
+        query.GetArrayConstructor(array, 1U);
+    }
+    // Code-generation queries run under their own lock while other workers
+    // can allocate checker metadata. Their cache must own its names without
+    // allocating in that separately synchronized frontend heap, even on a miss.
+    EXPECT_EQ(EHeap::AllocatedSize(), allocated);
+    EXPECT_EQ(first.name.Mutf8(), "i32[]");
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeQueriesPublishOnceDuringParallelCodeGeneration)

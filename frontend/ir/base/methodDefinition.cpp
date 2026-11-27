@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astDump.h"
@@ -28,6 +29,11 @@
 #include "ir/ts/tsInterfaceBody.h"
 
 namespace ark::es2panda::ir {
+
+checker::Signature const *MethodDefinition::BridgeDeclaration() const noexcept
+{
+    return bridge_ != nullptr ? bridge_->requirement->Function()->Signature() : nullptr;
+}
 
 void MethodDefinition::SetDefaultAccessModifier(bool isDefault)
 {
@@ -377,8 +383,8 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
     value->SetParent(clone);
 
     clone->SetBaseOverloadMethod(BaseOverloadMethod());
-    if (BridgeDeclaration() != nullptr) {
-        clone->SetBridgeDeclaration(BridgeDeclaration());
+    if (Bridge() != nullptr) {
+        clone->SetBridge(Bridge());
     }
 
     for (auto *const overloads : Overloads()) {

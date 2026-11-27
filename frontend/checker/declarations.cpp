@@ -19,6 +19,7 @@
 #include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
@@ -43,6 +44,7 @@
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
+#include <algorithm>
 #include <unordered_set>
 #include <vector>
 
@@ -776,6 +778,78 @@ bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> imple
         }
     }
     return true;
+}
+
+static bool MethodCanOverride(Checker *checker, Signature const *base, Signature const *derived)
+{
+    if (!CheckOverrideTypeParameters(checker, Span<Type const *const>(derived->TypeParams()),
+                                     Span<Type const *const>(base->TypeParams()))) {
+        return false;
+    }
+    auto *adapted = checker->AdjustForTypeParameters(base, derived);
+    return adapted != nullptr && SignatureCanOverride(checker->Relation(), base, adapted);
+}
+
+bool IsInterfaceDefaultMethod(Signature const *signature)
+{
+    // LEGACY: lowering represents an optional ambient property accessor with
+    // both ABSTRACT and DEFAULT. Its declaration promises a default supplied by
+    // the external interface, although no body is available in this compilation.
+    // Preserve that declaration contract here; testing ABSTRACT alone would
+    // incorrectly require every implementing class to redeclare the accessor.
+    // This exception does not turn an ordinary abstract redeclaration into a
+    // default and does not affect whether abstract class methods implement an
+    // interface requirement. The contradictory lowering flags need a separate
+    // cleanup across optional-property construction and materialization.
+    return signature->Owner() != nullptr && signature->Owner()->IsInterface() &&
+           (!signature->HasSignatureFlag(SignatureFlags::ABSTRACT) ||
+            signature->HasSignatureFlag(SignatureFlags::DEFAULT));
+}
+
+std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Span<ObjectType const *const> interfaces,
+                                                            ObjectType const *declaringInterface,
+                                                            Signature const *required)
+{
+    ES2PANDA_ASSERT(declaringInterface->IsInterface() && required->HasFunction());
+    std::vector<MethodDeclaration> candidates;
+    for (auto *owner : interfaces) {
+        if (!owner->IsInterface() || !checker->Relation()->IsSubtypeOf(owner, declaringInterface)) {
+            continue;
+        }
+        auto const &methods = owner->InstanceMethods(checker);
+        auto found = methods.find(required->Function()->Id()->Name());
+        if (found == methods.end() || !found->second->TsType()->IsMethodType()) {
+            continue;
+        }
+        for (auto *method : found->second->TsType()->AsMethodType()->CallSignatures()) {
+            if (method->HasFunction() && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
+                !method->HasSignatureFlag(SignatureFlags::STATIC | SignatureFlags::PRIVATE | SignatureFlags::BRIDGE |
+                                          SignatureFlags::CONSTRUCTOR) &&
+                MethodCanOverride(checker, required, method)) {
+                candidates.push_back({owner, method});
+            }
+        }
+    }
+    std::vector<MethodDeclaration> result;
+    for (auto const &candidate : candidates) {
+        bool shadowed = std::any_of(candidates.begin(), candidates.end(), [&](MethodDeclaration const &other) {
+            if (candidate.signature->Function() == other.signature->Function() ||
+                !checker->Relation()->IsSubtypeOf(other.owner, candidate.owner) ||
+                !MethodCanOverride(checker, candidate.signature, other.signature)) {
+                return false;
+            }
+            // Interface defaults can override another overload in that same
+            // interface. Class overloads are separate implementations instead.
+            // Keep both declarations if their contracts mutually cover each
+            // other: that does not establish a unique body.
+            return !checker->Relation()->IsSubtypeOf(candidate.owner, other.owner) ||
+                   !MethodCanOverride(checker, other.signature, candidate.signature);
+        });
+        if (!shadowed) {
+            result.push_back(candidate);
+        }
+    }
+    return result;
 }
 
 std::vector<ObjectType const *> CollectSupertypes(ObjectType const *type)

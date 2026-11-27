@@ -61,7 +61,11 @@ public:
             return std::hash<RuntimeType const *> {}(key.first) ^ (std::hash<uint32_t> {}(key.second) << 1U);
         }
     };
-    std::unordered_map<ConstructorKey, RuntimeArrayConstructor, ConstructorKeyHash> arrayConstructors;
+    struct ConstructorEntry final {
+        std::string name;
+        RuntimeArrayConstructor value;
+    };
+    std::unordered_map<ConstructorKey, ConstructorEntry, ConstructorKeyHash> arrayConstructors;
     std::vector<RuntimeArrayConstructor const *> constructors;
 };
 
@@ -100,7 +104,11 @@ RuntimeType const &RuntimeTypeQuery::Intern(RuntimeType value, std::string const
         }
     }
     auto it = storage_.representations.emplace(name, std::move(value));
-    it->second.name = util::UString(name, types_.Allocator()).View();
+    // A cache miss can occur during parallel emission, outside the checker
+    // lock that protects the shared frontend heap. Borrow the map's owned key
+    // instead of allocating another copy in that heap. Map nodes and their
+    // immutable keys remain alive across rehashes and query invalidation.
+    it->second.name = util::StringView(it->first);
     return it->second;
 }
 
@@ -656,6 +664,9 @@ RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructor(Type const 
     auto const &view = Get(type);
     ES2PANDA_ASSERT(view.kind == Kind::ARRAY && dimensions > 0 && dimensions <= view.rank);
     auto key = std::make_pair(&view, dimensions);
+    if (auto found = storage_.arrayConstructors.find(key); found != storage_.arrayConstructors.end()) {
+        return found->second.value;
+    }
     // Allocation arity is operation-specific: new T[n] can allocate only the
     // outer dimension of an array whose element is itself an array. It must
     // never be inferred from rank or cached solely by the source array type.
@@ -665,12 +676,10 @@ RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructor(Type const 
     for (uint32_t i = 0; i < dimensions; ++i)
         name += std::string(compiler::Signatures::PRIMITIVE_INT) + std::string(compiler::Signatures::MANGLE_SEPARATOR);
     name += std::string(compiler::Signatures::PRIMITIVE_VOID) + std::string(compiler::Signatures::MANGLE_SEPARATOR);
-    auto [it, inserted] =
-        storage_.arrayConstructors.try_emplace(key, RuntimeArrayConstructor {&view, dimensions, util::StringView {}});
-    if (inserted) {
-        it->second.name = util::UString(name, types_.Allocator()).View();
-    }
-    return it->second;
+    auto entry = RuntimeTypeStorage::Impl::ConstructorEntry {std::move(name), {&view, dimensions, util::StringView {}}};
+    auto &stored = storage_.arrayConstructors.emplace(key, std::move(entry)).first->second;
+    stored.value.name = util::StringView(stored.name);
+    return stored.value;
 }
 
 RuntimeArrayConstructor const &RuntimeTypeQuery::GetArrayConstructorForEmission(Type const *type, uint32_t dimensions)
@@ -700,19 +709,6 @@ void RuntimeTypeQuery::Invalidate()
     storage_.effectiveTypes.clear();
     storage_.referenceCycles.clear();
     storage_.layoutCycles.clear();
-}
-
-void RuntimeTypeQuery::PrintSignature(Signature const *signature, std::stringstream &ss)
-{
-    signature->CheckDomain(types_);
-    ss << compiler::Signatures::MANGLE_BEGIN;
-    for (auto *param : signature->Params())
-        ss << Get(param->TsType()).name << compiler::Signatures::MANGLE_SEPARATOR;
-    if (signature->RestVar() != nullptr)
-        ss << Get(signature->RestVar()->TsType()).name << compiler::Signatures::MANGLE_SEPARATOR;
-    // The established mangling uses the value representation, including never's
-    // N spelling. The function metadata carries the explicit return convention.
-    ss << Get(signature->ReturnType()).name << compiler::Signatures::MANGLE_SEPARATOR;
 }
 
 void VisitAwaitedConstituents(GlobalTypeContext const &types, Type const *type,
@@ -767,6 +763,118 @@ void VisitAwaitedConstituents(GlobalTypeContext const &types, Type const *type,
 EffectiveTypeQuery::EffectiveTypeQuery(Checker *checker)
     : checker_(checker), storage_(*checker->Types().runtimeTypes_->impl_)
 {
+}
+
+Type *EffectiveTypeQuery::GetRuntimeHeaderType(Type const *type, RuntimeTypeUse use)
+{
+    std::unique_lock<std::recursive_mutex> lock(storage_.mutex);
+    QueryCacheScope publication;
+    ES2PANDA_ASSERT(active_.empty());
+    ES2PANDA_ASSERT(use == RuntimeTypeUse::DECLARATION_PARAMETER || use == RuntimeTypeUse::DECLARATION_RETURN);
+    complete_ = true;
+    RuntimeTypeQuery runtime(checker_->Types());
+    auto const &slot = runtime.Get(type, use);
+    auto annotation = [&](Type const *source, RuntimeType const &representation) -> Type * {
+        auto *result = ReadRuntimeHeader(representation);
+        // A reference descriptor omits undefined: both Object | undefined and
+        // Object use the Object slot, and null | undefined uses the Null slot.
+        // Reconstructing only the descriptor would strengthen the generated
+        // source annotation. Its forwarding return cast would then reject a
+        // valid undefined result. Retain the declaration's undefined admission
+        // alongside its representation; primitive slots have no such value.
+        if (!result->IsTypeError() && representation.kind != Kind::PRIMITIVE &&
+            !checker_->Relation()->IsDisjointFromUndefined(source)) {
+            result = CreateUnionType(checker_, {result, checker_->GlobalUndefinedType()});
+        }
+        return result;
+    };
+    if (type->IsTupleType()) {
+        // Tuple rest declarations require their positional shape even though
+        // the VM slot is an instance of the generic tuple class. Decode its
+        // elements as values, without recursively expanding nested tuple aliases.
+        auto readTuple = [&](auto &&self, TupleType const *tuple) -> Type * {
+            std::vector<Type *> elements;
+            for (auto *element : tuple->GetTupleTypesList()) {
+                elements.push_back(element->IsTupleType() ? self(self, element->AsTupleType())
+                                                         : annotation(element, runtime.Get(element)));
+            }
+            return checker_->CreateTupleType(std::move(elements), false);
+        };
+        return readTuple(readTuple, type->AsTupleType());
+    }
+    return annotation(type, slot);
+}
+
+Type *EffectiveTypeQuery::ReadRuntimeHeader(RuntimeType const &type)
+{
+    // A generated bridge needs an annotation for the actual erased slot, not a
+    // substitution of bounds into its source type. For example, substituting
+    // Int | undefined into NonNullable<T> produces Int, whereas the declaration's
+    // runtime slot still admits the erased union. Substitution would change the
+    // adapter's ABI before it ever reaches ordinary method checking.
+    //
+    // These annotations deliberately omit source readonly permissions and
+    // generic refinements. They are used only after validating the source
+    // implementation, in generated forwarding declarations excluded from source
+    // member groups. Never use them as cast results or smart-cast facts. Array
+    // storage is reconstructed from the descriptor: primitive elements require
+    // ValueArray, reference elements FixedArray; outer dimensions are references.
+    // Scalar annotations use the ordinary boxed source types (undefined for
+    // void); the declaration's slot controls their later primitive lowering.
+    switch (type.kind) {
+        case Kind::INVALID:
+            return checker_->GlobalTypeError();
+        case Kind::ANY:
+            return checker_->GlobalAnyType();
+        case Kind::UNDEFINED:
+            return checker_->GlobalUndefinedType();
+        case Kind::NULL_TYPE:
+            return checker_->GlobalNullType();
+        case Kind::NON_RETURNING:
+            return checker_->GlobalNeverType();
+        case Kind::PRIMITIVE:
+            switch (type.primitive) {
+#define HEADER_PRIMITIVE(flag, name) \
+    case TypeFlag::flag:            \
+        return checker_->MaybeBoxType(checker_->name());
+                HEADER_PRIMITIVE(BYTE, GlobalByteType)
+                HEADER_PRIMITIVE(SHORT, GlobalShortType)
+                HEADER_PRIMITIVE(INT, GlobalIntType)
+                HEADER_PRIMITIVE(LONG, GlobalLongType)
+                HEADER_PRIMITIVE(FLOAT, GlobalFloatType)
+                HEADER_PRIMITIVE(DOUBLE, GlobalDoubleType)
+                HEADER_PRIMITIVE(CHAR, GlobalCharType)
+                HEADER_PRIMITIVE(BOOLEAN, GlobalBooleanType)
+                HEADER_PRIMITIVE(VOID, GlobalVoidType)
+#undef HEADER_PRIMITIVE
+                default:
+                    ES2PANDA_UNREACHABLE();
+            }
+        case Kind::NOMINAL:
+            return ReadNominal(const_cast<ObjectType *>(type.nominal));
+        case Kind::UNION: {
+            std::vector<Type *> members;
+            for (auto *member : type.members) {
+                members.push_back(ReadRuntimeHeader(*member));
+            }
+            return CreateUnionType(checker_, std::move(members));
+        }
+        case Kind::ARRAY: {
+            ES2PANDA_ASSERT(type.members[0]->kind != Kind::PRIMITIVE ||
+                            type.members[0]->primitive != TypeFlag::VOID);
+            auto *element = ReadRuntimeHeader(*type.members[0]);
+            if (element->IsTypeError()) {
+                return element;
+            }
+            for (uint32_t rank = 0; rank < type.rank; ++rank) {
+                ES2PANDA_ASSERT(!element->IsVoidType());
+                element = checker_->CreateArrayType(element, rank == 0 && type.members[0]->kind == Kind::PRIMITIVE);
+            }
+            return element;
+        }
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
 }
 
 Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
