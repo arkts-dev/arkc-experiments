@@ -13,8 +13,16 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
+#include "include/class_linker_extension.h"
+#include "libarkbase/utils/utf.h"
+#include "verification/jobs/service.h"
+#include "verification/public_internal.h"
+#include "verification/type/type_system.h"
 #include "verification/type/type_type.h"
+#include "verification/util/tests/verifier_test.h"
+
+#include <gtest/gtest.h>
+#include <memory>
 
 namespace ark::verifier::test {
 
@@ -66,6 +74,54 @@ TEST(VerifierTypeTest, BotIsSubtypeOfItself)
 TEST(VerifierTypeTest, BotIsConsistent)
 {
     ASSERT_TRUE(Type::Bot().IsConsistent());
+}
+
+TEST_F(VerifierTest, UnrelatedReferenceClassesRetainNullIntersection)
+{
+    auto config = std::unique_ptr<Config, decltype(&DestroyConfig)>(NewConfig(), DestroyConfig);
+    auto destroyService = [](Service *service) { DestroyService(service, false); };
+    auto service = std::unique_ptr<Service, decltype(destroyService)>(
+        CreateService(config.get(), Runtime::GetCurrent()->GetInternalAllocator(),
+                      Runtime::GetCurrent()->GetClassLinker(), ""),
+        destroyService);
+    TypeSystem types(service->verifierService);
+    auto *extension = Runtime::GetCurrent()->GetClassLinker()->GetExtension(panda_file::SourceLang::PANDA_ASSEMBLY);
+    auto size = Class::ComputeClassSize(0, 0, 0, 0, 0, 0, 0, 0);
+    auto *first = extension->CreateClass(utf::CStringAsMutf8("LReferenceA;"), 0, 0, size);
+    auto *second = extension->CreateClass(utf::CStringAsMutf8("LReferenceB;"), 0, 0, size);
+    auto *interface = extension->CreateClass(utf::CStringAsMutf8("LReferenceI;"), 0, 0, size);
+    interface->SetAccessFlags(ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT);
+    Type a(first);
+    Type b(second);
+    Type i(interface);
+    Type nullReference(Type::Builtin::NULL_REFERENCE);
+    ASSERT_TRUE(IsSubtype(nullReference, a, &types));
+    ASSERT_TRUE(IsSubtype(nullReference, b, &types));
+    ASSERT_FALSE(IsSubtype(a, b, &types));
+    ASSERT_FALSE(IsSubtype(b, a, &types));
+    EXPECT_EQ(TpIntersection(a, b, &types), nullReference);
+    EXPECT_EQ(TpIntersection(b, a, &types), nullReference);
+    auto constrained = TpIntersection(a, i, &types);
+    ASSERT_TRUE(constrained.IsIntersection());
+    EXPECT_EQ(TpIntersection(constrained, b, &types), nullReference);
+    EXPECT_EQ(TpIntersection(b, constrained, &types), nullReference);
+    EXPECT_EQ(TpIntersection(Type(Type::Builtin::I32), Type::Reference(), &types), Type::Bot());
+    EXPECT_EQ(TpIntersection(Type(Type::Builtin::I32), a, &types), Type::Bot());
+    EXPECT_EQ(TpIntersection(a, Type(Type::Builtin::I32), &types), Type::Bot());
+    EXPECT_EQ(TpIntersection(Type(Type::Builtin::I32), constrained, &types), Type::Bot());
+    EXPECT_EQ(TpIntersection(constrained, Type(Type::Builtin::I32), &types), Type::Bot());
+
+    auto left = TpUnion(a, b, &types);
+    auto right = TpUnion(a, i, &types);
+    auto intersection = TpIntersection(left, right, &types);
+    auto expected = TpUnion(a, TpIntersection(b, i, &types), &types);
+    EXPECT_TRUE(IsSubtype(intersection, expected, &types));
+    EXPECT_TRUE(IsSubtype(expected, intersection, &types));
+    ASSERT_TRUE(intersection.IsUnion());
+    for (auto member : intersection.GetUnionMembers(&types)) {
+        EXPECT_NE(member, nullReference);
+        EXPECT_NE(member, constrained);
+    }
 }
 
 }  // namespace ark::verifier::test

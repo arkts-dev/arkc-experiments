@@ -561,29 +561,9 @@ bool IsSubtypeImpl(Type lhs, Type rhs, TypeSystem *tsys)
 
 static bool IsIntersectionReasonable(Span<Type> members)
 {
-#ifdef UNCOMMENT_WHEN_READY
-    // We know that none of the members is a subtype of any other.
-    bool have_builtins = false;
-    bool have_classes = false;
-
-    // Nothing is a subclass of both a class and a builtin (except NULL_POINTER and BOT).
-    for (auto const &mtp : *members) {
-        if (mtp.IsBuiltin()) {
-            have_builtins = true;
-            if (have_classes) {
-                return false;
-            }
-        } else {
-            ASSERT(mtp.IsClass());
-            have_classes = true;
-            if (have_builtins) {
-                return false;
-            }
-        }
-    }
-#endif
-
-    // Java specific?
+    // None of the members is a subtype of another. A final class cannot
+    // acquire an additional unrelated supertype, and concrete classes have
+    // single inheritance. Interfaces may still share non-null instances.
     bool haveClass = false;
     for (auto const &mtp : members) {
         if (mtp.IsClass()) {
@@ -625,6 +605,21 @@ static Span<Type const> ToUnionSpan(Type const *tp, TypeSystem const *tsys)
     UNREACHABLE();
 }
 
+static Type ReferenceIntersectionOrBottom(Span<Type const> members, TypeSystem *tsys)
+{
+    // Unrelated reference classes have no common non-null instance, but each
+    // admits the VM null reference. In particular, a nullable checkcast between
+    // these classes can succeed for null. Returning BOT loses that possibility
+    // and leaves subsequent instructions with an invalid abstract value.
+    Type nullReference {Builtin::NULL_REFERENCE};
+    for (auto member : members) {
+        if (!IsSubtype(nullReference, member, tsys)) {
+            return Type::Bot();
+        }
+    }
+    return nullReference;
+}
+
 Type Type::IntersectSpans(Span<Type const> lhs, Span<Type const> rhs, TypeSystem *tsys)
 {
     PandaVector<Type> res;
@@ -657,7 +652,7 @@ Type Type::IntersectSpans(Span<Type const> lhs, Span<Type const> rhs, TypeSystem
     if (IsIntersectionReasonable(Span {res})) {
         return Intersection(Span {res}, tsys);
     }
-    return Type {Builtin::BOT};
+    return ReferenceIntersectionOrBottom(Span<Type const> {res.data(), res.size()}, tsys);
 }
 
 Type TpIntersection(Type lhs, Type rhs, TypeSystem *tsys)
@@ -670,16 +665,22 @@ Type TpIntersection(Type lhs, Type rhs, TypeSystem *tsys)
     if (IsSubtype(rhs, lhs, tsys)) {
         return rhs;
     }
+    if ((IsSubtype(lhs, Type {Builtin::PRIMITIVE}, tsys) && IsSubtype(rhs, Type::Reference(), tsys)) ||
+        (IsSubtype(rhs, Type {Builtin::PRIMITIVE}, tsys) && IsSubtype(lhs, Type::Reference(), tsys))) {
+        return Type::Bot();
+    }
     if (lhs.IsBuiltin() && rhs.IsBuiltin()) {
-        // No nontrivial intersections among builtins
+        // LEGACY: incomparable primitive builtins are approximated by BOT.
+        // This is not an exact meet: for example, U1 is a subtype of both I8
+        // and U8. Keep this limitation separate from reference intersections.
         return Type {Builtin::BOT};
     }
-    if ((lhs.IsClass() || lhs.IsBuiltin()) && (rhs.IsClass() || lhs.IsBuiltin())) {
+    if ((lhs.IsClass() || lhs.IsBuiltin()) && (rhs.IsClass() || rhs.IsBuiltin())) {
         PandaVector<Type> res {lhs, rhs};
         if (IsIntersectionReasonable(Span {res})) {
             return Type::Intersection(Span {res}, tsys);
         }
-        return Type {Builtin::BOT};
+        return ReferenceIntersectionOrBottom(Span<Type const> {res.data(), res.size()}, tsys);
     }
 
     // Now at least one of the sides is at least an intersection
@@ -691,7 +692,7 @@ Type TpIntersection(Type lhs, Type rhs, TypeSystem *tsys)
 
     // At least one of the sides is a union.
     // Spans will be invalidated in the course of building the intersection, so we need to copy them.
-    PandaUnorderedSet<Type> unionRes;
+    Type result = Type::Bot();
     auto lhsSpan = ToUnionSpan(&lhs, tsys);
     auto rhsSpan = ToUnionSpan(&rhs, tsys);
     PandaVector<Type> lhsVec {lhsSpan.begin(), lhsSpan.end()};
@@ -699,23 +700,13 @@ Type TpIntersection(Type lhs, Type rhs, TypeSystem *tsys)
 
     for (auto mLhs : lhsVec) {
         for (auto mRhs : rhsVec) {
-            Type alt = TpIntersection(mLhs, mRhs, tsys);
-            if (alt != Type {Type::Builtin::BOT}) {
-                unionRes.insert(alt);
-            }
+            // Use the ordinary union reduction. A raw list would retain
+            // null_reference beside reference alternatives that already admit
+            // it, making array element projection see a spurious non-array arm.
+            result = TpUnion(result, TpIntersection(mLhs, mRhs, tsys), tsys);
         }
     }
-    if (unionRes.empty()) {
-        return Type {Type::Builtin::BOT};
-    }
-    if (unionRes.size() == 1) {
-        return *unionRes.cbegin();
-    }
-    PandaVector<Type> unionResVec;
-    for (auto &m : unionRes) {
-        unionResVec.push_back(m);
-    }
-    return Type::Union(Span {unionResVec}, tsys);
+    return result;
 }
 
 Type TpUnion(Type lhs, Type rhs, TypeSystem *tsys)
