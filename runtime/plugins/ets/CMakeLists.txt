@@ -63,7 +63,11 @@ function(compile_ets_code ETS_SRC OUTPUT_ABC TARGET)
         list(APPEND ES2PANDA_ARGUMENTS "--arktsconfig=${STDLIB}/stdconfig.json")
 
         set(STAMP "${OUTPUT_ABC}.stamp")
-        file(WRITE ${STAMP} "")
+        # Preserve the last source-change time across reconfiguration. Rewriting
+        # the stamp here recompiles unchanged stdlib bytecode on every configure.
+        if (NOT EXISTS "${STAMP}")
+            file(WRITE ${STAMP} "")
+        endif()
         add_custom_target(${TARGET}.stamp
             BYPRODUCTS ${STAMP}
             COMMAND find ${STDLIB} -newer ${STAMP} -exec touch ${STAMP} ";" || touch ${STAMP}
