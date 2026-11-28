@@ -13,16 +13,14 @@
  * limitations under the License.
  */
 
-#include "ir/base/spreadElement.h"
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/objectExpression.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/spreadElement.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/srcDump.h"
-#include "assignmentExpression.h"
-
-#include "compiler/base/lreference.h"
 
 namespace ark::es2panda::ir {
 
@@ -116,6 +114,13 @@ void AssignmentExpression::Dump(ir::AstDumper *dumper) const
 
 void AssignmentExpression::Dump(ir::SrcDumper *dumper) const
 {
+    // An assignment can be a member receiver or a callee. Preserve its value
+    // and precedence when the dumped source is parsed again. Binding defaults
+    // use AssignmentPattern and cannot be parenthesized this way.
+    const bool expression = Type() == AstNodeType::ASSIGNMENT_EXPRESSION;
+    if (expression) {
+        dumper->Add("(");
+    }
     ES2PANDA_ASSERT(left_);
     left_->Dump(dumper);
     dumper->Add(" ");
@@ -123,6 +128,9 @@ void AssignmentExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add(" ");
     ES2PANDA_ASSERT(right_);
     right_->Dump(dumper);
+    if (expression) {
+        dumper->Add(")");
+    }
 }
 
 AssignmentExpression::AssignmentExpression([[maybe_unused]] Tag const tag, AssignmentExpression const &other,
