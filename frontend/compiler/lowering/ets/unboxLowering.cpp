@@ -1496,7 +1496,9 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     void VisitAssignmentExpression(ir::AssignmentExpression *aexpr) override
     {
         aexpr->SetRight(AdjustType(uctx_, aexpr->Right(), aexpr->Left()->TsType()));
-        aexpr->SetTsType(aexpr->Left()->TsType());
+        // The expression yields the converted value, whose representation can
+        // be narrower than the storage slot (for example, Int stored in Object).
+        aexpr->SetTsType(aexpr->Right()->TsType());
     }
 
     void VisitClassProperty(ir::ClassProperty *prop) override

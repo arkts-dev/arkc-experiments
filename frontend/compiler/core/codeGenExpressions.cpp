@@ -2544,9 +2544,11 @@ void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg)
 
 void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType)
 {
+    // Array stores leave the converted RHS in the accumulator, just like field
+    // stores. Its type can be narrower than the element slot: an assignment to
+    // Object[] can still yield the concrete lambda object used by a following call.
     if (elementType->IsReferenceType()) {
         Ra().Emit<StarrObj>(node, objectReg, index);
-        SetAccumulatorType(elementType);
         return;
     }
     switch (checker::Checker::TypeKind(elementType)) {
@@ -2581,8 +2583,6 @@ void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg in
             ES2PANDA_UNREACHABLE();
         }
     }
-
-    SetAccumulatorType(elementType);
 }
 
 void CodeGen::LoadStringLength(const ir::AstNode *node)
