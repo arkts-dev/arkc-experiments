@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,25 +13,11 @@
  * limitations under the License.
  */
 
-interface S1 { }
-interface S2 { }
-interface S3 extends S1, S2 { }
-class CS3 implements S3 { }
-
-interface I {
-    foo(a: S3) { return "I" }
-}
-
-class A implements I {
-    foo(a: S1) { return "A" }
-}
-
-class B extends A {
-    foo(a: S1) { return "B1" }
-    foo(a: S2) { return "B2" }
-}
-
-arktest.assertEQ(
-    ((i: A) => i.foo(new CS3()))(new B()),
-    "B1"
-)
+// This declaration view omits A's interface edge for separate compilation.
+// Only contracts/contracts.ets emits A; its runtime definition still implements I.
+export interface S1 {}
+export interface S2 {}
+export interface S3 extends S1, S2 {}
+export declare class CS3 implements S3 {}
+export interface I { foo(a: S3): string; }
+export declare class A { foo(a: S1): string; }

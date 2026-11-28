@@ -20,7 +20,6 @@ set(linker_tests
     # end #17626
     implements_basic
     implements_variance
-    itf_resolution
     override_abstract
     override_basic
     override_any
@@ -94,6 +93,25 @@ endfunction()
 foreach(test ${linker_tests})
     add_linker_test(${test} "")
 endforeach()
+
+set(itf_resolution_modes int-cpp int-irtoc jit)
+if(PANDA_LLVM_INTERPRETER)
+    list(APPEND itf_resolution_modes int-llvmirtoc)
+endif()
+if(NOT CMAKE_CROSSCOMPILING)
+    list(APPEND itf_resolution_modes aot)
+    if(PANDA_LLVM_AOT)
+        list(APPEND itf_resolution_modes llvmaot)
+    endif()
+endif()
+if(PANDA_TARGET_ARM64)
+    list(APPEND itf_resolution_modes jit-osr)
+endif()
+add_ets_project_test(ets_test_suite_linker_itf_resolution
+    "${CMAKE_CURRENT_SOURCE_DIR}/itf_resolution" "${CMAKE_CURRENT_BINARY_DIR}/itf_resolution"
+    "@fixture.itf_resolution.ETSGLOBAL::main" caller
+    RUNTIME_PROJECTS contracts implementation MODES ${itf_resolution_modes})
+add_dependencies(ets_test_suite_linker ets_test_suite_linker_itf_resolution)
 
 function(test_runtime_linker_extensions test)
     file(GLOB abc_runtime_linker_sources "${linker_tests_in_dir}/abc_runtime_linker_sources/*.ets")

@@ -119,49 +119,11 @@ function(add_corert_test test_name test_file)
     add_dependencies(ets_test_suite_core ${test_target})
 endfunction()
 
-# Each project is a separate module. Declaration projects are copied for type
-# checking but are absent from RUNTIME_PROJECTS, so they contribute no runtime
-# definitions. The order of runtime projects selects new module versions first.
 function(add_corert_project_test TEST_NAME TEST_DIR ENTRY_PROJECT)
-    set(source_dir "${CMAKE_CURRENT_SOURCE_DIR}/${TEST_DIR}")
-    set(output_dir "${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}")
-    file(GLOB_RECURSE inputs RELATIVE "${source_dir}" "${source_dir}/*.ets" "${source_dir}/*.json")
-    set(copied_inputs)
-    foreach(input ${inputs})
-        set(copied "${output_dir}/${input}")
-        get_filename_component(parent_dir "${copied}" DIRECTORY)
-        file(MAKE_DIRECTORY "${parent_dir}")
-        add_custom_command(OUTPUT "${copied}"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${source_dir}/${input}" "${copied}"
-            DEPENDS "${source_dir}/${input}" VERBATIM)
-        list(APPEND copied_inputs "${copied}")
-    endforeach()
-
-    set(runtime_projects ${ARGN} ${ENTRY_PROJECT})
-    set(panda_files)
-    set(compile_targets)
-    foreach(project ${runtime_projects})
-        file(GLOB sources RELATIVE "${source_dir}/${project}" "${source_dir}/${project}/*.ets")
-        list(TRANSFORM sources PREPEND "${output_dir}/${project}/")
-        set(target "ets_test_suite_core_${TEST_NAME}-${project}-abc")
-        compile_arktsconfig_unit(${target} abcs "${output_dir}" "${output_dir}/${project}/arktsconfig.json" "${sources}")
-        foreach(abc ${abcs})
-            add_custom_command(OUTPUT "${abc}" APPEND DEPENDS ${copied_inputs})
-        endforeach()
-        list(APPEND panda_files ${abcs})
-        list(APPEND compile_targets ${target})
-        if ("${project}" STREQUAL "${ENTRY_PROJECT}")
-            list(GET abcs 0 entry_abc)
-        endif()
-    endforeach()
-    list(JOIN panda_files ":" panda_files)
     set(target "ets_test_suite_core_${TEST_NAME}")
-    add_custom_target(${target}
-        COMMAND ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark>
-            --boot-panda-files=${BOOT_PANDA_FILES} --panda-files=${panda_files}
-            --load-runtimes=ets --compiler-enable-jit=false --compiler-enable-osr=false
-            --verification-mode=ahead-of-time "${entry_abc}" "@entry.entry.ETSGLOBAL::main"
-        DEPENDS ark etsstdlib ${compile_targets})
+    add_ets_project_test(${target} "${CMAKE_CURRENT_SOURCE_DIR}/${TEST_DIR}"
+        "${CMAKE_CURRENT_BINARY_DIR}/${TEST_NAME}" "@entry.entry.ETSGLOBAL::main" ${ENTRY_PROJECT}
+        RUNTIME_PROJECTS ${ARGN})
     add_dependencies(ets_test_suite_core ${target})
 endfunction()
 

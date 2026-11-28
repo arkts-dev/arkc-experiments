@@ -1,0 +1,25 @@
+{
+    "compilerOptions": {
+        "package": "@fixture",
+        "baseUrl": ".",
+        "paths": {
+            "@fixture/contracts": [
+                "../view/contracts"
+            ],
+            "@fixture/implementation": [
+                "../implementation/implementation"
+            ]
+        }
+    },
+    "include": [
+        "./*.ets"
+    ],
+    "references": [
+        {
+            "path": "../view"
+        },
+        {
+            "path": "../implementation"
+        }
+    ]
+}
