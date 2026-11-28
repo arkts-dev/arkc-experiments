@@ -5579,8 +5579,7 @@ checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
         return expr->SetTsType(operandType);
     }
 
-    auto unboxedType = checker->MaybeUnboxInRelation(operandType);
-    if (unboxedType == nullptr || !unboxedType->HasTypeFlag(checker::TypeFlag::CONVERTIBLE_TO_NUMERIC)) {
+    if (!checker->CheckIfNumeric(operandType)) {
         checker->LogError(diagnostic::OPERAND_NOT_NUMERIC, {}, expr->Argument()->Start());
         return expr->SetTsType(checker->GlobalTypeError());
     }
