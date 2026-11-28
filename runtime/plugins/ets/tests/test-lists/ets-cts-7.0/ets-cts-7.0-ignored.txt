@@ -29,6 +29,12 @@
 07.expressions/06.object_literal/02.object_literal_of_interface_type/generic_method_in_interface_7.ets
 07.expressions/06.object_literal/02.object_literal_of_interface_type/generic_method_in_interface_8.ets
 
+# These legacy negatives expect rejection because overloading was unsupported.
+# Required, optional, default and rest overload selection is covered
+# by frontend/test/runtime/ets/function_optional_rest_overloads.ets.
+07.expressions/12.function_call_expression/step_1_selection_of_function/step1n_0.ets
+07.expressions/12.function_call_expression/step_1_selection_of_function/step1n_1.ets
+
 #31822 Optional parameters count are not considered for function type subtyping
 07.expressions/16.instanceof_expression/instanceof_func_15.ets
 07.expressions/16.instanceof_expression/instanceof_func_16.ets
