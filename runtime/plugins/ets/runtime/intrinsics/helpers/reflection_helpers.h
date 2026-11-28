@@ -16,8 +16,8 @@
 #ifndef PANDA_PLUGINS_ETS_REFLECTION_HELPERS_
 #define PANDA_PLUGINS_ETS_REFLECTION_HELPERS_
 
-#include "runtime/include/managed_thread.h"
 #include "libarkbase/utils/utils.h"
+#include "libarkfile/modifiers.h"
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
 #include "plugins/ets/runtime/ets_exceptions.h"
 #include "plugins/ets/runtime/ets_utils.h"
@@ -25,6 +25,7 @@
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_object.h"
 #include "plugins/ets/runtime/types/ets_string.h"
+#include "runtime/include/managed_thread.h"
 
 namespace ark::ets::intrinsics::helpers {
 
@@ -154,7 +155,10 @@ private:
 
     bool ShouldSkip() const
     {
-        return iter_->IsConstructor() || (publicOnly_ && !iter_->IsPublic());
+        // Dispatch adapters retain their original source declarations. They
+        // must not add reflected overloads or expose compiler forwarding names.
+        return iter_->IsConstructor() || (iter_->GetAccessFlags() & ACC_BRIDGE) != 0 ||
+               (publicOnly_ && !iter_->IsPublic());
     }
 
 private:

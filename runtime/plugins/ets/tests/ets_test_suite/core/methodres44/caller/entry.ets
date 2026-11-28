@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-import * as dep from "@dep/x"
+import { test3 as Contracts } from "@dep/contracts";
+import { test3 as Implementation } from "@dep/implementation";
 
 namespace test1 {
     interface I1 {
@@ -57,10 +58,10 @@ namespace test2 {
 
 export namespace test3 {
     export function run(): void {
-        const b = new dep.test3.B();
-        arktest.expectThrow(() => { (b as dep.test3.I1).m(); }, (e) => e instanceof LinkerMethodConflictError);
-        arktest.assertEQ((b as dep.test3.I2).m(), "I2");
-        arktest.assertEQ((b as dep.test3.I3).m(), "I3");
+        const b = new Implementation.B();
+        arktest.expectThrow(() => { (b as Contracts.I1).m(); }, (e) => e instanceof LinkerMethodConflictError);
+        arktest.assertEQ((b as Contracts.I2).m(), "I2");
+        arktest.assertEQ((b as Contracts.I3).m(), "I3");
     }
 }
 

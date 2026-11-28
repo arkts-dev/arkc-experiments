@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
+#include "compiler/lowering/ets/declGenPhase.h"
+#include "compiler/lowering/ets/methodBridgesLowering.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
@@ -24,16 +28,12 @@
 #include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsQualifiedName.h"
-#include "declGenPhase.h"
-
-#include <fstream>
-#include "checker/checker.h"
-#include "compiler/lowering/util.h"
-#include "ir/ets/packageDeclaration.h"
-#include "util/helpers.h"
-#include "util/path.h"
-#include "util/importPathManager.h"
 #include "parser/program/program.h"
+#include "util/nodeAllocator.h"
+
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -80,50 +80,54 @@ static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
 {
     ir::Declgen dg {ctx};
     ir::SrcDumper dumper {&dg};
+    std::vector<ir::AstNode const *> roots;
     if (prog->Is<util::ModuleKind::PACKAGE>()) {
         for (const auto *fraction : prog->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
+            roots.push_back(fraction->Ast());
             fraction->Ast()->Dump(&dumper);
         }
     } else {
+        roots.push_back(prog->Ast());
         prog->Ast()->Dump(&dumper);
     }
     dumper.GetDeclgen()->Run();
 
-    std::string res = "'use static'\n";
+    std::string res = MethodBridgeDeclarationHeader({roots.data(), roots.size()});
     dg.DumpImports(res);
     res += dumper.Str();
     GenerateAnnotation(ctx, prog->GlobalClass(), res);
 }
 
-static void HandleGenStdlib(public_lib::Context *ctx)
+static void HandleGenStdlib(public_lib::Context *context)
 {
-    // Should be handled the same way as other packages.
-    for (auto *pkg : ctx->parserProgram->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
-        CallDeclgen(ctx, pkg);
+    // LEGACY: stdlib packages retain unmerged source fractions here. The
+    // ordinary module selector does not cover all of those package declarations.
+    // Keep their existing publication path until package merging is regularized.
+    for (auto *package : context->parserProgram->GetExternalDecls()->Get<util::ModuleKind::PACKAGE>()) {
+        CallDeclgen(context, package);
     }
 }
 
 bool DeclGenPhase::Perform()
 {
-    if (Context()->config->options->IsGenStdlib()) {
-        HandleGenStdlib(Context());
+    auto *context = Context();
+    if (context->config->options->IsGenStdlib()) {
+        HandleGenStdlib(context);
+        return true;
+    }
+    if (!context->config->options->IsEmitDeclaration()) {
         return true;
     }
 
-    if (!Context()->config->options->IsEmitDeclaration()) {
-        return true;
-    }
-
-    auto program = Context()->parserProgram;
-    // The simultaneous root coordinates source modules; it has no declarations of its own.
-    if (!program->Is<util::ModuleKind::SIMULT_MAIN>()) {
-        CallDeclgen(Context(), program);
-    }
-
-    program->GetExternalDecls()->Visit<true, false, util::ModuleKind::MODULE>(
-        [ctx = Context()](auto *extProg) { CallDeclgen(ctx, extProg); });
-
-    return true;
+    // An imported source module can have unchecked declarations. Its owner
+    // publishes the bridge layout when compiling that module; this consumer
+    // must neither inspect those bodies nor attach producer annotations to it.
+    return ProgramsToBeEmittedSelector::Apply(context, [context](parser::Program *program) {
+        // The simultaneous root only coordinates the emitting source modules.
+        if (!program->Is<util::ModuleKind::SIMULT_MAIN>()) {
+            CallDeclgen(context, program);
+        }
+    });
 }
 
 }  // namespace ark::es2panda::compiler

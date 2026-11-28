@@ -13,10 +13,13 @@
  * limitations under the License.
  */
 
-interface Base { read<T extends Derived>(): T }
-interface Derived extends Base { read<T extends Base>(): T }
-class /* @@ conflict */Implementation implements Derived {
-    read<T extends Base>(): T { throw new Error(); }
-}
+class A {}
+class B extends A {}
+class OtherInput extends A {}
+interface Input<T> { read(value: T): int; }
+interface Other<T> { read(value: T): int { return 22; } }
+declare class Parent<U extends A> implements Input<U> { read(value: U): int; }
+// The inherited implementation accepts B, not every value of its bound A.
+class /* @@ conflict */Combined extends Parent<B> implements Other<OtherInput> {}
 
-/* @@@ conflict Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Implementation'. */
+/* @@@ conflict Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Parent<B>'. */

@@ -28,5 +28,7 @@ export namespace test3 {
 
     class A implements I2 { }
 
-    export class B extends A implements I3 { }
+    export class /* @@ conflict */B extends A implements I3 { }
 }
+
+/* @@@ conflict Error Semantic error ESE293852: Ambiguous implementation of member 'm' in 'B'. */

@@ -13,35 +13,21 @@
  * limitations under the License.
  */
 
-class Base {
-    public value: double = 0
-    constructor(v: double = 0) { this.value = v }
-}
-class Derived extends Base {
-    constructor(v: double = 0) { super(v) }
-}
+import { Base, Derived, A1, A2, A, E1, E2, E3, E4, E5, E6, K1, K2, K3, K4 } from "@proxy/interfaces";
+import { AImpl, AImplChild, EImpl, KImpl } from "@proxy/implementation";
 
 
-interface A1 {
-    foo(x: char): double { return -1.1 }
-}
 
-interface A2 {
-    foo(x: number): double
-}
 
-interface A extends A1, A2 {
-    foo(x: Derived): double { return 1.0 }
-}
 
-class AImpl implements A {
-    override foo(x: Base): double { return 1.2 }
-    override foo(x: number): double { return 100 }
-}
 
-class AImplChild extends AImpl {
-    override foo(x: Object): double { return 42 }
-}
+
+
+
+
+
+
+
 
 
 interface B1 {
@@ -99,36 +85,19 @@ class DImpl implements D2 {
 }
 
 
-interface E1 {
-    foo(x: Derived): double { return 111.111 }
-    foo(x: double): double { return 111.222 }
-}
 
-interface E2 extends E1 {
-    foo(x: Base): double
-}
 
-interface E3 extends E2, E5 {
-    foo(x: Base): double { return 333.111 } // overrides E1.foo, implements E2.foo
-}
 
-interface E4 extends E3 {
-    foo(x: int): double { return 444.111 }
-    foo(x: char): double
-}
 
-interface E5 extends E2 {
-    foo(x: Base): double { return 555.111 } // overrides E1.foo, implements E2.foo
-}
 
-interface E6 extends E5 {
-    foo(x: Base): double
-}
 
-class EImpl implements E4, E6 {
-    foo(x: Object): double { return 777.111 }
-    foo(x: char): double { return 777.222 }
-}
+
+
+
+
+
+
+
 
 
 interface F1 {
@@ -285,29 +254,15 @@ interface J6 extends J3, J5 {}
 class JImpl implements J6 {}
 
 
-interface K1<T> {
-    a: Int
-    c: T
-    foo(a: T): Int
-}
 
-interface K2 extends K1<Int> {
-    c: Int
-    foo(a: Int): Int { return 1 }
-}
 
-interface K3<T> {
-    foo(a: T): Int { return 2 }
-}
 
-interface K4 extends K2, K3<Base> {}
 
-class KImpl implements K4 {
-    a: Int
-    c: Int
-    override foo(a: Int): Int { return 1 }
-    override foo(a: Base): Int { return 2 }
-}
+
+
+
+
+
 
 
 interface L1 {

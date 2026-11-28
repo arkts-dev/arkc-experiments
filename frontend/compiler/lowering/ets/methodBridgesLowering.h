@@ -17,8 +17,23 @@
 #define ES2PANDA_METHOD_BRIDGES_LOWERING_H
 
 #include "compiler/lowering/phase.h"
+#include "libarkbase/utils/span.h"
+
+#include <string>
+#include <string_view>
+
+namespace ark::es2panda::ir {
+class AstNode;
+}
 
 namespace ark::es2panda::compiler {
+// Generated declarations publish the layout only for explicitly listed owners.
+// Ambient declarations do not promise an implementation in this artifact.
+// Source contracts and overload groups exclude the generated entries.
+inline constexpr std::string_view METHOD_BRIDGE_LAYOUT = "'use static'\n// arkts method bridge layout: 2\n";
+
+std::string MethodBridgeDeclarationHeader(Span<ir::AstNode const *const> roots);
+
 class MethodBridgesPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override

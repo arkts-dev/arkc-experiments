@@ -34,7 +34,7 @@ endfunction()
 # Compile each runtime project once, retaining module order for versioned APIs.
 # Declaration projects are copied for checking but contribute no loaded bytecode.
 function(add_ets_project_test TARGET SOURCE_DIR OUTPUT_DIR ENTRYPOINT ENTRY_PROJECT)
-    cmake_parse_arguments(ARG "" "" "MODES;RUNTIME_PROJECTS" ${ARGN})
+    cmake_parse_arguments(ARG "" "OPT_LEVEL" "MODES;RUNTIME_PROJECTS" ${ARGN})
     file(GLOB_RECURSE inputs CONFIGURE_DEPENDS RELATIVE "${SOURCE_DIR}"
         "${SOURCE_DIR}/*.ets" "${SOURCE_DIR}/*.json")
     set(copied_inputs "")
@@ -55,7 +55,7 @@ function(add_ets_project_test TARGET SOURCE_DIR OUTPUT_DIR ENTRYPOINT ENTRY_PROJ
             "${SOURCE_DIR}/${project}/*.ets")
         list(TRANSFORM sources PREPEND "${OUTPUT_DIR}/${project}/")
         compile_arktsconfig_unit(${TARGET}-${project}-abc abcs "${OUTPUT_DIR}"
-            "${OUTPUT_DIR}/${project}/arktsconfig.json" "${sources}")
+            "${OUTPUT_DIR}/${project}/arktsconfig.json" "${sources}" OPT_LEVEL ${ARG_OPT_LEVEL})
         foreach(abc ${abcs})
             add_custom_command(OUTPUT "${abc}" APPEND DEPENDS ${copied_inputs})
         endforeach()

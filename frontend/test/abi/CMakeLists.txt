@@ -59,6 +59,8 @@ add_dependencies(es2panda_tests es2panda-legacy-names-test)
 add_custom_target(es2panda-brief-plugin-int)
 add_dependencies(es2panda-brief-plugin-int
     ets_test_suite_core
+    ets_proxy_complex_tests-ets-int-cpp
+    ets_proxy_complex_tests-ets-int-irtoc
     ets_test_suite_functions_name-ets-int
     ets_test_suite_object_literal_is_interface_literal-ets-int
     ets_test_suite_unions_unions_assignable-ets-int

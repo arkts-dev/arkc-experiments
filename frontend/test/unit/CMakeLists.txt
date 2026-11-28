@@ -44,7 +44,11 @@ ets2panda_add_gtest(es2panda_union_normalization_tests_2
 )
 
 ets2panda_add_gtest(es2panda_global_object_type_tests
-    CPP_SOURCES globalObjectType_test.cpp source_judgment_test.cpp
+    CPP_SOURCES
+        globalObjectType_test.cpp
+        loweredNodeContext_test.cpp
+        methodBridge_test.cpp
+        source_judgment_test.cpp
 )
 
 ets2panda_add_gtest(es2panda_union_emit_standard_test
@@ -64,7 +68,11 @@ endif()
 # NOTE: es2panda_rest_parameter_flag test runs a lot of time on qemu, so let's disable it
 if (NOT PANDA_QEMU_BUILD)
     ets2panda_add_gtest(es2panda_rest_parameter_flag
-        CPP_SOURCES rest_parameter_flag_test.cpp
+        # Both flag fixtures use AsmTest's process memory initialization.
+        # CheckerTest executables own a different initialization lifecycle.
+        CPP_SOURCES
+            methodBridgeFlag_test.cpp
+            rest_parameter_flag_test.cpp
     )
     ets2panda_add_gtest(es2panda_extern_flag_tests
         CPP_SOURCES extern_flag_test.cpp

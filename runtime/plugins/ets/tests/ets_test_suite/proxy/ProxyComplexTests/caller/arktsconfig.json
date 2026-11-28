@@ -1,0 +1,25 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@proxy/interfaces": [
+                "../contracts/interfaces"
+            ],
+            "@proxy/implementation": [
+                "../implementation-view/implementation"
+            ]
+        }
+    },
+    "include": [
+        "./*.ets"
+    ],
+    "references": [
+        {
+            "path": "../contracts"
+        },
+        {
+            "path": "../implementation-view"
+        }
+    ]
+}

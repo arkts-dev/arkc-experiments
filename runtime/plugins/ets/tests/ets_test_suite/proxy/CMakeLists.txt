@@ -17,3 +17,25 @@ ets_native_test_helper(ani_test_proxy_invoke
     ETS_GTEST_ABC_PATH "ANI_GTEST_ABC_PATH"
     VERIFY_SOURCES true
 )
+
+# These VM cases require separate compilation against earlier interface views.
+set(proxy_complex_modes int-cpp int-irtoc)
+if(PANDA_LLVM_INTERPRETER)
+    list(APPEND proxy_complex_modes int-llvmirtoc)
+endif()
+if(PANDA_COMPILER_ENABLE)
+    list(APPEND proxy_complex_modes jit)
+    if(NOT CMAKE_CROSSCOMPILING)
+        list(APPEND proxy_complex_modes aot)
+        if(PANDA_LLVM_AOT)
+            list(APPEND proxy_complex_modes llvmaot)
+        endif()
+    endif()
+    if(PANDA_TARGET_ARM64)
+        list(APPEND proxy_complex_modes jit-osr)
+    endif()
+endif()
+add_ets_project_test(ets_proxy_complex_tests
+    "${CMAKE_CURRENT_SOURCE_DIR}/ProxyComplexTests" "${CMAKE_CURRENT_BINARY_DIR}/ProxyComplexTests"
+    "@entry.ProxyComplexTests.ETSGLOBAL::main" caller
+    RUNTIME_PROJECTS contracts implementation OPT_LEVEL 2 MODES ${proxy_complex_modes})

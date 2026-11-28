@@ -86,9 +86,48 @@ bool RuntimeType::operator==(RuntimeType const &other) const
     return kind != Kind::INVALID && other.kind != Kind::INVALID && kind == other.kind && name == other.name;
 }
 
+std::string CanonicalRuntimeTypeName(RuntimeType const &type)
+{
+    if (type.kind == Kind::ARRAY) {
+        ES2PANDA_ASSERT(type.members.size() == 1);
+        auto name = CanonicalRuntimeTypeName(*type.members.front());
+        for (uint32_t index = 0; index < type.rank; ++index) {
+            name += "[]";
+        }
+        return name;
+    }
+    if (type.kind == Kind::UNION) {
+        std::vector<std::string> members;
+        members.reserve(type.members.size());
+        for (auto *member : type.members) {
+            members.push_back(CanonicalRuntimeTypeName(*member));
+        }
+        std::sort(members.begin(), members.end());
+        members.erase(std::unique(members.begin(), members.end()), members.end());
+        if (members.size() == 1) {
+            return members.front();
+        }
+        std::string name = "{U";
+        for (auto const &member : members) {
+            if (name.size() > 2) {
+                name += ',';
+            }
+            name += member;
+        }
+        return name + '}';
+    }
+    // Bytecode class descriptors encode both source namespace spellings with
+    // the same separator. A binary import reconstructs the dotted form.
+    auto name = type.name.Mutf8();
+    std::replace(name.begin(), name.end(), '/', '.');
+    return name;
+}
+
 RuntimeType const &RuntimeTypeQuery::Intern(RuntimeType value, std::string const &name)
 {
-    // A record name is runtime identity, but its borrowed hierarchy belongs to a
+    // LEGACY: cache keys retain the assembler spelling used by dependency
+    // tracking; CanonicalRuntimeTypeName supplies cross-artifact identity.
+    // The borrowed hierarchy belongs to a
     // particular immutable declaration version. Rechecking can produce a new
     // version with the same emitted name. Keep old results alive without letting
     // them supply the hierarchy of the replacement; compound views likewise

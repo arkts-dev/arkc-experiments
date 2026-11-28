@@ -23,6 +23,7 @@
 #include "compiler/core/codeGen.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/expression.h"
@@ -30,6 +31,8 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/intrinsicInfo.h"
 #include "ir/srcDump.h"
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/typeNode.h"
 #include "public/public.h"
 
@@ -180,6 +183,34 @@ public:
             (name_ == "directmethod" && method->HasSignatureFlag(Flags::ABSTRACT) &&
              !checker::IsInterfaceDefaultMethod(method))) {
             return InvalidateIntrinsic(checker, intrin);
+        }
+        // Generated entries live outside source overload groups. Require an
+        // actual normally checked member in the owner's AST, not a manufactured
+        // signature or a node that merely claims that owner as its parent.
+        if (method->HasSignatureFlag(Flags::BRIDGE)) {
+            auto *functionParent = method->Function()->Parent();
+            auto *declaration = functionParent != nullptr && functionParent->IsFunctionExpression()
+                                    ? functionParent->Parent()
+                                    : nullptr;
+            auto *object = owner->AsObjectType();
+            auto *node = object->GetDeclNode();
+            if (declaration == nullptr || !declaration->IsMethodDefinition() ||
+                declaration->AsMethodDefinition()->Bridge() == nullptr || method->Owner()->GetDeclNode() != node ||
+                method->Function()->Signature() != method) {
+                return InvalidateIntrinsic(checker, intrin);
+            }
+            auto *checked = declaration->AsMethodDefinition()->TsType();
+            if (checked == nullptr || !checked->IsMethodType() ||
+                checked->AsMethodType()->CallSignatures().size() != 1 ||
+                checked->AsMethodType()->CallSignatures().front() != method) {
+                return InvalidateIntrinsic(checker, intrin);
+            }
+            auto const &body = node->IsClassDefinition() ? node->AsClassDefinition()->Body()
+                                                         : node->AsTSInterfaceDeclaration()->Body()->Body();
+            if (std::find(body.begin(), body.end(), declaration) == body.end()) {
+                return InvalidateIntrinsic(checker, intrin);
+            }
+            return intrin->SetTsType(reference);
         }
         auto const &members = owner->AsObjectType()->InstanceMethods(checker);
         auto found = members.find(method->Function()->Id()->Name());

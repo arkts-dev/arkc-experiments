@@ -241,6 +241,9 @@ static uint32_t ComputeAccessFlags(const ir::ScriptFunction *scriptFunc)
     if (scriptFunc->HasRestParameter()) {
         accessFlags |= ACC_VARARGS;
     }
+    if (scriptFunc->BridgeDeclaration() != nullptr) {
+        accessFlags |= ACC_BRIDGE;
+    }
     if (!scriptFunc->HasBody() && scriptFunc->Signature()->Owner()->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
         accessFlags |= ACC_ABSTRACT;
     }

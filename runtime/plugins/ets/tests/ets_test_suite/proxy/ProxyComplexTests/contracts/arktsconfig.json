@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "package": "@proxy",
+        "baseUrl": ".",
+        "paths": {}
+    },
+    "include": [
+        "./*.ets"
+    ],
+    "references": []
+}

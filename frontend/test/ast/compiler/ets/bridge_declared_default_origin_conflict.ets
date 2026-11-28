@@ -13,22 +13,13 @@
  * limitations under the License.
  */
 
-export namespace test3 {
-    export interface I1 {
-        m(): string { throw new Error() }
-    }
+class A {}
+class OtherInput extends A {}
+interface Input<T> { read(value: T): int; }
+interface HasDefault extends Input<A> { read(value: A): int { return 11; } }
+declare class Plain implements HasDefault {}
+interface Other<T> { read(value: T): int { return 22; } }
+// A class-owned forwarder retains the default method's declaring interface.
+class /* @@ conflict */Combined extends Plain implements Other<OtherInput> {}
 
-    export interface I2 extends I1 {
-        m(): string { throw new Error() }
-    }
-
-    export interface I3 extends I1 {
-        m(): string { throw new Error() }
-    }
-
-    class A implements I2 { }
-
-    export class B extends A implements I3 {
-        m(): string { throw new Error() }
-    }
-}
+/* @@@ conflict Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Plain'. */

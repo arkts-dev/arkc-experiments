@@ -170,7 +170,8 @@ add_corert_project_test(mr_40 methodres40 caller local)
 add_corert_project_test(mr_41 methodres41 caller local)
 add_corert_test(mr_42 methodres42/entry.ets)
 add_corert_test(mr_43 methodres43/entry.ets)
-add_corert_test(mr_44 methodres44/entry.ets)
+add_corert_project_test(mr_44 methodres44 caller
+                       new-contracts new-implementation old-contracts old-implementation)
 add_corert_project_test(mr_45 methodres45 caller
                        new-contracts new-implementation old-contracts old-implementation)
 add_corert_test(mr_46 methodres46/entry.ets)

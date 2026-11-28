@@ -16,23 +16,22 @@
 #ifndef ES2PANDA_TEST_UTILS_ASM_TEST_H
 #define ES2PANDA_TEST_UTILS_ASM_TEST_H
 
-#include <cstdint>
-#include <map>
-#include <memory>
-#include <string_view>
-#include <string>
-#include <utility>
-#include <variant>
-#include <vector>
-
-#include <gtest/gtest.h>
-
 #include "assembler/assembly-function.h"
 #include "assembler/assembly-record.h"
 #include "assembler/assembly-program.h"
 #include "assembly-literals.h"
 #include "util/diagnosticEngine.h"
 #include "util/options.h"
+
+#include <cstdint>
+#include <gtest/gtest.h>
+#include <map>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
 
 namespace util_alias = ark::es2panda::util;
 
@@ -111,7 +110,8 @@ public:
         ark::es2panda::Compiler compiler(options->GetThread());
         ark::es2panda::SourceFile input(fileName, src, options->IsModule());
 
-        return std::move(compiler.Compile(input, *options, de).begin()->second);
+        auto programs = compiler.Compile(input, *options, de);
+        return programs.empty() ? nullptr : std::move(programs.begin()->second);
     }
 
     ark::pandasm::Function *GetFunction(std::string_view functionName,

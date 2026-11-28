@@ -19,6 +19,7 @@
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/objectTypeConstants.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -551,11 +552,14 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
     BindLoweredNode(varBinder, node, initializers);
     auto *scope = NearestScope(node);
 
-    checker::CheckerStatus newStatus = checker::CheckerStatus::NO_OPTS;
-    auto *containingClass = util::Helpers::GetContainingClassDefinition(node);
-
-    if (containingClass != nullptr) {
-        if (containingClass->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
+    // The declaration enclosing the generated node determines its context.
+    // The lowering phase can be entered while another declaration is active.
+    auto *owner = util::Helpers::GetContainingObjectType(node);
+    auto newStatus = checker::CheckerStatus::NO_OPTS;
+    if (owner != nullptr) {
+        if (owner->IsInterface()) {
+            newStatus = checker::CheckerStatus::IN_INTERFACE;
+        } else if (owner->HasObjectFlag(checker::ObjectFlags::ABSTRACT)) {
             newStatus = checker::CheckerStatus::IN_ABSTRACT;
         } else {
             newStatus = checker::CheckerStatus::IN_CLASS;
@@ -563,8 +567,7 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
     }
 
     auto checkerCtx = checker::SavedCheckerContext(
-        checker, newStatus,
-        containingClass == nullptr ? checker->Analyzer().State().ContainingClass() : containingClass->TsType()->AsObjectType());
+        checker, newStatus, owner == nullptr ? checker->Analyzer().State().ContainingClass() : owner);
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     checker->Analyzer().CheckNode(node);
