@@ -71,6 +71,32 @@ static RuntimeType const &RuntimeResult(RuntimeTypeQuery &query, RuntimeSignatur
                                                     : RuntimeTypeUse::RETURN);
 }
 
+bool RuntimeSignatureParametersIdentical(RuntimeSignature const &first, RuntimeSignature const &second)
+{
+    second.header->CheckDomain(first.header->Domain());
+    if (!HaveSameRuntimeParameterCount(first, second)) {
+        return false;
+    }
+    // These are emitted key comparisons, including error-recovery spellings.
+    // Equal keys do not establish a source relation or prove an invalid type.
+    RuntimeTypeQuery query(first.header->Domain());
+    for (size_t index = 0; index < RuntimeParameterCount(first.header); ++index) {
+        if (RuntimeParameter(query, first, index).name != RuntimeParameter(query, second, index).name) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool RuntimeSignatureIsIdenticalTo(RuntimeSignature const &first, RuntimeSignature const &second)
+{
+    if (!RuntimeSignatureParametersIdentical(first, second)) {
+        return false;
+    }
+    RuntimeTypeQuery query(first.header->Domain());
+    return RuntimeResult(query, first).name == RuntimeResult(query, second).name;
+}
+
 bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived)
 {
     return RuntimeSignatureOverrides(RuntimeSignature(base), RuntimeSignature(derived));

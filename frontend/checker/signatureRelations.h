@@ -44,8 +44,13 @@ struct RuntimeSignature final {
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
 [[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
+// Compare emitted signature keys, independently of method names and staticness.
+// Parameter-only identity is used where source overloads cannot differ by result.
+// Runtime header queries borrow the signatures' compilation domain and do not
+// depend on an active checker or source-relation proof state.
+[[nodiscard]] bool RuntimeSignatureIsIdenticalTo(RuntimeSignature const &, RuntimeSignature const &);
+[[nodiscard]] bool RuntimeSignatureParametersIdentical(RuntimeSignature const &, RuntimeSignature const &);
 // Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
-// Queries borrow the signatures' compilation domain, not active source proof state.
 [[nodiscard]] bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived);
 [[nodiscard]] bool RuntimeSignatureOverrides(RuntimeSignature const &base, RuntimeSignature const &derived);
 // LEGACY overload-domain approximation: assignment-compatible parameters and

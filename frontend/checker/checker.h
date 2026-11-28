@@ -403,8 +403,6 @@ public:
     bool CheckIdenticalOverloads(MethodType *func, MethodType *overload, const ir::MethodDefinition *currentFunc,
                                  bool omitSameAsm = false,
                                  bool checkReturn = false);
-    static bool HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,
-                                         bool returnTypeCheck = true) noexcept;
     Signature const *AdjustForTypeParameters(Signature const *source, Signature const *target);
     void CheckOverride(Signature const *signature);
     bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;

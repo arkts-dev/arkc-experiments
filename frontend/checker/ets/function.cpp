@@ -102,7 +102,7 @@
 
 namespace ark::es2panda::checker {
 
-static bool HasSameAssemblySignatures(Checker *checker, MethodType const *const func1, MethodType const *const func2,
+static bool HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
                                       bool returnTypeCheck) noexcept;
 
 static bool InferTypeArguments(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
@@ -2057,7 +2057,7 @@ bool Checker::CheckIdenticalOverloads(MethodType *func, MethodType *overload,
         return false;
     }
 
-    if (!HasSameAssemblySignatures(this, func, overload, checkReturn)) {
+    if (!HasSameAssemblySignatures(func, overload, checkReturn)) {
         return false;
     }
 
@@ -2789,47 +2789,23 @@ size_t &Checker::ConstraintCheckScopesCount()
     return root_.constraintCheckScopesCount_;
 }
 
-bool Checker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2,
-                                       bool returnTypeCheck) noexcept
-{
-    // Compare emitted signature keys, including error-recovery spellings. This
-    // collision check is not a relation proof: invalid types never prove one.
-    RuntimeTypeQuery query(sig1->Domain());
-    sig2->CheckDomain(sig1->Domain());
-    if (returnTypeCheck) {
-        if (query.Get(sig1->ReturnType()).name != query.Get(sig2->ReturnType()).name) {
-            return false;
-        }
-    }
-
-    if (sig1->ArgCount() != sig2->ArgCount()) {
-        return false;
-    }
-
-    for (size_t ix = 0U; ix < sig1->Params().size(); ++ix) {
-        if (query.Get(sig1->Params()[ix]->TsType()).name != query.Get(sig2->Params()[ix]->TsType()).name) {
-            return false;
-        }
-    }
-
-    auto *rv1 = sig1->RestVar();
-    auto *rv2 = sig2->RestVar();
-    if (rv1 == nullptr && rv2 == nullptr) {
-        return true;
-    }
-    if (rv1 == nullptr || rv2 == nullptr) {  // exactly one of them is null
-        return false;
-    }
-
-    return query.Get(rv1->TsType()).name == query.Get(rv2->TsType()).name;
-}
-
-static bool HasSameAssemblySignatures(Checker *checker, MethodType const *const func1, MethodType const *const func2,
+static bool HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
                                       bool returnTypeCheck) noexcept
 {
     for (auto const *sig1 : func1->CallSignatures()) {
         for (auto const *sig2 : func2->CallSignatures()) {
-            if (checker->HasSameAssemblySignature(sig1, sig2, returnTypeCheck)) {
+            // LEGACY: overload admission still distinguishes a fixed parameter
+            // from a rest slot before comparing emitted keys. Its separate rest
+            // check above is retained until question 20 is decided; do not turn
+            // runtime key equality into a new parameter-only admission policy.
+            if (sig1->ArgCount() != sig2->ArgCount() ||
+                sig1->HasRestParameter() != sig2->HasRestParameter()) {
+                continue;
+            }
+            auto first = RuntimeSignature(sig1);
+            auto second = RuntimeSignature(sig2);
+            if (returnTypeCheck ? RuntimeSignatureIsIdenticalTo(first, second)
+                                : RuntimeSignatureParametersIdentical(first, second)) {
                 return true;
             }
         }

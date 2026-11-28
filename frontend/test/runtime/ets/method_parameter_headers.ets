@@ -36,6 +36,20 @@ class DistinctTuples {
     read(value: [int, string]): int { return 2; }
     read(...value: [int, string, boolean]): int { return 3; }
 }
+// A nullable boxed parameter uses a reference slot. The ordinary numeric
+// parameter uses a scalar slot even though both source types box to Double.
+class NullableParameter {
+    read(value: double | undefined): int { return value == undefined ? 0 : 1; }
+    read(value: double): int { return 2; }
+}
+// The reverse declaration order makes the scalar overload reachable as well.
+class PrimitiveFirst {
+    read(value: double): int { return 2; }
+    read(value: double | undefined): int { return value == undefined ? 0 : 1; }
+}
+function nullable(value: NullableParameter, input: double | undefined): int { return value.read(input); }
+function primitive(value: PrimitiveFirst, input: double): int { return value.read(input); }
+function nullableSecond(value: PrimitiveFirst, input: double | undefined): int { return value.read(input); }
 function main(): void {
     arktest.assertEQ(fixed(new FixedChild()), 8);
     arktest.assertEQ(rest(new RestChild()), 13);
@@ -45,4 +59,11 @@ function main(): void {
     const tuples = new DistinctTuples();
     arktest.assertEQ(tuples.read([1, "a"]), 2);
     arktest.assertEQ(tuples.read(1, "a", true), 3);
+    const parameters = new NullableParameter();
+    arktest.assertEQ(nullable(parameters, undefined), 0);
+    arktest.assertEQ(nullable(parameters, 1.0), 1);
+    const reverse = new PrimitiveFirst();
+    arktest.assertEQ(primitive(reverse, 1.0), 2);
+    arktest.assertEQ(nullableSecond(reverse, undefined), 0);
+    arktest.assertEQ(nullableSecond(reverse, 1.0), 1);
 }

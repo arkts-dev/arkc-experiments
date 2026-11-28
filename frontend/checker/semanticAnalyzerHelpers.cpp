@@ -152,10 +152,17 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
         return;
     }
     const auto *const funcType = methodVariable->TsType()->AsMethodType();
+    // LEGACY: shadowing compares erased applied source-call parameter shapes.
+    // The receiver-free extension signature and instantiated member signature
+    // are deliberate projections, not two methods emitted in a common record.
+    // Keep these views explicit instead of recovering their functions' raw
+    // declarations. The source-level shadowing rule requires a separate audit.
+    auto const extension = checker::RuntimeSignature(signature, signature);
     for (auto *funcSignature : funcType->CallSignatures()) {
         ES2PANDA_ASSERT(signature != nullptr);
+        auto const member = checker::RuntimeSignature(funcSignature, funcSignature);
         if (!checker::SignatureParametersIdentical(checker->Relation(), signature, funcSignature) &&
-            !checker->HasSameAssemblySignature(signature, funcSignature, false)) {
+            !checker::RuntimeSignatureParametersIdentical(extension, member)) {
             continue;
         }
 

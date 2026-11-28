@@ -1278,9 +1278,13 @@ static void CheckIfOverrideIsValidInInterface(Checker *checker, ObjectType *clas
         throwError = true;
     } else if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) ==
                sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        // LEGACY: inherited-interface admission compares erased applied source
+        // contracts, not keys in one emitted record. Keep the applied views
+        // explicit until interface dispatch validation replaces this approximation.
         if ((checker::SignatureParametersIdentical(checker->Relation(), sig, sigFunc) &&
              (sig->GetSignatureInfo()->restVar == nullptr) == (sigFunc->GetSignatureInfo()->restVar == nullptr)) ||
-            (checker->HasSameAssemblySignature(sigFunc, sig))) {
+            checker::RuntimeSignatureIsIdenticalTo(checker::RuntimeSignature(sigFunc, sigFunc),
+                                                   checker::RuntimeSignature(sig, sig))) {
             throwError = true;
         }
     }
