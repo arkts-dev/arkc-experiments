@@ -70,6 +70,9 @@ Type const *TypeRelation::NormalizeRelationOperand(Type const *type)
 Type const *TypeRelation::GetConversionBound(Type const *type)
 {
     checker_->Types().CheckType(type);
+    if (type->IsPrimitiveType() || type->IsUnboxableObject() || type->IsEnumType()) {
+        return type;
+    }
     std::vector<Type const *> active;
     return GetConversionBound(type, active);
 }

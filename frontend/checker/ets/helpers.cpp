@@ -478,24 +478,6 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     return GetIdentifierReferenceType(this, ident);
 }
 
-Type *Checker::GetUnaryOperatorPromotedType(Type *type, const bool doPromotion)
-{
-    auto globalTypesHolder = GetGlobalTypesHolder();
-
-    if (doPromotion) {
-        if (type == globalTypesHolder->GlobalByteBuiltinType() || type == globalTypesHolder->GlobalShortBuiltinType() ||
-            type == globalTypesHolder->GlobalIntegerBuiltinType()) {
-            return GlobalIntBuiltinType();
-        }
-
-        if (type->IsIntType() || type->IsByteType() || type->IsShortType()) {
-            return GlobalIntBuiltinType();
-        }
-    }
-
-    return type;
-}
-
 Type *Checker::ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, const bool isCondExpr)
 {
     Type *unboxedType = isCondExpr ? MaybeUnboxConditionalInRelation(type) : MaybeUnboxInRelation(type);

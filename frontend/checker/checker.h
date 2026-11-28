@@ -463,7 +463,6 @@ public:
                                            ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap);
     void InferLambdaInAssignmentExpression(ir::AssignmentExpression *const expr);
     Type *ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, bool isCondExpr = false);
-    Type *GetUnaryOperatorPromotedType(Type *type, const bool doPromotion = true);
 
     checker::Type *FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags);
     void CheckRecordType(ir::Expression *init, checker::Type *recordType);

@@ -1059,10 +1059,10 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         bexpr->SetTsType(uctx_->checker->MaybeUnboxType(bexpr->TsType()));
         bexpr->SetOperationType(uctx_->checker->MaybeUnboxType(bexpr->OperationType()));
-        if (TypeIsBoxedPrimitive(bexpr->Left()->TsType())) {
+        if (TypeIsBoxedPrimitive(uctx_->checker->Relation()->GetConversionBound(bexpr->Left()->TsType()))) {
             bexpr->SetLeft(InsertUnboxing(uctx_, bexpr->Left()));
         }
-        if (TypeIsBoxedPrimitive(bexpr->Right()->TsType())) {
+        if (TypeIsBoxedPrimitive(uctx_->checker->Relation()->GetConversionBound(bexpr->Right()->TsType()))) {
             bexpr->SetRight(InsertUnboxing(uctx_, bexpr->Right()));
         }
     }
@@ -1175,7 +1175,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
 
         uexpr->SetTsType(uctx_->checker->MaybeUnboxType(uexpr->TsType()));
-        if (TypeIsBoxedPrimitive(uexpr->Argument()->TsType())) {
+        if (TypeIsBoxedPrimitive(uctx_->checker->Relation()->GetConversionBound(uexpr->Argument()->TsType()))) {
             uexpr->SetArgument(InsertUnboxing(uctx_, uexpr->Argument()));
         }
     }

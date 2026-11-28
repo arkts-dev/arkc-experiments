@@ -120,11 +120,6 @@ static bool CheckOpArgsTypeEq(Checker *checker, Type *left, Type *right, Type *t
             checker->IsTypeIdenticalTo(right, type));
 }
 
-static bool FindOpArgsType(Checker *checker, Type *left, Type *right, Type *target)
-{
-    return (checker->Relation()->IsSubtypeOf(left, target) || checker->Relation()->IsSubtypeOf(right, target));
-}
-
 bool Checker::CheckIfNumeric(Type *type)
 {
     if (type == nullptr) {
@@ -197,22 +192,9 @@ static Type *EffectiveTypeOfNumericOp(Checker *checker, Type *left, Type *right)
 {
     ES2PANDA_ASSERT(checker->CheckIfNumeric(left) && checker->CheckIfNumeric(right));
 
-    auto bothBoxed = left->IsUnboxableObject() && right->IsUnboxableObject();
-    if (!bothBoxed) {
-        return EffectivePrimitiveTypeOfNumericOp(checker, left, right);
-    }
-
-    auto globalTypesHolder = checker->GetGlobalTypesHolder();
-    if (FindOpArgsType(checker, left, right, globalTypesHolder->GlobalDoubleBuiltinType())) {
-        return globalTypesHolder->GlobalDoubleBuiltinType();
-    }
-    if (FindOpArgsType(checker, left, right, globalTypesHolder->GlobalFloatBuiltinType())) {
-        return globalTypesHolder->GlobalFloatBuiltinType();
-    }
-    if (FindOpArgsType(checker, left, right, globalTypesHolder->GlobalLongBuiltinType())) {
-        return globalTypesHolder->GlobalLongBuiltinType();
-    }
-    return globalTypesHolder->GlobalIntegerBuiltinType();  // return Int for Byte, Short, Int
+    auto *result = EffectivePrimitiveTypeOfNumericOp(checker, checker->MaybeUnboxInRelation(left),
+                                                   checker->MaybeUnboxInRelation(right));
+    return !left->IsPrimitiveType() && !right->IsPrimitiveType() ? checker->MaybeBoxType(result) : result;
 }
 
 // NOTE(dkofanov): Deprecated operations on 'char' #28006
@@ -238,10 +220,10 @@ static Type *BinaryGetPromotedType(Checker *checker, Type *left, Type *right, bo
             return nullptr;
         }
         if (!typeL->IsPrimitiveType()) {
-            typeL = checker->MaybeUnboxType(typeL);
+            typeL = unboxedL;
         }
         if (!typeR->IsPrimitiveType()) {
-            typeR = checker->MaybeUnboxType(typeR);
+            typeR = unboxedR;
         }
     }
 
@@ -253,6 +235,19 @@ static Type *BinaryGetPromotedType(Checker *checker, Type *left, Type *right, bo
     }
 
     return typeL;
+}
+
+static Type *GetShiftOperandType(Checker *checker, Type *type, bool doPromotion)
+{
+    auto const *bound = checker->Relation()->GetConversionBound(type);
+    if (bound == nullptr) {
+        return nullptr;
+    }
+    auto const *unboxed = checker->MaybeUnboxType(bound);
+    if (doPromotion && (unboxed->IsByteType() || unboxed->IsShortType() || unboxed->IsIntType())) {
+        return checker->GlobalIntBuiltinType();
+    }
+    return const_cast<Type *>(bound);
 }
 
 static bool CheckBinaryOperatorForBigInt(Checker *checker, Type *left, Type *right, lexer::TokenType op)
@@ -429,8 +424,8 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     Type *promotedType;
     bool numeric;
     if (kind == NumericOperatorKind::SHIFT) {
-        promotedType = checker->GetUnaryOperatorPromotedType(op.leftType, !op.isEqualOp);
-        auto *promotedRight = checker->GetUnaryOperatorPromotedType(op.rightType, !op.isEqualOp);
+        promotedType = GetShiftOperandType(checker, op.leftType, !op.isEqualOp);
+        auto *promotedRight = GetShiftOperandType(checker, op.rightType, !op.isEqualOp);
         numeric = promotedType != nullptr && promotedRight != nullptr && checker->CheckIfNumeric(promotedType) &&
                   checker->CheckIfNumeric(promotedRight);
     } else {

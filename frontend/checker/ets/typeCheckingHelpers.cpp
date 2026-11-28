@@ -1409,12 +1409,19 @@ void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::S
 
 Type *Checker::MaybeUnboxInRelation(Type *type)
 {
-    return type != nullptr && (type->IsPrimitiveType() || type->IsUnboxableObject()) ? MaybeUnboxType(type) : nullptr;
+    auto const *bound = type == nullptr ? nullptr : Relation()->GetConversionBound(type);
+    if (bound == nullptr || (!bound->IsPrimitiveType() && !bound->IsUnboxableObject())) {
+        return nullptr;
+    }
+    // The bound supplies an operand conversion, not a replacement source type.
+    // This adapter returns existing canonical primitives to mutable AST metadata.
+    return const_cast<Type *>(MaybeUnboxType(bound));
 }
 
 Type *Checker::MaybeUnboxConditionalInRelation(Type *type)
 {
-    return type == nullptr ? nullptr : MaybeUnboxType(type);
+    auto *unboxed = MaybeUnboxInRelation(type);
+    return unboxed == nullptr ? type : unboxed;
 }
 
 Type *Checker::MaybeBoxInRelation(Type *type)
