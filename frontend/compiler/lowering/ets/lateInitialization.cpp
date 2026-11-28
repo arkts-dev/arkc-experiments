@@ -13,27 +13,24 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
 #include "checker/typeCreation.h"
-#include "util/helpers.h"
-#include "ir/expressions/assignmentExpression.h"
+#include "compiler/lowering/ets/lateInitialization.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
 #include "ir/ets/intrinsicNode.h"
-#include "ir/ts/tsAsExpression.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
-#include "lateInitialization.h"
+#include "util/helpers.h"
 
-#include "checker/checker.h"
-#include "ir/ets/unionType.h"
+#include <utility>
 
 namespace ark::es2panda::compiler {
 
-using AstNodePtr = ir::AstNode *;
-
-static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir::ClassProperty *property)
+static ir::ClassProperty *TransformClassProperty(public_lib::Context *ctx, ir::ClassProperty *property)
 {
     auto checker = ctx->GetChecker();
     auto allocator = ctx->allocator;
@@ -50,7 +47,7 @@ static ir::ClassProperty *TransformerClassProperty(public_lib::Context *ctx, ir:
     return property;
 }
 
-static ir::AstNode *TransformerMemberExpression(ir::MemberExpression *memberExpr, public_lib::Context *ctx)
+static ir::AstNode *TransformMemberExpression(ir::MemberExpression *memberExpr, public_lib::Context *ctx)
 {
     auto checker = ctx->GetChecker();
     auto allocator = ctx->Allocator();
@@ -59,34 +56,28 @@ static ir::AstNode *TransformerMemberExpression(ir::MemberExpression *memberExpr
     auto parent = memberExpr->Parent();
     if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == memberExpr &&
         parent->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        memberExpr->SetTsType(originalType);
-        parent->AsAssignmentExpression()->SetTsType(originalType);
         return memberExpr;
     }
 
-    // The field stores undefined until initialized. Preserve its checked read type
-    // with a cast after the runtime guard, without rebinding or rechecking the source expression.
+    // The field stores undefined until initialized. Check the generated guard
+    // normally; its result excludes undefined while preserving nullable values.
     auto *storageType = checker::CreateUnionType(checker, {originalType, checker->GlobalUndefinedType()});
     memberExpr->SetTsType(storageType);
     ArenaVector<ir::Expression *> arguments {allocator->Adapter()};
     arguments.push_back(memberExpr);
     auto *checked = util::NodeAllocator::ForceSetParent<ir::IntrinsicNode>(
         allocator, "checkdefined", std::move(arguments));
-    checked->SetTsType(storageType);
     checked->SetRange(memberExpr->Range());
-    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(originalType, allocator);
-    auto *res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(allocator, checked, typeNode, false);
-    res->SetTsType(originalType);
-    res->SetRange(memberExpr->Range());
-    res->SetParent(parent);
+    checked->SetParent(parent);
+    CheckLoweredNode(checker->Binder(), checker, checked);
 
-    return res;
+    return checked;
 }
 
 bool LateInitializationConvert::PerformForProgram(parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursively(
-        [ctx = Context()](ir::AstNode *node) -> AstNodePtr {
+        [ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
             if (node->IsMemberExpression()) {
                 auto property = node->AsMemberExpression()->Property();
                 if (!(property->IsIdentifier() && property->AsIdentifier()->Variable() != nullptr)) {
@@ -95,16 +86,16 @@ bool LateInitializationConvert::PerformForProgram(parser::Program *program)
                 auto decl = property->AsIdentifier()->Variable()->Declaration();
                 if (decl != nullptr && decl->Node() != nullptr && decl->Node()->IsClassProperty() &&
                     decl->Node()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-                    return TransformerMemberExpression(node->AsMemberExpression(), ctx);
+                    return TransformMemberExpression(node->AsMemberExpression(), ctx);
                 }
             }
             return node;
         });
 
     program->Ast()->TransformChildrenRecursively(
-        [ctx = Context()](ir::AstNode *node) -> AstNodePtr {
+        [ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
             if (node->IsClassProperty() && node->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-                return TransformerClassProperty(ctx, node->AsClassProperty());
+                return TransformClassProperty(ctx, node->AsClassProperty());
             }
             return node;
         });

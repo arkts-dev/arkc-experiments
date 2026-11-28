@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -207,7 +208,8 @@ private:
     util::StringView const name_;
 };
 
-// Generated field reads retain their storage type until the surrounding cast.
+// A successful late-initialization guard excludes undefined, not null. The
+// result type follows the checked operation; no source assertion is involved.
 class IntrinsicCheckDefined final : public IntrinsicInfo {
 public:
     util::StringView Name() const override
@@ -221,7 +223,8 @@ public:
             !intrin->Arguments()[0]->TsType()->IsReferenceType()) {
             return InvalidateIntrinsic(checker, intrin);
         }
-        return intrin->SetTsType(intrin->Arguments()[0]->TsType());
+        return intrin->SetTsType(checker->GetNormalizedType(checker::CreateDifferenceType(
+            checker, intrin->Arguments()[0]->TsType(), checker->GlobalUndefinedType())));
     }
 
     void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
