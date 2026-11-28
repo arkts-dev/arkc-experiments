@@ -520,6 +520,7 @@ set(ES2PANDA_LIB_SRC
   checker/controlFlow.cpp
   checker/diagnosticChecks.cpp
   checker/flowTypes.cpp
+  checker/loopFlow.cpp
   checker/semanticAnalyzer.cpp
   checker/semanticAnalyzerObjectExpression.cpp
   checker/semanticAnalyzerHelpers.cpp

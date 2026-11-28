@@ -20,6 +20,7 @@
 #include "checker/declarations.h"
 #include "checker/diagnosticChecks.h"
 #include "checker/flowTypes.h"
+#include "checker/loopFlow.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -6054,106 +6055,6 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-namespace {
-// Entry uses bound syntax; exit uses only completed checking evidence. This
-// owner never checks future operations or publishes provisional AST types.
-class LoopFlow final {
-public:
-    LoopFlow(Checker *checker, ir::LoopStatement const &loop);
-    void RefineExit() const;
-
-    NO_COPY_SEMANTIC(LoopFlow);
-    NO_MOVE_SEMANTIC(LoopFlow);
-
-private:
-    Checker *const checker_;
-    ir::LoopStatement const &loop_;
-    FlowFacts const entry_;
-};
-
-static FlowPoint FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
-{
-    auto const &nodes = graph.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        if (nodes[point].operation == FlowOperation::LOOP_HEADER && nodes[point].source == &loop) {
-            return point;
-        }
-    }
-    ES2PANDA_UNREACHABLE();
-}
-
-LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
-    : checker_(checker), loop_(loop), entry_(checker->Analyzer().State().SaveFlowFacts())
-{
-    if (entry_.types.empty()) {
-        return;
-    }
-    ControlFlowGraph graph(&loop);
-    auto header = FindLoopHeader(graph, loop);
-    FlowTypes values(checker_, graph, header, entry_);
-    std::vector<std::pair<varbinder::Variable const *, Type *>> covers;
-    covers.reserve(entry_.types.size());
-    // All queries see the same entry. Updating facts while querying another
-    // binding would make a copy cycle depend on unordered-map iteration order.
-    for (auto const &[variable, type] : entry_.types) {
-        (void)type;
-        covers.emplace_back(variable, values.At(header, variable));
-    }
-    auto &state = checker_->Analyzer().State();
-    for (auto const &[variable, type] : covers) {
-        if (checker_->Relation()->IsIdenticalTo(type, variable->TsType())) {
-            state.RemoveSmartCast(variable);
-        } else {
-            state.SetSmartCast(variable, type);
-        }
-    }
-}
-
-void LoopFlow::RefineExit() const
-{
-    auto &state = checker_->Analyzer().State();
-    if (!state.HasNormalContinuation()) {
-        return;
-    }
-    ControlFlowGraph graph(checker_, &loop_);
-    FlowTypes values(checker_, graph, FindLoopHeader(graph, loop_), entry_);
-    if (!values.IsReachable(graph.NormalExit())) {
-        return;
-    }
-    AssignedVariables bindings;
-    for (auto const &[variable, type] : entry_.types) {
-        (void)type;
-        bindings.insert(variable);
-    }
-    for (auto const &node : graph.Nodes()) {
-        auto *variable = node.WrittenVariable();
-        if (!CanRefineVariable(variable) || variable->TsType() == nullptr) {
-            continue;
-        }
-        auto *declaration = variable->Declaration()->Node();
-        auto *ancestor = declaration;
-        while (ancestor != nullptr && ancestor != &loop_) {
-            ancestor = ancestor->Parent();
-        }
-        if (ancestor == nullptr) {
-            bindings.insert(variable);
-        }
-    }
-    for (auto *variable : bindings) {
-        auto *cover = values.At(graph.NormalExit(), variable);
-        auto *current = state.GetSmartCast(variable);
-        current = current != nullptr ? current : variable->TsType();
-        // Preserve facts established by the exit predicate and joined breaks.
-        // The reaching-store domain only tightens that cover; it does not
-        // replace a predicate computer or infer feasibility of an edge.
-        if (!checker_->Relation()->IsIdenticalTo(cover, current) && checker_->Relation()->IsSubtypeOf(cover, current)) {
-            state.SetSmartCast(variable, cover);
-        }
-    }
-}
-
-}  // namespace
-
 // A missing path is unreachable; an empty fact array is a reachable path
 // carrying only declared storage covers. Never use an empty array to invent
 // an exit from a known-true loop or a terminated body.
@@ -6235,11 +6136,11 @@ static bool IsUnsupportedMixedIterableUnion(Type *type)
     return hasFixedArray && hasOtherIterable;
 }
 
-static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir::ForOfStatement *const st)
+static Type *CheckIteratorStore(Checker *checker, Type *elemType, ir::ForOfStatement *const st)
 {
     checker::Type *iterType = GetIteratorType(checker, elemType, st->Left());
     if (iterType->IsTypeError()) {
-        return false;
+        return checker->GlobalTypeError();
     }
 
     const auto ident = st->Left()->IsVariableDeclaration()
@@ -6248,17 +6149,10 @@ static bool ValidateAndProcessIteratorType(Checker *checker, Type *elemType, ir:
     if (auto ctx = checker::AssignmentContext(checker->Relation(), ident, elemType, iterType, ident->Start(),
                                               {{diagnostic::ITERATOR_ELEMENT_TYPE_MISMATCH, {elemType, iterType}}});
         !ctx.IsAssignable()) {
-        return false;
+        return checker->GlobalTypeError();
     }
 
-    const auto variable = ident->Variable();
-    if (variable != nullptr) {
-        // Set smart type for variable of 'for-of' statement
-        const auto smartType = GetStoredValueType(checker, elemType, variable->TsType());
-        checker->Analyzer().State().SetSmartCast(variable, smartType);
-    }
-
-    return true;
+    return GetStoredValueType(checker, elemType, ident->Variable()->TsType());
 }
 
 static Type *CreateUnionIteratorTypes(Checker *checker, ir::Expression const *source, checker::UnionType *exprType)
@@ -6318,21 +6212,45 @@ Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression con
     return elemType;
 }
 
+Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
+{
+    if (loopFlow_ != nullptr && !IsCheckingUnreachable()) {
+        if (auto checked = loopFlow_->Replay(loop->Left()); checked.has_value()) {
+            return *checked;
+        }
+    }
+    auto *element = GetForOfElementType(checker_, loop->Right()->TsType(), loop->Right());
+    if (element->IsTypeError()) {
+        return element;
+    }
+    // This is the ordinary iteration-binding operation, not an estimate of an
+    // unchecked declaration's default value. The surrounding loop owns zero
+    // iterations and executes the source expression only once.
+    NodeChecker(checker_, catchParamStack_).Check(loop->Left());
+    auto *stored = CheckIteratorStore(checker_, element, loop);
+    if (stored->IsTypeError()) {
+        return stored;
+    }
+    auto *binding = loop->Left()->IsVariableDeclaration()
+                        ? loop->Left()->AsVariableDeclaration()->Declarators().front()->Id()->AsIdentifier()
+                        : loop->Left()->AsIdentifier();
+    binding->SetTsType(stored);
+    if (loop->Left()->IsVariableDeclaration()) {
+        loop->Left()->AsVariableDeclaration()->Declarators().front()->SetTsType(stored);
+    }
+    state_.SetSmartCast(binding->Variable(), stored);
+    return stored;
+}
+
 checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
-    Type *const sourceType = checker->Analyzer().CheckNode(st->Right());
-    auto *const elemType = GetForOfElementType(checker, sourceType, st->Right());
-    if (elemType->IsTypeError()) {
-        return elemType;
-    }
+    checker->Analyzer().CheckNode(st->Right());
 
     LoopFlow flow(checker, *st);
     auto smartCasts = checker->Analyzer().State().SaveFlowFacts();
-    checker->Analyzer().CheckNode(st->Left());
-
-    if (!ValidateAndProcessIteratorType(checker, elemType, st)) {
+    if (checker->Analyzer().CheckIterationBinding(st)->IsTypeError()) {
         return checker->GlobalTypeError();
     };
 
@@ -7475,6 +7393,11 @@ Type *NodeChecker::Check(ir::ObjectExpression *node)
 
 VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
 {
+    if (loopFlow_ != nullptr && !IsCheckingUnreachable()) {
+        if (auto cached = loopFlow_->Replay(node); cached.has_value()) {
+            return {node, *cached};
+        }
+    }
     auto *type = NodeChecker(checker_, catchParamStack_).Check(node);
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&

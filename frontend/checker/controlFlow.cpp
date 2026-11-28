@@ -488,10 +488,15 @@ private:
         if (left->IsVariableDeclaration()) {
             auto const &declarations = left->AsVariableDeclaration()->Declarators();
             for (auto it = declarations.rbegin(); it != declarations.rend(); ++it) {
-                body = Add(FlowOperation::DECLARATION, *it, {Add(FlowOperation::WRITE, *it, {body})});
+                body = Add(FlowOperation::DECLARATION, *it,
+                           {Add(FlowOperation::WRITE, *it, {body},
+                                CompletedStoreType((*it)->TsType(), (*it)->Id()->Variable()))});
             }
         } else {
-            body = Lvalue(left->AsExpression(), Add(FlowOperation::WRITE, left, {body}), context, false);
+            auto *stored = left->IsIdentifier()
+                               ? CompletedStoreType(left->AsIdentifier()->TsType(), left->AsIdentifier()->Variable())
+                               : nullptr;
+            body = Lvalue(left->AsExpression(), Add(FlowOperation::WRITE, left, {body}, stored), context, false);
         }
         // Iterator creation/next may throw before the next iteration's store.
         Connect(head, body);
@@ -565,6 +570,14 @@ private:
             // Statement without representing runtime evaluation of their children.
             return next;
         }
+        if (node->IsIdentifier() && node->Parent() != nullptr && node->Parent()->IsForOfStatement() &&
+            node->Parent()->AsForOfStatement()->Left() == node) {
+            // A standalone iteration-binding query is a store, not a load of
+            // the binding's old value. Iterator next/conversion can throw first.
+            auto store = Add(FlowOperation::WRITE, node, {next},
+                             CompletedStoreType(node->AsIdentifier()->TsType(), node->AsIdentifier()->Variable()));
+            return Add(FlowOperation::NONE, node, {store, Exception(context)});
+        }
         if (node->IsExpression()) {
             return Expression(node->AsExpression(), next, context);
         }
@@ -627,11 +640,16 @@ private:
             if (checker_ != nullptr && (variable == nullptr || variable->TsType() == nullptr)) {
                 return ControlFlowBuilder(nullptr, graph_).Build(node, next, context);
             }
+            if (declaration->Parent() != nullptr && declaration->Parent()->Parent() != nullptr &&
+                declaration->Parent()->Parent()->IsForOfStatement()) {
+                auto store = Add(FlowOperation::WRITE, node, {next},
+                                 CompletedStoreType(declaration->TsType(), variable));
+                return Add(FlowOperation::DECLARATION, node,
+                           {Add(FlowOperation::NONE, node, {store, Exception(context)})});
+            }
             auto *initializer = declaration->Init();
             auto initialized = Add(initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE,
-                                   node, {next}, initializer != nullptr
-                                                     ? CompletedStoreType(declaration->TsType(), variable)
-                                                     : nullptr);
+                                   node, {next}, CompletedStoreType(declaration->TsType(), variable));
             ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
             if (initializer != nullptr) {
                 if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {

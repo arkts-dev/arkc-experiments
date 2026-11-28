@@ -23,6 +23,9 @@
 #include <functional>
 #include <vector>
 
+namespace ark::es2panda::ir {
+class ForOfStatement;
+}
 namespace ark::es2panda::varbinder {
 class Variable;
 }
@@ -32,6 +35,7 @@ class VerifiedType;
 class Type;
 class ArgumentInferenceScope;
 class DiagnosticChecks;
+class LoopFlow;
 
 // Runs semantic checks for declarations and bodies within one checker generation,
 // owning the current lexical/flow state. Nested bodies retain the existing
@@ -41,6 +45,9 @@ class SemanticAnalyzer final {
 public:
     // Owns semantic dispatch; AST nodes carry syntax and checked metadata only.
     VerifiedType CheckNode(ir::AstNode *node);
+    // The iterator source is checked separately; this operation validates and
+    // publishes the type stored by each successful iteration binding.
+    Type *CheckIterationBinding(ir::ForOfStatement *loop);
     // Check syntax without publishing execution facts or inferred return exits.
     // Nested function bodies still have their own executable entry.
     void CheckUnreachable(ir::AstNode *node, std::function<void()> check = {});
@@ -88,9 +95,11 @@ public:
 private:
     friend class ArgumentInferenceScope;
     friend class DiagnosticChecks;
+    friend class LoopFlow;
     void CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check);
     DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
+    LoopFlow *loopFlow_ {nullptr};
     Checker *checker_;
     CheckerContext state_;
     std::vector<const varbinder::Variable *> catchParamStack_ {};

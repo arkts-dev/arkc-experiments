@@ -83,8 +83,10 @@ static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGr
                : nullptr;
 }
 
-FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts)
-    : checker_(checker), graph_(graph), entry_(entry), entryTypes_(facts.types.begin(), facts.types.end()),
+FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
+                     std::vector<Type const *> const *stores)
+    : checker_(checker), graph_(graph), entry_(entry), stores_(stores),
+      entryTypes_(facts.types.begin(), facts.types.end()),
       predecessors_(graph.Nodes().size()), reachable_(graph.Nodes().size()), typeInputs_(graph.Nodes().size())
 {
     // Preserve the existing stable initialization aliases at this entry. These
@@ -157,18 +159,18 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
                 continue;
             }
             auto const &node = nodes[predecessor];
+            auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : node.storedType;
             if (node.WrittenVariable() != binding) {
                 work.emplace_back(predecessor, binding);
-            } else if (node.storedType != nullptr &&
-                       !checker_->Relation()->IsIdenticalTo(node.storedType, binding->TsType())) {
+            } else if (stored != nullptr && !checker_->Relation()->IsIdenticalTo(stored, binding->TsType())) {
                 // A checked predicate may have narrowed this source copy at
                 // its actual store. Retain that completed cover instead of
                 // following the source back to its wider declared domain.
-                origins.push_back(const_cast<Type *>(node.storedType));
+                origins.push_back(const_cast<Type *>(stored));
             } else if (auto *source = typeInputs_[predecessor]; source != nullptr) {
                 work.emplace_back(predecessor, source);
-            } else if (node.storedType != nullptr) {
-                origins.push_back(const_cast<Type *>(node.storedType));
+            } else if (stored != nullptr) {
+                origins.push_back(const_cast<Type *>(stored));
             } else {
                 // LEGACY precision boundary: unknown effects and unchecked
                 // stores contribute their declared storage cover. A future

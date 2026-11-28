@@ -32,8 +32,14 @@ bool CanRefineVariable(varbinder::Variable const *variable);
 // conversions; absent evidence retains the declared storage cover.
 class FlowTypes final {
 public:
-    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts);
+    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
+              std::vector<Type const *> const *stores = nullptr);
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
+
+    varbinder::Variable const *TypeInputAt(FlowPoint point) const
+    {
+        return typeInputs_[point];
+    }
 
     bool IsReachable(FlowPoint point) const
     {
@@ -46,6 +52,7 @@ private:
     Checker *const checker_;
     ControlFlowGraph const &graph_;
     FlowPoint const entry_;
+    std::vector<Type const *> const *const stores_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<std::vector<FlowPoint>> predecessors_;
     std::vector<bool> reachable_;

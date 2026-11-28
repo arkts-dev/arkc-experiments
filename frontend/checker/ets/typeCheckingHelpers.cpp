@@ -82,12 +82,19 @@
 #include "varbinder/binder.h"
 #include "varbinder/declaration.h"
 
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
 namespace ark::es2panda::checker {
 
-static  // Check type alias for recursive cases
-    bool
-    IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
+static bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
+                                        std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
 static bool CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
                                             std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
 
@@ -319,7 +326,16 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
         var->SetTsType(TypeResolver(checker).Resolve(field->TypeAnnotation()));
         return checker->FixOptionalVariableType(var, field->Modifiers());
     }
-    return var->SetTsType(checker->Analyzer().CheckNode(declNode));
+    // Declaration checking publishes the binding's storage contract separately
+    // from its initialized value cover. A declarator initialized with undefined
+    // can return that cover even when its annotation admits String as well.
+    // Publishing the returned cover here would incorrectly restrict later stores.
+    checker->Analyzer().CheckNode(declNode);
+    if (auto *declared = var->TsType(); declared != nullptr) {
+        return declared;
+    }
+    ES2PANDA_ASSERT(checker->IsAnyError());
+    return var->SetTsType(checker->GlobalTypeError());
 }
 
 static Type *GetTypeFromVariableDeclaration(Checker *checker, varbinder::Variable *const var)
