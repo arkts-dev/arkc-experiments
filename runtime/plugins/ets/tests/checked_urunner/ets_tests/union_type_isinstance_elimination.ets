@@ -15,8 +15,7 @@
 
 //! CHECKER         Check object type elimination for union type (AOT)
 //! SKIP_IF         @architecture == "arm32"
-//! RUN_PAOC        options: "--compiler-regex='.*checkElimination.*'",
-//!                 entry: "union_type_isinstance_elimination.ETSGLOBAL::main"
+//! RUN_PAOC        options: "--compiler-regex='.*checkElimination.*'"
 //!
 //! METHOD          "union_type_isinstance_elimination.ETSGLOBAL::checkElimination"
 //! PASS_AFTER      "IrBuilder"
@@ -50,6 +49,8 @@
 //! PASS_AFTER      "Peepholes"
 //! PASS_AFTER_NEXT "Cleanup"
 //! INST_NOT        "IsInstance"
+//! RUN             options: "--compiler-enable-jit=false",
+//!                 entry: "union_type_isinstance_elimination.ETSGLOBAL::main"
 
 enum Color {Red = 1, Green = 2, Blue = 3}
 
