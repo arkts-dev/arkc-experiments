@@ -217,29 +217,6 @@ add_dependencies(arkbase_obj coherency_line_size_h)
 
 
 # Version
-set(ARK_VERSION_DATE)
-execute_process(
-    COMMAND date "+%Y-%m-%d %H:%M:%S"
-    OUTPUT_VARIABLE ARK_VERSION_DATE
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-find_package(Git)
-if(Git_FOUND)
-    message(STATUS "Git found: ${GIT_EXECUTABLE}")
-    set(IS_GIT_REPOSITORY)
-    execute_process(COMMAND ${GIT_EXECUTABLE} -C ${PANDA_ROOT} rev-parse
-                    RESULT_VARIABLE IS_GIT_REPOSITORY)
-    if (IS_GIT_REPOSITORY EQUAL 0)
-        set(ARK_VERSION_GIT_HASH)
-        execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
-                        WORKING_DIRECTORY ${PANDA_ROOT}
-                        OUTPUT_VARIABLE ARK_VERSION_GIT_HASH
-                        OUTPUT_STRIP_TRAILING_WHITESPACE)
-    endif()
-else()
-    message("-- Git not found")
-endif()
-
 set(ARK_VERSION_H ${GENERATED_DIR}/ark_version.h)
 configure_file(templates/ark_version.h.in ${ARK_VERSION_H})
 

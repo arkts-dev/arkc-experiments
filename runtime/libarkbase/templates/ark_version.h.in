@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,9 +16,9 @@
 #ifndef ARK_VERSION_H
 #define ARK_VERSION_H
 
-#include <string>
-#include <sstream>
 #include <iostream>
+#include <sstream>
+#include <string_view>
 
 namespace ark {
 
@@ -38,11 +38,10 @@ inline void PrintPandaVersion()
 
     if (ARK_VERSION_GIT_HASH.empty()) {
         ss << "Built from gitless source tree\n";
-        ss << "Built date " << ARK_VERSION_DATE << '\n';
     } else {
         ss << "Built from git commit " << ARK_VERSION_GIT_HASH << '\n';
-        ss << "Built date " << ARK_VERSION_DATE << '\n';
     }
+    ss << "Configured date " << ARK_VERSION_DATE << '\n';
 
     std::cout << ss.str() << std::endl;
 }

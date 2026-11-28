@@ -13,17 +13,14 @@
  * limitations under the License.
  */
 
-#include "options.h"
-#include "util/diagnostic.h"
-#include "util/diagnosticEngine.h"
-#include "util/ustring.h"
+#include "generated/diagnostic.h"
 #include "libarkbase/os/filesystem.h"
 #include "libarkbase/utils/pandargs.h"
-#include "arktsconfig.h"
-#include "generated/diagnostic.h"
-
-#include <unordered_set>
-#include <utility>
+#include "util/arktsconfig.h"
+#include "util/diagnostic.h"
+#include "util/diagnosticEngine.h"
+#include "util/options.h"
+#include "util/ustring.h"
 
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER
 #include "bytecode_optimizer/bytecodeopt_options.h"
@@ -33,6 +30,9 @@
 #ifdef ES2PANDA_COMPILE_BY_GN
 #include "generated/es2panda_build_info.h"
 #endif
+
+#include <sstream>
+#include <utility>
 
 namespace ark::es2panda::util {
 
@@ -60,7 +60,7 @@ static std::string GetVersion()
 // add check for PANDA_PRODUCT_BUILD after normal version tracking will be implemented
 #ifdef ES2PANDA_DATE
     ss << std::endl;
-    ss << "  Build date: ";
+    ss << "  Configured date: ";
     ss << ES2PANDA_DATE;
 #endif  // ES2PANDA_DATE
 #ifdef ES2PANDA_HASH

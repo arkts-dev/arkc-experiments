@@ -190,7 +190,6 @@ add_dependencies(arkruntime_obj pcre2-16-static)
 SET(SUPPORT_UNICODE 1)
 
 configure_file(${PCRE2_SRC_DIR}/pcre2.h.in ${PROJECT_BINARY_DIR}/pcre2.h @ONLY)
-configure_file(${PCRE2_SRC_DIR}/config.h.in ${PROJECT_BINARY_DIR}/config.h @ONLY)
 
 configure_file(${PCRE2_DIR}/config-cmake.h.in
                ${PROJECT_BINARY_DIR}/config.h

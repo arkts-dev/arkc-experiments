@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -45,6 +45,24 @@ set(PANDA_BINARY_ROOT ${CMAKE_CURRENT_BINARY_DIR})
 set(PANDA_THIRD_PARTY_SOURCES_DIR ${PANDA_ROOT}/third_party)
 set(PANDA_THIRD_PARTY_CONFIG_DIR ${PANDA_ROOT}/cmake/third_party)
 set(ARKFILE_ROOT ${PANDA_ROOT}/libarkfile)
+
+# Keep the configuration date stable so version metadata does not recompile
+# the tools on every CMake run. Refresh the source revision independently.
+if(NOT DEFINED ARK_VERSION_DATE)
+    string(TIMESTAMP ARK_VERSION_DATE "%Y-%m-%d %H:%M:%S")
+    set(ARK_VERSION_DATE "${ARK_VERSION_DATE}" CACHE INTERNAL "Initial configuration time")
+endif()
+set(ARK_VERSION_GIT_HASH "")
+find_package(Git)
+if(Git_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} -C ${PANDA_ROOT} rev-parse HEAD
+                    RESULT_VARIABLE git_revision_status
+                    OUTPUT_VARIABLE ARK_VERSION_GIT_HASH
+                    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(NOT git_revision_status EQUAL 0)
+        set(ARK_VERSION_GIT_HASH "")
+    endif()
+endif()
 
 add_definitions(-DBUILD_FOLDER="${CMAKE_CURRENT_BINARY_DIR}")
 
