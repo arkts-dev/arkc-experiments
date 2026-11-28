@@ -35,7 +35,7 @@ class VerifiedType;
 class Type;
 class ArgumentInferenceScope;
 class DiagnosticChecks;
-class LoopFlow;
+class CheckedOperations;
 
 // Runs semantic checks for declarations and bodies within one checker generation,
 // owning the current lexical/flow state. Nested bodies retain the existing
@@ -95,11 +95,11 @@ public:
 private:
     friend class ArgumentInferenceScope;
     friend class DiagnosticChecks;
-    friend class LoopFlow;
+    friend class CheckedOperations;
     void CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check);
     DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
-    LoopFlow *loopFlow_ {nullptr};
+    CheckedOperations *checkedOperations_ {nullptr};
     Checker *checker_;
     CheckerContext state_;
     std::vector<const varbinder::Variable *> catchParamStack_ {};

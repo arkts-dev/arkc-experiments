@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
-#include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
@@ -27,6 +26,7 @@
 #include "ir/base/property.h"
 #include "ir/ets/destructuring.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
@@ -51,6 +51,7 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
+#include "util/helpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
@@ -68,6 +69,24 @@ static bool IsLocalValue(varbinder::Variable const *variable)
     return declaration != nullptr &&
            (declaration->IsParameterDecl() || variable->HasFlag(varbinder::VariableFlags::LOCAL)) &&
            !declaration->IsMethodDecl() && !declaration->IsFunctionDecl();
+}
+
+Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinder::Variable const *variable)
+{
+    // LEGACY: assignment/declaration checking obtains this value cover from
+    // GetStoredValueType. Record its completed storage-conversion result,
+    // never the raw RHS or a type parameter's bound. Consumers do not
+    // validate or extend that computer. Retain the declared cover unless
+    // the checked result proves source inclusion in the binding's type.
+    // Recording a store does not establish a stable read. Keep this
+    // evidence for captured locals too; consumers publishing refinements
+    // must separately prove that replacements preserve them. Method and
+    // accessor groups do not describe a variable's stored value.
+    return checker != nullptr && IsLocalValue(variable) && stored != nullptr &&
+                   variable->TsType() != nullptr && !ContainsTypeError(stored) &&
+                   checker->Relation()->IsSubtypeOf(stored, variable->TsType())
+               ? stored
+               : nullptr;
 }
 
 class ControlFlowBuilder final {
@@ -324,20 +343,6 @@ private:
         return from->IsPrimitiveType() == to->IsPrimitiveType() && checker_->Relation()->IsSubtypeOf(from, to);
     }
 
-    Type const *CompletedStoreType(Type const *stored, varbinder::Variable const *variable) const
-    {
-        // LEGACY: assignment/declaration checking obtains this value cover from
-        // GetStoredValueType. Record its completed storage-conversion result,
-        // never the raw RHS or a type parameter's bound. This graph does not
-        // validate or extend that computer. Retain the declared cover unless
-        // the checked result proves source inclusion in the binding's type.
-        return checker_ != nullptr && CanRefineVariable(variable) && stored != nullptr &&
-                       variable->TsType() != nullptr && !ContainsTypeError(stored) &&
-                       checker_->Relation()->IsSubtypeOf(stored, variable->TsType())
-                   ? stored
-                   : nullptr;
-    }
-
     FlowPoint Assignment(ir::AssignmentExpression const *assignment, FlowPoint next, Context const &context)
     {
         auto *left = assignment->Left();
@@ -347,7 +352,7 @@ private:
             return Build(right, PatternStores(left->AsDestructuring(), next, context), context);
         }
         auto *stored = left->IsIdentifier()
-                           ? CompletedStoreType(assignment->TsType(), left->AsIdentifier()->Variable())
+                           ? GetCompletedStoreType(checker_, assignment->TsType(), left->AsIdentifier()->Variable())
                            : nullptr;
         auto store = Add(FlowOperation::WRITE, left, {next}, stored);
         // A local reference copy with a subtype-preserving store cannot throw.
@@ -366,6 +371,12 @@ private:
 
     FlowPoint UnknownWrites(ir::AstNode const *node, FlowPoint next)
     {
+        if (node->IsAwaitExpression()) {
+            // LEGACY trailing-block fallback can execute this syntax in the
+            // enclosing body. Its possible suspension must be visible before
+            // the checker later transfers that block out of the call.
+            next = Add(FlowOperation::SUSPEND, node, {next});
+        }
         if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
             return Add(FlowOperation::UNKNOWN_WRITE, node, {next});
         }
@@ -415,6 +426,16 @@ private:
             auto *operand = expression->AsUpdateExpression()->Argument();
             auto write = Add(FlowOperation::WRITE, operand, {next});
             return Lvalue(operand, Complete(expression, write, context, true), context, true);
+        }
+        if (expression->IsAwaitExpression()) {
+            // Evaluate the argument before suspension. A rejected promise can
+            // enter a catch after other activations have replaced captures.
+            // Keep the legacy conversion/allocation exception cover on both
+            // sides of argument evaluation as well.
+            auto suspended = Add(FlowOperation::SUSPEND, expression, {Complete(expression, next, context, true)});
+            auto conversion = Add(FlowOperation::NONE, expression, {suspended, Exception(context)});
+            auto argument = Build(expression->AsAwaitExpression()->Argument(), conversion, context);
+            return Add(FlowOperation::NONE, expression, {argument, Exception(context)});
         }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
@@ -490,11 +511,12 @@ private:
             for (auto it = declarations.rbegin(); it != declarations.rend(); ++it) {
                 body = Add(FlowOperation::DECLARATION, *it,
                            {Add(FlowOperation::WRITE, *it, {body},
-                                CompletedStoreType((*it)->TsType(), (*it)->Id()->Variable()))});
+                                GetCompletedStoreType(checker_, (*it)->TsType(), (*it)->Id()->Variable()))});
             }
         } else {
             auto *stored = left->IsIdentifier()
-                               ? CompletedStoreType(left->AsIdentifier()->TsType(), left->AsIdentifier()->Variable())
+                               ? GetCompletedStoreType(checker_, left->AsIdentifier()->TsType(),
+                                                       left->AsIdentifier()->Variable())
                                : nullptr;
             body = Lvalue(left->AsExpression(), Add(FlowOperation::WRITE, left, {body}, stored), context, false);
         }
@@ -575,7 +597,8 @@ private:
             // A standalone iteration-binding query is a store, not a load of
             // the binding's old value. Iterator next/conversion can throw first.
             auto store = Add(FlowOperation::WRITE, node, {next},
-                             CompletedStoreType(node->AsIdentifier()->TsType(), node->AsIdentifier()->Variable()));
+                             GetCompletedStoreType(checker_, node->AsIdentifier()->TsType(),
+                                                   node->AsIdentifier()->Variable()));
             return Add(FlowOperation::NONE, node, {store, Exception(context)});
         }
         if (node->IsExpression()) {
@@ -643,13 +666,13 @@ private:
             if (declaration->Parent() != nullptr && declaration->Parent()->Parent() != nullptr &&
                 declaration->Parent()->Parent()->IsForOfStatement()) {
                 auto store = Add(FlowOperation::WRITE, node, {next},
-                                 CompletedStoreType(declaration->TsType(), variable));
+                                 GetCompletedStoreType(checker_, declaration->TsType(), variable));
                 return Add(FlowOperation::DECLARATION, node,
                            {Add(FlowOperation::NONE, node, {store, Exception(context)})});
             }
             auto *initializer = declaration->Init();
             auto initialized = Add(initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE,
-                                   node, {next}, CompletedStoreType(declaration->TsType(), variable));
+                                   node, {next}, GetCompletedStoreType(checker_, declaration->TsType(), variable));
             ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
             if (initializer != nullptr) {
                 if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
@@ -700,6 +723,7 @@ varbinder::Variable const *ControlFlowGraph::Node::WrittenVariable() const
 
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
+      function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
       entry_(ControlFlowBuilder(checker, this).Build(root, NORMAL_EXIT))
 {
     reachable_.resize(nodes_.size());

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
 #include "checker/conditionFacts.h"
@@ -62,6 +63,46 @@ AssignedVariables CheckerContext::GetReassignedVariablesInNode(const ir::AstNode
 {
     AssignedVariables variables;
     CollectAssignments(node, variables);
+    if (node == nullptr || (!node->IsAwaitExpression() &&
+                            !node->IsAnyChild([](ir::AstNode const *child) { return child->IsAwaitExpression(); }))) {
+        return variables;
+    }
+    // LEGACY summary: explicit writes in nested bodies are included too. The
+    // structured condition/finalizer computers still consume this conservative
+    // inventory rather than a shared execution state. Suspension must be in
+    // that inventory, otherwise they can resurrect a pre-suspension guard.
+    ControlFlowGraph graph(node->IsScriptFunction() ? node->AsScriptFunction()->Body() : node);
+    bool suspended = false;
+    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
+        if (graph.Nodes()[point].operation == FlowOperation::SUSPEND && graph.IsReachable(point)) {
+            suspended = true;
+            break;
+        }
+    }
+    if (suspended) {
+        auto *function = graph.Function();
+        AssignedVariables candidates;
+        for (auto const &[variable, type] : smartCasts_) {
+            (void)type;
+            candidates.insert(variable);
+        }
+        if (function != nullptr && function->HasBody()) {
+            ControlFlowGraph body(function->Body());
+            for (auto const &point : body.Nodes()) {
+                if (point.operation == FlowOperation::READ && point.source->IsIdentifier()) {
+                    candidates.insert(point.source->AsIdentifier()->Variable());
+                }
+            }
+        }
+        for (auto *variable : candidates) {
+            if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
+                !parent_->Relation()->IsSubtypeOf(
+                    CheckedOperations::ExternalReplacementType(parent_, variable, function),
+                    parent_->GlobalNeverType())) {
+                variables.insert(variable);
+            }
+        }
+    }
     return variables;
 }
 
@@ -93,6 +134,29 @@ void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, che
     auto *binding = GetRefinementOrigin(*this, variable);
     if (CanRefineVariable(binding)) {
         smartCasts_.insert_or_assign(binding, smartType);
+    }
+}
+
+void CheckerContext::RefineByPredicate(varbinder::Variable const *variable, Type *type)
+{
+    ES2PANDA_ASSERT(variable != nullptr);
+    if (type == nullptr) {
+        return;
+    }
+    auto *binding = GetRefinementOrigin(*this, variable);
+    if (!HasLocalStorage(binding)) {
+        return;
+    }
+    if (binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
+        !CheckedOperations::AllWritesPreserveType(parent_, binding, type)) {
+        return;
+    }
+    // Facts retain immutable set expressions. Normalization belongs to a read;
+    // recording membership need not prove a distinct normal form first.
+    if (binding->TsType() == type) {
+        smartCasts_.erase(binding);
+    } else {
+        smartCasts_.insert_or_assign(binding, type);
     }
 }
 

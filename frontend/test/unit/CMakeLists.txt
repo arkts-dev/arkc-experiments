@@ -45,6 +45,7 @@ ets2panda_add_gtest(es2panda_union_normalization_tests_2
 
 ets2panda_add_gtest(es2panda_global_object_type_tests
     CPP_SOURCES
+        controlFlow_test.cpp
         globalObjectType_test.cpp
         loweredNodeContext_test.cpp
         methodBridge_test.cpp

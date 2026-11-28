@@ -14,6 +14,7 @@
  */
 
 #include "checker/accessorResolution.h"
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/controlFlow.h"
@@ -779,7 +780,8 @@ checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
     checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
                                               checker->Analyzer().State().ContainingClass());
     checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_BLOCK | checker::CheckerStatus::IN_STATIC_CONTEXT);
-    checker->Analyzer().CheckNode(func->Body());
+    checker->Analyzer().State().SetContainingSignature(func->Signature());
+    CheckFunctionBody(checker, func);
     return st->TsType();
 }
 
@@ -2207,7 +2209,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     if (!expr->Function()->HasBody()) {
         return;
     }
-    checker->Analyzer().CheckNode(expr->Function()->Body());
+    CheckFunctionBody(checker, expr->Function());
 
     if (expr->Function()->ReturnTypeAnnotation() != nullptr || expr->Function()->Signature() == nullptr) {
         return;
@@ -3762,6 +3764,7 @@ checker::Type *NodeChecker::Check(ir::AwaitExpression *expr)
     }
 
     expr->SetTsType(checker->HandleAwaitedUtilityType(checker->Analyzer().CheckNode(expr->argument_)));
+    FlowTypes::ApplySuspension(checker, expr);
     return expr->TsType();
 }
 
@@ -5805,7 +5808,10 @@ static void CheckTransferredTrailingBlock(Checker *checker, ir::BlockStatement *
         return;
     }
     bool const restricted = checker->Analyzer().HasStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-    if (checker->Analyzer().State().ContainingSignature() == nullptr && !restricted) {
+    auto const *signature = checker->Analyzer().State().ContainingSignature();
+    // A synthetic static initializer is not a source function body. Recovery
+    // must reject its transferred returns even though it has a real signature.
+    if ((signature == nullptr || signature->Function()->IsStaticBlock()) && !restricted) {
         checker->Analyzer().AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
     }
     if (!checker->Analyzer().State().HasNormalContinuation() || checker->Analyzer().IsCheckingUnreachable()) {
@@ -6214,8 +6220,8 @@ Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression con
 
 Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
 {
-    if (loopFlow_ != nullptr && !IsCheckingUnreachable()) {
-        if (auto checked = loopFlow_->Replay(loop->Left()); checked.has_value()) {
+    if (checkedOperations_ != nullptr && !IsCheckingUnreachable()) {
+        if (auto checked = checkedOperations_->Replay(loop->Left()); checked.has_value()) {
             return *checked;
         }
     }
@@ -6671,10 +6677,10 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             if (auto tested = GetEqualityRefinement(checker, st->Discriminant(), caseType, false, testWrites);
                 tested.has_value()) {
                 auto [variable, matched, missed] = *tested;
-                checker->ApplySmartCast(variable, matched);
+                checker->Analyzer().State().RefineByPredicate(variable, matched);
                 matches[i] = state.SaveFlowFacts();
                 state.RestoreFlowFacts(*search);
-                checker->ApplySmartCast(variable, missed);
+                checker->Analyzer().State().RefineByPredicate(variable, missed);
                 search = state.SaveFlowFacts();
             }
         }
@@ -7393,12 +7399,18 @@ Type *NodeChecker::Check(ir::ObjectExpression *node)
 
 VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
 {
-    if (loopFlow_ != nullptr && !IsCheckingUnreachable()) {
-        if (auto cached = loopFlow_->Replay(node); cached.has_value()) {
+    if (checkedOperations_ != nullptr && !IsCheckingUnreachable()) {
+        if (auto cached = checkedOperations_->Replay(node); cached.has_value()) {
             return {node, *cached};
         }
     }
+    auto *owner = checkedOperations_;
+    bool const freshStore = owner != nullptr && !IsCheckingUnreachable() && state_.HasNormalContinuation() &&
+                            owner->IsFreshStore(node);
     auto *type = NodeChecker(checker_, catchParamStack_).Check(node);
+    if (freshStore && state_.HasNormalContinuation()) {
+        owner->RecordStore(node, type);
+    }
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());

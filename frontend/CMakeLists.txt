@@ -516,6 +516,7 @@ set(ES2PANDA_LIB_SRC
   checker/typeContext.cpp
   checker/checker.cpp
   checker/checkerContext.cpp
+  checker/checkedOperations.cpp
   checker/conditionFacts.cpp
   checker/controlFlow.cpp
   checker/diagnosticChecks.cpp

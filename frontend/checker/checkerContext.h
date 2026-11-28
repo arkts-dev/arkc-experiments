@@ -164,6 +164,7 @@ public:
     }
 
     void SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept;
+    void RefineByPredicate(varbinder::Variable const *variable, Type *type);
 
     [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
     [[nodiscard]] FlowFacts SaveFlowFacts() const;

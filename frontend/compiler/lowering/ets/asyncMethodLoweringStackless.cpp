@@ -14,7 +14,9 @@
  */
 
 #include "asyncMethodLoweringStackless.h"
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
+#include "checker/scopeContext.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -87,6 +89,9 @@ static void AddPrologueToMethodBody(public_lib::Context *ctx, ir::BlockStatement
     newStatements.insert(newStatements.end(), statements.begin(), statements.end());
 
     block->SetStatements(std::move(newStatements));
+    for (auto *statement : prologue) {
+        CheckNode(ctx, statement);
+    }
 }
 
 static ir::Expression *CreateAsyncContextResolveValue(public_lib::Context *ctx, ir::ReturnStatement *stmt)
@@ -104,11 +109,13 @@ static ir::Expression *CreateAsyncContextResolveValue(public_lib::Context *ctx, 
     ES2PANDA_ASSERT(arg);
     const auto argType = arg->TsType();
     ES2PANDA_ASSERT(argType);
-    auto argClone = arg->Clone(alloc, nullptr)->AsExpression();
-    ES2PANDA_ASSERT(argClone);
+    // Move the checked operand into the resolving return. A cloned block
+    // expression retains references to its original local declarations; those
+    // references would appear to be external captures after the original return
+    // is replaced. Keep the actual declarations, bindings and checked result.
 
     if (argType->IsUndefinedType()) {
-        const auto argStmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(alloc, argClone);
+        const auto argStmt = util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(alloc, arg);
         ES2PANDA_ASSERT(argStmt);
 
         const auto undefinedLit = alloc->New<ir::UndefinedLiteral>();
@@ -123,7 +130,7 @@ static ir::Expression *CreateAsyncContextResolveValue(public_lib::Context *ctx, 
     const auto resolveValIdent = Gensym(ctx);
     ES2PANDA_ASSERT(resolveValIdent);
     const auto resolveValDecl = parser->CreateFormattedStatement(
-        "let @@I1 : @@T2 = @@E3", resolveValIdent->Clone(alloc, nullptr), argType, argClone);
+        "let @@I1 : @@T2 = @@E3", resolveValIdent->Clone(alloc, nullptr), argType, arg);
     ES2PANDA_ASSERT(resolveValDecl);
     const auto resolveValIdentStmt =
         util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(alloc, resolveValIdent);
@@ -251,7 +258,13 @@ static void WrapBodyInTryCatchBlock(public_lib::Context *ctx, ir::ScriptFunction
 
     const auto alloc = ctx->Allocator();
 
-    ClearTypesVariablesAndScopes(body);
+    // The wrapper adds an exception handler; it does not change the checked
+    // source operations or their bindings. Keep their metadata, including
+    // predicate refinements on captured reads. Clearing the whole body would
+    // re-infer those reads without the enclosing body's checked store evidence.
+    // Rebinding the source also invalidates capture references introduced by
+    // earlier lowerings. Bind only the new catch scopes, then run the ordinary
+    // body checker with the function's context and retained source metadata.
 
     const auto tryStatement = util::NodeAllocator::ForceSetParent<ir::TryStatement>(
         alloc, body, CreateCatchClauses(ctx, func), nullptr);
@@ -264,7 +277,22 @@ static void WrapBodyInTryCatchBlock(public_lib::Context *ctx, ir::ScriptFunction
     newBody->SetParent(func);
     func->SetBody(newBody);
 
-    CheckNode(ctx, newBody);
+    auto *checker = ctx->GetChecker();
+    auto *binder = checker->Binder();
+    auto lexicalScope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, func->Scope());
+    for (auto *clause : tryStatement->CatchClauses()) {
+        BindLoweredNode(binder, clause);
+    }
+    auto *owner = util::Helpers::GetContainingObjectType(func);
+    auto status = checker::CheckerStatus::NO_OPTS;
+    if (owner != nullptr) {
+        status = owner->IsInterface()                                   ? checker::CheckerStatus::IN_INTERFACE
+                 : owner->HasObjectFlag(checker::ObjectFlags::ABSTRACT) ? checker::CheckerStatus::IN_ABSTRACT
+                                                                        : checker::CheckerStatus::IN_CLASS;
+    }
+    auto checkerContext = checker::SavedCheckerContext(checker, status, owner, func->Signature());
+    auto scopeContext = checker::ScopeContext(checker, func->Scope());
+    checker::CheckFunctionBody(checker, func);
 }
 
 static void TransformAsyncFunctionBody(public_lib::Context *ctx, ir::ScriptFunction *func, ir::BlockStatement *body)

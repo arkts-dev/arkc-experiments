@@ -1,0 +1,79 @@
+/**
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef ES2PANDA_CHECKER_CHECKED_OPERATIONS_H
+#define ES2PANDA_CHECKER_CHECKED_OPERATIONS_H
+
+#include "checker/checkerContext.h"
+#include "checker/controlFlow.h"
+#include "libarkbase/macros.h"
+
+#include <memory>
+#include <optional>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace ark::es2panda::checker {
+
+// The caller installs the function's lexical, class and signature context first.
+// Checked operations belong to this body attempt, including contextual trials.
+void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
+
+// Owns completed operations until their structured visit. Region lifetimes form
+// a stack; a nested body cannot consume another function's checked operation.
+class CheckedOperations final {
+private:
+    friend class LoopFlow;
+    friend class SemanticAnalyzer;
+    friend class CheckerContext;
+    friend class FlowTypes;
+    friend void CheckFunctionBody(Checker *, ir::ScriptFunction *);
+
+    CheckedOperations(Checker *checker, ir::AstNode const &region);
+    ~CheckedOperations();
+    NO_COPY_SEMANTIC(CheckedOperations);
+    NO_MOVE_SEMANTIC(CheckedOperations);
+
+    struct Effect;
+    using Records = std::unordered_map<ir::AstNode const *, std::shared_ptr<Effect const>>;
+    class Preparation;
+    std::vector<std::pair<varbinder::Variable const *, Type *>> Prepare(ControlFlowGraph const &graph, FlowPoint entry,
+                                                                        FlowFacts const &facts,
+                                                                        AssignedVariables const &variables);
+    std::optional<Type *> Replay(ir::AstNode *node) const;
+    static bool AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type);
+    static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
+                                         ir::ScriptFunction const *function);
+    bool IsFreshStore(ir::AstNode const *node) const;
+    void RecordStore(ir::AstNode const *source, varbinder::Variable const *variable, Type const *type);
+    void RecordStore(ir::AstNode const *operation, Type const *type);
+    bool WritesPreserveType(varbinder::Variable const *variable, Type const *type);
+    bool StorePreservesType(ir::AstNode const *source, Type const *type) const;
+    Type *StoredType(ir::AstNode const *source) const;
+
+    Checker *const checker_;
+    ir::AstNode const &region_;
+    ir::ScriptFunction const *const function_;
+    CheckedOperations *const previous_;
+    FlowFacts const entry_;
+    Records checked_;
+    std::unordered_map<ir::AstNode const *, Type const *> stores_;
+    std::unique_ptr<ControlFlowGraph const> boundGraph_;
+    AssignedVariables preserving_;
+};
+}  // namespace ark::es2panda::checker
+
+#endif

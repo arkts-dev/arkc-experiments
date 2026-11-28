@@ -545,7 +545,6 @@ public:
     void ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type);
 
     // Smart cast support
-    void ApplySmartCast(varbinder::Variable const *variable, checker::Type *smartType) noexcept;
 
     // Exception
     ObjectType *CheckExceptionOrErrorType(checker::Type *type, lexer::SourcePosition pos);

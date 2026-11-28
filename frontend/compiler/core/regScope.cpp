@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-#include "regScope.h"
-
+#include "compiler/core/codeGen.h"
+#include "compiler/core/regScope.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
-#include "compiler/core/codeGen.h"
 
 namespace ark::es2panda::compiler {
 // RegScope
@@ -55,6 +54,12 @@ void RegScope::DebuggerCloseScope()
 LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg)
 {
     prevScope_ = cg_->scope_;
+    // Structural wrappers can retain the active lexical scope. Entering it
+    // again must preserve its local/parameter registers, rather than replace
+    // their initialized slots with newly allocated, uninitialized registers.
+    if (scope == prevScope_) {
+        return;
+    }
     cg_->scope_ = scope;
 
     for (const auto &[_, var] : scope->CodegenOrderedBindings()) {
@@ -78,7 +83,7 @@ LocalRegScope::LocalRegScope(CodeGen *cg, varbinder::Scope *scope) : RegScope(cg
 
 LocalRegScope::~LocalRegScope()
 {
-    if (prevScope_ == nullptr) {
+    if (prevScope_ == nullptr || prevScope_ == cg_->scope_) {
         return;
     }
 

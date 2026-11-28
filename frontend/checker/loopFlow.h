@@ -16,39 +16,25 @@
 #ifndef ES2PANDA_CHECKER_LOOP_FLOW_H
 #define ES2PANDA_CHECKER_LOOP_FLOW_H
 
-#include "checker/checkerContext.h"
+#include "checker/checkedOperations.h"
 #include "libarkbase/macros.h"
-
-#include <memory>
-#include <optional>
-#include <unordered_map>
 
 namespace ark::es2panda::checker {
 
-// Owns checked operations until the structured visit reaches them. Inputs are
-// closed before checking; the later visit consumes their normal-flow effects.
+// Applies checked store covers at the recurrent header and normal loop exit.
 class LoopFlow final {
 public:
     LoopFlow(Checker *checker, ir::LoopStatement const &loop);
-    ~LoopFlow();
+    ~LoopFlow() = default;
     void RefineExit() const;
 
     NO_COPY_SEMANTIC(LoopFlow);
     NO_MOVE_SEMANTIC(LoopFlow);
 
 private:
-    friend class SemanticAnalyzer;
-    struct Effect;
-    using CheckedOperations = std::unordered_map<ir::AstNode const *, std::shared_ptr<Effect const>>;
-    class Preparation;
-    std::optional<Type *> Replay(ir::AstNode *node) const;
-
     Checker *const checker_;
     ir::LoopStatement const &loop_;
-    ir::ScriptFunction const *const function_;
-    FlowFacts const entry_;
-    LoopFlow *const previous_;
-    CheckedOperations checked_;
+    CheckedOperations operations_;
 };
 
 }  // namespace ark::es2panda::checker

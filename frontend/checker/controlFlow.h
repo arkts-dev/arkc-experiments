@@ -23,6 +23,7 @@
 
 namespace ark::es2panda::ir {
 class AstNode;
+class ScriptFunction;
 }
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -33,6 +34,10 @@ class Checker;
 class ControlFlowBuilder;
 class Type;
 
+// Validates an ordinary check's completed storage conversion. This does not
+// certify the lifetime of the metadata or the stability of a later read.
+Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinder::Variable const *variable);
+
 enum class FlowOperation {
     NONE,
     STATEMENT,
@@ -41,6 +46,7 @@ enum class FlowOperation {
     READ,
     WRITE,
     UNKNOWN_WRITE,
+    SUSPEND,
     FUNCTION,
     CLASS,
     CONDITION_TRUE,
@@ -87,6 +93,11 @@ public:
         return entry_;
     }
 
+    ir::ScriptFunction const *Function() const noexcept
+    {
+        return function_;
+    }
+
     FlowPoint NormalExit() const noexcept
     {
         return NORMAL_EXIT;
@@ -109,6 +120,7 @@ private:
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
+    ir::ScriptFunction const *const function_;
     static constexpr FlowPoint NORMAL_EXIT = 0;
     static constexpr FlowPoint EXCEPTION_EXIT = 1;
     FlowPoint const entry_;

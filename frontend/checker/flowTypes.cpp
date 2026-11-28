@@ -13,31 +13,36 @@
  * limitations under the License.
  */
 
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/checkerContext.h"
 #include "checker/conditionFacts.h"
 #include "checker/flowTypes.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"
+#include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/identifier.h"
+#include "util/helpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace ark::es2panda::checker {
 
-bool CanRefineVariable(varbinder::Variable const *variable)
+bool HasLocalStorage(varbinder::Variable const *variable)
 {
     auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
     if (declaration == nullptr ||
         (!declaration->IsParameterDecl() && !declaration->IsVarDecl() && !declaration->IsLetOrConstDecl() &&
          !declaration->IsReadonlyDecl()) ||
-        variable->IsGlobalVariable() ||
-        variable->HasFlag(varbinder::VariableFlags::PROPERTY | varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+        variable->IsGlobalVariable() || variable->HasFlag(varbinder::VariableFlags::PROPERTY)) {
         return false;
     }
     // Test the binding's storage, not an arbitrary number of parent scopes.
@@ -46,6 +51,11 @@ bool CanRefineVariable(varbinder::Variable const *variable)
     // when no function encloses their scope (optional chaining uses such locals).
     auto *scope = variable->GetScope();
     return scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope() && !scope->IsModuleScope();
+}
+
+bool CanRefineVariable(varbinder::Variable const *variable)
+{
+    return HasLocalStorage(variable) && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED);
 }
 
 static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGraph::Node const &node)
@@ -68,8 +78,8 @@ static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGr
         return nullptr;
     }
     auto *assignment = parent->AsAssignmentExpression();
-    if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
-        assignment->Left() != node.source || !assignment->Right()->IsIdentifier()) {
+    if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION || assignment->Left() != node.source ||
+        !assignment->Right()->IsIdentifier()) {
         return nullptr;
     }
     auto *source = assignment->Right()->AsIdentifier()->Variable();
@@ -85,9 +95,14 @@ static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGr
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
                      std::vector<Type const *> const *stores)
-    : checker_(checker), graph_(graph), entry_(entry), stores_(stores),
+    : checker_(checker),
+      graph_(graph),
+      entry_(entry),
+      stores_(stores),
       entryTypes_(facts.types.begin(), facts.types.end()),
-      predecessors_(graph.Nodes().size()), reachable_(graph.Nodes().size()), typeInputs_(graph.Nodes().size())
+      predecessors_(graph.Nodes().size()),
+      reachable_(graph.Nodes().size()),
+      typeInputs_(graph.Nodes().size())
 {
     // Preserve the existing stable initialization aliases at this entry. These
     // origins were established by ordinary initialization checking, not by
@@ -114,6 +129,18 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
         work.pop_back();
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && typeInputs_[point] != written) {
             needsQuery_.insert(written);
+        }
+        if (nodes[point].operation == FlowOperation::SUSPEND) {
+            auto *function = graph_.Function();
+            for (auto const &[variable, type] : entryTypes_) {
+                (void)type;
+                if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
+                    !checker_->Relation()->IsSubtypeOf(
+                        CheckedOperations::ExternalReplacementType(checker_, variable, function),
+                        checker_->GlobalNeverType())) {
+                    needsQuery_.insert(variable);
+                }
+            }
         }
         for (auto next : nodes[point].successors) {
             if (!reachable_[next]) {
@@ -160,7 +187,13 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
             }
             auto const &node = nodes[predecessor];
             auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : node.storedType;
-            if (node.WrittenVariable() != binding) {
+            if (node.operation == FlowOperation::SUSPEND) {
+                // Other activations may leave the value unchanged or publish a
+                // replacement. Keep both paths; an unknown writer contributes
+                // the declared domain, never an inferred RHS or generic bound.
+                origins.push_back(CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()));
+                work.emplace_back(predecessor, binding);
+            } else if (node.WrittenVariable() != binding) {
                 work.emplace_back(predecessor, binding);
             } else if (stored != nullptr && !checker_->Relation()->IsIdenticalTo(stored, binding->TsType())) {
                 // A checked predicate may have narrowed this source copy at
@@ -184,4 +217,76 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
     ES2PANDA_ASSERT(!origins.empty());
     return CreateUnionType(checker_, std::move(origins));
 }
+
+// Publish value covers without introducing stored-signature narrowing for a
+// captured binding. Its existing fact was established by a predicate with an
+// all-writes proof: retain that contract if still valid, otherwise discard it.
+static Type *TransferredFact(Checker *checker, varbinder::Variable const *variable, Type *previous, Type *cover)
+{
+    if (ContainsTypeError(cover) || checker->Relation()->IsIdenticalTo(cover, variable->TsType())) {
+        return nullptr;
+    }
+    if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+        return previous != nullptr && checker->Relation()->IsSubtypeOf(cover, previous) ? previous : nullptr;
+    }
+    return cover;
+}
+
+FlowFacts FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowPoint exit,
+                              FlowFacts facts)
+{
+    FlowTypes values(checker, graph, entry, facts);
+    for (auto *variable : values.needsQuery_) {
+        if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
+            continue;  // Accessor/method groups are not stored source values.
+        }
+        auto found = std::find_if(facts.types.begin(), facts.types.end(),
+                                  [variable](auto const &fact) { return fact.first == variable; });
+        auto *previous = found != facts.types.end() ? found->second : nullptr;
+        auto *type = TransferredFact(checker, variable, previous, values.At(exit, variable));
+        if (found != facts.types.end()) {
+            if (type == nullptr) {
+                facts.types.erase(found);
+            } else {
+                found->second = type;
+            }
+        } else if (type != nullptr) {
+            facts.types.emplace_back(variable, type);
+        }
+    }
+    return facts;
+}
+
+void FlowTypes::ApplySuspension(Checker *checker, ir::AwaitExpression const *source)
+{
+    auto &state = checker->Analyzer().State();
+    if (!state.HasNormalContinuation() || checker->Analyzer().IsCheckingUnreachable()) {
+        return;
+    }
+    auto facts = state.SaveFlowFacts();
+    auto *function = util::Helpers::GetContainingFunction(source);
+    for (auto fact = facts.types.begin(); fact != facts.types.end();) {
+        if (!HasLocalStorage(fact->first) || fact->first->TsType() == nullptr) {
+            fact = facts.types.erase(fact);
+            continue;
+        }
+        auto *replacement = CheckedOperations::ExternalReplacementType(checker, fact->first, function);
+        if (checker->Relation()->IsSubtypeOf(replacement, checker->GlobalNeverType())) {
+            ++fact;
+            continue;
+        }
+        auto *cover = CreateUnionType(checker, {fact->second, replacement});
+        auto *type = TransferredFact(checker, fact->first, fact->second, cover);
+        if (type == nullptr) {
+            fact = facts.types.erase(fact);
+        } else {
+            fact->second = type;
+            ++fact;
+        }
+    }
+    // Initialization equations and Boolean observations describe immutable,
+    // unreplaced values. Their stronger identity invariant survives suspension.
+    state.RestoreFlowFacts(facts);
+}
+
 }  // namespace ark::es2panda::checker

@@ -22,9 +22,14 @@
 #include <unordered_set>
 #include <vector>
 
+namespace ark::es2panda::ir {
+class AwaitExpression;
+}
+
 namespace ark::es2panda::checker {
 struct FlowFacts;
 
+bool HasLocalStorage(varbinder::Variable const *variable);
 bool CanRefineVariable(varbinder::Variable const *variable);
 
 // Finite reaching-store queries. Copies carry type covers, never equality of
@@ -35,6 +40,9 @@ public:
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
               std::vector<Type const *> const *stores = nullptr);
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
+    static FlowFacts Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowPoint exit,
+                              FlowFacts facts);
+    static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
 
     varbinder::Variable const *TypeInputAt(FlowPoint point) const
     {

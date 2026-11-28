@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/queryCacheScope.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -53,22 +54,16 @@
 
 namespace ark::es2panda::checker {
 
-// Only local reads without captured replacement writes can describe a binding
-// after a predicate. The structured caller supplies all writes across that
-// evaluation; it does not yet have value versions for a more precise policy.
+// Predicate extraction describes membership of a local value. Publishing the
+// result separately requires a proof that replacement writes preserve it.
 static varbinder::Variable const *GetRefinableVariable(ir::Expression const *value, AssignedVariables const &changed)
 {
     if (!value->IsIdentifier() || value->TsType() == nullptr || ContainsTypeError(value->TsType())) {
         return nullptr;
     }
     auto *variable = value->AsIdentifier()->Variable();
-    if (variable == nullptr || changed.count(variable) != 0 || variable->TsType() == nullptr ||
-        variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) || variable->TsType()->IsMethodType()) {
-        return nullptr;
-    }
-    auto *scope = variable->GetScope();
-    if (scope != nullptr &&
-        (scope->IsGlobalScope() || (scope->Parent() != nullptr && scope->Parent()->IsGlobalScope()))) {
+    if (!HasLocalStorage(variable) || changed.count(variable) != 0 || variable->TsType() == nullptr ||
+        variable->TsType()->IsMethodType()) {
         return nullptr;
     }
     return value->TsType()->IsPrimitiveType() ? nullptr : variable;
@@ -346,7 +341,8 @@ static std::vector<EqualityRefinement> GetIndependentConditionRefinements(Checke
 {
     // A fact observed before a write is not a fact about the binding after it.
     // Conservatively discard facts for bindings written anywhere in this condition
-    // until flow tracks value versions. Captured mutable bindings are excluded too.
+    // until flow tracks value versions. Captured membership is published only
+    // after checking that every replacement preserves it.
     auto const changed = checker->Analyzer().State().GetReassignedVariablesInNode(expression);
     auto facts = ComputeConditionFacts(checker, expression, changed, declaredInputs);
     std::vector<EqualityRefinement> result;
@@ -573,7 +569,7 @@ public:
                 // retire this recovery, rather than silently widening flow.
                 type = narrow(variable->TsType());
             }
-            checker_->ApplySmartCast(variable, type);
+            checker_->Analyzer().State().RefineByPredicate(variable, type);
         }
     }
 
@@ -1048,7 +1044,7 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
         if (selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())) {
             selected = variable->TsType();
         }
-        checker->ApplySmartCast(variable, selected);
+        checker->Analyzer().State().RefineByPredicate(variable, selected);
     }
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
@@ -1084,7 +1080,7 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
             auto &state = checker->Analyzer().State();
             state.RemoveSmartCast(GetRefinementOrigin(state, variable));
         }
-        checker->ApplySmartCast(variable, selected);
+        checker->Analyzer().State().RefineByPredicate(variable, selected);
     }
     auto &state = checker->Analyzer().State();
     if (state.conditionInputs_ == nullptr) {

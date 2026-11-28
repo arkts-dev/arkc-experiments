@@ -1056,7 +1056,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                 auto *source = diagnostic ? variable->TsType() : leftType;
                 auto *partition = evaluatedRight ? CreateIntersectionType(this, {source, GlobalUnionUndefinedNull()})
                                                  : GetNonNullishType(source);
-                ApplySmartCast(variable, GetNormalizedType(partition));
+                Analyzer().State().RefineByPredicate(variable, GetNormalizedType(partition));
             }
         } else if (!diagnostic) {
             ApplyConditionRefinements(this, left, trueEdge == evaluatedRight);

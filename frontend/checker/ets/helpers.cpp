@@ -1000,30 +1000,6 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
     return FixOptionalVariableType(bindingVar, flags);
 }
 
-//==============================================================================//
-// Smart cast support
-//==============================================================================//
-
-
-void Checker::ApplySmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
-{
-    ES2PANDA_ASSERT(variable != nullptr);
-    if (smartType != nullptr) {
-        auto *variableType = variable->TsType();
-
-        // Facts retain their immutable set expressions. A checked read requests
-        // the normal form; recording an edge need not prove this fact distinct
-        // from the declared type merely to decide whether to store it.
-        if (variableType == smartType) {
-            Analyzer().State().RemoveSmartCast(variable);
-        } else {
-            Analyzer().State().SetSmartCast(variable, smartType);
-        }
-    }
-}
-
-//==============================================================================//
-
 void Checker::SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType)
 {
     if ((expr == nullptr) || (annotationType == nullptr)) {

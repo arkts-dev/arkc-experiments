@@ -14,6 +14,7 @@
  */
 
 #include "checker/accessorResolution.h"
+#include "checker/checkedOperations.h"
 #include "checker/declarations.h"
 #include "checker/literalValue.h"
 #include "checker/scopeContext.h"
@@ -330,7 +331,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         CheckExtensionMethod(checker, scriptFunc, node);
     }
 
-    checker->Analyzer().CheckNode(scriptFunc->Body());
+    CheckFunctionBody(checker, scriptFunc);
     scriptFunc->SetWasChecked();
 
     if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsConstructor()) {
