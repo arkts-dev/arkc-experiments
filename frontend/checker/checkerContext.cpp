@@ -69,7 +69,6 @@ CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, Object
                                Signature const *containingSignature)
     : parent_(checker),
       status_(newStatus),
-      capturedVars_(parent_->Allocator()->Adapter()),
       smartCasts_(parent_->Allocator()->Adapter()),
       containingClass_(containingClass),
       containingFunction_(containingSignature != nullptr ? containingSignature->Function() : nullptr)

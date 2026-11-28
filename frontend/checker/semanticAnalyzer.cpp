@@ -2387,7 +2387,6 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     checker->Analyzer().State().RestoreFlowFacts(lambdaFacts);
 
     checker->Analyzer().AddStatus(checker::CheckerStatus::IN_LAMBDA);
-    checker->Analyzer().State().SetContainingLambda(expr);
 
     bool bodyChecked = false;
     if (expr->PreferredType() != nullptr &&

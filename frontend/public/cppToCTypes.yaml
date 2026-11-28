@@ -2789,29 +2789,6 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: 'CapturedVarsMap'
-        namespace: 'checker'
-    new_args:
-    - type:
-        name: "ArenaUnorderedMap"
-        ptr_depth: '|es2panda_arg.type.ptr_depth_int|'
-        template_args:
-        - type:
-            name: Variable
-            ptr_depth: 1
-            namespace: varbinder
-            const: const
-        - type:
-            name: SourcePosition
-            ptr_depth: 0
-            namespace: lexer
-      name: '|arg_name|'
-    cast:
-        reverse_cast: ''
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
         name: 'Signature'
         namespace: 'checker'
       min_ptr_depth: 1

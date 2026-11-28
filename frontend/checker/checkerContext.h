@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 #define ES2PANDA_CHECKER_CHECKER_CONTEXT_H
 
-#include "lexer/token/sourceLocation.h"
 #include "util/eheap.h"
 #include "util/enumbitops.h"
 
@@ -29,7 +28,6 @@
 
 namespace ark::es2panda::ir {
 class ScriptFunction;
-class ArrowFunctionExpression;
 class AstNode;
 class LoopStatement;
 class BreakStatement;
@@ -91,7 +89,6 @@ struct enumbitops::IsAllowedType<ark::es2panda::checker::CheckerStatus> final : 
 
 namespace ark::es2panda::checker {
 
-using CapturedVarsMap = ArenaUnorderedMap<varbinder::Variable *, lexer::SourcePosition>;
 struct ConditionObservation final {
     ir::Expression const *expression;
     bool value;
@@ -129,16 +126,6 @@ public:
     DEFAULT_COPY_SEMANTIC(CheckerContext);
     DEFAULT_MOVE_SEMANTIC(CheckerContext);
 
-    [[nodiscard]] const CapturedVarsMap &CapturedVars() const noexcept
-    {
-        return capturedVars_;
-    }
-
-    [[nodiscard]] CapturedVarsMap &CapturedVars() noexcept
-    {
-        return capturedVars_;
-    }
-
     [[nodiscard]] const CheckerStatus &Status() const noexcept
     {
         return status_;
@@ -161,20 +148,6 @@ public:
     void SetContainingClass(ObjectType *containingClass) noexcept
     {
         containingClass_ = containingClass;
-    }
-
-    void AddCapturedVar(varbinder::Variable *var, const lexer::SourcePosition &pos)
-    {
-        capturedVars_.emplace(var, pos);
-    }
-    [[nodiscard]] ir::ArrowFunctionExpression *ContainingLambda() const noexcept
-    {
-        return containingLambda_;
-    }
-
-    void SetContainingLambda(ir::ArrowFunctionExpression *containingLambda) noexcept
-    {
-        containingLambda_ = containingLambda;
     }
 
     void ClearFlowFacts() noexcept
@@ -244,7 +217,6 @@ public:
 private:
     Checker *parent_;
     CheckerStatus status_;
-    CapturedVarsMap capturedVars_;
     ArenaMap<varbinder::Variable const *, checker::Type *> smartCasts_;
     std::vector<ConditionObservation> conditions_;
     ConditionAlias const *aliases_ {nullptr};
@@ -257,7 +229,6 @@ private:
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     const ObjectType *containingClass_ {nullptr};
-    ir::ArrowFunctionExpression *containingLambda_ {nullptr};
     ir::ScriptFunction *containingFunction_ {nullptr};
 
     struct JumpState {

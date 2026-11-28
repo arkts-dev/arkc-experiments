@@ -337,34 +337,6 @@ static varbinder::Variable *ExtraCheckForResolvedError(Checker *checker, ir::Ide
     return nullptr;
 }
 
-static void SaveCapturedVariable(Checker *checker, varbinder::Variable *const var, ir::Identifier *ident)
-{
-    const auto &pos = ident->Start();
-
-    if (!checker->Analyzer().HasStatus(CheckerStatus::IN_LAMBDA)) {
-        return;
-    }
-
-    if (var->HasFlag(varbinder::VariableFlags::PROPERTY)) {
-        checker->Analyzer().State().AddCapturedVar(var, pos);
-        return;
-    }
-
-    if ((!var->HasFlag(varbinder::VariableFlags::LOCAL) && !var->HasFlag(varbinder::VariableFlags::METHOD)) ||
-        checker->Analyzer().State().ContainingLambda()->IsVarFromSubscope(var)) {
-        return;
-    }
-
-    const auto *scopeIter = checker->Scope();
-    while (scopeIter != var->GetScope()) {
-        if (scopeIter->IsFunctionScope()) {
-            checker->Analyzer().State().AddCapturedVar(var, pos);
-            return;
-        }
-        scopeIter = scopeIter->Parent();
-    }
-}
-
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
 {
     constexpr auto FUNCTIONAL_FLAGS = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_FIELD;
@@ -473,7 +445,6 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
 {
     auto *resolved = ident->Variable();
     if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        SaveCapturedVariable(this, resolved, ident);
         return GetIdentifierReferenceType(this, ident);
     }
 
@@ -503,7 +474,6 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     ValidateResolvedIdentifier(ident);
 
     ValidatePropertyAccess(resolved, Analyzer().State().ContainingClass(), ident);
-    SaveCapturedVariable(this, resolved, ident);
 
     return GetIdentifierReferenceType(this, ident);
 }
