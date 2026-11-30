@@ -139,25 +139,23 @@ TEST_F(UnixSignal, SendSignalsToMainThread)
 #ifndef PANDA_TARGET_WSL
 TEST_F(UnixSignal, SendSignalsToMainThread2)
 {
-    EXPECT_DEATH(
+    // SIGUSR1 is reserved for the test launcher's timeout handler.
+    EXPECT_EXIT(
         {
-            os::unix::SignalCatcherThread catcherThread({SIGUSR1});
+            os::unix::SignalCatcherThread catcherThread({SIGUSR2});
             catcherThread.CatchOnlyCatcherThread();
-
             catcherThread.StartThread(&UnixSignal::SigAction, this);
 
-            // Send signals to main thread
-            catcherThread.SendSignal(SIGUSR1);
-            CheckSignalsInsideCycle(SIGUSR1);
+            catcherThread.SendSignal(SIGUSR2);
+            CheckSignalsInsideCycle(SIGUSR2);
 
-            // After kill process must die
-            kill(getpid(), SIGUSR1);
-            CheckSignalsInsideCycle(SIGUSR1 + SIGUSR1);
+            // Only the catcher blocks this signal. Sending it to the
+            // process must terminate the child.
+            kill(getpid(), SIGUSR2);
+            CheckSignalsInsideCycle(SIGUSR2 + SIGUSR2);
             catcherThread.StopThread();
-
-            ASSERT_EQ(true, false) << "Error: Thread must die before this assert";
         },
-        "");
+        ::testing::KilledBySignal(SIGUSR2), "");
 }
 #endif  // PANDA_TARGET_WSL
 
