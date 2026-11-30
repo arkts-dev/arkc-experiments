@@ -2015,6 +2015,8 @@ void Parser::ParseTrailingBlock(ir::CallExpression *callExpr)
     }
 }
 
+// LEGACY ambient admission: this parses a declaration in ambient mode without
+// rejecting an explicit declare in a concrete enclosing module or namespace.
 void Parser::CheckDeclare()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE);

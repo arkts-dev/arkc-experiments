@@ -2597,6 +2597,8 @@ static void CheckValidInheritance(Checker *checker, ObjectType *classType, ir::C
         return;
     }
     auto *superType = classType->SuperType();
+    // LEGACY superclass admission does not reject distinct inherited overloads whose
+    // parameter domains coincide after substitution, even if a child method overrides both.
     CheckSuperclassAccessibleDefaultCtor(checker, classType, superType, classDef);
 
     const auto &allProps = classType->GetAllProperties(checker);

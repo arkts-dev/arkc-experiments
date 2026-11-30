@@ -2799,6 +2799,8 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
     auto const signaturesNumber = signatures.Size();
     auto *owner = util::Helpers::GetContainingObjectType(expr);
 
+    // LEGACY substituted overloads: first-match resolution can choose between distinct
+    // declarations whose parameter domains coincide only after applying the receiver type.
     for (std::size_t i = 0U; i < signaturesNumber;) {
         auto *sig = signatures[i];
         bool const reportErrorsWhileChecking = signaturesNumber == ++i;

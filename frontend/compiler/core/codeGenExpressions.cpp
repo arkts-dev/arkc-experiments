@@ -1963,6 +1963,8 @@ void CodeGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Labe
     auto ltype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(lhs)));
     auto rtype = checker->WidenStringLiterals(const_cast<checker::Type *>(GetVRegType(rhs)));
     ES2PANDA_ASSERT(ltype != nullptr && rtype != nullptr);
+    // LEGACY reference equality dispatch: the nullish shortcut can elide the comparison
+    // based on source types, which do not account for undefined from reflection.
     if (Checker()->Relation()->IsNullishOnly(ltype) || Checker()->Relation()->IsNullishOnly(rtype)) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
     } else if (auto spec = SelectLooseObjComparator(this, ltype, rtype); spec.has_value()) {

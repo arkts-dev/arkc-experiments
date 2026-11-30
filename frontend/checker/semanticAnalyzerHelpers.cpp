@@ -1047,6 +1047,8 @@ std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::E
         return value;
     }
 
+    // LEGACY source-type result: reflection can pass undefined to a reference parameter,
+    // so the declared source type alone cannot establish this comparison at runtime.
     if (auto value = TryResolveNullishEqualityTestValue(checker, test); value.has_value()) {
         return value;
     }

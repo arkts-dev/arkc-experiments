@@ -95,6 +95,8 @@ static bool IsSafeToEraseConstantTest(const ir::Expression *const test)
 static ir::AstNode *SimplifyConditional(public_lib::Context *context, ir::ConditionalExpression *const expr)
 {
     auto *checker = context->GetChecker();
+    // LEGACY type-known tests can discard an arm even when equality can observe an
+    // undefined reference argument passed by reflection.
     auto const testValue = checker::TryResolveConditionalTestValue(checker, expr->Test());
     if (!testValue.has_value()) {
         return expr;
