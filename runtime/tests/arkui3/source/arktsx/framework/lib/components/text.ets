@@ -594,7 +594,7 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
         this.symbolDebugPaint.mode = PaintMode.STROKE
         this.symbolDebugPaint.strokeWidth = 1
 
-        this.selectionBackground.color = textOptions.selectionBackground.value
+        this.selectionBackground.color = (textOptions.selectionBackground ?? Color.DeepSkyBlue).value
     }
 
     init(): ParagraphHolder<NodeType> {
@@ -1039,8 +1039,9 @@ export class ParagraphHolder<NodeType extends TextCoreNode> {
         let isFragmentsUpdated = this.component.isFragmentsUpdated
         let renderedText = this.textTransform(text)
 
-        if (this.selectionBackground.color != textOptions.selectionBackground.value) {
-            this.selectionBackground.color = textOptions.selectionBackground.value
+        const selectionColor = (textOptions.selectionBackground ?? Color.DeepSkyBlue).value
+        if (this.selectionBackground.color != selectionColor) {
+            this.selectionBackground.color = selectionColor
         }
 
         if (renderedText !== this.text ||
@@ -1263,8 +1264,6 @@ export class SelectionData {
 }
 
 export interface TextCoreOptions extends TextOptions {
-    selectable: boolean
-    selectionBackground: Color
     typeface?: Typeface
 }
 
