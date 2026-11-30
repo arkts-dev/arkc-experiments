@@ -88,7 +88,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdlib>
 #include <iterator>
 #include <map>
 #include <optional>
@@ -101,9 +100,6 @@
 #include <vector>
 
 namespace ark::es2panda::checker {
-
-static bool HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
-                                      bool returnTypeCheck) noexcept;
 
 static bool InferTypeArguments(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
                                Type *argumentType, Substitution *substitution);
@@ -2002,73 +1998,6 @@ Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewCl
     return match ? match->applied : nullptr;
 }
 
-static bool CheckRestParamOverload(Signature const *funcSig, Signature const *overloadSig, TypeRelation *relation, bool checkReturn)
-{
-    if (std::abs(static_cast<int32_t>(funcSig->ArgCount() - overloadSig->ArgCount())) != 1) {
-        return true;
-    }
-    if (checkReturn && !relation->IsIdenticalTo(funcSig->ReturnType(), overloadSig->ReturnType())) {
-        return true;
-    }
-
-    for (size_t idx = 0; idx < std::min(funcSig->ArgCount(), overloadSig->ArgCount()); ++idx) {
-        if (!relation->IsIdenticalTo(funcSig->Params()[idx]->TsType(), overloadSig->Params()[idx]->TsType())) {
-            return true;
-        }
-    }
-
-    auto isLastParamIdentical = [relation](Signature const *withRest, Signature const *withArray) {
-        if (withArray->Params().empty()) {
-            return false;
-        }
-        auto *lastParamType = withArray->Params().back()->TsType();
-        bool isArray = lastParamType->IsArrayType() || lastParamType->IsResizableArrayType();
-        return isArray && relation->IsIdenticalTo(lastParamType, withRest->RestVar()->TsType());
-    };
-    if ((funcSig->HasRestParameter() && isLastParamIdentical(funcSig, overloadSig)) ||
-        (overloadSig->HasRestParameter() && isLastParamIdentical(overloadSig, funcSig))) {
-        return false;  // NOLINT(readability-simplify-boolean-expr)
-    }
-    return true;
-}
-
-bool Checker::CheckIdenticalOverloads(MethodType *func, MethodType *overload,
-                                      const ir::MethodDefinition *const currentFunc, bool omitSameAsm,
-                                      bool checkReturn)
-{
-    // Don't necessary to check overload for invalid functions
-    if (func->Name().Is(ERROR_LITERAL)) {
-        ES2PANDA_ASSERT(IsAnyError());
-        return false;
-    }
-
-    auto *funcSig = func->CallSignatures()[0];
-    auto *overloadSig = overload->CallSignatures()[0];
-    if ((checkReturn ? checker::SignatureIsIdenticalTo(Relation(), funcSig, overloadSig)
-                     : checker::SignatureParametersIdentical(Relation(), funcSig, overloadSig)) &&
-        funcSig->GetSignatureInfo()->restVar == overloadSig->GetSignatureInfo()->restVar) {
-        LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {overload->Name().Utf8()}, currentFunc->Start());
-        return false;
-    }
-
-    if (funcSig->HasRestParameter() != overloadSig->HasRestParameter() &&
-        !CheckRestParamOverload(funcSig, overloadSig, Relation(), checkReturn)) {
-        LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {overload->Name().Utf8()}, currentFunc->Start());
-        return false;
-    }
-
-    if (!HasSameAssemblySignatures(func, overload, checkReturn)) {
-        return false;
-    }
-
-    if (!omitSameAsm) {
-        LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {func->Name().Utf8()}, currentFunc->Start());
-        return false;
-    }
-
-    return true;
-}
-
 static bool IsOverridableIn(Signature const *signature)
 {
     if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
@@ -2787,30 +2716,6 @@ std::vector<ConstraintCheckRecord> &Checker::PendingConstraintCheckRecords()
 size_t &Checker::ConstraintCheckScopesCount()
 {
     return root_.constraintCheckScopesCount_;
-}
-
-static bool HasSameAssemblySignatures(MethodType const *const func1, MethodType const *const func2,
-                                      bool returnTypeCheck) noexcept
-{
-    for (auto const *sig1 : func1->CallSignatures()) {
-        for (auto const *sig2 : func2->CallSignatures()) {
-            // LEGACY: overload admission still distinguishes a fixed parameter
-            // from a rest slot before comparing emitted keys. Its separate rest
-            // check above is retained until question 20 is decided; do not turn
-            // runtime key equality into a new parameter-only admission policy.
-            if (sig1->ArgCount() != sig2->ArgCount() ||
-                sig1->HasRestParameter() != sig2->HasRestParameter()) {
-                continue;
-            }
-            auto first = RuntimeSignature(sig1);
-            auto second = RuntimeSignature(sig2);
-            if (returnTypeCheck ? RuntimeSignatureIsIdenticalTo(first, second)
-                                : RuntimeSignatureParametersIdentical(first, second)) {
-                return true;
-            }
-        }
-    }
-    return false;
 }
 
 // LEGACY: trailing-block resolution still creates and rewrites lambda syntax in

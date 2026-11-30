@@ -400,9 +400,6 @@ public:
     Signature const *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
     Type *ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr);
     static Signature const *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
-    bool CheckIdenticalOverloads(MethodType *func, MethodType *overload, const ir::MethodDefinition *currentFunc,
-                                 bool omitSameAsm = false,
-                                 bool checkReturn = false);
     Signature const *AdjustForTypeParameters(Signature const *source, Signature const *target);
     void CheckOverride(Signature const *signature);
     bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;

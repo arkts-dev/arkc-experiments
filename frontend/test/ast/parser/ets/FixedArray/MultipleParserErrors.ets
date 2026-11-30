@@ -211,7 +211,6 @@ function main(): void {
 /* @@? 52:23 Error Semantic error ESE0143: Unresolved reference p */
 /* @@? 55:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(...p: *ERROR_TYPE*) => Object' will never be selected for a call, as the preceding entity with the signature '(...q: FixedArray<Int>) => undefined' prevails. */
 /* @@? 55:14 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
-/* @@? 59:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
 /* @@? 59:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(...p: *ERROR_TYPE*) => Int' will never be selected for a call, as the preceding entity with the signature '(...q: FixedArray<Int>) => undefined' prevails. */
 /* @@? 59:14 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 63:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int, ...p: *ERROR_TYPE*) => Int' will never be selected for a call, as the preceding entity with the signature '(...q: FixedArray<Int>) => undefined' prevails. */
@@ -232,10 +231,8 @@ function main(): void {
 /* @@? 92:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
 /* @@? 92:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
 /* @@? 93:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 103:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
 /* @@? 103:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(...a: *ERROR_TYPE*) => undefined' will never be selected for a call, as the preceding entity with the signature '(...q: FixedArray<Int>) => undefined' prevails. */
 /* @@? 103:14 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
-/* @@? 104:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
 /* @@? 104:17 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(...b: *ERROR_TYPE*) => Long' will never be selected for a call, as the preceding entity with the signature '(...q: FixedArray<Int>) => undefined' prevails. */
 /* @@? 104:21 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
 /* @@? 115:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
@@ -252,7 +249,6 @@ function main(): void {
 /* @@? 115:36 Error Semantic error ESE0143: Unresolved reference T */
 /* @@? 115:38 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 116:5 Error Syntax error ESY0163: return keyword should be used in function body. */
-/* @@? 119:1 Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
 /* @@? 119:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
 /* @@? 119:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 119:26 Error Syntax error ESY0227: Unexpected token 'case'. */
@@ -301,4 +297,4 @@ function main(): void {
 /* @@? 163:9 Error Syntax error ESY0224: Identifier expected, got 'new'. */
 /* @@? 166:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
 /* @@? 166:5 Error Semantic error ESE0127: No matching call signature for f() */
-/* @@? 305:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 301:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

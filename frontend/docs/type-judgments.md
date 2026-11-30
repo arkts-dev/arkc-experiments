@@ -68,7 +68,7 @@ Legacy boundary: unlisted owners and declarations without the published layout r
 
 A rest array or tuple contributes one emitted parameter slot. Its source call positions and varargs attribute do not change that slot count. Runtime override checks apply the VM's variance rules to the fixed prefix followed by that one rest slot. Fixed/rest source forms can therefore conflict without type erasure causing the conflict.
 
-Runtime signature key equality uses the same slot projection as runtime override checking, with separate comparisons for parameters and the complete signature. It does not prove source identity or decide overload admission. Existing interface and extension admission checks still compare applied source projections; these legacy approximations are explicit at their callers. The source fixed/rest overload distinction remains pending a separate admission decision.
+Runtime signature key equality uses the same slot projection as runtime override checking, with separate comparisons for parameters and the complete signature. Equal emitted keys do not establish source identity. Declaration checking rejects overloads with equal emitted parameter lists, including fixed/rest pairs, even when their return types differ. Some separate interface and extension checks compare applied source projections.
 
 Resolving an external method reference requires the referenced prototype to exist: the runtime's class/interface method lookup compares the exact prototype. This resolution step is distinct from variance-based dynamic overriding. Replacing a public concrete header with a wider bridge can break an unchanged separately compiled caller even when local virtual calls work.
 

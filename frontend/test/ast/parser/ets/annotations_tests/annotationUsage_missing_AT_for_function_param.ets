@@ -34,7 +34,6 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 19:45 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 19:48 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 19:50 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 22:1 Error Semantic error ESE0130: Function foo is already declared. */
 /* @@? 22:20 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 22:20 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 22:20 Error Semantic error ESE0062: need to specify target type for class composite */
@@ -49,7 +48,6 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 /* @@? 22:81 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
 /* @@? 22:87 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 22:89 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 25:1 Error Semantic error ESE0130: Function foo is already declared. */
 /* @@? 25:20 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 25:20 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 25:20 Error Semantic error ESE0062: need to specify target type for class composite */

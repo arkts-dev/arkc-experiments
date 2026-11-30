@@ -318,6 +318,64 @@ checker::MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func)
     return funcType;
 }
 
+// A rest parameter and an array parameter occupy the same emitted slot. Keep
+// the source redeclaration diagnostic when their full source types also agree.
+static bool HaveSamePrimaryParameters(TypeRelation *relation, Signature const *first, Signature const *second)
+{
+    if (first->HasRestParameter() == second->HasRestParameter()) {
+        // Report collisions between two rest declarations using their emitted signatures.
+        return !first->HasRestParameter() && SignatureParametersIdentical(relation, first, second);
+    }
+    auto *rest = first->HasRestParameter() ? first : second;
+    auto *fixed = first->HasRestParameter() ? second : first;
+    if (rest->ArgCount() + 1U != fixed->ArgCount()) {
+        return false;
+    }
+    for (size_t index = 0; index < rest->ArgCount(); ++index) {
+        if (!relation->IsIdenticalTo(rest->Params()[index]->TsType(), fixed->Params()[index]->TsType())) {
+            return false;
+        }
+    }
+    return relation->IsIdenticalTo(rest->RestVar()->TsType(), fixed->Params().back()->TsType());
+}
+
+static bool HasInvalidParameter(Signature const *signature)
+{
+    return (signature->HasRestParameter() && ContainsTypeError(signature->RestVar()->TsType())) ||
+           std::any_of(signature->Params().begin(), signature->Params().end(),
+                       [](auto *parameter) { return ContainsTypeError(parameter->TsType()); });
+}
+
+static void CheckOverload(Checker *checker, MethodType const *method, Signature const *overload,
+                          lexer::SourcePosition const &position)
+{
+    if (method->Name().Is(ERROR_LITERAL)) {
+        ES2PANDA_ASSERT(checker->IsAnyError());
+        return;
+    }
+    // Error types permit recovery through the relation. They cannot prove a redeclaration.
+    if (HasInvalidParameter(overload)) {
+        return;
+    }
+    auto const &signatures = method->CallSignatures();
+    auto *primary = signatures.front();
+    if (!HasInvalidParameter(primary) && HaveSamePrimaryParameters(checker->Relation(), primary, overload)) {
+        checker->LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {method->Name().Utf8()}, position);
+        return;
+    }
+    for (auto *signature : signatures) {
+        if (HasInvalidParameter(signature)) {
+            continue;
+        }
+        // Results and source fixed/rest syntax cannot distinguish overloads
+        // whose emitted parameter lists coincide. Override checks run separately.
+        if (RuntimeSignatureParametersIdentical(RuntimeSignature(signature), RuntimeSignature(overload))) {
+            checker->LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {method->Name().Utf8()}, position);
+            return;
+        }
+    }
+}
+
 // Note: checker function is extracted to reduce the size of `BuildMethodSignature`
 static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *method, MethodType *&funcType)
 {
@@ -337,7 +395,7 @@ static bool CollectOverload(checker::Checker *checker, ir::MethodDefinition *met
         }
 
         auto *const overloadType = BuildMethodType(checker, currentFunc->Function());
-        checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc);
+        CheckOverload(checker, funcType, currentFunc->Function()->Signature(), currentFunc->Start());
 
         if (currentFunc->TsType() == nullptr) {
             currentFunc->SetTsType(overloadType);
