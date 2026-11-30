@@ -25,13 +25,13 @@ function test2() : C0 {
    return (([[{x0: true}]])[0])[0];
 }
 
-function test3() {
+function test3(): C0 {
     let x0: C0 = ([{x0: true}])[0];
     if (false) {
         return x0;
     }
 
-    // Expecting type to be inferred from the other return expression
+    // The explicit result supplies context; the unreachable return does not.
     return ([{x0: true}])[0];
 }
 
