@@ -234,13 +234,11 @@ public:
         else if (type->IsVoidType())
             result = Atom(relation_.checker_->GlobalUndefinedType());
         else if (type->IsUnionType()) {
-            result = 0;
-            for (auto *part : type->AsUnionType()->ConstituentTypes())
-                result = Or(result, Build(part));
+            result = BuildJunction(type->AsUnionType()->ConstituentTypes(), false,
+                                   [this](auto *part) { return Build(part); });
         } else if (type->IsIntersectionType()) {
-            result = 1;
-            for (auto *part : type->AsIntersectionType()->ConstituentTypes())
-                result = And(result, Build(part));
+            result = BuildJunction(type->AsIntersectionType()->ConstituentTypes(), true,
+                                   [this](auto *part) { return Build(part); });
         } else if (type->IsDifferenceType()) {
             auto *difference = type->AsDifferenceType();
             result = And(Build(difference->Minuend()), Not(Build(difference->Subtrahend())));
@@ -255,8 +253,8 @@ public:
     {
         if (first == second)
             return true;
-        auto difference = Or(And(first, Not(second)), And(second, Not(first)));
-        return !CanSatisfy(difference, Judgment::IDENTITY);
+        return !CanSatisfy(And(first, Not(second)), Judgment::IDENTITY) &&
+               !CanSatisfy(And(second, Not(first)), Judgment::IDENTITY);
     }
 
     bool PreservesIdentityInUnion(Formula member, Formula other)
@@ -317,6 +315,33 @@ public:
     }
 
 private:
+    Formula CombineFormulas(Formula const *formulas, size_t count, bool conjunction)
+    {
+        if (count < 2) {
+            return count == 0 ? static_cast<Formula>(conjunction) : formulas[0];
+        }
+        // Extending a prefix of a wide union of atoms rebuilds its whole
+        // decision chain at each step. Combine disjoint spans of operands so
+        // only logarithmically many intermediate chains contain each atom.
+        auto middle = count / 2;
+        auto left = CombineFormulas(formulas, middle, conjunction);
+        auto right = CombineFormulas(formulas + middle, count - middle, conjunction);
+        return Apply(left, right, conjunction);
+    }
+
+    template <typename BuildPart>
+    Formula BuildJunction(ArenaVector<Type *> const &parts, bool conjunction, BuildPart buildPart)
+    {
+        // Build terms in source order so the reduction cannot change the
+        // variable order prepared for products of unions.
+        std::vector<Formula> formulas;
+        formulas.reserve(parts.size());
+        for (auto *part : parts) {
+            formulas.push_back(buildPart(part));
+        }
+        return CombineFormulas(formulas.data(), formulas.size(), conjunction);
+    }
+
     void PrepareIntersections(Type const *type, std::unordered_set<Type const *> &visited)
     {
         if (type == nullptr || !visited.insert(type).second) {
@@ -360,10 +385,8 @@ private:
         }
         auto result = [&]() -> Formula {
             if (operand->IsUnionType()) {
-                Formula result = 0;
-                for (auto *part : operand->AsUnionType()->ConstituentTypes())
-                    result = Or(result, BuildLegacyAwaited(part));
-                return result;
+                return BuildJunction(operand->AsUnionType()->ConstituentTypes(), false,
+                                     [this](auto *part) { return BuildLegacyAwaited(part); });
             }
             if (operand->IsDifferenceType()) {
                 auto *reduced = relation_.FindEquivalentType(operand);
@@ -405,12 +428,9 @@ private:
             }
             if (type->IsUnionType() || type->IsIntersectionType()) {
                 bool intersection = type->IsIntersectionType();
-                Formula value = intersection ? 1 : 0;
                 auto const &parts = intersection ? type->AsIntersectionType()->ConstituentTypes()
                                                  : type->AsUnionType()->ConstituentTypes();
-                for (auto *part : parts)
-                    value = intersection ? And(value, BuildReadonly(part)) : Or(value, BuildReadonly(part));
-                return value;
+                return BuildJunction(parts, intersection, [this](auto *part) { return BuildReadonly(part); });
             }
             if (type->HasTypeFlag(TypeFlag::READONLY) ||
                 (!type->IsTypeParameter() && !type->IsObjectType() && !type->IsArrayType() && !type->IsTupleType()))
@@ -702,9 +722,8 @@ private:
         else if (type->IsDifferenceType())
             result = BuildReturnTypeUpperBound(type->AsDifferenceType()->Minuend(), awaited);
         else if (type->IsUnionType()) {
-            result = 0;
-            for (auto *part : type->AsUnionType()->ConstituentTypes())
-                result = Or(result, BuildReturnTypeUpperBound(part, awaited));
+            result = BuildJunction(type->AsUnionType()->ConstituentTypes(), false,
+                                   [this, awaited](auto *part) { return BuildReturnTypeUpperBound(part, awaited); });
         } else if (type->IsArrowType()) {
             auto *value = type->AsArrowType()->ArrowSignature()->ReturnType();
             result = awaited ? BuildAwaitedUpperBound(value, 0U) : Build(value);
@@ -737,9 +756,8 @@ private:
                 BuildAwaitedUpperBound(difference->Minuend(), excluded | GetExplicitNullishMembers(relation_.checker_->Types(),
                                                                                            difference->Subtrahend()));
         } else if (type->IsUnionType()) {
-            result = 0;
-            for (auto *part : type->AsUnionType()->ConstituentTypes())
-                result = Or(result, BuildAwaitedUpperBound(part, excluded));
+            result = BuildJunction(type->AsUnionType()->ConstituentTypes(), false,
+                                   [this, excluded](auto *part) { return BuildAwaitedUpperBound(part, excluded); });
         } else if (type->IsReturnTypeUtilityType()) {
             result = BuildReturnTypeUpperBound(type->AsReturnTypeUtilityType()->GetUnderlying(), true);
         } else if (type->IsAwaitedType())
