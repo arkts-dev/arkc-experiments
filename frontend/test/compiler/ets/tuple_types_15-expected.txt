@@ -1163,7 +1163,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 31,
-                                        "column": 44,
+                                        "column": 26,
                                         "program": "tuple_types_15.ets"
                                       },
                                       "end": {

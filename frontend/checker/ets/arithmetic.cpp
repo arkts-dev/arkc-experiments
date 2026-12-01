@@ -409,8 +409,7 @@ static Type *IntegralOperatorResult(Checker *checker, Type *promotedType)
     return nullptr;
 }
 
-static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext &op, NumericOperatorKind kind,
-                                  Type *originalLeftType, Type *originalRightType)
+static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext &op, NumericOperatorKind kind)
 {
     if (op.leftType->IsUnionType() || op.rightType->IsUnionType()) {
         checker->LogError(diagnostic::BINOP_UNION, {}, op.pos);
@@ -441,15 +440,6 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
         checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
         return checker->GlobalTypeError();
     }
-    if (kind == NumericOperatorKind::BITWISE) {
-        // These flags belong to the original operands, not error-recovery replacements.
-        if (originalLeftType->IsEnumType()) {
-            op.left->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        }
-        if (originalRightType->IsEnumType()) {
-            op.right->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        }
-    }
     auto *result = IntegralOperatorResult(checker, promotedType);
     if (kind == NumericOperatorKind::SHIFT && result == nullptr) {
         ES2PANDA_UNREACHABLE();
@@ -459,8 +449,6 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
 
 static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, NumericOperatorKind kind)
 {
-    auto *originalLeftType = op.leftType;
-    auto *originalRightType = op.rightType;
     if (kind == NumericOperatorKind::SHIFT) {
         RepairTypeErrorWithDefault(&op.leftType, checker->GlobalIntBuiltinType());
         RepairTypeErrorWithDefault(&op.rightType, checker->GlobalIntBuiltinType());
@@ -472,7 +460,7 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
         ERROR_TYPE_CHECK(checker, op.leftType, return checker->GlobalTypeError());
     }
     if (kind == NumericOperatorKind::SHIFT || kind == NumericOperatorKind::BITWISE) {
-        return CheckIntegralOperator(checker, op, kind, originalLeftType, originalRightType);
+        return CheckIntegralOperator(checker, op, kind);
     }
     if (kind == NumericOperatorKind::ADDITIVE) {
         if (op.leftType->IsStringType() || op.rightType->IsStringType()) {
@@ -537,10 +525,6 @@ static checker::Type *CheckBinaryOperatorLogical(Checker *checker, BinaryOperato
     auto *rightType = op.rightType;
     RepairTypeErrorsInOperands(checker, &leftType, &rightType);
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
-    if (leftType->IsEnumType() || rightType->IsEnumType()) {
-        op.left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-        op.right->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    }
     if (auto value = TryResolveConditionalTestValue(checker, op.left); value.has_value()) {
         bool takeRight = op.operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
         return takeRight ? rightType : leftType;
@@ -877,80 +861,23 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
     return {tsType, tsType};
 }
 
-static void TryAddValueOfFlagToStringEnumOperand(ir::Expression *op, const ir::Expression *otherOp)
+static void CheckEnumComparison(Checker *checker, ir::Expression const *expression, lexer::TokenType operation,
+                                Type const *left, Type const *right)
 {
-    auto type = op->TsType();
-    auto otherType = otherOp->TsType();
-    if (type->IsStringEnumType() && (otherType->IsStringType() || otherType->IsStringEnumType())) {
-        op->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    if (!left->IsEnumType() || !right->IsEnumType() || checker->Relation()->IsIdenticalTo(left, right)) {
+        return;
     }
-}
-
-static void TryAddValueOfFlagToNumericEnumOperand(ir::Expression *op, const ir::Expression *otherOp)
-{
-    auto type = op->TsType();
-    auto otherType = otherOp->TsType();
-    if (type->IsNumericEnumType() && ((otherType->IsObjectType() && otherType->AsObjectType()->IsBoxedPrimitive()) ||
-                                      otherType->IsNumericEnumType())) {
-        op->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    }
-}
-
-static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenType opType, ir::Expression *left,
-                                       ir::Expression *right, Checker *checker)
-{
-    auto [lType, rType] = std::tuple {left->TsType(), right->TsType()};
-
-    switch (opType) {
+    switch (operation) {
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
         case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL: {
-            if (lType->IsEnumType() && rType->IsEnumType() && !checker->Relation()->IsIdenticalTo(lType, rType)) {
-                checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expression->Start());
-                return;
-            }
-            [[fallthrough]];
-        }
-        case lexer::TokenType::PUNCTUATOR_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL: {
-            if (lType->IsEnumType() && rType->IsEnumType() && !checker->Relation()->IsIdenticalTo(lType, rType) &&
-                !(lType->IsStringEnumType() && rType->IsStringEnumType())) {
+        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expression->Start());
+            break;
+        default:
+            if (IsEqualityOperator(operation) && !(left->IsStringEnumType() && right->IsStringEnumType())) {
                 checker->LogDiagnostic(diagnostic::DIFFERENT_ENUM_EQUALITY, {}, expression->Start());
             }
-            // Reference equality retains the identity fast path for the same
-            // enum value, then compares payloads for distinct enum objects.
-            // Converting string enums here would bypass that shared operation.
-            if (IsEqualityOperator(opType) && (lType->IsStringEnumType() || rType->IsStringEnumType())) {
-                break;
-            }
-            [[fallthrough]];
-        }
-        case lexer::TokenType::PUNCTUATOR_PLUS: {
-            TryAddValueOfFlagToStringEnumOperand(left, right);
-            TryAddValueOfFlagToStringEnumOperand(right, left);
-            [[fallthrough]];
-        }
-        case lexer::TokenType::PUNCTUATOR_MULTIPLY:
-        case lexer::TokenType::PUNCTUATOR_DIVIDE:
-        case lexer::TokenType::PUNCTUATOR_MOD:
-        case lexer::TokenType::PUNCTUATOR_MINUS:
-        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_AND:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_OR:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR:
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            TryAddValueOfFlagToNumericEnumOperand(left, right);
-            TryAddValueOfFlagToNumericEnumOperand(right, left);
-            break;
-        }
-        default:
-            // NOTE(dkofanov): What about the '+=' operation?
             break;
     }
 }
@@ -963,7 +890,7 @@ static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, Bi
     if (op.rightType->IsUnionType()) {
         op.rightType = checker->WidenStringLiterals(op.rightType);
     }
-    CheckEnumInOperatorContext(op.expr, op.operationType, op.left, op.right, checker);
+    CheckEnumComparison(checker, op.expr, op.operationType, op.left->TsType(), op.right->TsType());
 
     if (auto kind = NumericOperatorKindForToken(op.operationType); kind.has_value()) {
         auto *type = CheckNumericOperator(checker, op, *kind);
@@ -1106,9 +1033,6 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             auto *type = CheckBinaryOperatorNullishCoalescing(this, left, right, pos);
             return {type, type};
-        }
-        if (leftType->IsEnumType()) {
-            left->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         }
         return {leftType, leftType};
     }

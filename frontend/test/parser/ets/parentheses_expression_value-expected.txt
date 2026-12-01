@@ -414,7 +414,7 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 12,
+                                "column": 7,
                                 "program": "parentheses_expression_value.ets"
                               },
                               "end": {

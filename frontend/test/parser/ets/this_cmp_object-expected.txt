@@ -346,7 +346,7 @@
                         "loc": {
                           "start": {
                             "line": 19,
-                            "column": 20,
+                            "column": 12,
                             "program": "this_cmp_object.ets"
                           },
                           "end": {

@@ -94,7 +94,15 @@ void MemberExpression::Dump(ir::SrcDumper *dumper) const
     ES2PANDA_ASSERT(object_ != nullptr);
     ES2PANDA_ASSERT(property_ != nullptr);
 
+    // A numeric receiver before a dot needs token separation from the member.
+    bool const wrapReceiver = object_->IsNumberLiteral() && (MemberExpressionKind::ELEMENT_ACCESS & kind_) == 0U;
+    if (wrapReceiver) {
+        dumper->Add('(');
+    }
     object_->Dump(dumper);
+    if (wrapReceiver) {
+        dumper->Add(')');
+    }
     if (IsOptional()) {
         dumper->Add("?");
         if ((MemberExpressionKind::ELEMENT_ACCESS & kind_) != 0U) {

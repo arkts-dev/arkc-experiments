@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-#include "libarkbase/utils/bit_helpers.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
+#include "libarkbase/utils/bit_helpers.h"
 #include "numberLiteral.h"
-
 #include "util/dtoa_helper.h"
 
 namespace ark::es2panda::ir {
@@ -72,13 +71,6 @@ void NumberLiteral::Dump(ir::SrcDumper *dumper) const
             dumper->Add(number_.GetByte());
             return;
         }
-    }
-
-    if (IsGrouped()) {
-        dumper->Add('(');
-        dumper->Add(number_.Str().Utf8());
-        dumper->Add(')');
-        return;
     }
 
     dumper->Add(number_.Str().Utf8());

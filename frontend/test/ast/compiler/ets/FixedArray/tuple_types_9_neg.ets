@@ -26,5 +26,6 @@ function main(): void {
 /* @@? 18:40 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 18:43 Error Syntax error ESY0227: Unexpected token 'Int'. */
 /* @@? 18:43 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@? 18:43 Error Semantic error ESE0114: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 18:43 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 18:47 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 18:49 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */

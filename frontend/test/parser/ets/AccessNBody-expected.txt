@@ -191,7 +191,7 @@
               "loc": {
                 "start": {
                   "line": 20,
-                  "column": 40,
+                  "column": 36,
                   "program": "AccessNBody.ets"
                 },
                 "end": {
@@ -6554,7 +6554,7 @@
                                             "loc": {
                                               "start": {
                                                 "line": 78,
-                                                "column": 39,
+                                                "column": 34,
                                                 "program": "AccessNBody.ets"
                                               },
                                               "end": {
@@ -6982,7 +6982,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 80,
-                                          "column": 35,
+                                          "column": 30,
                                           "program": "AccessNBody.ets"
                                         },
                                         "end": {
@@ -7175,7 +7175,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 81,
-                                          "column": 35,
+                                          "column": 30,
                                           "program": "AccessNBody.ets"
                                         },
                                         "end": {
@@ -7368,7 +7368,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 82,
-                                          "column": 35,
+                                          "column": 30,
                                           "program": "AccessNBody.ets"
                                         },
                                         "end": {
@@ -7561,7 +7561,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 83,
-                                          "column": 35,
+                                          "column": 30,
                                           "program": "AccessNBody.ets"
                                         },
                                         "end": {
@@ -7754,7 +7754,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 84,
-                                          "column": 35,
+                                          "column": 30,
                                           "program": "AccessNBody.ets"
                                         },
                                         "end": {
@@ -7947,7 +7947,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 85,
-                                          "column": 35,
+                                          "column": 30,
                                           "program": "AccessNBody.ets"
                                         },
                                         "end": {
@@ -10227,7 +10227,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 104,
-                                        "column": 50,
+                                        "column": 39,
                                         "program": "AccessNBody.ets"
                                       },
                                       "end": {
@@ -10367,7 +10367,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 104,
-                                    "column": 25,
+                                    "column": 19,
                                     "program": "AccessNBody.ets"
                                   },
                                   "end": {
@@ -11405,7 +11405,7 @@
                                             "loc": {
                                               "start": {
                                                 "line": 110,
-                                                "column": 39,
+                                                "column": 34,
                                                 "program": "AccessNBody.ets"
                                               },
                                               "end": {
@@ -11986,7 +11986,7 @@
               "loc": {
                 "start": {
                   "line": 119,
-                  "column": 47,
+                  "column": 43,
                   "program": "AccessNBody.ets"
                 },
                 "end": {

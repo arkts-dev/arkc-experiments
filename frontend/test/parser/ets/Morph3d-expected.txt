@@ -1016,7 +1016,7 @@
                           "loc": {
                             "start": {
                               "line": 27,
-                              "column": 46,
+                              "column": 30,
                               "program": "Morph3d.ets"
                             },
                             "end": {
@@ -1536,7 +1536,7 @@
                             "loc": {
                               "start": {
                                 "line": 33,
-                                "column": 35,
+                                "column": 30,
                                 "program": "Morph3d.ets"
                               },
                               "end": {
@@ -1722,7 +1722,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 34,
-                                        "column": 40,
+                                        "column": 36,
                                         "program": "Morph3d.ets"
                                       },
                                       "end": {

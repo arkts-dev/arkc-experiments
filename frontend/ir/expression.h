@@ -51,18 +51,6 @@ public:
         conditionValue_ = value;
     }
 
-    [[nodiscard]] bool IsGrouped() const noexcept
-    {
-        return AstNode::AsMutable<Expression>()->HasAstNodeFlags(AstNodeFlags::IS_GROUPED);
-    }
-
-    void SetGrouped() noexcept
-    {
-        if (!IsGrouped()) {
-            AstNode::AsMutable<Expression>()->SetAstNodeFlags(AstNodeFlags::IS_GROUPED);
-        }
-    }
-
     [[nodiscard]] const Literal *AsLiteral() const
     {
         ES2PANDA_ASSERT(IsLiteral());

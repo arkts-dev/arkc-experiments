@@ -732,7 +732,7 @@
               "loc": {
                 "start": {
                   "line": 26,
-                  "column": 16,
+                  "column": 10,
                   "program": "binary_op.ets"
                 },
                 "end": {
@@ -1025,7 +1025,7 @@
                 "loc": {
                   "start": {
                     "line": 31,
-                    "column": 17,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -1175,7 +1175,7 @@
                 "loc": {
                   "start": {
                     "line": 32,
-                    "column": 17,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -1325,7 +1325,7 @@
                 "loc": {
                   "start": {
                     "line": 33,
-                    "column": 17,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -1491,7 +1491,7 @@
                 "loc": {
                   "start": {
                     "line": 34,
-                    "column": 23,
+                    "column": 17,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -1915,7 +1915,7 @@
                 "loc": {
                   "start": {
                     "line": 40,
-                    "column": 15,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -3159,7 +3159,7 @@
                 "loc": {
                   "start": {
                     "line": 59,
-                    "column": 16,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -3481,7 +3481,7 @@
                 "loc": {
                   "start": {
                     "line": 64,
-                    "column": 15,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -3895,7 +3895,7 @@
                     "loc": {
                       "start": {
                         "line": 70,
-                        "column": 15,
+                        "column": 11,
                         "program": "binary_op.ets"
                       },
                       "end": {
@@ -4132,7 +4132,7 @@
               "loc": {
                 "start": {
                   "line": 73,
-                  "column": 15,
+                  "column": 11,
                   "program": "binary_op.ets"
                 },
                 "end": {
@@ -4253,7 +4253,7 @@
                 "loc": {
                   "start": {
                     "line": 74,
-                    "column": 15,
+                    "column": 11,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -4424,7 +4424,7 @@
                               "loc": {
                                 "start": {
                                   "line": 75,
-                                  "column": 15,
+                                  "column": 11,
                                   "program": "binary_op.ets"
                                 },
                                 "end": {
@@ -5199,7 +5199,7 @@
                 "loc": {
                   "start": {
                     "line": 77,
-                    "column": 23,
+                    "column": 17,
                     "program": "binary_op.ets"
                   },
                   "end": {
@@ -5285,5 +5285,4 @@
 }
 [binary_op.ets:25:10] Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.
 [binary_op.ets:26:10] Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.
-[binary_op.ets:26:16] Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.
 [binary_op.ets:77:11] Warning W971874: result of the nullish-coalescing expression is equal to its left-hand-side expression value.

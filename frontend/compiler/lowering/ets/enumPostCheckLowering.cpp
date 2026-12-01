@@ -14,54 +14,44 @@
  */
 
 #include "checker/checker.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/ets/enumPostCheckLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/property.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/unaryExpression.h"
+#include "ir/statements/doWhileStatement.h"
+#include "ir/statements/forUpdateStatement.h"
+#include "ir/statements/ifStatement.h"
+#include "ir/statements/returnStatement.h"
+#include "ir/statements/variableDeclarator.h"
+#include "ir/statements/whileStatement.h"
 #include "util/es2pandaMacros.h"
+#include "util/helpers.h"
+#include "varbinder/variable.h"
 
-#include <string_view>
-#include <utility>
+#include <algorithm>
 
 namespace ark::es2panda::compiler {
-
-static ir::CallExpression *CallInstanceEnumMethod(public_lib::Context *ctx, std::string_view methodName,
-                                                  ir::Expression *thisArg)
-{
-    auto methodId = ctx->AllocNode<ir::Identifier>(methodName, ctx->Allocator());
-    auto callee = ctx->AllocNode<ir::MemberExpression>(thisArg, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                       false, false);
-
-    ArenaVector<ir::Expression *> callArguments({}, ctx->Allocator()->Adapter());
-    auto callExpr = ctx->AllocNode<ir::CallExpression>(callee, std::move(callArguments), nullptr, false);
-    callExpr->SetRange(thisArg->Range());
-    return callExpr;
-}
-
-static ir::CallExpression *CreateCallInstanceEnumExpression(public_lib::Context *ctx, ir::AstNode *const node,
-                                                            std::string_view methodName)
-{
-    ES2PANDA_ASSERT(node->IsExpression());
-    auto expr = node->AsExpression();
-    auto parent = expr->Parent();
-
-    auto *callExpr = CallInstanceEnumMethod(ctx, methodName, expr);
-    callExpr->SetParent(parent);
-
-    // Let normal member lookup instantiate the declared enum bound and select
-    // valueOf/ordinal on the actual source expression, including a normalized
-    // union or a symbolic parameter. Do not fabricate a receiver/signature view.
-    CheckLoweredNode(ctx->GetChecker()->Binder(), ctx->GetChecker(), callExpr);
-    return callExpr;
-}
 
 static auto *InlineValueOf(ir::MemberExpression *enumMemberRef, ArenaAllocator *allocator)
 {
@@ -78,61 +68,321 @@ static auto *InlineValueOf(ir::MemberExpression *enumMemberRef, ArenaAllocator *
     return literal;
 }
 
-static void InvalidateConditionalValue(ir::AstNode *parent, ir::AstNode *replaced)
+static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *expression)
 {
-    if (parent == nullptr || !parent->IsConditionalExpression()) {
-        return;
+    auto *source = expression->TsType();
+    if (source->IsEnumType() && source->AsEnumType()->NodeIsEnumLiteral(expression) &&
+        source->AsEnumType()->EnumAnnotedType() == nullptr) {
+        return InlineValueOf(expression->AsMemberExpression(), ctx->Allocator());
     }
-    auto *conditional = parent->AsConditionalExpression();
-    if (conditional->Consequent() == replaced || conditional->Alternate() == replaced) {
-        // Recompute after the visitor has installed both rewritten children.
-        // A union of their types is not the conditional's result: ordinary
-        // checking may select a common numeric type and require value widening.
+
+    auto *allocator = ctx->Allocator();
+    auto *parent = expression->Parent();
+    auto *method = ctx->AllocNode<ir::Identifier>(checker::EnumType::VALUE_OF_METHOD_NAME, allocator);
+    auto *callee = ctx->AllocNode<ir::MemberExpression>(expression, method, ir::MemberExpressionKind::PROPERTY_ACCESS,
+                                                       false, false);
+    auto *call = ctx->AllocNode<ir::CallExpression>(callee, ArenaVector<ir::Expression *> {allocator->Adapter()},
+                                                   nullptr, false);
+    call->SetParent(parent);
+    call->SetRange(expression->Range());
+
+    auto *checker = ctx->GetChecker();
+    CheckLoweredNode(checker->Binder(), checker, call);
+    return call;
+}
+
+static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression,
+                                           checker::Type const *target);
+
+static void AdjustConditionalBranches(public_lib::Context *ctx, ir::ConditionalExpression *conditional,
+                                      checker::Type const *target)
+{
+    auto *checker = ctx->GetChecker();
+    auto *consequent = conditional->Consequent();
+    auto *alternate = conditional->Alternate();
+    for (auto *operand : checker::GetConditionalValueOperands(checker, conditional)) {
+        if (operand == consequent) {
+            conditional->SetConsequent(AdjustAssignedValue(ctx, operand, target));
+        } else if (operand == alternate) {
+            conditional->SetAlternate(AdjustAssignedValue(ctx, operand, target));
+        }
+    }
+    if (consequent != conditional->Consequent() || alternate != conditional->Alternate()) {
+        // The extracted payload can change the join of the operand types.
         conditional->SetTsType(nullptr);
-        conditional->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        CheckLoweredNode(checker->Binder(), checker, conditional);
     }
 }
 
-static ir::AstNode *GenerateValueOfCall(public_lib::Context *ctx, ir::AstNode *const node)
+static ir::Expression *AdjustAssignedValue(public_lib::Context *ctx, ir::Expression *expression,
+                                           checker::Type const *target)
 {
-    node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    if (!node->IsExpression()) {
-        return node;
+    if (expression == nullptr || target == nullptr || expression->TsType() == nullptr ||
+        expression->TsType()->IsTypeError() || target->IsTypeError()) {
+        return expression;
     }
-    // LEGACY malformed annotation: declaration parameters can still carry an
-    // expression-conversion flag. They do not evaluate a runtime value here.
-    // Default/call construction must retire that stale annotation at its source.
-    if (node->IsParameterExpression()) {
-        return node;
+    auto *checker = ctx->GetChecker();
+    auto *relation = checker->Relation();
+    auto *source = expression->TsType();
+    if (expression->IsConditionalExpression() &&
+        relation->GetAssignmentResult(source, target) != checker::AssignmentResult::ACCEPTED) {
+        AdjustConditionalBranches(ctx, expression->AsConditionalExpression(), target);
+        return expression;
     }
-    if (node->AsExpression()->TsType()->IsTypeError()) {
-        return node;
-    }
-    auto *source = node->AsExpression()->TsType();
 
-    auto *parent = node->Parent();
-    ir::Expression *value = source->IsEnumType() && source->AsEnumType()->NodeIsEnumLiteral(node->AsExpression()) &&
-                                    source->AsEnumType()->EnumAnnotedType() == nullptr
-                                ? InlineValueOf(node->AsMemberExpression(), ctx->Allocator())
-                                : CreateCallInstanceEnumExpression(ctx, node, checker::EnumType::VALUE_OF_METHOD_NAME);
-    InvalidateConditionalValue(parent, node);
-    return value;
+    auto *bound = relation->GetConversionBound(source);
+    if (bound != nullptr && bound->IsEnumType() && !relation->IsSubtypeOf(bound, target) &&
+        relation->GetAssignmentResult(bound, target) == checker::AssignmentResult::ACCEPTED) {
+        return ExtractValue(ctx, expression);
+    }
+    return expression;
+}
+
+static bool IsNumericEnumObject(checker::Type const *type)
+{
+    return type != nullptr && type->IsObjectType() &&
+           type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::NUMERIC_ENUM_OBJECT);
+}
+
+static ir::Expression *AdjustDimension(public_lib::Context *ctx, ir::Expression *expression)
+{
+    return IsNumericEnumObject(expression->TsType())
+               ? ExtractValue(ctx, expression)
+               : AdjustAssignedValue(ctx, expression, ctx->GetChecker()->GlobalIntBuiltinType());
+}
+
+static void AdjustArguments(public_lib::Context *ctx, ArenaVector<ir::Expression *> &args,
+                            checker::Signature const *signature)
+{
+    if (signature == nullptr) {
+        return;
+    }
+    for (size_t index = 0; index < args.size(); ++index) {
+        if (!args[index]->IsSpreadElement()) {
+            auto *target = checker::GetCallParameterType(ctx->GetChecker(), signature, index, false);
+            args[index] = AdjustAssignedValue(ctx, args[index], target);
+        }
+    }
+}
+
+void LowerEnumCallArguments(public_lib::Context *ctx, ir::CallExpression *call)
+{
+    AdjustArguments(ctx, call->Arguments(), call->Signature());
+}
+
+static void AdjustArrayElements(public_lib::Context *ctx, ir::ArrayExpression *array)
+{
+    auto *type = array->TsType();
+    if (type == nullptr || type->IsTypeError()) {
+        return;
+    }
+    auto &elements = array->Elements();
+    if (type->IsTupleType()) {
+        auto const *tuple = type->AsTupleType();
+        for (size_t i = 0; i < std::min(elements.size(), tuple->GetTupleSize()); ++i) {
+            elements[i] = AdjustAssignedValue(ctx, elements[i], tuple->GetTypeAtIndex(i));
+        }
+    } else if (util::Helpers::IsArrayType(type)) {
+        auto *expected = ctx->GetChecker()->GetElementTypeOfArray(type);
+        for (auto *&element : elements) {
+            element = AdjustAssignedValue(ctx, element, expected);
+        }
+    }
+}
+
+static bool IsOrderedComparison(lexer::TokenType operation)
+{
+    using lexer::TokenType;
+    return operation == TokenType::PUNCTUATOR_LESS_THAN || operation == TokenType::PUNCTUATOR_LESS_THAN_EQUAL ||
+           operation == TokenType::PUNCTUATOR_GREATER_THAN || operation == TokenType::PUNCTUATOR_GREATER_THAN_EQUAL;
+}
+
+static bool IsShift(lexer::TokenType operation)
+{
+    using lexer::TokenType;
+    return operation == TokenType::PUNCTUATOR_LEFT_SHIFT || operation == TokenType::PUNCTUATOR_RIGHT_SHIFT ||
+           operation == TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT;
+}
+
+static bool UsesEnumValue(ir::BinaryExpression const *expression, checker::Type const *source,
+                          checker::Type const *other)
+{
+    if (!source->IsEnumType()) {
+        return false;
+    }
+    if (expression->IsEquality() && (source->IsStringEnumType() || other->IsStringEnumType())) {
+        // String enums use the shared equality operation, which has an
+        // identity fast path and compares payloads for distinct objects.
+        return false;
+    }
+    auto op = expression->OperatorType();
+    if (source->IsStringEnumType()) {
+        return (op == lexer::TokenType::PUNCTUATOR_PLUS || IsOrderedComparison(op)) &&
+               (other->IsStringType() || other->IsStringEnumType());
+    }
+    if (expression->IsBitwise()) {
+        return true;
+    }
+    return (expression->IsArithmetic() || expression->IsEquality() || IsOrderedComparison(op) ||
+            IsShift(op)) &&
+           (other->IsNumericEnumType() || (other->IsObjectType() && other->AsObjectType()->IsBoxedPrimitive()));
+}
+
+static void AdjustBinaryOperands(public_lib::Context *ctx, ir::BinaryExpression *expression)
+{
+    auto *left = expression->Left();
+    auto *right = expression->Right();
+    if (left->TsType() == nullptr || right->TsType() == nullptr) {
+        return;
+    }
+    bool convertLeft = UsesEnumValue(expression, left->TsType(), right->TsType());
+    bool convertRight = UsesEnumValue(expression, right->TsType(), left->TsType());
+    if (convertLeft) {
+        expression->SetLeft(ExtractValue(ctx, left));
+    }
+    if (convertRight) {
+        expression->SetRight(ExtractValue(ctx, right));
+    }
+}
+
+static ir::Expression *AdjustCondition(public_lib::Context *ctx, ir::Expression *test)
+{
+    return test != nullptr && test->TsType() != nullptr && test->TsType()->IsEnumType() ? ExtractValue(ctx, test) : test;
+}
+
+static void AdjustConditional(public_lib::Context *ctx, ir::ConditionalExpression *expression)
+{
+    AdjustConditionalBranches(ctx, expression, expression->TsType());
+    expression->SetTest(AdjustCondition(ctx, expression->Test()));
+}
+
+static void AdjustConstructArguments(public_lib::Context *ctx, ir::NewClassInstanceExpression *construction)
+{
+    auto *type = construction->TsType();
+    auto &args = construction->GetArguments();
+    if (type == nullptr || type->IsTypeError()) {
+        return;
+    }
+    if (type->IsArrayType()) {
+        args.front() = AdjustDimension(ctx, args.front());
+        return;
+    }
+    if (type->IsResizableArrayType() && args.size() == 2U && args[1]->IsArrowFunctionExpression()) {
+        args.front() = AdjustDimension(ctx, args.front());
+    }
+    AdjustArguments(ctx, args, construction->Signature());
+}
+
+static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
+{
+    switch (node->Type()) {
+        case ir::AstNodeType::ARRAY_EXPRESSION:
+            AdjustArrayElements(ctx, node->AsArrayExpression());
+            break;
+        case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
+            auto *assignment = node->AsAssignmentExpression();
+            assignment->SetRight(AdjustAssignedValue(ctx, assignment->Right(), assignment->Left()->TsType()));
+            break;
+        }
+        case ir::AstNodeType::BINARY_EXPRESSION:
+            AdjustBinaryOperands(ctx, node->AsBinaryExpression());
+            break;
+        case ir::AstNodeType::CALL_EXPRESSION:
+            LowerEnumCallArguments(ctx, node->AsCallExpression());
+            break;
+        case ir::AstNodeType::CLASS_PROPERTY: {
+            auto *property = node->AsClassProperty();
+            property->SetValue(AdjustAssignedValue(ctx, property->Value(), property->TsType()));
+            break;
+        }
+        case ir::AstNodeType::CONDITIONAL_EXPRESSION:
+            AdjustConditional(ctx, node->AsConditionalExpression());
+            break;
+        case ir::AstNodeType::DO_WHILE_STATEMENT: {
+            auto *loop = node->AsDoWhileStatement();
+            loop->SetTest(AdjustCondition(ctx, loop->Test()));
+            break;
+        }
+        case ir::AstNodeType::FOR_UPDATE_STATEMENT: {
+            auto *loop = node->AsForUpdateStatement();
+            loop->SetTest(AdjustCondition(ctx, loop->Test()));
+            break;
+        }
+        case ir::AstNodeType::IF_STATEMENT: {
+            auto *statement = node->AsIfStatement();
+            statement->SetTest(AdjustCondition(ctx, statement->Test()));
+            break;
+        }
+        case ir::AstNodeType::MEMBER_EXPRESSION: {
+            auto *member = node->AsMemberExpression();
+            if (auto *receiver = member->ReceiverType();
+                member->IsComputed() && receiver != nullptr && receiver->IsArrayType() &&
+                IsNumericEnumObject(member->Property()->TsType())) {
+                member->SetProperty(ExtractValue(ctx, member->Property()));
+            }
+            break;
+        }
+        case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION:
+            AdjustConstructArguments(ctx, node->AsNewClassInstanceExpression());
+            break;
+        case ir::AstNodeType::NEW_ARRAY_INSTANCE_EXPRESSION: {
+            auto *array = node->AsNewArrayInstanceExpression();
+            if (array->Dimension() != nullptr) {
+                array->SetDimension(AdjustDimension(ctx, array->Dimension()));
+            }
+            break;
+        }
+        case ir::AstNodeType::NEW_MULTI_DIM_ARRAY_INSTANCE_EXPRESSION:
+            for (auto *&dimension : node->AsNewMultiDimArrayInstanceExpression()->Dimensions()) {
+                dimension = AdjustDimension(ctx, dimension);
+            }
+            break;
+        case ir::AstNodeType::PARAMETER_EXPRESSION: {
+            auto *parameter = node->AsParameterExpression();
+            parameter->SetInitializer(AdjustAssignedValue(ctx, parameter->Initializer(), parameter->Ident()->TsType()));
+            break;
+        }
+        case ir::AstNodeType::PROPERTY: {
+            auto *property = node->AsProperty();
+            property->SetValue(AdjustAssignedValue(ctx, property->Value(), property->TsType()));
+            break;
+        }
+        case ir::AstNodeType::RETURN_STATEMENT: {
+            auto *statement = node->AsReturnStatement();
+            statement->SetArgument(AdjustAssignedValue(ctx, statement->Argument(), statement->ReturnType()));
+            break;
+        }
+        case ir::AstNodeType::UNARY_EXPRESSION: {
+            auto *unary = node->AsUnaryExpression();
+            if (auto *type = unary->Argument()->TsType(); type != nullptr && type->IsNumericEnumType()) {
+                unary->SetArgument(ExtractValue(ctx, unary->Argument()));
+            }
+            break;
+        }
+        case ir::AstNodeType::VARIABLE_DECLARATOR: {
+            auto *declarator = node->AsVariableDeclarator();
+            auto *variable = declarator->Id()->Variable();
+            if (variable != nullptr && declarator->Init() != nullptr) {
+                declarator->SetInit(AdjustAssignedValue(ctx, declarator->Init(), variable->TsType()));
+            }
+            break;
+        }
+        case ir::AstNodeType::WHILE_STATEMENT: {
+            auto *loop = node->AsWhileStatement();
+            loop->SetTest(AdjustCondition(ctx, loop->Test()));
+            break;
+        }
+        default:
+            break;
+    }
 }
 
 bool EnumPostCheckLoweringPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursivelyPostorder(
-        // clang-format off
-        [this](ir::AstNode *const node) -> ir::AstNode* {
-            if (node->IsConditionalExpression() && node->AsConditionalExpression()->TsType() == nullptr) {
-                CheckLoweredNode(Context()->GetChecker()->Binder(), Context()->GetChecker(), node);
-            }
-            if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
-                return GenerateValueOfCall(Context(), node);
-            }
-            return node;
-        });
-    // clang-format on
+    program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context()](ir::AstNode *const node) {
+        AdjustEnumUses(ctx, node);
+        return node;
+    });
     return true;
 }
 

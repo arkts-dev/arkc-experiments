@@ -18,9 +18,16 @@
 
 #include "libarkbase/utils/span.h"
 
+#include <cstddef>
+
 namespace ark::es2panda::checker {
+class Checker;
 class Signature;
 class Type;
+
+// The call position may belong to the declaration prefix, a tuple-rest
+// element, or the element type of an array rest.
+Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread);
 
 // Keep the selected source declaration independent of its call-local generic
 // application. Invocation lowering must retain the checked source protocol.

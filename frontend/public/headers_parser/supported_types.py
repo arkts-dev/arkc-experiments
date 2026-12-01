@@ -178,7 +178,6 @@ all_types_supported = [
     "bool",
     "void",
     # enums
-    "AstNodeFlags",
     "ModifierFlags",
     "ScriptFunctionFlags",
     "TSOperatorType",

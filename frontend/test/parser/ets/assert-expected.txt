@@ -519,7 +519,7 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 32,
+                                "column": 28,
                                 "program": "assert.ets"
                               },
                               "end": {

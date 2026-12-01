@@ -983,7 +983,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 29,
-                                          "column": 15,
+                                          "column": 11,
                                           "program": "labeledForStatement.ets"
                                         },
                                         "end": {

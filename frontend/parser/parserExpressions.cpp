@@ -13,36 +13,39 @@
  * limitations under the License.
  */
 
+#include "ir/astDump.h"
+#include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/base/spreadElement.h"
+#include "ir/ets/classLiteral.h"
+#include "ir/ets/destructuring.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/newMultiDimArrayInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/tuple.h"
+#include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/awaitExpression.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/nullLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/superExpression.h"
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/thisExpression.h"
-#include "ir/ts/tsTypeAssertion.h"
-#include "ir/astDump.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
-#include "ir/base/property.h"
-#include "ir/ets/classLiteral.h"
-#include "ir/ets/newArrayInstanceExpression.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
-#include "ir/ets/parameterExpression.h"
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/awaitExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/bigIntLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
@@ -50,14 +53,10 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "ir/ts/tsTypeAssertion.h"
 #include "ir/typeNode.h"
-#include "parser.h"
-
-#include "ir/ets/tuple.h"
-#include "ir/ets/destructuring.h"
-#include "ir/expression.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
 #include "lexer/lexer.h"
+#include "parser.h"
 
 namespace ark::es2panda::parser {
 class FunctionContext;
@@ -470,7 +469,7 @@ ir::Expression *Parser::ParsePrimaryExpression(ExpressionParseFlags flags)
 {
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
-            return ParseCoverParenthesizedExpressionAndArrowParameterList(flags);
+            return ParseCoverParenthesizedExpressionAndArrowParameterList();
         }
         case lexer::TokenType::KEYW_THIS: {
             return ParseThisExpression();
@@ -693,8 +692,7 @@ ir::ArrowFunctionExpression *Parser::ParseArrowFunctionExpression()
     return arrowFuncNode;
 }
 
-// NOLINTNEXTLINE(google-default-arguments)
-ir::Expression *Parser::ParseCoverParenthesizedExpressionAndArrowParameterList(ExpressionParseFlags flags)
+ir::Expression *Parser::ParseCoverParenthesizedExpressionAndArrowParameterList()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     if (IsArrowFunctionExpressionStart()) {
@@ -704,12 +702,7 @@ ir::Expression *Parser::ParseCoverParenthesizedExpressionAndArrowParameterList(E
     lexer::SourcePosition start = Lexer()->GetToken().Start();
     Lexer()->NextToken();
 
-    ExpressionParseFlags newFlags = ExpressionParseFlags::ACCEPT_COMMA;
-    if ((flags & ExpressionParseFlags::INSTANCEOF) != 0) {
-        newFlags |= ExpressionParseFlags::INSTANCEOF;
-    };
-
-    ir::Expression *expr = ParseExpression(newFlags);
+    ir::Expression *expr = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
         LogError(diagnostic::ERROR_ARKTS_NO_COMMA_OUTSIDE_LOOPS);
@@ -721,7 +714,6 @@ ir::Expression *Parser::ParseCoverParenthesizedExpressionAndArrowParameterList(E
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
     }
 
-    expr->SetGrouped();
     expr->SetRange({start, Lexer()->GetToken().End()});
     Lexer()->NextToken();
 
@@ -1013,24 +1005,6 @@ bool Parser::ParsePotentialNonNullExpression(ir::Expression **expression, const 
     return false;
 }
 
-void Parser::ValidateInstanceOfExpression(ir::Expression *expr)
-{
-    ValidateGroupedExpression(expr);
-    lexer::TokenType tokenType = Lexer()->GetToken().Type();
-    if (tokenType == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
-        auto options = TypeAnnotationParsingOptions::NO_OPTS;
-
-        // Run checks to validate type declarations
-        // Should provide helpful messages with incorrect declarations like the following:
-        // `instanceof A<String;`
-        ParseTypeParameterDeclaration(&options);
-
-        // Display error message even when type declaration is correct
-        // `instanceof A<String>;`
-        LogError(diagnostic::INVALID_RIGHT_INSTANCEOF);
-    }
-}
-
 ir::Expression *Parser::ParseGenericLambdaOrTypeAssertion()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN);
@@ -1070,7 +1044,8 @@ void Parser::ValidateKeywordIn()
 }
 
 // NOLINTNEXTLINE(google-default-arguments)
-ir::Expression *Parser::ParseExpression(ExpressionParseFlags flags)
+ir::Expression *Parser::ParseExpression(ExpressionParseFlags flags, lexer::TokenType precedingOperator,
+                                        lexer::TokenType *outerOperator)
 {
     TrackRecursive trackRecursive(RecursiveCtx());
     if (!trackRecursive) {
@@ -1092,13 +1067,11 @@ ir::Expression *Parser::ParseExpression(ExpressionParseFlags flags)
         return ParseGenericLambdaOrTypeAssertion();
     }
 
+    bool const leftParenthesized = Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS;
     ir::Expression *unaryExpressionNode = ParseUnaryOrPrefixUpdateExpression(flags);
     ValidateKeywordIn();
-    if ((flags & ExpressionParseFlags::INSTANCEOF) != 0) {
-        ValidateInstanceOfExpression(unaryExpressionNode);
-    }
-
-    ir::Expression *assignmentExpression = ParseAssignmentExpression(unaryExpressionNode, flags);
+    ir::Expression *assignmentExpression =
+        ParseAssignmentExpression(unaryExpressionNode, flags, leftParenthesized, precedingOperator, outerOperator);
     ApplyAnnotationsToNode(assignmentExpression, std::move(annotations), start);
 
     if (!Lexer()->GetToken().NewLine() &&

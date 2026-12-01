@@ -1044,7 +1044,7 @@
                               "loc": {
                                 "start": {
                                   "line": 27,
-                                  "column": 60,
+                                  "column": 21,
                                   "program": "launch_expression.ets"
                                 },
                                 "end": {
@@ -1489,7 +1489,7 @@
                         "loc": {
                           "start": {
                             "line": 31,
-                            "column": 14,
+                            "column": 9,
                             "program": "launch_expression.ets"
                           },
                           "end": {
@@ -3245,7 +3245,7 @@
                         "loc": {
                           "start": {
                             "line": 47,
-                            "column": 14,
+                            "column": 9,
                             "program": "launch_expression.ets"
                           },
                           "end": {
@@ -3698,7 +3698,7 @@
                                         "loc": {
                                           "start": {
                                             "line": 52,
-                                            "column": 38,
+                                            "column": 36,
                                             "program": "launch_expression.ets"
                                           },
                                           "end": {

@@ -115,7 +115,6 @@ void AstNode::CleanCheckInformation()
         return;
     }
 
-    RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     auto *node = AsTyped();
 
     if (node->PreferredType() != nullptr) {

@@ -1479,3 +1479,9 @@
 15.semantic_rules/08.overriding/03.override-compatible_signatures/access_modifier_over_compatible_3.ets
 15.semantic_rules/08.overriding/03.override-compatible_signatures/override_compatibility_tuple_1.ets
 15.semantic_rules/08.overriding/03.override-compatible_signatures/override_compatibility_tuple_2.ets
+
+# An assertion on the right operand of a relational operator needs parentheses.
+07.expressions/27.relational_expressions/02.bigint_relational_operators/ge_lit.ets
+07.expressions/27.relational_expressions/02.bigint_relational_operators/gt_lit.ets
+07.expressions/27.relational_expressions/02.bigint_relational_operators/le_lit.ets
+07.expressions/27.relational_expressions/02.bigint_relational_operators/lt_lit.ets

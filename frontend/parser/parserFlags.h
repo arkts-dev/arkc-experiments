@@ -16,8 +16,9 @@
 #ifndef ES2PANDA_PARSER_PARSER_FLAGS_H
 #define ES2PANDA_PARSER_PARSER_FLAGS_H
 
-#include <cstdint>
 #include "util/enumbitops.h"
+
+#include <cstdint>
 
 namespace ark::es2panda::parser {
 
@@ -59,7 +60,6 @@ enum class ExpressionParseFlags : uint32_t {
     IMPORT = 1U << 10U,
     POTENTIAL_CLASS_LITERAL = 1U << 11U,
     IN_FOR = 1U << 12U,
-    INSTANCEOF = 1U << 13U,
     POTENTIAL_NEW_ARRAY = 1U << 14U
 };
 

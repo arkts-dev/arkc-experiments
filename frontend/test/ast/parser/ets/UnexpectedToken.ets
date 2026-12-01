@@ -21,9 +21,10 @@ function main(): void {
 }
 
 
-/* @@? 18:19 Error Semantic error ESE0114: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 18:19 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 18:25 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 18:29 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 18:31 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 18:38 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@? 18:68 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@? 18:72 Error Semantic error ESE0143: Unresolved reference f */

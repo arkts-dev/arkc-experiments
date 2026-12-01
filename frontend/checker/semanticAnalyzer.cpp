@@ -1394,7 +1394,7 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
         return checker->GlobalTypeError();
     }
 
-    if (calleeObj->IsRequired() && !expr->HasAstNodeFlags(ir::AstNodeFlags::ALLOW_REQUIRED_INSTANTIATION)) {
+    if (calleeObj->IsRequired()) {
         checker->LogError(diagnostic::NONLITERAL_INSTANTIATION, {}, expr->GetTypeRef()->Start());
         return checker->GlobalTypeError();
     }
@@ -1427,6 +1427,33 @@ static void CheckObjectLiteralArguments(Checker *checker, Signature const *signa
         arguments[index]->SetPreferredType(tp);
         checker->Analyzer().CheckNode(arguments[index]);
     }
+}
+
+Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj)
+{
+    expr->SetTsType(calleeObj);
+
+    if (calleeObj->IsResizableArrayType() && expr->GetArguments().size() == 2U &&
+        expr->GetArguments()[1]->IsArrowFunctionExpression()) {
+        expr->GetArguments()[1]->SetPreferredType(calleeObj->AsResizableArrayType()->ElementType());
+        if (!checker->ValidateResizableArrayDimension(expr->GetArguments()[0])) {
+            return checker->InvalidateType(expr);
+        }
+    }
+
+    auto *signature = checker->ResolveConstructExpression(calleeObj, expr);
+
+    if (signature == nullptr) {
+        return checker->InvalidateType(expr);
+    }
+
+    CheckObjectLiteralArguments(checker, signature, expr->GetArguments());
+
+    checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
+
+    expr->SetSignature(signature);
+
+    return expr->TsType();
 }
 
 checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
@@ -1463,30 +1490,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
     auto *calleeType = CheckInstantiatedNewType(checker, expr);
     FORWARD_TYPE_ERROR(checker, calleeType, expr);
 
-    auto calleeObj = calleeType->AsObjectType();
-    expr->SetTsType(calleeType);
-
-    if (calleeType->IsResizableArrayType() && expr->GetArguments().size() == 2U &&
-        expr->GetArguments()[1]->IsArrowFunctionExpression()) {
-        expr->GetArguments()[1]->SetPreferredType(calleeType->AsResizableArrayType()->ElementType());
-        if (!checker->ValidateResizableArrayDimension(expr->GetArguments()[0])) {
-            return checker->InvalidateType(expr);
-        }
-    }
-
-    auto *signature = checker->ResolveConstructExpression(calleeObj, expr);
-
-    if (signature == nullptr) {
-        return checker->InvalidateType(expr);
-    }
-
-    CheckObjectLiteralArguments(checker, signature, expr->GetArguments());
-
-    checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
-
-    expr->SetSignature(signature);
-
-    return expr->TsType();
+    return CheckConstructorInvocation(checker, expr, calleeType->AsObjectType());
 }
 
 checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
@@ -1722,7 +1726,6 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
 {
     std::vector<Type *> arrayExpressionElementTypes;
     for (auto *const element : arrayExpr->Elements()) {
-        element->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         auto *elementType = *checker->Analyzer().CheckNode(element);
         if (element->IsSpreadElement() && elementType->IsTupleType()) {
             for (auto *typeFromTuple : elementType->AsTupleType()->GetTupleTypesList()) {
@@ -1837,7 +1840,6 @@ static bool CheckElementTypeAssignabilityToTuple(Checker *checker, TupleType *tu
 
     for (size_t i = 0; i < arrayExpr->Elements().size(); ++i) {
         ir::Expression *element = arrayExpr->Elements()[i];
-        element->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         auto *elementType = *checker->Analyzer().CheckNode(element);
         auto *targetType = tupleType->GetTypeAtIndex(i);
         if (const auto ctx = AssignmentContext(checker->Relation(), element, elementType, targetType,
@@ -4291,12 +4293,6 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         Type *alternateTypeUnderly =
             alternateType->IsNumericEnumType() ? alternateType->AsEnumType()->Underlying() : alternateType;
         if (IsNumericType(GetChecker(), consequentTypeUnderly) && IsNumericType(GetChecker(), alternateTypeUnderly)) {
-            if (consequentType->IsNumericEnumType()) {
-                expr->Consequent()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-            }
-            if (alternateType->IsNumericEnumType()) {
-                expr->Alternate()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-            }
             expr->SetTsType(BiggerNumericType(GetChecker(), consequentTypeUnderly, alternateTypeUnderly));
         } else {
             expr->SetTsType(
@@ -5551,7 +5547,7 @@ checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
 
     checker::Type *argType = checker->Analyzer().CheckNode(expr->argument_);
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
-    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(expr->argument_, argType, isCondExpr);
+    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, isCondExpr);
     if (argType != nullptr && argType->IsBigIntType()) {
         switch (expr->OperatorType()) {
             case lexer::TokenType::PUNCTUATOR_MINUS:

@@ -16,27 +16,13 @@
 #ifndef ES2PANDA_IR_AST_NODE_FLAGS_H
 #define ES2PANDA_IR_AST_NODE_FLAGS_H
 
-#include <cstdint>
-
 #include "util/enumbitops.h"
+
+#include <cstdint>
 
 namespace ark::es2panda::ir {
 
 using ENUMBITOPS_OPERATORS;
-
-enum class AstNodeFlags : uint16_t {
-    NO_OPTS = 0,
-    REST_ARGUMENT = 1U << 0U,
-    ALLOW_REQUIRED_INSTANTIATION = 1U << 2U,
-    GENERATE_VALUE_OF = 1U << 4U,
-    NOCLEANUP = 1U << 6U,
-    // should be removed after we allow this/super is not the first statement in the constructor
-    DEFAULT_PARAM = 1U << 7U,
-    // Moved out of the ir::Expression
-    IS_GROUPED = 1U << 8U,
-    NO_DEBUG_LINE_INFO = 1U << 9U,
-    /* do not introduce new flags. all the existing to be removed */
-};
 
 enum class ModifierFlags : uint32_t {
     NONE = 0U,
@@ -132,9 +118,6 @@ enum class MappedOption { NO_OPTS, PLUS, MINUS };
 
 namespace enumbitops {
 
-template <>
-struct IsAllowedType<ark::es2panda::ir::AstNodeFlags> final : std::true_type {
-};
 
 template <>
 struct IsAllowedType<ark::es2panda::ir::ModifierFlags> final : std::true_type {

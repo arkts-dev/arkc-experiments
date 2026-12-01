@@ -29,6 +29,7 @@
 
 namespace ark::es2panda::checker {
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
+Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj);
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node);
 Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType);

@@ -108,7 +108,6 @@ static ir::AstNode *SimplifyConditional(public_lib::Context *context, ir::Condit
         return expr;
     }
     if (IsSafeToEraseConstantTest(expr->Test()) && !IsEnumOperandInParentBinaryExpression(expr, replacementType)) {
-        replacement->AddAstNodeFlags(expr->GetAstNodeFlags());
         replacement->SetParent(expr->Parent());
         return replacement;
     }
@@ -123,7 +122,6 @@ static ir::AstNode *SimplifyConditional(public_lib::Context *context, ir::Condit
     result->SetParent(expr->Parent());
     result->SetRange(expr->Range());
     CheckLoweredNode(checker->Binder(), checker, result);
-    result->AddAstNodeFlags(expr->GetAstNodeFlags());
     return result;
 }
 

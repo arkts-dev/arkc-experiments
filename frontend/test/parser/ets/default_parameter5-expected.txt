@@ -708,7 +708,7 @@
                         "loc": {
                           "start": {
                             "line": 23,
-                            "column": 17,
+                            "column": 12,
                             "program": "default_parameter5.ets"
                           },
                           "end": {

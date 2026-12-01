@@ -3015,8 +3015,7 @@ export class DateTimeFormat {
             locales?: BCP47LanguageTag | BCP47LanguageTag[],
             options?: SegmenterOptions
         ) {
-            const picked = {localeMatcher: options?.localeMatcher}
-                as PickLocaleMatchSegmenterOptions;
+            const picked = {localeMatcher: options?.localeMatcher} as PickLocaleMatchSegmenterOptions;
             const supported = Segmenter.supportedLocalesOf(locales ?? '', picked);
             this._locale = supported.length > 0 ? supported[0] : Locale.defaultTag();
             this._granularity = options?.granularity ?? 'grapheme';

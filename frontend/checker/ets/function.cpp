@@ -17,6 +17,7 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -116,26 +117,23 @@ bool Checker::IsOverloadDeclaration(ir::Expression *expr)
     return false;
 }
 
-static Type *GetParamTypeForArgument(Signature const *signature, Checker *checker, const SignatureInfo *sigInfo,
-                                     size_t argIndex, bool spread)
+Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread)
 {
-    auto maybeRestParam = argIndex >= signature->ArgCount();
-    if (!maybeRestParam) {
-        return sigInfo->params[argIndex]->TsType();
+    if (index < signature->ArgCount()) {
+        return signature->Params()[index]->TsType();
     }
 
-    if (sigInfo->restVar == nullptr) {
+    auto const *rest = signature->RestVar();
+    if (rest == nullptr) {
         return nullptr;
     }
-
-    auto *restType = sigInfo->restVar->TsType();
+    auto *restType = rest->TsType();
     if (util::Helpers::IsArrayType(restType)) {
         return checker->GetElementTypeOfArray(restType);
     }
-
     if (restType->IsTupleType() && !spread) {
-        auto *tuple = restType->AsTupleType();
-        auto offset = argIndex - signature->ArgCount();
+        auto const *tuple = restType->AsTupleType();
+        auto offset = index - signature->ArgCount();
         return offset < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(offset) : nullptr;
     }
     return restType;
@@ -1273,7 +1271,7 @@ static void InferArguments(Signature const *signature, const ArenaVector<ir::Exp
             if (inferred[i] || argument->IsObjectExpression()) {
                 continue;
             }
-            auto *parameter = GetParamTypeForArgument(signature, checker, info, i, argument->IsSpreadElement());
+            auto *parameter = GetCallParameterType(checker, signature, i, argument->IsSpreadElement());
             if (parameter == nullptr) {
                 continue;
             }
@@ -2879,7 +2877,7 @@ static std::optional<Substitution> InferCheckedCallArguments(Checker *checker, S
     ArgumentConstraints constraints(checker, fresh->TypeParams(), substitution);
     for (size_t i = 0; i < arguments.Size(); ++i) {
         bool const spread = call->Arguments()[i]->IsSpreadElement();
-        auto *parameter = GetParamTypeForArgument(fresh, checker, fresh->GetSignatureInfo(), i, spread);
+        auto *parameter = GetCallParameterType(checker, fresh, i, spread);
         if (parameter == nullptr) {
             return std::nullopt;
         }
@@ -2941,8 +2939,8 @@ static bool CanContextualizeUnionCall(Checker *checker, Signature const *candida
     }
     for (size_t i = 0; i < count; ++i) {
         bool const spread = i < call->Arguments().size() && call->Arguments()[i]->IsSpreadElement();
-        auto *input = GetParamTypeForArgument(candidate, checker, candidate->GetSignatureInfo(), i, spread);
-        auto *required = GetParamTypeForArgument(other, checker, other->GetSignatureInfo(), i, spread);
+        auto *input = GetCallParameterType(checker, candidate, i, spread);
+        auto *required = GetCallParameterType(checker, other, i, spread);
         if (input == nullptr || required == nullptr || !checker->Relation()->IsSubtypeOf(input, required)) {
             return false;
         }
@@ -2982,7 +2980,7 @@ static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature
         if (spread && (signature->RestVar() == nullptr || i < signature->ArgCount())) {
             return false;
         }
-        auto *target = GetParamTypeForArgument(signature, checker, signature->GetSignatureInfo(), i, spread);
+        auto *target = GetCallParameterType(checker, signature, i, spread);
         auto *operand = arguments[i];
         if (spread && util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
             operand = checker->GetElementTypeOfSpreadType(operand);
@@ -3061,11 +3059,10 @@ static bool ValidateUnionCallInputs(Checker *checker, ir::CallExpression const *
             operand = checker->GetElementTypeOfSpreadType(operand);
         }
         if (context != nullptr) {
-            auto *converted = GetParamTypeForArgument(context, checker, context->GetSignatureInfo(), i, spread);
+            auto *converted = GetCallParameterType(checker, context, i, spread);
             ES2PANDA_ASSERT(converted != nullptr);
             bool const shared = std::all_of(applications.begin(), applications.end(), [&](auto const &other) {
-                auto *required = GetParamTypeForArgument(other.applied, checker, other.applied->GetSignatureInfo(),
-                                                         i, spread);
+                auto *required = GetCallParameterType(checker, other.applied, i, spread);
                 return required != nullptr && relation->IsIdenticalTo(converted, required);
             });
             if (shared) {
@@ -3077,7 +3074,7 @@ static bool ValidateUnionCallInputs(Checker *checker, ir::CallExpression const *
         // Different targets require an unchanged operand via subtyping.
         for (auto const &application : applications) {
             auto *signature = application.applied;
-            auto *target = GetParamTypeForArgument(signature, checker, signature->GetSignatureInfo(), i, spread);
+            auto *target = GetCallParameterType(checker, signature, i, spread);
             if (target == nullptr || !relation->IsSubtypeOf(operand, target)) {
                 return false;
             }

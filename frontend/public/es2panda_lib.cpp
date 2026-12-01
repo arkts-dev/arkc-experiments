@@ -813,7 +813,6 @@ extern "C" void InsertETSImportDeclarationAndParse(es2panda_Context *context, es
     auto *ctx = reinterpret_cast<Context *>(context);
     auto *parserProgram = reinterpret_cast<parser::Program *>(program);
     auto *importDeclE2p = reinterpret_cast<ir::ResolvedImportDeclaration *>(importDeclaration);
-    importDeclE2p->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
 
     auto &stmt = parserProgram->Ast()->StatementsForUpdates();
     bool hasUseStatic = !stmt.empty() && stmt.front()->IsExpressionStatement();

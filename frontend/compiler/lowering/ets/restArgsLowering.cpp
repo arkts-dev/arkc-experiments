@@ -474,7 +474,6 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifiers(originalCall->Modifiers());
     newCall->SetTypeParams(originalCall->TypeParams());
-    restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::REST_ARGUMENT);
 
     SetSourceRangesRecursively(newCall, originalCall->Range());
 
@@ -495,7 +494,6 @@ static ir::NewClassInstanceExpression *RebuildNewClassInstanceExpression(public_
 
     auto *newCall = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, originalCall->GetTypeRef(), std::move(newArgs));
-    restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::REST_ARGUMENT);
     restArgsArray->SetParent(newCall);
     newCall->SetParent(originalCall->Parent());
     newCall->AddModifiers(originalCall->Modifiers());

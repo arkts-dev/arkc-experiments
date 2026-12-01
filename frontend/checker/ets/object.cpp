@@ -2185,10 +2185,6 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
         return false;
     }
 
-    if (expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::NUMERIC_ENUM_OBJECT)) {
-        expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    }
-
     if (!relaxed || !expr->IsNumberLiteral()) {
         return true;
     }
@@ -2212,12 +2208,6 @@ bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t
         util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX, {expressionType, intType, dimensionIndex}});
     if (!assignCtx.IsAssignable()) {
         return false;
-    }
-    if (expressionType->IsEnumType()) {
-        expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    } else if (expressionType->IsObjectType() &&
-               expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::NUMERIC_ENUM_OBJECT)) {
-        expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
     }
     if (!expr->IsNumberLiteral()) {
         return true;

@@ -7061,7 +7061,7 @@
                               "loc": {
                                 "start": {
                                   "line": 73,
-                                  "column": 44,
+                                  "column": 20,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {

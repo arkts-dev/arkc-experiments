@@ -13,7 +13,7 @@
  * limitations under the License. 
  */ 
 /*---
-    tags: [compile-only, negative]
+    tags: [compile-only]
 ---*/
 
 // This test cannot moved to astchecker, because this will lead python JSON parse error: 

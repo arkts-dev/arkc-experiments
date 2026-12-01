@@ -13,16 +13,17 @@
  * limitations under the License.
  */
 
-#include "ir/base/spreadElement.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/objectExpression.h"
+#include "arrayExpression.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/spreadElement.h"
 #include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "arrayExpression.h"
+
 #include <cstddef>
 
 namespace ark::es2panda::ir {
@@ -155,7 +156,6 @@ void ArrayExpression::CleanCheckInformation()
     SetPreferredType(nullptr);
     SetTsType(nullptr);
     for (auto *element : elements_) {
-        element->SetAstNodeFlags(ir::AstNodeFlags::NO_OPTS);
         element->CleanCheckInformation();
         SetPreferredType(nullptr);
         element->SetTsType(nullptr);

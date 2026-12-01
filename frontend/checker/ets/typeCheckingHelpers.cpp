@@ -108,10 +108,6 @@ void Checker::CheckTruthinessOfType(ir::Expression *expr)
 {
     auto const testType = Analyzer().CheckNode(expr);
     ES2PANDA_ASSERT(testType != nullptr);
-    // For T_S compatibility
-    if (testType->IsEnumType()) {
-        expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    }
     RecordConditionValue(this, expr);
 }
 

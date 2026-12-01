@@ -127,7 +127,6 @@ void ArrowFunctionExpression::CleanCheckInformation()
             return;
         }
 
-        node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         node->AsTyped()->SetPreferredType(nullptr);
         node->AsTyped()->SetTsType(nullptr);
         if (node->IsIdentifier() && node->Parent()->IsCallExpression() &&

@@ -573,7 +573,7 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 25,
+                                "column": 21,
                                 "program": "BitopsNSieveBits.ets"
                               },
                               "end": {

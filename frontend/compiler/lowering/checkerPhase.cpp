@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-#include "ir/astNodeFlags.h"
-#include "checkerPhase.h"
 #include "checker/checker.h"
+#include "checkerPhase.h"
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
@@ -25,22 +24,8 @@ void CheckerPhase::Setup()
     Context()->GetChecker()->Initialize(Context()->parserProgram->Binder());
 }
 
-static void MarkStatementsNoCleanup(parser::Program *program)
-{
-    for (auto stmt : program->Ast()->Statements()) {
-        stmt->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
-    }
-}
-
 bool CheckerPhase::Perform()
 {
-    Context()->parserProgram->GetExternalDecls()->Visit([](auto *extProg) {
-        if (!extProg->IsASTLowered()) {
-            MarkStatementsNoCleanup(extProg);
-        }
-    });
-    MarkStatementsNoCleanup(Context()->parserProgram);
-
     if (Options()->IsParseOnly()) {
         return true;
     }

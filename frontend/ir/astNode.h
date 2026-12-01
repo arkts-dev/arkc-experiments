@@ -16,17 +16,18 @@
 #ifndef ES2PANDA_IR_AST_NODE_H
 #define ES2PANDA_IR_AST_NODE_H
 
-#include <functional>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include "util/eheap.h"
 #include "astNodeFlags.h"
 #include "astNodeMapping.h"
 #include "ir/visitor/AstVisitor.h"
 #include "lexer/token/sourceLocation.h"
-#include "util/es2pandaMacros.h"
 #include "libarkbase/utils/bit_field.h"
+#include "util/eheap.h"
+#include "util/es2pandaMacros.h"
+
+#include <functional>
+#include <string>
+#include <string_view>
+#include <type_traits>
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -117,10 +118,10 @@ AST_NODE_REINTERPRET_MAPPING(DECLARE_CLASSES)
 class AstNode {
 public:
     explicit AstNode(AstNodeType type)
-        : bitFields_(FlagsField::Encode(0) | AstNodeFlagsField::Encode(0) |
+        : bitFields_(FlagsField::Encode(0) |
                      TypeField::Encode(static_cast<uint64_t>(type))) {};
     explicit AstNode(AstNodeType type, ModifierFlags flags)
-        : bitFields_(FlagsField::Encode(static_cast<uint64_t>(flags)) | AstNodeFlagsField::Encode(0) |
+        : bitFields_(FlagsField::Encode(static_cast<uint64_t>(flags)) |
                      TypeField::Encode(static_cast<uint64_t>(type))) {};
 
 
@@ -375,59 +376,6 @@ public:
 
     }
 
-    [[nodiscard]] AstNodeFlags Flags() noexcept
-    {
-        return static_cast<AstNodeFlags>(AstNodeFlagsField::Decode(AsMutable()->bitFields_));
-
-    }
-
-    [[nodiscard]] AstNodeFlags Flags() const noexcept
-    {
-        return static_cast<AstNodeFlags>(AstNodeFlagsField::Decode(AsMutable()->bitFields_));
-
-    }
-    // CC-OFFNXT(G.PRE.06) solid logic
-    // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define DECLARE_BITFIELD_FLAG_OPERATIONS(flag_type, member_name)                                                \
-    void Set##flag_type(flag_type flag) const noexcept                                                          \
-    {                                                                                                           \
-        if (static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)) != flag) {         \
-            AstNodeFlagsField::Set(static_cast<uint64_t>(flag), &(AsMutable()->member_name));      \
-        }                                                                                                       \
-    }                                                                                                           \
-                                                                                                                \
-    void Add##flag_type(flag_type flag) const noexcept                                                          \
-    {                                                                                                           \
-        if (!All(static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)), flag)) {     \
-            AstNodeFlagsField::Set(AstNodeFlagsField::Decode(AsMutable()->member_name) |           \
-                                       static_cast<uint64_t>(flag),                                             \
-                                   &(AsMutable()->member_name));                                   \
-        }                                                                                                       \
-    }                                                                                                           \
-                                                                                                                \
-    [[nodiscard]] flag_type Get##flag_type() const noexcept                                                     \
-    {                                                                                                           \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/                     \
-        return static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name));                \
-    }                                                                                                           \
-                                                                                                                \
-    bool Has##flag_type(flag_type flag) const noexcept                                                          \
-    {                                                                                                           \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/                     \
-        return (static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)) & flag) != 0U; \
-    }                                                                                                           \
-    void Remove##flag_type(flag_type flag) const noexcept                                                       \
-    {                                                                                                           \
-        if (Any(static_cast<flag_type>(AstNodeFlagsField::Decode(AsMutable()->member_name)), flag)) {      \
-            AstNodeFlagsField::Set(AstNodeFlagsField::Decode(AsMutable()->member_name) &           \
-                                       ~static_cast<uint64_t>(flag),                                            \
-                                   &(AsMutable()->member_name));                                   \
-        }                                                                                                       \
-    }
-
-    // Use macro to generate AstNodeFlags operations
-    DECLARE_BITFIELD_FLAG_OPERATIONS(AstNodeFlags, bitFields_)
-#undef DECLARE_BITFIELD_FLAG_OPERATIONS
 
 
     [[nodiscard]] virtual bool IsScopeBearer() const noexcept;
@@ -606,9 +554,7 @@ protected:
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
     using FlagsField = BitField<uint64_t, 0, sizeof(ModifierFlags) * 8>;
     // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
-    using AstNodeFlagsField = FlagsField::NextField<uint64_t, sizeof(AstNodeFlags) * 8>;
-    // CC-OFFNXT(G.CNS.02)  8 represents for bits per byte
-    using TypeField = AstNodeFlagsField::NextField<uint64_t, sizeof(AstNodeType) * 8>;
+    using TypeField = FlagsField::NextField<uint64_t, sizeof(AstNodeType) * 8>;
 
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 

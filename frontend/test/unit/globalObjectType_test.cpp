@@ -2909,12 +2909,12 @@ TEST_F(GlobalObjectTypeTest, EnumRelationQueriesDoNotChangeExpressionMetadata)
     ASSERT_NE(value, nullptr);
     auto *expression = value->AsExpression();
     ASSERT_TRUE(expression->TsType()->IsEnumType());
-    auto needsExtraction = expression->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    auto *expressionType = expression->TsType();
     for (int attempt = 0; attempt < 2; ++attempt) {
         EXPECT_EQ(
             Checker()->Relation()->GetAssignmentResult(expression->TsType(), Checker()->GlobalBuiltinStringType()),
             checker::AssignmentResult::ACCEPTED);
-        EXPECT_EQ(expression->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF), needsExtraction);
+        EXPECT_EQ(expression->TsType(), expressionType);
     }
     EXPECT_FALSE(Checker()->IsAnyError());
 }

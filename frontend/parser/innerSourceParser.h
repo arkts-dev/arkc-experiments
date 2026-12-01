@@ -16,6 +16,10 @@
 #ifndef ES2PANDA_PARSER_CORE_INNER_SOURCE_PARSER_H
 #define ES2PANDA_PARSER_CORE_INNER_SOURCE_PARSER_H
 
+#include "libarkbase/macros.h"
+
+#include <cstddef>
+
 namespace ark::es2panda::lexer {
 class Lexer;
 }  // namespace ark::es2panda::lexer

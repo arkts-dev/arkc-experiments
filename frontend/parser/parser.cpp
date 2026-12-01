@@ -13,73 +13,73 @@
  * limitations under the License.
  */
 
+#include "compiler/metadata/deserialization.h"
+#include "generated/diagnostic.h"
+#include "generated/signatures.h"
+#include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/overloadDeclaration.h"
+#include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
+#include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/keyofType.h"
+#include "ir/ets/module.h"
+#include "ir/ets/packageDeclaration.h"
 #include "ir/ets/parameterExpression.h"
+#include "ir/ets/primitiveType.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/structDeclaration.h"
+#include "ir/ets/tuple.h"
+#include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
+#include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/dummyNode.h"
+#include "ir/expressions/functionExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/thisExpression.h"
+#include "ir/module/exportNamedDeclaration.h"
+#include "ir/module/exportSpecifier.h"
+#include "ir/module/importDeclaration.h"
+#include "ir/module/importDefaultSpecifier.h"
+#include "ir/module/importNamespaceSpecifier.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
+#include "ir/ts/tsArrayType.h"
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsInterfaceHeritage.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "parser.h"
-#include <string_view>
+#include "lexer/lexer.h"
 #include "nolintParser.h"
-#include "compiler/metadata/deserialization.h"
-#include "program/program.h"
-#include "program/ImportCache.h"
-#include "public/public.h"
-
+#include "parser.h"
 #include "parser/parserStatusContext.h"
+#include "program/ImportCache.h"
+#include "program/program.h"
+#include "public/public.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
-#include "lexer/lexer.h"
-#include "ir/astNode.h"
-#include "ir/base/catchClause.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/base/spreadElement.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/functionExpression.h"
-#include "ir/expressions/dummyNode.h"
-#include "ir/module/importDeclaration.h"
-#include "ir/module/importDefaultSpecifier.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/module/exportSpecifier.h"
-#include "ir/module/exportNamedDeclaration.h"
-#include "ir/ets/primitiveType.h"
-#include "ir/ets/packageDeclaration.h"
-#include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/tuple.h"
-#include "ir/ets/functionType.h"
-#include "ir/ets/module.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
-#include "ir/ets/unionType.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/structDeclaration.h"
-#include "ir/module/importNamespaceSpecifier.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsTypeParameterInstantiation.h"
-#include "ir/ts/tsInterfaceBody.h"
-#include "ir/ts/tsArrayType.h"
-#include "ir/ts/tsTypeParameter.h"
-#include "ir/ts/tsInterfaceHeritage.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
-#include "generated/signatures.h"
-#include "generated/diagnostic.h"
+
+#include <string_view>
 
 namespace ark::es2panda::parser {
 class FunctionContext;
@@ -1771,27 +1771,20 @@ ir::Statement *Parser::ParseExportDeclaration([[maybe_unused]] StatementParsingF
     return AllocBrokenStatement(Lexer()->GetToken().Loc());
 }
 
-ir::Expression *Parser::ParseExpressionOrTypeAnnotation(lexer::TokenType type,
-                                                        [[maybe_unused]] ExpressionParseFlags flags)
+ir::Expression *Parser::ParseInstanceofType()
 {
-    if (type == lexer::TokenType::KEYW_INSTANCEOF) {
-        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
-                                               TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW |
-                                               TypeAnnotationParsingOptions::INSTANCEOF;
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_NULL) {
-            auto *typeAnnotation = AllocNode<ir::NullLiteral>();
-            ES2PANDA_ASSERT(typeAnnotation != nullptr);
-            typeAnnotation->SetRange(Lexer()->GetToken().Loc());
-            Lexer()->NextToken();
-
-            return typeAnnotation;
-        }
-
-        return ParseTypeAnnotation(&options);
+    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
+                                           TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW |
+                                           TypeAnnotationParsingOptions::INSTANCEOF;
+    if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_NULL) {
+        auto *typeAnnotation = AllocNode<ir::NullLiteral>();
+        ES2PANDA_ASSERT(typeAnnotation != nullptr);
+        typeAnnotation->SetRange(Lexer()->GetToken().Loc());
+        Lexer()->NextToken();
+        return typeAnnotation;
     }
 
-    return ParseExpression(ExpressionParseFlags::DISALLOW_YIELD);
+    return ParseTypeAnnotation(&options);
 }
 
 bool Parser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::Expression **returnExpression,

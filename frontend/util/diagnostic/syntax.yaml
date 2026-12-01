@@ -1030,6 +1030,10 @@ syntax:
   id: 232
   message: "'{}' modifier cannot appear on a parameter."
 
+- name: PARENTHESIZE_TYPE_ASSERTION
+  id: 107812
+  message: "Parenthesize the type assertion before this operator."
+
 - name: PREDEFINED_TYPE_AS_IDENTIFIER
   id: 295
   message: "{} is a predefined type, cannot be used as an identifier"

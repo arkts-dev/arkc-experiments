@@ -346,8 +346,7 @@ function arrIntMinZeroMax(): void {
 }
 
 function arrLongMinNegPos(): void {
-    const result: string = JSON.stringify([-9223372036854775808 as long, 9223372036854775807 as long]
-        as FixedArray<long>)
+    const result: string = JSON.stringify([-9223372036854775808 as long, 9223372036854775807 as long] as FixedArray<long>)
     arktest.assertEQ(result, '[-9223372036854775808,9223372036854775807]')
 }
 
@@ -484,14 +483,12 @@ function arrIntAltSign(): void {
 }
 
 function arrIntEdgeToInt(): void {
-    const result: string = JSON.stringify([Double.toInt(Infinity), Double.toInt(-Infinity), Double.toInt(NaN)]
-        as FixedArray<int>)
+    const result: string = JSON.stringify([Double.toInt(Infinity), Double.toInt(-Infinity), Double.toInt(NaN)] as FixedArray<int>)
     arktest.assertEQ(result, '[2147483647,-2147483648,0]')
 }
 
 function arrIntLongConversions(): void {
-    const result: string = JSON.stringify([0, 2147483647, Long.toInt(2147483648), -2147483648, Long.toInt(-2147483649)]
-        as FixedArray<int>)
+    const result: string = JSON.stringify([0, 2147483647, Long.toInt(2147483648), -2147483648, Long.toInt(-2147483649)] as FixedArray<int>)
     arktest.assertEQ(result, '[0,2147483647,-2147483648,-2147483648,2147483647]')
 }
 
@@ -521,20 +518,17 @@ function arrLongSingleMax(): void {
 }
 
 function arrLongNegRange(): void {
-    const result: string = JSON.stringify([-9223372036854775808 as long, 0 as long, 9223372036854775807 as long]
-        as FixedArray<long>)
+    const result: string = JSON.stringify([-9223372036854775808 as long, 0 as long, 9223372036854775807 as long] as FixedArray<long>)
     arktest.assertEQ(result, '[-9223372036854775808,0,9223372036854775807]')
 }
 
 function arrLongExtremes(): void {
-    const result: string = JSON.stringify([-9223372036854775808 as long, -1000000 as long, -1 as long]
-        as FixedArray<long>)
+    const result: string = JSON.stringify([-9223372036854775808 as long, -1000000 as long, -1 as long] as FixedArray<long>)
     arktest.assertEQ(result, '[-9223372036854775808,-1000000,-1]')
 }
 
 function arrLongMixedSyntax(): void {
-    const result: string = JSON.stringify([0 as long, 1 as long, 1000000 as long, 9223372036854775807 as long]
-        as FixedArray<long>)
+    const result: string = JSON.stringify([0 as long, 1 as long, 1000000 as long, 9223372036854775807 as long] as FixedArray<long>)
     arktest.assertEQ(result, '[0,1,1000000,9223372036854775807]')
 }
 
@@ -545,8 +539,7 @@ function arrLongMaxAndOne(): void {
 }
 
 function arrLongMaxAndMin(): void {
-    const result: string = JSON.stringify([9223372036854775807 as long, 9223372036854775807 as long]
-        as FixedArray<long>)
+    const result: string = JSON.stringify([9223372036854775807 as long, 9223372036854775807 as long] as FixedArray<long>)
     arktest.assertEQ(result, '[9223372036854775807,9223372036854775807]')
 }
 
@@ -556,14 +549,12 @@ function arrLongAltSign(): void {
 }
 
 function arrFloatUnityZero(): void {
-    const result: string = JSON.stringify([Double.toFloat(1.0), Double.toFloat(2.0), Double.toFloat(3.0)]
-        as FixedArray<float>)
+    const result: string = JSON.stringify([Double.toFloat(1.0), Double.toFloat(2.0), Double.toFloat(3.0)] as FixedArray<float>)
     arktest.assertEQ(result, '[1,2,3]')
 }
 
 function arrFloatPosNegFromDouble(): void {
-    const result: string = JSON.stringify([Double.toFloat(1.5), Double.toFloat(2.5), Double.toFloat(3.14)]
-        as FixedArray<float>)
+    const result: string = JSON.stringify([Double.toFloat(1.5), Double.toFloat(2.5), Double.toFloat(3.14)] as FixedArray<float>)
     arktest.assertEQ(result, '[1.5,2.5,3.14]')
 }
 
@@ -609,8 +600,7 @@ function floatFromDoubleUnity(): void {
 }
 
 function arrFloatNegFromDouble(): void {
-    const result: string = JSON.stringify([Double.toFloat(-1.5), Double.toFloat(-2.5), Double.toFloat(-0.1)]
-        as FixedArray<float>)
+    const result: string = JSON.stringify([Double.toFloat(-1.5), Double.toFloat(-2.5), Double.toFloat(-0.1)] as FixedArray<float>)
     arktest.assertEQ(result, '[-1.5,-2.5,-0.1]')
 }
 

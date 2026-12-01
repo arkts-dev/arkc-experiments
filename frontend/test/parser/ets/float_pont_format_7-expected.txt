@@ -100,7 +100,7 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 18,
+                                "column": 13,
                                 "program": "float_pont_format_7.ets"
                               },
                               "end": {

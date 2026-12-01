@@ -478,12 +478,11 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     return GetIdentifierReferenceType(this, ident);
 }
 
-Type *Checker::ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, const bool isCondExpr)
+Type *Checker::ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr)
 {
     Type *unboxedType = isCondExpr ? MaybeUnboxConditionalInRelation(type) : MaybeUnboxInRelation(type);
 
     if (type != nullptr && type->IsNumericEnumType()) {
-        expr->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
         unboxedType = MaybeUnboxType(type->AsEnumType()->Underlying());
     }
 

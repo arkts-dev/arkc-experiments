@@ -1538,7 +1538,7 @@
                             "loc": {
                               "start": {
                                 "line": 43,
-                                "column": 24,
+                                "column": 15,
                                 "program": "function_implicit_return_type9.ets"
                               },
                               "end": {
@@ -1700,7 +1700,7 @@
                             "loc": {
                               "start": {
                                 "line": 44,
-                                "column": 24,
+                                "column": 15,
                                 "program": "function_implicit_return_type9.ets"
                               },
                               "end": {
@@ -1862,7 +1862,7 @@
                             "loc": {
                               "start": {
                                 "line": 45,
-                                "column": 24,
+                                "column": 15,
                                 "program": "function_implicit_return_type9.ets"
                               },
                               "end": {

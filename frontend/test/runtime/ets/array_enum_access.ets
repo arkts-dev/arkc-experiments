@@ -18,4 +18,9 @@
 function main() {
     let c: int[] = new int[Color.Green] (0);
     c[Color.Red] = Color.Blue;
+
+    let colors: Array<int> = [17, 31];
+    arktest.assertEQ(colors[Color.Green], 31);
+    colors[Color.Red] = 23;
+    arktest.assertEQ(colors[Color.Red], 23);
 }

@@ -2308,7 +2308,7 @@
                             "loc": {
                               "start": {
                                 "line": 35,
-                                "column": 40,
+                                "column": 19,
                                 "program": "tuple_types_1.ets"
                               },
                               "end": {

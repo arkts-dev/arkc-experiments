@@ -457,7 +457,7 @@ public:
     void CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,
                                            ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap);
     void InferLambdaInAssignmentExpression(ir::AssignmentExpression *const expr);
-    Type *ApplyUnaryOperatorPromotion(ir::Expression *expr, Type *type, bool isCondExpr = false);
+    Type *ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr);
 
     checker::Type *FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags);
     void CheckRecordType(ir::Expression *init, checker::Type *recordType);

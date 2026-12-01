@@ -13,21 +13,18 @@
  * limitations under the License.
  */
 
-#include "ir/astNodeFlags.h"
-#include "ir/expressions/identifier.h"
-#include "ir/statement.h"
-#include "parser/parserFlags.h"
-#include "parser/parserStatusContext.h"
-#include "util/errorRecovery.h"
-#include "util/helpers.h"
+#include "generated/diagnostic.h"
 #include "ir/astNode.h"
+#include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/structDeclaration.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
@@ -37,6 +34,7 @@
 #include "ir/module/importDefaultSpecifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
+#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/classDeclaration.h"
@@ -58,15 +56,16 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
-#include "ir/ets/structDeclaration.h"
 #include "lexer/lexer.h"
 #include "lexer/token/letters.h"
 #include "lexer/token/sourceLocation.h"
+#include "parser.h"
+#include "parser/parserFlags.h"
+#include "parser/parserStatusContext.h"
+#include "util/errorRecovery.h"
+#include "util/helpers.h"
 #include "util/recursiveGuard.h"
 #include "util/ustring.h"
-#include "generated/diagnostic.h"
-
-#include "parser.h"
 
 namespace ark::es2panda::parser {
 
@@ -828,7 +827,7 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
 }
 
 std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> Parser::ParseForInOf(
-    ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait)
+    ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait, bool leftParenthesized)
 {
     ES2PANDA_ASSERT(lexer_ != nullptr);
     ES2PANDA_ASSERT(leftNode != nullptr);
@@ -842,7 +841,7 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
         LogUnexpectedToken(Lexer()->GetToken());
     }
 
-    ir::Expression *expr = ParseAssignmentExpression(leftNode);
+    ir::Expression *expr = ParseAssignmentExpression(leftNode, exprFlags, leftParenthesized);
 
     ir::AstNode *initNode =
         lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA ? ParseSequenceExpression(expr) : expr;
@@ -906,7 +905,7 @@ std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate(bool isAwa
     return {rightNode, updateNode};
 }
 
-std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer()
+std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer(bool &leftParenthesized)
 {
     VariableParsingFlags varFlags = VariableParsingFlags::IN_FOR;
 
@@ -951,6 +950,7 @@ std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer()
             lexer_->NextToken();
             return {nullptr, nullptr};
         default:
+            leftParenthesized = lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS;
             return {ParseUnaryOrPrefixUpdateExpression(ExpressionParseFlags::POTENTIALLY_IN_PATTERN), nullptr};
     }
 }
@@ -1018,7 +1018,8 @@ ir::Statement *Parser::ParseForStatement()
 
     lexer_->NextToken();
     bool isAwait = lexer_->GetToken().Type() == lexer::TokenType::KEYW_AWAIT;
-    std::tie(leftNode, initNode) = ParseForLoopInitializer();
+    bool leftParenthesized = false;
+    std::tie(leftNode, initNode) = ParseForLoopInitializer(leftParenthesized);
 
     IterationContext iterCtx(&context_);
 
@@ -1032,7 +1033,7 @@ ir::Statement *Parser::ParseForStatement()
             lexer_->NextToken();  // eat ':'
         }
         std::tie(forKind, initNode, rightNode, updateNode) =
-            ParseForInOf(leftNode, ExpressionParseFlags::NO_OPTS, isAwait);
+            ParseForInOf(leftNode, ExpressionParseFlags::NO_OPTS, isAwait, leftParenthesized);
     } else if (initNode != nullptr) {
         // initNode was parsed as VariableDeclaration and declaration size = 1
         std::tie(forKind, rightNode, updateNode) = ParseForInOf(initNode, ExpressionParseFlags::NO_OPTS, isAwait);

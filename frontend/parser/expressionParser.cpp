@@ -517,7 +517,7 @@ bool Parser::ValidateArrowFunctionRestParameter([[maybe_unused]] ir::SpreadEleme
 void Parser::ValidateGroupedExpression(ir::Expression *lhsExpression)
 {
     lexer::TokenType tokenType = lexer_->GetToken().Type();
-    if (lhsExpression->IsGrouped() && tokenType != lexer::TokenType::PUNCTUATOR_ARROW) {
+    if (tokenType != lexer::TokenType::PUNCTUATOR_ARROW) {
         if (lhsExpression->IsSequenceExpression()) {
             for (auto *seq : lhsExpression->AsSequenceExpression()->Sequence()) {
                 ValidateParenthesizedExpression(seq);
@@ -603,9 +603,17 @@ ir::Expression *Parser::CreateBinaryAssignmentExpression(ir::Expression *assignm
     return binaryAssignmentExpression;
 }
 
-ir::Expression *Parser::ParseAssignmentExpression(ir::Expression *lhsExpression, ExpressionParseFlags flags)
+ir::Expression *Parser::ParseAssignmentExpression(ir::Expression *lhsExpression, ExpressionParseFlags flags,
+                                                  bool leftParenthesized, lexer::TokenType precedingOperator,
+                                                  lexer::TokenType *outerOperator)
 {
-    ValidateGroupedExpression(lhsExpression);
+    if (leftParenthesized) {
+        ValidateGroupedExpression(lhsExpression);
+    }
+    lhsExpression = ParseBinaryExpression(lhsExpression, flags, leftParenthesized, precedingOperator, outerOperator);
+    if (precedingOperator != lexer::TokenType::EOS) {
+        return lhsExpression;
+    }
 
     lexer::TokenType tokenType = lexer_->GetToken().Type();
     switch (tokenType) {
@@ -630,70 +638,11 @@ ir::Expression *Parser::ParseAssignmentExpression(ir::Expression *lhsExpression,
             ir::Expression *assignmentExpression = ParseExpression(CarryPatternFlags(flags));
             return CreateBinaryAssignmentExpression(assignmentExpression, lhsExpression, tokenType);
         }
-        case lexer::TokenType::KEYW_AS:
-            if (auto asExpression = ParsePotentialAsExpression(lhsExpression); asExpression != nullptr) {
-                return ParseAssignmentExpression(asExpression);
-            }
-            break;
         default: {
-            auto expression = ParseAssignmentBinaryExpression(tokenType, lhsExpression, flags);
-            if (expression == nullptr) {
-                expression = ParseAssignmentEqualExpression(tokenType, lhsExpression, flags);
-            }
-
-            if (expression != nullptr) {
-                return expression;
-            }
-
-            break;
+            auto *assignment = ParseAssignmentEqualExpression(tokenType, lhsExpression, flags);
+            return assignment != nullptr ? assignment : lhsExpression;
         }
     }
-
-    return lhsExpression;
-}
-
-ir::Expression *Parser::ParseAssignmentBinaryExpression(const lexer::TokenType tokenType, ir::Expression *lhsExpression,
-                                                        const ExpressionParseFlags flags)
-{
-    switch (tokenType) {
-        case lexer::TokenType::KEYW_IN: {
-            if ((flags & ExpressionParseFlags::STOP_AT_IN) != 0) {
-                break;
-            }
-
-            [[fallthrough]];
-        }
-        case lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING:
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_OR:
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_OR:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_XOR:
-        case lexer::TokenType::PUNCTUATOR_BITWISE_AND:
-        case lexer::TokenType::PUNCTUATOR_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
-        case lexer::TokenType::PUNCTUATOR_PLUS:
-        case lexer::TokenType::PUNCTUATOR_MINUS:
-        case lexer::TokenType::PUNCTUATOR_MULTIPLY:
-        case lexer::TokenType::PUNCTUATOR_DIVIDE:
-        case lexer::TokenType::PUNCTUATOR_MOD:
-        case lexer::TokenType::KEYW_INSTANCEOF:
-        case lexer::TokenType::PUNCTUATOR_EXPONENTIATION: {
-            return ParseAssignmentExpression(ParseBinaryExpression(lhsExpression));
-        }
-        default:
-            break;
-    }
-
-    return nullptr;
 }
 
 ir::Expression *Parser::ParseAssignmentEqualExpression(const lexer::TokenType tokenType, ir::Expression *lhsExpression,
@@ -927,7 +876,8 @@ static constexpr size_t GetOperatorPrecedenceArithmeticAndComparison(const lexer
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
         case lexer::TokenType::KEYW_INSTANCEOF:
-        case lexer::TokenType::KEYW_IN: {
+        case lexer::TokenType::KEYW_IN:
+        case lexer::TokenType::KEYW_AS: {
             constexpr auto PRECEDENCE = 9;
             return PRECEDENCE;
         }
@@ -983,10 +933,6 @@ static constexpr size_t GetOperatorPrecedence(const lexer::TokenType operatorTyp
             constexpr auto PRECEDENCE = 10;
             return PRECEDENCE;
         }
-        case lexer::TokenType::KEYW_AS: {
-            constexpr auto PRECEDENCE = 11;
-            return PRECEDENCE;
-        }
         case lexer::TokenType::PUNCTUATOR_EXPONENTIATION: {
             constexpr auto PRECEDENCE = 14;
             return PRECEDENCE;
@@ -997,163 +943,82 @@ static constexpr size_t GetOperatorPrecedence(const lexer::TokenType operatorTyp
     }
 }
 
-static inline bool ShouldBinaryExpressionBeAmended(const ir::BinaryExpression *const binaryExpression,
-                                                   const lexer::TokenType operatorType)
+static bool IsLogicalOperator(lexer::TokenType operation)
 {
-    return GetOperatorPrecedence(binaryExpression->OperatorType()) <= GetOperatorPrecedence(operatorType) &&
-           !binaryExpression->IsGrouped() &&
-           (operatorType != lexer::TokenType::PUNCTUATOR_EXPONENTIATION ||
-            binaryExpression->OperatorType() != lexer::TokenType::PUNCTUATOR_EXPONENTIATION);
+    return operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
+           operation == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
 }
 
-static inline bool ShouldAsExpressionBeAmended(const ir::TSAsExpression *const asExpression,
-                                               const lexer::TokenType operatorType)
+static bool MixesLogicalAndNullish(lexer::TokenType first, lexer::TokenType second)
 {
-    return GetOperatorPrecedence(lexer::TokenType::KEYW_AS) <= GetOperatorPrecedence(operatorType) &&
-           !asExpression->IsGrouped() && operatorType != lexer::TokenType::PUNCTUATOR_EXPONENTIATION;
+    constexpr auto COALESCE = lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+    return (first == COALESCE && IsLogicalOperator(second)) || (second == COALESCE && IsLogicalOperator(first));
 }
 
-static inline bool ShouldExpressionBeAmended(const ir::Expression *const expression,
-                                             const lexer::TokenType operatorType)
+ir::Expression *Parser::ParseBinaryExpression(ir::Expression *left, ExpressionParseFlags flags, bool leftParenthesized,
+                                              lexer::TokenType precedingOperator, lexer::TokenType *outerOperator)
 {
-    bool shouldBeAmended = false;
+    using lexer::TokenType;
+    bool const rightOfExponentiation = precedingOperator == TokenType::PUNCTUATOR_EXPONENTIATION;
+    size_t const minimum = precedingOperator == TokenType::EOS
+                               ? 0
+                               : GetOperatorPrecedence(precedingOperator) + (rightOfExponentiation ? 0 : 1);
+    TokenType leftOperator = TokenType::EOS;
+    for (auto op = lexer_->GetToken().Type(); op == TokenType::KEYW_AS || lexer::Token::IsBinaryToken(op);
+         op = lexer_->GetToken().Type()) {
+        if (GetOperatorPrecedence(op) < minimum ||
+            (op == TokenType::KEYW_IN && (flags & ExpressionParseFlags::STOP_AT_IN) != 0)) {
+            break;
+        }
+        if (op == TokenType::KEYW_AS) {
+            if (lexer_->GetToken().NewLine()) {
+                break;
+            }
+            auto *assertion = ParsePotentialAsExpression(left);
+            if (assertion == nullptr) {
+                break;
+            }
+            left = assertion;
+            leftParenthesized = false;
+            // Grouping must be explicit when erasing the annotation would
+            // allow the following operator to bind inside the asserted value.
+            auto const next = lexer_->GetToken().Type();
+            if (leftOperator != TokenType::EOS && lexer::Token::IsBinaryToken(next) &&
+                GetOperatorPrecedence(next) > GetOperatorPrecedence(leftOperator)) {
+                LogError(diagnostic::PARENTHESIZE_TYPE_ASSERTION);
+            }
+            continue;
+        }
 
-    if (expression->IsBinaryExpression()) {
-        shouldBeAmended = ShouldBinaryExpressionBeAmended(expression->AsBinaryExpression(), operatorType);
-    } else if (expression->IsTSAsExpression()) {
-        shouldBeAmended = ShouldAsExpressionBeAmended(expression->AsTSAsExpression(), operatorType);
-    }
-
-    return shouldBeAmended;
-}
-
-static inline bool AreLogicalAndNullishMixedIncorrectly(const ir::Expression *const expression,
-                                                        const lexer::TokenType operatorType)
-{
-    return ((operatorType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
-             operatorType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) &&
-            expression->IsBinaryExpression() &&
-            expression->AsBinaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING &&
-            !expression->IsGrouped()) ||
-           (operatorType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING && expression->IsBinaryExpression() &&
-            (expression->AsBinaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
-             expression->AsBinaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) &&
-            !expression->IsGrouped());
-}
-
-static inline ir::Expression *GetAmendedChildExpression(ir::Expression *const expression)
-{
-    ir::Expression *amendedChild = nullptr;
-
-    if (expression->IsBinaryExpression()) {
-        amendedChild = expression->AsBinaryExpression()->Left();
-    } else if (expression->IsTSAsExpression()) {
-        amendedChild = expression->AsTSAsExpression()->Expr();
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-
-    return amendedChild;
-}
-
-static inline void SetAmendedChildExpression(ir::Expression *const parent, ir::Expression *const amended)
-{
-    if (parent->IsBinaryExpression()) {
-        parent->AsBinaryExpression()->SetLeft(amended);
-        amended->SetParent(parent);
-    } else if (parent->IsTSAsExpression()) {
-        parent->AsTSAsExpression()->SetExpr(amended);
-        amended->SetParent(parent);
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-}
-
-void Parser::CreateAmendedBinaryExpression(ir::Expression *const left, ir::Expression *const right,
-                                           const lexer::TokenType operatorType)
-{
-    auto *amended = GetAmendedChildExpression(right);
-
-    amended->SetParent(nullptr);  // Next line overwrite parent
-    auto *binaryExpr = AllocNode<ir::BinaryExpression>(left, amended, operatorType);
-
-    ES2PANDA_ASSERT(binaryExpr != nullptr);
-    binaryExpr->SetRange({left->Start(), amended->End()});
-    SetAmendedChildExpression(right, binaryExpr);
-}
-
-static ir::Expression *FindAndAmendChildExpression(ir::Expression *expression, const ir::Expression *left,
-                                                   lexer::TokenType operatorType)
-{
-    bool shouldBeAmended = true;
-    ir::Expression *parentExpression = nullptr;
-    while (shouldBeAmended && GetAmendedChildExpression(expression)->IsBinaryExpression()) {
-        parentExpression = expression;
-        parentExpression->SetStart(left->Start());
-
-        expression = GetAmendedChildExpression(expression);
-        shouldBeAmended = ShouldExpressionBeAmended(expression, operatorType);
-    }
-
-    return shouldBeAmended ? expression : parentExpression;
-}
-
-ir::Expression *Parser::ParseBinaryExpression(ir::Expression *left, ExpressionParseFlags flags)
-{
-    lexer::TokenType operatorType = lexer_->GetToken().Type();
-    ES2PANDA_ASSERT(lexer::Token::IsBinaryToken(operatorType));
-
-    if (operatorType == lexer::TokenType::PUNCTUATOR_EXPONENTIATION) {
-        if ((left->IsUnaryExpression() || left->IsTypeofExpression()) && !left->IsGrouped()) {
+        bool const exponentiation = op == TokenType::PUNCTUATOR_EXPONENTIATION;
+        if (exponentiation && !leftParenthesized && (left->IsUnaryExpression() || left->IsTypeofExpression())) {
             LogError(diagnostic::ILLEGAL_EXPRESSION_WRAP);
         }
-    }
 
-    lexer_->NextToken();
-
-    ExpressionParseFlags newFlags = ExpressionParseFlags::DISALLOW_YIELD;
-    if ((operatorType == lexer::TokenType::KEYW_INSTANCEOF) || ((flags & ExpressionParseFlags::INSTANCEOF) != 0)) {
-        newFlags |= ExpressionParseFlags::INSTANCEOF;
-    }
-
-    ir::Expression *rightExpr = ParseExpressionOrTypeAnnotation(operatorType, ExpressionParseFlags::DISALLOW_YIELD);
-
-    // NOTE(rsipka): 'in' operator is not supported but parsed the expression above for more detailed error reporting
-    if (operatorType == lexer::TokenType::KEYW_IN && !IsInOperatorTypeSupported()) {
-        LogError(diagnostic::UNSUPPORTED_IN_OPERATOR_TYPE);
-        return AllocBrokenExpression(lexer::SourceRange {left->Start(), rightExpr->End()});
-    }
-
-    ir::ConditionalExpression *conditionalExpr = nullptr;
-    if (rightExpr->IsConditionalExpression() && !rightExpr->IsGrouped()) {
-        conditionalExpr = rightExpr->AsConditionalExpression();
-        rightExpr = conditionalExpr->Test();
-    }
-
-    if (ShouldExpressionBeAmended(rightExpr, operatorType)) {
-        if (AreLogicalAndNullishMixedIncorrectly(rightExpr, operatorType)) {
+        lexer_->NextToken();
+        TokenType rightOperator = TokenType::EOS;
+        auto *right = op == TokenType::KEYW_INSTANCEOF
+                          ? ParseInstanceofType()
+                          : ParseExpression(ExpressionParseFlags::DISALLOW_YIELD, op, &rightOperator);
+        if (op == TokenType::KEYW_IN && !IsInOperatorTypeSupported()) {
+            LogError(diagnostic::UNSUPPORTED_IN_OPERATOR_TYPE);
+            return AllocBrokenExpression(lexer::SourceRange {left->Start(), right->End()});
+        }
+        if (MixesLogicalAndNullish(op, leftOperator) || MixesLogicalAndNullish(op, rightOperator)) {
             LogError(diagnostic::NULLISH_COALESCING_MISSING_PARENS);
         }
 
-        ir::Expression *expression = FindAndAmendChildExpression(rightExpr, left, operatorType);
-        CreateAmendedBinaryExpression(left, expression, operatorType);
-    } else {
-        if (AreLogicalAndNullishMixedIncorrectly(rightExpr, operatorType)) {
-            LogError(diagnostic::NULLISH_COALESCING_MISSING_PARENS);
-        }
-        const lexer::SourcePosition &endPos = rightExpr->End();
-        rightExpr = AllocNode<ir::BinaryExpression>(left, rightExpr, operatorType);
-        ES2PANDA_ASSERT(rightExpr != nullptr);
-        rightExpr->SetRange({left->Start(), endPos});
+        auto const range = lexer::SourceRange {left->Start(), right->End()};
+        left = AllocNode<ir::BinaryExpression>(left, right, op);
+        ES2PANDA_ASSERT(left != nullptr);
+        left->SetRange(range);
+        leftOperator = op;
+        leftParenthesized = false;
     }
-
-    if (conditionalExpr != nullptr) {
-        conditionalExpr->SetStart(rightExpr->Start());
-        conditionalExpr->SetTest(rightExpr);
-        return conditionalExpr;
+    if (outerOperator != nullptr) {
+        *outerOperator = leftOperator;
     }
-
-    return rightExpr;
+    return left;
 }
 
 ArenaVector<ir::Expression *> Parser::ParseCallExpressionArguments(bool &trailingComma, lexer::SourcePosition &endLoc)

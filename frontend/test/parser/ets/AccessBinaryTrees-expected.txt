@@ -1470,7 +1470,7 @@
                           "loc": {
                             "start": {
                               "line": 31,
-                              "column": 26,
+                              "column": 14,
                               "program": "AccessBinaryTrees.ets"
                             },
                             "end": {
@@ -2231,7 +2231,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 43,
-                                          "column": 41,
+                                          "column": 39,
                                           "program": "AccessBinaryTrees.ets"
                                         },
                                         "end": {

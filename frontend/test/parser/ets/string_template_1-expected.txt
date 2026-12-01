@@ -315,7 +315,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 20,
-                                    "column": 20,
+                                    "column": 11,
                                     "program": "string_template_1.ets"
                                   },
                                   "end": {

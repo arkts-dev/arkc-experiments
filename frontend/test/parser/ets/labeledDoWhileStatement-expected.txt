@@ -414,7 +414,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 22,
-                                    "column": 13,
+                                    "column": 9,
                                     "program": "labeledDoWhileStatement.ets"
                                   },
                                   "end": {

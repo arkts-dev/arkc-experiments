@@ -20,7 +20,7 @@ function main(): void {
 /* @@ label7 */}
 
 /* @@? 17:40 Error Syntax error ESY0230: Expected ';', got 'identification literal'. */
-/* @@? 17:44 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 17:40 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
 /* @@? 17:67 Error Syntax error ESY0228: Unexpected token, expected ';'. */
 /* @@? 17:69 Error Semantic error ESE0062: need to specify target type for class composite */
 /* @@? 19:5 Error Syntax error ESY0228: Unexpected token, expected ':'. */

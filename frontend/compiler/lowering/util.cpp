@@ -229,16 +229,11 @@ static void ClearHelper(parser::Program *prog)
 {
     prog->RemoveAstChecked();
     ResetGlobalClass(prog);
-    // #24256 Should be removed when code refactoring on checker is done and no ast node allocated in checker.
+    // Utility declarations belong to a checking run and have to be
+    // regenerated against the edited declarations. The module's other
+    // statements are the current inputs, including any plugin edits.
     auto &stmts = prog->Ast()->StatementsForUpdates();
-    // clang-format off
-    stmts.erase(std::remove_if(stmts.begin(), stmts.end(),
-        [](ir::AstNode *ast) -> bool {
-            return !ast->HasAstNodeFlags(ir::AstNodeFlags::NOCLEANUP) ||
-                IsGeneratedForUtilityType(ast);
-        }),
-        stmts.end());
-    // clang-format on
+    stmts.erase(std::remove_if(stmts.begin(), stmts.end(), IsGeneratedForUtilityType), stmts.end());
 
     prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
     prog->Ast()->ClearScope();

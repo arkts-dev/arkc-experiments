@@ -16,16 +16,22 @@
 #ifndef ES2PANDA_PARSER_CORE_PARSER_IMPL_H
 #define ES2PANDA_PARSER_CORE_PARSER_IMPL_H
 
-#include "parserForwards.h"
-#include "ir/base/scriptFunctionSignature.h"
-#include "lexer/token/sourceLocation.h"
 #include "generated/tokenType.h"
+#include "innerSourceParser.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/scriptFunctionSignature.h"
+#include "ir/module/importDeclaration.h"
+#include "lexer/token/sourceLocation.h"
 #include "parser/context/parserContext.h"
 #include "parser/parserFlags.h"
+#include "parserForwards.h"
+#include "util/arktsconfig.h"
 #include "util/diagnosticEngine.h"
 #include "util/helpers.h"
 #include "util/importPathManager.h"
 #include "util/recursiveGuard.h"
+
+#include <utility>
 
 namespace ark::es2panda::lexer {
 enum class NextTokenFlags : uint32_t;
@@ -44,12 +50,6 @@ struct Context;
 namespace ark::es2panda::ir {
 class TSClassImplements;
 }  // namespace ark::es2panda::ir
-
-#include "util/arktsconfig.h"
-#include "innerSourceParser.h"
-#include "ir/base/classDefinition.h"
-#include "ir/module/importDeclaration.h"
-#include <utility>
 
 namespace ark::es2panda::ir {
 class PackageDeclaration;
@@ -163,8 +163,9 @@ private:
     // ExpressionParser.Cpp
 
     ir::Expression *ParseKeywordExpression();
-    ir::Expression *ParseBinaryExpression(ir::Expression *left,
-                                          ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
+    ir::Expression *ParseBinaryExpression(ir::Expression *left, ExpressionParseFlags flags,
+                                          bool leftParenthesized, lexer::TokenType precedingOperator,
+                                          lexer::TokenType *outerOperator);
     void ValidateUpdateExpression(ir::Expression *returnExpression, bool isChainExpression);
     ir::Expression *ParseMemberExpression(bool ignoreCallExpression = false,
                                           ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
@@ -188,12 +189,12 @@ private:
     std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParseIsForInOf(
         ir::Expression *leftNode, ExpressionParseFlags exprFlags);
     std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParseForInOf(
-        ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait);
+        ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait, bool leftParenthesized);
     std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> ParseForInOf(ir::AstNode *initNode,
                                                                                   ExpressionParseFlags exprFlags,
                                                                                   bool isAwait);
     std::tuple<ir::Expression *, ir::Expression *> ParseForUpdate(bool isAwait);
-    std::tuple<ir::Expression *, ir::Statement *> ParseForLoopInitializer();
+    std::tuple<ir::Expression *, ir::Statement *> ParseForLoopInitializer(bool &leftParenthesized);
     ir::SwitchCaseStatement *ParseSwitchCaseStatement(bool *seenDefault);
     ir::CatchClause *ParseCatchClause();
     ir::VariableDeclaration *ParseContextualLet(VariableParsingFlags flags,
@@ -269,10 +270,10 @@ private:
                                                                   ir::TSTypeParameterDeclaration *typeParamDecl,
                                                                   ir::TypeNode *returnTypeAnnotation);
     ir::Expression *ParseAssignmentExpressionHelper();
-    ir::Expression *ParseAssignmentExpression(ir::Expression *lhsExpression,
-                                              ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    ir::Expression *ParseAssignmentBinaryExpression(lexer::TokenType tokenType, ir::Expression *lhsExpression,
-                                                    ExpressionParseFlags flags);
+    ir::Expression *ParseAssignmentExpression(ir::Expression *lhsExpression, ExpressionParseFlags flags,
+                                              bool leftParenthesized,
+                                              lexer::TokenType precedingOperator = lexer::TokenType::EOS,
+                                              lexer::TokenType *outerOperator = nullptr);
     ir::Expression *ParseAssignmentEqualExpression(lexer::TokenType tokenType, ir::Expression *lhsExpression,
                                                    ExpressionParseFlags flags);
     ir::SequenceExpression *ParseSequenceExpression(ir::Expression *startExpr, bool acceptRest = false);
@@ -299,7 +300,6 @@ private:
     ir::MemberExpression *ParseElementAccess(ir::Expression *primaryExpr, bool isOptional = false);
     ir::MemberExpression *ParsePropertyAccess(ir::Expression *primaryExpr, lexer::SourcePosition periodPos,
                                               bool isOptional = false);
-    void CreateAmendedBinaryExpression(ir::Expression *left, ir::Expression *right, lexer::TokenType operatorType);
 
     // StatementParser
     ArenaVector<ir::Statement *> ParseStatementList(StatementParsingFlags flags = StatementParsingFlags::ALLOW_LEXICAL);
@@ -742,9 +742,7 @@ private:
     ir::TSTypeAliasDeclaration *ParseTypeAliasDeclaration();
     bool ValidateForInStatement();
     bool ValidAnnotationValue(ir::Expression *initializer);
-    // NOLINTNEXTLINE(google-default-arguments)
-    ir::Expression *ParseCoverParenthesizedExpressionAndArrowParameterList(
-        ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
+    ir::Expression *ParseCoverParenthesizedExpressionAndArrowParameterList();
     ir::Statement *ParseTryStatement();
     ir::Statement *ParseDebuggerStatement();
     ir::Statement *ParseDefaultIfSingleExport(ir::ModifierFlags modifiers);
@@ -875,7 +873,6 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Statement *ParseEnumDeclaration(bool isConst = false, bool isStatic = false);
     ir::Statement *ParsePotentialConstEnum(VariableParsingFlags flags);
-    void ValidateInstanceOfExpression(ir::Expression *expr);
     void ValidateRestParameter(ir::Expression *param);
     bool ValidateBreakLabel(util::StringView label);
     bool ValidateContinueLabel(util::StringView label);
@@ -897,8 +894,10 @@ private:
     }
 
     // NOLINTNEXTLINE(google-default-arguments)
-    ir::Expression *ParseExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    ir::Expression *ParseExpressionOrTypeAnnotation(lexer::TokenType type, ExpressionParseFlags flags);
+    ir::Expression *ParseExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS,
+                                    lexer::TokenType precedingOperator = lexer::TokenType::EOS,
+                                    lexer::TokenType *outerOperator = nullptr);
+    ir::Expression *ParseInstanceofType();
     void ValidateKeywordIn();
     ir::Expression *ParsePotentialExpressionSequence(ir::Expression *expr, ExpressionParseFlags flags);
     ir::Expression *ParseGenericLambdaOrTypeAssertion();

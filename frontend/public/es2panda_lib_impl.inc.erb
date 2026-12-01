@@ -176,7 +176,6 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
     auto *astNode = (<%= classData.constructor_cast["start"]
     %><%= constructor["args"]&.map { |arg| arg.lib_cast["var_name"] }&.join(", ") %>)<%=
         classData.constructor_cast["end"] %>;
-    astNode->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
     return reinterpret_cast<<%= classData.constructor_type().lib_type_to_str()
                %>>(astNode);
 % elsif
@@ -215,9 +214,6 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
     newE2pNode->SetOriginalNode(e2pOriginal);
     newE2pNode->SetParent(e2pOriginal->Parent());
     newE2pNode->SetRange(e2pOriginal->Range());
-% if classData.constructor_type().lib_type_to_str() == "es2panda_AstNode *"
-    newE2pNode->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
-% end
 % if className + constructor["overload"] == "MethodDefinition"
     for (auto overload : e2pOriginal->AsMethodDefinition()->Overloads()) {
         overload->SetBaseOverloadMethod(newE2pNode);

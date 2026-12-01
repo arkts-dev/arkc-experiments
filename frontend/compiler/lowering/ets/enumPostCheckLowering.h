@@ -20,7 +20,15 @@
 
 #include <string_view>
 
+namespace ark::es2panda::ir {
+class CallExpression;
+}  // namespace ark::es2panda::ir
+
 namespace ark::es2panda::compiler {
+
+// A call built after this pass can materialize the enum conversions of its
+// already selected signature before its arguments enter code generation.
+void LowerEnumCallArguments(public_lib::Context *ctx, ir::CallExpression *call);
 
 class EnumPostCheckLoweringPhase final : public PhaseForProgramsToBeEmitted {
 public:

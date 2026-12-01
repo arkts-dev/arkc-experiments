@@ -14,13 +14,14 @@
  */
 
 #include "checker/checker.h"
+#include "checker/scopeContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/base/property.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expression.h"
@@ -85,35 +86,6 @@ static void RestoreNestedBlockExpression(const ArenaVector<ir::Statement *> &sta
     }
 }
 
-static void AllowRequiredTypeInstantiation(const ir::Expression *const loweringResult)
-{
-    if (!loweringResult->IsBlockExpression()) {
-        return;
-    }
-
-    const auto *const blockExpression = loweringResult->AsBlockExpression();
-    const auto *const firstStatement = blockExpression->Statements().front();
-    if (!firstStatement->IsVariableDeclaration() ||
-        !firstStatement->AsVariableDeclaration()->Declarators().front()->Init()->IsNewClassInstanceExpression()) {
-        return;
-    }
-
-    const auto *const varDecl = firstStatement->AsVariableDeclaration()->Declarators().front()->Init();
-
-    varDecl->AddAstNodeFlags(ir::AstNodeFlags::ALLOW_REQUIRED_INSTANTIATION);
-
-    for (auto *const stmt : blockExpression->Statements()) {
-        if (!stmt->IsExpressionStatement() ||
-            !stmt->AsExpressionStatement()->GetExpression()->IsAssignmentExpression() ||
-            !stmt->AsExpressionStatement()->GetExpression()->AsAssignmentExpression()->Right()->IsBlockExpression()) {
-            continue;
-        }
-
-        AllowRequiredTypeInstantiation(
-            stmt->AsExpressionStatement()->GetExpression()->AsAssignmentExpression()->Right()->AsBlockExpression());
-    }
-}
-
 static bool CheckReadonlyAndUpdateCtorArgs(const ir::Identifier *key, ir::Expression *value,
                                            std::map<util::StringView, ir::Expression *> &ctorArgumentsMap)
 {
@@ -158,30 +130,6 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
     }
 }
 
-static void SetInstanceArguments(ArenaVector<ir::Statement *> &statements, ArenaVector<ir::Expression *> &ctorArguments)
-{
-    if (statements.empty() || ctorArguments.empty()) {
-        return;
-    }
-
-    const auto *const firstStatement = statements.front();
-    if (!firstStatement->IsVariableDeclaration()) {
-        return;
-    }
-
-    auto declarator = firstStatement->AsVariableDeclaration()->Declarators().front();
-    auto *initExpression = declarator->Init();
-    if (initExpression == nullptr || !initExpression->IsNewClassInstanceExpression()) {
-        return;
-    }
-
-    auto *instance = initExpression->AsNewClassInstanceExpression();
-    for (auto *arg : ctorArguments) {
-        arg->SetParent(instance);
-    }
-    instance->SetArguments(std::move(ctorArguments));
-}
-
 static void GenerateArgsForAnonymousClassType(checker::Checker *checker, const checker::ObjectType *classType, const bool &isAnonymous,
                                               std::map<util::StringView, ir::Expression *> &ctorArgumentsMap)
 {
@@ -194,10 +142,9 @@ static void GenerateArgsForAnonymousClassType(checker::Checker *checker, const c
     }
 }
 
-static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression *objExpr, std::stringstream &ss,
+static ir::NewClassInstanceExpression *GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression *objExpr, std::stringstream &ss,
                                   std::vector<ir::AstNode *> &newStmts,
-                                  std::deque<ir::BlockExpression *> &nestedBlckExprs,
-                                  ArenaVector<ir::Expression *> &ctorArguments)
+                                  std::deque<ir::BlockExpression *> &nestedBlckExprs)
 {
     auto *const allocator = ctx->Allocator();
 
@@ -212,8 +159,10 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
     auto *genSymIdent = Gensym(ctx);
     auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(classType, allocator);
     ES2PANDA_ASSERT(genSymIdent != nullptr && type != nullptr);
-    ss << "let @@I" << addNode(genSymIdent) << ": @@T" << addNode(type) << " = new @@T"
-       << addNode(type->Clone(allocator, nullptr)) << "();" << std::endl;
+    auto *instance = ctx->AllocNode<ir::NewClassInstanceExpression>(
+        type->Clone(allocator, nullptr), ArenaVector<ir::Expression *>(allocator->Adapter()));
+    ss << "let @@I" << addNode(genSymIdent) << ": @@T" << addNode(type) << " = @@E"
+       << addNode(instance) << ";" << std::endl;
 
     // Generating: <genSym>.key_i = value_i      ( i <= [0, object_literal.properties.size) )
     bool isAnonymous = IsAnonymousClassType(classType);
@@ -259,9 +208,12 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
         }
     }
 
+    ArenaVector<ir::Expression *> ctorArguments(allocator->Adapter());
     PopulateCtorArgumentsFromMap(ctx, objExpr, ctorArguments, ctorArgumentsMap);
+    instance->SetArguments(std::move(ctorArguments));
 
     ss << "(@@I" << addNode(genSymIdent->Clone(allocator, nullptr)) << ");" << std::endl;
+    return instance;
 }
 
 static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::ObjectExpression *objExpr)
@@ -290,13 +242,10 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
     // Double-ended queue for storing nested block expressions that have already been processed earlier
     std::deque<ir::BlockExpression *> nestedBlckExprs;
     std::vector<ir::AstNode *> newStmts;
-    ArenaVector<ir::Expression *> ctorArguments(checker->Allocator()->Adapter());
-
-    GenerateNewStatements(ctx, objExpr, ss, newStmts, nestedBlckExprs, ctorArguments);
+    auto *instance = GenerateNewStatements(ctx, objExpr, ss, newStmts, nestedBlckExprs);
 
     auto *loweringResult = parser->CreateFormattedExpression(ss.str(), newStmts);
     ES2PANDA_ASSERT(loweringResult != nullptr);
-    SetInstanceArguments(loweringResult->AsBlockExpression()->Statements(), ctorArguments);
 
     loweringResult->SetParent(objExpr->Parent());
 
@@ -311,9 +260,15 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
 
     varbinder->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
 
-    AllowRequiredTypeInstantiation(loweringResult);
-
     checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
+    {
+        // The source checker already admitted the object literal. Check its
+        // generated invocation against that class using normal constructor
+        // resolution, argument checking and accessibility checks.
+        checker::ScopeContext constructorScope(checker, NearestScope(instance));
+        auto *type = checker->Analyzer().CheckNode(instance->GetTypeRef())->AsObjectType();
+        checker::CheckConstructorInvocation(checker, instance, type);
+    }
     checker->Analyzer().CheckNode(loweringResult);
 
     return loweringResult;

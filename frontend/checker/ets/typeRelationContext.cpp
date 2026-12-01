@@ -100,28 +100,6 @@ static AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir
     return accepted;
 }
 
-// Expression checking owns the existing lowering annotation. Type judgments
-// carry no enum member information or conversion effects.
-static void MarkEnumValueExtraction(TypeRelation *relation, ir::Expression *node, Type *target)
-{
-    if (node == nullptr || node->TsType() == nullptr)
-        return;
-    if (node->IsConditionalExpression() &&
-        relation->GetAssignmentResult(node->TsType(), target) != AssignmentResult::ACCEPTED) {
-        for (auto *operand : GetConditionalValueOperands(relation->GetChecker(), node->AsConditionalExpression())) {
-            if (operand != nullptr) {
-                MarkEnumValueExtraction(relation, operand, target);
-            }
-        }
-        return;
-    }
-    auto *source = relation->GetConversionBound(node->TsType());
-    if (source != nullptr && source->IsEnumType() && !relation->IsSubtypeOf(source, target) &&
-        relation->GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED) {
-        node->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-    }
-}
-
 AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                                      const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag)
 {
@@ -171,9 +149,7 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
 
     auto result = GetExpressionAssignmentResult(relation, node, source, target);
     assignable_ = result == AssignmentResult::ACCEPTED;
-    if (assignable_) {
-        MarkEnumValueExtraction(relation, node, target);
-    } else if (diag.has_value()) {
+    if (!assignable_ && diag.has_value()) {
         if (result == AssignmentResult::AMBIGUOUS) {
             relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
         } else {
@@ -220,9 +196,7 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
     }
     auto result = GetExpressionAssignmentResult(relation, node, source, target);
     invocable_ = result == AssignmentResult::ACCEPTED;
-    if (invocable_) {
-        MarkEnumValueExtraction(relation, node, target);
-    } else if (diag.has_value()) {
+    if (!invocable_ && diag.has_value()) {
         if (result == AssignmentResult::AMBIGUOUS) {
             relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
         } else {

@@ -529,7 +529,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 23,
-                                    "column": 13,
+                                    "column": 9,
                                     "program": "labeledWhileStatement.ets"
                                   },
                                   "end": {
