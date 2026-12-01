@@ -17,6 +17,7 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
@@ -44,6 +45,7 @@
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/annotationUsage.h"
@@ -55,6 +57,7 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
+#include "util/helpers.h"
 
 #include <vector>
 
@@ -414,6 +417,25 @@ static Type *ResolveNode(Checker *checker, ir::FunctionType *node)
     return checker->Analyzer().CheckNode(node);
 }
 
+static bool IsInstanceofTarget(ir::TypeReferencePart const *part)
+{
+    auto *node = part->Parent();
+    if (node == nullptr || !node->IsTypeReference()) {
+        return false;
+    }
+
+    // Only the type syntax tested by instanceof allows omitted arguments.
+    // Generic arguments and declarations reached during resolution keep their
+    // own rules even if resolving this reference brought them into scope.
+    auto *parent = node->Parent();
+    while (parent != nullptr && (parent->IsUnionType() || parent->IsTuple() || parent->IsTSArrayType())) {
+        node = parent;
+        parent = node->Parent();
+    }
+    return parent != nullptr && parent->IsBinaryExpression() && parent->AsBinaryExpression()->Right() == node &&
+           parent->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF;
+}
+
 static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
 {
     if (node->TypeParams() != nullptr) {
@@ -443,6 +465,10 @@ static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
     ES2PANDA_ASSERT(baseType != nullptr);
 
     if (baseType->IsObjectType()) {
+        if (node->TypeParams() == nullptr && IsInstanceofTarget(node)) {
+            return node->SetTsType(
+                checker->RemoveUndefinedType(EffectiveTypeQuery(checker).GetInstanceofUpperBound(baseType)));
+        }
         return node->SetTsType(
             checker::InstantiateType(checker, baseType->AsObjectType(), node->TypeParams(), node->Start()));
     }
@@ -601,9 +627,9 @@ static Type *ResolveNode(Checker *checker, ir::KeyofType *node)
     return node->TsType();
 }
 
-static Type *ResolveNode(Checker *checker, [[maybe_unused]] ir::TSThisType *node)
+static Type *ResolveNode(Checker *checker, ir::TSThisType *node)
 {
-    auto *containingClass = checker->Analyzer().State().ContainingClass();
+    auto *containingClass = util::Helpers::GetContainingObjectType(node);
     if (containingClass == nullptr) {
         return checker->GlobalTypeError();
     }

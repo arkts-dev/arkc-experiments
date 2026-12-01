@@ -117,28 +117,31 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
                                            : GetConditionalValueOperands(relation->GetChecker(), conditional);
     std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
                                  operands[1] == nullptr ? nullptr : operands[1]->TsType()};
-    if (checker->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
-            if (conditional != nullptr) {
-                auto *appliedTarget = target->Substitute(relation, &substitution);
-                bool accepted = true;
-                for (size_t index = 0; index < operands.size(); ++index) {
-                    if (operands[index] != nullptr) {
-                        auto *type = types[index]->Substitute(relation, &substitution);
-                        AssignmentContext branch {relation, operands[index], type, appliedTarget, pos, diag};
-                        accepted = branch.IsAssignable() && accepted;
+    if (checker->Analyzer().DeferArgumentCheck(
+            source, target,
+            [=](Substitution const &substitution) {
+                if (conditional != nullptr) {
+                    auto *appliedTarget = target->Substitute(relation, &substitution);
+                    bool accepted = true;
+                    for (size_t index = 0; index < operands.size(); ++index) {
+                        if (operands[index] != nullptr) {
+                            auto *type = types[index]->Substitute(relation, &substitution);
+                            AssignmentContext branch {relation, operands[index], type, appliedTarget, pos, diag};
+                            accepted = branch.IsAssignable() && accepted;
+                        }
                     }
+                    return accepted;
                 }
-                return accepted;
-            }
 
-            AssignmentContext completed {relation,
-                                         node,
-                                         source->Substitute(relation, &substitution),
-                                         target->Substitute(relation, &substitution),
-                                         pos,
-                                         diag};
-            return completed.IsAssignable();
-        })) {
+                AssignmentContext completed {relation,
+                                             node,
+                                             source->Substitute(relation, &substitution),
+                                             target->Substitute(relation, &substitution),
+                                             pos,
+                                             diag};
+                return completed.IsAssignable();
+            },
+            node)) {
         assignable_ = true;
         return;
     }
@@ -169,28 +172,31 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
                                            : GetConditionalValueOperands(relation->GetChecker(), conditional);
     std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
                                  operands[1] == nullptr ? nullptr : operands[1]->TsType()};
-    if (relation->GetChecker()->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
-            if (conditional != nullptr) {
-                auto *appliedTarget = target->Substitute(relation, &substitution);
-                bool accepted = true;
-                for (size_t index = 0; index < operands.size(); ++index) {
-                    if (operands[index] != nullptr) {
-                        auto *type = types[index]->Substitute(relation, &substitution);
-                        InvocationContext branch {relation, operands[index], type, appliedTarget, pos, diag};
-                        accepted = branch.IsInvocable() && accepted;
+    if (relation->GetChecker()->Analyzer().DeferArgumentCheck(
+            source, target,
+            [=](Substitution const &substitution) {
+                if (conditional != nullptr) {
+                    auto *appliedTarget = target->Substitute(relation, &substitution);
+                    bool accepted = true;
+                    for (size_t index = 0; index < operands.size(); ++index) {
+                        if (operands[index] != nullptr) {
+                            auto *type = types[index]->Substitute(relation, &substitution);
+                            InvocationContext branch {relation, operands[index], type, appliedTarget, pos, diag};
+                            accepted = branch.IsInvocable() && accepted;
+                        }
                     }
+                    return accepted;
                 }
-                return accepted;
-            }
 
-            InvocationContext completed {relation,
-                                         node,
-                                         source->Substitute(relation, &substitution),
-                                         target->Substitute(relation, &substitution),
-                                         pos,
-                                         diag};
-            return completed.IsInvocable();
-        })) {
+                InvocationContext completed {relation,
+                                             node,
+                                             source->Substitute(relation, &substitution),
+                                             target->Substitute(relation, &substitution),
+                                             pos,
+                                             diag};
+                return completed.IsInvocable();
+            },
+            node)) {
         invocable_ = true;
         return;
     }

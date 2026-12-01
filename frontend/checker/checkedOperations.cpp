@@ -66,12 +66,6 @@ static bool IsFunctionBody(ir::AstNode const &region)
     return parent != nullptr && parent->IsScriptFunction() && parent->AsScriptFunction()->Body() == &region;
 }
 
-static ir::ScriptFunction const *CurrentFunction(Checker *checker)
-{
-    auto *signature = checker->Analyzer().State().ContainingSignature();
-    return signature != nullptr ? signature->Function() : nullptr;
-}
-
 static std::vector<size_t> CommonObservations(std::vector<size_t> const &left, std::vector<size_t> const &right)
 {
     std::vector<size_t> result;
@@ -506,18 +500,16 @@ bool CheckedOperations::Preparation::Check(size_t index)
             return false;
         }
     }
-    struct RestoreContext final {
-        CheckerContext &state;
-        CheckerContext saved;
-        ~RestoreContext()
+    struct RestoreFlow final {
+        FlowState &state;
+        FlowState saved;
+        ~RestoreFlow()
         {
             state = std::move(saved);
         }
     } restore {state, state};
-    // The active region supplies the containing function/class.
-    // Only flow inputs change; lexical scope comes from the real source node.
+    // Only flow inputs change. The source node supplies lexical ownership.
     state.RestoreFlowFacts(entry_);
-    state.ClearCompletion();
     for (auto *input : operation.inputs) {
         state.SetSmartCast(input, InputType(operation, input));
     }
@@ -636,7 +628,8 @@ void CheckedOperations::Preparation::CheckStores(AssignedVariables const &variab
 CheckedOperations::CheckedOperations(Checker *checker, ir::AstNode const &region)
     : checker_(checker),
       region_(region),
-      function_(CurrentFunction(checker)),
+      function_(util::Helpers::GetContainingFunction(&region)),
+      flow_(&checker->Analyzer().State()),
       previous_(checker->Analyzer().checkedOperations_),
       entry_(checker->Analyzer().State().SaveFlowFacts())
 {
@@ -655,7 +648,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     // Preparation borrows the active function's complete checking context.
     // Another body's writes remain unknown; restoring flow facts alone would
     // not restore its inference, catch or diagnostic context.
-    ES2PANDA_ASSERT(CurrentFunction(checker_) == function_);
+    ES2PANDA_ASSERT(&checker_->Analyzer().State() == flow_);
     std::vector<Type const *> stores(graph.Nodes().size());
     FlowTypes values(checker_, graph, entry, facts, &stores);
     bool needsChecking = false;
@@ -671,8 +664,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     if (needsChecking) {
         Records const *parent = nullptr;
         for (auto *outer = previous_; outer != nullptr; outer = outer->previous_) {
-            if (outer->function_ == function_ && !outer->checked_.empty() &&
-                ContainsSource(&outer->region_, &region_)) {
+            if (outer->flow_ == flow_ && !outer->checked_.empty() && ContainsSource(&outer->region_, &region_)) {
                 parent = &outer->checked_;
                 break;
             }
@@ -735,8 +727,8 @@ static bool HasFreshValues(ir::AstNode const *node)
 bool CheckedOperations::IsFreshStore(ir::AstNode const *node) const
 {
     auto store = LocalStore(node);
-    return function_ != nullptr && store.has_value() && HasLocalStorage(store->second) &&
-           store->second->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
+    return flow_ == &checker_->Analyzer().State() && function_ != nullptr && store.has_value() &&
+           HasLocalStorage(store->second) && store->second->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
            util::Helpers::GetContainingFunction(node) == function_ && HasFreshValues(node);
 }
 
@@ -757,31 +749,33 @@ void CheckedOperations::RecordStore(ir::AstNode const *source, varbinder::Variab
     if (stored == nullptr) {
         return;
     }
-    for (auto *owner = this; owner != nullptr && owner->function_ == function_; owner = owner->previous_) {
-        if (ContainsSource(&owner->region_, source)) {
-            owner->stores_.emplace(source, stored);
-        }
-        if (IsFunctionBody(owner->region_)) {
-            break;  // Never publish into an older contextual attempt of this body.
-        }
+    auto &state = checker_->Analyzer().State();
+    ES2PANDA_ASSERT(&state == flow_);
+    auto [entry, inserted] = state.stores_.emplace(source, stored);
+    if (!inserted && entry->second != stored) {
+        // A loop's prepared visit and its enclosing region can supply different
+        // covers for one store. Capture checking needs to account for both.
+        entry->second = CreateUnionType(checker_, {const_cast<Type *>(entry->second), const_cast<Type *>(stored)});
     }
 }
 
 Type *CheckedOperations::StoredType(ir::AstNode const *source) const
 {
-    std::vector<Type *> covers;
     auto *function = util::Helpers::GetContainingFunction(source);
     for (auto *owner = this; owner != nullptr; owner = owner->previous_) {
-        if (owner->function_ == function) {
-            if (auto stored = owner->stores_.find(source); stored != owner->stores_.end()) {
-                covers.push_back(const_cast<Type *>(stored->second));
-            }
-            if (IsFunctionBody(owner->region_)) {
-                break;
-            }
+        if (owner->function_ != function) {
+            continue;
+        }
+        auto const &stores = owner->flow_->stores_;
+        auto stored = stores.find(source);
+        if (stored != stores.end()) {
+            return const_cast<Type *>(stored->second);
+        }
+        if (IsFunctionBody(owner->region_)) {
+            break;
         }
     }
-    return covers.empty() ? nullptr : CreateUnionType(checker_, std::move(covers));
+    return nullptr;
 }
 
 bool CheckedOperations::StorePreservesType(ir::AstNode const *source, Type const *type) const
@@ -854,8 +848,8 @@ bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, 
 
 bool CheckedOperations::AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type)
 {
-    auto *function = CurrentFunction(checker);
-    if (function == nullptr || checker->Analyzer().IsCheckingUnreachable()) {
+    auto const *flow = &checker->Analyzer().State();
+    if (checker->Analyzer().IsCheckingUnreachable()) {
         return false;
     }
     for (auto *owner = checker->Analyzer().checkedOperations_; owner != nullptr; owner = owner->previous_) {
@@ -864,7 +858,7 @@ bool CheckedOperations::AllWritesPreserveType(Checker *checker, varbinder::Varia
         }
     }
     for (auto *owner = checker->Analyzer().checkedOperations_; owner != nullptr; owner = owner->previous_) {
-        if (owner->function_ == function && IsFunctionBody(owner->region_)) {
+        if (owner->flow_ == flow && owner->function_ != nullptr && IsFunctionBody(owner->region_)) {
             return owner->WritesPreserveType(variable, type);
         }
     }
@@ -1056,11 +1050,11 @@ void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
 std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
 {
     auto found = checked_.find(node);
-    auto *function = CurrentFunction(checker_);
-    if (function != function_ || found == checked_.end()) {
+    bool const ownsFlow = flow_ == &checker_->Analyzer().State();
+    if (!ownsFlow || found == checked_.end()) {
         // A body attempt owns its entire source visit. It must not fall back
         // to an older attempt of this same function after a contextual retry.
-        if (function == function_ && IsFunctionBody(region_)) {
+        if (ownsFlow && IsFunctionBody(region_)) {
             return std::nullopt;
         }
         return previous_ != nullptr ? previous_->Replay(node) : std::nullopt;
@@ -1087,7 +1081,7 @@ std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
         }
     }
     if (!effect.normal) {
-        checker_->Analyzer().AddStatus(CheckerStatus::MEET_THROW);
+        checker_->Analyzer().State().EndPath();
     }
     return effect.type;
 }

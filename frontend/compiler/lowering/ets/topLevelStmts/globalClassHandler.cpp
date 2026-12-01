@@ -208,15 +208,7 @@ void GlobalClassHandler::SetupInitializerBlock(ArenaVector<ArenaVector<ir::State
             NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator_, allocator_, std::move(iBlock)));
     }
 
-    // Note: cannot use the all same name for every stdlib package.
-    std::string moduleName = std::string(globalProgram_->ModuleName());
-    std::replace(moduleName.begin(), moduleName.end(), '.', '_');
-    util::UString initializerBlockName =
-        util::UString {std::string(compiler::Signatures::INITIALIZER_BLOCK_INIT) + moduleName, allocator_};
-    ir::MethodDefinition *initializerBlockInit =
-        CreateGlobalMethod(initializerBlockName.View().Utf8(), std::move(blockStmts), true);
-    InsertInGlobal(globalClass, initializerBlockInit);
-    AddInitCallToStaticBlock(globalClass, initializerBlockInit);
+    AddInitializerBlockToStaticBlock(globalClass, std::move(blockStmts));
 }
 
 void GlobalClassHandler::SetupGlobalMethods(ArenaVector<ir::Statement *> &&initStatements,
@@ -429,8 +421,7 @@ static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(pa
 }
 
 ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_view name,
-                                                             ArenaVector<ir::Statement *> &&statements,
-                                                             bool needTypeAnno)
+                                                             ArenaVector<ir::Statement *> &&statements)
 {
     const auto functionFlags = ir::ScriptFunctionFlags::NONE;
     auto functionModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC;
@@ -445,12 +436,6 @@ ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_v
     ES2PANDA_ASSERT(func != nullptr);
     func->SetIdent(ident);
     func->AddModifiers(functionModifiers);
-
-    // Note(zihan): Only initializer block need type anno, because namespace can be exported.
-    if (needTypeAnno) {
-        auto *voidAnno = NodeAllocator::Alloc<ir::PrimitiveType>(allocator_, ir::PrimitiveKind::VOID, allocator_);
-        func->SetReturnTypeAnnotation(voidAnno);
-    }
 
     auto *funcExpr = NodeAllocator::Alloc<ir::FunctionExpression>(allocator_, func);
     auto *identClone = ident->Clone(allocator_, nullptr);
@@ -486,29 +471,6 @@ void GlobalClassHandler::AddInitializerBlockToStaticBlock(ir::ClassDefinition *g
     blockBody->AddStatement(initializerStmts);
 }
 
-void GlobalClassHandler::AddInitCallToStaticBlock(ir::ClassDefinition *globalClass, ir::MethodDefinition *initMethod)
-{
-    ES2PANDA_ASSERT(initMethod != nullptr);
-
-    auto &globalBody = globalClass->Body();
-    auto maybeStaticBlock = std::find_if(globalBody.begin(), globalBody.end(),
-                                         [](ir::AstNode *node) { return node->IsClassStaticBlock(); });
-    ES2PANDA_ASSERT(maybeStaticBlock != globalBody.end());
-
-    auto *staticBlock = (*maybeStaticBlock)->AsClassStaticBlock();
-    ES2PANDA_ASSERT(initMethod->Id() != nullptr);
-    auto *callee = RefIdent(initMethod->Id()->Name());
-
-    auto *const callExpr = NodeAllocator::Alloc<ir::CallExpression>(
-        allocator_, callee, ArenaVector<ir::Expression *>(allocator_->Adapter()), nullptr, false, false);
-
-    auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
-    auto exprStmt = NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, callExpr);
-    ES2PANDA_ASSERT(exprStmt != nullptr);
-    exprStmt->SetParent(blockBody);
-    blockBody->AddStatement(exprStmt);
-}
-
 void GlobalClassHandler::AddInitStatementsToStaticBlock(ir::ClassDefinition *globalClass,
                                                         ArenaVector<ir::Statement *> &&initStatements)
 {
@@ -531,12 +493,6 @@ void GlobalClassHandler::AddInitStatementsToStaticBlock(ir::ClassDefinition *glo
     staticBlock->SetRange({minBound, maxBound});
 
     globalClass->SetInitInCctor();
-}
-
-ir::Identifier *GlobalClassHandler::RefIdent(const util::StringView &name)
-{
-    auto *const callee = NodeAllocator::Alloc<ir::Identifier>(allocator_, name, allocator_);
-    return callee;
 }
 
 ArenaVector<ArenaVector<ir::Statement *>> GlobalClassHandler::FormInitStaticBlockMethodStatements(

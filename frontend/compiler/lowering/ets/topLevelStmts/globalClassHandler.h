@@ -16,12 +16,12 @@
 #ifndef PANDA_GLOBALCLASSHANDLER_H
 #define PANDA_GLOBALCLASSHANDLER_H
 
-#include "ir/ets/module.h"
 #include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
+#include "ir/astNode.h"
+#include "ir/ets/module.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "parser/program/program.h"
 #include "public/public.h"
-#include "ir/astNode.h"
 
 namespace ark::es2panda::compiler {
 
@@ -95,11 +95,9 @@ private:
 
     ir::ClassDeclaration *CreateGlobalClass();
     ir::ClassStaticBlock *CreateStaticBlock(ir::ClassDefinition *classDef);
-    ir::MethodDefinition *CreateGlobalMethod(std::string_view name, ArenaVector<ir::Statement *> &&statements,
-                                             bool needTypeAnno = false);
+    ir::MethodDefinition *CreateGlobalMethod(std::string_view name, ArenaVector<ir::Statement *> &&statements);
     void AddInitStatementsToStaticBlock(ir::ClassDefinition *globalClass,
                                         ArenaVector<ir::Statement *> &&initStatements);
-    void AddInitCallToStaticBlock(ir::ClassDefinition *globalClass, ir::MethodDefinition *initMethod);
     void AddInitializerBlockToStaticBlock(ir::ClassDefinition *globalClass,
                                           ArenaVector<ir::Statement *> &&initializerBlocks);
 
@@ -111,8 +109,6 @@ private:
 
     GlobalDeclTransformer::ResultT CollectProgramGlobalStatements(ir::ClassDefinition *classDef,
                                                                   ir::BlockStatement *stmt, bool isPackageFraction);
-
-    ir::Identifier *RefIdent(const util::StringView &name);
 
     public_lib::Context *context_;
     parser::Parser *const parser_;

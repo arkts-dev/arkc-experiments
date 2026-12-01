@@ -1642,13 +1642,10 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root)
         }
         replacement->SetParent(node->Parent());
         replacement->SetRange(node->Range());
-        auto *function =
-            util::Helpers::FindAncestorGivenByType(replacement, ir::AstNodeType::SCRIPT_FUNCTION)->AsScriptFunction();
         // The wrapper introduces no binding or scope. Check that real statement
         // against its already checked input; rebinding the input would corrupt
         // its existing nested declarations. Keep completion effects disposable.
-        checker::SavedCheckerContext context(uctx->checker, checker::CheckerStatus::NO_OPTS,
-                                             ContainingClass(replacement), function->Signature());
+        checker::FlowScope flow(uctx->checker->Analyzer());
         checker::ScopeContext scope(uctx->checker, NearestScope(replacement));
         uctx->checker->Analyzer().CheckNode(replacement);
         return replacement;

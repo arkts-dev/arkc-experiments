@@ -18,6 +18,8 @@
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
+#include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "parser/program/program.h"
 #include "varbinder/binder.h"
@@ -37,11 +39,7 @@ struct DiagnosticChecks::State final {
 
     struct Pending final {
         ir::AstNode *node;
-        CheckerContext context;
-        varbinder::Scope *scope;
-        varbinder::Scope *bindingScope;
-        parser::Program *bindingProgram;
-        std::vector<varbinder::Variable const *> catches;
+        FlowState flow;
         std::function<void()> check;
     };
 
@@ -68,11 +66,8 @@ DiagnosticChecks::~DiagnosticChecks()
 
 void DiagnosticChecks::Schedule(ir::AstNode *node, std::function<void()> check)
 {
-    auto *checker = state_->checker;
     auto id = state_->nextTask++;
-    state_->pending.emplace(
-        id, State::Pending {node, analyzer_.state_, checker->Scope(), checker->Binder()->GetScope(),
-                            checker->Binder()->Program(), analyzer_.catchParamStack_, std::move(check)});
+    state_->pending.emplace(id, State::Pending {node, analyzer_.State(), std::move(check)});
     state_->order.push_back(id);
     // Cancellation follows actual syntax ownership, not a diagnostic range.
     // Index ancestors once so a contextual retry does not scan unrelated dead
@@ -144,19 +139,18 @@ void DiagnosticChecks::Drain()
         }
         auto task = std::move(found->second);
         state_->pending.erase(found);
-        auto savedState = std::move(analyzer_.state_);
-        auto savedCatches = std::move(analyzer_.catchParamStack_);
         auto *savedProgram = binder->Program();
-        auto table = varbinder::RecordTableContext(binder, task.bindingProgram);
-        auto top = varbinder::TopScopeContext(binder, task.bindingProgram->GlobalScope());
-        auto binding = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, task.bindingScope);
-        auto scope = ScopeContext(checker, task.scope);
-        binder->SetProgram(task.bindingProgram);
-        analyzer_.state_ = std::move(task.context);
-        analyzer_.catchParamStack_ = std::move(task.catches);
+        auto *boundScope = ir::EnclosingScope(task.node);
+        auto *root = ir::TopStatement(task.node);
+        ES2PANDA_ASSERT(boundScope != nullptr && root->IsModule());
+        auto *program = root->AsModule()->Program();
+        auto table = varbinder::RecordTableContext(binder, program);
+        auto top = varbinder::TopScopeContext(binder, program->GlobalScope());
+        auto binding = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, boundScope);
+        auto scope = ScopeContext(checker, boundScope);
+        binder->SetProgram(program);
+        FlowScope flow(analyzer_, std::move(task.flow));
         analyzer_.CheckDiagnosticNow(task.node, task.check);
-        analyzer_.catchParamStack_ = std::move(savedCatches);
-        analyzer_.state_ = std::move(savedState);
         binder->SetProgram(savedProgram);
     }
 }

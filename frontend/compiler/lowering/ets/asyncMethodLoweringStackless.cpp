@@ -283,14 +283,7 @@ static void WrapBodyInTryCatchBlock(public_lib::Context *ctx, ir::ScriptFunction
     for (auto *clause : tryStatement->CatchClauses()) {
         BindLoweredNode(binder, clause);
     }
-    auto *owner = util::Helpers::GetContainingObjectType(func);
-    auto status = checker::CheckerStatus::NO_OPTS;
-    if (owner != nullptr) {
-        status = owner->IsInterface()                                   ? checker::CheckerStatus::IN_INTERFACE
-                 : owner->HasObjectFlag(checker::ObjectFlags::ABSTRACT) ? checker::CheckerStatus::IN_ABSTRACT
-                                                                        : checker::CheckerStatus::IN_CLASS;
-    }
-    auto checkerContext = checker::SavedCheckerContext(checker, status, owner, func->Signature());
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeContext = checker::ScopeContext(checker, func->Scope());
     checker::CheckFunctionBody(checker, func);
 }

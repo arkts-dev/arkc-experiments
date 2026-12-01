@@ -23,7 +23,8 @@ export function atomicTask(): int {
     return Atomics.load(shareArray, 0);
 }
 
-/* @@? 21:5 Error Semantic error ESE0127: No matching call signature for add(shareArray, Int, Long) */
+/* @@? 21:5 Error Semantic error ESE0127: No matching call signature for add(shareArray, Int, Int) */
 /* @@? 21:17 Error Semantic error ESE0143: Unresolved reference shareArray */
+/* @@? 21:32 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'BigInt' at index 3 */
 /* @@? 23:12 Error Semantic error ESE0127: No matching call signature for load(shareArray, Int) */
 /* @@? 23:25 Error Semantic error ESE0143: Unresolved reference shareArray */

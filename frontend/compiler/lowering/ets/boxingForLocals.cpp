@@ -194,7 +194,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
     bodyStmts.insert(bodyStmts.begin(), newDeclaration);
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     checker->Analyzer().CheckNode(newDeclaration);
@@ -302,7 +302,7 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto *newVar = SetupNewVariable(allocator, newDeclarator, oldVar, scope);
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     checker->Analyzer().CheckNode(newDeclarator);
@@ -402,7 +402,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     // NOTE(gogabr) -- The `get` and `set` properties remain without variable; this is OK for the current checker, but
     // may need adjustment later.
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::NO_OPTS);
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     varBinder->ResolveReferencesForScopeWithContext(res, scope);

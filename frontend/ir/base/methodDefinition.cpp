@@ -298,8 +298,8 @@ bool MethodDefinition::FilterForDeclGen() const
 
     ES2PANDA_ASSERT(Id() != nullptr);
     auto const name = Id()->Name().Utf8();
-    if (name.find("%%async") != std::string_view::npos || name == compiler::Signatures::INITIALIZER_BLOCK_INIT ||
-        name == compiler::Signatures::INIT_METHOD || name == compiler::Signatures::CCTOR) {
+    if (name.find("%%async") != std::string_view::npos || name == compiler::Signatures::INIT_METHOD ||
+        name == compiler::Signatures::CCTOR) {
         return true;
     }
 

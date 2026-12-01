@@ -515,7 +515,7 @@ set(ES2PANDA_LIB_SRC
   checker/typeResolver.cpp
   checker/typeContext.cpp
   checker/checker.cpp
-  checker/checkerContext.cpp
+  checker/flowState.cpp
   checker/checkedOperations.cpp
   checker/conditionFacts.cpp
   checker/controlFlow.cpp

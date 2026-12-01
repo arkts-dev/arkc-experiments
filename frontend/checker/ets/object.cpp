@@ -15,9 +15,9 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
-#include "checker/checkerContext.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/flowState.h"
 #include "checker/objectMembers.h"
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
@@ -815,11 +815,7 @@ bool Checker::ValidateTypeParameterConstraints(ir::TSTypeParameterDeclaration co
             continue;
         }
 
-        CheckerStatus status = CheckerStatus::IN_INSTANCEOF_CONTEXT;
-        status &= Analyzer().State().Status();
-        Analyzer().State().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
         auto *const constraintType = checker::TypeResolver(this).Resolve(typeParam->Constraint());
-        Analyzer().State().Status() |= status;
         // Validation should not leave partially resolved constraint types cached on the AST.
         // The real constraint setup runs later and must recompute types after dependency ordering
         // has been established.
@@ -958,11 +954,7 @@ static void SetUpTypeParameterConstraint(Checker *checker, ir::TSTypeParameter *
 
     if (param->Constraint() != nullptr) {
         SetUpReferencedTypeParameterConstraints(checker, param, param->Constraint(), paramScope, localTypeParams);
-        CheckerStatus status = CheckerStatus::IN_INSTANCEOF_CONTEXT;
-        status &= checker->Analyzer().State().Status();
-        checker->Analyzer().State().Status() &= ~CheckerStatus::IN_INSTANCEOF_CONTEXT;
         auto *constraintType = checker::TypeResolver(checker).Resolve(param->Constraint());
-        checker->Analyzer().State().Status() |= status;
         if (constraintType == paramType) {
             checker->LogError(diagnostic::TYPE_PARAM_CIRCULAR_CONSTRAINT, {param->Name()->Name().Utf8()},
                               param->Constraint()->Start());
@@ -1041,15 +1033,14 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     }
     // NOTE(vpukhov): #31391 node type is not set
 
-    // Save before we mess with savedContext.
-    bool builtinsInitialized = Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED);
-
-    CheckerStatus newStatus = CheckerStatus::IN_INTERFACE;
-    auto savedContext = checker::SavedCheckerContext(this, newStatus, interfaceType);
+    FlowScope flow(Analyzer());
     ConstraintCheckScope ctScope(this);
     CreateTypeForClassOrInterfaceTypeParameters(this, interfaceType);
 
     GetInterfaces(interfaceType);
+    if (interfaceDecl->TsType() != nullptr && interfaceDecl->TsType()->IsTypeError()) {
+        return GlobalTypeError();
+    }
     interfaceType->SetSuperType(GlobalObjectType());
     interfaceType->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
     CompleteObjectHeaderApplications(this, interfaceType);
@@ -1059,7 +1050,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     // Skip this check if the builtins are not initialized.
     // They will be initialized in different order,
     // and it is possible that the MethodType interface is not yet created.
-    if (builtinsInitialized) {  // NOTE(vpukhov): #31391
+    if (BuiltinsInitialized()) {  // NOTE(vpukhov): #31391
         CheckInterfaceFunctions(this, interfaceType);
         CheckInheritedExplicitOverloadRedeclarationRequirement(interfaceType);
     }
@@ -1091,13 +1082,7 @@ Type *Checker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     ConstraintCheckScope ctScope(this);
     CreateTypeForClassOrInterfaceTypeParameters(this, classType);
 
-    CheckerStatus newStatus = CheckerStatus::IN_CLASS;
-
-    if (classDef->IsInner()) {
-        newStatus |= CheckerStatus::INNER_CLASS;
-    }
-
-    auto savedContext = checker::SavedCheckerContext(this, newStatus, classType);
+    FlowScope flow(Analyzer());
 
     GetSuperType(classType);
     GetInterfaces(classType);
@@ -1760,12 +1745,11 @@ static void AddImplementedSignature(std::vector<Signature const *> *implementedS
     }
 }
 
-static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef, CheckerStatus &checkerStatus)
+static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
 {
     if (!classDef->IsLocal()) {
         return;
     }
-    checkerStatus |= CheckerStatus::IN_LOCAL_CLASS;
     if (!classDef->Parent()->Parent()->IsBlockStatement()) {
         checker->LogError(diagnostic::LOCAL_CLASS_INVALID_CTX, {}, classDef->Start());
     }
@@ -1809,27 +1793,14 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
         return;
     }
 
-    auto newStatus = checker::CheckerStatus::IN_CLASS;
-    if (classDef->IsInner()) {
-        newStatus |= CheckerStatus::INNER_CLASS;
-    }
-
     if (!classDef->IsModule()) {
-        CheckLocalClass(this, classDef, newStatus);
+        CheckLocalClass(this, classDef);
     }
 
     checker::ScopeContext scopeCtx(this, classDef->Scope());
-    auto savedContext = SavedCheckerContext(this, newStatus, classType);
+    FlowScope flow(Analyzer());
 
     checker::ResolveMembers(this, classType);
-
-    if (classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-        Analyzer().AddStatus(checker::CheckerStatus::IN_ABSTRACT);
-    }
-
-    if (classDef->HasAnyModifier(ir::ModifierFlags::STATIC) && !Analyzer().State().ContainingClass()->HasObjectFlag(ObjectFlags::GLOBAL)) {
-        Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
-    }
 
     // LEGACY lambda adapter contract: synthetic invocation methods still use
     // erased Any signatures, so ordinary source overriding validation is skipped
@@ -2334,21 +2305,14 @@ static ir::Statement *FindContainingStatement(const ir::Expression *node, const 
 static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view msg, Checker *checker)
 {
     if (node->Parent()->IsCallExpression() && node->Parent()->AsCallExpression()->Callee() == node) {
-        if (checker->Analyzer().State().ContainingSignature() == nullptr) {
+        auto const *function = util::Helpers::GetContainingFunction(node);
+        if (function == nullptr || !function->IsConstructor() || function->Body() == nullptr ||
+            !function->Body()->IsBlockStatement()) {
             checker->LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
             return false;
         }
 
-        auto *sig = checker->Analyzer().State().ContainingSignature();
-        ES2PANDA_ASSERT(sig->Function()->Body() && sig->Function()->Body()->IsBlockStatement());
-
-        if (!sig->HasSignatureFlag(SignatureFlags::CONSTRUCTOR)) {
-            checker->LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
-            return false;
-        }
-
-        if (!IsRootLevelConstructorCall(node->Parent()->AsCallExpression(),
-                                        sig->Function()->Body()->AsBlockStatement())) {
+        if (!IsRootLevelConstructorCall(node->Parent()->AsCallExpression(), function->Body()->AsBlockStatement())) {
             checker->LogError(diagnostic::CTOR_CALL_NOT_ROOT_LEVEL, {msg}, node->Start());
             return false;
         }
@@ -2359,13 +2323,13 @@ static bool CheckConstructorCallPosition(ir::Expression *node, std::string_view 
 
 static bool CheckReferenceBeforeCtorCall(const ir::Expression *node, std::string_view msg, Checker *checker)
 {
-    auto *sig = checker->Analyzer().State().ContainingSignature();
-    if (sig == nullptr || !sig->HasSignatureFlag(SignatureFlags::CONSTRUCTOR) || sig->Function()->Body() == nullptr ||
-        !sig->Function()->Body()->IsBlockStatement()) {
+    auto const *function = util::Helpers::GetContainingFunction(node);
+    if (function == nullptr || !function->IsConstructor() || function->Body() == nullptr ||
+        !function->Body()->IsBlockStatement()) {
         return true;
     }
 
-    auto *blockStmt = sig->Function()->Body()->AsBlockStatement();
+    auto *blockStmt = function->Body()->AsBlockStatement();
     auto &stmts = blockStmt->Statements();
 
     auto firstCtorCallIt =
@@ -2398,15 +2362,11 @@ static bool CheckThisBeforeCtorCall(ir::Expression *node, Checker *checker)
 
 Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classType, std::string_view msg)
 {
-    if ((Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
-        return classType;
-    }
-
     if (!CheckConstructorCallPosition(node, msg, this)) {
         return GlobalTypeError();
     }
 
-    if (Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
+    if (util::Helpers::IsStaticMemberUse(node)) {
         if (ir::AstNode *ancestor = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::OBJECT_EXPRESSION);
             ancestor != nullptr) {
             ES2PANDA_ASSERT(ancestor->AsObjectExpression()->PreferredType() != nullptr &&

@@ -836,11 +836,11 @@ TEST_F(GlobalObjectTypeTest, VarianceValidationKeepsCallerContext)
             });
             ASSERT_NE(owner, nullptr);
             ASSERT_NE(iface, nullptr);
-            checker::SavedCheckerContext scope(checker, checker::CheckerStatus::NO_OPTS, checker->GlobalObjectType());
+            auto *scope = checker->Scope();
 
             checker->CheckTypeParameterVariance(owner->AsClassDefinition());
             checker->CheckTypeParameterVariance(iface->AsTSInterfaceDeclaration());
-            EXPECT_EQ(checker->Analyzer().State().ContainingClass(), checker->GlobalObjectType());
+            EXPECT_EQ(checker->Scope(), scope);
             validated = true;
         });
     EXPECT_TRUE(validated);
@@ -1438,15 +1438,15 @@ TEST_F(GlobalObjectTypeTest, SharedTypeViewHasIndependentCheckingRoots)
     checker::Checker second(types, diagnostics);
     EXPECT_EQ(first.GlobalIntType(), second.GlobalIntType());
     EXPECT_NE(first.Relation(), second.Relation());
-    first.Analyzer().AddStatus(checker::CheckerStatus::IN_CLASS);
-    EXPECT_FALSE(second.Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
+    first.Analyzer().State().EndPath();
+    EXPECT_TRUE(second.Analyzer().State().HasNormalContinuation());
     {
-        checker::SavedCheckerContext nested(&first, checker::CheckerStatus::IN_INTERFACE);
-        EXPECT_TRUE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
-        EXPECT_FALSE(second.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
+        checker::FlowScope nested(first.Analyzer());
+        EXPECT_TRUE(first.Analyzer().State().HasNormalContinuation());
+        first.Analyzer().State().EndPath();
+        EXPECT_TRUE(second.Analyzer().State().HasNormalContinuation());
     }
-    EXPECT_TRUE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
-    EXPECT_FALSE(first.Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE));
+    EXPECT_FALSE(first.Analyzer().State().HasNormalContinuation());
     checker::TypeStackElement firstEntry(&first, &first, std::nullopt, lexer::SourcePosition {}, true);
     ASSERT_FALSE(firstEntry.HasTypeError());
     firstEntry.SetElementType(first.GlobalIntType());
@@ -2150,7 +2150,7 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     checker::TypeStackElement entry(checker, element, std::nullopt, lexer::SourcePosition {}, true);
     ASSERT_FALSE(entry.HasTypeError());
     entry.SetElementType(element);
-    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_CLASS);
+    checker->Analyzer().State().EndPath();
 
     checker->ResetForRecheck();
 
@@ -2158,7 +2158,7 @@ TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
     EXPECT_EQ(checker->CreateBuiltinArraySignature(array, 1U), signature);
     EXPECT_EQ(checker->Types().FindObjectInstantiation(object, "stale"), nullptr);
     EXPECT_EQ(entry.GetElementType(), nullptr);
-    EXPECT_FALSE(checker->Analyzer().HasStatus(checker::CheckerStatus::IN_CLASS));
+    EXPECT_TRUE(checker->Analyzer().State().HasNormalContinuation());
     std::stringstream assembly;
     assembly << checker::RuntimeTypeQuery(array->Domain()).Get(array).name;
     EXPECT_EQ(assembly.str(), "i32[]");
@@ -2650,14 +2650,15 @@ TEST_F(GlobalObjectTypeTest, AnalyzerSurvivesDriverStackAndKeepsRootState)
     InitializeChecker("_.ets", "");
     auto *checker = Checker();
     auto &analyzer = checker->Analyzer();
-    analyzer.AddStatus(checker::CheckerStatus::IN_CLASS);
+    auto entry = analyzer.State().SaveFlowFacts();
+    analyzer.State().EndPath();
     auto *literal = Allocator()->New<ir::BooleanLiteral>(true);
     auto type = analyzer.CheckNode(literal);
     ASSERT_NE(*type, nullptr);
     EXPECT_TRUE(checker->Relation()->IsAssignableTo(*type, checker->GlobalBooleanBuiltinType()));
     EXPECT_EQ(literal->TsType(), *type);
-    EXPECT_TRUE(analyzer.HasStatus(checker::CheckerStatus::IN_CLASS));
-    analyzer.RemoveStatus(checker::CheckerStatus::IN_CLASS);
+    EXPECT_FALSE(analyzer.State().HasNormalContinuation());
+    analyzer.State().RestoreFlowFacts(entry);
 }
 
 TEST_F(GlobalObjectTypeTest, CompletedAliasRelationsIgnoreConstructionDepth)
@@ -3564,7 +3565,7 @@ TEST_F(GlobalObjectTypeTest, LexicalOwnershipDoesNotDependOnTheRequestingClass)
     auto *independent = FindClassType(checker->Binder(), "Independent")->AsObjectType();
     auto *owner = independent->EnclosingType();
     ASSERT_NE(owner, requester);
-    checker::SavedCheckerContext context(checker, checker::CheckerStatus::IN_CLASS, requester);
+    checker::ScopeContext caller(checker, requester->GetDeclNode()->AsClassDefinition()->Scope());
     EXPECT_EQ(checker->BuildBasicClassProperties(independent->GetDeclNode()->AsClassDefinition()), independent);
     EXPECT_EQ(independent->EnclosingType(), owner);
     EXPECT_FALSE(checker->IsAnyError());

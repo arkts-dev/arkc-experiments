@@ -313,20 +313,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         checker->Binder()->ResolveReferencesForScopeWithContext(scriptFunc->Body(), scriptFunc->Scope());
     }
     checker::ScopeContext scopeCtx(checker, scriptFunc->Scope());
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                              checker->Analyzer().State().ContainingClass());
-    checker->Analyzer().State().SetContainingSignature(scriptFunc->Signature());
-    checker->Analyzer().State().ClearCompletion();
-
-    if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && !node->IsConstructor() &&
-        !checker->Analyzer().State().ContainingClass()->HasObjectFlag(checker::ObjectFlags::GLOBAL)) {
-        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
-    }
-
-    if (node->IsConstructor()) {
-        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_CONSTRUCTOR);
-    }
-
+    FlowScope flow(checker->Analyzer());
     if (node->IsExtensionMethod() && scriptFunc->Signature() != nullptr) {
         CheckExtensionMethod(checker, scriptFunc, node);
     }
@@ -363,7 +350,6 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     }
 
     PublishDeclarationSignature(scriptFunc, headerSignature);
-    checker->Analyzer().State().SetContainingSignature(nullptr);
 }
 
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc)
@@ -516,6 +502,7 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     // into shared signatures (or their source declarations) to combine the groups.
     util::DiagnosticStorage methodErrors;
     {
+        auto entry = checker->Analyzer().State();
         InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
         auto const firstDiagnostic = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).size();
         auto const &methods = type->ClassMethodType()->CallSignatures();
@@ -528,7 +515,9 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
         // its local diagnostics until we know that both candidate sets failed.
         auto const &diagnostics = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
         std::copy_if(diagnostics.begin() + firstDiagnostic, diagnostics.end(), std::back_inserter(methodErrors),
-                     [&context](auto const &diagnostic) { return context.IsErrorInRange(*diagnostic); });
+                     [&context](auto const &diagnostic) { return context.IsInRange(*diagnostic); });
+        context.Discard();
+        checker->Analyzer().State() = std::move(entry);
     }
     // Contextual inference from a rejected method must not constrain extensions.
     for (auto *argument : expr->Arguments()) {
@@ -583,16 +572,11 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
     // Just to avoid extra nested level(s)
     // CC-OFFNXT(G.FMT.14-CPP) project code style
     auto const getIterType = [checker, elemType](ir::VariableDeclarator *const declarator) -> checker::Type * {
-        if (declarator->TsType() == nullptr) {
-            if (auto *resolved = checker->FindVariableInFunctionScope(declarator->Id()->AsIdentifier()->Name());
-                resolved != nullptr) {
-                resolved->SetTsType(elemType);
-                return elemType;
-            }
-        } else {
-            return declarator->Id()->Variable()->TsType();
+        auto *binding = declarator->Id()->Variable();
+        if (binding == nullptr) {
+            return checker->GlobalTypeError();
         }
-        return checker->GlobalTypeError();
+        return declarator->TsType() == nullptr ? binding->SetTsType(elemType) : binding->TsType();
     };
 
     checker::Type *iterType = nullptr;
@@ -669,23 +653,27 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
                                            : GetConditionalValueOperands(checker, conditional);
     std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
                                  operands[1] == nullptr ? nullptr : operands[1]->TsType()};
-    if (checker->Analyzer().DeferArgumentCheck(argumentType, funcReturnType, [=](Substitution const &substitution) {
-            if (conditional != nullptr) {
-                auto *target = funcReturnType->Substitute(checker->Relation(), &substitution);
-                bool accepted = true;
-                for (size_t index = 0; index < operands.size(); ++index) {
-                    if (operands[index] != nullptr) {
-                        auto *type = types[index]->Substitute(checker->Relation(), &substitution);
-                        accepted = CheckReturnType(checker, target, type, operands[index], containingFunc) && accepted;
+    if (checker->Analyzer().DeferArgumentCheck(
+            argumentType, funcReturnType,
+            [=](Substitution const &substitution) {
+                if (conditional != nullptr) {
+                    auto *target = funcReturnType->Substitute(checker->Relation(), &substitution);
+                    bool accepted = true;
+                    for (size_t index = 0; index < operands.size(); ++index) {
+                        if (operands[index] != nullptr) {
+                            auto *type = types[index]->Substitute(checker->Relation(), &substitution);
+                            accepted =
+                                CheckReturnType(checker, target, type, operands[index], containingFunc) && accepted;
+                        }
                     }
+                    return accepted;
                 }
-                return accepted;
-            }
 
-            return CheckReturnType(checker, funcReturnType->Substitute(checker->Relation(), &substitution),
-                                   argumentType->Substitute(checker->Relation(), &substitution), stArgument,
-                                   containingFunc);
-        })) {
+                return CheckReturnType(checker, funcReturnType->Substitute(checker->Relation(), &substitution),
+                                       argumentType->Substitute(checker->Relation(), &substitution), stArgument,
+                                       containingFunc);
+            },
+            stArgument)) {
         return true;
     }
     // NOTE(knazarov): if false, funcReturnType is either invalid or under inference;

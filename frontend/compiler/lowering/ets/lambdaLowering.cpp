@@ -512,7 +512,7 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
     });
 }
 
-static ir::MethodDefinition *CheckCalleeMethodCtx(public_lib::Context *ctx, LambdaInfo const *info,
+static ir::MethodDefinition *CheckCalleeMethod(public_lib::Context *ctx, LambdaInfo const *info,
                                                   ir::ScriptFunction *func, ir::MethodDefinition *method)
 {
     auto *varBinder = ctx->GetChecker()->Binder();
@@ -520,11 +520,7 @@ static ir::MethodDefinition *CheckCalleeMethodCtx(public_lib::Context *ctx, Lamb
                     ? varbinder::BoundContext {varBinder->GetRecordTable(), info->calleeClass->Definition(), true}
                     : varbinder::BoundContext {varBinder->GetRecordTable(), info->calleeInterface, true};
     varBinder->ResolveReferencesForScopeWithContext(func, func->Scope());
-    auto *objType = info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType()->AsObjectType()
-                                                 : info->calleeInterface->TsType()->AsObjectType();
-    auto checkerStatus =
-        info->calleeClass != nullptr ? checker::CheckerStatus::IN_CLASS : checker::CheckerStatus::IN_INTERFACE;
-    auto checkerCtx = checker::SavedCheckerContext(ctx->GetChecker(), checkerStatus, objType);
+    checker::FlowScope flow(ctx->GetChecker()->Analyzer());
     ctx->GetChecker()->Analyzer().CheckNode(method);
     return method;
 }
@@ -577,7 +573,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
             .Insert(objType, checker::PropertyType::STATIC_METHOD, var->AsLocalVariable());
     }
 
-    return CheckCalleeMethodCtx(ctx, info, func, method);
+    return CheckCalleeMethod(ctx, info, func, method);
 }
 
 static std::pair<ir::TSTypeParameterDeclaration *, checker::Substitution> CloneTypeParameters(
@@ -1665,10 +1661,7 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
     varBinder->ResolveReferencesForScopeWithContext(newExpr, nearestScope);
 
-    checker::Type *objectType =
-        info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
-    auto checkerCtx =
-        checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, objectType->AsObjectType());
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
     checker->Analyzer().CheckNode(newExpr);
 
@@ -1817,12 +1810,6 @@ static ir::ArrowFunctionExpression *CreateMethodReferenceWrapper(public_lib::Con
 
     auto *nearestScope = NearestScope(lambda);
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
-    auto [enclosingClass, _] = FindEnclosingClassAndFunction(parent);
-    auto *tsType = enclosingClass->IsClassDeclaration() ? enclosingClass->AsClassDeclaration()->Definition()->TsType()
-                                                        : enclosingClass->AsTSInterfaceDeclaration()->TsType();
-    auto checkerCtx =
-        checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS, tsType->AsObjectType());
-    auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
     CheckLoweredNode(varBinder, ctx->GetChecker(), lambda);
 
     return lambda;

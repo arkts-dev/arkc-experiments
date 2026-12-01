@@ -137,13 +137,6 @@ static ir::Statement *ProcessObjectIterator(public_lib::Context *context, ir::Fo
     ES2PANDA_ASSERT(varbinder != nullptr);
     auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(forOfStatement));
 
-    // Protocol lookup checks source visibility. Binder scope alone does not
-    // establish the class that owns this loop: private/protected iterators can
-    // be accessible here even though lookup from the lowering's outer context
-    // would reject them. Generated calls still undergo ordinary checking below.
-    checker::SavedCheckerContext checkerContext(checker, checker::CheckerStatus::NO_OPTS,
-                                                ContainingClass(forOfStatement));
-
     // Termination is carried by done; a yielded element may itself be nullish.
     auto *const elementType =
         checker::GetForOfElementType(checker, forOfStatement->Right()->TsType(), forOfStatement->Right());

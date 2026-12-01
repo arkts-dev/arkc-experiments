@@ -15,7 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
-#include "checker/checkerContext.h"
+#include "checker/flowState.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/objectType.h"
@@ -445,11 +445,7 @@ bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::
         return false;
     }
 
-    // NOTE(gogabr: should determine checker status more finely.
-    auto *containingClass = ContainingClass(node);
-    checker::CheckerStatus newStatus =
-        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     checker->Analyzer().CheckNode(node);
@@ -547,22 +543,8 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
     BindLoweredNode(varBinder, node, initializers);
     auto *scope = NearestScope(node);
 
-    // The declaration enclosing the generated node determines its context.
-    // The lowering phase can be entered while another declaration is active.
-    auto *owner = util::Helpers::GetContainingObjectType(node);
-    auto newStatus = checker::CheckerStatus::NO_OPTS;
-    if (owner != nullptr) {
-        if (owner->IsInterface()) {
-            newStatus = checker::CheckerStatus::IN_INTERFACE;
-        } else if (owner->HasObjectFlag(checker::ObjectFlags::ABSTRACT)) {
-            newStatus = checker::CheckerStatus::IN_ABSTRACT;
-        } else {
-            newStatus = checker::CheckerStatus::IN_CLASS;
-        }
-    }
-
-    auto checkerCtx = checker::SavedCheckerContext(
-        checker, newStatus, owner == nullptr ? checker->Analyzer().State().ContainingClass() : owner);
+    ES2PANDA_ASSERT(scope != nullptr);
+    checker::FlowScope flow(checker->Analyzer());
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     checker->Analyzer().CheckNode(node);

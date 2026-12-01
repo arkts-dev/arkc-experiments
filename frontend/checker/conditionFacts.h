@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_CHECKER_CONDITION_FACTS_H
 #define ES2PANDA_CHECKER_CONDITION_FACTS_H
 
-#include "checker/checkerContext.h"
+#include "checker/flowState.h"
 
 #include <cstddef>
 #include <optional>
@@ -53,7 +53,7 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression);
 void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
 // Ordinary source initialization only; a lazy initializer type query is not an execution.
 void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer);
-varbinder::Variable const *GetRefinementOrigin(CheckerContext const &state, varbinder::Variable const *variable);
+varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
 std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested,
                                                        bool strict, AssignedVariables const &changed);
 }  // namespace ark::es2panda::checker

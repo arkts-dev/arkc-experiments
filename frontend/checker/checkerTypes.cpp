@@ -215,7 +215,7 @@ static constexpr std::string_view BUILTINS_TO_INIT[] = {
 
 void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
 {
-    if (Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
+    if (BuiltinsInitialized()) {
         return;
     }
 
@@ -249,7 +249,7 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
         }
     }
 
-    Analyzer().AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
+    root_.builtinsInitialized_ = true;
 }
 
 void Checker::InitializeBuiltin(varbinder::Variable *var, const util::StringView &name)
@@ -308,8 +308,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         varbinder::RecordTableContext recordTableCtx(Binder(), extProg);
         Binder()->SetProgram(extProg);
         Binder()->ResetTopScope(extProg->GlobalScope());
-        checker::SavedCheckerContext savedContext(this, Analyzer().State().Status(), Analyzer().State().ContainingClass());
-        Analyzer().AddStatus(checker::CheckerStatus::IN_EXTERNAL);
+        FlowScope flow(Analyzer());
 
         CheckProgram(extProg, Binder()->IsGenStdLib() || extProg->IsBuiltSimultaneously() ||
                                   extProg->template Is<util::ModuleKind::METADATA_DECL>());

@@ -21,7 +21,6 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
-#include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
@@ -52,7 +51,7 @@ namespace ark::es2panda::checker {
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                             varbinder::Variable *nameVar)
 {
-    auto *owner = checker->Analyzer().State().ContainingClass();
+    auto *owner = util::Helpers::GetContainingObjectType(func);
     auto flags = SignatureFlags::NO_OPTS;
     if (func->BridgeDeclaration() != nullptr) {
         flags |= SignatureFlags::BRIDGE;
@@ -102,8 +101,7 @@ static bool AppendSignatureInfoParam(Checker *checker, SignatureInfo *sigInfo, i
             return param->Ident()->TsType();
         }
 
-        if (!param->Ident()->IsErrorPlaceHolder() &&
-            !checker->Analyzer().HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
+        if (!param->Ident()->IsErrorPlaceHolder()) {
             checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {param->Ident()->Name()}, param->Start());
         }
 
@@ -278,7 +276,7 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func)
 
     if ((func->IsConstructor() || !func->HasAnyModifier(ir::ModifierFlags::STATIC)) && !func->IsArrow()) {
         if (!func->Scope()->ParamScope()->Params().empty()) {
-            func->Scope()->ParamScope()->Params().front()->SetTsType(checker->Analyzer().State().ContainingClass());
+            func->Scope()->ParamScope()->Params().front()->SetTsType(util::Helpers::GetContainingObjectType(func));
         }
     }
     auto *signatureInfo = ComposeSignatureInfo(checker, func->TypeParams(), func->Params());
@@ -553,22 +551,15 @@ static void ResolveDeclaredMembers(Checker *checker, const Type *type)
     if (objectType->IsGeneric() && objectType != objectType->GetOriginalBaseType()) {
         const auto *baseType = objectType->GetOriginalBaseType();
         auto *baseDeclNode = baseType->GetDeclNode();
-        checker::CheckerStatus baseStatus = baseDeclNode->IsTSInterfaceDeclaration()
-                                                ? checker::CheckerStatus::IN_INTERFACE
-                                                : checker::CheckerStatus::IN_CLASS;
         auto baseScope = baseDeclNode->IsTSInterfaceDeclaration() ? baseDeclNode->AsTSInterfaceDeclaration()->Scope()
                                                                   : baseDeclNode->AsClassDefinition()->Scope();
-        auto savedContext = checker::SavedCheckerContext(checker, baseStatus, baseType);
         checker::ScopeContext scopeCtx(checker, baseScope);
         ResolveMembers(checker, baseType);
         return;
     }
 
-    checker::CheckerStatus status =
-        declNode->IsTSInterfaceDeclaration() ? checker::CheckerStatus::IN_INTERFACE : checker::CheckerStatus::IN_CLASS;
     auto *scope = declNode->IsTSInterfaceDeclaration() ? declNode->AsTSInterfaceDeclaration()->Scope()
                                                        : declNode->AsClassDefinition()->Scope();
-    auto savedContext = checker::SavedCheckerContext(checker, status, objectType);
     checker::ScopeContext scopeCtx(checker, scope);
 
     // Publish the complete name domain to recursive signature queries before
@@ -608,24 +599,6 @@ static void ResolveDeclaredMembers(Checker *checker, const Type *type)
             checker->Analyzer().CheckNode(field->Declaration()->Node());
         }
     }
-}
-
-// Restore CheckerContext of the owner class if we want to perform checking
-static checker::SavedCheckerContext ReconstructOwnerClassContext(Checker *checker, ObjectType const *owner)
-{
-    if (owner == nullptr) {
-        return SavedCheckerContext(checker, CheckerStatus::NO_OPTS, nullptr);
-    }
-    ES2PANDA_ASSERT(!owner->HasObjectFlag(ObjectFlags::ENUM));
-    CheckerStatus const status =
-        (owner->HasObjectFlag(ObjectFlags::CLASS) ? CheckerStatus::IN_CLASS : CheckerStatus::IN_INTERFACE) |
-        (owner->HasObjectFlag(ObjectFlags::ABSTRACT) ? CheckerStatus::IN_ABSTRACT : CheckerStatus::NO_OPTS) |
-        (owner->HasObjectFlag(ObjectFlags::INNER) ? CheckerStatus::INNER_CLASS : CheckerStatus::NO_OPTS) |
-        (owner->GetDeclNode()->IsClassDefinition() && owner->GetDeclNode()->AsClassDefinition()->IsLocal()
-             ? CheckerStatus::IN_LOCAL_CLASS
-             : CheckerStatus::NO_OPTS);
-
-    return SavedCheckerContext(checker, status, owner);
 }
 
 static MethodType *ReplaceDeclarationSignature(MethodType *method, Signature const *header, Signature const *completed)
@@ -775,17 +748,10 @@ Signature const *ResolveInferredReturnType(Checker *checker, Signature const *si
     // syntax can still be non-returning; its initial Undefined cover does not
     // establish the completed result. The body query's
     // existing cycle guard requires an annotation when inference is recursive.
-    // The declaration header already records its owner. The enclosing AST type
-    // may still be unpublished when a derived class requests this body's result.
-    auto *owner = function->Signature()->Owner();
-    SavedCheckerContext savedCtx(ReconstructOwnerClassContext(checker, owner));
     ir::AstNode *methodDef = function;
     while (!methodDef->IsMethodDefinition()) {
         methodDef = methodDef->Parent();
         ES2PANDA_ASSERT(methodDef != nullptr);
-    }
-    if (function->IsGetter() || function->IsSetter()) {
-        checker->Analyzer().AddStatus(function->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER);
     }
     DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
     return function->Signature();
@@ -1106,11 +1072,6 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
 static Type *ValidateTypeArguments(Checker *checker, ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                                    const lexer::SourcePosition &pos)
 {
-    if (checker->Analyzer().HasStatus(CheckerStatus::IN_INSTANCEOF_CONTEXT) && typeArgs == nullptr) {
-        // Omitted arguments in a class test name its erased application. Use
-        // the same construction as cast erasure, not a second wildcard mapper.
-        return checker->RemoveUndefinedType(EffectiveTypeQuery(checker).GetInstanceofUpperBound(type));
-    }
     if (!checker->CheckNumberOfTypeArguments(type, typeArgs, pos)) {
         return checker->GlobalTypeError();
     }

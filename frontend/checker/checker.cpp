@@ -113,35 +113,32 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
 
 InferMatchContext::~InferMatchContext() noexcept
 {
-    if (isLogError_) {
-        return;
-    }
-
-    if (!ValidMatchStatus()) {
-        CheckErrorInRange();
-        diagnosticEngine_.Rollback(diagnosticCheckpoint_);
-        for (auto validLog : validUpdatedDiagnostics_) {
-            diagnosticEngine_.InsertLog(std::move(validLog));
-        }
+    if (!isLogError_ && !ValidMatchStatus()) {
+        Discard();
     }
 }
 
-void InferMatchContext::CheckErrorInRange() noexcept
+void InferMatchContext::Discard()
 {
-    std::array<size_t, util::DiagnosticType::COUNT> diagnosticCheckpoint = diagnosticEngine_.Save();
-    const size_t currentErrorCnt = diagnosticCheckpoint[diagnosticKind_];
-    const size_t savedErrorCnt = diagnosticCheckpoint_[diagnosticKind_];
-    if (savedErrorCnt == currentErrorCnt) {
+    auto const current = diagnosticEngine_.Save();
+    if (current == diagnosticCheckpoint_) {
         return;
     }
 
-    ES2PANDA_ASSERT(savedErrorCnt < currentErrorCnt);
-    const util::DiagnosticStorage &currentErrorLog = diagnosticEngine_.GetDiagnosticStorage(diagnosticKind_);
-    for (size_t idx = savedErrorCnt; idx < currentErrorCnt; ++idx) {
-        if (!IsErrorInRange(*(currentErrorLog[idx]))) {
-            validUpdatedDiagnostics_.emplace_back(currentErrorLog[idx]);
+    util::DiagnosticStorage retained;
+    for (size_t kind = 0; kind < current.size(); ++kind) {
+        auto const &log = diagnosticEngine_.GetDiagnosticStorage(static_cast<util::DiagnosticType>(kind));
+        for (size_t index = diagnosticCheckpoint_[kind]; index < current[kind]; ++index) {
+            if (!IsInRange(*log[index])) {
+                retained.push_back(log[index]);
+            }
         }
     }
+    diagnosticEngine_.Rollback(diagnosticCheckpoint_);
+    for (auto &diagnostic : retained) {
+        diagnosticEngine_.InsertLog(std::move(diagnostic));
+    }
+    diagnosticCheckpoint_ = diagnosticEngine_.Save();
 }
 
 bool InferMatchContext::ValidMatchStatus() noexcept
@@ -157,7 +154,7 @@ bool InferMatchContext::ValidMatchStatus() noexcept
     const util::DiagnosticStorage &currentErrorLog = diagnosticEngine_.GetDiagnosticStorage(diagnosticKind_);
     bool allErrorsOutsideRange = true;
     for (size_t idx = savedErrorCnt; idx < currentErrorCnt; ++idx) {
-        if (IsErrorInRange(*(currentErrorLog[idx]))) {
+        if (IsInRange(*(currentErrorLog[idx]))) {
             allErrorsOutsideRange = false;
             break;
         }
@@ -166,8 +163,11 @@ bool InferMatchContext::ValidMatchStatus() noexcept
     return allErrorsOutsideRange;
 }
 
-bool InferMatchContext::IsErrorInRange(const util::DiagnosticBase &errorLog) const noexcept
+bool InferMatchContext::IsInRange(const util::DiagnosticBase &errorLog) const noexcept
 {
+    if (!errorLog.HasPosition()) {
+        return false;
+    }
     auto *pos = errorLog.Position();
 
     /* Workaround for plugins that don't set node ranges properly */

@@ -46,7 +46,7 @@ checker/
 │   ├── ets/             # [in scope] ETS types (primitive, object, union, tuple, function, etc.)
 │   ├── ts/              # Rarely modified
 │   └── globalTypesHolder.*, signature.*
-├── checkerContext.*     # Shared checker context
+├── flowState.*          # Facts and exits for a body check
 ├── checker.*            # Concrete checker
 ├── *checker*.cpp (non-ETS)  # TSChecker, JSchecker, ASchecker — out of scope
 ├── *Analyzer*.cpp (TS)  # TSAnalyzer, TSAnalyzerUnreachable — out of scope

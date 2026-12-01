@@ -15,8 +15,8 @@
 
 #include "checker/checkedOperations.h"
 #include "checker/checker.h"
-#include "checker/checkerContext.h"
 #include "checker/conditionFacts.h"
+#include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
@@ -59,7 +59,7 @@ static void CollectAssignments(ir::AstNode const *node, AssignedVariables &varia
     VisitBindingWrites(node, [&](ir::Identifier const *identifier) { variables.insert(identifier->Variable()); });
 }
 
-AssignedVariables CheckerContext::GetReassignedVariablesInNode(const ir::AstNode *node) const
+AssignedVariables FlowState::GetReassignedVariablesInNode(const ir::AstNode *node) const
 {
     AssignedVariables variables;
     CollectAssignments(node, variables);
@@ -106,29 +106,9 @@ AssignedVariables CheckerContext::GetReassignedVariablesInNode(const ir::AstNode
     return variables;
 }
 
-CheckerContext::CheckerContext(Checker *checker, CheckerStatus newStatus, ObjectType const *containingClass,
-                               Signature const *containingSignature)
-    : parent_(checker),
-      status_(newStatus),
-      smartCasts_(parent_->Allocator()->Adapter()),
-      containingClass_(containingClass),
-      containingFunction_(containingSignature != nullptr ? containingSignature->Function() : nullptr)
-{
-}
+FlowState::FlowState(Checker *checker) : parent_(checker), smartCasts_(parent_->Allocator()->Adapter()) {}
 
-Signature const *CheckerContext::ContainingSignature() const noexcept
-{
-    // Control-flow snapshots retain the function identity, not an obsolete
-    // signature version from before return inference advanced.
-    return containingFunction_ != nullptr ? containingFunction_->Signature() : nullptr;
-}
-
-void CheckerContext::SetContainingSignature(Signature const *signature) noexcept
-{
-    containingFunction_ = signature != nullptr ? signature->Function() : nullptr;
-}
-
-void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
+void FlowState::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
 {
     // Immutable initialized copies denote the same value at this point.
     auto *binding = GetRefinementOrigin(*this, variable);
@@ -137,7 +117,7 @@ void CheckerContext::SetSmartCast(varbinder::Variable const *const variable, che
     }
 }
 
-void CheckerContext::RefineByPredicate(varbinder::Variable const *variable, Type *type)
+void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *type)
 {
     ES2PANDA_ASSERT(variable != nullptr);
     if (type == nullptr) {
@@ -160,7 +140,7 @@ void CheckerContext::RefineByPredicate(varbinder::Variable const *variable, Type
     }
 }
 
-FlowFacts CheckerContext::SaveFlowFacts() const
+FlowFacts FlowState::SaveFlowFacts() const
 {
     FlowFacts facts {};
 
@@ -174,11 +154,13 @@ FlowFacts CheckerContext::SaveFlowFacts() const
 
     facts.conditions = conditions_;
     facts.aliases = aliases_;
+    facts.reachable = normalPathReachable_;
     return facts;
 }
 
-void CheckerContext::RestoreFlowFacts(FlowFacts const &other)
+void FlowState::RestoreFlowFacts(FlowFacts const &other)
 {
+    normalPathReachable_ = other.reachable;
     conditions_ = other.conditions;
     aliases_ = other.aliases;
     if (other.types.empty()) {
@@ -216,13 +198,14 @@ static ConditionAlias const *CommonAliases(ConditionAlias const *left, Condition
     return left;
 }
 
-void CheckerContext::JoinFlowFacts(FlowFacts const &other)
+void FlowState::JoinFlowFacts(FlowFacts const &other)
 {
     aliases_ = CommonAliases(aliases_, other.aliases);
-    conditions_.erase(std::remove_if(conditions_.begin(), conditions_.end(), [&](auto const &condition) {
-                          return std::find(other.conditions.begin(), other.conditions.end(),
-                                           condition) == other.conditions.end();
-                      }),
+    conditions_.erase(std::remove_if(conditions_.begin(), conditions_.end(),
+                                     [&](auto const &condition) {
+                                         return std::find(other.conditions.begin(), other.conditions.end(),
+                                                          condition) == other.conditions.end();
+                                     }),
                       conditions_.end());
     std::unordered_map<varbinder::Variable const *, Type *> incoming;
     incoming.reserve(other.types.size());
@@ -248,25 +231,24 @@ void CheckerContext::JoinFlowFacts(FlowFacts const &other)
     }
 }
 
-checker::Type *CheckerContext::GetSmartCast(varbinder::Variable const *variable) const noexcept
+checker::Type *FlowState::GetSmartCast(varbinder::Variable const *variable) const noexcept
 {
     auto const it = smartCasts_.find(GetRefinementOrigin(*this, variable));
     return it == smartCasts_.end() ? nullptr : it->second;
 }
 
-void CheckerContext::RecordJump(ir::BreakStatement const *statement)
+void FlowState::RecordJump(ir::BreakStatement const *statement)
 {
-    RecordJump(statement, statement->Target(), CheckerStatus::MEET_BREAK);
+    RecordJump(statement, statement->Target());
 }
 
-void CheckerContext::RecordJump(ir::ContinueStatement const *statement)
+void FlowState::RecordJump(ir::ContinueStatement const *statement)
 {
-    RecordJump(statement, statement->Target(), CheckerStatus::MEET_CONTINUE);
+    RecordJump(statement, statement->Target());
 }
 
-void CheckerContext::RecordJump(ir::Statement const *statement, ir::AstNode const *target, CheckerStatus completion)
+void FlowState::RecordJump(ir::Statement const *statement, ir::AstNode const *target)
 {
-    status_ |= completion;
     if (target == nullptr || !target->IsStatement()) {
         ES2PANDA_ASSERT(parent_->IsAnyError());
         return;
@@ -284,6 +266,7 @@ void CheckerContext::RecordJump(ir::Statement const *statement, ir::AstNode cons
     // region completes. A jump internal to a try never crosses its finalizer.
     jumps_.push_back({target->AsStatement(), statement, std::move(facts)});
     ClearFlowFacts();
+    EndPath();
 }
 
 static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement const *target, FlowFacts &facts)
@@ -303,24 +286,27 @@ static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement cons
     // establish facts about these locals. Prune at arrival, not at the jump.
     // A loop's declaration and execution scopes share one syntax owner; the
     // initializer's bindings belong to the former, not the AST's Scope().
-    facts.conditions.erase(std::remove_if(facts.conditions.begin(), facts.conditions.end(), [&](auto const &condition) {
-                               for (auto *node = static_cast<ir::AstNode const *>(condition.expression); node != nullptr;
-                                    node = node->Parent()) {
-                                   if (exitedOwners.count(node) != 0) {
-                                       return true;
-                                   }
-                               }
-                               return false;
-                           }),
+    facts.conditions.erase(std::remove_if(facts.conditions.begin(), facts.conditions.end(),
+                                          [&](auto const &condition) {
+                                              for (auto *node = static_cast<ir::AstNode const *>(condition.expression);
+                                                   node != nullptr; node = node->Parent()) {
+                                                  if (exitedOwners.count(node) != 0) {
+                                                      return true;
+                                                  }
+                                              }
+                                              return false;
+                                          }),
                            facts.conditions.end());
-    facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(), [&](auto const &fact) {
-                          auto *scope = fact.first->GetScope();
-                          return scope != nullptr && scope->Node() != nullptr && exitedOwners.count(scope->Node()) != 0;
-                      }),
+    facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(),
+                                     [&](auto const &fact) {
+                                         auto *scope = fact.first->GetScope();
+                                         return scope != nullptr && scope->Node() != nullptr &&
+                                                exitedOwners.count(scope->Node()) != 0;
+                                     }),
                       facts.types.end());
 }
 
-bool CheckerContext::JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal)
+bool FlowState::JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal)
 {
     auto retained = std::remove_if(jumps_.begin(), jumps_.end(), [&](JumpState &edge) {
         if (edge.target != target || edge.jump->IsContinueStatement() != isContinue) {
@@ -337,11 +323,11 @@ bool CheckerContext::JoinJumps(ir::Statement const *target, bool isContinue, std
         return true;
     });
     jumps_.erase(retained, jumps_.end());
-    RestoreFlowFacts(normal.value_or(FlowFacts {}));
+    RestoreFlowFacts(normal.value_or(FlowFacts::Unreachable()));
     return normal.has_value();
 }
 
-bool CheckerContext::JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal)
+bool FlowState::JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal)
 {
     bool const reachable = JoinJumps(target, false, std::move(normal));
     if (target->IsScopeBearer()) {
@@ -357,37 +343,37 @@ bool CheckerContext::JoinBreaks(ir::Statement const *target, std::optional<FlowF
     return reachable;
 }
 
-bool CheckerContext::JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal)
+bool FlowState::JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal)
 {
     return JoinJumps(target, true, std::move(normal));
 }
 
-void CheckerContext::RecordReturn(ir::ReturnStatement *statement)
+void FlowState::RecordReturn(ir::ReturnStatement *statement)
 {
     returnStatements_.push_back(statement);
 }
 
-void CheckerContext::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement)
+void FlowState::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement)
 {
     returnStatements_.erase(std::remove_if(returnStatements_.begin(), returnStatements_.end(),
-                                  [statement](auto *result) {
-                                      for (auto *child = static_cast<ir::AstNode const *>(result); child != nullptr;
-                                           child = child->Parent()) {
-                                          if (child->Parent() == statement) {
-                                              return child != statement->FinallyBlock();
-                                          }
-                                      }
-                                      return false;
-                                  }),
-                   returnStatements_.end());
+                                           [statement](auto *result) {
+                                               for (auto *child = static_cast<ir::AstNode const *>(result);
+                                                    child != nullptr; child = child->Parent()) {
+                                                   if (child->Parent() == statement) {
+                                                       return child != statement->FinallyBlock();
+                                                   }
+                                               }
+                                               return false;
+                                           }),
+                            returnStatements_.end());
 }
 
 // LEGACY: finalizer output is checked once against the conservative input cover
 // assembled by the try visitor's syntactic write scan. Its normal postcondition
 // is valid for every covered entry, including pending jumps. This transfers that
 // postcondition; it neither computes exception-prefix states nor a loop fixed point.
-FlowFacts CheckerContext::TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output,
-                                                AssignedVariables const &written)
+FlowFacts FlowState::TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output,
+                                            AssignedVariables const &written)
 {
     RestoreFlowFacts(input);
     for (auto *variable : written) {
@@ -420,9 +406,8 @@ FlowFacts CheckerContext::TransferFinalizerFacts(FlowFacts const &input, FlowFac
     return SaveFlowFacts();
 }
 
-void CheckerContext::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
-                                     FlowFacts const &output, AssignedVariables const &written,
-                                     CheckerStatus completion)
+void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
+                                FlowFacts const &output, AssignedVariables const &written)
 {
     auto crossesFinalizer = [statement](JumpState const &edge) {
         for (auto *child = static_cast<ir::AstNode const *>(edge.jump); child != nullptr && child != edge.target;
@@ -437,21 +422,22 @@ void CheckerContext::CompleteFinally(ir::TryStatement const *statement, std::opt
         if (!crossesFinalizer(edge)) {
             return false;
         }
-        if (completion != CheckerStatus::NO_OPTS) {
+        if (!output.reachable) {
             return true;
         }
         edge.facts = TransferFinalizerFacts(edge.facts, output, written);
         return false;
     });
     jumps_.erase(retained, jumps_.end());
-    if (completion != CheckerStatus::NO_OPTS) {
+    if (!output.reachable) {
         DiscardReturnsOverriddenByFinally(statement);
     }
-    if (normal.has_value() && completion == CheckerStatus::NO_OPTS) {
+    if (normal.has_value() && output.reachable) {
         auto transferred = TransferFinalizerFacts(*normal, output, written);
         RestoreFlowFacts(transferred);
     } else {
         ClearFlowFacts();
+        EndPath();
     }
 }
 }  // namespace ark::es2panda::checker

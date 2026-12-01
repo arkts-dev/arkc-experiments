@@ -15,9 +15,9 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
-#include "checker/checkerContext.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/flowState.h"
 #include "checker/objectMembers.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
@@ -100,18 +100,9 @@ static std::vector<util::StringView> FindPropNameForNamespaceImport(Checker *che
                                                                     const util::StringView &originalName,
                                                                     const util::StringView &importPath);
 static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Expression *name);
-static varbinder::Variable *FindVariableInGlobal(
-    Checker *checker, const ir::Identifier *identifier,
-    const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
 static void ImportNamespaceObjectTypeAddReExportType(Checker *checker, ir::ResolvedImportDeclaration *importDecl,
                                                      checker::ObjectType *lastObjectType, ir::Identifier *ident,
                                                      std::unordered_set<parser::Program *> *moduleStackCache = nullptr);
-
-varbinder::Variable *Checker::FindVariableInFunctionScope(const util::StringView name,
-                                                          const varbinder::ResolveBindingOptions options)
-{
-    return Scope() != nullptr ? Scope()->FindInFunctionScope(name, options).variable : nullptr;
-}
 
 static std::pair<varbinder::Variable *, const ObjectType *> FindVariableInClassOrEnclosing(Checker *checker,
                                                                                            const util::StringView name,
@@ -168,12 +159,6 @@ static const ObjectType *GetStaticPropertyDeclType(const varbinder::LocalVariabl
     }
 
     return ownerTsType->AsObjectType();
-}
-
-static varbinder::Variable *FindVariableInGlobal(Checker *checker, const ir::Identifier *const identifier,
-                                                 const varbinder::ResolveBindingOptions options)
-{
-    return checker->Scope() != nullptr ? checker->Scope()->FindInGlobal(identifier->Name(), options).variable : nullptr;
 }
 
 bool Checker::IsVariableStatic(const varbinder::Variable *var)
@@ -313,7 +298,7 @@ static void NotResolvedError(Checker *checker, ir::Identifier *const ident, cons
         checker->LogError(diagnostic::STATIC_PROP_INVALID_CTX,
                           {ident->Name(), declaringType != nullptr ? declaringType : classType}, ident->Start());
     } else {
-        if (checker->Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
+        if (util::Helpers::IsStaticMemberUse(ident)) {
             LogUnresolvedReferenceError(checker, ident);
             return;
         }
@@ -324,14 +309,13 @@ static void NotResolvedError(Checker *checker, ir::Identifier *const ident, cons
 static varbinder::Variable *ExtraCheckForResolvedError(Checker *checker, ir::Identifier *const ident)
 {
     const auto [class_var, class_type] =
-        FindVariableInClassOrEnclosing(checker, ident->Name(), checker->Analyzer().State().ContainingClass());
+        FindVariableInClassOrEnclosing(checker, ident->Name(), util::Helpers::GetContainingObjectType(ident));
     auto *parentClass = checker->FindAncestorGivenByType(ident, ir::AstNodeType::CLASS_DEFINITION);
-    if (parentClass != nullptr && parentClass->AsClassDefinition()->IsLocal()) {
-        if (parentClass != class_type->GetDeclNode()) {
-            checker->LogError(diagnostic::PROPERTY_CAPTURE,
-                              {ident->Name(), class_type->Name(), parentClass->AsClassDefinition()->Ident()->Name()},
-                              ident->Start());
-        }
+    if (class_type != nullptr && parentClass != nullptr && parentClass->AsClassDefinition()->IsLocal() &&
+        parentClass != class_type->GetDeclNode()) {
+        checker->LogError(diagnostic::PROPERTY_CAPTURE,
+                          {ident->Name(), class_type->Name(), parentClass->AsClassDefinition()->Ident()->Name()},
+                          ident->Start());
     }
     NotResolvedError(checker, ident, class_var, class_type);
     return nullptr;
@@ -452,12 +436,14 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
                          varbinder::ResolveBindingOptions::ALL_METHOD |
                          varbinder::ResolveBindingOptions::ALL_DECLARATION;
     if (resolved == nullptr) {
-        resolved = FindVariableInFunctionScope(ident->Name(), options);
-    }
-    if (resolved == nullptr) {
-        // If the reference is not found already in the current class, then it is not bound to the class, so we have to
-        // find the reference in the global class first, then in the global scope
-        resolved = FindVariableInGlobal(this, ident, options);
+        // Legacy fallback for references left unresolved by the binder. Use
+        // the binding scope of the reference even during a declaration query.
+        if (auto *scope = ir::EnclosingScope(ident); scope != nullptr) {
+            resolved = scope->FindInFunctionScope(ident->Name(), options).variable;
+            if (resolved == nullptr) {
+                resolved = scope->FindInGlobal(ident->Name(), options).variable;
+            }
+        }
     }
 
     if (resolved == nullptr) {
@@ -473,7 +459,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
 
     ValidateResolvedIdentifier(ident);
 
-    ValidatePropertyAccess(resolved, Analyzer().State().ContainingClass(), ident);
+    ValidatePropertyAccess(resolved, util::Helpers::GetContainingObjectType(ident), ident);
 
     return GetIdentifierReferenceType(this, ident);
 }
@@ -577,7 +563,7 @@ static checker::Type *CheckArrayElements(Checker *checker, ir::ArrayExpression *
         }
 
         if (elementNode->IsSpreadElement()) {
-            elementType = checker->GetElementTypeOfSpreadType(elementType);
+            elementType = checker->GetElementTypeOfSpreadType(elementType, elementNode);
         }
 
         elementTypes.emplace_back(elementType);
@@ -1157,7 +1143,7 @@ static void BuildExportedFunctionSignature(Checker *checker, varbinder::Variable
         checker->BuildBasicClassProperties(classDef);
     }
 
-    SavedCheckerContext scc(checker, checker->Analyzer().State().Status(), classDef->TsType()->AsObjectType());
+    checker::FlowScope flow(checker->Analyzer());
     auto funcType = checker::BuildMethodSignature(checker, method);
     if (!funcType->IsTypeError()) {
         funcType->SetVariable(var);
@@ -1226,13 +1212,7 @@ static void SetPropertiesForModuleObject(Checker *checker, parser::Program *curr
     if (!program->IsASTChecked()) {
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
         varbinder::RecordTableContext recordTableCtx(checker->Binder(), program);
-        // If external program import current program, the checker status should not contain external
-        checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                                  checker->Analyzer().State().ContainingClass());
-        if (!checker->Binder()->GetGlobalRecordTable()->IsExternal()) {
-            // NOTE(dkofanov): Looks like dead code.
-            checker->Analyzer().RemoveStatus(CheckerStatus::IN_EXTERNAL);
-        }
+        checker::FlowScope flow(checker->Analyzer());
         auto *savedProgram = currentProgram;
         auto topScopeCtx = varbinder::TopScopeContext(checker->Binder(), program->GlobalScope());
         checker->Binder()->SetProgram(program);
@@ -1318,8 +1298,17 @@ static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *r
                 return checker->GlobalTypeError();
             }
             return checker->GetTypeFromClassReference(refVar);
-        case ir::AstNodeType::TS_TYPE_PARAMETER:
-            return checker->GetTypeFromTypeParameterReference(refVar, name->Start());
+        case ir::AstNodeType::TS_TYPE_PARAMETER: {
+            auto const *parameter = refVar->Declaration()->Node();
+            ES2PANDA_ASSERT(parameter->IsTSTypeParameter());
+            auto const *owner = parameter->Parent()->Parent();
+            if ((owner->IsClassDefinition() || owner->IsTSInterfaceDeclaration()) &&
+                util::Helpers::IsStaticMemberUse(name)) {
+                checker->LogError(diagnostic::STATIC_REF_TO_NONSTATIC, {refVar->Name()}, name->Start());
+                return checker->GlobalTypeError();
+            }
+            return refVar->TsType();
+        }
         case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
             return checker->GetTypeFromTypeAliasReference(refVar);
         case ir::AstNodeType::ANNOTATION_DECLARATION:
@@ -1381,28 +1370,14 @@ static PropertySearchFlags BuildIteratorMethodSearchFlags(ObjectType *sourceType
     return searchFlags;
 }
 
-static bool IsSignatureVisibleFromCurrentContext(Checker *checker, Signature const *signature)
-{
-    if ((checker->Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
-        return true;
-    }
-
-    auto *const containingClass = checker->Analyzer().State().ContainingClass();
-    if (containingClass == nullptr) {
-        return !signature->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::PROTECTED);
-    }
-
-    return IsSignatureAccessible(signature, containingClass, checker->Relation());
-}
-
-static Signature const *FindZeroArgSignature(Checker *checker, MethodType *functionType)
+static Signature const *FindZeroArgSignature(Checker *checker, MethodType *functionType, ObjectType const *owner)
 {
     if (functionType == nullptr) {
         return nullptr;
     }
 
     for (auto *const signature : functionType->CallSignatures()) {
-        if (signature->Params().empty() && IsSignatureVisibleFromCurrentContext(checker, signature)) {
+        if (signature->Params().empty() && IsSignatureAccessible(signature, owner, checker->Relation())) {
             return signature;
         }
     }
@@ -1470,8 +1445,8 @@ static bool CheckReturnTypeOfIteratorMethod(Checker *checker, Signature const *s
     return false;
 }
 
-static Signature const *GetIteratorMethodSignature(Checker *checker, Type *methodType, const lexer::SourcePosition &position,
-                                             bool reportDiagnostics)
+static Signature const *GetIteratorMethodSignature(Checker *checker, Type *methodType, ObjectType const *owner,
+                                                   const lexer::SourcePosition &position, bool reportDiagnostics)
 {
     auto *const methodFunctionType = methodType->AsMethodType();
     if (methodFunctionType == nullptr) {
@@ -1481,7 +1456,7 @@ static Signature const *GetIteratorMethodSignature(Checker *checker, Type *metho
         return nullptr;
     }
 
-    auto *const signature = FindZeroArgSignature(checker, methodFunctionType);
+    auto *const signature = FindZeroArgSignature(checker, methodFunctionType, owner);
     if (signature == nullptr && reportDiagnostics) {
         checker->LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
     }
@@ -1489,7 +1464,8 @@ static Signature const *GetIteratorMethodSignature(Checker *checker, Type *metho
 }
 
 static Type *GetIteratorResultElementType(Checker *checker, Signature const *signature, PropertySearchFlags searchFlags,
-                                          const lexer::SourcePosition &position, bool reportDiagnostics)
+                                          ObjectType const *owner, const lexer::SourcePosition &position,
+                                          bool reportDiagnostics)
 {
     auto *const returnType = signature->ReturnType();
     if (returnType == nullptr || !returnType->IsObjectType()) {
@@ -1512,7 +1488,7 @@ static Type *GetIteratorResultElementType(Checker *checker, Signature const *sig
         return checker->GlobalTypeError();
     }
 
-    auto const *const nextSignature = FindZeroArgSignature(checker, nextMethodType->AsMethodType());
+    auto const *const nextSignature = FindZeroArgSignature(checker, nextMethodType->AsMethodType(), owner);
     if (nextSignature != nullptr && nextSignature->ReturnType()->IsObjectType()) {
         auto *const resultType = nextSignature->ReturnType()->AsObjectType();
         if (IsSameBuiltinObject(resultType, checker->GlobalBuiltinIteratorResultType())) {
@@ -1526,7 +1502,8 @@ static Type *GetIteratorResultElementType(Checker *checker, Signature const *sig
 Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::Expression *expr,
                                               bool reportDiagnostics)
 {
-    auto const position = expr != nullptr ? expr->Start() : lexer::SourcePosition {};
+    auto const position = expr->Start();
+    auto const *owner = util::Helpers::GetContainingObjectType(expr);
     auto const searchFlags = BuildIteratorMethodSearchFlags(sourceType);
 
     auto *const method = sourceType->GetProperty(this, compiler::Signatures::ITERATOR_METHOD, searchFlags);
@@ -1557,7 +1534,7 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
         return GlobalTypeError();
     }
 
-    auto *signature = GetIteratorMethodSignature(this, methodType, position, reportDiagnostics);
+    auto *signature = GetIteratorMethodSignature(this, methodType, owner, position, reportDiagnostics);
     if (signature == nullptr) {
         return GlobalTypeError();
     }
@@ -1575,32 +1552,27 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
         return GlobalTypeError();
     }
 
-    return GetIteratorResultElementType(this, signature, searchFlags, position, reportDiagnostics);
+    return GetIteratorResultElementType(this, signature, searchFlags, owner, position, reportDiagnostics);
 }
 
 class SpreadElementTypeCollector final {
 public:
-    static bool Collect(Checker *checker, Type *type, std::vector<Type *> &elementTypes)
+    static bool Collect(Checker *checker, Type *type, ir::Expression const *use, std::vector<Type *> &elementTypes)
     {
-        return Collect(checker, type, elementTypes, true);
+        return Collect(checker, type, use, elementTypes, true);
     }
 
-    static bool IsValid(Checker *checker, Type *type)
+    static bool IsValid(Checker *checker, Type *type, ir::Expression const *use)
     {
-        return IsValid(checker, type, true);
-    }
-
-    static bool IsIterable(Checker *checker, Type *type)
-    {
-        return IsValid(checker, type, false);
+        return IsValid(checker, type, use, true);
     }
 
 private:
-    static bool IsValidUnion(Checker *checker, UnionType *unionType)
+    static bool IsValidUnion(Checker *checker, UnionType *unionType, ir::Expression const *use)
     {
         for (auto *const constituentType : unionType->ConstituentTypes()) {
             auto *const normalizedConstituent = checker->NormalizeSpreadType(constituentType);
-            if (normalizedConstituent->IsTupleType() || !IsValid(checker, constituentType, false)) {
+            if (normalizedConstituent->IsTupleType() || !IsValid(checker, constituentType, use, false)) {
                 return false;
             }
         }
@@ -1608,7 +1580,7 @@ private:
         return !unionType->ConstituentTypes().empty();
     }
 
-    static bool IsValid(Checker *checker, Type *type, bool allowTuple)
+    static bool IsValid(Checker *checker, Type *type, ir::Expression const *use, bool allowTuple)
     {
         type = checker->NormalizeSpreadType(type);
         if (type->IsTypeError()) {
@@ -1616,7 +1588,7 @@ private:
         }
 
         if (type->IsUnionType()) {
-            return IsValidUnion(checker, type->AsUnionType());
+            return IsValidUnion(checker, type->AsUnionType(), use);
         }
 
         if (type->IsStringType() || util::Helpers::IsArrayType(type)) {
@@ -1635,11 +1607,12 @@ private:
             return false;
         }
 
-        auto *const iterableElementType = checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), nullptr, false);
+        auto *const iterableElementType = checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), use, false);
         return iterableElementType != nullptr && !iterableElementType->IsTypeError();
     }
 
-    static bool CollectUnion(Checker *checker, UnionType *unionType, std::vector<Type *> &elementTypes)
+    static bool CollectUnion(Checker *checker, UnionType *unionType, ir::Expression const *use,
+                             std::vector<Type *> &elementTypes)
     {
         auto const initialSize = elementTypes.size();
         for (auto *const constituentType : unionType->ConstituentTypes()) {
@@ -1649,7 +1622,7 @@ private:
                 return false;
             }
 
-            if (!Collect(checker, constituentType, elementTypes, false)) {
+            if (!Collect(checker, constituentType, use, elementTypes, false)) {
                 elementTypes.resize(initialSize);
                 return false;
             }
@@ -1658,7 +1631,8 @@ private:
         return elementTypes.size() != initialSize;
     }
 
-    static bool Collect(Checker *checker, Type *type, std::vector<Type *> &elementTypes, bool allowTuple)
+    static bool Collect(Checker *checker, Type *type, ir::Expression const *use, std::vector<Type *> &elementTypes,
+                        bool allowTuple)
     {
         type = checker->NormalizeSpreadType(type);
         if (type->IsTypeError()) {
@@ -1666,7 +1640,7 @@ private:
         }
 
         if (type->IsUnionType()) {
-            return CollectUnion(checker, type->AsUnionType(), elementTypes);
+            return CollectUnion(checker, type->AsUnionType(), use, elementTypes);
         }
 
         if (type->IsStringType()) {
@@ -1700,7 +1674,7 @@ private:
             return false;
         }
 
-        auto *const iterableElementType = checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), nullptr, false);
+        auto *const iterableElementType = checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), use, false);
         if (iterableElementType != nullptr && !iterableElementType->IsTypeError()) {
             elementTypes.emplace_back(iterableElementType);
             return true;
@@ -1710,15 +1684,15 @@ private:
     }
 };
 
-bool Checker::IsValidSpreadType(Type *type)
+bool Checker::IsValidSpreadType(Type *type, ir::Expression const *use)
 {
-    return SpreadElementTypeCollector::IsValid(this, type);
+    return SpreadElementTypeCollector::IsValid(this, type, use);
 }
 
-Type *Checker::GetElementTypeOfSpreadType(Type *type)
+Type *Checker::GetElementTypeOfSpreadType(Type *type, ir::Expression const *use)
 {
     std::vector<Type *> elementTypes;
-    if (!SpreadElementTypeCollector::Collect(this, type, elementTypes) || elementTypes.empty()) {
+    if (!SpreadElementTypeCollector::Collect(this, type, use, elementTypes) || elementTypes.empty()) {
         return GlobalTypeError();
     }
 
@@ -1941,7 +1915,7 @@ bool Checker::ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, T
             currentArrayElementType =
                 util::Helpers::CreateUnionOfTupleConstituentTypes(this, currentArrayElementType->AsTupleType());
         } else if (currentArrayElem->IsSpreadElement()) {
-            currentArrayElementType = GetElementTypeOfSpreadType(currentArrayElementType);
+            currentArrayElementType = GetElementTypeOfSpreadType(currentArrayElementType, currentArrayElem);
         }
         auto assignCtx =
             AssignmentContext(Relation(), currentArrayElem, currentArrayElementType, GetElementTypeOfArray(target),

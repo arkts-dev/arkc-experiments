@@ -99,12 +99,11 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
 }
 
 // Helper to check for parameterless constructor
-static bool HasParameterlessConstructor(checker::ObjectType *objType, Checker *checker,
-                                        const lexer::SourcePosition &pos)
+static bool HasParameterlessConstructor(checker::ObjectType *objType, Checker *checker, const ir::ObjectExpression *use)
 {
     for (checker::Signature const *sig : objType->ConstructSignatures(checker)) {
         if (sig->MinArgCount() == 0) {
-            checker->ValidateSignatureAccessibility(objType, sig, pos);
+            checker->ValidateSignatureAccessibility(objType, sig, use);
             return true;
         }
     }
@@ -364,7 +363,7 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
     // - that there is a parameterless constructor, and
     // - that all fields/properties set in the object literal are present in the class
 
-    if (!HasParameterlessConstructor(potentialObjType, checker, expr->Start())) {
+    if (!HasParameterlessConstructor(potentialObjType, checker, expr)) {
         return false;
     }
 
@@ -436,7 +435,7 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
     }
 
     // If we reach here, objType is a class. It must have a parameterless constructor
-    if (!HasParameterlessConstructor(objType, checker, expr->Start())) {
+    if (!HasParameterlessConstructor(objType, checker, expr)) {
         expr->SetTsType(checker->TypeError(expr, diagnostic::NO_PARAMLESS_CTOR, {objType->Name()}, expr->Start()));
         return expr->TsType();
     }
@@ -489,6 +488,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
             continue;
         }
 
+        auto entry = checker->Analyzer().State();
         expr->SetPreferredType(potentialObjType);
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
         CheckObjectExprBaseOnObjectType(checker, expr, potentialObjType);
@@ -499,9 +499,11 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             matchingObjectTypes.emplace_back(potentialObjType);
         }
+        specificTypeMatchCtx.Discard();
         checker->Analyzer().DiscardUnreachableChecks(expr);
         expr->CleanCheckInformation();
         expr->SetPreferredType(preferredType);
+        checker->Analyzer().State() = std::move(entry);
     }
 
     // Phase 3: Decide based on number of matches

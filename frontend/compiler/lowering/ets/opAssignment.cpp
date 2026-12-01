@@ -386,8 +386,7 @@ static ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentE
     ScopesInitPhase::RunExternalNode(loweringResult, ctx->parserProgram->Binder());
     checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
 
-    checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY,
-                                      util::Helpers::GetContainingObjectType(assignment)};
+    checker::FlowScope flow(checker->Analyzer());
     checker::ScopeContext sc {checker, scope};
 
     checker->Analyzer().CheckNode(loweringResult);
@@ -497,8 +496,7 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
     auto *checker = ctx->GetChecker();
 
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
-    checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY,
-                                      util::Helpers::GetContainingObjectType(upd)};
+    checker::FlowScope flow(checker->Analyzer());
     checker::ScopeContext sc {checker, scope};
 
     loweringResult->SetParent(upd->Parent());

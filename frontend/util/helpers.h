@@ -108,7 +108,8 @@ public:
         return iter;
     }
 
-    static const checker::ObjectType *GetContainingObjectType(const ir::AstNode *node);
+    static ir::AstNode const *GetContainingTypeDeclaration(ir::AstNode const *node);
+    static checker::ObjectType *GetContainingObjectType(ir::AstNode const *node);
     static const ir::TSEnumDeclaration *GetContainingEnumDeclaration(const ir::AstNode *node);
     static const ir::ClassDefinition *GetContainingClassDefinition(const ir::AstNode *node);
     static const util::StringView GetContainingObjectName(const ir::AstNode *node);
@@ -116,6 +117,7 @@ public:
     static const ir::MethodDefinition *GetContainingClassMethodDefinition(const ir::AstNode *node);
     static const ir::ClassStaticBlock *GetContainingClassStaticBlock(const ir::AstNode *node);
     static const ir::ScriptFunction *GetContainingFunction(const ir::AstNode *node);
+    static bool IsStaticMemberUse(const ir::AstNode *node);
     static const ir::ClassDefinition *GetClassDefinition(const ir::ScriptFunction *node);
     static bool IsConstantPropertyKey(const ir::Expression *expr, bool isComputed);
     [[nodiscard]] static bool IsErrorPlaceHolder(ir::Identifier const *ident, bool isNull = false) noexcept;

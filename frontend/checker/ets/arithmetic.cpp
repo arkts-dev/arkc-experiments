@@ -20,7 +20,6 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
-#include "checker/typeResolver.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
@@ -729,7 +728,6 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
     if (!retained) {
         checker->LogError(diagnostic::ERASED_TYPE_TEST, {rightType}, right->Start());
     }
-    checker->Analyzer().RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
     return {checker->GlobalBooleanBuiltinType(), retained ? checker->GlobalObjectType() : leftType};
 }
 
@@ -747,10 +745,6 @@ static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, ir::Expressi
         checker->LogDiagnostic(diagnostic::NULLISH_COALESCING_ALWAYS_RIGHT, pos);
     }
     leftType = checker->GetNormalizedType(checker->GetNonNullishType(leftType));
-    if (leftType->IsTypeError() && checker->Analyzer().HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
-        return checker->GlobalTypeError();
-    }
-
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
 
     if (leftType->IsPrimitiveType()) {
@@ -954,10 +948,6 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         return {rightType, rightType};
     }
 
-    if (operationType == lexer::TokenType::KEYW_INSTANCEOF) {
-        Analyzer().AddStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
-    }
-
     bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
                               operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
                               operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
@@ -966,7 +956,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
     }
     auto &state = Analyzer().State();
     auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
-    auto leftCompletion = shortCircuit ? state.TakeCompletion() : CheckerStatus::NO_OPTS;
+    bool const leftCompletes = entry.reachable;
     std::optional<bool> takeRight;
     auto refine = [&](bool evaluatedRight, bool diagnostic = false) {
         bool const trueEdge = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
@@ -1005,7 +995,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         refine(false);
         skippedState = state.SaveFlowFacts();
         state.RestoreFlowFacts(entry);
-        refine(true, takeRight == false || leftCompletion != CheckerStatus::NO_OPTS);
+        refine(true, takeRight == false || !leftCompletes);
     }
     // Contextualize a fresh integer literal through the ordinary literal checker.
     // Bounds of T are read covers, not literal write targets. Fractional/suffixed
@@ -1019,14 +1009,13 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             right->SetPreferredType(preferred);
         }
     }
-    if (shortCircuit && (takeRight == false || leftCompletion != CheckerStatus::NO_OPTS)) {
+    if (shortCircuit && (takeRight == false || !leftCompletes)) {
         // The skipped operand has no produced value. Complete its source checks
         // later, without giving this expression a provisional RHS type or
         // borrowing an active recursive declaration's return convention.
         Analyzer().CheckUnreachable(right);
-        if (leftCompletion != CheckerStatus::NO_OPTS) {
+        if (!leftCompletes) {
             state.RestoreFlowFacts(entry);
-            Analyzer().AddStatus(leftCompletion);
             return {leftType, leftType};
         }
         state.RestoreFlowFacts(skippedState);
@@ -1036,24 +1025,13 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         }
         return {leftType, leftType};
     }
-    checker::Type *rightType = Analyzer().CheckNode(right);
+    Type *rightType = Analyzer().CheckNode(right);
     if (shortCircuit) {
-        auto rightCompletion = state.TakeCompletion();
-        if (!takeRight.has_value() && rightCompletion != CheckerStatus::NO_OPTS) {
+        if (!takeRight.has_value() && !state.HasNormalContinuation()) {
             state.RestoreFlowFacts(skippedState);
         } else if (!takeRight.has_value()) {
             state.JoinFlowFacts(skippedState);
-        } else if (rightCompletion != CheckerStatus::NO_OPTS) {
-            Analyzer().AddStatus(rightCompletion);
         }
-    }
-
-    if (right->IsTypeNode()) {
-        rightType = checker::TypeResolver(this).Resolve(right->AsTypeNode());
-    }
-
-    if (operationType == lexer::TokenType::KEYW_INSTANCEOF) {
-        Analyzer().RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
     }
 
     if (rightType == nullptr) {

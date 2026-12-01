@@ -869,7 +869,7 @@ ObjectType *ReserveObjectDeclaration(Checker *checker, ir::AstNode *declaration)
 
 static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    if (LIKELY(checker->Analyzer().HasStatus(CheckerStatus::BUILTINS_INITIALIZED))) {
+    if (LIKELY(checker->BuiltinsInitialized())) {
         return checker->CreateObjectType(declNode, flags);
     }
     // Note (zengran): should be determined whether is a builtin type through InternalName instead of DeclName.

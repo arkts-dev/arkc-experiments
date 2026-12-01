@@ -69,7 +69,6 @@ namespace ark::es2panda::checker {
 class Checker;
 class GlobalTypesHolder;
 class SemanticAnalyzer;
-class SavedCheckerContext;
 class ScopeContext;
 struct UtilityProjection;
 enum class PropertySearchFlags : std::uint32_t;
@@ -83,7 +82,7 @@ using ArgRange = std::pair<uint32_t, uint32_t>;
 using MaybeDiagnosticInfo =
     std::optional<std::pair<const diagnostic::DiagnosticKind, const util::DiagnosticMessageParams>>;
 
-bool IsSignatureAccessible(Signature const *sig, ObjectType *containingClass, TypeRelation *relation);
+bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingClass, TypeRelation *relation);
 
 class Checker final {
 public:
@@ -162,8 +161,6 @@ public:
     friend class AliasTargetConstruction;
     friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
     friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
-    friend class SavedCheckerContext;
-
     varbinder::Binder *Binder() const;
 
     bool IsCheckingSource() const
@@ -404,7 +401,7 @@ public:
     void CheckOverride(Signature const *signature);
     bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;
     [[nodiscard]] bool IsReturnTypeSubstitutable(Signature const *s1, Signature const *s2);
-    void ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, const lexer::SourcePosition &pos,
+    void ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, ir::AstNode const *use,
                                         const MaybeDiagnosticInfo &maybeErrorInfo = std::nullopt);
 
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
@@ -427,15 +424,14 @@ public:
     Type const *GetNormalizedType(Type const *tsType);
     Type *HandleTypeAlias(ir::Expression *name, const ir::TSTypeParameterInstantiation *typeParams,
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
-    Type *GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, const lexer::SourcePosition &pos);
     Type *WidenStringLiterals(Type *type);
     checker::Type *GetElementTypeOfArray(checker::Type *type) const;
     const checker::Type *GetElementTypeOfArray(const checker::Type *type) const;
     Type *GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::Expression *expr, bool reportDiagnostics);
     [[nodiscard]] bool HasStandardLibraryIterableInterface(ObjectType *type);
     Type *NormalizeSpreadType(Type *type);
-    [[nodiscard]] bool IsValidSpreadType(Type *type);
-    Type *GetElementTypeOfSpreadType(Type *type);
+    [[nodiscard]] bool IsValidSpreadType(Type *type, ir::Expression const *use);
+    Type *GetElementTypeOfSpreadType(Type *type, ir::Expression const *use);
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);
@@ -490,8 +486,6 @@ public:
     Type *MaybeUnboxType(Type *type) const;
     Type const *MaybeBoxType(Type const *type) const;
     Type const *MaybeUnboxType(Type const *type) const;
-    varbinder::Variable *FindVariableInFunctionScope(
-        util::StringView name, const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
     void ValidateResolvedIdentifier(ir::Identifier *ident);
     static bool IsVariableStatic(const varbinder::Variable *var);
     static bool IsVariableGetterSetter(const varbinder::Variable *var);
@@ -591,6 +585,10 @@ public:
         Queries().apparentTypes_.clear();
     }
     void ResetForRecheck();
+    bool BuiltinsInitialized() const noexcept
+    {
+        return root_.builtinsInitialized_;
+    }
 
 private:
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
@@ -697,60 +695,6 @@ private:
     bool recursion_;
 };
 
-class SavedCheckerContext final {
-public:
-    explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus)
-        : SavedCheckerContext(checker, newStatus, nullptr)
-    {
-    }
-
-    explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass)
-        : SavedCheckerContext(checker, newStatus, containingClass, nullptr)
-    {
-    }
-
-    explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ObjectType *containingClass,
-                                 Signature const *containingSignature)
-        : checker_(checker), prev_(std::move(checker->root_.analyzer_.State()))
-    {
-        const bool inExternal = (prev_.Status() & CheckerStatus::IN_EXTERNAL) != 0;
-        checker_->root_.analyzer_.State() = CheckerContext(checker, newStatus, containingClass, containingSignature);
-        if (inExternal) {
-            // handled here instead of at call sites to make things more foolproof
-            checker_->root_.analyzer_.State().Status() |= CheckerStatus::IN_EXTERNAL;
-        }
-    }
-
-    NO_COPY_SEMANTIC(SavedCheckerContext);
-
-    explicit SavedCheckerContext(SavedCheckerContext &&other) noexcept
-        : checker_(other.checker_), prev_(std::move(other.prev_))
-    {
-        other.checker_ = nullptr;
-    }
-
-    SavedCheckerContext &operator=(SavedCheckerContext &&other) noexcept
-    {
-        if (this != &other) {
-            checker_ = other.checker_;
-            other.checker_ = nullptr;
-            prev_ = std::move(other.prev_);
-        }
-        return *this;
-    }
-
-    ~SavedCheckerContext()
-    {
-        if (checker_ != nullptr) {
-            checker_->root_.analyzer_.State() = std::move(prev_);
-        }
-    }
-
-private:
-    Checker *checker_;
-    CheckerContext prev_;
-};
-
 class InferMatchContext final {
 public:
     explicit InferMatchContext(Checker *checker, util::DiagnosticType diagnosticKind, lexer::SourceRange const &range,
@@ -765,8 +709,8 @@ public:
     }
 
     [[nodiscard]] bool ValidMatchStatus() noexcept;
-    void CheckErrorInRange() noexcept;
-    bool IsErrorInRange(const util::DiagnosticBase &errorLog) const noexcept;
+    void Discard();
+    bool IsInRange(const util::DiagnosticBase &diagnostic) const noexcept;
 
     // NOLINTNEXTLINE(bugprone-exception-escape)
     ~InferMatchContext() noexcept;
@@ -780,7 +724,6 @@ private:
     util::DiagnosticType diagnosticKind_;
     const lexer::SourceRange range_;
     bool isLogError_;
-    util::DiagnosticStorage validUpdatedDiagnostics_;
 };
 
 }  // namespace ark::es2panda::checker

@@ -53,26 +53,6 @@ static bool ShouldSkipCtor(const ir::ScriptFunction *func)
     return !func->IsImplicitSuperCallNeeded();
 }
 
-static void RecheckLoweredCtorCall(public_lib::Context *ctx, ir::ScriptFunction *func, ir::Statement *stmt)
-{
-    auto *varBinder = ctx->GetChecker()->Binder();
-    auto *checker = ctx->GetChecker();
-    BindLoweredNode(varBinder, stmt);
-
-    auto *ownerType = func->Signature()->Owner();
-    ES2PANDA_ASSERT(ownerType != nullptr && ownerType->IsObjectType());
-
-    checker::CheckerStatus newStatus = checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY;
-    if (ownerType->GetDeclNode() != nullptr && ownerType->GetDeclNode()->IsClassDefinition() &&
-        ownerType->GetDeclNode()->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-        newStatus = checker::CheckerStatus::IN_ABSTRACT;
-    }
-    auto *scope = NearestScope(stmt);
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, ownerType->AsObjectType(), func->Signature());
-    auto scopeCtx = checker::ScopeContext(checker, scope);
-    checker->Analyzer().CheckNode(stmt);
-}
-
 static void InsertImplicitSuperCall(public_lib::Context *ctx, ir::ScriptFunction *func,
                                     checker::Signature const *superCtorSig)
 {
@@ -91,7 +71,7 @@ static void InsertImplicitSuperCall(public_lib::Context *ctx, ir::ScriptFunction
 
     func->AddFlag(ir::ScriptFunctionFlags::EXPLICIT_SUPER_CALL);
     func->ClearFlag(ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED);
-    RecheckLoweredCtorCall(ctx, func, stmt);
+    CheckLoweredNode(ctx->GetChecker()->Binder(), ctx->GetChecker(), stmt);
 }
 
 static void ProcessConstructor(public_lib::Context *ctx, ir::ScriptFunction *func)

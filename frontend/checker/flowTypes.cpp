@@ -15,8 +15,8 @@
 
 #include "checker/checkedOperations.h"
 #include "checker/checker.h"
-#include "checker/checkerContext.h"
 #include "checker/conditionFacts.h"
+#include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"

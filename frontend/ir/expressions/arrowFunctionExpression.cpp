@@ -24,6 +24,7 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
+#include "ir/statements/variableDeclarator.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -98,42 +99,49 @@ ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const al
     return clone;
 }
 
-void ArrowFunctionExpression::CleanCheckInformation()
+static void ResetArrowSignature(ScriptFunction *function)
 {
-    SetTsType(nullptr);
-    ir::ScriptFunction *const lambda = Function();
-    for (auto *p : lambda->Params()) {
-        if (!p->IsParameterExpression()) {
+    for (auto *param : function->Params()) {
+        if (!param->IsParameterExpression()) {
             continue;
         }
-        auto *const lambdaParam = p->AsParameterExpression()->Ident();
-        if (lambdaParam->TypeAnnotation() == nullptr) {
-            lambdaParam->Variable()->SetTsType(nullptr);
-            lambdaParam->SetTsType(nullptr);
+        auto *ident = param->AsParameterExpression()->Ident();
+        if (ident->TypeAnnotation() == nullptr && ident->Variable() != nullptr) {
+            ident->Variable()->SetTsType(nullptr);
+            ident->SetTsType(nullptr);
         }
     }
+    function->SetPreferredReturnType(nullptr);
+    function->SetSignature(nullptr);
+}
 
-    if (lambda->ReturnTypeAnnotation() == nullptr) {
-        lambda->SetPreferredReturnType(nullptr);
-    }
-
-    lambda->SetSignature(nullptr);
-    if (!lambda->HasBody()) {
-        return;
-    }
-
-    lambda->Body()->IterateRecursivelyPostorder([](ir::AstNode *node) {
+void ArrowFunctionExpression::CleanCheckInformation()
+{
+    auto reset = [](AstNode *node) {
+        if (node->IsArrowFunctionExpression()) {
+            ResetArrowSignature(node->AsArrowFunctionExpression()->Function());
+        }
+        if (node->IsVariableDeclarator()) {
+            auto *id = node->AsVariableDeclarator()->Id();
+            if (id->IsIdentifier() && id->Variable() != nullptr) {
+                id->Variable()->SetTsType(nullptr);
+            }
+        }
         if (node->IsOpaqueTypeNode() || !node->IsTyped()) {
             return;
         }
-
         node->AsTyped()->SetPreferredType(nullptr);
         node->AsTyped()->SetTsType(nullptr);
+        if (node->IsExpression()) {
+            node->AsExpression()->SetConditionValue(std::nullopt);
+        }
         if (node->IsIdentifier() && node->Parent()->IsCallExpression() &&
             node->Parent()->AsCallExpression()->Callee() == node) {
             node->AsTyped()->SetVariable(nullptr);
         }
-    });
+    };
+    IterateRecursivelyPostorder(reset);
+    reset(this);
 }
 
 bool ArrowFunctionExpression::IsVarFromSubscope(const varbinder::Variable *var) const

@@ -280,7 +280,7 @@ static ir::Expression *UpdateObjectExpression(ir::ObjectExpression *expr, public
     CheckLegacyLiteralKeyCompleteness(keySet, expr, ctx);
 
     auto *const scope = NearestScope(expr);
-    checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
+    checker::FlowScope flow(checker->Analyzer());
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
 
     // Create Block Expression

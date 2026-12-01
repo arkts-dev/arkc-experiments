@@ -194,30 +194,35 @@ const ir::TSEnumDeclaration *Helpers::GetContainingEnumDeclaration(const ir::Ast
     return nullptr;
 }
 
-const checker::ObjectType *Helpers::GetContainingObjectType(const ir::AstNode *node)
+ir::AstNode const *Helpers::GetContainingTypeDeclaration(ir::AstNode const *node)
 {
-    const auto *iter = node;
-
-    while (iter != nullptr) {
-        if (iter->IsClassDefinition()) {
-            auto *ret = iter->AsClassDefinition()->TsType();
-            return ret != nullptr ? ret->AsObjectType() : nullptr;
+    for (auto *owner = node; owner != nullptr; owner = owner->Parent()) {
+        if (owner->IsClassDefinition() || owner->IsTSInterfaceDeclaration() || owner->IsTSEnumDeclaration()) {
+            return owner;
         }
+    }
+    return nullptr;
+}
 
-        if (iter->IsTSInterfaceDeclaration()) {
-            auto *ret = iter->AsTSInterfaceDeclaration()->TsType();
-            return ret != nullptr ? ret->AsObjectType() : nullptr;
-        }
-
-        if (iter->IsTSEnumDeclaration()) {
-            auto *ret = iter->AsTSEnumDeclaration()->TsType();
-            return ret != nullptr ? ret->AsObjectType() : nullptr;
-        }
-
-        iter = iter->Parent();
+checker::ObjectType *Helpers::GetContainingObjectType(ir::AstNode const *node)
+{
+    auto const *owner = GetContainingTypeDeclaration(node);
+    if (owner == nullptr) {
+        return nullptr;
     }
 
-    return nullptr;
+    // The binder's declaration can already own a reserved type while member
+    // signatures are being resolved and the declaration AST has no type yet.
+    auto *type = const_cast<checker::Type *>(owner->AsTyped()->TsType());
+    if (type == nullptr) {
+        auto const *id = owner->IsClassDefinition()          ? owner->AsClassDefinition()->Ident()
+                         : owner->IsTSInterfaceDeclaration() ? owner->AsTSInterfaceDeclaration()->Id()
+                                                             : owner->AsTSEnumDeclaration()->Key();
+        if (id != nullptr && id->Variable() != nullptr) {
+            type = id->Variable()->TsType();
+        }
+    }
+    return type != nullptr && type->IsObjectType() ? type->AsObjectType() : nullptr;
 }
 
 // NOLINTNEXTLINE(readability-const-return-type)
@@ -317,6 +322,35 @@ const ir::ScriptFunction *Helpers::GetContainingConstructor(const ir::ClassPrope
     }
 
     return nullptr;
+}
+
+bool Helpers::IsStaticMemberUse(ir::AstNode const *node)
+{
+    for (auto *current = node; current != nullptr; current = current->Parent()) {
+        auto const *owner = current->Parent();
+        if (current->IsTSInterfaceDeclaration()) {
+            // Interface members have their own lexical owner even inside a
+            // lowered namespace.
+            return false;
+        }
+        if (current->IsClassDefinition()) {
+            return !current->AsClassDefinition()->IsGlobal() && current->HasAnyModifier(ir::ModifierFlags::STATIC);
+        }
+        if (owner == nullptr || !owner->IsClassDefinition()) {
+            continue;
+        }
+        if (current->IsClassStaticBlock()) {
+            return true;
+        }
+        if (current->IsClassProperty() && current->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            return true;
+        }
+        if (current->IsMethodDefinition() && !owner->AsClassDefinition()->IsGlobal() &&
+            current->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 const ir::ScriptFunction *Helpers::GetContainingFunction(const ir::AstNode *node)

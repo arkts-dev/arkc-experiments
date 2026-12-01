@@ -260,7 +260,7 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
 
     varbinder->ResolveReferencesForScope(loweringResult, NearestScope(loweringResult));
 
-    checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
+    checker::FlowScope flow(checker->Analyzer());
     {
         // The source checker already admitted the object literal. Check its
         // generated invocation against that class using normal constructor

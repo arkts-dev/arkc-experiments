@@ -419,7 +419,7 @@ struct ConditionInputs final {
     }
 };
 
-varbinder::Variable const *GetRefinementOrigin(CheckerContext const &state, varbinder::Variable const *variable)
+varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable)
 {
     if (variable == nullptr || state.aliases_ == nullptr) {
         return variable;

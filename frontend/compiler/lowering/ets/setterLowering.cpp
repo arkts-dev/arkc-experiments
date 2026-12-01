@@ -112,7 +112,7 @@ bool SetterLowering::PerformForProgram(parser::Program *program)
             auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
             ScopesInitPhase::RunExternalNode(loweringResult, checker->Binder());
             checker->Binder()->ResolveReferencesForScopeWithContext(loweringResult, scope);
-            checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
+            checker::FlowScope flow(checker->Analyzer());
             checker->Analyzer().CheckNode(loweringResult);
 
             return loweringResult;

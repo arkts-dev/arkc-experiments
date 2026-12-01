@@ -180,8 +180,6 @@ static ir::MethodDefinition *CreatePartialAccessor(Checker *checker, ir::MethodD
         if (result == nullptr) {
             if (original->Signature() == nullptr) {
                 auto *ownerNode = source->Parent()->AsTSInterfaceBody()->Parent()->AsTSInterfaceDeclaration();
-                auto *owner = ownerNode->Id()->Variable()->TsType()->AsObjectType();
-                checker::SavedCheckerContext sourceContext(checker, checker::CheckerStatus::IN_INTERFACE, owner);
                 checker::ScopeContext sourceScope(checker, ownerNode->Scope());
                 checker::BuildMethodSignature(checker, source);
             }
@@ -353,9 +351,7 @@ Type *BuildPartialTypeDeclaration(Checker *checker, ObjectType *source, ir::AstN
     auto *lexicalParent = sourceParameters == nullptr ? sourceScope->Parent() : sourceParameters->Scope()->Parent();
     auto lexicalScope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), lexicalParent);
     varbinder::RecordTableContext recordContext(checker->Binder(), program);
-    auto initialized = checker->Analyzer().HasStatus(checker::CheckerStatus::BUILTINS_INITIALIZED);
-    checker::SavedCheckerContext checkingContext(checker, initialized ? checker::CheckerStatus::BUILTINS_INITIALIZED
-                                                                      : checker::CheckerStatus::NO_OPTS);
+    checker::FlowScope flow(checker->Analyzer());
     auto mangle = [&](util::StringView name) {
         return util::UString(util::NameMangler::CreateMangledNameByTypeAndName(util::NameMangler::PARTIAL, name),
                              allocator)

@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_CHECKER_TYPE_CHECK_ROOT_CONTEXT_H
 #define ES2PANDA_CHECKER_TYPE_CHECK_ROOT_CONTEXT_H
 
-#include "checker/checkerContext.h"
+#include "checker/flowState.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeExpansionContext.h"
 #include "checker/types/type.h"
@@ -70,12 +70,12 @@ private:
     friend class AliasTargetConstruction;
     friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
     friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
-    friend class SavedCheckerContext;
 
     void ResetExecution(Checker *checker);
     enum UtilityType : std::uint_fast8_t { READONLY = 0U, REQUIRED, AWAITED, RETURN_TYPE, TOTAL };
 
     bool checkingSource_ {false};
+    bool builtinsInitialized_ {false};
     SemanticAnalyzer analyzer_;
     std::unique_ptr<TypeRelation> relation_;
     TypeExpansionContext expansion_;

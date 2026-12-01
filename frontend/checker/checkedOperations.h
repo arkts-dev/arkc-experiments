@@ -16,8 +16,8 @@
 #ifndef ES2PANDA_CHECKER_CHECKED_OPERATIONS_H
 #define ES2PANDA_CHECKER_CHECKED_OPERATIONS_H
 
-#include "checker/checkerContext.h"
 #include "checker/controlFlow.h"
+#include "checker/flowState.h"
 #include "libarkbase/macros.h"
 
 #include <memory>
@@ -28,8 +28,7 @@
 
 namespace ark::es2panda::checker {
 
-// The caller installs the function's lexical, class and signature context first.
-// Checked operations belong to this body attempt, including contextual trials.
+// The caller enters the bound function scope and starts the body's flow state.
 void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
 
 // Owns completed operations until their structured visit. Region lifetimes form
@@ -38,7 +37,7 @@ class CheckedOperations final {
 private:
     friend class LoopFlow;
     friend class SemanticAnalyzer;
-    friend class CheckerContext;
+    friend class FlowState;
     friend class FlowTypes;
     friend void CheckFunctionBody(Checker *, ir::ScriptFunction *);
 
@@ -67,10 +66,10 @@ private:
     Checker *const checker_;
     ir::AstNode const &region_;
     ir::ScriptFunction const *const function_;
+    FlowState const *const flow_;
     CheckedOperations *const previous_;
     FlowFacts const entry_;
     Records checked_;
-    std::unordered_map<ir::AstNode const *, Type const *> stores_;
     std::unique_ptr<ControlFlowGraph const> boundGraph_;
     AssignedVariables preserving_;
 };

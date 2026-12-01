@@ -30,16 +30,13 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
+#include "util/helpers.h"
 #include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::checker {
 
 void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, ir::Expression const *expr)
 {
-    if ((Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) != 0U) {
-        return;
-    }
-
     if (var->HasFlag(varbinder::VariableFlags::METHOD)) {
         return;
     }
@@ -49,16 +46,17 @@ void Checker::ValidatePropertyAccess(varbinder::Variable *var, ObjectType *obj, 
         ES2PANDA_ASSERT(var->Declaration()->Node()->Parent()->IsClassDefinition());
         auto *propDeclaringObjType =
             var->Declaration()->Node()->Parent()->AsClassDefinition()->TsType()->AsObjectType();
-        if ((Relation()->IsIdenticalTo(Analyzer().State().ContainingClass(), propDeclaringObjType) ||
-             Relation()->IsIdenticalTo(Analyzer().State().ContainingClass()->GetOriginalBaseType(),
-                                       propDeclaringObjType->GetOriginalBaseType())) &&
-            (propDeclaringObjType->IsPropertyInherited(this, var) || obj->IsPropertyInherited(this, var))) {
+        auto const *owner = util::Helpers::GetContainingObjectType(expr);
+        if (owner != nullptr &&
+            (Relation()->IsIdenticalTo(owner, propDeclaringObjType) ||
+             Relation()->IsIdenticalTo(owner->GetOriginalBaseType(), propDeclaringObjType->GetOriginalBaseType())) &&
+            (propDeclaringObjType->IsPropertyInherited(this, var) ||
+             (obj != nullptr && obj->IsPropertyInherited(this, var)))) {
             return;
         }
 
-        if (var->HasFlag(varbinder::VariableFlags::PROTECTED) &&
-            Relation()->IsRuntimeSubtypeOf(Analyzer().State().ContainingClass(), propDeclaringObjType) &&
-            obj->IsPropertyInherited(this, var)) {
+        if (owner != nullptr && obj != nullptr && var->HasFlag(varbinder::VariableFlags::PROTECTED) &&
+            Relation()->IsRuntimeSubtypeOf(owner, propDeclaringObjType) && obj->IsPropertyInherited(this, var)) {
             return;
         }
 

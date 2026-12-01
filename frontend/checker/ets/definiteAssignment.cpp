@@ -354,13 +354,6 @@ static bool IsStaticInitNode(const ir::AstNode *node)
             node->AsMethodDefinition()->Key()->AsIdentifier()->Name().Is(compiler::Signatures::INIT_METHOD));
 }
 
-static bool IsNamespaceInitializerBlockMethod(const ir::AstNode *node)
-{
-    return node->HasAnyModifier(ir::ModifierFlags::STATIC) && node->IsMethodDefinition() &&
-           node->AsMethodDefinition()->Key()->AsIdentifier()->Name().StartsWith(
-               compiler::Signatures::INITIALIZER_BLOCK_INIT);
-}
-
 static std::string Capitalize(const util::StringView &str)
 {
     if (str.Empty()) {
@@ -746,13 +739,6 @@ void AssignmentAnalysis::ProcessClassDefStaticFields(const ir::ClassDefinition *
         }
     }
 
-    for (const auto it : classDef->Body()) {
-        if (IsNamespaceInitializerBlockMethod(it)) {
-            auto *body = it->IsClassStaticBlock() ? it->AsClassStaticBlock()->Function()->Body()
-                                                  : it->AsMethodDefinition()->Function()->Body();
-            AnalyzeGraph(body);
-        }
-    }
     if (!classDef->IsModule()) {
         for (int i = firstAdr_; i < nextAdr_; i++) {
             const ir::AstNode *var = varDecls_[i];

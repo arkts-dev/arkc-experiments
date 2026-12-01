@@ -172,12 +172,26 @@ static checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statemen
 }
 
 bool SemanticAnalyzer::DeferArgumentCheck(Type const *source, Type const *target,
-                                          std::function<bool(Substitution const &)> check)
+                                          std::function<bool(Substitution const &)> check, ir::Expression const *use)
 {
-    if (!ContainsInferenceParameter(source) && !ContainsInferenceParameter(target))
+    if (!ContainsInferenceParameter(source) && !ContainsInferenceParameter(target)) {
         return false;
+    }
     ES2PANDA_ASSERT(argumentInference_ != nullptr);
-    argumentInference_->checks_.push_back(std::move(check));
+    if (use == nullptr) {
+        argumentInference_->checks_.push_back(std::move(check));
+        return true;
+    }
+
+    // Substitution can finish after the body that requested the check has
+    // returned. Any expression checks must use its lexical scope and facts.
+    auto *boundScope = ir::EnclosingScope(use);
+    argumentInference_->checks_.push_back(
+        [this, boundScope, facts = State(), check = std::move(check)](Substitution const &substitution) {
+            ScopeContext scope(checker_, boundScope);
+            FlowScope flow(*this, facts);
+            return check(substitution);
+        });
     return true;
 }
 
@@ -686,9 +700,9 @@ static void TypeAnnoCheckForExportedClassProp(checker::Checker *checker, ir::Cla
 {
     if (classProp->TypeAnnotation() == nullptr && !classProp->Parent()->IsAnnotationUsage() &&
         classProp->Id()->Name() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
-        const std::string entityType = util::Helpers::IsGlobalClass(checker->Analyzer().State().ContainingClass()->GetDeclNode())
-                                           ? "variable"
-                                           : "class property";
+        const std::string entityType =
+            util::Helpers::IsGlobalClass(util::Helpers::GetContainingTypeDeclaration(classProp)) ? "variable"
+                                                                                                 : "class property";
         checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {entityType, classProp->Id()->Name()},
                           classProp->Start());
     }
@@ -726,13 +740,7 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
         checker->Analyzer().CheckNode(st->TypeAnnotation());
     }
 
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                              checker->Analyzer().State().ContainingClass(),
-                                              checker->Analyzer().State().ContainingSignature());
-
-    if (st->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
-    }
+    FlowScope flow(checker->Analyzer());
 
     checker::Type *propertyType =
         checker->CheckVariableDeclaration(st->Id(), st->TypeAnnotation(), st->Value(), st->Modifiers());
@@ -757,7 +765,8 @@ checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
 {
     Checker *checker = GetChecker();
 
-    if (checker->Analyzer().HasStatus(checker::CheckerStatus::INNER_CLASS)) {
+    auto *owner = util::Helpers::GetContainingObjectType(st);
+    if (owner != nullptr && owner->HasObjectFlag(ObjectFlags::INNER)) {
         checker->LogError(diagnostic::STATIC_INIT_IN_NESTED_CLASS, {}, st->Start());
         st->SetTsType(checker->GlobalTypeError());
         return st->TsType();
@@ -777,10 +786,7 @@ checker::Type *NodeChecker::Check(ir::ClassStaticBlock *st)
     }
 
     checker::ScopeContext scopeCtx(checker, func->Scope());
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                              checker->Analyzer().State().ContainingClass());
-    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_STATIC_BLOCK | checker::CheckerStatus::IN_STATIC_CONTEXT);
-    checker->Analyzer().State().SetContainingSignature(func->Signature());
+    FlowScope flow(checker->Analyzer());
     CheckFunctionBody(checker, func);
     return st->TsType();
 }
@@ -835,12 +841,6 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
     }
 
     return methodType;
-}
-
-static bool IsInitializerBlockTransfer(std::string_view str)
-{
-    auto prefix = compiler::Signatures::INITIALIZER_BLOCK_INIT;
-    return str.size() >= prefix.size() && str.compare(0, prefix.size(), prefix) == 0;
 }
 
 // CC-OFFNXT(G.NAM.03-CPP) project code style
@@ -901,14 +901,13 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
     }
 
     ES2PANDA_ASSERT(!(scriptFunc->IsGetter() && scriptFunc->IsSetter()));
-    if (scriptFunc->IsGetter() || scriptFunc->IsSetter()) {
-        auto status = scriptFunc->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER;
-        checker->Analyzer().AddStatus(status);
-    }
+    auto const *owner = util::Helpers::GetContainingTypeDeclaration(node);
+    bool const isInterfaceMember = owner != nullptr && owner->IsTSInterfaceDeclaration();
 
     // NOTE: aszilagyi. make it correctly check for open function not have body
-    if (!scriptFunc->HasBody() && !(node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || node->HasAnyModifier(ir::ModifierFlags::NATIVE) || node->HasAnyModifier(ir::ModifierFlags::DECLARE) ||
-                                    checker->Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
+    if (!scriptFunc->HasBody() &&
+        !node->HasAnyModifier(ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::NATIVE | ir::ModifierFlags::DECLARE) &&
+        !isInterfaceMember) {
         checker->LogError(diagnostic::FUNCTION_WITHOUT_BODY, {}, scriptFunc->Start());
         return returnErrorType();
     }
@@ -920,10 +919,6 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
 
     if (node->TsType() == nullptr) {
         node->SetTsType(checker::BuildMethodSignature(checker, node));
-    }
-
-    if (IsInitializerBlockTransfer(scriptFunc->Id()->Name().Utf8())) {
-        checker->Analyzer().AddStatus(CheckerStatus::IN_STATIC_BLOCK);
     }
 
     if (node->TsType() != nullptr && node->TsType()->IsTypeError()) {
@@ -953,9 +948,13 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
         return;
     }
 
-    if ((node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || (!node->Function()->HasBody() && !node->HasAnyModifier(ir::ModifierFlags::NATIVE) && !node->HasAnyModifier(ir::ModifierFlags::DECLARE))) &&
-        !(checker->Analyzer().HasStatus(checker::CheckerStatus::IN_ABSTRACT) ||
-          checker->Analyzer().HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
+    auto const *owner = util::Helpers::GetContainingTypeDeclaration(node);
+    bool const abstractOwner =
+        owner != nullptr && (owner->IsTSInterfaceDeclaration() || owner->HasAnyModifier(ir::ModifierFlags::ABSTRACT));
+    if ((node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) ||
+         (!node->Function()->HasBody() &&
+          !node->HasAnyModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::DECLARE))) &&
+        !abstractOwner) {
         checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
@@ -1121,7 +1120,7 @@ static void SetResolvedSpread(Checker *checker, ir::SpreadElement *expr, Type *s
     auto const kind = GetResolvedSpreadKind(checker, sourceType);
     auto *const elementType = kind == ir::SpreadElement::ResolvedSpreadKind::INVALID
                                   ? checker->GlobalTypeError()
-                                  : checker->GetElementTypeOfSpreadType(sourceType);
+                                  : checker->GetElementTypeOfSpreadType(sourceType, expr);
     expr->SetResolvedSpread(kind, sourceType, elementType);
 }
 
@@ -1130,7 +1129,7 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
         if (expr->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::INVALID &&
-            checker->IsValidSpreadType(expr->TsType())) {
+            checker->IsValidSpreadType(expr->TsType(), expr)) {
             SetResolvedSpread(checker, expr, expr->TsType());
         }
         return expr->TsType();
@@ -1141,7 +1140,7 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
     }
 
     auto const exprType = checker->Analyzer().CheckNode(expr->Argument());
-    if (!checker->IsValidSpreadType(exprType)) {
+    if (!checker->IsValidSpreadType(exprType, expr)) {
         if (!exprType->IsTypeError()) {
             // Don't duplicate error messages for the same error
             checker->LogError(diagnostic::SPREAD_OF_INVALID_TYPE, {exprType}, expr->Start());
@@ -1202,7 +1201,7 @@ checker::Type *NodeChecker::Check(ir::FunctionType *node)
 
     auto *const signature =
         checker->CreateSignature(signatureInfo, returnType, node->Flags(), node->IsExtensionFunction(),
-                                 checker->Analyzer().State().ContainingClass());
+                                 util::Helpers::GetContainingObjectType(node));
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(GetChecker()->IsAnyError());
         return node->SetTsType(checker->GlobalTypeError());
@@ -1340,8 +1339,7 @@ static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, che
             // A workaround check for new Interface[...] in test cases
             newArrayInstanceExpr->SetSignature(CollectParameterlessConstructor(
                 checker, calleeObj->ConstructSignatures(checker), newArrayInstanceExpr->Start()));
-            checker->ValidateSignatureAccessibility(calleeObj, newArrayInstanceExpr->Signature(),
-                                                    newArrayInstanceExpr->Start());
+            checker->ValidateSignatureAccessibility(calleeObj, newArrayInstanceExpr->Signature(), newArrayInstanceExpr);
         } else {
             checker->LogError(diagnostic::ABSTRACT_CLASS_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
             return false;
@@ -1449,7 +1447,7 @@ Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpressio
 
     CheckObjectLiteralArguments(checker, signature, expr->GetArguments());
 
-    checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
+    checker->ValidateSignatureAccessibility(calleeObj, signature, expr);
 
     expr->SetSignature(signature);
 
@@ -1626,7 +1624,7 @@ static void AddSpreadElementTypes(Checker *checker, ir::SpreadElement *const ele
             elementTypes.emplace_back(type, element);
         }
     } else {
-        elementTypes.emplace_back(checker->GetElementTypeOfSpreadType(spreadArgumentType), element);
+        elementTypes.emplace_back(checker->GetElementTypeOfSpreadType(spreadArgumentType, element), element);
     }
 }
 
@@ -1736,7 +1734,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
         }
 
         if (element->IsSpreadElement()) {
-            elementType = checker->GetElementTypeOfSpreadType(elementType);
+            elementType = checker->GetElementTypeOfSpreadType(elementType, element);
         }
 
         arrayExpressionElementTypes.emplace_back(elementType);
@@ -1855,6 +1853,7 @@ static bool CheckElementTypeAssignabilityToTuple(Checker *checker, TupleType *tu
 static Type *ValidatePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpression *arrayLiteral, Type *candidate)
 {
     ES2PANDA_ASSERT(candidate->IsArrayType() || candidate->IsResizableArrayType() || candidate->IsTupleType());
+    auto entry = checker->Analyzer().State();
     InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, arrayLiteral->Range(), false);
     bool valid = true;
     if (candidate->IsArrayType() || candidate->IsResizableArrayType()) {
@@ -1866,8 +1865,10 @@ static Type *ValidatePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExp
         valid = CheckElementTypeAssignabilityToTuple(checker, candidate->AsTupleType(), arrayLiteral);
     }
     valid &= specificTypeMatchCtx.ValidMatchStatus();
+    specificTypeMatchCtx.Discard();
     checker->Analyzer().DiscardUnreachableChecks(arrayLiteral);
     arrayLiteral->CleanCheckInformation();
+    checker->Analyzer().State() = std::move(entry);
     return valid ? candidate : nullptr;
 }
 
@@ -1882,17 +1883,15 @@ static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression
 
     auto &alts = contextualType->ConstituentTypes();
     std::vector<Type *> matchedCandidates;
-    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_TYPE_INFER);
     for (Type *candidate : alts) {
         if (!candidate->IsArrayType() && !candidate->IsResizableArrayType() && !candidate->IsTupleType()) {
             continue;
         }
 
-        if (auto select = ValidatePreferredTypeForArrayLiteral(checker, arrayLiteral, candidate); select != nullptr) {
-            matchedCandidates.emplace_back(select);
+        if (auto *match = ValidatePreferredTypeForArrayLiteral(checker, arrayLiteral, candidate); match != nullptr) {
+            matchedCandidates.push_back(match);
         }
     }
-    checker->Analyzer().RemoveStatus(checker::CheckerStatus::IN_TYPE_INFER);
     if (matchedCandidates.empty()) {
         return nullptr;
     }
@@ -2042,10 +2041,7 @@ Type *InferReturnTypeFromBody(checker::Checker *checker, ir::ScriptFunction *fun
     // This computer consumes that traversal's recorded exits. It does not
     // independently prove reachability or repair missing execution edges.
     const auto isAsyncFunc = func->IsAsyncFunc();
-    auto const completion = checker->Analyzer().State().Status() &
-                            (CheckerStatus::MEET_RETURN | CheckerStatus::MEET_BREAK |
-                             CheckerStatus::MEET_CONTINUE | CheckerStatus::MEET_THROW);
-    bool const throwsOnly = completion == static_cast<uint32_t>(CheckerStatus::MEET_THROW);
+    bool const noNormalExit = !checker->Analyzer().State().HasNormalContinuation();
 
     // UNDECIDED language rule: preserve the historical arrow-only
     // explicit-throw/no-return heuristic. The old helper was called only by
@@ -2054,9 +2050,8 @@ Type *InferReturnTypeFromBody(checker::Checker *checker, ir::ScriptFunction *fun
     // Their no-result contract remains void even when their body always throws,
     // so void overrides and predefined setters retain their source protocols.
     // Inferring Never from every nonreturning body needs a separate language
-    // decision. These source flags and legacy completion kinds are not a
-    // general definition of return inference.
-    if (func->IsArrow() && !func->HasReturnStatement() && func->HasThrowStatement() && throwsOnly) {
+    // decision. The source heuristic remains separate from the path result.
+    if (func->IsArrow() && !func->HasReturnStatement() && func->HasThrowStatement() && noNormalExit) {
         return isAsyncFunc ? checker->CreatePromiseOf(checker->GlobalNeverType()) : checker->GlobalNeverType();
     }
 
@@ -2201,12 +2196,8 @@ Type *Checker::ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *ex
 static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir::ArrowFunctionExpression *expr)
 {
     if (expr->Function()->HasReceiver()) {
-        checker->Analyzer().AddStatus(checker::CheckerStatus::IN_EXTENSION_METHOD);
         CheckExtensionMethod(checker, expr->Function(), expr);
     }
-
-    checker->Analyzer().State().SetContainingSignature(expr->Function()->Signature());
-    checker->Analyzer().State().ClearCompletion();
 
     if (!expr->Function()->HasBody()) {
         return;
@@ -2254,6 +2245,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             return true;
         }
+        specificTypeMatchCtx.Discard();
         checker->Analyzer().DiscardUnreachableChecks(expr);
         expr->CleanCheckInformation();
         // Failed contextual alternatives own no executable exits or refinements.
@@ -2323,6 +2315,31 @@ static AssignedVariables WritesAfterClosure(ir::ArrowFunctionExpression const *c
     return written;
 }
 
+static Type *FindExtensionReceiverType(ir::AstNode const *node)
+{
+    for (auto *function = util::Helpers::GetContainingFunction(node); function != nullptr;
+         function = util::Helpers::GetContainingFunction(function)) {
+        auto const *expression = function->Parent();
+        auto const *declaration = expression != nullptr ? expression->Parent() : nullptr;
+        // Generated invocation methods can accept an extension receiver as
+        // an argument. Their own `this` still denotes the generated object.
+        bool const extensionMethod = declaration != nullptr && declaration->IsMethodDefinition() &&
+                                     declaration->AsMethodDefinition()->IsExtensionMethod();
+        if (function->HasReceiver() && (function->IsArrow() || extensionMethod)) {
+            auto const &parameters = function->Params();
+            if (parameters.empty()) {
+                return nullptr;
+            }
+            auto const *receiver = parameters.front()->AsParameterExpression()->Variable();
+            return receiver != nullptr ? receiver->TsType() : nullptr;
+        }
+        if (!function->IsArrow()) {
+            break;
+        }
+    }
+    return nullptr;
+}
+
 checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
 {
     Checker *checker = GetChecker();
@@ -2332,28 +2349,9 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     }
     checker::ScopeContext scopeCtx(checker, expr->Function()->Scope());
 
-    if (checker->Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD) && !expr->Function()->HasReceiver()) {
-        /*
-        example code:
-        ```
-            class A {
-                prop:number
-            }
-            function method(this: A) {
-                let a = () => {
-                    console.log(this.prop)
-                }
-            }
-        ```
-        here the enclosing class of arrow function should be Class A
-        */
-        checker->Analyzer().State().SetContainingClass(
-            checker->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->TsType()->AsObjectType());
-    }
-
-    auto lambdaFacts = checker->Analyzer().State().SaveFlowFacts();
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                              checker->Analyzer().State().ContainingClass());
+    auto &state = checker->Analyzer().State();
+    auto lambdaFacts = state.SaveFlowFacts();
+    FlowScope flow(checker->Analyzer());
 
     if (!lambdaFacts.types.empty() || !lambdaFacts.conditions.empty()) {
         auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
@@ -2389,9 +2387,8 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
                 lambdaFacts.types.end());
         }
     }
+    lambdaFacts.reachable = true;
     checker->Analyzer().State().RestoreFlowFacts(lambdaFacts);
-
-    checker->Analyzer().AddStatus(checker::CheckerStatus::IN_LAMBDA);
 
     bool bodyChecked = false;
     if (expr->PreferredType() != nullptr &&
@@ -2410,7 +2407,6 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     }
     CheckAsyncFunctionReturnType(checker, expr->Function());
     auto *funcType = checker->CreateArrowType(expr->Function()->Signature());
-    checker->Analyzer().State().SetContainingSignature(nullptr);
     return expr->SetTsType(funcType);
 }
 
@@ -2665,8 +2661,12 @@ static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable 
 static varbinder::Variable *ResolveInstanceExtension(Checker *checker, const ir::MemberExpression *const memberExpr)
 {
     auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
+    auto *scope = ir::EnclosingScope(memberExpr);
+    if (scope == nullptr) {
+        return nullptr;
+    }
     auto *globalFunctionVar =
-        checker->Scope()->FindInGlobal(propertyName, varbinder::ResolveBindingOptions::STATIC_METHODS).variable;
+        scope->FindInGlobal(propertyName, varbinder::ResolveBindingOptions::STATIC_METHODS).variable;
     if (globalFunctionVar == nullptr) {
         return nullptr;
     }
@@ -2750,10 +2750,16 @@ static bool CheckReadonlyFieldWrite(Checker *checker, ir::AstNode const *field, 
     // this constructor's analysis. The absence of one cannot authorize writes.
     // Likewise, being inside C's constructor does not put another C instance
     // back under construction. This check applies to diagnostic-only syntax too.
-    auto *owner = checker->Analyzer().State().ContainingClass();
+    auto const *owner = util::Helpers::GetContainingTypeDeclaration(target);
     auto *enclosing = util::Helpers::FindAncestorGivenByType(target, ir::AstNodeType::SCRIPT_FUNCTION);
     auto *function = enclosing == nullptr ? nullptr : enclosing->AsScriptFunction();
-    bool allowed = owner != nullptr && owner->GetDeclNode() == field->Parent() && function != nullptr;
+    auto const *write = target->Parent();
+    // Read-modify-write expressions require an initialized value. Only a
+    // simple assignment can initialize a readonly field.
+    bool const isInitialization =
+        write != nullptr && write->IsAssignmentExpression() &&
+        write->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
+    bool allowed = isInitialization && owner != nullptr && owner == field->Parent() && function != nullptr;
     if (field->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         allowed = allowed && function->IsStaticBlock();
     } else {
@@ -2835,7 +2841,7 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
             }
             return nullptr;
         }
-        checker->ValidateSignatureAccessibility(expression->ObjType(), getter, position);
+        checker->ValidateSignatureAccessibility(expression->ObjType(), getter, expression->Property());
         // The read is available before resolving the write half of a compound
         // use. This is expression checking metadata, never a signature mutation.
         expression->SetTsType(getter->ReturnType());
@@ -2864,7 +2870,7 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
             !CheckReadonlyFieldWrite(checker, setter->Function()->OriginalNode(), expression, expression->Start())) {
             return nullptr;
         }
-        checker->ValidateSignatureAccessibility(expression->ObjType(), setter, position);
+        checker->ValidateSignatureAccessibility(expression->ObjType(), setter, expression->Property());
     }
     if (setter != nullptr && setter->IsExtensionAccessor() && expression->Parent()->IsAssignmentExpression() &&
         !expression->Parent()->Parent()->IsExpressionStatement()) {
@@ -3092,7 +3098,8 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                         globalFunctionVar, searchFlag);
     }
 
-    if (checker->Analyzer().HasStatus(CheckerStatus::IN_GETTER)) {
+    auto const *function = util::Helpers::GetContainingFunction(memberExpr);
+    if (function != nullptr && function->IsGetter()) {
         checker->WarnForEndlessLoopInGetterSetter(memberExpr);
     }
 
@@ -3266,18 +3273,12 @@ static bool FitsNumericType(Type *ctype, const lexer::Number &number)
     return false;
 }
 
-static bool IsReadonlyFieldSetter(Checker *checker, varbinder::Variable const *variable)
+static bool IsReadonlyFieldSetter(ir::Expression const *use, varbinder::Variable const *variable)
 {
-    auto *sig = checker->Analyzer().State().ContainingSignature();
-    if (sig == nullptr || !sig->HasFunction()) {
+    auto const *func = util::Helpers::GetContainingFunction(use);
+    if (func == nullptr || !func->IsSetter()) {
         return false;
     }
-
-    if (!sig->HasSignatureFlag(SignatureFlags::SETTER)) {
-        return false;
-    }
-
-    const ir::ScriptFunction *func = sig->Function();
     auto *declaration = variable->Declaration();
     auto *field = declaration == nullptr ? nullptr : declaration->Node();
     return field != nullptr && field->IsClassProperty() && field->HasAnyModifier(ir::ModifierFlags::READONLY) &&
@@ -3291,8 +3292,7 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
                                                   : expr->AsUpdateExpression()->Argument();
     auto *declaration = variable->Declaration();
     auto *field = declaration == nullptr ? nullptr : declaration->Node();
-    if (IsReadonlyFieldSetter(checker, variable) ||
-        !CheckReadonlyFieldWrite(checker, field, target, expr->Start()) ||
+    if (IsReadonlyFieldSetter(expr, variable) || !CheckReadonlyFieldWrite(checker, field, target, expr->Start()) ||
         Checker::IsVariableGetterSetter(variable)) {
         return;
     }
@@ -3301,8 +3301,9 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
         variable->Declaration()->IsReadonlyDecl() || variable->HasFlag(varbinder::VariableFlags::READONLY);
     if (isConstVariable || isReadonlyVariable) {
         std::string_view fieldType = isConstVariable ? "constant" : "readonly";
-        const bool inCtorOrStaticBlock =
-            checker->Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR | CheckerStatus::IN_STATIC_BLOCK);
+        auto const *function = util::Helpers::GetContainingFunction(expr);
+        auto const *constructor = util::Helpers::GetContainingConstructor(expr);
+        bool const inStaticBlock = function != nullptr && function->IsStaticBlock();
         // LEGACY initialization admission: EXPLICIT_INIT_REQUIRED and the
         // interface-property exemption still allow constructor/static writes;
         // INIT_IN_STATIC_BLOCK/INITIALIZED records source-check visitation, not
@@ -3315,17 +3316,18 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
             Checker::IsVariableGetterSetterClassProperty(variable);
         const bool isRepeatWriteInStaticInitBlock = variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
                                                     variable->HasFlag(varbinder::VariableFlags::INITIALIZED);
-        if ((inCtorOrStaticBlock && !fieldAllowsExtraWriteInCtorOrStatic) || isRepeatWriteInStaticInitBlock) {
+        if (((constructor != nullptr || inStaticBlock) && !fieldAllowsExtraWriteInCtorOrStatic) ||
+            isRepeatWriteInStaticInitBlock) {
             std::ignore = checker->TypeError(expr, diagnostic::FIELD_REASSIGNMENT, {fieldType, variable->Name()},
                                              variable->Declaration()->Node()->Start());
             return;
         }
-        if (checker->Analyzer().HasStatus(CheckerStatus::IN_CONSTRUCTOR)) {
+        if (constructor != nullptr) {
             if (variable->HasFlag(varbinder::VariableFlags::STATIC) && isReadonlyVariable) {
                 std::ignore =
                     checker->TypeError(expr, diagnostic::FIELD_ASSIGN_TO_READONLY, {variable->Name()}, expr->Start());
             }
-        } else if (!checker->Analyzer().HasStatus(CheckerStatus::IN_STATIC_BLOCK)) {
+        } else if (!inStaticBlock) {
             const auto &diagKind =
                 isConstVariable ? diagnostic::FIELD_ASSIGN_TO_CONST : diagnostic::FIELD_ASSIGN_TO_READONLY;
             std::ignore = checker->TypeError(expr, diagKind, {variable->Name()}, expr->Start());
@@ -3566,7 +3568,8 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 
     Checker *checker = GetChecker();
 
-    if (checker->Analyzer().HasStatus(CheckerStatus::IN_SETTER) && expr->Left()->IsMemberExpression()) {
+    auto const *function = util::Helpers::GetContainingFunction(expr);
+    if (function != nullptr && function->IsSetter() && expr->Left()->IsMemberExpression()) {
         checker->WarnForEndlessLoopInGetterSetter(expr->Left()->AsMemberExpression());
     }
 
@@ -3889,10 +3892,10 @@ static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpre
         return checker->GetApparentType(reference->Arguments()[2]->TsType())->AsObjectType();
     }
     ES2PANDA_ASSERT(callee->IsIdentifier());
-    return checker->Analyzer().State().ContainingClass();
+    return util::Helpers::GetContainingObjectType(expr);
 }
 
-static Type *MethodReceiverType(Checker *checker, ir::Expression *use)
+static Type *MethodReceiverType(ir::Expression *use)
 {
     if (use->IsMemberExpression() && !use->AsMemberExpression()->Object()->IsSuperExpression()) {
         return use->AsMemberExpression()->Object()->TsType();
@@ -3902,13 +3905,13 @@ static Type *MethodReceiverType(Checker *checker, ir::Expression *use)
         ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
         return reference->Arguments()[2]->TsType();
     }
-    return checker->Analyzer().State().ContainingClass();
+    return util::Helpers::GetContainingObjectType(use);
 }
 
 static Type *ResolveThisTypeForThisReturnCall(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
     return expr->IsConstructorCall() ? GetCallExpressionCalleeObject(checker, expr, calleeType)
-                                     : MethodReceiverType(checker, expr->Callee());
+                                     : MethodReceiverType(expr->Callee());
 }
 
 static bool CalleeIsBuiltinArrayStaticCreate(ir::CallExpression *expr)
@@ -4005,7 +4008,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
             auto *branch = std::get<SignatureMatch const *>(binding)->applied;
             auto *owner = checker->GetApparentType(receiver);
             if (owner->IsObjectType()) {
-                checker->ValidateSignatureAccessibility(owner->AsObjectType(), branch, expr->Start());
+                checker->ValidateSignatureAccessibility(owner->AsObjectType(), branch, expr);
             }
             auto *result = branch->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)
                                ? receiver
@@ -4018,7 +4021,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
 
     if (calleeType->IsMethodType()) {
         ObjectType *calleeObj = GetCallExpressionCalleeObject(checker, expr, calleeType);
-        checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
+        checker->ValidateSignatureAccessibility(calleeObj, signature, expr);
     }
 
     if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
@@ -4052,13 +4055,7 @@ static bool IsDirectlyInStaticInit(const ir::AstNode *node)
         }
         if (iter->IsScriptFunction()) {
             auto *func = iter->AsScriptFunction();
-            if (func->IsStaticBlock()) {
-                return true;
-            }
-            if (func->Id() != nullptr && IsInitializerBlockTransfer(func->Id()->Name().Utf8())) {
-                return true;
-            }
-            return false;
+            return func->IsStaticBlock();
         }
     }
     return false;
@@ -4139,6 +4136,9 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
         return expr->TsType();
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
+    expr->SetSignature(nullptr);
+    expr->SetArrowView(nullptr);
+    expr->SetUncheckedType(nullptr);
 
     auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetApparentType(checker->Analyzer().CheckNode(expr->Callee()));
@@ -4233,15 +4233,12 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
     checker->CheckTruthinessOfType(expr->Test());
-    auto testCompletion = state.TakeCompletion();
     auto entry = state.SaveFlowFacts();
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
     std::optional<FlowFacts> normal;
-    auto completion = testCompletion;
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
         state.RestoreFlowFacts(entry);
-        state.ClearCompletion();
-        if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
+        if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
             ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
             // LEGACY policy suppresses semantic diagnostics in a statically
             // unselected conditional operand. Its execution effects and return
@@ -4256,9 +4253,7 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         }
         ApplyConditionRefinements(checker, expr->Test(), whenTrue);
         Type *type = analyzer.CheckNode(branch);
-        auto branchCompletion = state.TakeCompletion();
-        completion |= branchCompletion;
-        if (branchCompletion == CheckerStatus::NO_OPTS) {
+        if (state.HasNormalContinuation()) {
             if (normal.has_value()) {
                 state.JoinFlowFacts(*normal);
             }
@@ -4270,16 +4265,14 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     auto *alternate = expr->Alternate();
     Type *consequentType = visit(consequent, true);
     Type *alternateType = visit(alternate, false);
+    bool const testCompletes = entry.reachable;
+    entry.reachable = false;
     state.RestoreFlowFacts(normal.value_or(entry));
-    state.ClearCompletion();
-    if (!normal.has_value()) {
-        analyzer.AddStatus(completion);
-    }
-    if (known.has_value() && testCompletion == CheckerStatus::NO_OPTS) {
+    if (known.has_value() && testCompletes) {
         return expr->SetTsType(checker->GetNormalizedType(*known ? consequentType : alternateType));
     }
 
-    if (testCompletion != CheckerStatus::NO_OPTS) {
+    if (!testCompletes) {
         expr->SetTsType(checker->GlobalNeverType());
     } else if (consequentType->IsNeverType()) {
         expr->SetTsType(alternateType);
@@ -4444,7 +4437,7 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
     if (selected->ReturnType()->IsTypeError()) {
         return checker->GlobalTypeError();
     }
-    selected = BindMethodResult(selected, MethodReceiverType(checker, use));
+    selected = BindMethodResult(selected, MethodReceiverType(use));
     return checker->CreateArrowType(selected);
 }
 
@@ -4856,7 +4849,7 @@ static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *e
         return nullptr;
     }
     auto *signature = match->applied;
-    checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr->Start());
+    checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr);
 
     ES2PANDA_ASSERT(signature->Function() != nullptr);
 
@@ -5070,7 +5063,7 @@ static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *
             ContainsTypeError(signature->ReturnType())) {
             return nullptr;
         }
-        contracts.emplace_back(receiver, BindMethodResult(signature, MethodReceiverType(checker, expression)));
+        contracts.emplace_back(receiver, BindMethodResult(signature, MethodReceiverType(expression)));
     }
     for (auto const &candidate : contracts) {
         if (std::all_of(contracts.begin(), contracts.end(), [&](auto const &other) {
@@ -5127,7 +5120,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         if (call == nullptr) {
             continue;
         }
-        // LEGACY contextual applicability trial. Restoring CheckerContext and
+        // LEGACY contextual applicability trial. Restoring FlowState and
         // cleaning argument types below is not a full transaction: declaration
         // completion, binding changes and checker-side trailing-block rewrites
         // can survive it. Pending diagnostic syntax is explicitly discarded
@@ -5252,6 +5245,10 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         return expr->TsType();
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
+    expr->SetAccessors(nullptr);
+    expr->SetReceiverType(nullptr);
+    expr->uncheckedType_ = nullptr;
+    expr->componentTypeMemberAccessors_.reset();
     Checker *checker = GetChecker();
     if (checker->IsCheckingSource() && expr->Object()->IsSuperExpression() &&
         IsExpressionInClassPropertyInitializer(expr)) {
@@ -5375,8 +5372,9 @@ checker::Type *NodeChecker::Check(ir::SuperExpression *expr)
         return expr->TsType();
     }
 
+    auto *owner = util::Helpers::GetContainingObjectType(expr);
     return expr->SetTsType(
-        checker->CheckThisOrSuperAccess(expr, checker->Analyzer().State().ContainingClass()->SuperType(), "super"));
+        checker->CheckThisOrSuperAccess(expr, owner != nullptr ? owner->SuperType() : nullptr, "super"));
 }
 
 checker::Type *NodeChecker::Check(ir::TemplateLiteral *expr)
@@ -5431,12 +5429,10 @@ checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
     here when "this" is used inside an extension function, we need to bind "this" to the first
     parameter(MANDATORY_PARAM_THIS), and capture the parameter's variable other than containing class's variable
     */
-    auto *variable = checker->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable;
-    if (checker->Analyzer().HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD)) {
-        ES2PANDA_ASSERT(variable != nullptr);
-        expr->SetTsType(variable->TsType());
+    if (auto *receiver = FindExtensionReceiverType(expr); receiver != nullptr) {
+        expr->SetTsType(receiver);
     } else {
-        auto *thisContextType = checker->Analyzer().State().ContainingClass();
+        auto *thisContextType = util::Helpers::GetContainingObjectType(expr);
         if (auto *objectLiteralThisType = GetObjectLiteralMethodThisType(expr); objectLiteralThisType != nullptr) {
             // In object literal methods, ArkTS spec requires `this` to be the object literal type.
             thisContextType = objectLiteralThisType;
@@ -5803,20 +5799,10 @@ static void CheckTransferredTrailingBlock(Checker *checker, ir::BlockStatement *
     if (block == nullptr) {
         return;
     }
-    bool const restricted = checker->Analyzer().HasStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-    auto const *signature = checker->Analyzer().State().ContainingSignature();
-    // A synthetic static initializer is not a source function body. Recovery
-    // must reject its transferred returns even though it has a real signature.
-    if ((signature == nullptr || signature->Function()->IsStaticBlock()) && !restricted) {
-        checker->Analyzer().AddStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
-    }
     if (!checker->Analyzer().State().HasNormalContinuation() || checker->Analyzer().IsCheckingUnreachable()) {
         checker->Analyzer().CheckUnreachable(block);
     } else {
         checker->Analyzer().CheckNode(block);
-    }
-    if (!restricted) {
-        checker->Analyzer().RemoveStatus(CheckerStatus::RESTRICTED_RETURN_IN_BLOCK);
     }
     auto const &statements = owner->Statements();
     auto position = std::find(statements.begin(), statements.end(), statement);
@@ -5869,7 +5855,7 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
 
     // Note: Guarantee all the const property need to be initialized in initializer block is initialized.
     if (st->IsModule() && st->AsModule()->Program()->Is<util::ModuleKind::PACKAGE>() &&
-        (checker->Analyzer().State().Status() & checker::CheckerStatus::IN_EXTERNAL) == 0) {
+        st->AsModule()->Program() == checker->Binder()->GetContext()->parserProgram) {
         CheckAllConstPropertyInitialized(checker, st->AsModule());
     }
     return ReturnTypeForStatement(st);
@@ -6060,21 +6046,9 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
 // A missing path is unreachable; an empty fact array is a reachable path
 // carrying only declared storage covers. Never use an empty array to invent
 // an exit from a known-true loop or a terminated body.
-static std::optional<FlowFacts> NormalPath(CheckerContext &state)
+static std::optional<FlowFacts> NormalPath(FlowState &state)
 {
     return state.HasNormalContinuation() ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
-}
-
-static void CompleteLoop(Checker *checker, ir::LoopStatement *loop, std::optional<FlowFacts> normal,
-                         CheckerStatus completion)
-{
-    auto &state = checker->Analyzer().State();
-    state.ClearCompletion();
-    if (!state.JoinBreaks(loop, std::move(normal))) {
-        // LEGACY completion encoding uses MEET_THROW for a non-returning loop
-        // as well as a throw. This records absence of a normal edge only.
-        checker->Analyzer().AddStatus(completion == CheckerStatus::NO_OPTS ? CheckerStatus::MEET_THROW : completion);
-    }
 }
 
 checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
@@ -6086,7 +6060,6 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
     LoopFlow flow(checker, *st);
     analyzer.CheckNode(st->Body());
     auto normal = NormalPath(state);
-    auto completion = state.TakeCompletion();
     bool const reachesTest = state.JoinContinues(st, std::move(normal));
     if (reachesTest) {
         checker->CheckTruthinessOfType(st->Test());
@@ -6099,8 +6072,7 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
         ApplyConditionRefinements(checker, st->Test(), false);
         normal = state.SaveFlowFacts();
     }
-    completion |= state.TakeCompletion();
-    CompleteLoop(checker, st, std::move(normal), completion);
+    (void)state.JoinBreaks(st, std::move(normal));
     flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
@@ -6228,7 +6200,7 @@ Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
     // This is the ordinary iteration-binding operation, not an estimate of an
     // unchecked declaration's default value. The surrounding loop owns zero
     // iterations and executes the source expression only once.
-    NodeChecker(checker_, catchParamStack_).Check(loop->Left());
+    NodeChecker(checker_, State().catchParams_).Check(loop->Left());
     auto *stored = CheckIteratorStore(checker_, element, loop);
     if (stored->IsTypeError()) {
         return stored;
@@ -6240,7 +6212,7 @@ Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
     if (loop->Left()->IsVariableDeclaration()) {
         loop->Left()->AsVariableDeclaration()->Declarators().front()->SetTsType(stored);
     }
-    state_.SetSmartCast(binding->Variable(), stored);
+    State().SetSmartCast(binding->Variable(), stored);
     return stored;
 }
 
@@ -6251,7 +6223,7 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
     checker->Analyzer().CheckNode(st->Right());
 
     LoopFlow flow(checker, *st);
-    auto smartCasts = checker->Analyzer().State().SaveFlowFacts();
+    auto normal = NormalPath(checker->Analyzer().State());
     if (checker->Analyzer().CheckIterationBinding(st)->IsTypeError()) {
         return checker->GlobalTypeError();
     };
@@ -6259,9 +6231,8 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
     auto &state = checker->Analyzer().State();
     checker->Analyzer().CheckNode(st->Body());
     auto bodyNormal = NormalPath(state);
-    auto completion = state.TakeCompletion();
     (void)state.JoinContinues(st, std::move(bodyNormal));
-    CompleteLoop(checker, st, std::move(smartCasts), completion);
+    (void)state.JoinBreaks(st, std::move(normal));
     flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
@@ -6297,7 +6268,6 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
     bool const initCompletes = state.HasNormalContinuation();
-    auto completion = state.TakeCompletion();
     LoopFlow flow(checker, *st);
     if (st->Test() != nullptr) {
         if (initCompletes) {
@@ -6307,7 +6277,6 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         }
     }
     bool const testCompletes = initCompletes && state.HasNormalContinuation();
-    completion |= state.TakeCompletion();
     auto known =
         st->Test() != nullptr ? TryResolveConditionalTestValue(checker, st->Test()) : std::optional<bool> {true};
     auto entry = state.SaveFlowFacts();
@@ -6323,7 +6292,6 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         analyzer.CheckUnreachable(st->Body());
     }
     auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
-    completion |= state.TakeCompletion();
     bool const reachesUpdate = state.JoinContinues(st, std::move(bodyNormal));
     if (st->Update() != nullptr) {
         if (reachesUpdate) {
@@ -6332,13 +6300,12 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
             analyzer.CheckUnreachable(st->Update());
         }
     }
-    completion |= state.TakeCompletion();
     state.RestoreFlowFacts(entry);
     if (st->Test() != nullptr) {
         ApplyConditionRefinements(checker, st->Test(), false);
     }
     auto normal = testCompletes && known != true ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
-    CompleteLoop(checker, st, std::move(normal), completion);
+    (void)state.JoinBreaks(st, std::move(normal));
     flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
@@ -6349,15 +6316,12 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
     checker->CheckTruthinessOfType(st->Test());
-    auto testCompletion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
     auto entry = state.SaveFlowFacts();
     std::optional<FlowFacts> normal;
-    auto completion = testCompletion;
     auto visit = [&](ir::Statement *arm, bool whenTrue) {
         state.RestoreFlowFacts(entry);
-        state.ClearCompletion();
-        if (testCompletion != CheckerStatus::NO_OPTS || (known.has_value() && *known != whenTrue)) {
+        if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
             ApplyDiagnosticConditionRefinements(checker, st->Test(), whenTrue);
             if (arm != nullptr) {
                 analyzer.CheckUnreachable(arm);
@@ -6368,9 +6332,7 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
         if (arm != nullptr) {
             analyzer.CheckNode(arm);
         }
-        auto armCompletion = state.TakeCompletion();
-        completion |= armCompletion;
-        if (armCompletion == CheckerStatus::NO_OPTS) {
+        if (state.HasNormalContinuation()) {
             if (normal.has_value()) {
                 state.JoinFlowFacts(*normal);
             }
@@ -6379,11 +6341,8 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     };
     visit(st->Consequent(), true);
     visit(st->Alternate(), false);
+    entry.reachable = false;
     state.RestoreFlowFacts(normal.value_or(entry));
-    state.ClearCompletion();
-    if (!normal.has_value()) {
-        analyzer.AddStatus(completion);
-    }
     return ReturnTypeForStatement(st);
 }
 
@@ -6393,10 +6352,7 @@ checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
     auto &state = checker->Analyzer().State();
     checker->Analyzer().CheckNode(st->body_);
     auto normal = NormalPath(state);
-    auto completion = state.TakeCompletion();
-    if (!state.JoinBreaks(st, std::move(normal))) {
-        checker->Analyzer().AddStatus(completion);
-    }
+    (void)state.JoinBreaks(st, std::move(normal));
     return ReturnTypeForStatement(st);
 }
 
@@ -6573,16 +6529,19 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
 {
     Checker *checker = GetChecker();
 
-    if (checker->Analyzer().HasStatus(checker::CheckerStatus::RESTRICTED_RETURN_IN_BLOCK) &&
-        !checker->Analyzer().HasStatus(ark::es2panda::checker::CheckerStatus::IN_LAMBDA)) {
-        checker->LogError(diagnostic::RETURN_IN_FUN_BODY, {}, st->Start());
-    }
-
     ir::AstNode *ancestor = util::Helpers::FindAncestorGivenByType(st, ir::AstNodeType::SCRIPT_FUNCTION);
     ES2PANDA_ASSERT(ancestor != nullptr);
     ES2PANDA_ASSERT(ancestor->IsScriptFunction());
 
     auto *containingFunc = ancestor->AsScriptFunction();
+    auto const *owner = containingFunc->IsStaticBlock()
+                            ? util::Helpers::FindAncestorGivenByType(containingFunc, ir::AstNodeType::CLASS_DEFINITION)
+                            : nullptr;
+    // Module and namespace statements have no source return target. Lowering
+    // puts them in a static block, including blocks detached from a call.
+    if (owner != nullptr && owner->AsClassDefinition()->IsModule()) {
+        checker->LogError(diagnostic::RETURN_IN_FUN_BODY, {}, st->Start());
+    }
     containingFunc->AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);
 
     if (containingFunc->Signature() == nullptr) {
@@ -6600,13 +6559,13 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
                                                : checker->GlobalUndefinedType();
         ApplyReturnType(checker, st, type);
         if (checker->Analyzer().State().HasNormalContinuation()) {
-            checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
+            checker->Analyzer().State().EndPath();
         }
         return ReturnTypeForStatement(st);
     }
 
     if (containingFunc->IsConstructor()) {
-        checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
+        checker->Analyzer().State().EndPath();
         if (st->Argument() != nullptr) {
             checker->LogError(diagnostic::NON_VOID_RETURN_IN_CONSTRUCTOR, {}, st->Start());
             return checker->GlobalTypeError();
@@ -6621,7 +6580,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     }
     bool const operandCompletes = checker->Analyzer().State().HasNormalContinuation();
     if (operandCompletes) {
-        checker->Analyzer().AddStatus(CheckerStatus::MEET_RETURN);
+        checker->Analyzer().State().EndPath();
     }
     if (!diagnosticOnly && operandCompletes && (st->Argument() == nullptr || st->Argument()->TsType() != nullptr)) {
         checker->Analyzer().State().RecordReturn(st);
@@ -6643,7 +6602,6 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     using Path = std::optional<FlowFacts>;
     std::vector<Path> matches(st->Cases().size());
     Path search = NormalPath(state);
-    auto completion = state.TakeCompletion();
     AssignedVariables testWrites;
     for (auto *clause : st->Cases()) {
         auto written = state.GetReassignedVariablesInNode(clause->Test());
@@ -6656,8 +6614,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             hasDefault = true;
             continue;
         }
-        state.RestoreFlowFacts(search.value_or(FlowFacts {}));
-        state.ClearCompletion();
+        state.RestoreFlowFacts(search.value_or(FlowFacts::Unreachable()));
         if (!search.has_value()) {
             checker->Analyzer().CheckUnreachable(clause->Test());
             continue;
@@ -6680,14 +6637,13 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
                 search = state.SaveFlowFacts();
             }
         }
-        completion |= state.TakeCompletion();
     }
 
     Path fallthrough;
     for (size_t i = 0; i < st->Cases().size(); ++i) {
         auto *clause = st->Cases()[i];
         Path entry = clause->Test() == nullptr ? search : matches[i];
-        state.RestoreFlowFacts(entry.value_or(FlowFacts {}));
+        state.RestoreFlowFacts(entry.value_or(FlowFacts::Unreachable()));
         if (fallthrough.has_value()) {
             if (entry.has_value()) {
                 state.JoinFlowFacts(*fallthrough);
@@ -6696,7 +6652,6 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
                 entry = fallthrough;
             }
         }
-        state.ClearCompletion();
         for (auto *statement : clause->Consequent()) {
             if (!entry.has_value() || !state.HasNormalContinuation()) {
                 checker->Analyzer().CheckUnreachable(statement);
@@ -6704,12 +6659,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
                 checker->Analyzer().CheckNode(statement);
             }
         }
-        auto caseCompletion = state.TakeCompletion();
-        if (entry.has_value()) {
-            completion |= caseCompletion;
-        }
-        fallthrough = entry.has_value() && caseCompletion == CheckerStatus::NO_OPTS ? Path {state.SaveFlowFacts()}
-                                                                                    : std::nullopt;
+        fallthrough = NormalPath(state);
     }
     if (!hasDefault && search.has_value()) {
         if (fallthrough.has_value()) {
@@ -6720,9 +6670,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             fallthrough = std::move(search);
         }
     }
-    if (!state.JoinBreaks(st, std::move(fallthrough))) {
-        checker->Analyzer().AddStatus(completion);
-    }
+    (void)state.JoinBreaks(st, std::move(fallthrough));
     return ReturnTypeForStatement(st);
 }
 
@@ -6744,7 +6692,7 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
         checker->CheckExceptionOrErrorType(argType, st->Start());
     }
 
-    checker->Analyzer().AddStatus(CheckerStatus::MEET_THROW);
+    checker->Analyzer().State().EndPath();
     return ReturnTypeForStatement(st);
 }
 
@@ -6769,7 +6717,7 @@ static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockState
             continue;
         }
         bool visible = false;
-        for (auto *scope = checker->Scope(); scope != nullptr; scope = scope->Parent()) {
+        for (auto *scope = ir::EnclosingScope(body->Parent()); scope != nullptr; scope = scope->Parent()) {
             if (scope == variable->GetScope()) {
                 visible = true;
                 break;
@@ -6801,13 +6749,8 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
 
     // A catch may observe any completed prefix of the try, not its normal exit.
     // Conversely the continuation must include the normal try exit itself.
-    state.ClearCompletion();
     checker->Analyzer().CheckNode(st->Block());
-    std::optional<FlowFacts> normal;
-    auto completion = state.TakeCompletion();
-    if (completion == CheckerStatus::NO_OPTS) {
-        normal = state.SaveFlowFacts();
-    }
+    auto normal = NormalPath(state);
     auto catchEntry = st->CatchClauses().empty() ? std::optional<FlowFacts>(entry)
                                                : CatchEntryFacts(checker, st->Block(), entry, protectedWrites);
     bool defaultCatchFound = false;
@@ -6830,11 +6773,8 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         auto writes = state.GetReassignedVariablesInNode(catchClause);
         protectedWrites.insert(writes.begin(), writes.end());
         state.RestoreFlowFacts(*catchEntry);
-        state.ClearCompletion();
         checker->Analyzer().CheckNode(catchClause);
-        auto catchCompletion = state.TakeCompletion();
-        completion |= catchCompletion;
-        if (catchCompletion == CheckerStatus::NO_OPTS) {
+        if (state.HasNormalContinuation()) {
             if (normal.has_value()) {
                 state.JoinFlowFacts(*normal);
             }
@@ -6849,25 +6789,13 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         // This is deliberately a conservative cover, not an exception-edge CFG.
         RemoveWrittenFacts(entry, protectedWrites);
         state.RestoreFlowFacts(entry);
-        state.ClearCompletion();
         checker->Analyzer().CheckNode(st->FinallyBlock());
-        auto finalCompletion = state.TakeCompletion();
         auto finalFacts = state.SaveFlowFacts();
         auto finalWrites = state.GetReassignedVariablesInNode(st->FinallyBlock());
-        state.CompleteFinally(st, normal, finalFacts, finalWrites, finalCompletion);
-        if (finalCompletion != CheckerStatus::NO_OPTS) {
-            checker->Analyzer().AddStatus(finalCompletion);
-        } else if (!normal.has_value()) {
-            checker->Analyzer().AddStatus(completion);
-        }
+        state.CompleteFinally(st, std::move(normal), finalFacts, finalWrites);
     } else {
-        state.RestoreFlowFacts(normal.value_or(FlowFacts {}));
-        if (!normal.has_value()) {
-            checker->Analyzer().AddStatus(completion);
-        }
+        state.RestoreFlowFacts(normal.value_or(FlowFacts::Unreachable()));
     }
-    // A completion union is propagated only when no normal edge remains. A throw
-    // encountered on just one arm must never erase a reachable normal path.
     return ReturnTypeForStatement(st);
 }
 
@@ -6984,7 +6912,6 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     LoopFlow flow(checker, *st);
     checker->CheckTruthinessOfType(st->Test());
     bool const testCompletes = state.HasNormalContinuation();
-    auto completion = state.TakeCompletion();
     auto known = TryResolveConditionalTestValue(checker, st->Test());
     auto entry = state.SaveFlowFacts();
     if (testCompletes && known != false) {
@@ -6999,14 +6926,13 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
         analyzer.CheckUnreachable(st->Body());
     }
     auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
-    completion |= state.TakeCompletion();
     (void)state.JoinContinues(st, std::move(bodyNormal));
     state.RestoreFlowFacts(entry);
     if (st->Test() != nullptr) {
         ApplyConditionRefinements(checker, st->Test(), false);
     }
     auto normal = testCompletes && known != true ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
-    CompleteLoop(checker, st, std::move(normal), completion);
+    (void)state.JoinBreaks(st, std::move(normal));
     flow.RefineExit();
     return ReturnTypeForStatement(st);
 }
@@ -7104,9 +7030,6 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     castExpr->SetPreferredType(targetType);
 
     auto const sourceType = checker->Analyzer().CheckNode(castExpr);
-    if (sourceType->IsTypeError() && checker->Analyzer().HasStatus(checker::CheckerStatus::IN_TYPE_INFER)) {
-        return expr->SetTsType(checker->GlobalTypeError());
-    }
     FORWARD_TYPE_ERROR(checker, sourceType, expr);
 
     if (!ValueFitsTargetType(expr)) {
@@ -7146,7 +7069,7 @@ checker::Type *NodeChecker::Check(ir::TSInterfaceDeclaration *st)
 
     st->SetTsType(stmtType);  // NOTE(vpukhov): #31391
     checker::ScopeContext scopeCtx(checker, st->Scope());
-    auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_INTERFACE, interfaceType);
+    FlowScope flow(checker->Analyzer());
 
     for (auto *it : st->Body()->Body()) {
         checker->Analyzer().CheckNode(it);
@@ -7306,7 +7229,7 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
 checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
 {
     Checker *checker = GetChecker();
-    auto checkerContext = SavedCheckerContext(checker, CheckerStatus::NO_OPTS, checker->Analyzer().State().ContainingClass());
+    FlowScope flow(checker->Analyzer());
 
     checker->CheckAnnotations(st);
 
@@ -7401,10 +7324,10 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
         }
     }
     auto *owner = checkedOperations_;
-    bool const freshStore = owner != nullptr && !IsCheckingUnreachable() && state_.HasNormalContinuation() &&
-                            owner->IsFreshStore(node);
-    auto *type = NodeChecker(checker_, catchParamStack_).Check(node);
-    if (freshStore && state_.HasNormalContinuation()) {
+    bool const freshStore =
+        owner != nullptr && !IsCheckingUnreachable() && State().HasNormalContinuation() && owner->IsFreshStore(node);
+    auto *type = NodeChecker(checker_, State().catchParams_).Check(node);
+    if (freshStore && State().HasNormalContinuation()) {
         owner->RecordStore(node, type);
     }
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
@@ -7415,19 +7338,16 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
     if (evaluated && type != nullptr && !type->IsMethodType() && !type->IsExtensionFuncHelperType() &&
         checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType()) &&
         !ContainsTypeError(type)) {
-        // LEGACY completion encoding: MEET_THROW covers a non-returning
-        // expression too. It proves no normal edge, not a precise exception
-        // effect. Catch-prefix analysis must remain conservative.
-        AddStatus(CheckerStatus::MEET_THROW);
+        // A non-returning expression provides no normal edge. Catch-prefix
+        // analysis still needs a conservative approximation of its effects.
+        State().EndPath();
     }
     return {node, type};
 }
 
 bool SemanticAnalyzer::IsCheckingUnreachable() const
 {
-    auto *signature = state_.ContainingSignature();
-    auto *function = signature != nullptr ? signature->Function() : nullptr;
-    return !diagnosticBodies_.empty() && diagnosticBodies_.back() == function;
+    return flow_->diagnosticOnly_;
 }
 
 void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node, std::function<void()> check)
@@ -7435,9 +7355,8 @@ void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node, std::function<void()>
     if (diagnosticChecks_ != nullptr) {
         diagnosticChecks_->Schedule(node, std::move(check));
     } else {
-        auto saved = state_;
+        FlowScope flow(*this, State());
         CheckDiagnosticNow(node, check);
-        state_ = std::move(saved);
     }
 }
 
@@ -7454,9 +7373,8 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, std::function<void(
 {
     // The caller owns this disposable context. A queued visit already has its
     // own snapshot; cloning it again would double retained fact-map storage.
-    auto *signature = state_.ContainingSignature();
-    diagnosticBodies_.push_back(signature != nullptr ? signature->Function() : nullptr);
-    state_.ClearCompletion();
+    State().diagnosticOnly_ = true;
+    State().normalPathReachable_ = true;
     if (check) {
         check();
     } else {
@@ -7472,7 +7390,6 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, std::function<void(
     if (statement->IsStatement() && statement->Parent() != nullptr && statement->Parent()->IsBlockStatement()) {
         CheckTransferredTrailingBlock(checker_, statement->Parent()->AsBlockStatement(), statement->AsStatement());
     }
-    diagnosticBodies_.pop_back();
 }
 
 checker::Type *NodeChecker::Check(ir::AstNode *node)

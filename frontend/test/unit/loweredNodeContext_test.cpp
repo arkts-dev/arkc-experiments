@@ -42,45 +42,54 @@ namespace ark::es2panda {
 TEST_F(GlobalObjectTypeTest, GeneratedInterfaceMethodsUseTheirDeclarationContext)
 {
     bool checked = false;
-    InitializeChecker("generated_interface_context.ets", R"(
+    InitializeChecker(
+        "generated_interface_context.ets", R"(
+        class Requester {}
         interface GeneratedOwner<T> {
             identity(value: T): T { return value; }
         }
-    )", [&](public_lib::Context *context) {
-        auto *declaration = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
-            return node->IsTSInterfaceDeclaration() &&
-                   node->AsTSInterfaceDeclaration()->Id()->Name() == "GeneratedOwner";
+    )",
+        [&](public_lib::Context *context) {
+            auto *declaration = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
+                return node->IsTSInterfaceDeclaration() &&
+                       node->AsTSInterfaceDeclaration()->Id()->Name() == "GeneratedOwner";
+            });
+            ASSERT_NE(declaration, nullptr);
+            auto *owner = declaration->AsTSInterfaceDeclaration();
+            auto *type = owner->TsType()->AsObjectType();
+            auto *checker = context->GetChecker();
+            auto *binder = checker->Binder();
+            auto *requester = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
+                return node->IsClassDefinition() && node->AsClassDefinition()->Ident()->Name() == "Requester";
+            });
+            ASSERT_NE(requester, nullptr);
+            auto *callerScope = requester->AsClassDefinition()->Scope();
+            checker::ScopeContext caller(checker, callerScope);
+            auto *callerFlow = &checker->Analyzer().State();
+            auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, owner->Scope());
+            varbinder::BoundContext binding {binder->GetRecordTable(), owner, true};
+            for (auto const *source : {"generatedDefault(value: T): T { return this.identity(value); }",
+                                       "generatedAbstract(value: T): T;"}) {
+                SCOPED_TRACE(source);
+                auto *method = context->parser->CreateFormattedClassMethodDefinition(source)->AsMethodDefinition();
+                method->SetParent(owner->Body());
+                owner->Body()->Body().push_back(method);
+                compiler::CheckLoweredNode(binder, checker, method);
+                ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
+                ASSERT_NE(method->Function()->Signature(), nullptr);
+                auto *signature = method->Function()->Signature();
+                EXPECT_EQ(signature->Owner()->GetDeclNode(), owner);
+                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(signature->ReturnType(), type->TypeArguments().front()));
+                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(signature->Params().front()->TsType(),
+                                                               type->TypeArguments().front()));
+                EXPECT_EQ(checker->Scope(), callerScope);
+                EXPECT_EQ(&checker->Analyzer().State(), callerFlow);
+            }
+            owner->IterateRecursively([](ir::AstNode *parent) {
+                parent->Iterate([parent](ir::AstNode *child) { EXPECT_EQ(child->Parent(), parent); });
+            });
+            checked = true;
         });
-        ASSERT_NE(declaration, nullptr);
-        auto *owner = declaration->AsTSInterfaceDeclaration();
-        auto *type = owner->TsType()->AsObjectType();
-        auto *checker = context->GetChecker();
-        auto *binder = checker->Binder();
-        auto *previousOwner = checker->GlobalObjectType();
-        checker::SavedCheckerContext previous(checker, checker::CheckerStatus::NO_OPTS, previousOwner);
-        auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, owner->Scope());
-        varbinder::BoundContext binding {binder->GetRecordTable(), owner, true};
-        for (auto const *source : {"generatedDefault(value: T): T { return this.identity(value); }",
-                                   "generatedAbstract(value: T): T;"}) {
-            SCOPED_TRACE(source);
-            auto *method = context->parser->CreateFormattedClassMethodDefinition(source)->AsMethodDefinition();
-            method->SetParent(owner->Body());
-            owner->Body()->Body().push_back(method);
-            compiler::CheckLoweredNode(binder, checker, method);
-            ASSERT_FALSE(checker->IsAnyError()) << GetAnyError().Message();
-            ASSERT_NE(method->Function()->Signature(), nullptr);
-            auto *signature = method->Function()->Signature();
-            EXPECT_EQ(signature->Owner()->GetDeclNode(), owner);
-            EXPECT_TRUE(checker->Relation()->IsIdenticalTo(signature->ReturnType(), type->TypeArguments().front()));
-            EXPECT_TRUE(checker->Relation()->IsIdenticalTo(signature->Params().front()->TsType(),
-                                                          type->TypeArguments().front()));
-            EXPECT_EQ(checker->Analyzer().State().ContainingClass(), previousOwner);
-        }
-        owner->IterateRecursively([](ir::AstNode *parent) {
-            parent->Iterate([parent](ir::AstNode *child) { EXPECT_EQ(child->Parent(), parent); });
-        });
-        checked = true;
-    });
     EXPECT_TRUE(checked);
 }
 }  // namespace ark::es2panda

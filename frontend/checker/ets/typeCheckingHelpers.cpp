@@ -15,10 +15,10 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
-#include "checker/checkerContext.h"
 #include "checker/conditionFacts.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/flowState.h"
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
 #include "checker/typeCreation.h"
@@ -250,38 +250,6 @@ Type *Checker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
     return syntheticFunctionType;
 }
 
-static SavedCheckerContext CreateSavedCheckerContext(Checker *checker, varbinder::Variable *const var)
-{
-    // Before computing the given variables type, we have to make a new checker context frame so that the checking is
-    // done in the proper context, and have to enter the scope where the given variable is declared, so reference
-    // resolution works properly
-    auto constexpr STATUS = CheckerStatus::NO_OPTS;
-    for (auto *iter = var->Declaration()->Node()->Parent(); iter != nullptr; iter = iter->Parent()) {
-        if (iter->IsMethodDefinition()) {
-            auto *methodDef = iter->AsMethodDefinition();
-            ES2PANDA_ASSERT_POS(methodDef->TsType(), checker->GetPositionForDiagnostic());
-            auto *func = methodDef->Function();
-            ES2PANDA_ASSERT_POS(func != nullptr, checker->GetPositionForDiagnostic());
-            return SavedCheckerContext(checker, STATUS, nullptr, func->Signature());
-        }
-        if (iter->IsClassDefinition()) {
-            auto *classDef = iter->AsClassDefinition();
-            Type *containingClass {};
-            if (classDef->TsType() == nullptr) {
-                containingClass = checker->BuildBasicClassProperties(classDef);
-                checker::ResolveMembers(checker, containingClass->AsObjectType());
-            } else {
-                containingClass = classDef->TsType()->AsObjectType();
-            }
-            ES2PANDA_ASSERT_POS(classDef->TsType(), checker->GetPositionForDiagnostic());
-            if (!containingClass->IsTypeError()) {
-                return SavedCheckerContext(checker, STATUS, containingClass->AsObjectType());
-            }
-        }
-    }
-    return SavedCheckerContext(checker, STATUS);
-}
-
 static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::Variable *const var)
 {
     if (var->TsType() != nullptr) {
@@ -405,8 +373,16 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
         return var->TsType();
     }
 
-    checker::SavedCheckerContext savedContext = CreateSavedCheckerContext(this, var);
+    auto *decl = var->Declaration()->Node();
     checker::ScopeContext scopeCtx(this, var->GetScope());
+    FlowScope flow(Analyzer());
+    auto const *owner = util::Helpers::GetContainingTypeDeclaration(decl);
+    if (owner != nullptr && owner->IsClassDefinition() && util::Helpers::GetContainingObjectType(owner) == nullptr) {
+        auto *classType = BuildBasicClassProperties(const_cast<ir::ClassDefinition *>(owner->AsClassDefinition()));
+        if (classType->IsObjectType()) {
+            checker::ResolveMembers(this, classType->AsObjectType());
+        }
+    }
 
     return GetTypeFromVariableDeclaration(this, var);
 }
@@ -654,14 +630,9 @@ Type *Checker::GetTypeFromInterfaceReference(varbinder::Variable *var)
         return var->TsType();
     }
 
-    CheckerStatus status = CheckerStatus::IN_STATIC_CONTEXT;
-    status &= Analyzer().State().Status();
-    Analyzer().State().Status() &= ~CheckerStatus::IN_STATIC_CONTEXT;
-
     auto *interfaceType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     var->SetTsType(interfaceType);
 
-    Analyzer().State().Status() |= status;
     return interfaceType;
 }
 
@@ -673,27 +644,9 @@ Type *Checker::GetTypeFromClassReference(varbinder::Variable *var)
 
     auto classDef = var->Declaration()->Node()->AsClassDefinition();
 
-    CheckerStatus status = CheckerStatus::IN_STATIC_CONTEXT;
-    status &= Analyzer().State().Status();
-    Analyzer().State().Status() &= ~CheckerStatus::IN_STATIC_CONTEXT;
-
     auto *classType = BuildBasicClassProperties(classDef);
     var->SetTsType(classType);
-    Analyzer().State().Status() |= status;
     return classType;
-}
-
-Type *Checker::GetTypeFromTypeParameterReference(varbinder::LocalVariable *var, const lexer::SourcePosition &pos)
-{
-    ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSTypeParameter());
-    if ((var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsClassDefinition() ||
-         var->Declaration()->Node()->AsTSTypeParameter()->Parent()->Parent()->IsTSInterfaceDeclaration()) &&
-        Analyzer().HasStatus(CheckerStatus::IN_STATIC_CONTEXT)) {
-        LogError(diagnostic::STATIC_REF_TO_NONSTATIC, {var->Name()}, pos);
-        return GlobalTypeError();
-    }
-
-    return var->TsType();
 }
 
 Type *Checker::GetNormalizedType(Type *tsType)
@@ -986,8 +939,8 @@ static std::optional<ir::AnnotationTargets> GetFunctionTarget(Checker *checker, 
         return std::nullopt;
     }
 
-    auto declNode = checker->Analyzer().State().ContainingClass()->GetDeclNode();
-    ES2PANDA_ASSERT_POS(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration(),
+    auto declNode = util::Helpers::GetContainingTypeDeclaration(func);
+    ES2PANDA_ASSERT_POS(declNode != nullptr && (declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration()),
                         checker->GetPositionForDiagnostic());
     if (declNode->IsTSInterfaceDeclaration()) {
         if (func->IsInterfaceProperty()) {

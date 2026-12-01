@@ -270,8 +270,7 @@ static void HandleMethod(checker::Checker *checker, ir::MethodDefinition *node)
 
 static void UpdateClassDefintion(checker::Checker *checker, ir::ClassDefinition *classDef)
 {
-    checker::SavedCheckerContext savedContext(checker, checker->Analyzer().State().Status(),
-                                              classDef->TsType()->AsObjectType());
+    checker::FlowScope flow(checker->Analyzer());
     for (auto *it : classDef->Body()) {
         if (it->IsMethodDefinition()) {
             HandleMethod(checker, it->AsMethodDefinition());

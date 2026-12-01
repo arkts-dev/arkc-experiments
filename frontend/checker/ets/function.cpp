@@ -152,7 +152,7 @@ static Type *GetArgumentType(Checker *checker, ir::Expression *arg)
             return checker->GetElementTypeOfArray(type);
         }
 
-        return checker->GetElementTypeOfSpreadType(type);
+        return checker->GetElementTypeOfSpreadType(type, arg);
     }
 
     return checker->Analyzer().CheckNode(arg);
@@ -163,7 +163,8 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
     if (arg->IsArrowFunctionExpression()) {
         InferMatchContext inferMatchContext(checker, util::DiagnosticType::SEMANTIC, arg->Range(), false);
         auto *argType = GetArgumentType(checker, arg);
-        if (!inferMatchContext.ValidMatchStatus()) {
+        if (argType->IsTypeError() || !inferMatchContext.ValidMatchStatus()) {
+            inferMatchContext.Discard();
             checker->Analyzer().DiscardUnreachableChecks(arg);
             arg->CleanCheckInformation();
             return {nullptr, true};
@@ -493,11 +494,11 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
     return substitution;
 }
 
-static std::optional<Substitution> BuildSignatureSubstitution(
-    Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
-    const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos)
+static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
+                                                              ir::TSTypeParameterInstantiation const *typeArguments,
+                                                              const ArenaVector<ir::Expression *> &arguments,
+                                                              const lexer::SourcePosition &pos)
 {
-    auto [signature, typeArguments, flags, _] = info;
     if (typeArguments == nullptr && signature->TypeParams().empty()) {
         return Substitution {};
     }
@@ -1260,7 +1261,6 @@ static void InferArguments(Signature const *signature, const ArenaVector<ir::Exp
     ArgumentConstraints constraints(checker, info->typeParams, *substitution);
     std::vector<bool> inferred(arguments.size(), false);
     bool progress = true;
-    checker->Analyzer().AddStatus(CheckerStatus::IN_TYPE_INFER);
     // Contextual expressions can depend on candidates supplied by another
     // argument. Each successful argument contributes constraints once. Knowing
     // every binder does not justify skipping later argument contributions.
@@ -1307,7 +1307,6 @@ static void InferArguments(Signature const *signature, const ArenaVector<ir::Exp
     } else {
         substitution->clear();
     }
-    checker->Analyzer().RemoveStatus(CheckerStatus::IN_TYPE_INFER);
 }
 
 // #22952: optional arrow leftovers
@@ -1398,12 +1397,16 @@ static bool CheckOptionalLambdaFunction(Checker *checker, ir::Expression *argume
     return true;
 }
 
-static bool IsInvalidArgumentAsIdentifier(varbinder::Scope *scope, const ir::Identifier *identifier)
+static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
 {
-    auto result = scope->Find(identifier->Name());
-    return result.variable != nullptr &&
-           (result.variable->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM |
-                                     varbinder::VariableFlags::TYPE_ALIAS));
+    auto *variable = identifier->Variable();
+    if (variable == nullptr) {
+        if (auto *scope = ir::EnclosingScope(identifier); scope != nullptr) {
+            variable = scope->Find(identifier->Name()).variable;
+        }
+    }
+    return variable != nullptr && variable->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM |
+                                                    varbinder::VariableFlags::TYPE_ALIAS);
 }
 
 static bool CheckArrowFunctionParamIfNeeded(Checker *checker, Signature const *substitutedSig,
@@ -1454,26 +1457,26 @@ bool ValidateRestParameter(Checker *checker, Signature const *signature, const A
     return true;
 }
 
-// NOTE(dkofanov): Mimics type inferrence for integer literals. Also relies on the implicit widening which occurs
-// later in checker and 'CheckCastLiteral' during 'ConstantExpressionLowering'.
-static void InferTypeForNumberLiteral(Checker *checker, ir::NumberLiteral *argumentLiteral, Type *paramType)
+// Code generation uses the stored width. Apply a contextual width only
+// after overload resolution accepts the checked argument types.
+static void ApplyNumberArgumentWidths(Checker *checker, const ArenaVector<ir::Expression *> &arguments)
 {
-    if (argumentLiteral->IsFolded() || argumentLiteral->IsNarrowingBlocked()) {
-        return;
-    }
-    argumentLiteral->SetTsType(nullptr);
-    argumentLiteral->SetPreferredType(paramType);
-    auto &number = argumentLiteral->AsNumberLiteral()->Number();
-
-    auto *typeRel = checker->Relation();
-    if (typeRel->IsSubtypeOf(paramType, checker->GlobalLongBuiltinType())) {
-        number.TryNarrowTo<int64_t>();
-    } else if (typeRel->IsSubtypeOf(paramType, checker->GlobalIntBuiltinType())) {
-        number.TryNarrowTo<int32_t>();
-    } else if (typeRel->IsSubtypeOf(paramType, checker->GlobalShortBuiltinType())) {
-        number.TryNarrowTo<int16_t>();
-    } else if (typeRel->IsSubtypeOf(paramType, checker->GlobalByteBuiltinType())) {
-        number.TryNarrowTo<int8_t>();
+    auto *relation = checker->Relation();
+    for (auto *argument : arguments) {
+        if (!argument->IsNumberLiteral() || argument->PreferredType() == nullptr || argument->TsType() == nullptr) {
+            continue;
+        }
+        auto *type = argument->TsType();
+        auto &number = argument->AsNumberLiteral()->Number();
+        if (relation->IsSubtypeOf(type, checker->GlobalLongBuiltinType())) {
+            number.TryNarrowTo<int64_t>();
+        } else if (relation->IsSubtypeOf(type, checker->GlobalIntBuiltinType())) {
+            number.TryNarrowTo<int32_t>();
+        } else if (relation->IsSubtypeOf(type, checker->GlobalShortBuiltinType())) {
+            number.TryNarrowTo<int16_t>();
+        } else if (relation->IsSubtypeOf(type, checker->GlobalByteBuiltinType())) {
+            number.TryNarrowTo<int8_t>();
+        }
     }
 }
 
@@ -1556,7 +1559,7 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
         // A spread copies one outer packet. Its elements retain their identities
         // and normal assignment rules; peeling nested arrays would admit writes
         // through Array<Dog> as Array<Animal> without copying those inner arrays.
-        argumentType = checker->GetElementTypeOfSpreadType(argumentType);
+        argumentType = checker->GetElementTypeOfSpreadType(argumentType, argument);
         targetType = checker->GetElementTypeOfArray(targetType);
     }
     auto const invocationCtx = checker::InvocationContext(checker->Relation(), restArgument, argumentType, targetType,
@@ -1609,7 +1612,7 @@ static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, 
         }
         checker::Type *elemType = checker->Analyzer().CheckNode(elem);
         if (elem->IsSpreadElement()) {
-            elemType = checker->GetElementTypeOfSpreadType(elemType);
+            elemType = checker->GetElementTypeOfSpreadType(elemType, elem);
         }
         checker::AssignmentContext assignCtx(checker->Relation(), elem, elemType, targetType, elem->Start(),
                                              std::nullopt);
@@ -1733,7 +1736,7 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
     return true;
 }
 
-bool IsSignatureAccessible(Signature const *sig, ObjectType *containingClass, TypeRelation *relation)
+bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingClass, TypeRelation *relation)
 {
     // NOTE(vivienvoros): this check can be removed if signature is implicitly declared as public according to the
     // spec.
@@ -2385,35 +2388,34 @@ Signature const *Checker::GetSignatureFromMethodDefinition(const ir::MethodDefin
     return nullptr;
 }
 
-static bool NeedToVerifySignatureVisibility(Checker *checker, Signature const *signature, const lexer::SourcePosition &pos)
-{
-    if (signature == nullptr) {
-        checker->LogError(diagnostic::SIG_UNAVAILABLE, {}, pos);
-        return false;
-    }
-
-    return (checker->Analyzer().State().Status() & CheckerStatus::IGNORE_VISIBILITY) == 0U &&
-           (signature->HasSignatureFlag(SignatureFlags::PRIVATE) ||
-            signature->HasSignatureFlag(SignatureFlags::PROTECTED));
-}
-
-void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, const lexer::SourcePosition &pos,
+void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, ir::AstNode const *use,
                                              const MaybeDiagnosticInfo &maybeErrorInfo)
 {
-    if (!NeedToVerifySignatureVisibility(this, signature, pos)) {
+    auto const &pos = use->Start();
+    if (signature == nullptr) {
+        LogError(diagnostic::SIG_UNAVAILABLE, {}, pos);
+        return;
+    }
+    if (!signature->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::PROTECTED)) {
         return;
     }
     const auto *declNode = callee->GetDeclNode();
-    auto *containingClass = Analyzer().State().ContainingClass();
+    auto *containingClass = util::Helpers::GetContainingObjectType(use);
+    if (containingClass == nullptr) {
+        if (maybeErrorInfo.has_value()) {
+            const auto [diagnostic, diagnosticParams] = *maybeErrorInfo;
+            LogError(diagnostic, diagnosticParams, pos);
+        } else {
+            LogError(diagnostic::SIG_INVISIBLE, {signature->Function()->Id()->Name(), signature}, pos);
+        }
+        return;
+    }
     bool isContainingSignatureInherited = containingClass->IsSignatureInherited(signature);
     ES2PANDA_ASSERT(declNode && (declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration()));
 
-    if (declNode->IsTSInterfaceDeclaration()) {
-        if (containingClass == declNode->AsTSInterfaceDeclaration()->TsType() && isContainingSignatureInherited) {
-            return;
-        }
-    }
-    if (containingClass == declNode->AsClassDefinition()->TsType() && isContainingSignatureInherited) {
+    auto const *declaringType = declNode->IsTSInterfaceDeclaration() ? declNode->AsTSInterfaceDeclaration()->TsType()
+                                                                     : declNode->AsClassDefinition()->TsType();
+    if (containingClass == declaringType && isContainingSignatureInherited) {
         return;
     }
 
@@ -2433,8 +2435,8 @@ void Checker::ValidateSignatureAccessibility(ObjectType *callee, Signature const
     if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
         auto *signatureOwner = signature->Owner();
         if (signatureOwner == containingClass && callee->IsDescendantOf(containingClass)) {
-            auto *containingSignature = Analyzer().State().ContainingSignature();
-            if (containingSignature != nullptr && containingSignature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            auto const *function = util::Helpers::GetContainingFunction(use);
+            if (function != nullptr && function->HasAnyModifier(ir::ModifierFlags::STATIC)) {
                 return;
             }
         }
@@ -2752,10 +2754,12 @@ static void LogOverloadMismatch(Checker *checker, util::StringView callName,
                                 const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                 std::string_view signatureKind);
 
-static std::optional<SignatureMatch> ValidateOrderSignature(
-    Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
-    const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
-    const std::vector<bool> &argTypeInferenceRequired);
+static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Signature const *baseSignature,
+                                                            ir::TSTypeParameterInstantiation const *typeArguments,
+                                                            const ArenaVector<ir::Expression *> &arguments,
+                                                            const lexer::SourceRange &range, CallMode flags,
+                                                            const std::vector<bool> &argTypeInferenceRequired,
+                                                            InferMatchContext &diagnostics);
 
 static util::StringView GetInvocationTargetName(const ir::Expression *expr)
 {
@@ -2793,30 +2797,34 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
 
     const lexer::SourcePosition &pos = expr->Start();
     auto const signaturesNumber = signatures.Size();
+    auto *owner = util::Helpers::GetContainingObjectType(expr);
 
     for (std::size_t i = 0U; i < signaturesNumber;) {
         auto *sig = signatures[i];
         bool const reportErrorsWhileChecking = signaturesNumber == ++i;
 
-        if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, Analyzer().State().ContainingClass(), Relation())) {
+        if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner, Relation())) {
             continue;
         }
-        auto match =
-            ValidateOrderSignature(this, std::make_tuple(sig, typeArguments, validateFlags, reportErrorsWhileChecking),
-                                   arguments, expr->Range(), argTypeInferenceRequired);
-        if (!match.has_value()) {
-            if (!reportErrorsWhileChecking) {
-                CleanArgumentsInformation(this, arguments);
-            }
-            continue;
+        bool const canRetry = !reportErrorsWhileChecking || validateFlags == CallMode::TRAILING_LAMBDA;
+        std::optional<FlowState> entry;
+        if (canRetry) {
+            entry.emplace(Analyzer().State());
         }
-        if (notVisibleSignature == nullptr && !IsSignatureAccessible(sig, Analyzer().State().ContainingClass(), Relation())) {
-            if (!reportErrorsWhileChecking) {
-                CleanArgumentsInformation(this, arguments);
+        InferMatchContext diagnostics(this, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
+        auto match = ValidateOrderSignature(this, sig, typeArguments, arguments, expr->Range(), validateFlags,
+                                            argTypeInferenceRequired, diagnostics);
+        if (match.has_value()) {
+            if (IsSignatureAccessible(sig, owner, Relation())) {
+                ApplyNumberArgumentWidths(this, arguments);
+                return match;
             }
             notVisibleSignature = match->applied;
-        } else {
-            return match;
+        }
+        if (entry.has_value()) {
+            diagnostics.Discard();
+            CleanArgumentsInformation(this, arguments);
+            Analyzer().State() = std::move(*entry);
         }
     };
 
@@ -2883,7 +2891,7 @@ static std::optional<Substitution> InferCheckedCallArguments(Checker *checker, S
         }
         auto *argument = arguments[i];
         if (spread && fresh->RestVar() != nullptr && util::Helpers::IsArrayType(fresh->RestVar()->TsType())) {
-            argument = checker->GetElementTypeOfSpreadType(argument);
+            argument = checker->GetElementTypeOfSpreadType(argument, call->Arguments()[i]);
         }
         if (!constraints.Add(parameter, argument)) {
             return std::nullopt;
@@ -2983,7 +2991,7 @@ static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature
         auto *target = GetCallParameterType(checker, signature, i, spread);
         auto *operand = arguments[i];
         if (spread && util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
-            operand = checker->GetElementTypeOfSpreadType(operand);
+            operand = checker->GetElementTypeOfSpreadType(operand, call->Arguments()[i]);
         }
         if (target == nullptr || !checker->Relation()->IsAssignableTo(operand, target)) {
             return false;
@@ -3015,7 +3023,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(
         if (!AcceptsCheckedArguments(checker, applied, arguments, call)) {
             continue;
         }
-        if (!IsSignatureAccessible(source, checker->Analyzer().State().ContainingClass(), checker->Relation())) {
+        if (!IsSignatureAccessible(source, util::Helpers::GetContainingObjectType(call), checker->Relation())) {
             invisible = source;
             continue;
         }
@@ -3056,7 +3064,7 @@ static bool ValidateUnionCallInputs(Checker *checker, ir::CallExpression const *
         }
         auto *operand = arguments[i];
         if (spread && util::Helpers::IsArrayType(first->RestVar()->TsType())) {
-            operand = checker->GetElementTypeOfSpreadType(operand);
+            operand = checker->GetElementTypeOfSpreadType(operand, call->Arguments()[i]);
         }
         if (context != nullptr) {
             auto *converted = GetCallParameterType(checker, context, i, spread);
@@ -3099,10 +3107,11 @@ bool CheckUnionCall(Checker *checker, ir::CallExpression *call,
     }
     std::vector<UnionCallApplication> candidates;
     auto *relation = checker->Relation();
+    auto *owner = util::Helpers::GetContainingObjectType(call);
     for (size_t group = 0; group < methods.Size(); ++group) {
         auto const &signatures = methods[group].second->CallSignatures();
         if (!signatures.empty() && std::none_of(signatures.begin(), signatures.end(), [&](auto *signature) {
-                return IsSignatureAccessible(signature, checker->Analyzer().State().ContainingClass(), relation);
+                return IsSignatureAccessible(signature, owner, relation);
             })) {
             // An inaccessible group cannot admit this call. Use the ordinary
             // diagnostic path once, preserving its argument context; an
@@ -3111,7 +3120,7 @@ bool CheckUnionCall(Checker *checker, ir::CallExpression *call,
             return false;
         }
         for (auto *source : signatures) {
-            if (!IsSignatureAccessible(source, checker->Analyzer().State().ContainingClass(), relation)) {
+            if (!IsSignatureAccessible(source, owner, relation)) {
                 continue;
             }
             InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
@@ -3161,7 +3170,7 @@ bool CheckUnionCall(Checker *checker, ir::CallExpression *call,
         if (ContainsTypeError(type)) {
             return false;
         }
-        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(checker->Scope(), argument->AsIdentifier())) {
+        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
             checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return false;
         }
@@ -3205,17 +3214,14 @@ bool CheckUnionCall(Checker *checker, ir::CallExpression *call,
     return true;
 }
 
-static std::optional<SignatureMatch> ValidateOrderSignature(
-    Checker *checker, std::tuple<Signature const *, const ir::TSTypeParameterInstantiation *, CallMode, bool> info,
-    const ArenaVector<ir::Expression *> &arguments, const lexer::SourceRange &range,
-    const std::vector<bool> &argTypeInferenceRequired)
+static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Signature const *baseSignature,
+                                                            ir::TSTypeParameterInstantiation const *typeArguments,
+                                                            const ArenaVector<ir::Expression *> &arguments,
+                                                            const lexer::SourceRange &range, CallMode flags,
+                                                            const std::vector<bool> &argTypeInferenceRequired,
+                                                            InferMatchContext &diagnostics)
 {
-    auto [baseSignature, typeArguments, flags, reportErrors] = info;
-
-    // When considering overload variants, if the current signature is not matched, do not log TypeError
-    InferMatchContext signatureMatchContext(checker, util::DiagnosticType::SEMANTIC, range, reportErrors);
-
-    auto substitution = BuildSignatureSubstitution(checker, info, arguments, range.start);
+    auto substitution = BuildSignatureSubstitution(checker, baseSignature, typeArguments, arguments, range.start);
     if (!substitution.has_value()) {
         return std::nullopt;
     }
@@ -3232,13 +3238,13 @@ static std::optional<SignatureMatch> ValidateOrderSignature(
     // Check all required formal parameter(s) first
 
     if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, flags, argTypeInferenceRequired) ||
-        !signatureMatchContext.ValidMatchStatus()) {
+        !diagnostics.ValidMatchStatus()) {
         return std::nullopt;
     }
 
     // Check rest parameter(s) if any exists
     if (hasRestParameter && (count < argCount || signature->RestVar()->TsType()->IsTupleType()) &&
-        (!ValidateSignatureRestParams(checker, signature, arguments) || !signatureMatchContext.ValidMatchStatus())) {
+        (!ValidateSignatureRestParams(checker, signature, arguments) || !diagnostics.ValidMatchStatus())) {
         return std::nullopt;
     }
 
@@ -3259,8 +3265,10 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     } else if (argument->IsSpreadElement() && !isRestParam) {
         checker->LogError(diagnostic::SPREAD_ONTO_SINGLE_PARAM, {}, argument->Start());
         return false;
-    } else if (argument->IsNumberLiteral()) {
-        InferTypeForNumberLiteral(checker, argument->AsNumberLiteral(), paramType);
+    } else if (argument->IsNumberLiteral() && !argument->AsNumberLiteral()->IsFolded() &&
+               !argument->AsNumberLiteral()->IsNarrowingBlocked()) {
+        argument->SetTsType(nullptr);
+        argument->SetPreferredType(paramType);
     }
 
     if (argument->IsArrayExpression()) {
@@ -3332,7 +3340,7 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
             return false;
         }
 
-        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(checker->Scope(), argument->AsIdentifier())) {
+        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
             checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return false;
         }

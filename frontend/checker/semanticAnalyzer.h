@@ -16,11 +16,12 @@
 #ifndef ES2PANDA_CHECKER_SEMANTIC_ANALYZER_H
 #define ES2PANDA_CHECKER_SEMANTIC_ANALYZER_H
 
-#include "checker/checkerContext.h"
+#include "checker/flowState.h"
 #include "checker/types/type.h"
 #include "libarkbase/macros.h"
 
 #include <functional>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::ir {
@@ -37,10 +38,6 @@ class ArgumentInferenceScope;
 class DiagnosticChecks;
 class CheckedOperations;
 
-// Runs semantic checks for declarations and bodies within one checker generation,
-// owning the current lexical/flow state. Nested bodies retain the existing
-// SavedCheckerContext schedule; per-body contexts and the remaining Checker
-// services are separate migrations.
 class SemanticAnalyzer final {
 public:
     // Owns semantic dispatch; AST nodes carry syntax and checked metadata only.
@@ -55,39 +52,24 @@ public:
     bool DiscardUnreachableChecks(ir::AstNode const *owner);
     bool IsCheckingUnreachable() const;
 
-    CheckerContext &State() noexcept
+    FlowState &State() noexcept
     {
-        return state_;
-    }
-
-    bool HasStatus(CheckerStatus status) const noexcept
-    {
-        return (state_.Status() & status) != 0;
-    }
-
-    void AddStatus(CheckerStatus status) noexcept
-    {
-        state_.Status() |= status;
-    }
-
-    void RemoveStatus(CheckerStatus status) noexcept
-    {
-        state_.Status() &= ~status;
+        return *flow_;
     }
 
     // Contextual checking may defer admission of a type containing these local
     // inference parameters. This is never evidence for a type relation.
     bool ContainsInferenceParameter(Type const *type) const;
-    bool DeferArgumentCheck(Type const *source, Type const *target, std::function<bool(Substitution const &)> check);
+    bool DeferArgumentCheck(Type const *source, Type const *target, std::function<bool(Substitution const &)> check,
+                            ir::Expression const *use = nullptr);
 
     void Reset()
     {
-        state_ = CheckerContext(checker_, CheckerStatus::NO_OPTS);
-        catchParamStack_.clear();
-        diagnosticBodies_.clear();
+        ES2PANDA_ASSERT(flow_ == &rootFlow_);
+        rootFlow_ = FlowState(checker_);
     }
 
-    explicit SemanticAnalyzer(Checker *checker) : checker_(checker), state_(checker, CheckerStatus::NO_OPTS) {}
+    explicit SemanticAnalyzer(Checker *checker) : checker_(checker), rootFlow_(checker) {}
     ~SemanticAnalyzer() = default;
     NO_COPY_SEMANTIC(SemanticAnalyzer);
     NO_MOVE_SEMANTIC(SemanticAnalyzer);
@@ -96,14 +78,40 @@ private:
     friend class ArgumentInferenceScope;
     friend class DiagnosticChecks;
     friend class CheckedOperations;
+    friend class FlowScope;
     void CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check);
     DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
     CheckedOperations *checkedOperations_ {nullptr};
     Checker *checker_;
-    CheckerContext state_;
-    std::vector<const varbinder::Variable *> catchParamStack_ {};
-    std::vector<ir::ScriptFunction const *> diagnosticBodies_;
+    FlowState rootFlow_;
+    FlowState *flow_ {&rootFlow_};
+};
+
+// Owns flow for a synchronous check. The active pointer is only for
+// recursive dispatch; lexical ownership comes from the bound syntax.
+class FlowScope final {
+public:
+    explicit FlowScope(SemanticAnalyzer &analyzer) : FlowScope(analyzer, FlowState(analyzer.checker_)) {}
+
+    FlowScope(SemanticAnalyzer &analyzer, FlowState state)
+        : analyzer_(analyzer), state_(std::move(state)), previous_(std::exchange(analyzer.flow_, &state_))
+    {
+    }
+
+    ~FlowScope()
+    {
+        ES2PANDA_ASSERT(analyzer_.flow_ == &state_);
+        analyzer_.flow_ = previous_;
+    }
+
+    NO_COPY_SEMANTIC(FlowScope);
+    NO_MOVE_SEMANTIC(FlowScope);
+
+private:
+    SemanticAnalyzer &analyzer_;
+    FlowState state_;
+    FlowState *previous_;
 };
 
 // Only argument inference owns this provisional set; nested calls restore it.

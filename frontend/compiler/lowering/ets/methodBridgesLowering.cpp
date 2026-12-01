@@ -946,11 +946,7 @@ static ir::MethodDefinition *CreateAdapter(public_lib::Context *context, ir::Ast
     auto entered = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, scope);
     auto check = [&]() {
         BindLoweredNode(binder, method);
-        auto *owner = definition->AsTyped()->TsType()->AsObjectType();
-        auto status = owner->IsInterface()                                   ? checker::CheckerStatus::IN_INTERFACE
-                      : owner->HasObjectFlag(checker::ObjectFlags::ABSTRACT) ? checker::CheckerStatus::IN_ABSTRACT
-                                                                             : checker::CheckerStatus::IN_CLASS;
-        checker::SavedCheckerContext checkerContext(checker, status, owner);
+        checker::FlowScope flow(checker->Analyzer());
         checker::ScopeContext checkerScope(checker, scope);
         checker::ConstraintCheckScope constraints(checker);
         auto substitution = BindAdapterTypeParameters(context, method, plan.implementation.signature);
