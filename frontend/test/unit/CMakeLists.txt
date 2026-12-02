@@ -49,6 +49,7 @@ ets2panda_add_gtest(es2panda_global_object_type_tests
         globalObjectType_test.cpp
         loweredNodeContext_test.cpp
         methodBridge_test.cpp
+        publicApiRegression_test.cpp
         source_judgment_test.cpp
 )
 
