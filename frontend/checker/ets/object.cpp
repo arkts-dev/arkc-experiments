@@ -1623,6 +1623,14 @@ static void MaybeReportErrorsForOverridingValidation(Checker *checker,
         if (unimplementedSignature->HasSignatureFlag(SignatureFlags::DEFAULT)) {
             return;
         }
+        auto *origin = classType->GetDeclNode()->OriginalNode();
+        if (origin != nullptr && origin->IsObjectExpression()) {
+            checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_METHOD,
+                              {unimplementedSignature->Function()->Id()->Name(), unimplementedSignature,
+                               containingObjectName},
+                              origin->Start());
+            return;
+        }
         if (unimplementedSignature->HasSignatureFlag(SignatureFlags::GETTER)) {
             checker->LogError(
                 diagnostic::GETTER_MISSING_IMPL,

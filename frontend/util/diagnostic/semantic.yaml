@@ -1153,6 +1153,10 @@ semantic:
   id: 74
   message: "Class methods cannot be overridden within an object literal."
 
+- name: OBJECT_LITERAL_MISSING_METHOD
+  id: 381904
+  message: "Object literal must implement method {}{} from {}."
+
 - name: OBJECT_LITERAL_NON_OPTIONAL_PROP_LOST
   id: 400
   message: "Non-optional property '{}' in type '{}' is missing in object literal."

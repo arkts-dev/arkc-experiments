@@ -37,5 +37,5 @@ function main() {
 }
 
 // Every abstract overload requires an override-compatible implementation.
-/* @@? 26:1 Error Semantic error ESE0190: interfaceObjectLiteral_02$B$ObjectLiteralgensym%%_1 is not abstract and does not override abstract method foo(a: String): String in A */
-/* @@? 30:1 Error Semantic error ESE0190: interfaceObjectLiteral_02$C$ObjectLiteralgensym%%_2 is not abstract and does not override abstract method foo(a: String): String in A */
+/* @@? 35:11 Error Semantic error ESE381904: Object literal must implement method foo(a: String): String from A. */
+/* @@? 36:11 Error Semantic error ESE381904: Object literal must implement method foo(a: String): String from A. */

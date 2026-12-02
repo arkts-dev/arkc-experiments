@@ -111,7 +111,8 @@ static ir::MethodDefinition *CreateClassInstanceInitializer(public_lib::Context 
 
 static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name, const ClassBuilder &builder,
                                         checker::Type *interfaceType, checker::Type *superType,
-                                        checker::ObjectType *templateSource, lexer::SourceRange const &range)
+                                        checker::ObjectType *templateSource, lexer::SourceRange const &range,
+                                        ir::ObjectExpression *literal)
 {
     auto *allocator = checker->Allocator();
     auto *classId = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
@@ -137,6 +138,7 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
     auto *classDecl = checker->ProgramAllocNode<ir::ClassDeclaration>(classDef, allocator);
     classDecl->SetRange(range);
     classDef->SetRange(range);
+    classDef->SetOriginalNode(literal);
 
     auto *const varBinder = checker->Binder();
     auto *const program = varBinder->Program();
@@ -439,7 +441,8 @@ static void AnnotateGeneratedAnonClass(checker::Checker *checker, ir::ClassDefin
 static ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringView const className,
                                                ir::AstNode const *const decl,
                                                const checker::Checker::ClassBuilder &bodyBuilder,
-                                               checker::Type *declTsType, varbinder::Scope *useSiteScope)
+                                               checker::Type *declTsType, varbinder::Scope *useSiteScope,
+                                               ir::ObjectExpression *literal = nullptr)
 {
     ES2PANDA_ASSERT(decl != nullptr && (decl->IsTSInterfaceDeclaration() || decl->IsClassDefinition()));
     auto *checker = ctx->GetChecker();
@@ -451,7 +454,8 @@ static ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::S
     auto *templateSource = source == source->GetOriginalBaseType() ? source : nullptr;
     auto *classDecl =
         BuildClass(checker, className, bodyBuilder, decl->IsTSInterfaceDeclaration() ? declTsType : nullptr,
-                   decl->IsClassDefinition() ? declTsType : nullptr, templateSource, decl->Range());
+                   decl->IsClassDefinition() ? declTsType : nullptr, templateSource,
+                   literal == nullptr ? decl->Range() : literal->Range(), literal);
     RefineSourceRanges(classDecl);
 
     auto *classDef = classDecl->Definition();
@@ -727,7 +731,7 @@ static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Cont
     auto anonClassName =
         util::UString(GenerateAnonClassName(ctx, interfaceDecl->InternalName().Utf8(), true), ctx->Allocator());
     auto *classDecl = GenerateAnonClass(ctx, anonClassName.View(), interfaceDecl, classBodyBuilder,
-                                        objectExpr->AsObjectExpression()->TsType(), compiler::NearestScope(objectExpr));
+                                        objectExpr->AsObjectExpression()->TsType(), compiler::NearestScope(objectExpr), objectExpr);
 
     checker::Type *const classType = checker->Analyzer().CheckNode(classDecl->Definition());
     return classType->IsObjectType() ? classType : checker->GlobalTypeError();
@@ -782,7 +786,7 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
         util::UString(GenerateAnonClassName(ctx, abstractClassNode->InternalName().Utf8(), true), ctx->Allocator());
     auto *classDecl =
         GenerateAnonClass(ctx, anonClassName.View(), abstractClassNode, classBodyBuilder,
-                          abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(objectExpr));
+                          abstractClassNode->AsClassDefinition()->TsType(), compiler::NearestScope(objectExpr), objectExpr);
 
     checker::Type *const classType = checker->Analyzer().CheckNode(classDecl->Definition());
     return classType->IsObjectType() ? classType : checker->GlobalTypeError();
