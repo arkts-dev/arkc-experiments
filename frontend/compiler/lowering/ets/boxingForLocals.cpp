@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
-#include "checker/typePrinter.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
@@ -26,20 +25,17 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/ts/tsAsExpression.h"
-#include "util/helpers.h"
+#include "util/nodeAllocator.h"
 
-#include <cstddef>
+#include <vector>
 
 namespace ark::es2panda::compiler {
-
 
 static ArenaSet<varbinder::Variable *> FindCaptured(public_lib::Context *ctx, ir::ScriptFunction *func)
 {
@@ -132,7 +128,7 @@ static ArenaSet<varbinder::Variable *> FindVariablesToBox(public_lib::Context *c
             continue;
         }
         if (v->HasFlag(varbinder::VariableFlags::PER_ITERATION)) {
-            continue;  // binding pre iteration: not participate in outer boxing to avoid generating single reference
+            continue;  // Each iteration already owns a separate binding.
         }
         varsToBox.insert(v);
     }
@@ -140,8 +136,8 @@ static ArenaSet<varbinder::Variable *> FindVariablesToBox(public_lib::Context *c
     return varsToBox;
 }
 
-static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpression *param,
-                                ArenaMap<varbinder::Variable *, varbinder::Variable *> *varsMap)
+static ir::VariableDeclaration *CreateParameterBox(public_lib::Context *ctx, ir::ParameterExpression *param,
+                                                   ArenaMap<varbinder::Variable *, varbinder::Variable *> *varsMap)
 {
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
@@ -153,7 +149,6 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
     auto *func = param->Parent()->AsScriptFunction();
     ES2PANDA_ASSERT(func->Body()->IsBlockStatement());  // guaranteed after expressionLambdaLowering
     auto *body = func->Body()->AsBlockStatement();
-    auto &bodyStmts = body->StatementsForUpdates();
     auto *scope = body->Scope();
 
     auto *initId = allocator->New<ir::Identifier>(id->Name(), allocator);
@@ -161,7 +156,6 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
     initId->SetTsType(oldType);
     initId->SetRange(id->Range());
 
-    // The new variable will have the same name as the parameter. This is not representable in source code.
     auto *boxedType = checker->GlobalBuiltinBoxType(oldType);
     ArenaVector<ir::Expression *> newInitArgs {allocator->Adapter()};
     newInitArgs.push_back(initId);
@@ -184,14 +178,12 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
     newDeclarator->Id()->AsIdentifier()->SetVariable(newVar);
     newVar->AddFlag(varbinder::VariableFlags::INITIALIZED);
     newVar->SetScope(scope);
-    scope->EraseBinding(newVar->Name());
     scope->InsertBinding(newVar->Name(), newVar);
 
     auto *newDeclaration = util::NodeAllocator::ForceSetParent<ir::VariableDeclaration>(
         allocator, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(declVec));
     newDeclaration->SetParent(body);
     newDeclaration->SetRange(param->Range());
-    bodyStmts.insert(bodyStmts.begin(), newDeclaration);
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
     checker::FlowScope flow(checker->Analyzer());
@@ -200,35 +192,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ParameterExpressio
     checker->Analyzer().CheckNode(newDeclaration);
 
     varsMap->emplace(oldVar, newVar);
-}
-
-static ir::Expression *ConvertInitExpression(public_lib::Context *ctx, ir::Expression *init, checker::Type *targetType)
-{
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
-    auto *checker = ctx->GetChecker();
-    auto *initType = init->TsType();
-    auto range = init->Range();
-
-    if (checker->IsTypeIdenticalTo(initType, targetType)) {
-        return init;
-    }
-
-    if (initType != nullptr && initType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric()) {
-        auto targetTypeStr = checker::TypePrinter::ToString(targetType);
-        if (!targetTypeStr.empty()) {
-            std::string format = "@@E1.to" + targetTypeStr + "()";
-            auto *arg = parser->CreateFormattedExpression(format, init);
-            arg->SetRange(range);
-            return arg;
-        }
-    }
-
-    auto *arg = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
-        allocator, init, allocator->New<ir::OpaqueTypeNode>(targetType, allocator), false);
-    arg->AsTSAsExpression()->TypeAnnotation()->SetRange(range);
-    arg->SetRange(range);
-    return arg;
+    return newDeclaration;
 }
 
 static ir::VariableDeclarator *CreateBoxedDeclarator(ArenaAllocator *allocator, ir::VariableDeclarator *declarator,
@@ -278,16 +242,9 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto *type = oldVar->TsType();
     auto *boxedType = checker->GlobalBuiltinBoxType(type);
 
-    bool inForInit = (declarator->Parent() != nullptr) && (declarator->Parent()->Parent() != nullptr) &&
-                     declarator->Parent()->Parent()->IsForUpdateStatement();
-    if (inForInit && oldVar->HasFlag(varbinder::VariableFlags::PER_ITERATION)) {
-        return declarator;
-    }
-
     auto initArgs = ArenaVector<ir::Expression *>(allocator->Adapter());
     if (declarator->Init() != nullptr) {
-        auto *arg = ConvertInitExpression(ctx, declarator->Init(), type);
-        initArgs.push_back(arg);
+        initArgs.push_back(declarator->Init());
     } else if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
         // Box<T>() contains a null sentinel. That is not the source default of
         // a local admitting undefined. Preserve the declaration's actual value
@@ -318,18 +275,6 @@ static bool IsBeingDeclared(ir::AstNode *ast)
            (ast->Parent()->IsParameterExpression() && ast == ast->Parent()->AsParameterExpression()->Ident());
 }
 
-static bool IsPartOfBoxInitializer(public_lib::Context *ctx, ir::AstNode *ast)
-{
-    ES2PANDA_ASSERT(ast->IsIdentifier());
-    auto *checker = ctx->GetChecker();
-    auto *id = ast->AsIdentifier();
-
-    // NOTE(gogabr): rely on caching for type instantiations, so we can use pointer comparison.
-    return id->Parent()->IsNewClassInstanceExpression() &&
-           id->Parent()->AsNewClassInstanceExpression()->GetTypeRef()->TsType() ==
-               checker->GlobalBuiltinBoxType(id->TsType());
-}
-
 static bool OnLeftSideOfAssignment(ir::AstNode *ast)
 {
     return ast->Parent()->IsAssignmentExpression() && ast->Parent()->AsAssignmentExpression()->Left() == ast;
@@ -337,30 +282,20 @@ static bool OnLeftSideOfAssignment(ir::AstNode *ast)
 
 static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id, varbinder::Variable *var)
 {
-    if (var->HasFlag(varbinder::VariableFlags::PER_ITERATION)) {
-        return id;
-    }
     auto *parser = ctx->parser;
     auto *checker = ctx->GetChecker();
 
-    // `as` is needed to account for smart types
-    // proper fix should be done in the #32366
-    auto *res = parser->CreateFormattedExpression("@@I1.get() as @@T2", var->Name(), id->TsType());
+    auto *receiver = ctx->AllocNode<ir::Identifier>(var->Name(), ctx->allocator);
+    receiver->SetVariable(var);
+    auto *res = parser->CreateFormattedExpression("@@I1.get()", receiver);
+    // A checked use of the captured variable may have a narrower flow type than the box.
+    if (!checker->IsTypeIdenticalTo(id->TsType(), id->Variable()->TsType())) {
+        res = parser->CreateFormattedExpression("@@E1 as @@T2", res, id->TsType());
+    }
     res->SetParent(id->Parent());
-    res->AsTSAsExpression()
-        ->Expr()
-        ->AsCallExpression()
-        ->Callee()
-        ->AsMemberExpression()
-        ->Object()
-        ->AsIdentifier()
-        ->SetVariable(var);
-
-    // NOTE(gogabr) -- The `get` property remains without variable; this is OK for the current checker, but may need
-    // adjustment later.
     checker->Analyzer().CheckNode(res);
 
-    ES2PANDA_ASSERT(res->TsType() == id->TsType());
+    ES2PANDA_ASSERT(checker->IsTypeIdenticalTo(res->TsType(), id->TsType()));
 
     return res;
 }
@@ -376,31 +311,17 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
 
     auto *oldVar = ass->Left()->Variable();
     auto *newVar = varsMap.find(oldVar)->second;
-    auto *scope = newVar->GetScope();
-    newVar->AddFlag(varbinder::VariableFlags::INITIALIZED);
+    auto *scope = NearestScope(ass);
 
-    auto *rightType = ass->Right()->TsType();
-    auto *targetType = oldVar->TsType();
+    auto *receiver = ctx->AllocNode<ir::Identifier>(newVar->Name(), ctx->allocator);
+    receiver->SetVariable(newVar);
     auto *resultType = ass->TsType();
-
-    ir::Expression *res = nullptr;
-    // `as never` is prohibited.
-    if (resultType->IsNeverType()) {
-        res = parser->CreateFormattedExpression("@@I1.set(@@E2 as @@T3)", newVar->Name(), ass->Right(), targetType);
-    } else if (rightType != nullptr && rightType->IsBuiltinNumeric() && targetType->IsBuiltinNumeric()) {
-        // Use explicit conversion for numeric types instead of implicit 'as'
-        auto targetTypeStr = checker::TypePrinter::ToString(targetType);
-        std::string format = "@@I1.set((@@E2).to" + targetTypeStr + "()) as @@T3";
-        res = parser->CreateFormattedExpression(format, newVar->Name(), ass->Right(), resultType);
-    } else {
-        // Non-numeric types: use 'as' expression
-        res = parser->CreateFormattedExpression("@@I1.set(@@E2 as @@T3) as @@T4", newVar->Name(), ass->Right(),
-                                                targetType, resultType);
+    auto *res = parser->CreateFormattedExpression("@@I1.set(@@E2)", receiver, ass->Right());
+    if (!resultType->IsNeverType() && !checker->IsTypeIdenticalTo(resultType, oldVar->TsType())) {
+        res = parser->CreateFormattedExpression("@@E1 as @@T2", res, resultType);
     }
     res->SetParent(ass->Parent());
 
-    // NOTE(gogabr) -- The `get` and `set` properties remain without variable; this is OK for the current checker, but
-    // may need adjustment later.
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
     checker::FlowScope flow(checker->Analyzer());
     auto scopeContext = checker::ScopeContext(checker, scope);
@@ -408,8 +329,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     varBinder->ResolveReferencesForScopeWithContext(res, scope);
     checker->Analyzer().CheckNode(res);
 
-    ES2PANDA_ASSERT(resultType->IsNeverType() || res->TsType() == ass->TsType());
-
+    ES2PANDA_ASSERT(resultType->IsNeverType() || checker->IsTypeIdenticalTo(resultType, res->TsType()));
     return res;
 }
 
@@ -428,10 +348,11 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
       - local variables are never used before declaration.
       This ensures that varsToMap has the appropriate record by the time the variable reference is processed.
     */
-    auto handleNode = [ctx, &varsToBox, &varsMap](ir::AstNode *ast) {
+    std::vector<ir::VariableDeclaration *> parameterBoxes;
+    auto handleNode = [ctx, &varsToBox, &varsMap, &parameterBoxes](ir::AstNode *ast) {
         if (ast->IsParameterExpression() && varsToBox.count(ast->AsParameterExpression()->Variable()) > 0) {
-            HandleFunctionParam(ctx, ast->AsParameterExpression(), &varsMap);
-            return ast;  // modifications occur in the containing function
+            parameterBoxes.push_back(CreateParameterBox(ctx, ast->AsParameterExpression(), &varsMap));
+            return ast;
         }
         if (ast->IsVariableDeclarator() && ast->AsVariableDeclarator()->Id()->IsIdentifier() &&
             varsToBox.count(ast->AsVariableDeclarator()->Id()->AsIdentifier()->Variable()) > 0) {
@@ -441,8 +362,8 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
             varsToBox.count(ast->AsAssignmentExpression()->Left()->AsIdentifier()->Variable()) > 0) {
             return HandleAssignment(ctx, ast->AsAssignmentExpression(), varsMap);
         }
-        if (ast->IsIdentifier() && !IsBeingDeclared(ast) && !IsPartOfBoxInitializer(ctx, ast) &&
-            !OnLeftSideOfAssignment(ast) && varsToBox.count(ast->AsIdentifier()->Variable()) > 0) {
+        if (ast->IsIdentifier() && !IsBeingDeclared(ast) && !OnLeftSideOfAssignment(ast) &&
+            varsToBox.count(ast->AsIdentifier()->Variable()) > 0) {
             return HandleReference(ctx, ast->AsIdentifier(), varsMap.find(ast->AsIdentifier()->Variable())->second);
         }
 
@@ -450,6 +371,12 @@ static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *f
     };
 
     func->TransformChildrenRecursivelyPostorder(handleNode);
+    // Each initializer reads the incoming parameter. Insert it after rewriting source uses
+    // so only expressions from the original body read through the capture box.
+    for (auto it = parameterBoxes.rbegin(); it != parameterBoxes.rend(); ++it) {
+        auto &body = (*it)->Parent()->AsBlockStatement()->StatementsForUpdates();
+        body.insert(body.begin(), *it);
+    }
 }
 
 bool BoxingForLocals::PerformForProgram(parser::Program *program)
