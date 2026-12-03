@@ -661,11 +661,15 @@ export final class BigInt {
         if (this.isZero()) {
             return "0"
         }
-        let chunkSize: int = Math.ceil(Math.log2(radix)).toInt()
-        let result = new StringBuilder
-        let bitChunks = this.sliceToBinaryChunks(chunkSize)
-        for (let bitChunk of bitChunks) {
-            result = result.append(parseInt(bitChunk!, 2).toString(radix))
+        const chunkSize = Math.ceil(Math.log2(radix)).toInt()
+        const bits = this.toStringAsUnsignedBinary()
+        let width = (bits.length - 1) % chunkSize + 1
+        const result = new StringBuilder
+        for (let start: int = 0; start < bits.length;) {
+            const end = start + width
+            result.append(parseInt(bits.substring(start, end), 2).toString(radix))
+            start = end
+            width = chunkSize
         }
         return this.addSignToString(result.toString())
     }
@@ -674,19 +678,6 @@ export final class BigInt {
         return (this.negative() ? "-" : "").concat(value)
     }
 
-    private sliceToBinaryChunks(chunkSize: int): FixedArray<string | undefined> {
-        let binaryRepresentation: string = this.toStringAsUnsignedBinary()
-        if (binaryRepresentation.length % chunkSize != 0) {
-            const requiredLength: int = binaryRepresentation.length + (chunkSize - binaryRepresentation.length % chunkSize)
-            binaryRepresentation = binaryRepresentation.padStart(requiredLength, '0')
-        }
-        let chunksCount: int = (binaryRepresentation.length / chunkSize).toInt()
-        const result = new FixedArray<string | undefined>(chunksCount)
-        for (let index: int = 0, offset: int = 0; index < chunksCount; ++index, offset += chunkSize) {
-            result[index] = binaryRepresentation.substring(offset, offset + chunkSize)
-        }
-        return result
-    }
     /**
      * Returns the primitive value of the specified BigInt object.
      *

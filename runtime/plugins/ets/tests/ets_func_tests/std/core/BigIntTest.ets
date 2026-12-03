@@ -184,6 +184,9 @@ function testBigIntToStringFastRadixSign() {
     arktest.assertEQ(new BigInt(0).toString(2), "0");
     arktest.assertEQ(new BigInt(0).toString(10), "0");
     arktest.assertEQ(new BigInt(0).toString(16), "0");
+    arktest.assertEQ(new BigInt(1).toString(32), "1");
+    arktest.assertEQ(new BigInt(255).toString(16), "ff");
+    arktest.assertEQ(new BigInt("18446744073709551617").toString(16), "10000000000000001");
     arktest.assertEQ(new BigInt(255).toString(3), "100110");
     arktest.assertEQ(new BigInt(255).toString(36), "73");
 }
