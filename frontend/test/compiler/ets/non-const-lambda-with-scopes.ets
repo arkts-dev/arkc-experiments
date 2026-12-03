@@ -17,7 +17,7 @@ function main() {
     let f: () => void = () => {
         v = 1
         {
-	   v = 2
+            v = 2
         }
         if (true) {
             v = 3
@@ -25,12 +25,10 @@ function main() {
         for (let x: int of [0])
             v = 4
 
-/* TODO(gogabr): embedding of lambdas is not supported yet.
         let g: () => void = () => {
-             v = 5
+            v = 5
         }
         g()
-*/
     }
     f()
     console.log(v)

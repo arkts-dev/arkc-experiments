@@ -1048,17 +1048,49 @@
                                   {
                                     "type": "ReturnStatement",
                                     "argument": {
-                                      "type": "Identifier",
-                                      "name": "c",
+                                      "type": "BinaryExpression",
+                                      "operator": "-",
+                                      "left": {
+                                        "type": "Identifier",
+                                        "name": "c",
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 44,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 45,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "NumberLiteral",
+                                        "value": 1,
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 48,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 49,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 22,
-                                          "column": 43,
+                                          "column": 44,
                                           "program": "loopWithinLambda.ets"
                                         },
                                         "end": {
                                           "line": 22,
-                                          "column": 44,
+                                          "column": 49,
                                           "program": "loopWithinLambda.ets"
                                         }
                                       }
@@ -1066,12 +1098,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 22,
-                                        "column": 36,
+                                        "column": 37,
                                         "program": "loopWithinLambda.ets"
                                       },
                                       "end": {
                                         "line": 22,
-                                        "column": 44,
+                                        "column": 49,
                                         "program": "loopWithinLambda.ets"
                                       }
                                     }
@@ -1085,7 +1117,7 @@
                                   },
                                   "end": {
                                     "line": 22,
-                                    "column": 45,
+                                    "column": 51,
                                     "program": "loopWithinLambda.ets"
                                   }
                                 }
@@ -1098,7 +1130,7 @@
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 45,
+                                  "column": 51,
                                   "program": "loopWithinLambda.ets"
                                 }
                               }
@@ -1111,7 +1143,7 @@
                               },
                               "end": {
                                 "line": 22,
-                                "column": 45,
+                                "column": 51,
                                 "program": "loopWithinLambda.ets"
                               }
                             }
@@ -1124,7 +1156,7 @@
                             },
                             "end": {
                               "line": 22,
-                              "column": 45,
+                              "column": 51,
                               "program": "loopWithinLambda.ets"
                             }
                           }
@@ -1139,7 +1171,7 @@
                         },
                         "end": {
                           "line": 22,
-                          "column": 45,
+                          "column": 51,
                           "program": "loopWithinLambda.ets"
                         }
                       }
@@ -1154,12 +1186,12 @@
                           "name": "counter",
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 23,
                               "column": 12,
                               "program": "loopWithinLambda.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 23,
                               "column": 19,
                               "program": "loopWithinLambda.ets"
                             }
@@ -1170,12 +1202,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 23,
                               "column": 22,
                               "program": "loopWithinLambda.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 23,
                               "column": 23,
                               "program": "loopWithinLambda.ets"
                             }
@@ -1183,12 +1215,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 23,
                             "column": 12,
                             "program": "loopWithinLambda.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 23,
                             "column": 23,
                             "program": "loopWithinLambda.ets"
                           }
@@ -1204,12 +1236,12 @@
                             "name": "counter",
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 23,
                                 "column": 25,
                                 "program": "loopWithinLambda.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 23,
                                 "column": 32,
                                 "program": "loopWithinLambda.ets"
                               }
@@ -1222,12 +1254,12 @@
                               "name": "funcWithLambda",
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 23,
                                   "column": 35,
                                   "program": "loopWithinLambda.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 23,
                                   "column": 49,
                                   "program": "loopWithinLambda.ets"
                                 }
@@ -1239,12 +1271,12 @@
                                 "name": "it",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 23,
                                     "column": 50,
                                     "program": "loopWithinLambda.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 23,
                                     "column": 52,
                                     "program": "loopWithinLambda.ets"
                                   }
@@ -1255,12 +1287,12 @@
                                 "name": "counter",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 23,
                                     "column": 54,
                                     "program": "loopWithinLambda.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 23,
                                     "column": 61,
                                     "program": "loopWithinLambda.ets"
                                   }
@@ -1270,12 +1302,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 23,
                                 "column": 35,
                                 "program": "loopWithinLambda.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 23,
                                 "column": 62,
                                 "program": "loopWithinLambda.ets"
                               }
@@ -1283,12 +1315,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 23,
                               "column": 25,
                               "program": "loopWithinLambda.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 23,
                               "column": 62,
                               "program": "loopWithinLambda.ets"
                             }
@@ -1296,12 +1328,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 23,
                             "column": 25,
                             "program": "loopWithinLambda.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 23,
                             "column": 62,
                             "program": "loopWithinLambda.ets"
                           }
@@ -1309,12 +1341,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 23,
                           "column": 5,
                           "program": "loopWithinLambda.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 23,
                           "column": 62,
                           "program": "loopWithinLambda.ets"
                         }
@@ -1328,7 +1360,7 @@
                       "program": "loopWithinLambda.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 24,
                       "column": 2,
                       "program": "loopWithinLambda.ets"
                     }
@@ -1341,7 +1373,7 @@
                     "program": "loopWithinLambda.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 24,
                     "column": 2,
                     "program": "loopWithinLambda.ets"
                   }
@@ -1354,7 +1386,7 @@
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 24,
                   "column": 2,
                   "program": "loopWithinLambda.ets"
                 }
@@ -1420,7 +1452,7 @@
                 "program": "loopWithinLambda.ets"
               },
               "end": {
-                "line": 25,
+                "line": 24,
                 "column": 2,
                 "program": "loopWithinLambda.ets"
               }
@@ -1433,12 +1465,12 @@
               "name": "main",
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 26,
                   "column": 10,
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 26,
                   "column": 14,
                   "program": "loopWithinLambda.ets"
                 }
@@ -1458,12 +1490,12 @@
                   "name": "main",
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 26,
                       "column": 10,
                       "program": "loopWithinLambda.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 26,
                       "column": 14,
                       "program": "loopWithinLambda.ets"
                     }
@@ -1485,12 +1517,12 @@
                           "name": "F1",
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 27,
                               "column": 5,
                               "program": "loopWithinLambda.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 27,
                               "column": 7,
                               "program": "loopWithinLambda.ets"
                             }
@@ -1502,12 +1534,12 @@
                             "value": 44,
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 27,
                                 "column": 8,
                                 "program": "loopWithinLambda.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 27,
                                 "column": 10,
                                 "program": "loopWithinLambda.ets"
                               }
@@ -1517,12 +1549,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 28,
+                            "line": 27,
                             "column": 5,
                             "program": "loopWithinLambda.ets"
                           },
                           "end": {
-                            "line": 28,
+                            "line": 27,
                             "column": 11,
                             "program": "loopWithinLambda.ets"
                           }
@@ -1530,12 +1562,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 27,
                           "column": 5,
                           "program": "loopWithinLambda.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 27,
                           "column": 11,
                           "program": "loopWithinLambda.ets"
                         }
@@ -1548,12 +1580,12 @@
                         "value": 0,
                         "loc": {
                           "start": {
-                            "line": 29,
+                            "line": 28,
                             "column": 12,
                             "program": "loopWithinLambda.ets"
                           },
                           "end": {
-                            "line": 29,
+                            "line": 28,
                             "column": 13,
                             "program": "loopWithinLambda.ets"
                           }
@@ -1561,12 +1593,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 28,
                           "column": 5,
                           "program": "loopWithinLambda.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 28,
                           "column": 14,
                           "program": "loopWithinLambda.ets"
                         }
@@ -1575,12 +1607,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 26,
                       "column": 17,
                       "program": "loopWithinLambda.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 29,
                       "column": 2,
                       "program": "loopWithinLambda.ets"
                     }
@@ -1588,12 +1620,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 27,
+                    "line": 26,
                     "column": 10,
                     "program": "loopWithinLambda.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 29,
                     "column": 2,
                     "program": "loopWithinLambda.ets"
                   }
@@ -1601,12 +1633,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 26,
                   "column": 10,
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 29,
                   "column": 2,
                   "program": "loopWithinLambda.ets"
                 }
@@ -1615,12 +1647,12 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 27,
+                "line": 26,
                 "column": 1,
                 "program": "loopWithinLambda.ets"
               },
               "end": {
-                "line": 30,
+                "line": 29,
                 "column": 2,
                 "program": "loopWithinLambda.ets"
               }
@@ -1661,7 +1693,7 @@
       "program": "loopWithinLambda.ets"
     },
     "end": {
-      "line": 31,
+      "line": 30,
       "column": 1,
       "program": "loopWithinLambda.ets"
     }

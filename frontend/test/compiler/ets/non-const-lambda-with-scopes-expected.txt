@@ -279,12 +279,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 20,
-                                                "column": 5,
+                                                "column": 13,
                                                 "program": "non-const-lambda-with-scopes.ets"
                                               },
                                               "end": {
                                                 "line": 20,
-                                                "column": 6,
+                                                "column": 14,
                                                 "program": "non-const-lambda-with-scopes.ets"
                                               }
                                             }
@@ -295,12 +295,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 20,
-                                                "column": 9,
+                                                "column": 17,
                                                 "program": "non-const-lambda-with-scopes.ets"
                                               },
                                               "end": {
                                                 "line": 20,
-                                                "column": 10,
+                                                "column": 18,
                                                 "program": "non-const-lambda-with-scopes.ets"
                                               }
                                             }
@@ -308,12 +308,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 20,
-                                              "column": 5,
+                                              "column": 13,
                                               "program": "non-const-lambda-with-scopes.ets"
                                             },
                                             "end": {
                                               "line": 20,
-                                              "column": 10,
+                                              "column": 18,
                                               "program": "non-const-lambda-with-scopes.ets"
                                             }
                                           }
@@ -321,12 +321,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 20,
-                                            "column": 5,
+                                            "column": 13,
                                             "program": "non-const-lambda-with-scopes.ets"
                                           },
                                           "end": {
                                             "line": 20,
-                                            "column": 10,
+                                            "column": 18,
                                             "program": "non-const-lambda-with-scopes.ets"
                                           }
                                         }
@@ -633,6 +633,249 @@
                                         "program": "non-const-lambda-with-scopes.ets"
                                       }
                                     }
+                                  },
+                                  {
+                                    "type": "VariableDeclaration",
+                                    "declarations": [
+                                      {
+                                        "type": "VariableDeclarator",
+                                        "id": {
+                                          "type": "Identifier",
+                                          "name": "g",
+                                          "typeAnnotation": {
+                                            "type": "FunctionType",
+                                            "params": [],
+                                            "returnType": {
+                                              "type": "PrimitiveType",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 28,
+                                                  "column": 22,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                },
+                                                "end": {
+                                                  "line": 28,
+                                                  "column": 26,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 28,
+                                                "column": 16,
+                                                "program": "non-const-lambda-with-scopes.ets"
+                                              },
+                                              "end": {
+                                                "line": 28,
+                                                "column": 26,
+                                                "program": "non-const-lambda-with-scopes.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 28,
+                                              "column": 13,
+                                              "program": "non-const-lambda-with-scopes.ets"
+                                            },
+                                            "end": {
+                                              "line": 28,
+                                              "column": 14,
+                                              "program": "non-const-lambda-with-scopes.ets"
+                                            }
+                                          }
+                                        },
+                                        "init": {
+                                          "type": "ArrowFunctionExpression",
+                                          "function": {
+                                            "type": "ScriptFunction",
+                                            "id": null,
+                                            "generator": false,
+                                            "async": false,
+                                            "expression": false,
+                                            "params": [],
+                                            "body": {
+                                              "type": "BlockStatement",
+                                              "statements": [
+                                                {
+                                                  "type": "ExpressionStatement",
+                                                  "expression": {
+                                                    "type": "AssignmentExpression",
+                                                    "operator": "=",
+                                                    "left": {
+                                                      "type": "Identifier",
+                                                      "name": "v",
+                                                      "loc": {
+                                                        "start": {
+                                                          "line": 29,
+                                                          "column": 13,
+                                                          "program": "non-const-lambda-with-scopes.ets"
+                                                        },
+                                                        "end": {
+                                                          "line": 29,
+                                                          "column": 14,
+                                                          "program": "non-const-lambda-with-scopes.ets"
+                                                        }
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "type": "NumberLiteral",
+                                                      "value": 5,
+                                                      "loc": {
+                                                        "start": {
+                                                          "line": 29,
+                                                          "column": 17,
+                                                          "program": "non-const-lambda-with-scopes.ets"
+                                                        },
+                                                        "end": {
+                                                          "line": 29,
+                                                          "column": 18,
+                                                          "program": "non-const-lambda-with-scopes.ets"
+                                                        }
+                                                      }
+                                                    },
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 29,
+                                                        "column": 13,
+                                                        "program": "non-const-lambda-with-scopes.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 29,
+                                                        "column": 18,
+                                                        "program": "non-const-lambda-with-scopes.ets"
+                                                      }
+                                                    }
+                                                  },
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 29,
+                                                      "column": 13,
+                                                      "program": "non-const-lambda-with-scopes.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 29,
+                                                      "column": 18,
+                                                      "program": "non-const-lambda-with-scopes.ets"
+                                                    }
+                                                  }
+                                                }
+                                              ],
+                                              "loc": {
+                                                "start": {
+                                                  "line": 28,
+                                                  "column": 35,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                },
+                                                "end": {
+                                                  "line": 30,
+                                                  "column": 10,
+                                                  "program": "non-const-lambda-with-scopes.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 28,
+                                                "column": 29,
+                                                "program": "non-const-lambda-with-scopes.ets"
+                                              },
+                                              "end": {
+                                                "line": 30,
+                                                "column": 10,
+                                                "program": "non-const-lambda-with-scopes.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 28,
+                                              "column": 29,
+                                              "program": "non-const-lambda-with-scopes.ets"
+                                            },
+                                            "end": {
+                                              "line": 30,
+                                              "column": 10,
+                                              "program": "non-const-lambda-with-scopes.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 28,
+                                            "column": 13,
+                                            "program": "non-const-lambda-with-scopes.ets"
+                                          },
+                                          "end": {
+                                            "line": 30,
+                                            "column": 10,
+                                            "program": "non-const-lambda-with-scopes.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "kind": "let",
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 9,
+                                        "program": "non-const-lambda-with-scopes.ets"
+                                      },
+                                      "end": {
+                                        "line": 30,
+                                        "column": 10,
+                                        "program": "non-const-lambda-with-scopes.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "ExpressionStatement",
+                                    "expression": {
+                                      "type": "CallExpression",
+                                      "callee": {
+                                        "type": "Identifier",
+                                        "name": "g",
+                                        "loc": {
+                                          "start": {
+                                            "line": 31,
+                                            "column": 9,
+                                            "program": "non-const-lambda-with-scopes.ets"
+                                          },
+                                          "end": {
+                                            "line": 31,
+                                            "column": 10,
+                                            "program": "non-const-lambda-with-scopes.ets"
+                                          }
+                                        }
+                                      },
+                                      "arguments": [],
+                                      "optional": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 31,
+                                          "column": 9,
+                                          "program": "non-const-lambda-with-scopes.ets"
+                                        },
+                                        "end": {
+                                          "line": 31,
+                                          "column": 12,
+                                          "program": "non-const-lambda-with-scopes.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 31,
+                                        "column": 9,
+                                        "program": "non-const-lambda-with-scopes.ets"
+                                      },
+                                      "end": {
+                                        "line": 31,
+                                        "column": 12,
+                                        "program": "non-const-lambda-with-scopes.ets"
+                                      }
+                                    }
                                   }
                                 ],
                                 "loc": {
@@ -642,7 +885,7 @@
                                     "program": "non-const-lambda-with-scopes.ets"
                                   },
                                   "end": {
-                                    "line": 34,
+                                    "line": 32,
                                     "column": 6,
                                     "program": "non-const-lambda-with-scopes.ets"
                                   }
@@ -655,7 +898,7 @@
                                   "program": "non-const-lambda-with-scopes.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 32,
                                   "column": 6,
                                   "program": "non-const-lambda-with-scopes.ets"
                                 }
@@ -668,7 +911,7 @@
                                 "program": "non-const-lambda-with-scopes.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 32,
                                 "column": 6,
                                 "program": "non-const-lambda-with-scopes.ets"
                               }
@@ -681,7 +924,7 @@
                               "program": "non-const-lambda-with-scopes.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 32,
                               "column": 6,
                               "program": "non-const-lambda-with-scopes.ets"
                             }
@@ -696,7 +939,7 @@
                           "program": "non-const-lambda-with-scopes.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 32,
                           "column": 6,
                           "program": "non-const-lambda-with-scopes.ets"
                         }
@@ -711,12 +954,12 @@
                           "name": "f",
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 33,
                               "column": 5,
                               "program": "non-const-lambda-with-scopes.ets"
                             },
                             "end": {
-                              "line": 35,
+                              "line": 33,
                               "column": 6,
                               "program": "non-const-lambda-with-scopes.ets"
                             }
@@ -726,12 +969,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 35,
+                            "line": 33,
                             "column": 5,
                             "program": "non-const-lambda-with-scopes.ets"
                           },
                           "end": {
-                            "line": 35,
+                            "line": 33,
                             "column": 8,
                             "program": "non-const-lambda-with-scopes.ets"
                           }
@@ -739,12 +982,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 35,
+                          "line": 33,
                           "column": 5,
                           "program": "non-const-lambda-with-scopes.ets"
                         },
                         "end": {
-                          "line": 35,
+                          "line": 33,
                           "column": 8,
                           "program": "non-const-lambda-with-scopes.ets"
                         }
@@ -761,12 +1004,12 @@
                             "name": "console",
                             "loc": {
                               "start": {
-                                "line": 36,
+                                "line": 34,
                                 "column": 5,
                                 "program": "non-const-lambda-with-scopes.ets"
                               },
                               "end": {
-                                "line": 36,
+                                "line": 34,
                                 "column": 12,
                                 "program": "non-const-lambda-with-scopes.ets"
                               }
@@ -777,12 +1020,12 @@
                             "name": "log",
                             "loc": {
                               "start": {
-                                "line": 36,
+                                "line": 34,
                                 "column": 13,
                                 "program": "non-const-lambda-with-scopes.ets"
                               },
                               "end": {
-                                "line": 36,
+                                "line": 34,
                                 "column": 16,
                                 "program": "non-const-lambda-with-scopes.ets"
                               }
@@ -792,12 +1035,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 36,
+                              "line": 34,
                               "column": 5,
                               "program": "non-const-lambda-with-scopes.ets"
                             },
                             "end": {
-                              "line": 36,
+                              "line": 34,
                               "column": 16,
                               "program": "non-const-lambda-with-scopes.ets"
                             }
@@ -809,12 +1052,12 @@
                             "name": "v",
                             "loc": {
                               "start": {
-                                "line": 36,
+                                "line": 34,
                                 "column": 17,
                                 "program": "non-const-lambda-with-scopes.ets"
                               },
                               "end": {
-                                "line": 36,
+                                "line": 34,
                                 "column": 18,
                                 "program": "non-const-lambda-with-scopes.ets"
                               }
@@ -824,12 +1067,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 36,
+                            "line": 34,
                             "column": 5,
                             "program": "non-const-lambda-with-scopes.ets"
                           },
                           "end": {
-                            "line": 36,
+                            "line": 34,
                             "column": 19,
                             "program": "non-const-lambda-with-scopes.ets"
                           }
@@ -837,12 +1080,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 36,
+                          "line": 34,
                           "column": 5,
                           "program": "non-const-lambda-with-scopes.ets"
                         },
                         "end": {
-                          "line": 36,
+                          "line": 34,
                           "column": 19,
                           "program": "non-const-lambda-with-scopes.ets"
                         }
@@ -856,7 +1099,7 @@
                       "program": "non-const-lambda-with-scopes.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 35,
                       "column": 2,
                       "program": "non-const-lambda-with-scopes.ets"
                     }
@@ -869,7 +1112,7 @@
                     "program": "non-const-lambda-with-scopes.ets"
                   },
                   "end": {
-                    "line": 37,
+                    "line": 35,
                     "column": 2,
                     "program": "non-const-lambda-with-scopes.ets"
                   }
@@ -882,7 +1125,7 @@
                   "program": "non-const-lambda-with-scopes.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 35,
                   "column": 2,
                   "program": "non-const-lambda-with-scopes.ets"
                 }
@@ -896,7 +1139,7 @@
                 "program": "non-const-lambda-with-scopes.ets"
               },
               "end": {
-                "line": 37,
+                "line": 35,
                 "column": 2,
                 "program": "non-const-lambda-with-scopes.ets"
               }
@@ -937,7 +1180,7 @@
       "program": "non-const-lambda-with-scopes.ets"
     },
     "end": {
-      "line": 38,
+      "line": 36,
       "column": 1,
       "program": "non-const-lambda-with-scopes.ets"
     }

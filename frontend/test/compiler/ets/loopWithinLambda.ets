@@ -19,8 +19,7 @@ type T2 = (c: int) => int
 
 const F1: I2v = (counter: int) => {
     let funcWithLambda: T1 = (lambda: (arg: int) => int, arg: int) => { return lambda(arg) }
-    let it: T2 = (c: int): int => {return c}
-    // TODO(gogabr): As of 2023.10.10, loops at runtime (#13652/#I83OEH)
+    let it: T2 = (c: int): int => { return c - 1 }
     while (counter > 0) counter = funcWithLambda(it, counter)
 }
 
