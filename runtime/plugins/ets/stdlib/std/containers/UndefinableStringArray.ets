@@ -195,6 +195,12 @@ export namespace containers {
             return this.curSize
         }
 
+        private checkIndex(index: int): void {
+            if (index < 0 || index >= this.curSize) {
+                throw new ArrayIndexOutOfBoundsError(`Index ${index} out of bounds for size ${this.curSize}`);
+            }
+        }
+
         /**
          * Returns an element at the specified index
          * @param { int } index - Element position
@@ -203,6 +209,7 @@ export namespace containers {
          * @syscap SystemCapability.Utils.Lang
          */
         public at(index: int): UndefinableString {
+            this.checkIndex(index);
             return this.data[index]
         }
 
@@ -214,6 +221,7 @@ export namespace containers {
          * @syscap SystemCapability.Utils.Lang
          */
         public set(index: int, e: UndefinableString): void {
+            this.checkIndex(index);
             this.data[index] = e
         }
 
