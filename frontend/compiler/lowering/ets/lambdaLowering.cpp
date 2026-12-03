@@ -861,10 +861,6 @@ static std::string GetArrayReallocationStringResizableArray(std::size_t startIdx
 // Invoke receives boxed arguments. Its body can require primitive storage or a wider writable
 // array: a function with an Object rest parameter can be called through one accepting strings.
 // The new array is local until all its slots have been initialized.
-//
-// LEGACY: if the body takes FixedArray<T>, allocating with T's erased bound loses the component
-// class. Returning that array from a generic arrow can fail the caller's String[] check.
-// Forwarding the incoming array would reject a legal Object store through the wider function.
 // CC-OFFNXT(G.FUN.01, huge_method) solid logic
 static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReallocation(
     public_lib::Context *ctx, LambdaClassInvokeInfo const *lciInfo, size_t startIdx)

@@ -114,6 +114,32 @@ class ChildBox<T> extends RestBox<T> {
 /* @@@ extRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
 /* @@@ superRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
 
+function emptyRest<T extends Object>(): FixedArray<T> { return /* @@ emptyRest */pack<T>(); }
+function noConstructorItems<T>() { /* @@ ctorEmpty */new RestBox<T>("box"); }
+class EmptyChildBox<T> extends RestBox<T> {
+    constructor() { /* @@ superEmpty */super("box"); }
+}
+
+class Collector<T> {
+    collect(...xs: FixedArray<T>): FixedArray<T> { return xs; }
+}
+function restArrow<T>(): (...xs: FixedArray<T>) => FixedArray<T> {
+    return /* @@ restArrow */(...xs: FixedArray<T>): FixedArray<T> => xs;
+}
+function restReference<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
+    return /* @@ restReference */pack<T>;
+}
+function boundRest<T>(receiver: Collector<T>): (...xs: FixedArray<T>) => FixedArray<T> {
+    return /* @@ boundRest */receiver.collect;
+}
+
+/* @@@ emptyRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ ctorEmpty Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ superEmpty Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ restArrow Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ restReference Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ boundRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+
 function results<F extends () => Object>(): FixedArray<ReturnType<F>> {
     return /* @@ returnType */[];
 }

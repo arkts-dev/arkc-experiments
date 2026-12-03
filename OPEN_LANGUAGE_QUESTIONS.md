@@ -361,7 +361,7 @@ function collect<T>(...xs: FixedArray<T>): FixedArray<T> { return xs; }
 function empty<T>(): FixedArray<T> { return collect<T>(); }
 
 const direct = collect<string>();  // returns an empty array of strings
-const forwarded = empty<string>(); // throws ClassCastError with the current compiler
+const forwarded = empty<string>(); // the body of empty is rejected
 ```
 
 **Decision.** Whenever the compiler creates a fixed array for rest arguments, it must
@@ -383,38 +383,50 @@ function make<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
 const xs = make<string>()("value");
 ```
 
-**Implementation.** The compiler already checks individual rest arguments to functions
-and constructors. The empty-call and `invoke` checks are pending. It accepts both failing examples above.
-In `empty<string>()` the caller receives an empty array of the wrong VM class. In
-`make<string>()("value")` the caller supplies an array of strings, but `invoke` copies
-it into an array of objects. Both calls throw `ClassCastError` when the caller checks
-the returned array.
+**Implementation.** The checker rejects the empty call in `empty` and the arrow in
+`make`. It checks a function reference after applying its explicit type arguments or
+binding its receiver. Creating a reference to `collect<string>` is legal.
 
 Forwarding the caller's array to the arrow body is safe only when it permits the
 writes the body can make. For example, an arrow that takes `...xs: FixedArray<Object>`
 may store `new Object()` in `xs[0]`, even when called through a function type that
 accepts only strings.
 
-**Spread arguments remain open.** Can a call use the VM class of an existing array
-when creating the rest array for `...xs`? The following example shows why copying
-the input's class unconditionally would be wrong.
+**Spread arguments.** When the rest parameter is `FixedArray<Object>`, the caller
+creates a fresh `FixedArray<Object>` and fills it with the supplied elements.
+
+```ets
+function put(...items: FixedArray<Object>): void { items[0] = new Object(); }
+
+const words: FixedArray<string> = ["a"];
+put(...words);
+```
+
+This call supplies the same argument as `put("a")`. The assignment inside `put`
+succeeds and `words[0]` remains `"a"`. Cloning `words` would create a string
+array for `items`, and the assignment would throw.
 
 ```ets
 function copy<T>(xs: FixedArray<T>): FixedArray<T> { return collect<T>(...xs); }
-const words = ["a"] as FixedArray<string>;
-const result = copy<Object>(words);
-result[0] = new Object();
+const strings = copy<string>(words);
+const objects = copy<Object>(words);
 ```
 
-Today `copy<Object>(words)` throws `ClassCastError` before the write. Copying the
-VM class of `words` would instead create an array of strings. The write would then
-throw `ArrayStoreError`, even though `result` has type `FixedArray<Object>`.
+**Decision deferred.** How should the compiler handle this spread inside `copy`,
+where `T` is erased? Both calls pass the same array to `copy`. Its body must create
+a string array for the first call and an object array for the second. The VM does
+not pass `T` to `copy`. Today the compiler accepts both calls, allocates using
+the erased bound, and the caller's check on the returned array throws.
 
-The empty call also occurs in the standard library. `Array<T>.toSpliced(start)` calls
-`this.toSpliced(start, this.actualLength)`, passing no items to the overload with `...items`. A
-subclass of `Array<Any>` can override that overload and receive the call. For a subclass
-of `Array<string>` the array check throws before the override body runs. Should calling
-the one-argument overload be guaranteed to invoke the subclass's override?
+The ArkUI SDK's `ObservableArray<T>.toSpliced` passes its own rest parameter to
+`super.toSpliced(start, count, ...items)`. The override receives an array that its
+caller has already created. In current programs a generic caller can already supply
+an array of the erased bound, as `copy` does above. The declaration of `items`
+alone therefore cannot establish its VM class.
+
+The standard library implements each `Array<T>.toSpliced` overload independently.
+A subclass override of the variadic overload receives calls to that overload. Calling
+the inherited one-argument overload copies the requested prefix for every `T`.
 
 ## 24. What can `await` return when `resolve` receives a promise through an `Object` parameter?
 

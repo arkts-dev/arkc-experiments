@@ -1247,22 +1247,26 @@ static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *
     return false;
 }
 
-static bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *call,
-                                ArenaVector<ir::Expression *> const &arguments)
+static bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *expr)
 {
-    if (!checker->IsCheckingSource() || !signature->HasRestParameter()) {
+    return !signature->HasRestParameter() || !checker->IsCheckingSource() ||
+           CheckArrayClass(checker, signature->RestVar()->TsType(), expr);
+}
+
+static bool CheckCallRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *call,
+                                    ArenaVector<ir::Expression *> const &arguments)
+{
+    if (!signature->HasRestParameter()) {
         return true;
     }
     auto const prefix = signature->ArgCount();
-    // LEGACY: when a generic rest has no scalar arguments, lowering still uses the bound
-    // as the component class. Array<T>.toSpliced(start) passes an empty array to an override.
-    // Copying a single spread's VM class would preserve its values but could reject writes
-    // permitted by the declared rest type. A scalar argument supplies no array class at all.
-    if (arguments.size() <= prefix ||
+    // LEGACY: collect<T>(...xs) packs the erased bound and may return an array of the wrong class.
+    // Copying xs's class instead could reject writes through a wider rest parameter.
+    if (arguments.size() > prefix &&
         std::all_of(arguments.begin() + prefix, arguments.end(), [](auto *arg) { return arg->IsSpreadElement(); })) {
         return true;
     }
-    return CheckArrayClass(checker, signature->RestVar()->TsType(), call);
+    return CheckRestArrayClass(checker, signature, call);
 }
 
 static bool CheckUninitializedArrayElement(Checker *checker, ArrayType *array, ir::Expression const *expr)
@@ -1383,7 +1387,7 @@ Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpressio
         return checker->InvalidateType(expr);
     }
 
-    if (!CheckRestArrayClass(checker, signature, expr, expr->GetArguments())) {
+    if (!CheckCallRestArrayClass(checker, signature, expr, expr->GetArguments())) {
         return checker->InvalidateType(expr);
     }
     CheckObjectLiteralArguments(checker, signature, expr->GetArguments());
@@ -2308,7 +2312,14 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
     }
     CheckAsyncFunctionReturnType(checker, expr->Function());
-    auto *funcType = checker->CreateArrowType(expr->Function()->Signature());
+    auto *signature = expr->Function()->Signature();
+    // An arrow implementing an object literal method receives the method's parameters directly.
+    // A function value receives boxed arguments through invoke and builds its own rest array.
+    if ((expr->PreferredType() == nullptr || !expr->PreferredType()->IsMethodType()) &&
+        !CheckRestArrayClass(checker, signature, expr)) {
+        return checker->InvalidateType(expr);
+    }
+    auto *funcType = checker->CreateArrowType(signature);
     return expr->SetTsType(funcType);
 }
 
@@ -3892,7 +3903,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         expr->SetArrowView(*selected);
     }
     auto *signature = match->applied;
-    if (!CheckRestArrayClass(checker, signature, expr, expr->Arguments())) {
+    if (!CheckCallRestArrayClass(checker, signature, expr, expr->Arguments())) {
         return checker->GlobalTypeError();
     }
     CheckObjectLiteralArguments(checker, signature, expr->Arguments());
@@ -4321,6 +4332,10 @@ static Type *TransformMethodTypeToArrow(Checker *checker, ir::Expression *use, T
     auto *selected = signatures.front();
     selected = checker::ResolveInferredReturnType(checker, selected);
     if (selected->ReturnType()->IsTypeError()) {
+        return checker->GlobalTypeError();
+    }
+    // A generic reference gets its array class after explicit type arguments are applied.
+    if (selected->TypeParams().empty() && !CheckRestArrayClass(checker, selected, use)) {
         return checker->GlobalTypeError();
     }
     selected = BindMethodResult(selected, MethodReceiverType(use));
@@ -7143,6 +7158,9 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
     }
 
     auto *applied = callSig->ApplyTypeArguments(checker->Relation(), &newSub.value());
+    if (!CheckRestArrayClass(checker, applied, expr)) {
+        return checker->InvalidateType(expr);
+    }
     return expr->SetTsType(checker->CreateArrowType(applied));
 }
 
