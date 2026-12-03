@@ -30,14 +30,8 @@ class SpreadElement;
 
 namespace ark::es2panda::compiler {
 
-void AppendSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement, ir::Identifier *targetArrayIdent,
-                         checker::Type *elementType, ArenaVector<ir::Statement *> &statements,
-                         CheckedInitializers &initializers);
-
-ir::Identifier *CreateSpreadTempResizableArray(public_lib::Context *ctx, checker::Type *elementType,
-                                               ArenaVector<ir::Statement *> &statements);
-ir::Identifier *FinalizeSpreadTempArray(public_lib::Context *ctx, checker::Type *arrayType,
-                                        ir::Identifier *tempArrayIdent, ArenaVector<ir::Statement *> &statements);
+ir::BlockExpression *CreateSpreadArray(public_lib::Context *ctx, const ArenaVector<ir::Expression *> &elements,
+                                       checker::Type *arrayType, CheckedInitializers &initializers);
 
 }  // namespace ark::es2panda::compiler
 

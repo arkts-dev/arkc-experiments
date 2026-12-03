@@ -36,277 +36,10 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <sstream>
 
 namespace ark::es2panda::compiler {
 
 using AstNodePtr = ir::AstNode *;
-constexpr size_t ARRAY_INDEX_FOR_ACCESS_OFFSET = 1;
-constexpr size_t ARGUMENT_SYMBOL_OFFSET = 2;
-constexpr size_t ARRAY_INDEX_FOR_ASSIGNMENT_OFFSET = 3;
-constexpr size_t ARRAY_INDEX_FOR_INCREMENT_OFFSET = 4;
-constexpr size_t TUPLE_SPREAD_ARG_COUNT = 5;
-
-struct RestArgsBlockExpressionData final {
-    std::string spreadArgsArray;
-    ir::Identifier *arrayLength;
-    ir::Identifier *arraySymbol;
-    ir::Identifier *arrayIndex;
-    ir::Identifier *argumentIndex;
-};
-
-static RestArgsBlockExpressionData CreateRestArgsBlockExpressionData(public_lib::Context *context)
-{
-
-    const auto spreadArgsArray = GenNameString(context);
-    const auto arrayLength = Gensym(context);
-    const auto arraySymbol = Gensym(context);
-    ES2PANDA_ASSERT(arraySymbol != nullptr);
-    const auto arrayIndex = Gensym(context);
-    ES2PANDA_ASSERT(arrayIndex != nullptr);
-    const auto argumentIndex = Gensym(context);
-    ES2PANDA_ASSERT(argumentIndex != nullptr);
-    return {spreadArgsArray, arrayLength, arraySymbol, arrayIndex, argumentIndex};
-}
-
-static ir::OpaqueTypeNode *CreateOpaqueTypeNode(public_lib::Context *context, checker::Type *type)
-{
-    return context->AllocNode<ir::OpaqueTypeNode>(type, context->allocator);
-}
-
-static ir::Statement *FillArrayWithSpreadElement(public_lib::Context *context, ir::Expression *argument,
-                                                 ir::Identifier *arraySymbolWithoutTypeAnnotation,
-                                                 ir::Identifier *argumentSymbol,
-                                                 const RestArgsBlockExpressionData &data)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-
-    std::vector<ir::AstNode *> args;
-    std::stringstream ss;
-    auto *spreadType = checker->NormalizeSpreadType(argument->AsSpreadElement()->Argument()->TsType());
-    if (spreadType->IsTupleType()) {
-        size_t index = 1;
-        for (size_t j = 0; j < spreadType->AsTupleType()->GetTupleSize(); j++) {
-            ss << "@@I" << index << "[@@I" << (index + ARRAY_INDEX_FOR_ACCESS_OFFSET) << "] = @@I"
-               << (index + ARGUMENT_SYMBOL_OFFSET) << "[" << j << "];";
-            args.emplace_back(arraySymbolWithoutTypeAnnotation->CloneReference(allocator, nullptr));
-            args.emplace_back(data.arrayIndex->CloneReference(allocator, nullptr));
-            args.emplace_back(argumentSymbol->CloneReference(allocator, nullptr));
-            ss << "@@I" << (index + ARRAY_INDEX_FOR_ASSIGNMENT_OFFSET) << " = @@I"
-               << (index + ARRAY_INDEX_FOR_INCREMENT_OFFSET) << " + 1;";
-            args.emplace_back(data.arrayIndex->CloneReference(allocator, nullptr));
-            args.emplace_back(data.arrayIndex->CloneReference(allocator, nullptr));
-            index += TUPLE_SPREAD_ARG_COUNT;
-        }
-    } else {
-        ss << "for (let @@I1: int = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1){";
-        args.emplace_back(data.argumentIndex->CloneReference(allocator, nullptr));
-        args.emplace_back(data.argumentIndex->CloneReference(allocator, nullptr));
-        args.emplace_back(argumentSymbol->CloneReference(allocator, nullptr));
-        args.emplace_back(data.argumentIndex->CloneReference(allocator, nullptr));
-        args.emplace_back(data.argumentIndex->CloneReference(allocator, nullptr));
-        ss << "@@I6[@@I7] = @@I8[@@I9];";
-        args.emplace_back(arraySymbolWithoutTypeAnnotation->CloneReference(allocator, nullptr));
-        args.emplace_back(data.arrayIndex->CloneReference(allocator, nullptr));
-        args.emplace_back(argumentSymbol->CloneReference(allocator, nullptr));
-        args.emplace_back(data.argumentIndex->CloneReference(allocator, nullptr));
-        ss << "@@I10 = @@I11 + 1;";
-        args.emplace_back(data.arrayIndex->CloneReference(allocator, nullptr));
-        args.emplace_back(data.arrayIndex->CloneReference(allocator, nullptr));
-        ss << "}";
-    }
-    return parser->CreateFormattedStatement(ss.str(), args);
-}
-
-static ir::Identifier *FillArrayWithArguments(public_lib::Context *context,
-                                              ArenaVector<ir::Statement *> &blockStatements,
-                                              const ArenaVector<ir::Expression *> &arguments,
-                                              const RestArgsBlockExpressionData &data)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-
-    auto *arraySymbolWithoutTypeAnnotation = data.arraySymbol->CloneReference(allocator, nullptr);
-
-    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = 0;", data.arrayIndex));
-    size_t spreadArgIndex = 0;
-    for (auto argument : arguments) {
-        const auto argumentSymbol = Gensym(context);
-        ES2PANDA_ASSERT(argumentSymbol != nullptr);
-        if (argument->IsSpreadElement()) {
-            auto *spreadType =
-                context->GetChecker()->NormalizeSpreadType(argument->AsSpreadElement()->Argument()->TsType());
-            blockStatements.push_back(parser->CreateFormattedStatement(
-                "let @@I1 = @@I2[" + std::to_string(spreadArgIndex) + "] as @@T3;", argumentSymbol,
-                data.spreadArgsArray, CreateOpaqueTypeNode(context, spreadType)));
-            spreadArgIndex++;
-            blockStatements.push_back(
-                FillArrayWithSpreadElement(context, argument, arraySymbolWithoutTypeAnnotation, argumentSymbol, data));
-        } else {
-            blockStatements.push_back(parser->CreateFormattedStatement(
-                "@@I1[@@I2] = @@E3 as @@T4;", arraySymbolWithoutTypeAnnotation->CloneReference(allocator, nullptr),
-                data.arrayIndex->CloneReference(allocator, nullptr), argument->Clone(allocator, nullptr),
-                CreateOpaqueTypeNode(context, argument->TsType())));
-            blockStatements.push_back(parser->CreateFormattedStatement(
-                "@@I1 = @@I2 + 1;", data.arrayIndex->CloneReference(allocator, nullptr),
-                data.arrayIndex->CloneReference(allocator, nullptr)));
-        }
-    }
-
-    return arraySymbolWithoutTypeAnnotation;
-}
-
-static size_t GetNonSpreadArgCount(const ArenaVector<ir::Expression *> &arguments,
-                                   ArenaVector<ir::Expression *> &arrayElements)
-{
-    size_t nonSpreadArgCount = 0;
-    for (auto *argExpr : arguments) {
-        if (argExpr->IsSpreadElement()) {
-            arrayElements.push_back(argExpr->AsSpreadElement()->Argument());
-        } else {
-            nonSpreadArgCount++;
-        }
-    }
-    return nonSpreadArgCount;
-}
-
-static void AppendLegacySpreadLengthCalculation(public_lib::Context *context,
-                                                ArenaVector<ir::Statement *> &blockStatements,
-                                                ArenaVector<ir::Expression *> &spreadElements,
-                                                const RestArgsBlockExpressionData &data)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-    auto addStmt = [&parser, &blockStatements](std::string_view const fmt, auto... args) {
-        blockStatements.push_back(parser->CreateFormattedStatement(fmt, args...));
-    };
-
-    for (size_t i = 0; i < spreadElements.size(); ++i) {
-        auto *arg = spreadElements[i];
-        auto *argType = checker->NormalizeSpreadType(arg->TsType());
-        addStmt("@@I1[" + std::to_string(i) + "] = @@E2 as @@T3;", data.spreadArgsArray, arg,
-                CreateOpaqueTypeNode(context, argType));
-        if (argType->IsTupleType() && argType->AsTupleType()->GetTupleSize() > 0) {
-            addStmt("@@I1 = @@I2 + " + std::to_string(argType->AsTupleType()->GetTupleSize()) + " ;",
-                    data.arrayLength->CloneReference(allocator, nullptr),
-                    data.arrayLength->CloneReference(allocator, nullptr));
-            continue;
-        }
-        addStmt("@@I1 = @@I2 + (@@I3[" + std::to_string(i) + "] as @@T4).length;",
-                data.arrayLength->CloneReference(allocator, nullptr),
-                data.arrayLength->CloneReference(allocator, nullptr), data.spreadArgsArray,
-                CreateOpaqueTypeNode(context, argType));
-    }
-}
-
-static void AppendLegacyResultArrayDeclaration(public_lib::Context *context,
-                                               ArenaVector<ir::Statement *> &blockStatements,
-                                               const RestArgsBlockExpressionData &data, checker::Type *constraintType,
-                                               checker::Type *arrayType)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-    bool isValueArray = arrayType->IsArrayType() && arrayType->AsArrayType()->IsValueArray();
-    bool useConstraintType = constraintType != nullptr;
-    if (useConstraintType || arrayType->IsArrayType()) {
-        auto *resultType = useConstraintType ? checker->CreateArrayType(constraintType, isValueArray) : arrayType;
-        blockStatements.push_back(parser->CreateFormattedStatement(
-            "let @@I1 = @@E2;", data.arraySymbol,
-            CreateUninitializedFixedArray(context, data.arrayLength->CloneReference(allocator, nullptr), resultType)));
-        return;
-    }
-
-    auto *elementType = checker->GetElementTypeOfArray(arrayType);
-    blockStatements.push_back(parser->CreateFormattedStatement(
-        "let @@I1: Array<@@T2> = @@E3;", data.arraySymbol, CreateOpaqueTypeNode(context, elementType),
-        CreateUninitializedResizableArray(context, data.arrayLength->CloneReference(allocator, nullptr),
-                                          checker->CreateResizableArrayType(elementType))));
-}
-
-static ir::BlockExpression *CreateLegacyRestArgsBlockExpression(public_lib::Context *context,
-                                                                ArenaVector<ir::Expression *> &arguments,
-                                                                checker::Type *constraintType, checker::Type *arrayType)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-    ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    auto data = CreateRestArgsBlockExpressionData(context);
-    ArenaVector<ir::Expression *> spreadElements(allocator->Adapter());
-    auto nonSpreadArgCount = GetNonSpreadArgCount(arguments, spreadElements);
-
-    blockStatements.push_back(parser->CreateFormattedStatement(
-        "let @@I1 = @@E2;", data.spreadArgsArray,
-        CreateUninitializedFixedArray(context, parser->CreateFormattedExpression(std::to_string(spreadElements.size())),
-                                      checker->CreateArrayType(checker->GlobalAnyType(), false))));
-    blockStatements.push_back(
-        parser->CreateFormattedStatement("let @@I1: int = 0;", data.arrayLength->CloneReference(allocator, nullptr)));
-    AppendLegacySpreadLengthCalculation(context, blockStatements, spreadElements, data);
-    if (nonSpreadArgCount > 0) {
-        blockStatements.push_back(
-            parser->CreateFormattedStatement("@@I1 = @@I2 + " + std::to_string(nonSpreadArgCount) + ";",
-                                             data.arrayLength->CloneReference(allocator, nullptr),
-                                             data.arrayLength->CloneReference(allocator, nullptr)));
-    }
-
-    AppendLegacyResultArrayDeclaration(context, blockStatements, data, constraintType, arrayType);
-    auto *arraySymbolWithoutTypeAnnotation = FillArrayWithArguments(context, blockStatements, arguments, data);
-    blockStatements.push_back(
-        parser->CreateFormattedStatement("@@I1", arraySymbolWithoutTypeAnnotation->CloneReference(allocator, nullptr)));
-    return util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
-}
-
-static void AppendArgumentPush(public_lib::Context *context, ArenaVector<ir::Statement *> &blockStatements,
-                               ir::Identifier *targetArrayIdent, ir::Expression *argument, checker::Type *elementType)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    blockStatements.push_back(parser->CreateFormattedStatement(
-        "@@I1.push(@@E2 as @@T3);", targetArrayIdent->CloneReference(allocator, nullptr),
-        argument->Clone(allocator, nullptr), CreateOpaqueTypeNode(context, elementType)));
-}
-
-static ir::BlockExpression *CreateOrderedRestArgsBlockExpression(public_lib::Context *context,
-                                                                 ArenaVector<ir::Expression *> &arguments,
-                                                                 checker::Type *arrayType,
-                                                                 CheckedInitializers &initializers)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-    ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    auto *elementType = checker->GetElementTypeOfArray(arrayType);
-    auto *tempArrayIdent = CreateSpreadTempResizableArray(context, elementType, blockStatements);
-
-    for (auto *argument : arguments) {
-        if (argument->IsSpreadElement()) {
-            AppendSpreadToArray(context, argument->AsSpreadElement(), tempArrayIdent, elementType, blockStatements,
-                                initializers);
-            continue;
-        }
-
-        auto *input = CaptureLoweredInput(context, argument, blockStatements, initializers);
-        AppendArgumentPush(context, blockStatements, tempArrayIdent, input, elementType);
-    }
-
-    auto *resultArrayIdent = FinalizeSpreadTempArray(context, arrayType, tempArrayIdent, blockStatements);
-    blockStatements.push_back(
-        parser->CreateFormattedStatement("@@I1", resultArrayIdent->CloneReference(allocator, nullptr)));
-    return util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
-}
-
-static bool HasMaterializedSpreadArgument(const ArenaVector<ir::Expression *> &arguments)
-{
-    return std::any_of(arguments.begin(), arguments.end(), [](ir::Expression *argument) {
-        return argument->IsSpreadElement() &&
-               argument->AsSpreadElement()->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::ITERABLE;
-    });
-}
-
 static bool ShouldProcessRestParameters(checker::Signature const *signature, const ArenaVector<ir::Expression *> &arguments)
 {
     return signature != nullptr && signature->HasRestParameter() &&
@@ -331,19 +64,16 @@ static bool CanSkipRestArgsLowering(checker::Type *restParamType, bool isArrowTy
 static ir::BlockExpression *CreateSpreadRestArgsArray(public_lib::Context *context,
                                                       ArenaVector<ir::Expression *> &copiedArguments,
                                                       checker::Type *restParamType, bool isArrowType,
-                                                      bool hasMaterializedSpread, CheckedInitializers &initializers)
+                                                      CheckedInitializers &initializers)
 {
     auto *checker = context->GetChecker();
     auto *constraintType = isArrowType ? checker->GetElementTypeOfArray(restParamType) : nullptr;
-    if (!hasMaterializedSpread) {
-        return CreateLegacyRestArgsBlockExpression(context, copiedArguments, constraintType, restParamType);
-    }
     // Lambda lowering expects a fixed array for arrow rest parameters.
     auto *arrayType = constraintType == nullptr
                           ? restParamType
                           : checker->CreateArrayType(constraintType, restParamType->IsArrayType() &&
                                                                          restParamType->AsArrayType()->IsValueArray());
-    return CreateOrderedRestArgsBlockExpression(context, copiedArguments, arrayType, initializers);
+    return CreateSpreadArray(context, copiedArguments, arrayType, initializers);
 }
 
 static void PreserveRestArgSmartTypes(public_lib::Context *context, ArenaVector<ir::Expression *> &copiedArguments)
@@ -385,10 +115,8 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
         return nullptr;
     }
     if (hasSpreadArg) {
-        bool hasMaterializedSpread = HasMaterializedSpreadArgument(copiedArguments);
         auto *blockExpression =
-            CreateSpreadRestArgsArray(context, copiedArguments, restParamType, isArrowType, hasMaterializedSpread,
-                                     initializers);
+            CreateSpreadRestArgsArray(context, copiedArguments, restParamType, isArrowType, initializers);
         const lexer::SourceRange range = {copiedArguments.front()->Start(), copiedArguments.back()->End()};
         blockExpression->SetParent(arguments.back()->Parent());
         blockExpression->SetRange(range);

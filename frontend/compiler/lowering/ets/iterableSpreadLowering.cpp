@@ -22,36 +22,26 @@
 #include "ir/astNode.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expression.h"
+#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "iterableSpreadLowering.h"
 
-
 namespace ark::es2panda::compiler {
 
-static ir::OpaqueTypeNode *CreateOpaqueTypeNode(public_lib::Context *ctx, checker::Type *type)
+static ir::Identifier *CreateSpreadBuffer(public_lib::Context *ctx, checker::Type *elementType,
+                                          ArenaVector<ir::Statement *> &statements)
 {
-    return ctx->AllocNode<ir::OpaqueTypeNode>(type, ctx->allocator);
+    auto *buffer = Gensym(ctx);
+    auto *type = ctx->GetChecker()->CreateResizableArrayType(elementType);
+    auto *empty = CreateUninitializedResizableArray(ctx, ctx->parser->CreateFormattedExpression("0"), type);
+    statements.push_back(ctx->parser->CreateFormattedStatement("let @@I1: @@T2 = @@E3;", buffer, type, empty));
+    return buffer;
 }
 
-ir::Identifier *CreateSpreadTempResizableArray(public_lib::Context *ctx, checker::Type *elementType,
-                                               ArenaVector<ir::Statement *> &statements)
-{
-    auto *const checker = ctx->GetChecker();
-    auto *const parser = ctx->parser;
-    auto *const tempArrayIdent = Gensym(ctx);
-    auto *const tempArrayType = checker->CreateResizableArrayType(checker->WidenStringLiterals(elementType));
-    tempArrayIdent->SetTsType(tempArrayType);
-    statements.emplace_back(parser->CreateFormattedStatement(
-        "let @@I1: Array<@@T2> = @@E3;", tempArrayIdent, CreateOpaqueTypeNode(ctx, elementType),
-        CreateUninitializedResizableArray(ctx, parser->CreateFormattedExpression("0"), tempArrayType)));
-    return tempArrayIdent;
-}
-
-static ir::Statement *CreateCopyResizableArrayToFixedArrayStatement(public_lib::Context *ctx,
-                                                                    ir::Identifier *sourceIdent,
-                                                                    ir::Identifier *targetIdent)
+static ir::Statement *CreateCopyIndexedElements(public_lib::Context *ctx, ir::Identifier *sourceIdent,
+                                                ir::Identifier *targetIdent)
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser;
@@ -66,29 +56,21 @@ static ir::Statement *CreateCopyResizableArrayToFixedArrayStatement(public_lib::
         sourceIdent->CloneReference(allocator, nullptr), indexIdent->CloneReference(allocator, nullptr));
 }
 
-ir::Identifier *FinalizeSpreadTempArray(public_lib::Context *ctx, checker::Type *arrayType,
-                                        ir::Identifier *tempArrayIdent, ArenaVector<ir::Statement *> &statements)
+static ir::Identifier *CopyIndexedArray(public_lib::Context *ctx, ir::Identifier *source, checker::Type *arrayType,
+                                        ArenaVector<ir::Statement *> &statements)
 {
-    if (!arrayType->IsArrayType()) {
-        return tempArrayIdent;
-    }
-
-    auto *const checker = ctx->GetChecker();
-    auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser;
-
-    auto *const fixedArrayLengthIdent = Gensym(ctx);
-    fixedArrayLengthIdent->SetTsType(checker->GlobalIntType());
-    statements.emplace_back(parser->CreateFormattedStatement("let @@I1: int = @@I2.length;", fixedArrayLengthIdent,
-                                                             tempArrayIdent->CloneReference(allocator, nullptr)));
-
-    auto *const fixedArrayIdent = Gensym(ctx);
-    fixedArrayIdent->SetTsType(arrayType);
-    statements.emplace_back(parser->CreateFormattedStatement(
-        "let @@I1 = @@E2;", fixedArrayIdent,
-        CreateUninitializedFixedArray(ctx, fixedArrayLengthIdent->CloneReference(allocator, nullptr), arrayType)));
-    statements.emplace_back(CreateCopyResizableArrayToFixedArrayStatement(ctx, tempArrayIdent, fixedArrayIdent));
-    return fixedArrayIdent;
+    auto *allocator = ctx->allocator;
+    auto *result = Gensym(ctx);
+    auto *length =
+        ctx->parser->CreateFormattedExpression("@@I1.length.toInt()", source->CloneReference(allocator, nullptr));
+    auto *storage = arrayType->IsArrayType()
+                        ? CreateUninitializedFixedArray(ctx, length, arrayType)
+                        : CreateUninitializedResizableArray(ctx, length,
+                                                            ctx->GetChecker()->CreateResizableArrayType(
+                                                                ctx->GetChecker()->GetElementTypeOfArray(arrayType)));
+    statements.push_back(ctx->parser->CreateFormattedStatement("let @@I1 = @@E2;", result, storage));
+    statements.push_back(CreateCopyIndexedElements(ctx, source, result));
+    return result;
 }
 
 static checker::Type *GetSpreadType(ir::SpreadElement *spreadElement)
@@ -100,81 +82,60 @@ static checker::Type *GetSpreadType(ir::SpreadElement *spreadElement)
     return spreadElement->TsType() != nullptr ? spreadElement->TsType() : spreadElement->Argument()->TsType();
 }
 
-static void AppendTupleSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
-                                     ir::Identifier *targetArrayIdent, checker::Type *elementType,
-                                     ArenaVector<ir::Statement *> &statements)
+ir::BlockExpression *CreateSpreadArray(public_lib::Context *ctx, const ArenaVector<ir::Expression *> &elements,
+                                       checker::Type *arrayType, CheckedInitializers &initializers)
 {
-    auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser;
-    auto *const tupleIdent = Gensym(ctx);
-    auto *const tupleType = ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement))->AsTupleType();
-    tupleIdent->SetTsType(tupleType);
-    statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", tupleIdent,
-                                                             spreadElement->Argument()->Clone(allocator, nullptr)));
-    for (size_t index = 0; index < tupleType->GetTupleSize(); ++index) {
-        statements.emplace_back(parser->CreateFormattedStatement(
-            "@@I1.push(@@I2[" + std::to_string(index) + "] as @@T3);",
-            targetArrayIdent->CloneReference(allocator, nullptr), tupleIdent->CloneReference(allocator, nullptr),
-            CreateOpaqueTypeNode(ctx, elementType)));
+    auto *allocator = ctx->allocator;
+    auto *parser = ctx->parser;
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
+    auto ref = [allocator](ir::Identifier *id) { return id->CloneReference(allocator, nullptr); };
+    if (elements.size() == 1 && elements.front()->IsSpreadElement() &&
+        elements.front()->AsSpreadElement()->GetResolvedSpreadKind() ==
+            ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
+        auto *source =
+            CaptureLoweredInput(ctx, elements.front()->AsSpreadElement()->Argument(), statements, initializers);
+        auto *result = CopyIndexedArray(ctx, source, arrayType, statements);
+        statements.push_back(parser->CreateFormattedStatement("@@I1;", ref(result)));
+        return ctx->AllocNode<ir::BlockExpression>(std::move(statements));
     }
-}
-
-static void AppendIndexableSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
-                                         ir::Identifier *targetArrayIdent, checker::Type *elementType,
-                                         ArenaVector<ir::Statement *> &statements)
-{
-    auto *const allocator = ctx->allocator;
-    auto *const parser = ctx->parser;
-    auto *const arrayIdent = Gensym(ctx);
-    auto *const arrayIndexIdent = Gensym(ctx);
-    arrayIdent->SetTsType(ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spreadElement)));
-    statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = @@E2;", arrayIdent,
-                                                             spreadElement->Argument()->Clone(allocator, nullptr)));
-    statements.emplace_back(parser->CreateFormattedStatement(
-        "for (let @@I1: int = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1) {"
-        "@@I6.push(@@I7[@@I8] as @@T9);"
-        "}",
-        arrayIndexIdent, arrayIndexIdent->CloneReference(allocator, nullptr),
-        arrayIdent->CloneReference(allocator, nullptr), arrayIndexIdent->CloneReference(allocator, nullptr),
-        arrayIndexIdent->CloneReference(allocator, nullptr), targetArrayIdent->CloneReference(allocator, nullptr),
-        arrayIdent->CloneReference(allocator, nullptr), arrayIndexIdent->CloneReference(allocator, nullptr),
-        CreateOpaqueTypeNode(ctx, elementType)));
-}
-
-void AppendSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement, ir::Identifier *targetArrayIdent,
-                         checker::Type *elementType, ArenaVector<ir::Statement *> &statements,
-                         CheckedInitializers &initializers)
-{
-    auto *input = CaptureLoweredInput(ctx, spreadElement->Argument(), statements, initializers);
-    auto *copy = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, ctx->allocator,
-                                                   input->CloneReference(ctx->allocator, nullptr));
-    copy->SetTsType(spreadElement->TsType());
-    copy->SetResolvedSpread(spreadElement->GetResolvedSpreadKind(), spreadElement->GetResolvedSpreadSourceType(),
-                            spreadElement->GetResolvedSpreadElementType());
-    spreadElement = copy;
-    switch (spreadElement->GetResolvedSpreadKind()) {
-        case ir::SpreadElement::ResolvedSpreadKind::ITERABLE: {
-            auto *item = Gensym(ctx);
-            statements.emplace_back(ctx->parser->CreateFormattedStatement(
-                "for (const @@I1 of @@E2) { @@I3.push(@@I4 as @@T5); }", item, spreadElement->Argument(),
-                targetArrayIdent->CloneReference(ctx->allocator, nullptr), item->CloneReference(ctx->allocator, nullptr),
-                CreateOpaqueTypeNode(ctx, elementType)));
-            return;
+    auto *target = CreateSpreadBuffer(ctx, ctx->GetChecker()->GetElementTypeOfArray(arrayType), statements);
+    for (auto *element : elements) {
+        if (!element->IsSpreadElement()) {
+            auto *value = CaptureLoweredInput(ctx, element, statements, initializers);
+            statements.push_back(parser->CreateFormattedStatement("@@I1.push(@@I2);", ref(target), ref(value)));
+            continue;
         }
-        case ir::SpreadElement::ResolvedSpreadKind::TUPLE: {
-            AppendTupleSpreadToArray(ctx, spreadElement, targetArrayIdent, elementType, statements);
-            return;
-        }
-        case ir::SpreadElement::ResolvedSpreadKind::INDEXABLE: {
-            AppendIndexableSpreadToArray(ctx, spreadElement, targetArrayIdent, elementType, statements);
-            return;
-        }
-        case ir::SpreadElement::ResolvedSpreadKind::INVALID: {
-            ES2PANDA_UNREACHABLE();
+        auto *spread = element->AsSpreadElement();
+        auto *source = CaptureLoweredInput(ctx, spread->Argument(), statements, initializers);
+        switch (spread->GetResolvedSpreadKind()) {
+            case ir::SpreadElement::ResolvedSpreadKind::ITERABLE: {
+                auto *item = Gensym(ctx);
+                statements.push_back(parser->CreateFormattedStatement("for (const @@I1 of @@I2) { @@I3.push(@@I4); }",
+                                                                      item, ref(source), ref(target), ref(item)));
+                break;
+            }
+            case ir::SpreadElement::ResolvedSpreadKind::TUPLE: {
+                auto *tuple = ctx->GetChecker()->NormalizeSpreadType(GetSpreadType(spread))->AsTupleType();
+                for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
+                    statements.push_back(parser->CreateFormattedStatement("@@I1.push(@@I2[" + std::to_string(i) + "]);",
+                                                                          ref(target), ref(source)));
+                }
+                break;
+            }
+            case ir::SpreadElement::ResolvedSpreadKind::INDEXABLE: {
+                auto *index = Gensym(ctx);
+                statements.push_back(parser->CreateFormattedStatement(
+                    "for (let @@I1: int = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1) { @@I6.push(@@I7[@@I8]); }", index,
+                    ref(index), ref(source), ref(index), ref(index), ref(target), ref(source), ref(index)));
+                break;
+            }
+            case ir::SpreadElement::ResolvedSpreadKind::INVALID:
+                ES2PANDA_UNREACHABLE();
         }
     }
-
-    ES2PANDA_UNREACHABLE();
+    auto *result = arrayType->IsArrayType() ? CopyIndexedArray(ctx, target, arrayType, statements) : target;
+    statements.push_back(parser->CreateFormattedStatement("@@I1;", ref(result)));
+    return util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(statements));
 }
 
 }  // namespace ark::es2panda::compiler
