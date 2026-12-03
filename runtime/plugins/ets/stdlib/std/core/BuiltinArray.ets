@@ -75,14 +75,6 @@ class BuiltinArrayKeysIterator implements IterableIterator<int> {
     }
 }
 
-function cloneArray<T>(self: FixedArray<T>): FixedArray<T> {
-    const copy = __alloc_array<T>(self.length, self);
-    for (let i = 0; i < self.length; ++i) {
-        copy[i] = self[i];
-    }
-    return copy;
-}
-
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
@@ -673,7 +665,7 @@ export function indexOf(self: FixedArray<boolean>, val: boolean, fromIndex?: int
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<boolean>): FixedArray<boolean> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -688,7 +680,7 @@ export function toSorted(self: FixedArray<boolean>): FixedArray<boolean> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<boolean>, comparator: (a: boolean, b: boolean) => int): FixedArray<boolean> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -747,7 +739,7 @@ export function with(self: FixedArray<boolean>, index: int, value: boolean): Fix
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -1566,7 +1558,7 @@ export function indexOf(self: FixedArray<byte>, val: byte, fromIndex?: int): int
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<byte>): FixedArray<byte> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -1581,7 +1573,7 @@ export function toSorted(self: FixedArray<byte>): FixedArray<byte> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<byte>, comparator: (a: byte, b: byte) => int): FixedArray<byte> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -1640,7 +1632,7 @@ export function with(self: FixedArray<byte>, index: int, value: byte): FixedArra
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -2459,7 +2451,7 @@ export function indexOf(self: FixedArray<short>, val: short, fromIndex?: int): i
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<short>): FixedArray<short> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -2474,7 +2466,7 @@ export function toSorted(self: FixedArray<short>): FixedArray<short> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<short>, comparator: (a: short, b: short) => int): FixedArray<short> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -2533,7 +2525,7 @@ export function with(self: FixedArray<short>, index: int, value: short): FixedAr
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -3352,7 +3344,7 @@ export function indexOf(self: FixedArray<int>, val: int, fromIndex?: int): int {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<int>): FixedArray<int> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -3367,7 +3359,7 @@ export function toSorted(self: FixedArray<int>): FixedArray<int> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<int>, comparator: (a: int, b: int) => int): FixedArray<int> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -3426,7 +3418,7 @@ export function with(self: FixedArray<int>, index: int, value: int): FixedArray<
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -4245,7 +4237,7 @@ export function indexOf(self: FixedArray<long>, val: long, fromIndex?: int): int
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<long>): FixedArray<long> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -4260,7 +4252,7 @@ export function toSorted(self: FixedArray<long>): FixedArray<long> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<long>, comparator: (a: long, b: long) => int): FixedArray<long> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -4319,7 +4311,7 @@ export function with(self: FixedArray<long>, index: int, value: long): FixedArra
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -5146,7 +5138,7 @@ export function indexOf(self: FixedArray<float>, val: float, fromIndex?: int): i
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<float>): FixedArray<float> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -5161,7 +5153,7 @@ export function toSorted(self: FixedArray<float>): FixedArray<float> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<float>, comparator: (a: float, b: float) => int): FixedArray<float> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -5220,7 +5212,7 @@ export function with(self: FixedArray<float>, index: int, value: float): FixedAr
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -6047,7 +6039,7 @@ export function indexOf(self: FixedArray<double>, val: double, fromIndex?: int):
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<double>): FixedArray<double> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -6062,7 +6054,7 @@ export function toSorted(self: FixedArray<double>): FixedArray<double> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<double>, comparator: (a: double, b: double) => int): FixedArray<double> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -6121,7 +6113,7 @@ export function with(self: FixedArray<double>, index: int, value: double): Fixed
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -6940,7 +6932,7 @@ export function indexOf(self: FixedArray<char>, val: char, fromIndex?: int): int
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<char>): FixedArray<char> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr)
     return arr
 }
@@ -6955,7 +6947,7 @@ export function toSorted(self: FixedArray<char>): FixedArray<char> {
  * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<char>, comparator: (a: char, b: char) => int): FixedArray<char> {
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     sort(arr, comparator)
     return arr
 }
@@ -7014,7 +7006,7 @@ export function with(self: FixedArray<char>, index: int, value: char): FixedArra
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = copyOf(self);
     arr[index] = value;
     return arr
 }
@@ -7240,14 +7232,6 @@ class ArrayEntriesIterator_char_FixedArray implements IterableIterator<[int, cha
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<boolean>): ValueArray<boolean> {
-    const ret : ValueArray<boolean> = new ValueArray<boolean>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -7840,7 +7824,7 @@ export function indexOf(self: ValueArray<boolean>, val: boolean, fromIndex?: int
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<boolean>): ValueArray<boolean> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -7855,7 +7839,7 @@ export function toSorted(self: ValueArray<boolean>): ValueArray<boolean> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<boolean>, comparator: (a: boolean, b: boolean) => int): ValueArray<boolean> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -7914,7 +7898,7 @@ export function with(self: ValueArray<boolean>, index: int, value: boolean): Val
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -8140,14 +8124,6 @@ class ArrayEntriesIterator_boolean_ValueArray implements IterableIterator<[int, 
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<byte>): ValueArray<byte> {
-    const ret : ValueArray<byte> = new ValueArray<byte>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -8740,7 +8716,7 @@ export function indexOf(self: ValueArray<byte>, val: byte, fromIndex?: int): int
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<byte>): ValueArray<byte> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -8755,7 +8731,7 @@ export function toSorted(self: ValueArray<byte>): ValueArray<byte> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<byte>, comparator: (a: byte, b: byte) => int): ValueArray<byte> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -8814,7 +8790,7 @@ export function with(self: ValueArray<byte>, index: int, value: byte): ValueArra
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -9040,14 +9016,6 @@ class ArrayEntriesIterator_byte_ValueArray implements IterableIterator<[int, byt
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<short>): ValueArray<short> {
-    const ret : ValueArray<short> = new ValueArray<short>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -9640,7 +9608,7 @@ export function indexOf(self: ValueArray<short>, val: short, fromIndex?: int): i
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<short>): ValueArray<short> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -9655,7 +9623,7 @@ export function toSorted(self: ValueArray<short>): ValueArray<short> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<short>, comparator: (a: short, b: short) => int): ValueArray<short> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -9714,7 +9682,7 @@ export function with(self: ValueArray<short>, index: int, value: short): ValueAr
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -9940,14 +9908,6 @@ class ArrayEntriesIterator_short_ValueArray implements IterableIterator<[int, sh
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<int>): ValueArray<int> {
-    const ret : ValueArray<int> = new ValueArray<int>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -10540,7 +10500,7 @@ export function indexOf(self: ValueArray<int>, val: int, fromIndex?: int): int {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<int>): ValueArray<int> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -10555,7 +10515,7 @@ export function toSorted(self: ValueArray<int>): ValueArray<int> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<int>, comparator: (a: int, b: int) => int): ValueArray<int> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -10614,7 +10574,7 @@ export function with(self: ValueArray<int>, index: int, value: int): ValueArray<
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -10840,14 +10800,6 @@ class ArrayEntriesIterator_int_ValueArray implements IterableIterator<[int, int]
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<long>): ValueArray<long> {
-    const ret : ValueArray<long> = new ValueArray<long>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -11440,7 +11392,7 @@ export function indexOf(self: ValueArray<long>, val: long, fromIndex?: int): int
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<long>): ValueArray<long> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -11455,7 +11407,7 @@ export function toSorted(self: ValueArray<long>): ValueArray<long> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<long>, comparator: (a: long, b: long) => int): ValueArray<long> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -11514,7 +11466,7 @@ export function with(self: ValueArray<long>, index: int, value: long): ValueArra
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -11740,14 +11692,6 @@ class ArrayEntriesIterator_long_ValueArray implements IterableIterator<[int, lon
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<float>): ValueArray<float> {
-    const ret : ValueArray<float> = new ValueArray<float>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -12348,7 +12292,7 @@ export function indexOf(self: ValueArray<float>, val: float, fromIndex?: int): i
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<float>): ValueArray<float> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -12363,7 +12307,7 @@ export function toSorted(self: ValueArray<float>): ValueArray<float> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<float>, comparator: (a: float, b: float) => int): ValueArray<float> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -12422,7 +12366,7 @@ export function with(self: ValueArray<float>, index: int, value: float): ValueAr
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -12648,14 +12592,6 @@ class ArrayEntriesIterator_float_ValueArray implements IterableIterator<[int, fl
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<double>): ValueArray<double> {
-    const ret : ValueArray<double> = new ValueArray<double>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -13256,7 +13192,7 @@ export function indexOf(self: ValueArray<double>, val: double, fromIndex?: int):
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<double>): ValueArray<double> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -13271,7 +13207,7 @@ export function toSorted(self: ValueArray<double>): ValueArray<double> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<double>, comparator: (a: double, b: double) => int): ValueArray<double> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -13330,7 +13266,7 @@ export function with(self: ValueArray<double>, index: int, value: double): Value
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }
@@ -13556,14 +13492,6 @@ class ArrayEntriesIterator_double_ValueArray implements IterableIterator<[int, d
     public __Iterator_getLength(): int {
         return this.parent.length
     }
-}
-
-function cloneArray(self: ValueArray<char>): ValueArray<char> {
-    const ret : ValueArray<char> = new ValueArray<char>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
 }
 
 /**
@@ -14156,7 +14084,7 @@ export function indexOf(self: ValueArray<char>, val: char, fromIndex?: int): int
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<char>): ValueArray<char> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr)
     return arr
 }
@@ -14171,7 +14099,7 @@ export function toSorted(self: ValueArray<char>): ValueArray<char> {
  * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<char>, comparator: (a: char, b: char) => int): ValueArray<char> {
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     sort(arr, comparator)
     return arr
 }
@@ -14230,7 +14158,7 @@ export function with(self: ValueArray<char>, index: int, value: char): ValueArra
     if (index < 0 || index >= self.length) {
         throw new RangeError("Invalid index")
     }
-    let arr = cloneArray(self);
+    let arr = slice(self, 0);
     arr[index] = value;
     return arr
 }

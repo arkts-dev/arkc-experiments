@@ -223,6 +223,46 @@ function testDoubleArrayClone(): void {
 	arktest.assertTrue(nums[0] == numsCopy![0], "original and cloned array have different elements")
 }
 
+function testSharedFixedArray(): void {
+	const slots: FixedArray<int | undefined> = [2, undefined]
+	const pair: Array<FixedArray<int | undefined>> = [slots, slots]
+	const copy = deepcopy(pair)!
+	arktest.assertTrue(copy[0] === copy[1])
+	arktest.assertEQ(copy[0][1], undefined)
+	copy[0][0] = 9
+	arktest.assertEQ(copy[1][0], 9)
+	arktest.assertEQ(slots[0], 2)
+
+	const cycle: FixedArray<Any> = [undefined]
+	cycle[0] = cycle
+	const cycleCopy = deepcopy(cycle)!
+	arktest.assertTrue(cycleCopy !== cycle)
+	arktest.assertTrue(cycleCopy[0] === cycleCopy)
+}
+
+function testValueArrayClone(): void {
+	const values: ValueArray<int> = [2, 7]
+	const pair: Array<ValueArray<int>> = [values, values]
+	const copy = deepcopy(pair)!
+	arktest.assertTrue(copy[0] === copy[1])
+	arktest.assertEQ(copy[0][1], 7)
+	copy[0][0] = 9
+	arktest.assertEQ(values[0], 2)
+	arktest.assertEQ(copy[1][0], 9)
+}
+
+function testFixedArrayDepth(): void {
+	const leaf: Array<int> = [17]
+	const left: FixedArray<Array<int>> = [leaf]
+	const right: FixedArray<Array<int>> = [leaf]
+	const pair: Array<FixedArray<Array<int>>> = [left, right]
+	const copy = deepcopy(pair, 2)!
+	arktest.assertTrue(copy[0] !== left)
+	arktest.assertTrue(copy[1] !== right)
+	arktest.assertTrue(copy[0][0] === leaf)
+	arktest.assertTrue(copy[1][0] === leaf)
+}
+
 function testArrayClone(): void {
 	const objs = new Array<Obj | null | undefined>()
 	objs.push(new Obj())
@@ -324,6 +364,9 @@ function main(): int {
 	suite.addTest("object deep copy depth == 2", testObjectCloneDepth2)
 	suite.addTest("object with ref cycle copy", testObjectRefCycleClone)
 	suite.addTest("builtin array deep copy", testBuiltinArrayClone)
+	suite.addTest("shared fixed array", testSharedFixedArray)
+	suite.addTest("value array deep copy", testValueArrayClone)
+	suite.addTest("fixed array depth", testFixedArrayDepth)
 	suite.addTest("FixedArray<boolean> deep copy", testBoolArrayClone)
 	suite.addTest("FixedArray<byte> deep copy", testByteArrayClone)
 	suite.addTest("FixedArray<char> deep copy", testCharArrayClone)

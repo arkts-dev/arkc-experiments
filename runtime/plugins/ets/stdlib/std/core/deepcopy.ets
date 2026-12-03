@@ -55,27 +55,20 @@ export interface Cloneable {
  */
 export function deepcopy<T>(src: T | null | undefined, depth: int = -1): T | null | undefined {
 	const maxDepth = (depth == -1) ? Int.MAX_VALUE : depth
-	return new DeepCloner(maxDepth).clone<T>(src)
+	return new DeepCloner().clone<T>(src, maxDepth)
 }
 
 type Types = reflect.internals.Types
 type ObjectEntryType = [reflect.InstanceField, Any] | null | undefined
 
 class DeepCloner {
-	private maxDepth: int
-	private currentDepth: int = 0
-
     // TODO #33602: replace with const enum
 	//private static readonly OBJ_ENTRY_FIELD: int = 0
 	//private static readonly OBJ_ENTRY_VALUE: int = 1
 
 	private copies = new Map<Object, Object>()
 
-	constructor(maxDepth: int) {
-		this.maxDepth = maxDepth
-	}
-
-	clone<T>(src: T | null | undefined): T | null | undefined {
+	clone<T>(src: T | null | undefined, depth: int): T | null | undefined {
 		if (src === null) {
 			return null
 		} else if (src === undefined) {
@@ -122,36 +115,31 @@ class DeepCloner {
 				return existingCopy as T
 			}
 
+			if (depth <= 0) {
+				return src
+			}
+
 			if (src instanceof Array) {
                 // @SuppressWarnings("W369037")
-				return this.cloneDynamicArray(src) as T
+				return this.cloneDynamicArray(src, depth - 1) as T
 			} else if (src instanceof Set) {
                 // @SuppressWarnings("W369037")
-				return this.cloneSet(src) as T
+				return this.cloneSet(src, depth - 1) as T
 			} else if (src instanceof Map) {
                 // @SuppressWarnings("W369037")
-				return this.cloneMap(src) as T
+				return this.cloneMap(src, depth - 1) as T
 			} else if (src instanceof Function) {
                 // @SuppressWarnings("W369037")
 				return src as T
 			} else if (src instanceof Object) {
 				const srcType = Class.of(src)
-				if (srcType.isFixedArray()) {
-					if (src instanceof FixedArray<boolean | undefined> || src instanceof FixedArray<byte | undefined> ||
-					    src instanceof FixedArray<char | undefined> || src instanceof FixedArray<short | undefined> ||
-					    src instanceof FixedArray<int | undefined> || src instanceof FixedArray<long | undefined> ||
-					    src instanceof FixedArray<float | undefined> || src instanceof FixedArray<double | undefined>) {
-						// @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : cloneArray<Any>(src)) as T
-					} else {
-						const componentType = srcType.getFixedArrayComponentType()!
-                        // @SuppressWarnings("W369037")
-						return this.cloneFixedArray(Types.asFixedArray<Any>(src), componentType) as T
-					}
-				} else {
-                    // @SuppressWarnings("W369037")
-					return this.cloneObject(src, srcType) as T
+				const component = srcType.getFixedArrayComponentType()
+				if (component !== undefined) {
+					// @SuppressWarnings("W369037")
+					return this.cloneFixedArray(src, component, depth - 1) as T
 				}
+				// @SuppressWarnings("W369037")
+				return this.cloneObject(src, srcType, depth - 1) as T
 			} else {
 				throw new Error("unsupported source object type: " + Class.ofAny(src)?.getName())
 			}
@@ -199,12 +187,7 @@ class DeepCloner {
 		return entries
 	}
 
-	private cloneObject(obj: Object, objType: Class): Object {
-		this.currentDepth++
-		if (this.currentDepth > this.maxDepth) {
-			return obj
-		}
-
+	private cloneObject(obj: Object, objType: Class, depth: int): Object {
 		if (obj instanceof Cloneable) {
 			if (this.hasOverrideClone(objType)) {
 				let objClone = obj as Cloneable
@@ -227,7 +210,7 @@ class DeepCloner {
 		for (const objEntry of objEntries) {
 		    // TODO #33602: replace with const enum
 			const field = objEntry![/*DeepCloner.OBJ_ENTRY_FIELD*/0]
-			const fieldValCopy = this.clone<Object>(objEntry![/*DeepCloner.OBJ_ENTRY_VALUE*/1] as (Object | undefined))
+			const fieldValCopy = this.clone<Object>(objEntry![/*DeepCloner.OBJ_ENTRY_VALUE*/1] as (Object | undefined), depth)
 			const fieldValCopyType = Class.ofAny(fieldValCopy)
 
 			if (fieldValCopyType !== undefined && reflect.internals.Types.isAssignableFrom(field.getType(), fieldValCopyType)) {
@@ -235,93 +218,95 @@ class DeepCloner {
 			}
 		}
 
-		this.currentDepth--
-
 		return objCopy
 	}
 
-	private cloneFixedArray<E>(array: FixedArray<E>, componentType: Class): FixedArray<E> {
-		this.currentDepth++
-		if (this.currentDepth > this.maxDepth) {
-			return array
+	private cloneFixedArray(src: Object, component: Class, depth: int): Object {
+		if (component.isPrimitive()) {
+			const copy = DeepCloner.copyValueArray(src)
+			this.copies.set(src, copy)
+			return copy
 		}
 
-		const arrayLength = array.length
-
-        // @SuppressWarnings("W369037")
-		const arrayCopy = reflect.internals.createFixedArray(componentType, arrayLength) as FixedArray<E>
-		this.copies.set(array, arrayCopy)
-
-		for (let i = 0; i < arrayLength; i++) {
-            // @SuppressWarnings("W369037")
-			const arrayElementCopy = this.clone<E>(array[i]) as E
-			arrayCopy[i] = arrayElementCopy
+		const array = src as FixedArray<Any>
+		const copy = reflect.internals.createFixedArray(component, array.length) as FixedArray<Any>
+		this.copies.set(src, copy)
+		if (Types.isPrimitiveType(component) || Types.isCharType(component) || component === Class.from<string>()) {
+			copyTo(array, copy, 0, 0, array.length)
+		} else {
+			for (let i = 0; i < array.length; ++i) {
+				copy[i] = this.clone<Any>(array[i], depth)
+			}
 		}
-
-		this.currentDepth--
-
-		return arrayCopy
+		return copy
 	}
 
-	private cloneDynamicArray<E>(array: Array<E>): Array<E> {
-		this.currentDepth++
-		if (this.currentDepth > this.maxDepth) {
-			return array
+	private static copyValueArray(src: Object): Object {
+		if (src instanceof ValueArray<boolean>) {
+			return slice(src, 0)
 		}
+		if (src instanceof ValueArray<byte>) {
+			return slice(src, 0)
+		}
+		if (src instanceof ValueArray<char>) {
+			return slice(src, 0)
+		}
+		if (src instanceof ValueArray<short>) {
+			return slice(src, 0)
+		}
+		if (src instanceof ValueArray<int>) {
+			return slice(src, 0)
+		}
+		if (src instanceof ValueArray<long>) {
+			return slice(src, 0)
+		}
+		if (src instanceof ValueArray<float>) {
+			return slice(src, 0)
+		}
+		if (src instanceof ValueArray<double>) {
+			return slice(src, 0)
+		}
+		throw new TypeError("Unsupported primitive array type " + Class.of(src).getName())
+	}
 
+	private cloneDynamicArray<E>(array: Array<E>, depth: int): Array<E> {
 		const arrayCopy = new Array<E>()
 		this.copies.set(array, arrayCopy)
 
 		array.forEach((elem: E) => {
-		 	const elemCopy = this.clone<E>(elem)
+			const elemCopy = this.clone<E>(elem, depth)
              // @SuppressWarnings("W369037")
 		 	arrayCopy.push(elemCopy as E)
 		})
 
-		this.currentDepth--
-
 		return arrayCopy
 	}
 
-	private cloneSet<E>(set: Set<E>): Set<E> {
-		this.currentDepth++
-		if (this.currentDepth > this.maxDepth) {
-			return set
-		}
-
+	private cloneSet<E>(set: Set<E>, depth: int): Set<E> {
 		const setCopy = new Set<E>()
 		this.copies.set(set, setCopy)
 
 		set.forEach((elem: E) => {
-			const elemCopy = this.clone<E>(elem)
+			const elemCopy = this.clone<E>(elem, depth)
             // @SuppressWarnings("W369037")
 			setCopy.add(elemCopy as E)
 		})
 
-		this.currentDepth--
-
 		return setCopy
 	}
 
-	private cloneMap<K, V>(map: Map<K, V>): Map<K, V> {
-		this.currentDepth++
-		if (this.currentDepth > this.maxDepth) {
-			return map
-		}
-
+	private cloneMap<K, V>(map: Map<K, V>, depth: int): Map<K, V> {
 		const mapCopy = new Map<K, V>()
 		this.copies.set(map, mapCopy)
 
 		map.forEach((val: V, key: K) => {
             // @SuppressWarnings("W369037")
-			const keyCopy: K = this.clone<K>(key) as K
+			const keyCopy: K = this.clone<K>(key, depth) as K
             // @SuppressWarnings("W369037")
-			const valCopy: V = this.clone<V>(val) as V
+			const valCopy: V = this.clone<V>(val, depth) as V
 
 			mapCopy.set(keyCopy, valCopy)
 		})
-
-		this.currentDepth--
 
 		return mapCopy
 	}
