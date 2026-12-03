@@ -1564,10 +1564,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @FaAndStageModel
      */
     public toSpliced(start: int): Array<T> {
-        // LEGACY: the overloads without items dispatch virtually with an empty rest array.
-        // An override on Array<Any> receives that call. An override on Array<string> requires
-        // String[] and throws on entry because this generic body supplies Any[].
-        return this.toSpliced(start, this.actualLength)
+        return this.copyWithSplice(start, this.actualLength)
     }
 
     /**
@@ -1582,27 +1579,31 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @FaAndStageModel
      */
     public toSpliced(start: int, delete: int, ...items: FixedArray<T>): Array<T> {
-        const len = this.actualLength;
-        start = normalizeIndex(start, len);
+        return this.copyWithSplice(start, delete, items)
+    }
+
+    private copyWithSplice(start: int, delete: int, items?: FixedArray<T>): Array<T> {
+        const len = this.actualLength
+        start = normalizeIndex(start, len)
         if (delete < 0) {
-            delete = 0;
-        } else if (delete > len) {
-            delete = len;
-        }
-        if (start > len - delete) {
+            delete = 0
+        } else if (delete > len - start) {
             delete = len - start
         }
-        const res : FixedArray<Any> = new FixedArray<Any>(len - delete + items.length);
+        const added = items?.length ?? 0
+        const res = new FixedArray<Any>(len - delete + added)
         for (let i = 0; i < start; i++) {
             res[i] = this.$_get_unsafe(i)
         }
-        for (let i = 0; i < items.length; i++) {
-            res[start + i] = items[i]
+        if (items !== undefined) {
+            for (let i = 0; i < items.length; i++) {
+                res[start + i] = items[i]
+            }
         }
         for (let i = start + delete; i < len; i++) {
-            res[i - delete + items.length] = this.$_get_unsafe(i)
+            res[i - delete + added] = this.$_get_unsafe(i)
         }
-        return new Array<T>(FROM_BUFFER, res);
+        return new Array<T>(FROM_BUFFER, res)
     }
 
     /**
@@ -1617,7 +1618,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      */
     public toSpliced(start?: int, delete?: int): Array<T> {
         const len = this.actualLength;
-        return this.toSpliced(asIntOrDefault(start, len), asIntOrDefault(delete, len))
+        return this.copyWithSplice(asIntOrDefault(start, len), asIntOrDefault(delete, len))
     }
 
     /**
