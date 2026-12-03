@@ -412,7 +412,7 @@ static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *
     const auto *returnType = scriptFunc->Signature()->ReturnType();
 
     if (returnType->IsTypeParameter()) {
-        returnType = checker->GetApparentType(returnType->AsTypeParameter()->GetConstraintType());
+        returnType = checker->GetMemberLookupType(const_cast<Type *>(returnType));
     }
 
     ES2PANDA_ASSERT(returnType != nullptr);

@@ -14,9 +14,7 @@
  */
 
 /*---
-desc: FixedArray element type must be preserved by type erasure; a union of a
-  type parameter and a concrete type is not preserved because the type parameter
-  erases to its constraint, altering the union structure.
+desc: The component class for this array literal depends on the type argument.
 expected_out: Expected_CTE
 name: fixed_array_type_erasure_union_type_param_with_concrete
 tags:
@@ -25,7 +23,7 @@ tags:
 ---*/
 
 function foo<T>(v: T): FixedArray<T | number> {
-    return [v]
+    return /* @@ allocation */[v]
 }
 
-/* @@? 28:12 Error Semantic error ESE461884: Type 'T|Double' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations. */
+/* @@@ allocation Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<(T|Double)>'. */

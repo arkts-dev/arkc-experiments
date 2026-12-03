@@ -601,6 +601,10 @@ semantic:
   id: 48
   message: "Invalid method modifier(s): a final method can't have abstract or static modifier."
 
+- name: FIXED_ARRAY_ELEMENT_CLASS_UNKNOWN
+  id: 748216
+  message: "Cannot determine the runtime array class for '{}'."
+
 - name: FIXED_ARRAY_PARAM_ERROR
   id: 277
   message: "FixedArray<T> must have only one type parameter."
@@ -612,10 +616,6 @@ semantic:
 - name: FOROF_SOURCE_NONITERABLE
   id: 76
   message: "'For-of' statement source expression is not of iterable type."
-
-- name: FOROF_UNSUPPORTED_MIXED_ITERABLE_UNION
-  id: 402
-  message: "Unions of types with iterator and fixed/value arrays are currently unsupported in an iteration: {}."
 
 - name: FUNCTION_REDECLERATION
   id: 160
@@ -900,10 +900,6 @@ semantic:
   id: 57199
   message: "Lambda with a non-void return type must return a value."
   code_fix_ids: [FixAddFunctionReturnStatement]
-
-- name: LAMBDA_NOT_SUPPORTED
-  id: 17070
-  message: "Lambda expression is not supported as fixed size array argument."
 
 - name: LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE
   id: 376
@@ -1567,10 +1563,6 @@ semantic:
   message: "Cannot find type '{}'."
   code_fix_ids: [FixSpellingForType]
 
-- name: TYPE_NOT_PRESERVED_BY_ERASURE_FOR_FIXED_ARRAY
-  id: 461884
-  message: "Type '{}' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations."
-
 - name: TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE
   id: 7
   message: "Cannot use array creation expression with type parameter."
@@ -1610,6 +1602,10 @@ semantic:
 - name: UNEXPECTED_VOID
   id: 93
   message: "'{}' shouldn't have void return type."
+
+- name: UNINITIALIZED_FIXED_ARRAY_ELEMENT
+  id: 461884
+  message: "Unfilled FixedArray requires element type '{}', got '{}'."
 
 - name: UNION_MEMBER_ILLEGAL_TYPE
   id: 245

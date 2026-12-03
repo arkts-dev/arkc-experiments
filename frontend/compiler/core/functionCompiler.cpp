@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
 #include "functionCompiler.h"
@@ -95,7 +96,7 @@ void FunctionCompiler::ExtendWithDefaultReturn(CodeGen *etsg, const ir::AstNode 
         return;
     }
 
-    if (etsg->Checker()->GetApparentType(etsg->ReturnType())->IsNeverType()) {
+    if (etsg->Checker()->Relation()->IsSubtypeOf(etsg->ReturnType(), etsg->Checker()->GlobalNeverType())) {
         etsg->EmitNeverError(node);
         return;
     }
@@ -163,7 +164,7 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
         return;  // AST inconsistency!
     }
     for (auto *param : decl->Signature()->Params()) {
-        if (etsg->Checker()->GetApparentType(param->TsType())->IsNeverType()) {
+        if (etsg->Checker()->Relation()->IsSubtypeOf(param->TsType(), etsg->Checker()->GlobalNeverType())) {
             etsg->EmitNeverError(decl);
             return;
         }

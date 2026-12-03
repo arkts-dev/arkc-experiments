@@ -74,9 +74,9 @@ function testNewConstructor() {
 
 function testAssignmentAndSubtyping() {
     let valueArr: ValueArray<int> = [1, 2, 3];
-    let fixedArr: FixedArray<int> = [1, 2, 3];
+    let fixedArr: FixedArray<int | undefined> = [1, 2, 3];
     arktest.assertTrue(valueArr instanceof ValueArray<int>);
-    arktest.assertTrue(fixedArr instanceof FixedArray<int>);
+    arktest.assertTrue(fixedArr instanceof FixedArray<int | undefined>);
 
 
 }
@@ -166,13 +166,13 @@ function testConstAndReadonly() {
 }
 
 function testMultiDimensional() {
-    let matrix: FixedArray<ValueArray<int>> = [
+    let matrix: FixedArray<ValueArray<int> | undefined> = [
         [1, 2, 3] as ValueArray<int>,
         [4, 5, 6] as ValueArray<int>
     ];
     arktest.assertEQ(matrix.length, 2);
-    arktest.assertEQ(matrix[0].length, 3);
-    arktest.assertEQ(matrix[1][2], 6);
+    arktest.assertEQ(matrix[0]!.length, 3);
+    arktest.assertEQ(matrix[1]![2], 6);
     arktest.assertTrue(matrix[0] instanceof ValueArray<int>);
     
 }
@@ -180,7 +180,7 @@ function testMultiDimensional() {
 function testTypeAssertions() {
     let arr: ValueArray<int> = [1, 2, 3];
     let valueAttempt = arr as Object as ValueArray<int>;
-    arktest.assertFalse(valueAttempt instanceof FixedArray<int>);
+    arktest.assertFalse(valueAttempt instanceof FixedArray<int | undefined>);
     arktest.assertTrue(valueAttempt instanceof ValueArray<int>);
     
     let obj: Object = arr as Object;

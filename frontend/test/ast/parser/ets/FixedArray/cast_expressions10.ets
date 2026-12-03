@@ -24,3 +24,7 @@ function main(): void {
 
   let Long_a: FixedArray<FixedArray<Long>> = /* @@ label */Int_a as FixedArray<FixedArray<Long>>;
 }
+
+/* @@? 20:45 Warning Warning W369037: Unchecked cast from 'FixedArray<FixedArray<Object>>' to 'FixedArray<FixedArray<Int>>'. */
+/* @@? 23:45 Warning Warning W369037: Unchecked cast from 'Object' to 'FixedArray<FixedArray<Int>>'. */
+/* @@? 25:60 Warning Warning W369037: Unchecked cast from 'FixedArray<FixedArray<Int>>' to 'FixedArray<FixedArray<Long>>'. */

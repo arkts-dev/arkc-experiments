@@ -18,14 +18,14 @@ function iterable<T extends Iterable<string>>(values: T): int {
     for (let value of values) { length += value.length; }
     return length;
 }
-function array<T extends FixedArray<string>>(values: T): int {
+function array<T extends FixedArray<string | undefined>>(values: T): int {
     let length = 0;
-    for (let value of values) { length += value.length; }
+    for (let value of values) { length += value?.length ?? 0; }
     return length;
 }
-function indexed<T extends FixedArray<string> | string>(values: T): int {
+function indexed<T extends FixedArray<string | undefined> | string>(values: T): int {
     let length = 0;
-    for (let value of values) { length += value.length; }
+    for (let value of values) { length += value?.length ?? 0; }
     return length;
 }
 function text<T extends string>(value: T): int {
@@ -41,12 +41,12 @@ function nullable<T extends Iterable<string> | undefined>(values: T): int {
 }
 function main(): void {
     arktest.assertEQ(iterable<Array<string>>(["a", "bc"]), 3);
-    const fixed = new FixedArray<string>(2);
+    const fixed = new FixedArray<string | undefined>(2);
     fixed[0] = "a";
     fixed[1] = "bc";
-    arktest.assertEQ(array<FixedArray<string>>(fixed), 3);
+    arktest.assertEQ(array<FixedArray<string | undefined>>(fixed), 3);
     arktest.assertEQ(text<string>("abc"), 3);
-    arktest.assertEQ(indexed<FixedArray<string>>(fixed), 3);
+    arktest.assertEQ(indexed<FixedArray<string | undefined>>(fixed), 3);
     arktest.assertEQ(indexed<string>("abc"), 3);
     arktest.assertEQ(nullable<Array<string>>(["a", "bc"]), 3);
     arktest.assertEQ(nullable<undefined>(undefined), 0);

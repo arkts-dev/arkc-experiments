@@ -108,13 +108,13 @@
 
 namespace ark::es2panda::compiler {
 
-static checker::Type const *GetMemberReceiverType(CodeGen *codegen, ir::MemberExpression const *member)
+static checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member)
 {
     if (auto *receiver = member->ReceiverType(); receiver != nullptr) {
         return receiver;
     }
     // LEGACY manually bound lowering/plugin nodes can omit this metadata.
-    return codegen->Checker()->GetApparentType(member->Object()->TsType());
+    return member->Object()->TsType();
 }
 
 void AstCompiler::Compile(const ir::CatchClause *st) const
@@ -654,7 +654,7 @@ void AstCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
             auto *param = expr->Arguments()[0];
             etsg->Compile(param);
 
-            const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
+            const auto *const targetType = expr->TsType();
             auto ttctx = compiler::TargetTypeContext(etsg, nullptr);
             CompileCastPrimitives(param, targetType);
             return;
@@ -709,7 +709,7 @@ void AstCompiler::Compile(const ir::CallExpression *expr) const
             if (etsg->GetAccumulatorType()->IsNeverType()) {
                 return;
             }
-            auto const *receiver = GetMemberReceiverType(etsg, callee->AsMemberExpression());
+            auto const *receiver = GetMemberReceiverType(callee->AsMemberExpression());
             etsg->ApplyConversion(callee->AsMemberExpression()->Object(), receiver);
             etsg->SetAccumulatorType(receiver);
             etsg->StoreAccumulator(expr, calleeReg);
@@ -795,7 +795,7 @@ void AstCompiler::Compile(const ir::Identifier *expr) const
 {
     CodeGen *etsg = GetCodeGen();
 
-    auto const *const smartType = etsg->Checker()->GetApparentType(expr->TsType());
+    auto const *const smartType = expr->TsType();
     ES2PANDA_ASSERT(smartType != nullptr);
 
     auto ttctx = compiler::TargetTypeContext(etsg, smartType);
@@ -833,7 +833,7 @@ bool AstCompiler::CompileComputed(compiler::CodeGen *etsg, const ir::MemberExpre
     if (!expr->IsComputed()) {
         return false;
     }
-    auto const *objectType = GetMemberReceiverType(etsg, expr);
+    auto const *objectType = GetMemberReceiverType(expr);
 
     auto ottctx = compiler::TargetTypeContext(etsg, objectType);
     etsg->CompileAndCheck(expr->Object());
@@ -883,7 +883,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
         return;
     }
 
-    auto const *objectType = GetMemberReceiverType(etsg, expr);
+    auto const *objectType = GetMemberReceiverType(expr);
 
     auto ottctx = compiler::TargetTypeContext(etsg, objectType);
     etsg->CompileAndCheck(expr->Object());
@@ -928,7 +928,7 @@ void AstCompiler::Compile(const ir::MemberExpression *expr) const
 
 bool AstCompiler::HandleArrayTypeLengthProperty(const ir::MemberExpression *expr, CodeGen *etsg) const
 {
-    auto const *objectType = GetMemberReceiverType(etsg, expr);
+    auto const *objectType = GetMemberReceiverType(expr);
     ES2PANDA_ASSERT(objectType != nullptr);
     auto &propName = expr->Property()->AsIdentifier()->Name();
     if (objectType->IsArrayType() && propName.Is("length")) {
@@ -1552,7 +1552,7 @@ void AstCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
         etsg->SetAccumulatorType(etsg->Checker()->GlobalUndefinedType());
     }
 
-    if (etsg->Checker()->GetApparentType(expr->Expr()->TsType())->IsNeverType()) {
+    if (etsg->Checker()->Relation()->IsSubtypeOf(expr->Expr()->TsType(), etsg->Checker()->GlobalNeverType())) {
         etsg->LoadAccumulatorUndefined(expr);
         etsg->SetAccumulatorType(targetType);
         return;
@@ -1570,7 +1570,7 @@ void AstCompiler::Compile(const ir::TSAsExpression *expr) const
     CodeGen *etsg = GetCodeGen();
     etsg->Compile(expr->Expr());
 
-    const auto *const targetType = etsg->Checker()->GetApparentType(expr->TsType());
+    const auto *const targetType = expr->TsType();
 
     if (!etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), targetType)) {
         auto ttctx = compiler::TargetTypeContext(etsg, nullptr);

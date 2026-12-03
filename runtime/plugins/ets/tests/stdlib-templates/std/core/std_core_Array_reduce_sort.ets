@@ -41,14 +41,7 @@ const FAILURE = 1
 
 function testToSorted(): int {
 
-    let unsorted: FixedArray<Object> = new FixedArray<Object>(source.length)
-    let l:int = unsorted.length
-
-    for (let i: int = 0; i < l; i++) {
-        unsorted[i] = source[l-i-1]
-    }
-
-    const src = Array.from<object>(unsorted)
+    const src = Array.from<object>(source).reverse()
 
     let sorted = src.toSorted()
 

@@ -116,16 +116,18 @@ export namespace containers {
 
         /**
          * Converts UndefinableStringArray to a FixedArray of String
-         * @returns { FixedArray<String> } A new FixedArray containing all elements
-         * @throws { TypeError } If an element is undefined, a type error may be thrown when assigning to FixedArray
+         * @returns { FixedArray<String> } A new FixedArray containing all strings
+         * @throws { NullPointerError } If any element is undefined
          * @syscap SystemCapability.Utils.Lang
          */
         public toFixedArray(): FixedArray<String> {
-            let newData: FixedArray<String> = new FixedArray<String>(this.curSize)
+            let newData: FixedArray<UndefinableString> = new FixedArray<UndefinableString>(this.curSize)
             for (let i = 0; i < this.curSize; ++i) {
                 newData[i] = this.data[i]!
             }
-            return newData
+            // Every slot has passed the non-nullish check above.
+            // @SuppressWarnings("W369037")
+            return newData as FixedArray<String>
         }
 
         /**

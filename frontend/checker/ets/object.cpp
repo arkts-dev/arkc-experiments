@@ -2758,151 +2758,58 @@ static void CheckGetterSetterProperties(Checker *checker, ObjectType *classType)
     }
 }
 
-static Type *GetApparentTypeUtilityTypes(checker::Checker *checker, Type *type)
+// Lookup follows declaration bounds only for the receiver being searched.
+// Arguments of a nominal receiver and its source expression retain their binders.
+Type *Checker::GetMemberLookupType(Type *receiver)
 {
-    if (type->IsReadonlyType()) {
-        return checker->GetApparentType(type->AsReadonlyType()->GetUnderlying());
-    }
-    if (type->IsReturnTypeUtilityType()) {
-        // When a ReturnType<T> was created for a type parameter, we don't know the return type of it when emitting the
-        // functions. Using any type makes it possible to accept every possible type here in the bytecode.
-        return checker->GlobalAnyType();
-    }
-    if (type->IsDifferenceType()) {
-        auto *underlying = type->AsDifferenceType()->Minuend();
-
-        return checker->GetApparentType(underlying);
-    }
-    return type;
-}
-
-static Type *ResolveApparentDifferenceForCache(Checker *checker, DifferenceType *differenceType)
-{
-    // ApparentType is a lookup/carrier cover. Subtraction does not commute with
-    // replacing a binder by its bound: never subtract an apparent RHS bound,
-    // which could incorrectly remove values outside the original subtrahend.
-    return checker->GetNormalizedType(CreateDifferenceType(checker, checker->GetApparentType(differenceType->Minuend()),
-                                                           differenceType->Subtrahend()));
-}
-
-static Type *ResolveApparentUnionForCache(Checker *checker, UnionType *unionType)
-{
-    bool differ = false;
-    std::vector<Type *> newConstituent;
-    for (auto const &ct : unionType->ConstituentTypes()) {
-        newConstituent.push_back(checker->GetApparentType(ct));
-        differ |= (newConstituent.back() != ct);
-    }
-
-    if (!differ) {
-        return checker->GetNormalizedType(unionType);
-    }
-    auto *un = checker::CreateUnionType(checker, std::move(newConstituent));
-    return checker->GetNormalizedType(un);
-}
-
-// Compute the apparent semantic view; runtime descriptors use RuntimeTypeQuery.
-Type *Checker::GetApparentType(Type *type)
-{
-    Types().CheckType(type);
-    auto &apparentTypes = Queries().apparentTypes_;
-
-    if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {
-        return it->second;
-    }
-
-    QueryCacheScope query;
-    auto &active = root_.apparentTypesInProgress_;
-    if (std::find(active.begin(), active.end(), type) != active.end()) {
-        QueryCacheScope::MarkIncomplete();
-        return GlobalAnyType();
-    }
-    active.push_back(type);
-    struct Pop final {
-        std::vector<Type const *> &values;
-        ~Pop()
-        {
-            values.pop_back();
-        }
-    } pop {active};
-    auto cached = [&apparentTypes, type, &query](Type *res) {
-        if (!query.IsComplete()) {
-            return res;
-        }
-        if (type != res) {
-            apparentTypes.insert({type, res});
-        }
-        return apparentTypes.insert({res, res}).first->second;
-    };
-
-    ES2PANDA_ASSERT(type != nullptr);
-    if (type->IsTypeParameter()) {
-        auto *constraint = type->AsTypeParameter()->GetConstraintType();
-        if (constraint == nullptr) {
+    std::vector<Type *> active;
+    auto lookup = [&](auto &&self, Type *type) -> Type * {
+        if (type == nullptr || std::find(active.begin(), active.end(), type) != active.end()) {
             QueryCacheScope::MarkIncomplete();
-            return GlobalAnyType();
+            return GlobalTypeError();
         }
-        return cached(GetApparentType(constraint));
-    }
-
-    if (type->IsWildcardType()) {
-        return cached(GetApparentType(type->AsWildcardType()->GetUnderlying()));
-    }
-    if (type->IsAwaitedType()) {
-        std::vector<Type *> values;
-        VisitAwaitedConstituents(Types(), type, [&](Type const *value) {
-            if (value == nullptr) {
-                QueryCacheScope::MarkIncomplete();
-                values.push_back(GlobalAnyType());
+        if (type->IsStringLiteralType()) {
+            auto *base = GlobalBuiltinStringType();
+            return type->HasTypeFlag(TypeFlag::READONLY) ? GetReadonlyType(base) : base;
+        }
+        if (!type->IsTypeParameter() && !type->IsWildcardType() && !type->IsTypeAliasType() &&
+            !type->IsReadonlyType() && !type->IsUnionType() && !type->IsIntersectionType() &&
+            !type->IsDifferenceType() && !type->IsAwaitedType()) {
+            return type;
+        }
+        active.push_back(type);
+        Type *result;
+        if (type->IsTypeParameter()) {
+            result = self(self, type->AsTypeParameter()->GetConstraintType());
+        } else if (type->IsWildcardType()) {
+            result = self(self, type->AsWildcardType()->GetUnderlying());
+        } else if (type->IsTypeAliasType()) {
+            result = self(self, type->AsTypeAliasType()->GetTargetType());
+        } else if (type->IsReadonlyType()) {
+            result = GetReadonlyType(self(self, type->AsReadonlyType()->GetUnderlying()));
+        } else if (type->IsDifferenceType()) {
+            auto *difference = type->AsDifferenceType();
+            result = GetNormalizedType(CreateDifferenceType(this, self(self, difference->Minuend()), difference->Subtrahend()));
+        } else {
+            std::vector<Type *> parts;
+            if (type->IsAwaitedType()) {
+                VisitAwaitedConstituents(Types(), type, [&](Type const *part) {
+                    parts.push_back(self(self, const_cast<Type *>(part)));
+                });
             } else {
-                values.push_back(GetApparentType(const_cast<Type *>(value)));
+                auto const &members = type->IsUnionType() ? type->AsUnionType()->ConstituentTypes()
+                                                          : type->AsIntersectionType()->ConstituentTypes();
+                for (auto *part : members) {
+                    parts.push_back(self(self, part));
+                }
             }
-        });
-        return cached(checker::CreateUnionType(this, std::move(values)));
-    }
-
-    if (type->IsTypeAliasType()) {
-        // A recursive target may still be under construction.
-        if (auto *targetType = type->AsTypeAliasType()->GetTargetType(); targetType != nullptr) {
-            return cached(GetApparentType(targetType));
+            result = GetNormalizedType(type->IsIntersectionType() ? CreateIntersectionType(this, std::move(parts))
+                                                                  : CreateUnionType(this, std::move(parts)));
         }
-        QueryCacheScope::MarkIncomplete();
-        return type;
-    }
-    if (type->IsDifferenceType()) {
-        return cached(ResolveApparentDifferenceForCache(this, type->AsDifferenceType()));
-    }
-
-    if (type->IsIntersectionType()) {
-        std::vector<Type *> members;
-        for (auto *member : type->AsIntersectionType()->ConstituentTypes())
-            members.push_back(GetApparentType(member));
-        return cached(GetNormalizedType(CreateIntersectionType(this, std::move(members))));
-    }
-
-    if (type->IsArrayType()) {
-        return cached(type);
-    }
-
-    if (type->IsStringLiteralType()) {
-        auto *base = GlobalBuiltinStringType();
-        return cached(type->HasTypeFlag(TypeFlag::READONLY) ? GetReadonlyType(base) : base);
-    }
-    if (type->IsUnionType()) {
-        return cached(ResolveApparentUnionForCache(this, type->AsUnionType()));
-    }
-
-    return cached(GetApparentTypeUtilityTypes(this, type));
-}
-
-Type const *Checker::GetApparentType(Type const *type) const
-{
-    return const_cast<Type const *>(const_cast<Checker *>(this)->GetApparentType(const_cast<Type *>(type)));
-}
-
-void Checker::ComputeApparentType(Type *type)
-{
-    [[maybe_unused]] auto x = GetApparentType(type);
+        active.pop_back();
+        return result;
+    };
+    return lookup(lookup, receiver);
 }
 
 void Checker::CheckInvokeMethodsLegitimacy(ObjectType *const classType)

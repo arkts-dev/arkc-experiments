@@ -319,3 +319,14 @@ declare function capset(...p: [number]): void;
 ```
 
 The same rule applies to ambient classes and other ambient declaration kinds.
+
+## 22. Fixed-array element types
+
+**Decision.** `FixedArray<Int>` is a valid annotation. Literals and filled constructors check their
+initializers against the element type. A filled constructor evaluates its initializer once, even
+when the length is zero. Allocation requires a known runtime component class, so a
+generic body may construct `FixedArray<Array<T>>` from a literal but cannot construct `FixedArray<T>`.
+An unfilled reference array also requires its element type to match the erased slot type.
+
+**Implementation.** Reads from a reference array check for undefined when the element type excludes it.
+An assertion from `Any` to `FixedArray<Int>` warns, and an `instanceof` test against that type is rejected.

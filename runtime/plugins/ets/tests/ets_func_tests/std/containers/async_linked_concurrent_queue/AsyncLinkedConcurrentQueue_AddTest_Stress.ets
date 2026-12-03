@@ -50,7 +50,7 @@ async function threadsAddStressTest001(): Promise<void> {
     arktest.assertEQ(failureCount.load(), stressNum - queueCapacity);
     arktest.assertEQ(queue.size, queueCapacity);
 
-    let seen = new FixedArray<int>(stressNum);
+    let seen = new FixedArray<int>(stressNum, 0);
     while (!queue.isEmpty()) {
         let element = queue.poll();
         arktest.assertTrue(element != undefined);

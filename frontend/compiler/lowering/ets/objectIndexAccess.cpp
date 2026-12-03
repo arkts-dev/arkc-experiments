@@ -175,7 +175,7 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
             // declared tuple bounds. Keep the original checked receiver AST.
             auto *type = memberExpr->ReceiverType();
             if (type == nullptr) {
-                type = checker->GetApparentType(memberExpr->Object()->TsType());
+                type = checker->GetMemberLookupType(memberExpr->Object()->TsType());
             }
             if (type->IsTupleType()) {
                 return std::make_optional(type->AsTupleType());

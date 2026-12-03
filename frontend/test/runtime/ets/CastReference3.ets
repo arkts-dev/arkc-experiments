@@ -23,28 +23,28 @@ class C extends B {
   name = c'C';
 }
 
-function clear_accumlator_type(As: FixedArray<A>): FixedArray<A> {
+function clear_accumlator_type(As: FixedArray<A | undefined>): FixedArray<A | undefined> {
   return As;
 }
 
 function main() {
   {
-    let As: FixedArray<A> = new FixedArray<C>(1);
+    let As: FixedArray<A | undefined> = new FixedArray<C | undefined>(1);
     As[0] = new C();
 
     As = clear_accumlator_type(As); // workaround for:
     // Verifier warning 22: Redundant check cast
-    // Accumulator type 'C[]' is always a subtype of 'FixedArray<B>'. Checkcast is redundant here.
+    // Accumulator type 'C[]' is always a subtype of 'FixedArray<B | undefined>'. Checkcast is redundant here.
     // It may be a sign of possible error here.
-    let Bs: FixedArray<B> = As as FixedArray<B>;
-    arktest.assertEQ(Bs[0].name, c'C')
+    let Bs: FixedArray<B | undefined> = As as FixedArray<B | undefined>;
+    arktest.assertEQ(Bs[0]!.name, c'C')
   }
 
   {
     let caught = false;
     try {
-      let As: FixedArray<A> = new FixedArray<A>(1);
-      let Bs = As as FixedArray<B>;
+      let As: FixedArray<A | undefined> = new FixedArray<A | undefined>(1);
+      let Bs = As as FixedArray<B | undefined>;
     } catch (e) {
       if (e instanceof ClassCastError) {
         caught = true;

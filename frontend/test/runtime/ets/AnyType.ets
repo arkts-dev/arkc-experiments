@@ -44,5 +44,5 @@ function TestAnyObjectDifference(x: FixedArray<Any>, y: Any) {
     x[0] = y;
 }
 
-const x: FixedArray<Object> = new FixedArray<Object>(10);
+const x: FixedArray<Object | undefined> = new FixedArray<Object | undefined>(10);
 arktest.expectThrow(() => { TestAnyObjectDifference(x, null) }, (e) => e instanceof ArrayStoreError )

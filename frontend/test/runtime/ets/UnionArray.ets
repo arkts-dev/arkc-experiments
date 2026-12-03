@@ -23,19 +23,19 @@ class Item {
 }
 
 function main() {
-    let objectArray: FixedArray<Object> = [];
-    let boolArray: FixedArray<boolean> = [true, false, true];
-    let intArray: FixedArray<int> = [1, 2, 99, 100];
-    let doubleArray: FixedArray<number> = [1, -2, 1.2, 9.9];
-    let stringArray: FixedArray<string> = ["one", "two", "three"];
-    let classArray: FixedArray<Item> = [new Item(1), new Item(2), new Item(3)];
-    let unionArray: FixedArray<boolean|number|Item|string> = [true, 9.99, new Item(9), "success"];
+    let objectArray: FixedArray<Object | undefined> = [];
+    let boolArray: FixedArray<boolean | undefined> = [true, false, true];
+    let intArray: FixedArray<int | undefined> = [1, 2, 99, 100];
+    let doubleArray: FixedArray<number | undefined> = [1, -2, 1.2, 9.9];
+    let stringArray: FixedArray<string | undefined> = ["one", "two", "three"];
+    let classArray: FixedArray<Item | undefined> = [new Item(1), new Item(2), new Item(3)];
+    let unionArray: FixedArray<boolean|number|Item|string | undefined> = [true, 9.99, new Item(9), "success"];
 
-    arktest.assertTrue(objectArray instanceof FixedArray<Object>)
-    arktest.assertTrue(boolArray instanceof FixedArray<boolean>)
-    arktest.assertTrue(intArray instanceof FixedArray<int>)
-    arktest.assertTrue(doubleArray instanceof FixedArray<number>)
-    arktest.assertTrue(stringArray instanceof FixedArray<string>)
-    arktest.assertTrue(classArray instanceof FixedArray<Item>)
-    arktest.assertTrue(unionArray instanceof (FixedArray<boolean|number|Item|string>))
+    arktest.assertTrue(objectArray instanceof FixedArray<Object | undefined>)
+    arktest.assertTrue(boolArray instanceof FixedArray<boolean | undefined>)
+    arktest.assertTrue(intArray instanceof FixedArray<int | undefined>)
+    arktest.assertTrue(doubleArray instanceof FixedArray<number | undefined>)
+    arktest.assertTrue(stringArray instanceof FixedArray<string | undefined>)
+    arktest.assertTrue(classArray instanceof FixedArray<Item | undefined>)
+    arktest.assertTrue(unionArray instanceof (FixedArray<boolean|number|Item|string | undefined>))
 }

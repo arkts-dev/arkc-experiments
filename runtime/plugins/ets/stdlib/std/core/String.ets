@@ -411,12 +411,8 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @FaAndStageModel
      */
     public getBytes(begin: int, end: int): byte[] {
-        // #24515: Need to remove the following function call after primitive type refactoring
-        let ret : FixedArray<byte> = arkruntime.stub.toFixedArray(this.getBytesImpl(begin, end));
-        let tmpForceBox: Array<byte> = new Array<byte>(ret.length, (i) => {
-            return ret[i]
-        });
-        return tmpForceBox;
+        const bytes = this.getBytesImpl(begin, end);
+        return new Array<byte>(bytes.length, (i) => bytes[i]);
     }
 
     private native getBytesImpl(begin: int, end: int): ValueArray<byte>;

@@ -390,15 +390,11 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
 // Determine if unchecked cast is needed and yield guaranteed source type
 Type *Checker::GuaranteedTypeForUncheckedCast(Type *base, Type *substituted)
 {
-    // Apparent type acts as effective representation for type.
-    //  For T extends SomeClass|undefined
-    //  Apparent(Int|T|null) is Int|SomeClass|undefined|null
-
-    auto *appBase = GetApparentType(base);
-
-    auto *appSubst = GetApparentType(substituted);
-    // Base is supertype of Substituted AND Substituted is supertype of Base
-    return Relation()->IsIdenticalTo(appSubst, appBase) ? nullptr : appBase;
+    if (Relation()->IsRuntimeSubtypeOf(base, substituted) &&
+        (Relation()->IsDisjointFromUndefined(base) || !Relation()->IsDisjointFromUndefined(substituted))) {
+        return nullptr;
+    }
+    return base;
 }
 
 // Determine if substituted property access requires cast from erased type

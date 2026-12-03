@@ -27,8 +27,8 @@ function main(): void {
     arktest.assertEQ((holder = new Holder(3)).value, 3);
     arktest.assertEQ(holder.value, 3);
 
-    let items = new FixedArray<int>(1);
-    const replacement = new FixedArray<int>(1);
+    let items = new FixedArray<int | undefined>(1);
+    const replacement = new FixedArray<int | undefined>(1);
     replacement[0] = 5;
     arktest.assertEQ((items = replacement)[0], 5);
     arktest.assertEQ(items[0], 5);

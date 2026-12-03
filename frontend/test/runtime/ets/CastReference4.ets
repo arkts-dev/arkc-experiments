@@ -17,13 +17,13 @@ interface I {}
 class A implements I {}
 class B implements I {}
 
-function clear_accumlator_type(Is: FixedArray<I>): FixedArray<I> {
+function clear_accumlator_type(Is: FixedArray<I | undefined>): FixedArray<I | undefined> {
   return Is;
 }
 
 function main() {
-  let As: FixedArray<A> = new FixedArray<A>(1);
-  let Is: FixedArray<I> = As as FixedArray<I>;
+  let As: FixedArray<A | undefined> = new FixedArray<A | undefined>(1);
+  let Is: FixedArray<I | undefined> = As as FixedArray<I | undefined>;
 
   let caught = false;
   try {
@@ -31,7 +31,7 @@ function main() {
     // Verifier warning 24: Impossible array check cast
     // Element type in array in accumulator is of incompatible type 'A'.
     // Instruction 'checkcast' will always throw an exception here. It may be a sign of possible error here.
-    let Bs: FixedArray<B> = Is as FixedArray<B>;
+    let Bs: FixedArray<B | undefined> = Is as FixedArray<B | undefined>;
   } catch (e) {
     if (e instanceof ClassCastError) {
       caught = true
@@ -43,6 +43,6 @@ function main() {
   // Verifier warning 24: Impossible array check cast
   // Element type in array in accumulator is of incompatible type 'B'.
   // Instruction 'checkcast' will always throw an exception here. It may be a sign of possible error here.
-  let As2 = Is as FixedArray<A>;
+  let As2 = Is as FixedArray<A | undefined>;
 }
 

@@ -206,41 +206,43 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     }
 
     /**
-     * Creates an {{element['name']}}Array from FixedArray<int>
+     * Creates an {{element['name']}}Array from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
             {%- if element.get('name') == 'BigUint64' %}
-            this.setUnsafeClamp(i, {{ asElementCompatOrBigInt % ( valueOrBigIntGetULong % 'numbers[i]' ) }})
+            this.setUnsafeClamp(i, {{ asElementCompatOrBigInt % ( valueOrBigIntGetULong % 'numbers[i]!' ) }})
             {%- elif element.get('name') != 'Uint8Clamped' %}
-            this.setUnsafeClamp(i, {{ asElementCompatOrBigInt % ( valueOrBigIntGetULong % 'numbers[i]' ) }})
+            this.setUnsafeClamp(i, {{ asElementCompatOrBigInt % ( valueOrBigIntGetULong % 'numbers[i]!' ) }})
             {%- else %}
-            this.setUnsafeClamp(i, numbers[i].to{{element['primitiveType'].capitalize()}}())
+            this.setUnsafeClamp(i, numbers[i]!.to{{element['primitiveType'].capitalize()}}())
             {%- endif %}
         }
     }
 
     /**
-     * Creates an {{element['name']}}Array from FixedArray<number>
+     * Creates an {{element['name']}}Array from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
             {%- if element.get('name') == 'BigUint64' %}
-            this.setUnsafe(i, new BigInt(numbers[i]).getULong())
+            this.setUnsafe(i, new BigInt(numbers[i]!).getULong())
             {%- elif element.get('name') == 'Uint16' or element.get('name') == 'Uint32' or element.get('name') == 'Uint8' %}
-            this.setUnsafe(i, {{element.get('name')}}Array.doubleToInt(numbers[i]))
+            this.setUnsafe(i, {{element.get('name')}}Array.doubleToInt(numbers[i]!))
             {%- else %}
-            this.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(numbers[i]))
+            this.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(numbers[i]!))
             {%- endif %}
         }
     }
@@ -273,16 +275,17 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     {%- if element['name'] == 'BigUint64' %}
 
     /**
-     * Creates an {{element['name']}}Array from FixedArray<bigint>
+     * Creates an {{element['name']}}Array from FixedArray<bigint | undefined>
      *
-     * @param { FixedArray<bigint> } numbers - data initializer
+     * @param { FixedArray<bigint | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<bigint>) {
+    public constructor(numbers: FixedArray<bigint | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, {{fromElementCompat % 'numbers[i]'}})
+            this.setUnsafe(i, {{fromElementCompat % 'numbers[i]!'}})
         }
     }
     {%- endif %}
@@ -692,18 +695,19 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
      * Copies all elements of arr to the current {{element['name']}}Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<{{element['primitiveType']}}> } arr - array to copy data from
+     * @param { FixedArray<{{element['primitiveType']}} | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{element['primitiveType']}}>, insertPos: int): void {
+    public set(arr: FixedArray<{{element['primitiveType']}} | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<{{element['primitiveType']}}>): size of arr is greater than {{element['name']}}Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<{{element['primitiveType']}} | undefined>): size of arr is greater than {{element['name']}}Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, arr[i])
+            this.setUnsafeClamp(insertPos + i, arr[i]!)
         }
     }
 
@@ -711,23 +715,24 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
      * Copies all elements of arr to the current {{element['name']}}Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<{{element['subsetType']}}> } arr - array to copy data from
+     * @param { FixedArray<{{element['subsetType']}} | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{element['subsetType']}}>, insertPos: int): void {
+    public set(arr: FixedArray<{{element['subsetType']}} | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<{{element['primitiveType']}}>): size of arr is greater than {{element['name']}}Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<{{element['primitiveType']}} | undefined>): size of arr is greater than {{element['name']}}Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
             {%- if element.get('name') == 'BigUint64' %}
-            this.setUnsafe(insertPos + i, arr[i].getULong())
+            this.setUnsafe(insertPos + i, arr[i]!.getULong())
             {%- elif element.get('name') == 'Uint16' or element.get('name') == 'Uint32' or element.get('name') == 'Uint8' %}
-            this.setUnsafe(insertPos + i, {{element.get('name')}}Array.doubleToInt(arr[i]))
+            this.setUnsafe(insertPos + i, {{element.get('name')}}Array.doubleToInt(arr[i]!))
             {%- else %}
-            this.setUnsafeClamp(insertPos + i, Uint8ClampedArray.toUint8Clamped(arr[i]))
+            this.setUnsafeClamp(insertPos + i, Uint8ClampedArray.toUint8Clamped(arr[i]!))
             {%- endif %}
         }
     }
@@ -735,24 +740,26 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     /**
      * Copies all elements of arr to the current {{element['name']}}Array.
      *
-     * @param { FixedArray<{{element['primitiveType']}}> } arr - array to copy data from
+     * @param { FixedArray<{{element['primitiveType']}} | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{element['primitiveType']}}>): void {
+    public set(arr: FixedArray<{{element['primitiveType']}} | undefined>): void {
         this.set(arr, 0)
     }
 
     /**
      * Copies all elements of arr to the current {{element['name']}}Array.
      *
-     * @param { FixedArray<{{element['subsetType']}}> } arr - array to copy data from
+     * @param { FixedArray<{{element['subsetType']}} | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{element['subsetType']}}>): void {
+    public set(arr: FixedArray<{{element['subsetType']}} | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -846,7 +853,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
         {%- elif argType == 'long' %}
         res.ofLong(stub.toValueArray(items))
         {%- elif argType == 'bigint' %}
-        res.ofBigInt(items)
+        res.set(items)
         {%- else %}
         {%- if element.get('name') == 'BigUint64' %}
         for (let i: int = 0; i < items.length; i++) {
@@ -887,7 +894,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     public static from(arr: FixedArray<{{updatedSubsetType}}>): {{element['name']}}Array {
         let result = new {{element['name']}}Array(arr.length)
         {%- if updatedSubsetType == 'BigInt' %}
-        result.ofBigInt(arr)
+        result.set(arr)
         {%- else %}
         result.ofInt(stub.toValueArray(arr))
         {%- endif %}
@@ -1009,7 +1016,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => {{element['subsetType']}}): {{element['name']}}Array {
         let res = new {{element['name']}}Array(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0].toDouble())
@@ -1068,7 +1075,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new {{element['name']}}Array(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<{{element['subsetType']}}>(arrayLike.$_iterator(), (x: {{element['subsetType']}}): void => {
@@ -1402,7 +1409,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<{{element['primitiveType']}}> = new FixedArray<{{element['primitiveType']}}>(this.lengthInt)
+            let arr: ValueArray<{{element['primitiveType']}}> = new ValueArray<{{element['primitiveType']}}>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 arr[i] = this.getUnsafe(i)
             }
@@ -1411,7 +1418,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<{{element['primitiveTypeBoxed']}}> = new FixedArray<{{element['primitiveTypeBoxed']}}>(this.lengthInt)
+            let buffer: ValueArray<{{element['primitiveTypeBoxed']}}> = new ValueArray<{{element['primitiveTypeBoxed']}}>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }

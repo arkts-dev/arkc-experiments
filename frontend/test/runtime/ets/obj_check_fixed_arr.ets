@@ -15,7 +15,7 @@
 
 class C {}
 let a = new FixedArray<C>(2, new C)
-arktest.assertNE(a[0], a[1])
+arktest.assertTrue(a[0] === a[1])
 
 let b = new FixedArray<string>(3, "a")
 arktest.assertEQ(b[0], b[1])

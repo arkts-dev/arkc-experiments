@@ -14,8 +14,7 @@
  */
 
 /*---
-desc: FixedArray element type must be preserved by type erasure; generic class
-  instantiations are not preserved because type arguments erase to constraints.
+desc: An unfilled fixed array requires an element type preserved by erasure.
 expected_out: Expected_CTE
 name: fixed_array_type_erasure_generic_instantiation_element_type
 tags:
@@ -26,7 +25,8 @@ tags:
 class G<T> {};
 
 function main() {
+    /* @@ allocation */new FixedArray<G<number>>(2);
    let arr: FixedArray<G<number>> = [new G<number>()]
 }
 
-/* @@? 29:37 Error Semantic error ESE461884: Type 'G<Double>' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations. */
+/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'G<*>|undefined', got 'G<Double>'. */

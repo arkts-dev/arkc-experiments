@@ -854,7 +854,7 @@ export class JSON {
         if (obj === undefined) {
             return ''
         }
-        const filter: FixedArray<string> = new FixedArray<string>(replacer.length)
+        const filter: FixedArray<string | undefined> = new FixedArray<string | undefined>(replacer.length)
         let index: int = 0
         for (let element of replacer) {
             filter[index++] = `${element}`
@@ -907,7 +907,7 @@ export class JSON {
      * @returns String - JSON representation of Object
      */
     public static stringify(obj: Any, replacer: FixedArray<double | string>, space?: int | string): string {
-        const filter : FixedArray<string> = new FixedArray<string>(replacer.length)
+        const filter : FixedArray<string | undefined> = new FixedArray<string | undefined>(replacer.length)
         for (let i = 0; i < replacer.length; i++) {
             filter[i] = `${replacer[i]}`
         }
@@ -923,7 +923,7 @@ export class JSON {
     public static stringify(obj: Any, replacer: Array<double | string> | Array<string> | Array<double>,
         space?: int | string): string {
 
-        const filter : FixedArray<string> = new FixedArray<string>(replacer.length)
+        const filter : FixedArray<string | undefined> = new FixedArray<string | undefined>(replacer.length)
         let index: int = 0
         for (let element of replacer) {
             filter[index++] = `${element}`
@@ -1199,7 +1199,7 @@ class JSONWriter {
     }
 
     private readonly replacer: ((key: String, value: Any) => Any) | undefined
-    private readonly fieldsFilter: FixedArray<string>
+    private readonly fieldsFilter: FixedArray<string | undefined>
     private readonly space: String | undefined
 
     private readonly useReplacer: boolean
@@ -1211,7 +1211,7 @@ class JSONWriter {
     private static readonly PADDING_CACHE_SIZE: int = 20
 
     private indentLevel: int = 0
-    private paddingCache: FixedArray<String> | undefined
+    private paddingCache: FixedArray<String | undefined> | undefined
     private writtenNamesBuf: Set<string> = new Set<string>()
     private fieldsFilterSet: Set<string> | undefined
     private filterNamePos: Map<string, int> | undefined
@@ -1219,9 +1219,9 @@ class JSONWriter {
     private readonly path = new Set<Any>()
     private buffer = new StringBuilder()
 
-    private getPaddingCache(): FixedArray<String> {
+    private getPaddingCache(): FixedArray<String | undefined> {
         if (this.paddingCache === undefined) {
-            const cache = new FixedArray<String>(JSONWriter.PADDING_CACHE_SIZE)
+            const cache = new FixedArray<String | undefined>(JSONWriter.PADDING_CACHE_SIZE)
             for (let i = 0; i < JSONWriter.PADDING_CACHE_SIZE; i++) {
                 cache[i] = this.space!.repeat(i)
             }
@@ -1244,7 +1244,7 @@ class JSONWriter {
         this.filterNamePos = undefined
     }
 
-    public constructor(filter: FixedArray<string>, space?: String, useAnnotatedGetters: boolean = false) {
+    public constructor(filter: FixedArray<string | undefined>, space?: String, useAnnotatedGetters: boolean = false) {
         this.replacer = undefined
         this.fieldsFilter = filter
         this.space = JSONWriter.truncateSpace(space)
@@ -1258,8 +1258,9 @@ class JSONWriter {
         const filterSet = new Set<string>()
         const namePos = new Map<string, int>()
         for (let idx = 0; idx < filter.length; idx++) {
-            filterSet.add(filter[idx])
-            namePos.set(filter[idx], idx)
+            const name = filter[idx]!
+            filterSet.add(name)
+            namePos.set(name, idx)
         }
         this.fieldsFilterSet = filterSet
         this.filterNamePos = namePos
@@ -1635,7 +1636,7 @@ class JSONWriter {
     }
 
     private writeFilteredRecordEntries<K extends Numeric | string | BaseEnum<Int> | BaseEnum<Long> | BaseEnum<string> | BaseEnum<Float> | BaseEnum<Double> | BaseEnum<Byte> | BaseEnum<Short>, V>(record: Record<K, V>, entryDumped: boolean): boolean {
-        const matchedEntries = new FixedArray<[K, V] | undefined>(this.fieldsFilter.length)
+        const matchedEntries = new FixedArray<[K, V] | undefined>(this.fieldsFilter.length, undefined)
 
         record.forEach((entryVal: V, entryKey: K) => {
             const entryName = entryKey.toString()
@@ -1844,7 +1845,7 @@ class JSONWriter {
         const fieldsFilterLen = this.fieldsFilter.length
 
         for (let fieldIdx = 0; fieldIdx < fieldsFilterLen; fieldIdx++) {
-            const fieldName = this.fieldsFilter[fieldIdx]
+            const fieldName = this.fieldsFilter[fieldIdx]!
             const metadata = FieldMetadataCache.getMetadataByName(cls, fieldName)
             if (metadata === undefined || metadata.ignore) {
                 continue
@@ -2150,7 +2151,7 @@ class JSONWriter {
             const idx = this.indentLevel < JSONWriter.PADDING_CACHE_SIZE
                 ? this.indentLevel
                 : JSONWriter.PADDING_CACHE_SIZE - 1
-            this.buffer.append(cache[idx])
+            this.buffer.append(cache[idx]!)
             if (this.indentLevel >= JSONWriter.PADDING_CACHE_SIZE) {
                 this.buffer.append(this.space!.repeat(this.indentLevel - JSONWriter.PADDING_CACHE_SIZE + 1))
             }
@@ -2278,13 +2279,13 @@ function stringifyElementRecursively(elem: jsonx.JsonElement, replacer?: (double
 }
 
 class EscapeStringBuilder {
-    public static escapeTable: FixedArray<string> = EscapeStringBuilder.createEscapeTable()
+    public static escapeTable: FixedArray<string | undefined> = EscapeStringBuilder.createEscapeTable()
     private static controlCharsRange: int = 32
     private static delCode: int = 127
 
-    private static createEscapeTable(): FixedArray<string> {
+    private static createEscapeTable(): FixedArray<string | undefined> {
         const asciiRange: int = 128
-        const table: FixedArray<string> = new FixedArray<string>(asciiRange)
+        const table: FixedArray<string | undefined> = new FixedArray<string | undefined>(asciiRange)
         for (let code = 0; code < asciiRange; code++) {
             switch (code.toChar()) {
                 case c'"':
@@ -2331,7 +2332,7 @@ class EscapeStringBuilder {
             if (begin < i) {
                 result = result.concat(str.substring(begin, i))
             }
-            result = result.concat(EscapeStringBuilder.escapeTable[code])
+            result = result.concat(EscapeStringBuilder.escapeTable[code]!)
             begin = i + 1
         }
         if (begin < str.length) {
@@ -2342,11 +2343,11 @@ class EscapeStringBuilder {
 }
 
 const INDENT_CACHE_SIZE: int = 20
-let indentCache: FixedArray<string> | undefined = undefined
+let indentCache: FixedArray<string | undefined> | undefined = undefined
 let indentCacheUnit: string | undefined = undefined
 
-function buildIndentCache(unit: string): FixedArray<string> {
-    const cache = new FixedArray<string>(INDENT_CACHE_SIZE)
+function buildIndentCache(unit: string): FixedArray<string | undefined> {
+    const cache = new FixedArray<string | undefined>(INDENT_CACHE_SIZE)
     for (let i = 0; i < INDENT_CACHE_SIZE; i++) {
         cache[i] = unit.repeat(i)
     }
@@ -2371,7 +2372,7 @@ function getIndentation(space?: int | string, depth: int = 0): string {
     }
     const cache = indentCache !== undefined && indentCacheUnit == unit ? indentCache! : buildIndentCache(unit)
     if (depth < INDENT_CACHE_SIZE) {
-        return cache[depth]
+        return cache[depth]!
     }
     return unit.repeat(depth)
 }

@@ -25,6 +25,9 @@ class GenericAccessorSlot<T> {
 class ConcreteWideSlot { value: Long = 20; }
 class ConcreteBooleanSlot { value: Boolean = false; }
 function readWide(value: GenericFieldSlot<Long> | ConcreteWideSlot): Long { return value.value; }
+function readReadonly(value: Readonly<ConcreteFieldSlot> | Readonly<GenericFieldSlot<Int>>): Int {
+    return value.value;
+}
 function readBoolean(value: GenericFieldSlot<Boolean> | ConcreteBooleanSlot): Boolean { return value.value; }
 let effects = 0;
 function receiver(value: GenericFieldSlot<Int> | ConcreteFieldSlot): GenericFieldSlot<Int> | ConcreteFieldSlot {
@@ -38,6 +41,8 @@ function accessorRead(value: GenericAccessorSlot<Int> | ConcreteFieldSlot): Int 
 function accessorWrite(value: GenericAccessorSlot<Int> | ConcreteFieldSlot, next: Int): Int { return value.value = next; }
 function update(value: GenericFieldSlot<Int> | ConcreteFieldSlot): Int { return value.value++; }
 function main(): void {
+    arktest.assertEQ(readReadonly(new ConcreteFieldSlot()), 2);
+    arktest.assertEQ(readReadonly(new GenericFieldSlot<Int>(3)), 3);
     arktest.assertEQ(readWide(new GenericFieldSlot<Long>(10)), 10);
     arktest.assertEQ(readWide(new ConcreteWideSlot()), 20);
     arktest.assertTrue(readBoolean(new GenericFieldSlot<Boolean>(true)));

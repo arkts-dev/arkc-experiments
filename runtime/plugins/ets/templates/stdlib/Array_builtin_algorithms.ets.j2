@@ -152,12 +152,12 @@ export function upperBoundSearch(arr: FixedArray<{{T}}>, key: {{T}}): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<{{T}}>): FixedArray<{{T}}> {
-    const r : FixedArray<{{T}}> = new FixedArray<{{T}}>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    {% if T == "Any" -%}
+    const r = new FixedArray<Any>(src.length);
+    {% else -%}
+    const r = __alloc_array<{{T}}>(src.length, src);
+    {% endif -%}
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 

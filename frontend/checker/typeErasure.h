@@ -30,6 +30,7 @@ class Checker;
 class EffectiveTypeQuery;
 class GlobalTypeContext;
 class Type;
+class ArrayType;
 class ObjectType;
 class UnionType;
 class IntersectionType;
@@ -93,6 +94,7 @@ public:
     RuntimeType const &Get(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetForEmission(Type const *type, RuntimeTypeUse use = RuntimeTypeUse::VALUE);
     RuntimeType const &GetArrayElement(Type const *array);
+    bool HasKnownArrayClass(ArrayType const *array) const;
     RuntimeArrayConstructor const &GetArrayConstructor(Type const *type, uint32_t dimensions);
     RuntimeArrayConstructor const &GetArrayConstructorForEmission(Type const *type, uint32_t dimensions);
     // Enumeration requires the code-generation join barrier; emission may register
@@ -158,6 +160,8 @@ ReferenceCastCheck GetReferenceCastCheck(Checker const *checker, Type const *sou
 class EffectiveTypeQuery final {
 public:
     explicit EffectiveTypeQuery(Checker *checker);
+    // Effective source type of a value, including undefined in reference slots.
+    Type *GetErasedType(Type const *type);
     Type *GetInstanceofUpperBound(Type *type);
     Type *GetCastUpperBound(Type const *source, Type *target);
     // Carrier annotations for generated declarations only. They describe VM
@@ -165,15 +169,13 @@ public:
     Type *GetRuntimeHeaderType(Type const *type, RuntimeTypeUse use);
 
 private:
-    Type *Read(Type *type);
+    enum class ValueUse { ERASURE, RUNTIME_CHECK };
+    Type *ReadValue(RuntimeTypeQuery &runtime, Type const *source, ValueUse use);
     Type *ReadNominal(ObjectType *type);
-    Type *ReadArrayElement(Type *type);
-    Type *ReadReferenceUpperBound(Type *type);
-    Type *ReadRuntimeHeader(RuntimeType const &type);
+    enum class SlotUse { HEADER, ERASED_VALUE };
+    Type *ReadSlot(RuntimeType const &type, SlotUse use);
     Checker *const checker_;
     RuntimeTypeStorage::Impl &storage_;
-    std::vector<Type *> active_;
-    bool complete_ {true};
 };
 
 }  // namespace ark::es2panda::checker

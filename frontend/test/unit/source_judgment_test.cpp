@@ -616,7 +616,7 @@ TEST_F(GlobalObjectTypeTest, NullishExclusionDoesNotGrantObjectMembership)
         EXPECT_FALSE(checker->Relation()->IsSubtypeOf(type, checker->GlobalObjectType()));
         EXPECT_FALSE(checker->Relation()->IsIdenticalTo(type, checker->GlobalObjectType()));
         EXPECT_FALSE(checker->Relation()->IsAssignableTo(type, checker->GlobalObjectType()));
-        EXPECT_FALSE(checker->GetApparentType(type)->IsObjectType());
+        EXPECT_FALSE(checker->GetMemberLookupType(type)->IsObjectType());
     }
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(nonNullParameter, parameter));
 }
@@ -749,9 +749,9 @@ TEST_F(GlobalObjectTypeTest, ArrowSubtypingPreservesConsumedPositionsAndEmptyDif
     EXPECT_TRUE(relation->IsSubtypeOf(empty, checker->GlobalIntType()));
 }
 
-TEST_F(GlobalObjectTypeTest, EnclosingApparentQueriesDoNotPublishIncompleteRelationResults)
+TEST_F(GlobalObjectTypeTest, UnionNormalizationWaitsForDependentArgumentBounds)
 {
-    InitializeChecker("apparent_publication.ets", "class Box<T> {}");
+    InitializeChecker("union_publication.ets", "class Box<T> {}");
     auto *checker = Checker();
     auto *box = FindClassType(checker->Binder(), "Box")->AsObjectType();
     auto *binder = box->TypeArguments()[0]->AsTypeParameter();
@@ -763,12 +763,12 @@ TEST_F(GlobalObjectTypeTest, EnclosingApparentQueriesDoNotPublishIncompleteRelat
     auto *two = box->Substitute(checker->Relation(), &second);
     auto *joined = checker::CreateUnionType(checker, {one, two});
     EXPECT_FALSE(checker->Relation()->IsIdenticalTo(one, two));
-    EXPECT_TRUE(checker->GetApparentType(joined)->IsUnionType());
+    EXPECT_TRUE(checker->GetNormalizedType(joined)->IsUnionType());
     pending->SetConstraintType(checker->GlobalBuiltinStringType());
     EXPECT_TRUE(checker->Relation()->IsIdenticalTo(one, two));
-    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(checker->GetApparentType(joined), one));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(checker->GetNormalizedType(joined), one));
     EXPECT_TRUE(checker->Relation()->IsIdenticalTo(
-        checker->GetApparentType(joined), checker->GetApparentType(checker::CreateUnionType(checker, {two, one}))));
+        checker->GetNormalizedType(joined), checker->GetNormalizedType(checker::CreateUnionType(checker, {two, one}))));
 }
 
 TEST_F(GlobalObjectTypeTest, ProvisionalRuntimeDescriptorsAreNotRegisteredForEmission)
@@ -831,7 +831,7 @@ TEST_F(GlobalObjectTypeTest, CyclicBoundsCannotInventSourceOrEffectiveFacts)
     EXPECT_FALSE(checker->Relation()->IsDisjointFromNullish(first));
     EXPECT_FALSE(checker->Relation()->IsNullishOnly(first));
     EXPECT_FALSE(checker->Relation()->IsSubtypeOf(first, checker->GlobalObjectType()));
-    EXPECT_FALSE(checker->GetApparentType(first)->IsObjectType());
+    EXPECT_FALSE(checker->GetMemberLookupType(first)->IsObjectType());
     EXPECT_TRUE(checker::EffectiveTypeQuery(checker).GetInstanceofUpperBound(first)->IsTypeError());
     auto *array = checker->CreateArrayType(first);
     EXPECT_EQ(checker::RuntimeTypeQuery(checker->Types()).GetArrayElement(array).kind, checker::RuntimeType::Kind::ANY);

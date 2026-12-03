@@ -214,7 +214,6 @@ void Checker::ResetForRecheck()
     Queries().differences_.clear();
     Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
-    Queries().apparentTypes_.clear();
     // Recheck preserves untouched dependency ASTs and their checked overrides.
     // Discard only declarations belonging to programs that will be checked again.
     auto invalidated = [](ir::ScriptFunction const *function) {

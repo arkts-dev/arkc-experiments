@@ -20,7 +20,11 @@ function assertUndefined<T>(): T {
     return /* @@ assertion */undefined as T;
 }
 function testNonNullBound<T extends Object>(value: undefined): boolean {
-    return value instanceof T;
+    return value instanceof /* @@ bound */T;
 }
 /* @@@ test Error Semantic error ESE18871: Cannot check for an instance of erased type 'T'. */
 /* @@@ assertion Warning Warning W369037: Unchecked cast from 'undefined' to 'T'. */
+
+function testNonNull<T>(x: T): boolean { return x instanceof /* @@ nonnull */NonNullable<T>; }
+/* @@@ nonnull Error Semantic error ESE18871: Cannot check for an instance of erased type 'NonNullable<T>'. */
+/* @@@ bound Error Semantic error ESE18871: Cannot check for an instance of erased type 'T'. */

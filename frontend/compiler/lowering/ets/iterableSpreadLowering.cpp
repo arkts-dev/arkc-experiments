@@ -14,14 +14,11 @@
  */
 
 #include "checker/checker.h"
-#include "checker/typeCreation.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
-#include "checker/types/ets/unionType.h"
 #include "compiler/lowering/util.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expression.h"
@@ -30,8 +27,6 @@
 #include "ir/statement.h"
 #include "iterableSpreadLowering.h"
 
-#include <sstream>
-#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -105,261 +100,6 @@ static checker::Type *GetSpreadType(ir::SpreadElement *spreadElement)
     return spreadElement->TsType() != nullptr ? spreadElement->TsType() : spreadElement->Argument()->TsType();
 }
 
-class IterableSpreadAppendBuilder final {
-public:
-    IterableSpreadAppendBuilder(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
-                                ir::Identifier *targetArrayIdent, checker::Type *targetElementType)
-        : checker_(ctx->GetChecker()),
-          allocator_(ctx->allocator),
-          parser_(ctx->parser),
-          spreadArgument_(spreadElement->Argument()),
-          targetArrayIdent_(targetArrayIdent),
-          spreadType_(GetSpreadType(spreadElement)),
-          normalizedSpreadType_(checker_->NormalizeSpreadType(spreadType_)),
-          spreadElementType_(spreadElement->GetResolvedSpreadElementType()),
-          targetElementType_(targetElementType),
-          spreadArgIdent_(Gensym(checker_->Binder()->GetContext()))
-    {
-    }
-
-    void AppendTo(ArenaVector<ir::Statement *> &statements)
-    {
-        ES2PANDA_ASSERT(spreadElementType_ != nullptr);
-        ES2PANDA_ASSERT(!spreadElementType_->IsTypeError());
-        ES2PANDA_ASSERT(targetElementType_ != nullptr);
-        ES2PANDA_ASSERT(!targetElementType_->IsTypeError());
-
-        spreadArgIdent_->SetTsType(spreadType_);
-
-        AppendArgumentEvaluation();
-        if (normalizedSpreadType_->IsUnionType()) {
-            AppendUnionSpread();
-        } else {
-            AppendIteratorLoop();
-        }
-
-        auto generatedStatements = parser_->CreateFormattedStatements(ss_.str(), nodesWaitingInsert_);
-        statements.insert(statements.cend(), generatedStatements.cbegin(), generatedStatements.cend());
-    }
-
-private:
-    auto AddIdentDeclaration(ir::Identifier *ident) -> std::string
-    {
-        nodesWaitingInsert_.emplace_back(ident);
-        return "@@I" + std::to_string(nodesWaitingInsert_.size());
-    }
-
-    auto AddIdentReference(ir::Identifier *ident) -> std::string
-    {
-        nodesWaitingInsert_.emplace_back(ident->CloneReference(allocator_, nullptr));
-        return "@@I" + std::to_string(nodesWaitingInsert_.size());
-    }
-
-    auto AddExpr(ir::Expression *expr) -> std::string
-    {
-        nodesWaitingInsert_.emplace_back(expr);
-        return "@@E" + std::to_string(nodesWaitingInsert_.size());
-    }
-
-    auto AddType(checker::Type *type) -> std::string
-    {
-        nodesWaitingInsert_.emplace_back(checker_->AllocNode<ir::OpaqueTypeNode>(type, allocator_));
-        return "@@T" + std::to_string(nodesWaitingInsert_.size());
-    }
-
-    void AppendArgumentEvaluation()
-    {
-        ss_ << "let " << AddIdentDeclaration(spreadArgIdent_) << ": " << AddType(spreadType_) << " = "
-            << AddExpr(spreadArgument_);
-        ss_ << ";";
-    }
-
-    void AppendIteratorLoop()
-    {
-        AppendIteratorLoop(AddIdentReference(spreadArgIdent_));
-    }
-
-    void AppendIteratorLoop(const std::string &iterableExpr)
-    {
-        auto *const iteratorIdent = Gensym(checker_->Binder()->GetContext());
-        auto *const iteratorResultIdent = Gensym(checker_->Binder()->GetContext());
-        ss_ << "let " << AddIdentDeclaration(iteratorIdent) << " = " << iterableExpr << "."
-            << compiler::Signatures::ITERATOR_METHOD << "();";
-        ss_ << "while (true) {";
-        ss_ << "let " << AddIdentDeclaration(iteratorResultIdent) << " = " << AddIdentReference(iteratorIdent)
-            << ".next();";
-        ss_ << "if (" << AddIdentReference(iteratorResultIdent) << ".done) {break;}";
-        ss_ << AddIdentReference(targetArrayIdent_) << ".push(" << AddIdentReference(iteratorResultIdent)
-            << ".value as " << AddType(targetElementType_) << ");";
-        ss_ << "}";
-    }
-
-    void AppendIteratorFallback(bool hasConditionalBranch)
-    {
-        if (hasConditionalBranch) {
-            ss_ << " else {";
-        }
-
-        AppendIteratorLoop("(" + AddIdentReference(spreadArgIdent_) + " as Iterable<" + AddType(spreadElementType_) +
-                           ">)");
-
-        if (hasConditionalBranch) {
-            ss_ << "}";
-        }
-    }
-
-    void AppendArrayLoop(checker::Type *arrayType)
-    {
-        auto *const sourceIdent = Gensym(checker_->Binder()->GetContext());
-        auto *const indexIdent = Gensym(checker_->Binder()->GetContext());
-        sourceIdent->SetTsType(arrayType);
-
-        ss_ << "let " << AddIdentDeclaration(sourceIdent) << ": " << AddType(arrayType) << " = "
-            << AddIdentReference(spreadArgIdent_) << " as " << AddType(arrayType) << ";";
-        ss_ << "for (let " << AddIdentDeclaration(indexIdent) << ": int = 0; " << AddIdentReference(indexIdent) << " < "
-            << AddIdentReference(sourceIdent) << ".length; " << AddIdentReference(indexIdent) << " = "
-            << AddIdentReference(indexIdent) << " + 1) {";
-        ss_ << AddIdentReference(targetArrayIdent_) << ".push(" << AddIdentReference(sourceIdent) << "["
-            << AddIdentReference(indexIdent) << "] as " << AddType(targetElementType_) << ");";
-        ss_ << "}";
-    }
-
-    void AppendArrayBranch(checker::Type *arrayType, bool &hasConditionalBranch)
-    {
-        ss_ << (hasConditionalBranch ? " else if (" : "if (") << AddIdentReference(spreadArgIdent_) << " instanceof "
-            << AddType(arrayType) << ") {";
-        AppendArrayLoop(arrayType);
-        ss_ << "}";
-        hasConditionalBranch = true;
-    }
-
-    void AppendFinalArrayBranch(checker::Type *arrayType, bool hasConditionalBranch)
-    {
-        if (hasConditionalBranch) {
-            ss_ << " else {";
-        }
-
-        AppendArrayLoop(arrayType);
-
-        if (hasConditionalBranch) {
-            ss_ << "}";
-        }
-    }
-
-    checker::Type *CreateFixedArrayViewType(const std::vector<checker::Type *> &arrayTypes)
-    {
-        ES2PANDA_ASSERT(!arrayTypes.empty());
-
-        std::vector<checker::Type *> elementTypes;
-        elementTypes.reserve(arrayTypes.size());
-        for (auto *const arrayType : arrayTypes) {
-            elementTypes.emplace_back(checker_->WidenStringLiterals(checker_->GetElementTypeOfArray(arrayType)));
-        }
-
-        checker::Type *elementType = elementTypes.front();
-        if (elementTypes.size() > 1U) {
-            auto *const unionType = checker::CreateUnionType(checker_, std::move(elementTypes));
-            elementType = checker_->GetNormalizedType(unionType);
-        }
-
-        return checker_->CreateArrayType(checker_->WidenStringLiterals(elementType), false);
-    }
-
-    void AddUnionConstituentToBuckets(std::vector<checker::Type *> &fixedArrayTypes,
-                                      std::vector<checker::Type *> &valueArrayTypes, bool &needsIteratorFallback,
-                                      checker::Type *constituentType)
-    {
-        auto *const normalizedConstituent = checker_->NormalizeSpreadType(constituentType);
-        if (normalizedConstituent->IsArrayType()) {
-            if (normalizedConstituent->AsArrayType()->IsValueArray()) {
-                valueArrayTypes.emplace_back(normalizedConstituent);
-            } else {
-                fixedArrayTypes.emplace_back(normalizedConstituent);
-            }
-            return;
-        }
-        if (normalizedConstituent->IsStringType() || normalizedConstituent->IsResizableArrayType() ||
-            normalizedConstituent->IsReadonlyArrayType()) {
-            needsIteratorFallback = true;
-            return;
-        }
-        if (normalizedConstituent->IsObjectType() && !normalizedConstituent->IsStringType()) {
-            ES2PANDA_ASSERT(checker_->HasStandardLibraryIterableInterface(normalizedConstituent->AsObjectType()));
-            needsIteratorFallback = true;
-            return;
-        }
-
-        needsIteratorFallback = true;
-    }
-
-    void CollectUnionSpreadBuckets(std::vector<checker::Type *> &fixedArrayTypes,
-                                   std::vector<checker::Type *> &valueArrayTypes, bool &needsIteratorFallback)
-    {
-        for (auto *const constituentType : normalizedSpreadType_->AsUnionType()->ConstituentTypes()) {
-            AddUnionConstituentToBuckets(fixedArrayTypes, valueArrayTypes, needsIteratorFallback, constituentType);
-        }
-    }
-
-    bool AppendFixedArrayUnionBranch(const std::vector<checker::Type *> &fixedArrayTypes, bool needsIteratorFallback,
-                                     bool hasValueArrayTypes, bool &hasConditionalBranch)
-    {
-        if (fixedArrayTypes.empty()) {
-            return false;
-        }
-
-        auto *const fixedArrayType = CreateFixedArrayViewType(fixedArrayTypes);
-        if (!needsIteratorFallback && !hasValueArrayTypes) {
-            AppendArrayLoop(fixedArrayType);
-            return true;
-        }
-        AppendArrayBranch(fixedArrayType, hasConditionalBranch);
-        return false;
-    }
-
-    void AppendValueArrayUnionBranches(const std::vector<checker::Type *> &valueArrayTypes, bool needsIteratorFallback,
-                                       bool &hasConditionalBranch)
-    {
-        for (size_t index = 0; index < valueArrayTypes.size(); ++index) {
-            if (!needsIteratorFallback && index + 1U == valueArrayTypes.size()) {
-                AppendFinalArrayBranch(valueArrayTypes[index], hasConditionalBranch);
-                continue;
-            }
-            AppendArrayBranch(valueArrayTypes[index], hasConditionalBranch);
-        }
-    }
-
-    void AppendUnionSpread()
-    {
-        std::vector<checker::Type *> fixedArrayTypes;
-        std::vector<checker::Type *> valueArrayTypes;
-        bool needsIteratorFallback = false;
-        CollectUnionSpreadBuckets(fixedArrayTypes, valueArrayTypes, needsIteratorFallback);
-
-        bool hasConditionalBranch = false;
-        if (AppendFixedArrayUnionBranch(fixedArrayTypes, needsIteratorFallback, !valueArrayTypes.empty(),
-                                        hasConditionalBranch)) {
-            return;
-        }
-        AppendValueArrayUnionBranches(valueArrayTypes, needsIteratorFallback, hasConditionalBranch);
-        if (needsIteratorFallback) {
-            AppendIteratorFallback(hasConditionalBranch);
-        }
-    }
-
-    checker::Checker *checker_;
-    ArenaAllocator *allocator_;
-    parser::Parser *parser_;
-    ir::Expression *spreadArgument_;
-    ir::Identifier *targetArrayIdent_;
-    checker::Type *spreadType_;
-    checker::Type *normalizedSpreadType_;
-    checker::Type *spreadElementType_;
-    checker::Type *targetElementType_;
-    ir::Identifier *spreadArgIdent_;
-    std::vector<ir::AstNode *> nodesWaitingInsert_;
-    std::stringstream ss_;
-};
-
 static void AppendTupleSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElement,
                                      ir::Identifier *targetArrayIdent, checker::Type *elementType,
                                      ArenaVector<ir::Statement *> &statements)
@@ -414,7 +154,11 @@ void AppendSpreadToArray(public_lib::Context *ctx, ir::SpreadElement *spreadElem
     spreadElement = copy;
     switch (spreadElement->GetResolvedSpreadKind()) {
         case ir::SpreadElement::ResolvedSpreadKind::ITERABLE: {
-            IterableSpreadAppendBuilder(ctx, spreadElement, targetArrayIdent, elementType).AppendTo(statements);
+            auto *item = Gensym(ctx);
+            statements.emplace_back(ctx->parser->CreateFormattedStatement(
+                "for (const @@I1 of @@E2) { @@I3.push(@@I4 as @@T5); }", item, spreadElement->Argument(),
+                targetArrayIdent->CloneReference(ctx->allocator, nullptr), item->CloneReference(ctx->allocator, nullptr),
+                CreateOpaqueTypeNode(ctx, elementType)));
             return;
         }
         case ir::SpreadElement::ResolvedSpreadKind::TUPLE: {

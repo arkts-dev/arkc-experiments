@@ -21,6 +21,7 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
@@ -139,6 +140,14 @@ static checker::Type *CommonOperationReceiver(checker::Checker *checker,
                                               ir::MemberExpression::ComponentAccessorView bindings,
                                               std::vector<size_t> const &candidates, bool store)
 {
+    // Array length is a single VM operation. Reading it does not inspect the
+    // element, so every reference-array receiver can use the same array view.
+    if (!store && std::all_of(candidates.begin(), candidates.end(), [&](size_t i) {
+            auto *type = bindings[i].first;
+            return type->IsArrayType() && !type->AsArrayType()->IsValueArray();
+        })) {
+        return checker->CreateArrayType(checker->GlobalAnyType(), false);
+    }
     auto *owner = CommonOperationOwner(bindings, candidates, store);
     if (owner == nullptr) {
         return nullptr;
@@ -284,7 +293,10 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
                 continue;
             }
             if (tests[i] == nullptr) {
-                tests[i] = effective.GetInstanceofUpperBound(bindings[i].first);
+                // Dispatch tests the receiver's VM class. Its source type still
+                // determines which member can be read, written or called.
+                // In particular, Readonly<C> has the same class as C.
+                tests[i] = checker->RemoveUndefinedType(effective.GetErasedType(bindings[i].first));
             }
             auto *test = tests[i];
             if (test->IsTypeError()) {

@@ -360,6 +360,13 @@ export final class Class {
      * @syscap SystemCapability.Utils.Lang
      */
     public getInstanceMethod(name: string, signature?: FixedArray<Class>): reflect.InstanceMethod | undefined {
+        // The native lookup reads each slot as a Class, including for arrays
+        // supplied through unchecked casts. Validate the elements before passing them to the VM.
+        if (signature !== undefined) {
+            for (let i = 0; i < signature.length; ++i) {
+                signature[i]
+            }
+        }
         return this.getInstanceMethodInternal(name, signature, true)
     }
 

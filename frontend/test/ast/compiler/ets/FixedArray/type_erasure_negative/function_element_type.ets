@@ -14,8 +14,7 @@
  */
 
 /*---
-desc: FixedArray element type must be preserved by type erasure; function types
-  are not preserved because parameter types erase to Any and return type to never.
+desc: An unfilled fixed array requires an element type preserved by erasure.
 expected_out: Expected_CTE
 name: fixed_array_type_erasure_function_element_type
 tags:
@@ -24,7 +23,8 @@ tags:
 ---*/
 
 function main() {
+    /* @@ allocation */new FixedArray<(p: number) => void>(2);
    let arr: FixedArray<(p: number) => void> = [(x: number) => {}]
 }
 
-/* @@? 27:47 Error Semantic error ESE461884: Type '((p1: Double) => undefined)' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations. */
+/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Function1<never,Any>|undefined', got '((p1: Double) => undefined)'. */

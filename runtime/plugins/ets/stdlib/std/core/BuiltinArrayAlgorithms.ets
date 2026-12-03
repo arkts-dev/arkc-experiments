@@ -147,12 +147,8 @@ export function upperBoundSearch(arr: FixedArray<boolean>, key: boolean): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<boolean>): FixedArray<boolean> {
-    const r : FixedArray<boolean> = new FixedArray<boolean>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<boolean>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -316,12 +312,8 @@ export function upperBoundSearch(arr: FixedArray<byte>, key: byte): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<byte>): FixedArray<byte> {
-    const r : FixedArray<byte> = new FixedArray<byte>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<byte>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -485,12 +477,8 @@ export function upperBoundSearch(arr: FixedArray<short>, key: short): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<short>): FixedArray<short> {
-    const r : FixedArray<short> = new FixedArray<short>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<short>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -654,12 +642,8 @@ export function upperBoundSearch(arr: FixedArray<int>, key: int): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<int>): FixedArray<int> {
-    const r : FixedArray<int> = new FixedArray<int>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<int>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -823,12 +807,8 @@ export function upperBoundSearch(arr: FixedArray<long>, key: long): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<long>): FixedArray<long> {
-    const r : FixedArray<long> = new FixedArray<long>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<long>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -992,12 +972,8 @@ export function upperBoundSearch(arr: FixedArray<float>, key: float): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<float>): FixedArray<float> {
-    const r : FixedArray<float> = new FixedArray<float>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<float>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -1161,12 +1137,8 @@ export function upperBoundSearch(arr: FixedArray<double>, key: double): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<double>): FixedArray<double> {
-    const r : FixedArray<double> = new FixedArray<double>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<double>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -1330,12 +1302,8 @@ export function upperBoundSearch(arr: FixedArray<char>, key: char): int {
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<char>): FixedArray<char> {
-    const r : FixedArray<char> = new FixedArray<char>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = __alloc_array<char>(src.length, src);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 
@@ -1389,12 +1357,8 @@ export function copyTo(src: FixedArray<char>, dst: FixedArray<char>, dstStart: i
  * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<Any>): FixedArray<Any> {
-    const r : FixedArray<Any> = new FixedArray<Any>(src.length);
-    try {
-        copyTo(src, r, 0, 0, src.length);
-    } catch (e) {
-        // ignore
-    }
+    const r = new FixedArray<Any>(src.length);
+    copyTo(src, r, 0, 0, src.length);
     return r;
 }
 

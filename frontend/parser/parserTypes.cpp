@@ -304,12 +304,16 @@ ir::TypeNode *Parser::ParsePotentialFunctionalType(TypeAnnotationParsingOptions 
 std::pair<ir::TypeNode *, bool> Parser::ParseNonNullableType(TypeAnnotationParsingOptions *options)
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_NON_NULLABLE);
+    const auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat NonNullable
 
     ExpectToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, true);
     auto *const typeAnnotation = ParseTypeAnnotation(options);
+    const auto end = Lexer()->GetToken().End();
     ParsePunctuatorGreaterThan();
-    return std::make_pair(AllocNode<ir::NonNullishTypeNode>(typeAnnotation, Allocator()), true);
+    auto *node = AllocNode<ir::NonNullishTypeNode>(typeAnnotation, Allocator());
+    node->SetRange({start, end});
+    return std::make_pair(node, true);
 }
 
 // Helper function to reduce line count of GetTypeAnnotationFromToken(...)

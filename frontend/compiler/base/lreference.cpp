@@ -36,13 +36,13 @@
 
 namespace ark::es2panda::compiler {
 
-static checker::Type const *GetMemberReceiverType(CodeGen *codegen, ir::MemberExpression const *member)
+static checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member)
 {
     if (auto *receiver = member->ReceiverType(); receiver != nullptr) {
         return receiver;
     }
     // LEGACY manually bound lowering/plugin nodes can omit this metadata.
-    return codegen->Checker()->GetApparentType(member->Object()->TsType());
+    return member->Object()->TsType();
 }
 
 LReference::LReferenceBase LReference::CreateBase(CodeGen *cg, const ir::AstNode *node, bool isDeclaration)
@@ -106,7 +106,7 @@ LReference::LReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind refKi
         return;
     }
 
-    auto const *receiver = GetMemberReceiverType(etsg_, memberExpr);
+    auto const *receiver = GetMemberReceiverType(memberExpr);
     TargetTypeContext ttctx(etsg_, receiver);
     etsg_->Compile(memberExpr->Object());
     etsg_->ApplyConversion(memberExpr->Object(), receiver);
@@ -201,7 +201,7 @@ void LReference::GetValue() const
 
 void LReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
 {
-    auto const *objectType = GetMemberReceiverType(etsg_, memberExpr);
+    auto const *objectType = GetMemberReceiverType(memberExpr);
 
     if (objectType->IsArrayType() || objectType->IsResizableArrayType()) {
         auto vRegtype = etsg_->GetVRegType(baseReg_);

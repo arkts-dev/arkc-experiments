@@ -63,6 +63,8 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
                       const CheckedInitializers &initializers = {});
 
 bool IsAnonymousClassType(const checker::Type *type);
+ir::Expression *CreateInitializedArray(public_lib::Context *ctx, const ArenaVector<ir::Expression *> &elements,
+                                       checker::Type *arrayType, lexer::SourceRange const &range);
 ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,
                                               checker::Type *arrayType);
 

@@ -35,7 +35,7 @@ function textLength<T extends string | null | undefined>(value: T): int {
     return -1;
 }
 function hasValue<T>(value: T): boolean {
-    return value instanceof NonNullable<T>;
+    return value != null;
 }
 function boundedNonNull<X extends short>(value: X): X {
     // @SuppressWarnings("W0015")

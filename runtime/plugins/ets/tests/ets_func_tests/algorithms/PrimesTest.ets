@@ -64,9 +64,8 @@ function prime_factors_trivial_plus(n0: long): FixedArray<long> {
 }
 
 function sieve_primes(n: int): FixedArray<long> {
-    let is_prime: FixedArray<boolean> = new FixedArray<boolean>(n+1);
+    let is_prime: FixedArray<boolean> = new FixedArray<boolean>(n+1, true);
     let primes: FixedArray<long> = [];
-    fill(is_prime, true);
     // 0 and 1 are not primes
     for (let i = 2; i < n+1; i++) {
         if (is_prime[i]) {

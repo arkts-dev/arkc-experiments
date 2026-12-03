@@ -439,12 +439,12 @@ TEST_F(GlobalObjectTypeTest, SpreadGeneratedLoopUsesBindingType)
 {
     bool lowered = false;
     InitializeChecker("_.ets", R"(
-        function source(flag: boolean): FixedArray<string> | FixedArray<number> {
-            let words: FixedArray<string> = ["a"];
-            let numbers: FixedArray<number> = [1.0];
+        function source(flag: boolean): FixedArray<string | undefined> | FixedArray<number | undefined> {
+            let words: FixedArray<string | undefined> = ["a"];
+            let numbers: FixedArray<number | undefined> = [1.0];
             return flag ? words : numbers;
         }
-        function main() { let values: (string | number)[] = [...source(true)]; }
+        function main() { let values: (string | number | undefined)[] = [...source(true)]; }
     )", [&](public_lib::Context *context) {
         compiler::SpreadConstructionPhase phase;
         ASSERT_TRUE(phase.Apply(context));
@@ -758,7 +758,7 @@ TEST_F(GlobalObjectTypeTest, RecursiveAliasRetainsAUnionValueAlternative)
     auto *checker = Checker();
     auto *owner = FindClassType(checker->Binder(), "AliasUse")->AsObjectType();
     auto *method = owner->InstanceMethods(checker).at("accept")->TsType()->AsMethodType();
-    auto *array = checker->GetApparentType(method->CallSignatures()[0]->Params()[0]->TsType());
+    auto *array = checker->GetMemberLookupType(method->CallSignatures()[0]->Params()[0]->TsType());
     ASSERT_TRUE(array->IsArrayType());
     auto *element = checker->GetElementTypeOfArray(array);
     ASSERT_NE(element, nullptr);
@@ -1013,7 +1013,7 @@ TEST_F(GlobalObjectTypeTest, CastErasureIsIndependentOfPossibleSuccess)
         type LiteralAlternatives = "yes" | "ok";
         type ErasedArgument = ErasedBox<string>;
         type ErasedArrow = (value: int) => string;
-        type CheckedArray = FixedArray<string>;
+        type CheckedArray = FixedArray<string | undefined>;
         type ErasedArray = FixedArray<"yes">;
     )");
     auto *checker = Checker();
@@ -1082,7 +1082,8 @@ TEST_F(GlobalObjectTypeTest, EffectiveTypesBroadenAndAreIdempotent)
                       "RecursiveValueCase", "RecursiveReadonlyCase", "TupleRestCase", "EmptyRestCase", "LargeArrowCase"}) {
         auto *source = FindTypeAlias(checker, name);
         auto *erased = query.GetInstanceofUpperBound(source);
-        EXPECT_TRUE(relation->IsSubtypeOf(source, erased)) << name;
+        EXPECT_TRUE(relation->IsSubtypeOf(source, erased)) << name << ": " << checker::TypePrinter::ToString(source)
+                                                          << " -> " << checker::TypePrinter::ToString(erased);
         EXPECT_TRUE(relation->IsSubtypeOf(query.GetInstanceofUpperBound(erased), erased)) << name;
         EXPECT_TRUE(relation->IsSubtypeOf(erased, query.GetInstanceofUpperBound(erased))) << name;
         EXPECT_EQ(query.GetInstanceofUpperBound(source), erased) << name;
@@ -3404,12 +3405,12 @@ TEST_F(GlobalObjectTypeTest, ParameterViewsShareOnePublishedBoundWithoutCachingC
     EXPECT_FALSE(parameter->AllowsUnsafeVariance());
     EXPECT_TRUE(checker->Relation()->IsIdenticalTo(parameter, view));
     EXPECT_FALSE(checker->Relation()->IsSubtypeOf(view, bound));
-    EXPECT_EQ(checker->GetApparentType(view), checker->GlobalAnyType());
+    EXPECT_EQ(checker->GetMemberLookupType(view), checker->GlobalTypeError());
     auto *optional = checker::CreateUnionType(checker, {view, checker->GlobalUndefinedType()});
     checker::RuntimeTypeQuery query(checker->Types());
     auto const &provisional = query.Get(optional);
     EXPECT_EQ(provisional.kind, checker::RuntimeType::Kind::ANY);
-    EXPECT_EQ(checker->GetApparentType(optional), checker->GlobalAnyType());
+    EXPECT_FALSE(checker->Relation()->IsSubtypeOf(checker->GetMemberLookupType(optional), bound));
 
     parameter->SetConstraintType(bound);
     parameter->SetDefaultType(bound);
@@ -3417,9 +3418,9 @@ TEST_F(GlobalObjectTypeTest, ParameterViewsShareOnePublishedBoundWithoutCachingC
     EXPECT_EQ(view->GetDefaultType(), bound);
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(view, bound));
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(parameter, bound));
-    EXPECT_EQ(checker->GetApparentType(view), bound);
+    EXPECT_EQ(checker->GetMemberLookupType(view), bound);
     auto *expected = checker::CreateUnionType(checker, {bound, checker->GlobalUndefinedType()});
-    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(checker->GetApparentType(optional), expected));
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(checker->GetMemberLookupType(optional), expected));
     EXPECT_TRUE(query.Get(optional) == query.Get(expected));
     EXPECT_EQ(provisional.kind, checker::RuntimeType::Kind::ANY);
     EXPECT_TRUE(checker->Relation()->IsIdenticalTo(parameter, view));
@@ -3586,7 +3587,7 @@ TEST_F(GlobalObjectTypeTest, UtilityQualificationPreservesLiteralPayloadAndEnumF
     ASSERT_TRUE(readonlyLiteral->IsStringLiteralType());
     EXPECT_EQ(readonlyLiteral->AsStringType()->GetValue(), literal->AsStringType()->GetValue());
     EXPECT_TRUE(readonlyLiteral->HasTypeFlag(checker::TypeFlag::READONLY));
-    EXPECT_TRUE(checker->GetApparentType(readonlyLiteral)->HasTypeFlag(checker::TypeFlag::READONLY));
+    EXPECT_TRUE(checker->GetMemberLookupType(readonlyLiteral)->HasTypeFlag(checker::TypeFlag::READONLY));
     for (auto name : {"QualifiedNumber", "QualifiedText"}) {
         auto *source = FindClassType(checker->Binder(), name);
         auto *view = checker->GetReadonlyType(source);

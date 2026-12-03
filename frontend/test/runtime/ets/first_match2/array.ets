@@ -23,7 +23,7 @@ class Test<T> {
 }
 
 function main() {
-    let s: Test<string> = new Test<string>();
+    let s: Test<string | undefined> = new Test<string | undefined>();
     arktest.assertEQ(s.foo(["abc", "abc", "abc"]), "invoke1");
-    arktest.assertEQ(s.foo(new FixedArray<string>(5)), "invoke1");
+    arktest.assertEQ(s.foo(new FixedArray<string | undefined>(5)), "invoke1");
 }

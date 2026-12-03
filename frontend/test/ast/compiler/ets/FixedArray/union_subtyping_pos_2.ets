@@ -14,12 +14,12 @@
  */
 
 
-function f(arg: FixedArray<number> | Array<string>) {
-    if (arg instanceof FixedArray<number>) {
+function f(arg: FixedArray<number | undefined> | Array<string>) {
+    if (arg instanceof FixedArray<number | undefined>) {
         arktest.assertTrue(arg.length === 2)
         let sum = 0
         for (let i = 0; i < arg.length; i++) {
-            sum += arg[i]
+            sum += arg[i] ?? 0
         }
         arktest.assertTrue(sum === 3)
         return

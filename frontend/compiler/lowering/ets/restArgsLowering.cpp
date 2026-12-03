@@ -313,47 +313,6 @@ static bool ShouldProcessRestParameters(checker::Signature const *signature, con
            !signature->RestVar()->TsType()->IsTupleType() && arguments.size() >= signature->MinArgCount();
 }
 
-static ir::Expression *CreateRestArgsArrayWithoutSpread(public_lib::Context *context,
-                                                        ArenaVector<ir::Expression *> &copiedArguments,
-                                                        checker::Type *restParamType,
-                                                        lexer::SourceRange const &range)
-{
-    auto *allocator = context->allocator;
-    auto *parser = context->parser;
-    auto *checker = context->GetChecker();
-    auto elemType = checker->GetElementTypeOfArray(restParamType);
-    auto arrayTypeNode = checker->AllocNode<ir::OpaqueTypeNode>(elemType, allocator);
-    auto *arrayExpr = checker->AllocNode<ir::ArrayExpression>(std::move(copiedArguments), allocator);
-    std::stringstream ss;
-    auto *genSymIdent = Gensym(context);
-    auto *genSymIdent2 = Gensym(context);
-    ES2PANDA_ASSERT(arrayTypeNode != nullptr);
-    ES2PANDA_ASSERT(genSymIdent != nullptr && genSymIdent2 != nullptr);
-    ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
-    ir::Expression *loweringResult = nullptr;
-    if (restParamType->IsArrayType()) {
-        ss << "@@I4";
-        loweringResult = parser->CreateFormattedExpression(ss.str(), genSymIdent, arrayTypeNode, arrayExpr,
-                                                           genSymIdent->CloneReference(allocator, nullptr));
-    } else {
-        // At the moment we can't use Array.from here because of ark fail in such tests as
-        // 09.constructor_declaration/02.explicit_constructor_call/explicit_cons_call_7.ets
-        ss << "let @@I4 : Array<@@T5> = @@E6;";
-        ss << "for (let i = 0; i < @@I7.length; i = i + 1) { @@I8[i] = @@I9[i]} @@I10";
-        loweringResult = parser->CreateFormattedExpression(
-            ss.str(), genSymIdent, arrayTypeNode->Clone(allocator, nullptr), arrayExpr, genSymIdent2, arrayTypeNode,
-            CreateUninitializedResizableArray(
-                context,
-                parser->CreateFormattedExpression("@@I1.length", genSymIdent->CloneReference(allocator, nullptr)),
-                checker->CreateResizableArrayType(elemType)),
-            genSymIdent->CloneReference(allocator, nullptr), genSymIdent2->CloneReference(allocator, nullptr),
-            genSymIdent->CloneReference(allocator, nullptr), genSymIdent2->CloneReference(allocator, nullptr));
-    }
-
-    loweringResult->SetRange(range);
-    return loweringResult;
-}
-
 // desc: Spec 1.2.1: 'Spread expression always copies values from original arrays.
 // A callee changes elements of its own copy, but not elements of arrays used in the call'.
 // To do so we have to complete lowering for call expressions with spread argument.
@@ -439,7 +398,10 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
     //  NOTE (DZ): will be redundant after smart-types processing refactoring.
     //  Add cast to actual smart type to preserve it if required:
     PreserveRestArgSmartTypes(context, copiedArguments);
-    return CreateRestArgsArrayWithoutSpread(context, copiedArguments, restParamType, expr->Range());
+    // Rest arguments initialize fresh storage before the callee receives its readonly view.
+    auto *storage = restParamType->IsArrayType() ? restParamType
+                       : checker->CreateResizableArrayType(checker->GetElementTypeOfArray(restParamType));
+    return CreateInitializedArray(context, copiedArguments, storage, expr->Range());
 }
 
 static ArenaVector<ir::Expression *> BuildRestCallArguments(public_lib::Context *context,

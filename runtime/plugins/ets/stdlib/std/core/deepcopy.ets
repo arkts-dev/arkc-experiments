@@ -137,30 +137,12 @@ class DeepCloner {
 			} else if (src instanceof Object) {
 				const srcType = Class.of(src)
 				if (srcType.isFixedArray()) {
-					if (src instanceof FixedArray<boolean>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<byte>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<char>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<short>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<int>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<long>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<float>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
-					} else if (src instanceof FixedArray<double>) {
-                        // @SuppressWarnings("W369037")
-						return ((this.currentDepth + 1 > this.maxDepth) ? src : copyOf(src)) as T
+					if (src instanceof FixedArray<boolean | undefined> || src instanceof FixedArray<byte | undefined> ||
+					    src instanceof FixedArray<char | undefined> || src instanceof FixedArray<short | undefined> ||
+					    src instanceof FixedArray<int | undefined> || src instanceof FixedArray<long | undefined> ||
+					    src instanceof FixedArray<float | undefined> || src instanceof FixedArray<double | undefined>) {
+						// @SuppressWarnings("W369037")
+						return ((this.currentDepth + 1 > this.maxDepth) ? src : cloneArray<Any>(src)) as T
 					} else {
 						const componentType = srcType.getFixedArrayComponentType()!
                         // @SuppressWarnings("W369037")

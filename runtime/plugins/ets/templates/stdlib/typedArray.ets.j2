@@ -190,44 +190,46 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
     }
 
     /**
-     * Creates an {{N}}Array from FixedArray<int>
+     * Creates an {{N}}Array from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
             {%- if N == 'BigInt64' %}
-            this.setUnsafe(i, numbers[i].toLong())
+            this.setUnsafe(i, numbers[i]!.toLong())
             {%- elif N not in ['Float32', 'Float64'] %}
-            this.setUnsafe(i, {{ ('numbers[i].to' + BT + '()')
-                            if elementCompat != 'BigInt' else 'numbers[i].toLong()' }})
+            this.setUnsafe(i, {{ ('numbers[i]!.to' + BT + '()')
+                            if elementCompat != 'BigInt' else 'numbers[i]!.toLong()' }})
             {%- else %}
-            this.setUnsafe(i, numbers[i]{{fromElementCompat}})
+            this.setUnsafe(i, numbers[i]!{{fromElementCompat}})
             {%- endif %}
         }
     }
 
     /**
-     * Creates an {{N}}Array from FixedArray<number>
+     * Creates an {{N}}Array from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
             {%- if N == 'BigInt64' %}
-            this.setUnsafe(i, numbers[i].toLong())
+            this.setUnsafe(i, numbers[i]!.toLong())
             {%- elif N == 'Int32' or N == 'Int16' or N == 'Int8' %}
-            this.setUnsafe(i, {{N}}Array.doubleToInt(numbers[i]))
+            this.setUnsafe(i, {{N}}Array.doubleToInt(numbers[i]!))
             {%- elif N == 'Float32' %}
-            this.setUnsafe(i, numbers[i].toFloat())
+            this.setUnsafe(i, numbers[i]!.toFloat())
             {%- else %}
-            this.setUnsafe(i, numbers[i])
+            this.setUnsafe(i, numbers[i]!)
             {%- endif %}
         }
     }
@@ -258,16 +260,17 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
     {%- if N == 'BigInt64' %}
 
     /**
-     * Creates an {{N}}Array from FixedArray<bigint>
+     * Creates an {{N}}Array from FixedArray<bigint | undefined>
      *
-     * @param { FixedArray<bigint> } numbers - data initializer
+     * @param { FixedArray<bigint | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<bigint>) {
+    public constructor(numbers: FixedArray<bigint | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, numbers[i]{{fromElementCompat}})
+            this.setUnsafe(i, numbers[i]!{{fromElementCompat}})
         }
     }
     {%- endif %}
@@ -722,12 +725,13 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
     /**
      * Copies all elements of arr to the current {{N}}Array.
      *
-     * @param { FixedArray<{{T}}> } arr - array to copy data from
+     * @param { FixedArray<{{T}} | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{T}}>): void {
+    public set(arr: FixedArray<{{T}} | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -737,31 +741,33 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      * Copies all elements of arr to the current {{N}}Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<{{T}}> } arr - array to copy data from
+     * @param { FixedArray<{{T}} | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{T}}>, insertPos: int): void {
+    public set(arr: FixedArray<{{T}} | undefined>, insertPos: int): void {
         const offset = insertPos
         if (offset < 0 || offset + arr.length > this.lengthInt) {
             throw new RangeError("offset is out of bounds")
         }
         for (let i = 0; i < arr.length; ++i) {
-            this.setUnsafe(offset + i, arr[i])
+            this.setUnsafe(offset + i, arr[i]!)
         }
     }
 
     /**
      * Copies all elements of arr to the current {{N}}Array.
      *
-     * @param { FixedArray<{{elementCompat}}> } arr - array to copy data from
+     * @param { FixedArray<{{elementCompat}} | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{elementCompat}}>): void {
+    public set(arr: FixedArray<{{elementCompat}} | undefined>): void {
         this.set(arr, 0)
     }
     {%- endif %}
@@ -770,26 +776,27 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      * Copies all elements of arr to the current {{N}}Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<{{elementCompat}}> } arr - array to copy data from
+     * @param { FixedArray<{{elementCompat}} | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<{{elementCompat}}>, insertPos: int): void {
+    public set(arr: FixedArray<{{elementCompat}} | undefined>, insertPos: int): void {
         const offset = insertPos
         if (offset < 0 || offset + arr.length > this.lengthInt) {
             throw new RangeError("offset is out of bounds")
         }
         for (let i = 0; i < arr.length; ++i) {
             {%- if N == 'BigInt64' %}
-            this.setUnsafe(offset + i, arr[i].getLong())
+            this.setUnsafe(offset + i, arr[i]!.getLong())
             {%- elif N == 'Int32' or N == 'Int16' or N == 'Int8' %}
-            this.setUnsafe(offset + i, {{N}}Array.doubleToInt(arr[i]))
+            this.setUnsafe(offset + i, {{N}}Array.doubleToInt(arr[i]!))
             {%- elif N == 'Float32' %}
-            this.setUnsafe(offset + i, arr[i].toFloat())
+            this.setUnsafe(offset + i, arr[i]!.toFloat())
             {%- else %}
-            this.setUnsafe(offset + i, arr[i])
+            this.setUnsafe(offset + i, arr[i]!)
             {%- endif %}
         }
     }
@@ -888,7 +895,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         {%- elif argType == 'float' %}
         res.ofFloat(stub.toValueArray(items))
         {%- elif argType == 'bigint' %}
-        res.ofBigInt(items)
+        res.set(items)
         {%- else %}
         res.ofNumber(stub.toValueArray(items))
         {%- endif %}
@@ -925,7 +932,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         {%- if updatedElementCompat == 'number' %}
         result.ofNumber(stub.toValueArray(arr))
         {%- elif updatedElementCompat == 'BigInt' %}
-        result.ofBigInt(arr)
+        result.set(arr)
         {%- else %}
         result.ofInt(stub.toValueArray(arr))
         {%- endif %}
@@ -1033,7 +1040,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => {{elementCompat}}): {{N}}Array {
         let res = new {{N}}Array(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0])
@@ -1096,7 +1103,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new {{N}}Array(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<{{elementCompat}}>(iter, (x: {{elementCompat}}): void => {
@@ -1612,7 +1619,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         {%- endif%}
 
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<{{T}}> = new FixedArray<{{T}}>(this.lengthInt)
+            let arr: ValueArray<{{T}}> = new ValueArray<{{T}}>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
             {%- if N in ['Float32', 'Float64'] %}
                 let val = this.getUnsafe(i)
@@ -1640,7 +1647,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<{{BT}}> = new FixedArray<{{BT}}>(this.lengthInt)
+            let buffer: ValueArray<{{BT}}> = new ValueArray<{{BT}}>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
             {%- if N in ['Float32', 'Float64'] %}
                 let val = this.getUnsafe(i)

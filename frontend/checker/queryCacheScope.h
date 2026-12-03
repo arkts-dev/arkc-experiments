@@ -18,8 +18,8 @@
 
 namespace ark::es2panda::checker {
 // A query result is publishable only when every proof/construction dependency
-// it read was complete. This execution-local scope crosses relation, apparent,
-// effective and representation queries; it is not a semantic type/checking mode.
+// it read was complete. This execution-local scope crosses relation, effective
+// and representation queries; it is not a semantic type/checking mode.
 // Tracking only each subsystem's own recursion stack loses dependencies when
 // one query normalizes an enclosing generic application through another query.
 class QueryCacheScope final {

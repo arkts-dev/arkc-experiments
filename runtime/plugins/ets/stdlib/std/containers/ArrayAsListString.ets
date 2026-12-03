@@ -20,10 +20,7 @@ export namespace containers {
     export class ArrayAsListString implements ListString {
 
         private init(capacity: int, val: String): void {
-            this.data = new FixedArray<String>(capacity);
-            for (let i = 0; i < this.data.length; ++i) {
-                this.data[i] = val;
-            }
+            this.data = new FixedArray<String>(capacity, val);
             this.curSize = capacity;
         }
 
@@ -61,7 +58,7 @@ export namespace containers {
         */
         public reserve(capacity: int): void {
             if (this.data.length < capacity) {
-                let newData : FixedArray<String> = new FixedArray<String>(capacity);
+                let newData : FixedArray<String | undefined> = new FixedArray<String | undefined>(capacity);
                 for (let i = 0; i < this.curSize; ++i) {
                 newData[i] = this.data[i];
                 }
@@ -77,7 +74,7 @@ export namespace containers {
         public toArray(): String[] {
             let data = new String[this.curSize]("");
             for (let i = 0; i < this.curSize; ++i) {
-                data[i] = this.data[i];
+                data[i] = this.data[i]!;
             }
             return data;
         }
@@ -102,7 +99,7 @@ export namespace containers {
         public override pushFront(e: String): void {
             let dst = this.data;
             if (this.curSize == this.data.length) {
-                dst = new FixedArray<String>(ArrayAsListString.getNewCapacity(this.data.length));
+                dst = new FixedArray<String | undefined>(ArrayAsListString.getNewCapacity(this.data.length));
             }
             for (let i = this.curSize; i != 0; --i) {
                 dst[i] = this.data[i-1];
@@ -121,7 +118,7 @@ export namespace containers {
             if (this.curSize === 0) {
                 throw new RangeError("No data to popFront from ArrayAsList!")
             }
-            let res: String = this.data[0];
+            let res = this.data[0]!;
             for (let i = 1; i < this.curSize; ++i) {
                 this.data[i-1] = this.data[i];
             }
@@ -136,7 +133,7 @@ export namespace containers {
         */
         public override pushBack(e: String): void {
             if (this.curSize == this.data.length) {
-                let newData : FixedArray<String> = new FixedArray<String>(ArrayAsListString.getNewCapacity(this.data.length));
+                let newData : FixedArray<String | undefined> = new FixedArray<String | undefined>(ArrayAsListString.getNewCapacity(this.data.length));
                 for (let i = 0; i < this.curSize; ++i) {
                     newData[i] = this.data[i];
                 }
@@ -156,7 +153,7 @@ export namespace containers {
                 throw new RangeError("No data to popBack from ArrayAsList!")
             }
             --this.curSize;
-            return this.data[this.curSize];
+            return this.data[this.curSize]!;
         }
 
         /**
@@ -174,7 +171,7 @@ export namespace containers {
         * @returns an element
         */
         public override at(index: int): String {
-            return this.data[index];
+            return this.data[index]!;
         }
 
         /**
@@ -199,7 +196,7 @@ export namespace containers {
             return false;
         }
 
-        private data: FixedArray<String> = [];
+        private data: FixedArray<String | undefined> = [];
         private curSize: int;
     }
 }

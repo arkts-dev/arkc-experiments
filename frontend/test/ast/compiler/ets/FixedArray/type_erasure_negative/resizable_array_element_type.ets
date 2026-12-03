@@ -14,8 +14,7 @@
  */
 
 /*---
-desc: FixedArray element type must be preserved by type erasure; resizable arrays
-  (Array<T>) are not preserved because they erase to Array<Object>.
+desc: An unfilled fixed array requires an element type preserved by erasure.
 expected_out: Expected_CTE
 name: fixed_array_type_erasure_resizable_array_element
 tags:
@@ -24,7 +23,8 @@ tags:
 ---*/
 
 function main() {
+    /* @@ allocation */new FixedArray<Array<int>>(2);
    let arr: FixedArray<Array<int>> = [[1], [2]]
 }
 
-/* @@? 27:38 Error Semantic error ESE461884: Type 'Array<Int>' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations. */
+/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Array<*>|undefined', got 'Array<Int>'. */

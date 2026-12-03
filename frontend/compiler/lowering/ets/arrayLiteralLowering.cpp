@@ -165,41 +165,8 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
         return literalArray;
     }
 
-    auto *arrayType = literalArrayType->AsResizableArrayType()->ElementType();
-    std::vector<ir::AstNode *> newStmts;
-    std::stringstream ss;
-    ir::Identifier *genSymIdent = Gensym(Context());
-    auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
-    // NOTE(frontend):follow-up #30648
-    if (literalArray->Elements().empty()) {
-        ss << "let @@I1: Array<@@T2> = new Array<@@T3>(); @@I4;";
-        newStmts.emplace_back(genSymIdent);
-        newStmts.emplace_back(type);
-        newStmts.emplace_back(type->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
-    } else {
-        ir::Identifier *genSymIdent2 = Gensym(Context());
-        bool elementIsUnboxable = arrayType->IsObjectType() && arrayType->AsObjectType()->IsBoxedPrimitive();
-        ss << "let @@I1: " << (elementIsUnboxable ? "ValueArray" : "FixedArray") << "<@@T2> = @@E3;";
-        ss << "let @@I4: Array<@@T5> = Array.create<@@T6>(@@I7.length, @@I8[0]);";
-        ss << "for (let i = 1; i < @@I9.length; i = i + 1) { @@I10[i] = @@I11[i]} @@I12";
-        newStmts.emplace_back(genSymIdent);
-        newStmts.emplace_back(type);
-        newStmts.emplace_back(literalArray);
-        literalArray->SetTsType(nullptr);
-        newStmts.emplace_back(genSymIdent2);
-        newStmts.emplace_back(type->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(type->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent2->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent->Clone(Allocator(), nullptr));
-        newStmts.emplace_back(genSymIdent2->Clone(Allocator(), nullptr));
-    }
-
     auto *parent = literalArray->Parent();
-    auto *loweringResult = parser_->CreateFormattedExpression(ss.str(), newStmts);
+    auto *loweringResult = CreateInitializedArray(Context(), literalArray->Elements(), literalArrayType, literalArray->Range());
     ES2PANDA_ASSERT(loweringResult != nullptr);
     loweringResult->SetRange(literalArray->Range());
     loweringResult->SetParent(parent);
@@ -225,7 +192,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::NewArr
     auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
     newStmts.emplace_back(genSymIdent);
     newStmts.emplace_back(type);
-    CreateUninitializedResizableArray(Context(), newExpr->Dimension(), newExpr->TsType());
+    newStmts.emplace_back(CreateUninitializedResizableArray(Context(), newExpr->Dimension(), newExpr->TsType()));
 
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
     auto *newArrStatement = parser_->CreateFormattedStatement(ss.str(), newStmts);

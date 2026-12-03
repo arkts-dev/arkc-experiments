@@ -64,7 +64,7 @@ async function testPopAndPushCount(constr: BQConstructorI): Promise<void> {
 	};
 
 	let popFunction: () => FixedArray<int> = () => {
-		let counter: FixedArray<int> = new FixedArray<int>(PUSH_COUNT);
+		let counter: FixedArray<int> = new FixedArray<int>(PUSH_COUNT, 0);
 		while (true) {
 			let val = queue.pop();
 			if (val == EXTRA) break;
@@ -80,7 +80,7 @@ async function testPopAndPushCount(constr: BQConstructorI): Promise<void> {
 	}
 
 	await awaitAll<void>(pushers);
-	let finalCounter: FixedArray<int> = new FixedArray<int>(PUSH_COUNT);
+	let finalCounter: FixedArray<int> = new FixedArray<int>(PUSH_COUNT, 0);
 	let resCounters = await awaitAll<FixedArray<int>>(poppers);
 
 	for (let i = 0; i < JOB_COUNT; ++ i)

@@ -301,9 +301,7 @@ public:
     bool ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, util::StringView propName,
                                                      const lexer::SourcePosition &errorPos);
     void CheckReadonlyClassPropertyInImplementedInterface(ObjectType *classType, varbinder::LocalVariable *field);
-    void ComputeApparentType(Type *type);
-    [[nodiscard]] Type *GetApparentType(Type *type);
-    [[nodiscard]] Type const *GetApparentType(Type const *type) const;
+    [[nodiscard]] Type *GetMemberLookupType(Type *receiver);
 
     // Type creation
     StringType *CreateStringLiteralType(util::StringView value);
@@ -580,10 +578,6 @@ public:
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
     Type *CreateSyntheticTypeFromOverload(varbinder::Variable *const var);
 
-    void ClearApparentTypes() noexcept
-    {
-        Queries().apparentTypes_.clear();
-    }
     void ResetForRecheck();
     bool BuiltinsInitialized() const noexcept
     {

@@ -71,7 +71,7 @@ async function testOrderAddAndPollMany(constr: BQConstructorI): Promise<void> {
 
     let pollF = () => {
         let found = new Array<int>();
-        let prev: FixedArray<int> = new FixedArray<int>(JOB_COUNT);
+        let prev: FixedArray<int> = new FixedArray<int>(JOB_COUNT, 0);
         for (let i = 0; i < JOB_COUNT; ++ i) prev[i] = -1;
         while (true) {
             let val = queue.poll();
@@ -92,7 +92,7 @@ async function testOrderAddAndPollMany(constr: BQConstructorI): Promise<void> {
     }
 
     // each must be found in poll or lost in add
-    let check: FixedArray<int> = new FixedArray<int>(JOB_COUNT * ADD_COUNT);     await awaitAll(adders);
+    let check: FixedArray<int> = new FixedArray<int>(JOB_COUNT * ADD_COUNT, 0);     await awaitAll(adders);
     let lost = await awaitAll(adders);
     let found = await awaitAll(pollers);
     lost.forEach(arr => arr.forEach(i => { ++check[i] }));
@@ -113,7 +113,7 @@ async function testAddAndPollCount(constr: BQConstructorI): Promise<void> {
     const EXTRA = -1;
 
     let addFunction: () => FixedArray<int> = () => {
-        let added: FixedArray<int> = new FixedArray<int>(ADD_COUNT);
+        let added: FixedArray<int> = new FixedArray<int>(ADD_COUNT, 0);
         for (let i = 0; i < ADD_COUNT; ++i) {
             if (queue.add(i))
                 ++ added[i];
@@ -123,7 +123,7 @@ async function testAddAndPollCount(constr: BQConstructorI): Promise<void> {
     };
 
     let pollFunction: () => FixedArray<int> = () => {
-        let polled: FixedArray<int> = new FixedArray<int>(ADD_COUNT);
+        let polled: FixedArray<int> = new FixedArray<int>(ADD_COUNT, 0);
         while (true) {
             let val = queue.poll();
             Coroutine.Schedule();
@@ -140,7 +140,7 @@ async function testAddAndPollCount(constr: BQConstructorI): Promise<void> {
         addLaunch(pollers, pollFunction);
     }
 
-    let finalCounter: FixedArray<int> = new FixedArray<int>(ADD_COUNT);
+    let finalCounter: FixedArray<int> = new FixedArray<int>(ADD_COUNT, 0);
     let addedCounter = await awaitAll(adders);
     let polledCounter = await awaitAll(pollers);
     for (let i = 0; i < JOB_COUNT; ++ i) {

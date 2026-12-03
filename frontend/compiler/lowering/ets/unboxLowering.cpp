@@ -783,7 +783,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     }
 
     ES2PANDA_ASSERT(expectedType != nullptr);
-    expectedType = uctx->checker->GetApparentType(expectedType);
+    expectedType = uctx->checker->GetNormalizedType(expectedType);
     // Admission compares completed union normal forms. Use the same source
     // view to select value conversion; the original expression and its generic
     // declaration slot still retain their own types and required runtime guards.
@@ -1266,7 +1266,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         if (receiver == nullptr) {
             // LEGACY manually bound lowering/plugin nodes can omit the view.
             // Ordinary checked members always record it before lowering.
-            receiver = uctx_->checker->GetApparentType(mexpr->Object()->TsType());
+            receiver = uctx_->checker->GetMemberLookupType(mexpr->Object()->TsType());
             mexpr->SetReceiverType(receiver);
         }
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS ||
@@ -1674,7 +1674,6 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
     for (auto *stmt : program->Ast()->Statements()) {
         RefineSourceRanges(stmt);
     }
-    uctx_.checker->ClearApparentTypes();
 
     return true;
 }

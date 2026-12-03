@@ -61,7 +61,7 @@ async function concurrentPopPollTest004(): Promise<void> {
     let queue: containers.stackless.LinkedConcurrentQueue<QueueValue> =
         new containers.stackless.LinkedConcurrentQueue<QueueValue>(queueSize);
     let popped = Array.create<Promise<QueueValue>>(0, Promise.resolve(new QueueValue(0)));
-    let counts = new FixedArray<int>(queueSize);
+    let counts = new FixedArray<int>(queueSize, 0);
 
     for (let i = 0; i < queueSize; i++) {
         queue.add(new QueueValue(i));

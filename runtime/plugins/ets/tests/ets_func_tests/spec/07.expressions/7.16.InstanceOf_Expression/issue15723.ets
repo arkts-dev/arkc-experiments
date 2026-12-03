@@ -16,7 +16,7 @@
 /*---
 desc: 7.17 Instanceof expression
 name: issue15723.ets
-tags: []
+tags: [compile-only, negative]
 ---*/
 
 type VF = () => int;
@@ -25,5 +25,5 @@ function main(): void {
 
     let fd: VF = () => 1;
 
-    arktest.assertTrue( fd instanceof VF)
+    fd instanceof VF;
 }

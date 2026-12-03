@@ -1245,3 +1245,4 @@
     }
   }
 }
+[cast_expressions4.ets:19:32] Warning W369037: Unchecked cast from 'FixedArray<Object>' to 'FixedArray<Int>'.

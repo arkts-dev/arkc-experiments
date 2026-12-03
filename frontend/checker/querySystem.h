@@ -48,7 +48,6 @@ template <typename T>
 using TypeInstantiationCacheMap = std::unordered_map<std::string, T *>;
 using GlobalArraySignatureMap = std::unordered_map<RuntimeArrayConstructor const *, Signature const *>;
 using ArrowInterfaceMap = std::unordered_map<ArrowType const *, ObjectType *>;
-using TypeMapping = std::unordered_map<Type const *, Type *>;
 
 // Compilation-owned semantic caches and backend registrations. Recheck clears
 // semantic answers; backend registrations for unchanged lowered types survive.
@@ -92,7 +91,6 @@ private:
     ArrowInterfaceMap arrowToFuncInterfaces_;
     GlobalArraySignatureMap globalArraySignatures_;
     ComputedAbstracts cachedComputedAbstracts_;
-    TypeMapping apparentTypes_;
     std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>> overrides_;
 };
 }  // namespace ark::es2panda::checker

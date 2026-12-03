@@ -14,24 +14,24 @@
  */
 
 interface ArrayProtocol {
-    consume(values: FixedArray<string>): int
+    consume(values: FixedArray<string | undefined>): int
     produce(): Object
 }
 
 class Implementation implements ArrayProtocol {
     consume(values: Object): int {
-        return values instanceof FixedArray<string> ? 31 : 0;
+        return values instanceof FixedArray<string | undefined> ? 31 : 0;
     }
-    produce(): FixedArray<string> { return ["a"]; }
+    produce(): FixedArray<string | undefined> { return ["a"]; }
 }
 
-function consume(x: ArrayProtocol, values: FixedArray<string>): int { return x.consume(values); }
+function consume(x: ArrayProtocol, values: FixedArray<string | undefined>): int { return x.consume(values); }
 function produce(x: ArrayProtocol): Object { return x.produce(); }
 
 function main() {
     const x = new Implementation();
     arktest.assertEQ(consume(x, ["a"]), 31);
     const result = produce(x);
-    arktest.assertTrue(result instanceof FixedArray<string>);
-    if (result instanceof FixedArray<string>) { arktest.assertEQ(result[0], "a"); }
+    arktest.assertTrue(result instanceof FixedArray<string | undefined>);
+    if (result instanceof FixedArray<string | undefined>) { arktest.assertEQ(result[0], "a"); }
 }

@@ -13,20 +13,20 @@
  * limitations under the License.
  */
 
-function count<T extends FixedArray<string> | string>(values: T): int {
+function count<T extends FixedArray<string | undefined> | string>(values: T): int {
     let copy = values;
     let result = 0;
     for (let i = 0; i < copy.length; ++i) {
         let value: string;
-        if (copy instanceof FixedArray<string>) { value = copy[i]; }
+        if (copy instanceof FixedArray<string | undefined>) { value = copy[i]!; }
         else { value = copy[i]; }
         result += value.length;
     }
     return result;
 }
 function main(): void {
-    const values = new FixedArray<string>(1);
+    const values = new FixedArray<string | undefined>(1);
     values[0] = "a";
-    arktest.assertEQ(count<FixedArray<string>>(values), 1);
+    arktest.assertEQ(count<FixedArray<string | undefined>>(values), 1);
     arktest.assertEQ(count<string>("bc"), 2);
 }

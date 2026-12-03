@@ -16,5 +16,5 @@
 function pair<T>(first: T, second: T): FixedArray<T> { return [first, second]; }
 function nested<T>(first: T, second: T): FixedArray<FixedArray<T>> { return [[first, second]]; }
 
-/* @@? 16:63 Error Semantic error ESE0007: Cannot use array creation expression with type parameter. */
-/* @@? 17:77 Error Semantic error ESE0007: Cannot use array creation expression with type parameter. */
+/* @@? 16:63 Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@? 17:77 Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<FixedArray<T>>'. */

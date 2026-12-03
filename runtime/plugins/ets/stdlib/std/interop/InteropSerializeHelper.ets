@@ -40,10 +40,13 @@ export class InteropArgRecord {
 export class InteropSerializeHelper {
     constructor(args: FixedArray<Any>) {
         this.argsHolder = args;
-        this.argRecords = new FixedArray<InteropArgRecord>(args.length);
+        const records = new FixedArray<InteropArgRecord | undefined>(args.length);
         for (let i = 0; i < args.length; i++) {
-            this.argRecords[i] = this.classifyAndSerializeArg(args[i]);
+            records[i] = this.classifyAndSerializeArg(args[i]);
         }
+        // Every slot now contains the record for its argument.
+        // @SuppressWarnings("W369037")
+        this.argRecords = records as FixedArray<InteropArgRecord>;
     }
 
     public deserialize(): FixedArray<Any> {

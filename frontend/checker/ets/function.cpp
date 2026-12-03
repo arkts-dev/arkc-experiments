@@ -1347,7 +1347,7 @@ static bool CheckLambdaAssignable(Checker *checker, ir::Expression *expr, Type *
     // selects a candidate shape; it cannot prove assignment into an unknown
     // type argument. ValidateOrderSignatureInvocationContext checks the original
     // written parameter type through the ordinary relation afterward.
-    paramType = checker->GetApparentType(paramType);
+    paramType = checker->GetMemberLookupType(paramType);
 
     if (!paramType->IsArrowType()) {
         // the surrounding function is made so we can *bypass* the typecheck in the "inference" context,

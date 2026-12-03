@@ -110,7 +110,7 @@ async function popWaitersResumeOneByOneTest004(): Promise<void> {
         await jobs[i]!;
     }
 
-    let counts = new FixedArray<int>(waiterCount);
+    let counts = new FixedArray<int>(waiterCount, 0);
     for (let i = 0; i < waiterCount; i++) {
         arktest.assertTrue(results[i] >= 0 && results[i] < waiterCount);
         counts[results[i]] += 1;

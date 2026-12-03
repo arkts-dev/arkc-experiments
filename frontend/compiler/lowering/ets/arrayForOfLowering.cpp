@@ -15,51 +15,36 @@
 
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
+#include "checker/typeCreation.h"
+#include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/loopBody.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
-#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/ifStatement.h"
 #include "ir/statements/variableDeclaration.h"
+#include "ir/statements/whileStatement.h"
 #include "parser/parser.h"
 
-#include <cstddef>
 #include <string>
 #include <string_view>
-#include <tuple>
+#include <vector>
 
 namespace ark::es2panda::compiler {
-
-static constexpr std::size_t const LOOP_STATEMENT_POSITION = 2U;
 
 std::string_view ArrayForOfLowering::Name() const
 {
     return "ArrayForOfLowering";
-}
-
-static ir::Identifier *GetLoopVariable(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
-{
-    if (auto *const left = forOfStatement->Left(); left->IsVariableDeclaration()) {
-        auto *const declaration = left->AsVariableDeclaration();
-        return declaration->Declarators().at(0U)->Id()->AsIdentifier()->Clone(context->Allocator(), nullptr);
-    }
-
-    if (auto *const left = forOfStatement->Left(); left->IsIdentifier()) {
-        auto *loopVariableIdent = Gensym(context);
-        ES2PANDA_ASSERT(loopVariableIdent != nullptr);
-        loopVariableIdent->SetName(left->AsIdentifier()->Name());
-        return loopVariableIdent;
-    }
-
-    ES2PANDA_UNREACHABLE();
 }
 
 static std::string GetDeclarationPrefix(ir::ForOfStatement *forOfStatement)
@@ -72,209 +57,149 @@ static std::string GetDeclarationPrefix(ir::ForOfStatement *forOfStatement)
     return "";
 }
 
-static bool IsArrayOrStringType(checker::Type *type)
+// A reference-array load has one VM instruction regardless of the component
+// descriptor. Value arrays require a separate load for each primitive layout.
+static ir::Expression *IndexedElement(public_lib::Context *ctx, ir::Identifier *receiver, ir::Identifier *index,
+                                      const std::vector<checker::Type *> &layouts)
 {
-    return type != nullptr && (type->IsArrayType() || type->IsStringType());
-}
-
-static bool IsArrayOrStringUnion(checker::Type *type)
-{
-    return type != nullptr && type->IsUnionType() &&
-           type->AsUnionType()->AllOfConstituentTypes([](checker::Type *const ct) { return IsArrayOrStringType(ct); });
-}
-
-static ir::Statement *CreateLoopVariableAssignment(
-    ArenaAllocator *allocator, parser::Parser *parser,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents)
-{
-    auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
-    return parser->CreateFormattedStatement("@@I1 = @@I2[@@I3];", loopVariableIdent->Clone(allocator, nullptr),
-                                            iterableIdent->Clone(allocator, nullptr),
-                                            indexIdent->Clone(allocator, nullptr));
-}
-
-static ir::Statement *CreateSimpleLoopVariableLoad(
-    ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType)
-{
-    auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
-    if (!forOfStatement->Left()->IsVariableDeclaration()) {
-        return CreateLoopVariableAssignment(allocator, parser, idents);
+    auto ref = [ctx](ir::Identifier *id) { return id->Clone(ctx->Allocator(), nullptr); };
+    ir::Expression *result = nullptr;
+    for (auto *layout : layouts) {
+        auto *load = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)[@@I3]", ref(receiver), layout, ref(index));
+        result = result == nullptr ? load
+                                   : ctx->parser->CreateFormattedExpression("@@I1 instanceof @@T2 ? @@E3 : @@E4",
+                                                                            ref(receiver), layout, load, result);
     }
-
-    return parser->CreateFormattedStatement(
-        GetDeclarationPrefix(forOfStatement) + "@@I1: @@T2 = @@I3[@@I4];", loopVariableIdent, loopVariableType,
-        iterableIdent->Clone(allocator, nullptr), indexIdent->Clone(allocator, nullptr));
+    return result;
 }
 
-static ir::IfStatement *CreateLoopVariableTypeGuard(
-    ArenaAllocator *allocator, parser::Parser *parser,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *constituentType)
+static ir::Statement *LowerArrayLoop(public_lib::Context *ctx, ir::ForOfStatement *loop, checker::Type *sourceType,
+                                     ir::Identifier *variable, checker::Type *bindingType)
 {
-    auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
-    auto *test = parser->CreateFormattedExpression("@@I1 instanceof @@T2", iterableIdent->Clone(allocator, nullptr),
-                                                   constituentType);
-    auto *consequent = CreateLoopVariableAssignment(allocator, parser, idents);
-    auto *ifStatement = allocator->New<ir::IfStatement>(test, consequent, nullptr);
-    test->SetParent(ifStatement);
-    consequent->SetParent(ifStatement);
-    return ifStatement;
-}
-
-static ir::Statement *CreateUnionLoopVariableLoad(
-    ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType,
-    checker::UnionType *iterableType)
-{
-    auto [iterableIdent, indexIdent, loopVariableIdent] = idents;
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    if (forOfStatement->Left()->IsVariableDeclaration()) {
-        statements.push_back(parser->CreateFormattedStatement(GetDeclarationPrefix(forOfStatement) + "@@I1: @@T2;",
-                                                              loopVariableIdent->Clone(allocator, nullptr),
-                                                              loopVariableType));
+    auto *checker = ctx->GetChecker();
+    auto *source = Gensym(ctx);
+    auto *index = Gensym(ctx);
+    auto ref = [ctx](ir::Identifier *id) { return id->Clone(ctx->Allocator(), nullptr); };
+    auto *parser = ctx->parser;
+    std::vector<checker::Type *> arrays;
+    std::vector<checker::Type *> objects;
+    if (sourceType->IsUnionType()) {
+        for (auto *member : sourceType->AsUnionType()->ConstituentTypes()) {
+            if (member->IsArrayType()) {
+                arrays.push_back(member);
+            } else {
+                objects.push_back(member->IsTupleType() ? member->AsTupleType()->GetWrapperType() : member);
+            }
+        }
+    } else {
+        arrays.push_back(sourceType);
     }
-
-    auto const &constituentTypes = iterableType->ConstituentTypes();
-    ES2PANDA_ASSERT(!constituentTypes.empty());
-
-    ir::IfStatement *ifRoot = nullptr;
-    ir::IfStatement *ifCurrent = nullptr;
-    for (std::size_t i = 0; i + 1U < constituentTypes.size(); ++i) {
-        auto *ifStatement = CreateLoopVariableTypeGuard(allocator, parser, idents, constituentTypes[i]);
-        if (ifRoot == nullptr) {
-            ifRoot = ifStatement;
+    ES2PANDA_ASSERT(!arrays.empty());
+    std::vector<checker::Type *> layouts;
+    std::vector<checker::Type *> referenceElements;
+    for (auto *array : arrays) {
+        if (array->AsArrayType()->IsValueArray()) {
+            layouts.push_back(array);
         } else {
-            ifCurrent->SetAlternate(ifStatement);
+            referenceElements.push_back(array->AsArrayType()->ElementType());
         }
-        ifCurrent = ifStatement;
+    }
+    const bool hasReferences = !referenceElements.empty();
+    if (hasReferences) {
+        auto *element = checker::CreateUnionType(checker, std::move(referenceElements));
+        layouts.insert(layouts.begin(), checker->CreateArrayType(element, false));
+    }
+    auto declaration = GetDeclarationPrefix(loop);
+    auto bind = [&](ir::Expression *value) {
+        return declaration.empty()
+                   ? parser->CreateFormattedStatement("@@I1 = @@E2;", variable, value)
+                   : parser->CreateFormattedStatement(declaration + "@@I1: @@T2 = @@E3;", variable, bindingType, value);
+    };
+    if (objects.empty()) {
+        auto *length = Gensym(ctx);
+        auto *value =
+            !sourceType->IsUnionType()
+                ? parser->CreateFormattedExpression("@@I1[@@I2]", ref(source), ref(index))
+                : parser->CreateFormattedExpression("(@@E1 as @@T2)", IndexedElement(ctx, source, index, layouts),
+                                                    checker::GetForOfElementType(checker, sourceType, loop->Right()));
+        return parser->CreateFormattedStatement(
+            "const @@I1 = @@E2; const @@I3 = @@I4.length; for (let @@I5: int = 0; @@I6 < @@I7; @@I8 = @@I9 + 1) { "
+            "@@S10 }",
+            source, loop->Right(), length, ref(source), index, ref(index), ref(length), ref(index), ref(index),
+            bind(value));
     }
 
-    auto *finalBranch = CreateLoopVariableAssignment(allocator, parser, idents);
-    if (ifRoot == nullptr) {
-        statements.push_back(finalBranch);
-    } else {
-        ifCurrent->SetAlternate(finalBranch);
-        statements.push_back(ifRoot);
+    auto *arrayType = checker::CreateUnionType(checker, std::move(arrays));
+    auto *read = IndexedElement(ctx, source, index, layouts);
+    if (hasReferences) {
+        // The VM can distinguish reference arrays from iterator objects. Their
+        // source element type above determines whether the load must check for undefined.
+        layouts.front() = checker->CreateArrayType(checker->GlobalAnyType(), false);
     }
+    auto *arrayTest = checker::CreateUnionType(checker, std::move(layouts));
+    auto *elementType = checker::GetForOfElementType(checker, sourceType, loop->Right());
+    auto *objectType = checker::CreateUnionType(checker, std::move(objects));
+    ArenaVector<checker::Type *> arguments({elementType}, ctx->Allocator()->Adapter());
+    auto *iteratorType = checker->GlobalBuiltinIteratorType()->SubstituteArguments(checker->Relation(), arguments);
+    auto *iterator = Gensym(ctx);
+    auto *step = Gensym(ctx);
+    auto *item = Gensym(ctx);
+    auto *open = parser->CreateFormattedExpression("@@I1 instanceof @@T2 ? undefined : ((@@I3 as @@T4)." +
+                                                       std::string(Signatures::ITERATOR_METHOD) + "() as @@T5)",
+                                                   ref(source), arrayTest, ref(source), objectType, iteratorType);
+    return parser->CreateFormattedStatement(
+        "const @@I1 = @@E2; const @@I3 = @@E4; let @@I5: int = 0;"
+        " while (true) { let @@I6: @@T7;"
+        " if (@@I8 === undefined) { if (@@I9 >= (@@I10 as @@T11).length) break;"
+        " @@I12 = @@E13 as @@T14; @@I15 = @@I16 + 1; } else { const @@I17 = @@I18.next();"
+        " if (@@I19.done) break; @@I20 = @@I21.value as @@T22; } @@S23 }",
+        source, loop->Right(), iterator, open, index, item, elementType, ref(iterator), ref(index), ref(source),
+        arrayType, ref(item), read, elementType, ref(index), ref(index), step, ref(iterator), ref(step), ref(item),
+        ref(step), elementType, bind(ref(item)));
+}
 
-    auto *block = allocator->New<ir::BlockStatement>(allocator, std::move(statements));
-    for (auto *st : block->Statements()) {
-        st->SetParent(block);
-    }
+static ir::Statement *ProcessArrayForOf(public_lib::Context *ctx, ir::ForOfStatement *loop, checker::Type *sourceType)
+{
+    auto *checker = ctx->GetChecker();
+    auto *binder = checker->Binder();
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(loop));
+    auto *left = loop->Left();
+    auto *id = left->IsVariableDeclaration()
+                   ? left->AsVariableDeclaration()->Declarators().front()->Id()->AsIdentifier()
+                   : left->AsIdentifier();
+    auto *variable = ctx->AllocNode<ir::Identifier>(id->Name(), ctx->Allocator());
+    auto *block = LowerArrayLoop(ctx, loop, sourceType, variable, id->Variable()->TsType())->AsBlockStatement();
+    block->SetParent(loop->Parent());
+    block->SetRange(loop->Range());
+    RefineSourceRanges(block);
+    CheckLoweredNode(binder, checker, block);
+    auto *statement = block->Statements().back();
+    ES2PANDA_ASSERT(statement->IsWhileStatement() || statement->IsForUpdateStatement());
+    auto *replacement = static_cast<ir::LoopStatement *>(statement);
+    auto *body = (statement->IsWhileStatement() ? statement->AsWhileStatement()->Body()
+                                                : statement->AsForUpdateStatement()->Body())
+                     ->AsBlockStatement();
+    body->AddStatement(loop->Body());
+    RetargetLoopJumps(loop, replacement, body);
+    BindTransferredLoopBody(binder, loop->Body(), body->Scope(),
+                            left->IsVariableDeclaration() ? id->Variable() : nullptr);
     return block;
-}
-
-static ir::Statement *GenerateLoopVariableLoad(
-    ArenaAllocator *allocator, parser::Parser *parser, ir::ForOfStatement *forOfStatement,
-    std::tuple<ir::Identifier *, ir::Identifier *, ir::Identifier *> const &idents, checker::Type *loopVariableType,
-    checker::Type *iterableType)
-{
-    if (!iterableType->IsUnionType()) {
-        return CreateSimpleLoopVariableLoad(allocator, parser, forOfStatement, idents, loopVariableType);
-    }
-
-    return CreateUnionLoopVariableLoad(allocator, parser, forOfStatement, idents, loopVariableType,
-                                        iterableType->AsUnionType());
-}
-
-static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
-{
-    auto *const parser = context->parser;
-    ES2PANDA_ASSERT(parser != nullptr);
-    auto *const allocator = context->Allocator();
-    auto *indexIdent = Gensym(context);
-    auto *iterableIdent = Gensym(context);
-    auto *lengthIdent = Gensym(context);
-    auto *loopVariableIdent = GetLoopVariable(context, forOfStatement)->Clone(allocator, nullptr)->AsIdentifier();
-    loopVariableIdent->SetVariable(nullptr);
-    loopVariableIdent->SetTsType(nullptr);
-    loopVariableIdent->SetTypeAnnotation(nullptr);
-    checker::Type *loopVariableType = nullptr;
-    auto *const loopLeft = forOfStatement->Left();
-    if (loopLeft->IsVariableDeclaration()) {
-        loopVariableType = loopLeft->AsVariableDeclaration()->Declarators()[0]->Id()->Variable()->TsType();
-    } else if (loopLeft->IsIdentifier()) {
-        loopVariableType = loopLeft->AsIdentifier()->Variable()->TsType();
-    }
-    ES2PANDA_ASSERT(loopVariableType != nullptr);
-    auto *iterableType = context->GetChecker()->GetApparentType(forOfStatement->Right()->TsType());
-    auto *load = GenerateLoopVariableLoad(allocator, parser, forOfStatement,
-                                          {iterableIdent, indexIdent, loopVariableIdent}, loopVariableType, iterableType);
-
-    auto *lowered = parser->CreateFormattedStatement(
-        "let @@I1 = @@E2; let @@I3: int = @@I4.length; for (let @@I5: int = 0; @@I6 < @@I7; @@I8 = @@I9 + 1) { }",
-        iterableIdent->Clone(allocator, nullptr), forOfStatement->Right(), lengthIdent->Clone(allocator, nullptr),
-        iterableIdent->Clone(allocator, nullptr), indexIdent->Clone(allocator, nullptr),
-        indexIdent->Clone(allocator, nullptr), lengthIdent->Clone(allocator, nullptr),
-        indexIdent->Clone(allocator, nullptr), indexIdent->Clone(allocator, nullptr));
-    auto *loopBody = lowered->AsBlockStatement()
-                         ->Statements()[LOOP_STATEMENT_POSITION]
-                         ->AsForUpdateStatement()
-                         ->Body()
-                         ->AsBlockStatement();
-    if (load->IsBlockStatement()) {
-        for (auto *statement : load->AsBlockStatement()->Statements()) {
-            loopBody->AddStatement(statement);
-        }
-    } else {
-        loopBody->AddStatement(load);
-    }
-
-    return lowered;
-}
-
-static ir::Statement *ProcessArrayForOf(public_lib::Context *context, ir::ForOfStatement *forOfStatement)
-{
-    auto *const checker = context->GetChecker();
-
-    auto *const varbinder = context->GetChecker()->Binder();
-    ES2PANDA_ASSERT(varbinder != nullptr);
-    auto statementScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, NearestScope(forOfStatement));
-
-    varbinder::Variable *oldLoopVariable = nullptr;
-    auto *const loopLeft = forOfStatement->Left();
-    if (loopLeft->IsVariableDeclaration()) {
-        oldLoopVariable = loopLeft->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier()->Variable();
-    } else if (loopLeft->IsIdentifier()) {
-        oldLoopVariable = loopLeft->AsIdentifier()->Variable();
-    }
-
-    ir::Statement *loweringResult = GenerateLoweredStatement(context, forOfStatement);
-
-    ES2PANDA_ASSERT(loweringResult != nullptr);
-    loweringResult->SetParent(forOfStatement->Parent());
-    loweringResult->SetRange(forOfStatement->Range());
-    RefineSourceRanges(loweringResult);
-
-    auto loweredLoop =
-        loweringResult->AsBlockStatement()->Statements()[LOOP_STATEMENT_POSITION]->AsForUpdateStatement();
-    auto loopBody = loweredLoop->Body()->AsBlockStatement();
-    // Bind/check the new header while the checked source body remains separate.
-    CheckLoweredNode(varbinder, checker, loweringResult);
-    auto *body = forOfStatement->Body();
-    loopBody->AddStatement(body);
-    RetargetLoopJumps(forOfStatement, loweredLoop, loopBody);
-    BindTransferredLoopBody(varbinder, body, loopBody->Scope(),
-                            loopLeft->IsVariableDeclaration() ? oldLoopVariable : nullptr);
-
-    return loweringResult;
 }
 
 bool ArrayForOfLowering::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        // clang-format off
-        [ctx = Context()](ir::AstNode *ast) -> ir::AstNode* {
-            // clang-format on
-            if (ast->IsForOfStatement()) {
-                if (auto *const exprType = ctx->GetChecker()->GetApparentType(ast->AsForOfStatement()->Right()->TsType());
-                    exprType != nullptr && (IsArrayOrStringType(exprType) || IsArrayOrStringUnion(exprType))) {
-                    return ProcessArrayForOf(ctx, ast->AsForOfStatement());
-                }
+    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
+        if (node->IsForOfStatement()) {
+            auto *loop = node->AsForOfStatement();
+            auto *type = ctx->GetChecker()->GetMemberLookupType(loop->Right()->TsType());
+            if (type->IsArrayType() ||
+                (type->IsUnionType() && type->AsUnionType()->AnyOfConstituentTypes(
+                                            [](const checker::Type *member) { return member->IsArrayType(); }))) {
+                return ProcessArrayForOf(ctx, loop, type);
             }
-            return ast;
-        });
-
+        }
+        return node;
+    });
     return true;
 }
 

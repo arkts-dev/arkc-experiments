@@ -536,8 +536,8 @@ static checker::Type *CheckBinaryOperatorLogical(Checker *checker, BinaryOperato
 
 static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, Type *rightType)
 {
-    auto *ul = checker->MaybeUnboxType(checker->GetApparentType(leftType));
-    auto *ur = checker->MaybeUnboxType(checker->GetApparentType(rightType));
+    auto *ul = checker->Relation()->GetConversionBound(leftType);
+    auto *ur = checker->Relation()->GetConversionBound(rightType);
     if (ul == nullptr || ur == nullptr) {
         return false;
     }
@@ -718,13 +718,11 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
     ERROR_TYPE_CHECK(checker, leftType,
                      return std::make_tuple(checker->GlobalBooleanBuiltinType(), checker->GlobalTypeError()));
 
-    // instanceof promises a predicate for the written type. Unlike an unchecked
-    // assertion, it cannot silently test only an erased restriction.
-    // A source subtype already establishes every target restriction, including
-    // erased generic arguments. Otherwise the runtime check must establish them.
-    bool retained =
-        checker->Relation()->IsSubtypeOf(leftType, rightType) ||
-        checker->Relation()->IsIntersectionSubtypeOf(leftType, EffectiveTypeQuery(checker).GetInstanceofUpperBound(rightType), rightType);
+    // A successful predicate promises membership even when the operand reached
+    // its static type through an unchecked assertion.
+    auto *withUndefined = CreateUnionType(checker, {rightType, checker->GlobalUndefinedType()});
+    auto *erased = EffectiveTypeQuery(checker).GetErasedType(withUndefined);
+    bool retained = checker->Relation()->IsIdenticalTo(withUndefined, erased);
     if (!retained) {
         checker->LogError(diagnostic::ERASED_TYPE_TEST, {rightType}, right->Start());
     }
@@ -839,9 +837,6 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
             return CheckBinaryOperatorLessGreater(checker, left, right, op.operationType, pos, op.isEqualOp, leftType,
                                                   rightType, op.unboxedL, op.unboxedR);
         }
-        case lexer::TokenType::KEYW_INSTANCEOF: {
-            return CheckBinaryOperatorInstanceOf(checker, right, leftType, rightType, pos);
-        }
         case lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING: {
             tsType = CheckBinaryOperatorNullishCoalescing(checker, left, right, pos);
             break;
@@ -878,6 +873,9 @@ static void CheckEnumComparison(Checker *checker, ir::Expression const *expressi
 
 static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, BinaryOperatorContext op)
 {
+    if (op.operationType == lexer::TokenType::KEYW_INSTANCEOF) {
+        return CheckBinaryOperatorInstanceOf(checker, op.right, op.leftType, op.rightType, op.pos);
+    }
     if (op.leftType->IsUnionType()) {
         op.leftType = checker->WidenStringLiterals(op.leftType);
     }

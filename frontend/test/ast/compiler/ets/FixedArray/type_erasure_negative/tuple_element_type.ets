@@ -14,8 +14,7 @@
  */
 
 /*---
-desc: FixedArray element type must be preserved by type erasure; tuple types
-  are not preserved because they instantiate an internal generic tuple type.
+desc: An unfilled fixed array requires an element type preserved by erasure.
 expected_out: Expected_CTE
 name: fixed_array_type_erasure_tuple_element_type
 tags:
@@ -24,7 +23,8 @@ tags:
 ---*/
 
 function main() {
+    /* @@ allocation */new FixedArray<[int, string]>(2);
    let arr: FixedArray<[int, string]> = [[1, "a"]]
 }
 
-/* @@? 27:41 Error Semantic error ESE461884: Type '[Int, String]' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations. */
+/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Tuple2<*,*>|undefined', got '[Int, String]'. */

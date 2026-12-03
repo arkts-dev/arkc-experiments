@@ -247,7 +247,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
 
     auto *smartType = Analyzer().State().GetSmartCast(resolved);
 
-    auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
+    auto *const resolvedType = GetMemberLookupType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
     bool isValidResolved =
         resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !IsVariableGetterSetter(resolved) &&
         !(resolvedType->IsMethodType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());

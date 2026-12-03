@@ -52,7 +52,7 @@ async function producer(queue: containers.stackless.LinkedConcurrentQueue<QueueV
 }
 
 async function consumer(queue: containers.stackless.LinkedConcurrentQueue<QueueValue>, count: int): Promise<FixedArray<int>> {
-    let seen = new FixedArray<int>(totalValues);
+    let seen = new FixedArray<int>(totalValues, 0);
     for (let i = 0; i < count; i++) {
         let value = (await queue.pop()).value;
         seen[value] += 1;
@@ -97,7 +97,7 @@ async function smallStableMPMCTest002(): Promise<void> {
     let consumed = await Promise.all([consumer1, consumer2]);
     await Promise.all([producer1, producer2, observer]);
 
-    let counts = new FixedArray<int>(totalValues);
+    let counts = new FixedArray<int>(totalValues, 0);
     for (let i = 0; i < consumed.length; i++) {
         for (let j = 0; j < totalValues; j++) {
             counts[j] += consumed[i][j];

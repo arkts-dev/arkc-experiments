@@ -52,7 +52,7 @@ std::string_view ObjectIteratorLowering::Name() const
 // Tuples expose their checked wrapper protocol only at this lowering boundary.
 static checker::Type const *IteratorObjectView(checker::Checker *checker, checker::Type const *type)
 {
-    type = checker->GetApparentType(type);
+    type = checker->GetMemberLookupType(const_cast<checker::Type *>(type));
     return type->IsTupleType() ? type->AsTupleType()->GetWrapperType() : type;
 }
 
@@ -115,7 +115,7 @@ static ir::Statement *GenerateLoweredStatement(public_lib::Context *context, ir:
 
 static checker::Type *CommonIterableReceiver(checker::Checker *checker, checker::Type *source)
 {
-    auto *view = checker->GetApparentType(source);
+    auto *view = checker->GetMemberLookupType(source);
     if (!view->IsUnionType()) {
         return nullptr;
     }
@@ -182,7 +182,7 @@ bool ObjectIteratorLowering::PerformForProgram(parser::Program *program)
         [context = Context(), checker, &hasIterator](ir::AstNode *ast) -> ir::AstNode* {
             // clang-format on
             if (ast->IsForOfStatement()) {
-                if (auto const *const exprType = checker->GetApparentType(ast->AsForOfStatement()->Right()->TsType());
+                if (auto const *const exprType = checker->GetMemberLookupType(ast->AsForOfStatement()->Right()->TsType());
                     hasIterator(exprType) || (exprType != nullptr && exprType->IsUnionType() &&
                                               exprType->AsUnionType()->AllOfConstituentTypes(hasIterator))) {
                     return ProcessObjectIterator(context, ast->AsForOfStatement());

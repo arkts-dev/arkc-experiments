@@ -1238,132 +1238,52 @@ static Signature const *CollectParameterlessConstructor(Checker *checker,
     return nullptr;
 }
 
-static bool HasBareTypeParameter(checker::Type const *elementType)
+static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *expr)
 {
-    if (elementType->IsTypeParameter()) {
+    if (!type->IsArrayType() || RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(type->AsArrayType())) {
         return true;
     }
-    if (elementType->IsUnionType()) {
-        return false;
-    }
-    return elementType->TypeExpressionContains([](checker::Type const *tp) { return tp->IsTypeParameter(); });
-}
-
-// LEGACY fixed-array allocation/default-element policy, not an erasure query.
-// This constructor-nesting heuristic does not compute E(T) or prove type
-// preservation. Keep it outside TypeRelation until allocation rules are audited;
-// assertion diagnostics must use EffectiveTypeQuery and ordinary judgments.
-static bool ViolatesLegacyArrayElementPolicy(checker::Type const *elementType, bool isFirstCall = true);
-
-// Apply the legacy allocation restriction to nested type arguments.
-template <typename Container>
-static bool AnyLegacyArrayElementRestriction(const Container &children, bool isFirstCall)
-{
-    for (auto *child : children) {
-        if (ViolatesLegacyArrayElementPolicy(child, isFirstCall)) {
-            return true;
-        }
-    }
+    checker->LogError(diagnostic::FIXED_ARRAY_ELEMENT_CLASS_UNKNOWN, {type}, expr->Start());
     return false;
 }
 
-// Top-level union: reject only when type params are mixed with concrete types.
-static bool CheckLegacyArrayElementUnion(checker::Type const *elementType)
+static bool CheckUninitializedArrayElement(Checker *checker, ArrayType *array, ir::Expression const *expr)
 {
-    bool hasTypeParam = false;
-    bool hasConcrete = false;
-    for (auto *ct : elementType->AsUnionType()->ConstituentTypes()) {
-        if (ct->IsUndefinedType() || ct->IsVoidType()) {
-            continue;
-        }
-        if (ct->IsTypeParameter()) {
-            hasTypeParam = true;
-        } else {
-            hasConcrete = true;
-            if (ViolatesLegacyArrayElementPolicy(ct)) {
-                hasTypeParam = true;
-            }
-        }
-    }
-    return hasTypeParam && hasConcrete;
-}
-
-// Classifies an element under the legacy allocation restriction.
-// `isFirstCall` is true when checking the FixedArray element type itself;
-// it is false when recursing into an erased position inside an erasing structure
-// (where a concrete leaf type means the parent structure is not preserved).
-static bool ViolatesLegacyArrayElementPolicy(checker::Type const *elementType, bool isFirstCall)
-{
-    // Preserve the historical allocation classification of parameters and arrays.
-    if (elementType->IsTypeParameter()) {
-        return false;
-    }
-    if (elementType->IsArrayType() || elementType->IsReadonlyArrayType()) {
-        return false;
-    }
-    if (elementType->IsArrowType()) {
+    if (array->IsValueArray()) {
         return true;
     }
-    if (elementType->IsUnionType()) {
-        return isFirstCall ? CheckLegacyArrayElementUnion(elementType)
-                           : AnyLegacyArrayElementRestriction(elementType->AsUnionType()->ConstituentTypes(), false);
-    }
-    if (elementType->IsTupleType()) {
-        return AnyLegacyArrayElementRestriction(elementType->AsTupleType()->GetTupleTypesList(), false);
-    }
-    if (elementType->IsObjectType() && !elementType->AsObjectType()->TypeArguments().empty()) {
-        return AnyLegacyArrayElementRestriction(elementType->AsObjectType()->TypeArguments(), false);
-    }
-    // Leaf type: preserved on the first call; concrete at an erased position.
-    return !isFirstCall;
-}
-
-// Validates the element type for FixedArray / ValueArray construction.
-template <typename T, typename = typename std::enable_if_t<std::is_base_of_v<ir::Expression, T>>>
-static bool CheckArrayElementType(Checker *checker, T *newArrayInstanceExpr, checker::Type *elementType)
-{
-    ES2PANDA_ASSERT(checker != nullptr);
-    ES2PANDA_ASSERT(newArrayInstanceExpr != nullptr);
-    ES2PANDA_ASSERT(elementType != nullptr);
-    ES2PANDA_ASSERT(!elementType->IsPrimitiveType());
-
-    if (ViolatesLegacyArrayElementPolicy(elementType)) {
-        checker->LogError(diagnostic::TYPE_NOT_PRESERVED_BY_ERASURE_FOR_FIXED_ARRAY, {elementType},
-                          newArrayInstanceExpr->Start());
+    auto *element = array->ElementType();
+    auto *erased = EffectiveTypeQuery(checker).GetErasedType(element);
+    if (!checker->Relation()->IsIdenticalTo(element, erased)) {
+        checker->LogError(diagnostic::UNINITIALIZED_FIXED_ARRAY_ELEMENT,
+                          {checker->GetNormalizedType(erased), element}, expr->Start());
         return false;
     }
+    return true;
+}
+
+// A multidimensional resizable allocation constructs the innermost elements.
+static void CheckDefaultArrayElement(Checker *checker, ir::NewMultiDimArrayInstanceExpression *expr, Type *elementType)
+{
     if (elementType->IsObjectType()) {
         auto *calleeObj = elementType->AsObjectType();
         const auto flags = checker::ObjectFlags::ABSTRACT | checker::ObjectFlags::INTERFACE;
         if (!calleeObj->HasObjectFlag(flags)) {
             // A workaround check for new Interface[...] in test cases
-            newArrayInstanceExpr->SetSignature(CollectParameterlessConstructor(
-                checker, calleeObj->ConstructSignatures(checker), newArrayInstanceExpr->Start()));
-            checker->ValidateSignatureAccessibility(calleeObj, newArrayInstanceExpr->Signature(), newArrayInstanceExpr);
+            expr->SetSignature(CollectParameterlessConstructor(
+                checker, calleeObj->ConstructSignatures(checker), expr->Start()));
+            checker->ValidateSignatureAccessibility(calleeObj, expr->Signature(), expr);
         } else {
-            checker->LogError(diagnostic::ABSTRACT_CLASS_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
-            return false;
+            checker->LogError(diagnostic::ABSTRACT_CLASS_AS_ARRAY_ELEMENT_TYPE, {}, expr->Start());
+            return;
         }
     } else {
-        if (HasBareTypeParameter(elementType)) {
-            checker->LogError(diagnostic::TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
-            return false;
-        }
-        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), elementType) &&
-            !checker->Relation()->IsIdenticalTo(checker->GetApparentType(elementType), elementType)) {
-            checker->LogError(diagnostic::TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE, {}, newArrayInstanceExpr->Start());
-            return false;
-        }
-        if (elementType->IsArrowType() && newArrayInstanceExpr->IsNewClassInstanceExpression()) {
-            return true;
-        }
         if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), elementType)) {
             checker->LogError(diagnostic::NON_SUPERTYPE_OF_UNDEFINED_AS_ARRAY_ELEMENT_TYPE, {},
-                              newArrayInstanceExpr->Start());
-            return false;
+                              expr->Start());
+            return;
         }
     }
-    return true;
 }
 
 static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassInstanceExpression *expr)
@@ -1471,16 +1391,33 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
             return expr->SetTsType(checker->GlobalTypeError());
         }
         if (expr->GetArguments().size() > 1) {
-            auto *arg = expr->GetArguments()[1];
-            if (!arg->IsArrowFunctionExpression()) {
-                arg->SetPreferredType(type->AsArrayType()->ElementType());
-            }
+            expr->GetArguments()[1]->SetPreferredType(type->AsArrayType()->ElementType());
         }
         for (auto arg : expr->GetArguments()) {
             checker->Analyzer().CheckNode(arg);
         }
-        checker->ValidateArrayIndex(expr->GetArguments()[0], true);
-        CheckArrayElementType(checker, expr->AsNewClassInstanceExpression(), type->AsArrayType()->ElementType());
+        bool validSize = checker->ValidateArrayIndex(expr->GetArguments()[0], true);
+        if (expr->GetArguments().size() > 2U) {
+            checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {2U, expr->GetArguments().size()}, expr->Start());
+            return checker->InvalidateType(expr);
+        }
+        if (!validSize || !CheckArrayClass(checker, type, expr)) {
+            return checker->InvalidateType(expr);
+        }
+        if (expr->GetArguments().size() == 1U) {
+            if (!CheckUninitializedArrayElement(checker, type->AsArrayType(), expr)) {
+                return checker->InvalidateType(expr);
+            }
+        } else {
+            auto *value = expr->GetArguments()[1];
+            FORWARD_TYPE_ERROR(checker, value->TsType(), expr);
+            auto *element = type->AsArrayType()->ElementType();
+            AssignmentContext assignment(checker->Relation(), value, value->TsType(), element, value->Start(),
+                                         {{diagnostic::INVALID_ASSIGNMNENT, {value->TsType(), element}}});
+            if (!assignment.IsAssignable()) {
+                return checker->InvalidateType(expr);
+            }
+        }
         expr->SetTsType(type);
         checker->CreateBuiltinArraySignature(expr->TsType()->AsArrayType(), 1);
         return type;
@@ -1499,21 +1436,12 @@ checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
     Checker *checker = GetChecker();
 
     auto *elementType = checker::TypeResolver(checker).Resolve(expr->TypeReference());
-    CheckArrayElementType(checker, expr->AsNewMultiDimArrayInstanceExpression(), elementType);
-
-    auto *fixedArrayType = elementType;
+    CheckDefaultArrayElement(checker, expr, elementType);
     std::size_t dimensionIndex = 1U;
     for (auto *dim : expr->Dimensions()) {
-        checker->ValidateResizableArrayDimension(dim, dimensionIndex);
-        ++dimensionIndex;
-        fixedArrayType = checker->CreateArrayType(fixedArrayType, false);
+        checker->ValidateResizableArrayDimension(dim, dimensionIndex++);
     }
     expr->SetTsType(checker->CreateMultiDimResizableArrayType(elementType, expr->Dimensions().size()));
-    if (expr->TsType()->IsArrayType()) {
-        expr->SetSignature(
-            checker->CreateBuiltinArraySignature(expr->TsType()->AsArrayType(), expr->Dimensions().size()));
-    }
-
     return expr->TsType();
 }
 
@@ -1672,25 +1600,14 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
     return elementTypes;
 }
 
-static Type *GetArrayElementType(Checker *checker, Type *preferredType)
-{
-    if (preferredType->IsArrayType()) {
-        return checker->WidenStringLiterals(checker->GetElementTypeOfArray(preferredType));
-    }
-    ES2PANDA_ASSERT(preferredType->IsResizableArrayType());
-    return preferredType->AsResizableArrayType()->ElementType();
-}
-
 static bool CheckElement(Checker *checker, Type *const preferredType,
-                         std::vector<std::pair<Type *, ir::Expression *>> arrayExprElementTypes, std::size_t idx)
+                         std::vector<std::pair<Type *, ir::Expression *>> const &arrayExprElementTypes, std::size_t idx)
 {
     auto [elementType, currentElement] = arrayExprElementTypes[idx];
 
     if (elementType->IsTypeError()) {
         return true;
     }
-
-    Type *targetType = nullptr;
 
     if (preferredType->IsTupleType()) {
         const auto *const tupleType = preferredType->AsTupleType();
@@ -1706,15 +1623,10 @@ static bool CheckElement(Checker *checker, Type *const preferredType,
 
         auto ctx = AssignmentContext(checker->Relation(), currentElement, elementType, compareType,
                                      currentElement->Start(), {{diagnostic::TUPLE_UNASSIGNABLE_ARRAY, {idx}}});
-        if (!ctx.IsAssignable()) {
-            return false;
-        }
-
-        targetType = compareType;
-    } else {
-        targetType = GetArrayElementType(checker, preferredType);
+        return ctx.IsAssignable();
     }
 
+    auto *targetType = checker->GetElementTypeOfArray(preferredType);
     auto ctx = AssignmentContext(checker->Relation(), currentElement, elementType, targetType, currentElement->Start(),
                                  {{diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT, {idx, elementType, targetType}}});
     return ctx.IsAssignable();
@@ -1855,8 +1767,8 @@ static Type *ValidatePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExp
     ES2PANDA_ASSERT(candidate->IsArrayType() || candidate->IsResizableArrayType() || candidate->IsTupleType());
     auto entry = checker->Analyzer().State();
     InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, arrayLiteral->Range(), false);
-    bool valid = true;
-    if (candidate->IsArrayType() || candidate->IsResizableArrayType()) {
+    bool valid = CheckArrayClass(checker, candidate, arrayLiteral);
+    if (valid && (candidate->IsArrayType() || candidate->IsResizableArrayType())) {
         Type *candidateElem = checker->GetElementTypeOfArray(candidate);
         valid = CheckCandidateCompatibility(checker, arrayLiteral, candidateElem);
     }
@@ -1927,18 +1839,6 @@ static Type *GetPreferredTypeFromArraySupertypes(Checker *checker, Type *origina
     return nullptr;
 }
 
-static bool IsInitForSyntheticVariable(const ir::ArrayExpression *expr)
-{
-    bool hasSyntheticId = false;
-    if (expr->Parent() != nullptr && expr->Parent()->IsVariableDeclarator()) {
-        const auto *identifier = expr->Parent()->AsVariableDeclarator()->Id();
-        if (identifier != nullptr) {
-            hasSyntheticId = compiler::IsSyntheticIdentifier(identifier);
-        }
-    }
-    return hasSyntheticId;
-}
-
 static Type *ExtractArrayPreferredType(Checker *checker, ir::ArrayExpression *expr)
 {
     Type *preferredType = GetPreferredTypeFromArraySupertypes(checker, expr->PreferredType());
@@ -1984,28 +1884,9 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
         return checker->TypeError(expr, diagnostic::UNRESOLVABLE_ARRAY, expr->Start());
     }
 
-    if (preferredType->IsArrayType()) {
-        auto *elementType = preferredType->AsArrayType()->ElementType();
-        if (HasBareTypeParameter(elementType) && !IsInitForSyntheticVariable(expr)) {
-            return checker->TypeError(expr, diagnostic::TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE, expr->Start());
-        }
-        // Skip if the array literal is inside a call argument chain, where the
-        // preferred type is cascaded from the parameter type rather than being
-        // an explicit user annotation.  Stop at function boundaries.
-        bool isInsideCallArg = false;
-        for (auto *p = expr->Parent(); p != nullptr && !p->IsScriptFunction() && !p->IsArrowFunctionExpression();
-             p = p->Parent()) {
-            if (p->IsCallExpression()) {
-                isInsideCallArg = true;
-                break;
-            }
-        }
-        if (ViolatesLegacyArrayElementPolicy(elementType) && !IsInitForSyntheticVariable(expr) && !isInsideCallArg) {
-            return checker->TypeError(expr, diagnostic::TYPE_NOT_PRESERVED_BY_ERASURE_FOR_FIXED_ARRAY,
-                                      {checker::TypePrinter::ToString(elementType)}, expr->Start());
-        }
+    if (!CheckArrayClass(checker, preferredType, expr)) {
+        return checker->InvalidateType(expr);
     }
-
     return preferredType;
 }
 
@@ -2410,16 +2291,16 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     return expr->SetTsType(funcType);
 }
 
-static bool IsInvalidArrayMemberAssignment(const ir::AssignmentExpression *const expr, Checker *checker)
+static bool IsInvalidArrayMemberAssignment(ir::AssignmentExpression *expr, Checker *checker)
 {
     if (!expr->Left()->IsMemberExpression()) {
         return false;
     }
 
-    const auto *const leftExpr = expr->Left()->AsMemberExpression();
+    auto *leftExpr = expr->Left()->AsMemberExpression();
     auto const *objectType = leftExpr->ReceiverType();
     if (objectType == nullptr) {
-        objectType = checker->GetApparentType(leftExpr->Object()->TsType());
+        objectType = checker->GetMemberLookupType(leftExpr->Object()->TsType());
     }
     if (objectType->IsArrayType() || objectType->IsTupleType() || objectType->IsResizableArrayType()) {
         if (objectType->IsArrayType() && leftExpr->Property()->IsIdentifier() &&
@@ -3418,7 +3299,7 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
     }
     if (initType->IsAnyArrayOrTupleType()) {
         bool isTuple = initType->IsTupleType();
-        auto *initArrayElementType = !isTuple ? GetArrayElementType(checker, initType) : nullptr;
+        auto *initArrayElementType = !isTuple ? checker->GetElementTypeOfArray(initType) : nullptr;
         if (isTuple && initType->AsTupleType()->GetTupleSize() < dstrNode->Size()) {
             checker->LogError(diagnostic::INVALID_DESTRUCTURING_INIT_SIZE,
                               {initType->AsTupleType()->GetTupleSize(), dstrNode->Size()}, initializer->Start());
@@ -3889,7 +3770,7 @@ static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpre
     if (callee->IsIntrinsicNode()) {
         auto *reference = callee->AsIntrinsicNode();
         ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
-        return checker->GetApparentType(reference->Arguments()[2]->TsType())->AsObjectType();
+        return checker->GetMemberLookupType(reference->Arguments()[2]->TsType())->AsObjectType();
     }
     ES2PANDA_ASSERT(callee->IsIdentifier());
     return util::Helpers::GetContainingObjectType(expr);
@@ -4006,7 +3887,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         results.reserve(bindings.size());
         for (auto const &[receiver, binding] : bindings) {
             auto *branch = std::get<SignatureMatch const *>(binding)->applied;
-            auto *owner = checker->GetApparentType(receiver);
+            auto *owner = checker->GetMemberLookupType(receiver);
             if (owner->IsObjectType()) {
                 checker->ValidateSignatureAccessibility(owner->AsObjectType(), branch, expr);
             }
@@ -4087,14 +3968,14 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
         }
         baseType = memberExpr->ReceiverType();
         if (baseType == nullptr) {
-            baseType = checker->GetApparentType(memberExpr->Object()->TsType());
+            baseType = checker->GetMemberLookupType(memberExpr->Object()->TsType());
         }
     } else if (expr->Callee()->IsIntrinsicNode()) {
         auto *reference = expr->Callee()->AsIntrinsicNode();
         ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
         auto *receiver = reference->Arguments()[2];
         checker->CheckNonNullish(receiver);
-        baseType = checker->GetApparentType(receiver->TsType());
+        baseType = checker->GetMemberLookupType(receiver->TsType());
     } else {
         return;
     }
@@ -4141,7 +4022,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     expr->SetUncheckedType(nullptr);
 
     auto *oldCallee = expr->Callee();
-    checker::Type *calleeType = checker->GetApparentType(checker->Analyzer().CheckNode(expr->Callee()));
+    checker::Type *calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));
     if (calleeType->IsTypeError()) {
         return checker->InvalidateType(expr);
     }
@@ -4149,7 +4030,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     if (expr->Callee() != oldCallee) {
         // If it is a static invoke, the callee will be transformed from an identifier to a member expression
         // Type check the callee again for member expression
-        calleeType = checker->GetApparentType(checker->Analyzer().CheckNode(expr->Callee()));
+        calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));
     }
 
     CheckCallee(checker, expr);
@@ -4169,10 +4050,6 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
         expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCallReturn(expr->Signature()));
     }
 
-    if (expr->UncheckedType() != nullptr) {
-        ES2PANDA_ASSERT(expr->UncheckedType()->IsReferenceType());
-        checker->ComputeApparentType(returnType);
-    }
 
     CheckOverloadCall(checker, expr);
     CheckAbstractCall(checker, expr);
@@ -4683,7 +4560,7 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
     }
     for (auto *const type : unionType->ConstituentTypes()) {
         expr->SetAccessors(nullptr);
-        auto *const apparent = checker->GetApparentType(type);
+        auto *const apparent = checker->GetMemberLookupType(type);
         ES2PANDA_ASSERT(apparent != nullptr);
         if (apparent->IsObjectType()) {
             expr->SetObjectType(apparent->AsObjectType());
@@ -4778,7 +4655,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
             return checker->InvalidateType(expr);
         }
         uncheckedType =
-            checker->GetApparentType(checker->MaybeBoxType(GetTypeOfTupleElement(checker, expr, objType)));
+            checker->MaybeBoxType(GetTypeOfTupleElement(checker, expr, objType));
     }
     bool const isWrite = expr->Parent()->IsAssignmentExpression() &&
                          expr->Parent()->AsAssignmentExpression()->Left() == expr;
@@ -5229,7 +5106,7 @@ static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression *expr, Ty
             }
             return receivers.empty() ? nullptr : checker->GetNormalizedType(CreateUnionType(checker, std::move(receivers)));
         }
-        auto *apparent = checker->GetApparentType(type);
+        auto *apparent = checker->GetMemberLookupType(type);
         if (apparent != type) {
             return self(self, apparent, readonly);
         }
@@ -5255,7 +5132,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         checker->LogDiagnostic(diagnostic::THIS_OR_SUPER_IN_FIELD_INITIALIZER, {"super"}, expr->Object()->Start());
     }
     Type *sourceType = checker->Analyzer().CheckNode(expr->Object());
-    auto *baseType = checker->WidenStringLiterals(checker->GetApparentType(sourceType));
+    auto *baseType = checker->GetMemberLookupType(sourceType);
     //  Note: don't use possible smart cast to null-like types.
     //        Such situation should be correctly resolved in the subsequent lowering.
     ES2PANDA_ASSERT(baseType != nullptr);
@@ -6088,28 +5965,6 @@ checker::Type *NodeChecker::Check(ir::ExpressionStatement *st)
     return checker->Analyzer().CheckNode(st->GetExpression());
 }
 
-static bool IsUnsupportedMixedIterableUnion(Type *type)
-{
-    if (type == nullptr || !type->IsUnionType()) {
-        return false;
-    }
-
-    bool hasFixedArray = false;
-    bool hasOtherIterable = false;
-    for (auto *const ct : type->AsUnionType()->ConstituentTypes()) {
-        if (ct->IsResizableArrayType() || ct->IsStringType()) {
-            continue;
-        }
-        if (ct->IsArrayType()) {
-            hasFixedArray = true;
-        } else {
-            hasOtherIterable = true;
-        }
-    }
-
-    return hasFixedArray && hasOtherIterable;
-}
-
 static Type *CheckIteratorStore(Checker *checker, Type *elemType, ir::ForOfStatement *const st)
 {
     checker::Type *iterType = GetIteratorType(checker, elemType, st->Left());
@@ -6129,61 +5984,42 @@ static Type *CheckIteratorStore(Checker *checker, Type *elemType, ir::ForOfState
     return GetStoredValueType(checker, elemType, ident->Variable()->TsType());
 }
 
-static Type *CreateUnionIteratorTypes(Checker *checker, ir::Expression const *source, checker::UnionType *exprType)
+static Type *IteratorElementType(Checker *checker, Type *type, ir::Expression const *source)
 {
-    std::vector<checker::Type *> types {};
-
-    for (auto *const it : exprType->ConstituentTypes()) {
-        if (it->IsStringType()) {
-            types.emplace_back(checker->GlobalBuiltinStringType());
-        } else if (it->IsObjectType()) {
-            types.emplace_back(checker->GetElementTypeOfIteratorMethod(it->AsObjectType(), source, true));
-        } else if (it->IsArrayType()) {
-            // Literal types may be interned, and Clone can return the same type.
-            // Widen the iteration result without changing published type facts.
-            types.emplace_back(checker->WidenStringLiterals(it->AsArrayType()->ElementType()));
-        } else if (it->IsTupleType()) {
-            types.emplace_back(checker->GlobalAnyType());
-        } else {
-            return checker->GlobalTypeError();
-        }
+    if (type->IsStringType()) {
+        return checker->GlobalBuiltinStringType();
     }
-
-    return checker::CreateUnionType(checker, std::move(types));
+    if (type->IsArrayType()) {
+        return type->AsArrayType()->ElementType();
+    }
+    if (type->IsObjectType()) {
+        return checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), source, true);
+    }
+    if (type->IsTupleType()) {
+        // LEGACY: the tuple iterator currently exposes Any for every position.
+        return checker->GlobalAnyType();
+    }
+    if (type->IsUnionType()) {
+        std::vector<Type *> elements;
+        for (auto *member : type->AsUnionType()->ConstituentTypes()) {
+            auto *element = IteratorElementType(checker, member, source);
+            if (element->IsTypeError()) {
+                return element;
+            }
+            elements.push_back(element);
+        }
+        return CreateUnionType(checker, std::move(elements));
+    }
+    return checker->GlobalTypeError();
 }
 
 Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source)
 {
-    // Protocol lookup reads the bound without replacing the source expression's
-    // type. Checking and lowering must use this same element projection.
-    // LEGACY: tuple iteration retains its Any cover, mixed indexed/method
-    // iteration remains restricted, and iterator signatures are selected by
-    // the existing declaration checker. Those policies need a separate audit.
-    auto *const exprType = checker->GetApparentType(sourceType);
-    if (IsUnsupportedMixedIterableUnion(exprType)) {
-        checker->LogError(diagnostic::FOROF_UNSUPPORTED_MIXED_ITERABLE_UNION, {sourceType}, source->Start());
-        return checker->GlobalTypeError();
-    }
-
-    checker::Type *elemType = checker->GlobalTypeError();
-
-    if (exprType->IsStringType()) {
-        elemType = checker->GlobalBuiltinStringType();
-    } else if (exprType->IsArrayType() || exprType->IsResizableArrayType()) {
-        elemType = checker->GetElementTypeOfArray(exprType);
-    } else if (exprType->IsObjectType()) {
-        elemType = checker->GetElementTypeOfIteratorMethod(exprType->AsObjectType(), source, true);
-    } else if (exprType->IsUnionType()) {
-        elemType = CreateUnionIteratorTypes(checker, source, exprType->AsUnionType());
-    } else if (exprType->IsTupleType()) {
-        elemType = checker->GlobalAnyType();
-    }
-
-    if (elemType->IsTypeError()) {
+    auto *element = IteratorElementType(checker, checker->GetMemberLookupType(sourceType), source);
+    if (element->IsTypeError()) {
         checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
-        return checker->GlobalTypeError();
     }
-    return elemType;
+    return element;
 }
 
 Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)

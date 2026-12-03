@@ -94,6 +94,8 @@ export class PromiseRejectedResult {
 export type PromiseSettledResult<T> = PromiseFulfilledResult<T>|PromiseRejectedResult
 export type MaybePromiseSettledResult<T> = undefined|PromiseFulfilledResult<T>|PromiseRejectedResult
 
+type PromiseInputs<T> = FixedArray<PromiseLike<T>|T|undefined> | Array<PromiseLike<T>|T>
+
 /**
  * Class represents a result of an asynchronous operation in the future.
  */
@@ -377,6 +379,10 @@ export final class Promise<out T> implements PromiseLike<T> {
      *     or rejected if at least one promise is rejected with the rejection result
      */
     static all<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<Array<Awaited<U>>> {
+        return Promise.allArray<U>(promises);
+    }
+
+    private static allArray<U>(promises: PromiseInputs<U>): Promise<Array<Awaited<U>>> {
         return new Promise<Array<Awaited<U>>>((resolve: (value: Array<Awaited<U>>) => void, reject: (error: Error) => void): void => {
             let resolvedCnt = new Int32Array(new ArrayBuffer(4));
             Atomics.store(resolvedCnt, 0, 0);
@@ -388,9 +394,10 @@ export final class Promise<out T> implements PromiseLike<T> {
             // @SuppressWarnings("W369037")
             const values: Array<Awaited<U>> = Array.create<Awaited<U>>(promises.length, new Object() as Awaited<U>);
 
-            for (let i = 0; i < promises.length; ++i) {
-                const idx = i;
-                Promise.toPromiseLike<U>(promises[idx]).then<void, void>(
+            let index = 0;
+            for (const promise of promises) {
+                const idx = index++;
+                Promise.toPromiseLike<U>(promise).then<void, void>(
                     (value: Awaited<U>): void => {
                         values[idx] = value;
                         const oldValue = Atomics.add(resolvedCnt, 0, 1);
@@ -415,7 +422,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      */
     static all<U>(promises: Iterable<PromiseLike<U>|U>): Promise<Array<Awaited<U>>> {
         try {
-            return Promise.all<U>(Promise.toArray(promises));
+            return Promise.allArray<U>(Array.from(promises));
         } catch (e) {
             // NOTE(csaba.osztrogonac): remove as cast once e has Error type
             return Promise.reject<Array<Awaited<U>>>(e as Error);
@@ -429,6 +436,10 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @returns { Promise } promise that will be resolved after all promises are completed with an array of results
      */
     static allSettled<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<PromiseSettledResult<Awaited<U>>[]> {
+        return Promise.allSettledArray<U>(promises);
+    }
+
+    private static allSettledArray<U>(promises: PromiseInputs<U>): Promise<PromiseSettledResult<Awaited<U>>[]> {
         return new Promise<PromiseSettledResult<Awaited<U>>[]>(
             (resolve: (value: PromiseSettledResult<Awaited<U>>[]) => void, _reject: (error: Error) => void): void => {
                 let settledCnt = 0;
@@ -462,10 +473,11 @@ export final class Promise<out T> implements PromiseLike<T> {
                     settle();
                 };
 
-                for (let i = 0; i < promises.length; ++i) {
-                    const idx = i;
+                let index = 0;
+                for (const promise of promises) {
+                    const idx = index++;
                     try {
-                        Promise.toPromiseLike<U>(promises[idx]).then<void, void>(
+                        Promise.toPromiseLike<U>(promise).then<void, void>(
                             (value: Awaited<U>): void => {
                                 fulfill(value, idx);
                             },
@@ -489,7 +501,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      */
     static allSettled<U>(promises: Iterable<PromiseLike<U>|U>): Promise<PromiseSettledResult<Awaited<U>>[]> {
         try {
-            return Promise.allSettled<U>(Promise.toArray(promises));
+            return Promise.allSettledArray<U>(Array.from(promises));
         } catch (e) {
             // NOTE(csaba.osztrogonac): remove as cast once e has Error type
             return Promise.reject<PromiseSettledResult<Awaited<U>>[]>(e as Error);
@@ -504,6 +516,10 @@ export final class Promise<out T> implements PromiseLike<T> {
      * or rejected with AggregateError if all promises are rejected
      */
     static any<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<Awaited<U>> {
+        return Promise.anyArray<U>(promises);
+    }
+
+    private static anyArray<U>(promises: PromiseInputs<U>): Promise<Awaited<U>> {
         return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
             let resolvedCnt = 0;
             let rejectedCnt = 0;
@@ -526,10 +542,11 @@ export final class Promise<out T> implements PromiseLike<T> {
                 }
             };
 
-            for (let i = 0; i < promises.length; ++i) {
-                const idx = i;
+            let index = 0;
+            for (const promise of promises) {
+                const idx = index++;
                 try {
-                    Promise.toPromiseLike<U>(promises[idx]).then<void, void>(
+                    Promise.toPromiseLike<U>(promise).then<void, void>(
                         (value: Awaited<U>): void => {
                             ++resolvedCnt;
                             if (resolvedCnt === 1) {
@@ -541,7 +558,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                         }
                     );
                 } catch (e) {
-                    rejectImpl(e as Error, i);
+                    rejectImpl(e as Error, idx);
                 }
             }
         });
@@ -556,7 +573,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      */
     static any<U>(promises: Iterable<PromiseLike<U>|U>): Promise<Awaited<U>> {
         try {
-            return Promise.any<U>(Promise.toArray(promises));
+            return Promise.anyArray<U>(Array.from(promises));
         } catch (e) {
             // NOTE(csaba.osztrogonac): remove as cast once e has Error type
             return Promise.reject<U>(e as Error);
@@ -570,11 +587,14 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @returns { Promise } promise that will completed with the same value as one of the promises in the argument
      */
     static race<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<Awaited<U>> {
+        return Promise.raceArray<U>(promises);
+    }
+
+    private static raceArray<U>(promises: PromiseInputs<U>): Promise<Awaited<U>> {
         return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
             let settled = false;
-            for (let i = 0; i < promises.length; ++i) {
-                const idx = i;
-                Promise.toPromiseLike<U>(promises[idx]).then<void, void>(
+            for (const promise of promises) {
+                Promise.toPromiseLike<U>(promise).then<void, void>(
                     (value: Awaited<U>): void => {
                         if (!settled) {
                             resolve(value);
@@ -600,53 +620,11 @@ export final class Promise<out T> implements PromiseLike<T> {
      */
     static race<U>(promises: Iterable<PromiseLike<U>|U>): Promise<Awaited<U>> {
         try {
-            return Promise.race<U>(Promise.toArray(promises));
+            return Promise.raceArray<U>(Array.from(promises));
         } catch (e) {
             // NOTE(csaba.osztrogonac): remove as cast once e has Error type
             return Promise.reject<U>(e as Error);
         }
-    }
-
-    private static toArray<U>(values: Iterable<U>): FixedArray<U | undefined> {
-        let it = values.$_iterator();
-        let v = it.next();
-        if (v.done) {
-            return new FixedArray<U | undefined>(0);
-        }
-        let array : FixedArray<U | undefined> = new FixedArray<U | undefined>(1);
-        array[0] = v.value;
-        let len = 1;
-        while (true) {
-            v = it.next();
-            if (v.done) {
-                return Promise.trim(array, len);
-            }
-            array = Promise.ensureCapacity(array, len + 1);
-            array[len] = v.value;
-            ++len;
-        }
-    }
-
-    private static trim<U>(array: FixedArray<U>, length: int): FixedArray<U | undefined> {
-        if (array.length == length) {
-            return array;
-        }
-        let result : FixedArray<U | undefined> = new FixedArray<U | undefined>(length);
-        for (let i = 0; i < length; ++i) {
-            result[i] = array[i];
-        }
-        return result;
-    }
-
-    private static ensureCapacity<U>(queue: FixedArray<U>, size: int): FixedArray<U | undefined> {
-        if (size <= queue.length) {
-            return queue;
-        }
-        let newQueue : FixedArray<U | undefined> = new FixedArray<U | undefined>(size * 2);
-        for (let i = 0; i < queue.length; ++i) {
-            newQueue[i] = queue[i];
-        }
-        return newQueue;
     }
 
     private subscribeOnAnotherPromise<U>(internalPromise: PromiseLike<U>): void {

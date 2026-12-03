@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-function foo(a: FixedArray<Number> | FixedArray<String> | FixedArray<Boolean> | undefined) {
-    if (a instanceof FixedArray<String> | FixedArray<Boolean> | undefined) {
+function foo(a: FixedArray<Number | undefined> | FixedArray<String | undefined> | FixedArray<Boolean | undefined> | undefined) {
+    if (a instanceof FixedArray<String | undefined> | FixedArray<Boolean | undefined> | undefined) {
         return true;
     }
     return false

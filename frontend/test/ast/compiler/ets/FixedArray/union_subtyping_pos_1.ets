@@ -17,11 +17,11 @@ class A {}
 class B extends A {}
 class C {}
 
-let ac: FixedArray<A> | FixedArray<C> = [new A(), new B()]
-let b: FixedArray<B> = [new B(), new B()]
+let ac: FixedArray<A | undefined> | FixedArray<C | undefined> = [new A(), new B()]
+let b: FixedArray<B | undefined> = [new B(), new B()]
 
-function assertFixedArrayOfA(u: FixedArray<A> | FixedArray<C>) {
-    if (u instanceof FixedArray<A>) {
+function assertFixedArrayOfA(u: FixedArray<A | undefined> | FixedArray<C | undefined>) {
+    if (u instanceof FixedArray<A | undefined>) {
         arktest.assertTrue(u.length === 2)
         for (let i = 0; i < u.length; i++) {
             arktest.assertTrue(u[i] instanceof A)

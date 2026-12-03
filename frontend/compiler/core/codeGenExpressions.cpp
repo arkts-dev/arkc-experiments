@@ -130,14 +130,10 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
         emissionProgram = m->AsModule()->Program();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
-    // LEGACY: instruction selection still calls the checker's mutable source
-    // relation and apparent-type computers. Their active proof stacks and
-    // semantic caches belong to one checking execution, not to a worker. Even
-    // a cold apparent-type query can otherwise return another worker's cyclic
-    // recovery result, and concurrent relation pops corrupt the proof stacks.
-    // Serialize this region until instruction selection consumes completed,
-    // read-only emission queries. Job-local register allocation alone is not
-    // sufficient. Function record/instruction encoding remains outside the lock.
+    // LEGACY: instruction selection still uses the checker's source relation.
+    // Concurrent queries on one checker can interleave pushes and pops on the
+    // same proof stack. Keep selection serialized until it can consume read-only
+    // query results. Function record and instruction encoding run outside the lock.
     std::lock_guard<std::recursive_mutex> lock(*context->GetChecker()->Mutex());
     FunctionCompiler::Compile(this);
 }
@@ -189,8 +185,7 @@ void CodeGen::CompileAndCheck(const ir::Expression *expr)
     auto const *const accType = GetAccumulatorType();
     auto const *const exprType = expr->TsType();
 
-    if (Checker()->Relation()->IsIdenticalTo(accType, exprType) ||
-        Checker()->Relation()->IsIdenticalTo(accType, Checker()->GetApparentType(exprType))) {
+    if (Checker()->Relation()->IsIdenticalTo(accType, exprType)) {
         return;
     }
 
@@ -291,7 +286,7 @@ void CodeGen::LoadAccumulator(const ir::AstNode *node, VReg vreg)
     const auto *const vregType = GetVRegType(vreg);
 
     ES2PANDA_ASSERT(vregType != nullptr);
-    if (Checker()->GetApparentType(vregType)->IsNeverType()) {
+    if (Checker()->Relation()->IsSubtypeOf(vregType, Checker()->GlobalNeverType())) {
         EmitNeverError(node);
     } else if (vregType->IsReferenceType()) {
         Ra().Emit<LdaObj>(node, vreg);
@@ -506,7 +501,7 @@ void CodeGen::LoadStaticProperty(const ir::AstNode *const node, const checker::T
                                  const util::StringView &fullName)
 {
     ES2PANDA_ASSERT(propType != nullptr);
-    if (Checker()->GetApparentType(propType)->IsNeverType()) {
+    if (Checker()->Relation()->IsSubtypeOf(propType, Checker()->GlobalNeverType())) {
         EmitNeverError(node);
     } else if (propType->IsReferenceType()) {
         Sa().Emit<LdstaticObj>(node, fullName);
@@ -537,7 +532,7 @@ void CodeGen::StoreProperty(const ir::AstNode *const node, const checker::Type *
 void CodeGen::LoadProperty(const ir::AstNode *const node, const checker::Type *propType, const VReg objReg,
                            const util::StringView &fullName)
 {
-    if (Checker()->GetApparentType(propType)->IsNeverType()) {
+    if (Checker()->Relation()->IsSubtypeOf(propType, Checker()->GlobalNeverType())) {
         EmitNeverError(node);
     } else if (propType->IsReferenceType()) {
         Ra().Emit<LdobjObj>(node, objReg, fullName);
@@ -1931,9 +1926,11 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
     CodeGen *etsg, checker::Type *lhs, checker::Type *rhs)
 {
     auto checker = const_cast<checker::Checker *>(etsg->Checker());
-    auto alhs = checker->GetApparentType(checker->GetNonNullishType(lhs));
-    auto arhs = checker->GetApparentType(checker->GetNonNullishType(rhs));
-    ES2PANDA_ASSERT(alhs != nullptr && arhs != nullptr);
+    auto alhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(lhs));
+    auto arhs = checker->Relation()->GetConversionBound(checker->GetNonNullishType(rhs));
+    if (alhs == nullptr || arhs == nullptr) {
+        return std::nullopt;
+    }
     alhs = alhs->IsStringType() ? checker->GlobalBuiltinStringType() : alhs;
     arhs = arhs->IsStringType() ? checker->GlobalBuiltinStringType() : arhs;
     ES2PANDA_ASSERT(alhs != nullptr && arhs != nullptr);
@@ -1953,7 +1950,7 @@ static std::optional<std::tuple<checker::Type const *, util::StringView, bool>> 
         MakeView(etsg, etsg->Emitter()->AddDependence(etsg->Dependencies(),
                                                       checker::RuntimeTypeQuery(obj->Domain()).Get(obj).name.Mutf8()) +
                            ".equals:Y;u1;");
-    return std::make_tuple(checker->WidenStringLiterals(obj), methodSig, isFinal);
+    return std::make_tuple(obj, methodSig, isFinal);
 }
 
 template <bool IS_STRICT>
@@ -2502,6 +2499,11 @@ void CodeGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg)
     auto *elementType = GetVRegType(objectReg)->AsArrayType()->ElementType();
     if (elementType->IsReferenceType()) {
         Ra().Emit<LdarrObj>(node, objectReg);
+        // A reference array can contain an undefined slot even when viewed as
+        // FixedArray<Int>. The load itself must throw, including in an expression statement.
+        if (Checker()->Relation()->IsDisjointFromUndefined(elementType)) {
+            EmitNullcheck(node);
+        }
         SetAccumulatorType(elementType);
         return;
     }

@@ -85,7 +85,6 @@ private:
     std::vector<PendingObjectHeader> pendingObjectHeaders_;
     FunctionBodyCheck *bodyCheck_ {nullptr};
     AliasTargetConstruction *aliasTargetConstruction_ {nullptr};
-    std::vector<Type const *> apparentTypesInProgress_;
     std::array<std::unordered_map<Type *, Type *>, static_cast<std::size_t>(UtilityType::TOTAL)> cachedUtilityTypes_ {};
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     size_t constraintCheckScopesCount_ {0};

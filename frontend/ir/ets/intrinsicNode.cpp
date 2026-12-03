@@ -174,7 +174,7 @@ public:
         auto *receiver = args[2]->TsType();
         if (!owner->IsObjectType() || !reference->IsMethodType() ||
             reference->AsMethodType()->CallSignatures().size() != 1 ||
-            !checker->GetApparentType(receiver)->IsObjectType() || !checker->Relation()->IsSubtypeOf(receiver, owner)) {
+            !checker->Relation()->IsSubtypeOf(receiver, owner)) {
             return InvalidateIntrinsic(checker, intrin);
         }
         auto *method = reference->AsMethodType()->CallSignatures().front();

@@ -83,26 +83,31 @@ def prepare_io_test_resources(out):
     },indent=2)+'\n')
 
 def prepare_sdk_source_compatibility(env,out):
-    # The pinned compat package writes through Array<*> after instanceof. Preserve
-    # its unknown element type inside a generic helper, as required by wildcard rules.
-    package=ROOT/'build/arkts-cache/@koalaui/compat/1.5.0-dev.78036-10034'
-    source=package/'src/arkts/observable.ts'
-    before='470c4ba0aebb5d1c6b5c4667b5f8cbb4a160aa0efc06647dfd66c30313e6294a'
-    after='238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c'
-    actual=hashlib.sha256(source.read_bytes()).hexdigest()
-    if actual==before:
-        patch=pathlib.Path(__file__).resolve().parent/'patches/koalaui-compat-wildcard-array.patch'
-        if call(['patch','--batch','--fuzz=0','-p1','--input',patch],package,env,
-                out/'logs/sdk-source-compatibility.log'):
-            raise RuntimeError('Pinned SDK source compatibility patch failed')
-    elif actual!=after:
-        raise RuntimeError('Unexpected pinned SDK observable source: '+str(source))
-    if hashlib.sha256(source.read_bytes()).hexdigest()!=after:
-        raise RuntimeError('Pinned SDK observable patch checksum mismatch')
-    (out/'sdk-source-compatibility.json').write_text(json.dumps({
-        'package':'@koalaui/compat', 'version':package.name,
-        'file':str(source.relative_to(package)), 'original_sha256':before, 'adapted_sha256':after,
-    },indent=2)+'\n')
+    version = '1.5.0-dev.78036-10034'
+    patches = [
+        ('compat', 'src/arkts/observable.ts', 'koalaui-compat-wildcard-array.patch',
+         '470c4ba0aebb5d1c6b5c4667b5f8cbb4a160aa0efc06647dfd66c30313e6294a',
+         '238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c'),
+        ('interop', 'src/arkts/SerializerBase.ts', 'koalaui-interop-serializer-array.patch',
+         'b84d53bdafab7356f65e45166e55aa8aed972dcda7112ab839fbde7b294b6877', '0200339a589bc08fb9936cad22681b0a8c2650efc550a05aa0b08c2472da294f'),
+    ]
+    report = []
+    for name, file, patch_name, before, after in patches:
+        package = ROOT/'build/arkts-cache/@koalaui'/name/version
+        source = package/file
+        actual = hashlib.sha256(source.read_bytes()).hexdigest()
+        if actual == before:
+            patch = pathlib.Path(__file__).resolve().parent/'patches'/patch_name
+            if call(['patch', '--batch', '--fuzz=0', '-p1', '--input', patch], package, env,
+                    out/'logs'/f'sdk-{name}-compatibility.log'):
+                raise RuntimeError(f'Failed to patch {source}')
+        elif actual != after:
+            raise RuntimeError(f'Unexpected pinned SDK source: {source}')
+        if hashlib.sha256(source.read_bytes()).hexdigest() != after:
+            raise RuntimeError(f'Patched SDK source checksum mismatch: {source}')
+        report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
+                       'original_sha256': before, 'adapted_sha256': after})
+    (out/'sdk-source-compatibility.json').write_text(json.dumps(report, indent=2)+'\n')
 
 
 def prepare_native_modules(env,out,ark_build):

@@ -166,10 +166,10 @@ function testF64OfNumber() {
 }
 
 function testIU64OfBigInt() {
-    checkBigIntArray(new FixedArray<bigint>(0), BigInt64Array.of());
+    checkBigIntArray([] as FixedArray<bigint>, BigInt64Array.of());
 
     const length: int = 127;
-    let arr: FixedArray<bigint> = new FixedArray<bigint>(length);
+    let arr: FixedArray<bigint> = new FixedArray<bigint>(length, 0n);
     for (let i = 0; i < length; i++) {
         const v = new BigInt(i + 1);
         arr[i] = v;

@@ -17,11 +17,11 @@
 // Allocations < 256 KB stay in the TL-region and survive full GC
 // To guarantee GC collects the object, allocate > 256 KB so the TL-region
 // fills up, moves to recentFullRegionList_ and becomes eligible for GC
-let savedRef: FixedArray<long> | null = null;
+let savedRef: FixedArray<long | undefined> | null = null;
 
 function allocLargeAndReturnFreeHeapSize(): long {
     const ALLOC_SIZE: int = 262145; // 256 KB + 1 Byte > 1 region (256 KB)
-    savedRef = new FixedArray<long>(ALLOC_SIZE);
+    savedRef = new FixedArray<long | undefined>(ALLOC_SIZE);
     return GC.getFreeHeapSize();
 }
 

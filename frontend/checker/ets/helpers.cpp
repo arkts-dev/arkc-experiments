@@ -987,32 +987,30 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
 
 void Checker::SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpression *expr, Type *annotationType)
 {
-    if ((expr == nullptr) || (annotationType == nullptr)) {
+    if (expr == nullptr || annotationType == nullptr) {
         return;
     }
-
-    if (expr->Kind() != ir::MemberExpressionKind::ELEMENT_ACCESS) {
-        return;
-    }
-
-    // Expand all member expressions
-    Type *elementType = annotationType;
-    ir::Expression *object = expr->Object();
-    while ((object != nullptr) && (object->IsMemberExpression())) {
-        ir::MemberExpression *memberExpr = object->AsMemberExpression();
-        if (memberExpr->Kind() != ir::MemberExpressionKind::ELEMENT_ACCESS) {
+    ir::Expression *base = expr;
+    size_t dimensions = 0;
+    while (base->IsMemberExpression()) {
+        auto *member = base->AsMemberExpression();
+        if (member->Kind() != ir::MemberExpressionKind::ELEMENT_ACCESS) {
             return;
         }
-
-        object = memberExpr->Object();
-        elementType = CreateArrayType(elementType);
+        ++dimensions;
+        base = member->Object();
+    }
+    if (!base->IsArrayExpression()) {
+        return;
     }
 
-    // Set explicit target type for array
-    if ((object != nullptr) && (object->IsArrayExpression())) {
-        ir::ArrayExpression *array = object->AsArrayExpression();
-        array->SetPreferredType(CreateArrayType(elementType));
+    // The result context constrains the indexed element. Each enclosing
+    // literal still has the ordinary resizable array type.
+    auto *type = MaybeBoxType(annotationType);
+    for (size_t i = 0; i < dimensions; ++i) {
+        type = CreateResizableArrayType(type);
     }
+    base->SetPreferredType(type);
 }
 
 static bool CheckMinimumTypeArgsPresent(Checker *checker, const ir::TSTypeAliasDeclaration *typeAliasNode,

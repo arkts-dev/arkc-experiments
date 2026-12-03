@@ -19,11 +19,8 @@ declare class IterBox implements Iterable<int> {
 
 declare let box: IterBox
 
-function test(flag: boolean) {
-    let fixed = [1, 2, 3] as FixedArray<int>
+function test(flag: boolean, fixed: FixedArray<int>) {
     let src: FixedArray<int> | IterBox = flag ? fixed : box
     for (let v of src) {
     }
 }
-
-/* @@? 25:19 Error Semantic error ESE0402: Unions of types with iterator and fixed/value arrays are currently unsupported in an iteration: FixedArray<Int>|IterBox. */

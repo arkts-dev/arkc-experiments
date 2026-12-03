@@ -15,114 +15,54 @@
 
 #include "checker/checker.h"
 #include "checker/types/ets/arrayType.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/signature.h"
-#include "checker/types/type.h"
+#include "compiler/lowering/ets/fixedarrayLowering.h"
 #include "compiler/lowering/util.h"
-#include "fixedarrayLowering.h"
-#include "ir/astNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/expression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
-#include "util/helpers.h"
-
-#include <sstream>
 
 namespace ark::es2panda::compiler {
 
-static ir::Expression *EvaluateInitializer(public_lib::Context *ctx, ir::NewClassInstanceExpression *arrayInstance,
-                                           int argsSize)
+static ir::Expression *LowerArrayCreation(public_lib::Context *ctx, ir::NewClassInstanceExpression *expr)
 {
-    auto *allocator = ctx->GetChecker()->Allocator();
-    auto checker = ctx->GetChecker();
     auto *parser = ctx->parser;
-
-    if (argsSize == 1) {
-        return parser->CreateFormattedExpression(
-            "new @@T1()", checker->AllocNode<ir::OpaqueTypeNode>(arrayInstance->Signature()->Owner(), allocator));
-    }
-    auto *arg = arrayInstance->GetArguments()[1];
-    if (arg->IsArrowFunctionExpression()) {
-        ctx->GetChecker()->LogError(diagnostic::LAMBDA_NOT_SUPPORTED, {}, arg->Start());
-    }
-    return arg;
-}
-static ir::AstNode *ModifyArguments([[maybe_unused]] public_lib::Context *ctx, ir::AstNode *node)
-{
-    auto *allocator = ctx->GetChecker()->Allocator();
-    auto checker = ctx->GetChecker();
-    auto *parser = ctx->parser;
-    auto *varbinder = ctx->parserProgram->Binder();
-    auto *arrayInstance = node->AsNewClassInstanceExpression();
-    auto *size = arrayInstance->GetArguments()[0];
-    auto argSize = arrayInstance->GetArguments().size();
-    ir::Expression *initializer = nullptr;
-    ir::Expression *convertedSize = Gensym(ctx);
-    auto nodeParent = node->Parent();
-    auto *genSymArray = Gensym(ctx);
-    ir::Expression *idx = Gensym(ctx);
-    bool isPrimitiveType = arrayInstance->TsType()->AsArrayType()->IsValueArray();
-
-    std::vector<ir::AstNode *> newStmts;
-    std::stringstream sourceCode;
-    sourceCode << "let @@I1 = (@@E2).toInt();";
-    sourceCode << "let @@I3 = @@E4;";
-    newStmts.emplace_back(convertedSize);
-    newStmts.emplace_back(size);
-    newStmts.emplace_back(genSymArray);
-    newStmts.emplace_back(CreateUninitializedFixedArray(ctx, convertedSize->Clone(allocator, nullptr)->AsIdentifier(),
-                                                        arrayInstance->TsType()));
-    // NOTE(klimentievamaria): an attempt to initialize with zeros for primitive types causes an optimizer bug, see
-    // #30675
-    if (argSize == 1 && (isPrimitiveType || arrayInstance->Signature() == nullptr)) {
-        sourceCode << "@@I5;";
-        newStmts.emplace_back(genSymArray->Clone(allocator, nullptr));
+    auto *checker = ctx->GetChecker();
+    auto *type = expr->TsType()->AsArrayType();
+    auto const &args = expr->GetArguments();
+    auto *length = parser->CreateFormattedExpression("(@@E1).toInt()", args.front());
+    ir::Expression *result;
+    if (args.size() == 1U) {
+        result = CreateUninitializedFixedArray(ctx, length, type);
     } else {
-        initializer = EvaluateInitializer(ctx, arrayInstance, argSize);
-        sourceCode << "for (let @@I5: int = 0; @@I6 < @@E7; ++@@I8) { @@I9[@@I10] = @@E11}";
-        sourceCode << "@@I12;";
-
-        newStmts.emplace_back(idx);
-        newStmts.emplace_back(idx->Clone(allocator, nullptr));
-        newStmts.emplace_back(convertedSize->Clone(allocator, nullptr));
-        newStmts.emplace_back(idx->Clone(allocator, nullptr));
-        newStmts.emplace_back(genSymArray->Clone(allocator, nullptr));
-        newStmts.emplace_back(idx->Clone(allocator, nullptr));
-        newStmts.emplace_back(initializer);
-        newStmts.emplace_back(genSymArray->Clone(allocator, nullptr));
+        auto ref = [ctx](ir::Identifier *id) { return id->Clone(ctx->Allocator(), nullptr); };
+        auto *size = Gensym(ctx);
+        auto *value = Gensym(ctx);
+        auto *array = Gensym(ctx);
+        auto *index = Gensym(ctx);
+        auto *storage = CreateUninitializedFixedArray(ctx, ref(size), type);
+        result = parser->CreateFormattedExpression(
+            "const @@I1 = @@E2; const @@I3: @@T4 = @@E5; const @@I6 = @@E7;"
+            "for (let @@I8: int = 0; @@I9 < @@I10; ++@@I11) { @@I12[@@I13] = @@I14; } @@I15;",
+            size, length, value, type->ElementType(), args[1], array, storage, index, ref(index), ref(size),
+            ref(index), ref(array), ref(index), ref(value), ref(array));
     }
-
-    auto *loweringResult = parser->CreateFormattedExpression(sourceCode.str(), newStmts);
-    ES2PANDA_ASSERT(loweringResult != nullptr);
-    SetSourceRangesRecursively(loweringResult, node->Range());
-    loweringResult->SetParent(nodeParent);
-    auto *scope = NearestScope(nodeParent);
-    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder, scope);
-    CheckLoweredNode(varbinder, checker, loweringResult);
-    return loweringResult;
+    result->SetParent(expr->Parent());
+    result->SetRange(expr->Range());
+    RefineSourceRanges(result);
+    auto *binder = ctx->parserProgram->Binder();
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(expr->Parent()));
+    CheckLoweredNode(binder, checker, result);
+    return result;
 }
 
-static bool IsLoweringCandidate(ir::AstNode *node)
-{
-    if (!node->IsNewClassInstanceExpression()) {
-        return false;
-    }
-    auto *arrayInstanceType = node->AsNewClassInstanceExpression()->TsType();
-    ES2PANDA_ASSERT(arrayInstanceType != nullptr);
-    return arrayInstanceType->IsArrayType();
-}
 bool FixedArrayLowering::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
-        // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
-            if (!IsLoweringCandidate(node)) {
-                return node;
-            }
-
-            return ModifyArguments(ctx, node);
-        });
-
+    program->Ast()->TransformChildrenRecursively([ctx = Context()](ir::AstNode *node) -> ir::AstNode * {
+        if (node->IsNewClassInstanceExpression() && node->AsNewClassInstanceExpression()->TsType()->IsArrayType()) {
+            return LowerArrayCreation(ctx, node->AsNewClassInstanceExpression());
+        }
+        return node;
+    });
     return true;
 }
 

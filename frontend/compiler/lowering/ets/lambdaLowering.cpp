@@ -2158,7 +2158,7 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
             if (arrow == nullptr && call->Callee()->TsType() != nullptr) {
                 // LEGACY manually bound plugin/lowering calls can lack checked
                 // provenance. Ordinary calls retain their exact selected view.
-                auto *type = ctx->GetChecker()->GetApparentType(call->Callee()->TsType());
+                auto *type = call->Callee()->TsType();
                 arrow = type->IsArrowType() ? type->AsArrowType() : nullptr;
             }
             if (arrow != nullptr) {

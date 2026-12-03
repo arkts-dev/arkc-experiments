@@ -313,7 +313,7 @@ bool ValidateVariableAccess(checker::Checker *checker, varbinder::LocalVariable 
         if (type == nullptr) {
             return false;
         }
-        auto *receiver = checker->GetApparentType(type);
+        auto *receiver = checker->GetMemberLookupType(const_cast<checker::Type *>(type));
         if (!receiver->IsObjectType() ||
             !ValidateBoundVariableAccess(checker, componentVariable, ast, receiver->AsObjectType())) {
             return false;

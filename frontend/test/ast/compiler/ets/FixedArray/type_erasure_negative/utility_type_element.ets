@@ -14,11 +14,7 @@
  */
 
 /*---
-desc: >-
-  Utility types like Record<K, V> are generic type instantiations and are
-  caught by the same check that handles generic objects.  Readonly<T>,
-  Awaited<T>, Required<T>, Partial<T> and NonNullable<T> are simplified by
-  the compiler before the check runs and do not need a separate check.
+desc: An unfilled fixed array requires an element type preserved by erasure.
 expected_out: Expected_CTE
 name: fixed_array_type_erasure_utility_type_element
 tags:
@@ -27,7 +23,8 @@ tags:
 ---*/
 
 function main() {
+    /* @@ allocation */new FixedArray<Record<string, int>>(2);
    let a: FixedArray<Record<string, int>> = [{"key": 1}]
 }
 
-/* @@? 30:45 Error Semantic error ESE461884: Type 'Record<String,Int>' is not preserved by type erasure and cannot be used as type argument for FixedArray instantiations. */
+/* @@@ allocation Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Record<*,*>|undefined', got 'Record<String,Int>'. */

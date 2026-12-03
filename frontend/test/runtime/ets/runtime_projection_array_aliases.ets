@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-type Row = FixedArray<string>;
-type Matrix = FixedArray<Row>;
+type Row = FixedArray<string | undefined>;
+type Matrix = FixedArray<Row | undefined>;
 class MatrixStore {
     value: Matrix;
     constructor(value: Matrix) { this.value = value; }
@@ -31,9 +31,9 @@ function main(): void {
     let matrix: Matrix = [first];
     let store = new MatrixStore(matrix);
     let result = throughObject(preserve(store.copy(matrix)));
-    arktest.assertEQ(result[0][1], "second");
-    result[0][0] = "changed";
-    arktest.assertEQ(store.value[0][0], "changed");
+    arktest.assertEQ(result[0]![1], "second");
+    result[0]![0] = "changed";
+    arktest.assertEQ(store.value[0]![0], "changed");
     // Allocate only the outer dimension of a two-dimensional representation.
     let allocated = new FixedArray<Row | undefined>(2);
     allocated[0] = first;

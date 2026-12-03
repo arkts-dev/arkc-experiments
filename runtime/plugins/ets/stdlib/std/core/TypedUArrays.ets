@@ -183,30 +183,32 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
     }
 
     /**
-     * Creates an Uint8ClampedArray from FixedArray<int>
+     * Creates an Uint8ClampedArray from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafeClamp(i, numbers[i].toInt())
+            this.setUnsafeClamp(i, numbers[i]!.toInt())
         }
     }
 
     /**
-     * Creates an Uint8ClampedArray from FixedArray<number>
+     * Creates an Uint8ClampedArray from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(numbers[i]))
+            this.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(numbers[i]!))
         }
     }
 
@@ -571,18 +573,19 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
      * Copies all elements of arr to the current Uint8ClampedArray starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<int> } arr - array to copy data from
+     * @param { FixedArray<int | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<int>, insertPos: int): void {
+    public set(arr: FixedArray<int | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<int>): size of arr is greater than Uint8ClampedArray.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<int | undefined>): size of arr is greater than Uint8ClampedArray.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, arr[i])
+            this.setUnsafeClamp(insertPos + i, arr[i]!)
         }
     }
 
@@ -590,42 +593,45 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
      * Copies all elements of arr to the current Uint8ClampedArray starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>, insertPos: int): void {
+    public set(arr: FixedArray<number | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<int>): size of arr is greater than Uint8ClampedArray.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<int | undefined>): size of arr is greater than Uint8ClampedArray.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, Uint8ClampedArray.toUint8Clamped(arr[i]))
+            this.setUnsafeClamp(insertPos + i, Uint8ClampedArray.toUint8Clamped(arr[i]!))
         }
     }
 
     /**
      * Copies all elements of arr to the current Uint8ClampedArray.
      *
-     * @param { FixedArray<int> } arr - array to copy data from
+     * @param { FixedArray<int | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<int>): void {
+    public set(arr: FixedArray<int | undefined>): void {
         this.set(arr, 0)
     }
 
     /**
      * Copies all elements of arr to the current Uint8ClampedArray.
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>): void {
+    public set(arr: FixedArray<number | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -833,7 +839,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number): Uint8ClampedArray {
         let res = new Uint8ClampedArray(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0].toDouble())
@@ -880,7 +886,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new Uint8ClampedArray(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<number>(arrayLike.$_iterator(), (x: number): void => {
@@ -1156,7 +1162,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<int> = new FixedArray<int>(this.lengthInt)
+            let arr: ValueArray<int> = new ValueArray<int>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 arr[i] = this.getUnsafe(i)
             }
@@ -1165,7 +1171,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<Int> = new FixedArray<Int>(this.lengthInt)
+            let buffer: ValueArray<Int> = new ValueArray<Int>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
@@ -1801,30 +1807,32 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /**
-     * Creates an Uint8Array from FixedArray<int>
+     * Creates an Uint8Array from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafeClamp(i, numbers[i].toInt())
+            this.setUnsafeClamp(i, numbers[i]!.toInt())
         }
     }
 
     /**
-     * Creates an Uint8Array from FixedArray<number>
+     * Creates an Uint8Array from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, Uint8Array.doubleToInt(numbers[i]))
+            this.setUnsafe(i, Uint8Array.doubleToInt(numbers[i]!))
         }
     }
 
@@ -2189,18 +2197,19 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
      * Copies all elements of arr to the current Uint8Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<int> } arr - array to copy data from
+     * @param { FixedArray<int | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<int>, insertPos: int): void {
+    public set(arr: FixedArray<int | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<int>): size of arr is greater than Uint8Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<int | undefined>): size of arr is greater than Uint8Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, arr[i])
+            this.setUnsafeClamp(insertPos + i, arr[i]!)
         }
     }
 
@@ -2208,42 +2217,45 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
      * Copies all elements of arr to the current Uint8Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>, insertPos: int): void {
+    public set(arr: FixedArray<number | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<int>): size of arr is greater than Uint8Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<int | undefined>): size of arr is greater than Uint8Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafe(insertPos + i, Uint8Array.doubleToInt(arr[i]))
+            this.setUnsafe(insertPos + i, Uint8Array.doubleToInt(arr[i]!))
         }
     }
 
     /**
      * Copies all elements of arr to the current Uint8Array.
      *
-     * @param { FixedArray<int> } arr - array to copy data from
+     * @param { FixedArray<int | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<int>): void {
+    public set(arr: FixedArray<int | undefined>): void {
         this.set(arr, 0)
     }
 
     /**
      * Copies all elements of arr to the current Uint8Array.
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>): void {
+    public set(arr: FixedArray<number | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -2464,7 +2476,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number): Uint8Array {
         let res = new Uint8Array(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0].toDouble())
@@ -2511,7 +2523,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new Uint8Array(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<number>(arrayLike.$_iterator(), (x: number): void => {
@@ -2787,7 +2799,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<int> = new FixedArray<int>(this.lengthInt)
+            let arr: ValueArray<int> = new ValueArray<int>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 arr[i] = this.getUnsafe(i)
             }
@@ -2796,7 +2808,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<Int> = new FixedArray<Int>(this.lengthInt)
+            let buffer: ValueArray<Int> = new ValueArray<Int>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
@@ -3426,30 +3438,32 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /**
-     * Creates an Uint16Array from FixedArray<int>
+     * Creates an Uint16Array from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafeClamp(i, numbers[i].toInt())
+            this.setUnsafeClamp(i, numbers[i]!.toInt())
         }
     }
 
     /**
-     * Creates an Uint16Array from FixedArray<number>
+     * Creates an Uint16Array from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, Uint16Array.doubleToInt(numbers[i]))
+            this.setUnsafe(i, Uint16Array.doubleToInt(numbers[i]!))
         }
     }
 
@@ -3818,18 +3832,19 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
      * Copies all elements of arr to the current Uint16Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<int> } arr - array to copy data from
+     * @param { FixedArray<int | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<int>, insertPos: int): void {
+    public set(arr: FixedArray<int | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<int>): size of arr is greater than Uint16Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<int | undefined>): size of arr is greater than Uint16Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, arr[i])
+            this.setUnsafeClamp(insertPos + i, arr[i]!)
         }
     }
 
@@ -3837,42 +3852,45 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
      * Copies all elements of arr to the current Uint16Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>, insertPos: int): void {
+    public set(arr: FixedArray<number | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<int>): size of arr is greater than Uint16Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<int | undefined>): size of arr is greater than Uint16Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafe(insertPos + i, Uint16Array.doubleToInt(arr[i]))
+            this.setUnsafe(insertPos + i, Uint16Array.doubleToInt(arr[i]!))
         }
     }
 
     /**
      * Copies all elements of arr to the current Uint16Array.
      *
-     * @param { FixedArray<int> } arr - array to copy data from
+     * @param { FixedArray<int | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<int>): void {
+    public set(arr: FixedArray<int | undefined>): void {
         this.set(arr, 0)
     }
 
     /**
      * Copies all elements of arr to the current Uint16Array.
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>): void {
+    public set(arr: FixedArray<number | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -4077,7 +4095,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number): Uint16Array {
         let res = new Uint16Array(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0].toDouble())
@@ -4124,7 +4142,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new Uint16Array(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<number>(arrayLike.$_iterator(), (x: number): void => {
@@ -4400,7 +4418,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<int> = new FixedArray<int>(this.lengthInt)
+            let arr: ValueArray<int> = new ValueArray<int>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 arr[i] = this.getUnsafe(i)
             }
@@ -4409,7 +4427,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<Int> = new FixedArray<Int>(this.lengthInt)
+            let buffer: ValueArray<Int> = new ValueArray<Int>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
@@ -5050,30 +5068,32 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
     }
 
     /**
-     * Creates an Uint32Array from FixedArray<int>
+     * Creates an Uint32Array from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafeClamp(i, numbers[i].toLong())
+            this.setUnsafeClamp(i, numbers[i]!.toLong())
         }
     }
 
     /**
-     * Creates an Uint32Array from FixedArray<number>
+     * Creates an Uint32Array from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, Uint32Array.doubleToInt(numbers[i]))
+            this.setUnsafe(i, Uint32Array.doubleToInt(numbers[i]!))
         }
     }
 
@@ -5453,18 +5473,19 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
      * Copies all elements of arr to the current Uint32Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<long> } arr - array to copy data from
+     * @param { FixedArray<long | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<long>, insertPos: int): void {
+    public set(arr: FixedArray<long | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<long>): size of arr is greater than Uint32Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<long | undefined>): size of arr is greater than Uint32Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, arr[i])
+            this.setUnsafeClamp(insertPos + i, arr[i]!)
         }
     }
 
@@ -5472,42 +5493,45 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
      * Copies all elements of arr to the current Uint32Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>, insertPos: int): void {
+    public set(arr: FixedArray<number | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<long>): size of arr is greater than Uint32Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<long | undefined>): size of arr is greater than Uint32Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafe(insertPos + i, Uint32Array.doubleToInt(arr[i]))
+            this.setUnsafe(insertPos + i, Uint32Array.doubleToInt(arr[i]!))
         }
     }
 
     /**
      * Copies all elements of arr to the current Uint32Array.
      *
-     * @param { FixedArray<long> } arr - array to copy data from
+     * @param { FixedArray<long | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<long>): void {
+    public set(arr: FixedArray<long | undefined>): void {
         this.set(arr, 0)
     }
 
     /**
      * Copies all elements of arr to the current Uint32Array.
      *
-     * @param { FixedArray<number> } arr - array to copy data from
+     * @param { FixedArray<number | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<number>): void {
+    public set(arr: FixedArray<number | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -5728,7 +5752,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => number): Uint32Array {
         let res = new Uint32Array(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0].toDouble())
@@ -5775,7 +5799,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new Uint32Array(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<number>(arrayLike.$_iterator(), (x: number): void => {
@@ -6051,7 +6075,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<long> = new FixedArray<long>(this.lengthInt)
+            let arr: ValueArray<long> = new ValueArray<long>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 arr[i] = this.getUnsafe(i)
             }
@@ -6060,7 +6084,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<Long> = new FixedArray<Long>(this.lengthInt)
+            let buffer: ValueArray<Long> = new ValueArray<Long>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }
@@ -6702,44 +6726,47 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
     }
 
     /**
-     * Creates an BigUint64Array from FixedArray<int>
+     * Creates an BigUint64Array from FixedArray<int | undefined>
      *
-     * @param { FixedArray<int> } numbers - data initializer
+     * @param { FixedArray<int | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<int>) {
+    public constructor(numbers: FixedArray<int | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafeClamp(i, new BigInt(numbers[i]).getULong())
+            this.setUnsafeClamp(i, new BigInt(numbers[i]!).getULong())
         }
     }
 
     /**
-     * Creates an BigUint64Array from FixedArray<number>
+     * Creates an BigUint64Array from FixedArray<number | undefined>
      *
-     * @param { FixedArray<number> } numbers - data initializer
+     * @param { FixedArray<number | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<number>) {
+    public constructor(numbers: FixedArray<number | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, new BigInt(numbers[i]).getULong())
+            this.setUnsafe(i, new BigInt(numbers[i]!).getULong())
         }
     }
 
     /**
-     * Creates an BigUint64Array from FixedArray<bigint>
+     * Creates an BigUint64Array from FixedArray<bigint | undefined>
      *
-     * @param { FixedArray<bigint> } numbers - data initializer
+     * @param { FixedArray<bigint | undefined> } numbers - data initializer
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public constructor(numbers: FixedArray<bigint>) {
+    public constructor(numbers: FixedArray<bigint | undefined>) {
         this(numbers.length)
         for (let i: int = 0; i < this.lengthInt; ++i) {
-            this.setUnsafe(i, numbers[i].getULong())
+            this.setUnsafe(i, numbers[i]!.getULong())
         }
     }
 
@@ -7107,18 +7134,19 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * Copies all elements of arr to the current BigUint64Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<long> } arr - array to copy data from
+     * @param { FixedArray<long | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<long>, insertPos: int): void {
+    public set(arr: FixedArray<long | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<long>): size of arr is greater than BigUint64Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<long | undefined>): size of arr is greater than BigUint64Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafeClamp(insertPos + i, arr[i])
+            this.setUnsafeClamp(insertPos + i, arr[i]!)
         }
     }
 
@@ -7126,42 +7154,45 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * Copies all elements of arr to the current BigUint64Array starting from insertPos.
      * {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/set}
      *
-     * @param { FixedArray<BigInt> } arr - array to copy data from
+     * @param { FixedArray<BigInt | undefined> } arr - array to copy data from
      * @param { int } insertPos - start index where data from arr will be inserted
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<BigInt>, insertPos: int): void {
+    public set(arr: FixedArray<BigInt | undefined>, insertPos: int): void {
         if (insertPos < 0 || insertPos + arr.length > this.lengthInt) {
-            throw new RangeError("set(insertPos: int, arr: FixedArray<long>): size of arr is greater than BigUint64Array.length")
+            throw new RangeError("set(insertPos: int, arr: FixedArray<long | undefined>): size of arr is greater than BigUint64Array.length")
         }
         for (let i = 0; i < arr.length; i++) {
-            this.setUnsafe(insertPos + i, arr[i].getULong())
+            this.setUnsafe(insertPos + i, arr[i]!.getULong())
         }
     }
 
     /**
      * Copies all elements of arr to the current BigUint64Array.
      *
-     * @param { FixedArray<long> } arr - array to copy data from
+     * @param { FixedArray<long | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<long>): void {
+    public set(arr: FixedArray<long | undefined>): void {
         this.set(arr, 0)
     }
 
     /**
      * Copies all elements of arr to the current BigUint64Array.
      *
-     * @param { FixedArray<BigInt> } arr - array to copy data from
+     * @param { FixedArray<BigInt | undefined> } arr - array to copy data from
      * @throws { RangeError } - If the number of assigned elements exceeds the array range, throw an exception
+     * @throws { NullPointerError } If an input element is undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public set(arr: FixedArray<BigInt>): void {
+    public set(arr: FixedArray<BigInt | undefined>): void {
         this.set(arr, 0)
     }
 
@@ -7261,7 +7292,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public static of(...items: FixedArray<bigint>): BigUint64Array {
         let res = new BigUint64Array(items.length.toInt())
-        res.ofBigInt(items)
+        res.set(items)
         return res
     }
 
@@ -7298,7 +7329,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public static from(arr: FixedArray<BigInt>): BigUint64Array {
         let result = new BigUint64Array(arr.length)
-        result.ofBigInt(arr)
+        result.set(arr)
         return result
     }
 
@@ -7382,7 +7413,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
     public static from<T>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => BigInt): BigUint64Array {
         let res = new BigUint64Array(arrayLike.length)
         // NOTE (ikorobkov): Please don't replace idx as int[1] with int-variable, because of value of single variable doesn't change (idx++) into lambda call by unknown reason
-        const idx : FixedArray<int> = new FixedArray<int>(1)
+        const idx : ValueArray<int> = new ValueArray<int>(1)
         idx[0] = 0
         iteratorForEach<T>(arrayLike.$_iterator(), (x: T): void => {
             const mapped = mapfn(x as T, idx[0].toDouble())
@@ -7429,7 +7460,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
 
         // NOTE (templin.konstantin): Create builtin array as buffer
         let temp = new BigUint64Array(6)
-        let index : FixedArray<int> = new FixedArray<int>(1)
+        let index : ValueArray<int> = new ValueArray<int>(1)
         index[0] = 0
 
         iteratorForEach<BigInt>(arrayLike.$_iterator(), (x: BigInt): void => {
@@ -7720,7 +7751,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
         }
         const MAX_SHORT_LENGTH = 24
         if (this.lengthInt > MAX_SHORT_LENGTH) {
-            let arr: FixedArray<long> = new FixedArray<long>(this.lengthInt)
+            let arr: ValueArray<long> = new ValueArray<long>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 arr[i] = this.getUnsafe(i)
             }
@@ -7729,7 +7760,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
                 this.setUnsafe(i, arr[i])
             }
         } else {
-            let buffer: FixedArray<Long> = new FixedArray<Long>(this.lengthInt)
+            let buffer: ValueArray<Long> = new ValueArray<Long>(this.lengthInt)
             for (let i = 0; i < this.lengthInt; ++i) {
                 buffer[i] = this.getUnsafe(i)
             }

@@ -49,6 +49,8 @@ function checkRange(arrLen: int, startIndex: int, endIndex: int): boolean {
     return ((0 <= startIndex) && (startIndex <= endIndex) && (endIndex <= arrLen));
 }
 
+// Allocate a temporary array with the component class of the supplied array.
+// Callers initialize every element before returning it to source code.
 native function __alloc_array<T>(len: int, ofType: Object | null): FixedArray<T>
 
 class BuiltinArrayKeysIterator implements IterableIterator<int> {
@@ -73,26 +75,26 @@ class BuiltinArrayKeysIterator implements IterableIterator<int> {
     }
 }
 
-function cloneArray(self: FixedArray<boolean>): FixedArray<boolean> {
-    const ret : FixedArray<boolean> = new FixedArray<boolean>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
+function cloneArray<T>(self: FixedArray<T>): FixedArray<T> {
+    const copy = __alloc_array<T>(self.length, self);
+    for (let i = 0; i < self.length; ++i) {
+        copy[i] = self[i];
     }
-    return ret;
+    return copy;
 }
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<boolean> } self The array to operate `at` on.
+ * @param { FixedArray<boolean | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Boolean } The element at the given index.
+ * @returns { boolean | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<boolean>, index: int): Boolean {
+export function at(self: FixedArray<boolean | undefined>, index: int): boolean | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -430,7 +432,7 @@ export function slice(self: FixedArray<boolean>, start?: int, end?: int): FixedA
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<boolean> = new FixedArray<boolean>(count)
+    let res : FixedArray<boolean> = __alloc_array<boolean>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -594,7 +596,7 @@ export function toSpliced(self: FixedArray<boolean>, start: int, delete: int, ..
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<boolean> = new FixedArray<boolean>(len - delete + items.length);
+    const res : FixedArray<boolean> = __alloc_array<boolean>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -720,7 +722,7 @@ export function reverse(self: FixedArray<boolean>): FixedArray<boolean> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<boolean>): FixedArray<boolean> {
-    let arr : FixedArray<boolean> = new FixedArray<boolean>(self.length)
+    let arr : FixedArray<boolean> = __alloc_array<boolean>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -785,7 +787,7 @@ export function entries(self: FixedArray<boolean>): IterableIterator<[int, boole
  */
 export function map(self: FixedArray<boolean>, callbackfn: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): FixedArray<boolean> {
     const len = self.length;
-    let res : FixedArray<boolean> = new FixedArray<boolean>(len);
+    let res : FixedArray<boolean> = __alloc_array<boolean>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -835,7 +837,7 @@ export function filter(self: FixedArray<boolean>, fn: (v: boolean, k: int, array
             cnt++;
         }
     }
-    const res : FixedArray<boolean> = new FixedArray<boolean>(cnt);
+    const res : FixedArray<boolean> = __alloc_array<boolean>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -851,7 +853,7 @@ export function concat(self: FixedArray<boolean>, fst: FixedArray<boolean>, ...m
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<boolean> = new FixedArray<boolean>(ln);
+    const r : FixedArray<boolean> = __alloc_array<boolean>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -879,7 +881,7 @@ export function concat(self: FixedArray<boolean>, ...items: FixedArray<ConcatArr
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<boolean> = new FixedArray<boolean>(totalAdd);
+    const buf : FixedArray<boolean> = __alloc_array<boolean>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -982,26 +984,19 @@ class ArrayEntriesIterator_boolean_FixedArray implements IterableIterator<[int, 
     }
 }
 
-function cloneArray(self: FixedArray<byte>): FixedArray<byte> {
-    const ret : FixedArray<byte> = new FixedArray<byte>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<byte> } self The array to operate `at` on.
+ * @param { FixedArray<byte | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Byte } The element at the given index.
+ * @returns { byte | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<byte>, index: int): Byte {
+export function at(self: FixedArray<byte | undefined>, index: int): byte | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -1339,7 +1334,7 @@ export function slice(self: FixedArray<byte>, start?: int, end?: int): FixedArra
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<byte> = new FixedArray<byte>(count)
+    let res : FixedArray<byte> = __alloc_array<byte>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -1503,7 +1498,7 @@ export function toSpliced(self: FixedArray<byte>, start: int, delete: int, ...it
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<byte> = new FixedArray<byte>(len - delete + items.length);
+    const res : FixedArray<byte> = __alloc_array<byte>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -1629,7 +1624,7 @@ export function reverse(self: FixedArray<byte>): FixedArray<byte> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<byte>): FixedArray<byte> {
-    let arr : FixedArray<byte> = new FixedArray<byte>(self.length)
+    let arr : FixedArray<byte> = __alloc_array<byte>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -1694,7 +1689,7 @@ export function entries(self: FixedArray<byte>): IterableIterator<[int, byte]> {
  */
 export function map(self: FixedArray<byte>, callbackfn: (value: byte, index: int, array: FixedArray<byte>) => byte): FixedArray<byte> {
     const len = self.length;
-    let res : FixedArray<byte> = new FixedArray<byte>(len);
+    let res : FixedArray<byte> = __alloc_array<byte>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -1744,7 +1739,7 @@ export function filter(self: FixedArray<byte>, fn: (v: byte, k: int, array: Fixe
             cnt++;
         }
     }
-    const res : FixedArray<byte> = new FixedArray<byte>(cnt);
+    const res : FixedArray<byte> = __alloc_array<byte>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -1760,7 +1755,7 @@ export function concat(self: FixedArray<byte>, fst: FixedArray<byte>, ...more: F
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<byte> = new FixedArray<byte>(ln);
+    const r : FixedArray<byte> = __alloc_array<byte>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -1788,7 +1783,7 @@ export function concat(self: FixedArray<byte>, ...items: FixedArray<ConcatArray<
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<byte> = new FixedArray<byte>(totalAdd);
+    const buf : FixedArray<byte> = __alloc_array<byte>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -1891,26 +1886,19 @@ class ArrayEntriesIterator_byte_FixedArray implements IterableIterator<[int, byt
     }
 }
 
-function cloneArray(self: FixedArray<short>): FixedArray<short> {
-    const ret : FixedArray<short> = new FixedArray<short>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<short> } self The array to operate `at` on.
+ * @param { FixedArray<short | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Short } The element at the given index.
+ * @returns { short | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<short>, index: int): Short {
+export function at(self: FixedArray<short | undefined>, index: int): short | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -2248,7 +2236,7 @@ export function slice(self: FixedArray<short>, start?: int, end?: int): FixedArr
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<short> = new FixedArray<short>(count)
+    let res : FixedArray<short> = __alloc_array<short>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -2412,7 +2400,7 @@ export function toSpliced(self: FixedArray<short>, start: int, delete: int, ...i
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<short> = new FixedArray<short>(len - delete + items.length);
+    const res : FixedArray<short> = __alloc_array<short>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -2538,7 +2526,7 @@ export function reverse(self: FixedArray<short>): FixedArray<short> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<short>): FixedArray<short> {
-    let arr : FixedArray<short> = new FixedArray<short>(self.length)
+    let arr : FixedArray<short> = __alloc_array<short>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -2603,7 +2591,7 @@ export function entries(self: FixedArray<short>): IterableIterator<[int, short]>
  */
 export function map(self: FixedArray<short>, callbackfn: (value: short, index: int, array: FixedArray<short>) => short): FixedArray<short> {
     const len = self.length;
-    let res : FixedArray<short> = new FixedArray<short>(len);
+    let res : FixedArray<short> = __alloc_array<short>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -2653,7 +2641,7 @@ export function filter(self: FixedArray<short>, fn: (v: short, k: int, array: Fi
             cnt++;
         }
     }
-    const res : FixedArray<short> = new FixedArray<short>(cnt);
+    const res : FixedArray<short> = __alloc_array<short>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -2669,7 +2657,7 @@ export function concat(self: FixedArray<short>, fst: FixedArray<short>, ...more:
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<short> = new FixedArray<short>(ln);
+    const r : FixedArray<short> = __alloc_array<short>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -2697,7 +2685,7 @@ export function concat(self: FixedArray<short>, ...items: FixedArray<ConcatArray
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<short> = new FixedArray<short>(totalAdd);
+    const buf : FixedArray<short> = __alloc_array<short>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -2800,26 +2788,19 @@ class ArrayEntriesIterator_short_FixedArray implements IterableIterator<[int, sh
     }
 }
 
-function cloneArray(self: FixedArray<int>): FixedArray<int> {
-    const ret : FixedArray<int> = new FixedArray<int>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<int> } self The array to operate `at` on.
+ * @param { FixedArray<int | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Int } The element at the given index.
+ * @returns { int | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<int>, index: int): Int {
+export function at(self: FixedArray<int | undefined>, index: int): int | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -3157,7 +3138,7 @@ export function slice(self: FixedArray<int>, start?: int, end?: int): FixedArray
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<int> = new FixedArray<int>(count)
+    let res : FixedArray<int> = __alloc_array<int>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -3321,7 +3302,7 @@ export function toSpliced(self: FixedArray<int>, start: int, delete: int, ...ite
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<int> = new FixedArray<int>(len - delete + items.length);
+    const res : FixedArray<int> = __alloc_array<int>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -3447,7 +3428,7 @@ export function reverse(self: FixedArray<int>): FixedArray<int> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<int>): FixedArray<int> {
-    let arr : FixedArray<int> = new FixedArray<int>(self.length)
+    let arr : FixedArray<int> = __alloc_array<int>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -3512,7 +3493,7 @@ export function entries(self: FixedArray<int>): IterableIterator<[int, int]> {
  */
 export function map(self: FixedArray<int>, callbackfn: (value: int, index: int, array: FixedArray<int>) => int): FixedArray<int> {
     const len = self.length;
-    let res : FixedArray<int> = new FixedArray<int>(len);
+    let res : FixedArray<int> = __alloc_array<int>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -3562,7 +3543,7 @@ export function filter(self: FixedArray<int>, fn: (v: int, k: int, array: FixedA
             cnt++;
         }
     }
-    const res : FixedArray<int> = new FixedArray<int>(cnt);
+    const res : FixedArray<int> = __alloc_array<int>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -3578,7 +3559,7 @@ export function concat(self: FixedArray<int>, fst: FixedArray<int>, ...more: Fix
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<int> = new FixedArray<int>(ln);
+    const r : FixedArray<int> = __alloc_array<int>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -3606,7 +3587,7 @@ export function concat(self: FixedArray<int>, ...items: FixedArray<ConcatArray<i
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<int> = new FixedArray<int>(totalAdd);
+    const buf : FixedArray<int> = __alloc_array<int>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -3709,26 +3690,19 @@ class ArrayEntriesIterator_int_FixedArray implements IterableIterator<[int, int]
     }
 }
 
-function cloneArray(self: FixedArray<long>): FixedArray<long> {
-    const ret : FixedArray<long> = new FixedArray<long>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<long> } self The array to operate `at` on.
+ * @param { FixedArray<long | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Long } The element at the given index.
+ * @returns { long | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<long>, index: int): Long {
+export function at(self: FixedArray<long | undefined>, index: int): long | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -4066,7 +4040,7 @@ export function slice(self: FixedArray<long>, start?: int, end?: int): FixedArra
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<long> = new FixedArray<long>(count)
+    let res : FixedArray<long> = __alloc_array<long>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -4230,7 +4204,7 @@ export function toSpliced(self: FixedArray<long>, start: int, delete: int, ...it
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<long> = new FixedArray<long>(len - delete + items.length);
+    const res : FixedArray<long> = __alloc_array<long>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -4356,7 +4330,7 @@ export function reverse(self: FixedArray<long>): FixedArray<long> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<long>): FixedArray<long> {
-    let arr : FixedArray<long> = new FixedArray<long>(self.length)
+    let arr : FixedArray<long> = __alloc_array<long>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -4421,7 +4395,7 @@ export function entries(self: FixedArray<long>): IterableIterator<[int, long]> {
  */
 export function map(self: FixedArray<long>, callbackfn: (value: long, index: int, array: FixedArray<long>) => long): FixedArray<long> {
     const len = self.length;
-    let res : FixedArray<long> = new FixedArray<long>(len);
+    let res : FixedArray<long> = __alloc_array<long>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -4471,7 +4445,7 @@ export function filter(self: FixedArray<long>, fn: (v: long, k: int, array: Fixe
             cnt++;
         }
     }
-    const res : FixedArray<long> = new FixedArray<long>(cnt);
+    const res : FixedArray<long> = __alloc_array<long>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -4487,7 +4461,7 @@ export function concat(self: FixedArray<long>, fst: FixedArray<long>, ...more: F
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<long> = new FixedArray<long>(ln);
+    const r : FixedArray<long> = __alloc_array<long>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -4515,7 +4489,7 @@ export function concat(self: FixedArray<long>, ...items: FixedArray<ConcatArray<
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<long> = new FixedArray<long>(totalAdd);
+    const buf : FixedArray<long> = __alloc_array<long>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -4618,26 +4592,19 @@ class ArrayEntriesIterator_long_FixedArray implements IterableIterator<[int, lon
     }
 }
 
-function cloneArray(self: FixedArray<float>): FixedArray<float> {
-    const ret : FixedArray<float> = new FixedArray<float>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<float> } self The array to operate `at` on.
+ * @param { FixedArray<float | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Float } The element at the given index.
+ * @returns { float | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<float>, index: int): Float {
+export function at(self: FixedArray<float | undefined>, index: int): float | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -4975,7 +4942,7 @@ export function slice(self: FixedArray<float>, start?: int, end?: int): FixedArr
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<float> = new FixedArray<float>(count)
+    let res : FixedArray<float> = __alloc_array<float>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -5139,7 +5106,7 @@ export function toSpliced(self: FixedArray<float>, start: int, delete: int, ...i
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<float> = new FixedArray<float>(len - delete + items.length);
+    const res : FixedArray<float> = __alloc_array<float>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -5273,7 +5240,7 @@ export function reverse(self: FixedArray<float>): FixedArray<float> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<float>): FixedArray<float> {
-    let arr : FixedArray<float> = new FixedArray<float>(self.length)
+    let arr : FixedArray<float> = __alloc_array<float>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -5338,7 +5305,7 @@ export function entries(self: FixedArray<float>): IterableIterator<[int, float]>
  */
 export function map(self: FixedArray<float>, callbackfn: (value: float, index: int, array: FixedArray<float>) => float): FixedArray<float> {
     const len = self.length;
-    let res : FixedArray<float> = new FixedArray<float>(len);
+    let res : FixedArray<float> = __alloc_array<float>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -5388,7 +5355,7 @@ export function filter(self: FixedArray<float>, fn: (v: float, k: int, array: Fi
             cnt++;
         }
     }
-    const res : FixedArray<float> = new FixedArray<float>(cnt);
+    const res : FixedArray<float> = __alloc_array<float>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -5404,7 +5371,7 @@ export function concat(self: FixedArray<float>, fst: FixedArray<float>, ...more:
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<float> = new FixedArray<float>(ln);
+    const r : FixedArray<float> = __alloc_array<float>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -5432,7 +5399,7 @@ export function concat(self: FixedArray<float>, ...items: FixedArray<ConcatArray
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<float> = new FixedArray<float>(totalAdd);
+    const buf : FixedArray<float> = __alloc_array<float>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -5535,26 +5502,19 @@ class ArrayEntriesIterator_float_FixedArray implements IterableIterator<[int, fl
     }
 }
 
-function cloneArray(self: FixedArray<double>): FixedArray<double> {
-    const ret : FixedArray<double> = new FixedArray<double>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<double> } self The array to operate `at` on.
+ * @param { FixedArray<double | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Double } The element at the given index.
+ * @returns { double | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<double>, index: int): Double {
+export function at(self: FixedArray<double | undefined>, index: int): double | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -5892,7 +5852,7 @@ export function slice(self: FixedArray<double>, start?: int, end?: int): FixedAr
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<double> = new FixedArray<double>(count)
+    let res : FixedArray<double> = __alloc_array<double>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -6056,7 +6016,7 @@ export function toSpliced(self: FixedArray<double>, start: int, delete: int, ...
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<double> = new FixedArray<double>(len - delete + items.length);
+    const res : FixedArray<double> = __alloc_array<double>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -6190,7 +6150,7 @@ export function reverse(self: FixedArray<double>): FixedArray<double> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<double>): FixedArray<double> {
-    let arr : FixedArray<double> = new FixedArray<double>(self.length)
+    let arr : FixedArray<double> = __alloc_array<double>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -6255,7 +6215,7 @@ export function entries(self: FixedArray<double>): IterableIterator<[int, double
  */
 export function map(self: FixedArray<double>, callbackfn: (value: double, index: int, array: FixedArray<double>) => double): FixedArray<double> {
     const len = self.length;
-    let res : FixedArray<double> = new FixedArray<double>(len);
+    let res : FixedArray<double> = __alloc_array<double>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -6305,7 +6265,7 @@ export function filter(self: FixedArray<double>, fn: (v: double, k: int, array: 
             cnt++;
         }
     }
-    const res : FixedArray<double> = new FixedArray<double>(cnt);
+    const res : FixedArray<double> = __alloc_array<double>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -6321,7 +6281,7 @@ export function concat(self: FixedArray<double>, fst: FixedArray<double>, ...mor
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<double> = new FixedArray<double>(ln);
+    const r : FixedArray<double> = __alloc_array<double>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -6349,7 +6309,7 @@ export function concat(self: FixedArray<double>, ...items: FixedArray<ConcatArra
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<double> = new FixedArray<double>(totalAdd);
+    const buf : FixedArray<double> = __alloc_array<double>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -6452,26 +6412,19 @@ class ArrayEntriesIterator_double_FixedArray implements IterableIterator<[int, d
     }
 }
 
-function cloneArray(self: FixedArray<char>): FixedArray<char> {
-    const ret : FixedArray<char> = new FixedArray<char>(self.length);;
-    for (let i = 0; i < self.length; i++) {
-        ret[i] = self[i];
-    }
-    return ret;
-}
 
 /**
  * Takes an integer value and returns the item at that index, allowing for positive and negative integers.
  * Negative integers count back from the last item in the array.
  *
-     @param { FixedArray<char> } self The array to operate `at` on.
+ * @param { FixedArray<char | undefined> } self The array to operate `at` on.
  * @param { int } index Zero-based index of the array element to be returned.
- * @returns { Char } The element at the given index.
+ * @returns { char | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
  * @syscap SystemCapability.Utils.Lang
  * @FaAndStageModel
  */
-export function at(self: FixedArray<char>, index: int): Char {
+export function at(self: FixedArray<char | undefined>, index: int): char | undefined {
     let len = self.length;
     let k: int;
     if (index >= 0) {
@@ -6809,7 +6762,7 @@ export function slice(self: FixedArray<char>, start?: int, end?: int): FixedArra
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<char> = new FixedArray<char>(count)
+    let res : FixedArray<char> = __alloc_array<char>(count, self)
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -6973,7 +6926,7 @@ export function toSpliced(self: FixedArray<char>, start: int, delete: int, ...it
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<char> = new FixedArray<char>(len - delete + items.length);
+    const res : FixedArray<char> = __alloc_array<char>(len - delete + items.length, self);
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -7099,7 +7052,7 @@ export function reverse(self: FixedArray<char>): FixedArray<char> {
  * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<char>): FixedArray<char> {
-    let arr : FixedArray<char> = new FixedArray<char>(self.length)
+    let arr : FixedArray<char> = __alloc_array<char>(self.length, self)
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -7164,7 +7117,7 @@ export function entries(self: FixedArray<char>): IterableIterator<[int, char]> {
  */
 export function map(self: FixedArray<char>, callbackfn: (value: char, index: int, array: FixedArray<char>) => char): FixedArray<char> {
     const len = self.length;
-    let res : FixedArray<char> = new FixedArray<char>(len);
+    let res : FixedArray<char> = __alloc_array<char>(len, self);
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -7214,7 +7167,7 @@ export function filter(self: FixedArray<char>, fn: (v: char, k: int, array: Fixe
             cnt++;
         }
     }
-    const res : FixedArray<char> = new FixedArray<char>(cnt);
+    const res : FixedArray<char> = __alloc_array<char>(cnt, self);
     let idx_store = 0;
     for (let i: int = 0; i < self.length; i++) {
         if (mask[i]) {
@@ -7230,7 +7183,7 @@ export function concat(self: FixedArray<char>, fst: FixedArray<char>, ...more: F
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<char> = new FixedArray<char>(ln);
+    const r : FixedArray<char> = __alloc_array<char>(ln, self);
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -7258,7 +7211,7 @@ export function concat(self: FixedArray<char>, ...items: FixedArray<ConcatArray<
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<char> = new FixedArray<char>(totalAdd);
+    const buf : FixedArray<char> = __alloc_array<char>(totalAdd, self);
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -14671,34 +14624,31 @@ function builtin_insertion_sort<T>(arr: FixedArray<T>, startIndex: int, endIndex
 function perform_merge<T>(arr: FixedArray<T>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: T, rhs: T) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<T | undefined> = new FixedArray<(T | undefined)>(len1);
-    let right : FixedArray<T | undefined> = new FixedArray<(T | undefined)>(len2);
-    for (let i = 0; i < len1; i++) {
-        left[i] = arr[startIndex + i];
-    }
-    for (let i = 0; i < len2; i++) {
-        right[i] = arr[midIndex + 1 + i];
-    }
+    // Both scratch arrays use arr's component class and receive only elements copied from arr.
+    const left = __alloc_array<T>(len1, arr);
+    const right = __alloc_array<T>(len2, arr);
+    copyTo(arr, left, 0, startIndex, startIndex + len1);
+    copyTo(arr, right, 0, midIndex + 1, midIndex + 1 + len2);
     let i = 0;
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        if (comp(left[i]!, right[j]!) <= 0) {
-            arr[k] = left[i]!;
+        if (comp(left[i], right[j]) <= 0) {
+            arr[k] = left[i];
             i++;
         } else {
-            arr[k] = right[j]!;
+            arr[k] = right[j];
             j++;
         }
         k++;
     }
     while (i < len1) {
-        arr[k] = left[i]!;
+        arr[k] = left[i];
         k++;
         i++;
     }
     while (j < len2) {
-        arr[k] = right[j]!;
+        arr[k] = right[j];
         k++;
         j++;
     }

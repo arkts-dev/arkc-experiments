@@ -1,0 +1,14 @@
+--- a/src/arkts/SerializerBase.ts
++++ b/src/arkts/SerializerBase.ts
+@@ -217,3 +217,3 @@
+         const len = this.length()
+-        let result = new FixedArray<byte>(len)
++        const result = new FixedArray<byte | undefined>(len)
+         for (let i = 0; i < len; i++) {
+@@ -221,3 +221,5 @@
+         }
+-        return result
++        // All slots contain bytes read from the buffer.
++        // @SuppressWarnings("W369037")
++        return result as FixedArray<byte>
+     }

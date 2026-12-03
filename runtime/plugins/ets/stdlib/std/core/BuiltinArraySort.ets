@@ -41,8 +41,8 @@ function insertion_sort(arr: FixedArray<Byte>, startIndex: int, endIndex: int, c
 function arr_perform_merge(arr: FixedArray<Byte>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: byte, rhs: byte) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<Byte> = new FixedArray<Byte>(len1);
-    let right : FixedArray<Byte> = new FixedArray<Byte>(len2);
+    let left : FixedArray<Byte> = __alloc_array<Byte>(len1, arr);
+    let right : FixedArray<Byte> = __alloc_array<Byte>(len2, arr);
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
     }
@@ -151,8 +151,8 @@ function insertion_sort(arr: FixedArray<Short>, startIndex: int, endIndex: int, 
 function arr_perform_merge(arr: FixedArray<Short>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: short, rhs: short) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<Short> = new FixedArray<Short>(len1);
-    let right : FixedArray<Short> = new FixedArray<Short>(len2);
+    let left : FixedArray<Short> = __alloc_array<Short>(len1, arr);
+    let right : FixedArray<Short> = __alloc_array<Short>(len2, arr);
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
     }
@@ -261,8 +261,8 @@ function insertion_sort(arr: FixedArray<Int>, startIndex: int, endIndex: int, co
 function arr_perform_merge(arr: FixedArray<Int>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: int, rhs: int) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<Int> = new FixedArray<Int>(len1);
-    let right : FixedArray<Int> = new FixedArray<Int>(len2);
+    let left : FixedArray<Int> = __alloc_array<Int>(len1, arr);
+    let right : FixedArray<Int> = __alloc_array<Int>(len2, arr);
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
     }
@@ -371,8 +371,8 @@ function insertion_sort(arr: FixedArray<Long>, startIndex: int, endIndex: int, c
 function arr_perform_merge(arr: FixedArray<Long>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: long, rhs: long) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<Long> = new FixedArray<Long>(len1);
-    let right : FixedArray<Long> = new FixedArray<Long>(len2);
+    let left : FixedArray<Long> = __alloc_array<Long>(len1, arr);
+    let right : FixedArray<Long> = __alloc_array<Long>(len2, arr);
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
     }
@@ -481,8 +481,8 @@ function insertion_sort(arr: FixedArray<Float>, startIndex: int, endIndex: int, 
 function arr_perform_merge(arr: FixedArray<Float>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: float, rhs: float) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<Float> = new FixedArray<Float>(len1);
-    let right : FixedArray<Float> = new FixedArray<Float>(len2);
+    let left : FixedArray<Float> = __alloc_array<Float>(len1, arr);
+    let right : FixedArray<Float> = __alloc_array<Float>(len2, arr);
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
     }
@@ -591,8 +591,8 @@ function insertion_sort(arr: FixedArray<Double>, startIndex: int, endIndex: int,
 function arr_perform_merge(arr: FixedArray<Double>, startIndex: int, midIndex: int, endIndex: int, comp: (lhs: double, rhs: double) => int): void {
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
-    let left : FixedArray<Double> = new FixedArray<Double>(len1);
-    let right : FixedArray<Double> = new FixedArray<Double>(len2);
+    let left : FixedArray<Double> = __alloc_array<Double>(len1, arr);
+    let right : FixedArray<Double> = __alloc_array<Double>(len2, arr);
     for (let i = 0; i < len1; i++) {
         left[i] = arr[startIndex + i];
     }
@@ -924,7 +924,7 @@ function copyPart(dst: FixedArray<byte>, counter: int, src: FixedArray<byte>, st
 }
 
 function merge(left: FixedArray<byte>, right: FixedArray<byte>, cmp: (lhs: byte, rhs: byte) => int): FixedArray<byte> {
-    const result:FixedArray<byte> = new FixedArray<byte>(right.length + left.length)
+    const result:FixedArray<byte> = __alloc_array<byte>(right.length + left.length, left)
     let leftIndex = 0;
     let rightIndex = 0;
     let counter: int = 0
@@ -965,12 +965,12 @@ export function mergeSort(array: FixedArray<byte>, cmp: (lhs: byte, rhs: byte) =
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
-    const leftHalf:FixedArray<byte> = new FixedArray<byte>(middle)
+    const leftHalf:FixedArray<byte> = __alloc_array<byte>(middle, array)
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
-    const rightHalf:FixedArray<byte> = new FixedArray<byte>(arrLength - middle)
+    const rightHalf:FixedArray<byte> = __alloc_array<byte>(arrLength - middle, array)
     copyPart(rightHalf, counter, array, middle)
 
     return merge(mergeSort(leftHalf, cmp), mergeSort(rightHalf, cmp), cmp);
@@ -1553,7 +1553,7 @@ export function sort_subarray(arr: ValueArray<byte>, startIndex: int, mustPreced
 }
 
 function countSort(arr: FixedArray<byte>, startIndex: int, endIndex: int): void {
-    const cnts : FixedArray<int> = new FixedArray<int>(256)
+    const cnts = new ValueArray<int>(256)
     for (let i = startIndex; i < endIndex; i++) {
         cnts[arr[i] + 128]++
     }
@@ -1576,7 +1576,7 @@ function copyPart(dst: FixedArray<short>, counter: int, src: FixedArray<short>, 
 }
 
 function merge(left: FixedArray<short>, right: FixedArray<short>, cmp: (lhs: short, rhs: short) => int): FixedArray<short> {
-    const result:FixedArray<short> = new FixedArray<short>(right.length + left.length)
+    const result:FixedArray<short> = __alloc_array<short>(right.length + left.length, left)
     let leftIndex = 0;
     let rightIndex = 0;
     let counter: int = 0
@@ -1617,12 +1617,12 @@ export function mergeSort(array: FixedArray<short>, cmp: (lhs: short, rhs: short
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
-    const leftHalf:FixedArray<short> = new FixedArray<short>(middle)
+    const leftHalf:FixedArray<short> = __alloc_array<short>(middle, array)
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
-    const rightHalf:FixedArray<short> = new FixedArray<short>(arrLength - middle)
+    const rightHalf:FixedArray<short> = __alloc_array<short>(arrLength - middle, array)
     copyPart(rightHalf, counter, array, middle)
 
     return merge(mergeSort(leftHalf, cmp), mergeSort(rightHalf, cmp), cmp);
@@ -2212,7 +2212,7 @@ function copyPart(dst: FixedArray<int>, counter: int, src: FixedArray<int>, star
 }
 
 function merge(left: FixedArray<int>, right: FixedArray<int>, cmp: (lhs: int, rhs: int) => int): FixedArray<int> {
-    const result:FixedArray<int> = new FixedArray<int>(right.length + left.length)
+    const result:FixedArray<int> = __alloc_array<int>(right.length + left.length, left)
     let leftIndex = 0;
     let rightIndex = 0;
     let counter: int = 0
@@ -2253,12 +2253,12 @@ export function mergeSort(array: FixedArray<int>, cmp: (lhs: int, rhs: int) => i
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
-    const leftHalf:FixedArray<int> = new FixedArray<int>(middle)
+    const leftHalf:FixedArray<int> = __alloc_array<int>(middle, array)
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
-    const rightHalf:FixedArray<int> = new FixedArray<int>(arrLength - middle)
+    const rightHalf:FixedArray<int> = __alloc_array<int>(arrLength - middle, array)
     copyPart(rightHalf, counter, array, middle)
 
     return merge(mergeSort(leftHalf, cmp), mergeSort(rightHalf, cmp), cmp);
@@ -2848,7 +2848,7 @@ function copyPart(dst: FixedArray<long>, counter: int, src: FixedArray<long>, st
 }
 
 function merge(left: FixedArray<long>, right: FixedArray<long>, cmp: (lhs: long, rhs: long) => int): FixedArray<long> {
-    const result:FixedArray<long> = new FixedArray<long>(right.length + left.length)
+    const result:FixedArray<long> = __alloc_array<long>(right.length + left.length, left)
     let leftIndex = 0;
     let rightIndex = 0;
     let counter: int = 0
@@ -2889,12 +2889,12 @@ export function mergeSort(array: FixedArray<long>, cmp: (lhs: long, rhs: long) =
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
-    const leftHalf:FixedArray<long> = new FixedArray<long>(middle)
+    const leftHalf:FixedArray<long> = __alloc_array<long>(middle, array)
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
-    const rightHalf:FixedArray<long> = new FixedArray<long>(arrLength - middle)
+    const rightHalf:FixedArray<long> = __alloc_array<long>(arrLength - middle, array)
     copyPart(rightHalf, counter, array, middle)
 
     return merge(mergeSort(leftHalf, cmp), mergeSort(rightHalf, cmp), cmp);
@@ -3484,7 +3484,7 @@ function copyPart(dst: FixedArray<float>, counter: int, src: FixedArray<float>, 
 }
 
 function merge(left: FixedArray<float>, right: FixedArray<float>, cmp: (lhs: float, rhs: float) => int): FixedArray<float> {
-    const result:FixedArray<float> = new FixedArray<float>(right.length + left.length)
+    const result:FixedArray<float> = __alloc_array<float>(right.length + left.length, left)
     let leftIndex = 0;
     let rightIndex = 0;
     let counter: int = 0
@@ -3525,12 +3525,12 @@ export function mergeSort(array: FixedArray<float>, cmp: (lhs: float, rhs: float
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
-    const leftHalf:FixedArray<float> = new FixedArray<float>(middle)
+    const leftHalf:FixedArray<float> = __alloc_array<float>(middle, array)
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
-    const rightHalf:FixedArray<float> = new FixedArray<float>(arrLength - middle)
+    const rightHalf:FixedArray<float> = __alloc_array<float>(arrLength - middle, array)
     copyPart(rightHalf, counter, array, middle)
 
     return merge(mergeSort(leftHalf, cmp), mergeSort(rightHalf, cmp), cmp);
@@ -4120,7 +4120,7 @@ function copyPart(dst: FixedArray<double>, counter: int, src: FixedArray<double>
 }
 
 function merge(left: FixedArray<double>, right: FixedArray<double>, cmp: (lhs: double, rhs: double) => int): FixedArray<double> {
-    const result:FixedArray<double> = new FixedArray<double>(right.length + left.length)
+    const result:FixedArray<double> = __alloc_array<double>(right.length + left.length, left)
     let leftIndex = 0;
     let rightIndex = 0;
     let counter: int = 0
@@ -4161,12 +4161,12 @@ export function mergeSort(array: FixedArray<double>, cmp: (lhs: double, rhs: dou
         return array;
     }
     const middle = Math.floor(begin + arrLength / 2).toInt()
-    const leftHalf:FixedArray<double> = new FixedArray<double>(middle)
+    const leftHalf:FixedArray<double> = __alloc_array<double>(middle, array)
     let counter: int = 0
     copyPart(leftHalf, counter, array, 0, middle)
 
     counter = 0
-    const rightHalf:FixedArray<double> = new FixedArray<double>(arrLength - middle)
+    const rightHalf:FixedArray<double> = __alloc_array<double>(arrLength - middle, array)
     copyPart(rightHalf, counter, array, middle)
 
     return merge(mergeSort(leftHalf, cmp), mergeSort(rightHalf, cmp), cmp);

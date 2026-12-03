@@ -253,7 +253,7 @@ export final class Long extends Integral implements Comparable<Long> {
             digitsNum++
         }
 
-        const data: FixedArray<char> = new FixedArray<char>(digitsNum)
+        const data = new ValueArray<char>(digitsNum)
         let i: int = digitsNum - 1
         for (let val: long = abs(this.value); val > 0; val /= radix) {
             let remainder: long = val % radix

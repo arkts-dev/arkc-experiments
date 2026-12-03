@@ -1282,19 +1282,10 @@ export class DateTimeFormat {
         * @returns An array of supported locales from the input
         */
         public static supportedLocalesOf(locales: string | Locale | FixedArray<string | Locale>): string[] {
-            const supportedLocales = new Array<string>()
-
-            if (locales instanceof FixedArray<string>) {
-                return DisplayNames.bestFitLocales(Array.from(locales))
-            } else if (locales instanceof FixedArray<Locale>) {
-                return DisplayNames.bestFitLocales(Array.from(locales, (loc: Locale) => loc.toString()))
-            } else if (locales instanceof string) {
-                return DisplayNames.bestFitLocales(Array.of(locales))
-            } else if (locales instanceof Locale) {
-                return DisplayNames.bestFitLocales(Array.of(locales).map((loc: Locale) => loc.toString()))
-            } else {
-                throw new TypeError('"locales" parameter has invalid type')
+            if (locales instanceof string || locales instanceof Locale) {
+                return DisplayNames.bestFitLocales([locales.toString()])
             }
+            return DisplayNames.bestFitLocales(Array.from(locales, (loc: string | Locale) => loc.toString()))
         }
 
         private static bestFitLocales(locales: Array<string>): string[] {
@@ -1741,8 +1732,9 @@ export class DateTimeFormat {
             if (this.collation != undefined && this.collation != '') {
                 sb.append('-u-co-' + this.collation as string)
             }
-            if (this.hourCycle != undefined && this.hourCycle != '' && (this.hourCycle instanceof LocaleHourCycleKey)) {
-                sb.append('-u-hc-' + this.hourCycle as string)
+            const hourCycle = this.hourCycle
+            if (hourCycle == 'h11' || hourCycle == 'h12' || hourCycle == 'h23' || hourCycle == 'h24') {
+                sb.append('-u-hc-' + hourCycle)
             }
             if (this.numberingSystem != undefined && this.numberingSystem != '') {
                 sb.append('-u-nu-' + this.numberingSystem as string)
@@ -2700,7 +2692,7 @@ export class DateTimeFormat {
             if (locales === undefined) {
                 return Locale.defaultTag()
             }
-            const arr = locales instanceof FixedArray<string> ? Array.from(locales) : [locales]
+            const arr = locales instanceof string ? [locales] : Array.from(locales)
             return localeMatcher === 'lookup' ? intlLookUpLocale(arr) : intlBestFitLocale(arr)
         }
 
@@ -2728,13 +2720,10 @@ export class DateTimeFormat {
         }
 
         private static toArray(locales: string | FixedArray<string> | Array<string>): string[] {
-            if (locales instanceof FixedArray<string>) {
-                return Array.from(locales)
-            } else if (locales instanceof string) {
+            if (locales instanceof string) {
                 return [locales]
-            } else {
-                return locales
             }
+            return locales instanceof Array ? locales : Array.from(locales)
         }
 
         private static native selectDouble(value: double, options: Object): string

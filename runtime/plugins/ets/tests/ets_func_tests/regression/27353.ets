@@ -14,7 +14,7 @@
  */
 
  /*---
- desc: Test a generic method with char constraint used in reading from simulated epoll event
+ desc: A cast to a type parameter checks the runtime class of its string bound
  name: generic_method_with_char_constraint_and_epoll
  params: 'char'
  ---*/
@@ -33,7 +33,7 @@ class EpollSimulator {
   }
 }
 
-// Generic method with char constraint to read from simulated epoll
+// charAt returns a Char. A cast to X must check its String bound.
 function onEpollRead<X extends string>(simulator: EpollSimulator): X {
   const data = simulator.readData();
   return data.charAt(0) as X;
@@ -45,13 +45,8 @@ function main(): void {
   // Simulate sending 'N' to the socket
   epollSim.sendData("N");
 
-  // Call generic method constrained to char
-  const result = onEpollRead<string>(epollSim);
-
-  // Assert the result is 'N'
-  if (result !== 'N') {
-    throw new Error(`Expected 'N', but got '${result}'`);
-  }
+  arktest.expectThrow(() => { onEpollRead<string>(epollSim); },
+                     (error: Error) => error instanceof ClassCastError);
 }
 
 // Run the test
