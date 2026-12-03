@@ -18,7 +18,7 @@
 }
 
 
-/* @@? 17:3 Error Semantic error ESE0042: Invalid annotation field type. Only numeric, boolean, string, enum, or arrays of these types are permitted for annotation fields. */
+/* @@? 17:3 Error Semantic error ESE0042: Type 'FixedArray<[]>' cannot be used for an annotation field. */
 /* @@? 17:7 Error Semantic error ESE0371: Cannot find type 'ring'. */
 /* @@? 17:18 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
 /* @@? 17:19 Error Semantic error ESE0231: Initializer has 2 elements, but tuple requires 0 */

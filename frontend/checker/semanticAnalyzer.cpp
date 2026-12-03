@@ -6941,7 +6941,7 @@ checker::Type *NodeChecker::Check(ir::TSArrayType *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
-    checker->Analyzer().CheckNode(node->elementType_);
+    checker->Analyzer().CheckNode(node->ElementType());
     node->SetTsType(checker::TypeResolver(checker).Resolve(node));
 
     ES2PANDA_ASSERT(node->TsType()->IsArrayType());

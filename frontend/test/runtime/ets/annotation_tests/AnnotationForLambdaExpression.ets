@@ -24,11 +24,7 @@ enum Color{RED, GREEN, BLUE}
     reviewers: string[] = ["Bob", "Jim", "Tom"]
     reviewersAge: number[] = [18, 21, 32]
     testBools: boolean[] = [false, true, false]
-    mutiArray: number[][] = [
-        [1, 2, 3],
-        [4, -5, 6],
-        [7, 8, -9]
-    ]
+    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
 }
 
 @Retention("SOURCE")

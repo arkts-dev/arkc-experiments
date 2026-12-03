@@ -69,7 +69,7 @@ struct RuntimeArrayConstructor final {
 
 // RETURN describes a lowered header. DECLARATION_* project an original source
 // header before primitive lowering, without unboxing erased type-parameter bounds.
-enum class RuntimeTypeUse { VALUE, RETURN, DECLARATION_PARAMETER, DECLARATION_RETURN, ANNOTATION };
+enum class RuntimeTypeUse { VALUE, RETURN, DECLARATION_PARAMETER, DECLARATION_RETURN };
 
 class RuntimeTypeStorage final {
 public:

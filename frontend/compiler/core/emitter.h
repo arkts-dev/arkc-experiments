@@ -80,8 +80,6 @@ class AnnotationData;
 
 namespace ark::es2panda::compiler {
 
-using LiteralArrayPair = std::pair<std::string, std::vector<pandasm::LiteralArray::Literal>>;
-using LiteralArrayVector = std::vector<LiteralArrayPair>;
 
 namespace detail {
 class EmitterDependencies;
@@ -211,14 +209,9 @@ private:
     void GenGlobalArrayRecord(detail::EmitterDependencies *dependencies, checker::RuntimeType const &view);
     std::vector<pandasm::AnnotationData> GenAnnotations(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     void GenClassRecord(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef, bool external);
-    pandasm::AnnotationElement ProcessArrayType(const ir::ClassProperty *prop, std::string &baseName,
-                                                const ir::Expression *init);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
     pandasm::AnnotationData GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName);
-    void ProcessArrayElement(const ir::Expression *elem, std::vector<pandasm::LiteralArray::Literal> &literals,
-                             std::string &baseName, LiteralArrayVector &result);
-    LiteralArrayVector CreateLiteralArray(std::string &baseName, const ir::Expression *array);
-    void CreateLiteralArrayProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Field &field);
+    std::string EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop, const ir::Expression *value);
     void GenCustomAnnotationProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Record &record,
                                  bool external);
     void GenCustomAnnotationRecord(detail::EmitterDependencies *dependencies, const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
@@ -233,8 +226,6 @@ private:
     pandasm::AnnotationData GenAnnotationModule(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationFunctionalReference(detail::EmitterDependencies *dependencies, const ir::ClassDefinition *classDef);
     ir::MethodDefinition *FindAsyncImpl(ir::ScriptFunction *asyncFunc);
-    void ProcessArrayExpression(std::string &baseName, LiteralArrayVector &result,
-                                std::vector<pandasm::LiteralArray::Literal> &literals, const ir::Expression *elem);
 
     // NOTE(mshimenkov): Is used in simultaneous mode after code gen stage to add functions functions from different
     // modules to the corresponding pandasm::Programs

@@ -848,22 +848,6 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
     Program()->AddToRecordTable(std::move(classRecord));
 }
 
-void Emitter::ProcessArrayExpression(
-    std::string &baseName, std::vector<std::pair<std::string, std::vector<pandasm::LiteralArray::Literal>>> &result,
-    std::vector<pandasm::LiteralArray::Literal> &literals, const ir::Expression *elem)
-{
-    auto litArrays = CreateLiteralArray(baseName, elem);
-    auto emplaceLiteral = [&literals](panda_file::LiteralTag tag, const auto &value) {
-        literals.emplace_back(pandasm::LiteralArray::Literal {tag, value});
-    };
-
-    emplaceLiteral(panda_file::LiteralTag::TAGVALUE, static_cast<uint8_t>(panda_file::LiteralTag::LITERALARRAY));
-    emplaceLiteral(panda_file::LiteralTag::LITERALARRAY, litArrays.back().first);
-    for (const auto &item : litArrays) {
-        result.push_back(item);
-    }
-}
-
 static void CreateEnumProp(const ir::ClassProperty *prop, pandasm::Field &field)
 {
     if (prop->Value() == nullptr) {
@@ -884,71 +868,50 @@ static void CreateEnumProp(const ir::ClassProperty *prop, pandasm::Field &field)
     }
 }
 
-static void ProcessEnumExpression(std::vector<pandasm::LiteralArray::Literal> &literals, const ir::Expression *elem)
+static void EmitAnnotationArrayElement(checker::Checker const *checker, checker::Type const *elementType,
+                                       const ir::Expression *elem, std::vector<pandasm::LiteralArray::Literal> &literals)
 {
-    auto *memberExpr = elem->IsCallExpression() ? elem->AsCallExpression()->Arguments()[0]->AsMemberExpression()
-                                                : elem->AsMemberExpression();
-    ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    auto *init = memberExpr->PropVar()->Declaration()->Node()->AsClassProperty()->OriginEnumMember()->Init();
-    if (init->IsNumberLiteral()) {
-        auto enumValue = static_cast<uint32_t>(init->AsNumberLiteral()->Number().GetInt());
-        literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE,
-                                                              static_cast<uint8_t>(panda_file::LiteralTag::INTEGER)});
-        literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::INTEGER, enumValue});
-    } else {
-        auto enumValue = init->AsStringLiteral()->Str().Mutf8();
-        literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE,
-                                                              static_cast<uint8_t>(panda_file::LiteralTag::STRING)});
-        literals.emplace_back(pandasm::LiteralArray::Literal {panda_file::LiteralTag::STRING, enumValue});
-    }
-}
-
-void Emitter::ProcessArrayElement(const ir::Expression *elem, std::vector<pandasm::LiteralArray::Literal> &literals,
-                                  std::string &baseName, LiteralArrayVector &result)
-{
-    ES2PANDA_ASSERT(elem->IsLiteral() || elem->IsArrayExpression() || elem->IsMemberExpression());
     if (elem->IsMemberExpression()) {
-        ProcessEnumExpression(literals, elem);
-        return;
+        auto *member = elem->AsMemberExpression();
+        elementType = member->TsType()->AsEnumType()->Underlying();
+        elem = member->PropVar()->Declaration()->Node()->AsClassProperty()->OriginEnumMember()->Init();
     }
     auto emplaceLiteral = [&literals](panda_file::LiteralTag tag, auto value) {
         literals.emplace_back(
             pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE, static_cast<uint8_t>(tag)});
         literals.emplace_back(pandasm::LiteralArray::Literal {tag, value});
     };
-    // NOTE(dkofanov): Why 'LiteralTag::ARRAY_*'-types isn't used?
-    switch (checker::Checker::TypeKind(elem->TsType())) {
+    if (elem->IsStringLiteral()) {
+        emplaceLiteral(panda_file::LiteralTag::STRING, elem->AsStringLiteral()->Str().Mutf8());
+        return;
+    }
+    switch (checker::Checker::TypeKind(checker->MaybeUnboxType(elementType))) {
         case checker::TypeFlag::BOOLEAN: {
             emplaceLiteral(panda_file::LiteralTag::BOOL, elem->AsBooleanLiteral()->Value());
             break;
         }
-        case checker::TypeFlag::CHAR:
+        case checker::TypeFlag::CHAR: {
+            emplaceLiteral(panda_file::LiteralTag::INTEGER, static_cast<uint32_t>(elem->AsCharLiteral()->Char()));
+            break;
+        }
         case checker::TypeFlag::BYTE:
         case checker::TypeFlag::SHORT:
         case checker::TypeFlag::INT: {
             emplaceLiteral(panda_file::LiteralTag::INTEGER,
-                           static_cast<uint32_t>(elem->AsNumberLiteral()->Number().GetInt()));
+                           elem->AsNumberLiteral()->Number().GetValueAndCastTo<uint32_t>());
             break;
         }
         case checker::TypeFlag::LONG: {
             emplaceLiteral(panda_file::LiteralTag::BIGINT,
-                           static_cast<uint64_t>(elem->AsNumberLiteral()->Number().GetInt()));
+                           elem->AsNumberLiteral()->Number().GetValueAndCastTo<uint64_t>());
             break;
         }
         case checker::TypeFlag::FLOAT: {
-            emplaceLiteral(panda_file::LiteralTag::FLOAT, elem->AsNumberLiteral()->Number().GetFloat());
+            emplaceLiteral(panda_file::LiteralTag::FLOAT, elem->AsNumberLiteral()->Number().GetValueAndCastTo<float>());
             break;
         }
         case checker::TypeFlag::DOUBLE: {
-            emplaceLiteral(panda_file::LiteralTag::DOUBLE, elem->AsNumberLiteral()->Number().GetDouble());
-            break;
-        }
-        case checker::TypeFlag::OBJECT: {
-            emplaceLiteral(panda_file::LiteralTag::STRING, elem->AsStringLiteral()->ToString());
-            break;
-        }
-        case checker::TypeFlag::ARRAY: {
-            ProcessArrayExpression(baseName, result, literals, elem);
+            emplaceLiteral(panda_file::LiteralTag::DOUBLE, elem->AsNumberLiteral()->Number().GetValueAndCastTo<double>());
             break;
         }
         default: {
@@ -957,43 +920,20 @@ void Emitter::ProcessArrayElement(const ir::Expression *elem, std::vector<pandas
     }
 }
 
-LiteralArrayVector Emitter::CreateLiteralArray(std::string &baseName, [[maybe_unused]] const ir::Expression *array)
+std::string Emitter::EmitAnnotationArray(const std::string &baseName, const ir::ClassProperty *prop,
+                                         const ir::Expression *value)
 {
-    LiteralArrayVector result;
+    auto const &elements = value->AsArrayExpression()->Elements();
     std::vector<pandasm::LiteralArray::Literal> literals;
-    ArenaVector<ir::Expression *> elements {array->AsArrayExpression()->Elements()};
-
-    for (const auto *elem : elements) {
-        ProcessArrayElement(elem, literals, baseName, result);
+    literals.reserve(elements.size() * 2U);
+    auto *elementType = prop->TsType()->AsArrayType()->ElementType();
+    for (auto *element : elements) {
+        EmitAnnotationArrayElement(Context()->GetChecker(), elementType, element, literals);
     }
-
-    static uint32_t litArrayValueCount = 0;
-    std::string litArrayName =
-        util::NameMangler::AppendToAnnotationName(baseName, std::to_string(litArrayValueCount++));
-    result.emplace_back(litArrayName, literals);
-    return result;
-}
-
-void Emitter::CreateLiteralArrayProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Field &field)
-{
-    auto const &view =
-        checker::RuntimeTypeQuery(prop->TsType()->Domain())
-            .GetForEmission(prop->TsType(), checker::RuntimeTypeUse::ANNOTATION);
-    ES2PANDA_ASSERT(view.kind == checker::RuntimeType::Kind::ARRAY);
-    AddDependence(dependencies, view.members[0]->name.Mutf8());
-    field.type = EncodeRuntimeType(view);
-
-    auto value = prop->Value();
-    if (value != nullptr) {
-        std::string newBaseName = util::NameMangler::AppendToAnnotationName(baseName, field.name);
-        auto litArray = CreateLiteralArray(newBaseName, value);
-        auto const metaValue = litArray.back().first;
-
-        for (auto &item : litArray) {
-            Program()->AddToLiteralArrayTable(std::move(item.second), item.first);
-        }
-        field.metadata->SetValue(pandasm::ScalarValue::Create<pandasm::Value::Type::LITERALARRAY>(metaValue));
-    }
+    auto fieldName = util::NameMangler::AppendToAnnotationName(baseName, prop->Id()->Name().Mutf8());
+    auto name = util::NameMangler::AppendToAnnotationName(fieldName, std::to_string(Program()->literalarrayTable.size()));
+    Program()->AddToLiteralArrayTable(std::move(literals), name);
+    return name;
 }
 
 void Emitter::GenCustomAnnotationProp(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, std::string &baseName, pandasm::Record &record,
@@ -1012,8 +952,12 @@ void Emitter::GenCustomAnnotationProp(detail::EmitterDependencies *dependencies,
         CreateEnumProp(prop, field);
     } else if (type->IsPrimitiveType() || type->IsStringType()) {
         EmitDefaultFieldValue(field, prop->Value());
-    } else if (type->IsArrayType() || type->IsResizableArrayType()) {
-        CreateLiteralArrayProp(dependencies, prop, baseName, field);
+    } else if (type->IsArrayType()) {
+        AddDependence(dependencies, field.type.GetName());
+        if (prop->Value() != nullptr) {
+            auto name = EmitAnnotationArray(baseName, prop, prop->Value());
+            field.metadata->SetValue(pandasm::ScalarValue::Create<pandasm::Value::Type::LITERALARRAY>(name));
+        }
     } else {
         ES2PANDA_UNREACHABLE();
     }
@@ -1039,24 +983,6 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
     }
 
     Program()->AddToRecordTable(std::move(annoRecord));
-}
-
-pandasm::AnnotationElement Emitter::ProcessArrayType(const ir::ClassProperty *prop, std::string &baseName,
-                                                     const ir::Expression *init)
-{
-    ES2PANDA_ASSERT(prop->Id() != nullptr);
-    auto propName = prop->Id()->Name().Mutf8();
-    std::string newBaseName = util::NameMangler::AppendToAnnotationName(baseName, propName);
-    auto litArrays = CreateLiteralArray(newBaseName, init);
-    auto const value = litArrays.back().first;
-
-    for (auto &item : litArrays) {
-        Program()->AddToLiteralArrayTable(std::move(item.second), item.first);
-    }
-
-    return pandasm::AnnotationElement {
-        propName,
-        std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(value))};
 }
 
 static pandasm::AnnotationElement ChooseEnumType(const ir::Expression *initValue, const checker::Type *type,
@@ -1125,8 +1051,10 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
 {
     const auto *init = prop->Value();
     const auto *type = init->TsType();
-    if (type->IsArrayType() || type->IsResizableArrayType()) {
-        return ProcessArrayType(prop, baseName, init);
+    if (type->IsArrayType()) {
+        auto name = EmitAnnotationArray(baseName, prop, init);
+        return {prop->Id()->Name().Mutf8(), std::make_unique<pandasm::ScalarValue>(
+                                               pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(name))};
     }
     if (type->IsEnumType()) {
         return ProcessEnumType(Context(), prop, init, type);

@@ -50,7 +50,7 @@ public:
         const std::string annoName1 = "Anno2";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation1 = {
             {
-                {"param", "ETSGLOBAL%%annotation-Anno2-param-0"},
+                {"param", "ETSGLOBAL%%annotation-Anno2-param-2"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName1, expectedAnnotation1);
@@ -58,7 +58,7 @@ public:
         const std::string annoName2 = "Anno3";
         const std::vector<std::pair<std::string, std::string>> expectedAnnotation2 = {
             {
-                {"param", "ETSGLOBAL%%annotation-Anno3-param-10"},
+                {"param", "ETSGLOBAL%%annotation-Anno3-param-3"},
             },
         };
         AnnotationEmitTest::CheckAnnoDecl(program, annoName2, expectedAnnotation2);
@@ -75,11 +75,11 @@ public:
              }},
             {"Anno2",
              {
-                 {"value", "ETSGLOBAL.foo:void;%%annotation-Anno2-value-11"},
+                 {"value", "ETSGLOBAL.foo:void;%%annotation-Anno2-value-0"},
              }},
             {"Anno3",
              {
-                 {"param", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-21"},
+                 {"param", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-1"},
              }}};
         const AnnotationMap expectedFuncAnnotations2 = {{"Anno1",
                                                          {
@@ -92,40 +92,11 @@ public:
     void CheckLiteralArrayTable(pandasm::Program *program)
     {
         ExpectedLiteralArrayTable expectedLiteralArrayTable = {
-            {"ETSGLOBAL%%annotation-Anno2-param-0", {1U, 2U, 3U, 4U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-1", {1U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-2", {2U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-3",
-             {"ETSGLOBAL%%annotation-Anno3-param-1", "ETSGLOBAL%%annotation-Anno3-param-2"}},
-            {"ETSGLOBAL%%annotation-Anno3-param-4", {2U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-5", {3U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-6",
-             {"ETSGLOBAL%%annotation-Anno3-param-4", "ETSGLOBAL%%annotation-Anno3-param-5"}},
-            {"ETSGLOBAL%%annotation-Anno3-param-7", {3U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-8", {4U}},
-            {"ETSGLOBAL%%annotation-Anno3-param-9",
-             {"ETSGLOBAL%%annotation-Anno3-param-7", "ETSGLOBAL%%annotation-Anno3-param-8"}},
-            {"ETSGLOBAL%%annotation-Anno3-param-10",
-             {"ETSGLOBAL%%annotation-Anno3-param-3", "ETSGLOBAL%%annotation-Anno3-param-6",
-              "ETSGLOBAL%%annotation-Anno3-param-9"}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno2-value-11", {4U, 5U, 6U, 7U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-12", {1U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-13", {2U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-14",
-             {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-12", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-13"}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-15", {2U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-16", {3U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-17",
-             {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-15", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-16"}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-18", {3U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-19", {4U}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-20",
-             {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-18", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-19"}},
-            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-21",
-             {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-14", "ETSGLOBAL.foo:void;%%annotation-Anno3-param-17",
-              "ETSGLOBAL.foo:void;%%annotation-Anno3-param-20"}},
+            {"ETSGLOBAL%%annotation-Anno2-param-2", {1U, 2U, 3U, 4U}},
+            {"ETSGLOBAL%%annotation-Anno3-param-3", {1U, 2U}},
+            {"ETSGLOBAL.foo:void;%%annotation-Anno2-value-0", {4U, 5U, 6U, 7U}},
+            {"ETSGLOBAL.foo:void;%%annotation-Anno3-param-1", {1U, 2U}},
         };
-
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);
     }
 
@@ -134,7 +105,7 @@ private:
     NO_MOVE_SEMANTIC(MutipleAnnotationsforFunction);
 };
 
-TEST_F(MutipleAnnotationsforFunction, DISABLED_mutiple_annotations_for_function)
+TEST_F(MutipleAnnotationsforFunction, multiple_annotations_for_function)
 {
     std::string_view text = R"(
         @interface Anno1 {
@@ -146,7 +117,7 @@ TEST_F(MutipleAnnotationsforFunction, DISABLED_mutiple_annotations_for_function)
         }
 
         @interface Anno3 {
-            param: int[][][] = [[[1], [2]], [[2], [3]], [[3], [4]]]
+            param: int[] = [1, 2]
         }
 
         @Anno1(2)

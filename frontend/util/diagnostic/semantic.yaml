@@ -159,8 +159,7 @@ semantic:
 
 - name: ANNOT_FIELD_INVALID_TYPE
   id: 42
-  message: "Invalid annotation field type. Only numeric, boolean, string, enum, or arrays of these types are permitted for
-    annotation fields."
+  message: "Type '{}' cannot be used for an annotation field."
 
 - name: ANNOT_FIELD_NO_VAL
   id: 44

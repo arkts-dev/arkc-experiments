@@ -24,11 +24,7 @@ import {ClassAuthor, Color} from "./annotation_src"
     reviewers: string[] = ["Bob", "Jim", "Tom"]
     reviewersAge: int/* @@ label7 */[] = [18, 21, 32]
     testBools: boolean[] = [false, true, false]
-    mutiArray: number[][] = [
-        [1, 2, 3],
-        [4, +5, 6],
-        [7, 8, -9]
-    ]
+    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
 }
 
 /* @@@ label Error Semantic error ESE0039: Initializer for field 'authorAge' does not match the expected definition in the ambient annotation 'ClassAuthor'. */

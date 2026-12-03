@@ -25,10 +25,10 @@ namespace ark::es2panda::compiler {
 
 using AstNodePtr = ir::AstNode *;
 
-static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_lib::Context *ctx, bool insideAnnotdecl)
+static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_lib::Context *ctx)
 {
     std::stringstream typeAnnotationSrc;
-    typeAnnotationSrc << (insideAnnotdecl ? "FixedArray" : (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) ? "ReadonlyArray" : "Array")) << "<"
+    typeAnnotationSrc << (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) ? "ReadonlyArray" : "Array") << "<"
                       << ir::SrcDumper::DumpEtsSrc(node->ElementType()) << ">";
 
     auto *parser = ctx->parser;
@@ -50,25 +50,12 @@ static ir::AstNode *ConvertToResizableArrayType(ir::TSArrayType *node, public_li
 
 bool ResizableArrayConvert::PerformForProgram(parser::Program *program)
 {
-    bool insideAnnotdecl = false;
-    program->Ast()->PreTransformChildrenRecursively(
-        [&insideAnnotdecl, ctx = Context()](ir::AstNode *node) -> AstNodePtr {
-            if (node->IsAnnotationDeclaration()) {
-                ES2PANDA_ASSERT(!insideAnnotdecl);
-                insideAnnotdecl = true;
-            }
-            if (node->IsTSArrayType()) {
-                return ConvertToResizableArrayType(node->AsTSArrayType(), ctx, insideAnnotdecl);
-            }
-            return node;
-        },
-        [&insideAnnotdecl](ir::AstNode *node) {
-            if (node->IsAnnotationDeclaration()) {
-                ES2PANDA_ASSERT(insideAnnotdecl);
-                insideAnnotdecl = false;
-            }
-        });
-
+    program->Ast()->TransformChildrenRecursivelyPreorder([ctx = Context()](ir::AstNode *node) -> AstNodePtr {
+        if (node->IsTSArrayType() && !node->AsTSArrayType()->IsAnnotationField()) {
+            return ConvertToResizableArrayType(node->AsTSArrayType(), ctx);
+        }
+        return node;
+    });
     return true;
 }
 }  // namespace ark::es2panda::compiler

@@ -19,9 +19,9 @@ enum Size{S, M, L, XL, XXL}
 @interface MyAnno {
     testProperty1: string = 1
     testProperty2: boolean = "false"
-    testProperty3: FixedArray<int> = [1.1, 3.14]
+    testProperty3: ValueArray<int> = [1.1, 3.14]
     testProperty4: Color = Size.L
-    testProperty5: FixedArray<Size> = [Color.GREEN, Color.BLUE]
+    testProperty5: FixedArray<Size | undefined> = [Color.GREEN, Color.BLUE]
 }
 
 
@@ -30,5 +30,5 @@ enum Size{S, M, L, XL, XXL}
 /* @@? 22:39 Error Semantic error ESE0227: Array element at index 0 with type 'Double' is not compatible with the target array element type 'Int' */
 /* @@? 22:44 Error Semantic error ESE0227: Array element at index 1 with type 'Double' is not compatible with the target array element type 'Int' */
 /* @@? 23:28 Error Semantic error ESE0318: Type 'Size' cannot be assigned to type 'Color' */
-/* @@? 24:40 Error Semantic error ESE0227: Array element at index 0 with type 'Color' is not compatible with the target array element type 'Size' */
-/* @@? 24:53 Error Semantic error ESE0227: Array element at index 1 with type 'Color' is not compatible with the target array element type 'Size' */
+/* @@? 24:52 Error Semantic error ESE0227: Array element at index 0 with type 'Color' is not compatible with the target array element type 'Size|undefined' */
+/* @@? 24:65 Error Semantic error ESE0227: Array element at index 1 with type 'Color' is not compatible with the target array element type 'Size|undefined' */

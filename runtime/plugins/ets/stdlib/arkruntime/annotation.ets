@@ -18,7 +18,7 @@ package arkruntime;
 export namespace annotation {
     @Retention("SOURCE")
     export @interface AccessRestriction {
-        modules: string[]
+        modules: FixedArray<string | undefined>
     }
 
     /**

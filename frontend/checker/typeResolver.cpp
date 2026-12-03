@@ -586,7 +586,17 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
 
 static Type *ResolveNode(Checker *checker, ir::TSArrayType *node)
 {
-    checker::Type *type = checker->CreateArrayType(TypeResolver(checker).Resolve(node->ElementType()), false);
+    auto *element = TypeResolver(checker).Resolve(node->ElementType());
+    bool valueArray = false;
+    if (node->IsAnnotationField()) {
+        // Annotation fields store integer and other primitive constants in value arrays.
+        // String and enum fields use reference arrays, whose slots admit undefined.
+        valueArray = checker->MaybeUnboxType(element)->IsPrimitiveType();
+        if (!valueArray && (element->IsStringType() || element->IsEnumType())) {
+            element = CreateUnionType(checker, {element, checker->GlobalUndefinedType()});
+        }
+    }
+    Type *type = checker->CreateArrayType(element, valueArray);
     if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
         type = checker->GetReadonlyType(type);
     }

@@ -18,7 +18,7 @@ import {ClassAuthor, Color} from "./annotation_src"
 @interface ClassAuthor {
 }
 
-/* @@? 18:1 Error Semantic error ESE0040: Field 'mutiArray' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
+/* @@? 18:1 Error Semantic error ESE0040: Field 'values' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
 /* @@? 18:1 Error Semantic error ESE0040: Field 'color' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
 /* @@? 18:1 Error Semantic error ESE0040: Field 'testBools' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */
 /* @@? 18:1 Error Semantic error ESE0040: Field 'reviewers' in annotation 'ClassAuthor' is declared in the ambient declaration but missing in the implementation. */

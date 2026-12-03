@@ -631,39 +631,6 @@ RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse
     types_.CheckType(type);
     if (active_.empty())
         provisional_ = false;
-    if (use == RuntimeTypeUse::ANNOTATION) {
-        // Annotation literal collections use VM arrays even when the declaration
-        // uses resizable Array. This wire-format context is distinct from the
-        // ordinary nominal representation of Array<T>; emission must not peel
-        // semantic types or invent a second set of rank rules itself.
-        uint32_t rank = 0;
-        auto *element = type;
-        std::vector<Type const *> seen;
-        while (element != nullptr) {
-            if (std::find(seen.begin(), seen.end(), element) != seen.end()) {
-                provisional_ = true;
-                QueryCacheScope::MarkIncomplete();
-                return rank == 0 ? Atom(Kind::ANY) : Array(Atom(Kind::ANY), rank);
-            }
-            seen.push_back(element);
-            if (element->IsTypeAliasType())
-                element = element->AsTypeAliasType()->targetType_;
-            else if (element->IsTypeParameter())
-                element = element->AsTypeParameter()->GetConstraintType();
-            else if (element->IsReadonlyType())
-                element = element->AsReadonlyType()->GetUnderlying();
-            else if (element->IsArrayType()) {
-                ++rank;
-                element = element->AsArrayType()->ElementType();
-            } else if (element->IsResizableArrayType()) {
-                ++rank;
-                element = element->AsResizableArrayType()->ElementType();
-            } else
-                break;
-        }
-        auto const &base = Read(element);
-        return rank == 0 ? base : Array(base, rank);
-    }
     if (use == RuntimeTypeUse::DECLARATION_PARAMETER || use == RuntimeTypeUse::DECLARATION_RETURN) {
         // Inspect the declaration before erasing its bounds. A concrete Int header
         // uses i32; T extends Int uses a reference slot. Erasing T and then unboxing

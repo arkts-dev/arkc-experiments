@@ -31,22 +31,20 @@ const enum E1 {
 	d: boolean
 	e: E[] = [E.A, E.B, E.C]
 	f: number[]
-	g: number[][][]
+	g: number[]
 	h: E
-	i: E[][][]
+	i: E[]
 	j: E1
-	k: E1[][][]
+	k: E1[]
 }
 
 
-@Anno({a: E.A + 10, c: "a" + "b", d: (1 === 1), f: [], g: [[[0]]], h: E.A, i: [], j: E1.B, k: []})
+@Anno({a: E.A + 10, c: "a" + "b", d: (1 === 1), f: [], g: [0], h: E.A, i: [], j: E1.B, k: []})
 class C{
-	@Anno({a: 10, b: [1, 2, 3], c: "cde", d: true, f: [1], g:[[[0], [1]]], h: E.A, i: [[[E.A], [E.B]]], j: E1.B, k: [[[E1.A], [E1.B]]]})
+	@Anno({a: 10, b: [1, 2, 3], c: "cde", d: true, f: [1], g:[0, 1], h: E.A, i: [E.A, E.B], j: E1.B, k: [E1.A, E1.B]})
 	public foo() {}
 }
 
 
 /* @@? 29:4 Error Semantic error ESE1111: Missing type annotation for the 'b'. */
 /* @@? 42:11 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
-
-/* @@? 44:16 Error Semantic error ESE0042: Invalid annotation field type. Only numeric, boolean, string, enum, or arrays of these types are permitted for annotation fields. */

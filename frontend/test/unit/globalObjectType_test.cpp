@@ -3225,23 +3225,6 @@ TEST_F(GlobalObjectTypeTest, RuntimeProjectionDoesNotReuseAnEarlierDeclarationHi
     EXPECT_EQ(published.nominal, before);
 }
 
-TEST_F(GlobalObjectTypeTest, AnnotationCollectionProjectionHasAnExplicitWireFormatContext)
-{
-    InitializeChecker("_.ets", "function main() {}\n");
-    auto *checker = Checker();
-    auto *row = checker->CreateResizableArrayType(checker->GlobalBuiltinStringType());
-    auto *matrix = checker->CreateResizableArrayType(row);
-    checker::RuntimeTypeQuery query(checker->Types());
-    auto const &ordinary = query.Get(matrix);
-    EXPECT_EQ(ordinary.kind, checker::RuntimeType::Kind::NOMINAL);
-    auto const &annotation = query.Get(matrix, checker::RuntimeTypeUse::ANNOTATION);
-    EXPECT_EQ(annotation.kind, checker::RuntimeType::Kind::ARRAY);
-    EXPECT_EQ(annotation.rank, 2U);
-    EXPECT_EQ(annotation.members[0], &query.Get(checker->GlobalBuiltinStringType()));
-    EXPECT_EQ(compiler::EncodeRuntimeType(annotation).GetDescriptor(), "[[Lstd/core/String;");
-    EXPECT_EQ(query.Get(matrix).kind, checker::RuntimeType::Kind::NOMINAL);
-}
-
 TEST_F(GlobalObjectTypeTest, BuiltinAndLiteralRuntimeViewsDoNotBecomeRecursionCuts)
 {
     InitializeChecker("_.ets", "function main() {}\n");

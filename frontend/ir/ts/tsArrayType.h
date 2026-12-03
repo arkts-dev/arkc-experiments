@@ -40,8 +40,7 @@ public:
         return elementType_;
     }
 
-    // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
-    friend class checker::NodeChecker;
+    bool IsAnnotationField() const;
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;

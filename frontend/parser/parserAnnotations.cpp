@@ -222,7 +222,8 @@ bool Parser::ValidAnnotationValue(ir::Expression *initializer)
         }
         return true;
     }
-    return initializer->IsStringLiteral() || initializer->IsNumberLiteral() || initializer->IsMemberExpression() ||
+    return initializer->IsStringLiteral() || initializer->IsCharLiteral() || initializer->IsNumberLiteral() ||
+           initializer->IsMemberExpression() ||
            initializer->IsBooleanLiteral() || initializer->IsBinaryExpression() || initializer->IsUnaryExpression() ||
            initializer->IsConditionalExpression() || initializer->IsIdentifier() || initializer->IsTSAsExpression();
 }

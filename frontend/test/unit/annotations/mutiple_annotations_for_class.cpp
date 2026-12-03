@@ -70,7 +70,7 @@ public:
              {
                  {"reviewersAge", "A%%annotation-Anno3-reviewersAge-4"},
                  {"testBools", "A%%annotation-Anno3-testBools-5"},
-                 {"mutiArray", "A%%annotation-Anno3-mutiArray-9"},
+                 {"values", "A%%annotation-Anno3-values-6"},
              }},
         };
         AnnotationEmitTest::CheckRecordAnnotations(program, recordName, expectedClassAnnotations);
@@ -85,15 +85,7 @@ public:
             {"A%%annotation-Anno2-reviewers-3", {"Bob", "Jim", "Tom"}},
             {"A%%annotation-Anno3-reviewersAge-4", {REVIEWER_AGE_19, REVIEWER_AGE_20, REVIEWER_AGE_24}},
             {"A%%annotation-Anno3-testBools-5", {true, true, true}},
-            {"A%%annotation-Anno3-mutiArray-6", {VALUE_9, VALUE_8, VALUE_7}},
-            {"A%%annotation-Anno3-mutiArray-7", {VALUE_6, VALUE_5, VALUE_4}},
-            {"A%%annotation-Anno3-mutiArray-8", {VALUE_3, VALUE_2, VALUE_1}},
-            {"A%%annotation-Anno3-mutiArray-9",
-             {
-                 "A%%annotation-Anno3-mutiArray-6",
-                 "A%%annotation-Anno3-mutiArray-7",
-                 "A%%annotation-Anno3-mutiArray-8",
-             }},
+            {"A%%annotation-Anno3-values-6", {VALUE_9, VALUE_8, VALUE_7}},
         };
         AnnotationEmitTest::CheckLiteralArrayTable(program, expectedLiteralArrayTable);
     }
@@ -123,7 +115,7 @@ TEST_F(MutipleAnnotationsforClass, mutiple_annotations_for_class)
         @interface Anno3 {
             reviewersAge: number[]
             testBools: boolean[]
-            mutiArray: number[][]
+            values: number[]
         }
 
         @Anno1({
@@ -135,11 +127,7 @@ TEST_F(MutipleAnnotationsforClass, mutiple_annotations_for_class)
         @Anno3({
             reviewersAge: [19, 20, 24],
             testBools: [true, true, true],
-            mutiArray: [
-                [9, 8, 7],
-                [6, 5, 4],
-                [3, 2, 1]
-            ]
+            values: [9, 8, 7]
         })
         class A {}
     )";

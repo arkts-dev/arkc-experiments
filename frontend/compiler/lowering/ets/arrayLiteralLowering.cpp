@@ -22,6 +22,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
@@ -84,16 +85,6 @@ ArenaVector<ir::Statement *> ArrayLiteralLowering::GenerateDefaultCallToConstruc
     return parser_->CreateFormattedStatements(ss.str(), newStmts);
 }
 
-static bool IsInAnnotationContext(ir::AstNode *node)
-{
-    while (node != nullptr && !(node->IsClassDefinition() && node->AsClassDefinition()->IsGlobal())) {
-        if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage()) {
-            return true;
-        }
-        node = node->Parent();
-    }
-    return false;
-}
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpression *literalArray,
                                                                 checker::TupleType *tupleType)
@@ -161,7 +152,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformTupleConstructor(ir::ArrayExpress
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray)
 {
-    if (IsInAnnotationContext(literalArray)) {
+    if (ir::IsInAnnotation(literalArray)) {
         return literalArray;
     }
 

@@ -35,6 +35,7 @@
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -121,16 +122,6 @@ static bool IsUnboxingApplicable(checker::Type *t)
     return TypeIsBoxedPrimitive(t) || AnyOfElementTypes(t, IsUnboxingApplicable);
 }
 
-static bool IsInAnnotationContext(ir::AstNode *node)
-{
-    while (node != nullptr && !(node->IsClassDefinition() && node->AsClassDefinition()->IsGlobal())) {
-        if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage()) {
-            return true;
-        }
-        node = node->Parent();
-    }
-    return false;
-}
 
 }  // namespace
 
@@ -802,7 +793,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     if (actualType->IsVoidType()) {
         return expr;
     }
-    if (IsInAnnotationContext(expr) && actualType->IsPrimitiveType() && TypeIsBoxedPrimitive(expectedType)) {
+    if (ir::IsInAnnotation(expr) && actualType->IsPrimitiveType() && TypeIsBoxedPrimitive(expectedType)) {
         checker::Type *primitiveType = uctx->checker->MaybeUnboxType(expectedType);
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, expr, primitiveType);
     }

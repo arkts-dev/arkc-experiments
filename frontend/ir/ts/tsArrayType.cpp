@@ -15,11 +15,19 @@
 
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/classProperty.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "tsArrayType.h"
 
 namespace ark::es2panda::ir {
+bool TSArrayType::IsAnnotationField() const
+{
+    auto *field = Parent();
+    return field != nullptr && field->IsClassProperty() && field->AsClassProperty()->TypeAnnotation() == this &&
+           field->Parent() != nullptr && field->Parent()->IsAnnotationDeclaration();
+}
+
 void TSArrayType::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode) {

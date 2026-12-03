@@ -1485,3 +1485,35 @@
 07.expressions/27.relational_expressions/02.bigint_relational_operators/gt_lit.ets
 07.expressions/27.relational_expressions/02.bigint_relational_operators/le_lit.ets
 07.expressions/27.relational_expressions/02.bigint_relational_operators/lt_lit.ets
+
+# Annotation arrays use primitive value arrays or a single dimension of string or enum references with undefined slots.
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_10.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_11.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_arrays_4.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_arrays_5.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_arrays_6.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_arrays_7.ets
+18.annotations/01.declaring_annotations/declaration_default_values_4.ets
+18.annotations/01.declaring_annotations/declaration_default_values_5.ets
+18.annotations/01.declaring_annotations/declaration_default_values_6.ets
+18.annotations/01.declaring_annotations/declaration_default_values_7.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_0.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_1.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_2.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_3.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_4.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_5.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_6.ets
+18.annotations/02.using_annotations/01.using_single_field_annotations/annotation_places_single_arrays_7.ets
+18.annotations/02.using_annotations/annotation_places_arrays_0.ets
+18.annotations/02.using_annotations/annotation_places_arrays_1.ets
+18.annotations/02.using_annotations/annotation_places_arrays_2.ets
+18.annotations/02.using_annotations/annotation_places_arrays_3.ets
+18.annotations/02.using_annotations/annotation_places_arrays_4.ets
+18.annotations/02.using_annotations/annotation_places_arrays_5.ets
+
+# These invalid annotation fields expect the former diagnostic text.
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_0.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_1.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_2.ets
+18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_3.ets

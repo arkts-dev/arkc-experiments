@@ -1,0 +1,43 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+enum Tag { FIRST, SECOND }
+enum Fraction: double { HALF = 0.5 }
+type Count = int;
+
+@interface Fields {
+    counts: Count[] = [1, 2]
+    longs: ValueArray<long> = [4294967297]
+    chars: ValueArray<char> = [c'A']
+    words: string[] = ["default"]
+    tags: FixedArray<Tag | undefined> = [Tag.FIRST]
+    fractions: Fraction[] = [Fraction.HALF]
+}
+
+@Fields({counts: [3, 4], tags: [Tag.SECOND]})
+class Explicit {}
+@Fields
+class Defaulted {}
+
+function main(): void {
+    const owner = Class.from<Explicit>();
+    const name = owner.getName();
+    const fields = owner.getLinker().loadClass(name.substring(0, name.lastIndexOf(".") + 1) + "Fields");
+    arktest.assertEQ(fields.getInstanceField("counts")!.getType().getFixedArrayComponentType(), Class.PRIMITIVE_INT);
+    arktest.assertEQ(fields.getInstanceField("longs")!.getType().getFixedArrayComponentType(), Class.PRIMITIVE_LONG);
+    arktest.assertEQ(fields.getInstanceField("chars")!.getType().getFixedArrayComponentType(), Class.PRIMITIVE_CHAR);
+    arktest.assertEQ(fields.getInstanceField("words")!.getType().getFixedArrayComponentType(), Class.from<string>());
+    arktest.assertEQ(fields.getInstanceField("tags")!.getType().getFixedArrayComponentType(), Class.from<Tag>());
+}

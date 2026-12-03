@@ -71,6 +71,17 @@ inline auto *TopStatement(T *node)
     return reinterpret_cast<std::conditional_t<std::is_const_v<T>, const BlockStatement *, BlockStatement *>>(current);
 }
 
+inline bool IsInAnnotation(const AstNode *node)
+{
+    while (node != nullptr && !node->IsClassDefinition() && !node->IsScriptFunction()) {
+        if (node->IsAnnotationDeclaration() || node->IsAnnotationUsage()) {
+            return true;
+        }
+        node = node->Parent();
+    }
+    return false;
+}
+
 inline varbinder::Scope *EnclosingScope(const AstNode *node) noexcept
 {
     while (node != nullptr && !node->IsScopeBearer()) {

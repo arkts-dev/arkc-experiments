@@ -28,11 +28,7 @@ import {ClassAuthor, Color} from "./AmbientAnnotationsSrc"
    reviewers: string[] = ["Bob", "Jim", "Tom"]
    reviewersAge: double[] = [18, 21, 32]
    testBools: boolean[] = [false, true, false]
-   mutiArray: number[][] = [
-       [1, 2, 3],
-       [4, +5, 6],
-       [7, 8, -9]
-   ]
+   numbers: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
 }
 
 @ClassAuthor()

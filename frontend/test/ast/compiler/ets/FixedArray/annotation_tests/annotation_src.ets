@@ -20,15 +20,11 @@ export declare @interface ClassAuthor {
     authorAge: number = -35
     testBool: boolean = false
     favorColor: Color = Color.BLUE
-    color: FixedArray<Color> = [Color.RED, Color.BLUE]
-    reviewers: FixedArray<string> = ["Bob", "Jim", "Tom"]
-    reviewersAge: FixedArray<number> = [18, 21, 32]
-    testBools: FixedArray<boolean> = [false, true, false]
-    mutiArray: FixedArray<FixedArray<number>> = [
-        [1, 2, 3],
-        [4, +5, 6],
-        [7, 8, -9]
-    ]
+    color: FixedArray<Color | undefined> = [Color.RED, Color.BLUE]
+    reviewers: FixedArray<string | undefined> = ["Bob", "Jim", "Tom"]
+    reviewersAge: ValueArray<number> = [18, 21, 32]
+    testBools: ValueArray<boolean> = [false, true, false]
+    values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
 }
 
 

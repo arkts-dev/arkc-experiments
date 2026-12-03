@@ -1244,76 +1244,58 @@ void Checker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
     }
 }
 
-static auto IsNonArrayLiteral(ir::Expression *init)
+static bool IsValidAnnotationPropInitializer(ir::Expression *init)
 {
-    if ((init == nullptr) || init->IsLiteral()) {
+    if (init == nullptr) {
         return true;
     }
-
-    if (init->TsType() != nullptr && init->TsType()->IsEnumType() &&
-        init->TsType()->AsEnumType()->NodeIsEnumLiteral(init)) {
-        return true;
-    }
-    return false;
-}
-
-static auto IsValidAnnotationPropInitializer(ir::Expression *init)
-{
-    if (IsNonArrayLiteral(init)) {
-        return true;
-    }
-
     if (init->IsArrayExpression()) {
-        for (auto elem : init->AsArrayExpression()->Elements()) {
-            if (!IsValidAnnotationPropInitializer(elem)) {
-                return false;
-            }
-        }
-        return true;
+        auto const &elements = init->AsArrayExpression()->Elements();
+        return std::all_of(elements.begin(), elements.end(), IsValidAnnotationPropInitializer);
     }
-    return false;
+    if (init->IsLiteral()) {
+        return !init->IsNullLiteral() && !init->IsUndefinedLiteral();
+    }
+    auto *type = init->TsType();
+    return type != nullptr && type->IsEnumType() && type->AsEnumType()->NodeIsEnumLiteral(init);
 }
 
-static bool ValidateAnnotationPropertyType(checker::Type *type, Checker *checker)
+static bool IsAnnotationFieldType(Checker *checker, Type *type)
 {
     if (type == nullptr || type->IsTypeError()) {
-        ES2PANDA_ASSERT(type == nullptr || !type->IsTypeError() || checker->IsAnyError());
         return false;
     }
-
-    if (type->IsArrayType() || type->IsResizableArrayType()) {
-        return ValidateAnnotationPropertyType(checker->GetElementTypeOfArray(type), checker);
+    if (type->IsArrayType()) {
+        auto *array = type->AsArrayType();
+        auto *element = array->ElementType();
+        if (array->IsValueArray()) {
+            return checker->MaybeUnboxType(element)->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::CHAR | TypeFlag::BOOLEAN);
+        }
+        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), element)) {
+            return false;
+        }
+        auto *present = checker->GetNormalizedType(checker->RemoveUndefinedType(element));
+        return present->IsEnumType() || present == checker->GlobalBuiltinStringType();
     }
+    return type->IsStringType() || type->IsEnumType() ||
+           checker->MaybeUnboxType(type)->HasTypeFlag(TypeFlag::NUMERIC | TypeFlag::BOOLEAN);
+}
 
-    auto relation = checker->Relation();
-    return type->IsEnumType() || type->IsStringType() ||
-           (type->IsObjectType() && (relation->IsSubtypeOf(type, checker->GlobalBooleanBuiltinType()) ||
-                                     relation->IsSubtypeOf(type, checker->GlobalByteBuiltinType()) ||
-                                     relation->IsSubtypeOf(type, checker->GlobalShortBuiltinType()) ||
-                                     relation->IsSubtypeOf(type, checker->GlobalIntBuiltinType()) ||
-                                     relation->IsSubtypeOf(type, checker->GlobalLongBuiltinType()) ||
-                                     relation->IsSubtypeOf(type, checker->GlobalFloatBuiltinType()) ||
-                                     relation->IsSubtypeOf(type, checker->GlobalDoubleBuiltinType())));
+static void CheckAnnotationValue(Checker *checker, ir::ClassProperty *property)
+{
+    auto *value = property->Value();
+    if (!IsValidAnnotationPropInitializer(value) && !value->IsBrokenExpression()) {
+        checker->LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, value->Start());
+    }
 }
 
 void Checker::CheckAnnotationPropertyType(ir::ClassProperty *property)
 {
-    // typeAnnotation check
-    if (!ValidateAnnotationPropertyType(property->TsType(), this)) {
-        LogError(diagnostic::ANNOT_FIELD_INVALID_TYPE, {}, property->Start());
+    auto *type = property->TsType();
+    if (type != nullptr && !type->IsTypeError() && !IsAnnotationFieldType(this, type) && !ContainsTypeError(type)) {
+        LogError(diagnostic::ANNOT_FIELD_INVALID_TYPE, {type}, property->Start());
     }
-
-    if (IsValidAnnotationPropInitializer(property->Value())) {
-        return;
-    }
-
-    // Avoid outputting the same syntax and type errors.
-    if (property->Value()->IsBrokenExpression()) {
-        ES2PANDA_ASSERT(IsAnyError());
-        return;
-    }
-
-    LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, property->Value()->Start());
+    CheckAnnotationValue(this, property);
 }
 
 static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProperty *param,
@@ -1338,7 +1320,7 @@ static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProper
 
     param->SetTsType(declaredType);
     if (declaredType != nullptr) {
-        checker->CheckAnnotationPropertyType(param);
+        CheckAnnotationValue(checker, param);
     }
 }
 
