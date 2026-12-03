@@ -61,21 +61,6 @@ static bool CanSkipRestArgsLowering(checker::Type *restParamType, bool isArrowTy
     return false;
 }
 
-static ir::BlockExpression *CreateSpreadRestArgsArray(public_lib::Context *context,
-                                                      ArenaVector<ir::Expression *> &copiedArguments,
-                                                      checker::Type *restParamType, bool isArrowType,
-                                                      CheckedInitializers &initializers)
-{
-    auto *checker = context->GetChecker();
-    auto *constraintType = isArrowType ? checker->GetElementTypeOfArray(restParamType) : nullptr;
-    // Lambda lowering expects a fixed array for arrow rest parameters.
-    auto *arrayType = constraintType == nullptr
-                          ? restParamType
-                          : checker->CreateArrayType(constraintType, restParamType->IsArrayType() &&
-                                                                         restParamType->AsArrayType()->IsValueArray());
-    return CreateSpreadArray(context, copiedArguments, arrayType, initializers);
-}
-
 static void PreserveRestArgSmartTypes(public_lib::Context *context, ArenaVector<ir::Expression *> &copiedArguments)
 {
     auto *allocator = context->allocator;
@@ -115,8 +100,11 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ir::Exp
         return nullptr;
     }
     if (hasSpreadArg) {
-        auto *blockExpression =
-            CreateSpreadRestArgsArray(context, copiedArguments, restParamType, isArrowType, initializers);
+        // FunctionR.invoke receives boxed elements. Its bridge constructs the ValueArray
+        // when the arrow body declares a primitive rest array.
+        auto *arrayType = isArrowType ? checker->CreateArrayType(checker->GetElementTypeOfArray(restParamType))
+                                      : restParamType;
+        auto *blockExpression = CreateSpreadArray(context, copiedArguments, arrayType, initializers);
         const lexer::SourceRange range = {copiedArguments.front()->Start(), copiedArguments.back()->End()};
         blockExpression->SetParent(arguments.back()->Parent());
         blockExpression->SetRange(range);
@@ -256,7 +244,9 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
         return callExpr;
     }
 
-    bool isArrowType = calleeType->IsArrowType();
+    // LEGACY manually bound calls may lack the selected arrow. Lambda lowering
+    // also recognizes the callee type when choosing the invoke entry for those calls.
+    bool const isArrowType = callExpr->ArrowView() != nullptr || calleeType->IsArrowType();
     checker::Signature const *signature = callExpr->Signature();
     if (signature == nullptr) {
         return callExpr;
@@ -278,7 +268,7 @@ static ir::CallExpression *TransformCallExpressionWithRestArgs(ir::CallExpressio
     }
 
     CheckedInitializers initializers;
-    auto *restArgsArray = CreateRestArgsArray(context, callExpr, initializers, calleeType->IsArrowType());
+    auto *restArgsArray = CreateRestArgsArray(context, callExpr, initializers, isArrowType);
     if (restArgsArray == nullptr) {
         return callExpr;
     }
