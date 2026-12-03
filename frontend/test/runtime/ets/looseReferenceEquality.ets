@@ -19,12 +19,11 @@ function eq(x: Object | null | undefined, y: Object | null | undefined) {
 
 function box<T extends Object>(v: T): Object { return v; }
 
-// NOTE(vpukhov): char included?
 function test_numerics() {
     let v: byte = 42;
     const create_set = () =>
         [box<byte>(v), box<short>(v), box<int>(v), box<long>(v),
-        box<float>(v), box<double>(v)];
+        box<float>(v), box<double>(v), box<char>(c'*')];
 
     let arr1 = create_set();
     let arr2 = create_set();
@@ -36,12 +35,14 @@ function test_numerics() {
     }
 }
 
-// NOTE(vpukhov): the same is applied to float?
-// NOTE(vpukhov): char == int overlow?
 function test_numeric_precision() {
     const maxsafe = Double.toLong(Double.MAX_SAFE_INTEGER)
     arktest.assertTrue(!eq(maxsafe * 4 + 1, maxsafe * 4))
     arktest.assertTrue(eq(maxsafe * 4 + 1, Long.toDouble(maxsafe * 4)))
+    const rounded: float = 16777216;
+    arktest.assertTrue(eq(box<float>(rounded), box<long>(16777216)));
+    arktest.assertTrue(!eq(box<float>(rounded), box<long>(16777217)));
+    arktest.assertTrue(!eq(box<char>(c'A'), box<int>(65536 + 65)));
 }
 
 function main() {
