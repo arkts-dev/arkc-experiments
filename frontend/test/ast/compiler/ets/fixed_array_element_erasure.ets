@@ -113,3 +113,16 @@ class ChildBox<T> extends RestBox<T> {
 /* @@@ ctorRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
 /* @@@ extRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
 /* @@@ superRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+
+function results<F extends () => Object>(): FixedArray<ReturnType<F>> {
+    return /* @@ returnType */[];
+}
+function awaitedResults<F extends () => Object>(): FixedArray<Awaited<ReturnType<F>>> {
+    return /* @@ awaitedReturnType */[];
+}
+function filtered<T>(): FixedArray<Awaited<NonNullable<Awaited<T>>>> {
+    return /* @@ filtered */[];
+}
+/* @@@ filtered Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<Awaited<NonNullable<Awaited<T>>>>'. */
+/* @@@ returnType Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<ReturnType<F>>'. */
+/* @@@ awaitedReturnType Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<Awaited<ReturnType<F>>>'. */

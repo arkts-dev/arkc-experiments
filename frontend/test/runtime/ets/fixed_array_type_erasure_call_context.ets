@@ -23,6 +23,10 @@ function pack<T extends Object>(...values: FixedArray<T>): FixedArray<T> { retur
 
 function packNested<T extends Object>(value: T): FixedArray<Array<T>> { return pack<Array<T>>([value]); }
 
+function rows<F extends () => Object>(value: ReturnType<F>): FixedArray<Array<ReturnType<F>>> {
+    return [[value]];
+}
+
 function main(): void {
     let r1 = expectType([["a"]][0][0])
     arktest.assertTrue(r1 instanceof String)
@@ -32,6 +36,10 @@ function main(): void {
 
     arktest.assertEQ(pack<string>("stored")[0], "stored");
     arktest.assertEQ(packNested<string>("nested")[0][0], "nested");
+
+    arktest.assertEQ(rows<() => string>("result")[0][0], "result");
+    const words: FixedArray<ReturnType<() => string>> = ["ok"];
+    arktest.assertEQ(words[0], "ok");
 
     let fa: FixedArray<int> = [1, 2, 3]
     arktest.assertEQ(fa[0], 1)

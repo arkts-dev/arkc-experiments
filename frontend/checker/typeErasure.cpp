@@ -325,7 +325,9 @@ bool RuntimeTypeQuery::HasKnownArrayClass(ArrayType const *array) const
 {
     std::unordered_set<Type const *> seen;
     auto unresolved = [&](auto &&self, Type const *part) -> bool {
-        if (part == nullptr || part->IsTypeParameter()) {
+        // ReturnType<F> remains symbolic until F is substituted. Its erased Any
+        // descriptor cannot select the array class expected by a concrete caller.
+        if (part == nullptr || part->IsTypeParameter() || part->IsReturnTypeUtilityType()) {
             return true;
         }
         return AnyLayoutChild(types_, part, [&](auto *child) {
@@ -769,7 +771,7 @@ static void WalkAwaitedConstituents(GlobalTypeContext const &types, Type const *
         } else if (current->IsAwaitedType()) {
             // LEGACY lookup cover for a filtered nested Awaited. The source
             // relation/domain computers retain its exact output exclusions.
-            if (excluded != 0U)
+            if (excluded != 0U && useBounds)
                 visitor(types.GlobalTypes()->GlobalAnyType());
             else
                 self(self, current->AsAwaitedType()->GetUnderlying(), 0U);
@@ -781,11 +783,15 @@ static void WalkAwaitedConstituents(GlobalTypeContext const &types, Type const *
             // Exactly the excluded input atom contributes no result.
         } else {
             auto projection = ClassifyLegacyAwaitedInput(types, current);
-            if (projection.kind == LegacyAwaitedInput::Kind::PROMISE)
+            if (projection.kind == LegacyAwaitedInput::Kind::PROMISE) {
                 self(self, projection.payload, 0U);
-            else
-                visitor(projection.kind == LegacyAwaitedInput::Kind::UNKNOWN ? types.GlobalTypes()->GlobalAnyType()
-                                                                             : current);
+            } else if (projection.kind == LegacyAwaitedInput::Kind::UNKNOWN && useBounds) {
+                // A carrier may widen an unresolved operand to Any. Array allocation
+                // still needs the operand to check whether substitution changes its class.
+                visitor(types.GlobalTypes()->GlobalAnyType());
+            } else {
+                visitor(current);
+            }
         }
         active.pop_back();
     };
