@@ -29,7 +29,6 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/intrinsicNode.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/thisExpression.h"
@@ -726,8 +725,6 @@ static bool CheckRuntimeImplementation(checker::Checker *checker, BridgePlanner 
     return true;
 }
 
-enum class MethodInvocation { DIRECT, VIRTUAL };
-
 struct ForwardingTarget final {
     MethodDeclaration method;
     MethodInvocation invocation;
@@ -870,22 +867,8 @@ static void BuildAdapterBody(public_lib::Context *context, ir::MethodDefinition 
         nodes.push_back(parameter->CloneReference(context->Allocator(), nullptr));
         return nodes.size();
     };
-    auto *targetMethod = implementation.signature->Function()->Parent()->Parent()->AsMethodDefinition();
-    auto *group = targetMethod->TsType()->AsMethodType();
-    ArenaVector<Signature const *> selected(context->Allocator()->Adapter());
-    selected.push_back(implementation.signature);
-    ArenaVector<ir::Expression *> referenceArgs(context->Allocator()->Adapter());
-    referenceArgs.push_back(
-        context->AllocNode<ir::OpaqueTypeNode>(const_cast<ObjectType *>(implementation.owner), context->Allocator()));
-    referenceArgs.push_back(
-        context->AllocNode<ir::OpaqueTypeNode>(group->WithSignatures(std::move(selected)), context->Allocator()));
-    referenceArgs.push_back(context->AllocNode<ir::ThisExpression>());
-    auto *reference = context->AllocNode<ir::IntrinsicNode>(
-        forwarder.invocation == MethodInvocation::VIRTUAL ? "virtualmethod" : "directmethod", std::move(referenceArgs));
-    for (auto *argument : reference->Arguments()) {
-        argument->SetParent(reference);
-    }
-    nodes.push_back(reference);
+    nodes.push_back(CreateMethodReference(context, forwarder.invocation, implementation.owner, implementation.signature,
+                                          context->AllocNode<ir::ThisExpression>()));
     std::ostringstream forwarding;
     forwarding << "@@E" << nodes.size();
     if (!function->Signature()->TypeParams().empty()) {

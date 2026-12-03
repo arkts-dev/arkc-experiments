@@ -18,6 +18,7 @@
 #include "checker/flowState.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -44,6 +45,25 @@
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
+
+ir::Expression *CreateMethodReference(public_lib::Context *ctx, MethodInvocation invocation,
+                                      checker::ObjectType const *owner, checker::Signature const *method,
+                                      ir::Expression *receiver)
+{
+    auto *allocator = ctx->Allocator();
+    auto *group = method->Function()->Parent()->Parent()->AsMethodDefinition()->TsType()->AsMethodType();
+    ArenaVector<checker::Signature const *> selected({method}, allocator->Adapter());
+    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
+    arguments.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(const_cast<checker::ObjectType *>(owner), allocator));
+    arguments.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(group->WithSignatures(std::move(selected)), allocator));
+    arguments.push_back(receiver);
+    auto *reference = ctx->AllocNode<ir::IntrinsicNode>(
+        invocation == MethodInvocation::VIRTUAL ? "virtualmethod" : "directmethod", std::move(arguments));
+    for (auto *argument : reference->Arguments()) {
+        argument->SetParent(reference);
+    }
+    return reference;
+}
 
 bool HasGlobalClassParent(const ir::AstNode *node)
 {

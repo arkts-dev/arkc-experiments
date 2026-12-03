@@ -51,6 +51,12 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node);
 // Checked initializers are attached only after binding the generated declarations.
 using CheckedInitializers = std::vector<std::pair<ir::VariableDeclarator *, ir::Expression *>>;
 
+enum class MethodInvocation { DIRECT, VIRTUAL };
+
+ir::Expression *CreateMethodReference(public_lib::Context *ctx, MethodInvocation invocation,
+                                      checker::ObjectType const *owner, checker::Signature const *method,
+                                      ir::Expression *receiver);
+
 ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,
                                      ArenaVector<ir::Statement *> &statements, CheckedInitializers &initializers);
 

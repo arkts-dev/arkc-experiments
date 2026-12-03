@@ -22,6 +22,7 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
@@ -40,6 +41,7 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -60,6 +62,7 @@ struct UnionDispatchArm final {
     size_t binding;
     checker::Type *receiver;
     checker::Type *test;  // Null only for the unconditional final operation.
+    std::optional<checker::SignatureMatch> projectedMethod {};
 };
 
 // Declaration identity is independent of the receiver application. A common
@@ -113,32 +116,41 @@ static checker::ObjectType *CommonOperationOwner(ir::MemberExpression::Component
     return nullptr;
 }
 
-static bool MatchesProjectedMethod(checker::Checker *checker, checker::SignatureMatch const *match,
-                                   checker::Substitution const &classArguments)
+static std::optional<checker::SignatureMatch> ProjectMethod(checker::Checker *checker, checker::ObjectType *owner,
+                                                            checker::SignatureMatch const &match)
 {
-    auto *declaration = match->source->Function()->Signature();
-    if (declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
-        declaration->TypeParams().size() != match->typeArguments.size()) {
-        return false;  // A receiver-dependent result must retain its original source facet.
+    auto *function = match.source->Function();
+    auto const &methods = owner->InstanceMethods(checker);
+    auto member = methods.find(function->Id()->Name());
+    if (member == methods.end() || !member->second->TsType()->IsMethodType()) {
+        return std::nullopt;
     }
-    auto substitution = classArguments;
-    for (size_t i = 0; i < match->typeArguments.size(); ++i) {
-        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter(), match->typeArguments[i]);
+    auto const &group = member->second->TsType()->AsMethodType()->CallSignatures();
+    auto it = std::find_if(group.begin(), group.end(), [function](auto *sig) { return sig->Function() == function; });
+    if (it == group.end() || (*it)->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
+        (*it)->TypeParams().size() != match.typeArguments.size()) {
+        return std::nullopt;
     }
-    for (size_t i = 0; i < match->typeArguments.size(); ++i) {
+    auto *declaration = *it;
+    checker::Substitution substitution;
+    for (size_t i = 0; i < match.typeArguments.size(); ++i) {
+        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter()->GetOriginal(),
+                                      match.typeArguments[i]);
+    }
+    for (size_t i = 0; i < match.typeArguments.size(); ++i) {
         auto *bound = declaration->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
         if (bound == nullptr || !checker->Relation()->IsSubtypeOf(
-                                    match->typeArguments[i], bound->Substitute(checker->Relation(), &substitution))) {
-            return false;
+                                    match.typeArguments[i], bound->Substitute(checker->Relation(), &substitution))) {
+            return std::nullopt;
         }
     }
-    auto *applied = declaration->ApplyTypeArguments(checker->Relation(), &substitution);
-    return checker::SignatureIsIdenticalTo(checker->Relation(), applied, match->applied);
+    return checker::SignatureMatch {declaration, declaration->ApplyTypeArguments(checker->Relation(), &substitution),
+                                    match.typeArguments};
 }
 
-static checker::Type *CommonOperationReceiver(checker::Checker *checker,
-                                              ir::MemberExpression::ComponentAccessorView bindings,
-                                              std::vector<size_t> const &candidates, bool store)
+static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker,
+                                                       ir::MemberExpression::ComponentAccessorView bindings,
+                                                       std::vector<size_t> const &candidates, bool store)
 {
     // Array length is a single VM operation. Reading it does not inspect the
     // element, so every reference-array receiver can use the same array view.
@@ -146,11 +158,12 @@ static checker::Type *CommonOperationReceiver(checker::Checker *checker,
             auto *type = bindings[i].first;
             return type->IsArrayType() && !type->AsArrayType()->IsValueArray();
         })) {
-        return checker->CreateArrayType(checker->GlobalAnyType(), false);
+        return UnionDispatchArm {candidates.front(), checker->CreateArrayType(checker->GlobalAnyType(), false),
+                                 nullptr};
     }
     auto *owner = CommonOperationOwner(bindings, candidates, store);
     if (owner == nullptr) {
-        return nullptr;
+        return std::nullopt;
     }
     checker::QueryCacheScope publication;
     std::vector<checker::Type *> sources;
@@ -159,7 +172,7 @@ static checker::Type *CommonOperationReceiver(checker::Checker *checker,
     }
     auto *receiver = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(sources), owner);
     if (receiver == nullptr) {
-        return nullptr;
+        return std::nullopt;
     }
     auto *application = receiver->AsObjectType();
     if (auto *projection = application->GetUtilityProjection(); projection != nullptr) {
@@ -167,20 +180,31 @@ static checker::Type *CommonOperationReceiver(checker::Checker *checker,
     }
     auto substitution = checker::BuildApplicationSubstitution(application);
     auto const &first = bindings[candidates.front()].second;
+    auto *method = std::get_if<checker::SignatureMatch const *>(&first);
+    UnionDispatchArm arm {candidates.front(), receiver, nullptr,
+                          method != nullptr ? ProjectMethod(checker, receiver->AsObjectType(), **method)
+                                            : std::nullopt};
+    if (method != nullptr && !arm.projectedMethod) {
+        return std::nullopt;
+    }
     for (auto index : candidates) {
         auto const &operation = bindings[index].second;
         if (auto *match = std::get_if<checker::SignatureMatch const *>(&operation)) {
             auto *initial = std::get<checker::SignatureMatch const *>(first);
             if ((*match)->typeArguments.size() != initial->typeArguments.size()) {
-                return nullptr;
+                return std::nullopt;
             }
             for (size_t i = 0; i < initial->typeArguments.size(); ++i) {
                 if (!checker->Relation()->IsIdenticalTo(initial->typeArguments[i], (*match)->typeArguments[i])) {
-                    return nullptr;
+                    return std::nullopt;
                 }
             }
-            if (!MatchesProjectedMethod(checker, *match, substitution)) {
-                return nullptr;
+            // The common receiver hides its type arguments. For each actual receiver
+            // the checker already knows the result of this same declaration. Only
+            // its inputs must agree to emit a single call with those arguments.
+            if (!checker::SignatureParametersIdentical(checker->Relation(), (*match)->applied,
+                                                       arm.projectedMethod->applied)) {
+                return std::nullopt;
             }
         } else if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
             auto *selected = store ? (*accessors)->Setter() : (*accessors)->Getter();
@@ -188,26 +212,20 @@ static checker::Type *CommonOperationReceiver(checker::Checker *checker,
             if (declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
                 !checker::SignatureIsIdenticalTo(
                     checker->Relation(), declaration->Substitute(checker->Relation(), &substitution), selected)) {
-                return nullptr;
+                return std::nullopt;
             }
         } else {
             auto *field = std::get<varbinder::LocalVariable *>(operation);
             auto *declared = field->Declaration()->Node()->AsClassProperty()->TsType();
             if (declared == nullptr || !checker->Relation()->IsIdenticalTo(
                                            declared->Substitute(checker->Relation(), &substitution), field->TsType())) {
-                return nullptr;
+                return std::nullopt;
             }
         }
     }
-    return publication.IsComplete() ? receiver : nullptr;
+    return publication.IsComplete() ? std::optional {arm} : std::nullopt;
 }
 
-// Each guard must establish its own source facet relative to the remaining
-// input, not merely match that facet's erased class. Removing a facet on the
-// false edge additionally requires that every value of the facet passes the
-// actual guard. The final operation needs no check when the remaining input
-// already belongs to its facet. This finite elimination constructs no overlap
-// approximation and never treats erased generic applications as source types.
 static bool SameMethodApplication(checker::Checker *checker, checker::SignatureMatch const &first,
                                   checker::SignatureMatch const &second)
 {
@@ -241,10 +259,15 @@ static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type
         return false;
     }
     return checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), left, right) &&
-           !checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), right, left) &&
-           publication.IsComplete();
+           !checker::TypeRelation::IsRuntimeSubtypeOf(checker->Types(), right, left) && publication.IsComplete();
 }
 
+// Each guard must establish its own source facet relative to the remaining
+// input, not merely match that facet's erased class. Removing a facet on the
+// false edge additionally requires that every value of the facet passes the
+// actual guard. The final operation needs no check when the remaining input
+// already belongs to its facet. This finite elimination constructs no overlap
+// approximation and never treats erased generic applications as source types.
 static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checker *checker, checker::Type *source,
                                                                  ir::MemberExpression::ComponentAccessorView bindings,
                                                                  bool store)
@@ -268,7 +291,8 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
         auto canSelect = [&](size_t index) {
             return !methodCall || std::all_of(candidates.begin(), candidates.end(), [&](size_t other) {
                 return index == other ||
-                       SameMethodApplication(checker, *std::get<checker::SignatureMatch const *>(bindings[index].second),
+                       SameMethodApplication(checker,
+                                             *std::get<checker::SignatureMatch const *>(bindings[index].second),
                                              *std::get<checker::SignatureMatch const *>(bindings[other].second)) ||
                        HasMoreSpecificClassCarrier(checker, bindings[index].first, bindings[other].first) ||
                        relation->IsIntersectionSubtypeOf(bindings[index].first, bindings[other].first,
@@ -281,9 +305,9 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
                 return plan;
             }
         }
-        if (auto *receiver = CommonOperationReceiver(checker, bindings, candidates, store);
-            receiver != nullptr && relation->IsSubtypeOf(remaining, receiver)) {
-            plan.push_back({candidates.front(), receiver, nullptr});
+        if (auto common = CommonOperation(checker, bindings, candidates, store);
+            common && relation->IsSubtypeOf(remaining, common->receiver)) {
+            plan.push_back(*common);
             return plan;
         }
         size_t next = candidates.size();
@@ -322,15 +346,26 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
 }
 
 static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberExpression *member,
-                                          checker::Type *receiverType, checker::SignatureMatch const *match,
+                                          UnionDispatchArm const &branch, checker::SignatureMatch const *match,
                                           ir::Identifier *receiver, std::vector<ir::Identifier *> const &arguments,
                                           ir::CallExpression *call, ir::Identifier *storedValue)
 {
     auto *allocator = ctx->Allocator();
-    std::vector<ir::AstNode *> nodes {receiver->CloneReference(allocator, nullptr),
-                                      ctx->AllocNode<ir::OpaqueTypeNode>(receiverType, allocator),
-                                      member->Property()->Clone(allocator, nullptr)};
-    std::string source = "(@@I1 as @@T2).@@I3";
+    auto *ref = receiver->CloneReference(allocator, nullptr);
+    std::vector<ir::AstNode *> nodes;
+    std::string source;
+    if (branch.projectedMethod) {
+        // Looking up the name again on C<*> can admit overloads that were
+        // inapplicable on every source receiver. Keep the checked virtual slot.
+        auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
+        nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, branch.receiver->AsObjectType(),
+                                              branch.projectedMethod->source, object));
+        source = "@@E1";
+    } else {
+        nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator),
+                 member->Property()->Clone(allocator, nullptr)};
+        source = "(@@I1 as @@T2).@@I3";
+    }
     if (call != nullptr) {
         ES2PANDA_ASSERT(match != nullptr);
         if (!match->typeArguments.Empty()) {
@@ -384,23 +419,26 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
     auto *storedValue =
         assignment == nullptr ? nullptr : CaptureLoweredInput(ctx, assignment->Right(), statements, initializers);
     ir::Expression *dispatch = nullptr;
-    std::vector<std::pair<ir::CallExpression *, checker::SignatureMatch const *>> invocations;
+    std::vector<std::pair<ir::CallExpression *, checker::Signature const *>> invocations;
     for (size_t i = plan->size(); i > 0; --i) {
         auto const &branch = (*plan)[i - 1];
         auto const &operation = bindings[branch.binding].second;
         auto *match = std::get_if<checker::SignatureMatch const *>(&operation);
-        auto *arm = CreateArmOperation(ctx, member, branch.receiver, match == nullptr ? nullptr : *match, receiver, arguments,
+        auto *arm = CreateArmOperation(ctx, member, branch, match == nullptr ? nullptr : *match, receiver, arguments,
                                        call, storedValue);
         if (call != nullptr) {
-            invocations.emplace_back(arm->AsCallExpression(), *match);
-            auto *branchType = (*match)->applied->ReturnType();
-            if (!branchType->IsNeverType() && !(*match)->applied->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) &&
+            auto *signature = branch.projectedMethod ? branch.projectedMethod->applied : (*match)->applied;
+            invocations.emplace_back(arm->AsCallExpression(), signature);
+            auto *branchType = signature->ReturnType();
+            if (!branchType->IsNeverType() &&
+                !(*match)->applied->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) &&
                 !checker->Relation()->IsIdenticalTo(branchType, call->TsType())) {
-                // The source check already proved each produced value belongs
-                // to this result. Widen the view before joining, so ordinary
-                // conditional typing cannot promote numeric alternatives.
-                arm = ctx->parser->CreateFormattedExpression("(@@E1 as @@T2)", arm,
-                                                              ctx->AllocNode<ir::OpaqueTypeNode>(call->TsType(), allocator));
+                // The source call yields the union of the selected results. A
+                // projected signature can hide a result type argument, and a
+                // conditional can promote numeric alternatives. Use the checked
+                // result before either branch leaves the call.
+                arm = ctx->parser->CreateFormattedExpression(
+                    "(@@E1 as @@T2)", arm, ctx->AllocNode<ir::OpaqueTypeNode>(call->TsType(), allocator));
             }
         }
         if (dispatch == nullptr) {
@@ -427,10 +465,10 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
         ES2PANDA_PERF_SCOPE("@union dispatch checking");
         CheckLoweredNode(checker->Binder(), checker, result, initializers);
     }
-    for (auto [invocation, match] : invocations) {
+    for (auto [invocation, expected] : invocations) {
         ES2PANDA_ASSERT(invocation->Signature() != nullptr);
-        ES2PANDA_ASSERT(invocation->Signature()->Function() == match->source->Function());
-        ES2PANDA_ASSERT(checker::SignatureIsIdenticalTo(checker->Relation(), invocation->Signature(), match->applied));
+        ES2PANDA_ASSERT(invocation->Signature()->Function() == expected->Function());
+        ES2PANDA_ASSERT(checker::SignatureIsIdenticalTo(checker->Relation(), invocation->Signature(), expected));
     }
     ES2PANDA_ASSERT(checker->Relation()->IsSubtypeOf(result->TsType(), original->AsTyped()->TsType()));
     return result;
