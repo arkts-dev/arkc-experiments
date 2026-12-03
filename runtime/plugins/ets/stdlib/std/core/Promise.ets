@@ -661,6 +661,9 @@ export final class Promise<out T> implements PromiseLike<T> {
             if (value === this) {
                 this.rejectImpl(new TypeError("Cannot resolve the promise by itself"), false);
             }
+            // LEGACY: An Array<int> subclass can implement PromiseLike<null>. Resolving a
+            // Promise<Array<int>> with it adopts null. The erased test cannot establish which
+            // type the thenable fulfills with. The contract for such subclasses is open.
             // @SuppressWarnings("W369037")
             this.subscribeOnAnotherPromise<U>(value as PromiseLike<U>);
         } else {
@@ -674,6 +677,8 @@ export final class Promise<out T> implements PromiseLike<T> {
             let p = value as Promise<Awaited<U>>;
             return p;
         } else {
+            // LEGACY: With U = int, an empty fixed-array slot fulfills with undefined.
+            // Whether the input or the result type should account for that slot is open.
             // @SuppressWarnings("W369037")
             let p = Promise.resolve<U>(value as U);
             return p;
