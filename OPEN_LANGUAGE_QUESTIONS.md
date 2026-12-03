@@ -361,48 +361,54 @@ function collect<T>(...xs: FixedArray<T>): FixedArray<T> { return xs; }
 function empty<T>(): FixedArray<T> { return collect<T>(); }
 
 const direct = collect<string>();  // returns an empty array of strings
-const forwarded = empty<string>(); // throws ClassCastError
+const forwarded = empty<string>(); // throws ClassCastError with the current compiler
 ```
 
-**Implementation.** The compiler accepts both calls. At the direct call it creates an
-array of strings. Inside `empty` it creates the same VM array class for every `T`.
-When `empty<string>()` returns, the caller checks for an array of strings and the check
-fails, even though the array has length zero.
+**Decision.** Whenever the compiler creates a fixed array for rest arguments, it must
+know the VM array class required by the receiving function. Apply the same
+`HasKnownArrayClass` check in two places.
 
-**Decision.** A call such as `collect<T>(x)` must be rejected when the compiler cannot
-choose the array class for `T`. The compiler enforces this for individual rest arguments
-to functions and constructors. Three cases remain open.
+1. At a direct call, check the array even when no rest arguments are supplied.
+   `collect<string>()` is legal. Reject `collect<T>()` in the body of `empty` because
+   the required class depends on the caller's choice of `T`.
+2. At an arrow or method reference, check any rest array its generated `invoke` method
+   must create. If the class is unknown, report the error on the arrow or reference.
+   In the example below, reject the arrow in `make`. A parameter of type
+   `FixedArray<Array<T>>` passes this check because the element class is always `Array`.
 
-1. **No arguments.** Should the compiler reject `collect<T>()` inside `empty`, or must
-   `empty<string>()` supply enough information to create an array of strings there?
-   Creating a replacement array on return changes observable behavior if `collect`
-   saves `xs` before returning it.
-2. **Only a spread argument.** The compiler accepts this function.
+```ets
+function make<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
+    return (...xs: FixedArray<T>): FixedArray<T> => xs;
+}
+const xs = make<string>()("value");
+```
 
-   ```ets
-   function copy<T>(xs: FixedArray<T>): FixedArray<T> { return collect<T>(...xs); }
-   const words = ["a"] as FixedArray<string>;
-   const result = copy<Object>(words);
-   result[0] = new Object();
-   ```
+**Implementation.** The compiler already checks individual rest arguments to functions
+and constructors. The empty-call and `invoke` checks are pending. It accepts both failing examples above.
+In `empty<string>()` the caller receives an empty array of the wrong VM class. In
+`make<string>()("value")` the caller supplies an array of strings, but `invoke` copies
+it into an array of objects. Both calls throw `ClassCastError` when the caller checks
+the returned array.
 
-   Today `copy<Object>(words)` throws `ClassCastError` before the write. Should the compiler
-   reject `collect<T>(...xs)` inside `copy`, or must the call create an array of objects
-   here? Copying the VM class of `words` would create an array of strings. The write
-   would then throw `ArrayStoreError`, even though `result` has type `FixedArray<Object>`.
-3. **Calling a function value.** The following code compiles. The returned
-   function builds an array using the bound `Object`, and the caller expects an array
-   of strings. Should the compiler reject the arrow in `make`, or must calling
-   `make<string>()("value")` give the arrow an array of strings? This also matters for
-   `const f = receiver.method`. The type of `f` may let the caller pass only strings
-   while the method itself accepts objects.
+Forwarding the caller's array to the arrow body is safe only when it permits the
+writes the body can make. For example, an arrow that takes `...xs: FixedArray<Object>`
+may store `new Object()` in `xs[0]`, even when called through a function type that
+accepts only strings.
 
-   ```ets
-   function make<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
-       return (...xs: FixedArray<T>): FixedArray<T> => xs;
-   }
-   const xs = make<string>()("value"); // throws ClassCastError
-   ```
+**Spread arguments remain open.** Can a call use the VM class of an existing array
+when creating the rest array for `...xs`? The following example shows why copying
+the input's class unconditionally would be wrong.
+
+```ets
+function copy<T>(xs: FixedArray<T>): FixedArray<T> { return collect<T>(...xs); }
+const words = ["a"] as FixedArray<string>;
+const result = copy<Object>(words);
+result[0] = new Object();
+```
+
+Today `copy<Object>(words)` throws `ClassCastError` before the write. Copying the
+VM class of `words` would instead create an array of strings. The write would then
+throw `ArrayStoreError`, even though `result` has type `FixedArray<Object>`.
 
 The empty call also occurs in the standard library. `Array<T>.toSpliced(start)` calls
 `this.toSpliced(start, this.actualLength)`, passing no items to the overload with `...items`. A
