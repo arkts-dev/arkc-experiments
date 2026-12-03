@@ -13,14 +13,17 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/objectExpression.h"
+#include "ir/base/property.h"
+
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/srcDump.h"
-#include "property.h"
 
 namespace ark::es2panda::ir {
 Property::Property([[maybe_unused]] Tag const tag, Property const &other, Expression *const key,
@@ -142,11 +145,24 @@ void Property::Dump(ir::AstDumper *dumper) const
 
 void Property::Dump(ir::SrcDumper *dumper) const
 {
-    if (kind_ == PropertyKind::INIT) {
-        key_->Dump(dumper);
-        dumper->Add(": ");
-        value_->Dump(dumper);
+    if (kind_ != PropertyKind::INIT) {
+        return;
     }
+    if (IsMethod() && value_->IsArrowFunctionExpression()) {
+        auto *method = value_->AsArrowFunctionExpression()->Function();
+        if (method->IsAsyncFunc()) {
+            dumper->Add("async ");
+        }
+        if (method->IsGenerator()) {
+            dumper->Add("*");
+        }
+        key_->Dump(dumper);
+        method->Dump(dumper);
+        return;
+    }
+    key_->Dump(dumper);
+    dumper->Add(": ");
+    value_->Dump(dumper);
 }
 
 }  // namespace ark::es2panda::ir

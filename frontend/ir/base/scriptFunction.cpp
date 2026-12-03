@@ -341,7 +341,7 @@ void ScriptFunction::DumpBody(ir::SrcDumper *dumper) const
         return;
     }
 
-    if (IsArrow()) {
+    if (IsArrow() && !IsMethod()) {
         dumper->Add(" =>");
     }
 
