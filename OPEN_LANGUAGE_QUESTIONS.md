@@ -344,10 +344,10 @@ class required by its applied signature. Two cases are open.
   a rest array of unknown class? The caller's rest type can be narrower than the
   implementation's rest type through ordinary arrow subtyping.
 
-**Implementation.** A direct call with a concrete component class passes its packed array.
-A generic caller packing individual arguments for `FixedArray<T>` can allocate the array
-of the bound. Returning it to a caller expecting `String[]` can throw `ClassCastError`.
-An arrow can also lose the component class in its generated invoke method.
+**Implementation.** A scalar rest argument requires a known component class at the call
+or constructor invocation. The compiler still accepts empty and spread-only calls whose
+target array class depends on substitution. Their result can have the VM class of the
+bound. An arrow can also lose the component class in its generated invoke method.
 
 The standard library's `Array<T>.toSpliced(start)` calls the variadic overload on the
 same receiver with an empty rest array. An override on `Array<Any>` receives the call.

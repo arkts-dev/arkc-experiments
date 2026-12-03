@@ -88,3 +88,28 @@ function consume(x: Object): void {}
 function rejectedArgument(): void { /* @@ badCall */consume(/* @@ unfilledArgument */new FixedArray<Entry>(1)); }
 /* @@@ badCall Error Semantic error ESE0127: No matching call signature for consume(...) */
 /* @@@ unfilledArgument Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Entry|undefined', got 'Entry'. */
+
+function pack<T extends Object>(...values: FixedArray<T>): FixedArray<T> { return values; }
+function packed<T extends Object>(x: T, xs: FixedArray<T>): void {
+    /* @@ packed */pack<T>(x);
+    /* @@ mixedRest */pack<T>(x, ...xs);
+    pack<Array<T>>([x]);
+}
+
+class Sink {}
+function collect<T extends Object>(this: Sink, ...xs: FixedArray<T>): FixedArray<T> { return xs; }
+function relay<T extends Object>(sink: Sink, x: T): FixedArray<T> { return /* @@ extRest */sink.collect<T>(x); }
+
+class RestBox<T> {
+    constructor(name: string, ...values: FixedArray<T>) {}
+}
+function construct<T>(x: T): void { /* @@ ctorRest */new RestBox<T>("box", x); }
+class ChildBox<T> extends RestBox<T> {
+    constructor(x: T) { /* @@ superRest */super("box", x); }
+}
+
+/* @@@ packed Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ mixedRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ ctorRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ extRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */
+/* @@@ superRest Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */

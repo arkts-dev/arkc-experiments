@@ -19,12 +19,19 @@ function expectType(a?: AnyType): AnyType {
     return a ?? new Object
 }
 
+function pack<T extends Object>(...values: FixedArray<T>): FixedArray<T> { return values; }
+
+function packNested<T extends Object>(value: T): FixedArray<Array<T>> { return pack<Array<T>>([value]); }
+
 function main(): void {
     let r1 = expectType([["a"]][0][0])
     arktest.assertTrue(r1 instanceof String)
 
     let r2 = expectType(["x"][0])
     arktest.assertTrue(r2 instanceof String)
+
+    arktest.assertEQ(pack<string>("stored")[0], "stored");
+    arktest.assertEQ(packNested<string>("nested")[0][0], "nested");
 
     let fa: FixedArray<int> = [1, 2, 3]
     arktest.assertEQ(fa[0], 1)

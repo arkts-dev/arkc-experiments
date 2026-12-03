@@ -1564,6 +1564,9 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @FaAndStageModel
      */
     public toSpliced(start: int): Array<T> {
+        // LEGACY: the overloads without items dispatch virtually with an empty rest array.
+        // An override on Array<Any> receives that call. An override on Array<string> requires
+        // String[] and throws on entry because this generic body supplies Any[].
         return this.toSpliced(start, this.actualLength)
     }
 

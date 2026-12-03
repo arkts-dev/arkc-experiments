@@ -1247,6 +1247,24 @@ static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *
     return false;
 }
 
+static bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *call,
+                                ArenaVector<ir::Expression *> const &arguments)
+{
+    if (!checker->IsCheckingSource() || !signature->HasRestParameter()) {
+        return true;
+    }
+    auto const prefix = signature->ArgCount();
+    // LEGACY: when a generic rest has no scalar arguments, lowering still uses the bound
+    // as the component class. Array<T>.toSpliced(start) passes an empty array to an override.
+    // Copying a single spread's VM class would preserve its values but could reject writes
+    // permitted by the declared rest type. A scalar argument supplies no array class at all.
+    if (arguments.size() <= prefix ||
+        std::all_of(arguments.begin() + prefix, arguments.end(), [](auto *arg) { return arg->IsSpreadElement(); })) {
+        return true;
+    }
+    return CheckArrayClass(checker, signature->RestVar()->TsType(), call);
+}
+
 static bool CheckUninitializedArrayElement(Checker *checker, ArrayType *array, ir::Expression const *expr)
 {
     if (array->IsValueArray()) {
@@ -1365,6 +1383,9 @@ Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpressio
         return checker->InvalidateType(expr);
     }
 
+    if (!CheckRestArrayClass(checker, signature, expr, expr->GetArguments())) {
+        return checker->InvalidateType(expr);
+    }
     CheckObjectLiteralArguments(checker, signature, expr->GetArguments());
 
     checker->ValidateSignatureAccessibility(calleeObj, signature, expr);
@@ -3880,6 +3901,9 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         expr->SetArrowView(*selected);
     }
     auto *signature = match->applied;
+    if (!CheckRestArrayClass(checker, signature, expr, expr->Arguments())) {
+        return checker->GlobalTypeError();
+    }
     CheckObjectLiteralArguments(checker, signature, expr->Arguments());
 
     if (auto bindings = UnionCallBindings(expr); !bindings.empty()) {

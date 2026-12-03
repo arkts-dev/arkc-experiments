@@ -837,8 +837,6 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
 
 static std::string GetArrayReallocationStringFixedArray(std::size_t startIdx)
 {
-    // NOTE(vpukhov): this is a clear null-safety violation (when elementType->IsReferenceType()) that should be
-    // rewitten with a runtime intrinsic
     std::stringstream statements;
     statements << "let @@I1: int = @@I2.length > " << startIdx << " ? (@@I3.length - " << startIdx << ") : 0;";
     statements << "let @@I4 = @@E5;";
@@ -860,7 +858,13 @@ static std::string GetArrayReallocationStringResizableArray(std::size_t startIdx
     return statements.str();
 }
 
-// NOTE(vpukhov): requires the optimization based on the array type
+// Invoke receives boxed arguments. Its body can require primitive storage or a wider writable
+// array: a function with an Object rest parameter can be called through one accepting strings.
+// The new array is local until all its slots have been initialized.
+//
+// LEGACY: if the body takes FixedArray<T>, allocating with T's erased bound loses the component
+// class. Returning that array from a generic arrow can fail the caller's String[] check.
+// Forwarding the incoming array would reject a legal Object store through the wider function.
 // CC-OFFNXT(G.FUN.01, huge_method) solid logic
 static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReallocation(
     public_lib::Context *ctx, LambdaClassInvokeInfo const *lciInfo, size_t startIdx)
