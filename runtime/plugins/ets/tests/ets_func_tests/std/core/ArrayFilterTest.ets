@@ -74,6 +74,25 @@ function filterTest5() {
     arktest.assertEQ(data.toString(), '10,100,11,101,12,102,13,103');
 }
 
+function filterFixedLengthArrays() {
+    const boxed: FixedArray<int> = [2, 3];
+    const raw: ValueArray<int> = [2, 3];
+    const selectedBoxed = filter(boxed, (value: int, index: int, input: FixedArray<int>): boolean => {
+        input[index] = 9;
+        return value == 2;
+    });
+    const selectedRaw = filter(raw, (value: int, index: int, input: ValueArray<int>): boolean => {
+        input[index] = 9;
+        return value == 2;
+    });
+    arktest.assertEQ(selectedBoxed.length, 1);
+    arktest.assertEQ(selectedRaw.length, 1);
+    arktest.assertEQ(selectedBoxed[0], 2);
+    arktest.assertEQ(selectedRaw[0], 2);
+    arktest.assertEQ(boxed[0], 9);
+    arktest.assertEQ(raw[0], 9);
+}
+
 function main(): int {
     const suite = new arktest.ArkTestsuite('Array length change tests');
     suite.addTest('filter empty test', filterEmptyTest);
@@ -82,5 +101,6 @@ function main(): int {
     suite.addTest('filter test 3', filterTest3);
     suite.addTest('filter test 4', filterTest4);
     suite.addTest('filter test 5', filterTest5);
+    suite.addTest('filter preserves the tested element', filterFixedLengthArrays);
     return suite.run();
 }

@@ -827,24 +827,15 @@ export function reduceRight(self: FixedArray<boolean>, callbackfn: (previousValu
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<boolean>, fn: (v: boolean, k: int, array: FixedArray<boolean>) => boolean): FixedArray<boolean> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<boolean>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<boolean> = __alloc_array<boolean>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<boolean>, fst: FixedArray<boolean>, ...more: FixedArray<FixedArray<boolean>>): FixedArray<boolean> {
@@ -1729,24 +1720,15 @@ export function reduceRight(self: FixedArray<byte>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<byte>, fn: (v: byte, k: int, array: FixedArray<byte>) => boolean): FixedArray<byte> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<byte>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<byte> = __alloc_array<byte>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<byte>, fst: FixedArray<byte>, ...more: FixedArray<FixedArray<byte>>): FixedArray<byte> {
@@ -2631,24 +2613,15 @@ export function reduceRight(self: FixedArray<short>, callbackfn: (previousValue:
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<short>, fn: (v: short, k: int, array: FixedArray<short>) => boolean): FixedArray<short> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<short>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<short> = __alloc_array<short>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<short>, fst: FixedArray<short>, ...more: FixedArray<FixedArray<short>>): FixedArray<short> {
@@ -3533,24 +3506,15 @@ export function reduceRight(self: FixedArray<int>, callbackfn: (previousValue: i
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<int>, fn: (v: int, k: int, array: FixedArray<int>) => boolean): FixedArray<int> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<int>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<int> = __alloc_array<int>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<int>, fst: FixedArray<int>, ...more: FixedArray<FixedArray<int>>): FixedArray<int> {
@@ -4435,24 +4399,15 @@ export function reduceRight(self: FixedArray<long>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<long>, fn: (v: long, k: int, array: FixedArray<long>) => boolean): FixedArray<long> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<long>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<long> = __alloc_array<long>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<long>, fst: FixedArray<long>, ...more: FixedArray<FixedArray<long>>): FixedArray<long> {
@@ -5345,24 +5300,15 @@ export function reduceRight(self: FixedArray<float>, callbackfn: (previousValue:
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<float>, fn: (v: float, k: int, array: FixedArray<float>) => boolean): FixedArray<float> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<float>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<float> = __alloc_array<float>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<float>, fst: FixedArray<float>, ...more: FixedArray<FixedArray<float>>): FixedArray<float> {
@@ -6255,24 +6201,15 @@ export function reduceRight(self: FixedArray<double>, callbackfn: (previousValue
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<double>, fn: (v: double, k: int, array: FixedArray<double>) => boolean): FixedArray<double> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<double>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<double> = __alloc_array<double>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<double>, fst: FixedArray<double>, ...more: FixedArray<FixedArray<double>>): FixedArray<double> {
@@ -7157,24 +7094,15 @@ export function reduceRight(self: FixedArray<char>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<char>, fn: (v: char, k: int, array: FixedArray<char>) => boolean): FixedArray<char> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = __alloc_array<char>(self.length, self);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : FixedArray<char> = __alloc_array<char>(cnt, self);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: FixedArray<char>, fst: FixedArray<char>, ...more: FixedArray<FixedArray<char>>): FixedArray<char> {
@@ -8066,24 +7994,15 @@ export function reduceRight(self: ValueArray<boolean>, callbackfn: (previousValu
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<boolean>, fn: (v: boolean, k: int, array: ValueArray<boolean>) => boolean): ValueArray<boolean> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<boolean>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<boolean> = new ValueArray<boolean>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<boolean>, fst: ValueArray<boolean>, ...more: FixedArray<ValueArray<boolean>>): ValueArray<boolean> {
@@ -8975,24 +8894,15 @@ export function reduceRight(self: ValueArray<byte>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<byte>, fn: (v: byte, k: int, array: ValueArray<byte>) => boolean): ValueArray<byte> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<byte>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<byte> = new ValueArray<byte>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<byte>, fst: ValueArray<byte>, ...more: FixedArray<ValueArray<byte>>): ValueArray<byte> {
@@ -9884,24 +9794,15 @@ export function reduceRight(self: ValueArray<short>, callbackfn: (previousValue:
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<short>, fn: (v: short, k: int, array: ValueArray<short>) => boolean): ValueArray<short> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<short>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<short> = new ValueArray<short>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<short>, fst: ValueArray<short>, ...more: FixedArray<ValueArray<short>>): ValueArray<short> {
@@ -10793,24 +10694,15 @@ export function reduceRight(self: ValueArray<int>, callbackfn: (previousValue: i
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<int>, fn: (v: int, k: int, array: ValueArray<int>) => boolean): ValueArray<int> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<int>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<int> = new ValueArray<int>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<int>, fst: ValueArray<int>, ...more: FixedArray<ValueArray<int>>): ValueArray<int> {
@@ -11702,24 +11594,15 @@ export function reduceRight(self: ValueArray<long>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<long>, fn: (v: long, k: int, array: ValueArray<long>) => boolean): ValueArray<long> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<long>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<long> = new ValueArray<long>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<long>, fst: ValueArray<long>, ...more: FixedArray<ValueArray<long>>): ValueArray<long> {
@@ -12619,24 +12502,15 @@ export function reduceRight(self: ValueArray<float>, callbackfn: (previousValue:
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<float>, fn: (v: float, k: int, array: ValueArray<float>) => boolean): ValueArray<float> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<float>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<float> = new ValueArray<float>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<float>, fst: ValueArray<float>, ...more: FixedArray<ValueArray<float>>): ValueArray<float> {
@@ -13536,24 +13410,15 @@ export function reduceRight(self: ValueArray<double>, callbackfn: (previousValue
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<double>, fn: (v: double, k: int, array: ValueArray<double>) => boolean): ValueArray<double> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<double>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<double> = new ValueArray<double>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<double>, fst: ValueArray<double>, ...more: FixedArray<ValueArray<double>>): ValueArray<double> {
@@ -14445,24 +14310,15 @@ export function reduceRight(self: ValueArray<char>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: ValueArray<char>, fn: (v: char, k: int, array: ValueArray<char>) => boolean): ValueArray<char> {
-    const mask: ValueArray<boolean> = new ValueArray<boolean>(self.length)
-    let cnt = 0
-
-    for (let i: int = 0; i < self.length; i++) {
-        const val = self[i];
-        if (fn(val, i, self)) {
-            mask[i] = true
-            cnt++;
+    const selected = new ValueArray<char>(self.length);
+    let count = 0;
+    for (let i = 0; i < self.length; ++i) {
+        const value = self[i];
+        if (fn(value, i, self)) {
+            selected[count++] = value;
         }
     }
-    const res : ValueArray<char> = new ValueArray<char>(cnt);
-    let idx_store = 0;
-    for (let i: int = 0; i < self.length; i++) {
-        if (mask[i]) {
-            res[idx_store++] = self[i]
-        }
-    }
-    return res;
+    return count == self.length ? selected : slice(selected, 0, count);
 }
 
 export function concat(self: ValueArray<char>, fst: ValueArray<char>, ...more: FixedArray<ValueArray<char>>): ValueArray<char> {
