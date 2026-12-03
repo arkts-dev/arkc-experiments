@@ -263,6 +263,10 @@
 #28758 new overloaded functions with receiver don't work with numeric types
 17.experimental_features/13.adding_functionality_to_existing_types/01.functions_with_receiver/functions_with_receiver_23.ets
 
+# A.foo is a declared method. An extension on int cannot hide it, in either declaration order.
+17.experimental_features/13.adding_functionality_to_existing_types/01.functions_with_receiver/functions_with_receiver_n_14.ets
+17.experimental_features/13.adding_functionality_to_existing_types/01.functions_with_receiver/functions_with_receiver_n_16.ets
+
 #34098
 17.experimental_features/13.adding_functionality_to_existing_types/01.functions_with_receiver/same_names.ets
 

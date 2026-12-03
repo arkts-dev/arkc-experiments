@@ -2560,7 +2560,14 @@ static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable 
     checker->LogError(diagnostic::PROP_NOT_STATIC, {ident->Name(), target->Name()}, ident->Start());
 }
 
-static varbinder::Variable *ResolveInstanceExtension(Checker *checker, const ir::MemberExpression *const memberExpr)
+static bool IsUsedAsCall(const ir::Expression *expr)
+{
+    auto *p = expr->Parent();
+    return p != nullptr && p->IsCallExpression() && expr == p->AsCallExpression()->Callee();
+}
+
+static varbinder::Variable *ResolveInstanceExtension(Checker *checker, ir::MemberExpression const *memberExpr,
+                                                     varbinder::LocalVariable const *member)
 {
     auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
     auto *scope = ir::EnclosingScope(memberExpr);
@@ -2578,6 +2585,9 @@ static varbinder::Variable *ResolveInstanceExtension(Checker *checker, const ir:
         return nullptr;
     }
 
+    if (member != nullptr && !IsUsedAsCall(memberExpr) && !type->AsMethodType()->IsExtensionAccessorType()) {
+        return nullptr;
+    }
     return globalFunctionVar;
 }
 
@@ -2847,28 +2857,6 @@ static std::vector<MemberResolution> ValidateAccessor(Checker *checker, ir::Memb
     return resolveRes;
 }
 
-static bool IsExtensionAccessorCallUse(const ir::MemberExpression *const memberExpr,
-                                       ResolvedKind resolvedKind)
-{
-    return resolvedKind == ResolvedKind::EXTENSION_ACCESSOR &&
-           memberExpr->Parent()->IsCallExpression() && memberExpr->Parent()->AsCallExpression()->Callee() == memberExpr;
-}
-
-static ResolvedKind DecideResolvedKind(Type *typeOfGlobalFunctionVar)
-{
-    ES2PANDA_ASSERT(typeOfGlobalFunctionVar != nullptr);
-    ES2PANDA_ASSERT(typeOfGlobalFunctionVar->IsObjectType() || typeOfGlobalFunctionVar->IsMethodType());
-    if (typeOfGlobalFunctionVar->IsObjectType()) {
-        return ResolvedKind::EXTENSION_FUNCTION;
-    }
-
-    if (typeOfGlobalFunctionVar->AsMethodType()->IsExtensionAccessorType()) {
-        return ResolvedKind::EXTENSION_ACCESSOR;
-    }
-
-    return ResolvedKind::EXTENSION_FUNCTION;
-}
-
 static varbinder::LocalVariable *PreferPartialInheritedField(Checker *checker, ObjectType *target,
                                                              util::StringView searchName,
                                                              PropertySearchFlags searchFlag)
@@ -2991,7 +2979,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
     CheckAnnotationReference(checker, memberExpr, prop);
     CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
 
-    varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(checker, memberExpr);
+    varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(checker, memberExpr, prop);
     if (targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
         // Note: extension function only for instance.
         ValidateResolvedProperty(checker, &prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
@@ -3022,15 +3010,18 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
 
     std::vector<MemberResolution> resolveRes {};
     if (globalFunctionVar != nullptr && !preferClassPropertyAccessor) {
-        ResolvedKind resolvedKind = DecideResolvedKind(globalFunctionVar->TsType());
-        if (IsExtensionAccessorCallUse(memberExpr, resolvedKind)) {
+        auto resolvedKind = globalFunctionVar->TsType()->AsMethodType()->IsExtensionAccessorType()
+                                ? ResolvedKind::EXTENSION_ACCESSOR
+                                : ResolvedKind::EXTENSION_FUNCTION;
+        if (resolvedKind == ResolvedKind::EXTENSION_ACCESSOR && IsUsedAsCall(memberExpr)) {
             checker->LogError(diagnostic::EXTENSION_ACCESSOR_INVALID_CALL, {}, memberExpr->Start());
             return resolveRes;
         }
+        // LEGACY: without a declared member, f(x.ext) considers the extension function as a value,
+        // but a standalone x.ext is rejected. Preserve the applied receiver in that diagnostic.
         if (resolvedKind == ResolvedKind::EXTENSION_FUNCTION && !memberExpr->Parent()->IsCallExpression()) {
             checker->LogError(diagnostic::PROPERTY_NONEXISTENT,
-                              {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()},
-                              memberExpr->Property()->Start());
+                              {memberExpr->Property()->AsIdentifier()->Name(), target}, memberExpr->Property()->Start());
             return resolveRes;
         }
         resolveRes.push_back({globalFunctionVar, resolvedKind});
@@ -4215,12 +4206,6 @@ static bool HasGenericTypeParams(const checker::Type *type)
         }
     }
     return false;
-}
-
-static bool IsUsedAsCall(const ir::Expression *expr)
-{
-    auto *p = expr->Parent();
-    return p != nullptr && p->IsCallExpression() && expr == p->AsCallExpression()->Callee();
 }
 
 // Generic function/method references used as values require explicit type arguments.

@@ -23,3 +23,8 @@ function main() {
 }
 
 /* @@? 22:15 Error Semantic error ESE0087: Property 'foo' does not exist on type 'Double' */
+
+function fromMap(value: Map<int, string>): void {
+    value.foo;
+}
+/* @@? 28:11 Error Semantic error ESE0087: Property 'foo' does not exist on type 'Map<Int,String>' */
