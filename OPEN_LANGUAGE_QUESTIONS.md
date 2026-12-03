@@ -370,3 +370,22 @@ fulfillment type can the caller rely on when the value is passed through a base 
 **Implementation.** For a `Data extends Array<int> implements PromiseLike<null>` that
 fulfills with null, the resolver of `Promise<Array<int>>` accepts a `Data`. The runtime
 adopts its null fulfillment. Awaiting that promise as an array throws `ClassCastError`.
+
+## 25. Undefined elements in fixed-array inputs to Promise combinators
+
+**Decision.** Open. Should an undefined element require a type argument that includes
+`undefined`, or should the fixed-array overloads include `undefined` in the fulfillment
+type? The same question applies to `all`, `allSettled`, `any` and `race`.
+
+**Implementation.** All four overloads accept `FixedArray<PromiseLike<U> | U | undefined>`.
+Their result types account only for `Awaited<U>`. In the following example the promise
+fulfills, then reading the first element as an integer throws `ClassCastError`.
+
+```ets
+const slots = new FixedArray<int | undefined>(1);
+const result: Array<int> = await Promise.all<int>(slots);
+const first: int = result[0];
+```
+
+With `Promise.all<int | undefined>(slots)`, the first element has type `int | undefined`
+and its value is `undefined`.
