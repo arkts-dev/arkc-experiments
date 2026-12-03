@@ -320,83 +320,143 @@ declare function capset(...p: [number]): void;
 
 The same rule applies to ambient classes and other ambient declaration kinds.
 
-## 22. Fixed-array element types
+## 22. When can a program create or test a fixed array?
 
-**Decision.** `FixedArray<Int>` is a valid annotation. Literals and filled constructors check their
-initializers against the element type. A filled constructor evaluates its initializer once, even
-when the length is zero. Allocation requires a known runtime component class, so a
-generic body may construct `FixedArray<Array<T>>` from a literal but cannot construct `FixedArray<T>`.
-An unfilled reference array also requires its element type to match the erased slot type.
+```ets
+const a: FixedArray<int> = [1, 2];
+const b = new FixedArray<int>(2, 1);
+const c = new FixedArray<int | undefined>(2);
+```
 
-**Implementation.** Reads from a reference array check for undefined when the element type excludes it.
-An assertion from `Any` to `FixedArray<Int>` warns, and an `instanceof` test against that type is rejected.
+**Decision.** Decided. All three declarations compile. The compiler checks the values in
+`a` and `b` against `int`. The filled constructor evaluates its initializer once, even
+for length zero. Both slots of `c` initially contain `undefined`.
 
-## 23. Runtime class of a generic rest array
+| Source | Compiler behavior and reason |
+| --- | --- |
+| `new FixedArray<int>(2)` | Error. An unfilled VM array of boxed integers has element type `Int \| undefined`. |
+| `new FixedArray<"yes" \| undefined>(2)` | Error. The VM array allows any string or `undefined`. An unfilled constructor requires that exact element type. |
+| `[1, 2] as FixedArray<int>` | Accepted without a warning. The compiler uses `int` to check each element of the literal. |
+| `x as FixedArray<int>`, for `x: Any` | Unchecked-cast warning. The VM can check the array class, but a slot may still contain `undefined`. |
+| `x instanceof FixedArray<int>`, for `x: Any` | Error for the same reason. Both `as` and `instanceof` accept `FixedArray<int \| undefined>` without a diagnostic. |
 
-**Decision.** A call that packs individual arguments into a fixed array needs the component
-class required by its applied signature. Three cases are open.
+```ets
+function first<T>(xs: FixedArray<T>): T { return xs[0]; } // OK
+function one<T extends Object>(x: T): FixedArray<T> { return [x]; } // error
+function row<T extends Object>(x: T): FixedArray<Array<T>> { return [[x]]; } // OK
+```
 
-- May an erased generic function omit every rest argument when the component class
-  depends on a type parameter?
-- When the only rest argument is a spread, should the copy preserve the input's runtime
-  class? A variable of type `FixedArray<Object>` can refer to a fixed array whose VM
-  component class is `std.core.String`. With that class, storing a fresh `Object` in the copy throws
-  `ArrayStoreError`.
-- Can an arrow or bound method reference be created if its invoke method must reconstruct
-  a rest array of unknown class? The caller's rest type can be narrower than the
-  implementation's rest type through ordinary arrow subtyping.
+`first` reads an existing array. To create `[x]` in `one`, the compiler would need the
+caller's choice of `T` to choose the VM array class. In `row`, every outer element has
+VM class `Array`, whatever the caller chooses for `T`.
 
-**Implementation.** A scalar rest argument requires a known component class at the call
-or constructor invocation. The compiler still accepts empty and spread-only calls whose
-target array class depends on substitution. Their result can have the VM class of the
-bound. An arrow can also lose the component class in its generated invoke method.
+**Implementation.** The compiler enforces these rules. If an unchecked cast lets a
+program view an undefined slot as an `int`, reading that slot throws `NullPointerError`,
+even for a statement that discards the value, such as `xs[0];`.
+
+## 23. Which array does a function receive for its rest arguments?
 
 ```ets
 function collect<T>(...xs: FixedArray<T>): FixedArray<T> { return xs; }
 function empty<T>(): FixedArray<T> { return collect<T>(); }
+
+const direct = collect<string>();  // returns an empty array of strings
+const forwarded = empty<string>(); // throws ClassCastError
 ```
 
-`collect<string>()` creates a `String[]`. Calling `empty<string>()` creates a `Y[]`
-inside `empty` and throws `ClassCastError` on return. The callee can retain the array it
-received, so replacing it at the return site would change its identity.
+**Implementation.** The compiler accepts both calls. At the direct call it creates an
+array of strings. Inside `empty` it creates the same VM array class for every `T`.
+When `empty<string>()` returns, the caller checks for an array of strings and the check
+fails, even though the array has length zero.
 
-The standard library's `Array<T>.toSpliced(start)` calls the variadic overload on the
-same receiver with an empty rest array. An override on `Array<Any>` receives the call.
-An override on `Array<string>` throws `ClassCastError` on entry because it requires
-`String[]`. Whether a call to one overload must invoke an override of the other is open.
+**Decision.** A call such as `collect<T>(x)` must be rejected when the compiler cannot
+choose the array class for `T`. The compiler enforces this for individual rest arguments
+to functions and constructors. Three cases remain open.
+
+1. **No arguments.** Should the compiler reject `collect<T>()` inside `empty`, or must
+   `empty<string>()` supply enough information to create an array of strings there?
+   Creating a replacement array on return changes observable behavior if `collect`
+   saves `xs` before returning it.
+2. **Only a spread argument.** The compiler accepts this function.
+
+   ```ets
+   function copy<T>(xs: FixedArray<T>): FixedArray<T> { return collect<T>(...xs); }
+   const words = ["a"] as FixedArray<string>;
+   const result = copy<Object>(words);
+   result[0] = new Object();
+   ```
+
+   Today `copy<Object>(words)` throws `ClassCastError` before the write. Should the compiler
+   reject `collect<T>(...xs)` inside `copy`, or must the call create an array of objects
+   here? Copying the VM class of `words` would create an array of strings. The write
+   would then throw `ArrayStoreError`, even though `result` has type `FixedArray<Object>`.
+3. **Calling a function value.** The following code compiles. The returned
+   function builds an array using the bound `Object`, and the caller expects an array
+   of strings. Should the compiler reject the arrow in `make`, or must calling
+   `make<string>()("value")` give the arrow an array of strings? This also matters for
+   `const f = receiver.method`. The type of `f` may let the caller pass only strings
+   while the method itself accepts objects.
+
+   ```ets
+   function make<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
+       return (...xs: FixedArray<T>): FixedArray<T> => xs;
+   }
+   const xs = make<string>()("value"); // throws ClassCastError
+   ```
+
+The empty call also occurs in the standard library. `Array<T>.toSpliced(start)` calls
+`this.toSpliced(start, this.actualLength)`, passing no items to the overload with `...items`. A
+subclass of `Array<Any>` can override that overload and receive the call. For a subclass
+of `Array<string>` the array check throws before the override body runs. Should calling
+the one-argument overload be guaranteed to invoke the subclass's override?
+
+## 24. What can `await` return when `resolve` receives a promise through an `Object` parameter?
 
 ```ets
-function make<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
-    return (...xs: FixedArray<T>): FixedArray<T> => xs;
+async function show(value: Object): Promise<string> {
+    const p = new Promise<Object>((resolve, reject) => resolve(value));
+    const obj: Object = await p;
+    return obj.toString();
 }
-const xs = make<string>()("value"); // The caller expects the VM class std.core.String[].
 ```
 
-## 24. Promise resolution of an object that also implements PromiseLike
+**Implementation.** `show(Promise.resolve<null>(null))` compiles. The value passed to
+`resolve` is an object. At runtime the outer promise waits for the inner promise and
+takes its value, `null`. Reading the result as `Object` throws `ClassCastError`.
 
-**Decision.** Open. A nominal value can also implement `PromiseLike<U>` with an unrelated
-fulfilled type. Should resolving a promise with such a value adopt the thenable, and what
-fulfillment type can the caller rely on when the value is passed through a base type?
+**Decision.** Open. Should `await p` in this example produce the inner promise object or
+its value, `null`? If it must produce `null`, can the language allow `resolve(value)`
+here? If so, what type should `await p` have? Inside `show`, the compiler knows only
+that `value` has type `Object`.
 
-**Implementation.** For a `Data extends Array<int> implements PromiseLike<null>` that
-fulfills with null, the resolver of `Promise<Array<int>>` accepts a `Data`. The runtime
-adopts its null fulfillment. Awaiting that promise as an array throws `ClassCastError`.
+This also affects classes with their own `then` method. An `Array<int>` subclass can
+implement `PromiseLike<null>` and pass `null` to its fulfillment callback. Passing that
+instance to `resolve` through a parameter declared as `Array<int>` produces the same
+failure when the caller tries to read the result as an array.
 
-## 25. Undefined elements in fixed-array inputs to Promise combinators
-
-**Decision.** Open. Should an undefined element require a type argument that includes
-`undefined`, or should the fixed-array overloads include `undefined` in the fulfillment
-type? The same question applies to `all`, `allSettled`, `any` and `race`.
-
-**Implementation.** All four overloads accept `FixedArray<PromiseLike<U> | U | undefined>`.
-Their result types account only for `Awaited<U>`. In the following example the promise
-fulfills, then reading the first element as an integer throws `ClassCastError`.
+## 25. What element type does `Promise.all` give an array with an undefined slot?
 
 ```ets
-const slots = new FixedArray<int | undefined>(1);
-const result = await Promise.all(slots);
-const first: int = result[0];
+async function first(): Promise<int> {
+    const slots = new FixedArray<int | undefined>(1);
+    const numbers = await Promise.all(slots);
+    return numbers[0];
+}
 ```
 
-The checker infers `Array<int>` for `result`. With `Promise.all<int | undefined>(slots)`,
-the first element has type `int | undefined` and its value is `undefined`.
+**Implementation.** The compiler accepts `first` and gives `numbers` the type
+`Array<int>`. At runtime the slot is `undefined`. `Promise.all` puts that value in its
+result, and reading it as an `int` throws `ClassCastError`. Explicitly writing
+`Promise.all<int>(slots)` is also accepted. With `Promise.all<int | undefined>(slots)`,
+the compiler correctly gives the element type `int | undefined`.
+
+**Decision.** Open. For the fixed-array overloads of `all`, `allSettled`, `any` and
+`race`, must the caller's type argument include `undefined` when a slot may contain it?
+The alternative is to allow `undefined` in the result of every fixed-array call. The
+difference shows up both with an explicit type argument and with a fully initialized input.
+
+| Call | Type of `await` if the type argument must cover the input | Type of `await` if every result allows `undefined` |
+| --- | --- | --- |
+| `Promise.all(slots)` above | `Array<int \| undefined>` | `Array<int \| undefined>` |
+| `Promise.all<int>(slots)` above | Compilation error | `Array<int \| undefined>` |
+| `Promise.all(xs)` for `xs: FixedArray<int>` | `Array<int>` | `Array<int \| undefined>` |
