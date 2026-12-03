@@ -4514,6 +4514,13 @@ static void CollectUnionAccessor(Checker *checker, ir::MemberExpression *expr, c
     }
 }
 
+// A tuple's named members are declared on its wrapper. Its indexed slots keep
+// their individual source types.
+static Type *NamedMemberReceiver(Type *type)
+{
+    return type->IsTupleType() ? type->AsTupleType()->GetWrapperType() : type;
+}
+
 using UnionMethods = std::vector<std::pair<Type *, MethodType *>>;
 
 static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression *expr, checker::UnionType *unionType,
@@ -4584,20 +4591,20 @@ static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression
     }
     for (auto *const type : unionType->ConstituentTypes()) {
         expr->SetAccessors(nullptr);
-        auto *const apparent = checker->GetMemberLookupType(type);
-        ES2PANDA_ASSERT(apparent != nullptr);
-        if (apparent->IsObjectType()) {
-            expr->SetObjectType(apparent->AsObjectType());
+        auto *lookup = NamedMemberReceiver(checker->GetMemberLookupType(type));
+        if (lookup->IsObjectType()) {
+            expr->SetObjectType(lookup->AsObjectType());
             auto resolvedMember = ResolveObjectMember(checker, expr);
             auto *memberType = resolvedMember.first;
             if (memberType != nullptr && memberType->IsTypeError()) {
                 return checker->GlobalTypeError();
             }
             addPropType(memberType);
+            auto *receiver = NamedMemberReceiver(type);
             if (call != nullptr && memberType != nullptr && memberType->IsMethodType()) {
-                methods.emplace_back(type, memberType->AsMethodType());
+                methods.emplace_back(receiver, memberType->AsMethodType());
             } else {
-                CollectUnionAccessor(checker, expr, memberType, type, &commonPropType, resolvedMember.second);
+                CollectUnionAccessor(checker, expr, memberType, receiver, &commonPropType, resolvedMember.second);
             }
         } else if (type->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
             addPropType(checker->GlobalIntBuiltinType());
@@ -4897,8 +4904,8 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
     if (receiver->IsArrayType() && name == "length") {
         return true;
     }
+    receiver = NamedMemberReceiver(receiver);
     auto *object = receiver->IsObjectType() ? receiver->AsObjectType()
-                  : receiver->IsTupleType() ? receiver->AsTupleType()->GetWrapperType()
                   : receiver->IsArrowType() ? checker->GlobalBuiltinFunctionType()
                   : receiver->IsArrayType() ? checker->GlobalObjectType()
                                             : nullptr;
@@ -5130,11 +5137,11 @@ static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression *expr, Ty
             }
             return receivers.empty() ? nullptr : checker->GetNormalizedType(CreateUnionType(checker, std::move(receivers)));
         }
-        auto *apparent = checker->GetMemberLookupType(type);
-        if (apparent != type) {
-            return self(self, apparent, readonly);
+        auto *lookupType = checker->GetMemberLookupType(type);
+        if (lookupType != type) {
+            return self(self, lookupType, readonly);
         }
-        auto *receiver = readonly ? checker->GetReadonlyType(apparent) : apparent;
+        auto *receiver = readonly ? checker->GetReadonlyType(type) : type;
         return HasMemberForLookup(checker, expr, receiver) ? receiver : nullptr;
     };
     return lookup(lookup, source, false);
@@ -5195,9 +5202,7 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
     }
 
-    if (baseType->IsTupleType()) {
-        baseType = baseType->AsTupleType()->GetWrapperType();
-    }
+    baseType = NamedMemberReceiver(baseType);
 
     if (checker->IsPromiseType(baseType) &&
         expr->Property()->AsIdentifier()->Name().Is(compiler::Signatures::AWAIT_SYNC)) {
@@ -5209,10 +5214,6 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
             return AdjustMemberType(checker, expr, checker->GlobalIntBuiltinType(), expr->uncheckedType_);
         }
 
-        return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
-    }
-
-    if (baseType->IsTupleType()) {
         return ResolveMemberType(checker, expr, checker->GlobalObjectType(), expr->uncheckedType_);
     }
 

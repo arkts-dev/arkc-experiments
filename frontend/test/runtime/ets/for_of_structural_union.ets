@@ -35,9 +35,21 @@ function nominal<T extends Array<int> | Array<string>>(values: T): string {
     for (let value of values) { result += value.toString(); }
     return result;
 }
+class Numbers { $_iterator(): Iterator<int> { return [5].values(); } }
+
+function join(values: A | Numbers | Array<string> | Array<int>): string {
+    let result = "";
+    for (const value of values) { result += value.toString(); }
+    return result;
+}
+
 function main(): void {
     arktest.assertEQ(count(new A()), 1);
     arktest.assertEQ(count(new B()), 2);
+    arktest.assertEQ(join(new A()), "a");
+    arktest.assertEQ(join(new Numbers()), "5");
+    arktest.assertEQ(join(new Array<string>("one", "two")), "onetwo");
+    arktest.assertEQ(join(new Array<int>(1, 2)), "12");
     arktest.assertEQ(nominal<Array<int>>([1, 2]), "12");
     arktest.assertEQ(nominal<Array<string>>(["a", "bc"]), "abc");
 }

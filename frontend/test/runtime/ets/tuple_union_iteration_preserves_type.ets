@@ -43,9 +43,22 @@ function renderTuple(value: [Int, String]): string {
     return result;
 }
 
+class Words { $_iterator(): Iterator<string> { return ["first"].values(); } }
+
+function first(value: [Int, String] | Words): Any {
+    const expected = (value.$_iterator() as Iterator<Any>).next().value;
+    for (const item of value) {
+        arktest.assertEQ(item, expected);
+        return item;
+    }
+    return undefined;
+}
+
 function main() {
     let tuple: [Int, String] = [7, "tail"];
     arktest.assertEQ(render(tuple), "7tail");
     arktest.assertEQ(render("text"), "text");
     arktest.assertEQ(renderTuple(tuple), "7tail");
+    arktest.assertEQ(first(tuple), 7);
+    arktest.assertEQ(first(new Words()), "first");
 }

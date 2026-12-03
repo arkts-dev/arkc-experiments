@@ -18,14 +18,12 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/types/ets/arrayType.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
+#include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/loopBody.h"
 #include "compiler/lowering/util.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
@@ -88,7 +86,7 @@ static ir::Statement *LowerArrayLoop(public_lib::Context *ctx, ir::ForOfStatemen
             if (member->IsArrayType()) {
                 arrays.push_back(member);
             } else {
-                objects.push_back(member->IsTupleType() ? member->AsTupleType()->GetWrapperType() : member);
+                objects.push_back(member);
             }
         }
     } else {
@@ -139,14 +137,12 @@ static ir::Statement *LowerArrayLoop(public_lib::Context *ctx, ir::ForOfStatemen
     auto *arrayTest = checker::CreateUnionType(checker, std::move(layouts));
     auto *elementType = checker::GetForOfElementType(checker, sourceType, loop->Right());
     auto *objectType = checker::CreateUnionType(checker, std::move(objects));
-    ArenaVector<checker::Type *> arguments({elementType}, ctx->Allocator()->Adapter());
-    auto *iteratorType = checker->GlobalBuiltinIteratorType()->SubstituteArguments(checker->Relation(), arguments);
     auto *iterator = Gensym(ctx);
     auto *step = Gensym(ctx);
     auto *item = Gensym(ctx);
-    auto *open = parser->CreateFormattedExpression("@@I1 instanceof @@T2 ? undefined : ((@@I3 as @@T4)." +
-                                                       std::string(Signatures::ITERATOR_METHOD) + "() as @@T5)",
-                                                   ref(source), arrayTest, ref(source), objectType, iteratorType);
+    auto *object = parser->CreateFormattedExpression("(@@I1 as @@T2)", ref(source), objectType);
+    auto *open = parser->CreateFormattedExpression("@@I1 instanceof @@T2 ? undefined : @@E3", ref(source), arrayTest,
+                                                   CreateIteratorCall(ctx, object, objectType, elementType));
     return parser->CreateFormattedStatement(
         "const @@I1 = @@E2; const @@I3 = @@E4; let @@I5: int = 0;"
         " while (true) { let @@I6: @@T7;"

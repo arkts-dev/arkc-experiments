@@ -37,6 +37,14 @@ function collect<T extends Source>(items: T): string {
     return result;
 }
 
+interface Lines extends Iterable<string> { $_iterator(): Iterator<string>; }
+class TextLines implements Lines { $_iterator(): Iterator<string> { return ["line"].values(); } }
+
+function first(values: FixedArray<int> | Array<int> | Array<string> | Lines): int | string | undefined {
+    for (const value of values) { return value; }
+    return undefined;
+}
+
 function main(): void {
     const fixed: FixedArray<string | undefined> = ["first", undefined];
     const ints: ValueArray<int> = [2, 3];
@@ -48,4 +56,8 @@ function main(): void {
     arktest.assertEQ(collect(new Items()), "structural");
     arktest.assertEQ(words.calls, 1);
     arktest.assertEQ(evaluations, 4);
+    arktest.assertEQ(first([3] as FixedArray<int>), 3);
+    arktest.assertEQ(first(new Array<string>("yes")), "yes");
+    arktest.assertEQ(first(new Array<int>(4, 5)), 4);
+    arktest.assertEQ(first(new TextLines()), "line");
 }

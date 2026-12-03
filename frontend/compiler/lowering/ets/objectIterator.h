@@ -20,6 +20,9 @@
 
 namespace ark::es2panda::compiler {
 
+ir::Expression *CreateIteratorCall(public_lib::Context *ctx, ir::Expression *source, checker::Type *sourceType,
+                                   checker::Type *elementType);
+
 class ObjectIteratorLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override;
