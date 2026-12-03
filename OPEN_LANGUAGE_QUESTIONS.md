@@ -334,8 +334,10 @@ An assertion from `Any` to `FixedArray<Int>` warns, and an `instanceof` test aga
 ## 23. Runtime class of a generic rest array
 
 **Decision.** A call that packs individual arguments into a fixed array needs the component
-class required by its applied signature. Two cases are open.
+class required by its applied signature. Three cases are open.
 
+- May an erased generic function omit every rest argument when the component class
+  depends on a type parameter?
 - When the only rest argument is a spread, should the copy preserve the input's runtime
   class? A variable of type `FixedArray<Object>` can refer to a fixed array whose VM
   component class is `std.core.String`. With that class, storing a fresh `Object` in the copy throws
@@ -348,6 +350,15 @@ class required by its applied signature. Two cases are open.
 or constructor invocation. The compiler still accepts empty and spread-only calls whose
 target array class depends on substitution. Their result can have the VM class of the
 bound. An arrow can also lose the component class in its generated invoke method.
+
+```ets
+function collect<T>(...xs: FixedArray<T>): FixedArray<T> { return xs; }
+function empty<T>(): FixedArray<T> { return collect<T>(); }
+```
+
+`collect<string>()` creates a `String[]`. Calling `empty<string>()` creates a `Y[]`
+inside `empty` and throws `ClassCastError` on return. The callee can retain the array it
+received, so replacing it at the return site would change its identity.
 
 The standard library's `Array<T>.toSpliced(start)` calls the variadic overload on the
 same receiver with an empty rest array. An override on `Array<Any>` receives the call.
@@ -383,9 +394,9 @@ fulfills, then reading the first element as an integer throws `ClassCastError`.
 
 ```ets
 const slots = new FixedArray<int | undefined>(1);
-const result: Array<int> = await Promise.all<int>(slots);
+const result = await Promise.all(slots);
 const first: int = result[0];
 ```
 
-With `Promise.all<int | undefined>(slots)`, the first element has type `int | undefined`
-and its value is `undefined`.
+The checker infers `Array<int>` for `result`. With `Promise.all<int | undefined>(slots)`,
+the first element has type `int | undefined` and its value is `undefined`.
