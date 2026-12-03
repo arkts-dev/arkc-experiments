@@ -97,17 +97,19 @@ export type MaybePromiseSettledResult<T> = undefined|PromiseFulfilledResult<T>|P
 type PromiseInputs<T> = FixedArray<PromiseLike<T>|T> | Array<PromiseLike<T>|T>
 
 /**
- * Class represents a result of an asynchronous operation in the future.
+ * Represents the eventual result of an asynchronous operation, which can fulfill with
+ * a value of type `T` or reject with an error.
  */
 export final class Promise<out T> implements PromiseLike<T> {
     private constructor() {
     }
 
     /**
-     * Creates an instance of a Promise class
+     * Creates a promise and immediately invokes the callback.
      *
-     * @param callback callback that is called in the constructor
-     * Takes resolve and reject function that would complete the promise
+     * @param callback Receives the resolve and reject functions. If an argument to
+     *     `resolve` implements `PromiseLike`, its fulfillment value must be assignable
+     *     to `T`, even when the argument is passed through a base type.
      */
     constructor(callback: (resolve: (value: PromiseLike<T>|T) => void,
             reject: (error: Error) => void) => void) {
@@ -333,7 +335,8 @@ export final class Promise<out T> implements PromiseLike<T> {
     }
 
     /**
-     * Create a resolved promise
+     * Resolves with the supplied value. If it implements `PromiseLike`, the result follows
+     * that object's fulfillment or rejection even when `U` is a base type.
      *
      * @param value value to resolve promise with
      * @returns { Promise } resolved promise

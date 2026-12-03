@@ -429,6 +429,9 @@ async function show(value: Object): Promise<string> {
 **Implementation.** `show(Promise.resolve<null>(null))` compiles. The value passed to
 `resolve` is an object. At runtime the outer promise waits for the inner promise and
 takes its value, `null`. Reading the result as `Object` throws `ClassCastError`.
+At fulfillment, the VM sees the same promise class and the same `null` value for
+`Promise<Object>` and `Promise<Object | null>`. Detecting the mismatch here would
+require the result type from the code that created the promise.
 
 **Decision.** Open. Should `await p` in this example produce the inner promise object or
 its value, `null`? If it must produce `null`, can the language allow `resolve(value)`
