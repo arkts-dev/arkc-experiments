@@ -159,8 +159,6 @@ public:
     friend class TypeStackElement;
     friend class FunctionBodyCheck;
     friend class AliasTargetConstruction;
-    friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
-    friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
     varbinder::Binder *Binder() const;
 
     bool IsCheckingSource() const

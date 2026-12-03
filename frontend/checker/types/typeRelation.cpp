@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/declarations.h"
 #include "checker/queryCacheScope.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
@@ -842,6 +843,9 @@ bool TypeRelation::CheckObjectSubtype(ObjectType const *sub, Type const *super)
                 return true;
             }
         }
+    }
+    if (!sub->IsHeaderComplete() && sub->GetBaseType() != nullptr) {
+        ResolveApplicationHeader(checker_, sub);
     }
     if (sub->SuperType() != nullptr && IsSubtypeOf(sub->SuperType(), super)) {
         return true;

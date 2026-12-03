@@ -84,6 +84,7 @@ Substitution BuildApplicationSubstitution(ObjectType const *object);
 void ResolveMembers(Checker *checker, ObjectType const *object);
 void ConstructObjectHeader(Checker *checker, ObjectType *source, ObjectType *result, Substitution const &substitution);
 void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source);
+void ResolveApplicationHeader(Checker *checker, ObjectType const *application);
 
 // Declaration-scope instantiation: rename implementation binders into the
 // required scope before comparing bounds. This may intern bound applications;

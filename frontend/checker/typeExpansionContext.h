@@ -16,16 +16,15 @@
 #ifndef ES2PANDA_CHECKER_TYPE_EXPANSION_CONTEXT_H
 #define ES2PANDA_CHECKER_TYPE_EXPANSION_CONTEXT_H
 
-#include <mutex>
-#include "util/es2pandaMacros.h"
 #include "util/eheap.h"
+#include "util/es2pandaMacros.h"
+
+#include <mutex>
 
 namespace ark::es2panda::checker {
 class Type;
 
-// Shared by substitution and recursive alias expansion within one checking root.
-// The depth limit and expansion schedule deliberately retain legacy behavior.
-// Relation callers must suppress caching when expansion is incomplete.
+// Shared by nominal header construction and recursive alias expansion in one checker.
 class TypeExpansionContext final {
 public:
     explicit TypeExpansionContext(ArenaAllocator *allocator) : depths_(allocator->Adapter()) {}
@@ -58,10 +57,9 @@ public:
 
     bool CanExpand(Type const *const type)
     {
-        // This limitation makes sure that no type can be instantiated in infinite recursion. When declaring generic
-        // classes with recursive types, so the generic class itself, we need to allow 2 depth of recursion, to make it
-        // possible to reference the correct types of it's members and methods. 2 is possibly enough, because if we
-        // chain expressions, every one of them will be rechecked separately, thus allowing another 2 recursion.
+        // LEGACY per-declaration limit. A nominal application keeps its exact
+        // arguments at this depth and can finish its ancestors on demand.
+        // Recursive aliases still defer construction of the alias target.
         constexpr auto MAX_RECURSIVE_TYPE_INST = 2;
         std::lock_guard<std::mutex> lock(mtx_);
         const auto foundType = depths_.find(type);

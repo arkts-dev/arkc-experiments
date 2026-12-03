@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/declarations.h"
 #include "checker/queryCacheScope.h"
 #include "checker/typeContext.h"
 #include "checker/typeCreation.h"
@@ -49,7 +50,7 @@ public:
     std::recursive_mutex mutex;
     std::unordered_multimap<std::string, RuntimeType> representations;
     std::unordered_map<Type const *, RuntimeType const *> projections;
-    std::unordered_map<Type *, Type *> effectiveTypes;
+    std::unordered_map<ObjectType const *, ObjectType *> erasedApplications;
     std::unordered_map<Type const *, bool> referenceCycles;
     std::unordered_map<Type const *, bool> layoutCycles;
     std::vector<RuntimeType const *> records;
@@ -738,7 +739,7 @@ void RuntimeTypeQuery::Invalidate()
 {
     auto lock = Lock();
     storage_.projections.clear();
-    storage_.effectiveTypes.clear();
+    storage_.erasedApplications.clear();
     storage_.referenceCycles.clear();
     storage_.layoutCycles.clear();
 }
@@ -914,11 +915,13 @@ Type *EffectiveTypeQuery::GetRuntimeHeaderType(Type const *type, RuntimeTypeUse 
                 elements.push_back(element->IsTupleType() ? self(self, element->AsTupleType())
                                                          : annotation(element, runtime.Get(element)));
             }
-            return checker_->CreateTupleType(std::move(elements), false);
+            return publication.IsComplete() ? checker_->CreateTupleType(std::move(elements), false)
+                                            : checker_->GlobalTypeError();
         };
         return readTuple(readTuple, type->AsTupleType());
     }
-    return annotation(type, slot);
+    auto *result = annotation(type, slot);
+    return publication.IsComplete() ? result : checker_->GlobalTypeError();
 }
 
 Type *EffectiveTypeQuery::ReadSlot(RuntimeType const &type, SlotUse use)
@@ -961,7 +964,7 @@ Type *EffectiveTypeQuery::ReadSlot(RuntimeType const &type, SlotUse use)
                     ES2PANDA_UNREACHABLE();
             }
         case Kind::NOMINAL:
-            return reference(ReadNominal(const_cast<ObjectType *>(type.nominal->GetConstOriginalBaseType())));
+            return reference(ReadNominal(type.nominal));
         case Kind::UNION: {
             std::vector<Type *> members;
             for (auto *member : type.members) {
@@ -987,7 +990,7 @@ Type *EffectiveTypeQuery::ReadSlot(RuntimeType const &type, SlotUse use)
     }
 }
 
-Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
+Type *EffectiveTypeQuery::ReadNominal(ObjectType const *type)
 {
     QueryCacheScope publication;
     auto *base = type->GetOriginalBaseType();
@@ -998,10 +1001,13 @@ Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
         QueryCacheScope::MarkIncomplete();
         return checker_->GlobalTypeError();
     }
-    if (auto found = storage_.effectiveTypes.find(base); found != storage_.effectiveTypes.end()) {
+    auto const &parameters = base->TypeArguments();
+    if (parameters.empty()) {
+        return base;
+    }
+    if (auto found = storage_.erasedApplications.find(base); found != storage_.erasedApplications.end()) {
         return found->second;
     }
-    auto const &parameters = base->TypeArguments();
     // A closed covariant bound is the largest usable argument; contravariant
     // parameters use never. Invariant and dependent bounds retain an existential
     // capture of their declaration binder. Replacing T : Comparable<T> with
@@ -1033,10 +1039,12 @@ Type *EffectiveTypeQuery::ReadNominal(ObjectType *type)
         }
         arguments.emplace(binder, argument);
     }
-    Type *result = base->Substitute(checker_->Relation(), &arguments);
-    if (publication.IsComplete()) {
-        storage_.effectiveTypes.try_emplace(base, result);
+    auto *result = base->Substitute(checker_->Relation(), &arguments);
+    ResolveApplicationHeader(checker_, result);
+    if (!publication.IsComplete()) {
+        return checker_->GlobalTypeError();
     }
+    storage_.erasedApplications.emplace(base, result);
     return result;
 }
 

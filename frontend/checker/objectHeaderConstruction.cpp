@@ -13,20 +13,32 @@
  * limitations under the License.
  */
 
-#include "checker/declarations.h"
-#include <algorithm>
 #include "checker/checker.h"
+#include "checker/declarations.h"
+#include "checker/queryCacheScope.h"
 #include "checker/types/ets/objectType.h"
+
+#include <algorithm>
+#include <vector>
 
 namespace ark::es2panda::checker {
 // These identities may be reserved for recursive lookup before their source
 // declaration has finished its header. The work belongs to construction, never
 // to completed TypeRelation answers or a second mutable header in the type.
-static void FinishObjectHeader(Checker *checker, ObjectType *source, ObjectType *result,
-                               Substitution const &substitution)
+static bool TryFinishObjectHeader(Checker *checker, ObjectType *source, ObjectType *result,
+                                  Substitution const &substitution)
 {
-    ES2PANDA_ASSERT(source->IsHeaderComplete() && !result->IsHeaderComplete());
-    result->SetEnclosingType(source->EnclosingType());
+    ES2PANDA_ASSERT(!result->IsHeaderComplete());
+    auto &context = *checker->ExpansionContext();
+    auto *declaration = source->GetOriginalBaseType();
+    if (!source->IsHeaderComplete() || !context.CanExpand(declaration)) {
+        return false;
+    }
+    // Node<T> may extend Wrapper<Node<Array<T>>>. The component Node<Array<T>>
+    // already has exact arguments. Expanding its ancestors eagerly would visit
+    // Node<Array<Array<T>>> and continue indefinitely.
+    TypeExpansionContext::Scope expansion(context, declaration);
+    QueryCacheScope publication;
     auto *projection = result->GetUtilityProjection();
     auto project = [&](ObjectType *base) {
         if (projection == nullptr) {
@@ -46,22 +58,56 @@ static void FinishObjectHeader(Checker *checker, ObjectType *source, ObjectType 
         }
         return view->AsObjectType();
     };
-    if (source->SuperType() != nullptr) {
-        result->SetSuperType(project(source->SuperType()));
-    }
+    auto *super = source->SuperType() == nullptr ? nullptr : project(source->SuperType());
+    std::vector<ObjectType *> interfaces;
+    interfaces.reserve(source->Interfaces().size());
     for (auto *base : source->Interfaces()) {
-        result->AddInterface(project(base));
+        interfaces.push_back(project(base));
+    }
+    if (!publication.IsComplete()) {
+        return false;
+    }
+    result->SetEnclosingType(source->EnclosingType());
+    if (super != nullptr) {
+        result->SetSuperType(super);
+    }
+    for (auto *base : interfaces) {
+        result->AddInterface(base);
     }
     result->MarkHeaderResolved(ObjectFlags::RESOLVED_HEADER);
     CompleteObjectHeaderApplications(checker, result);
+    return true;
 }
 
 void ConstructObjectHeader(Checker *checker, ObjectType *source, ObjectType *result, Substitution const &substitution)
 {
-    if (source->IsHeaderComplete()) {
-        FinishObjectHeader(checker, source, result, substitution);
-    } else {
-        checker->root_.pendingObjectHeaders_.push_back({source, result, substitution});
+    if (!TryFinishObjectHeader(checker, source, result, substitution)) {
+        checker->Types().pendingObjectHeaders_.push_back({source, result, substitution});
+    }
+}
+
+static void RetryObjectHeader(Checker *checker, std::vector<PendingObjectHeader> &pending, ObjectType const *result)
+{
+    auto found = std::find_if(pending.begin(), pending.end(),
+                              [result](auto const &entry) { return entry.result == result; });
+    if (found == pending.end()) {
+        return;
+    }
+    // A recursive lookup can reuse the reserved type while this call constructs its bases.
+    auto entry = std::move(*found);
+    pending.erase(found);
+    if (!TryFinishObjectHeader(checker, entry.source, entry.result, entry.substitution)) {
+        pending.push_back(std::move(entry));
+    }
+}
+
+void ResolveApplicationHeader(Checker *checker, ObjectType const *application)
+{
+    if (!application->IsHeaderComplete()) {
+        RetryObjectHeader(checker, checker->Types().pendingObjectHeaders_, application);
+        if (!application->IsHeaderComplete()) {
+            QueryCacheScope::MarkIncomplete();
+        }
     }
 }
 
@@ -70,16 +116,15 @@ void CompleteObjectHeaderApplications(Checker *checker, ObjectType *source)
     if (!source->IsHeaderComplete()) {
         return;
     }
-    auto &pending = checker->root_.pendingObjectHeaders_;
-    for (;;) {
-        auto found = std::find_if(pending.begin(), pending.end(),
-                                  [source](auto const &entry) { return entry.source == source; });
-        if (found == pending.end()) {
-            return;
+    auto &pending = checker->Types().pendingObjectHeaders_;
+    std::vector<ObjectType *> applications;
+    for (auto const &entry : pending) {
+        if (entry.source == source) {
+            applications.push_back(entry.result);
         }
-        auto entry = std::move(*found);
-        pending.erase(found);
-        FinishObjectHeader(checker, source, entry.result, entry.substitution);
+    }
+    for (auto *application : applications) {
+        RetryObjectHeader(checker, pending, application);
     }
 }
 }  // namespace ark::es2panda::checker

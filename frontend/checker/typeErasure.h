@@ -171,7 +171,7 @@ public:
 private:
     enum class ValueUse { ERASURE, RUNTIME_CHECK };
     Type *ReadValue(RuntimeTypeQuery &runtime, Type const *source, ValueUse use);
-    Type *ReadNominal(ObjectType *type);
+    Type *ReadNominal(ObjectType const *type);
     enum class SlotUse { HEADER, ERASED_VALUE };
     Type *ReadSlot(RuntimeType const &type, SlotUse use);
     Checker *const checker_;

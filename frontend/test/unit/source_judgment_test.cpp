@@ -37,6 +37,7 @@
 #include "ir/base/classProperty.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
+#include "parser/program/program.h"
 #include "test/utils/checker_test.h"
 
 #include <algorithm>
@@ -818,6 +819,72 @@ TEST_F(GlobalObjectTypeTest, AwaitedPayloadNullishnessDoesNotInheritPromiseExclu
     EXPECT_FALSE(checker->Relation()->IsDisjointFromNull(awaited));
     EXPECT_TRUE(checker->Relation()->IsSubtypeOf(awaited, checker->GlobalNullType()));
     EXPECT_FALSE(checker->Relation()->IsSubtypeOf(awaited, checker->GlobalObjectType()));
+}
+
+TEST_F(GlobalObjectTypeTest, ErasedApplicationCanBeRetriedAfterRecursiveExpansion)
+{
+    InitializeChecker("recursive_erasure.ets", "class Box<T> {}");
+    auto *checker = Checker();
+    auto *box = FindClassType(checker->Binder(), "Box")->AsObjectType();
+    auto *tuple = checker->CreateTupleType({box}, false);
+    checker::RuntimeTypeQuery(checker->Types()).Invalidate();
+    checker::EffectiveTypeQuery erasure(checker);
+    constexpr auto PARAMETER = checker::RuntimeTypeUse::DECLARATION_PARAMETER;
+    {
+        auto &context = *checker->ExpansionContext();
+        checker::TypeExpansionContext::Scope first(context, box);
+        checker::TypeExpansionContext::Scope second(context, box);
+        EXPECT_TRUE(erasure.GetErasedType(box)->IsTypeError());
+        EXPECT_TRUE(erasure.GetRuntimeHeaderType(box, PARAMETER)->IsTypeError());
+        EXPECT_TRUE(erasure.GetRuntimeHeaderType(tuple, PARAMETER)->IsTypeError());
+    }
+    auto *applied = erasure.GetRuntimeHeaderType(box, PARAMETER);
+    ASSERT_TRUE(applied->IsObjectType());
+    ASSERT_EQ(applied->AsObjectType()->TypeArguments().size(), 1U);
+    EXPECT_TRUE(applied->AsObjectType()->TypeArguments().front()->IsWildcardType());
+}
+
+TEST_F(GlobalObjectTypeTest, ErasedApplicationRetriesItsSuperclassArguments)
+{
+    InitializeChecker("recursive_super_erasure.ets", R"(
+        class Token {}
+        class Parent<out T extends Token> {}
+        interface Entry<out T extends Token> {}
+        class Child<out T extends Token> extends Parent<T> implements Entry<T> {}
+    )");
+    auto *checker = Checker();
+    auto *parent = FindClassType(checker->Binder(), "Parent")->AsObjectType();
+    auto *child = FindClassType(checker->Binder(), "Child")->AsObjectType();
+    auto *token = FindClassType(checker->Binder(), "Token");
+    checker::RuntimeTypeQuery(checker->Types()).Invalidate();
+    checker::EffectiveTypeQuery erasure(checker);
+    checker::Substitution arguments {{child->TypeArguments()[0]->AsTypeParameter(), token}};
+    checker::ObjectType *super;
+    {
+        auto &context = *checker->ExpansionContext();
+        checker::TypeExpansionContext::Scope first(context, parent);
+        checker::TypeExpansionContext::Scope second(context, parent);
+        auto *applied = child->Substitute(checker->Relation(), &arguments);
+        super = checker->GetSuperType(applied);
+        ASSERT_NE(super, nullptr);
+        ASSERT_EQ(super->TypeArguments().size(), 1U);
+        EXPECT_TRUE(checker->Relation()->IsIdenticalTo(super->TypeArguments()[0], token));
+        EXPECT_FALSE(super->IsHeaderComplete());
+        EXPECT_EQ(checker->GetSuperType(super), nullptr);
+    }
+    auto *applied = erasure.GetRuntimeHeaderType(child, checker::RuntimeTypeUse::DECLARATION_PARAMETER);
+    ASSERT_TRUE(applied->IsObjectType());
+    EXPECT_EQ(checker->GetSuperType(applied->AsObjectType()), super);
+    util::DiagnosticEngine diagnostics;
+    checker::Checker reader(checker->Types(), diagnostics);
+    ASSERT_EQ(parent->GetDeclNode()->Program(), Program());
+    Program()->SetProgramModified(false);
+    reader.ResetForRecheck();
+    EXPECT_EQ(reader.GetSuperType(super), checker->GlobalObjectType());
+    EXPECT_TRUE(super->IsHeaderComplete());
+    auto const &interfaces = checker->GetInterfaces(applied->AsObjectType());
+    ASSERT_EQ(interfaces.size(), 1U);
+    EXPECT_TRUE(checker->Relation()->IsIdenticalTo(interfaces[0]->TypeArguments()[0], token));
 }
 
 TEST_F(GlobalObjectTypeTest, CyclicBoundsCannotInventSourceOrEffectiveFacts)

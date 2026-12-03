@@ -624,7 +624,7 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
         checker->LogError(diagnostic::EXTENDING_FINAL, {}, classDef->Super()->Start());
         /* It still makes sense to treat superObj as the supertype in future checking */
     }
-    if (checker->GetSuperType(superObj) == nullptr) {
+    if (checker->GetSuperType(superObj->GetOriginalBaseType()) == nullptr) {
         superObj = checker->GlobalObjectType();
     }
     type->SetSuperType(superObj);
@@ -634,6 +634,10 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
 
 ObjectType *Checker::GetSuperType(ObjectType *type)
 {
+    if (type->GetBaseType() != nullptr) {
+        ResolveApplicationHeader(this, type);
+        return type->SuperType();
+    }
     ComputeSuperType(this, type);
     if (type == GlobalObjectType()) {
         return GlobalObjectType();
@@ -708,18 +712,19 @@ static void ValidateImplementedInterface(Checker *checker, ObjectType *type, Typ
         checker->LogError(diagnostic::NOT_INTERFACE, {}, pos);
         return;
     }
-    ObjectType *baseType = interface->AsObjectType()->ProcessInterfaceBaseType(extendsSet);
+    auto *applied = interface->AsObjectType();
+    ObjectType *baseType = applied->ProcessInterfaceBaseType(extendsSet);
     if (baseType != nullptr) {
         checker->LogError(diagnostic::CONFLICTING_GENERIC_INTERFACE_IMPLS, {baseType}, pos);
         return;
     }
 
-    checker->GetInterfaces(interface->AsObjectType());
-    auto *declNode = interface->AsObjectType()->GetDeclNode()->AsTSInterfaceDeclaration();
+    checker->GetInterfaces(applied->GetOriginalBaseType());
+    auto *declNode = applied->GetDeclNode()->AsTSInterfaceDeclaration();
     if (declNode->TsType() != nullptr && declNode->TsType()->IsTypeError()) {
         return;
     }
-    type->AddInterface(interface->AsObjectType());
+    type->AddInterface(applied);
 }
 
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type)
@@ -767,6 +772,10 @@ static void GetInterfacesOfInterface(Checker *checker, ObjectType *type)
 
 ArenaVector<ObjectType *> const &Checker::GetInterfaces(ObjectType *type)
 {
+    if (type->GetBaseType() != nullptr) {
+        ResolveApplicationHeader(this, type);
+        return type->Interfaces();
+    }
     ES2PANDA_ASSERT(type->GetDeclNode()->IsClassDefinition() || type->GetDeclNode()->IsTSInterfaceDeclaration());
 
     if (type->GetDeclNode()->IsClassDefinition()) {
@@ -1039,6 +1048,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
 
     GetInterfaces(interfaceType);
     if (interfaceDecl->TsType() != nullptr && interfaceDecl->TsType()->IsTypeError()) {
+        ctScope.TryCheckConstraints();
         return GlobalTypeError();
     }
     interfaceType->SetSuperType(GlobalObjectType());

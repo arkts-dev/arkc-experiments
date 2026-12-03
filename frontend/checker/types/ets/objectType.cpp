@@ -858,32 +858,24 @@ ObjectType *ObjectType::Substitute(TypeRelation *relation, const Substitution *s
         }
         return result->AsObjectType();
     }
+    auto *checker = relation->GetChecker();
     auto *const base = GetOriginalBaseType();
-
     std::vector<Type *> newTypeArgs {};
     const bool anyChange = SubstituteTypeArgs(relation, newTypeArgs, substitution);
     if (!anyChange) {
         return this;
     }
 
-    auto checker = relation->GetChecker();
-
-    auto *cacheSource = base;
     auto hash = TypeArgumentKey(newTypeArgs);
-    if (auto *instance = checker->Types().FindObjectInstantiation(cacheSource, hash); instance != nullptr) {
+    if (auto *instance = checker->Types().FindObjectInstantiation(base, hash); instance != nullptr) {
         return instance;
     }
-
-    if (!relation->GetChecker()->ExpansionContext()->CanExpand(base)) {
-        return this;
-    }
-    TypeExpansionContext::Scope expansion {*relation->GetChecker()->ExpansionContext(), base};
 
     auto flags = static_cast<ObjectFlags>(flags_ & ~ObjectFlags::RESOLVED_HEADER);
     auto const copiedType = checker->CreateObjectType(declNode_, flags, nullptr, false, base);
     InitializeApplication(relation, copiedType, std::move(newTypeArgs));
 
-    checker->Types().CacheObjectInstantiation(cacheSource, hash, copiedType);
+    checker->Types().CacheObjectInstantiation(base, hash, copiedType);
 
     auto *declaration = copiedType->GetBaseType();
     if (declaration == this) {

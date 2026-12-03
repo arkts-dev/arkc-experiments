@@ -200,9 +200,18 @@ void Checker::ResetForRecheck()
     // Backend registrations still describe unchanged lowered declarations.
     // Semantic answers are recomputed against the edited bindings.
     Queries().objectInstantiationMap_.clear();
+    auto invalidated = [](ir::AstNode const *declaration) {
+        auto *program = declaration == nullptr ? nullptr : declaration->Program();
+        return program != nullptr && program->IsProgramModified() && !program->IsASTLowered();
+    };
+    // Unchanged declarations can still refer to an application whose type
+    // arguments are known and whose ancestors have never been requested.
+    auto &pending = types_.pendingObjectHeaders_;
+    pending.erase(std::remove_if(pending.begin(), pending.end(), [&](auto const &entry) {
+        return invalidated(entry.source->GetDeclNode());
+    }), pending.end());
     for (auto it = types_.partialDeclarations_.begin(); it != types_.partialDeclarations_.end();) {
-        auto *program = it->first->GetDeclNode()->Program();
-        if (program != nullptr && program->IsProgramModified() && !program->IsASTLowered()) {
+        if (invalidated(it->first->GetDeclNode())) {
             it = types_.partialDeclarations_.erase(it);
         } else {
             ++it;
@@ -214,12 +223,6 @@ void Checker::ResetForRecheck()
     Queries().differences_.clear();
     Queries().arrowToFuncInterfaces_.clear();
     Queries().cachedComputedAbstracts_.clear();
-    // Recheck preserves untouched dependency ASTs and their checked overrides.
-    // Discard only declarations belonging to programs that will be checked again.
-    auto invalidated = [](ir::ScriptFunction const *function) {
-        auto *program = function->Program();
-        return program != nullptr && program->IsProgramModified() && !program->IsASTLowered();
-    };
     auto &overrides = Queries().overrides_;
     for (auto it = overrides.begin(); it != overrides.end();) {
         if (invalidated(it->first)) {

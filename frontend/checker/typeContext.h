@@ -16,10 +16,13 @@
 #ifndef ES2PANDA_CHECKER_TYPE_CONTEXT_H
 #define ES2PANDA_CHECKER_TYPE_CONTEXT_H
 
+#include "checker/querySystem.h"
+#include "checker/types/type.h"
+#include "util/eheap.h"
+
 #include <memory>
 #include <utility>
-#include "util/eheap.h"
-#include "checker/querySystem.h"
+#include <vector>
 
 namespace ark::es2panda::ir {
 class AstNode;
@@ -40,6 +43,12 @@ class ObjectType;
 class GlobalTypesHolder;
 class RuntimeTypeStorage;
 class ObjectMemberStorage;
+
+struct PendingObjectHeader {
+    ObjectType *source;
+    ObjectType *result;
+    Substitution substitution;
+};
 
 // Compilation-owned semantic storage, shared by checking and lowering.
 // Rechecking resets execution and invalidates semantic caches without replacing storage.
@@ -75,6 +84,9 @@ private:
     friend class RuntimeTypeQuery;
     friend class EffectiveTypeQuery;
     friend class ObjectMemberQuery;
+    friend void ConstructObjectHeader(Checker *, ObjectType *, ObjectType *, Substitution const &);
+    friend void CompleteObjectHeaderApplications(Checker *, ObjectType *);
+    friend void ResolveApplicationHeader(Checker *, ObjectType const *);
     friend Type *compiler::BuildPartialTypeDeclaration(Checker *, ObjectType *, ir::AstNode *);
     friend class RuntimeTypeStorage;
     class TypeInterners;
@@ -82,6 +94,7 @@ private:
     GlobalTypesHolder *globalTypes_;
     std::unique_ptr<TypeInterners> interners_;
     QuerySystem queries_;
+    std::vector<PendingObjectHeader> pendingObjectHeaders_;
     // Generated declarations survive precisely when their source declarations
     // survive recheck. Their construction lifetime differs from memoized type
     // applications, which recheck discards even for unchanged dependencies.
