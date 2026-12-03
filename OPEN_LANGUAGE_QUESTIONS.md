@@ -330,3 +330,43 @@ An unfilled reference array also requires its element type to match the erased s
 
 **Implementation.** Reads from a reference array check for undefined when the element type excludes it.
 An assertion from `Any` to `FixedArray<Int>` warns, and an `instanceof` test against that type is rejected.
+
+## 23. Runtime class of a generic rest array
+
+**Decision.** A call that packs individual arguments into a fixed array needs the component
+class required by its applied signature. Two cases are open.
+
+- When the only rest argument is a spread, should the copy preserve the input's runtime
+  class? A variable of type `FixedArray<Object>` can refer to a fixed array whose VM
+  component class is `std.core.String`. With that class, storing a fresh `Object` in the copy throws
+  `ArrayStoreError`.
+- Can an arrow or bound method reference be created if its invoke method must reconstruct
+  a rest array of unknown class? The caller's rest type can be narrower than the
+  implementation's rest type through ordinary arrow subtyping.
+
+**Implementation.** A direct call with a concrete component class passes its packed array.
+A generic caller packing individual arguments for `FixedArray<T>` can allocate the array
+of the bound. Returning it to a caller expecting `String[]` can throw `ClassCastError`.
+An arrow can also lose the component class in its generated invoke method.
+
+The standard library's `Array<T>.toSpliced(start)` calls the variadic overload on the
+same receiver with an empty rest array. An override on `Array<Any>` receives the call.
+An override on `Array<string>` throws `ClassCastError` on entry because it requires
+`String[]`. Whether a call to one overload must invoke an override of the other is open.
+
+```ets
+function make<T extends Object>(): (...xs: FixedArray<T>) => FixedArray<T> {
+    return (...xs: FixedArray<T>): FixedArray<T> => xs;
+}
+const xs = make<string>()("value"); // The caller expects the VM class std.core.String[].
+```
+
+## 24. Promise resolution of an object that also implements PromiseLike
+
+**Decision.** Open. A nominal value can also implement `PromiseLike<U>` with an unrelated
+fulfilled type. Should resolving a promise with such a value adopt the thenable, and what
+fulfillment type can the caller rely on when the value is passed through a base type?
+
+**Implementation.** For a `Data extends Array<int> implements PromiseLike<null>` that
+fulfills with null, the resolver of `Promise<Array<int>>` accepts a `Data`. The runtime
+adopts its null fulfillment. Awaiting that promise as an array throws `ClassCastError`.
