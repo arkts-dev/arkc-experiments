@@ -94,7 +94,7 @@ export class PromiseRejectedResult {
 export type PromiseSettledResult<T> = PromiseFulfilledResult<T>|PromiseRejectedResult
 export type MaybePromiseSettledResult<T> = undefined|PromiseFulfilledResult<T>|PromiseRejectedResult
 
-type PromiseInputs<T> = FixedArray<PromiseLike<T>|T|undefined> | Array<PromiseLike<T>|T>
+type PromiseInputs<T> = FixedArray<PromiseLike<T>|T> | Array<PromiseLike<T>|T>
 
 /**
  * Class represents a result of an asynchronous operation in the future.
@@ -378,7 +378,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @returns { Promise } promise that will be resolved after all promises are resolved with an array of results
      *     or rejected if at least one promise is rejected with the rejection result
      */
-    static all<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<Array<Awaited<U>>> {
+    static all<U>(promises: FixedArray<PromiseLike<U>|U>): Promise<Array<Awaited<U>>> {
         return Promise.allArray<U>(promises);
     }
 
@@ -397,7 +397,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             let index = 0;
             for (const promise of promises) {
                 const idx = index++;
-                Promise.toPromiseLike<U>(promise).then<void, void>(
+                Promise.resolve<U>(promise).then<void, void>(
                     (value: Awaited<U>): void => {
                         values[idx] = value;
                         const oldValue = Atomics.add(resolvedCnt, 0, 1);
@@ -435,7 +435,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @param promises array of promise-like objects
      * @returns { Promise } promise that will be resolved after all promises are completed with an array of results
      */
-    static allSettled<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<PromiseSettledResult<Awaited<U>>[]> {
+    static allSettled<U>(promises: FixedArray<PromiseLike<U>|U>): Promise<PromiseSettledResult<Awaited<U>>[]> {
         return Promise.allSettledArray<U>(promises);
     }
 
@@ -477,7 +477,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 for (const promise of promises) {
                     const idx = index++;
                     try {
-                        Promise.toPromiseLike<U>(promise).then<void, void>(
+                        Promise.resolve<U>(promise).then<void, void>(
                             (value: Awaited<U>): void => {
                                 fulfill(value, idx);
                             },
@@ -515,7 +515,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @returns { Promise } promise that will be resolved if at least one promise is resolved with the result of resolved promise
      * or rejected with AggregateError if all promises are rejected
      */
-    static any<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<Awaited<U>> {
+    static any<U>(promises: FixedArray<PromiseLike<U>|U>): Promise<Awaited<U>> {
         return Promise.anyArray<U>(promises);
     }
 
@@ -546,7 +546,7 @@ export final class Promise<out T> implements PromiseLike<T> {
             for (const promise of promises) {
                 const idx = index++;
                 try {
-                    Promise.toPromiseLike<U>(promise).then<void, void>(
+                    Promise.resolve<U>(promise).then<void, void>(
                         (value: Awaited<U>): void => {
                             ++resolvedCnt;
                             if (resolvedCnt === 1) {
@@ -586,7 +586,7 @@ export final class Promise<out T> implements PromiseLike<T> {
      * @param promises array of promise-like objects
      * @returns { Promise } promise that will completed with the same value as one of the promises in the argument
      */
-    static race<U>(promises: FixedArray<PromiseLike<U>|U|undefined>): Promise<Awaited<U>> {
+    static race<U>(promises: FixedArray<PromiseLike<U>|U>): Promise<Awaited<U>> {
         return Promise.raceArray<U>(promises);
     }
 
@@ -594,7 +594,7 @@ export final class Promise<out T> implements PromiseLike<T> {
         return new Promise<Awaited<U>>((resolve: (value: Awaited<U>) => void, reject: (error: Error) => void): void => {
             let settled = false;
             for (const promise of promises) {
-                Promise.toPromiseLike<U>(promise).then<void, void>(
+                Promise.resolve<U>(promise).then<void, void>(
                     (value: Awaited<U>): void => {
                         if (!settled) {
                             resolve(value);
@@ -668,20 +668,6 @@ export final class Promise<out T> implements PromiseLike<T> {
             this.subscribeOnAnotherPromise<U>(value as PromiseLike<U>);
         } else {
             this.resolveImpl(value, false);
-        }
-    }
-
-    private static toPromiseLike<U>(value: PromiseLike<U>|U|undefined): PromiseLike<Awaited<U>> {
-        if (value instanceof Promise) {
-            // @SuppressWarnings("W369037")
-            let p = value as Promise<Awaited<U>>;
-            return p;
-        } else {
-            // LEGACY: With U = int, an empty fixed-array slot fulfills with undefined.
-            // Whether the input or the result type should account for that slot is open.
-            // @SuppressWarnings("W369037")
-            let p = Promise.resolve<U>(value as U);
-            return p;
         }
     }
 

@@ -450,19 +450,9 @@ async function first(): Promise<int> {
 }
 ```
 
-**Implementation.** The compiler accepts `first` and gives `numbers` the type
-`Array<int>`. At runtime the slot is `undefined`. `Promise.all` puts that value in its
-result, and reading it as an `int` throws `ClassCastError`. Explicitly writing
-`Promise.all<int>(slots)` is also accepted. With `Promise.all<int | undefined>(slots)`,
-the compiler correctly gives the element type `int | undefined`.
+**Decision.** For the fixed-array overloads of `all`, `allSettled`, `any` and `race`,
+the type argument must include `undefined` when an input element may be `undefined`.
 
-**Decision.** Open. For the fixed-array overloads of `all`, `allSettled`, `any` and
-`race`, must the caller's type argument include `undefined` when a slot may contain it?
-The alternative is to allow `undefined` in the result of every fixed-array call. The
-difference shows up both with an explicit type argument and with a fully initialized input.
-
-| Call | Type of `await` if the type argument must cover the input | Type of `await` if every result allows `undefined` |
-| --- | --- | --- |
-| `Promise.all(slots)` above | `Array<int \| undefined>` | `Array<int \| undefined>` |
-| `Promise.all<int>(slots)` above | Compilation error | `Array<int \| undefined>` |
-| `Promise.all(xs)` for `xs: FixedArray<int>` | `Array<int>` | `Array<int \| undefined>` |
+**Implementation.** The compiler infers `Array<int | undefined>` for `numbers` and rejects
+the return in `first`. An explicit `Promise.all<int>(slots)` is also rejected. For
+`xs: FixedArray<int>`, awaiting `Promise.all(xs)` still gives `Array<int>`.
