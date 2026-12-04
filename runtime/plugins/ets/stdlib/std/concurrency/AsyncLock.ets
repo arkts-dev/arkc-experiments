@@ -101,15 +101,14 @@ export class AsyncLock {
         let callerCID = CoroutineExtras.getCoroutineId();
         let asyncLockInfo = new AsyncLockInfo(this.name, mode, callerCID);
         let wrapped = (l: AsyncLock) => { return l.syncwrapper<T, U>(callback, options, asyncLockInfo); }
-        let pendingRequest: PendingLockRequest | null = null;
         if (!this.canAcquireLock(mode, callerCID, asyncLockInfo)) {
             ConcurrencyHelpers.mutexLock(this.mutex);
-            pendingRequest = new PendingLockRequest(asyncLockInfo);
+            const pendingRequest = new PendingLockRequest(asyncLockInfo);
             this.pending.add(asyncLockInfo);
             this.pendingQueue.push(pendingRequest);
             ConcurrencyHelpers.mutexUnlock(this.mutex);
             wrapped = (l: AsyncLock) => {
-                return l.wrapper<T, U>(callback, callerCID, mode, options, asyncLockInfo, pendingRequest!);
+                return l.wrapper<T, U>(callback, callerCID, mode, options, asyncLockInfo, pendingRequest);
             }
         }
         return AsyncLock.launchPromise<T>(wrapped, this);

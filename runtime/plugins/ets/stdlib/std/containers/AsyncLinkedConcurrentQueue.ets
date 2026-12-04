@@ -157,9 +157,7 @@ export namespace containers.stackless {
                 ConcurrencyHelpers.mutexUnlock(this.popMutex);
             }
             this.resumeProducersIfQueueWasFull(previousSize);
-            // Keep the value check explicit at the Promise boundary.
-            // @SuppressWarnings("W0015")
-            return Promise.resolve(first!);
+            return Promise.resolve(first);
         }
 
         /**
@@ -440,8 +438,7 @@ export namespace containers.stackless {
                 const val = iterRes.value;
                 if (val !== undefined) {
                     // The undefined guard above proves the iterated value is present for the non-null assertion.
-                    // @SuppressWarnings("W0015")
-                    if (!this.add(val!)) {
+                    if (!this.add(val)) {
                         throw new RangeError("LinkedConcurrentQueue:: iterable exceeds capacity");
                     }
                 }

@@ -213,8 +213,7 @@ class TimerTable {
             if (timer === undefined) {
                 return;
             }
-            // @SuppressWarnings("W0015")
-            if (timer!.hasLinkedTimer() && !CoroutineExtras.workerHasExternalScheduler()) {
+            if (timer.hasLinkedTimer() && !CoroutineExtras.workerHasExternalScheduler()) {
                 throw new Error('EventLoop:: Cannot clear interop timer from non-interop worker');
             }
             this.timers.delete(id);

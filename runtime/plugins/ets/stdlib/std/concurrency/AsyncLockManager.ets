@@ -37,15 +37,13 @@ class AsyncLockManager {
         ConcurrencyHelpers.mutexLock(this.mutex);
         let lck = this.locks.get(name);
         if (lck != undefined) {
-            // @SuppressWarnings("W0015")
-            lock = lck!.deref();
+            lock = lck.deref();
         }
         if (lock == undefined) {
             lock = (new AsyncLockHelper(name)) as AsyncLock;
         }
         ConcurrencyHelpers.mutexUnlock(this.mutex);
-        // @SuppressWarnings("W0015")
-        return lock!;
+        return lock;
 
     }
 
@@ -65,12 +63,11 @@ class AsyncLockManager {
             if (name.includes('__AnonymousLockName__')) {
                 throw new Error('AsyncLock:: Anonymous lock cannot be queried');
             }
-            // @SuppressWarnings("W0015")
-            if (lock!.deref() == undefined) {
+            const target = lock.deref();
+            if (target == undefined) {
                 throw new Error('AsyncLock:: Lock is in invalid state');
             }
-            // @SuppressWarnings("W0015")
-            return lock!.deref()!.query();
+            return target.query();
         }
         finally {
             ConcurrencyHelpers.mutexUnlock(this.mutex);

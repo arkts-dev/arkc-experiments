@@ -95,10 +95,8 @@ export final class FinalizationRegistry<T> {
     private registerImpl(ref: Any, callbackArg: T, token?: Object): void {
         if (token != undefined) {
             // Add unregistrable node into map
-            // @SuppressWarnings("W0015")
-            const refToken = new WeakRef<Object>(token!);
-            // @SuppressWarnings("W0015")
-            const objectHash = Runtime.getHashCode(token!);
+            const refToken = new WeakRef<Object>(token);
+            const objectHash = Runtime.getHashCode(token);
             let newNode = new FinRegNode<T>(ref, callbackArg, refToken, this);
 
             this.mutex.lock();
@@ -169,26 +167,27 @@ export final class FinalizationRegistry<T> {
         for (let oldMapIdx = 0; oldMapIdx < oldMap.length; oldMapIdx++) {
             let nextNode: (FinRegNode<T> | undefined) = undefined;
             for (let currNode = oldMap[oldMapIdx]; currNode != undefined; currNode = nextNode) {
-                nextNode = currNode!.next;
-                if (currNode!.token!.deref() != undefined) {
-                    const bucketIdx = this.getBucketIndex(Runtime.getHashCode(currNode!.token!.deref()!));
-                    currNode!.bucketIdx = bucketIdx;
+                nextNode = currNode.next;
+                const token = currNode.token!.deref();
+                if (token != undefined) {
+                    const bucketIdx = this.getBucketIndex(Runtime.getHashCode(token));
+                    currNode.bucketIdx = bucketIdx;
                     if (this.buckets[bucketIdx] == undefined) {
                         this.buckets[bucketIdx] = currNode;
-                        currNode!.prev = undefined;
-                        currNode!.next = undefined;
+                        currNode.prev = undefined;
+                        currNode.next = undefined;
                     } else {
                         let head = this.buckets[bucketIdx]!;
                         head.prev = currNode;
-                        currNode!.prev = undefined;
-                        currNode!.next = head;
+                        currNode.prev = undefined;
+                        currNode.next = head;
                         this.buckets[bucketIdx] = currNode;
                     }
                     this.mapSize++;
                 } else {
                     // Token was deleted, so put node into non-unregistrable list
-                    currNode!.prev = undefined;
-                    currNode!.next = this.nonUnregistrableList;
+                    currNode.prev = undefined;
+                    currNode.next = this.nonUnregistrableList;
                     this.nonUnregistrableList = currNode;
                     this.listSize++;
                 }
@@ -209,15 +208,12 @@ export final class FinalizationRegistry<T> {
             this.buckets[bucketIdx] = undefined;
         } else if (prev == undefined) {
             this.buckets[bucketIdx] = next;
-            next!.prev = undefined;
+            next.prev = undefined;
         } else if (next == undefined) {
-            // @SuppressWarnings("W0015")
-            prev!.next = undefined;
+            prev.next = undefined;
         } else {
-            // @SuppressWarnings("W0015")
-            prev!.next = next;
-            // @SuppressWarnings("W0015")
-            next!.prev = prev;
+            prev.next = next;
+            next.prev = prev;
         }
 
         this.mapSize--;
@@ -240,8 +236,7 @@ export final class FinalizationRegistry<T> {
         while (true) {
             let node = finReg.pop();
             while (node != undefined) {
-                // @SuppressWarnings("W0015")
-                let arg = node!.arg;
+                let arg = node.arg;
                 try {
                     finReg.callback(arg);
                 } catch (e) {
@@ -258,8 +253,7 @@ export final class FinalizationRegistry<T> {
                 FinalizationRegistry.finishCleanup();
                 return;
             }
-            // @SuppressWarnings("W0015")
-            finReg = nextFinReg!;
+            finReg = nextFinReg;
         }
     }
 

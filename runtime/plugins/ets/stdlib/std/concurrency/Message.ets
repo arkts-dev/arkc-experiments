@@ -92,11 +92,7 @@ export namespace concurrency {
          * @returns { Task } The callback function
          */
         public getCallback(): CB | undefined {
-            if (this.callback != undefined) {
-                // @SuppressWarnings("W369037")
-                return this.callback as CB;
-            }
-            return undefined;
+            return this.callback;
         }
 
         /**

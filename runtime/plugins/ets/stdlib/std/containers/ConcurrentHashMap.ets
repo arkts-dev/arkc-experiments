@@ -155,7 +155,7 @@ export namespace containers {
                 return 1;
             }
 
-            const keyHash: int = Runtime.getHashCodeByValue(k! as object).toInt(); // #26217
+            const keyHash: int = Runtime.getHashCodeByValue(k as object).toInt(); // #26217
             const t = keyHash >> 31;
 
             return ((keyHash ^ t) - t) & (this.buckets.length - 1);
@@ -185,8 +185,7 @@ export namespace containers {
                 this.buckets[idx] = newBucket;
                 return newBucket;
             } else {
-                // @SuppressWarnings("W0015")
-                return bucket!;
+                return bucket;
             }
         }
 
@@ -202,8 +201,7 @@ export namespace containers {
                     this.bucketMutex[idx] = newMutex;
                     return newMutex;
                 } else {
-                    // @SuppressWarnings("W0015")
-                    return mutex!;
+                    return mutex;
                 }
             } finally {
                 ConcurrencyHelpers.mutexUnlock(this.recreateMutex);

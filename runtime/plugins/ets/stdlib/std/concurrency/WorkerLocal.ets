@@ -24,7 +24,6 @@ package std.concurrency;
  */
 class Wrapper <T> {
     constructor() {}
-
     constructor(value: T) {
         this.value = value;
     }
@@ -62,29 +61,22 @@ export class WorkerLocal<T> {
      * @returns {T} Worker-specific stored value
      */
     get(): T {
-        let res : Any = undefined;
-        this.mutex.lockGuard(() => {
-            res = this.getinner();
-        });
-        // @SuppressWarnings("W369037")
-        return res as T;
-    }
-
-    private getinner(): T {
-        const workerId = CoroutineExtras.getWorkerId();
-
-        let wrapped: Wrapper<T> | undefined = this.storage.get(workerId);
-        if (wrapped === undefined) {
-            if (this.init) {
-                let value = this.init!();
-                this.storage.set(workerId, new Wrapper<T>(value));
-                return value;
-            } else {
+        this.mutex.lock();
+        try {
+            const workerId = CoroutineExtras.getWorkerId();
+            const wrapped = this.storage.get(workerId);
+            if (wrapped !== undefined) {
+                return wrapped.get();
+            }
+            const init = this.init;
+            if (init === undefined) {
                 throw new Error('WorkerLocal:: Value not initialized. Call set() first or provide an init function');
             }
-        } else {
-            // @SuppressWarnings("W0015")
-            return wrapped!.get();
+            const value = init();
+            this.storage.set(workerId, new Wrapper<T>(value));
+            return value;
+        } finally {
+            this.mutex.unlock();
         }
     }
 
