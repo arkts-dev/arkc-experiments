@@ -769,7 +769,8 @@ private:
             // must still never leak into that declared payload.
             if (projection.kind == LegacyAwaitedInput::Kind::PROMISE)
                 result = BuildAwaitedUpperBound(projection.payload, 0U);
-            else if (projection.kind == LegacyAwaitedInput::Kind::UNKNOWN)
+            else if (projection.kind == LegacyAwaitedInput::Kind::ANY ||
+                     projection.kind == LegacyAwaitedInput::Kind::UNKNOWN)
                 result = 1;
             else
                 result = Filter(Build(type), excluded);
@@ -1008,6 +1009,9 @@ Type const *TypeRelation::GetLegacyAwaitedOperand(Type const *operand)
             continue;
         }
         auto projection = ClassifyLegacyAwaitedInput(checker_->Types(), operand);
+        if (projection.kind == LegacyAwaitedInput::Kind::ANY) {
+            return checker_->GlobalAnyType();
+        }
         if (projection.kind == LegacyAwaitedInput::Kind::PROMISE) {
             operand = projection.payload;
             continue;

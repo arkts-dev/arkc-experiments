@@ -22,29 +22,13 @@
 
 namespace ark::es2panda::checker {
 
-// LEGACY AWAITED CONTRACT -- NOT A GENERAL RUNTIME PAYLOAD COMPUTER.
-// The inherited frontend treats a declared Promise<T> recursively as Awaited<T>
-// and retains other declared values. Await lowering and the VM do more: an
-// Object/interface input can contain Promise<null>, and Promise.resolve also
-// assimilates PromiseLike implementations. A linked callback's resolveImpl only
-// follows actual builtin Promises; a custom Outer<Inner> thenable can yield the
-// Inner object even when Inner itself is a thenable for null. Recursively
-// applying the same thenable rule therefore produces a FALSE null proof.
-//
-// There is also an existing Promise<T> constructor contract hole: a subclass of
-// Array<T> implementing PromiseLike<null> enters resolve through its Array<T>
-// arm, and can fulfill that nominal Promise<Array<T>> with null. Widening just
-// Awaited's payload cover breaks valid producers/consumers (for example the
-// never-fulfilling Promise.reject<Array<...>> path in Promise.all) without fixing
-// the constructor or preserving producer evidence. Generated post-await casts
-// may currently turn such fulfilled values into exceptions. Those casts do not
-// prove that the raw runtime operation preserves the input's memberships.
-//
-// Preserve that pre-existing declared contract here until Promise construction,
-// resolution/linked-payload stages, rejected producers and await result facts
-// are migrated together. Do NOT reuse this helper for cast possibility, general
-// intersection, nominal Object promotion or a claim about raw VM fulfillment.
-// The subtraction/compound proof machinery is independent of this legacy policy.
+// LEGACY: the declared payload of a builtin Promise determines its Awaited
+// type. A custom PromiseLike can settle with a different value when passed
+// through a base class. For example, an Array subclass can implement
+// PromiseLike<null> and pass null to its callback. The Promise constructor
+// accepts this value as Array but the resulting promise fulfills with null.
+// Nested custom thenables and builtin promises also settle differently.
+// This classifier does not model custom thenable resolution.
 LegacyAwaitedInput ClassifyLegacyAwaitedInput(GlobalTypeContext const &types, Type const *type)
 {
     if (type == nullptr) {
@@ -55,6 +39,12 @@ LegacyAwaitedInput ClassifyLegacyAwaitedInput(GlobalTypeContext const &types, Ty
         type->IsDifferenceType() || type->IsReadonlyType() || type->IsUnionType() || type->IsIntersectionType() ||
         type->IsAwaitedType() || type->IsReturnTypeUtilityType() || type->IsTypeError())
         return {LegacyAwaitedInput::Kind::UNKNOWN};
+    // Promise<Any> is an Object. By covariance, Awaited<Object> contains
+    // Awaited<Promise<Any>>, which reduces to Any. Preserve the declared
+    // operator for diagnostics while using its full range for type queries.
+    if (type == types.GlobalTypes()->GlobalObjectType()) {
+        return {LegacyAwaitedInput::Kind::ANY};
+    }
     if (type->IsObjectType() &&
         type->AsObjectType()->GetConstOriginalBaseType() == types.GlobalTypes()->GlobalPromiseBuiltinType()) {
         auto const &arguments = type->AsObjectType()->TypeArguments();

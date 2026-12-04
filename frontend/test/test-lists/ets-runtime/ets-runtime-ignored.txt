@@ -158,4 +158,3 @@ type_inference/union_readonly_field.ets
 type_inference/union_tuple_index.ets
 
 # An awaited Object can contain a promise fulfilled with null.
-type_inference/await_object_payload.ets

@@ -786,7 +786,8 @@ static void WalkAwaitedConstituents(GlobalTypeContext const &types, Type const *
             auto projection = ClassifyLegacyAwaitedInput(types, current);
             if (projection.kind == LegacyAwaitedInput::Kind::PROMISE) {
                 self(self, projection.payload, 0U);
-            } else if (projection.kind == LegacyAwaitedInput::Kind::UNKNOWN && useBounds) {
+            } else if (projection.kind == LegacyAwaitedInput::Kind::ANY ||
+                       (projection.kind == LegacyAwaitedInput::Kind::UNKNOWN && useBounds)) {
                 // A carrier may widen an unresolved operand to Any. Array allocation
                 // still needs the operand to check whether substitution changes its class.
                 visitor(types.GlobalTypes()->GlobalAnyType());

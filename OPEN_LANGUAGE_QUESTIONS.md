@@ -438,17 +438,20 @@ async function show(value: Object): Promise<string> {
 }
 ```
 
-**Implementation.** `show(Promise.resolve<null>(null))` compiles. The value passed to
-`resolve` is an object. At runtime the outer promise waits for the inner promise and
-takes its value, `null`. Reading the result as `Object` throws `ClassCastError`.
-At fulfillment, the VM sees the same promise class and the same `null` value for
-`Promise<Object>` and `Promise<Object | null>`. Detecting the mismatch here would
-require the result type from the code that created the promise.
+**Decision.** An `await` expression has type `Awaited<T>` for an operand of type
+`T`. A parameter of type `Object` can hold a `Promise<null>`. Its awaited value
+cannot be assigned directly to `Object`. The same restriction applies to
+`function f<T extends Object>(x: Awaited<T>): Object { return x; }` because
+`f<Promise<null>>(null)` supplies a null argument. `Awaited<Any>` is `Any`.
+Since `Promise<Any>` is an `Object`, covariance gives `Awaited<Object>` the
+same range. The declaration of the promise constructor's `resolve` callback
+remains open.
 
-**Decision.** Open. Should `await p` in this example produce the inner promise object or
-its value, `null`? If it must produce `null`, can the language allow `resolve(value)`
-here? If so, what type should `await p` have? Inside `show`, the compiler knows only
-that `value` has type `Object`.
+**Implementation.** The checker rejects the initializer of `obj` above.
+Awaiting `p: Promise<Object>` gives `Awaited<Object>`. If `value` is a
+`Promise<null>`, the outer promise adopts its fulfillment value and awaiting
+it produces `null`. The VM stores that same value for both `Promise<Object>`
+and `Promise<Object | null>`.
 
 This also affects classes with their own `then` method. An `Array<int>` subclass can
 implement `PromiseLike<null>` and pass `null` to its fulfillment callback. Passing that

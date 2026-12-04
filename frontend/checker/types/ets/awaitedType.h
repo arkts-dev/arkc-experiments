@@ -23,7 +23,7 @@ class ObjectType;
 // LEGACY declared-Promise projection; see the detailed contract warning in
 // awaitedType.cpp. This is not a source-set law for the runtime await operation.
 struct LegacyAwaitedInput final {
-    enum class Kind { VALUE, PROMISE, UNKNOWN };
+    enum class Kind { VALUE, PROMISE, ANY, UNKNOWN };
     Kind kind;
     Type *payload {nullptr};
 };
