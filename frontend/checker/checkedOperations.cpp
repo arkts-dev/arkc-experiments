@@ -826,11 +826,11 @@ ControlFlowGraph const &CheckedOperations::BoundGraph()
     return *boundGraph_;
 }
 
-ControlFlowGraph const *CheckedOperations::FunctionGraph(Checker *checker, ir::ScriptFunction const *function)
+CheckedOperations *CheckedOperations::FunctionFrame(Checker *checker, ir::ScriptFunction const *function)
 {
     for (auto *frame = checker->Analyzer().checkedOperations_; frame != nullptr; frame = frame->previous_) {
         if (frame->function_ == function && IsFunctionBody(frame->region_)) {
-            return &frame->BoundGraph();
+            return frame;
         }
     }
     return nullptr;
@@ -844,7 +844,7 @@ static bool WritesBinding(ir::AstNode const *node, varbinder::Variable const *va
     });
 }
 
-ControlFlowGraph const *CheckedOperations::ReadGraph(Checker *checker, ir::Identifier const *read)
+CheckedOperations *CheckedOperations::ReadFrame(Checker *checker, ir::Identifier const *read)
 {
     auto *variable = read->Variable();
     if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->Declaration()->Node() == nullptr) {
@@ -854,27 +854,47 @@ ControlFlowGraph const *CheckedOperations::ReadGraph(Checker *checker, ir::Ident
     if (function == nullptr || util::Helpers::GetContainingFunction(variable->Declaration()->Node()) != function) {
         return nullptr;
     }
-    return FunctionGraph(checker, function);
+    return FunctionFrame(checker, function);
 }
 
 bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard)
 {
     auto *variable = read->Variable();
-    auto *graph = ReadGraph(checker, read);
-    return graph != nullptr && !WritesBinding(guard.expression, variable) &&
-           graph->IsReadGuardedBy(read, variable, guard.expression, guard.value);
+    auto *frame = ReadFrame(checker, read);
+    return frame != nullptr && !WritesBinding(guard.expression, variable) &&
+           frame->BoundGraph().IsReadGuardedBy(read, variable, guard.expression, guard.value);
 }
 
-std::vector<ir::Expression const *> CheckedOperations::ReachingValues(Checker *checker, ir::Identifier const *read,
-                                                                      varbinder::Variable const *preserved)
+std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
+    Checker *checker, ir::Identifier const *read, varbinder::Variable const *preserved,
+    ControlFlowGraph::BranchFilter const &possible)
 {
-    auto *graph = ReadGraph(checker, read);
-    if (graph == nullptr) {
+    auto *frame = ReadFrame(checker, read);
+    if (frame == nullptr) {
         return {};
     }
     auto *variable = read->Variable();
-    std::vector<ir::Expression const *> values;
-    for (auto *store : graph->ReachingStores(read, variable, preserved)) {
+    auto const &graph = frame->BoundGraph();
+    auto stores = graph.ReachingStores(read, variable, preserved, possible);
+    // Guarded alternatives are needed only at a merge. Facts about a
+    // replaceable input have a shorter lifetime, proved separately at its read.
+    bool guarded = preserved == nullptr && stores.size() > 1;
+    if (guarded && frame->guards_ == nullptr) {
+        frame->guards_ = std::make_unique<FlowConditions>(checker, graph, graph.Entry(), frame->entry_);
+    }
+    std::vector<StoredValue> values;
+    for (auto point : stores) {
+        std::vector<ConditionObservation> guards;
+        if (guarded) {
+            for (auto *guard : frame->guards_->CommonAt({point})) {
+                guards.push_back({guard->expression, guard->value});
+            }
+            if (possible && std::any_of(guards.begin(), guards.end(),
+                                        [&](auto const &guard) { return !possible(guard.expression, guard.value); })) {
+                continue;
+            }
+        }
+        auto *store = graph.Nodes()[point].source;
         ir::Expression const *value = nullptr;
         if (store->IsVariableDeclarator()) {
             value = store->AsVariableDeclarator()->Init();
@@ -892,7 +912,7 @@ std::vector<ir::Expression const *> CheckedOperations::ReachingValues(Checker *c
                                               checker->MaybeBoxType(variable->TsType()))) {
             return {};
         }
-        values.push_back(value);
+        values.push_back({value, std::move(guards)});
     }
     return values;
 }
@@ -939,7 +959,11 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         return checker->GlobalNeverType();
     }
     auto *owner = checker->Analyzer().checkedOperations_;
-    auto *graph = FunctionGraph(checker, declaringFunction);
+    auto activeGraph = [&](ir::ScriptFunction const *function) -> ControlFlowGraph const * {
+        auto *frame = FunctionFrame(checker, function);
+        return frame == nullptr ? nullptr : &frame->BoundGraph();
+    };
+    auto *graph = activeGraph(declaringFunction);
     std::unique_ptr<ControlFlowGraph const> temporary;
     if (graph == nullptr) {
         temporary = std::make_unique<ControlFlowGraph const>(declaringFunction->Body());
@@ -951,7 +975,7 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         bool reachable = false;
         bool localStore = true;
         auto *writer = util::Helpers::GetContainingFunction(source);
-        auto *writeGraph = writer == declaringFunction ? graph : FunctionGraph(checker, writer);
+        auto *writeGraph = writer == declaringFunction ? graph : activeGraph(writer);
         if (writeGraph != nullptr) {
             for (FlowPoint point = 0; point < writeGraph->Nodes().size(); ++point) {
                 auto const &node = writeGraph->Nodes()[point];

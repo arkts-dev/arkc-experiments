@@ -820,7 +820,7 @@ bool ControlFlowGraph::BeforeRead(ir::AstNode const *read, Visit visit) const
             continue;
         }
         visited[point] = true;
-        if (auto result = visit(nodes_[point]); result.has_value()) {
+        if (auto result = visit(point, nodes_[point]); result.has_value()) {
             if (!*result) {
                 return false;
             }
@@ -833,19 +833,24 @@ bool ControlFlowGraph::BeforeRead(ir::AstNode const *read, Visit visit) const
     return true;
 }
 
-std::vector<ir::AstNode const *> ControlFlowGraph::ReachingStores(ir::AstNode const *read,
-                                                                 varbinder::Variable const *variable,
-                                                                 varbinder::Variable const *preserved) const
+std::vector<FlowPoint> ControlFlowGraph::ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
+                                                        varbinder::Variable const *preserved,
+                                                        BranchFilter const &possible) const
 {
-    std::vector<ir::AstNode const *> stores;
-    bool complete = BeforeRead(read, [&](Node const &node) -> std::optional<bool> {
+    std::vector<FlowPoint> stores;
+    bool complete = BeforeRead(read, [&](FlowPoint point, Node const &node) -> std::optional<bool> {
         auto *written = node.WrittenVariable();
         if (written == variable) {
-            stores.push_back(node.source);
+            stores.push_back(point);
             return node.operation == FlowOperation::WRITE;
         }
         if (preserved != nullptr && written == preserved) {
             return false;
+        }
+        if (possible &&
+            (node.operation == FlowOperation::CONDITION_TRUE || node.operation == FlowOperation::CONDITION_FALSE) &&
+            !possible(node.source->AsExpression(), node.operation == FlowOperation::CONDITION_TRUE)) {
+            return true;
         }
         return std::nullopt;
     });
@@ -859,7 +864,7 @@ bool ControlFlowGraph::IsReadGuardedBy(ir::AstNode const *read, varbinder::Varia
                                        ir::AstNode const *condition, bool value) const
 {
     auto selected = value ? FlowOperation::CONDITION_TRUE : FlowOperation::CONDITION_FALSE;
-    return BeforeRead(read, [&](Node const &node) -> std::optional<bool> {
+    return BeforeRead(read, [&](FlowPoint, Node const &node) -> std::optional<bool> {
         if (node.source == condition && node.operation == selected) {
             return true;
         }

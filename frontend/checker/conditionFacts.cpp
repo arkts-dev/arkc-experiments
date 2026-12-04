@@ -369,11 +369,47 @@ public:
         return diagram_.And(path, no) == 0 ? std::optional<bool>(true) : std::nullopt;
     }
 
-    std::optional<varbinder::Variable const *> InitializedOrigin(varbinder::Variable const *variable,
-                                                               ir::Expression const *initializer)
+    Type *StoredType(ir::Identifier const *read, std::vector<ConditionObservation> const &conditions, Type *current)
+    {
+        auto *variable = read->Variable();
+        auto *function = util::Helpers::GetContainingFunction(read);
+        if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->TsType()->IsPrimitiveType() ||
+            function == nullptr || WritesIn(function).count(variable) == 0) {
+            return current;
+        }
+        bool observed = false;
+        for (auto const &condition : conditions) {
+            observed |= Observe(condition.expression, condition.value);
+        }
+        if (!observed) {
+            return current;
+        }
+        bool excluded = false;
+        auto possible = [&](ir::Expression const *condition, bool value) {
+            auto known = Evaluate(condition);
+            if (known && *known != value) {
+                excluded = true;
+                return false;
+            }
+            return true;
+        };
+        auto stores = CheckedOperations::ReachingValues(checker_, read, nullptr, possible);
+        if (!excluded || stores.empty()) {
+            return current;
+        }
+        std::vector<Type *> types;
+        for (auto const &store : stores) {
+            types.push_back(checker_->MaybeBoxType(const_cast<Type *>(store.expression->TsType())));
+        }
+        auto *cover = CreateUnionType(checker_, std::move(types));
+        auto *prior = current == nullptr ? variable->TsType() : current;
+        return checker_->Relation()->IsSubtypeOf(cover, prior) ? cover : current;
+    }
+
+    varbinder::Variable const *InitializedOrigin(varbinder::Variable const *variable, ir::Expression const *initializer)
     {
         if (!IsStable(variable)) {
-            return std::nullopt;
+            return nullptr;
         }
         if (initializer->IsIdentifier()) {
             auto *source = initializer->AsIdentifier()->Variable();
@@ -381,13 +417,15 @@ public:
                 return Canonical(source);
             }
         }
-        if (checker_->MaybeUnboxType(variable->TsType())->IsBooleanType()) {
-            return variable;
-        }
-        return std::nullopt;
+        auto *value = const_cast<Type *>(initializer->TsType());
+        return value != nullptr && !ContainsTypeError(value) &&
+                       checker_->Relation()->IsSubtypeOf(checker_->MaybeBoxType(value),
+                                                         checker_->MaybeBoxType(variable->TsType()))
+                   ? variable
+                   : nullptr;
     }
 
-    Type *Refine(bool declaredInputs)
+    Type *Refine(bool declaredInputs, Type *readType = nullptr)
     {
         auto feasible = diagram_.And(Conjunction(observed_), Conjunction(domains_));
         if ((predicates_.empty() && compared_.empty()) || feasible == 0) {
@@ -408,7 +446,7 @@ public:
                     return found->second;
                 }
             }
-            return state.GetSmartCast(variable);
+            return variable == read_ && readType != nullptr ? readType : state.GetSmartCast(variable);
         };
         auto publish = [&](auto *variable, Type *type) {
             if (read_ != nullptr) {
@@ -424,7 +462,7 @@ public:
             if (variable->TsType()->IsPrimitiveType()) {
                 continue;
             }
-            auto *type = declaredInputs ? nullptr : state.GetSmartCast(variable);
+            auto *type = declaredInputs ? nullptr : get(variable);
             if (type == nullptr) {
                 type = variable->TsType();
             }
@@ -554,13 +592,23 @@ private:
         FormulaKind kind {FormulaKind::ATOM};
         std::array<Operand, 3> children {};
         std::optional<Formula> atom {};
-        std::vector<ir::Expression const *> stores {};
+        std::vector<CheckedOperations::StoredValue> stores {};
+        size_t nextGuard {};
         size_t nextChild {};
 
         Operand NextChild()
         {
             if (kind == FormulaKind::JOIN) {
-                return nextChild < stores.size() ? Operand {stores[nextChild++], source.predicate} : Operand {};
+                if (nextChild == stores.size()) {
+                    return {};
+                }
+                auto const &store = stores[nextChild];
+                if (nextGuard < store.guards.size()) {
+                    return {store.guards[nextGuard++].expression};
+                }
+                nextGuard = 0;
+                ++nextChild;
+                return {store.expression, source.predicate};
             }
             return nextChild < children.size() ? children[nextChild++] : Operand {};
         }
@@ -577,10 +625,16 @@ private:
             // to every possible value can refine another binding after a join.
             Outcomes any {0, 0};
             auto const &computed = expressions_[static_cast<size_t>(step.source.predicate)];
-            for (auto *store : step.stores) {
-                auto value = computed.at(store);
-                any.yes = diagram_.Or(any.yes, value.yes);
-                any.no = diagram_.Or(any.no, value.no);
+            auto const &conditions = expressions_[static_cast<size_t>(Predicate::TRUTH)];
+            for (auto const &store : step.stores) {
+                Formula path = 1;
+                for (auto const &guard : store.guards) {
+                    auto outcome = conditions.at(guard.expression);
+                    path = diagram_.And(path, guard.value ? outcome.yes : outcome.no);
+                }
+                auto value = computed.at(store.expression);
+                any.yes = diagram_.Or(any.yes, diagram_.And(path, value.yes));
+                any.no = diagram_.Or(any.no, diagram_.And(path, value.no));
             }
             return any;
         }
@@ -854,25 +908,29 @@ private:
         if (expression->IsIdentifier()) {
             auto *binding = expression->AsIdentifier()->Variable();
             bool available = IsInput(binding);
-            if (!available || (read_ != nullptr && binding != read_ && inputs_.aliases.count(binding) != 0)) {
+            if (available) {
+                if (predicate == Predicate::NULLISH) {
+                    auto null = PredicateFor(binding, Predicate::NULL_VALUE);
+                    auto undefined = PredicateFor(binding, Predicate::UNDEFINED_VALUE);
+                    step.atom = diagram_.Or(null, undefined);
+                } else {
+                    step.atom = PredicateFor(binding, predicate);
+                }
+            }
+            // A closure can observe a completed initialization in its enclosing
+            // activation. Only immutable inputs can explain a later captured read.
+            auto definition = inputs_.aliases.find(Canonical(binding));
+            if (available && read_ == nullptr && definition != inputs_.aliases.end()) {
+                forward(definition->second->initializer, predicate);
+            } else if (binding != nullptr && binding != read_ &&
+                       (!available || (Canonical(binding) == binding && binding->Declaration()->IsLetOrConstDecl()) ||
+                        definition != inputs_.aliases.end())) {
                 step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), read_);
-                if (!step.stores.empty()) {
+                if (step.stores.size() == 1) {
+                    forward(step.stores.front().expression, predicate);
+                } else if (!step.stores.empty()) {
                     step.kind = FormulaKind::JOIN;
                 }
-                return step;
-            }
-            auto *variable = Canonical(binding);
-            if (predicate == Predicate::NULLISH) {
-                auto null = PredicateFor(variable, Predicate::NULL_VALUE);
-                auto undefined = PredicateFor(variable, Predicate::UNDEFINED_VALUE);
-                step.atom = diagram_.Or(null, undefined);
-            } else {
-                step.atom = PredicateFor(variable, predicate);
-            }
-            auto alias = inputs_.aliases.find(variable);
-            if (alias != inputs_.aliases.end() && predicate == Predicate::TRUTH &&
-                checker_->MaybeUnboxType(variable->TsType())->IsBooleanType()) {
-                forward(alias->second->initializer, predicate);
             }
             return step;
         }
@@ -1035,8 +1093,7 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
 
 void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer)
 {
-    if (variable == nullptr || variable->TsType() == nullptr || ContainsTypeError(variable->TsType()) ||
-        (!initializer->IsIdentifier() && !checker->MaybeUnboxType(variable->TsType())->IsBooleanType())) {
+    if (variable == nullptr || variable->TsType() == nullptr || ContainsTypeError(variable->TsType())) {
         return;
     }
     auto &state = checker->Analyzer().State();
@@ -1046,17 +1103,17 @@ void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variabl
     auto &inputs = *state.conditionInputs_;
     inputs.Synchronize(state.aliases_);
     StableConditions inference(checker, inputs);
-    auto origin = inference.InitializedOrigin(variable, initializer);
-    if (!origin.has_value()) {
+    auto *origin = inference.InitializedOrigin(variable, initializer);
+    if (origin == nullptr) {
         return;
     }
     auto previous = inputs.aliases.find(variable);
     state.aliases_ = checker->Allocator()->New<ConditionAlias>(
-        variable, initializer, *origin, state.aliases_, previous == inputs.aliases.end() ? nullptr : previous->second);
+        variable, initializer, origin, state.aliases_, previous == inputs.aliases.end() ? nullptr : previous->second);
     // The origin already describes this successfully copied value. Keeping an
     // independent initializer refinement on the copy could mask a later guard
     // on the origin. Ordinary stores cannot replace either eligible binding.
-    if (*origin != variable) {
+    if (origin != variable) {
         state.smartCasts_.erase(variable);
     }
     inputs.Synchronize(state.aliases_);
@@ -1137,12 +1194,15 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
 {
     auto *variable = read->Variable();
     auto *type = GetSmartCast(variable);
-    if (conditions_.empty() || conditionInputs_ == nullptr || diagnosticOnly_ ||
-        conditionInputs_->predicateInputs.count(variable) == 0) {
+    if (conditions_.empty() || conditionInputs_ == nullptr || diagnosticOnly_) {
         return type;
     }
     auto &inputs = *conditionInputs_;
     inputs.Synchronize(aliases_);
+    type = StableConditions(parent_, inputs).StoredType(read, conditions_, type);
+    if (inputs.predicateInputs.count(variable) == 0) {
+        return type;
+    }
     StableConditions inference(parent_, inputs, variable);
     bool observed = false;
     for (auto const &condition : conditions_) {
@@ -1150,7 +1210,7 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
             observed |= inference.Observe(condition.expression, condition.value);
         }
     }
-    auto *selected = observed ? inference.Refine(false) : nullptr;
+    auto *selected = observed ? inference.Refine(false, type) : nullptr;
     return selected == nullptr ? type : selected;
 }
 

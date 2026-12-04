@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_CONTROL_FLOW_H
 
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <unordered_map>
 #include <vector>
@@ -24,6 +25,7 @@
 namespace ark::es2panda::ir {
 class AstNode;
 class BlockStatement;
+class Expression;
 class ScriptFunction;
 class TryStatement;
 }
@@ -121,8 +123,9 @@ public:
 
     // Last completed stores on paths reaching this evaluation. An empty
     // result also covers an incoming parameter or an unmodelled read.
-    std::vector<ir::AstNode const *> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
-                                                   varbinder::Variable const *preserved) const;
+    using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
+    std::vector<FlowPoint> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
+                                          varbinder::Variable const *preserved, BranchFilter const &possible) const;
     bool IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable, ir::AstNode const *condition,
                          bool value) const;
 

@@ -20,10 +20,38 @@ function read(stored: boolean): string {
     return "absent";
 }
 
+function bothWrite(first: boolean): string {
+    let x: string | undefined;
+    if (first) { x = "first"; } else { x = undefined; }
+    return first ? x : "absent";
+}
+
+function replacedFlag(write: boolean, read: boolean): int {
+    let x: string | undefined = undefined;
+    let flag = write;
+    if (flag) { x = "written"; }
+    flag = read;
+    return flag ? select(x) : 0;
+}
+
 function selected(first: boolean, x: string | undefined, y: string | undefined): string {
     const value = first ? x : y;
     if (first && value !== undefined) { return x; }
     return "absent";
+}
+
+function capture(first: boolean, x: string | undefined, y: string | undefined): () => string {
+    const value = first ? x : y;
+    return (): string => first && value !== undefined ? x : "absent";
+}
+
+function select(x: string): int { return 1; }
+function select(x: Any): int { return 2; }
+
+function differentFlags(write: boolean, read: boolean): int {
+    let x: string | undefined = undefined;
+    if (write) { x = "written"; }
+    return read ? select(x) : 0;
 }
 
 function afterLoop(search: boolean): string {
@@ -39,10 +67,17 @@ function afterLoop(search: boolean): string {
 }
 
 function main() {
+    arktest.assertEQ(bothWrite(true), "first");
+    arktest.assertEQ(bothWrite(false), "absent");
+    arktest.assertEQ(replacedFlag(false, true), 2);
     arktest.assertEQ(read(true), "written");
     arktest.assertEQ(read(false), "absent");
     arktest.assertEQ(selected(true, "first", undefined), "first");
     arktest.assertEQ(selected(false, undefined, "second"), "absent");
+    arktest.assertEQ(capture(true, "first", undefined)(), "first");
+    arktest.assertEQ(capture(true, undefined, "second")(), "absent");
+    arktest.assertEQ(capture(false, undefined, "second")(), "absent");
+    arktest.assertEQ(differentFlags(false, true), 2);
     arktest.assertEQ(afterLoop(true), "found");
     arktest.assertEQ(afterLoop(false), "absent");
 }

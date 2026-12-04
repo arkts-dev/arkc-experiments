@@ -32,6 +32,8 @@ class Identifier;
 
 namespace ark::es2panda::checker {
 
+class FlowConditions;
+
 // The caller enters the bound function scope and starts the body's flow state.
 void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
 
@@ -40,14 +42,20 @@ void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
 class CheckedOperations final {
 public:
     // Only stores to the same activation's unshared local slot qualify.
-    static std::vector<ir::Expression const *> ReachingValues(Checker *checker, ir::Identifier const *read,
-                                                              varbinder::Variable const *preserved);
+    struct StoredValue {
+        ir::Expression const *expression;
+        std::vector<ConditionObservation> guards;
+    };
+
+    static std::vector<StoredValue> ReachingValues(Checker *checker, ir::Identifier const *read,
+                                                   varbinder::Variable const *preserved,
+                                                   ControlFlowGraph::BranchFilter const &possible = {});
     static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
 
 private:
     ControlFlowGraph const &BoundGraph();
-    static ControlFlowGraph const *ReadGraph(Checker *checker, ir::Identifier const *read);
-    static ControlFlowGraph const *FunctionGraph(Checker *checker, ir::ScriptFunction const *function);
+    static CheckedOperations *ReadFrame(Checker *checker, ir::Identifier const *read);
+    static CheckedOperations *FunctionFrame(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;
     friend class SemanticAnalyzer;
     friend class FlowState;
@@ -85,6 +93,7 @@ private:
     FlowFacts const entry_;
     Records checked_;
     std::unique_ptr<ControlFlowGraph const> boundGraph_;
+    std::unique_ptr<FlowConditions> guards_;
     AssignedVariables preserving_;
 };
 }  // namespace ark::es2panda::checker
