@@ -59,7 +59,29 @@ function extraCase(x: Choice): int {
     }
 }
 
+function middleDefault(x: "a" | "b" | "c"): string {
+    switch (x) {
+        case "b": return x;
+        default:
+            const other: "c" = x;
+            return other;
+        case "a": return x;
+    }
+}
+
+function fallthrough(x: Choice): Choice {
+    switch (x) {
+        case "a":
+        case "b": return x;
+    }
+}
+
 function main() {
+    arktest.assertEQ(middleDefault("a"), "a");
+    arktest.assertEQ(middleDefault("b"), "b");
+    arktest.assertEQ(middleDefault("c"), "c");
+    arktest.assertEQ(fallthrough("a"), "a");
+    arktest.assertEQ(fallthrough("b"), "b");
     arktest.assertEQ(value("a"), 1);
     arktest.assertEQ(value("b"), 2);
     arktest.assertEQ(identity<Choice>("a"), "a");

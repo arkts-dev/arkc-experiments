@@ -164,6 +164,7 @@
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -6282,6 +6283,26 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     return ReturnTypeForStatement(st);
 }
 
+// Distinct literal labels partition a string switch directly. A matching
+// value already differs from every other label. Only the unmatched edge
+// needs the difference from their union. An expression label can read or
+// replace the binding during the search and must be checked in source order.
+static bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type *type)
+{
+    if (statement->Discriminant()->IsTypeofExpression() || ContainsTypeError(type) ||
+        !checker->Relation()->IsSubtypeOf(type, checker->GlobalBuiltinStringType())) {
+        return false;
+    }
+    std::unordered_set<util::StringView> seen;
+    for (auto *clause : statement->Cases()) {
+        auto *test = clause->Test();
+        if (test != nullptr && (!test->IsStringLiteral() || !seen.insert(test->AsStringLiteral()->Str()).second)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 {
     auto *checker = GetChecker();
@@ -6296,6 +6317,12 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     std::vector<Path> matches(st->Cases().size());
     Path search = NormalPath(state);
     AssignedVariables testWrites;
+    bool const literalDispatch = HasDistinctStringCases(checker, st, remaining);
+    std::vector<Type *> labels;
+    varbinder::Variable const *discriminant = nullptr;
+    auto unmatchedString = [&]() {
+        return CreateDifferenceType(checker, remaining, CreateUnionType(checker, Span<Type *const>(labels)));
+    };
     bool hasDefault = false;
     for (size_t i = 0; i < st->Cases().size(); ++i) {
         auto *clause = st->Cases()[i];
@@ -6315,8 +6342,8 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             search = state.SaveFlowFacts();
             // Case tests compare the saved discriminant. A replacement
             // during the search severs its identity with the binding.
-            if (!ContainsTypeError(remaining) && !ContainsTypeError(caseType) && !caseType->IsMethodType() &&
-                !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
+            if (!literalDispatch && !ContainsTypeError(remaining) && !ContainsTypeError(caseType) &&
+                !caseType->IsMethodType() && !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
                 !remaining->IsExtensionFuncHelperType()) {
                 remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
             }
@@ -6330,15 +6357,48 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
                 auto [variable, matched, missed] = *tested;
                 auto *beforeMatch = state.GetSmartCast(variable);
                 auto *fallback = beforeMatch != nullptr ? beforeMatch : variable->TsType();
-                state.RefineByPredicate(variable, checker->Relation()->IsSubtypeOf(matched, checker->GlobalNeverType())
-                                                      ? fallback : matched);
+                if (checker->Relation()->IsSubtypeOf(matched, checker->GlobalNeverType())) {
+                    // A written case outside the annotation can still match an
+                    // unchecked input. Check it with the preceding misses.
+                    matched = fallback;
+                    if (literalDispatch && !labels.empty()) {
+                        auto *prefix = unmatchedString();
+                        matched = checker->Relation()->IsSubtypeOf(prefix, checker->GlobalNeverType())
+                                      ? variable->TsType()
+                                      : prefix;
+                    }
+                }
+                state.RefineByPredicate(variable, matched);
                 matches[i] = state.SaveFlowFacts();
                 state.RestoreFlowFacts(*search);
-                state.RefineByPredicate(variable, checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType())
-                                                      ? variable->TsType() : missed);
-                search = state.SaveFlowFacts();
+                if (literalDispatch) {
+                    discriminant = variable;
+                } else {
+                    state.RefineByPredicate(variable,
+                                            checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType())
+                                                ? variable->TsType()
+                                                : missed);
+                    search = state.SaveFlowFacts();
+                }
+            }
+            if (literalDispatch) {
+                labels.push_back(caseType);
             }
         }
+    }
+    bool exhaustive = hasDefault;
+    if (literalDispatch) {
+        auto *covered = CreateUnionType(checker, std::move(labels));
+        bool all = checker->Relation()->IsSubtypeOf(remaining, covered);
+        exhaustive |= all;
+        if (discriminant != nullptr) {
+            state.RefineByPredicate(discriminant,
+                                    all ? discriminant->TsType() : CreateDifferenceType(checker, remaining, covered));
+            search = state.SaveFlowFacts();
+        }
+    } else if (!exhaustive && !ContainsTypeError(remaining) && !remaining->IsMethodType() &&
+               !remaining->IsExtensionFuncHelperType()) {
+        exhaustive = checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType());
     }
 
     Path fallthrough;
@@ -6363,9 +6423,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         }
         fallthrough = NormalPath(state);
     }
-    st->SetExhaustive(hasDefault || (!ContainsTypeError(remaining) && !remaining->IsMethodType() &&
-                                     !remaining->IsExtensionFuncHelperType() &&
-                                     checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType())));
+    st->SetExhaustive(exhaustive);
     if (!st->IsExhaustive() && search.has_value()) {
         if (fallthrough.has_value()) {
             state.RestoreFlowFacts(*fallthrough);
