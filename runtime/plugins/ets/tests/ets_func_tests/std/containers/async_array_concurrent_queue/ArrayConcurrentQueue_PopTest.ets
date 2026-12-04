@@ -196,7 +196,7 @@ async function popperObj(): Promise<Object[]> {
     let result: Object[] = new Array<Object>(elementsNum, () => new Object());
     for (let i = 0; i < elementsNum; i++) {
         let queueItem = queueObj.getFirst();
-        result[i] = await queueObj.pop();
+        result[i] = (await queueObj.pop()) as Object;
         arktest.assertEQ(queueItem, result[i]);
     }
     return result;

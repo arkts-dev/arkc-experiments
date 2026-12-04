@@ -162,7 +162,7 @@ async function popperInt(): Promise<int[]> {
 async function popperObj(): Promise<Object[]> {
     let result: Object[] = new Array<Object>(elementsNum, () => new Object());
     for (let i = 0; i < elementsNum; i++) {
-        result[i] = await queueObj.pop();
+        result[i] = (await queueObj.pop()) as Object;
     }
     return result;
 }
