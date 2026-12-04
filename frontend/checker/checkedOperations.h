@@ -26,6 +26,10 @@
 #include <utility>
 #include <vector>
 
+namespace ark::es2panda::ir {
+class Identifier;
+}
+
 namespace ark::es2panda::checker {
 
 // The caller enters the bound function scope and starts the body's flow state.
@@ -34,7 +38,13 @@ void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
 // Owns completed operations until their structured visit. Region lifetimes form
 // a stack; a nested body cannot consume another function's checked operation.
 class CheckedOperations final {
+public:
+    // Only stores to the same activation's unshared local slot qualify.
+    static std::vector<ir::Expression const *> ReachingValues(Checker *checker, ir::Identifier const *read);
+
 private:
+    ControlFlowGraph const &BoundGraph();
+    static ControlFlowGraph const *FunctionGraph(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;
     friend class SemanticAnalyzer;
     friend class FlowState;

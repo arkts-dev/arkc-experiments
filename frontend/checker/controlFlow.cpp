@@ -772,6 +772,57 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir
     }
 }
 
+std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() const
+{
+    if (predecessors_.empty()) {
+        predecessors_.resize(nodes_.size());
+        for (FlowPoint point = 0; point < nodes_.size(); ++point) {
+            for (auto next : nodes_[point].successors) {
+                predecessors_[next].push_back(point);
+            }
+        }
+    }
+    return predecessors_;
+}
+
+std::vector<ir::AstNode const *> ControlFlowGraph::ReachingStores(ir::AstNode const *read,
+                                                                 varbinder::Variable const *variable) const
+{
+    auto found = sourcePoints_.find(read);
+    if (found == sourcePoints_.end()) {
+        return {};
+    }
+    auto const &predecessors = Predecessors();
+    std::vector<FlowPoint> work;
+    for (auto point : found->second) {
+        if (reachable_[point] && nodes_[point].operation == FlowOperation::READ) {
+            work.insert(work.end(), predecessors[point].begin(), predecessors[point].end());
+        }
+    }
+    std::vector<bool> visited(nodes_.size());
+    std::vector<ir::AstNode const *> stores;
+    while (!work.empty()) {
+        auto point = work.back();
+        work.pop_back();
+        if (visited[point] || !reachable_[point]) {
+            continue;
+        }
+        visited[point] = true;
+        auto const &node = nodes_[point];
+        if (node.WrittenVariable() == variable) {
+            if (node.operation != FlowOperation::WRITE) {
+                return {};
+            }
+            stores.push_back(node.source);
+        } else if (point == entry_) {
+            return {};
+        } else {
+            work.insert(work.end(), predecessors[point].begin(), predecessors[point].end());
+        }
+    }
+    return stores;
+}
+
 bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation operation) const
 {
     auto found = sourcePoints_.find(source);

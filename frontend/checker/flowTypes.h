@@ -82,7 +82,6 @@ private:
     FlowPoint const entry_;
     std::vector<Type const *> const *const stores_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
-    std::vector<std::vector<FlowPoint>> predecessors_;
     std::vector<bool> reachable_;
     std::vector<varbinder::Variable const *> typeInputs_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;

@@ -151,7 +151,6 @@ private:
     Records &checked_;
     std::unordered_map<ir::AstNode const *, size_t> owners_;
     std::vector<Operation> operations_;
-    std::vector<std::vector<FlowPoint>> predecessors_;
     AssignedVariables replaced_;
     FlowConditions const conditions_;
 };
@@ -167,7 +166,6 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
       values_(values),
       stores_(stores),
       checked_(checked),
-      predecessors_(graph.Nodes().size()),
       conditions_(checker, graph, header, entry)
 {
     Index(&region, NO_OPERATION);
@@ -182,9 +180,6 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
     }
     auto const &nodes = graph_.Nodes();
     for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        for (auto next : nodes[point].successors) {
-            predecessors_[next].push_back(point);
-        }
         auto owner = Owner(nodes[point].source);
         if (owner == NO_OPERATION || !values_.IsReachable(point)) {
             continue;
@@ -273,7 +268,8 @@ size_t CheckedOperations::Preparation::Owner(ir::AstNode const *node) const
 
 bool CheckedOperations::Preparation::IsEntry(FlowPoint point, size_t owner) const
 {
-    std::vector<FlowPoint> work(predecessors_[point]);
+    auto const &predecessors = graph_.Predecessors();
+    std::vector<FlowPoint> work(predecessors[point]);
     std::unordered_set<FlowPoint> visited;
     while (!work.empty()) {
         auto predecessor = work.back();
@@ -290,7 +286,7 @@ bool CheckedOperations::Preparation::IsEntry(FlowPoint point, size_t owner) cons
                 return true;
             }
         } else {
-            work.insert(work.end(), predecessors_[predecessor].begin(), predecessors_[predecessor].end());
+            work.insert(work.end(), predecessors[predecessor].begin(), predecessors[predecessor].end());
         }
     }
     return point == header_;
@@ -322,7 +318,7 @@ void CheckedOperations::Preparation::DependOnStores(size_t operation, FlowPoint 
         if (!visited.emplace(point, external).second) {
             continue;
         }
-        for (auto predecessor : predecessors_[point]) {
+        for (auto predecessor : graph_.Predecessors()[point]) {
             if (!values_.IsReachable(predecessor)) {
                 continue;
             }
@@ -706,10 +702,8 @@ bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, 
             active.erase(variable);
         }
     } finish {preserving_, variable};
-    if (boundGraph_ == nullptr) {
-        boundGraph_ = std::make_unique<ControlFlowGraph const>(&region_);
-    }
-    (void)Prepare(*boundGraph_, boundGraph_->Entry(), entry_, {variable});
+    auto const &graph = BoundGraph();
+    (void)Prepare(graph, graph.Entry(), entry_, {variable});
     bool preserves = true;
     bool initialized = false;
     declaringFunction->IterateRecursively([&](ir::AstNode const *node) {
@@ -762,12 +756,9 @@ static bool CompletesBeforeCapture(ControlFlowGraph const &graph, ir::AstNode co
     auto const &nodes = graph.Nodes();
     std::unordered_set<FlowPoint> stores;
     std::vector<FlowPoint> captures;
-    std::vector<std::vector<FlowPoint>> predecessors(nodes.size());
+    auto const &predecessors = graph.Predecessors();
     for (FlowPoint point = 0; point < nodes.size(); ++point) {
         auto const &node = nodes[point];
-        for (auto next : node.successors) {
-            predecessors[next].push_back(point);
-        }
         if (node.source == store &&
             (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::DEFAULT_INITIALIZATION)) {
             stores.insert(point);
@@ -827,6 +818,63 @@ static bool CompletesBeforeCapture(ControlFlowGraph const &graph, ir::AstNode co
     return true;
 }
 
+ControlFlowGraph const &CheckedOperations::BoundGraph()
+{
+    if (boundGraph_ == nullptr) {
+        boundGraph_ = std::make_unique<ControlFlowGraph const>(&region_);
+    }
+    return *boundGraph_;
+}
+
+ControlFlowGraph const *CheckedOperations::FunctionGraph(Checker *checker, ir::ScriptFunction const *function)
+{
+    for (auto *frame = checker->Analyzer().checkedOperations_; frame != nullptr; frame = frame->previous_) {
+        if (frame->function_ == function && IsFunctionBody(frame->region_)) {
+            return &frame->BoundGraph();
+        }
+    }
+    return nullptr;
+}
+
+std::vector<ir::Expression const *> CheckedOperations::ReachingValues(Checker *checker, ir::Identifier const *read)
+{
+    auto *variable = read->Variable();
+    if (!CanRefineVariable(variable) || variable->TsType() == nullptr) {
+        return {};
+    }
+    auto *function = util::Helpers::GetContainingFunction(read);
+    if (function == nullptr || variable->Declaration()->Node() == nullptr ||
+        util::Helpers::GetContainingFunction(variable->Declaration()->Node()) != function) {
+        return {};
+    }
+    auto *graph = FunctionGraph(checker, function);
+    if (graph == nullptr) {
+        return {};
+    }
+    std::vector<ir::Expression const *> values;
+    for (auto *store : graph->ReachingStores(read, variable)) {
+        ir::Expression const *value = nullptr;
+        if (store->IsVariableDeclarator()) {
+            value = store->AsVariableDeclarator()->Init();
+        } else if (store->IsIdentifier() && store->Parent()->IsAssignmentExpression()) {
+            auto *assignment = store->Parent()->AsAssignmentExpression();
+            if (assignment->Left() == store && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+                value = assignment->Right();
+            }
+        }
+        // Conversion can change truthiness (for example by rounding to zero).
+        // A source predicate survives only a value-preserving store. Future or
+        // untyped loop stores supply no evidence about the completed conversion.
+        if (value == nullptr || value->TsType() == nullptr || ContainsTypeError(value->TsType()) ||
+            !checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(value->TsType()),
+                                              checker->MaybeBoxType(variable->TsType()))) {
+            return {};
+        }
+        values.push_back(value);
+    }
+    return values;
+}
+
 Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
                                                  ir::ScriptFunction const *function)
 {
@@ -869,18 +917,7 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         return checker->GlobalNeverType();
     }
     auto *owner = checker->Analyzer().checkedOperations_;
-    auto activeGraph = [&](ir::ScriptFunction const *body) -> ControlFlowGraph const * {
-        for (auto *frame = owner; frame != nullptr; frame = frame->previous_) {
-            if (frame->function_ == body && IsFunctionBody(frame->region_)) {
-                if (frame->boundGraph_ == nullptr) {
-                    frame->boundGraph_ = std::make_unique<ControlFlowGraph const>(&frame->region_);
-                }
-                return frame->boundGraph_.get();
-            }
-        }
-        return nullptr;
-    };
-    auto *graph = activeGraph(declaringFunction);
+    auto *graph = FunctionGraph(checker, declaringFunction);
     std::unique_ptr<ControlFlowGraph const> temporary;
     if (graph == nullptr) {
         temporary = std::make_unique<ControlFlowGraph const>(declaringFunction->Body());
@@ -892,7 +929,7 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         bool reachable = false;
         bool localStore = true;
         auto *writer = util::Helpers::GetContainingFunction(source);
-        auto *writeGraph = writer == declaringFunction ? graph : activeGraph(writer);
+        auto *writeGraph = writer == declaringFunction ? graph : FunctionGraph(checker, writer);
         if (writeGraph != nullptr) {
             for (FlowPoint point = 0; point < writeGraph->Nodes().size(); ++point) {
                 auto const &node = writeGraph->Nodes()[point];

@@ -224,7 +224,6 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
       entry_(entry),
       stores_(stores),
       entryTypes_(facts.types.begin(), facts.types.end()),
-      predecessors_(graph.Nodes().size()),
       reachable_(graph.Nodes().size()),
       typeInputs_(graph.Nodes().size())
 {
@@ -242,9 +241,6 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     auto const &nodes = graph_.Nodes();
     for (FlowPoint point = 0; point < nodes.size(); ++point) {
         typeInputs_[point] = StoreTypeInput(checker, nodes[point]);
-        for (auto next : nodes[point].successors) {
-            predecessors_[next].push_back(point);
-        }
     }
     std::vector<FlowPoint> work {entry_};
     reachable_[entry_] = true;
@@ -305,7 +301,7 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
         if (current == entry_) {
             origins.push_back(EntryType(binding));
         }
-        for (auto predecessor : predecessors_[current]) {
+        for (auto predecessor : graph_.Predecessors()[current]) {
             if (!reachable_[predecessor]) {
                 continue;
             }

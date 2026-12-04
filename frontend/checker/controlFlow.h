@@ -117,12 +117,18 @@ public:
     }
 
     bool IsReachable(ir::AstNode const *source, FlowOperation operation) const;
+    std::vector<std::vector<FlowPoint>> const &Predecessors() const;
+
+    // Last completed stores on paths reaching this evaluation. An empty
+    // result also covers an incoming parameter or an unmodelled read.
+    std::vector<ir::AstNode const *> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable) const;
 
 private:
     friend class ControlFlowBuilder;
     ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore);
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
+    mutable std::vector<std::vector<FlowPoint>> predecessors_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
     ir::ScriptFunction const *const function_;
     static constexpr FlowPoint NORMAL_EXIT = 0;

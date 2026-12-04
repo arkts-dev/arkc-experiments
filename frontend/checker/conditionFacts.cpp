@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/decisionDiagram.h"
@@ -519,12 +520,22 @@ private:
         ir::Expression const *expression {};
         Predicate predicate {Predicate::TRUTH};
     };
-    enum class FormulaKind { ATOM, VALUE, NEGATION, CONDITIONAL };
+    enum class FormulaKind { ATOM, VALUE, NEGATION, CONDITIONAL, JOIN };
     struct FormulaStep {
         Operand source;
         FormulaKind kind {FormulaKind::ATOM};
         std::array<Operand, 3> children {};
         std::optional<Formula> atom {};
+        std::vector<ir::Expression const *> stores {};
+        size_t nextChild {};
+
+        Operand NextChild()
+        {
+            if (kind == FormulaKind::JOIN) {
+                return nextChild < stores.size() ? Operand {stores[nextChild++], source.predicate} : Operand {};
+            }
+            return nextChild < children.size() ? children[nextChild++] : Operand {};
+        }
     };
 
     Outcomes Compute(FormulaStep const &step)
@@ -533,6 +544,18 @@ private:
             auto [expression, predicate] = step.children[i];
             return expressions_[static_cast<size_t>(predicate)].at(expression);
         };
+        if (step.kind == FormulaKind::JOIN) {
+            // A read selects one completed store. Only implications common
+            // to every possible value can refine another binding after a join.
+            Outcomes any {0, 0};
+            auto const &computed = expressions_[static_cast<size_t>(step.source.predicate)];
+            for (auto *store : step.stores) {
+                auto value = computed.at(store);
+                any.yes = diagram_.Or(any.yes, value.yes);
+                any.no = diagram_.Or(any.no, value.no);
+            }
+            return any;
+        }
         if (step.kind == FormulaKind::ATOM) {
             return step.atom ? Outcomes {*step.atom, diagram_.Not(*step.atom)} : Outcomes {};
         }
@@ -570,13 +593,12 @@ private:
         truth.try_emplace(expression);
         std::vector<FormulaStep> work {Describe({expression})};
         while (!work.empty()) {
-            auto const &step = work.back();
-            auto missing = std::find_if(step.children.begin(), step.children.end(), [&](Operand arg) {
-                return arg.expression &&
-                       expressions_[static_cast<size_t>(arg.predicate)].try_emplace(arg.expression).second;
-            });
-            if (missing != step.children.end()) {
-                work.push_back(Describe(*missing));
+            auto &step = work.back();
+            auto child = step.NextChild();
+            if (child.expression != nullptr) {
+                if (expressions_[static_cast<size_t>(child.predicate)].try_emplace(child.expression).second) {
+                    work.push_back(Describe(child));
+                }
                 continue;
             }
             expressions_[static_cast<size_t>(step.source.predicate)].at(step.source.expression) = Compute(step);
@@ -788,6 +810,10 @@ private:
         if (expression->IsIdentifier()) {
             auto *binding = expression->AsIdentifier()->Variable();
             if (!IsStable(binding)) {
+                step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier());
+                if (!step.stores.empty()) {
+                    step.kind = FormulaKind::JOIN;
+                }
                 return step;
             }
             auto *variable = Canonical(binding);
