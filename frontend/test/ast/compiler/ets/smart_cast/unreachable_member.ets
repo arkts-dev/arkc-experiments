@@ -37,3 +37,16 @@ function unselected(): int {
 /* @@? 26:25 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
 /* @@? 31:33 Error Semantic error ESE0087: Property 'toString' does not exist on type 'never' */
 /* @@? 31:33 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+
+final class Holder {
+    readonly leaf: Leaf | undefined;
+    constructor(leaf: Leaf | undefined) { this.leaf = leaf; }
+}
+
+function absentField(holder: Holder): void {
+    if (holder.leaf === undefined) {
+        holder.leaf!.missing();
+    }
+}
+
+/* @@? 48:22 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */

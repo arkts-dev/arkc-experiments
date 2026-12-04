@@ -23,4 +23,3 @@ function f(c: C) {
         c.x!.y
     }
 }
-

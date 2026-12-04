@@ -4530,7 +4530,10 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
     }
     bool const isWrite = expr->Parent()->IsAssignmentExpression() &&
                          expr->Parent()->AsAssignmentExpression()->Left() == expr;
-    expr->SetTsType(type == nullptr ? checker->GlobalTypeError() : isWrite ? type : WildcardReadType(type));
+    if (!isWrite && type != nullptr) {
+        type = WildcardReadType(type);
+    }
+    expr->SetTsType(type == nullptr ? checker->GlobalTypeError() : type);
     return expr->TsType();
 }
 
@@ -6852,39 +6855,32 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     }
 
     Checker *checker = GetChecker();
-    auto exprType = checker->Analyzer().CheckNode(expr->expr_);
+    Type *exprType = checker->Analyzer().CheckNode(expr->Expr());
 
-    checker::Type *currentType = exprType;
-    if (checker->Relation()->IsSubtypeOf(currentType, checker->GlobalNeverType()))
+    if (checker->Relation()->IsSubtypeOf(exprType, checker->GlobalNeverType())) {
         return expr->SetTsType(checker->GlobalNeverType());
+    }
 
-    //  If the actual [smart] type is definitely 'null' or 'undefined' then probably CTE should be thrown.
-    //  Anyway we'll definitely obtain NullPointerError at runtime.
-    if (checker->Relation()->IsNullishOnly(currentType)) {
+    bool nullish = checker->Relation()->IsNullishOnly(exprType);
+    if (nullish) {
         checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
-
-        if (expr->expr_->IsIdentifier()) {
-            ES2PANDA_ASSERT(expr->expr_->AsIdentifier()->Variable() != nullptr);
-            auto originalType = expr->expr_->AsIdentifier()->Variable()->TsType();
-            if (originalType != nullptr) {
-                expr->SetTsType(checker->GetNonNullishType(originalType));
-            }
+        // LEGACY diagnostic recovery also supplies the expression type. If a
+        // flow guard selected only nullish values, use the binding's original
+        // read type for checking a following member or call. Execution throws
+        // before that use. The recovered type cannot prove normal completion.
+        auto *operand = expr->Expr();
+        if (operand->IsIdentifier() && HasLocalStorage(operand->Variable())) {
+            exprType = operand->Variable()->TsType();
         }
-    } else if (checker->Relation()->IsDisjointFromNullish(currentType)) {
+    } else if (checker->Relation()->IsDisjointFromNullish(exprType)) {
         checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
     }
-
-    if (expr->TsType() == nullptr) {
-        expr->SetTsType(checker->GetNonNullishType(exprType));
-    }
-
     // Construction retains an immutable subtraction while declarations are
     // being published. A checked body expression must expose the current normal
     // form: X extends short implies NonNullable<X> = X, without replacing X by
     // short or mutating the deferred operator stored in a type annotation.
-    auto *result = checker->GetNormalizedType(expr->TsType());
-    if (expr->Expr()->IsIdentifier() && HasLocalStorage(expr->Expr()->Variable()) &&
-        !checker->Relation()->IsNullishOnly(currentType)) {
+    auto *result = checker->GetNormalizedType(checker->GetNonNullishType(exprType));
+    if (expr->Expr()->IsIdentifier() && HasLocalStorage(expr->Expr()->Variable()) && !nullish) {
         checker->Analyzer().State().RefineByPredicate(expr->Expr()->Variable(), result);
     }
     return expr->SetTsType(result);
