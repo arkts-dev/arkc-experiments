@@ -22,8 +22,36 @@ function read(x: string | undefined, replace: boolean): string {
     }
 }
 
+function throughCatch(x: string | undefined, fail: boolean, problem: Error): string {
+    if (x === undefined) { return "absent"; }
+    try {
+        if (fail) { throw problem; }
+        x = "try";
+    } catch (e) {
+        x = "caught";
+        return "overridden";
+    } finally {
+        return x;
+    }
+}
+
+function nested(x: string | undefined): string {
+    if (x === undefined) { return "absent"; }
+    while (true) {
+        try {
+            try { break; } finally { x = "inner"; }
+        } finally {
+            return x;
+        }
+    }
+}
+
 function main() {
     arktest.assertEQ(read("old", false), "old");
     arktest.assertEQ(read("old", true), "new");
     arktest.assertEQ(read(undefined, true), "absent");
+    const problem = new Error();
+    arktest.assertEQ(throughCatch("old", false, problem), "try");
+    arktest.assertEQ(throughCatch("old", true, problem), "caught");
+    arktest.assertEQ(nested("old"), "inner");
 }

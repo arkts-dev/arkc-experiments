@@ -91,7 +91,10 @@ Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinde
 
 class ControlFlowBuilder final {
 public:
-    ControlFlowBuilder(Checker *checker, ControlFlowGraph *graph) : checker_(checker), graph_(graph) {}
+    ControlFlowBuilder(Checker *checker, ControlFlowGraph *graph, ir::BlockStatement const *stopBefore)
+        : checker_(checker), graph_(graph), stopBefore_(stopBefore)
+    {
+    }
 
     FlowPoint Build(ir::AstNode const *root, FlowPoint exit)
     {
@@ -141,6 +144,11 @@ private:
 
     FlowPoint Finalize(Finalizer &finalizer, FlowPoint destination)
     {
+        // Every completion crossing this finally has reached its entry. Its
+        // destination after the finally is irrelevant to checking the body.
+        if (finalizer.body == stopBefore_) {
+            return graph_->NormalExit();
+        }
         if (auto found = finalizer.entries.find(destination); found != finalizer.entries.end()) {
             return found->second;
         }
@@ -220,7 +228,7 @@ private:
         if (checker_ != nullptr && expression->TsType() == nullptr) {
             // A skipped source operand may still await its diagnostic visit.
             // It supplies no completed control/effect information to this query.
-            return ControlFlowBuilder(nullptr, graph_).Predicate(expression, whenTrue, whenFalse, context);
+            return ControlFlowBuilder(nullptr, graph_, stopBefore_).Predicate(expression, whenTrue, whenFalse, context);
         }
         ES2PANDA_ASSERT(checker_ == nullptr || expression->TsType() != nullptr);
         if (checker_ != nullptr) {
@@ -390,7 +398,7 @@ private:
             return next;
         }
         if (checker_ != nullptr && expression->TsType() == nullptr) {
-            return ControlFlowBuilder(nullptr, graph_).Expression(expression, next, context);
+            return ControlFlowBuilder(nullptr, graph_, stopBefore_).Expression(expression, next, context);
         }
         if (checker_ == nullptr && expression->IsCallExpression()) {
             if (auto *trailing = expression->AsCallExpression()->TrailingBlock(); trailing != nullptr) {
@@ -673,7 +681,7 @@ private:
             }
             auto *variable = declaration->Id()->AsIdentifier()->Variable();
             if (checker_ != nullptr && (variable == nullptr || variable->TsType() == nullptr)) {
-                return ControlFlowBuilder(nullptr, graph_).Build(node, next, context);
+                return ControlFlowBuilder(nullptr, graph_, stopBefore_).Build(node, next, context);
             }
             if (declaration->Parent() != nullptr && declaration->Parent()->Parent() != nullptr &&
                 declaration->Parent()->Parent()->IsForOfStatement()) {
@@ -714,6 +722,7 @@ private:
 
     Checker *const checker_;
     ControlFlowGraph *const graph_;
+    ir::BlockStatement const *const stopBefore_;
 };
 
 ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
@@ -733,10 +742,20 @@ varbinder::Variable const *ControlFlowGraph::Node::WrittenVariable() const
     return nullptr;
 }
 
-ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
+ControlFlowGraph ControlFlowGraph::BeforeFinally(Checker *checker, ir::TryStatement const *statement)
+{
+    ES2PANDA_ASSERT(statement->HasFinalizer());
+    return ControlFlowGraph(checker, statement, statement->FinallyBlock());
+}
+
+ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root) : ControlFlowGraph(checker, root, nullptr)
+{
+}
+
+ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
-      entry_(ControlFlowBuilder(checker, this).Build(root, NORMAL_EXIT))
+      entry_(ControlFlowBuilder(checker, this, stopBefore).Build(root, NORMAL_EXIT))
 {
     reachable_.resize(nodes_.size());
     std::vector<FlowPoint> work {entry_};

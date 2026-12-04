@@ -31,3 +31,13 @@ function breakRunsFinally(tag: string, flag: boolean): int {
 }
 /* @@@ finalInput Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ breakExit Error Semantic error ESE0010: Value is possibly nullish. */
+
+function throwRunsFinally(x: string | undefined, fail: boolean, problem: Error): void {
+    if (x === undefined) { return; }
+    try {
+        if (fail) { x = undefined; throw problem; }
+    } finally {
+        /* @@ throwing */x.length;
+    }
+}
+/* @@@ throwing Error Semantic error ESE0010: Value is possibly nullish. */

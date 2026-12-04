@@ -6401,48 +6401,24 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-static void RemoveWrittenFacts(FlowFacts &facts, AssignedVariables const &written)
+static std::optional<FlowFacts> HandlerEntry(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit,
+                                             varbinder::Scope const *scope, FlowFacts entry)
 {
-    facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(),
-                               [&written](auto const &fact) { return written.count(fact.first) != 0; }),
-                facts.types.end());
-}
-
-static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockStatement const *body, FlowFacts entry,
-                                               AssignedVariables const &written)
-{
-    ControlFlowGraph graph(checker, body);
-    if (!graph.IsReachable(graph.ExceptionExit())) {
+    if (!graph.IsReachable(exit)) {
         return std::nullopt;
     }
-    FlowTypes values(checker, graph, graph.Entry(), entry);
-    for (auto *variable : written) {
-        auto *declaration = variable->Declaration();
-        if (!CanRefineVariable(variable) || variable->TsType() == nullptr || declaration->Node() == nullptr) {
-            continue;
-        }
-        bool visible = false;
-        for (auto *scope = ir::EnclosingScope(body->Parent()); scope != nullptr; scope = scope->Parent()) {
-            if (scope == variable->GetScope()) {
-                visible = true;
-                break;
+    FlowConditions conditions(checker, graph, graph.Entry(), entry);
+    entry = FlowTypes::Transfer(checker, graph, graph.Entry(), exit, std::move(entry));
+    auto outOfScope = [scope](auto const &fact) {
+        for (auto *owner = scope; owner != nullptr; owner = owner->Parent()) {
+            if (owner == fact.first->GetScope()) {
+                return false;
             }
         }
-        if (!visible) {
-            continue;
-        }
-        auto original = std::find_if(entry.types.begin(), entry.types.end(),
-                                     [variable](auto const &fact) { return fact.first == variable; });
-        auto *cover = checker->GetNormalizedType(values.At(graph.ExceptionExit(), variable));
-        if (original != entry.types.end()) {
-            entry.types.erase(original);
-        }
-        if (!checker->Relation()->IsIdenticalTo(cover, variable->TsType())) {
-            entry.types.emplace_back(variable, cover);
-        }
-    }
-    FlowConditions conditions(checker, graph, graph.Entry(), entry);
-    auto guards = conditions.CommonAt({graph.ExceptionExit()});
+        return true;
+    };
+    entry.types.erase(std::remove_if(entry.types.begin(), entry.types.end(), outOfScope), entry.types.end());
+    auto guards = conditions.CommonAt({exit});
     if (guards.empty()) {
         return entry;
     }
@@ -6461,14 +6437,17 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     auto &state = checker->Analyzer().State();
     std::vector<checker::ObjectType *> exceptions {};
     auto entry = state.SaveFlowFacts();
-    auto protectedWrites = state.GetReassignedVariablesInNode(st->Block());
+    auto *scope = ir::EnclosingScope(st);
 
     // A catch may observe any completed prefix of the try, not its normal exit.
     // Conversely the continuation must include the normal try exit itself.
     checker->Analyzer().CheckNode(st->Block());
     auto normal = NormalPath(state);
-    auto catchEntry = st->CatchClauses().empty() ? std::optional<FlowFacts>(entry)
-                                               : CatchEntryFacts(checker, st->Block(), entry, protectedWrites);
+    std::optional<FlowFacts> catchEntry;
+    if (!st->CatchClauses().empty()) {
+        ControlFlowGraph graph(checker, st->Block());
+        catchEntry = HandlerEntry(checker, graph, graph.ExceptionExit(), scope, entry);
+    }
     bool defaultCatchFound = false;
     for (auto *catchClause : st->CatchClauses()) {
         if (defaultCatchFound) {
@@ -6486,8 +6465,6 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
             checker->Analyzer().CheckUnreachable(catchClause);
             continue;
         }
-        auto writes = state.GetReassignedVariablesInNode(catchClause);
-        protectedWrites.insert(writes.begin(), writes.end());
         state.RestoreFlowFacts(*catchEntry);
         checker->Analyzer().CheckNode(catchClause);
         if (state.HasNormalContinuation()) {
@@ -6499,13 +6476,14 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     }
 
     if (st->HasFinalizer()) {
-        // Finally also runs on return, throw, break and continue. Normal exits
-        // alone cannot describe its input: kill every possibly written binding
-        // in the protected try/catches, including writes on abrupt paths.
-        // This is deliberately a conservative cover, not an exception-edge CFG.
-        RemoveWrittenFacts(entry, protectedWrites);
-        state.RestoreFlowFacts(entry);
-        checker->Analyzer().CheckNode(st->FinallyBlock());
+        auto graph = ControlFlowGraph::BeforeFinally(checker, st);
+        auto input = HandlerEntry(checker, graph, graph.NormalExit(), scope, std::move(entry));
+        state.RestoreFlowFacts(input.value_or(FlowFacts::Unreachable()));
+        if (input.has_value()) {
+            checker->Analyzer().CheckNode(st->FinallyBlock());
+        } else {
+            checker->Analyzer().CheckUnreachable(st->FinallyBlock());
+        }
         auto finalFacts = state.SaveFlowFacts();
         auto finalWrites = state.GetReassignedVariablesInNode(st->FinallyBlock());
         state.CompleteFinally(st, std::move(normal), finalFacts, finalWrites);

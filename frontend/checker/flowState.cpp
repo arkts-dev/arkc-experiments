@@ -409,6 +409,10 @@ FlowFacts FlowState::TransferFinalizerFacts(FlowFacts const &input, FlowFacts co
 void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
                                 FlowFacts const &output, AssignedVariables const &written)
 {
+    // LEGACY outgoing edges reuse one checked finally result for every pending
+    // completion. A conditional store can therefore lose precision after a
+    // break or continue. Each incoming completion still contributes to the facts
+    // used to check the finally body itself.
     auto crossesFinalizer = [statement](JumpState const &edge) {
         for (auto *child = static_cast<ir::AstNode const *>(edge.jump); child != nullptr && child != edge.target;
              child = child->Parent()) {

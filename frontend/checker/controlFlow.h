@@ -23,7 +23,9 @@
 
 namespace ark::es2panda::ir {
 class AstNode;
+class BlockStatement;
 class ScriptFunction;
+class TryStatement;
 }
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -82,6 +84,7 @@ public:
 
     ControlFlowGraph(Checker *checker, ir::AstNode const *root);
     explicit ControlFlowGraph(ir::AstNode const *boundRoot);
+    static ControlFlowGraph BeforeFinally(Checker *checker, ir::TryStatement const *statement);
 
     std::vector<Node> const &Nodes() const noexcept
     {
@@ -117,6 +120,7 @@ public:
 
 private:
     friend class ControlFlowBuilder;
+    ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore);
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
