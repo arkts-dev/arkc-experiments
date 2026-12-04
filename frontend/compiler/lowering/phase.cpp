@@ -117,15 +117,13 @@ std::vector<Phase *> GetPhaseList()
         new PluginPhase {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,
-        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         new CheckerPhase,
-        // Metadata emitting and declarations dumping are right after the checker
+        // Checked-tree consumers require bound selectors, including on optional chains.
+        new LowerCheckedOptionalChains,
         new MetadataSerializationPhase,
         new DeclGenPhase,
         new InternalAPICheck,
-        // pluginsAfterCheck has to go right after checkerPhase
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
-        new LowerCheckedOptionalChains,
         new SwitchLoweringPhase,
         new ConstructorInitLowering,
         new AwaitLoweringPhase,

@@ -14,6 +14,7 @@
  */
 
 #include "gtest/gtest.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statements/variableDeclarator.h"
 #include "parser/program/program.h"
@@ -56,6 +57,17 @@ protected:
         }
     }
 
+    parser::Program *SourceProgram() const
+    {
+        auto *context = reinterpret_cast<public_lib::Context *>(context_);
+        for (auto const &[path, dependency] : context->parserProgram->GetExternalDecls()->Direct()) {
+            if (std::filesystem::path(path).filename() == "public_api_input.ets") {
+                return dependency;
+            }
+        }
+        return nullptr;
+    }
+
     const es2panda_Impl *api_ = nullptr;
     es2panda_Context *context_ = nullptr;
 
@@ -66,14 +78,7 @@ private:
 TEST_F(PublicApiRegressionTest, FailedProgramRecheckPreventsAssembly)
 {
     auto *context = reinterpret_cast<public_lib::Context *>(context_);
-    auto *program = context->parserProgram;
-    parser::Program *source = nullptr;
-    for (auto const &[path, dependency] : program->GetExternalDecls()->Direct()) {
-        if (std::filesystem::path(path).filename() == "public_api_input.ets") {
-            source = dependency;
-            break;
-        }
-    }
+    auto *source = SourceProgram();
     ASSERT_NE(source, nullptr);
     auto *declaration = source->Ast()->FindChild([](ir::AstNode *node) {
         return node->IsVariableDeclarator();
@@ -90,6 +95,20 @@ TEST_F(PublicApiRegressionTest, FailedProgramRecheckPreventsAssembly)
     context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
     EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
     EXPECT_TRUE(context->output.empty());
+}
+
+TEST_F(PublicApiRegressionTest, CheckedOptionalSelectors)
+{
+    auto *source = SourceProgram();
+    ASSERT_NE(source, nullptr);
+    auto *root = source->Ast();
+    EXPECT_FALSE(root->IsAnyChild([](auto *node) { return node->IsChainExpression(); }));
+    EXPECT_FALSE(root->IsAnyChild([](auto *node) {
+        return node->IsIdentifier() && node->AsIdentifier()->Name() == "absentMember";
+    }));
+    EXPECT_TRUE(root->IsAnyChild([](auto *node) {
+        return node->IsIdentifier() && node->AsIdentifier()->Name() == "length";
+    }));
 }
 
 TEST_F(PublicApiRegressionTest, BlockStatementArrayRoundTripsInOrder)
