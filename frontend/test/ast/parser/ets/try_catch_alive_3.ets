@@ -27,3 +27,5 @@ function /* @@ label */foo(): int {
 
 
 /* @@@ label Error Semantic error ESE0104: Not all code paths return a value. */
+
+/* @@? 20:16 Warning Warning W0026: Unreachable statement. */

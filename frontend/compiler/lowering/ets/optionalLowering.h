@@ -27,6 +27,16 @@ public:
     bool PostconditionForProgram(const parser::Program *program) override;
 };
 
+class LowerCheckedOptionalChains final : public PhaseForProgramsWithBodies {
+public:
+    std::string_view Name() const override
+    {
+        return "LowerCheckedOptionalChains";
+    }
+
+    bool PerformForProgram(parser::Program *program) override;
+};
+
 }  // namespace ark::es2panda::compiler
 
 #endif

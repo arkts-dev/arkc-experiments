@@ -47,7 +47,7 @@ public:
     Type *CheckIterationBinding(ir::ForOfStatement *loop);
     // Check syntax without publishing execution facts or inferred return exits.
     // Nested function bodies still have their own executable entry.
-    void CheckUnreachable(ir::AstNode *node, std::function<void()> check = {});
+    void CheckUnreachable(ir::AstNode *node);
     // A discarded contextual source attempt owns none of its pending checks.
     bool DiscardUnreachableChecks(ir::AstNode const *owner);
     bool IsCheckingUnreachable() const;
@@ -79,7 +79,7 @@ private:
     friend class DiagnosticChecks;
     friend class CheckedOperations;
     friend class FlowScope;
-    void CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check);
+    void CheckDiagnosticNow(ir::AstNode *node);
     DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
     CheckedOperations *checkedOperations_ {nullptr};

@@ -20,3 +20,9 @@ let y:()=>int = ()=>16 as int
 y = true ? y:():int=>32
 y = true ? ():int=>32:y
 x = true ? x:"apple"
+
+/* @@? 17:24 Warning Warning W0026: Unreachable statement. */
+/* @@? 18:14 Warning Warning W0026: Unreachable statement. */
+/* @@? 20:14 Warning Warning W0026: Unreachable statement. */
+/* @@? 21:23 Warning Warning W0026: Unreachable statement. */
+/* @@? 22:14 Warning Warning W0026: Unreachable statement. */

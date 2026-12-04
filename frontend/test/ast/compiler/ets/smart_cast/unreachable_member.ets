@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-/* @@# SkipWarnings=true */
-
 class Leaf {}
 
 function statement(leaf: Leaf): int {
@@ -28,5 +26,7 @@ function conditional(leaf: Leaf): int {
     return false ? leaf.missing() : 7;
 }
 
-/* @@? 22:21 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
-/* @@? 28:25 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@? 19:16 Warning Warning W0026: Unreachable statement. */
+/* @@? 20:21 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@? 26:20 Warning Warning W0026: Unreachable statement. */
+/* @@? 26:25 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */

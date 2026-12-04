@@ -21,6 +21,7 @@
 #include "checker/declarations.h"
 #include "checker/diagnosticChecks.h"
 #include "checker/flowTypes.h"
+#include "checker/literalValue.h"
 #include "checker/loopFlow.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
@@ -98,6 +99,7 @@
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
@@ -269,7 +271,6 @@ DEFINE_UNREACHABLE_CHECK(ScriptFunction)
 DEFINE_UNREACHABLE_CHECK(Module)
 DEFINE_UNREACHABLE_CHECK(ResolvedImportDeclaration)
 
-DEFINE_UNREACHABLE_CHECK(ChainExpression)
 
 DEFINE_UNREACHABLE_CHECK(FunctionExpression)
 DEFINE_UNREACHABLE_CHECK(OmittedExpression)
@@ -3965,6 +3966,42 @@ static Type *BiggerNumericType(Checker *checker, Type *t1, Type *t2)
     ES2PANDA_UNREACHABLE();
 }
 
+checker::Type *NodeChecker::Check(ir::ChainExpression *chain)
+{
+    auto *expression = chain->GetExpression();
+    expression->SetPreferredType(chain->PreferredType());
+    return chain->SetTsType(GetChecker()->Analyzer().CheckNode(expression));
+}
+
+// With a null-only receiver there is no member or signature to resolve. The
+// index and arguments are still source expressions with their own diagnostics.
+static void CheckSkippedOptionalChain(Checker *checker, ir::Expression *expr)
+{
+    auto &analyzer = checker->Analyzer();
+    if (expr->IsMemberExpression()) {
+        auto *member = expr->AsMemberExpression();
+        CheckSkippedOptionalChain(checker, member->Object());
+        if (member->IsComputed()) {
+            analyzer.CheckUnreachable(member->Property());
+        }
+    } else if (expr->IsCallExpression()) {
+        auto *call = expr->AsCallExpression();
+        CheckSkippedOptionalChain(checker, call->Callee());
+        if (auto *types = call->TypeParams(); types != nullptr) {
+            for (auto *type : types->Params()) {
+                analyzer.CheckUnreachable(type);
+            }
+        }
+        for (auto *argument : call->Arguments()) {
+            analyzer.CheckUnreachable(argument);
+        }
+    } else if (expr->IsTSNonNullExpression()) {
+        CheckSkippedOptionalChain(checker, expr->AsTSNonNullExpression()->Expr());
+    } else {
+        ES2PANDA_ASSERT(expr->IsIdentifier());
+    }
+}
+
 checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 {
     if (expr->TsType() != nullptr) {
@@ -3984,17 +4021,15 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             branch->SetPreferredType(expr->PreferredType());
         }
         state.RestoreFlowFacts(entry);
+        if (branch->IsChainExpression() && !whenTrue && known == true) {
+            auto *chain = branch->AsChainExpression();
+            checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"optional chain"}, chain->Start());
+            CheckSkippedOptionalChain(checker, chain->GetExpression());
+            return chain->SetTsType(checker->GlobalNeverType());
+        }
         if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
             ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
-            // LEGACY policy suppresses semantic diagnostics in a statically
-            // unselected conditional operand. Its execution effects and return
-            // exits must still be discarded independently of that policy.
-            analyzer.CheckUnreachable(branch, [checker, branch] {
-                InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, branch->Range(), false);
-                DiagnosticChecks nested(checker);
-                checker->Analyzer().CheckNode(branch);
-                nested.Drain();
-            });
+            analyzer.CheckUnreachable(branch);
             return nullptr;
         }
         ApplyConditionRefinements(checker, expr->Test(), whenTrue);
@@ -7012,13 +7047,13 @@ bool SemanticAnalyzer::IsCheckingUnreachable() const
     return flow_->diagnosticOnly_;
 }
 
-void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node, std::function<void()> check)
+void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node)
 {
     if (diagnosticChecks_ != nullptr) {
-        diagnosticChecks_->Schedule(node, std::move(check));
+        diagnosticChecks_->Schedule(node);
     } else {
         FlowScope flow(*this, State());
-        CheckDiagnosticNow(node, check);
+        CheckDiagnosticNow(node);
     }
 }
 
@@ -7031,17 +7066,23 @@ bool SemanticAnalyzer::DiscardUnreachableChecks(ir::AstNode const *owner)
     return discarded;
 }
 
-void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, std::function<void()> const &check)
+void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node)
 {
+    auto *parent = node->Parent();
+    auto *test = parent == nullptr ? nullptr
+                 : parent->IsIfStatement() ? parent->AsIfStatement()->Test()
+                 : parent->IsConditionalExpression() ? parent->AsConditionalExpression()->Test() : nullptr;
+    // Warn on an arm excluded by the source literal itself. Defensive checks
+    // can still matter at a boundary where a declared type was asserted.
+    if (!IsCheckingUnreachable() && test != nullptr && GetLiteralTruthiness(test).has_value() &&
+        test->End().index < node->Start().index) {
+        checker_->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
+    }
     // The caller owns this disposable context. A queued visit already has its
     // own snapshot; cloning it again would double retained fact-map storage.
     State().diagnosticOnly_ = true;
     State().normalPathReachable_ = true;
-    if (check) {
-        check();
-    } else {
-        CheckNode(node);
-    }
+    CheckNode(node);
     // A dead sibling declarator can finish after its enclosing declaration
     // statement was visited. Consume any original trailing-block fallback using
     // that actual statement owner, just as for a deferred whole statement.

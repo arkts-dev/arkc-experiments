@@ -36,3 +36,5 @@ function main(): void {}
 
 /* @@@ tail Warning Warning W0026: Unreachable statement. */
 /* @@@ tailBody Error Semantic error ESE57199: Lambda with a non-void return type must return a value. */
+
+/* @@? 24:16 Warning Warning W0026: Unreachable statement. */

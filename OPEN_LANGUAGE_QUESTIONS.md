@@ -521,3 +521,19 @@ A switch over `string` with these same cases can fall through normally.
 **Implementation.** The checker uses the remaining values after each case
 to check returns and definite assignment. The compiler tests the actual value
 at runtime and emits the throw on the unmatched path.
+
+## 29. Does an optional chain need a member when its receiver can only be null or undefined?
+
+```ets
+class Leaf {}
+function absent(x: null): undefined { return x?.missing; }
+function maybe(x: Leaf | null) { return x?.missing; }
+```
+
+**Decision.** Accept `absent` and warn that the receiver can only be null or
+undefined. Reject `maybe` because lookup can execute and `Leaf` has no such member.
+
+**Implementation.** The compiler evaluates the receiver once. When the chain
+short-circuits, it skips both indexed lookups and call arguments. Independent
+errors in those expressions, such as a misspelled member on another object,
+still receive diagnostics.

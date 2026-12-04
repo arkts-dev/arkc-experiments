@@ -17,3 +17,5 @@ const a = true ? (b = 1) : 0
 let b = 2
 
 /* @@? 16:19 Error Semantic error ESE0375: Variable 'b' is used before being assigned. */
+
+/* @@? 16:28 Warning Warning W0026: Unreachable statement. */

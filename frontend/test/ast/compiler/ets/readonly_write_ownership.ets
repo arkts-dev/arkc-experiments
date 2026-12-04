@@ -56,3 +56,5 @@ class Frozen {
 /* @@@ update Error Semantic error ESE4002: Cannot assign to a readonly field value */
 /* @@@ compound Error Semantic error ESE4002: Cannot assign to a readonly field value */
 /* @@@ closure Error Semantic error ESE4002: Cannot assign to a readonly field value */
+
+/* @@? 27:20 Warning Warning W0026: Unreachable statement. */

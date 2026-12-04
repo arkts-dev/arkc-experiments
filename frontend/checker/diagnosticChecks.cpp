@@ -40,7 +40,6 @@ struct DiagnosticChecks::State final {
     struct Pending final {
         ir::AstNode *node;
         FlowState flow;
-        std::function<void()> check;
     };
 
     Checker *const checker;
@@ -64,10 +63,10 @@ DiagnosticChecks::~DiagnosticChecks()
     analyzer_.diagnosticChecks_ = previous_;
 }
 
-void DiagnosticChecks::Schedule(ir::AstNode *node, std::function<void()> check)
+void DiagnosticChecks::Schedule(ir::AstNode *node)
 {
     auto id = state_->nextTask++;
-    state_->pending.emplace(id, State::Pending {node, analyzer_.State(), std::move(check)});
+    state_->pending.emplace(id, State::Pending {node, analyzer_.State()});
     state_->order.push_back(id);
     // Cancellation follows actual syntax ownership, not a diagnostic range.
     // Index ancestors once so a contextual retry does not scan unrelated dead
@@ -150,7 +149,7 @@ void DiagnosticChecks::Drain()
         auto scope = ScopeContext(checker, boundScope);
         binder->SetProgram(program);
         FlowScope flow(analyzer_, std::move(task.flow));
-        analyzer_.CheckDiagnosticNow(task.node, task.check);
+        analyzer_.CheckDiagnosticNow(task.node);
         binder->SetProgram(savedProgram);
     }
 }

@@ -101,4 +101,3 @@ ast/parser/ets/typenode_clone_comprehensive.ets
 ast/parser/ets/import_tests/import_name_conflict_2.ets
 
 # An unselected conditional operand loses its missing-member diagnostic.
-ast/compiler/ets/smart_cast/unreachable_member.ets

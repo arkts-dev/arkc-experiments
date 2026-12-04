@@ -201,7 +201,7 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
     EXPECT_TRUE(visited);
 }
 
-TEST_F(ControlFlowTest, DISABLED_WarnOnUnreachableIfBodyAndConditionalOperand)
+TEST_F(ControlFlowTest, WarnOnUnreachableIfBodyAndConditionalOperand)
 {
     InitializeChecker("unreachable_branches.ets", R"(class Leaf { value(): int { return 1; } }
         function validStatement(leaf: Leaf): int {

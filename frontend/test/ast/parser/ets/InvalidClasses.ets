@@ -93,14 +93,14 @@ interface I1 {
 /* @@? 38:10 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
 /* @@? 41:11 Error Syntax error ESY0221: The special predefined method '$_get' should have exactly one required parameter. */
 /* @@? 41:11 Error Syntax error ESY0220: The special predefined method '$_get' cannot be asynchronous. */
-/* @@? 41:16 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
+/* @@? 41:20 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
 /* @@? 45:11 Error Syntax error ESY0220: The special predefined method '$_set' cannot be asynchronous. */
 /* @@? 45:11 Error Syntax error ESY0222: The special predefined method '$_set' should have exactly two required parameter. */
 /* @@? 45:16 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
 /* @@? 47:11 Error Syntax error ESY0220: The special predefined method '$_iterator' cannot be asynchronous. */
 /* @@? 47:11 Error Syntax error ESY0223: The special predefined method '$_iterator' should not have parameters. */
 /* @@? 47:21 Error Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface. */
-/* @@? 47:21 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
+/* @@? 47:31 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
 /* @@? 54:21 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x */
 /* @@? 58:1 Error Semantic error ESE0143: Unresolved reference declare */
 /* @@? 58:9 Error Syntax error ESY0227: Unexpected token 'native'. */

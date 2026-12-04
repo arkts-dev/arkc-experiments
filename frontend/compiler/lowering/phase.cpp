@@ -125,6 +125,7 @@ std::vector<Phase *> GetPhaseList()
         new InternalAPICheck,
         // pluginsAfterCheck has to go right after checkerPhase
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        new LowerCheckedOptionalChains,
         new SwitchLoweringPhase,
         new ConstructorInitLowering,
         new AwaitLoweringPhase,

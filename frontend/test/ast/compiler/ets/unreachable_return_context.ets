@@ -21,3 +21,5 @@ function make() {
 }
 
 /* @@? 20:13 Error Semantic error ESE0062: need to specify target type for class composite */
+
+/* @@? 19:16 Warning Warning W0026: Unreachable statement. */

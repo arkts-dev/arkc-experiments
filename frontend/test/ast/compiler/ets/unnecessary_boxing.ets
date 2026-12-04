@@ -18,3 +18,8 @@
  let y:()=>int = ()=>16 as int
  y = true ? y:():int=>32
  y = true ? ():int=>32:y
+
+/* @@? 16:25 Warning Warning W0026: Unreachable statement. */
+/* @@? 17:15 Warning Warning W0026: Unreachable statement. */
+/* @@? 19:15 Warning Warning W0026: Unreachable statement. */
+/* @@? 20:24 Warning Warning W0026: Unreachable statement. */

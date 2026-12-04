@@ -69,9 +69,8 @@ static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::
             if (arm == nullptr) {
                 return;
             }
-            // A statically unselected if arm is still checked internally, but
-            // receives no new warning merely because its entry is unselected.
-            // Its diagnostic component cannot escape to real successors.
+            // The checker visits the unselected arm for source diagnostics.
+            // Check reachability inside that arm from its own entry.
             auto const &component = known.has_value() && *known != truth ? graphs->For(arm) : graph;
             DiagnoseStatements(checker, graphs, arm, component);
         };

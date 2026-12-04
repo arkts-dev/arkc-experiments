@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -24,6 +25,8 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "optionalLowering.h"
 #include "parser/parser.h"
@@ -51,16 +54,17 @@ static ir::AstNode *LowerOptionalExpr(public_lib::Context *ctx, ir::Expression *
     ir::Expression *source =
         expr->IsMemberExpression() ? expr->AsMemberExpression()->Object() : expr->AsCallExpression()->Callee();
 
-    // '0' act as placeholder
-    auto *sequenceExpr = parser->CreateFormattedExpression("let @@I1 = @@E2; @@I3 == null ? undefined : 0", ident,
-                                                           source, ident->Clone(allocator, nullptr));
+    auto *sequenceExpr = parser->CreateFormattedExpression("let @@I1 = 0; @@I2 == null ? undefined : 0", ident,
+                                                           ident->Clone(allocator, nullptr));
 
     sequenceExpr->SetParent(chain->Parent());
     SetSourceRangesRecursively(sequenceExpr, chain->Range());
-    ScopesInitPhase::RunExternalNode(sequenceExpr, varbinder);
-
     auto const &stmts = sequenceExpr->AsBlockExpression()->Statements();
-    stmts[1]->AsExpressionStatement()->GetExpression()->AsConditionalExpression()->SetAlternate(chain->GetExpression());
+    // Only generated syntax inherits the chain's range. Diagnostics inside
+    // the receiver and selector must point to the original operand.
+    stmts[0]->AsVariableDeclaration()->Declarators().front()->SetInit(source);
+    ScopesInitPhase::RunExternalNode(sequenceExpr, varbinder);
+    stmts[1]->AsExpressionStatement()->GetExpression()->AsConditionalExpression()->SetAlternate(chain);
 
     auto *identClone = ident->Clone(allocator, nullptr);
     expr->IsMemberExpression() ? expr->AsMemberExpression()->SetObject(identClone)
@@ -122,9 +126,34 @@ bool OptionalLowering::PerformForProgram(parser::Program *program)
 bool OptionalLowering::PostconditionForProgram(const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
-        return node->IsChainExpression() || (node->IsMemberExpression() && node->AsMemberExpression()->IsOptional()) ||
+        return (node->IsMemberExpression() && node->AsMemberExpression()->IsOptional()) ||
                (node->IsCallExpression() && node->AsCallExpression()->IsOptional());
     });
+}
+
+bool LowerCheckedOptionalChains::PerformForProgram(parser::Program *program)
+{
+    auto *checker = Context()->GetChecker();
+    program->Ast()->TransformChildrenRecursivelyPreorder([checker](ir::AstNode *node) -> ir::AstNode * {
+        if (!node->IsConditionalExpression()) {
+            return node;
+        }
+        auto *conditional = node->AsConditionalExpression();
+        if (!conditional->Alternate()->IsChainExpression()) {
+            return node;
+        }
+        auto *chain = conditional->Alternate()->AsChainExpression();
+        // A chain with no receiver was never bound to a member or call signature.
+        // The enclosing temporary still evaluates its initializer exactly once.
+        if (checker::TryResolveConditionalTestValue(checker, conditional->Test()) == true) {
+            auto *result = conditional->Consequent();
+            result->SetParent(conditional->Parent());
+            return result;
+        }
+        conditional->SetAlternate(chain->GetExpression());
+        return conditional;
+    });
+    return true;
 }
 
 }  // namespace ark::es2panda::compiler

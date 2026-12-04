@@ -101,3 +101,6 @@ foo(voidTest7);
 /* @@? 89:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
 /* @@? 90:1 Error Semantic error ESE0127: No matching call signature for foo((() => undefined)) */
 /* @@? 90:5 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => never)' at index 1 */
+
+/* @@? 44:20 Warning Warning W0026: Unreachable statement. */
+/* @@? 72:20 Warning Warning W0026: Unreachable statement. */

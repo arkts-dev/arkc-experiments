@@ -23,3 +23,5 @@ async function foo() {
 }
 
 /* @@? 20:37 Warning Warning W1068706: result of the nullish-coalescing expression is equal to its right-hand-side expression value. */
+
+/* @@@ label Warning Warning W0014: Operand of the optional chain expression is 'null' or 'undefined'. */
