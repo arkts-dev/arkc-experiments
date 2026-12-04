@@ -29,6 +29,7 @@
 
 #include <cstddef>
 #include <gtest/gtest.h>
+#include <set>
 
 using ControlFlowTest = test::utils::CheckerTest;
 
@@ -198,5 +199,42 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
             visited = true;
         });
     EXPECT_TRUE(visited);
+}
+
+TEST_F(ControlFlowTest, DISABLED_WarnOnUnreachableIfBodyAndConditionalOperand)
+{
+    InitializeChecker("unreachable_branches.ets", R"(class Leaf { value(): int { return 1; } }
+        function validStatement(leaf: Leaf): int {
+            if (false)
+                return leaf.value();
+            return 7;
+        }
+        function validConditional(leaf: Leaf): int {
+            return false
+                ? leaf.value()
+                : 7;
+        }
+        function invalidStatement(leaf: Leaf): int {
+            if (false)
+                return leaf.missing();
+            return 7;
+        }
+        function invalidConditional(leaf: Leaf): int {
+            return false
+                ? leaf.missing()
+                : 7;
+        })");
+
+    auto &engine = Checker()->DiagnosticEngine();
+    engine.EnsureLocations();
+    std::multiset<size_t> lines;
+    for (const auto &warning : engine.GetDiagnosticStorage(util::DiagnosticType::WARNING)) {
+        if (warning->GetId() == diagnostic::UNREACHABLE_STMT.Id()) {
+            lines.insert(warning->Line());
+        }
+    }
+    // Only the two dead returns and the two unselected operands are unreachable.
+    const std::multiset<size_t> deadLines {4, 9, 14, 19};
+    EXPECT_EQ(lines, deadLines);
 }
 }  // namespace ark::es2panda

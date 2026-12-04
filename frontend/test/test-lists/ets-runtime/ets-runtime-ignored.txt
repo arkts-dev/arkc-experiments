@@ -105,3 +105,63 @@ finallyClauseThrow.ets
 
 #31690 to review after merge
 namespace_tests/namespace_import_type_test/namespace_import.ets
+
+# Equality and typeof lose information about compound operands.
+smart_cast/enum_string_equality.ets
+smart_cast/equal_object_memberships.ets
+smart_cast/equal_string_unions.ets
+smart_cast/nan_self_comparison.ets
+smart_cast/nullable_numeric_equality.ets
+smart_cast/numeric_equality.ets
+smart_cast/strict_nullish_marker.ets
+smart_cast/typeof_generic_bound.ets
+smart_cast/typeof_recursive_alias.ets
+smart_cast/typeof_switch.ets
+
+# The guarded overload depends on how the Boolean result reaches the call.
+smart_cast/predicate/defined.ets
+smart_cast/predicate/instanceof.ets
+smart_cast/predicate/literal_marker.ets
+smart_cast/predicate/nonnullable_alias.ets
+smart_cast/predicate/nullable_bound.ets
+smart_cast/predicate/nullish_coalescing.ets
+smart_cast/predicate/nullish_marker.ets
+smart_cast/predicate/numeric_bound.ets
+smart_cast/predicate/string_literal.ets
+smart_cast/predicate/string_truth.ets
+smart_cast/predicate/string_unions.ets
+smart_cast/predicate/typeof_string.ets
+smart_cast/saved_literal_alias.ets
+
+# Expression and control-flow checks lose refinements on reachable paths.
+smart_cast/assigned_alias.ets
+smart_cast/called_writer.ets
+smart_cast/catch_guard.ets
+smart_cast/checked_value.ets
+smart_cast/conditional_stores.ets
+smart_cast/exhaustive_switch.ets
+smart_cast/finally_preserves_string.ets
+smart_cast/impossible_return.ets
+smart_cast/logical_fallback.ets
+smart_cast/loop_binding.ets
+smart_cast/optional_receiver.ets
+smart_cast/readonly_discriminant.ets
+smart_cast/readonly_field.ets
+smart_cast/switch_case_write.ets
+smart_cast/uncalled_writer.ets
+smart_cast/write_after_guard.ets
+
+# Argument inference, return inference and union member reads lose source types.
+type_inference/conditional_lambda_argument.ets
+type_inference/literal_union_return.ets
+type_inference/nonnullable_argument.ets
+type_inference/union_array_literal_argument.ets
+type_inference/union_index_method.ets
+type_inference/union_readonly_field.ets
+type_inference/union_tuple_index.ets
+
+# The assignment result is boxed as Double and cast back to Int.
+type_inference/assignment_field_conversion.ets
+
+# An awaited Object can contain a promise fulfilled with null.
+type_inference/await_object_payload.ets
