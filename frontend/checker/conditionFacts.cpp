@@ -15,11 +15,13 @@
 
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/decisionDiagram.h"
 #include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/queryCacheScope.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
@@ -37,11 +39,9 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <cstdlib>
 #include <map>
 #include <memory>
 #include <optional>
-#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -113,6 +113,15 @@ std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Ex
 // A missing fact means no additional constraint, not the empty type. Combining
 // predicates follows their evaluation tree, without shared last-operator state.
 using ConditionFacts = std::map<varbinder::Variable const *, std::pair<Type *, Type *>>;
+
+// A written arm with no value in the declared input domain still receives
+// ordinary name and member checking. Never cannot supply a receiver for it.
+static Type *DiagnosticBindingType(Checker *checker, varbinder::Variable const *variable, Type *selected)
+{
+    return selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())
+               ? variable->TsType()
+               : selected;
+}
 
 static Type *MeetConditionFacts(Checker *checker, Type *left, Type *right)
 {
@@ -328,7 +337,7 @@ varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder
 // equation for a Boolean initializer. Joins retain common observations, rather
 // than pretending that independently joined type covers preserve correlations.
 class StableConditions final {
-    using Literal = std::ptrdiff_t;
+    using Formula = DecisionDiagram::Formula;
     enum class Predicate : size_t {
         NULL_VALUE,
         UNDEFINED_VALUE,
@@ -338,43 +347,49 @@ class StableConditions final {
     struct ValueTest final {
         Type *target;
         TestKind kind;
-        Literal literal;
+        Formula atom;
     };
     struct ComparedValues {
         varbinder::Variable const *left;
         varbinder::Variable const *right;
         bool strict;
-        Literal literal;
+        Formula atom;
     };
     struct BindingPredicates final {
-        std::array<Literal, 3> nullish {};
+        std::array<Formula, 3> nullish {};
         std::vector<ValueTest> tests;
     };
 
 public:
     StableConditions(Checker *checker, ConditionInputs &inputs) : checker_(checker), inputs_(inputs)
     {
-        Clause({TRUE_LITERAL});
     }
 
     bool Observe(ir::Expression const *expression, bool value)
     {
-        auto literal = Build(expression);
-        if (!literal.has_value() || *literal == TRUE_LITERAL || *literal == -TRUE_LITERAL) {
+        auto formula = Build(expression);
+        if (!formula || *formula < 2) {
             return false;
         }
-        Clause({value ? *literal : -*literal});
+        observed_.push_back(value ? *formula : diagram_.Not(*formula));
         return true;
     }
 
     std::optional<bool> Evaluate(ir::Expression const *expression)
     {
-        auto literal = Build(expression);
-        if (!literal.has_value() || !Propagate()) {
+        auto formula = Build(expression);
+        if (!formula) {
             return std::nullopt;
         }
-        auto value = values_[static_cast<size_t>(std::abs(*literal))];
-        return value == 0 ? std::nullopt : std::make_optional((*literal > 0) == (value > 0));
+        auto path = Conjunction(observed_);
+        if (path == 0) {
+            return std::nullopt;
+        }
+        auto matched = diagram_.And(path, *formula);
+        if (matched == 0) {
+            return false;
+        }
+        return matched == path ? std::optional<bool>(true) : std::nullopt;
     }
 
     std::optional<varbinder::Variable const *> InitializedOrigin(varbinder::Variable const *variable,
@@ -397,12 +412,15 @@ public:
 
     void Refine(bool declaredInputs)
     {
-        if ((predicates_.empty() && compared_.empty()) || !Propagate()) {
+        auto feasible = diagram_.And(Conjunction(observed_), Conjunction(domains_));
+        if ((predicates_.empty() && compared_.empty()) || feasible == 0) {
             // An inconsistent path has no runtime execution. Keep the existing
             // diagnostic-recovery types rather than introducing new errors or
             // manufacturing arbitrary memberships from an unreachable state.
             return;
         }
+        auto values = diagram_.ForcedValues(feasible, nextAtom_);
+        auto outcome = [&](Formula atom) { return atom == 0 ? 0 : values[diagram_.Nodes()[atom].variable]; };
         auto &state = checker_->Analyzer().State();
         // Copies query the origin's refinement lazily. Materializing a separate
         // fact for every visible copy would duplicate state and repeatedly scan
@@ -419,13 +437,13 @@ public:
                 continue;
             }
             auto narrow = [&, bindingPredicates = &predicates](Type *source) {
-                auto truth = values_[bindingPredicates->nullish[static_cast<size_t>(Predicate::TRUTH)]];
+                auto truth = outcome(bindingPredicates->nullish[static_cast<size_t>(Predicate::TRUTH)]);
                 if (truth != 0) {
                     source = NarrowByTruthiness(checker_, source, truth > 0);
                 }
                 std::vector<Type *> excluded;
                 for (auto predicate : {Predicate::NULL_VALUE, Predicate::UNDEFINED_VALUE}) {
-                    auto value = values_[bindingPredicates->nullish[static_cast<size_t>(predicate)]];
+                    auto value = outcome(bindingPredicates->nullish[static_cast<size_t>(predicate)]);
                     auto *target = predicate == Predicate::NULL_VALUE ? checker_->GlobalNullType()
                                                                       : checker_->GlobalUndefinedType();
                     if (value > 0) {
@@ -438,7 +456,7 @@ public:
                     source = CreateDifferenceType(checker_, source, CreateUnionType(checker_, std::move(excluded)));
                 }
                 for (auto const &test : bindingPredicates->tests) {
-                    auto value = values_[static_cast<size_t>(test.literal)];
+                    auto value = outcome(test.atom);
                     if (value == 0) {
                         continue;
                     }
@@ -448,33 +466,28 @@ public:
                 return checker_->GetNormalizedType(source);
             };
             type = narrow(type);
-            if (declaredInputs && checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
-                // An absent edge still receives ordinary source diagnostics.
-                // Its counterfactual input is the declared type, never bottom.
-                type = variable->TsType();
-            } else if (!declaredInputs && checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
-                // LEGACY recovery for contradictions not decided by the
-                // completed predicate result. This local empty cover supplies
-                // no shared execution decision. Keep diagnostic checking in
-                // the declared domain; return inference may still retain exits
-                // from these unproved arms. Extending predicate evidence must
-                // retire this recovery, rather than silently widening flow.
-                type = narrow(variable->TsType());
+            if (checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType())) {
+                // A source annotation can rule out a branch which an unchecked
+                // input would take. Only observations of the evaluated value can
+                // exclude the branch from execution. Recover member diagnostics
+                // against the binding's declaration on an empty source edge.
+                type = declaredInputs ? variable->TsType()
+                                      : DiagnosticBindingType(checker_, variable, narrow(variable->TsType()));
             }
             checker_->Analyzer().State().RefineByPredicate(variable, type);
         }
-        RefineComparisons(state);
+        RefineComparisons(state, values);
     }
 
 private:
-    void RefineComparisons(FlowState &state)
+    void RefineComparisons(FlowState &state, std::vector<int8_t> const &values)
     {
         std::unordered_map<varbinder::Variable const *, std::vector<size_t>> uses;
         std::vector<size_t> work;
         std::vector<bool> queued(compared_.size(), false);
         for (size_t i = 0; i < compared_.size(); ++i) {
             auto const &pair = compared_[i];
-            if (values_[static_cast<size_t>(pair.literal)] != 0) {
+            if (values[diagram_.Nodes()[pair.atom].variable] != 0) {
                 work.push_back(i);
                 queued[i] = true;
                 uses[pair.left].push_back(i);
@@ -492,7 +505,7 @@ private:
             work.pop_back();
             queued[i] = false;
             auto const &pair = compared_[i];
-            auto outcome = values_[static_cast<size_t>(pair.literal)];
+            auto outcome = values[diagram_.Nodes()[pair.atom].variable];
             // Propagate membership, not nominal type identity. A successful
             // comparison between two numeric widths keeps both operand types.
             auto refine = [&](auto *variable, Type *source, Type *type) {
@@ -540,10 +553,10 @@ private:
         ir::Expression const *first {nullptr};
         ir::Expression const *second {nullptr};
         ir::Expression const *third {nullptr};
-        std::optional<Literal> value {std::nullopt};
+        std::optional<Formula> value {std::nullopt};
     };
 
-    std::optional<Literal> Build(ir::Expression const *expression)
+    std::optional<Formula> Build(ir::Expression const *expression)
     {
         if (auto found = expressions_.find(expression); found != expressions_.end()) {
             return found->second;
@@ -574,7 +587,7 @@ private:
                 }
             } else if (step.kind == FormulaKind::NEGATION) {
                 auto value = expressions_.at(step.first);
-                result = value.has_value() ? std::make_optional(-*value) : std::nullopt;
+                result = value.has_value() ? std::make_optional(diagram_.Not(*value)) : std::nullopt;
             } else if (step.kind == FormulaKind::CONDITIONAL) {
                 auto test = expressions_.at(step.first);
                 auto yes = expressions_.at(step.second);
@@ -582,15 +595,15 @@ private:
                 if (yes == no) {
                     result = yes;
                 } else if (test && yes && no) {
-                    result = Connect(Connect(*test, *yes, true), Connect(-*test, *no, true), false);
+                    result = diagram_.Or(diagram_.And(*test, *yes), diagram_.And(diagram_.Not(*test), *no));
                 }
             } else if (step.kind == FormulaKind::COALESCE) {
                 auto left = expressions_.at(step.first);
                 auto right = expressions_.at(step.second);
-                if (right == -TRUE_LITERAL) {
+                if (right == 0) {
                     result = left;
                 } else if (left && right && step.value) {
-                    result = Connect(*left, Connect(*step.value, *right, true), false);
+                    result = diagram_.Or(*left, diagram_.And(*step.value, *right));
                 } else {
                     result.reset();
                 }
@@ -598,7 +611,7 @@ private:
                 auto left = expressions_.at(step.first);
                 auto right = expressions_.at(step.second);
                 result = left.has_value() && right.has_value()
-                             ? std::make_optional(Connect(*left, *right, step.kind == FormulaKind::CONJUNCTION))
+                             ? std::make_optional(diagram_.Apply(*left, *right, step.kind == FormulaKind::CONJUNCTION))
                              : std::nullopt;
             }
             expressions_.insert_or_assign(step.source, result);
@@ -672,51 +685,56 @@ private:
         return found == inputs_.aliases.end() ? variable : found->second->origin;
     }
 
-    Literal NewAtom()
+    Formula Conjunction(std::vector<Formula> const &terms)
     {
-        return nextAtom_++;
-    }
-
-    void Clause(std::vector<Literal> literals)
-    {
-        std::sort(literals.begin(), literals.end());
-        literals.erase(std::unique(literals.begin(), literals.end()), literals.end());
-        if (std::any_of(literals.begin(), literals.end(), [&](auto literal) {
-                return std::binary_search(literals.begin(), literals.end(), -literal);
-            })) {
-            return;
+        // Atoms are numbered on first use. Adding earlier decisions to an
+        // existing suffix shares that suffix across nested guards.
+        Formula result = 1;
+        for (auto it = terms.rbegin(); it != terms.rend(); ++it) {
+            result = diagram_.And(*it, result);
         }
-        clauses_.push_back(std::move(literals));
+        return result;
     }
 
-    Literal PredicateFor(varbinder::Variable const *variable, Predicate predicate)
+    Formula NewAtom()
+    {
+        return diagram_.Atom(nextAtom_++);
+    }
+
+    Formula PredicateFor(varbinder::Variable const *variable, Predicate predicate)
     {
         variable = Canonical(variable);
         auto &binding = predicates_[variable];
-        if (binding.nullish[0] == 0) {
-            std::array<Literal, 3> literals {NewAtom(), NewAtom(), NewAtom()};
-            binding.nullish = literals;
-            auto [nullValue, undefinedValue, truth] = literals;
-            Clause({-nullValue, -undefinedValue});
-            Clause({-truth, -nullValue});
-            Clause({-truth, -undefinedValue});
-            // False truthiness can be a nonnull zero/false/empty-string value.
-            // No converse implication to nullness is valid in this language.
-            auto *declared = variable->TsType();
-            auto *relation = checker_->Relation();
-            for (auto [literal, type] : {std::pair {nullValue, checker_->GlobalNullType()},
-                                         std::pair {undefinedValue, checker_->GlobalUndefinedType()}}) {
-                if (relation->IsSubtypeOf(declared, type)) {
-                    Clause({literal});
-                } else if (relation->IsIntersectionSubtypeOf(declared, type, checker_->GlobalNeverType())) {
-                    Clause({-literal});
-                }
-            }
-            if (relation->IsNullishOnly(declared)) {
-                Clause({nullValue, undefinedValue});
+        auto &atom = binding.nullish[static_cast<size_t>(predicate)];
+        if (atom != 0) {
+            return atom;
+        }
+        auto fresh = NewAtom();
+        // Null, undefined, and truth are mutually exclusive. Create only the
+        // tests actually made on this value. Falsy non-null values remain possible.
+        for (auto other : binding.nullish) {
+            if (other != 0) {
+                observed_.push_back(diagram_.Not(diagram_.And(other, fresh)));
             }
         }
-        return binding.nullish[static_cast<size_t>(predicate)];
+        atom = fresh;
+        if (predicate != Predicate::TRUTH) {
+            auto *target =
+                predicate == Predicate::NULL_VALUE ? checker_->GlobalNullType() : checker_->GlobalUndefinedType();
+            auto *declared = variable->TsType();
+            auto *relation = checker_->Relation();
+            if (relation->IsSubtypeOf(declared, target)) {
+                domains_.push_back(atom);
+            } else if (relation->IsIntersectionSubtypeOf(declared, target, checker_->GlobalNeverType())) {
+                domains_.push_back(diagram_.Not(atom));
+            }
+            auto null = binding.nullish[static_cast<size_t>(Predicate::NULL_VALUE)];
+            auto undefined = binding.nullish[static_cast<size_t>(Predicate::UNDEFINED_VALUE)];
+            if (null != 0 && undefined != 0 && relation->IsNullishOnly(declared)) {
+                domains_.push_back(diagram_.Or(null, undefined));
+            }
+        }
+        return atom;
     }
 
     Type *TestBound(Type *source, Type *target, TestKind kind, bool matched, bool diagnostic)
@@ -734,7 +752,7 @@ private:
         ES2PANDA_UNREACHABLE();
     }
 
-    std::optional<Literal> PredicateForTest(varbinder::Variable const *variable, Type *target, TestKind kind)
+    std::optional<Formula> PredicateForTest(varbinder::Variable const *variable, Type *target, TestKind kind)
     {
         if (target->IsMethodType() || target->IsExtensionFuncHelperType()) {
             return std::nullopt;
@@ -744,7 +762,7 @@ private:
         auto *relation = checker_->Relation();
         for (auto const &test : tests) {
             if (test.kind == kind && relation->IsIdenticalTo(test.target, target)) {
-                return test.literal;
+                return test.atom;
             }
         }
         if (kind != TestKind::INSTANCEOF && !target->IsStringLiteralType()) {
@@ -756,56 +774,41 @@ private:
             return std::nullopt;
         }
         auto literal = NewAtom();
+        Type *accepted = nullptr;
+        for (auto const &test : tests) {
+            if (test.kind != kind) {
+                continue;
+            }
+            if (kind == TestKind::INSTANCEOF) {
+                // Source targets can overlap after erasure. Only the sets
+                // accepted by the two runtime tests can prove exclusion.
+                EffectiveTypeQuery query(checker_);
+                if (accepted == nullptr) {
+                    accepted = query.GetInstanceofUpperBound(target);
+                }
+                auto *other = query.GetInstanceofUpperBound(test.target);
+                if (ContainsTypeError(accepted) || ContainsTypeError(other) ||
+                    !relation->IsIntersectionSubtypeOf(accepted, other, checker_->GlobalNeverType())) {
+                    continue;
+                }
+            }
+            observed_.push_back(diagram_.Not(diagram_.And(test.atom, literal)));
+        }
         tests.push_back({target, kind, literal});
         if (yes != nullptr && relation->IsSubtypeOf(yes, checker_->GlobalNeverType())) {
-            Clause({-literal});
+            domains_.push_back(diagram_.Not(literal));
         }
         if (no != nullptr && relation->IsSubtypeOf(no, checker_->GlobalNeverType())) {
-            Clause({literal});
+            domains_.push_back(literal);
         }
         return literal;
-    }
-
-    Literal Connect(Literal left, Literal right, bool conjunction)
-    {
-        if (left == right) {
-            return left;
-        }
-        if (left == -right) {
-            return conjunction ? -TRUE_LITERAL : TRUE_LITERAL;
-        }
-        if (left == TRUE_LITERAL || left == -TRUE_LITERAL) {
-            return conjunction == (left == TRUE_LITERAL) ? right : left;
-        }
-        if (right == TRUE_LITERAL || right == -TRUE_LITERAL) {
-            return conjunction == (right == TRUE_LITERAL) ? left : right;
-        }
-        if (right < left) {
-            std::swap(left, right);
-        }
-        auto key = std::make_tuple(conjunction, left, right);
-        if (auto found = connectives_.find(key); found != connectives_.end()) {
-            return found->second;
-        }
-        auto result = NewAtom();
-        connectives_.emplace(key, result);
-        if (conjunction) {
-            Clause({-result, left});
-            Clause({-result, right});
-            Clause({result, -left, -right});
-        } else {
-            Clause({result, -left});
-            Clause({result, -right});
-            Clause({-result, left, right});
-        }
-        return result;
     }
 
     FormulaStep Describe(ir::Expression const *expression)
     {
         FormulaStep step {expression};
         if (auto known = GetLiteralTruthiness(expression); known.has_value()) {
-            step.value = *known ? TRUE_LITERAL : -TRUE_LITERAL;
+            step.value = static_cast<Formula>(*known);
             return step;
         }
         if (expression->IsIdentifier()) {
@@ -855,8 +858,8 @@ private:
             step.second = binary->Right();
             if (step.first->IsIdentifier() && IsStable(step.first->AsIdentifier()->Variable())) {
                 auto *variable = step.first->AsIdentifier()->Variable();
-                step.value = Connect(PredicateFor(variable, Predicate::NULL_VALUE),
-                                     PredicateFor(variable, Predicate::UNDEFINED_VALUE), false);
+                step.value = diagram_.Or(PredicateFor(variable, Predicate::NULL_VALUE),
+                                         PredicateFor(variable, Predicate::UNDEFINED_VALUE));
             }
             return step;
         }
@@ -911,15 +914,17 @@ private:
                 });
                 if (found == compared_.end()) {
                     compared_.push_back({left, right, strict, NewAtom()});
-                    step.value = compared_.back().literal;
+                    step.value = compared_.back().atom;
                 } else {
-                    step.value = found->literal;
+                    step.value = found->atom;
                 }
-            } else {
+            } else if (marker->IsStringLiteral()) {
+                // A literal in the source supplies its actual value. An expression
+                // with a literal annotation can return another string after erasure.
                 step.value = PredicateForTest(variable, target, typeOf ? TestKind::TYPEOF : TestKind::EQUAL);
             }
             if (negate && step.value.has_value()) {
-                step.value = -*step.value;
+                step.value = diagram_.Not(*step.value);
             }
             return step;
         }
@@ -927,74 +932,27 @@ private:
             return step;
         }
         auto result = strict ? PredicateFor(variable, marker->IsNullLiteral() ? Predicate::NULL_VALUE
-                                                                             : Predicate::UNDEFINED_VALUE)
-                             : Connect(PredicateFor(variable, Predicate::NULL_VALUE),
-                                       PredicateFor(variable, Predicate::UNDEFINED_VALUE), false);
-        step.value = negate ? -result : result;
+                                                                              : Predicate::UNDEFINED_VALUE)
+                             : diagram_.Or(PredicateFor(variable, Predicate::NULL_VALUE),
+                                           PredicateFor(variable, Predicate::UNDEFINED_VALUE));
+        step.value = negate ? diagram_.Not(result) : result;
         return step;
-    }
-
-    bool Propagate()
-    {
-        values_.resize(static_cast<size_t>(nextAtom_));
-        std::vector<std::vector<size_t>> incident(static_cast<size_t>(nextAtom_));
-        std::vector<Literal> work;
-        for (size_t index = 0; index < clauses_.size(); ++index) {
-            for (auto literal : clauses_[index]) {
-                incident[static_cast<size_t>(std::abs(literal))].push_back(index);
-            }
-            if (clauses_[index].size() == 1) {
-                work.push_back(clauses_[index].front());
-            }
-        }
-        while (!work.empty()) {
-            auto literal = work.back();
-            work.pop_back();
-            auto atom = static_cast<size_t>(std::abs(literal));
-            auto value = literal > 0 ? 1 : -1;
-            if (values_[atom] != 0) {
-                if (values_[atom] != value) {
-                    return false;
-                }
-                continue;
-            }
-            values_[atom] = value;
-            for (auto index : incident[atom]) {
-                bool satisfied = false;
-                size_t unknown = 0;
-                Literal unit = 0;
-                for (auto member : clauses_[index]) {
-                    auto assigned = values_[static_cast<size_t>(std::abs(member))];
-                    satisfied = satisfied || (member > 0 ? assigned > 0 : assigned < 0);
-                    if (assigned == 0) {
-                        ++unknown;
-                        unit = member;
-                    }
-                }
-                if (!satisfied && unknown == 0) {
-                    return false;
-                }
-                if (!satisfied && unknown == 1) {
-                    work.push_back(unit);
-                }
-            }
-        }
-        return true;
     }
 
     Checker *const checker_;
     ConditionInputs &inputs_;
-    static constexpr Literal TRUE_LITERAL = 1;
-    Literal nextAtom_ {2};
+    DecisionDiagram diagram_;
+    size_t nextAtom_ {0};
+    std::vector<Formula> observed_;
+    // Declared types constrain source refinements. A runtime branch may only be
+    // folded from facts about the values actually tested, even after an unchecked cast.
+    std::vector<Formula> domains_;
     std::unordered_map<varbinder::Variable const *, BindingPredicates> predicates_;
     std::unordered_map<varbinder::Variable const *, bool> stable_;
     std::unordered_map<ir::ScriptFunction const *, AssignedVariables> writes_;
-    std::map<std::tuple<bool, Literal, Literal>, Literal> connectives_;
-    std::unordered_map<ir::Expression const *, std::optional<Literal>> expressions_;
+    std::unordered_map<ir::Expression const *, std::optional<Formula>> expressions_;
     std::unordered_set<ir::Expression const *> active_;
     std::vector<ComparedValues> compared_;
-    std::vector<std::vector<Literal>> clauses_;
-    std::vector<int> values_;
 };
 
 void RecordConditionValue(Checker *checker, ir::Expression *expression)
@@ -1065,10 +1023,7 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     for (auto [variable, yes, no] : GetIndependentConditionRefinements(checker, expression, true)) {
         state.RemoveSmartCast(GetRefinementOrigin(state, variable));
         auto *selected = value ? yes : no;
-        if (selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())) {
-            selected = variable->TsType();
-        }
-        checker->Analyzer().State().RefineByPredicate(variable, selected);
+        state.RefineByPredicate(variable, DiagnosticBindingType(checker, variable, selected));
     }
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
@@ -1100,7 +1055,9 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
             }
             auto found = std::find_if(diagnosticFacts->begin(), diagnosticFacts->end(),
                                       [binding = variable](auto const &fact) { return fact.variable == binding; });
-            selected = found == diagnosticFacts->end() ? nullptr : value ? found->matched : found->unmatched;
+            selected = found == diagnosticFacts->end()
+                           ? nullptr
+                           : DiagnosticBindingType(checker, variable, value ? found->matched : found->unmatched);
             auto &state = checker->Analyzer().State();
             state.RemoveSmartCast(GetRefinementOrigin(state, variable));
         }

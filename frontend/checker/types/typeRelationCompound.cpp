@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/decisionDiagram.h"
 #include "checker/queryCacheScope.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/awaitedType.h"
@@ -28,9 +29,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <initializer_list>
-#include <map>
 #include <optional>
-#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -155,7 +154,7 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
 class TypeRelation::CompoundTypeRelation final {
 public:
     explicit CompoundTypeRelation(TypeRelation &relation) : relation_(relation) {}
-    using Formula = size_t;
+    using Formula = DecisionDiagram::Formula;
 
     void PrepareOperands(std::initializer_list<Type const *> operands)
     {
@@ -214,7 +213,7 @@ public:
                                    [this](auto *part) { return Build(part); });
         } else if (type->IsDifferenceType()) {
             auto *difference = type->AsDifferenceType();
-            result = And(Build(difference->Minuend()), Not(Build(difference->Subtrahend())));
+            result = diagram_.And(Build(difference->Minuend()), diagram_.Not(Build(difference->Subtrahend())));
         } else
             result = Atom(type);
         active_.erase(type);
@@ -226,18 +225,18 @@ public:
     {
         if (first == second)
             return true;
-        return !CanSatisfy(And(first, Not(second)), Judgment::IDENTITY) &&
-               !CanSatisfy(And(second, Not(first)), Judgment::IDENTITY);
+        return !CanSatisfy(diagram_.And(first, diagram_.Not(second)), Judgment::IDENTITY) &&
+               !CanSatisfy(diagram_.And(second, diagram_.Not(first)), Judgment::IDENTITY);
     }
 
     bool PreservesIdentityInUnion(Formula member, Formula other)
     {
-        return !CanSatisfy(And(member, Not(other)), Judgment::IDENTITY);
+        return !CanSatisfy(diagram_.And(member, diagram_.Not(other)), Judgment::IDENTITY);
     }
 
     bool Subtype(Formula sub, Formula super)
     {
-        return !CanSatisfy(And(sub, Not(super)), Judgment::SUBTYPE);
+        return !CanSatisfy(diagram_.And(sub, diagram_.Not(super)), Judgment::SUBTYPE);
     }
 
     std::vector<ArrowType const *> ArrowTypes(Formula source)
@@ -272,19 +271,16 @@ public:
         auto null = Atom(relation_.checker_->GlobalNullType());
         auto undefined = Atom(relation_.checker_->GlobalUndefinedType());
         auto &constraints = GetConstraints(Judgment::SUBTYPE);
-        auto admitted = And(value, constraints.bounds);
-        return {constraints.implications.CanSatisfy(nodes_, And(admitted, null)),
-                constraints.implications.CanSatisfy(nodes_, And(admitted, undefined)),
-                constraints.implications.CanSatisfy(nodes_, And(admitted, Not(Or(null, undefined))))};
+        auto admitted = diagram_.And(value, constraints.bounds);
+        return {constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(admitted, null)),
+                constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(admitted, undefined)),
+                constraints.implications.CanSatisfy(
+                    diagram_.Nodes(), diagram_.And(admitted, diagram_.Not(diagram_.Or(null, undefined))))};
     }
 
-    Formula And(Formula first, Formula second)
+    bool IntersectionSubtype(Formula left, Formula right, Formula target)
     {
-        return Apply(first, second, true);
-    }
-    Formula Or(Formula first, Formula second)
-    {
-        return Apply(first, second, false);
+        return Subtype(diagram_.And(left, right), target);
     }
 
 private:
@@ -299,7 +295,7 @@ private:
         auto middle = count / 2;
         auto left = CombineFormulas(formulas, middle, conjunction);
         auto right = CombineFormulas(formulas + middle, count - middle, conjunction);
-        return Apply(left, right, conjunction);
+        return diagram_.Apply(left, right, conjunction);
     }
 
     template <typename BuildPart>
@@ -432,11 +428,6 @@ private:
             return false;
         return relation_.IsSubtypeOf(sub.type, super.type);
     }
-    struct Node {
-        size_t variable;
-        Formula low;
-        Formula high;
-    };
     // An atomic constraint either implies membership in another atom or
     // excludes it. Propagate these binary clauses along a diagram path rather
     // than constructing a second diagram for their conjunction. At a true
@@ -454,7 +445,7 @@ private:
             edges_[consequence ^ 1U].push_back(premise ^ 1U);
         }
 
-        bool CanSatisfy(std::vector<Node> const &nodes, Formula value)
+        bool CanSatisfy(std::vector<DecisionDiagram::Node> const &nodes, Formula value)
         {
             while (value >= 2U) {
                 auto const &node = nodes[value];
@@ -491,7 +482,7 @@ private:
             return true;
         }
 
-        bool TryBranch(std::vector<Node> const &nodes, Formula value, size_t literal)
+        bool TryBranch(std::vector<DecisionDiagram::Node> const &nodes, Formula value, size_t literal)
         {
             if (value == 0) {
                 return false;
@@ -549,10 +540,11 @@ private:
         for (size_t i = 0; value != 0 && i < atoms_.size(); ++i) {
             auto atom = atoms_[i];
             if (atom.projection == Projection::TYPE && excluded(atom.type)) {
-                value = And(value, Not(Make(i, 0, 1)));
+                value = diagram_.And(value, diagram_.Not(diagram_.Atom(i)));
             }
         }
-        return value != 0 && constraints.implications.CanSatisfy(nodes_, And(value, constraints.bounds));
+        return value != 0 &&
+               constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(value, constraints.bounds));
     }
 
     bool CanSatisfy(Formula value, Judgment judgment)
@@ -561,21 +553,9 @@ private:
             return false;
         }
         auto &constraints = GetConstraints(judgment);
-        return constraints.implications.CanSatisfy(nodes_, And(value, constraints.bounds));
+        return constraints.implications.CanSatisfy(diagram_.Nodes(), diagram_.And(value, constraints.bounds));
     }
 
-    Formula Make(size_t variable, Formula low, Formula high)
-    {
-        if (low == high)
-            return low;
-        auto key = std::make_tuple(variable, low, high);
-        if (auto it = nodesByKey_.find(key); it != nodesByKey_.end())
-            return it->second;
-        auto result = nodes_.size();
-        nodes_.push_back({variable, low, high});
-        nodesByKey_.emplace(key, result);
-        return result;
-    }
     Formula Atom(Type const *type)
     {
         return InternAtom({type, Projection::TYPE});
@@ -587,63 +567,15 @@ private:
             if (term.projection == other.projection &&
                 (term.type == other.type ||
                  (term.type != nullptr && other.type != nullptr && relation_.IsIdenticalTo(term.type, other.type))))
-                return Make(i, 0, 1);
+                return diagram_.Atom(i);
         }
         auto index = atoms_.size();
         atoms_.push_back(term);
-        return Make(index, 0, 1);
-    }
-    Formula Not(Formula value)
-    {
-        if (value < 2U)
-            return 1U - value;
-        if (auto it = negations_.find(value); it != negations_.end())
-            return it->second;
-        auto node = nodes_[value];
-        auto low = Not(node.low);
-        auto high = Not(node.high);
-        auto result = Make(node.variable, low, high);
-        negations_.emplace(value, result);
-        return result;
-    }
-    Formula Apply(Formula first, Formula second, bool conjunction)
-    {
-        if (first == second)
-            return first;
-        if (conjunction) {
-            if (first == 0 || second == 0)
-                return 0;
-            if (first == 1)
-                return second;
-            if (second == 1)
-                return first;
-        } else {
-            if (first == 1 || second == 1)
-                return 1;
-            if (first == 0)
-                return second;
-            if (second == 0)
-                return first;
-        }
-        if (first > second)
-            std::swap(first, second);
-        auto key = std::make_tuple(first, second, conjunction);
-        if (auto it = applications_.find(key); it != applications_.end())
-            return it->second;
-        auto left = nodes_[first];
-        auto right = nodes_[second];
-        auto variable = std::min(left.variable, right.variable);
-        auto low = Apply(left.variable == variable ? left.low : first, right.variable == variable ? right.low : second,
-                         conjunction);
-        auto high = Apply(left.variable == variable ? left.high : first,
-                          right.variable == variable ? right.high : second, conjunction);
-        auto result = Make(variable, low, high);
-        applications_.emplace(key, result);
-        return result;
+        return diagram_.Atom(index);
     }
     Formula Implies(Formula first, Formula second)
     {
-        return Or(Not(first), second);
+        return diagram_.Or(diagram_.Not(first), second);
     }
     void AddNullishImplications(AtomicImplications &result, size_t null, size_t undefined)
     {
@@ -665,9 +597,9 @@ private:
     Formula Filter(Formula value, unsigned excluded)
     {
         if ((excluded & 1U) != 0)
-            value = And(value, Not(Atom(relation_.checker_->GlobalNullType())));
+            value = diagram_.And(value, diagram_.Not(Atom(relation_.checker_->GlobalNullType())));
         if ((excluded & 2U) != 0)
-            value = And(value, Not(Atom(relation_.checker_->GlobalUndefinedType())));
+            value = diagram_.And(value, diagram_.Not(Atom(relation_.checker_->GlobalUndefinedType())));
         return value;
     }
     // LEGACY source utility projections, deliberately separate from Boolean set
@@ -761,26 +693,26 @@ private:
             auto *type = term.type;
             if (term.projection == Projection::LEGACY_AWAITED) {
                 auto bound = BuildAwaitedUpperBound(type, 0U);
-                theory = And(theory, Implies(Make(i, 0, 1), bound));
+                theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
             } else if (term.projection == Projection::TYPE && type != nullptr &&
                        (type->IsTypeParameter() || type->IsWildcardType())) {
                 auto bound = Build(type->IsTypeParameter() ? type->AsTypeParameter()->GetConstraintType()
                                                            : type->AsWildcardType()->GetUnderlying());
-                theory = And(theory, Implies(Make(i, 0, 1), bound));
+                theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
             } else if (term.projection == Projection::READONLY_BOUND) {
                 if (type != nullptr && type->IsTypeParameter()) {
                     auto bound = BuildReadonly(type->AsTypeParameter()->GetConstraintType());
-                    theory = And(theory, Implies(Make(i, 0, 1), bound));
+                    theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
                 }
             } else if (type != nullptr && type->IsReadonlyType()) {
                 auto bound = BuildReadonly(type->AsReadonlyType()->GetUnderlying());
-                theory = And(theory, Implies(Make(i, 0, 1), bound));
+                theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
             } else if (type != nullptr && type->IsAwaitedType()) {
                 auto bound = BuildAwaitedUpperBound(type->AsAwaitedType()->GetUnderlying(), 0U);
-                theory = And(theory, Implies(Make(i, 0, 1), bound));
+                theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
             } else if (type != nullptr && type->IsReturnTypeUtilityType()) {
                 auto bound = BuildReturnTypeUpperBound(type->AsReturnTypeUtilityType()->GetUnderlying(), false);
-                theory = And(theory, Implies(Make(i, 0, 1), bound));
+                theory = diagram_.And(theory, Implies(diagram_.Atom(i), bound));
             }
         }
         return theory;
@@ -788,8 +720,8 @@ private:
 
     AtomicImplications BuildImplications(Judgment judgment)
     {
-        auto null = nodes_[Atom(relation_.checker_->GlobalNullType())].variable;
-        auto undefined = nodes_[Atom(relation_.checker_->GlobalUndefinedType())].variable;
+        auto null = diagram_.Nodes()[Atom(relation_.checker_->GlobalNullType())].variable;
+        auto undefined = diagram_.Nodes()[Atom(relation_.checker_->GlobalUndefinedType())].variable;
         AtomicImplications result(atoms_.size());
         AddNullishImplications(result, null, undefined);
         for (size_t i = 0; i < atoms_.size(); ++i) {
@@ -831,10 +763,7 @@ private:
 
     TypeRelation &relation_;
     std::vector<AtomTerm> atoms_;
-    std::vector<Node> nodes_ {{SIZE_MAX, 0, 0}, {SIZE_MAX, 1, 1}};
-    std::map<std::tuple<size_t, Formula, Formula>, Formula> nodesByKey_;
-    std::map<std::tuple<Formula, Formula, bool>, Formula> applications_;
-    std::unordered_map<Formula, Formula> negations_;
+    DecisionDiagram diagram_;
     std::unordered_map<Type const *, Formula> formulas_;
     std::unordered_set<Type const *> active_;
     std::unordered_set<Type const *> projecting_;
@@ -962,7 +891,7 @@ bool TypeRelation::IsIntersectionSubtypeOf(Type const *first, Type const *second
     auto left = compound.Build(first);
     auto right = compound.Build(second);
     auto target = compound.Build(super);
-    return compound.Subtype(compound.And(left, right), target);
+    return compound.IntersectionSubtype(left, right, target);
 }
 
 Type const *TypeRelation::GetLegacyAwaitedOperand(Type const *operand)

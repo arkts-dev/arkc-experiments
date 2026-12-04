@@ -518,6 +518,7 @@ set(ES2PANDA_LIB_SRC
   checker/flowState.cpp
   checker/checkedOperations.cpp
   checker/conditionFacts.cpp
+  checker/decisionDiagram.cpp
   checker/controlFlow.cpp
   checker/diagnosticChecks.cpp
   checker/flowTypes.cpp
