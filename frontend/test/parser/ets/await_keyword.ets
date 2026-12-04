@@ -13,30 +13,30 @@
  * limitations under the License.
  */
 
-async function asyncFoo(): Promise<Object | null> {
-    let promise: Promise<Object | null> | null = (): Promise<Object | null> | null => { return null; }();
-    let obj: Object | null = await promise!;
+async function asyncFoo(): Promise<String | null> {
+    let promise: Promise<String | null> | null = (): Promise<String | null> | null => { return null; }();
+    let obj: String | null = await promise!;
     return promise;
 }
 
-let asyncLambda: () => Promise<Object | null> = async (): Promise<Object | null> => {
-    let promise: Promise<Object | null> | null = (): Promise<Object | null> | null => { return null; }();
-    let obj: Object | null = await promise!;
+let asyncLambda: () => Promise<String | null> = async (): Promise<String | null> => {
+    let promise: Promise<String | null> | null = (): Promise<String | null> | null => { return null; }();
+    let obj: String | null = await promise!;
     return promise;
 }
 
 async function foo(): Promise<void> {
-    let promise: Promise<Object | null> | null = (): Promise<Object | null> | null => { return null; }();
-    let obj: Object | null = await promise!;
+    let promise: Promise<String | null> | null = (): Promise<String | null> | null => { return null; }();
+    let obj: String | null = await promise!;
 }
 
 let lambda: () => Promise<void> = async (): Promise<void> => {
-    let promise: Promise<Object | null> | null = (): Promise<Object | null> | null => { return null; }();
-    let obj: Object | null = await promise!;
+    let promise: Promise<String | null> | null = (): Promise<String | null> | null => { return null; }();
+    let obj: String | null = await promise!;
 }
 
-let promise: Promise<Object | null> | null = null;
-let obj: Object | null;
+let promise: Promise<String | null> | null = null;
+let obj: String | null;
 let topLevelAsyncCall: () => Promise<void> = async (): Promise<void> => {
     obj = await promise!;
 }

@@ -205,7 +205,7 @@
                                 "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
-                                  "name": "Object",
+                                  "name": "String",
                                   "loc": {
                                     "start": {
                                       "line": 16,
@@ -360,7 +360,7 @@
                                                 "type": "TypeReferencePart",
                                                 "name": {
                                                   "type": "Identifier",
-                                                  "name": "Object",
+                                                  "name": "String",
                                                   "loc": {
                                                     "start": {
                                                       "line": 17,
@@ -557,7 +557,7 @@
                                                     "type": "TypeReferencePart",
                                                     "name": {
                                                       "type": "Identifier",
-                                                      "name": "Object",
+                                                      "name": "String",
                                                       "loc": {
                                                         "start": {
                                                           "line": 17,
@@ -829,7 +829,7 @@
                                     "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
-                                      "name": "Object",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -1129,7 +1129,7 @@
                               "type": "TypeReferencePart",
                               "name": {
                                 "type": "Identifier",
-                                "name": "Object",
+                                "name": "String",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -1436,7 +1436,7 @@
                                                 "type": "TypeReferencePart",
                                                 "name": {
                                                   "type": "Identifier",
-                                                  "name": "Object",
+                                                  "name": "String",
                                                   "loc": {
                                                     "start": {
                                                       "line": 29,
@@ -1633,7 +1633,7 @@
                                                     "type": "TypeReferencePart",
                                                     "name": {
                                                       "type": "Identifier",
-                                                      "name": "Object",
+                                                      "name": "String",
                                                       "loc": {
                                                         "start": {
                                                           "line": 29,
@@ -1905,7 +1905,7 @@
                                     "type": "TypeReferencePart",
                                     "name": {
                                       "type": "Identifier",
-                                      "name": "Object",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 30,
@@ -2306,7 +2306,7 @@
                                 "type": "TypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
-                                  "name": "Object",
+                                  "name": "String",
                                   "loc": {
                                     "start": {
                                       "line": 38,
@@ -2491,7 +2491,7 @@
                     "type": "TypeReferencePart",
                     "name": {
                       "type": "Identifier",
-                      "name": "Object",
+                      "name": "String",
                       "loc": {
                         "start": {
                           "line": 39,
