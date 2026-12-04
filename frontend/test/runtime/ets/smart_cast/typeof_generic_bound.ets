@@ -30,7 +30,38 @@ function fromTag<T extends MaybeText>(x: T, tag: "string"): NonNullable<T> {
     throw new Error();
 }
 
+function saved<T extends MaybeText>(x: T, tag: "string"): NonNullable<T> {
+    const matches = tag === typeof x;
+    if (matches) { return x; }
+    throw new Error();
+}
+
+function sameTag(x: MaybeText, text: string): string {
+    const matches = typeof x === typeof text;
+    return matches ? x : "absent";
+}
+
+function choose(tag: "string"): int { return 1; }
+function choose(tag: Any): int { return 2; }
+
+function inferredTag(x: string, tag: "string" | "number"): int {
+    const matches = typeof x === tag;
+    return matches ? choose(tag) : 0;
+}
+
+function distinctTags(x: string, a: "string" | "number", b: "string" | "number"): boolean {
+    const first = typeof x === a;
+    return first && typeof x !== b;
+}
+
 function main() {
+    arktest.assertEQ(saved<MaybeText>("text", "string"), "text");
+    arktest.assertEQ(sameTag("yes", ""), "yes");
+    arktest.assertEQ(sameTag(undefined, ""), "absent");
+    arktest.assertEQ(inferredTag("text", "string"), 1);
+    arktest.assertEQ(inferredTag("text", "number"), 0);
+    arktest.assertTrue(distinctTags("", "string", "number"));
+    arktest.assertFalse(distinctTags("", "string", "string"));
     arktest.assertEQ(concrete("v"), "string");
     arktest.assertEQ(generic<MaybeText>("v"), "string");
     arktest.assertEQ(guarded<MaybeText>("v"), "string");

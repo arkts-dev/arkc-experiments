@@ -24,6 +24,7 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/binaryExpression.h"
@@ -303,14 +304,11 @@ varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder
     return found == inputs.aliases.end() ? variable : found->second->origin;
 }
 
-// This finite implication domain covers pure predicates of stable local values.
-// It does not approximate arbitrary heap equality or decide cast feasibility.
-// A variable is stable only when its defining function has no replacement write
-// to it, including in nested bodies/defaults, and its binding is not recreated by
-// a loop. This deliberately omits mutable-value versions. Formula definitions
-// use declared domains only: a prefix refinement must never become a global
-// equation for a Boolean initializer. Joins retain common observations, rather
-// than pretending that independently joined type covers preserve correlations.
+// Observations identify values. An immutable copy preserves its source's
+// identity. A replaceable local needs a proof at the read that no intervening
+// write changed it. A getter with unknown behavior can give either outcome.
+// Initializer formulas use declared domains so that a branch's refinement
+// cannot become an unconditional property of a saved Boolean.
 class StableConditions final {
     using Formula = DecisionDiagram::Formula;
     enum class Predicate : size_t { NULL_VALUE, UNDEFINED_VALUE, TRUTH, NULLISH };
@@ -320,9 +318,18 @@ class StableConditions final {
         TestKind kind;
         Formula atom;
     };
+    struct ComparedValue {
+        varbinder::Variable const *variable;
+        bool typeOf;
+
+        bool operator==(ComparedValue const &other) const
+        {
+            return variable == other.variable && typeOf == other.typeOf;
+        }
+    };
     struct ComparedValues {
-        varbinder::Variable const *left;
-        varbinder::Variable const *right;
+        ComparedValue left;
+        ComparedValue right;
         bool strict;
         Formula atom;
     };
@@ -526,9 +533,9 @@ private:
             if (values[diagram_.Nodes()[pair.atom].variable] != 0) {
                 work.push_back(i);
                 queued[i] = true;
-                uses[pair.left].push_back(i);
-                if (pair.left != pair.right) {
-                    uses[pair.right].push_back(i);
+                uses[pair.left.variable].push_back(i);
+                if (pair.left.variable != pair.right.variable) {
+                    uses[pair.right.variable].push_back(i);
                 }
             }
         }
@@ -557,20 +564,32 @@ private:
                     }
                 }
             };
-            auto *left = typeOf(pair.left);
             if (pair.left == pair.right) {
-                if (outcome < 0) {
-                    refine(pair.left, left, NarrowBySelfInequality(checker_, left));
+                if (outcome < 0 && !pair.left.typeOf) {
+                    auto *source = typeOf(pair.left.variable);
+                    refine(pair.left.variable, source, NarrowBySelfInequality(checker_, source));
                 }
                 continue;
             }
-            auto *right = typeOf(pair.right);
-            auto apply = [&](auto *variable, Type *source, Type *tested) {
-                auto narrow = outcome > 0 ? NarrowByEquality : NarrowByInequality;
-                refine(variable, source, narrow(checker_, source, tested, pair.strict));
+            auto comparedType = [&](ComparedValue input) {
+                auto *source = typeOf(input.variable);
+                return input.typeOf ? GetTypeofResult(checker_, source) : source;
             };
-            apply(pair.left, left, right);
-            apply(pair.right, right, left);
+            auto apply = [&](ComparedValue input, Type *tested) {
+                auto *source = typeOf(input.variable);
+                if (input.typeOf) {
+                    // A tag is a String. Equality against a string enum may
+                    // compare payloads without giving the tag the enum's type.
+                    if (checker_->Relation()->IsSubtypeOf(tested, checker_->GlobalBuiltinStringType())) {
+                        refine(input.variable, source, NarrowByTypeof(checker_, source, tested, outcome > 0));
+                    }
+                } else {
+                    auto narrow = outcome > 0 ? NarrowByEquality : NarrowByInequality;
+                    refine(input.variable, source, narrow(checker_, source, tested, pair.strict));
+                }
+            };
+            apply(pair.left, comparedType(pair.right));
+            apply(pair.right, comparedType(pair.left));
         }
     }
 
@@ -1024,10 +1043,13 @@ private:
             return step;
         }
         auto *target = const_cast<Type *>(marker->TsType());
-        if (!typeOf && marker->IsIdentifier() && IsInput(marker->AsIdentifier()->Variable()) &&
-            !variable->TsType()->IsPrimitiveType() && !target->IsPrimitiveType()) {
-            auto *left = Canonical(variable);
-            auto *right = Canonical(marker->AsIdentifier()->Variable());
+        bool const markerTypeOf = marker->IsTypeofExpression();
+        auto *other = markerTypeOf ? marker->AsTypeofExpression()->Argument() : marker;
+        if (other->IsIdentifier() && IsInput(other->AsIdentifier()->Variable()) &&
+            !variable->TsType()->IsPrimitiveType() && other->TsType() != nullptr &&
+            !other->TsType()->IsPrimitiveType()) {
+            ComparedValue left {Canonical(variable), typeOf};
+            ComparedValue right {Canonical(other->AsIdentifier()->Variable()), markerTypeOf};
             auto found = std::find_if(compared_.begin(), compared_.end(), [&](auto const &pair) {
                 return pair.left == left && pair.right == right && pair.strict == strict;
             });
