@@ -1707,3 +1707,37 @@
 18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_1.ets
 18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_2.ets
 18.annotations/01.declaring_annotations/01.types_of_annotation_fields/declaration_types_n_3.ets
+
+# Reading the common field succeeds. Multiplication rejects its string alternative.
+03.types/19.union_types/02.access_to_common_union_members/cm_fld1_neg_1.ets
+03.types/19.union_types/02.access_to_common_union_members/cm_fld1_neg_2.ets
+
+# A missing member is diagnosed on the union constituent that lacks it.
+03.types/19.union_types/02.access_to_common_union_members/cm_fld1_neg_0.ets
+03.types/19.union_types/02.access_to_common_union_members/cm_meth1_neg_0.ets
+
+# Contextual array literals report the incompatible element at its index.
+03.types/11.type_void_or_undefined/void/void_generics_neg_1.ets
+05.generics/02.generic_instantiations/01.type_arguments/type_arguments_of_parameterized_declarations/constr_args2_neg_9.ets
+05.generics/02.generic_instantiations/02.explicit_generic_instantiations/variance_neg_10.ets
+05.generics/02.generic_instantiations/02.explicit_generic_instantiations/variance_neg_4.ets
+05.generics/02.generic_instantiations/02.explicit_generic_instantiations/variance_neg_7.ets
+05.generics/02.generic_instantiations/02.explicit_generic_instantiations/variance_neg_8.ets
+05.generics/02.generic_instantiations/02.explicit_generic_instantiations/variance_neg_9.ets
+
+# Common readable members can have different result types. Reading joins those result types.
+03.types/19.union_types/02.access_to_common_union_members/cm_fld1_neg_4.ets
+03.types/19.union_types/02.access_to_common_union_members/cm_fld1_neg_5.ets
+03.types/19.union_types/02.access_to_common_union_members/cm_spec_neg_0.ets
+
+# The indexed read identifies the union constituent without an indexer.
+03.types/19.union_types/ut_n_32.ets
+
+# Logical expressions return only the operand values selected by short-circuit evaluation.
+07.expressions/22.binary_expressions/extended_conditional_runtime_type_func_example.ets
+07.expressions/22.binary_expressions/extended_conditional_runtime_type_string.ets
+07.expressions/22.binary_expressions/extended_conditional_runtime_type_tuple_example.ets
+07.expressions/22.binary_expressions/extended_conditional_runtime_type_union_example.ets
+
+# The helper promises Object, but awaiting an Object can produce null or undefined.
+09.classes/06.field_declarations/05.fields_with_late_initialization/fields_with_late_initialization_rte_163.ets
