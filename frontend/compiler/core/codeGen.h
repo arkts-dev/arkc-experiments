@@ -701,17 +701,7 @@ private:
     template <typename IntOp, typename LongOp>
     void BinaryBitwiseArithmetic(const ir::AstNode *node, VReg lhs);
 
-// NOLINTBEGIN(cppcoreguidelines-macro-usage, readability-container-size-empty, modernize-loop-convert)
-#define COMPILE_ARG(idx)                                                                                       \
-    ES2PANDA_ASSERT((idx) < arguments.size());                                                                 \
-    ES2PANDA_ASSERT((idx) < signature->Params().size() || signature->RestVar() != nullptr);                    \
-    auto *param##idx = (idx) < signature->Params().size() ? signature->Params()[(idx)] : signature->RestVar(); \
-    auto *paramType##idx = param##idx->TsType();                                                               \
-    auto ttctx##idx = TargetTypeContext(this, paramType##idx);                                                 \
-    Compile(arguments[idx]);                                                                                   \
-    VReg arg##idx = AllocReg();                                                                                \
-    ApplyConversion(arguments[idx], nullptr);                                                                  \
-    ApplyConversionAndStoreAccumulator(arguments[idx], arg##idx, paramType##idx)
+    VReg CompileArgument(ir::Expression *argument, checker::Signature const *signature, size_t index);
 
     template <typename Short, typename General, typename Range>
     void CallArgStart(const ir::AstNode *const node, checker::Signature const *signature, const VReg argStart,
@@ -726,26 +716,26 @@ private:
                 break;
             }
             case 1U: {
-                COMPILE_ARG(0);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
                 Ra().Emit<Short>(node, name, argStart, arg0);
                 break;
             }
             case 2U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
                 Ra().Emit<General, 3U>(node, name, argStart, arg0, arg1, dummyReg_);
                 break;
             }
             case 3U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
-                COMPILE_ARG(2);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
+                auto arg2 = CompileArgument(arguments[2], signature, 2);
                 Ra().Emit<General>(node, name, argStart, arg0, arg1, arg2);
                 break;
             }
             default: {
                 for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ARG(idx);
+                    CompileArgument(arguments[idx], signature, idx);
                 }
 
                 Rra().Emit<Range>(node, argStart, arguments.size() + 1, name, argStart);
@@ -766,26 +756,26 @@ private:
                 break;
             }
             case 1U: {
-                COMPILE_ARG(0);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
                 Ra().EmitDevirtual<Short>(node, name, argStart, arg0);
                 break;
             }
             case 2U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
                 Ra().EmitDevirtual<General, 3U>(node, name, argStart, arg0, arg1, dummyReg_);
                 break;
             }
             case 3U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
-                COMPILE_ARG(2);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
+                auto arg2 = CompileArgument(arguments[2], signature, 2);
                 Ra().EmitDevirtual<General>(node, name, argStart, arg0, arg1, arg2);
                 break;
             }
             default: {
                 for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ARG(idx);
+                    CompileArgument(arguments[idx], signature, idx);
                 }
 
                 Rra().EmitDevirtual<Range>(node, argStart, arguments.size() + 1, name, argStart);
@@ -808,28 +798,28 @@ private:
                 break;
             }
             case 1U: {
-                COMPILE_ARG(0);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
                 Ra().Emit<Short, 1U>(node, name, arg0, dummyReg_);
                 break;
             }
             case 2U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
                 Ra().Emit<Short, 2U>(node, name, arg0, arg1);
                 break;
             }
             case 3U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
-                COMPILE_ARG(2);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
+                auto arg2 = CompileArgument(arguments[2], signature, 2);
                 Ra().Emit<General, 3U>(node, name, arg0, arg1, arg2, dummyReg_);
                 break;
             }
             case 4U: {
-                COMPILE_ARG(0);
-                COMPILE_ARG(1);
-                COMPILE_ARG(2);
-                COMPILE_ARG(3);
+                auto arg0 = CompileArgument(arguments[0], signature, 0);
+                auto arg1 = CompileArgument(arguments[1], signature, 1);
+                auto arg2 = CompileArgument(arguments[2], signature, 2);
+                auto arg3 = CompileArgument(arguments[3], signature, 3);
                 Ra().Emit<General, 4U>(node, name, arg0, arg1, arg2, arg3);
                 break;
             }
@@ -837,7 +827,7 @@ private:
                 VReg argStart = NextReg();
 
                 for (size_t idx = 0; idx < arguments.size(); idx++) {
-                    COMPILE_ARG(idx);
+                    CompileArgument(arguments[idx], signature, idx);
                 }
 
                 Rra().Emit<Range>(node, argStart, arguments.size(), name, argStart);
@@ -845,9 +835,6 @@ private:
             }
         }
     }
-#undef COMPILE_ARG
-
-    // NOLINTEND(cppcoreguidelines-macro-usage, readability-container-size-empty, modernize-loop-convert)
 
     void ToBinaryResult(const ir::AstNode *node, Label *ifFalse);
 

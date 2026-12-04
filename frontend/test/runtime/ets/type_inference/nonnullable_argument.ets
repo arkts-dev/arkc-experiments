@@ -31,6 +31,15 @@ function preserve<T extends Choice>(x: Present<T>): Present<T> {
 
 function identity<U>(x: Present<U>): Present<U> { return x; }
 
+function pick<U extends string | undefined>(x: Present<U>): U { return x; }
+
+function fromNullable<T extends string | null>(x: Present<T>): Present<T> {
+    const explicit = pick<Present<T>>(x);
+    const inferred = pick(x);
+    arktest.assertEQ(explicit, inferred);
+    return inferred;
+}
+
 function afterGuard<T>(x: T): Present<T> {
     if (x == null) { throw new Error(); }
     return identity(x);
@@ -40,4 +49,5 @@ function main() {
     arktest.assertEQ(preserve<Choice>("yes"), "yes");
     arktest.assertEQ(preserve<Choice>("no"), "no");
     arktest.assertEQ(afterGuard<string | null>("value"), "value");
+    arktest.assertEQ(fromNullable<string | null>("present"), "present");
 }

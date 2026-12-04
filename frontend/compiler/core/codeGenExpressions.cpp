@@ -256,6 +256,32 @@ void CodeGen::ApplyConversionAndStoreAccumulator(const ir::AstNode *const node, 
     StoreAccumulator(node, vreg);
 }
 
+VReg CodeGen::CompileArgument(ir::Expression *argument, checker::Signature const *signature, size_t index)
+{
+    auto parameterAt = [index](checker::Signature const *sig) {
+        return index < sig->ArgCount() ? sig->Params()[index] : sig->RestVar();
+    };
+    auto *parameter = parameterAt(signature);
+    ES2PANDA_ASSERT(parameter != nullptr);
+    auto *target = parameter->TsType();
+    TargetTypeContext context(this, target);
+    Compile(argument);
+    ApplyConversion(argument, target);
+
+    // The verifier sees the declaration's parameter at the call instruction.
+    // For example, NonNullable<T> can arrive in a String | Null register even
+    // when it is a valid argument to a method whose parameter erases to String.
+    if (signature->HasFunction()) {
+        auto *slot = parameterAt(signature->Function()->Signature());
+        if (slot != nullptr && slot->TsType() != target && slot->TsType()->IsReferenceType()) {
+            ApplyConversion(argument, slot->TsType());
+        }
+    }
+    auto reg = AllocReg();
+    StoreAccumulator(argument, reg);
+    return reg;
+}
+
 VReg CodeGen::StoreError(const ir::AstNode *node)
 {
     VReg error = AllocReg();

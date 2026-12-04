@@ -1132,17 +1132,18 @@ private:
             }
             return output;
         }
+        if (parameter->IsDifferenceType()) {
+            // Every value passed to U - E must belong to U. Infer from the
+            // argument as supplied, including any exclusions it already has.
+            // AddConstraint keeps the original parameter as an obligation.
+            return Collect(parameter->AsDifferenceType()->Minuend(), argument, direction, input);
+        }
         if (argument->IsDifferenceType()) {
             return Collect(parameter, argument->AsDifferenceType()->Minuend(), direction, input);
         }
         if (argument->IsTypeParameter()) {
             auto *bound = argument->AsTypeParameter()->GetConstraintType();
             return bound == nullptr ? Candidates {} : Collect(parameter, bound, direction, input);
-        }
-        if (parameter->IsDifferenceType()) {
-            // Subtraction is not invertible. The positive operand proposes a
-            // candidate; the original difference remains an obligation.
-            return Collect(parameter->AsDifferenceType()->Minuend(), argument, direction, input);
         }
         if (parameter->IsReadonlyType()) {
             return Collect(parameter->AsReadonlyType()->GetUnderlying(), checker_->GetReadonlyType(argument), direction,
