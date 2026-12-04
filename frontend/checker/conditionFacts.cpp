@@ -26,12 +26,14 @@
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
+#include "ir/statements/expressionStatement.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -338,11 +340,7 @@ varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder
 // than pretending that independently joined type covers preserve correlations.
 class StableConditions final {
     using Formula = DecisionDiagram::Formula;
-    enum class Predicate : size_t {
-        NULL_VALUE,
-        UNDEFINED_VALUE,
-        TRUTH
-    };
+    enum class Predicate : size_t { NULL_VALUE, UNDEFINED_VALUE, TRUTH, NULLISH };
     enum class TestKind { INSTANCEOF, TYPEOF, EQUAL };
     struct ValueTest final {
         Type *target;
@@ -367,29 +365,29 @@ public:
 
     bool Observe(ir::Expression const *expression, bool value)
     {
-        auto formula = Build(expression);
-        if (!formula || *formula < 2) {
+        auto [yes, no] = Build(expression);
+        auto required = value ? yes : no;
+        if (required < 2) {
             return false;
         }
-        observed_.push_back(value ? *formula : diagram_.Not(*formula));
+        observed_.push_back(required);
         return true;
     }
 
     std::optional<bool> Evaluate(ir::Expression const *expression)
     {
-        auto formula = Build(expression);
-        if (!formula) {
+        auto [yes, no] = Build(expression);
+        if (yes == no) {
             return std::nullopt;
         }
         auto path = Conjunction(observed_);
         if (path == 0) {
             return std::nullopt;
         }
-        auto matched = diagram_.And(path, *formula);
-        if (matched == 0) {
+        if (diagram_.And(path, yes) == 0) {
             return false;
         }
-        return matched == path ? std::optional<bool>(true) : std::nullopt;
+        return diagram_.And(path, no) == 0 ? std::optional<bool>(true) : std::nullopt;
     }
 
     std::optional<varbinder::Variable const *> InitializedOrigin(varbinder::Variable const *variable,
@@ -538,87 +536,82 @@ private:
         }
     }
 
-    enum class FormulaKind {
-        ATOM,
-        NEGATION,
-        CONJUNCTION,
-        DISJUNCTION,
-        CONDITIONAL,
-        COALESCE,
-        ALIAS
-    };
-    struct FormulaStep final {
-        ir::Expression const *source;
-        FormulaKind kind {FormulaKind::ATOM};
-        ir::Expression const *first {nullptr};
-        ir::Expression const *second {nullptr};
-        ir::Expression const *third {nullptr};
-        std::optional<Formula> value {std::nullopt};
+    // Each outcome gives a necessary condition on stable inputs. An opaque
+    // getter may return either result on every evaluation. Its two outcomes
+    // are both true, so separate calls never acquire a common value identity.
+    struct Outcomes {
+        Formula yes {1};
+        Formula no {1};
     };
 
-    std::optional<Formula> Build(ir::Expression const *expression)
+    struct Operand {
+        ir::Expression const *expression {};
+        Predicate predicate {Predicate::TRUTH};
+    };
+    enum class FormulaKind { ATOM, VALUE, NEGATION, CONDITIONAL };
+    struct FormulaStep {
+        Operand source;
+        FormulaKind kind {FormulaKind::ATOM};
+        std::array<Operand, 3> children {};
+        std::optional<Formula> atom {};
+    };
+
+    Outcomes Compute(FormulaStep const &step)
     {
-        if (auto found = expressions_.find(expression); found != expressions_.end()) {
+        auto child = [&](size_t i) {
+            auto [expression, predicate] = step.children[i];
+            return expressions_[static_cast<size_t>(predicate)].at(expression);
+        };
+        if (step.kind == FormulaKind::ATOM) {
+            return step.atom ? Outcomes {*step.atom, diagram_.Not(*step.atom)} : Outcomes {};
+        }
+        auto first = child(0);
+        if (step.kind == FormulaKind::VALUE) {
+            if (step.atom && first.no != diagram_.Not(first.yes)) {
+                // A saved Boolean has the same value on subsequent reads,
+                // even if its initializer was only partly understood.
+                return {diagram_.And(*step.atom, first.yes), diagram_.And(diagram_.Not(*step.atom), first.no)};
+            }
+            return first;
+        }
+        if (step.kind == FormulaKind::NEGATION) {
+            return {first.no, first.yes};
+        }
+        auto yes = child(1);
+        auto no = child(2);
+        auto select = [&](Formula passed, Formula failed) {
+            if (passed == failed) {
+                return passed;
+            }
+            return diagram_.Or(diagram_.And(first.yes, passed), diagram_.And(first.no, failed));
+        };
+        return {select(yes.yes, no.yes), select(yes.no, no.no)};
+    }
+
+    Outcomes Build(ir::Expression const *expression)
+    {
+        auto &truth = expressions_[static_cast<size_t>(Predicate::TRUTH)];
+        if (auto found = truth.find(expression); found != truth.end()) {
             return found->second;
         }
-        // Boolean initializer dependencies form a graph across declarations.
-        // An explicit worklist avoids a C++ stack proportional to an alias chain,
-        // and memoizes unknown syntax as well as completed pure formulas.
-        active_.insert(expression);
-        std::vector<FormulaStep> work {Describe(expression)};
+        // Boolean initializers can form long chains across declarations. The
+        // placeholder also gives a conservative result for a cyclic dependency.
+        truth.try_emplace(expression);
+        std::vector<FormulaStep> work {Describe({expression})};
         while (!work.empty()) {
             auto const &step = work.back();
-            auto *missing = step.first != nullptr && expressions_.count(step.first) == 0 ? step.first
-                            : step.second != nullptr && expressions_.count(step.second) == 0 ? step.second
-                            : step.third != nullptr && expressions_.count(step.third) == 0 ? step.third
-                                                                                          : nullptr;
-            if (missing != nullptr) {
-                if (active_.insert(missing).second) {
-                    work.push_back(Describe(missing));
-                } else {
-                    expressions_.emplace(missing, std::nullopt);
-                }
+            auto missing = std::find_if(step.children.begin(), step.children.end(), [&](Operand arg) {
+                return arg.expression &&
+                       expressions_[static_cast<size_t>(arg.predicate)].try_emplace(arg.expression).second;
+            });
+            if (missing != step.children.end()) {
+                work.push_back(Describe(*missing));
                 continue;
             }
-            auto result = step.value;
-            if (step.kind == FormulaKind::ALIAS) {
-                if (auto value = expressions_.at(step.first); value.has_value()) {
-                    result = value;
-                }
-            } else if (step.kind == FormulaKind::NEGATION) {
-                auto value = expressions_.at(step.first);
-                result = value.has_value() ? std::make_optional(diagram_.Not(*value)) : std::nullopt;
-            } else if (step.kind == FormulaKind::CONDITIONAL) {
-                auto test = expressions_.at(step.first);
-                auto yes = expressions_.at(step.second);
-                auto no = expressions_.at(step.third);
-                if (yes == no) {
-                    result = yes;
-                } else if (test && yes && no) {
-                    result = diagram_.Or(diagram_.And(*test, *yes), diagram_.And(diagram_.Not(*test), *no));
-                }
-            } else if (step.kind == FormulaKind::COALESCE) {
-                auto left = expressions_.at(step.first);
-                auto right = expressions_.at(step.second);
-                if (right == 0) {
-                    result = left;
-                } else if (left && right && step.value) {
-                    result = diagram_.Or(*left, diagram_.And(*step.value, *right));
-                } else {
-                    result.reset();
-                }
-            } else if (step.kind == FormulaKind::CONJUNCTION || step.kind == FormulaKind::DISJUNCTION) {
-                auto left = expressions_.at(step.first);
-                auto right = expressions_.at(step.second);
-                result = left.has_value() && right.has_value()
-                             ? std::make_optional(diagram_.Apply(*left, *right, step.kind == FormulaKind::CONJUNCTION))
-                             : std::nullopt;
-            }
-            expressions_.insert_or_assign(step.source, result);
-            active_.erase(step.source);
+            expressions_[static_cast<size_t>(step.source.predicate)].at(step.source.expression) = Compute(step);
             work.pop_back();
         }
-        return expressions_.at(expression);
+        return truth.at(expression);
     }
 
     bool IsStable(varbinder::Variable const *variable)
@@ -804,39 +797,62 @@ private:
         return literal;
     }
 
-    FormulaStep Describe(ir::Expression const *expression)
+    FormulaStep Describe(Operand input)
     {
-        FormulaStep step {expression};
-        if (auto known = GetLiteralTruthiness(expression); known.has_value()) {
-            step.value = static_cast<Formula>(*known);
+        auto [expression, predicate] = input;
+        FormulaStep step {input};
+        auto forward = [&](ir::Expression const *source, Predicate test, bool invert = false) {
+            step.kind = invert ? FormulaKind::NEGATION : FormulaKind::VALUE;
+            step.children[0] = {source, test};
+        };
+        if (auto truth = GetLiteralTruthiness(expression); truth.has_value()) {
+            bool yes = predicate == Predicate::TRUTH        ? *truth
+                       : predicate == Predicate::NULL_VALUE ? expression->IsNullLiteral()
+                       : predicate == Predicate::UNDEFINED_VALUE
+                           ? expression->IsUndefinedLiteral()
+                           : expression->IsNullLiteral() || expression->IsUndefinedLiteral();
+            step.atom = static_cast<Formula>(yes);
             return step;
         }
         if (expression->IsIdentifier()) {
-            varbinder::Variable const *variable = expression->AsIdentifier()->Variable();
-            if (!IsStable(variable)) {
+            auto *binding = expression->AsIdentifier()->Variable();
+            if (!IsStable(binding)) {
                 return step;
             }
-            variable = Canonical(variable);
-            auto alias = inputs_.aliases.find(variable);
-            if (alias != inputs_.aliases.end() && checker_->MaybeUnboxType(variable->TsType())->IsBooleanType()) {
-                step.kind = FormulaKind::ALIAS;
-                step.first = alias->second->initializer;
+            auto *variable = Canonical(binding);
+            if (predicate == Predicate::NULLISH) {
+                auto null = PredicateFor(variable, Predicate::NULL_VALUE);
+                auto undefined = PredicateFor(variable, Predicate::UNDEFINED_VALUE);
+                step.atom = diagram_.Or(null, undefined);
+            } else {
+                step.atom = PredicateFor(variable, predicate);
             }
-            step.value = PredicateFor(variable, Predicate::TRUTH);
+            auto alias = inputs_.aliases.find(variable);
+            if (alias != inputs_.aliases.end() && predicate == Predicate::TRUTH &&
+                checker_->MaybeUnboxType(variable->TsType())->IsBooleanType()) {
+                forward(alias->second->initializer, predicate);
+            }
             return step;
         }
-        if (expression->IsUnaryExpression() && expression->AsUnaryExpression()->OperatorType() ==
-                                                  lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            step.kind = FormulaKind::NEGATION;
-            step.first = expression->AsUnaryExpression()->Argument();
+        if (expression->IsBlockExpression()) {
+            auto *last = expression->AsBlockExpression()->Statements().back();
+            forward(last->AsExpressionStatement()->GetExpression(), predicate);
             return step;
         }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
             step.kind = FormulaKind::CONDITIONAL;
-            step.first = conditional->Test();
-            step.second = conditional->Consequent();
-            step.third = conditional->Alternate();
+            step.children = {Operand {conditional->Test()}, Operand {conditional->Consequent(), predicate},
+                             Operand {conditional->Alternate(), predicate}};
+            return step;
+        }
+        if (expression->IsUnaryExpression() &&
+            expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
+            if (predicate == Predicate::TRUTH) {
+                forward(expression->AsUnaryExpression()->Argument(), Predicate::TRUTH, true);
+            } else {
+                step.atom = 0;
+            }
             return step;
         }
         if (!expression->IsBinaryExpression()) {
@@ -844,30 +860,25 @@ private:
         }
         auto *binary = expression->AsBinaryExpression();
         auto operation = binary->OperatorType();
-        if (operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
-            operation == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-            step.kind = operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? FormulaKind::CONJUNCTION
-                                                                            : FormulaKind::DISJUNCTION;
-            step.first = binary->Left();
-            step.second = binary->Right();
+        bool coalesce = operation == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+        bool disjunction = operation == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
+        if (coalesce || disjunction || operation == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
+            auto *left = binary->Left();
+            auto *right = binary->Right();
+            step.kind = FormulaKind::CONDITIONAL;
+            step.children = {Operand {left, coalesce ? Predicate::NULLISH : Predicate::TRUTH},
+                             Operand {disjunction ? left : right, predicate},
+                             Operand {disjunction ? right : left, predicate}};
             return step;
         }
-        if (operation == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-            step.kind = FormulaKind::COALESCE;
-            step.first = binary->Left();
-            step.second = binary->Right();
-            if (step.first->IsIdentifier() && IsStable(step.first->AsIdentifier()->Variable())) {
-                auto *variable = step.first->AsIdentifier()->Variable();
-                step.value = diagram_.Or(PredicateFor(variable, Predicate::NULL_VALUE),
-                                         PredicateFor(variable, Predicate::UNDEFINED_VALUE));
-            }
+        if (predicate != Predicate::TRUTH) {
             return step;
         }
         if (operation == lexer::TokenType::KEYW_INSTANCEOF) {
             auto *value = binary->Left();
             if (value->IsIdentifier() && IsStable(value->AsIdentifier()->Variable()) &&
                 binary->Right()->TsType() != nullptr && !ContainsTypeError(binary->Right()->TsType())) {
-                step.value = PredicateForTest(value->AsIdentifier()->Variable(),
+                step.atom = PredicateForTest(value->AsIdentifier()->Variable(),
                                              const_cast<Type *>(binary->Right()->TsType()), TestKind::INSTANCEOF);
             }
             return step;
@@ -881,13 +892,22 @@ private:
         }
         auto *value = binary->Left();
         auto *marker = binary->Right();
+        if (value->IsNullLiteral() || value->IsUndefinedLiteral()) {
+            std::swap(value, marker);
+        }
+        if (marker->IsNullLiteral() || marker->IsUndefinedLiteral()) {
+            auto test = !strict                   ? Predicate::NULLISH
+                        : marker->IsNullLiteral() ? Predicate::NULL_VALUE
+                                                  : Predicate::UNDEFINED_VALUE;
+            forward(value, test, negate);
+            return step;
+        }
         if (value->IsBooleanLiteral() || marker->IsTypeofExpression()) {
             std::swap(value, marker);
         }
         if (marker->IsBooleanLiteral() && value->TsType() != nullptr &&
             checker_->MaybeUnboxType(value->TsType())->IsBooleanType()) {
-            step.first = value;
-            step.kind = marker->AsBooleanLiteral()->Value() != negate ? FormulaKind::ALIAS : FormulaKind::NEGATION;
+            forward(value, Predicate::TRUTH, marker->AsBooleanLiteral()->Value() == negate);
             return step;
         }
         bool const typeOf = value->IsTypeofExpression();
@@ -903,39 +923,28 @@ private:
         if (!IsStable(variable)) {
             return step;
         }
-        if (!marker->IsNullLiteral() && !marker->IsUndefinedLiteral()) {
-            auto *target = const_cast<Type *>(marker->TsType());
-            if (!typeOf && marker->IsIdentifier() && IsStable(marker->AsIdentifier()->Variable()) &&
-                !variable->TsType()->IsPrimitiveType() && !target->IsPrimitiveType()) {
-                auto *left = Canonical(variable);
-                auto *right = Canonical(marker->AsIdentifier()->Variable());
-                auto found = std::find_if(compared_.begin(), compared_.end(), [&](auto const &pair) {
-                    return pair.left == left && pair.right == right && pair.strict == strict;
-                });
-                if (found == compared_.end()) {
-                    compared_.push_back({left, right, strict, NewAtom()});
-                    step.value = compared_.back().atom;
-                } else {
-                    step.value = found->atom;
-                }
-            } else if (marker->IsStringLiteral()) {
-                // A literal in the source supplies its actual value. An expression
-                // with a literal annotation can return another string after erasure.
-                step.value = PredicateForTest(variable, target, typeOf ? TestKind::TYPEOF : TestKind::EQUAL);
+        auto *target = const_cast<Type *>(marker->TsType());
+        if (!typeOf && marker->IsIdentifier() && IsStable(marker->AsIdentifier()->Variable()) &&
+            !variable->TsType()->IsPrimitiveType() && !target->IsPrimitiveType()) {
+            auto *left = Canonical(variable);
+            auto *right = Canonical(marker->AsIdentifier()->Variable());
+            auto found = std::find_if(compared_.begin(), compared_.end(), [&](auto const &pair) {
+                return pair.left == left && pair.right == right && pair.strict == strict;
+            });
+            if (found == compared_.end()) {
+                compared_.push_back({left, right, strict, NewAtom()});
+                step.atom = compared_.back().atom;
+            } else {
+                step.atom = found->atom;
             }
-            if (negate && step.value.has_value()) {
-                step.value = diagram_.Not(*step.value);
-            }
-            return step;
+        } else if (marker->IsStringLiteral()) {
+            // A literal in the source supplies its actual value. An expression
+            // with a literal annotation can return another string after erasure.
+            step.atom = PredicateForTest(variable, target, typeOf ? TestKind::TYPEOF : TestKind::EQUAL);
         }
-        if (typeOf) {
-            return step;
+        if (negate && step.atom.has_value()) {
+            step.atom = diagram_.Not(*step.atom);
         }
-        auto result = strict ? PredicateFor(variable, marker->IsNullLiteral() ? Predicate::NULL_VALUE
-                                                                              : Predicate::UNDEFINED_VALUE)
-                             : diagram_.Or(PredicateFor(variable, Predicate::NULL_VALUE),
-                                           PredicateFor(variable, Predicate::UNDEFINED_VALUE));
-        step.value = negate ? diagram_.Not(result) : result;
         return step;
     }
 
@@ -950,8 +959,7 @@ private:
     std::unordered_map<varbinder::Variable const *, BindingPredicates> predicates_;
     std::unordered_map<varbinder::Variable const *, bool> stable_;
     std::unordered_map<ir::ScriptFunction const *, AssignedVariables> writes_;
-    std::unordered_map<ir::Expression const *, std::optional<Formula>> expressions_;
-    std::unordered_set<ir::Expression const *> active_;
+    std::array<std::unordered_map<ir::Expression const *, Outcomes>, 4> expressions_;
     std::vector<ComparedValues> compared_;
 };
 

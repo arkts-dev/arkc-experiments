@@ -18,8 +18,46 @@ function receiver(x: string | undefined): string {
     return "absent";
 }
 
+class Entry {
+    get value(): string | undefined { return undefined; }
+}
+
+function pick(x: Entry): int { return 1; }
+function pick(x: Any): int { return 2; }
+
+function missing(x: Entry | undefined): int {
+    if (x?.value === undefined) { return pick(x); }
+    return 0;
+}
+
+function differentFromNull(x: Entry | undefined): int {
+    if (x?.value !== null) { return pick(x); }
+    return 0;
+}
+
+function saved(x: string | null): string {
+    const present = x?.length !== undefined;
+    if (present) { return x; }
+    return "absent";
+}
+
+function conditional(x: string | undefined, flag: boolean): string {
+    if ((flag ? x : undefined) !== undefined) { return x; }
+    return "absent";
+}
+
 function main() {
     arktest.assertEQ(receiver(""), "");
     arktest.assertEQ(receiver("v"), "v");
     arktest.assertEQ(receiver(undefined), "absent");
+    arktest.assertEQ(saved(""), "");
+    arktest.assertEQ(saved(null), "absent");
+    arktest.assertEQ(conditional("v", true), "v");
+    arktest.assertEQ(conditional("v", false), "absent");
+    arktest.assertEQ(conditional(undefined, true), "absent");
+    // A missing receiver and an undefined getter result take the same branch.
+    arktest.assertEQ(missing(new Entry()), 2);
+    arktest.assertEQ(missing(undefined), 2);
+    arktest.assertEQ(differentFromNull(new Entry()), 2);
+    arktest.assertEQ(differentFromNull(undefined), 2);
 }
