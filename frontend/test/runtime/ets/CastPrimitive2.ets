@@ -13,18 +13,26 @@
  * limitations under the License.
  */
 
-function foo<T>(a: T): void {
-    let x1 = a as Number as number
-    let x2 = a as Float as float
-    let x3 = a as Long as long
-    let x4 = a as Short as short
-    let x5 = a as Char as char
-    let x6 = a as Byte as byte
-    let x7 = a as string
-    let x8 = a as object
-}
-
-
+function asNumber<T>(a: T): number { return a as Number as number; }
+function asFloat<T>(a: T): float { return a as Float as float; }
+function asLong<T>(a: T): long { return a as Long as long; }
+function asShort<T>(a: T): short { return a as Short as short; }
+function asChar<T>(a: T): char { return a as Char as char; }
+function asByte<T>(a: T): byte { return a as Byte as byte; }
+function asString<T>(a: T): string { return a as string; }
+function asObject<T>(a: T): Object { return a as Object; }
 
 function main(): void {
+    arktest.assertEQ(asNumber<Any>(1.5), 1.5);
+    arktest.assertEQ(asFloat<Any>(2.5f), 2.5f);
+    arktest.assertEQ(asLong<Any>(37 as long), 37);
+    arktest.assertEQ(asShort<Any>(42 as short), 42);
+    arktest.assertEQ(asChar<Any>(c'x'), c'x');
+    arktest.assertEQ(asByte<Any>(5 as byte), 5);
+    arktest.assertEQ(asString<Any>("text"), "text");
+    const obj = new Object();
+    arktest.assertTrue(asObject<Any>(obj) === obj);
+    let rejected = false;
+    try { asFloat<Any>(1.5); } catch (e) { rejected = e instanceof ClassCastError; }
+    arktest.assertTrue(rejected);
 }
