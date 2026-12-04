@@ -246,7 +246,7 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     if (declarator->Init() != nullptr) {
         initArgs.push_back(declarator->Init());
     } else if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
-        // Box<T>() contains a null sentinel. That is not the source default of
+        // LEGACY: the public Box<T>() stores null even when T excludes it. That is not the source default of
         // a local admitting undefined. Preserve the declaration's actual value
         // through the ordinary checked constructor argument; a nullable upper
         // bound alone never authorizes an undefined write to an unknown T.

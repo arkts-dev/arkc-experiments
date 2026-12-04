@@ -471,3 +471,32 @@ the type argument must include `undefined` when an input element may be `undefin
 **Implementation.** The compiler infers `Array<int | undefined>` for `numbers` and rejects
 the return in `first`. An explicit `Promise.all<int>(slots)` is also rejected. For
 `xs: FixedArray<int>`, awaiting `Promise.all(xs)` still gives `Array<int>`.
+
+## 26. What should an empty box return?
+
+`new Box<string>().get()` has type `string`. The empty constructor stores null, so
+using the result as a string throws `ClassCastError`. A box initialized with
+`new Box<string | null>(null)` legitimately returns null.
+
+**Decision.** Deferred. Returning `T | null` would expose the existing default to
+callers. Throwing on reads from an empty box would require distinguishing an empty
+box from a box whose stored value is null.
+
+**Implementation.** Both constructors and the `get(): T` signature remain available.
+The frontend also uses boxes to store variables captured by closures.
+
+## 27. Which callbacks can a process event accept?
+
+```ets
+StdProcess.on("uncaughtError", (error: Error, source: Object): void => {});
+```
+
+Registration throws `ClassCastError`. This callback needs two arguments. The
+uncaught-error handler receives one `Object`. The unhandled-promise-rejection
+handler receives an `Error` and an `Object`.
+
+**Decision.** Deferred. Event-specific overloads would reject this call during
+compilation and affect callers whose event name is a union of the two names.
+
+**Implementation.** The public `on` declaration accepts either callback for either
+event. It casts the callback to the selected handler during registration.

@@ -388,6 +388,8 @@ export namespace StdProcess {
             return;
         }
         if (type == "uncaughtError") {
+            // LEGACY: on() accepts a two-argument rejection listener for this event.
+            // Registration then fails when it is converted to the one-argument handler.
             // @SuppressWarnings("W369037")
             listener = listener as UncaughtErrorListener;
             setErrorHandler(listener);

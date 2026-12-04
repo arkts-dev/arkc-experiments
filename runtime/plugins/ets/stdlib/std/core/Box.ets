@@ -70,6 +70,8 @@ export final class Box<T> {
      * @FaAndStageModel
      */
     public get(): T {
+        // LEGACY: the empty constructor stores null even when T excludes it.
+        // A stored null is also a valid value when T includes null.
         // @SuppressWarnings("W369037")
         return this.value as T;
     }
