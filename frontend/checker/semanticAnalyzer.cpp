@@ -2428,28 +2428,23 @@ static checker::Type *GetStoredValueType(Checker *checker, checker::Type *source
     return targetType;
 }
 
-static checker::Type *GetSmartType(Checker *checker, ir::Identifier *ident, varbinder::Variable const *variable,
-                                   checker::Type *sourceType, checker::Type *targetType)
+static Type *RecordAssignment(Checker *checker, ir::Expression *target, varbinder::Variable const *variable,
+                              Type *sourceType, Type *targetType)
 {
-    auto *const smartType = GetStoredValueType(checker, sourceType, targetType);
-
-    //  Add/Remove/Modify smart cast for identifier
-    // Shared fields and captured-modified bindings have no stable local fact.
-    if (CanRefineVariable(variable)) {
-        if (checker->Relation()->IsIdenticalTo(targetType, smartType)) {
+    auto *stored = GetStoredValueType(checker, sourceType, targetType);
+    if (target->IsIdentifier() && CanRefineVariable(variable)) {
+        if (checker->Relation()->IsIdenticalTo(targetType, stored)) {
             checker->Analyzer().State().RemoveSmartCast(variable);
         } else {
-            ident->SetTsType(smartType);
-            checker->Analyzer().State().SetSmartCast(variable, smartType);
+            target->SetTsType(stored);
+            checker->Analyzer().State().SetSmartCast(variable, stored);
         }
     }
-
-    return smartType;
+    return stored;
 }
 
-static checker::Type *GetSmartTypeForAssignment(Checker *checker, ir::AssignmentExpression *const expr,
-                                                      checker::Type *const leftType, checker::Type *const rightType,
-                                                      ir::Expression *const relationNode)
+static Type *CheckAssignmentValue(Checker *checker, ir::AssignmentExpression *expr, Type *leftType, Type *rightType,
+                                  ir::Expression *relationNode)
 {
     if (leftType->IsTypeError()) {
         return rightType;
@@ -2462,11 +2457,7 @@ static checker::Type *GetSmartTypeForAssignment(Checker *checker, ir::Assignment
         return rightType;
     }
 
-    auto *smartType = rightType;
-    if (expr->Left()->IsIdentifier() && expr->Target() != nullptr) {
-        smartType = GetSmartType(checker, expr->Left()->AsIdentifier(), expr->Target(), rightType, leftType);
-    }
-    return smartType;
+    return RecordAssignment(checker, expr->Left(), expr->Target(), rightType, leftType);
 }
 
 namespace {
@@ -3348,8 +3339,7 @@ static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir:
             if (!checker->Relation()->IsAssignableTo(initElementType, targetType)) {
                 checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {initElementType, targetType}, dstrElement->Start());
             } else if (dstrElement->IsIdentifier() && dstrElement->Variable() != nullptr) {
-                //  Now try to define the actual type of target so that smart cast can be used in further processing
-                GetSmartType(checker, dstrElement->AsIdentifier(), dstrElement->Variable(), initElementType, targetType);
+                RecordAssignment(checker, dstrElement, dstrElement->Variable(), initElementType, targetType);
             }
         }
     } else {
@@ -3427,8 +3417,7 @@ static checker::Type *CheckDestructuringExpression(Checker *checker, ir::Destruc
             for (size_t idx = 0; idx < dstrNode->Size() && idx < tupleTypeList.size(); ++idx) {
                 auto *element = dstrNode->GetExpressionAtIndex(idx);
                 if (element->IsIdentifier() && element->Variable() != nullptr && !tupleTypeList[idx]->IsTypeError()) {
-                    GetSmartType(checker, element->AsIdentifier(), element->Variable(), tupleTypeList[idx],
-                                 element->TsType());
+                    RecordAssignment(checker, element, element->Variable(), tupleTypeList[idx], element->TsType());
                 }
             }
         }
@@ -3523,7 +3512,7 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
         IsAmbiguousUnionInit(leftType->AsUnionType(), expr->Right(), checker);
     }
 
-    return expr->SetTsType(GetSmartTypeForAssignment(checker, expr, leftType, rightType, relationNode));
+    return expr->SetTsType(CheckAssignmentValue(checker, expr, leftType, rightType, relationNode));
 }
 
 static bool IsLoweredGlobalImmediateInitAssignment(ir::AssignmentExpression const *expr)

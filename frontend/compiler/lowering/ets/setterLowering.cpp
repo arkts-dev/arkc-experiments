@@ -27,20 +27,6 @@
 
 namespace ark::es2panda::compiler {
 
-// This lowering transforms setter calls and indexable object set calls, to preserve the parameter value, so it can be
-// passed after that. The transformation can be written like this Original code
-// ----------------
-// <lhs> = <rhs> // where <lhs> is a setter property or a set call on an indexable object
-// ----------------
-// Transformed
-// ----------------
-// const gensym: <rhs_type>;
-// <lhs> = gensym := <rhs> ; // the whole rhs is is block expression here, to not introduce a new chained assignment
-// gensym;
-// ----------------
-// The main purpose of the modification is to support cases like this
-// (x, y are simple variables; c.x is a setter property)
-// x = c.x = y
 static bool IsSetterCallOrSetExpression(const ir::Expression *const expr)
 {
     if (!expr->IsMemberExpression() && !expr->IsIdentifier()) {
@@ -74,19 +60,13 @@ static ir::Expression *TransformSetterCall(public_lib::Context *ctx,
     auto *const allocator = ctx->Allocator();
     auto *const parser = ctx->parser;
 
-    ir::Identifier *gensymValue = Gensym(ctx);
-    auto *gensymValueType = ctx->AllocNode<ir::OpaqueTypeNode>(assignmentExpression->Right()->TsType(), allocator);
-
-    auto *setGensymAndEvalValue = parser->CreateFormattedExpression(
-        "@@I1 = @@E2", gensymValue->Clone(allocator, nullptr), assignmentExpression->Right());
-
-    std::stringstream ss;
-    ss << "let @@I1: @@T2;";
-    ss << "@@E3 = @@E4;";
-    ss << "(@@I5);";
-
-    return parser->CreateFormattedExpression(ss.str(), gensymValue, gensymValueType, assignmentExpression->Left(),
-                                             setGensymAndEvalValue, gensymValue->Clone(allocator, nullptr));
+    auto *value = Gensym(ctx);
+    auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(assignmentExpression->TsType(), allocator);
+    // Evaluate the receiver and index before the RHS. Save the converted argument
+    // so the assignment can yield it even when the setter itself returns void.
+    return parser->CreateFormattedExpression("let @@I1: @@T2; @@E3 = (@@I4 = @@E5); @@I6;", value, type,
+                                             assignmentExpression->Left(), value->Clone(allocator, nullptr),
+                                             assignmentExpression->Right(), value->Clone(allocator, nullptr));
 }
 
 bool SetterLowering::PerformForProgram(parser::Program *program)
