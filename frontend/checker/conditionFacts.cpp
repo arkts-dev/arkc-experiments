@@ -366,7 +366,7 @@ public:
         if (yes == no) {
             return std::nullopt;
         }
-        auto path = Conjunction(observed_);
+        auto path = diagram_.And(Conjunction(observed_), Conjunction(storedFacts_));
         if (path == 0) {
             return std::nullopt;
         }
@@ -435,6 +435,9 @@ public:
     Type *Refine(bool declaredInputs, Type *readType = nullptr)
     {
         auto feasible = diagram_.And(Conjunction(observed_), Conjunction(domains_));
+        if (!declaredInputs) {
+            feasible = diagram_.And(feasible, Conjunction(storedFacts_));
+        }
         if ((predicates_.empty() && compared_.empty()) || feasible == 0) {
             // An inconsistent path has no runtime execution. Keep the existing
             // diagnostic-recovery types rather than introducing new errors or
@@ -662,6 +665,14 @@ private:
         }
         auto first = child(0);
         if (step.kind == FormulaKind::VALUE) {
+            if (step.atom && first.yes < 2 && first.no < 2 && first.yes != first.no) {
+                // Keep the predicate on the binding as a formula. Its particular
+                // initializer determines the outcome at runtime. An unreachable
+                // source arm still needs the guard's implications over the
+                // declared input (e.g. a saved x != null with x initially null).
+                storedFacts_.push_back(first.yes == 0 ? diagram_.Not(*step.atom) : *step.atom);
+                return {*step.atom, diagram_.Not(*step.atom)};
+            }
             if (step.atom && first.no != diagram_.Not(first.yes)) {
                 // A saved Boolean has the same value on subsequent reads,
                 // even if its initializer was only partly understood.
@@ -1080,6 +1091,7 @@ private:
     // Declared types constrain source refinements. A runtime branch may only be
     // folded from facts about the values actually tested, even after an unchecked cast.
     std::vector<Formula> domains_;
+    std::vector<Formula> storedFacts_;
     std::unordered_map<varbinder::Variable const *, BindingPredicates> predicates_;
     std::unordered_map<varbinder::Variable const *, bool> stable_;
     std::unordered_map<ir::ScriptFunction const *, AssignedVariables> writes_;

@@ -50,3 +50,23 @@ function absentField(holder: Holder): void {
 }
 
 /* @@? 48:22 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+
+function savedGuard(): void {
+    let leaf: Leaf | null = null;
+    const present = leaf !== null;
+    if (present) {
+        leaf.missing();
+    }
+}
+
+/* @@? 58:14 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+
+function absentLocal(holder: Holder): void {
+    const leaf = holder.leaf;
+    if (leaf === undefined) {
+        /* @@ local */leaf!.missing();
+    }
+}
+
+/* @@@ local Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */
+/* @@? 67:29 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
