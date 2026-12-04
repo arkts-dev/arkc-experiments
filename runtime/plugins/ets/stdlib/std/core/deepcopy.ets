@@ -55,7 +55,7 @@ export interface Cloneable {
  */
 export function deepcopy<T>(src: T | null | undefined, depth: int = -1): T | null | undefined {
 	const maxDepth = (depth == -1) ? Int.MAX_VALUE : depth
-	return new DeepCloner().clone<T>(src, maxDepth)
+	return new DeepCloner().clone(src, maxDepth)
 }
 
 type Types = reflect.internals.Types
@@ -68,16 +68,9 @@ class DeepCloner {
 
 	private copies = new Map<Object, Object>()
 
-	clone<T>(src: T | null | undefined, depth: int): T | null | undefined {
-		if (src === null) {
-			return null
-		} else if (src === undefined) {
-			return undefined
-		} else if (src instanceof String) {
-			// strings are immutable, cloning reference is enough here
-			// because source string instance can't be changed through the cloned reference
-            // @SuppressWarnings("W369037")
-			return src as T
+	clone<T>(src: T, depth: int): T {
+		if (src === null || src === undefined || src instanceof String) {
+			return src
 		} else if (src instanceof Boolean) {
             // @SuppressWarnings("W369037")
 			return new Boolean(src) as T
@@ -103,8 +96,8 @@ class DeepCloner {
             // @SuppressWarnings("W369037")
 			return new Double(src) as T
 		} else if (src instanceof BaseEnum) {
-            // @SuppressWarnings("W369037")
-			return src as T
+
+			return src
 		} else if (src instanceof Date) {
             // @SuppressWarnings("W369037")
 			return new Date(src) as T
@@ -129,8 +122,8 @@ class DeepCloner {
                 // @SuppressWarnings("W369037")
 				return this.cloneMap(src, depth - 1) as T
 			} else if (src instanceof Function) {
-                // @SuppressWarnings("W369037")
-				return src as T
+
+				return src
 			} else if (src instanceof Object) {
 				const srcType = Class.of(src)
 				const component = srcType.getFixedArrayComponentType()
@@ -210,7 +203,7 @@ class DeepCloner {
 		for (const objEntry of objEntries) {
 		    // TODO #33602: replace with const enum
 			const field = objEntry![/*DeepCloner.OBJ_ENTRY_FIELD*/0]
-			const fieldValCopy = this.clone<Object>(objEntry![/*DeepCloner.OBJ_ENTRY_VALUE*/1] as (Object | undefined), depth)
+			const fieldValCopy = this.clone(objEntry![/*DeepCloner.OBJ_ENTRY_VALUE*/1], depth)
 			const fieldValCopyType = Class.ofAny(fieldValCopy)
 
 			if (fieldValCopyType !== undefined && reflect.internals.Types.isAssignableFrom(field.getType(), fieldValCopyType)) {
@@ -275,8 +268,8 @@ class DeepCloner {
 
 		array.forEach((elem: E) => {
 			const elemCopy = this.clone<E>(elem, depth)
-             // @SuppressWarnings("W369037")
-		 	arrayCopy.push(elemCopy as E)
+
+			arrayCopy.push(elemCopy)
 		})
 
 		return arrayCopy
@@ -288,8 +281,8 @@ class DeepCloner {
 
 		set.forEach((elem: E) => {
 			const elemCopy = this.clone<E>(elem, depth)
-            // @SuppressWarnings("W369037")
-			setCopy.add(elemCopy as E)
+
+			setCopy.add(elemCopy)
 		})
 
 		return setCopy
@@ -300,10 +293,10 @@ class DeepCloner {
 		this.copies.set(map, mapCopy)
 
 		map.forEach((val: V, key: K) => {
-            // @SuppressWarnings("W369037")
-			const keyCopy: K = this.clone<K>(key, depth) as K
-            // @SuppressWarnings("W369037")
-			const valCopy: V = this.clone<V>(val, depth) as V
+
+			const keyCopy: K = this.clone<K>(key, depth)
+
+			const valCopy: V = this.clone<V>(val, depth)
 
 			mapCopy.set(keyCopy, valCopy)
 		})
