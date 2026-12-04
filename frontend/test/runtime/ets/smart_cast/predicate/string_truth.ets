@@ -63,8 +63,9 @@ function joined(x: "" | "a", flag: boolean): int {
 
 function caught(x: "" | "a"): int {
     const error = new Error();
+    const matched = !!x;
     try {
-        if (!!x) { throw error; }
+        if (matched) { throw error; }
     } catch (e) {
         return select(x);
     }

@@ -23,8 +23,36 @@ function read(x: string | undefined, error: Error): undefined {
     return undefined;
 }
 
+function select(x: string): int { return 1; }
+function select(x: Any): int { return 2; }
+
+function fail(): boolean { throw new Error(); }
+
+function interrupted(x: string | undefined): int {
+    try {
+        if (fail() && x !== undefined) { throw new Error(); }
+    } catch (e) {
+        return select(x);
+    }
+    return 0;
+}
+
+function checkedInsideTry(x: string | undefined, error: Error): int {
+    try {
+        if (typeof x === "string") { throw error; }
+    } catch (e) {
+        // Computing the type name can itself throw before the comparison completes.
+        return select(x);
+    }
+    return 0;
+}
+
 function main() {
     const error = new Error();
     arktest.assertTrue(read(undefined, error) === undefined);
     arktest.assertTrue(read("v", error) === undefined);
+    arktest.assertEQ(interrupted(undefined), 2);
+    arktest.assertEQ(interrupted("v"), 2);
+    arktest.assertEQ(checkedInsideTry("v", error), 2);
+    arktest.assertEQ(checkedInsideTry(undefined, error), 0);
 }

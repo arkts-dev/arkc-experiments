@@ -18,12 +18,14 @@
 
 #include "checker/controlFlow.h"
 
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::ir {
 class AwaitExpression;
+class Expression;
 }
 
 namespace ark::es2panda::checker {
@@ -31,6 +33,24 @@ struct FlowFacts;
 
 bool HasLocalStorage(varbinder::Variable const *variable);
 bool CanRefineVariable(varbinder::Variable const *variable);
+
+// Conditions that hold on every incoming path. A write to any input kills a
+// condition before it can reach a later read or an exception handler.
+class FlowConditions final {
+public:
+    struct Guard {
+        ir::Expression const *expression;
+        bool value;
+        std::unordered_set<varbinder::Variable const *> inputs;
+    };
+
+    FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts);
+    std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
+
+private:
+    std::vector<Guard> observations_;
+    std::vector<std::optional<std::vector<size_t>>> conditions_;
+};
 
 // Finite reaching-store queries. Copies carry type covers, never equality of
 // runtime values. Checked stores contribute only the graph's completed storage

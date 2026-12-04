@@ -66,8 +66,9 @@ function joined(x: Parent, flag: boolean): int {
 
 function caught(x: Parent): int {
     const error = new Error();
+    const matched = x instanceof Child;
     try {
-        if (x instanceof Child) { throw error; }
+        if (matched) { throw error; }
     } catch (e) {
         return select(x);
     }

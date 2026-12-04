@@ -126,7 +126,6 @@ smart_cast/predicate/typeof_string.ets
 # Expression and control-flow checks lose refinements on reachable paths.
 smart_cast/assigned_alias.ets
 smart_cast/called_writer.ets
-smart_cast/catch_guard.ets
 smart_cast/conditional_stores.ets
 smart_cast/exhaustive_switch.ets
 smart_cast/finally_preserves_string.ets

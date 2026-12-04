@@ -39,6 +39,7 @@ private:
     friend class SemanticAnalyzer;
     friend class FlowState;
     friend class FlowTypes;
+    friend class FlowConditions;
     friend void CheckFunctionBody(Checker *, ir::ScriptFunction *);
 
     CheckedOperations(Checker *checker, ir::AstNode const &region);

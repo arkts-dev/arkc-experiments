@@ -32,9 +32,133 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <iterator>
+#include <map>
 #include <utility>
 
 namespace ark::es2panda::checker {
+
+static std::vector<size_t> CommonObservations(std::vector<size_t> const &left, std::vector<size_t> const &right)
+{
+    std::vector<size_t> result;
+    std::set_intersection(left.begin(), left.end(), right.begin(), right.end(), std::back_inserter(result));
+    return result;
+}
+
+using AliasInitializers = std::unordered_map<varbinder::Variable const *, ir::Expression const *>;
+
+static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers const &aliases)
+{
+    AssignedVariables result;
+    std::vector<ir::AstNode const *> work {root};
+    while (!work.empty()) {
+        auto *node = work.back();
+        work.pop_back();
+        if (node->IsArrowFunctionExpression() || node->IsScriptFunction() || node->IsClassDefinition()) {
+            continue;
+        }
+        if (node->IsIdentifier() && node->AsIdentifier()->IsReference() &&
+            HasLocalStorage(node->AsIdentifier()->Variable())) {
+            auto *variable = node->AsIdentifier()->Variable();
+            if (result.insert(variable).second) {
+                if (auto found = aliases.find(variable); found != aliases.end()) {
+                    work.push_back(found->second);
+                }
+            }
+        }
+        node->Iterate([&](auto *child) { work.push_back(child); });
+    }
+    return result;
+}
+
+FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts)
+    : conditions_(graph.Nodes().size())
+{
+    // A stable Boolean alias reads the inputs of its initialized predicate.
+    // Include those dependencies when selecting relevant guards; the ordinary
+    // predicate computer still owns their actual refinement semantics.
+    AliasInitializers aliases;
+    for (auto *alias = facts.aliases; alias != nullptr; alias = alias->previous) {
+        aliases.emplace(alias->variable, alias->initializer);
+    }
+    auto const &nodes = graph.Nodes();
+    std::map<std::pair<ir::AstNode const *, bool>, size_t> ids;
+    std::vector<std::optional<size_t>> generated(nodes.size());
+    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+        auto kind = nodes[point].operation;
+        if (kind != FlowOperation::CONDITION_TRUE && kind != FlowOperation::CONDITION_FALSE) {
+            continue;
+        }
+        auto *expression = nodes[point].source->AsExpression();
+        bool value = kind == FlowOperation::CONDITION_TRUE;
+        auto [found, inserted] = ids.emplace(std::make_pair(expression, value), observations_.size());
+        if (inserted) {
+            observations_.push_back({expression, value, ReadBindings(expression, aliases)});
+        }
+        generated[point] = found->second;
+    }
+    if (observations_.empty()) {
+        return;
+    }
+    conditions_[entry] = std::vector<size_t> {};
+    std::vector<FlowPoint> work {entry};
+    while (!work.empty()) {
+        auto point = work.back();
+        work.pop_back();
+        auto output = *conditions_[point];
+        auto *written = nodes[point].WrittenVariable();
+        bool const suspended = nodes[point].operation == FlowOperation::SUSPEND;
+        if (written != nullptr || suspended) {
+            auto changed = [&](varbinder::Variable const *variable) {
+                return variable == written ||
+                       (suspended && (variable->TsType() == nullptr ||
+                                      !checker->Relation()->IsSubtypeOf(
+                                          CheckedOperations::ExternalReplacementType(checker, variable, graph.Function()),
+                                          checker->GlobalNeverType())));
+            };
+            output.erase(std::remove_if(output.begin(), output.end(),
+                                        [&](auto observation) {
+                                            auto const &inputs = observations_[observation].inputs;
+                                            return std::any_of(inputs.begin(), inputs.end(), changed);
+                                        }),
+                         output.end());
+        }
+        if (generated[point].has_value()) {
+            auto value = *generated[point];
+            auto position = std::lower_bound(output.begin(), output.end(), value);
+            if (position == output.end() || *position != value) {
+                output.insert(position, value);
+            }
+        }
+        for (auto next : nodes[point].successors) {
+            auto joined = conditions_[next].has_value() ? CommonObservations(*conditions_[next], output) : output;
+            if (!conditions_[next].has_value() || joined != *conditions_[next]) {
+                conditions_[next] = std::move(joined);
+                work.push_back(next);
+            }
+        }
+    }
+}
+
+std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<FlowPoint> const &points) const
+{
+    if (points.empty() || !conditions_[points.front()].has_value()) {
+        return {};
+    }
+    auto common = *conditions_[points.front()];
+    for (size_t i = 1; i < points.size() && !common.empty(); ++i) {
+        if (!conditions_[points[i]].has_value()) {
+            return {};
+        }
+        common = CommonObservations(common, *conditions_[points[i]]);
+    }
+    std::vector<Guard const *> result;
+    result.reserve(common.size());
+    for (auto id : common) {
+        result.push_back(&observations_[id]);
+    }
+    return result;
+}
 
 bool HasLocalStorage(varbinder::Variable const *variable)
 {

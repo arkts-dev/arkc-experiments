@@ -454,6 +454,18 @@ private:
                 auto result = Complete(expression, next, context, true);
                 return Nullish(binary->Left(), Build(binary->Right(), result, context), result, context);
             }
+            if (checker_ != nullptr && binary->IsEquality()) {
+                auto *left = binary->Left()->TsType();
+                auto *right = binary->Right()->TsType();
+                auto *comparison = binary->OperationType();
+                if (left != nullptr && right != nullptr && comparison != nullptr &&
+                    (checker_->Relation()->IsNullishOnly(left) || checker_->Relation()->IsNullishOnly(right)) &&
+                    HasNonthrowingStore(left, comparison) && HasNonthrowingStore(right, comparison)) {
+                    // A nullish reference comparison needs no allocation or
+                    // user call. Each operand retains its own exception edges.
+                    return Sequence(expression, Complete(expression, next, context, false), context);
+                }
+            }
         }
         if (expression->IsMemberExpression()) {
             return Lvalue(expression, Complete(expression, next, context, true), context, true);

@@ -63,8 +63,9 @@ function joined<T extends long | float>(x: string | double | undefined, n: T, fl
 
 function caught<T extends long | float>(x: string | double | undefined, n: T): int {
     const error = new Error();
+    const matched = n === x;
     try {
-        if (n === x) { throw error; }
+        if (matched) { throw error; }
     } catch (e) {
         return select(x);
     }

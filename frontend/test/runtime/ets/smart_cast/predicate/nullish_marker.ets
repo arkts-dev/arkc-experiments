@@ -63,8 +63,9 @@ function joined(x: string | null | undefined, m: null | undefined, flag: boolean
 
 function caught(x: string | null | undefined, m: null | undefined): int {
     const error = new Error();
+    const matched = x === m;
     try {
-        if (x === m) { throw error; }
+        if (matched) { throw error; }
     } catch (e) {
         return select(x);
     }

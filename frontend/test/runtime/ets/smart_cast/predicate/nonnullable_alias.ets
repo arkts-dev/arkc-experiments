@@ -66,8 +66,9 @@ function joined<T extends Maybe>(x: Present<T>, flag: boolean): int {
 
 function caught<T extends Maybe>(x: Present<T>): int {
     const error = new Error();
+    const matched = x === "a";
     try {
-        if (x === "a") { throw error; }
+        if (matched) { throw error; }
     } catch (e) {
         return select(x);
     }

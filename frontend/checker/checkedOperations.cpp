@@ -36,9 +36,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
-#include <iterator>
 #include <limits>
-#include <map>
 #include <optional>
 #include <set>
 #include <unordered_map>
@@ -64,13 +62,6 @@ static bool IsFunctionBody(ir::AstNode const &region)
 {
     auto *parent = region.Parent();
     return parent != nullptr && parent->IsScriptFunction() && parent->AsScriptFunction()->Body() == &region;
-}
-
-static std::vector<size_t> CommonObservations(std::vector<size_t> const &left, std::vector<size_t> const &right)
-{
-    std::vector<size_t> result;
-    std::set_intersection(left.begin(), left.end(), right.begin(), right.end(), std::back_inserter(result));
-    return result;
 }
 
 static ir::ForOfStatement const *IterationFor(ir::AstNode const *node)
@@ -134,21 +125,15 @@ private:
         AssignedVariables inputs;
         AssignedVariables written;
         std::set<size_t> dependencies;
-        std::vector<size_t> guards;
+        std::vector<FlowConditions::Guard const *> guards;
         std::shared_ptr<Effect const> checked;
         bool supported {true};
-    };
-    struct Observation final {
-        ir::Expression const *expression;
-        bool value;
-        AssignedVariables inputs;
     };
 
     void Index(ir::AstNode const *node, size_t owner);
     size_t Owner(ir::AstNode const *node) const;
     void FindEntries();
     bool IsEntry(FlowPoint point, size_t owner) const;
-    void FindObservations();
     void FindDependencies(size_t operation);
     void DependOnStores(size_t operation, FlowPoint read, varbinder::Variable const *variable);
     bool Prepare(size_t operation, std::vector<State> &states);
@@ -168,8 +153,7 @@ private:
     std::vector<Operation> operations_;
     std::vector<std::vector<FlowPoint>> predecessors_;
     AssignedVariables replaced_;
-    std::vector<Observation> observations_;
-    std::vector<std::optional<std::vector<size_t>>> conditions_;
+    FlowConditions const conditions_;
 };
 
 CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph,
@@ -184,7 +168,7 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
       stores_(stores),
       checked_(checked),
       predecessors_(graph.Nodes().size()),
-      conditions_(graph.Nodes().size())
+      conditions_(checker, graph, header, entry)
 {
     Index(&region, NO_OPERATION);
     for (auto &operation : operations_) {
@@ -236,7 +220,13 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
         }
     }
     FindEntries();
-    FindObservations();
+    for (auto &operation : operations_) {
+        if (operation.entries.empty()) {
+            operation.supported = false;
+        } else {
+            operation.guards = conditions_.CommonAt(operation.entries);
+        }
+    }
 }
 
 void CheckedOperations::Preparation::Index(ir::AstNode const *node, size_t owner)
@@ -317,107 +307,6 @@ void CheckedOperations::Preparation::FindEntries()
     }
 }
 
-using AliasInitializers = std::unordered_map<varbinder::Variable const *, ir::Expression const *>;
-
-static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers const &aliases)
-{
-    AssignedVariables result;
-    std::vector<ir::AstNode const *> work {root};
-    while (!work.empty()) {
-        auto *node = work.back();
-        work.pop_back();
-        if (node->IsArrowFunctionExpression() || node->IsScriptFunction() || node->IsClassDefinition()) {
-            continue;
-        }
-        if (node->IsIdentifier() && node->AsIdentifier()->IsReference() &&
-            HasLocalStorage(node->AsIdentifier()->Variable())) {
-            auto *variable = node->AsIdentifier()->Variable();
-            if (result.insert(variable).second) {
-                if (auto found = aliases.find(variable); found != aliases.end()) {
-                    work.push_back(found->second);
-                }
-            }
-        }
-        node->Iterate([&](auto *child) { work.push_back(child); });
-    }
-    return result;
-}
-
-void CheckedOperations::Preparation::FindObservations()
-{
-    // A stable Boolean alias reads the inputs of its initialized predicate.
-    // Include those dependencies when selecting relevant guards; the ordinary
-    // predicate computer still owns their actual refinement semantics.
-    AliasInitializers aliases;
-    for (auto *alias = entry_.aliases; alias != nullptr; alias = alias->previous) {
-        aliases.emplace(alias->variable, alias->initializer);
-    }
-    auto const &nodes = graph_.Nodes();
-    std::map<std::pair<ir::AstNode const *, bool>, size_t> ids;
-    std::vector<std::optional<size_t>> generated(nodes.size());
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        auto kind = nodes[point].operation;
-        if (kind != FlowOperation::CONDITION_TRUE && kind != FlowOperation::CONDITION_FALSE) {
-            continue;
-        }
-        auto *expression = nodes[point].source->AsExpression();
-        bool value = kind == FlowOperation::CONDITION_TRUE;
-        auto [found, inserted] = ids.emplace(std::make_pair(expression, value), observations_.size());
-        if (inserted) {
-            observations_.push_back({expression, value, ReadBindings(expression, aliases)});
-        }
-        generated[point] = found->second;
-    }
-    conditions_[header_] = std::vector<size_t> {};
-    std::vector<FlowPoint> work {header_};
-    while (!work.empty()) {
-        auto point = work.back();
-        work.pop_back();
-        auto output = *conditions_[point];
-        auto *written = nodes[point].WrittenVariable();
-        bool const suspended = nodes[point].operation == FlowOperation::SUSPEND;
-        if (written != nullptr || suspended) {
-            auto changed = [&](varbinder::Variable const *variable) {
-                return variable == written ||
-                       (suspended && (variable->TsType() == nullptr ||
-                                      !checker_->Relation()->IsSubtypeOf(
-                                          ExternalReplacementType(checker_, variable, graph_.Function()),
-                                          checker_->GlobalNeverType())));
-            };
-            output.erase(std::remove_if(output.begin(), output.end(),
-                                        [&](auto observation) {
-                                            auto const &inputs = observations_[observation].inputs;
-                                            return std::any_of(inputs.begin(), inputs.end(), changed);
-                                        }),
-                         output.end());
-        }
-        if (generated[point].has_value()) {
-            auto value = *generated[point];
-            auto position = std::lower_bound(output.begin(), output.end(), value);
-            if (position == output.end() || *position != value) {
-                output.insert(position, value);
-            }
-        }
-        for (auto next : nodes[point].successors) {
-            auto joined = conditions_[next].has_value() ? CommonObservations(*conditions_[next], output) : output;
-            if (!conditions_[next].has_value() || joined != *conditions_[next]) {
-                conditions_[next] = std::move(joined);
-                work.push_back(next);
-            }
-        }
-    }
-    for (auto &operation : operations_) {
-        if (operation.entries.empty()) {
-            operation.supported = false;
-            continue;
-        }
-        operation.guards = *conditions_[operation.entries.front()];
-        for (auto point : operation.entries) {
-            operation.guards = CommonObservations(operation.guards, *conditions_[point]);
-        }
-    }
-}
-
 void CheckedOperations::Preparation::DependOnStores(size_t operation, FlowPoint read,
                                                     varbinder::Variable const *variable)
 {
@@ -469,12 +358,11 @@ void CheckedOperations::Preparation::FindDependencies(size_t index)
     for (auto point : operation.reads) {
         DependOnStores(index, point, nodes[point].source->AsIdentifier()->Variable());
     }
-    for (auto guard : operation.guards) {
-        auto const &observation = observations_[guard];
-        bool relevant = std::any_of(observation.inputs.begin(), observation.inputs.end(),
+    for (auto *observation : operation.guards) {
+        bool relevant = std::any_of(observation->inputs.begin(), observation->inputs.end(),
                                     [&](auto *variable) { return operation.inputs.count(variable) != 0; });
         if (relevant) {
-            auto owner = Owner(observation.expression);
+            auto owner = Owner(observation->expression);
             if (owner != NO_OPERATION && owner != index) {
                 operation.dependencies.insert(owner);
             }
@@ -513,17 +401,16 @@ bool CheckedOperations::Preparation::Check(size_t index)
     for (auto *input : operation.inputs) {
         state.SetSmartCast(input, InputType(operation, input));
     }
-    for (auto guard : operation.guards) {
-        auto const &observation = observations_[guard];
-        auto owner = Owner(observation.expression);
-        bool relevant = std::any_of(observation.inputs.begin(), observation.inputs.end(),
+    for (auto *observation : operation.guards) {
+        auto owner = Owner(observation->expression);
+        bool relevant = std::any_of(observation->inputs.begin(), observation->inputs.end(),
                                     [&](auto *variable) { return operation.inputs.count(variable) != 0; });
         if (relevant && owner != NO_OPERATION && operations_[owner].checked != nullptr) {
             // LEGACY predicate extraction is reused explicitly. Its source
             // expression was checked with closed inputs; the finite must domain
             // above has killed the observation after every replacement write.
-            ApplyConditionRefinements(checker_, const_cast<ir::Expression *>(observation.expression),
-                                      observation.value);
+            ApplyConditionRefinements(checker_, const_cast<ir::Expression *>(observation->expression),
+                                      observation->value);
         }
     }
     auto before = state.SaveFlowFacts();

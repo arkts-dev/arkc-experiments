@@ -6365,7 +6365,18 @@ static std::optional<FlowFacts> CatchEntryFacts(Checker *checker, ir::BlockState
             entry.types.emplace_back(variable, cover);
         }
     }
-    return entry;
+    FlowConditions conditions(checker, graph, graph.Entry(), entry);
+    auto guards = conditions.CommonAt({graph.ExceptionExit()});
+    if (guards.empty()) {
+        return entry;
+    }
+    auto &analyzer = checker->Analyzer();
+    FlowScope handler(analyzer, analyzer.State());
+    analyzer.State().RestoreFlowFacts(entry);
+    for (auto *guard : guards) {
+        ApplyConditionRefinements(checker, const_cast<ir::Expression *>(guard->expression), guard->value);
+    }
+    return analyzer.State().SaveFlowFacts();
 }
 
 checker::Type *NodeChecker::Check(ir::TryStatement *st)

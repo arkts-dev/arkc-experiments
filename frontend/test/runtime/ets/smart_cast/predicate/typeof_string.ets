@@ -66,8 +66,9 @@ function joined(x: string | Child, flag: boolean): int {
 
 function caught(x: string | Child): int {
     const error = new Error();
+    const matched = typeof x === "string";
     try {
-        if (typeof x === "string") { throw error; }
+        if (matched) { throw error; }
     } catch (e) {
         return select(x);
     }
