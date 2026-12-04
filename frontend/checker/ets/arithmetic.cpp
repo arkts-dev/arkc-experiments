@@ -532,7 +532,11 @@ static checker::Type *CheckBinaryOperatorLogical(Checker *checker, BinaryOperato
     // Logical selection preserves values. In particular a Double literal must
     // not acquire the other operand's Int/Long type (or change its truth value).
     bool const returnsTruthyLeft = op.operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
-    auto *selected = NarrowByTruthiness(checker, checker->MaybeBoxExpression(op.left), returnsTruthyLeft);
+    auto *left = checker->MaybeBoxExpression(op.left);
+    auto *selected = NarrowByTruthiness(checker, left, returnsTruthyLeft);
+    if (!selected->IsNeverType() && NarrowByTruthiness(checker, left, !returnsTruthyLeft)->IsNeverType()) {
+        return left;
+    }
     return checker->GetNormalizedType(CreateUnionType(checker, {selected, checker->MaybeBoxExpression(op.right)}));
 }
 

@@ -25,7 +25,16 @@ function select(x: Any): int { return 2; }
 function byOr(x: string | undefined): int { return select(x || "fallback"); }
 function byCondition(x: string | undefined): int { return select(x ? x : "fallback"); }
 
+let calls = 0;
+function countFallback(): boolean { calls++; return false; }
+function call<T extends () => int>(fn: T): int {
+    const chosen = fn || countFallback();
+    return chosen();
+}
+
 function main() {
+    arktest.assertEQ(call<() => int>(() => 7), 7);
+    arktest.assertEQ(calls, 0);
     arktest.assertEQ(fallback<string>("yes", "no"), "yes");
     arktest.assertEQ(fallback<string>("", "no"), "no");
     arktest.assertEQ(fallback<string>(null, "no"), "no");
