@@ -324,15 +324,16 @@ export final class SparseArray<T> implements Iterable<T> {
             return undefined
         }
         const val: T | undefined = this.buffer.get(0)
-        this.buffer.delete(0)
         for (let i: int = 1; i < this.maxLength; i++) {
             if (this.buffer.has(i)) {
                 const v: T | undefined = this.buffer.get(i)
                 // @SuppressWarnings("W369037")
                 this.buffer.set(i - 1, v as T)
+            } else {
+                this.buffer.delete(i - 1)
             }
         }
-        this.maxLength -= 1
+        this.buffer.delete(--this.maxLength)
         return val
     }
 
@@ -370,44 +371,27 @@ export final class SparseArray<T> implements Iterable<T> {
             delete = this.maxLength - start
         }
 
-        const ret: SparseArray<T> = new SparseArray<T>()
-        for (let i: int = 0; i < delete; i++) {
-            const idx: int = start + i
-            if (idx < this.maxLength) {
-                // @SuppressWarnings("W369037")
-                ret.buffer.set(i, this.buffer.get(idx) as T)
+        const removed = new SparseArray<T>(delete)
+        const newBuffer = new Map<int, T>()
+        const end = start + delete
+        const delta = items.length - delete
+        this.buffer.forEach((value: T, index: int) => {
+            if (index < start) {
+                newBuffer.set(index, value)
+            } else if (index < end) {
+                removed.buffer.set(index - start, value)
+            } else {
+                newBuffer.set(index + delta, value)
             }
-        }
-        ret.maxLength = delete
-
-        const newBuffer: Map<int, T> = new Map<int, T>()
-        const itemsLength: int = items.length
-        const newLen: int = this.maxLength - delete + itemsLength
-
-        for (let i: int = 0; i < start; i++) {
-            if (this.buffer.has(i)) {
-                const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
-                newBuffer.set(i, v as T)
-            }
-        }
-
-        for (let i: int = 0; i < itemsLength; i++) {
+        })
+        for (let i: int = 0; i < items.length; i++) {
             newBuffer.set(start + i, items[i])
         }
 
-        for (let i: int = start + delete; i < this.maxLength; i++) {
-            if (this.buffer.has(i)) {
-                const v: T | undefined = this.buffer.get(i)
-                // @SuppressWarnings("W369037")
-                newBuffer.set(i - delete + itemsLength, v as T)
-            }
-        }
-
         this.buffer = newBuffer
-        this.maxLength = newLen
+        this.maxLength += delta
 
-        return ret
+        return removed
     }
 
     /**
@@ -636,7 +620,7 @@ export final class SparseArray<T> implements Iterable<T> {
         return ret
     }
 
-    private isPrimitive(element: T): boolean {
+    private isPrimitive(element: Any): boolean {
         return (element instanceof String ||
                 element instanceof Int ||
                 element instanceof Double ||
@@ -663,21 +647,19 @@ export final class SparseArray<T> implements Iterable<T> {
         if (this.maxLength == 0) {
             return ""
         }
-        // @SuppressWarnings("W0015")
-        const sepStr: String = sep === undefined ? "," : sep!
+        const sepStr: String = sep === undefined ? "," : sep
         let objArray: boolean = false;
         for (let i: int = 0; i < this.maxLength; i++) {
-            // @SuppressWarnings("W369037")
-            if (this.buffer.has(i) && !this.isPrimitive(this.buffer.get(i) as T)) {
+            if (this.buffer.has(i) && !this.isPrimitive(this.buffer.get(i))) {
                 objArray = true;
                 break;
             }
         }
 
         if (objArray) {
-            const visited: Set<SparseArray<T>> = new Set<SparseArray<T>>()
+            const visited = new Set<Object>()
             const result: StringBuilder = new StringBuilder()
-            this.joinObject(this, visited, result, sep)
+            this.joinObject(visited, result, sep)
             return result.toString()
         }
         return this.joinInternal(sepStr)
@@ -703,37 +685,34 @@ export final class SparseArray<T> implements Iterable<T> {
         return sb.toString()
     }
 
-    private joinObject(arr: SparseArray<T>, visited: Set<SparseArray<T>>, result: StringBuilder, sep?: String): void {
-        let length = arr.length
-        if (length == 0 || visited.has(arr)) {
+    private joinObject(visited: Set<Object>, result: StringBuilder, sep?: String): void {
+        let length = this.length
+        if (length == 0 || visited.has(this)) {
             return
         }
-        visited.add(arr)
-        // @SuppressWarnings("W0015")
-        const sepReal = sep === undefined ? ',' : sep!
-        if (arr.buffer.has(0)) {
-            const first_el = arr[0]
+        visited.add(this)
+        const sepReal = sep === undefined ? ',' : sep
+        if (this.buffer.has(0)) {
+            const first_el = this[0]
             if (first_el instanceof SparseArray) {
-                // @SuppressWarnings("W369037")
-                this.joinObject(first_el as SparseArray<T>, visited, result)
+                first_el.joinObject(visited, result)
             } else {
                 result.append(new String(first_el))
             }
         }
         for (let i: int = 1; i < length; i++) {
             result.append(sepReal)
-            if (!arr.buffer.has(i)) {
+            if (!this.buffer.has(i)) {
                 continue
             }
-            const tmp = arr[i]
+            const tmp = this[i]
             if (tmp instanceof SparseArray) {
-                // @SuppressWarnings("W369037")
-                this.joinObject(tmp as SparseArray<T>, visited, result)
+                tmp.joinObject(visited, result)
             } else {
                 result.append(new String(tmp))
             }
         }
-        visited.delete(arr)
+        visited.delete(this)
     }
 
     /**
@@ -959,8 +938,7 @@ export final class SparseArray<T> implements Iterable<T> {
             const element: T | undefined = this.buffer.get(i)
             if (element !== undefined) {
                 if (depth > 0 && element instanceof SparseArray) {
-                    // @SuppressWarnings("W369037")
-                    const subArray: SparseArray<U> = (element as SparseArray<T>).flat<U>(depth - 1)
+                    const subArray: SparseArray<U> = element.flat<U>(depth - 1)
                     for (let j: int = 0; j < subArray.maxLength; j++) {
                         if (subArray.buffer.has(j)) {
                             const v: U | undefined = subArray.buffer.get(j)

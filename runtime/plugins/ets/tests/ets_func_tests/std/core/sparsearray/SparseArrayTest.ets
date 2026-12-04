@@ -26,6 +26,8 @@ function main(): int {
     suite.addTest('Join SparseArray', testJoin)
     suite.addTest('Shift SparseArray', testShift)
     suite.addTest('Splice SparseArray', testSplice)
+    suite.addTest('Shift preserves holes', testShiftHoles)
+    suite.addTest('Splice preserves holes and present undefined elements', testSpliceHoles)
     suite.addTest('Splice SparseArray single arg', testSpliceSingleArg)
     suite.addTest('Sort SparseArray', testSortDefault)
     suite.addTest('Fill SparseArray', testFill)
@@ -140,6 +142,37 @@ function testSplice() {
 
     checkExpected(x, [1, 7, 7, 3, 4])
     checkExpected(res, [2])
+}
+
+function testShiftHoles() {
+    const source = new SparseArray<string | undefined>(4)
+    source[0] = "head"
+    source[1] = "next"
+    source[3] = undefined
+    arktest.assertEQ(source.shift(), "head")
+    arktest.assertEQ(source.length, 3)
+    source.length = 4
+    const indices = new Array<int>()
+    source.forEach((value, index, array) => { indices.push(index) })
+    arktest.assertEQ(indices.length, 2)
+    arktest.assertEQ(indices[0], 0)
+    arktest.assertEQ(source[0], "next")
+    arktest.assertEQ(indices[1], 2)
+}
+
+function testSpliceHoles() {
+    const source = new SparseArray<string | undefined>(3)
+    source[1] = undefined
+    source[2] = "end"
+    const removed = source.splice(0, 3)
+    arktest.assertEQ(removed.length, 3)
+    const indices = new Array<int>()
+    removed.forEach((value, index, array) => { indices.push(index) })
+    arktest.assertEQ(indices.length, 2)
+    arktest.assertEQ(indices[0], 1)
+    arktest.assertEQ(removed[1], undefined)
+    arktest.assertEQ(indices[1], 2)
+    arktest.assertEQ(removed[2], "end")
 }
 
 function testSpliceSingleArg() {
