@@ -28,8 +28,20 @@ function testBigIntToLocaleString(): void {
     arktest.assertEQ(num.toLocaleString(), num.toLocaleString(undefined))
 }
 
+function testUnitDisplay(): void {
+    for (const display of ["short", "long", "narrow"]) {
+        const options: BigIntToLocaleStringOptions = { style: "unit", unit: "meter", unitDisplay: display }
+        arktest.assertTrue(1n.toLocaleString("en-US", options).length > 0)
+    }
+    for (const display of ["invalid", ""]) {
+        const options: BigIntToLocaleStringOptions = { style: "unit", unit: "meter", unitDisplay: display }
+        arktest.expectThrow(() => { 1n.toLocaleString("en-US", options) }, (e: Error) => e instanceof RangeError)
+    }
+}
+
 function main(): int {
     const suite = new arktest.ArkTestsuite("BigInt")
     suite.addTest("toLocaleString", testBigIntToLocaleString)
+    suite.addTest("unitDisplay", testUnitDisplay)
     return suite.run()
 }

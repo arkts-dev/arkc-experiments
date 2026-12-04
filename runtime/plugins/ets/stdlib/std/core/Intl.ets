@@ -229,8 +229,7 @@ export namespace Intl {
             }
 
             if (options != undefined) {
-                // @SuppressWarnings("W0015")
-                Collator.checkOptions(options!)
+                Collator.checkOptions(options)
                 this.options.caseFirst = (options.caseFirst == undefined) ? this.options.caseFirst : options.caseFirst!
                 this.options.ignorePunctuation = (options.ignorePunctuation == undefined) ? false : options.ignorePunctuation!
                 this.options.numeric = (options.numeric == undefined) ? this.options.numeric : options.numeric!
@@ -256,8 +255,7 @@ export namespace Intl {
         */
         static supportedLocalesOf(locales: string | string[], options?: CollatorOptions): string[] {
             if (options != undefined) {
-                // @SuppressWarnings("W0015")
-                Collator.checkOptions(options!)
+                Collator.checkOptions(options)
             }
             let lookup = (options != undefined) ? options.localeMatcher == 'lookup' : false
             try {
@@ -726,15 +724,13 @@ export class DateTimeFormat {
                 this.locale = Locale.defaultTag()
             } else {
                 const lookupLocale = options?.localeMatcher == 'lookup'
-                // @SuppressWarnings("W0015")
-                this.locale = lookupLocale ? intlLookUpLocale(locales!) : intlBestFitLocale(locales!)
+                this.locale = lookupLocale ? intlLookUpLocale(locales) : intlBestFitLocale(locales)
             }
 
             if (options === undefined || DateTimeFormat.isEmpty(options)) {
                 this.options = { year: 'numeric', month: 'numeric', day: 'numeric' } as DateTimeFormatOptionsImpl
             } else {
-                // @SuppressWarnings("W0015")
-                this.options = this.getResolvedOptions(options!) as DateTimeFormatOptionsImpl
+                this.options = this.getResolvedOptions(options) as DateTimeFormatOptionsImpl
             }
 
             this.pattern = this.getPattern()
@@ -752,8 +748,7 @@ export class DateTimeFormat {
             if (date instanceof Date) {
                 return this.formatImpl(date.getTime(), this.cacheKey)
             }
-            // @SuppressWarnings("W0015")
-            return this.formatImpl(date!, this.cacheKey)
+            return this.formatImpl(date, this.cacheKey)
         }
 
         public formatToParts(date?: Date | number): DateTimeFormatPart[] {
@@ -763,8 +758,7 @@ export class DateTimeFormat {
             if (date instanceof Date) {
                 return this.formatToPartsImpl(date.getTime(), this.cacheKey)
             }
-            // @SuppressWarnings("W0015")
-            return this.formatToPartsImpl(date!, this.cacheKey)
+            return this.formatToPartsImpl(date, this.cacheKey)
         }
 
         public formatRange(startDate: Date | number, endDate: Date | number): string {
@@ -1101,8 +1095,7 @@ export class DateTimeFormat {
 
         private generateCacheKey(): string {
             const sb = new StringBuilder();
-            // @SuppressWarnings("W971874")
-            sb.append(this.locale ?? '').append(';');
+            sb.append(this.locale).append(';');
             if (this.pattern !== undefined && this.pattern.length > 0) {
                 sb.append(this.pattern).append(';');
             } else {
@@ -1216,8 +1209,7 @@ export class DateTimeFormat {
             }
 
             if (locales !== undefined) {
-                // @SuppressWarnings("W0015")
-                const lookupLocale = options != null && options!.localeMatcher == 'lookup'
+                const lookupLocale = options != null && options.localeMatcher == 'lookup'
                 this.locale = lookupLocale ? intlLookUpLocale(locales) : intlBestFitLocale(locales)
             } else {
                 this.locale = Locale.defaultTag();
@@ -1350,8 +1342,7 @@ export class DateTimeFormat {
             if (locales === undefined) {
                 return Locale.defaultTag()
             }
-            // @SuppressWarnings("W0015")
-            return localeMatcher === 'lookup' ? intlLookUpLocale(locales!) : intlBestFitLocale(locales!)
+            return localeMatcher === 'lookup' ? intlLookUpLocale(locales) : intlBestFitLocale(locales)
         }
 
         private static iterableToArray(list: Iterable<string>): string[] {
@@ -2186,13 +2177,10 @@ export class DateTimeFormat {
                 }
             } else {
                 let loc: Array<string>
-                // @SuppressWarnings("W0015")
-                if (locales! instanceof string) {
-                    // @SuppressWarnings("W0015")
-                    loc = Array.of<string>(locales! as string)
+                if (locales instanceof string) {
+                    loc = Array.of<string>(locales)
                 } else {
-                    // @SuppressWarnings("W0015", "W369037")
-                    loc = Array.from<string>(locales! as string[])
+                    loc = Array.from<string>(locales)
                 }
                 if (loc.includes('') && options != undefined) {
                     throw new Error('Incorrect locale information provided')
@@ -2202,8 +2190,7 @@ export class DateTimeFormat {
             let locMatcher = options?.localeMatcher ?? 'best fit'
             this.options.locale = locMatcher == 'lookup' ? intlLookUpLocale(locales ?? '') : intlBestFitLocale(locales ?? '')
             if (options != undefined) {
-                // @SuppressWarnings("W0015")
-                const localOptions: Intl.NumberFormatOptions = options!; // It's used to reduce amount of calls options!
+                const localOptions: Intl.NumberFormatOptions = options;
                 NumberFormat.checkOptions(localOptions)
                 if (localOptions.style != undefined) {
                     this.options.style = localOptions.style!
@@ -2401,8 +2388,7 @@ export class DateTimeFormat {
             newOptions._style = options?.style ?? 'decimal'
             newOptions._unit = options?.unit ?? undefined
             newOptions._unitDisplay = options?.unitDisplay ?? undefined
-            // @SuppressWarnings("W0015")
-            newOptions._useGrouping = (options == undefined) ? true : (options!.useGrouping ?? true)
+            newOptions._useGrouping = (options == undefined) ? true : (options.useGrouping ?? true)
             return newOptions
         }
 
@@ -2561,18 +2547,14 @@ export class DateTimeFormat {
         */
         static supportedLocalesOf(locales: string | string[], options?: NumberFormatOptions): string[] {
             if (options != undefined) {
-                // @SuppressWarnings("W0015")
-                NumberFormat.checkOptions(options!)
+                NumberFormat.checkOptions(options)
             }
             let locMatcher = options?.localeMatcher ?? 'best fit'
             let loc: Array<string>
-            // @SuppressWarnings("W0015")
-            if (locales! instanceof string)
-                // @SuppressWarnings("W0015")
-                loc = Array.of<string>(locales! as string)
+            if (locales instanceof string)
+                loc = Array.of<string>(locales)
             else {
-                // @SuppressWarnings("W0015", "W369037")
-                loc = Array.from<string>(locales! as string[])
+                loc = Array.from<string>(locales)
             }
             if (loc.includes('')) {
                 throw new Error('Incorrect locale information provided')
@@ -2710,8 +2692,7 @@ export class DateTimeFormat {
                 minimumSignificantDigits: this.options.minimumSignificantDigits ?? 0,
                 maximumSignificantDigits: this.options.maximumSignificantDigits ?? 0
             } as PluralRulesSelectOptionsImpl
-            // @SuppressWarnings("W369037")
-            return PluralRules.selectDouble(value, options) as LDMLPluralRule
+            return PluralRules.selectDouble(value, options)
         }
 
         public static supportedLocalesOf(locales: string | FixedArray<string> | Array<string>, options?: SupportedLocalesOfOptions | PluralRulesOptions): string[] {
@@ -2726,7 +2707,7 @@ export class DateTimeFormat {
             return locales instanceof Array ? locales : Array.from(locales)
         }
 
-        private static native selectDouble(value: double, options: Object): string
+        private static native selectDouble(value: double, options: Object): LDMLPluralRule
 
         private static native getPluralCategories(locale: string, type: string): Object
     }
