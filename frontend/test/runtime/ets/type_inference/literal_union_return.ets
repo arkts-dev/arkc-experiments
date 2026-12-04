@@ -17,8 +17,22 @@ type Choice = "yes" | "no";
 
 function identity(x: Choice) { return x; }
 function read(x: Choice): Choice { return identity(x); }
+function choose(x: Choice, y: Choice, first: boolean) { return first ? x : identity(y); }
+function branch(x: Choice, first: boolean) {
+    if (first) { return x; }
+    return "no" as Choice;
+}
+
+function fresh() { return "yes"; }
+function mixed(x: Choice, first: boolean) { return first ? x : "other"; }
+function domain(x: Choice): int { return 1; }
+function domain(x: Any): int { return 2; }
 
 function main() {
     arktest.assertEQ(read("yes"), "yes");
     arktest.assertEQ(read("no"), "no");
+    arktest.assertEQ(domain(choose("yes", "no", false)), 1);
+    arktest.assertEQ(domain(branch("yes", true)), 1);
+    arktest.assertEQ(domain(fresh()), 2);
+    arktest.assertEQ(domain(mixed("yes", false)), 2);
 }

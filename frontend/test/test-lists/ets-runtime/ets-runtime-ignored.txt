@@ -152,7 +152,6 @@ smart_cast/uncalled_writer.ets
 smart_cast/write_after_guard.ets
 
 # Argument inference, return inference and union member reads lose source types.
-type_inference/literal_union_return.ets
 type_inference/union_index_method.ets
 type_inference/union_readonly_field.ets
 type_inference/union_tuple_index.ets

@@ -721,15 +721,88 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
     return false;
 }
 
+// A fresh string literal widens in an inferred return. Reading a parameter,
+// calling a function, or explicitly asserting a literal type preserves the
+// checked result. A conditional can return a fresh literal from either arm.
+static bool ReturnsFreshString(Checker *checker, ir::Expression *value)
+{
+    if (value->IsConditionalExpression()) {
+        for (auto *arm : GetConditionalValueOperands(checker, value->AsConditionalExpression())) {
+            if (arm != nullptr && ReturnsFreshString(checker, arm)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    return value->IsStringLiteral() || value->IsTemplateLiteral();
+}
+
+static Type *InferredReturnValueType(Checker *checker, ir::Expression *value)
+{
+    auto *type = value->TsType();
+    ES2PANDA_ASSERT(type != nullptr);
+    if ((type->IsStringLiteralType() || type->IsUnionType()) && ReturnsFreshString(checker, value)) {
+        return checker->WidenStringLiterals(type);
+    }
+    return type;
+}
+
+Type *InferReturnTypeFromBody(checker::Checker *checker, ir::ScriptFunction *func)
+{
+    ES2PANDA_ASSERT(func->ReturnTypeAnnotation() == nullptr && func->HasBody());
+
+    // LEGACY: loop and exception edges still use conservative snapshots.
+    // Infer only from return statements the body checker recorded as reachable.
+    const bool isAsyncFunc = func->IsAsyncFunc();
+    const bool noNormalExit = !checker->Analyzer().State().HasNormalContinuation();
+    // UNDECIDED: only an arrow with an explicit throw and no return infers
+    // Never. A named method with the same body can satisfy a void override.
+    if (func->IsArrow() && !func->HasReturnStatement() && func->HasThrowStatement() && noNormalExit) {
+        return isAsyncFunc ? checker->CreatePromiseOf(checker->GlobalNeverType()) : checker->GlobalNeverType();
+    }
+
+    std::vector<Type *> returnTypes {};
+    for (auto *ret : checker->Analyzer().State().ReturnStatements()) {
+        if (ret->Argument() == nullptr) {
+            returnTypes.push_back(checker->GlobalUndefinedType());
+            continue;
+        }
+
+        auto *source = ret->Argument()->TsType();
+        ES2PANDA_ASSERT(source != nullptr);
+        auto *widened = InferredReturnValueType(checker, ret->Argument());
+        auto *target = ret->ReturnType();
+        auto *relation = checker->Relation();
+        // A checked return conversion determines the produced value's type.
+        // Otherwise preserve a proven contextual refinement (for example a
+        // String literal result) instead of widening it away. An unresolved
+        // inference target supplies no such evidence about its own solution.
+        if (target != nullptr && !ContainsTypeError(source) && !ContainsTypeError(target) &&
+            !checker->Analyzer().ContainsInferenceParameter(target) &&
+            relation->GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED &&
+            (!relation->IsSubtypeOf(source, target) || relation->IsSubtypeOf(target, widened))) {
+            returnTypes.push_back(target);
+        } else {
+            ES2PANDA_ASSERT(widened != nullptr);
+            returnTypes.push_back(widened);
+        }
+    }
+
+    auto *result = returnTypes.empty() ? checker->GlobalUndefinedType()
+                                       : checker->GetNormalizedType(CreateUnionType(checker, std::move(returnTypes)));
+    return isAsyncFunc ? checker->CreatePromiseOf(checker->UnwrapPromiseType(result)) : result;
+}
+
 checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingFunc, ir::Expression *stArgument)
 {
     ES2PANDA_ASSERT(containingFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
     ES2PANDA_ASSERT(containingFunc->ReturnTypeAnnotation() == nullptr);
 
-    //  First (or single) return statement in the function:
-    const auto baseFuncReturnType =
-        stArgument ? checker->GetNormalizedType(checker->WidenStringLiterals(checker->Analyzer().CheckNode(stArgument)))
-                   : checker->GlobalUndefinedType();
+    auto *baseFuncReturnType = checker->GlobalUndefinedType();
+    if (stArgument != nullptr) {
+        checker->Analyzer().CheckNode(stArgument);
+        baseFuncReturnType = checker->GetNormalizedType(InferredReturnValueType(checker, stArgument));
+    }
     /**
      * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules, and
      * if the return type T is not Promise, then the return type is assumed to be Promise<T>;
@@ -807,7 +880,8 @@ checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *con
             checker->SetArrayPreferredTypeForNestedMemberExpressions(stArgument->AsMemberExpression(), funcReturnType);
         }
 
-        argumentType = checker->WidenStringLiterals(checker->Analyzer().CheckNode(stArgument));
+        checker->Analyzer().CheckNode(stArgument);
+        argumentType = InferredReturnValueType(checker, stArgument);
     }
 
     CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);

@@ -51,9 +51,13 @@ function test_inference_from_return() {
     arr[0] = "default"
     arr[1] = 42
     arr[2] = "invisible"
-    let s = getColor(arr, 0)   // s is of type string|number
+    let s = getColor(arr, 0)
     arktest.assertEQ(s, "default")
-    s = "dd"
+    const color: "default" | "invisible" | number = s
+    arktest.assertEQ(color, "default")
+    let label: string | number = s
+    label = "dd"
+    arktest.assertEQ(label, "dd")
 }
 
 function test_inference_from_conditional(cond: boolean) {
