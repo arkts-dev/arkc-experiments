@@ -3060,15 +3060,9 @@ export class DateTimeFormat {
         ): BCP47LanguageTag[]
         {
             const matchingStrategy = options?.localeMatcher ?? 'best fit';
-            try {
-                return matchingStrategy == 'lookup'
-                    ? intlLookUpLocales(locales)
-                    : intlBestFitLocales(locales)
-            }
-            catch(e) {
-                if (e instanceof Error) throw e
-                throw new RangeError(`Incorrect locales ${locales}`)
-            }
+            return matchingStrategy == 'lookup'
+                ? intlLookUpLocales(locales)
+                : intlBestFitLocales(locales)
         }
 
         /**

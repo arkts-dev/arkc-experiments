@@ -1952,6 +1952,7 @@ export final class BigInt {
         } else if (value instanceof Boolean) {
             return new BigInt(value as Boolean)
         }
+        // @SuppressWarnings("W0026")
         return new BigInt(0)
     }
 

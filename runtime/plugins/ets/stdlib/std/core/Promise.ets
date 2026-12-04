@@ -534,11 +534,7 @@ export final class Promise<out T> implements PromiseLike<T> {
 
             const rejectImpl = (error: Error, idx: int): void => {
                 ++rejectedCnt;
-                if (error == undefined || error instanceof Error) {
-                    errors[idx] = error;
-                } else {
-                    errors[idx] = new Error(error!.toString());
-                }
+                errors[idx] = error;
                 if (rejectedCnt === errors.length) {
                     reject(new AggregateError(errors, "All promises are rejected"));
                 }

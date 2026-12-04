@@ -1771,9 +1771,7 @@ export namespace taskpool {
                 internalTask.onReceiveListener.store(undefined);
                 return;
             }
-            if (callback === null) {
-                throw new TypeError("the type of onReceiveData's parameter must be function.");
-            }
+            // @SuppressWarnings("W0026")
             if (!(callback instanceof Function)) {
                 throw new TypeError("the type of onReceiveData's parameter must be function.");
             }

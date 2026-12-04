@@ -306,6 +306,24 @@ export namespace arktest {
         failingAssertion("Callback expected to throw");
     }
 
+    function matchError(actual: Error, expected?: string | Error): boolean | string {
+        if (expected === undefined) {
+            return true
+        }
+        if (typeof expected == "string") {
+            return actual.message == expected
+        }
+        const actualType = Class.of(actual)
+        const expectedType = Class.of(expected)
+        if (actualType !== expectedType) {
+            return "Expected " + expectedType.getName() + ", got " + actualType.getName()
+        }
+        if (actual.message != expected.message) {
+            return "Expected '" + expected.message + "', got '" + actual.message + "'"
+        }
+        return true
+    }
+
     /**
     * Executes the callback function and checks whether an Error occurs. If an expected value is provided, 
     * also checks whether the thrown error matches the expected value.
@@ -316,27 +334,7 @@ export namespace arktest {
     * @FaAndStageModel
     */
     export function expectError(fn: () => void, expect?: string | Error): void {
-        expectThrow(fn, (e) => {
-            if (!(e instanceof Error)) {
-                return "Expected an instance of Error, got " + Class.of(e).getName()
-            }
-            if (expect === undefined) {
-                return true
-            } else if (typeof expect == "string") {
-                return e.message == expect
-            } else {
-                const expectedError = expect as Error // broken smartcast
-                const eType = Class.of(e)
-                const expectType = Class.of(expectedError)
-                if (eType !== expectType) {
-                    return "Expected " + expectType.getName() + ", got " + eType.getName()
-                }
-                if (e.message != expectedError.message) {
-                    return "Expected '" + expectedError.message + "', got '" + e.message + "'"
-                }
-                return true
-            }
-        })
+        expectThrow(fn, e => matchError(e, expect))
     }
 
     /**
@@ -391,27 +389,7 @@ export namespace arktest {
     * @FaAndStageModel
     */
     export async function expectErrorAsync(fn: () => Promise<void>, expect?: string | Error): Promise<void> {
-        await expectThrowAsync(fn, (e) => {
-            if (!(e instanceof Error)) {
-                return "Expected an instance of Error, got " + Class.of(e).getName()
-            }
-            if (expect === undefined) {
-                return true
-            } else if (typeof expect == "string") {
-                return e.message == expect
-            } else {
-                const expectedError = expect as Error // broken smartcast
-                const eType = Class.of(e)
-                const expectType = Class.of(expectedError)
-                if (eType !== expectType) {
-                    return "Expected " + expectType.getName() + ", got " + eType.getName()
-                }
-                if (e.message != expectedError.message) {
-                    return "Expected '" + expectedError.message + "', got '" + e.message + "'"
-                }
-                return true
-            }
-        })
+        await expectThrowAsync(fn, e => matchError(e, expect))
     }
 
     /**
