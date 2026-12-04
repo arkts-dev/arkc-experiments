@@ -940,6 +940,25 @@ static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target,
     return magnitude == 0 || MinimumBitsToStore(magnitude >> Ctz(magnitude)) <= static_cast<size_t>(precision);
 }
 
+// If normal evaluation of the right operand leaves its input facts intact,
+// taking or skipping it adds no information after the expression. Recovery
+// can widen an impossible predicate, so check that the evaluated path still
+// satisfies any narrower facts which preceded the left operand's test.
+static bool PreservesShortCircuitInput(Checker *checker, FlowFacts const &entry, FlowFacts const &tested,
+                                       FlowFacts const &result)
+{
+    if (result.types != tested.types || result.conditions != tested.conditions || result.aliases != entry.aliases ||
+        result.conditions.size() < entry.conditions.size() ||
+        !std::equal(entry.conditions.begin(), entry.conditions.end(), result.conditions.begin())) {
+        return false;
+    }
+    auto &state = checker->Analyzer().State();
+    return std::all_of(entry.types.begin(), entry.types.end(), [&](auto const &binding) {
+        auto *current = state.GetSmartCast(binding.first);
+        return checker->Relation()->IsSubtypeOf(current == nullptr ? binding.first->TsType() : current, binding.second);
+    });
+}
+
 std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,
                                                         ir::Expression *expr, lexer::TokenType operationType,
                                                         lexer::SourcePosition pos, bool forcePromotion)
@@ -983,7 +1002,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             ApplyConditionRefinements(this, left, trueEdge == evaluatedRight);
         }
     };
-    FlowFacts skippedState;
+    FlowFacts rightEntry;
     if (shortCircuit) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             if (Relation()->IsDisjointFromNullish(leftType)) {
@@ -996,10 +1015,10 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                 takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
             }
         }
-        refine(false);
-        skippedState = state.SaveFlowFacts();
-        state.RestoreFlowFacts(entry);
         refine(true, takeRight == false || !leftCompletes);
+        if (!takeRight.has_value() && leftCompletes) {
+            rightEntry = state.SaveFlowFacts();
+        }
     }
     // Contextualize a fresh integer literal through the ordinary literal checker.
     // Bounds of T are read covers, not literal write targets. Fractional/suffixed
@@ -1018,11 +1037,11 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         // later, without giving this expression a provisional RHS type or
         // borrowing an active recursive declaration's return convention.
         Analyzer().CheckUnreachable(right);
+        state.RestoreFlowFacts(entry);
         if (!leftCompletes) {
-            state.RestoreFlowFacts(entry);
             return {leftType, leftType};
         }
-        state.RestoreFlowFacts(skippedState);
+        refine(false);
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             auto *type = CheckBinaryOperatorNullishCoalescing(this, left, right, pos);
             return {type, type};
@@ -1030,11 +1049,17 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         return {leftType, leftType};
     }
     Type *rightType = Analyzer().CheckNode(right);
-    if (shortCircuit) {
-        if (!takeRight.has_value() && !state.HasNormalContinuation()) {
-            state.RestoreFlowFacts(skippedState);
-        } else if (!takeRight.has_value()) {
-            state.JoinFlowFacts(skippedState);
+    if (shortCircuit && !takeRight.has_value()) {
+        auto result = state.SaveFlowFacts();
+        bool unchanged = result.reachable && PreservesShortCircuitInput(this, entry, rightEntry, result);
+        state.RestoreFlowFacts(entry);
+        if (!unchanged) {
+            refine(false);
+            if (result.reachable) {
+                auto skipped = state.SaveFlowFacts();
+                state.RestoreFlowFacts(result);
+                state.JoinFlowFacts(skipped);
+            }
         }
     }
 
