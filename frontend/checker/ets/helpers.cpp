@@ -92,7 +92,9 @@
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
+#include <algorithm>
 #include <utility>
+#include <vector>
 
 namespace ark::es2panda::checker {
 
@@ -818,15 +820,68 @@ static bool IsOmitConstInit(ir::ModifierFlags const flags)
            (((flags & ir::ModifierFlags::READONLY) != 0) && ((flags & ir::ModifierFlags::STATIC) != 0));
 }
 
-static bool NeedWidening(ir::Expression *e)
+static bool WidensLiteralInitializer(ir::Expression *e)
 {
-    // NOTE: need to be done by smart casts. Return true if we need to infer wider type.
+    // LEGACY: positive literal widening depends on initializer syntax. A copy
+    // of a parameter declared as "a" | "b" can retain that write domain, while
+    // copying a const with the same type can infer String.
     if (e->IsUnaryExpression()) {
-        return NeedWidening(e->AsUnaryExpression()->Argument());
+        return WidensLiteralInitializer(e->AsUnaryExpression()->Argument());
     }
     const bool isConstInit = e->IsIdentifier() && e->Variable()->Declaration()->IsConstDecl();
 
     return e->IsConditionalExpression() || e->IsLiteral() || isConstInit || e->IsTemplateLiteral();
+}
+
+static bool IsStringLiteral(Type const *type)
+{
+    bool const isLiteral = type->IsStringLiteralType();
+    ES2PANDA_ASSERT(!isLiteral || type->IsStringType());
+    return isLiteral;
+}
+
+template <typename Predicate>
+static Type *WidenStrings(Checker *checker, Type *type, Predicate const &widen)
+{
+    ES2PANDA_ASSERT(type != nullptr);
+    if (!type->IsUnionType()) {
+        return widen(type) ? checker->GlobalBuiltinStringType() : type;
+    }
+    auto const &parts = type->AsUnionType()->ConstituentTypes();
+    auto first = std::find_if(parts.begin(), parts.end(), widen);
+    if (first == parts.end()) {
+        return type;
+    }
+    std::vector<Type *> result(parts.begin(), first);
+    result.reserve(parts.size());
+    for (auto it = first; it != parts.end(); ++it) {
+        result.push_back(widen(*it) ? checker->GlobalBuiltinStringType() : *it);
+    }
+    return CreateUnionType(checker, std::move(result));
+}
+
+Type *Checker::WidenStringLiterals(Type *type)
+{
+    return WidenStrings(this, type, IsStringLiteral);
+}
+
+static Type *InferMutableVariableType(Checker *checker, ir::Expression *init, Type *type)
+{
+    bool const widenLiteral = WidensLiteralInitializer(init);
+    return WidenStrings(checker, type, [checker, widenLiteral](Type const *part) {
+        if (IsStringLiteral(part)) {
+            return widenLiteral;
+        }
+        // Excluding literal spellings from String describes the value read here.
+        // Another string can be stored in this variable. Keep its initializer's
+        // exact type for flow checking until a subsequent assignment reaches it.
+        if (!part->IsDifferenceType() || part->AsDifferenceType()->Minuend() != checker->GlobalBuiltinStringType()) {
+            return false;
+        }
+        auto const *excluded = part->AsDifferenceType()->Subtrahend();
+        return IsStringLiteral(excluded) ||
+               (excluded->IsUnionType() && excluded->AsUnionType()->AllOfConstituentTypes(IsStringLiteral));
+    });
 }
 
 static void CheckRecordSpreadElement(ir::SpreadElement *spreadElement, ArenaVector<checker::Type *> &typeArguments,
@@ -975,9 +1030,7 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
     } else {
         CheckEnumType(this, init, initType, ident->Name());
 
-        // NOTE: need to be done by smart casts
-        auto needWidening = !IsOmitConstInit(flags) && typeAnnotation == nullptr && NeedWidening(init);
-        bindingVar->SetTsType(needWidening ? WidenStringLiterals(initType) : initType);
+        bindingVar->SetTsType(IsOmitConstInit(flags) ? initType : InferMutableVariableType(this, init, initType));
     }
 
     return FixOptionalVariableType(bindingVar, flags);

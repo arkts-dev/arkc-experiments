@@ -178,26 +178,6 @@ bool Type::IsUnboxableObject() const
     return (IsObjectType() && AsObjectType()->HasObjectFlag(ObjectFlags::UNBOXABLE_TYPE)) || IsUndefinedType();
 }
 
-Type *Checker::WidenStringLiterals(Type *type)
-{
-    ES2PANDA_ASSERT(type != nullptr);
-    if (type->IsStringLiteralType()) {
-        ES2PANDA_ASSERT(type->IsStringType());
-        return GlobalBuiltinStringType();
-    }
-    if (!type->IsUnionType()) {
-        return type;
-    }
-    std::vector<Type *> widened;
-    bool changed = false;
-    for (auto *part : type->AsUnionType()->ConstituentTypes()) {
-        auto *result = WidenStringLiterals(part);
-        widened.push_back(result);
-        changed |= result != part;
-    }
-    return changed ? checker::CreateUnionType(this, std::move(widened)) : type;
-}
-
 static Type *GetAccessorPropertyType(Checker *checker, varbinder::Variable const *var)
 {
     auto *method = var->TsType()->AsMethodType();

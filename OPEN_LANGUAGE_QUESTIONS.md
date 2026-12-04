@@ -537,3 +537,22 @@ undefined. Reject `maybe` because lookup can execute and `Leaf` has no such memb
 short-circuits, it skips both indexed lookups and call arguments. Independent
 errors in those expressions, such as a misspelled member on another object,
 still receive diagnostics.
+
+## 30. Can a mutable copy of a string later hold a spelling excluded by a guard?
+
+```ets
+function f(s: string) {
+    if (s === "stop") { return; }
+    let t = s;
+    t = "stop";
+}
+```
+
+**Decision. May require revision.** Accept the assignment. The guard tells
+us which string initializes `t`. A later write can supply any string.
+An explicit annotation on `t` determines which writes it accepts.
+
+**Implementation.** When inferring a mutable declaration, the checker widens
+`string` with individual literal values excluded to `string`. Reads of `t`
+before its first replacement retain the exclusion. For `T extends string`,
+a copy of a value of type `T` still rejects an arbitrary string.
