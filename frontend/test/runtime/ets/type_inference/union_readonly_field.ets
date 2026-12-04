@@ -18,7 +18,19 @@ final class Two { readonly tag: "two" = "two"; }
 
 function tag(x: One | Two): "one" | "two" { return x.tag; }
 
+final class Count {
+    count: int = 0;
+    get item(): int { return ++this.count; }
+}
+final class Fraction { get item(): double { return 0.5; } }
+
+function item(x: Count | Fraction): int | double { return x.item; }
+
 function main() {
     arktest.assertEQ(tag(new One()), "one");
     arktest.assertEQ(tag(new Two()), "two");
+    const c = new Count();
+    arktest.assertTrue(item(c) instanceof Int);
+    arktest.assertEQ(c.count, 1);
+    arktest.assertEQ(item(new Fraction()), 0.5);
 }

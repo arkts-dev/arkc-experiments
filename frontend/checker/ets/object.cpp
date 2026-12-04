@@ -2160,7 +2160,8 @@ static bool ReportIfInvalidIntegralDimensionLiteral(Checker *const checker, ir::
 
 bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 {
-    auto const expressionType = Analyzer().CheckNode(expr);
+    auto *expressionType = expr->TsType();
+    ES2PANDA_ASSERT(expressionType != nullptr);
     if (expressionType->IsTypeError()) {
         return false;
     }

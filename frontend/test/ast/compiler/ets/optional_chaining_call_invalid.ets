@@ -24,5 +24,4 @@ function foo(x?: C | I) {
     /* @@ label */x?.foo();
 }
 
-/* @@@ label Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@? 24:22 Error Semantic error ESE0087: Property 'foo' does not exist on type 'C' */

@@ -13,15 +13,16 @@
  * limitations under the License.
  */
 
-const matrix1: number[] = [1, 2];
-const matrix2: string[] = ['a', 'b'];
-const arr = new Array<number[] | string[]>(matrix1, matrix2);
+enum Index { Zero = 0 }
+class Lookup<K> { $_get(key: K): string { return "value"; } }
 
-console.log(arr.length)
-console.log(arr[0][1]+"")
-console.log(arr[1][0]+"")
+function differentEnumConversion(xs: FixedArray<int> | Lookup<Object>, i: Index) {
+    return xs[/* @@ enum */i];
+}
 
-/* @@? 21:1 Error Semantic error ESE0127: No matching call signature for log(String) */
-/* @@? 21:13 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
-/* @@? 22:1 Error Semantic error ESE0127: No matching call signature for log(String) */
-/* @@? 22:13 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+function differentNumericConversion(xs: FixedArray<int> | Lookup<double>, i: int) {
+    return xs[/* @@ numeric */i];
+}
+
+/* @@@ enum Error Semantic error ESE0251: Cannot find index access method with the required signature. */
+/* @@@ numeric Error Semantic error ESE0251: Cannot find index access method with the required signature. */

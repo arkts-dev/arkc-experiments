@@ -25,5 +25,4 @@ function wrong(x: Overloaded | Plain): int {
     return x.read();
 }
 
-/* @@? 25:12 Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@? 25:12 Error Semantic error ESE0391: Overload declaration cannot be called by union. */

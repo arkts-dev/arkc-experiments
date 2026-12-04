@@ -37,8 +37,9 @@ void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *typ
 Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *function);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);
-bool CheckUnionCall(Checker *checker, ir::CallExpression *call,
-                     Span<std::pair<Type *, MethodType *> const> methods);
+Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *member, ir::Expression *source,
+                                     ArenaVector<ir::Expression *> const &operands,
+                                     Span<std::pair<Type *, MethodType *> const> methods);
 std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
                                                            ir::CallExpression *expr);
 std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::ExtensionFuncHelperType *type,

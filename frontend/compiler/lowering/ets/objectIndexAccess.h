@@ -24,6 +24,9 @@ class Parser;
 
 namespace ark::es2panda::compiler {
 
+ir::Expression *CreateTupleRead(public_lib::Context *ctx, ir::Expression *receiver, size_t index,
+                                checker::Type *element);
+
 class ObjectIndexLowering final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override

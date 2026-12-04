@@ -24,8 +24,10 @@
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/base/classProperty.h"
@@ -35,6 +37,7 @@
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "util/perfMetrics.h"
@@ -152,14 +155,33 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
                                                        ir::MemberExpression::ComponentAccessorView bindings,
                                                        std::vector<size_t> const &candidates, bool store)
 {
-    // Array length is a single VM operation. Reading it does not inspect the
-    // element, so every reference-array receiver can use the same array view.
+    // Both length and indexed loads can use the same readonly reference-array
+    // view. The checked source operation determines the element type of a load.
     if (!store && std::all_of(candidates.begin(), candidates.end(), [&](size_t i) {
             auto *type = bindings[i].first;
             return type->IsArrayType() && !type->AsArrayType()->IsValueArray();
         })) {
-        return UnionDispatchArm {candidates.front(), checker->CreateArrayType(checker->GlobalAnyType(), false),
+        return UnionDispatchArm {candidates.front(), checker->CreateArrayType(checker->GlobalAnyType(), false, true),
                                  nullptr};
+    }
+    if (!store &&
+        std::all_of(candidates.begin(), candidates.end(), [&](size_t i) { return bindings[i].first->IsTupleType(); })) {
+        // TupleN inherits the fields of every shorter tuple. Reading a common
+        // slot only needs a read of that declaration on the common wrapper.
+        std::vector<checker::Type *> wrappers;
+        auto *shortest = bindings[candidates.front()].first->AsTupleType();
+        for (auto index : candidates) {
+            auto *tuple = bindings[index].first->AsTupleType();
+            wrappers.push_back(tuple->GetWrapperType());
+            if (tuple->GetTupleSize() < shortest->GetTupleSize()) {
+                shortest = tuple;
+            }
+        }
+        auto *view = checker::CreateCommonNominalSupertype(checker, Span<checker::Type *const>(wrappers),
+                                                           shortest->GetWrapperType());
+        if (view != nullptr) {
+            return UnionDispatchArm {candidates.front(), view, nullptr};
+        }
     }
     auto *owner = CommonOperationOwner(bindings, candidates, store);
     if (owner == nullptr) {
@@ -210,15 +232,17 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
             auto *selected = store ? (*accessors)->Setter() : (*accessors)->Getter();
             auto *declaration = selected->Function()->Signature();
             if (declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
-                !checker::SignatureIsIdenticalTo(
-                    checker->Relation(), declaration->Substitute(checker->Relation(), &substitution), selected)) {
+                (store && !checker::SignatureIsIdenticalTo(checker->Relation(),
+                                                           declaration->Substitute(checker->Relation(), &substitution),
+                                                           selected))) {
                 return std::nullopt;
             }
         } else {
             auto *field = std::get<varbinder::LocalVariable *>(operation);
             auto *declared = field->Declaration()->Node()->AsClassProperty()->TsType();
-            if (declared == nullptr || !checker->Relation()->IsIdenticalTo(
-                                           declared->Substitute(checker->Relation(), &substitution), field->TsType())) {
+            if (declared == nullptr ||
+                (store && !checker->Relation()->IsIdenticalTo(declared->Substitute(checker->Relation(), &substitution),
+                                                              field->TsType()))) {
                 return std::nullopt;
             }
         }
@@ -281,7 +305,6 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
     for (size_t i = 0; i < bindings.size(); ++i) {
         candidates.push_back(i);
     }
-    bool const methodCall = std::holds_alternative<checker::SignatureMatch const *>(bindings[0].second);
     std::vector<checker::Type *> tests(bindings.size());
     while (!candidates.empty()) {
         // A method call cannot select a declaration by union order. A strict
@@ -289,11 +312,12 @@ static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checke
         // must still prove the selected source facet below. Otherwise prove
         // that overlapping candidates select one applied operation.
         auto canSelect = [&](size_t index) {
-            return !methodCall || std::all_of(candidates.begin(), candidates.end(), [&](size_t other) {
-                return index == other ||
-                       SameMethodApplication(checker,
-                                             *std::get<checker::SignatureMatch const *>(bindings[index].second),
-                                             *std::get<checker::SignatureMatch const *>(bindings[other].second)) ||
+            auto *method = std::get_if<checker::SignatureMatch const *>(&bindings[index].second);
+            return std::all_of(candidates.begin(), candidates.end(), [&](size_t other) {
+                auto *otherMethod = std::get_if<checker::SignatureMatch const *>(&bindings[other].second);
+                return index == other || (method == nullptr && otherMethod == nullptr) ||
+                       (method != nullptr && otherMethod != nullptr &&
+                        SameMethodApplication(checker, **method, **otherMethod)) ||
                        HasMoreSpecificClassCarrier(checker, bindings[index].first, bindings[other].first) ||
                        relation->IsIntersectionSubtypeOf(bindings[index].first, bindings[other].first,
                                                          checker->GlobalNeverType());
@@ -354,6 +378,16 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
     auto *ref = receiver->CloneReference(allocator, nullptr);
     std::vector<ir::AstNode *> nodes;
     std::string source;
+    if (member->IsComputed() && match == nullptr) {
+        auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
+        auto bindings = member->GetComponentTypeMemberAccessors();
+        if (bindings[branch.binding].first->IsTupleType()) {
+            return CreateTupleRead(ctx, object, member->Property()->AsNumberLiteral()->Number().GetInt(),
+                                   member->TsType());
+        }
+        return ctx->parser->CreateFormattedExpression("@@E1[@@I2]", object,
+                                                      arguments.front()->CloneReference(allocator, nullptr));
+    }
     if (branch.projectedMethod) {
         // Looking up the name again on C<*> can admit overloads that were
         // inapplicable on every source receiver. Keep the checked virtual slot.
@@ -362,12 +396,11 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
                                               branch.projectedMethod->source, object));
         source = "@@E1";
     } else {
-        nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator),
-                 member->Property()->Clone(allocator, nullptr)};
+        auto *name = member->IsComputed() ? match->source->Function()->Id() : member->Property()->AsIdentifier();
+        nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), name->Clone(allocator, nullptr)};
         source = "(@@I1 as @@T2).@@I3";
     }
-    if (call != nullptr) {
-        ES2PANDA_ASSERT(match != nullptr);
+    if (match != nullptr) {
         if (!match->typeArguments.Empty()) {
             source += "<";
             bool first = true;
@@ -382,7 +415,7 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         source += "(";
         for (size_t i = 0; i < arguments.size(); ++i) {
             source += i == 0 ? "" : ", ";
-            source += call->Arguments()[i]->IsSpreadElement() ? "..." : "";
+            source += call != nullptr && call->Arguments()[i]->IsSpreadElement() ? "..." : "";
             nodes.push_back(arguments[i]->CloneReference(allocator, nullptr));
             source += "@@I" + std::to_string(nodes.size());
         }
@@ -402,14 +435,17 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
     auto bindings = member->GetComponentTypeMemberAccessors();
     auto plan = PlanDispatch(checker, member->Object()->TsType(), bindings, assignment != nullptr);
     if (!plan.has_value()) {
-        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER,
-                          {member->Property()->AsIdentifier()->Name(), member->Object()->TsType()}, member->Start());
+        auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
+        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, member->Object()->TsType()}, member->Start());
         return original;
     }
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     CheckedInitializers initializers;
     auto *receiver = CaptureLoweredInput(ctx, member->Object(), statements, initializers);
     std::vector<ir::Identifier *> arguments;
+    if (member->IsComputed()) {
+        arguments.push_back(CaptureLoweredInput(ctx, member->Property(), statements, initializers));
+    }
     if (call != nullptr) {
         for (auto *argument : call->Arguments()) {
             auto *input = argument->IsSpreadElement() ? argument->AsSpreadElement()->Argument() : argument;
@@ -426,20 +462,37 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
         auto *match = std::get_if<checker::SignatureMatch const *>(&operation);
         auto *arm = CreateArmOperation(ctx, member, branch, match == nullptr ? nullptr : *match, receiver, arguments,
                                        call, storedValue);
-        if (call != nullptr) {
+        auto *resultType = original->AsTyped()->TsType();
+        checker::Type *branchType = nullptr;
+        if (match != nullptr) {
             auto *signature = branch.projectedMethod ? branch.projectedMethod->applied : (*match)->applied;
             invocations.emplace_back(arm->AsCallExpression(), signature);
-            auto *branchType = signature->ReturnType();
-            if (!branchType->IsNeverType() &&
-                !(*match)->applied->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) &&
-                !checker->Relation()->IsIdenticalTo(branchType, call->TsType())) {
-                // The source call yields the union of the selected results. A
-                // projected signature can hide a result type argument, and a
-                // conditional can promote numeric alternatives. Use the checked
-                // result before either branch leaves the call.
-                arm = ctx->parser->CreateFormattedExpression(
-                    "(@@E1 as @@T2)", arm, ctx->AllocNode<ir::OpaqueTypeNode>(call->TsType(), allocator));
+            if (!(*match)->applied->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
+                branchType = signature->ReturnType();
             }
+        } else if (member->IsComputed()) {
+            auto *source = bindings[branch.binding].first;
+            branchType =
+                source->IsTupleType()
+                    ? source->AsTupleType()->GetTypeAtIndex(member->Property()->AsNumberLiteral()->Number().GetInt())
+                    : source->AsArrayType()->ElementType();
+        } else if (assignment == nullptr) {
+            if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
+                branchType = (*accessors)->Getter()->ReturnType();
+            } else if (auto *field = std::get<varbinder::LocalVariable *>(operation); field != nullptr) {
+                branchType = field->TsType();
+            } else {
+                branchType = checker->GlobalIntBuiltinType();  // Array.length
+            }
+        }
+        // A conditional can promote a numeric result. A common generic receiver
+        // can also hide the declared result type of this same field or method.
+        // Preserve the result established at the source access in either case.
+        if (branchType != nullptr && !branchType->IsNeverType() &&
+            (branch.receiver != bindings[branch.binding].first ||
+             !checker->Relation()->IsIdenticalTo(branchType, resultType))) {
+            arm = ctx->parser->CreateFormattedExpression("(@@E1 as @@T2)", arm,
+                                                         ctx->AllocNode<ir::OpaqueTypeNode>(resultType, allocator));
         }
         if (dispatch == nullptr) {
             ES2PANDA_ASSERT(branch.test == nullptr);

@@ -18,6 +18,8 @@ class A {
     fld2: double = 42.0
     fld3: [string, number] = ["abc", 42.0]
     fld4: [string, string] = ["def", "42.0"]
+    fixedTuple: [string, number] = ["abc", 42.0]
+    fixedStrings: [string, string] = ["def", "42.0"]
     fld5: string | number = 42.0
     fld6: string | number = 42.0
     fld7: string | number | null = 42.0
@@ -29,33 +31,29 @@ class B {
     fld2: Double = 33.0
     fld3: string[] = ["ghi", "jkl"]
     fld4: string[] = ["mno", "pqr"]
+    fixedTuple: FixedArray<string> = ["ghi", "jkl"]
+    fixedStrings: FixedArray<string> = ["mno", "pqr"]
     fld5: string | number | null = 33.0
     fld6: string | number | undefined = 33.0
     fld7: string | number | undefined = 33.0
     fld8: Map<string, number> = new Map<string, number>()
 }
 
-function getUnion(): A | B {
-    return new A
+function check(u: A | B, fromA: boolean) {
+    const value = fromA ? 42.0 : 33.0;
+    arktest.assertEQ(u.fld1, value);
+    arktest.assertEQ(u.fld2, value);
+    arktest.assertEQ(u.fld3[0], fromA ? "abc" : "ghi");
+    arktest.assertEQ(u.fld4[0], fromA ? "def" : "mno");
+    arktest.assertEQ(u.fixedTuple[0], fromA ? "abc" : "ghi");
+    arktest.assertEQ(u.fixedStrings[0], fromA ? "def" : "mno");
+    arktest.assertEQ(u.fld5, value);
+    arktest.assertEQ(u.fld6, value);
+    arktest.assertEQ(u.fld7, value);
+    arktest.assertEQ(u.fld8.size, 0);
 }
 
 function main() {
-    const u = getUnion()
-    arktest.assertEQ(/* @@ label1 */u.fld1, 42)
-    arktest.assertEQ(/* @@ label2 */u.fld2, 42.0)
-    arktest.assertEQ(/* @@ label3 */u.fld3[0], "abc")
-    arktest.assertEQ(/* @@ label4 */u.fld4[0], "def")
-    arktest.assertEQ(/* @@ label5 */u.fld5, 42.0)
-    arktest.assertEQ(/* @@ label6 */u.fld6, 42.0)
-    arktest.assertEQ(/* @@ label7 */u.fld7, 42.0)
-    arktest.assertEQ(/* @@ label8 */u.fld8, new Map<string, string>())
+    check(new A(), true);
+    check(new B(), false);
 }
-
-
-/* @@@ label1 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ label3 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ label4 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ label5 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ label6 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ label7 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ label8 Error Semantic error ESE0244: Member type must be the same for all union objects. */

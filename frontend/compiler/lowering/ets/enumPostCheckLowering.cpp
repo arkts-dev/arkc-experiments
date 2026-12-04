@@ -315,10 +315,26 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
         }
         case ir::AstNodeType::MEMBER_EXPRESSION: {
             auto *member = node->AsMemberExpression();
-            if (auto *receiver = member->ReceiverType();
-                member->IsComputed() && receiver != nullptr && receiver->IsArrayType() &&
-                IsNumericEnumObject(member->Property()->TsType())) {
+            if (!member->IsComputed() || member->ReceiverType() == nullptr) {
+                break;
+            }
+            auto bindings = member->GetComponentTypeMemberAccessors();
+            if (member->ReceiverType()->IsArrayType() && IsNumericEnumObject(member->Property()->TsType())) {
                 member->SetProperty(ExtractValue(ctx, member->Property()));
+            } else if (!bindings.empty()) {
+                // Every receiver admits the same index conversion. Apply it
+                // to the source operand before dispatch captures its value.
+                for (auto const &[receiver, binding] : bindings) {
+                    if (auto *method = std::get_if<checker::SignatureMatch const *>(&binding)) {
+                        auto *target = checker::GetCallParameterType(ctx->GetChecker(), (*method)->applied, 0, false);
+                        member->SetProperty(AdjustAssignedValue(ctx, member->Property(), target));
+                        break;
+                    }
+                    if (receiver->IsArrayType() && IsNumericEnumObject(member->Property()->TsType())) {
+                        member->SetProperty(ExtractValue(ctx, member->Property()));
+                        break;
+                    }
+                }
             }
             break;
         }

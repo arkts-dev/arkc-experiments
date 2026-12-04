@@ -23,4 +23,4 @@ function foo(x?: UT) {
     /* @@ label */x?.[0];
 }
 
-/* @@@ label Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+/* @@@ label Error Semantic error ESE0250: Object type doesn't have proper index access method. */

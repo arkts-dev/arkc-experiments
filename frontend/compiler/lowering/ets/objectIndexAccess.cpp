@@ -92,15 +92,15 @@ static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::Assignme
 
     ES2PANDA_ASSERT_POS(memberExpression->Property()->IsNumberLiteral(), memberExpression->Property()->Start());
     auto *const checker = ctx->GetChecker();
-    static std::size_t const TUPLE_THRESHOLD = checker->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
+    auto const tupleThreshold = checker->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
 
     std::size_t value = memberExpression->Property()->AsNumberLiteral()->Number().GetInt();
-    if (value < TUPLE_THRESHOLD) {
+    if (value < tupleThreshold) {
         // This case will be processes in 'ProcessTupleGetAccess' method!
         return assignmentExpression;
     }
 
-    value -= TUPLE_THRESHOLD;
+    value -= tupleThreshold;
 
     auto const code = "@@E1." + std::string {compiler::Signatures::TUPLE_ARRAY} + '.' +
                       std::string {compiler::Signatures::SET_INDEX_METHOD} + '(' + std::to_string(value) + ", @@E2)";
@@ -118,38 +118,25 @@ static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::Assignme
     return loweringResult;
 }
 
+ir::Expression *CreateTupleRead(public_lib::Context *ctx, ir::Expression *receiver, size_t index,
+                                checker::Type *element)
+{
+    auto threshold = ctx->GetChecker()->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
+    if (index < threshold) {
+        return ctx->parser->CreateFormattedExpression("@@E1.$" + std::to_string(index), receiver);
+    }
+    auto code = "@@E1." + std::string {Signatures::TUPLE_ARRAY} + '.' + std::string {Signatures::GET_INDEX_METHOD} +
+                '(' + std::to_string(index - threshold) + ") as @@T2";
+    return ctx->parser->CreateFormattedExpression(code, receiver,
+                                                  ctx->AllocNode<ir::OpaqueTypeNode>(element, ctx->Allocator()));
+}
+
 static ir::AstNode *ProcessTupleGetAccess(public_lib::Context *ctx, ir::MemberExpression *memberExpression,
                                           checker::TupleType const *tupleType)
 {
-    ES2PANDA_ASSERT_POS(memberExpression->Property()->IsNumberLiteral(), memberExpression->Property()->Start());
-    auto *const checker = ctx->GetChecker();
-    static std::size_t const TUPLE_THRESHOLD = checker->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
-
-    static std::size_t const CODE_STRING_RESERVE = 64U;
-    std::string code {};
-    code.reserve(CODE_STRING_RESERVE);
-
-    std::vector<ir::AstNode *> nodes {};
-    nodes.emplace_back(memberExpression->Object());
-
-    ir::Expression *loweringResult = nullptr;
-
-    if (std::size_t value = memberExpression->Property()->AsNumberLiteral()->Number().GetInt();
-        value < TUPLE_THRESHOLD) {
-        code = "@@E1.$" + std::to_string(value);
-    } else {
-        auto *memberType =
-            checker->AllocNode<ir::OpaqueTypeNode>(tupleType->GetTupleTypesList()[value], checker->Allocator());
-
-        value -= TUPLE_THRESHOLD;
-
-        code = "@@E1." + std::string {compiler::Signatures::TUPLE_ARRAY} + '.' +
-               std::string {compiler::Signatures::GET_INDEX_METHOD} + '(' + std::to_string(value) + ") as @@T2";
-
-        nodes.emplace_back(memberType);
-    }
-
-    loweringResult = ctx->parser->CreateFormattedExpression(code, nodes);
+    auto *checker = ctx->GetChecker();
+    auto index = memberExpression->Property()->AsNumberLiteral()->Number().GetInt();
+    auto *loweringResult = CreateTupleRead(ctx, memberExpression->Object(), index, tupleType->GetTypeAtIndex(index));
     loweringResult->SetParent(memberExpression->Parent());
     loweringResult->SetRange(memberExpression->Property()->Range());
 

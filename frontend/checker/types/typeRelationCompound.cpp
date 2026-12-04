@@ -20,6 +20,7 @@
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
+#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/types.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
@@ -100,6 +101,14 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
 {
     if (left != nullptr && right != nullptr && left->IsStringLiteralType() && right->IsStringLiteralType()) {
         return left->AsStringType()->GetValue() != right->AsStringType()->GetValue();
+    }
+    // A tuple is an instance of its TupleN class. Source tuple elements
+    // constrain the fields, but cannot change that class's ancestry.
+    if (left != nullptr && left->IsTupleType()) {
+        left = left->AsTupleType()->GetWrapperType();
+    }
+    if (right != nullptr && right->IsTupleType()) {
+        right = right->AsTupleType()->GetWrapperType();
     }
     QueryCacheScope hierarchy;
     if (left != nullptr && right != nullptr && (left->IsArrayType() || right->IsArrayType())) {

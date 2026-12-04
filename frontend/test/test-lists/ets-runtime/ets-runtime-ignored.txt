@@ -106,8 +106,6 @@ finallyClauseThrow.ets
 #31690 to review after merge
 namespace_tests/namespace_import_type_test/namespace_import.ets
 
-# Equality and typeof lose information about compound operands.
-
 # The guarded overload depends on how the Boolean result reaches the call.
 smart_cast/predicate/defined.ets
 smart_cast/predicate/instanceof.ets
@@ -134,10 +132,3 @@ smart_cast/readonly_discriminant.ets
 smart_cast/readonly_field.ets
 smart_cast/uncalled_writer.ets
 smart_cast/write_after_guard.ets
-
-# Argument inference, return inference and union member reads lose source types.
-type_inference/union_index_method.ets
-type_inference/union_readonly_field.ets
-type_inference/union_tuple_index.ets
-
-# An awaited Object can contain a promise fulfilled with null.

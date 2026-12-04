@@ -21,12 +21,12 @@ class B {
     data: string = "test";
 }
 
-function foo(x?: A | B) {
-   /* @@ label1 */console.log(/* @@ label2 */x?.data[0]);
+function first(x?: A | B) {
+    return x?.data[0];
 }
 
-
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for log(...) */
-
-/* @@@ label2 Error Semantic error ESE0244: Member type must be the same for all union objects. */
-
+function main() {
+    arktest.assertEQ(first(new A()), 1);
+    arktest.assertEQ(first(new B()), "test"[0]);
+    arktest.assertEQ(first(), undefined);
+}

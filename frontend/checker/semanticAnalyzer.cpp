@@ -3697,9 +3697,19 @@ static Type *WildcardReadType(Type *type)
     return type->IsWildcardType() ? type->AsWildcardType()->GetUnderlying()->GetConstraintType() : type;
 }
 
+static Type *UnionMethodResult(Checker *checker, Type *receiver, Signature const *signature, ir::Expression *use)
+{
+    auto *owner = checker->GetMemberLookupType(receiver);
+    if (owner->IsObjectType()) {
+        checker->ValidateSignatureAccessibility(owner->AsObjectType(), signature, use);
+    }
+    return signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE) ? receiver
+                                                                         : WildcardReadType(signature->ReturnType());
+}
+
 static ir::MemberExpression::ComponentAccessorView UnionCallBindings(ir::CallExpression const *call)
 {
-    if (!call->Callee()->IsMemberExpression()) {
+    if (!call->Callee()->IsMemberExpression() || call->Callee()->AsMemberExpression()->IsComputed()) {
         return {};
     }
     auto bindings = call->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors();
@@ -3753,15 +3763,8 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         std::vector<Type *> results;
         results.reserve(bindings.size());
         for (auto const &[receiver, binding] : bindings) {
-            auto *branch = std::get<SignatureMatch const *>(binding)->applied;
-            auto *owner = checker->GetMemberLookupType(receiver);
-            if (owner->IsObjectType()) {
-                checker->ValidateSignatureAccessibility(owner->AsObjectType(), branch, expr);
-            }
-            auto *result = branch->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)
-                               ? receiver
-                               : WildcardReadType(branch->ReturnType());
-            results.push_back(result);
+            results.push_back(
+                UnionMethodResult(checker, receiver, std::get<SignatureMatch const *>(binding)->applied, expr));
         }
         expr->SetSignature(signature);
         return checker->GetNormalizedType(CreateUnionType(checker, Span<Type *const>(results)));
@@ -4376,22 +4379,6 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
     }
 }
 
-static void CollectUnionAccessor(Checker *checker, ir::MemberExpression *expr, checker::Type *memberType,
-                                 checker::Type *const type, checker::Type **commonPropType,
-                                 varbinder::LocalVariable *prop)
-{
-    if (memberType == nullptr) {
-        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-        *commonPropType = checker->GlobalTypeError();
-        return;
-    }
-    if (expr->Accessors() != nullptr) {
-        expr->AddComponentTypeMemberAccessor(type, expr->Accessors());
-    } else if (!memberType->IsMethodType()) {
-        expr->AddComponentTypeMemberAccessor(type, prop);
-    }
-}
-
 // A tuple's named members are declared on its wrapper. Its indexed slots keep
 // their individual source types.
 static Type *NamedMemberReceiver(Type *type)
@@ -4399,121 +4386,95 @@ static Type *NamedMemberReceiver(Type *type)
     return type->IsTupleType() ? type->AsTupleType()->GetWrapperType() : type;
 }
 
-using UnionMethods = std::vector<std::pair<Type *, MethodType *>>;
-
-static checker::Type *TraverseUnionMember(Checker *checker, ir::MemberExpression *expr, checker::UnionType *unionType,
-                                         std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
+static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)
 {
-    checker::Type *commonPropType = nullptr;
-    UnionMethods methods;
-    auto *call = expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr
-                     ? expr->Parent()->AsCallExpression()
-                     : nullptr;
-
-    auto const addPropType = [expr, checker, &commonPropType](checker::Type *memberType) {
-        if (memberType == nullptr) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        if (memberType->IsMethodType() && memberType->Variable()->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
-            checker->LogError(diagnostic::OVERLOADED_UNION_CALL, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        if (memberType->IsMethodType() && memberType->AsMethodType()->CallSignatures().size() > 1U) {
-            if (!expr->Parent()->IsCallExpression() || expr->Parent()->AsCallExpression()->Callee() != expr) {
-                checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, expr->Start());
-                commonPropType = checker->GlobalTypeError();
-                return;
-            }
-        }
-
-        if (memberType->IsMethodType()) {
-            if (!expr->Parent()->IsCallExpression() || expr->Parent()->AsCallExpression()->Callee() != expr) {
-                checker->LogError(diagnostic::UNION_MEMBER_METHOD_REFERENCE, {}, expr->Start());
-                commonPropType = checker->GlobalTypeError();
-                return;
-            }
-        }
-
-        if (commonPropType == nullptr) {
-            commonPropType = memberType;
-            return;
-        }
-
-        if (!commonPropType->IsMethodType() && !memberType->IsMethodType()) {
-            if (!checker->IsTypeIdenticalTo(commonPropType, memberType)) {
-                checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-                commonPropType = checker->GlobalTypeError();
-            }
-            return;
-        }
-
-        if (!commonPropType->IsMethodType() || !memberType->IsMethodType()) {
-            checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-            return;
-        }
-
-        // The receiver is a disjunction, not a synthetic method declaration.
-        // Each call is checked against the selected declarations below.
-        // Borrow the first group only for declaration metadata. No intersection
-        // of unapplied generic binders is required or meaningful here.
-    };
-
-    if (accessors) {
-        accessors->clear();
-    }
-    for (auto *const type : unionType->ConstituentTypes()) {
-        expr->SetAccessors(nullptr);
-        auto *lookup = NamedMemberReceiver(checker->GetMemberLookupType(type));
-        if (lookup->IsObjectType()) {
-            expr->SetObjectType(lookup->AsObjectType());
-            auto resolvedMember = ResolveObjectMember(checker, expr);
-            auto *memberType = resolvedMember.first;
-            if (memberType != nullptr && memberType->IsTypeError()) {
-                return checker->GlobalTypeError();
-            }
-            addPropType(memberType);
-            auto *receiver = NamedMemberReceiver(type);
-            if (call != nullptr && memberType != nullptr && memberType->IsMethodType()) {
-                methods.emplace_back(receiver, memberType->AsMethodType());
-            } else {
-                CollectUnionAccessor(checker, expr, memberType, receiver, &commonPropType, resolvedMember.second);
-            }
-        } else if (type->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
-            addPropType(checker->GlobalIntBuiltinType());
-            expr->AddComponentTypeMemberAccessor(type, static_cast<varbinder::LocalVariable *>(nullptr));
-        } else {
-            checker->LogError(diagnostic::UNION_MEMBER_ILLEGAL_TYPE, {unionType}, expr->Start());
-            commonPropType = checker->GlobalTypeError();
-        }
-    }
-    if (commonPropType != nullptr && !commonPropType->IsTypeError() && !methods.empty() &&
-        !CheckUnionCall(checker, call, Span<std::pair<Type *, MethodType *> const>(methods))) {
-        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
-        return checker->GlobalTypeError();
-    }
-    return commonPropType;
-}
-
-static checker::Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType,
-                                      std::optional<ir::MemberExpression::ComponentTypeMemberAccessors> &accessors)
-{
-    accessors =
-        ir::MemberExpression::ComponentTypeMemberAccessors {checker->Allocator()->Adapter()};
-    auto *const unionType = baseType->AsUnionType();
-    if (expr->Object()->Variable() != nullptr && expr->Object()->Variable()->Declaration() != nullptr &&
-        expr->Object()->Variable()->Declaration()->IsTypeAliasDecl()) {
+    auto *binding = expr->Object()->Variable();
+    if (binding != nullptr && binding->Declaration() != nullptr && binding->Declaration()->IsTypeAliasDecl()) {
         checker->LogError(diagnostic::STATIC_UNION, {}, expr->Start());
         return checker->GlobalTypeError();
     }
-    auto *const commonPropType = TraverseUnionMember(checker, expr, unionType, accessors);
-    expr->SetReceiverType(baseType);
-    return commonPropType;
+    auto mismatch = [&]() {
+        checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, expr->Start());
+        return checker->GlobalTypeError();
+    };
+    auto *call = IsUsedAsCall(expr) ? expr->Parent()->AsCallExpression() : nullptr;
+    bool const writes = (GetInitialSearchFlags(expr) & PropertySearchFlags::IS_SETTER) != 0;
+    std::vector<std::pair<Type *, MethodType *>> methods;
+    std::vector<Type *> properties;
+    bool missing = false;
+    for (auto *type : receivers->ConstituentTypes()) {
+        auto *receiver = NamedMemberReceiver(type);
+        auto *lookup = NamedMemberReceiver(checker->GetMemberLookupType(type));
+        Type *member = nullptr;
+        varbinder::LocalVariable *field = nullptr;
+        expr->SetAccessors(nullptr);
+        if (lookup->IsObjectType()) {
+            expr->SetObjectType(lookup->AsObjectType());
+            std::tie(member, field) = ResolveObjectMember(checker, expr);
+        } else if (lookup->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
+            member = checker->GlobalIntBuiltinType();
+        } else {
+            checker->LogError(diagnostic::UNION_MEMBER_ILLEGAL_TYPE, {receivers}, expr->Start());
+            return checker->GlobalTypeError();
+        }
+        if (member == nullptr) {
+            missing = true;  // ResolveObjectMember diagnoses the missing declaration on this receiver.
+            continue;
+        }
+        if (member->IsTypeError()) {
+            return member;
+        }
+        if (member->IsExtensionFuncHelperType()) {
+            // LEGACY union dispatch selects virtual methods. If a method is
+            // inapplicable on one receiver, an extension could still match an
+            // ordinary call there. Union calls lack that static-call fallback.
+            member = member->AsExtensionFuncHelperType()->ClassMethodType();
+        }
+        if (member->IsMethodType()) {
+            auto *method = member->AsMethodType();
+            if (method->Variable()->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
+                checker->LogError(diagnostic::OVERLOADED_UNION_CALL, {}, expr->Start());
+                return checker->GlobalTypeError();
+            }
+            if (call == nullptr) {
+                checker->LogError(method->CallSignatures().size() > 1U ? diagnostic::OVERLOADED_METHOD_AS_VALUE
+                                                                       : diagnostic::UNION_MEMBER_METHOD_REFERENCE,
+                                  {}, expr->Start());
+                return checker->GlobalTypeError();
+            }
+            methods.emplace_back(receiver, method);
+        } else {
+            // A read produces one of the declared results. A store uses one conversion
+            // for the value supplied to every possible receiver.
+            if (writes && !properties.empty() && !checker->IsTypeIdenticalTo(properties.front(), member)) {
+                return mismatch();
+            }
+            properties.push_back(writes ? member : WildcardReadType(member));
+            if (expr->Accessors() != nullptr) {
+                expr->AddComponentTypeMemberAccessor(receiver, expr->Accessors());
+            } else {
+                expr->AddComponentTypeMemberAccessor(receiver, field);
+            }
+        }
+    }
+    if (missing) {
+        return checker->GlobalTypeError();
+    }
+    if (methods.empty()) {
+        expr->SetReceiverType(receivers);
+        return CreateUnionType(checker, std::move(properties));
+    }
+    if (!properties.empty()) {
+        return mismatch();
+    }
+    auto *signature = CheckUnionArguments(checker, expr, call, call->Arguments(),
+                                          Span<std::pair<Type *, MethodType *> const>(methods));
+    if (signature == nullptr) {
+        return mismatch();
+    }
+    call->SetSignature(signature);
+    expr->SetReceiverType(receivers);
+    return methods.front().second;
 }
 
 static checker::Type *GetUnionMemberGuardType(Checker *checker, ir::MemberExpression const *expression)
@@ -4711,10 +4672,87 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     return ResolveIndexType(checker, expr, isSetter, arguments, signatures, methodName);
 }
 
+static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)
+{
+    auto *index = expr->Property();
+    bool arrayIndex = false;
+    std::vector<Type *> elements;
+    std::vector<std::pair<Type *, MethodType *>> methods;
+    for (auto *type : receivers->ConstituentTypes()) {
+        auto *receiver = checker->GetMemberLookupType(type);
+        if (receiver->IsTupleType()) {
+            if (!checker->ValidateTupleIndex(receiver->AsTupleType(), expr)) {
+                return checker->GlobalTypeError();
+            }
+            elements.push_back(GetTypeOfTupleElement(checker, expr, receiver));
+        } else if (receiver->IsArrayType()) {
+            elements.push_back(WildcardReadType(receiver->AsArrayType()->ElementType()));
+            arrayIndex = true;
+        } else if (receiver->IsObjectType()) {
+            auto *method = FindIndexMethod(checker, receiver->AsObjectType(), compiler::Signatures::GET_INDEX_METHOD);
+            if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
+                checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
+                return checker->GlobalTypeError();
+            }
+            methods.emplace_back(receiver, checker->GetTypeOfVariable(method)->AsMethodType());
+            continue;
+        } else {
+            checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
+            return checker->GlobalTypeError();
+        }
+        expr->AddComponentTypeMemberAccessor(receiver, static_cast<varbinder::LocalVariable *>(nullptr));
+    }
+
+    if (methods.empty()) {
+        checker->Analyzer().CheckNode(index);
+    } else {
+        ArenaVector<ir::Expression *> operands {checker->Allocator()->Adapter()};
+        operands.push_back(index);
+        if (CheckUnionArguments(checker, expr, expr, operands, Span<std::pair<Type *, MethodType *> const>(methods)) ==
+            nullptr) {
+            checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, index->Start());
+            return checker->GlobalTypeError();
+        }
+    }
+    if (arrayIndex &&
+        (!checker->ValidateArrayIndex(index) || (index->IsNumberLiteral() && !CheckArrayIndexValue(checker, expr)))) {
+        return checker->GlobalTypeError();
+    }
+    for (auto const &[receiver, binding] : expr->GetComponentTypeMemberAccessors()) {
+        auto *match = std::get_if<SignatureMatch const *>(&binding);
+        if (match == nullptr) {
+            continue;
+        }
+        auto *signature = (*match)->applied;
+        if (arrayIndex) {
+            auto *source = index->TsType();
+            auto *intrinsic = source->IsNumericEnumType() ? source->AsEnumType()->Underlying() : source;
+            auto *parameter = GetCallParameterType(checker, signature, 0, false);
+            auto *relation = checker->Relation();
+            // A native array consumes an integer index. A nominal indexer can
+            // share its conversion, or both can take the original value.
+            if (!relation->IsIdenticalTo(intrinsic, parameter) &&
+                !(relation->IsSubtypeOf(source, intrinsic) && relation->IsSubtypeOf(source, parameter))) {
+                checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, index->Start());
+                return checker->GlobalTypeError();
+            }
+        }
+        auto *owner = receiver->AsObjectType();
+        if (!owner->IsEnumType() && checker->IsClassStaticMethod(owner, signature)) {
+            checker->LogError(diagnostic::PROP_IS_STATIC, {compiler::Signatures::GET_INDEX_METHOD, owner->Name()},
+                              index->Start());
+            return checker->GlobalTypeError();
+        }
+        elements.push_back(UnionMethodResult(checker, receiver, signature, expr));
+    }
+    return checker->GetNormalizedType(CreateUnionType(checker, std::move(elements)));
+}
+
 static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression *expr, checker::Type *baseType)
 {
     if (baseType->IsArrayType()) {
         auto *dflt = baseType->AsArrayType()->ElementType();
+        checker->Analyzer().CheckNode(expr->Property());
         if (!checker->ValidateArrayIndex(expr->Property())) {
             // error already reported to log
             return dflt;
@@ -5001,9 +5039,6 @@ static Type *FindMemberReceiver(Checker *checker, ir::MemberExpression *expr, Ty
             return SelectIntersectionMemberReceiver(checker, expr, receivers);
         }
         if (type->IsUnionType()) {
-            if (expr->IsComputed()) {
-                return nullptr;  // Computed union access has no dispatch protocol.
-            }
             std::vector<Type *> receivers;
             for (auto *member : type->AsUnionType()->ConstituentTypes()) {
                 auto *receiver = self(self, member, readonly);
@@ -5077,6 +5112,11 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
         return checker->InvalidateType(expr);
     }
     if (expr->IsComputed()) {
+        if (baseType->IsUnionType() && (GetInitialSearchFlags(expr) & PropertySearchFlags::IS_SETTER) == 0) {
+            expr->componentTypeMemberAccessors_.emplace(checker->Allocator()->Adapter());
+            return AdjustMemberType(checker, expr, CheckUnionIndexRead(checker, expr, baseType->AsUnionType()),
+                                    expr->uncheckedType_);
+        }
         return AdjustMemberType(checker, expr, CheckComputedMember(checker, expr, baseType), expr->uncheckedType_);
     }
 
@@ -5112,8 +5152,8 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     }
 
     if (baseType->IsUnionType()) {
-        return AdjustMemberType(checker, expr,
-                                CheckUnionMember(checker, expr, baseType, expr->componentTypeMemberAccessors_),
+        expr->componentTypeMemberAccessors_.emplace(checker->Allocator()->Adapter());
+        return AdjustMemberType(checker, expr, CheckUnionMember(checker, expr, baseType->AsUnionType()),
                                 expr->uncheckedType_);
     }
 
