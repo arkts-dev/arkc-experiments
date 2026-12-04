@@ -26,7 +26,14 @@ function conditional(leaf: Leaf): int {
     return false ? leaf.missing() : 7;
 }
 
+function nil(): null { return null; }
+function unselected(): int {
+    return nil() === null ? 1 : nil()!.toString().length;
+}
+
 /* @@? 19:16 Warning Warning W0026: Unreachable statement. */
 /* @@? 20:21 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
 /* @@? 26:20 Warning Warning W0026: Unreachable statement. */
 /* @@? 26:25 Error Semantic error ESE0087: Property 'missing' does not exist on type 'Leaf' */
+/* @@? 31:33 Error Semantic error ESE0087: Property 'toString' does not exist on type 'never' */
+/* @@? 31:33 Warning Warning W0014: Operand of the ensure-not-nullish expression is 'null' or 'undefined'. */

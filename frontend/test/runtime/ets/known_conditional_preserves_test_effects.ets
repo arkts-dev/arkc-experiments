@@ -15,8 +15,9 @@
 
 let calls = 0;
 function nilValue(): null { calls = calls + 1; return null; }
+function other(): int { calls = calls + 1; return 2; }
 function main(): void {
-    let value = nilValue() === null ? 1 : nilValue()!.toString().length;
+    let value = nilValue() === null ? 1 : other();
     arktest.assertEQ(value, 1);
     arktest.assertEQ(calls, 1);
 }
