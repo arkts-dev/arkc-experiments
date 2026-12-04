@@ -261,8 +261,7 @@ static checker::Type *TypeofAlternative(checker::Type *argType, Checker *checker
     if (argType->IsUndefinedType()) {
         return checker->CreateStringLiteralType("undefined");
     }
-    if (argType->IsArrayType() || argType->IsNullType() || argType->IsResizableArrayType() || argType->IsTupleType() ||
-        HasOrdinaryClassInstances(checker, argType)) {
+    if (argType->IsArrayType() || argType->IsNullType()) {
         return checker->CreateStringLiteralType("object");
     }
     if (argType->IsStringType()) {
@@ -280,6 +279,20 @@ static checker::Type *TypeofAlternative(checker::Type *argType, Checker *checker
     }
     if (argType->IsStringEnumType()) {
         return checker->CreateStringLiteralType("string");
+    }
+    auto *function = checker->GlobalBuiltinFunctionType();
+    auto *relation = checker->Relation();
+    if (argType->IsObjectType() && relation->IsSubtypeOf(argType, function)) {
+        return checker->CreateStringLiteralType("function");
+    }
+    if (argType->IsResizableArrayType() || argType->IsTupleType() || HasOrdinaryClassInstances(checker, argType)) {
+        auto *objectTag = checker->CreateStringLiteralType("object");
+        // The VM inherits the function flag through both the superclass and
+        // implemented interfaces. A subclass of an open class can add Function.
+        if (relation->IsIntersectionSubtypeOf(argType, function, checker->GlobalNeverType())) {
+            return objectTag;
+        }
+        return CreateUnionType(checker, {objectTag, checker->CreateStringLiteralType("function")});
     }
     return checker->GlobalBuiltinStringType();
 }
