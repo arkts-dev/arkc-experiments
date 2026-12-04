@@ -454,7 +454,6 @@ static void CompileLogical(compiler::CodeGen *etsg, const ir::BinaryExpression *
     }
     auto ttctx = compiler::TargetTypeContext(etsg, expr->OperationType());
     compiler::RegScope rs(etsg);
-    auto endValue = etsg->AllocReg();
     auto orgValue = etsg->AllocReg();
 
     if (expr->Left()->TsType()->IsVoidType()) {
@@ -474,13 +473,14 @@ static void CompileLogical(compiler::CodeGen *etsg, const ir::BinaryExpression *
     // Convert only the selected value. A discarded nullish operand of || is
     // allowed even when the resulting expression has a non-nullish Object type.
     etsg->LoadAccumulator(expr, orgValue);
-    etsg->ApplyConversionAndStoreAccumulator(expr->Left(), endValue, expr->OperationType());
+    etsg->ApplyConversion(expr->Left(), expr->OperationType());
     etsg->JumpTo(expr, endLabel);
     etsg->SetLabel(expr, rightLabel);
     etsg->CompileAndCheck(expr->Right());
-    etsg->ApplyConversionAndStoreAccumulator(expr->Right(), endValue, expr->OperationType());
+    etsg->ApplyConversion(expr->Right(), expr->OperationType());
     etsg->SetLabel(expr, endLabel);
-    etsg->LoadAccumulator(expr, endValue);
+    // Every normally completing operand leaves its converted value in the accumulator.
+    etsg->SetAccumulatorType(expr->OperationType());
     etsg->ApplyConversion(expr, expr->TsType());
 
     etsg->SetAccumulatorType(expr->TsType());
