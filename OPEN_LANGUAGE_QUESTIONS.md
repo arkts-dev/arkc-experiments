@@ -503,3 +503,21 @@ compilation and affect callers whose event name is a union of the two names.
 
 **Implementation.** The public `on` declaration accepts either callback for either
 event. It casts the callback to the selected handler during registration.
+
+## 28. What happens when no case of an exhaustive switch matches at runtime?
+
+```ets
+type Choice = "a" | "b";
+function choose(x: Choice): int {
+    switch (x) { case "a": return 1; case "b": return 2; }
+}
+```
+
+**Decision. May require revision.** Both values of `Choice` return an integer.
+An unchecked cast can still pass `"other"` to `choose`. If no case matches,
+the switch throws `NeverError`. An explicit `default` handles that value.
+A switch over `string` with these same cases can fall through normally.
+
+**Implementation.** The checker uses the remaining values after each case
+to check returns and definite assignment. The compiler tests the actual value
+at runtime and emits the throw on the unmatched path.

@@ -29,9 +29,50 @@ function identity<T extends Choice>(x: T): T {
     }
 }
 
+function initialized(x: Choice): Object {
+    let result: Object;
+    switch (x) {
+        case "a": result = new Object(); break;
+        case "b": result = new Object(); break;
+    }
+    return result;
+}
+
+function withDefault(x: Choice): int {
+    switch (x) {
+        case "a": return 1;
+        case "b": return 2;
+        default: return 3;
+    }
+}
+
+function open(x: string): int {
+    switch (x) { case "a": return 1; }
+    return 3;
+}
+
+function extraCase(x: Choice): int {
+    switch (x) {
+        case "a": return 1;
+        case "b": return 2;
+        case "other": return 4;
+    }
+}
+
 function main() {
     arktest.assertEQ(value("a"), 1);
     arktest.assertEQ(value("b"), 2);
     arktest.assertEQ(identity<Choice>("a"), "a");
     arktest.assertEQ(identity<Choice>("b"), "b");
+    const external: Any = "other";
+    // @SuppressWarnings("W369037")
+    const invalid = external as Choice;
+    let failures = 0;
+    try { identity<Choice>(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
+    try { initialized(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
+    arktest.assertEQ(failures, 2);
+    arktest.assertTrue(initialized("b") instanceof Object);
+    arktest.assertEQ(withDefault(invalid), 3);
+    arktest.assertEQ(extraCase(invalid), 4);
+    arktest.assertEQ(open("other"), 3);
 }

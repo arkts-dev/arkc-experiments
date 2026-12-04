@@ -6223,7 +6223,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &state = checker->Analyzer().State();
-    checker->Analyzer().CheckNode(st->Discriminant());
+    Type *remaining = checker->Analyzer().CheckNode(st->Discriminant());
 
     // Bytecode searches every non-default test before dispatching to default,
     // even when default is in the middle. Fallthrough enters a body without
@@ -6232,10 +6232,6 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     std::vector<Path> matches(st->Cases().size());
     Path search = NormalPath(state);
     AssignedVariables testWrites;
-    for (auto *clause : st->Cases()) {
-        auto written = state.GetReassignedVariablesInNode(clause->Test());
-        testWrites.insert(written.begin(), written.end());
-    }
     bool hasDefault = false;
     for (size_t i = 0; i < st->Cases().size(); ++i) {
         auto *clause = st->Cases()[i];
@@ -6255,14 +6251,27 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             search = state.SaveFlowFacts();
             // Case tests compare the saved discriminant. A replacement
             // during the search severs its identity with the binding.
+            if (!ContainsTypeError(remaining) && !ContainsTypeError(caseType) && !caseType->IsMethodType() &&
+                !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
+                !remaining->IsExtensionFuncHelperType()) {
+                remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
+            }
+            if (!clause->Test()->IsLiteral()) {
+                auto written = state.GetReassignedVariablesInNode(clause->Test());
+                testWrites.insert(written.begin(), written.end());
+            }
             matches[i] = search;
             if (auto tested = GetEqualityRefinement(checker, st->Discriminant(), caseType, false, testWrites);
                 tested.has_value()) {
                 auto [variable, matched, missed] = *tested;
-                checker->Analyzer().State().RefineByPredicate(variable, matched);
+                auto *beforeMatch = state.GetSmartCast(variable);
+                auto *fallback = beforeMatch != nullptr ? beforeMatch : variable->TsType();
+                state.RefineByPredicate(variable, checker->Relation()->IsSubtypeOf(matched, checker->GlobalNeverType())
+                                                      ? fallback : matched);
                 matches[i] = state.SaveFlowFacts();
                 state.RestoreFlowFacts(*search);
-                checker->Analyzer().State().RefineByPredicate(variable, missed);
+                state.RefineByPredicate(variable, checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType())
+                                                      ? variable->TsType() : missed);
                 search = state.SaveFlowFacts();
             }
         }
@@ -6290,7 +6299,10 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
         }
         fallthrough = NormalPath(state);
     }
-    if (!hasDefault && search.has_value()) {
+    st->SetExhaustive(hasDefault || (!ContainsTypeError(remaining) && !remaining->IsMethodType() &&
+                                     !remaining->IsExtensionFuncHelperType() &&
+                                     checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType())));
+    if (!st->IsExhaustive() && search.has_value()) {
         if (fallthrough.has_value()) {
             state.RestoreFlowFacts(*fallthrough);
             state.JoinFlowFacts(*search);

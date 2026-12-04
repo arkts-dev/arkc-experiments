@@ -67,6 +67,18 @@ public:
 
     void SetCases(ArenaVector<SwitchCaseStatement *> &&casesList);
 
+    // Exhaustiveness constrains the unmatched path. Every written case or default
+    // can still execute when an unchecked value reaches the switch.
+    bool IsExhaustive() const noexcept
+    {
+        return exhaustive_;
+    }
+
+    void SetExhaustive(bool exhaustive) noexcept
+    {
+        exhaustive_ = exhaustive;
+    }
+
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;
@@ -105,6 +117,7 @@ private:
     varbinder::LocalScope *scope_ {nullptr};
     Expression *discriminant_;
     ArenaVector<SwitchCaseStatement *> cases_;
+    bool exhaustive_ {false};
 };
 }  // namespace ark::es2panda::ir
 

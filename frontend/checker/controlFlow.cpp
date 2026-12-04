@@ -555,7 +555,7 @@ private:
             bodies[i - 1] = body;
             fallthrough = body;
         }
-        auto search = next;
+        auto search = checker_ != nullptr && statement->IsExhaustive() ? Exception(context) : next;
         for (size_t i = 0; i < cases.size(); ++i) {
             if (cases[i]->Test() == nullptr) {
                 search = bodies[i];

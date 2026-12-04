@@ -107,7 +107,6 @@ finallyClauseThrow.ets
 namespace_tests/namespace_import_type_test/namespace_import.ets
 
 # Equality and typeof lose information about compound operands.
-smart_cast/typeof_switch.ets
 
 # The guarded overload depends on how the Boolean result reaches the call.
 smart_cast/predicate/defined.ets
@@ -127,14 +126,12 @@ smart_cast/predicate/typeof_string.ets
 smart_cast/assigned_alias.ets
 smart_cast/called_writer.ets
 smart_cast/conditional_stores.ets
-smart_cast/exhaustive_switch.ets
 smart_cast/finally_preserves_string.ets
 smart_cast/impossible_return.ets
 smart_cast/loop_binding.ets
 smart_cast/optional_receiver.ets
 smart_cast/readonly_discriminant.ets
 smart_cast/readonly_field.ets
-smart_cast/switch_case_write.ets
 smart_cast/uncalled_writer.ets
 smart_cast/write_after_guard.ets
 
