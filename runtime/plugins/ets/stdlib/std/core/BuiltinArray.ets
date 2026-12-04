@@ -25,8 +25,7 @@ function asIntOrDefault(n: Number | undefined, def: int): int {
     if (n === undefined) {
         return def
     }
-    // @SuppressWarnings("W0015")
-    return (n!).toInt();
+    return (n).toInt();
 }
 
 function normalizeIndex(idx: int, len: int): int {
@@ -475,8 +474,7 @@ export function join(self: FixedArray<boolean>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -547,7 +545,7 @@ export function toLocaleString(self: FixedArray<boolean>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -890,8 +888,7 @@ export function concat(self: FixedArray<boolean>, ...items: FixedArray<ConcatArr
  * @note Mutating method
  */
 export function sort(self: FixedArray<boolean>, comparator: (a: boolean, b: boolean) => int, start?: int, end?: int): FixedArray<boolean> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: boolean, r: boolean): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: boolean, r: boolean): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -1368,8 +1365,7 @@ export function join(self: FixedArray<byte>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -1440,7 +1436,7 @@ export function toLocaleString(self: FixedArray<byte>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -1783,8 +1779,7 @@ export function concat(self: FixedArray<byte>, ...items: FixedArray<ConcatArray<
  * @note Mutating method
  */
 export function sort(self: FixedArray<byte>, comparator: (a: byte, b: byte) => int, start?: int, end?: int): FixedArray<byte> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: byte, r: byte): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: byte, r: byte): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -2261,8 +2256,7 @@ export function join(self: FixedArray<short>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -2333,7 +2327,7 @@ export function toLocaleString(self: FixedArray<short>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -2676,8 +2670,7 @@ export function concat(self: FixedArray<short>, ...items: FixedArray<ConcatArray
  * @note Mutating method
  */
 export function sort(self: FixedArray<short>, comparator: (a: short, b: short) => int, start?: int, end?: int): FixedArray<short> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: short, r: short): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: short, r: short): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -3154,8 +3147,7 @@ export function join(self: FixedArray<int>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -3226,7 +3218,7 @@ export function toLocaleString(self: FixedArray<int>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -3569,8 +3561,7 @@ export function concat(self: FixedArray<int>, ...items: FixedArray<ConcatArray<i
  * @note Mutating method
  */
 export function sort(self: FixedArray<int>, comparator: (a: int, b: int) => int, start?: int, end?: int): FixedArray<int> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: int, r: int): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: int, r: int): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -4047,8 +4038,7 @@ export function join(self: FixedArray<long>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -4119,7 +4109,7 @@ export function toLocaleString(self: FixedArray<long>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -4462,8 +4452,7 @@ export function concat(self: FixedArray<long>, ...items: FixedArray<ConcatArray<
  * @note Mutating method
  */
 export function sort(self: FixedArray<long>, comparator: (a: long, b: long) => int, start?: int, end?: int): FixedArray<long> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: long, r: long): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: long, r: long): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -4940,8 +4929,7 @@ export function join(self: FixedArray<float>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -5012,7 +5000,7 @@ export function toLocaleString(self: FixedArray<float>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -5363,8 +5351,7 @@ export function concat(self: FixedArray<float>, ...items: FixedArray<ConcatArray
  * @note Mutating method
  */
 export function sort(self: FixedArray<float>, comparator: (a: float, b: float) => int, start?: int, end?: int): FixedArray<float> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: float, r: float): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: float, r: float): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -5841,8 +5828,7 @@ export function join(self: FixedArray<double>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -5913,7 +5899,7 @@ export function toLocaleString(self: FixedArray<double>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -6264,8 +6250,7 @@ export function concat(self: FixedArray<double>, ...items: FixedArray<ConcatArra
  * @note Mutating method
  */
 export function sort(self: FixedArray<double>, comparator: (a: double, b: double) => int, start?: int, end?: int): FixedArray<double> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: double, r: double): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: double, r: double): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -6742,8 +6727,7 @@ export function join(self: FixedArray<char>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -6814,7 +6798,7 @@ export function toLocaleString(self: FixedArray<char>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -7157,8 +7141,7 @@ export function concat(self: FixedArray<char>, ...items: FixedArray<ConcatArray<
  * @note Mutating method
  */
 export function sort(self: FixedArray<char>, comparator: (a: char, b: char) => int, start?: int, end?: int): FixedArray<char> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: char, r: char): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: char, r: char): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -7634,8 +7617,7 @@ export function join(self: ValueArray<boolean>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -7706,7 +7688,7 @@ export function toLocaleString(self: ValueArray<boolean>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -8049,8 +8031,7 @@ export function concat(self: ValueArray<boolean>, ...items: FixedArray<ConcatArr
  * @note Mutating method
  */
 export function sort(self: ValueArray<boolean>, comparator: (a: boolean, b: boolean) => int, start?: int, end?: int): ValueArray<boolean> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: boolean, r: boolean): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: boolean, r: boolean): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -8526,8 +8507,7 @@ export function join(self: ValueArray<byte>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -8598,7 +8578,7 @@ export function toLocaleString(self: ValueArray<byte>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -8941,8 +8921,7 @@ export function concat(self: ValueArray<byte>, ...items: FixedArray<ConcatArray<
  * @note Mutating method
  */
 export function sort(self: ValueArray<byte>, comparator: (a: byte, b: byte) => int, start?: int, end?: int): ValueArray<byte> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: byte, r: byte): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: byte, r: byte): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -9418,8 +9397,7 @@ export function join(self: ValueArray<short>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -9490,7 +9468,7 @@ export function toLocaleString(self: ValueArray<short>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -9833,8 +9811,7 @@ export function concat(self: ValueArray<short>, ...items: FixedArray<ConcatArray
  * @note Mutating method
  */
 export function sort(self: ValueArray<short>, comparator: (a: short, b: short) => int, start?: int, end?: int): ValueArray<short> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: short, r: short): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: short, r: short): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -10310,8 +10287,7 @@ export function join(self: ValueArray<int>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -10382,7 +10358,7 @@ export function toLocaleString(self: ValueArray<int>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -10725,8 +10701,7 @@ export function concat(self: ValueArray<int>, ...items: FixedArray<ConcatArray<i
  * @note Mutating method
  */
 export function sort(self: ValueArray<int>, comparator: (a: int, b: int) => int, start?: int, end?: int): ValueArray<int> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: int, r: int): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: int, r: int): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -11202,8 +11177,7 @@ export function join(self: ValueArray<long>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -11274,7 +11248,7 @@ export function toLocaleString(self: ValueArray<long>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -11617,8 +11591,7 @@ export function concat(self: ValueArray<long>, ...items: FixedArray<ConcatArray<
  * @note Mutating method
  */
 export function sort(self: ValueArray<long>, comparator: (a: long, b: long) => int, start?: int, end?: int): ValueArray<long> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: long, r: long): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: long, r: long): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -12094,8 +12067,7 @@ export function join(self: ValueArray<float>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -12166,7 +12138,7 @@ export function toLocaleString(self: ValueArray<float>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -12517,8 +12489,7 @@ export function concat(self: ValueArray<float>, ...items: FixedArray<ConcatArray
  * @note Mutating method
  */
 export function sort(self: ValueArray<float>, comparator: (a: float, b: float) => int, start?: int, end?: int): ValueArray<float> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: float, r: float): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: float, r: float): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -12994,8 +12965,7 @@ export function join(self: ValueArray<double>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -13066,7 +13036,7 @@ export function toLocaleString(self: ValueArray<double>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -13417,8 +13387,7 @@ export function concat(self: ValueArray<double>, ...items: FixedArray<ConcatArra
  * @note Mutating method
  */
 export function sort(self: ValueArray<double>, comparator: (a: double, b: double) => int, start?: int, end?: int): ValueArray<double> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: double, r: double): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: double, r: double): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;
@@ -13894,8 +13863,7 @@ export function join(self: ValueArray<char>, sep?: String): string {
     if (self.length == 0) {
         return ""
     }
-    // @SuppressWarnings("W0015")
-    const sepReal = sep === undefined ? "," : sep!
+    const sepReal = sep === undefined ? "," : sep
     let sb = new StringBuilder(new String(self[0]))
     for (let i: int = 1; i < self.length; i++) {
         const tmp = self[i]
@@ -13966,7 +13934,7 @@ export function toLocaleString(self: ValueArray<char>): string {
         }
         let x = self[i] as Any;
         if ((null !== x) && (undefined !== x)) {
-            sb.append((x! as object).toLocaleString()) // #26217
+            sb.append((x as object).toLocaleString()) // #26217
         }
     }
     return sb.toString()
@@ -14309,8 +14277,7 @@ export function concat(self: ValueArray<char>, ...items: FixedArray<ConcatArray<
  * @note Mutating method
  */
 export function sort(self: ValueArray<char>, comparator: (a: char, b: char) => int, start?: int, end?: int): ValueArray<char> {
-    // @SuppressWarnings("W0015")
-    sort_subarray(self, (start == undefined) ? 0 : start!, (end == undefined) ? self.length : end!, (l: char, r: char): boolean => {
+    sort_subarray(self, (start == undefined) ? 0 : start, (end == undefined) ? self.length : end, (l: char, r: char): boolean => {
         return comparator(l, r ) < 0;
     });
     return self;

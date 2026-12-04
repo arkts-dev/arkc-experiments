@@ -71,14 +71,12 @@ export function getInstanceGettersRecursive(targetClass: Class): Array<InstanceM
     let res = new Array<InstanceMethod>()
     let cls: Class | undefined = targetClass
     while (cls != undefined) {
-        // @SuppressWarnings("W0015")
-        for (let method of cls!.getInstanceMethods()) {
+        for (let method of cls.getInstanceMethods()) {
             if (method.isGetter()) {
                 res.push(method)
             }
         }
-        // @SuppressWarnings("W0015")
-        cls = cls!.getSuper()
+        cls = cls.getSuper()
     }
     return res
 }
@@ -95,10 +93,8 @@ export function getInstanceFieldsRecursive(targetClass: Class): Array<InstanceFi
     let res = new Array<InstanceField>()
     let cls: Class | undefined = targetClass
     while (cls != undefined) {
-        // @SuppressWarnings("W0015")
-        res.unshift(...cls!.getInstanceFields())
-        // @SuppressWarnings("W0015")
-        cls = cls!.getSuper()
+        res.unshift(...cls.getInstanceFields())
+        cls = cls.getSuper()
     }
     return res
 }

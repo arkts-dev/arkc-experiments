@@ -301,8 +301,7 @@ export final class Promise<out T> implements PromiseLike<T> {
                 }
 
                 if (onFinallyError) {
-                    // @SuppressWarnings("W0015")
-                    promise.rejectImpl(onFinallyError!, false);
+                    promise.rejectImpl(onFinallyError, false);
                 } else if (onFinallyResult instanceof Promise) {
                     onFinallyResult.then(
                         () => {

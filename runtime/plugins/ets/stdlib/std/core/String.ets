@@ -667,8 +667,7 @@ export final class String extends Object implements Comparable<String>, Iterable
         if (fromIndex == undefined) {
             return this.startsWithImpl(prefix, 0)
         }
-        // @SuppressWarnings("W0015")
-        return this.startsWithImpl(prefix, fromIndex!)
+        return this.startsWithImpl(prefix, fromIndex)
     }
 
     /**
