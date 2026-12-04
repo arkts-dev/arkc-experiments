@@ -20,6 +20,7 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
+#include "checker/typeNarrowing.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
@@ -530,8 +531,9 @@ static checker::Type *CheckBinaryOperatorLogical(Checker *checker, BinaryOperato
     }
     // Logical selection preserves values. In particular a Double literal must
     // not acquire the other operand's Int/Long type (or change its truth value).
-    return checker->GetNormalizedType(
-        CreateUnionType(checker, {checker->MaybeBoxExpression(op.left), checker->MaybeBoxExpression(op.right)}));
+    bool const returnsTruthyLeft = op.operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
+    auto *selected = NarrowByTruthiness(checker, checker->MaybeBoxExpression(op.left), returnsTruthyLeft);
+    return checker->GetNormalizedType(CreateUnionType(checker, {selected, checker->MaybeBoxExpression(op.right)}));
 }
 
 static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, Type *rightType)

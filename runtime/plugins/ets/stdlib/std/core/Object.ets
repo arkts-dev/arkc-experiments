@@ -590,7 +590,7 @@ export class Object {
         for (const s of source) {
             const entries = Object.entries(s)
             for (const e of entries) {
-                target.set(e![0] as PropertyKey, e![1] as Any)
+                target.set(e![0] as PropertyKey, e[1] as Any)
             }
         }
         return target

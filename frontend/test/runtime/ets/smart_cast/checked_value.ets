@@ -26,10 +26,31 @@ function childValue(x: Parent): int {
     return x.value();
 }
 
+function classify(x: "yes"): int { return 1; }
+function classify(x: Any): int { return 2; }
+
+function afterUncheckedCast(x: Object): int {
+    // @SuppressWarnings("W369037")
+    const asserted = x as "yes";
+    const text: string = x;
+    return classify(text);
+}
+
+function afterFailure(x: Parent): Parent {
+    try { x as Child; } catch (e) { return x; }
+    return x;
+}
+
 function main() {
     arktest.assertEQ(present("text"), "text");
     arktest.assertEQ(childValue(new Child()), 2);
     let rejected = false;
     try { childValue(new Parent()); } catch (e) { rejected = e instanceof ClassCastError; }
+    arktest.assertTrue(rejected);
+    arktest.assertEQ(afterUncheckedCast("no"), 2);
+    const original = new Parent();
+    arktest.assertTrue(afterFailure(original) === original);
+    rejected = false;
+    try { present(undefined); } catch (e) { rejected = true; }
     arktest.assertTrue(rejected);
 }

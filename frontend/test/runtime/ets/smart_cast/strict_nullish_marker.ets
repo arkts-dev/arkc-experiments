@@ -23,9 +23,18 @@ function sameUndefined(value: string | null | undefined, marker: null | undefine
     return undefined;
 }
 
+type Maybe = string | null | undefined;
+
+function chain(a: Maybe, b: Maybe, c: Maybe, d: Maybe): "yes" | undefined {
+    if (a === b && c === d && b === c && d === "yes") { return a; }
+    return undefined;
+}
+
 function main() {
     arktest.assertTrue(matched(null, null) === null);
     arktest.assertTrue(matched(null, undefined) === undefined);
     arktest.assertTrue(matched("a", null) === undefined);
     arktest.assertTrue(sameUndefined(undefined, undefined) === undefined);
+    arktest.assertEQ(chain("yes", "yes", "yes", "yes"), "yes");
+    arktest.assertTrue(chain("no", "yes", "yes", "yes") === undefined);
 }

@@ -203,7 +203,7 @@ class DeepCloner {
 		for (const objEntry of objEntries) {
 		    // TODO #33602: replace with const enum
 			const field = objEntry![/*DeepCloner.OBJ_ENTRY_FIELD*/0]
-			const fieldValCopy = this.clone(objEntry![/*DeepCloner.OBJ_ENTRY_VALUE*/1], depth)
+			const fieldValCopy = this.clone(objEntry[/*DeepCloner.OBJ_ENTRY_VALUE*/1], depth)
 			const fieldValCopyType = Class.ofAny(fieldValCopy)
 
 			if (fieldValCopyType !== undefined && reflect.internals.Types.isAssignableFrom(field.getType(), fieldValCopyType)) {

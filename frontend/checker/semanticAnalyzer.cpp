@@ -28,6 +28,7 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
+#include "checker/typeNarrowing.h"
 #include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
@@ -5187,81 +5188,6 @@ checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
     return expr->TsType();
 }
 
-// NOLINTNEXTLINE(readability-identifier-naming)
-static checker::Type *checkUnboxedTypeKind(TypeFlag unboxedFlag, Checker *checker)
-{
-    switch (unboxedFlag) {
-        case TypeFlag::BOOLEAN:
-            return checker->CreateStringLiteralType("boolean");
-        case TypeFlag::BYTE:
-            return checker->CreateStringLiteralType("byte");
-        case TypeFlag::CHAR:
-            return checker->CreateStringLiteralType("char");
-        case TypeFlag::SHORT:
-            return checker->CreateStringLiteralType("short");
-        case TypeFlag::INT:
-            return checker->CreateStringLiteralType("int");
-        case TypeFlag::LONG:
-            return checker->CreateStringLiteralType("long");
-        case TypeFlag::FLOAT:
-            return checker->CreateStringLiteralType("float");
-        case TypeFlag::DOUBLE:
-            return checker->CreateStringLiteralType("number");
-        case TypeFlag::VOID:
-            return checker->CreateStringLiteralType("undefined");
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-// Get string literal type as potential typeof result type with respect to spec p.7.17
-static checker::Type *GetTypeOfStringType(checker::Type *argType, Checker *checker)
-{
-    if (auto unboxed = checker->MaybeUnboxType(argType); unboxed->IsPrimitiveType()) {
-        return checkUnboxedTypeKind(checker->TypeKind(unboxed), checker);
-    }
-    if (argType->IsUndefinedType()) {
-        return checker->CreateStringLiteralType("undefined");
-    }
-    if (argType->IsArrayType() || argType->IsNullType() || argType->IsResizableArrayType()) {
-        return checker->CreateStringLiteralType("object");
-    }
-    if (argType->IsStringType()) {
-        return checker->CreateStringLiteralType("string");
-    }
-    if (argType->IsBigIntType()) {
-        return checker->CreateStringLiteralType("bigint");
-    }
-    if (argType->IsArrowType()) {
-        return checker->CreateStringLiteralType("function");
-    }
-    if (argType->IsNumericEnumType()) {
-        auto unboxedType = checker->MaybeUnboxType(argType->AsEnumType()->Underlying());
-        return checkUnboxedTypeKind(checker->TypeKind(unboxedType), checker);
-    }
-    if (argType->IsStringEnumType()) {
-        return checker->CreateStringLiteralType("string");
-    }
-    return checker->GlobalBuiltinStringType();
-}
-
-static checker::Type *ComputeTypeOfType(Checker *checker, checker::Type *argType)
-{
-    checker::Type *ret = nullptr;
-    std::vector<checker::Type *> types;
-    ES2PANDA_ASSERT(argType != nullptr);
-    if (argType->IsUnionType()) {
-        for (auto *it : argType->AsUnionType()->ConstituentTypes()) {
-            checker::Type *elType = ComputeTypeOfType(checker, it);
-            types.push_back(elType);
-        }
-        ret = checker::CreateUnionType(checker, std::move(types));
-    } else {
-        ret = GetTypeOfStringType(argType, checker);
-    }
-    return ret;
-}
-
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::TypeofExpression *expr)
 {
     Checker *checker = GetChecker();
@@ -5274,7 +5200,7 @@ checker::Type *NodeChecker::Check([[maybe_unused]] ir::TypeofExpression *expr)
         return expr->SetTsType(checker->GlobalTypeError());
     }
 
-    return expr->SetTsType(ComputeTypeOfType(checker, argType));
+    return expr->SetTsType(GetTypeofResult(checker, argType));
 }
 
 checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
@@ -6705,15 +6631,28 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
         } else {
             checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {source, target}, expression->Start());
         }
-    } else if (checker->IsCheckingSource() && !checker->Relation()->IsSubtypeOf(source, target) &&
-               !checker->Relation()->IsIntersectionSubtypeOf(
-                   source, EffectiveTypeQuery(checker).GetCastUpperBound(source, target), target)) {
+        return;
+    }
+    if (!checker->IsCheckingSource() || checker->Relation()->IsSubtypeOf(source, target)) {
+        return;
+    }
+    auto *accepted = EffectiveTypeQuery(checker).GetCastUpperBound(source, target);
+    if (ContainsTypeError(accepted)) {
+        return;
+    }
+    if (!checker->Relation()->IsIntersectionSubtypeOf(source, accepted, target)) {
         auto *assertion = expression->Parent();
         bool generated = assertion != nullptr && assertion->OriginalNode() != nullptr;
         if (!generated && !compiler::IsSyntheticIdentifier(expression)) {
             checker->LogDiagnostic(diagnostic::UNCHECKED_CAST, {source, target},
                                    expression->Start());
         }
+    }
+    if (expression->IsIdentifier() && HasLocalStorage(expression->Variable()) &&
+        source->IsReferenceType() && target->IsReferenceType() &&
+        !checker->Relation()->IsSubtypeOf(source, accepted)) {
+        checker->Analyzer().State().RefineByPredicate(expression->Variable(),
+                                                       NarrowByRuntimeCheck(checker, source, accepted));
     }
 }
 
@@ -6820,7 +6759,12 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     // being published. A checked body expression must expose the current normal
     // form: X extends short implies NonNullable<X> = X, without replacing X by
     // short or mutating the deferred operator stored in a type annotation.
-    return expr->SetTsType(checker->GetNormalizedType(expr->TsType()));
+    auto *result = checker->GetNormalizedType(expr->TsType());
+    if (expr->Expr()->IsIdentifier() && HasLocalStorage(expr->Expr()->Variable()) &&
+        !checker->Relation()->IsNullishOnly(currentType)) {
+        checker->Analyzer().State().RefineByPredicate(expr->Expr()->Variable(), result);
+    }
+    return expr->SetTsType(result);
 }
 
 checker::Type *NodeChecker::Check(ir::TSThisType *node)

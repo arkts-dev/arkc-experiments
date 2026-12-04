@@ -12,24 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-function processValue(value: string | number): void {
-    if (typeof value === 'string') {
-    // Handle string case
-        for (const it of value) {
-            console.log(it);
+
+function length(value: string | number): int {
+    let count = 0;
+    if (typeof value === "string") {
+        for (const character of value) {
+            count += character.length;
         }
-    } else {
-        // Handle number case
-        console.log(value.toString());
     }
+    return count;
 }
 
-const testValues: (string | number)[] = ['hello', 42, 'world', 7];
-
-for (const item of testValues) {
-    processValue(item);
+function main() {
+    arktest.assertEQ(length("hello"), 5);
+    arktest.assertEQ(length(42), 0);
 }
-
-
-/* @@? 19:26 Error Semantic error ESE0258: Object type doesn't have proper iterator method. */

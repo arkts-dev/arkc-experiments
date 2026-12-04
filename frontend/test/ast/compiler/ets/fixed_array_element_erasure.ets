@@ -43,9 +43,9 @@ function castInts(x: Any): FixedArray<Int> { return /* @@ castInts */x as FixedA
 
 const yes = ["yes"] as FixedArray<"yes">;
 const rows = [["yes"]] as FixedArray<Array<"yes">>;
-function literalsFromAny(x: Any): void {
+function literalsFromAny(x: Any, nested: Any): void {
     /* @@ castLiteral */x as FixedArray<"yes">;
-    /* @@ castNested */x as FixedArray<Array<"yes">>;
+    /* @@ castNested */nested as FixedArray<Array<"yes">>;
 }
 /* @@@ castLiteral Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<"yes">'. */
 /* @@@ castNested Warning Warning W369037: Unchecked cast from 'Any' to 'FixedArray<Array<"yes">>'. */

@@ -14450,7 +14450,7 @@ function stringified_insertion_sort<T>(arr: FixedArray<T>, arrStr: FixedArray<bu
             arr[startIndex] = tmp
         } else {
             let j = i - 1;
-            while (defaultComparatorStr(tmpStr!, arrStr[j]!) < 0) {
+            while (defaultComparatorStr(tmpStr, arrStr[j]!) < 0) {
                 arr[j + 1] = arr[j];
                 arrStr[j + 1] = arrStr[j]
                 j--;

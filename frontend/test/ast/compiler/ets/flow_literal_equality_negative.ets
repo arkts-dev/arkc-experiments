@@ -35,7 +35,7 @@ function fallthrough(value: "a" | "b"): "a" {
 }
 function main() {}
 
-/* @@? 18:33 Error Semantic error ESE0091: Type 'String|Word' is not compatible with the enclosing method's return type '"a"' */
+/* @@? 18:33 Error Semantic error ESE0091: Type '"a"|Word' is not compatible with the enclosing method's return type '"a"' */
 /* @@? 22:32 Error Semantic error ESE0091: Type 'Any' is not compatible with the enclosing method's return type '"a"' */
 /* @@? 26:56 Error Semantic error ESE0091: Type '"b"' is not compatible with the enclosing method's return type '"a"' */
 /* @@? 32:26 Error Semantic error ESE0091: Type '"a"|"b"' is not compatible with the enclosing method's return type '"a"' */

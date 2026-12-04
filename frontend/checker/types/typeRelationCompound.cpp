@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/queryCacheScope.h"
+#include "checker/typeNarrowing.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/intersectionType.h"
@@ -135,43 +136,6 @@ static bool HaveDisjointAtomicTypes(TypeRelation &relation, Type const *left, Ty
     return decl != nullptr && decl->HasAnyModifier(ir::ModifierFlags::FINAL) && right->IsObjectType() &&
            right->AsObjectType()->HasObjectFlag(ObjectFlags::INTERFACE) && right->AsObjectType()->IsHeaderComplete() &&
            !relation.IsRuntimeSubtypeOf(first, right) && hierarchy.IsComplete();
-}
-
-static bool IsTruthyOrNullishAtom(Checker *checker, Type const *type)
-{
-    if (type == nullptr) {
-        return false;
-    }
-    if (type->IsNullType() || type->IsUndefinedType() || type->IsVoidType() || type->IsNeverType()) {
-        return true;
-    }
-    auto const *root = checker->GlobalObjectType();
-    if (!type->IsObjectType()) {
-        return false;
-    }
-    // ets.istrue reads a payload for value classes. A completed chain of
-    // ordinary source classes instead guarantees reference truthiness.
-    std::unordered_set<ObjectType const *> visited;
-    auto const *object = type->AsObjectType()->GetConstOriginalBaseType();
-    if (object == root) {
-        return false;
-    }
-    while (object != nullptr && object != root) {
-        if (!object->IsHeaderComplete() || !visited.insert(object).second) {
-            QueryCacheScope::MarkIncomplete();
-            return false;
-        }
-        auto const *declaration = object->GetDeclNode();
-        if (!object->HasObjectFlag(ObjectFlags::CLASS) ||
-            object->HasObjectFlag(ObjectFlags::VALUE_TYPED | ObjectFlags::ENUM_OBJECT | ObjectFlags::INTERFACE) ||
-            declaration == nullptr || !declaration->IsClassDefinition() ||
-            declaration->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-            return false;
-        }
-        auto const *super = object->SuperType();
-        object = super == nullptr ? nullptr : super->GetConstOriginalBaseType();
-    }
-    return object == root;
 }
 
 // Query-local reduced ordered decision diagrams keep the input factored. We do
@@ -935,7 +899,9 @@ bool TypeRelation::HasOnlyTruthyNonNullishValues(Type const *type)
         return it->second;
     }
     QueryCacheScope publication;
-    auto matches = [this](auto *atom) { return IsTruthyOrNullishAtom(checker_, atom); };
+    auto matches = [this](auto *atom) { return atom != nullptr &&
+               (atom->IsNullType() || atom->IsUndefinedType() || atom->IsVoidType() || atom->IsNeverType() ||
+                HasOrdinaryClassInstances(checker_, atom)); };
     auto result = [&]() {
         if (matches(type)) {
             return true;

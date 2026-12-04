@@ -324,7 +324,7 @@ export namespace containers {
             let h = this.head;
             h.next = h;
             this.head = firstNode!;
-            firstNode!.element = undefined;
+            firstNode.element = undefined;
             return;
         }
 
