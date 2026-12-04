@@ -16,9 +16,15 @@
 type Sequence = double[] | [double, double];
 
 function size(xs: Sequence): int { return xs.length; }
+function reversed(xs: [double, double] | double[]): int { return xs.length; }
+function values(xs: [double, double, string] | boolean[]): int { return xs.length; }
 
 function main() {
     const named: Sequence = [1, 2, 3];
     arktest.assertEQ(size(named), 3);
     arktest.assertEQ(size([1, 2, 3]), 3);
+    arktest.assertEQ(reversed([1, 2, 3]), 3);
+    const pair: [double, double] = [1, 2];
+    arktest.assertEQ(size([...pair, 3]), 3);
+    arktest.assertEQ(values([...pair, "end"]), 3);
 }

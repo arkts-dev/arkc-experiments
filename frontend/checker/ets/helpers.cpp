@@ -743,9 +743,7 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
         }
     }
     if (init->IsConditionalExpression() && annotationType != nullptr) {
-        auto *conditionalExpr = init->AsConditionalExpression();
-        conditionalExpr->Consequent()->SetPreferredType(annotationType);
-        conditionalExpr->Alternate()->SetPreferredType(annotationType);
+        init->SetPreferredType(annotationType);
     }
 
     if (annotationType != nullptr && init->IsArrowFunctionExpression()) {

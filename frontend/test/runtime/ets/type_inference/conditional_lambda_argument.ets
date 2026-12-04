@@ -19,8 +19,18 @@ function choose(first: boolean): string {
     return apply(first ? s => s : s => s + "!");
 }
 
+function measure(f: (i: int) => int, input: Object): int { return -1; }
+function measure(f: (s: string) => int, input: string): int { return f(input); }
+
+function length(first: boolean, second: boolean): int {
+    return measure(first ? s => s.length : second ? s => s.length + 1 : s => s.length + 2, "input");
+}
+
 function main() {
     arktest.assertEQ(apply(s => s), "input");
     arktest.assertEQ(choose(true), "input");
     arktest.assertEQ(choose(false), "input!");
+    arktest.assertEQ(length(true, true), 5);
+    arktest.assertEQ(length(false, true), 6);
+    arktest.assertEQ(length(false, false), 7);
 }

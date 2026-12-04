@@ -51,9 +51,7 @@
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
@@ -1481,34 +1479,12 @@ static void ApplyNumberArgumentWidths(Checker *checker, const ArenaVector<ir::Ex
     }
 }
 
-static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpression *arrayExpr,
-                                             Signature const *substitutedSig);
-
-static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument, Signature const *const substitutedSig, const std::size_t index)
+static bool IsValidRestArgument(Checker *checker, ir::Expression *argument, Type *targetType, size_t index)
 {
-    auto *restParamType = substitutedSig->RestVar()->TsType();
-    Type *targetType = nullptr;
-    if (restParamType->IsTupleType()) {
-        auto *tuple = restParamType->AsTupleType();
-        auto offset = index - substitutedSig->ArgCount();
-        if (offset >= tuple->GetTupleSize()) {
-            return false;
-        }
-        targetType = tuple->GetTypeAtIndex(offset);
-    } else {
-        targetType = checker->GetElementTypeOfArray(restParamType);
-    }
     if (argument->IsObjectExpression()) {
         argument->SetPreferredType(targetType);
         // Object literals should be checked separately afterwards after call resolution
         return true;
-    }
-
-    // Set preferred type for array expressions before checking, similar to spread elements
-    if (argument->IsArrayExpression()) {
-        if (!SetPreferredTypeForArrayArgument(checker, argument->AsArrayExpression(), substitutedSig)) {
-            return false;
-        }
     }
 
     const auto argumentType = checker->Analyzer().CheckNode(argument);
@@ -1524,26 +1500,6 @@ static bool IsValidRestArgument(Checker *checker, ir::Expression *const argument
     }
 
     return result;
-}
-
-static bool SetPreferredTypeForArrayArgument(Checker *checker, ir::ArrayExpression *arrayExpr,
-                                             Signature const *substitutedSig)
-{
-    auto *const restVarType = substitutedSig->RestVar()->TsType();
-    if (!restVarType->IsArrayType() && !restVarType->IsResizableArrayType()) {
-        return true;
-    }
-    auto targetType = checker->GetElementTypeOfArray(restVarType);
-    // Validate tuple size before setting preferred type
-    if (targetType->IsTupleType()) {
-        auto *tupleType = targetType->AsTupleType();
-        if (tupleType->GetTupleSize() != arrayExpr->Elements().size()) {
-            // Size mismatch - don't set preferred type, this will cause a type error
-            return false;
-        }
-    }
-    arrayExpr->SetPreferredType(targetType);
-    return true;
 }
 
 static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature const *substitutedSig, [[maybe_unused]] size_t index)
@@ -1575,121 +1531,6 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
     return true;
 }
 
-static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type)
-{
-    ES2PANDA_ASSERT(type);
-    if (type->IsArrayType() || type->IsTupleType() || type->IsResizableArrayType()) {
-        return std::make_optional(type);
-    }
-
-    return std::nullopt;
-}
-
-static void SetArrayParameterType(Checker *checker, ir::ArrayExpression *array, checker::Type *param)
-{
-    auto possiblePreferredType = ExtractPossiblePreferredType(param);
-    if (!possiblePreferredType.has_value()) {
-        return;
-    }
-
-    param = possiblePreferredType.value();
-    if (param->IsTupleType()) {
-        array->SetPreferredType(param);
-        return;
-    }
-
-    checker::Type *targetType = nullptr;
-    if (param->IsArrayType()) {
-        targetType = param->AsArrayType()->ElementType();
-    } else {
-        targetType = param->AsResizableArrayType()->ElementType();
-    }
-
-    bool isAssignable = true;
-
-    for (auto *const elem : array->Elements()) {
-        if (!elem->IsSpreadElement()) {
-            elem->SetPreferredType(targetType);
-        }
-        checker::Type *elemType = checker->Analyzer().CheckNode(elem);
-        if (elem->IsSpreadElement()) {
-            elemType = checker->GetElementTypeOfSpreadType(elemType, elem);
-        }
-        checker::AssignmentContext assignCtx(checker->Relation(), elem, elemType, targetType, elem->Start(),
-                                             std::nullopt);
-        isAssignable &= assignCtx.IsAssignable();
-    }
-
-    if (isAssignable) {
-        array->SetPreferredType(param);
-    } else {
-        for (auto *const elem : array->Elements()) {
-            checker->Analyzer().DiscardUnreachableChecks(elem);
-            elem->CleanCheckInformation();
-        }
-    }
-}
-
-static void SetArrayArgumentType(Checker *checker, ir::ArrayExpression *array, checker::Type *param)
-{
-    // NOTE (mmartin): This needs a complete solution
-    if (array->PreferredType() != nullptr) {
-        return;
-    }
-
-    if (param->IsUnionType()) {
-        for (checker::Type *typeOfUnion : param->AsUnionType()->ConstituentTypes()) {
-            SetArrayParameterType(checker, array, typeOfUnion);
-        }
-    } else {
-        SetArrayParameterType(checker, array, param);
-    }
-}
-
-static void SetArrayArgumentType(Checker *checker, ir::NewArrayInstanceExpression *array, checker::Type *param)
-{
-    // NOTE (mmartin): This needs a complete solution
-    if (array->PreferredType() != nullptr) {
-        return;
-    }
-
-    if (!param->IsArrayType()) {
-        return;
-    }
-
-    auto *elementType = param->AsArrayType()->ElementType();
-
-    auto assignCtx = checker::AssignmentContext(checker->Relation(), array->TypeReference(),
-                                                checker::TypeResolver(checker).Resolve(array->TypeReference()),
-                                                elementType, array->TypeReference()->Start(), std::nullopt);
-    if (assignCtx.IsAssignable()) {
-        array->SetPreferredType(param);
-    }
-}
-static void SetArrayArgumentType(Checker *checker, ir::NewMultiDimArrayInstanceExpression *array, checker::Type *param)
-{
-    // NOTE (mmartin): This needs a complete solution
-    if (array->PreferredType() != nullptr) {
-        return;
-    }
-    if (!param->IsArrayType()) {
-        return;
-    }
-    checker::Type *elementType = param->AsArrayType();
-
-    for (size_t i = 0; i < array->Dimensions().size(); i++) {
-        if (!elementType->IsArrayType()) {
-            return;
-        }
-        elementType = elementType->AsArrayType()->ElementType();
-    }
-    auto assignCtx = checker::AssignmentContext(checker->Relation(), array->TypeReference(),
-                                                checker::TypeResolver(checker).Resolve(array->TypeReference()),
-                                                elementType, array->TypeReference()->Start(), std::nullopt);
-    if (assignCtx.IsAssignable()) {
-        array->SetPreferredType(param);
-    }
-}
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam = false);
 
 static bool ValidateSignatureRestParams(Checker *checker, Signature const *substitutedSig,
@@ -1723,7 +1564,7 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
         }
 
         if (!argument->IsSpreadElement()) {
-            if (!IsValidRestArgument(checker, argument, substitutedSig, index)) {
+            if (!IsValidRestArgument(checker, argument, preferredType, index)) {
                 return false;
             }
             continue;
@@ -2802,9 +2643,14 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
 
     // LEGACY substituted overloads: first-match resolution can choose between distinct
     // declarations whose parameter domains coincide only after applying the receiver type.
-    for (std::size_t i = 0U; i < signaturesNumber;) {
+    for (size_t i = 0; i < signaturesNumber; ++i) {
         auto *sig = signatures[i];
-        bool const reportErrorsWhileChecking = signaturesNumber == ++i;
+        // An explicit overload group names independent declarations. The last
+        // declaration's parameter types do not describe the failed group call.
+        // LEGACY: ordinary overloaded methods report the final candidate's
+        // detailed argument errors, including errors within contextual lambdas.
+        bool const reportErrorsWhileChecking =
+            signaturesNumber == 1 || (validateFlags != CallMode::OVERLOAD && i + 1 == signaturesNumber);
 
         if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner, Relation())) {
             continue;
@@ -3259,8 +3105,8 @@ static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Si
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
 {
-    if (argument->IsObjectExpression()) {
-        argument->AsObjectExpression()->SetPreferredType(paramType);
+    if (argument->IsObjectExpression() || argument->IsArrayExpression() || argument->IsConditionalExpression()) {
+        argument->SetPreferredType(paramType);
     }
 
     if (argument->IsMemberExpression()) {
@@ -3272,18 +3118,6 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
                !argument->AsNumberLiteral()->IsNarrowingBlocked()) {
         argument->SetTsType(nullptr);
         argument->SetPreferredType(paramType);
-    }
-
-    if (argument->IsArrayExpression()) {
-        SetArrayArgumentType(checker, argument->AsArrayExpression(), paramType);
-    }
-
-    if (argument->IsNewArrayInstanceExpression()) {
-        SetArrayArgumentType(checker, argument->AsNewArrayInstanceExpression(), paramType);
-    }
-
-    if (argument->IsNewMultiDimArrayInstanceExpression()) {
-        SetArrayArgumentType(checker, argument->AsNewMultiDimArrayInstanceExpression(), paramType);
     }
 
     return true;

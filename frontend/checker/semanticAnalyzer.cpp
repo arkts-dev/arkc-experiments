@@ -1600,9 +1600,7 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
     checker::Type *elemPreferredType =
         exprPreferredType->IsTupleType() ? nullptr : checker->GetElementTypeOfArray(exprPreferredType);
 
-    for (std::size_t idx = 0U; idx < expr->Elements().size(); ++idx) {
-        ir::Expression *const element = expr->Elements()[idx];
-
+    for (auto *element : expr->Elements()) {
         if (element->IsSpreadElement()) {
             element->SetPreferredType(exprPreferredType);
             AddSpreadElementTypes(checker, element->AsSpreadElement(), elementTypes);
@@ -1610,6 +1608,7 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
         }
 
         if (exprTupleType != nullptr) {
+            auto idx = elementTypes.size();
             if (idx >= exprTupleType->GetTupleSize() ||
                 !ValidArrayExprSizeForTupleSize(checker, exprTupleType->GetTypeAtIndex(idx), element)) {
                 elementTypes.emplace_back(element->SetTsType(checker->GlobalTypeError()), element);
@@ -1746,109 +1745,46 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
     return preferredType;
 }
 
-static inline checker::Type *CheckElemUnder(checker::Checker *checker, ir::Expression *node, checker::Type *preferElem)
+static bool CheckArrayLiteralCandidate(Checker *checker, ir::ArrayExpression *literal, Type *candidate)
 {
-    auto *oldPref = node->PreferredType();
-    node->SetPreferredType(preferElem);
-    checker::Type *t = checker->Analyzer().CheckNode(node);
-    node->SetPreferredType(oldPref);
-    return t;
-}
-
-static bool CheckCandidateCompatibility(Checker *checker, ir::ArrayExpression *arrayLiteral, Type *candElem)
-{
-    return std::all_of(arrayLiteral->Elements().begin(), arrayLiteral->Elements().end(), [=](auto *el) {
-        Type *elTy = CheckElemUnder(checker, el, candElem);
-        if (elTy == nullptr || elTy->IsTypeError()) {
-            return false;
-        }
-        AssignmentContext ctx(checker->Relation(), el, elTy, candElem, arrayLiteral->Start(), std::nullopt);
-        return ctx.IsAssignable();
-    });
-}
-
-static bool CheckElementTypeAssignabilityToTuple(Checker *checker, TupleType *tupleType, ir::ArrayExpression *arrayExpr)
-{
-    if (!ValidArrayExprSizeForTupleSize(checker, tupleType, arrayExpr)) {
-        return false;
-    }
-
-    for (size_t i = 0; i < arrayExpr->Elements().size(); ++i) {
-        ir::Expression *element = arrayExpr->Elements()[i];
-        auto *elementType = *checker->Analyzer().CheckNode(element);
-        auto *targetType = tupleType->GetTypeAtIndex(i);
-        if (const auto ctx = AssignmentContext(checker->Relation(), element, elementType, targetType,
-                                               arrayExpr->Start(), std::nullopt);
-            !ctx.IsAssignable()) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-static Type *ValidatePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpression *arrayLiteral, Type *candidate)
-{
-    ES2PANDA_ASSERT(candidate->IsArrayType() || candidate->IsResizableArrayType() || candidate->IsTupleType());
     auto entry = checker->Analyzer().State();
-    InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, arrayLiteral->Range(), false);
-    bool valid = CheckArrayClass(checker, candidate, arrayLiteral);
-    if (valid && (candidate->IsArrayType() || candidate->IsResizableArrayType())) {
-        Type *candidateElem = checker->GetElementTypeOfArray(candidate);
-        valid = CheckCandidateCompatibility(checker, arrayLiteral, candidateElem);
-    }
-
-    if (candidate->IsTupleType()) {
-        valid = CheckElementTypeAssignabilityToTuple(checker, candidate->AsTupleType(), arrayLiteral);
-    }
-    valid &= specificTypeMatchCtx.ValidMatchStatus();
-    specificTypeMatchCtx.Discard();
-    checker->Analyzer().DiscardUnreachableChecks(arrayLiteral);
-    arrayLiteral->CleanCheckInformation();
+    InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, literal->Range(), false);
+    literal->SetPreferredType(candidate);
+    bool valid = CheckArrayClass(checker, candidate, literal) &&
+                 ValidArrayExprSizeForTupleSize(checker, candidate, literal) &&
+                 CheckArrayExpressionElements(checker, literal) && diagnostics.ValidMatchStatus();
+    diagnostics.Discard();
+    checker->Analyzer().DiscardUnreachableChecks(literal);
+    literal->CleanCheckInformation();
     checker->Analyzer().State() = std::move(entry);
-    return valid ? candidate : nullptr;
+    return valid;
 }
 
-static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression *arrayLiteral,
-                                           UnionType *contextualType)
+static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression *literal, UnionType *context)
 {
-    for (auto *el : arrayLiteral->Elements()) {
-        if (el->IsSpreadElement() || el->IsBrokenExpression()) {
-            return nullptr;
-        }
-    }
-
-    auto &alts = contextualType->ConstituentTypes();
-    std::vector<Type *> matchedCandidates;
-    for (Type *candidate : alts) {
-        if (!candidate->IsArrayType() && !candidate->IsResizableArrayType() && !candidate->IsTupleType()) {
+    Type *match = nullptr;
+    for (auto *candidate : context->ConstituentTypes()) {
+        if ((!candidate->IsArrayType() && !candidate->IsResizableArrayType() && !candidate->IsTupleType()) ||
+            !CheckArrayLiteralCandidate(checker, literal, candidate)) {
             continue;
         }
-
-        if (auto *match = ValidatePreferredTypeForArrayLiteral(checker, arrayLiteral, candidate); match != nullptr) {
-            matchedCandidates.push_back(match);
+        if (match != nullptr) {
+            // Readonly restricts access after construction. Both alternatives
+            // request the same elements and storage if only that view differs.
+            if (match->HasTypeFlag(TypeFlag::READONLY) != candidate->HasTypeFlag(TypeFlag::READONLY)) {
+                auto *writable = match->HasTypeFlag(TypeFlag::READONLY) ? candidate : match;
+                auto *readonly = writable == candidate ? match : candidate;
+                if (checker->Relation()->IsIdenticalTo(checker->GetReadonlyType(writable), readonly)) {
+                    match = writable;
+                    continue;
+                }
+            }
+            checker->LogError(diagnostic::AMBIGUOUS_ARRAY_LITERAL_TYPE, {match, candidate}, literal->Start());
+            return nullptr;
         }
+        match = candidate;
     }
-    if (matchedCandidates.empty()) {
-        return nullptr;
-    }
-
-    if (matchedCandidates.size() != 1) {
-        checker->LogError(diagnostic::AMBIGUOUS_ARRAY_LITERAL_TYPE, {matchedCandidates[0], matchedCandidates[1]},
-                          arrayLiteral->Start());
-        return nullptr;
-    }
-
-    // get result and do final check.
-    auto res = matchedCandidates.front();
-    if (res->IsTupleType()) {
-        CheckElementTypeAssignabilityToTuple(checker, res->AsTupleType(), arrayLiteral);
-        return res;
-    }
-
-    Type *resElem = checker->GetElementTypeOfArray(res);
-    CheckCandidateCompatibility(checker, arrayLiteral, resElem);
-    return res;
+    return match;
 }
 
 static Type *GetPreferredTypeFromArraySupertypes(Checker *checker, Type *originalType)
@@ -4129,6 +4065,9 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
     std::optional<FlowFacts> normal;
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
+        if (expr->PreferredType() != nullptr) {
+            branch->SetPreferredType(expr->PreferredType());
+        }
         state.RestoreFlowFacts(entry);
         if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
             ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
