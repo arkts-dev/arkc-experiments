@@ -17,4 +17,4 @@ let lambda: () => int = async (): int => { return 1; }
 let lambda2 = async (): Any => { throw new Error }
 
 /* @@? 16:35 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
-/* @@? 17:34 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
+/* @@? 17:25 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */

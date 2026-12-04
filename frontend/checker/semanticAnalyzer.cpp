@@ -800,18 +800,13 @@ static void CheckAsyncFunctionReturnType(Checker *checker, ir::ScriptFunction *s
         return;
     }
 
-    /*
-     * NOTE(knazarov): To not break compatibility with existing behaviour,
-     * we keep return type of the AsyncImpl methods as Object, so here we only check
-     * AsyncFunc itself.
-     */
     auto *asyncFuncReturnType = scriptFunc->Signature()->ReturnType();
-    ES2PANDA_ASSERT(asyncFuncReturnType);
-
-    if (!asyncFuncReturnType->IsObjectType() || !checker->IsPromiseType(asyncFuncReturnType->AsObjectType())) {
-        checker->LogError(diagnostic::ASYNC_FUNCTION_RETURN_TYPE, {}, scriptFunc->Start());
+    if (!asyncFuncReturnType->IsTypeError() &&
+        (!asyncFuncReturnType->IsObjectType() || !checker->IsPromiseType(asyncFuncReturnType))) {
+        auto *annotation = scriptFunc->ReturnTypeAnnotation();
+        checker->LogError(diagnostic::ASYNC_FUNCTION_RETURN_TYPE, {},
+                          annotation != nullptr ? annotation->Start() : scriptFunc->Start());
         scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(checker->GlobalTypeError()));
-        return;
     }
 }
 
@@ -1952,6 +1947,9 @@ Type *Checker::ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *ex
 
 static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir::ArrowFunctionExpression *expr)
 {
+    if (expr->Function()->ReturnTypeAnnotation() != nullptr) {
+        CheckAsyncFunctionReturnType(checker, expr->Function());
+    }
     if (expr->Function()->HasReceiver()) {
         CheckExtensionMethod(checker, expr->Function(), expr);
     }
@@ -2162,8 +2160,10 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     if (!bodyChecked) {
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
     }
-    CheckAsyncFunctionReturnType(checker, expr->Function());
     auto *signature = expr->Function()->Signature();
+    if (expr->Function()->IsAsyncFunc() && signature->ReturnType()->IsTypeError()) {
+        return checker->InvalidateType(expr);
+    }
     // An arrow implementing an object literal method receives the method's parameters directly.
     // A function value receives boxed arguments through invoke and builds its own rest array.
     if ((expr->PreferredType() == nullptr || !expr->PreferredType()->IsMethodType()) &&
@@ -6069,20 +6069,9 @@ static bool CheckInferredFunctionReturnType(ir::ReturnStatement *st, ir::ScriptF
     }
 
     if (containingFunc->ReturnTypeAnnotation() != nullptr) {
-        /*
-         * NOTE(knazarov): To not break compatibility with existing behaviour,
-         * we keep return type of the AsyncImpl methods as Object, so here we only check
-         * AsyncFunc itself.
-         */
-        const auto retType = checker::TypeResolver(checker).Resolve(containingFunc->ReturnTypeAnnotation());
-        if (containingFunc->IsAsyncFunc()) {
-            if (!retType->IsObjectType() || !checker->IsPromiseType(retType->AsObjectType())) {
-                checker->LogError(diagnostic::ASYNC_FUNCTION_RETURN_TYPE, {},
-                                  containingFunc->ReturnTypeAnnotation()->Start());
-                return false;
-            }
-        }
-        funcReturnType = retType;
+        funcReturnType = containingFunc->IsAsyncFunc() && containingFunc->Signature()->ReturnType()->IsTypeError()
+                             ? checker->GlobalTypeError()
+                             : TypeResolver(checker).Resolve(returnTypeAnnotation);
     } else {
         funcReturnType = containingFunc->GetPreferredReturnType();
     }
