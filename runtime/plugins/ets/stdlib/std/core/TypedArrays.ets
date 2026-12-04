@@ -222,16 +222,14 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<Number>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
-            this.byteLength = arr.length * Int8Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * Int8Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
-                this.setUnsafe(i, Int8Array.doubleToInt(arr[i]))
+                const value = elements[i] as Number
+                this.setUnsafe(i, Int8Array.doubleToInt(value))
             }
         } else {
             let x = Int8Array.from(elements)
@@ -1313,7 +1311,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: byte, r: byte): int => {
-            const result = compareFn!((l).toDouble(), (r).toDouble())
+            const result = compareFn((l).toDouble(), (r).toDouble())
             return result.toInt()
         }
 
@@ -1878,16 +1876,14 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<Number>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
-            this.byteLength = arr.length * Int16Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * Int16Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
-                this.setUnsafe(i, Int16Array.doubleToInt(arr[i]))
+                const value = elements[i] as Number
+                this.setUnsafe(i, Int16Array.doubleToInt(value))
             }
         } else {
             let x = Int16Array.from(elements)
@@ -2973,7 +2969,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: short, r: short): int => {
-            const result = compareFn!((l).toDouble(), (r).toDouble())
+            const result = compareFn((l).toDouble(), (r).toDouble())
             return result.toInt()
         }
 
@@ -3551,16 +3547,14 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<Number>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
-            this.byteLength = arr.length * Int32Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * Int32Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
-                this.setUnsafe(i, Int32Array.doubleToInt(arr[i]))
+                const value = elements[i] as Number
+                this.setUnsafe(i, Int32Array.doubleToInt(value))
             }
         } else {
             let x = Int32Array.from(elements)
@@ -4604,7 +4598,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: int, r: int): int => {
-            const result = compareFn!((l).toDouble(), (r).toDouble())
+            const result = compareFn((l).toDouble(), (r).toDouble())
             return result.toInt()
         }
 
@@ -5183,16 +5177,14 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<BigInt>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<BigInt>(items as ArrayLike<BigInt>)
-            this.byteLength = arr.length * BigInt64Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * BigInt64Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
-                this.setUnsafe(i, arr[i].getLong())
+                const value = elements[i] as BigInt
+                this.setUnsafe(i, value.getLong())
             }
         } else {
             let x = BigInt64Array.from(elements)
@@ -6268,7 +6260,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
         }
 
         let cmp = (l: long, r: long): int => {
-            const result = compareFn!(new BigInt(l), new BigInt(r))
+            const result = compareFn(new BigInt(l), new BigInt(r))
             if (result instanceof BigInt) {
                 return result.getLong().toInt()
             } else {
@@ -6836,16 +6828,14 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<Number>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
-            this.byteLength = arr.length * Float32Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * Float32Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
-                this.setUnsafe(i, arr[i].toFloat())
+                const value = elements[i] as Number
+                this.setUnsafe(i, value.toFloat())
             }
         } else {
             let x = Float32Array.from(elements)
@@ -7905,7 +7895,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: float, r: float): int => {
-            const result = compareFn!((l).toDouble(), (r).toDouble())
+            const result = compareFn((l).toDouble(), (r).toDouble())
             return result.toInt()
         }
 
@@ -8486,16 +8476,14 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<Number>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<Number>(items as ArrayLike<Number>)
-            this.byteLength = arr.length * Float64Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * Float64Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
-                this.setUnsafe(i, arr[i])
+                const value = elements[i] as Number
+                this.setUnsafe(i, value)
             }
         } else {
             let x = Float64Array.from(elements)
@@ -9423,7 +9411,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
         }
 
         let cmp = (l: double, r: double): int => {
-            const result = compareFn!((l).toDouble(), (r).toDouble())
+            const result = compareFn((l).toDouble(), (r).toDouble())
             return result.toInt()
         }
 

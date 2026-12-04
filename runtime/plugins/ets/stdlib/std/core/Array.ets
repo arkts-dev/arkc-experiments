@@ -553,12 +553,10 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             for (let i = 0; i < this.actualLength; i++) {
                 const vl = this.$_get_unsafe(i)
                 if (vl !== undefined) {
+                    this.$_set_unsafe(idxNonUndef, vl)
                     if (vl == null) {
-                        // @SuppressWarnings("W369037")
-                        this.$_set_unsafe(idxNonUndef, vl as T)
                         strArr[idxNonUndef] = "null"
                     } else {
-                        this.$_set_unsafe(idxNonUndef, vl)
                         strArr[idxNonUndef] = (vl as object).toString() // #26217
                     }
                     idxNonUndef++
@@ -566,8 +564,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
             let sortTo = idxNonUndef
             for (let i = idxNonUndef; i < this.actualLength; i++) {
-                // @SuppressWarnings("W369037")
-                this.$_set_unsafe(i, undefined as T)
+                this.$_set_unsafe(i, undefined)
             }
 
             sort_default<Any>(this.buffer, strArr, 0, sortTo)
@@ -595,8 +592,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         }
         let sortTo: int = idxNonUndef
         for (let i = idxNonUndef; i < this.actualLength; i++) {
-            // @SuppressWarnings("W369037")
-            this.$_set_unsafe(i, undefined as T)
+            this.$_set_unsafe(i, undefined)
         }
         sort_stable<Any>(this.buffer, 0, sortTo, cmp)
     }
@@ -613,8 +609,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
             }
         }
         for (let i = writeIndex; i < this.actualLength; i++) {
-            // @SuppressWarnings("W369037")
-            this.$_set_unsafe(i, undefined as T)
+            this.$_set_unsafe(i, undefined)
         }
         return writeIndex
     }
@@ -640,7 +635,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         const compareTo: int = this.move_undefined_end()
         let cmp: (l: Any, r: Any) => int = (l: Any, r: Any): int => {
             // @SuppressWarnings("W369037")
-            return comparator!(l as T, r as T)
+            return comparator(l as T, r as T)
         }
         sort_stable<Any>(this.buffer, 0, compareTo, cmp)
         return this
@@ -964,8 +959,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         for (let i = 0; i < this.actualLength; i++) {
             let element = this.buffer[i]
             if (depth > 0 && element instanceof Array) {
-                // @SuppressWarnings("W369037")
-                let subArray = (element as Array<T>).flat<U>(depth - 1)
+                let subArray = element.flat<U>(depth - 1)
                 for (let j = 0; j < subArray.length; j++) {
                     to.push(subArray[j] as U)
                 }
@@ -1442,37 +1436,34 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
     }
     private static native joinInternal(buffer: FixedArray<Any>, actualLength: int, sep: string): string;
 
-    private joinObject(arr: Array<T>, visited: Set<Array<T>>, result: StringBuilder, sep?: String): void {
-        let length = arr.length
-        if (length == 0 || visited.has(arr)) {
+    private joinObject(visited: Set<Object>, result: StringBuilder, sep?: String): void {
+        let length = this.length
+        if (length == 0 || visited.has(this)) {
             return
         }
-        visited.add(arr)
-        // @SuppressWarnings("W0015")
-        const sepReal = sep === undefined ? "," : sep!
-        const first_el = arr[0]
+        visited.add(this)
+        const sepReal = sep === undefined ? "," : sep
+        const first_el = this[0]
         if (first_el != null) {
             if (first_el instanceof Array) {
-                // @SuppressWarnings("W369037")
-                this.joinObject(first_el as Array<T>, visited, result)
+                first_el.joinObject(visited, result)
             } else {
                 result.append(new String(first_el))
             }
         }
         for (let i: int = 1; i < length; i++) {
             result.append(sepReal)
-            const tmp = arr[i]
+            const tmp = this[i]
             if (tmp == null) {
                 continue
             }
             if (tmp instanceof Array) {
-                // @SuppressWarnings("W369037")
-                this.joinObject(tmp as Array<T>, visited, result)
+                tmp.joinObject(visited, result)
             } else {
                 result.append(new String(tmp))
             }
         }
-        visited.delete(arr)
+        visited.delete(this)
     }
 
     /**
@@ -1501,14 +1492,13 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
         }
 
         if (objArray) {
-            const visited: Set<Array<T>> = new Set<Array<T>>()
+            const visited = new Set<Object>()
             const result: StringBuilder = new StringBuilder()
-            this.joinObject(this, visited, result, sep)
+            this.joinObject(visited, result, sep)
             return result.toString()
         }
 
-        // @SuppressWarnings("W0015")
-        return Array.joinInternal(this.buffer, this.actualLength, sep === undefined ? "," : sep!);
+        return Array.joinInternal(this.buffer, this.actualLength, sep === undefined ? "," : sep);
     }
 
     /**

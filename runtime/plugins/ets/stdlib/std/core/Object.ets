@@ -285,9 +285,8 @@ export class Object {
         }
         const t = Type.of(o)
         if (t instanceof ClassType) {
-            if (Class.of(o) === Class.of(new Array<Any>)) {
-                // @SuppressWarnings("W369037")
-                let arr = o as Array<Any>
+            if (Class.of(o) === Class.from<Array<Any>>()) {
+                const arr = o as ArrayLike<Any>
                 let len = arr.length
                 let res: Any[] = new Any[len](undefined)
                 for (let i = 0;i < len; i++) {
@@ -381,9 +380,8 @@ export class Object {
         }
         const t = Type.of(o)
         if (t instanceof ClassType) {
-            if (Class.of(o) === Class.of(new Array<Any>)) {
-                // @SuppressWarnings("W369037")
-                let arr = o as Array<Any>
+            if (Class.of(o) === Class.from<Array<Any>>()) {
+                const arr = o as ArrayLike<Any>
                 let len = arr.length
                 let res: NullishEntryType[] = new NullishEntryType[len](undefined)
                 for (let i = 0;i < len; i++) {
@@ -500,11 +498,6 @@ export class Object {
             throw new Error("Invalid UnionType")
         } else if (t instanceof TupleType) {
             throw new Error("Invalid TupleType")
-        } else if (cls === Class.from<Array<Any>>()) {
-            // @SuppressWarnings("W369037")
-            let arr = this as Array<Any>
-            let len = arr.length
-            return (0 <= idx && idx < len)
         } else if (cls.isSubtypeOf(Class.from<ArrayLike<Any>>())) {
             let arrLike = this as ArrayLike<Any>
             let len = arrLike.length

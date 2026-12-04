@@ -312,21 +312,19 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<{{element['subsetTypeValues']}}>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<{{element['subsetTypeValues']}}>(items as ArrayLike<{{element['subsetTypeValues']}}>)
-            this.byteLengthInt = arr.length * {{element['name']}}Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLengthInt = elements.length * {{element['name']}}Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLengthInt)
             this.byteOffsetInt = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
+                const value = elements[i] as {{element['subsetTypeValues']}}
                 {%- if element.get('name') == 'BigUint64' %}
-                this.setUnsafeClamp(i, arr.$_get(i){{numberBigIntToPrimitive}})
+                this.setUnsafeClamp(i, value{{numberBigIntToPrimitive}})
                 {%- elif element.get('name') == 'Uint16' or element.get('name') == 'Uint32' or element.get('name') == 'Uint8' %}
-                this.setUnsafeClamp(i, {{element.get('name')}}Array.doubleToInt(arr.$_get(i)));
+                this.setUnsafeClamp(i, {{element.get('name')}}Array.doubleToInt(value));
                 {%- else %}
-                this.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(arr.$_get(i)))
+                this.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(value))
                 {%- endif %}
             }
         } else {
@@ -1394,7 +1392,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
 
         let cmp = (l: {{element['primitiveType']}}, r: {{element['primitiveType']}}): int => {
             {%- if element['name'] == 'BigUint64' %}
-            const result = compareFn!(BigInt.fromULong(l), BigInt.fromULong(r))
+            const result = compareFn(BigInt.fromULong(l), BigInt.fromULong(r))
             if (result instanceof BigInt) {
                 const val = result as BigInt
                 return val == 0n ? 0 : val > 0n ? 1 : -1
@@ -1402,7 +1400,7 @@ export final class {{element['name']}}Array implements Iterable<{{element['subse
                 return result.toInt()
             }
             {%- else %}
-            return compareFn!(l, r)
+            return compareFn(l, r)
             {%- endif %}
         }
         const MAX_SHORT_LENGTH = 24

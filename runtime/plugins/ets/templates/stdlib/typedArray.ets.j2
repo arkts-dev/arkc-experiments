@@ -283,23 +283,21 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
      * @FaAndStageModel
      */
     public constructor(elements: Iterable<{{subsetTypeValues}}>) {
-        const items: Object = elements as Object
-        if (items instanceof ArrayLike) {
-            // @SuppressWarnings("W369037")
-            const arr = reflect.internals.Types.identity_cast<{{subsetTypeValues}}>(items as ArrayLike<{{subsetTypeValues}}>)
-            this.byteLength = arr.length * {{N}}Array.BYTES_PER_ELEMENT
-            this.lengthInt = arr.length
+        if (elements instanceof ArrayLike) {
+            this.byteLength = elements.length * {{N}}Array.BYTES_PER_ELEMENT
+            this.lengthInt = elements.length
             this.buffer = new ArrayBuffer(this.byteLength)
             this.byteOffset = 0
             for (let i: int = 0; i < this.lengthInt; ++i) {
+                const value = elements[i] as {{subsetTypeValues}}
                 {%- if N == 'BigInt64' %}
-                this.setUnsafe(i, arr[i].getLong())
+                this.setUnsafe(i, value.getLong())
                 {%- elif N == 'Int32' or N == 'Int16' or N == 'Int8' %}
-                this.setUnsafe(i, {{N}}Array.doubleToInt(arr[i]))
+                this.setUnsafe(i, {{N}}Array.doubleToInt(value))
                 {%- elif N == 'Float32' %}
-                this.setUnsafe(i, arr[i].toFloat())
+                this.setUnsafe(i, value.toFloat())
                 {%- else %}
-                this.setUnsafe(i, arr[i])
+                this.setUnsafe(i, value)
                 {%- endif %}
             }
         } else {
@@ -1599,7 +1597,7 @@ export final class {{N}}Array implements Iterable<{{subsetTypeValues}}>, ArrayLi
         }
 
         let cmp = (l: {{T}}, r: {{T}}): int => {
-            const result = compareFn!({{asElementCompat % 'l'}}, {{asElementCompat % 'r'}})
+            const result = compareFn({{asElementCompat % 'l'}}, {{asElementCompat % 'r'}})
             {%- if N == 'BigInt64' %}
             if (result instanceof BigInt) {
                 return result.getLong().toInt()

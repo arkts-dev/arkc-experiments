@@ -915,8 +915,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(filter, space).write(obj)
         } else {
-            // @SuppressWarnings("W0015")
-            return new JSONWriter(filter, JSON.spaceFromNumber(space! as int)).write(obj)
+            return new JSONWriter(filter, JSON.spaceFromNumber(space as int)).write(obj)
         }
     }
 
@@ -932,8 +931,7 @@ export class JSON {
         if (space instanceof String || space === undefined) {
             return new JSONWriter(filter, space).write(obj)
         } else {
-            // @SuppressWarnings("W0015")
-            return new JSONWriter(filter, JSON.spaceFromNumber(space! as int)).write(obj)
+            return new JSONWriter(filter, JSON.spaceFromNumber(space as int)).write(obj)
         }
     }
 
@@ -2013,8 +2011,7 @@ class JSONWriter {
         }
     }
 
-    private writeTypedArray(array: Int8Array | Int16Array | Int32Array | Uint8Array | Uint16Array |
-        Uint32Array | Float32Array | Float64Array | BigInt64Array | BigUint64Array | Uint8ClampedArray): void {
+    private writeTypedArray(array: ArrayLike<Any>): void {
         this.buffer.append('{')
 
         if (this.useIndent) {
@@ -2025,19 +2022,12 @@ class JSONWriter {
         if (array.length > 0) {
             this.path.add(array)
 
-            const isBigIntArray = array instanceof BigInt64Array || array instanceof BigUint64Array
             const lastElementIndex: int = array.length - 1
 
             for (let idx: int = 0; idx < lastElementIndex; idx++) {
                 this.buffer.append('"'.concat(idx.toString(), '":'))
 
-                if (isBigIntArray) {
-                    // @SuppressWarnings("W369037")
-                    this.writeObjectsArrayElement((array as ArrayLike<bigint>)[idx], idx)
-                } else {
-                    // @SuppressWarnings("W369037")
-                    this.writeObjectsArrayElement((array as ArrayLike<Double>)[idx], idx)
-                }
+                this.writeObjectsArrayElement(array[idx], idx)
                 this.buffer.append(',')
 
                 if (this.useIndent) {
@@ -2047,13 +2037,7 @@ class JSONWriter {
 
             this.buffer.append('"'.concat(lastElementIndex.toString(), '":'))
 
-            if (isBigIntArray) {
-                // @SuppressWarnings("W369037")
-                this.writeObjectsArrayElement((array as ArrayLike<bigint>)[lastElementIndex], lastElementIndex)
-            } else {
-                // @SuppressWarnings("W369037")
-                this.writeObjectsArrayElement((array as ArrayLike<Double>)[lastElementIndex], lastElementIndex)
-            }
+            this.writeObjectsArrayElement(array[lastElementIndex], lastElementIndex)
 
             this.path.delete(array)
         }

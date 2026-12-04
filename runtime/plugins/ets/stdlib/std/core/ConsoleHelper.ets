@@ -36,10 +36,6 @@ export class Formatter {
         return (typeof obj === 'string')
     }
 
-    private static isArray(obj: Object): boolean {
-        return obj instanceof Array
-    }
-
     private stringifySubObject(delimiter: string, subObj: Any, subObjName: string, depth: int, full: boolean = false): string {
 
         if (Formatter.isNullObject(subObj)) {
@@ -49,9 +45,8 @@ export class Formatter {
         let strB = new StringBuilder
         subObj = subObj as object
 
-        if (Formatter.isArray(subObj)) {
-            // @SuppressWarnings("W369037")
-            strB.append(subObjName + ':' + delimiter + Formatter.arrayToString(delimiter + '  ', subObj as Array<Object>, depth, full))
+        if (subObj instanceof Array) {
+            strB.append(subObjName + ':' + delimiter + Formatter.arrayToString(delimiter + '  ', subObj, depth, full))
         } else if (Formatter.isObject(subObj)) {
             strB.append(this.subObjectDescription(subObj, subObjName, this.isCircular(subObj), delimiter, depth))
         } else if (Formatter.isFunction(subObj)) {
@@ -112,9 +107,8 @@ export class Formatter {
         obj = obj as object
         this.objects.add(obj)
         let strB = new StringBuilder
-        if (Formatter.isArray(obj)) {
-            // @SuppressWarnings("W369037")
-            strB.append(Formatter.arrayToString(delimiter, obj as Array<Object>, depth, full))
+        if (obj instanceof Array) {
+            strB.append(Formatter.arrayToString(delimiter, obj, depth, full))
         } else if (Formatter.isFunction(obj)) {
             strB.append(Formatter.functionDescription(obj, delimiter, false, full))
             if (!full) {
@@ -128,7 +122,7 @@ export class Formatter {
         return strB.toString()
     }
 
-    private static arrayToString(delimiter: string, arr: Array<Object>, depth: int, full: boolean = false): string {
+    private static arrayToString(delimiter: string, arr: ReadonlyArray<Any>, depth: int, full: boolean = false): string {
         let stringifiedArray = Formatter.arrayToStringImpl(delimiter, arr, depth, full);
         let postfix = '';
         if (full) {
@@ -162,7 +156,7 @@ export class Formatter {
         return strB.toString()
     }
 
-    private static arrayToStringImpl(delimiter: string, arr: Array<Object>, depth: int, full: boolean = false): string {
+    private static arrayToStringImpl(delimiter: string, arr: ReadonlyArray<Any>, depth: int, full: boolean = false): string {
         if (!arr.length) {
             return ''
         }
@@ -170,7 +164,7 @@ export class Formatter {
         let arrayDelimiter: string = ', '
 
         for (let item of arr) {
-            if (!Formatter.isNullObject(item) && (Formatter.isFunction(item) || Formatter.isObject(item) && depth <= 2)) {
+            if (item instanceof Object && (Formatter.isFunction(item) || Formatter.isObject(item) && depth <= 2)) {
                 arrayDelimiter += delimiter
                 break
             }
@@ -178,7 +172,9 @@ export class Formatter {
 
         let strB = new StringBuilder
         for (let item of arr) {
-            if (Formatter.isObject(item)) {
+            if (!(item instanceof Object)) {
+                strB.append(new String(item))
+            } else if (Formatter.isObject(item)) {
                 strB.append((new Formatter).stringifyObject(item, delimiter + '  ', depth + 1, full))
             } else if (Formatter.isFunction(item)) {
                 strB.append(Formatter.functionDescription(item, delimiter, false, full, true))
@@ -193,12 +189,12 @@ export class Formatter {
 
     private static getName(obj: Object): string {
         let subObj = Formatter.getValue("name", obj)
-        return subObj ? subObj! as string : 'null'
+        return subObj ? subObj as string : 'null'
     }
 
     private static getLength(obj: Object): int {
         let subObj = Formatter.getValue("length", obj)
-        return subObj ? subObj! as int : 0
+        return subObj ? subObj as int : 0
     }
 
     private static getValue(key: string, obj: Object): Any {
