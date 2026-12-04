@@ -874,8 +874,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Int8Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, Int8Array.doubleToInt(mapped))
             }
             return result
@@ -896,8 +895,7 @@ export final class Int8Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Int8Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], Int8Array.doubleToInt(mapped))
             index[0]++
         })
@@ -2536,8 +2534,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Int16Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, Int16Array.doubleToInt(mapped))
             }
             return result
@@ -2558,8 +2555,7 @@ export final class Int16Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Int16Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], Int16Array.doubleToInt(mapped))
             index[0]++
         })
@@ -4169,8 +4165,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Int32Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, Int32Array.doubleToInt(mapped))
             }
             return result
@@ -4191,8 +4186,7 @@ export final class Int32Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Int32Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], Int32Array.doubleToInt(mapped))
             index[0]++
         })
@@ -5838,8 +5832,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
                 if (x.done) {
                     return new BigInt64Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, mapped.getLong())
             }
             return result
@@ -5860,8 +5853,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
                 }
                 temp = new BigInt64Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], mapped.getLong())
             index[0]++
         })
@@ -7473,8 +7465,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Float32Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, mapped.toFloat())
             }
             return result
@@ -7495,8 +7486,7 @@ export final class Float32Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Float32Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], mapped.toFloat())
             index[0]++
         })
@@ -9034,8 +9024,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Float64Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, mapped)
             }
             return result
@@ -9056,8 +9045,7 @@ export final class Float64Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Float64Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], mapped)
             index[0]++
         })

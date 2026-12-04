@@ -61,8 +61,7 @@ function arr_perform_merge(arr: FixedArray<{{TT}}>, startIndex: int, midIndex: i
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -155,11 +154,8 @@ export function arr_sort_stable(arr: ValueArray<{{T}}>, startIndex: int, endInde
 {%- if T not in ['boolean', 'char'] and arg == '' %}
 
 function copyPart(dst: FixedArray<{{T}}>, counter: int, src: FixedArray<{{T}}>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }

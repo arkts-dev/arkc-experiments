@@ -877,8 +877,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
                 if (x.done) {
                     return new Uint8ClampedArray(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafeClamp(i, Uint8ClampedArray.toUint8Clamped(mapped))
             }
             return result
@@ -899,8 +898,7 @@ export final class Uint8ClampedArray implements Iterable<Number>, ArrayLike<Numb
                 }
                 temp = new Uint8ClampedArray(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafeClamp(index[0], Uint8ClampedArray.toUint8Clamped(mapped))
             index[0]++
         })
@@ -2514,8 +2512,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Uint8Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, Uint8Array.doubleToInt(mapped))
             }
             return result
@@ -2536,8 +2533,7 @@ export final class Uint8Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Uint8Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], Uint8Array.doubleToInt(mapped))
             index[0]++
         })
@@ -4133,8 +4129,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Uint16Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, Uint16Array.doubleToInt(mapped))
             }
             return result
@@ -4155,8 +4150,7 @@ export final class Uint16Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Uint16Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], Uint16Array.doubleToInt(mapped))
             index[0]++
         })
@@ -5790,8 +5784,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
                 if (x.done) {
                     return new Uint32Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, Uint32Array.doubleToInt(mapped))
             }
             return result
@@ -5812,8 +5805,7 @@ export final class Uint32Array implements Iterable<Number>, ArrayLike<Number> {
                 }
                 temp = new Uint32Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], Uint32Array.doubleToInt(mapped))
             index[0]++
         })
@@ -7451,8 +7443,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
                 if (x.done) {
                     return new BigUint64Array(result.buffer, 0, i)
                 }
-                // @SuppressWarnings("W0015")
-                const mapped = (mapfn)!(x.value!, i)
+                const mapped = mapfn(x.value!, i)
                 result.setUnsafe(i, mapped.getULong())
             }
             return result
@@ -7473,8 +7464,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
                 }
                 temp = new BigUint64Array(tb)
             }
-            // @SuppressWarnings("W0015")
-            const mapped = (mapfn)!(x, index[0])
+            const mapped = mapfn(x, index[0])
             temp.setUnsafe(index[0], mapped.getULong())
             index[0]++
         })

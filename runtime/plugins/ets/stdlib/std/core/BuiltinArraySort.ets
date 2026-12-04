@@ -53,8 +53,7 @@ function arr_perform_merge(arr: FixedArray<Byte>, startIndex: int, midIndex: int
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -163,8 +162,7 @@ function arr_perform_merge(arr: FixedArray<Short>, startIndex: int, midIndex: in
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -273,8 +271,7 @@ function arr_perform_merge(arr: FixedArray<Int>, startIndex: int, midIndex: int,
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -383,8 +380,7 @@ function arr_perform_merge(arr: FixedArray<Long>, startIndex: int, midIndex: int
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -493,8 +489,7 @@ function arr_perform_merge(arr: FixedArray<Float>, startIndex: int, midIndex: in
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -603,8 +598,7 @@ function arr_perform_merge(arr: FixedArray<Double>, startIndex: int, midIndex: i
     let j = 0;
     let k = startIndex;
     while (i < len1 && j < len2) {
-        // @SuppressWarnings("W0015")
-        if (comp(left[i], right[j]!).toInt() <= 0) {
+        if (comp(left[i], right[j]) <= 0) {
             arr[k] = left[i];
             i++;
         } else {
@@ -914,11 +908,8 @@ function countSortBoolsInv(arr: FixedArray<boolean>, startIndex: int, endIndex: 
 }
 
 function copyPart(dst: FixedArray<byte>, counter: int, src: FixedArray<byte>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }
@@ -1566,11 +1557,8 @@ function countSort(arr: FixedArray<byte>, startIndex: int, endIndex: int): void 
 }
 
 function copyPart(dst: FixedArray<short>, counter: int, src: FixedArray<short>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }
@@ -2202,11 +2190,8 @@ export function sort_subarray(arr: ValueArray<short>, startIndex: int, mustPrece
 }
 
 function copyPart(dst: FixedArray<int>, counter: int, src: FixedArray<int>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }
@@ -2838,11 +2823,8 @@ export function sort_subarray(arr: ValueArray<int>, startIndex: int, mustPrecede
 }
 
 function copyPart(dst: FixedArray<long>, counter: int, src: FixedArray<long>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }
@@ -3474,11 +3456,8 @@ export function sort_subarray(arr: ValueArray<long>, startIndex: int, mustPreced
 }
 
 function copyPart(dst: FixedArray<float>, counter: int, src: FixedArray<float>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }
@@ -4110,11 +4089,8 @@ export function sort_subarray(arr: ValueArray<float>, startIndex: int, mustPrece
 }
 
 function copyPart(dst: FixedArray<double>, counter: int, src: FixedArray<double>, start: int, end?: int) {
-    if (end == undefined) {
-        end = src.length
-    }
-    // @SuppressWarnings("W0015")
-    for (let i = start; i < end!; ++i) {
+    const limit = end ?? src.length
+    for (let i = start; i < limit; ++i) {
         dst[counter++] = src[i]
     }
 }
