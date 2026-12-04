@@ -907,7 +907,8 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
         // Conversion can change truthiness (for example by rounding to zero).
         // A source predicate survives only a value-preserving store. Future or
         // untyped loop stores supply no evidence about the completed conversion.
-        if (value == nullptr || value->TsType() == nullptr || WritesBinding(value, preserved) || ContainsTypeError(value->TsType()) ||
+        if (value == nullptr || value->TsType() == nullptr || WritesBinding(value, preserved) ||
+            ContainsTypeError(value->TsType()) ||
             !checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(value->TsType()),
                                               checker->MaybeBoxType(variable->TsType()))) {
             return {};

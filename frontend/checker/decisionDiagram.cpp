@@ -34,6 +34,18 @@ DecisionDiagram::Formula DecisionDiagram::Make(size_t variable, Formula low, For
     return result;
 }
 
+DecisionDiagram::Formula DecisionDiagram::AtMostOne(std::vector<Formula> const &atoms)
+{
+    Formula none = 1;
+    Formula valid = 1;
+    for (auto it = atoms.rbegin(); it != atoms.rend(); ++it) {
+        auto variable = nodes_[*it].variable;
+        valid = Make(variable, valid, none);
+        none = Make(variable, none, 0);
+    }
+    return valid;
+}
+
 DecisionDiagram::Formula DecisionDiagram::Not(Formula value)
 {
     if (value < 2U) {

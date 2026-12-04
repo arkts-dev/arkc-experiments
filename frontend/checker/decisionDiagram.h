@@ -41,6 +41,8 @@ public:
     {
         return Make(variable, 0, 1);
     }
+    // The distinct positive atoms are supplied in increasing variable order.
+    Formula AtMostOne(std::vector<Formula> const &atoms);
     Formula Not(Formula value);
     Formula And(Formula first, Formula second)
     {
