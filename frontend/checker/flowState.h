@@ -33,6 +33,7 @@ class ContinueStatement;
 class Statement;
 class TryStatement;
 class Expression;
+class Identifier;
 class ReturnStatement;
 }  // namespace ark::es2panda::ir
 namespace ark::es2panda::varbinder {
@@ -98,6 +99,7 @@ public:
     void RefineByPredicate(varbinder::Variable const *variable, Type *type);
 
     [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
+    [[nodiscard]] checker::Type *GetSmartCast(ir::Identifier const *read) const;
     [[nodiscard]] FlowFacts SaveFlowFacts() const;
     void RestoreFlowFacts(FlowFacts const &other);
     void JoinFlowFacts(FlowFacts const &other);

@@ -40,10 +40,13 @@ void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
 class CheckedOperations final {
 public:
     // Only stores to the same activation's unshared local slot qualify.
-    static std::vector<ir::Expression const *> ReachingValues(Checker *checker, ir::Identifier const *read);
+    static std::vector<ir::Expression const *> ReachingValues(Checker *checker, ir::Identifier const *read,
+                                                              varbinder::Variable const *preserved);
+    static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
 
 private:
     ControlFlowGraph const &BoundGraph();
+    static ControlFlowGraph const *ReadGraph(Checker *checker, ir::Identifier const *read);
     static ControlFlowGraph const *FunctionGraph(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;
     friend class SemanticAnalyzer;

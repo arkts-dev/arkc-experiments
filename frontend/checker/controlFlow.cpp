@@ -231,6 +231,11 @@ private:
             return ControlFlowBuilder(nullptr, graph_, stopBefore_).Predicate(expression, whenTrue, whenFalse, context);
         }
         ES2PANDA_ASSERT(checker_ == nullptr || expression->TsType() != nullptr);
+        // A caller can use the result of the whole condition even when its
+        // operands have separate short-circuit edges. Put its outcome after
+        // every operand and conversion that must complete to produce it.
+        whenTrue = Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue});
+        whenFalse = Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse});
         if (checker_ != nullptr) {
             if (auto known = expression->ConditionValue(); known.has_value()) {
                 // Preserve operand evaluation and short-circuit effects below,
@@ -272,10 +277,10 @@ private:
                                          : GetLiteralTruthiness(expression);
         auto decision = Add(FlowOperation::NONE, expression);
         if (known.value_or(true)) {
-            Connect(decision, Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue}));
+            Connect(decision, whenTrue);
         }
         if (!known.value_or(false)) {
-            Connect(decision, Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse}));
+            Connect(decision, whenFalse);
         }
         return Expression(expression, decision, context);
     }
@@ -785,22 +790,29 @@ std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() cons
     return predecessors_;
 }
 
-std::vector<ir::AstNode const *> ControlFlowGraph::ReachingStores(ir::AstNode const *read,
-                                                                 varbinder::Variable const *variable) const
+// Walk every predecessor of a read until the visitor settles that path.
+// Reaching the function entry without evidence leaves the query unproved.
+template <class Visit>
+bool ControlFlowGraph::BeforeRead(ir::AstNode const *read, Visit visit) const
 {
     auto found = sourcePoints_.find(read);
     if (found == sourcePoints_.end()) {
-        return {};
+        return false;
     }
     auto const &predecessors = Predecessors();
     std::vector<FlowPoint> work;
     for (auto point : found->second) {
         if (reachable_[point] && nodes_[point].operation == FlowOperation::READ) {
+            if (point == entry_) {
+                return false;
+            }
             work.insert(work.end(), predecessors[point].begin(), predecessors[point].end());
         }
     }
+    if (work.empty()) {
+        return false;
+    }
     std::vector<bool> visited(nodes_.size());
-    std::vector<ir::AstNode const *> stores;
     while (!work.empty()) {
         auto point = work.back();
         work.pop_back();
@@ -808,19 +820,54 @@ std::vector<ir::AstNode const *> ControlFlowGraph::ReachingStores(ir::AstNode co
             continue;
         }
         visited[point] = true;
-        auto const &node = nodes_[point];
-        if (node.WrittenVariable() == variable) {
-            if (node.operation != FlowOperation::WRITE) {
-                return {};
+        if (auto result = visit(nodes_[point]); result.has_value()) {
+            if (!*result) {
+                return false;
             }
-            stores.push_back(node.source);
         } else if (point == entry_) {
-            return {};
+            return false;
         } else {
             work.insert(work.end(), predecessors[point].begin(), predecessors[point].end());
         }
     }
+    return true;
+}
+
+std::vector<ir::AstNode const *> ControlFlowGraph::ReachingStores(ir::AstNode const *read,
+                                                                 varbinder::Variable const *variable,
+                                                                 varbinder::Variable const *preserved) const
+{
+    std::vector<ir::AstNode const *> stores;
+    bool complete = BeforeRead(read, [&](Node const &node) -> std::optional<bool> {
+        auto *written = node.WrittenVariable();
+        if (written == variable) {
+            stores.push_back(node.source);
+            return node.operation == FlowOperation::WRITE;
+        }
+        if (preserved != nullptr && written == preserved) {
+            return false;
+        }
+        return std::nullopt;
+    });
+    if (!complete) {
+        stores.clear();
+    }
     return stores;
+}
+
+bool ControlFlowGraph::IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable,
+                                       ir::AstNode const *condition, bool value) const
+{
+    auto selected = value ? FlowOperation::CONDITION_TRUE : FlowOperation::CONDITION_FALSE;
+    return BeforeRead(read, [&](Node const &node) -> std::optional<bool> {
+        if (node.source == condition && node.operation == selected) {
+            return true;
+        }
+        if (node.WrittenVariable() == variable) {
+            return false;
+        }
+        return std::nullopt;
+    });
 }
 
 bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation operation) const

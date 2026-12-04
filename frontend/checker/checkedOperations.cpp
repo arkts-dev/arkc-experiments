@@ -836,23 +836,45 @@ ControlFlowGraph const *CheckedOperations::FunctionGraph(Checker *checker, ir::S
     return nullptr;
 }
 
-std::vector<ir::Expression const *> CheckedOperations::ReachingValues(Checker *checker, ir::Identifier const *read)
+static bool WritesBinding(ir::AstNode const *node, varbinder::Variable const *variable)
+{
+    return variable != nullptr && node->IsAnyChild([&](auto *child) {
+        return child->IsIdentifier() && child->AsIdentifier()->Variable() == variable &&
+               ir::IsBindingWrite(child->AsIdentifier());
+    });
+}
+
+ControlFlowGraph const *CheckedOperations::ReadGraph(Checker *checker, ir::Identifier const *read)
 {
     auto *variable = read->Variable();
-    if (!CanRefineVariable(variable) || variable->TsType() == nullptr) {
-        return {};
+    if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->Declaration()->Node() == nullptr) {
+        return nullptr;
     }
     auto *function = util::Helpers::GetContainingFunction(read);
-    if (function == nullptr || variable->Declaration()->Node() == nullptr ||
-        util::Helpers::GetContainingFunction(variable->Declaration()->Node()) != function) {
-        return {};
+    if (function == nullptr || util::Helpers::GetContainingFunction(variable->Declaration()->Node()) != function) {
+        return nullptr;
     }
-    auto *graph = FunctionGraph(checker, function);
+    return FunctionGraph(checker, function);
+}
+
+bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard)
+{
+    auto *variable = read->Variable();
+    auto *graph = ReadGraph(checker, read);
+    return graph != nullptr && !WritesBinding(guard.expression, variable) &&
+           graph->IsReadGuardedBy(read, variable, guard.expression, guard.value);
+}
+
+std::vector<ir::Expression const *> CheckedOperations::ReachingValues(Checker *checker, ir::Identifier const *read,
+                                                                      varbinder::Variable const *preserved)
+{
+    auto *graph = ReadGraph(checker, read);
     if (graph == nullptr) {
         return {};
     }
+    auto *variable = read->Variable();
     std::vector<ir::Expression const *> values;
-    for (auto *store : graph->ReachingStores(read, variable)) {
+    for (auto *store : graph->ReachingStores(read, variable, preserved)) {
         ir::Expression const *value = nullptr;
         if (store->IsVariableDeclarator()) {
             value = store->AsVariableDeclarator()->Init();
@@ -865,7 +887,7 @@ std::vector<ir::Expression const *> CheckedOperations::ReachingValues(Checker *c
         // Conversion can change truthiness (for example by rounding to zero).
         // A source predicate survives only a value-preserving store. Future or
         // untyped loop stores supply no evidence about the completed conversion.
-        if (value == nullptr || value->TsType() == nullptr || ContainsTypeError(value->TsType()) ||
+        if (value == nullptr || value->TsType() == nullptr || WritesBinding(value, preserved) || ContainsTypeError(value->TsType()) ||
             !checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(value->TsType()),
                                               checker->MaybeBoxType(variable->TsType()))) {
             return {};

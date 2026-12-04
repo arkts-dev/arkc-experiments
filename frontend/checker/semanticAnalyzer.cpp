@@ -4255,7 +4255,7 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
     }
     ES2PANDA_ASSERT(expr->Variable() != nullptr);
     if (expr->Parent() != nullptr && (!ir::IsBindingWrite(expr) || expr->Parent()->IsUpdateExpression())) {
-        auto *const smartType = checker->Analyzer().State().GetSmartCast(expr->Variable());
+        auto *const smartType = checker->Analyzer().State().GetSmartCast(expr);
         if (smartType != nullptr) {
             auto *declared = checker->GetNormalizedType(identType);
             auto *refined = checker->GetNormalizedType(smartType);

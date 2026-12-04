@@ -259,6 +259,7 @@ struct ConditionInputs final {
         AssignedVariables variables;
     };
     std::unordered_map<ir::ScriptFunction const *, Writes> writes;
+    AssignedVariables predicateInputs;
     ConditionAlias const *head {nullptr};
     std::unordered_map<varbinder::Variable const *, ConditionAlias const *> aliases;
 
@@ -331,7 +332,8 @@ class StableConditions final {
     };
 
 public:
-    StableConditions(Checker *checker, ConditionInputs &inputs) : checker_(checker), inputs_(inputs)
+    StableConditions(Checker *checker, ConditionInputs &inputs, varbinder::Variable const *read = nullptr)
+        : checker_(checker), inputs_(inputs), read_(read)
     {
     }
 
@@ -344,6 +346,11 @@ public:
         }
         observed_.push_back(required);
         return true;
+    }
+
+    bool UsesMutableInput() const
+    {
+        return usesMutableInput_;
     }
 
     std::optional<bool> Evaluate(ir::Expression const *expression)
@@ -380,18 +387,36 @@ public:
         return std::nullopt;
     }
 
-    void Refine(bool declaredInputs)
+    Type *Refine(bool declaredInputs)
     {
         auto feasible = diagram_.And(Conjunction(observed_), Conjunction(domains_));
         if ((predicates_.empty() && compared_.empty()) || feasible == 0) {
             // An inconsistent path has no runtime execution. Keep the existing
             // diagnostic-recovery types rather than introducing new errors or
             // manufacturing arbitrary memberships from an unreachable state.
-            return;
+            return nullptr;
         }
         auto values = diagram_.ForcedValues(feasible, nextAtom_);
         auto outcome = [&](Formula atom) { return atom == 0 ? 0 : values[diagram_.Nodes()[atom].variable]; };
         auto &state = checker_->Analyzer().State();
+        // An observation about a replaceable value applies to this read only.
+        // Other facts derived along the way are local to the query.
+        std::unordered_map<varbinder::Variable const *, Type *> local;
+        auto get = [&](auto *variable) {
+            if (read_ != nullptr) {
+                if (auto found = local.find(variable); found != local.end()) {
+                    return found->second;
+                }
+            }
+            return state.GetSmartCast(variable);
+        };
+        auto publish = [&](auto *variable, Type *type) {
+            if (read_ != nullptr) {
+                local.insert_or_assign(variable, type);
+            } else {
+                state.RefineByPredicate(variable, type);
+            }
+        };
         // Copies query the origin's refinement lazily. Materializing a separate
         // fact for every visible copy would duplicate state and repeatedly scan
         // unrelated lexical bindings at each predicate.
@@ -444,13 +469,16 @@ public:
                 type = declaredInputs ? variable->TsType()
                                       : DiagnosticBindingType(checker_, variable, narrow(variable->TsType()));
             }
-            checker_->Analyzer().State().RefineByPredicate(variable, type);
+            publish(variable, type);
         }
-        RefineComparisons(state, values);
+        RefineComparisons(get, publish, values);
+        auto result = local.find(read_);
+        return result == local.end() ? nullptr : result->second;
     }
 
 private:
-    void RefineComparisons(FlowState &state, std::vector<int8_t> const &values)
+    template <class Get, class Publish>
+    void RefineComparisons(Get get, Publish publish, std::vector<int8_t> const &values)
     {
         std::unordered_map<varbinder::Variable const *, std::vector<size_t>> uses;
         std::vector<size_t> work;
@@ -467,7 +495,7 @@ private:
             }
         }
         auto typeOf = [&](auto *variable) {
-            auto *flow = state.GetSmartCast(variable);
+            auto *flow = get(variable);
             return flow == nullptr ? variable->TsType() : flow;
         };
         while (!work.empty()) {
@@ -483,7 +511,7 @@ private:
                 if (relation->IsSubtypeOf(source, type) || relation->IsSubtypeOf(type, checker_->GlobalNeverType())) {
                     return;
                 }
-                state.RefineByPredicate(variable, type);
+                publish(variable, type);
                 for (auto use : uses.at(variable)) {
                     if (use != i && !queued[use]) {
                         queued[use] = true;
@@ -605,6 +633,22 @@ private:
             work.pop_back();
         }
         return truth.at(expression);
+    }
+
+    bool IsInput(varbinder::Variable const *variable)
+    {
+        if (variable == nullptr) {
+            return false;
+        }
+        if (variable == read_ || IsStable(variable)) {
+            return true;
+        }
+        if (CanRefineVariable(variable) && variable->TsType() != nullptr && !ContainsTypeError(variable->TsType()) &&
+            !variable->TsType()->IsMethodType() && !variable->TsType()->IsExtensionFuncHelperType()) {
+            inputs_.predicateInputs.insert(variable);
+            usesMutableInput_ = true;
+        }
+        return false;
     }
 
     bool IsStable(varbinder::Variable const *variable)
@@ -809,8 +853,9 @@ private:
         }
         if (expression->IsIdentifier()) {
             auto *binding = expression->AsIdentifier()->Variable();
-            if (!IsStable(binding)) {
-                step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier());
+            bool available = IsInput(binding);
+            if (!available || (read_ != nullptr && binding != read_ && inputs_.aliases.count(binding) != 0)) {
+                step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), read_);
                 if (!step.stores.empty()) {
                     step.kind = FormulaKind::JOIN;
                 }
@@ -873,7 +918,7 @@ private:
         }
         if (operation == lexer::TokenType::KEYW_INSTANCEOF) {
             auto *value = binary->Left();
-            if (value->IsIdentifier() && IsStable(value->AsIdentifier()->Variable()) &&
+            if (value->IsIdentifier() && IsInput(value->AsIdentifier()->Variable()) &&
                 binary->Right()->TsType() != nullptr && !ContainsTypeError(binary->Right()->TsType())) {
                 step.atom = PredicateForTest(value->AsIdentifier()->Variable(),
                                              const_cast<Type *>(binary->Right()->TsType()), TestKind::INSTANCEOF);
@@ -917,11 +962,11 @@ private:
             return step;
         }
         auto *variable = value->AsIdentifier()->Variable();
-        if (!IsStable(variable)) {
+        if (!IsInput(variable)) {
             return step;
         }
         auto *target = const_cast<Type *>(marker->TsType());
-        if (!typeOf && marker->IsIdentifier() && IsStable(marker->AsIdentifier()->Variable()) &&
+        if (!typeOf && marker->IsIdentifier() && IsInput(marker->AsIdentifier()->Variable()) &&
             !variable->TsType()->IsPrimitiveType() && !target->IsPrimitiveType()) {
             auto *left = Canonical(variable);
             auto *right = Canonical(marker->AsIdentifier()->Variable());
@@ -947,6 +992,8 @@ private:
 
     Checker *const checker_;
     ConditionInputs &inputs_;
+    varbinder::Variable const *const read_;
+    bool usesMutableInput_ {false};
     DecisionDiagram diagram_;
     size_t nextAtom_ {0};
     std::vector<Formula> observed_;
@@ -1069,22 +1116,42 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
     }
     state.conditionInputs_->Synchronize(state.aliases_);
     StableConditions inference(checker, *state.conditionInputs_);
-    if (!inference.Observe(expression, value)) {
+    bool observed = inference.Observe(expression, value);
+    if (!observed && !inference.UsesMutableInput()) {
         return;
     }
-    auto &conditions = checker->Analyzer().State().conditions_;
-    // A snapshot records source observations, not solver-local literal numbers.
-    // Rebuilding this small implication problem cannot leak a speculative cache
-    // from another body, a contextual attempt or an earlier dynamic loop value.
-    conditions.erase(std::remove_if(conditions.begin(), conditions.end(), [&](auto const &condition) {
-                         return !inference.Observe(condition.expression, condition.value);
-                     }),
-                     conditions.end());
+    auto &conditions = state.conditions_;
+    if (observed) {
+        for (auto const &condition : conditions) {
+            inference.Observe(condition.expression, condition.value);
+        }
+        inference.Refine(false);
+    }
     ConditionObservation observation {expression, value};
     if (std::find(conditions.begin(), conditions.end(), observation) == conditions.end()) {
         conditions.push_back(observation);
     }
-    inference.Refine(false);
+}
+
+Type *FlowState::GetSmartCast(ir::Identifier const *read) const
+{
+    auto *variable = read->Variable();
+    auto *type = GetSmartCast(variable);
+    if (conditions_.empty() || conditionInputs_ == nullptr || diagnosticOnly_ ||
+        conditionInputs_->predicateInputs.count(variable) == 0) {
+        return type;
+    }
+    auto &inputs = *conditionInputs_;
+    inputs.Synchronize(aliases_);
+    StableConditions inference(parent_, inputs, variable);
+    bool observed = false;
+    for (auto const &condition : conditions_) {
+        if (CheckedOperations::IsReadGuardedBy(parent_, read, condition)) {
+            observed |= inference.Observe(condition.expression, condition.value);
+        }
+    }
+    auto *selected = observed ? inference.Refine(false) : nullptr;
+    return selected == nullptr ? type : selected;
 }
 
 }  // namespace ark::es2panda::checker

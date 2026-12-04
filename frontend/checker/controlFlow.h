@@ -121,10 +121,15 @@ public:
 
     // Last completed stores on paths reaching this evaluation. An empty
     // result also covers an incoming parameter or an unmodelled read.
-    std::vector<ir::AstNode const *> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable) const;
+    std::vector<ir::AstNode const *> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
+                                                   varbinder::Variable const *preserved) const;
+    bool IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable, ir::AstNode const *condition,
+                         bool value) const;
 
 private:
     friend class ControlFlowBuilder;
+    template <class Visit>
+    bool BeforeRead(ir::AstNode const *read, Visit visit) const;
     ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore);
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;

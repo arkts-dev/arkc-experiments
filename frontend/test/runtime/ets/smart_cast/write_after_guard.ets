@@ -20,7 +20,29 @@ function read(x: string | undefined): string {
     return x;
 }
 
+function select(x: string): int { return 1; }
+function select(x: Any): int { return 2; }
+
+function replaceBetweenTestAndRead(x: string | undefined, change: boolean): int {
+    const present = x !== undefined;
+    if (present) {
+        if (change) { x = undefined; }
+        return select(x);
+    }
+    return 0;
+}
+
+function replaceBetweenTestAndCopy(x: string | undefined): int {
+    const initial = x !== undefined;
+    x = undefined;
+    const saved = initial;
+    return saved ? select(x) : 0;
+}
+
 function main() {
     arktest.assertEQ(read("v"), "v");
     arktest.assertEQ(read(undefined), "default");
+    arktest.assertEQ(replaceBetweenTestAndRead("v", true), 2);
+    arktest.assertEQ(replaceBetweenTestAndRead(undefined, false), 0);
+    arktest.assertEQ(replaceBetweenTestAndCopy("v"), 2);
 }
