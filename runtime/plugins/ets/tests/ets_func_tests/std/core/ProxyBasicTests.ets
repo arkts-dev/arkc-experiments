@@ -872,7 +872,7 @@ function testGetHandlerProxy3() {
 
     testInvokeZIface(proxyInstance as ZIface)
 
-    arktest.assertEQ(proxyInstance.getHandler(), handler)
+    arktest.assertEQ((proxyInstance as reflect.Proxy).getHandler(), handler)
     arktest.assertEQ((proxyInstance as ZIface).getHandler(), c'f')
 
     arktest.assertEQ(Class.of(proxyInstance).getInstanceMethods().length, 2)
