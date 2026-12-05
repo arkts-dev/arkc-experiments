@@ -195,8 +195,13 @@ Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted)
     auto *relation = checker->Relation();
     auto *never = checker->GlobalNeverType();
     std::vector<Type *> matched;
+    auto check = GetInstanceofCheck(checker, accepted);
     for (auto *alternative : alternatives) {
-        if (!relation->IsIntersectionSubtypeOf(alternative, accepted, never)) {
+        // If every value already passes, the check supplies no new information.
+        // In particular a VM class test cannot grant wider field write access.
+        if (relation->IsCoveredByInstanceof(alternative, check)) {
+            matched.push_back(alternative);
+        } else if (!relation->IsIntersectionSubtypeOf(alternative, accepted, never)) {
             visited.clear();
             auto *tested = HasReadonlyAccess(alternative, visited) ? checker->GetReadonlyType(accepted) : accepted;
             matched.push_back(checker->GetNormalizedType(CreateIntersectionType(checker, {alternative, tested})));

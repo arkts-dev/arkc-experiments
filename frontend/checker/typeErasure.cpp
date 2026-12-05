@@ -864,6 +864,15 @@ Type *EffectiveTypeQuery::ReadValue(RuntimeTypeQuery &runtime, Type const *sourc
                                                 use == ValueUse::RUNTIME_CHECK && source->HasTypeFlag(TypeFlag::READONLY));
         return CreateUnionType(checker_, {value, checker_->GlobalUndefinedType()});
     }
+    if (use == ValueUse::RUNTIME_CHECK && source->IsObjectType()) {
+        auto *projection = source->AsObjectType()->GetUtilityProjection();
+        if (projection != nullptr && projection->removeNullish) {
+            // LEGACY: a Required<C> literal has C's VM class. A class test sees
+            // both ordinary and required instances and cannot establish either
+            // set of field write permissions. Object is a common source bound.
+            return CreateUnionType(checker_, {checker_->GlobalObjectType(), checker_->GlobalUndefinedType()});
+        }
+    }
     if (use == ValueUse::RUNTIME_CHECK && source->IsArrowType()) {
         // A FunctionN test checks a named invocation method. It cannot establish
         // the adapters required by structural arrow subtyping. Function is the

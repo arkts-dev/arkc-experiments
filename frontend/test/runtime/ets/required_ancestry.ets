@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 
-class Cell { value: Number | undefined = 2.0; }
-function main(): void {
-    let required: Required<Cell> = { value: 3.0 };
-    let base: Cell = required;
-    arktest.assertEQ(base.value, 3.0);
+class Base<T> { value: T | undefined = undefined; }
+class Child extends Base<string> {}
+function base(x: Required<Base<string>>): string { return x.value; }
+function asObject(x: Object): Object { return x; }
+function main() {
+    const child: Required<Child> = { value: "present" };
+    arktest.assertEQ(base(child), "present");
+    arktest.assertTrue(asObject(child) === child);
 }

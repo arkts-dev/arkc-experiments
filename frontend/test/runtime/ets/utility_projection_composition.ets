@@ -23,8 +23,8 @@ function main(): void {
     arktest.assertEQ(read(filled), "checked");
     let optional: Partial<Required<Cell<string>>> = {};
     arktest.assertEQ(readOptional(optional), undefined);
-    let nested: Partial<Partial<Cell<string>>> = optional;
+    let nested: Partial<Partial<Cell<string>>> = { value: null };
     let readonlyA: Readonly<Partial<Cell<string>>> = nested;
     let readonlyB: Partial<Readonly<Cell<string>>> = readonlyA;
-    arktest.assertEQ(readonlyB.value, undefined);
+    arktest.assertEQ(readonlyB.value, null);
 }

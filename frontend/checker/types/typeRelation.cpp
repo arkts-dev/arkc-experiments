@@ -47,6 +47,23 @@
 
 namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);
+static bool RemovesNullishFields(ObjectType const *type)
+{
+    auto const *projection = type->GetUtilityProjection();
+    return projection != nullptr && projection->removeNullish;
+}
+
+static bool HasSameNominalConstructor(ObjectType const *first, ObjectType const *second)
+{
+    // Recheck may reuse editable declaration syntax for a different completed
+    // semantic header. Applications and qualifiers retain their immutable
+    // declaration origin; an AST address alone is not a semantic identity.
+    // Required changes the domain of writable fields. Dropping that qualifier
+    // would let an ordinary reference store undefined into a required field.
+    return first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType() &&
+           first->IsRequired() == second->IsRequired() && RemovesNullishFields(first) == RemovesNullishFields(second);
+}
+
 // LEGACY recursive declaration coinduction. A recurrence can close only across
 // a compatible value constructor in that recurrence's suffix, never merely
 // through an unguarded alias/binder or unrelated nominal ancestry. Assumptions
@@ -58,9 +75,8 @@ static bool IsStructuralGuard(Type const *first, Type const *second)
     return (first->IsArrayType() && second->IsArrayType()) || (first->IsTupleType() && second->IsTupleType()) ||
            (first->IsArrowType() && second->IsArrowType()) ||
            (first->IsObjectType() && second->IsObjectType() &&
-            first->AsObjectType()->GetConstOriginalBaseType() == second->AsObjectType()->GetConstOriginalBaseType());
+            HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType()));
 }
-static bool RemovesNullishFields(ObjectType const *type);
 // Every judgment consumes the same normal form. Runtime projection is separate.
 Type const *TypeRelation::NormalizeRelationOperand(Type const *type)
 {
@@ -561,20 +577,6 @@ bool TypeRelation::CanExpandAlias(TypeAliasType const *alias) const
     return true;
 }
 
-static bool RemovesNullishFields(ObjectType const *type)
-{
-    auto const *projection = type->GetUtilityProjection();
-    return projection != nullptr && projection->removeNullish;
-}
-
-static bool HasSameNominalOrigin(ObjectType const *first, ObjectType const *second)
-{
-    // Recheck may reuse editable declaration syntax for a different completed
-    // semantic header. Applications and qualifiers retain their immutable
-    // declaration origin; an AST address alone is not a semantic identity.
-    return first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType();
-}
-
 bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
 {
     if (first->IsUnionType() || second->IsUnionType() || first->IsIntersectionType() || second->IsIntersectionType() ||
@@ -651,9 +653,7 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
             (second->IsObjectType() && !second->AsObjectType()->IsHeaderComplete()))
             PreventCaching();
         return second->IsObjectType() && !second->IsStringType() && !second->IsBigIntType() &&
-               HasSameNominalOrigin(first->AsObjectType(), second->AsObjectType()) &&
-               RemovesNullishFields(first->AsObjectType()) == RemovesNullishFields(second->AsObjectType()) &&
-               first->AsObjectType()->IsRequired() == second->AsObjectType()->IsRequired() &&
+               HasSameNominalConstructor(first->AsObjectType(), second->AsObjectType()) &&
                equalArguments(first->AsObjectType()->TypeArguments(), second->AsObjectType()->TypeArguments());
     }
     // Primitive constants have the same source type as their nonconstant form.
@@ -834,15 +834,14 @@ bool TypeRelation::CheckObjectSubtype(ObjectType const *sub, Type const *super)
 {
     if (!sub->IsHeaderComplete() || (super->IsObjectType() && !super->AsObjectType()->IsHeaderComplete()))
         PreventCaching();
-    if (super->IsObjectType()) {
-        auto const *object = super->AsObjectType();
-        if (!sub->HasTypeFlag(TypeFlag::READONLY) || PreservesReadonlyAccess(object)) {
-            if (sub->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE) && HasSameNominalOrigin(object, sub) &&
-                (!RemovesNullishFields(object) || RemovesNullishFields(sub)) &&
-                (!object->IsRequired() || sub->IsRequired()) && MatchSubtypeArguments(this, sub, object)) {
-                return true;
-            }
-        }
+    if (super == checker_->GlobalObjectType()) {
+        return true;
+    }
+    if (super->IsObjectType() && sub->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE) &&
+        HasSameNominalConstructor(sub, super->AsObjectType()) &&
+        (!sub->HasTypeFlag(TypeFlag::READONLY) || PreservesReadonlyAccess(super)) &&
+        MatchSubtypeArguments(this, sub, super->AsObjectType())) {
+        return true;
     }
     if (!sub->IsHeaderComplete() && sub->GetBaseType() != nullptr) {
         ResolveApplicationHeader(checker_, sub);

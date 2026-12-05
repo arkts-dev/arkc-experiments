@@ -22,3 +22,5 @@ function main(): void {
     let b_class: B = new B();
     b_class = req_b;
 }
+
+/* @@? 23:15 Error Semantic error ESE0318: Type 'Required<B>' cannot be assigned to type 'B' */
