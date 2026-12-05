@@ -2260,80 +2260,82 @@ Type *Checker::GetImportSpecifierObjectType(ir::ResolvedImportDeclaration *impor
     return moduleObjectType;
 }
 
-enum class Variance { COVARIANT, CONTRAVARIANT, INVARIANT };
+using Variance = TypeParameter::Variance;
 
 static Variance ComposeVariance(Variance outer, Variance inner)
 {
     if (outer == Variance::INVARIANT || inner == Variance::INVARIANT) {
         return Variance::INVARIANT;
     }
-    if (inner == Variance::COVARIANT) {
+    if (inner == Variance::OUT) {
         return outer;
     }
-    return outer == Variance::COVARIANT ? Variance::CONTRAVARIANT : Variance::COVARIANT;
+    return outer == Variance::OUT ? Variance::IN : Variance::OUT;
 }
 
-static bool CheckParameterVariance(Checker *checker, ObjectType const *owner, TypeParameter const *parameter, Variance variance,
-                                   const ir::Expression *source)
+static void CheckParameterVariance(Checker *checker, ObjectType const *owner, TypeParameter const *parameter,
+                                   Variance variance, const ir::Expression *source)
 {
     auto *declaration = parameter->GetDeclNode();
     auto declaredVariance = parameter->GetVariance();
-    if (declaredVariance == TypeParameter::Variance::INVARIANT || parameter->AllowsUnsafeVariance()) {
-        return true;
+    if (declaredVariance == Variance::INVARIANT || declaredVariance == variance || parameter->AllowsUnsafeVariance()) {
+        return;
     }
     const auto &parameters = owner->TypeArguments();
     if (std::none_of(parameters.begin(), parameters.end(), [parameter](Type const *candidate) {
             return candidate->AsTypeParameter()->GetOriginal()->GetDeclNode() ==
                    parameter->GetOriginal()->GetDeclNode();
         })) {
-        return true;
+        return;
     }
     if (variance == Variance::INVARIANT) {
-        checker->LogError(
-            diagnostic::VARIANT_PARAM_INVARIAN_USE,
-            {declaration->Name()->Name(), declaredVariance == TypeParameter::Variance::OUT ? " 'out'" : " 'in'"},
-            source->Start());
-        return false;
-    }
-    if (variance == Variance::COVARIANT && declaredVariance != TypeParameter::Variance::OUT) {
+        checker->LogError(diagnostic::VARIANT_PARAM_INVARIAN_USE,
+                          {declaration->Name()->Name(), declaredVariance == Variance::OUT ? " 'out'" : " 'in'"},
+                          source->Start());
+    } else if (variance == Variance::OUT) {
         checker->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declaration->Name()->Name()}, source->Start());
-        return false;
-    }
-    if (variance == Variance::CONTRAVARIANT && declaredVariance != TypeParameter::Variance::IN) {
+    } else {
         checker->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declaration->Name()->Name()}, source->Start());
-        return false;
     }
-    return true;
 }
 
-static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
+static void CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
                           const ir::Expression *source, std::vector<std::pair<Type const *, Variance>> &active);
 
-static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Signature const *signature,
+static void CheckSignatureVariance(Checker *checker, ObjectType const *owner, Signature const *signature,
                                    Variance variance, const ir::Expression *source,
                                    std::vector<std::pair<Type const *, Variance>> &active)
 {
-    bool valid = true;
     auto *function = signature->HasFunction() ? signature->Function() : nullptr;
     if (signature->HasSignatureFlag(SignatureFlags::SETTER)) {
         ES2PANDA_ASSERT(function != nullptr);
         auto *original = function->OriginalNode();
         if (original != nullptr && original->IsClassProperty() &&
             original->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-            return true;
+            return;
         }
     }
     auto *returnSource =
         function != nullptr && function->ReturnTypeAnnotation() != nullptr ? function->ReturnTypeAnnotation() : source;
-    valid &= CheckVariance(checker, owner, signature->ReturnType(), variance, returnSource, active);
+    CheckVariance(checker, owner, signature->ReturnType(), variance, returnSource, active);
+    auto input = ComposeVariance(variance, Variance::IN);
+    for (auto *type : signature->TypeParams()) {
+        if (!type->IsTypeParameter()) {
+            continue;
+        }
+        auto *parameter = type->AsTypeParameter();
+        auto *decl = parameter->GetDeclNode();
+        auto *boundSource = decl != nullptr && decl->Constraint() != nullptr ? decl->Constraint() : source;
+        // The caller chooses any argument admitted by this bound.
+        CheckVariance(checker, owner, parameter->GetConstraintType(), input, boundSource, active);
+    }
     if (signature->HasRestParameter()) {
         auto *restSource = function != nullptr ? function->Params().at(signature->Params().size()) : source;
         // Rest is an input position just like a fixed formal. Keep the container's
         // ordinary variance: only its outer call packet is copied. Nested mutable
         // arrays stay shared, and even a fresh FixedArray has a reified component
         // type. Repacking alone therefore does not justify covariant storage.
-        valid &= CheckVariance(checker, owner, signature->RestVar()->TsType(),
-                               ComposeVariance(variance, Variance::CONTRAVARIANT), restSource, active);
+        CheckVariance(checker, owner, signature->RestVar()->TsType(), input, restSource, active);
     }
     for (auto *parameter : signature->Params()) {
         auto *parameterSource = source;
@@ -2344,29 +2346,18 @@ static bool CheckSignatureVariance(Checker *checker, ObjectType const *owner, Si
                 parameterSource = node->TypeAnnotation();
             }
         }
-        valid &= CheckVariance(checker, owner, parameter->TsType(), ComposeVariance(variance, Variance::CONTRAVARIANT),
-                               parameterSource, active);
+        CheckVariance(checker, owner, parameter->TsType(), input, parameterSource, active);
     }
-    return valid;
 }
 
-static bool CheckFunctionVariance(Checker *checker, ObjectType const *owner, MethodType const *type, Variance variance,
-                                  const ir::Expression *source, std::vector<std::pair<Type const *, Variance>> &active)
-{
-    bool valid = true;
-    for (auto *signature : type->CallSignatures()) {
-        valid &= CheckSignatureVariance(checker, owner, signature, variance, source, active);
-    }
-    return valid;
-}
-
-static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
+static void CheckVariance(Checker *checker, ObjectType const *owner, Type const *type, Variance variance,
                           const ir::Expression *source, std::vector<std::pair<Type const *, Variance>> &active)
 {
     checker->Types().CheckType(type);
     auto key = std::make_pair(type, variance);
-    if (std::find(active.begin(), active.end(), key) != active.end())
-        return true;
+    if (std::find(active.begin(), active.end(), key) != active.end()) {
+        return;
+    }
     active.push_back(key);
     struct Pop final {
         std::vector<std::pair<Type const *, Variance>> &values;
@@ -2380,7 +2371,10 @@ static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const 
         // phantom and must not introduce occurrences absent from the target.
         auto *target = type->AsTypeAliasType()->GetTargetType();
         ES2PANDA_ASSERT(target != nullptr || checker->IsAnyError());
-        return target != nullptr && CheckVariance(checker, owner, target, variance, source, active);
+        if (target != nullptr) {
+            CheckVariance(checker, owner, target, variance, source, active);
+        }
+        return;
     }
     if (type->IsTypeParameter()) {
         return CheckParameterVariance(checker, owner, type->AsTypeParameter(), variance, source);
@@ -2389,44 +2383,48 @@ static bool CheckVariance(Checker *checker, ObjectType const *owner, Type const 
         return CheckSignatureVariance(checker, owner, type->AsArrowType()->ArrowSignature(), variance, source, active);
     }
     if (type->IsMethodType()) {
-        return CheckFunctionVariance(checker, owner, type->AsMethodType(), variance, source, active);
+        for (auto *signature : type->AsMethodType()->CallSignatures()) {
+            CheckSignatureVariance(checker, owner, signature, variance, source, active);
+        }
+        return;
     }
-    bool valid = true;
     if (type->IsObjectType()) {
         auto *object = type->AsObjectType();
         if (object->HasObjectFlag(ObjectFlags::FUNCTIONAL)) {
             return CheckSignatureVariance(checker, owner, object->GetFunctionalInterfaceInvokeSignature(checker),
                                           variance, source, active);
         }
-        auto *declaration = object->GetDeclNode();
-        auto *parameters = declaration != nullptr && declaration->IsClassDefinition()
-                               ? declaration->AsClassDefinition()->TypeParams()
-                           : declaration != nullptr && declaration->IsTSInterfaceDeclaration()
-                               ? declaration->AsTSInterfaceDeclaration()->TypeParams()
-                               : nullptr;
-        if (parameters == nullptr) {
-            return true;
-        }
         const auto &arguments = object->TypeArguments();
+        const auto &parameters = object->GetConstOriginalBaseType()->TypeArguments();
+        ES2PANDA_ASSERT(arguments.size() == parameters.size());
         for (size_t i = 0; i < arguments.size(); ++i) {
-            auto *parameter = parameters->Params().at(i);
-            auto position = parameter->HasAnyModifier(ir::ModifierFlags::IN)    ? Variance::CONTRAVARIANT
-                            : parameter->HasAnyModifier(ir::ModifierFlags::OUT) ? Variance::COVARIANT
-                                                                                : Variance::INVARIANT;
-            valid &= CheckVariance(checker, owner, arguments[i], ComposeVariance(variance, position), source, active);
+            auto position = parameters[i]->AsTypeParameter()->GetVariance();
+            CheckVariance(checker, owner, arguments[i], ComposeVariance(variance, position), source, active);
         }
     } else if (type->IsDifferenceType()) {
         auto *difference = type->AsDifferenceType();
-        valid &= CheckVariance(checker, owner, difference->Minuend(), variance, source, active);
-        valid &= CheckVariance(checker, owner, difference->Subtrahend(),
-                               ComposeVariance(variance, Variance::CONTRAVARIANT), source, active);
+        CheckVariance(checker, owner, difference->Minuend(), variance, source, active);
+        CheckVariance(checker, owner, difference->Subtrahend(), ComposeVariance(variance, Variance::IN), source,
+                      active);
     } else if (type->IsArrayType() || type->IsTupleType() || type->IsUnionType() || type->IsIntersectionType() ||
                type->IsReadonlyType() || type->IsAwaitedType() || type->IsReturnTypeUtilityType()) {
         auto nested = type->IsArrayType() || type->IsTupleType() ? Variance::INVARIANT : variance;
-        type->Iterate(
-            [&](const Type *child) { valid &= CheckVariance(checker, owner, child, nested, source, active); });
+        type->Iterate([&](const Type *child) { CheckVariance(checker, owner, child, nested, source, active); });
     }
-    return valid;
+}
+
+static void CheckMemberVariance(Checker *checker, ObjectType const *owner, ir::AstNode *member,
+                                std::vector<std::pair<Type const *, Variance>> &active)
+{
+    if (member->IsClassProperty()) {
+        auto *field = member->AsClassProperty();
+        const ir::Expression *source = field->TypeAnnotation();
+        auto position = field->HasAnyModifier(ir::ModifierFlags::READONLY) ? Variance::OUT : Variance::INVARIANT;
+        CheckVariance(checker, owner, field->TsType(), position, source != nullptr ? source : field->Key(), active);
+    } else if (member->IsMethodDefinition() && !member->AsMethodDefinition()->IsConstructor()) {
+        auto *method = member->AsMethodDefinition();
+        CheckVariance(checker, owner, method->TsType(), Variance::OUT, method->Id(), active);
+    }
 }
 
 void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
@@ -2434,37 +2432,16 @@ void Checker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
     if (classDef->TypeParams() == nullptr) {
         return;
     }
-
     auto *owner = classDef->TsType()->AsObjectType();
     std::vector<std::pair<Type const *, Variance>> active;
-    auto checkVariance = [this, owner, &active](Variance varianceFlag, ir::Expression *expression, Type *type) {
-        return CheckVariance(this, owner, type, varianceFlag, expression, active);
-    };
-
-    for (auto *it : classDef->Body()) {
-        if (!it->IsClassProperty() || it->AsClassProperty()->TypeAnnotation() == nullptr) {
-            continue;
-        }
-        // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
-        checkVariance(it->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY) ? Variance::COVARIANT
-                                                                                         : Variance::INVARIANT,
-                      it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());
+    for (auto *member : classDef->Body()) {
+        CheckMemberVariance(this, owner, member, active);
     }
-
-    for (auto *it : classDef->Body()) {
-        if (!it->IsMethodDefinition() || it->AsMethodDefinition()->IsConstructor()) {
-            continue;
-        }
-        // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(Variance::COVARIANT, it->AsMethodDefinition()->Id(), it->AsMethodDefinition()->TsType());
+    if (auto *super = classDef->Super(); super != nullptr) {
+        CheckVariance(this, owner, super->TsType(), Variance::OUT, super, active);
     }
-
-    if (classDef->Super() != nullptr) {
-        checkVariance(Variance::COVARIANT, classDef->Super(), classDef->Super()->TsType());
-    }
-
-    for (auto *implement : classDef->Implements()) {
-        checkVariance(Variance::COVARIANT, implement, implement->Expr()->TsType());
+    for (auto *base : classDef->Implements()) {
+        CheckVariance(this, owner, base->Expr()->TsType(), Variance::OUT, base, active);
     }
 }
 
@@ -2473,27 +2450,18 @@ void Checker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl)
     if (ifaceDecl->TypeParams() == nullptr) {
         return;
     }
-
     auto *owner = ifaceDecl->TsType()->AsObjectType();
     std::vector<std::pair<Type const *, Variance>> active;
-    auto checkVariance = [this, owner, &active](ir::Expression *expression, Type *type) {
-        return CheckVariance(this, owner, type, Variance::COVARIANT, expression, active);
-    };
-
-    for (auto *it : ifaceDecl->Body()->Body()) {
-        // All interface properties should have been lowered into getters and setters there
-        if ((it->IsIdentifier() && it->AsIdentifier()->IsErrorPlaceHolder()) || it->IsOverloadDeclaration()) {
+    for (auto *member : ifaceDecl->Body()->Body()) {
+        if ((member->IsIdentifier() && member->AsIdentifier()->IsErrorPlaceHolder()) ||
+            member->IsOverloadDeclaration()) {
             continue;
         }
-
-        ES2PANDA_ASSERT(it->IsMethodDefinition());
-
-        // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(it->AsMethodDefinition()->Id(), it->AsMethodDefinition()->TsType());
+        ES2PANDA_ASSERT(member->IsMethodDefinition());
+        CheckMemberVariance(this, owner, member, active);
     }
-
-    for (auto *implement : ifaceDecl->Extends()) {
-        checkVariance(implement, implement->Expr()->TsType());
+    for (auto *base : ifaceDecl->Extends()) {
+        CheckVariance(this, owner, base->Expr()->TsType(), Variance::OUT, base, active);
     }
 }
 
