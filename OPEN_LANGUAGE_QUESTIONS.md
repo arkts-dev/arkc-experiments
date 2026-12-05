@@ -556,3 +556,39 @@ An explicit annotation on `t` determines which writes it accepts.
 `string` with individual literal values excluded to `string`. Reads of `t`
 before its first replacement retain the exclusion. For `T extends string`,
 a copy of a value of type `T` still rejects an arbitrary string.
+
+## 31. Should a required object pass a class test for its original class?
+
+```ets
+class Contact { name?: string; }
+function clearIfContact(value: Object) {
+    if (value instanceof Contact) { value.name = undefined; }
+}
+const entry: Required<Contact> = { name: "present" };
+clearIfContact(entry);
+```
+
+**Decision. Open.** A distinct runtime class for required objects would make
+this test return false. It would also change the bytecode signatures of methods
+that accept or return required objects. Keeping the same runtime class leaves
+the test unable to distinguish the two kinds of object.
+
+**Implementation.** The checker rejects passing `entry` directly to a parameter
+of type `Contact`. Passing it through `Object` as shown above succeeds. The VM
+then clears the field, and a subsequent string read throws `ClassCastError`.
+
+## 32. What should an empty fulfilled result contain?
+
+```ets
+const result = new PromiseFulfilledResult<string>();
+const value: string = result.value;
+```
+
+**Decision. Open.** Removing the empty constructor would require callers to
+provide the value promised by `T`. Widening the field to `T | undefined` would
+also affect callers that supply a value, including consumers of `Promise.allSettled`.
+
+**Implementation.** The empty constructor leaves `value` undefined. The checker
+permits this because it exempts mutable fields of type `T` from definite
+assignment when the upper bound admits undefined. The same exemption permits
+the inactive protected field in `Either<L, R>` to remain uninitialized.
