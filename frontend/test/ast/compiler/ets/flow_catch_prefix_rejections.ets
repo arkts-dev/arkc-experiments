@@ -75,3 +75,19 @@ function capturedReplacement(value: Item | undefined, candidate: Item, error: Er
 }
 
 /* @@@ capture Error Semantic error ESE0010: Value is possibly nullish. */
+
+function overwrittenGuard(x: string | undefined, first: boolean, problem: Error): string {
+    try {
+        if (first) {
+            if (x !== undefined) { throw problem; }
+        } else if (undefined !== x) {
+            x = undefined;
+            throw problem;
+        }
+    } catch (caught) {
+        return /* @@ overwritten_guard */x;
+    }
+    return "absent";
+}
+
+/* @@@ overwritten_guard Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */

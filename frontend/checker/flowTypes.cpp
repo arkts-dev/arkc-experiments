@@ -247,6 +247,20 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     while (!work.empty()) {
         auto point = work.back();
         work.pop_back();
+        auto kind = nodes[point].operation;
+        // Preparation supplies a store table for a bound graph. Predicates in
+        // that graph have no completed operand types to use here.
+        if (stores == nullptr && (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE)) {
+            auto bounds = GetConditionTypeBounds(checker, nodes[point].source->AsExpression(),
+                                                 kind == FlowOperation::CONDITION_TRUE);
+            if (!bounds.empty()) {
+                for (auto const &[variable, type] : bounds) {
+                    (void)type;
+                    needsQuery_.insert(variable);
+                }
+                conditionTypes_.emplace(point, std::move(bounds));
+            }
+        }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && typeInputs_[point] != written) {
             needsQuery_.insert(written);
         }
@@ -275,6 +289,19 @@ Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
 {
     auto found = entryTypes_.find(variable);
     return found != entryTypes_.end() ? found->second : variable->TsType();
+}
+
+Type *FlowTypes::ConditionType(FlowPoint point, varbinder::Variable const *variable) const
+{
+    auto conditions = conditionTypes_.find(point);
+    if (conditions == conditionTypes_.end()) {
+        return nullptr;
+    }
+    auto const &bounds = conditions->second;
+    auto bound = std::find_if(bounds.begin(), bounds.end(), [variable](auto const &entry) {
+        return entry.first == variable;
+    });
+    return bound == bounds.end() ? nullptr : bound->second;
 }
 
 Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
@@ -313,6 +340,10 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
                 // the declared domain, never an inferred RHS or generic bound.
                 origins.push_back(CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()));
                 work.emplace_back(predecessor, binding);
+            } else if (auto *type = ConditionType(predecessor, binding); type != nullptr) {
+                // The predicate covers the value on this predecessor even
+                // when another predecessor established its cover differently.
+                origins.push_back(type);
             } else if (node.WrittenVariable() != binding) {
                 work.emplace_back(predecessor, binding);
             } else if (stored != nullptr && !checker_->Relation()->IsIdenticalTo(stored, binding->TsType())) {

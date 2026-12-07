@@ -23,6 +23,20 @@ function read(x: string | undefined, error: Error): undefined {
     return undefined;
 }
 
+function separateGuards(x: string | undefined, first: boolean, problem: Error): string {
+    try {
+        if (first) {
+            if (x !== undefined) { throw problem; }
+        } else if (undefined !== x) {
+            throw problem;
+        }
+    } catch (caught) {
+        arktest.assertTrue(caught === problem);
+        return x;
+    }
+    return "absent";
+}
+
 function select(x: string): int { return 1; }
 function select(x: Any): int { return 2; }
 
@@ -51,6 +65,10 @@ function main() {
     const error = new Error();
     arktest.assertTrue(read(undefined, error) === undefined);
     arktest.assertTrue(read("v", error) === undefined);
+    arktest.assertEQ(separateGuards("v", true, error), "v");
+    arktest.assertEQ(separateGuards("v", false, error), "v");
+    arktest.assertEQ(separateGuards(undefined, true, error), "absent");
+    arktest.assertEQ(separateGuards(undefined, false, error), "absent");
     arktest.assertEQ(interrupted(undefined), 2);
     arktest.assertEQ(interrupted("v"), 2);
     arktest.assertEQ(checkedInsideTry("v", error), 2);

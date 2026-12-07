@@ -21,6 +21,7 @@
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::ir {
@@ -52,9 +53,9 @@ private:
     std::vector<std::optional<std::vector<size_t>>> conditions_;
 };
 
-// Finite reaching-store queries. Copies carry type covers, never equality of
-// runtime values. Checked stores contribute only the graph's completed storage
-// conversions; absent evidence retains the declared storage cover.
+// Value types reaching a graph point. Stores supply the type after conversion
+// and predicate edges restrict the value they tested. A copy carries a type
+// bound. Runtime equality requires separate evidence.
 class FlowTypes final {
 public:
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
@@ -76,6 +77,7 @@ public:
 
 private:
     Type *EntryType(varbinder::Variable const *variable) const;
+    Type *ConditionType(FlowPoint point, varbinder::Variable const *variable) const;
 
     Checker *const checker_;
     ControlFlowGraph const &graph_;
@@ -84,6 +86,7 @@ private:
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<bool> reachable_;
     std::vector<varbinder::Variable const *> typeInputs_;
+    std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> conditionTypes_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
 };
 }  // namespace ark::es2panda::checker

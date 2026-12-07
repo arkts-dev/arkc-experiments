@@ -6547,6 +6547,9 @@ static std::optional<FlowFacts> HandlerEntry(Checker *checker, ControlFlowGraph 
         return true;
     };
     entry.types.erase(std::remove_if(entry.types.begin(), entry.types.end(), outOfScope), entry.types.end());
+    // LEGACY: the value transfer covers each checked predicate's independent
+    // bindings. Replaying a common guard still recovers saved Boolean facts,
+    // such as `const present = x !== undefined` tested before throwing.
     auto guards = conditions.CommonAt({exit});
     if (guards.empty()) {
         return entry;

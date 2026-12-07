@@ -20,6 +20,8 @@
 
 #include <cstddef>
 #include <optional>
+#include <utility>
+#include <vector>
 
 namespace ark::es2panda::checker {
 // Persistent, immutable initialization equations. The checking arena owns the
@@ -42,6 +44,12 @@ struct EqualityRefinement final {
     Type *matched;
     Type *unmatched;
 };
+
+// Upper bounds on the values of local bindings after a checked predicate.
+// Read the completed operand types. The caller's current checking position
+// may have different local values from those at this predicate.
+std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
+    Checker *checker, ir::Expression const *expression, bool value);
 
 // Applies the selected predicate edge. Stable-value observations retain their
 // Boolean implications; other bindings use the documented legacy local covers.

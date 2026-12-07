@@ -98,8 +98,10 @@ struct ComparedOperand {
     }
 };
 
+enum class PredicateInput { CURRENT, CHECKED, DECLARED };
+
 static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::Expression *value, Type *tested,
-                                                        AssignedVariables const &changed, bool declaredInputs)
+                                                        AssignedVariables const &changed, PredicateInput input)
 {
     if (tested == nullptr || ContainsTypeError(tested) || tested->IsMethodType() || tested->IsExtensionFuncHelperType()) {
         return std::nullopt;
@@ -110,17 +112,18 @@ static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::E
     if (variable == nullptr || (typeOf && !tested->IsStringLiteralType())) {
         return std::nullopt;
     }
-    auto *current = declaredInputs ? nullptr : checker->Analyzer().State().GetSmartCast(variable);
+    auto *current = input == PredicateInput::CURRENT ? checker->Analyzer().State().GetSmartCast(variable) : nullptr;
     if (current != nullptr && current->IsPrimitiveType()) {
         return std::nullopt;
     }
-    return ComparedOperand {variable, declaredInputs ? variable->TsType() : operand->TsType(), current, typeOf};
+    auto *source = input == PredicateInput::DECLARED ? variable->TsType() : operand->TsType();
+    return ComparedOperand {variable, source, current, typeOf};
 }
 
 std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested, bool strict,
                                                        AssignedVariables const &changed)
 {
-    auto operand = GetComparedOperand(checker, value, tested, changed, false);
+    auto operand = GetComparedOperand(checker, value, tested, changed, PredicateInput::CURRENT);
     if (!operand) {
         return std::nullopt;
     }
@@ -171,12 +174,12 @@ static ConditionFacts CombineFacts(Checker *checker, ConditionFacts left, Condit
 }
 
 static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *expression, bool value,
-                                           AssignedVariables const &changed, bool declaredInputs)
+                                           AssignedVariables const &changed, PredicateInput input)
 {
     if (expression->IsUnaryExpression()) {
         auto *unary = expression->AsUnaryExpression();
         if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            return ComputeConditionFacts(checker, unary->Argument(), !value, changed, declaredInputs);
+            return ComputeConditionFacts(checker, unary->Argument(), !value, changed, input);
         }
         return {};
     }
@@ -186,12 +189,12 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
         auto *binary = expression->AsBinaryExpression();
         auto op = binary->OperatorType();
         if (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-            auto left = ComputeConditionFacts(checker, binary->Left(), value, changed, declaredInputs);
+            auto left = ComputeConditionFacts(checker, binary->Left(), value, changed, input);
             bool both = value == (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND);
             if (!both && left.empty()) {
                 return {};
             }
-            auto right = ComputeConditionFacts(checker, binary->Right(), value, changed, declaredInputs);
+            auto right = ComputeConditionFacts(checker, binary->Right(), value, changed, input);
             return CombineFacts(checker, std::move(left), right, both);
         }
         if (op == lexer::TokenType::KEYW_INSTANCEOF) {
@@ -210,8 +213,8 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
             }
             ConditionFacts facts;
             auto add = [&](ir::Expression *arg, Type *tested) {
-                if (auto input = GetComparedOperand(checker, arg, tested, changed, declaredInputs)) {
-                    facts.emplace(input->variable, input->Narrow(checker, tested, strict, value != negate));
+                if (auto compared = GetComparedOperand(checker, arg, tested, changed, input)) {
+                    facts.emplace(compared->variable, compared->Narrow(checker, tested, strict, value != negate));
                 }
             };
             add(binary->Left(), binary->Right()->TsType());
@@ -223,20 +226,37 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
     if (variable == nullptr) {
         return {};
     }
-    auto *source = declaredInputs ? variable->TsType() : operand->TsType();
+    auto *source = input == PredicateInput::DECLARED ? variable->TsType() : operand->TsType();
     auto *selected = target == nullptr ? NarrowByTruthiness(checker, source, value)
-                     : value ? NarrowByInstanceof(checker, source, target, declaredInputs)
+                     : value ? NarrowByInstanceof(checker, source, target, input == PredicateInput::DECLARED)
                              : ExcludeInstanceof(checker, source, target);
     return selected == nullptr ? ConditionFacts {} : ConditionFacts {{variable, selected}};
 }
 
 static ConditionFacts GetIndependentConditionRefinements(Checker *checker, ir::Expression *expression, bool value,
-                                                        bool declaredInputs)
+                                                        PredicateInput input)
 {
     // A replacement in the predicate can separate an observed value from the
     // binding at the branch. Drop that binding's independent refinement.
     auto changed = checker->Analyzer().State().GetReassignedVariablesInNode(expression);
-    return ComputeConditionFacts(checker, expression, value, changed, declaredInputs);
+    return ComputeConditionFacts(checker, expression, value, changed, input);
+}
+
+std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
+    Checker *checker, ir::Expression const *expression, bool value)
+{
+    std::vector<std::pair<varbinder::Variable const *, Type *>> bounds;
+    auto *relation = checker->Relation();
+    auto types = GetIndependentConditionRefinements(checker, const_cast<ir::Expression *>(expression), value,
+                                                     PredicateInput::CHECKED);
+    for (auto [variable, type] : types) {
+        if (CanRefineVariable(variable) && type != nullptr && !ContainsTypeError(type) &&
+            !relation->IsSubtypeOf(variable->TsType(), type) && !relation->IsSubtypeOf(type, checker->GlobalNeverType()) &&
+            relation->IsSubtypeOf(type, variable->TsType())) {
+            bounds.emplace_back(variable, type);
+        }
+    }
+    return bounds;
 }
 
 // LEGACY checker-side binding rewrites are not transactional. A nested source
@@ -1301,7 +1321,8 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // computer. This is diagnostic recovery, never a reachable flow proof.
     auto &state = checker->Analyzer().State();
     state.conditions_.clear();
-    for (auto [variable, selected] : GetIndependentConditionRefinements(checker, expression, value, true)) {
+    auto refinements = GetIndependentConditionRefinements(checker, expression, value, PredicateInput::DECLARED);
+    for (auto [variable, selected] : refinements) {
         state.RemoveSmartCast(GetRefinementOrigin(state, variable));
         state.RefineByPredicate(variable, DiagnosticBindingType(checker, variable, selected));
     }
@@ -1321,7 +1342,8 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
 void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value)
 {
     std::optional<ConditionFacts> diagnosticFacts;
-    for (auto [variable, selected] : GetIndependentConditionRefinements(checker, expression, value, false)) {
+    auto refinements = GetIndependentConditionRefinements(checker, expression, value, PredicateInput::CURRENT);
+    for (auto [variable, selected] : refinements) {
         if (selected != nullptr && checker->Relation()->IsSubtypeOf(selected, checker->GlobalNeverType())) {
             // LEGACY empty-edge recovery: the structured controller has no
             // shared edge certificate for every supported predicate. Retain
@@ -1330,7 +1352,7 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
             // This does not remove the arm from execution/result computers;
             // their joint graph migration must retire this conservative policy.
             if (!diagnosticFacts.has_value()) {
-                diagnosticFacts = GetIndependentConditionRefinements(checker, expression, value, true);
+                diagnosticFacts = GetIndependentConditionRefinements(checker, expression, value, PredicateInput::DECLARED);
             }
             auto found = diagnosticFacts->find(variable);
             selected = found == diagnosticFacts->end() ? nullptr : DiagnosticBindingType(checker, variable, found->second);
