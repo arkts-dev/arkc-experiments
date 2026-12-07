@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
-class Item { read(): int { return 7; } }
+class Item {
+    read(): int { return 7; }
+    fail(): int { throw new Error("after store"); }
+}
 function explicitThrow(value: Item): int {
     const failure = new Error("after copy");
     let result: Item;
@@ -45,10 +48,36 @@ function genericReference<T extends int>(value: T, item: Item): int {
         throw failure;
     } catch (error) { return result.read(); }
 }
+
+function nestedStore(item: Object, previous: Object): boolean {
+    let saved: Object;
+    let boxed: Object = previous;
+    try {
+        boxed = (saved = item) as long;
+    } catch (error) {
+        arktest.assertTrue(error instanceof ClassCastError);
+        return saved === item && boxed === previous;
+    }
+    return false;
+}
+
+function receiverStore(item: Item): int {
+    let saved: Item;
+    let boxed: Object;
+    try {
+        boxed = (saved = item).fail();
+    } catch (error) {
+        return saved.read();
+    }
+    return 0;
+}
+
 function main() {
     arktest.assertEQ(explicitThrow(new Item()), 7);
     arktest.assertEQ(normalOrCatch(new Item(), true), 7);
     arktest.assertEQ(normalOrCatch(new Item(), false), 7);
     arktest.assertEQ(crossedFinalizer(new Item()), 7);
     arktest.assertEQ(genericReference<int>(1, new Item()), 7);
+    arktest.assertTrue(nestedStore(new Item(), new Object()));
+    arktest.assertEQ(receiverStore(new Item()), 7);
 }

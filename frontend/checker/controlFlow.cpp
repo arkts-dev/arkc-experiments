@@ -52,6 +52,7 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
+#include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
@@ -369,15 +370,15 @@ private:
                            ? GetCompletedStoreType(checker_, assignment->TsType(), left->AsIdentifier()->Variable())
                            : nullptr;
         auto store = Add(FlowOperation::WRITE, left, {next}, stored);
-        // A local reference copy with a subtype-preserving store cannot throw.
-        // Other stores may invoke a setter or a boxing/conversion operation;
-        // those exceptions precede publication of the new binding value.
-        bool copy = assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION && left->IsIdentifier() &&
-                    HasLocalStorage(left->AsIdentifier()->Variable()) &&
-                    HasNonthrowingStore(right->TsType(), left->AsIdentifier()->Variable()->TsType());
-        auto converted = Complete(assignment, store, context, !copy);
+        bool plainLocal = assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
+                          left->IsIdentifier() && HasLocalStorage(left->AsIdentifier()->Variable());
+        // A local reference requires no evaluation before the RHS. Its
+        // conversion and any bigint allocation happen before the store.
+        bool mayThrow = !plainLocal || !HasNonthrowingStore(right->TsType(), left->Variable()->TsType()) ||
+                        right->TsType()->IsBigIntType();
+        auto converted = Complete(assignment, store, context, mayThrow);
         auto rhs = Build(right, converted, context);
-        if (!copy) {
+        if (!plainLocal) {
             rhs = Add(FlowOperation::NONE, assignment, {rhs, Exception(context)});
         }
         return Lvalue(left, rhs, context, assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
@@ -494,8 +495,15 @@ private:
         if (expression->IsMemberExpression()) {
             return Lvalue(expression, Complete(expression, next, context, true), context, true);
         }
-        if (checker_ != nullptr && expression->IsTSAsExpression()) {
-            next = Add(FlowOperation::TYPE_CAST, expression, {next});
+        if (expression->IsTSAsExpression()) {
+            auto *cast = expression->AsTSAsExpression();
+            auto checked = Add(FlowOperation::TYPE_CAST, cast, {next});
+            return Build(cast->Expr(), Complete(cast, checked, context, true), context);
+        }
+        if (expression->IsCallExpression()) {
+            // Receiver evaluation comes first. Argument conversions and rest
+            // packing may throw between operands. Invocation follows them.
+            return Sequence(expression, Complete(expression, next, context, true), context, true);
         }
         // LEGACY operation-effect coverage: source expressions do not yet expose
         // their ordered lowering effects. Conservatively allow exceptions both
