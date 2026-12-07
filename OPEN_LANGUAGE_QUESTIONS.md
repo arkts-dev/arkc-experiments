@@ -592,3 +592,137 @@ also affect callers that supply a value, including consumers of `Promise.allSett
 permits this because it exempts mutable fields of type `T` from definite
 assignment when the upper bound admits undefined. The same exemption permits
 the inactive protected field in `Either<L, R>` to remain uninitialized.
+
+## 33. Can a guard on a readonly field narrow a later read of that field?
+
+```ets
+class Leaf {}
+final class Holder {
+    readonly leaf: Leaf | undefined;
+    constructor(leaf: Leaf | undefined) { this.leaf = leaf; }
+}
+function check(h: Holder) {
+    if (h.leaf === undefined) { h.leaf!.missing(); }
+}
+```
+
+**Decision.** Smart-casts apply to local variables and parameters. The second
+read of `h.leaf` has type `Leaf | undefined`, even though the field is readonly.
+The assertion gives `h.leaf!` type `Leaf`, so the checker must report that
+`Leaf` has no member `missing`. If the function first copies the field to a
+local and tests that local, the checker can also warn that asserting the
+local in the undefined branch will throw.
+
+**Implementation.** The checker reports the missing member in both forms.
+Only the test on the local copy produces the nullish-assertion warning.
+
+## 34. Can a field value identify which class a local variable holds?
+
+```ets
+final class One { readonly kind: "one" = "one"; value(): int { return 1; } }
+final class Two { readonly kind: "two" = "two"; }
+function read(x: One | Two): int {
+    if (x.kind === "one") { return x.value(); }
+    return 0;
+}
+```
+
+**Decision.** Reject `x.value()`. Testing the value of `kind` does not
+identify the receiver's class. The caller can test `x instanceof One` or
+explicitly assert `x as One` before accessing the method.
+
+**Implementation.** The checker rejects the call, including when the
+comparison is saved in a boolean.
+
+## 35. Can an assignment inside a lambda establish a captured variable's type in the caller?
+
+```ets
+function setValue(x: string | undefined): string {
+    const set = (): void => { x = "ok"; };
+    set();
+    return x;
+}
+```
+
+**Decision.** Reject the return. A call through a local function value does
+not establish a type for the captured variable in the caller. A lambda
+that can assign `undefined` also prevents a caller's guard from establishing
+that the shared variable is a string, even if the lambda is never called.
+
+**Implementation.** The checker rejects both uses of the shared variable
+as a string. Testing a local copy taken after the call can establish
+the type of that copy.
+
+## 36. Which relationships between local variables survive a control-flow join?
+
+```ets
+function saved(x: string | undefined): string {
+    const present = x !== undefined;
+    return present ? x : "absent";
+}
+function repeated(flag: boolean): string {
+    let x: string | undefined = undefined;
+    if (flag) { x = "ok"; }
+    return flag ? x : "absent";
+}
+```
+
+**Decision. Open.** Should a saved comparison narrow `x` in `saved`?
+Should `repeated` also compile? Its second test relies on knowing which
+assignment ran under the same flag. It never tests `x` for undefined.
+
+**Implementation.** The checker accepts both returns while the relevant
+variables keep their values.
+
+## 37. Can a test on an optional-chain result narrow its local receiver?
+
+```ets
+function read(x: string | undefined): string {
+    if (x?.length !== undefined) { return x; }
+    return "absent";
+}
+```
+
+**Decision. Open.** The comparison can succeed only when `x` is a string.
+Should that establish the type of `x` at the return, or must the function
+test `x` directly? Question 29 covers a receiver known to be absent.
+
+**Implementation.** The checker accepts the return. When a property can
+itself be undefined, a test of `x?.property === undefined` can succeed with
+a present receiver as well.
+
+## 38. Does a successful assertion narrow later reads of its operand?
+
+```ets
+class Parent {}
+class Child extends Parent { value(): int { return 1; } }
+function read(x: Parent): int {
+    const child = x as Child;
+    return x.value();
+}
+function present(x: string | undefined): string { x!; return x; }
+```
+
+**Decision. Open.** Do the successful checks establish types for the later
+reads of `x` in both functions? For an erased target, even a successful
+check establishes only what the VM tested. For example, a string check can
+succeed for `"no"` when the assertion target is `"yes"`.
+
+**Implementation.** The checker accepts both functions. After an assertion
+from `Object` to `"yes"`, it allows a later read of the operand as `string`
+and keeps its spelling unknown.
+
+## 39. Does a required property keep an explicitly declared undefined value?
+
+```ets
+interface Choice { value: string | undefined; }
+const a: Choice = { value: undefined };
+const b: Required<Choice> = { value: undefined };
+```
+
+**Decision. Open.** Both literals supply the key. Should `Required<Choice>`
+require the key to be present while preserving its declared value type,
+or must `b.value` be a string?
+
+**Implementation.** The checker accepts `a` and rejects `b` because it
+expects a string at the supplied key.
