@@ -326,9 +326,10 @@ void CheckedOperations::Preparation::DependOnStores(size_t operation, FlowPoint 
                 }
                 continue;
             }
-            if (predecessor != header_) {
-                work.emplace_back(predecessor, outside);
-            }
+            // The input type follows the backedge at the loop header. Follow
+            // it here too, or a store reached on the next iteration can rely
+            // on a provisional overload choice from this one.
+            work.emplace_back(predecessor, outside);
         }
     }
 }

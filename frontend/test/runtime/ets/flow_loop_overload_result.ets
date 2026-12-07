@@ -48,7 +48,28 @@ function writesIndependently(x: Root, count: int): int {
     return steps.trace;
 }
 
+function feedsBothArguments(x: Root, y: Root, count: int, rightFirst: boolean): int {
+    if (!(x instanceof A) || !(y instanceof A)) { return 0; }
+    const steps = new Steps();
+    while (count-- > 0) {
+        let nextX: Root;
+        let nextY: Root;
+        if (rightFirst) {
+            nextY = steps.step(x);
+            nextX = steps.step(y);
+        } else {
+            nextX = steps.step(y);
+            nextY = steps.step(x);
+        }
+        x = nextX;
+        y = nextY;
+    }
+    return steps.trace;
+}
+
 function main() {
     arktest.assertEQ(feedsNextArgument(new A(), 2), 22);
     arktest.assertEQ(writesIndependently(new A(), 2), 11);
+    arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, false), 2222);
+    arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, true), 2222);
 }
