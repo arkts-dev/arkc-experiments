@@ -26,6 +26,7 @@ namespace ark::es2panda::ir {
 class AstNode;
 class BlockStatement;
 class Expression;
+class Identifier;
 class ScriptFunction;
 class TryStatement;
 }
@@ -134,6 +135,7 @@ public:
                                           varbinder::Variable const *preserved, BranchFilter const &possible) const;
     bool IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable, ir::AstNode const *condition,
                          bool value) const;
+    bool ReadsSameValue(ir::Identifier const *left, ir::Identifier const *right) const;
 
 private:
     friend class ControlFlowBuilder;

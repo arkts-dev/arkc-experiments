@@ -26,6 +26,13 @@ function replacedSource(value: Item | undefined): int {
     if (other != undefined) { return /* @@ replaced */value.read(); }
     return 0;
 }
+function replacedBeforeCopy(value: Item | undefined, replace: boolean): int {
+    const present = value != undefined;
+    if (replace) { value = undefined; }
+    const copy = value;
+    if (present) { return /* @@ different_value */copy.read(); }
+    return 0;
+}
 function genericBound<T>(value: T): string {
     const present = value != null;
     if (present) { return /* @@ generic */value.toString(); }
@@ -57,6 +64,7 @@ function localLoopValue(value: Item | undefined, again: boolean): int {
 // A Boolean observation cannot outlive a replacement of its source value.
 /* @@@ stale Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ different_value Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ loop Error Semantic error ESE0010: Value is possibly nullish. */
 // Excluding nullish values from an unconstrained binder supplies no Object membership.
 /* @@@ generic Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>' */

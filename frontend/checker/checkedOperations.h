@@ -33,6 +33,7 @@ class Identifier;
 namespace ark::es2panda::checker {
 
 class FlowConditions;
+class StableConditions;
 
 // The caller enters the bound function scope and starts the body's flow state.
 void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
@@ -61,6 +62,7 @@ private:
     friend class FlowState;
     friend class FlowTypes;
     friend class FlowConditions;
+    friend class StableConditions;
     friend void CheckFunctionBody(Checker *, ir::ScriptFunction *);
 
     CheckedOperations(Checker *checker, ir::AstNode const &region);

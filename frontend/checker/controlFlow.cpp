@@ -897,6 +897,26 @@ bool ControlFlowGraph::IsReadGuardedBy(ir::AstNode const *read, varbinder::Varia
     });
 }
 
+bool ControlFlowGraph::ReadsSameValue(ir::Identifier const *left, ir::Identifier const *right) const
+{
+    auto *binding = left->Variable();
+    ES2PANDA_ASSERT(CanRefineVariable(binding) && binding == right->Variable());
+    // Both observations must be reached on the same path with no replacement
+    // between them. Equal sets of store sites would not suffice in a loop.
+    auto observes = [&](ir::Identifier const *later, ir::Identifier const *earlier) {
+        return BeforeRead(later, [&](FlowPoint, Node const &node) -> std::optional<bool> {
+            if (node.source == earlier && node.operation == FlowOperation::READ) {
+                return true;
+            }
+            if (node.WrittenVariable() == binding) {
+                return false;
+            }
+            return std::nullopt;
+        });
+    };
+    return observes(left, right) || observes(right, left);
+}
+
 std::vector<FlowPoint> const &ControlFlowGraph::PointsFor(ir::AstNode const *source) const
 {
     static const std::vector<FlowPoint> empty;

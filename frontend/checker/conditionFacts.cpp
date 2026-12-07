@@ -386,8 +386,8 @@ class StableConditions final {
 public:
     enum class Use { REFINEMENT, EVALUATION };
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
-                     varbinder::Variable const *read = nullptr)
-        : checker_(checker), inputs_(inputs), read_(read), use_(use)
+                     varbinder::Variable const *read = nullptr, ir::Identifier const *copiedFrom = nullptr)
+        : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use)
     {
     }
 
@@ -820,20 +820,28 @@ private:
         return truth.at(expression);
     }
 
-    bool IsInput(varbinder::Variable const *variable)
+    varbinder::Variable const *ObservedBinding(ir::Identifier const *identifier)
     {
+        auto *variable = identifier->Variable();
         if (variable == nullptr) {
-            return false;
+            return nullptr;
         }
         if (variable == read_ || IsStable(variable)) {
-            return true;
+            return Canonical(variable);
+        }
+        if (copiedFrom_ != nullptr && variable == copiedFrom_->Variable()) {
+            auto *frame = CheckedOperations::ReadFrame(checker_, copiedFrom_);
+            if (frame != nullptr && frame == CheckedOperations::ReadFrame(checker_, identifier) &&
+                frame->BoundGraph().ReadsSameValue(copiedFrom_, identifier)) {
+                return read_;
+            }
         }
         if (CanRefineVariable(variable) && variable->TsType() != nullptr && !ContainsTypeError(variable->TsType()) &&
             !variable->TsType()->IsMethodType() && !variable->TsType()->IsExtensionFuncHelperType()) {
             inputs_.predicateInputs.insert(variable);
             usesMutableInput_ = true;
         }
-        return false;
+        return nullptr;
     }
 
     bool IsStable(varbinder::Variable const *variable)
@@ -1012,10 +1020,10 @@ private:
             (kind != TestKind::INSTANCEOF && !target->IsStringLiteralType())) {
             return std::nullopt;
         }
-        if (!value->IsIdentifier() || !IsInput(value->Variable())) {
+        auto *variable = value->IsIdentifier() ? ObservedBinding(value->AsIdentifier()) : nullptr;
+        if (variable == nullptr) {
             return std::nullopt;
         }
-        auto *variable = Canonical(value->Variable());
         auto *declared = variable->TsType();
         auto &tests = predicates_[variable];
         auto *relation = checker_->Relation();
@@ -1080,9 +1088,8 @@ private:
         }
         if (expression->IsIdentifier()) {
             auto *binding = expression->AsIdentifier()->Variable();
-            bool available = IsInput(binding);
-            if (available) {
-                auto *variable = Canonical(binding);
+            auto *variable = ObservedBinding(expression->AsIdentifier());
+            if (variable != nullptr) {
                 if (literal != nullptr) {
                     step.atom = PredicateForTest(expression, *literal, TestKind::EQUAL);
                 } else {
@@ -1092,10 +1099,11 @@ private:
             // A closure can observe a completed initialization in its enclosing
             // activation. Only immutable inputs can explain a later captured read.
             auto definition = inputs_.aliases.find(Canonical(binding));
-            if (available && read_ == nullptr && definition != inputs_.aliases.end()) {
+            if (variable != nullptr && (read_ == nullptr || copiedFrom_ != nullptr) &&
+                definition != inputs_.aliases.end()) {
                 forward(definition->second->initializer, query);
             } else if (binding != nullptr && binding != read_ &&
-                       (!available || (Canonical(binding) == binding && binding->Declaration()->IsLetOrConstDecl()) ||
+                       (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         definition != inputs_.aliases.end())) {
                 step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), read_);
                 if (step.stores.size() == 1) {
@@ -1201,17 +1209,17 @@ private:
         if (!value->IsIdentifier() || marker->TsType() == nullptr || ContainsTypeError(marker->TsType())) {
             return step;
         }
-        auto *variable = value->AsIdentifier()->Variable();
-        if (!IsInput(variable)) {
+        auto *variable = ObservedBinding(value->AsIdentifier());
+        if (variable == nullptr) {
             return step;
         }
         bool const markerTypeOf = marker->IsTypeofExpression();
         auto *other = markerTypeOf ? marker->AsTypeofExpression()->Argument() : marker;
-        if (other->IsIdentifier() && IsInput(other->AsIdentifier()->Variable()) &&
-            !variable->TsType()->IsPrimitiveType() && other->TsType() != nullptr &&
+        auto *otherVariable = other->IsIdentifier() ? ObservedBinding(other->AsIdentifier()) : nullptr;
+        if (otherVariable != nullptr && !variable->TsType()->IsPrimitiveType() && other->TsType() != nullptr &&
             !other->TsType()->IsPrimitiveType()) {
-            ComparedValue left {Canonical(variable), typeOf};
-            ComparedValue right {Canonical(other->AsIdentifier()->Variable()), markerTypeOf};
+            ComparedValue left {variable, typeOf};
+            ComparedValue right {otherVariable, markerTypeOf};
             auto found = std::find_if(compared_.begin(), compared_.end(), [&](auto const &pair) {
                 return pair.marker == nullptr && pair.left == left && pair.right == right && pair.strict == strict;
             });
@@ -1229,7 +1237,7 @@ private:
                 // comparison. It cannot certify the outcome of that comparison
                 // for reachability or lowering.
                 step.atom = NewAtom();
-                compared_.push_back({{Canonical(variable), typeOf}, {}, strict, *step.atom, tested});
+                compared_.push_back({{variable, typeOf}, {}, strict, *step.atom, tested});
             }
         }
         if (negate && step.atom.has_value()) {
@@ -1241,6 +1249,7 @@ private:
     Checker *const checker_;
     ConditionInputs &inputs_;
     varbinder::Variable const *const read_;
+    ir::Identifier const *const copiedFrom_;
     Use const use_;
     bool usesMutableInput_ {false};
     DecisionDiagram diagram_;
@@ -1426,10 +1435,21 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
     auto &inputs = *conditionInputs_;
     inputs.Synchronize(aliases_);
     type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, conditions_, type);
-    if (inputs.predicateInputs.count(variable) == 0) {
+    // The binding's immutable initializer can retain an earlier value of a
+    // replaceable local. Check its source read against the predicate's read.
+    ir::Identifier const *copiedFrom = nullptr;
+    auto alias = inputs.aliases.find(GetRefinementOrigin(*this, variable));
+    if (alias != inputs.aliases.end() && alias->second->initializer->IsIdentifier()) {
+        auto *source = alias->second->initializer->AsIdentifier();
+        if (inputs.predicateInputs.count(source->Variable()) != 0 &&
+            parent_->Relation()->IsIdenticalTo(variable->TsType(), source->Variable()->TsType())) {
+            copiedFrom = source;
+        }
+    }
+    if (copiedFrom == nullptr && inputs.predicateInputs.count(variable) == 0) {
         return type;
     }
-    StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, variable);
+    StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, variable, copiedFrom);
     bool observed = false;
     for (auto const &condition : conditions_) {
         if (CheckedOperations::IsReadGuardedBy(parent_, read, condition)) {
