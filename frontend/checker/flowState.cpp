@@ -68,7 +68,7 @@ AssignedVariables FlowState::GetReassignedVariablesInNode(const ir::AstNode *nod
         return variables;
     }
     // LEGACY summary: explicit writes in nested bodies are included too. The
-    // structured condition/finalizer computers still consume this conservative
+    // structured condition computers still consume this conservative
     // inventory rather than a shared execution state. Suspension must be in
     // that inventory, otherwise they can resurrect a pre-suspension guard.
     ControlFlowGraph graph(node->IsScriptFunction() ? node->AsScriptFunction()->Body() : node);
@@ -368,38 +368,41 @@ void FlowState::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statem
                             returnStatements_.end());
 }
 
-// LEGACY: finalizer output is checked once against the conservative input cover
-// of the paths reaching the finally block. Its normal postcondition
-// is valid for every covered entry, including pending jumps. This transfers that
-// postcondition; it neither computes exception-prefix states nor a loop fixed point.
-FlowFacts FlowState::TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output,
-                                            AssignedVariables const &written)
+FlowFacts FlowState::TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input, FlowFacts const &output)
 {
-    RestoreFlowFacts(input);
-    for (auto *variable : written) {
-        RemoveSmartCast(variable);
+    auto known = GetKnownBranchValues(parent_, graph, input);
+    auto possible = [&known](ir::Expression const *expression, bool value) {
+        auto found = known.find(expression);
+        return found == known.end() || found->second == value;
+    };
+    auto facts = FlowTypes::Transfer(parent_, graph, graph.Entry(), graph.NormalExit(), std::move(input), possible);
+    if (!facts.reachable) {
+        return facts;
     }
+    RestoreFlowFacts(facts);
+    // LEGACY: the source checker still owns saved predicates and successful
+    // assertion refinements. Its merged output is a postcondition for all
+    // completing paths. Keep it alongside each path's graph transfer until
+    // the checked graph owns these facts too.
     for (auto const &condition : output.conditions) {
         if (std::find(conditions_.begin(), conditions_.end(), condition) == conditions_.end()) {
             conditions_.push_back(condition);
         }
     }
     for (auto [variable, type] : output.types) {
-        if (written.count(variable) == 0) {
-            auto *previous = GetSmartCast(variable);
-            if (previous == nullptr) {
-                previous = variable->TsType();
-            }
-            if (parent_->Relation()->IsSubtypeOf(previous, type)) {
+        auto *previous = GetSmartCast(variable);
+        if (previous == nullptr) {
+            previous = variable->TsType();
+        }
+        if (parent_->Relation()->IsSubtypeOf(previous, type)) {
+            continue;
+        }
+        if (!parent_->Relation()->IsSubtypeOf(type, previous)) {
+            // Internal scalar recovery facts have no reference intersection.
+            if (previous->IsPrimitiveType() || type->IsPrimitiveType()) {
                 continue;
             }
-            if (!parent_->Relation()->IsSubtypeOf(type, previous)) {
-                // Internal scalar recovery facts have no reference intersection.
-                if (previous->IsPrimitiveType() || type->IsPrimitiveType()) {
-                    continue;
-                }
-                type = parent_->GetNormalizedType(CreateIntersectionType(parent_, {previous, type}));
-            }
+            type = parent_->GetNormalizedType(CreateIntersectionType(parent_, {previous, type}));
         }
         SetSmartCast(variable, type);
     }
@@ -407,12 +410,29 @@ FlowFacts FlowState::TransferFinalizerFacts(FlowFacts const &input, FlowFacts co
 }
 
 void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
-                                FlowFacts const &output, AssignedVariables const &written)
+                                FlowFacts const &output)
 {
-    // LEGACY outgoing edges reuse one checked finally result for every pending
-    // completion. A conditional store can therefore lose precision after a
-    // break or continue. Each incoming completion still contributes to the facts
-    // used to check the finally body itself.
+    auto *body = statement->FinallyBlock();
+    std::optional<ControlFlowGraph> graph;
+    auto transfer = [&](FlowFacts input) {
+        if (!graph.has_value()) {
+            graph.emplace(parent_, body);
+        }
+        auto facts = TransferFinalizerFacts(*graph, std::move(input), output);
+        auto *scope = body->Scope();
+        if (scope != nullptr) {
+            auto local = [scope](auto const &fact) {
+                for (auto *owner = fact.first->GetScope(); owner != nullptr; owner = owner->Parent()) {
+                    if (owner == scope) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(), local), facts.types.end());
+        }
+        return facts;
+    };
     auto crossesFinalizer = [statement](JumpState const &edge) {
         for (auto *child = static_cast<ir::AstNode const *>(edge.jump); child != nullptr && child != edge.target;
              child = child->Parent()) {
@@ -429,16 +449,21 @@ void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional
         if (!output.reachable) {
             return true;
         }
-        edge.facts = TransferFinalizerFacts(edge.facts, output, written);
-        return false;
+        edge.facts = transfer(std::move(edge.facts));
+        return !edge.facts.reachable;
     });
     jumps_.erase(retained, jumps_.end());
+    // LEGACY: return inference still records source statements. A conditional
+    // finalizer can override only some returns, but a single merged output only
+    // proves that every incoming return is overridden when it cannot complete.
+    // The post-check reachability graph also lacks the pending branch facts.
+    // A finalizer that returns on precisely the break path can still leave a
+    // false missing-return diagnostic after the enclosing loop.
     if (!output.reachable) {
         DiscardReturnsOverriddenByFinally(statement);
     }
     if (normal.has_value() && output.reachable) {
-        auto transferred = TransferFinalizerFacts(*normal, output, written);
-        RestoreFlowFacts(transferred);
+        RestoreFlowFacts(transfer(std::move(*normal)));
     } else {
         ClearFlowFacts();
         EndPath();

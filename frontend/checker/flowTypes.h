@@ -59,10 +59,11 @@ private:
 class FlowTypes final {
 public:
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-              std::vector<Type const *> const *stores = nullptr);
+              std::vector<Type const *> const *stores = nullptr,
+              ControlFlowGraph::BranchFilter const &possible = {});
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
     static FlowFacts Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowPoint exit,
-                              FlowFacts facts);
+                              FlowFacts facts, ControlFlowGraph::BranchFilter const &possible = {});
     static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
 
     varbinder::Variable const *TypeInputAt(FlowPoint point) const

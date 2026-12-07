@@ -29,6 +29,21 @@ function selective(value: Item | undefined, replace: boolean): int {
     }
     return value.read();
 }
+function separateCompletions(leave: boolean): string {
+    let value: string | undefined = undefined;
+    done: while (true) {
+        try {
+            if (leave) {
+                value = "break";
+                break done;
+            }
+            return "return";
+        } finally {
+            if (!leave) { value = undefined; }
+        }
+    }
+    return value;
+}
 function nested(value: Item | undefined): int {
     done: while (true) {
         try {
@@ -58,5 +73,7 @@ function main() {
     arktest.assertEQ(selective(undefined, true), 0);
     arktest.assertEQ(selective(undefined, false), 7);
     arktest.assertEQ(nested(undefined), 7);
+    arktest.assertEQ(separateCompletions(true), "break");
+    arktest.assertEQ(separateCompletions(false), "return");
     arktest.assertEQ(scopedFinalizer(), 7);
 }

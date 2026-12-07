@@ -1257,6 +1257,38 @@ private:
     std::vector<ComparedValues> compared_;
 };
 
+std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(Checker *checker, ControlFlowGraph const &graph,
+                                                                      FlowFacts const &entry)
+{
+    std::unordered_map<ir::Expression const *, bool> known;
+    if (entry.conditions.empty()) {
+        return known;
+    }
+    ConditionInputs inputs;
+    inputs.Synchronize(entry.aliases);
+    StableConditions inference(checker, inputs, StableConditions::Use::EVALUATION);
+    bool observed = false;
+    for (auto const &condition : entry.conditions) {
+        observed |= inference.Observe(condition.expression, condition.value);
+    }
+    if (!observed) {
+        return known;
+    }
+    std::unordered_set<ir::Expression const *> tested;
+    for (auto const &node : graph.Nodes()) {
+        if (node.operation != FlowOperation::CONDITION_TRUE && node.operation != FlowOperation::CONDITION_FALSE) {
+            continue;
+        }
+        auto *expression = node.source->AsExpression();
+        if (tested.insert(expression).second) {
+            if (auto result = inference.Evaluate(expression); result.has_value()) {
+                known.emplace(expression, *result);
+            }
+        }
+    }
+    return known;
+}
+
 void RecordConditionValue(Checker *checker, ir::Expression *expression)
 {
     expression->SetConditionValue(std::nullopt);

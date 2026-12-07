@@ -44,6 +44,7 @@ namespace ark::es2panda::checker {
 
 class Type;
 class Checker;
+class ControlFlowGraph;
 struct ConditionInputs;
 struct ConditionAlias;
 
@@ -131,8 +132,7 @@ public:
     // normal predecessor. The result reports whether any predecessor exists.
     bool JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal);
     bool JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal);
-    void CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal, FlowFacts const &output,
-                         AssignedVariables const &written);
+    void CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal, FlowFacts const &output);
 
 private:
     friend class CheckedOperations;
@@ -165,7 +165,7 @@ private:
     void DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement);
     void RecordJump(ir::Statement const *statement, ir::AstNode const *target);
     bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);
-    FlowFacts TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output, AssignedVariables const &written);
+    FlowFacts TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input, FlowFacts const &output);
 };
 
 }  // namespace ark::es2panda::checker

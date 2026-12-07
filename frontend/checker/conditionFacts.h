@@ -20,10 +20,13 @@
 
 #include <cstddef>
 #include <optional>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
 namespace ark::es2panda::checker {
+class ControlFlowGraph;
+
 // Persistent, immutable initialization equations. The checking arena owns the
 // nodes; snapshots retain a prefix, and joins retain their common ancestor.
 struct ConditionAlias final {
@@ -50,6 +53,11 @@ struct EqualityRefinement final {
 // may have different local values from those at this predicate.
 std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
     Checker *checker, ir::Expression const *expression, bool value);
+
+// Outcomes implied by observations at the entry to a checked graph. The
+// predicate computer correlates reads only when their value identity is stable.
+std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(Checker *checker, ControlFlowGraph const &graph,
+                                                                      FlowFacts const &entry);
 
 // Applies the selected predicate edge. Stable-value observations retain their
 // Boolean implications; other bindings use the documented legacy local covers.

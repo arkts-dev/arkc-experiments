@@ -218,7 +218,7 @@ static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGr
 }
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                     std::vector<Type const *> const *stores)
+                     std::vector<Type const *> const *stores, ControlFlowGraph::BranchFilter const &possible)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
@@ -277,10 +277,18 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
             }
         }
         for (auto next : nodes[point].successors) {
-            if (!reachable_[next]) {
-                reachable_[next] = true;
-                work.push_back(next);
+            if (reachable_[next]) {
+                continue;
             }
+            auto const &successor = nodes[next];
+            bool const condition = successor.operation == FlowOperation::CONDITION_TRUE ||
+                                   successor.operation == FlowOperation::CONDITION_FALSE;
+            if (condition && possible &&
+                !possible(successor.source->AsExpression(), successor.operation == FlowOperation::CONDITION_TRUE)) {
+                continue;
+            }
+            reachable_[next] = true;
+            work.push_back(next);
         }
     }
 }
@@ -384,9 +392,12 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
 }
 
 FlowFacts FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowPoint exit,
-                              FlowFacts facts)
+                              FlowFacts facts, ControlFlowGraph::BranchFilter const &possible)
 {
-    FlowTypes values(checker, graph, entry, facts);
+    FlowTypes values(checker, graph, entry, facts, nullptr, possible);
+    if (!values.IsReachable(exit)) {
+        return FlowFacts::Unreachable();
+    }
     for (auto *variable : values.needsQuery_) {
         if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
             continue;  // Accessor/method groups are not stored source values.
