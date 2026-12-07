@@ -1,0 +1,54 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+class Root {}
+class A extends Root {}
+class B extends Root {}
+
+class Steps {
+    trace: int = 0;
+    step(x: A): B {
+        this.trace = this.trace * 10 + 1;
+        return new B();
+    }
+    step(x: Root): A {
+        this.trace = this.trace * 10 + 2;
+        return new A();
+    }
+}
+
+function feedsNextArgument(x: Root, count: int): int {
+    if (!(x instanceof A)) { return 0; }
+    const steps = new Steps();
+    while (count-- > 0) { x = steps.step(x); }
+    return steps.trace;
+}
+
+function freshA(): A { return new A(); }
+
+function writesIndependently(x: Root, count: int): int {
+    if (!(x instanceof A)) { return 0; }
+    const steps = new Steps();
+    while (count-- > 0) {
+        steps.step(x);
+        x = freshA();
+    }
+    return steps.trace;
+}
+
+function main() {
+    arktest.assertEQ(feedsNextArgument(new A(), 2), 22);
+    arktest.assertEQ(writesIndependently(new A(), 2), 11);
+}
