@@ -753,8 +753,12 @@ Signature const *ResolveInferredReturnType(Checker *checker, Signature const *si
         methodDef = methodDef->Parent();
         ES2PANDA_ASSERT(methodDef != nullptr);
     }
+    auto *before = function->Signature();
     DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
-    return function->Signature();
+    // An imported body with a known return type needs no checking. Returning
+    // its declaration here would lose type arguments already applied by the
+    // caller, including the input type of a specialized property setter.
+    return before == function->Signature() ? signature : function->Signature();
 }
 
 static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalVariable *prop, TypeRelation *relation,
