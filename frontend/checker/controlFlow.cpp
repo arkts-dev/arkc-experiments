@@ -61,6 +61,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -194,12 +195,13 @@ private:
 
     FlowPoint Exception(Context const &context)
     {
-        return Route(context.exception, context);
+        return Route(context.exception, context.finalizer);
     }
 
-    FlowPoint Complete(ir::AstNode const *node, FlowPoint next, Context const &context, bool mayThrow)
+    FlowPoint Complete(ir::AstNode const *node, FlowPoint next, Context const &context, bool mayThrow,
+                       FlowOperation operation = FlowOperation::NONE)
     {
-        auto point = Add(FlowOperation::NONE, node);
+        auto point = Add(operation, node);
         if (checker_ == nullptr || !node->IsExpression() ||
             CanCompleteNormally(checker_, node->AsExpression(), node->AsExpression()->TsType())) {
             Connect(point, next);
@@ -247,16 +249,16 @@ private:
         // A caller can use the result of the whole condition even when its
         // operands have separate short-circuit edges. Put its outcome after
         // every operand and conversion that must complete to produce it.
-        whenTrue = Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue});
-        whenFalse = Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse});
-        if (checker_ != nullptr) {
-            if (auto known = expression->ConditionValue(); known.has_value()) {
-                // Preserve operand evaluation and short-circuit effects below,
-                // while sharing the checker's completed whole-predicate result.
-                auto selected = *known ? whenTrue : whenFalse;
-                whenTrue = selected;
-                whenFalse = selected;
-            }
+        auto checkedValue = checker_ != nullptr ? expression->ConditionValue() : std::nullopt;
+        if (checkedValue.has_value()) {
+            // Operand evaluation and short-circuiting still take place below.
+            auto operation = *checkedValue ? FlowOperation::CONDITION_TRUE : FlowOperation::CONDITION_FALSE;
+            auto selected = Add(operation, expression, {*checkedValue ? whenTrue : whenFalse});
+            whenTrue = selected;
+            whenFalse = selected;
+        } else {
+            whenTrue = Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue});
+            whenFalse = Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse});
         }
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
@@ -280,6 +282,9 @@ private:
             return Predicate(conditional->Test(),
                              Predicate(conditional->Consequent(), trueResult, falseResult, context),
                              Predicate(conditional->Alternate(), trueResult, falseResult, context), context);
+        }
+        if (whenTrue == whenFalse) {
+            return Expression(expression, whenTrue, context);
         }
         // LEGACY constant-condition computer shared with source checking. It
         // consumes already checked syntax; it supplies no value identities,
@@ -443,7 +448,7 @@ private:
                 }
             }
             auto *variable = identifier->Variable();
-            return Add(FlowOperation::READ, expression, {Complete(expression, next, context, !HasLocalStorage(variable))});
+            return Complete(expression, next, context, !HasLocalStorage(variable), FlowOperation::READ);
         }
         if (expression->IsAssignmentExpression()) {
             return Assignment(expression->AsAssignmentExpression(), next, context);
