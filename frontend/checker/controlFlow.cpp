@@ -113,27 +113,36 @@ public:
     FlowPoint Build(ir::AstNode const *root, FlowPoint exit)
     {
         Context context;
-        context.exception = {graph_->ExceptionExit(), 0};
+        context.exception = {graph_->ExceptionExit(), nullptr};
         return Build(root, exit, context);
     }
 
 private:
+    struct Finalizer;
+
     struct Destination final {
         FlowPoint point;
-        size_t depth;
+        Finalizer const *enclosingFinalizer;
     };
 
-    struct Finalizer;
+    struct JumpTarget final {
+        ir::AstNode const *source;
+        Destination destination;
+        JumpTarget const *outer;
+    };
+
+    // These links belong to the recursive construction of a lexical region.
+    // Graph edges retain only their destination points.
     struct Context final {
-        std::unordered_map<ir::AstNode const *, Destination> breaks;
-        std::unordered_map<ir::AstNode const *, Destination> continues;
-        std::vector<std::shared_ptr<Finalizer>> finalizers;
+        JumpTarget const *breaks {nullptr};
+        JumpTarget const *continues {nullptr};
+        Finalizer *finalizer {nullptr};
         Destination exception {};
     };
 
     struct Finalizer final {
-        ir::AstNode const *body;
-        Context outer;
+        ir::AstNode const *const body;
+        Context const outer;
         std::unordered_map<FlowPoint, FlowPoint> entries;
     };
 
@@ -173,14 +182,14 @@ private:
         return entry;
     }
 
-    FlowPoint Route(Destination destination, Context const &context)
+    FlowPoint Route(Destination destination, Finalizer *finalizer)
     {
-        ES2PANDA_ASSERT(destination.depth <= context.finalizers.size());
-        auto point = destination.point;
-        for (size_t i = destination.depth; i < context.finalizers.size(); ++i) {
-            point = Finalize(*context.finalizers[i], point);
+        if (finalizer == destination.enclosingFinalizer) {
+            return destination.point;
         }
-        return point;
+        ES2PANDA_ASSERT(finalizer != nullptr);
+        auto next = Route(destination, finalizer->outer.finalizer);
+        return Finalize(*finalizer, next);
     }
 
     FlowPoint Exception(Context const &context)
@@ -528,8 +537,10 @@ private:
     {
         auto head = Add(FlowOperation::LOOP_HEADER, node);
         auto update = Add(FlowOperation::NONE, nullptr);
-        context.breaks[node] = {next, context.finalizers.size()};
-        context.continues[node] = {update, context.finalizers.size()};
+        JumpTarget const breakTarget {node, {next, context.finalizer}, context.breaks};
+        JumpTarget const continueTarget {node, {update, context.finalizer}, context.continues};
+        context.breaks = &breakTarget;
+        context.continues = &continueTarget;
         if (node->IsWhileStatement()) {
             auto *loop = node->AsWhileStatement();
             Connect(update, head);
@@ -578,7 +589,8 @@ private:
 
     FlowPoint Switch(ir::SwitchStatement const *statement, FlowPoint next, Context context)
     {
-        context.breaks[statement] = {next, context.finalizers.size()};
+        JumpTarget const breakTarget {statement, {next, context.finalizer}, context.breaks};
+        context.breaks = &breakTarget;
         auto const &cases = statement->Cases();
         std::vector<FlowPoint> bodies(cases.size());
         auto fallthrough = next;
@@ -612,14 +624,11 @@ private:
 
     FlowPoint Try(ir::TryStatement const *statement, FlowPoint next, Context context)
     {
-        auto const depth = context.finalizers.size();
-        if (statement->FinallyBlock() != nullptr) {
-            auto finalizer = std::make_shared<Finalizer>();
-            finalizer->body = statement->FinallyBlock();
-            finalizer->outer = context;
-            context.finalizers.push_back(std::move(finalizer));
+        Finalizer finalizer {statement->FinallyBlock(), context, {}};
+        if (finalizer.body != nullptr) {
+            context.finalizer = &finalizer;
         }
-        auto normal = Route({next, depth}, context);
+        auto normal = Route({next, finalizer.outer.finalizer}, context.finalizer);
         auto dispatch = Add(FlowOperation::NONE, statement);
         // Catch types may be erased; do not omit a possible handler on the
         // strength of source syntax alone. Typed exception filtering is a
@@ -628,8 +637,21 @@ private:
         for (auto *clause : statement->CatchClauses()) {
             Connect(dispatch, Build(clause->Body(), normal, context));
         }
-        context.exception = {dispatch, context.finalizers.size()};
+        context.exception = {dispatch, context.finalizer};
         return Build(statement->Block(), normal, context);
+    }
+
+    FlowPoint Jump(ir::AstNode const *node, Context const &context)
+    {
+        bool const isContinue = node->IsContinueStatement();
+        auto *target = isContinue ? node->AsContinueStatement()->Target() : node->AsBreakStatement()->Target();
+        for (auto *jump = isContinue ? context.continues : context.breaks; jump != nullptr; jump = jump->outer) {
+            if (jump->source == target) {
+                return Route(jump->destination, context.finalizer);
+            }
+        }
+        // A region graph can jump outside its root. That completion is terminal.
+        return Route({Add(FlowOperation::NONE, node), nullptr}, context.finalizer);
     }
 
     FlowPoint Build(ir::AstNode const *node, FlowPoint next, Context const &context)
@@ -669,23 +691,17 @@ private:
             entry = Switch(node->AsSwitchStatement(), next, context);
         } else if (node->IsLabelledStatement()) {
             auto labelledContext = context;
-            labelledContext.breaks[node] = {next, context.finalizers.size()};
+            JumpTarget const breakTarget {node, {next, context.finalizer}, context.breaks};
+            labelledContext.breaks = &breakTarget;
             entry = Build(node->AsLabelledStatement()->Body(), next, labelledContext);
         } else if (node->IsTryStatement()) {
             entry = Try(node->AsTryStatement(), next, context);
         } else if (node->IsBreakStatement() || node->IsContinueStatement()) {
-            bool isContinue = node->IsContinueStatement();
-            auto *target = isContinue ? node->AsContinueStatement()->Target() : node->AsBreakStatement()->Target();
-            auto const &destinations = isContinue ? context.continues : context.breaks;
-            auto found = destinations.find(target);
-            // Graphs for diagnostic-only subtrees can jump outside their root.
-            // That completion is terminal; it cannot revive the subtree's exit.
-            entry = found == destinations.end() ? Route({Add(FlowOperation::NONE, node), 0}, context)
-                                                 : Route(found->second, context);
+            entry = Jump(node, context);
         } else if (node->IsReturnStatement()) {
             auto exit = Add(FlowOperation::RETURN_EXIT, node);
             auto *statement = node->AsReturnStatement();
-            auto continuation = Route({exit, 0}, context);
+            auto continuation = Route({exit, nullptr}, context.finalizer);
             if (statement->Argument() != nullptr &&
                 !HasNonthrowingStore(statement->Argument()->TsType(), statement->ReturnType())) {
                 // The return conversion happens before crossing finalizers and
