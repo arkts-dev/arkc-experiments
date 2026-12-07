@@ -52,6 +52,7 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
+#include "ir/ts/tsNonNullExpression.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
@@ -61,6 +62,26 @@
 #include <utility>
 
 namespace ark::es2panda::checker {
+
+bool CanCompleteNormally(Checker *checker, ir::Expression const *expression, Type const *type)
+{
+    // Invocation descriptors are not expression values. Only the selected
+    // call result can establish that a call has no normal continuation.
+    if (type == nullptr || type->IsMethodType() || type->IsExtensionFuncHelperType() || ContainsTypeError(type)) {
+        return true;
+    }
+    auto *relation = checker->Relation();
+    if (relation->IsSubtypeOf(type, checker->GlobalNeverType())) {
+        return false;
+    }
+    if (expression->IsTSNonNullExpression()) {
+        auto *operand = expression->AsTSNonNullExpression()->Expr()->TsType();
+        // The assertion's recovered result type keeps later member diagnostics
+        // meaningful. The emitted check still throws for a nullish operand.
+        return operand == nullptr || !relation->IsNullishOnly(operand);
+    }
+    return true;
+}
 
 Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinder::Variable const *variable)
 {
@@ -164,22 +185,11 @@ private:
         return Route(context.exception, context);
     }
 
-    bool IsEmptyResult(ir::AstNode const *node) const
-    {
-        if (checker_ == nullptr || !node->IsExpression() || node->AsExpression()->TsType() == nullptr) {
-            return false;
-        }
-        auto *type = node->AsExpression()->TsType();
-        // Invocation descriptors are not expression results. Only the selected
-        // call produces a source value whose result can be empty.
-        return !type->IsMethodType() && !type->IsExtensionFuncHelperType() && !ContainsTypeError(type) &&
-               checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType());
-    }
-
     FlowPoint Complete(ir::AstNode const *node, FlowPoint next, Context const &context, bool mayThrow)
     {
         auto point = Add(FlowOperation::NONE, node);
-        if (!IsEmptyResult(node)) {
+        if (checker_ == nullptr || !node->IsExpression() ||
+            CanCompleteNormally(checker_, node->AsExpression(), node->AsExpression()->TsType())) {
             Connect(point, next);
         }
         if (mayThrow) {

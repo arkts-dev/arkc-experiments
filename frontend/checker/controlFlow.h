@@ -42,6 +42,10 @@ class Type;
 // certify the lifetime of the metadata or the stability of a later read.
 Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinder::Variable const *variable);
 
+// A checked value type may also serve diagnostic recovery. Normal completion
+// depends on the operation evaluated to produce the value.
+bool CanCompleteNormally(Checker *checker, ir::Expression const *expression, Type const *type);
+
 enum class FlowOperation {
     NONE,
     STATEMENT,

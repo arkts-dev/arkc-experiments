@@ -6935,10 +6935,9 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     bool nullish = checker->Relation()->IsNullishOnly(exprType);
     if (nullish) {
         checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
-        // LEGACY diagnostic recovery also supplies the expression type. If a
-        // flow guard selected only nullish values, use the binding's original
-        // read type for checking a following member or call. Execution throws
-        // before that use. The recovered type cannot prove normal completion.
+        // Check a following member or call against the binding's declared
+        // read type. CanCompleteNormally uses the checked operand type to
+        // determine whether the assertion throws before that use.
         auto *operand = expr->Expr();
         if (operand->IsIdentifier() && HasLocalStorage(operand->Variable())) {
             exprType = operand->Variable()->TsType();
@@ -7167,20 +7166,14 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
     bool const freshStore =
         owner != nullptr && !IsCheckingUnreachable() && State().HasNormalContinuation() && owner->IsFreshStore(node);
     auto *type = NodeChecker(checker_, State().catchParams_).Check(node);
-    if (freshStore && State().HasNormalContinuation()) {
-        owner->RecordStore(node, type);
-    }
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
-    // A callee can denote a synthetic declaration group. Only its selected
-    // call result is a value; source-value judgments do not admit these groups.
-    if (evaluated && type != nullptr && !type->IsMethodType() && !type->IsExtensionFuncHelperType() &&
-        checker_->Relation()->IsSubtypeOf(type, checker_->GlobalNeverType()) &&
-        !ContainsTypeError(type)) {
-        // A non-returning expression provides no normal edge. Catch-prefix
-        // analysis still needs a conservative approximation of its effects.
+    if (evaluated && !CanCompleteNormally(checker_, node->AsExpression(), type)) {
         State().EndPath();
+    }
+    if (freshStore && State().HasNormalContinuation()) {
+        owner->RecordStore(node, type);
     }
     return {node, type};
 }

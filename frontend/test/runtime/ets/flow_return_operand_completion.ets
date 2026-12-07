@@ -16,9 +16,30 @@
 function fail(): never { throw new Error("stop"); }
 function consume(value: Any): string { return "unreached"; }
 function inferred() { return consume(fail()); }
+function read(value: string | undefined): string {
+    if (value === undefined) {
+        value!;
+    } else {
+        return value;
+    }
+}
+
 function main() {
     const action: () => void = inferred;
     let caught = false;
     try { action(); } catch (error) { caught = true; }
+    arktest.assertTrue(caught);
+
+    arktest.assertEQ(read("present"), "present");
+    caught = false;
+    try {
+        read(undefined);
+    } catch (error) {
+        if (error instanceof NullPointerError) {
+            caught = true;
+        } else {
+            throw error;
+        }
+    }
     arktest.assertTrue(caught);
 }
