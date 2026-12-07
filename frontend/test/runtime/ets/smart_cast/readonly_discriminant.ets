@@ -21,11 +21,19 @@ final class One {
 final class Two { readonly kind: "two" = "two"; }
 
 function read(x: One | Two): int {
-    if (x.kind === "one") { return x.value(); }
+    if (x instanceof One) { return x.value(); }
     return 0;
 }
 
+function saved(x: One | Two): int {
+    const two = x instanceof Two;
+    if (two) { return 2; }
+    return x.value();
+}
+
 function main() {
+    arktest.assertEQ(saved(new One()), 1);
+    arktest.assertEQ(saved(new Two()), 2);
     arktest.assertEQ(read(new One()), 1);
     arktest.assertEQ(read(new Two()), 0);
 }

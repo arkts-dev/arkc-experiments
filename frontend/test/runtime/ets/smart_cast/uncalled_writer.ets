@@ -15,11 +15,35 @@
 
 function read(x: string | undefined): string {
     const clear = (): void => { x = undefined; };
-    if (x !== undefined) { return x; }
+    const value = x;
+    if (value !== undefined) { return value; }
     return "absent";
 }
 
+function select(x: string): int { return 1; }
+function select(x: Any): int { return 2; }
+
+function clearAfterGuard(x: string | undefined): int {
+    const clear = (): void => { x = undefined; };
+    const present = x !== undefined;
+    if (present) {
+        clear();
+        return select(x);
+    }
+    return 0;
+}
+
+function priorValue(x: string | undefined): int {
+    const clear = (): void => { x = undefined; };
+    const present = x !== undefined;
+    clear();
+    return present ? select(x) : 0;
+}
+
 function main() {
+    arktest.assertEQ(clearAfterGuard("v"), 2);
+    arktest.assertEQ(priorValue("v"), 2);
+    arktest.assertEQ(priorValue(undefined), 0);
     arktest.assertEQ(read("v"), "v");
     arktest.assertEQ(read(undefined), "absent");
 }
