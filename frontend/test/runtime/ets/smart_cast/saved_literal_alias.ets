@@ -28,7 +28,24 @@ function saved(value: Choice, marker: Marker): Alpha | undefined {
     return undefined;
 }
 
+function marker(): Alpha { return "alpha"; }
+function missing(): undefined { return undefined; }
+
+function savedCall(value: Choice): Alpha | undefined {
+    const equal = value === marker();
+    return equal ? value : undefined;
+}
+
+function savedUndefined(value: string | undefined): string {
+    const present = value !== missing();
+    return present ? value : "absent";
+}
+
 function main() {
+    arktest.assertTrue(savedCall("beta") === undefined);
+    arktest.assertEQ(savedCall("alpha"), "alpha");
+    arktest.assertEQ(savedUndefined("present"), "present");
+    arktest.assertEQ(savedUndefined(undefined), "absent");
     arktest.assertEQ(direct("alpha", "alpha"), "alpha");
     arktest.assertEQ(saved("alpha", "alpha"), "alpha");
     arktest.assertTrue(saved("beta", "alpha") === undefined);

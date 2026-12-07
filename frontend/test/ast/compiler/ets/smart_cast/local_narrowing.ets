@@ -68,3 +68,14 @@ function replacedAfterSelection(x: string | undefined, flag: boolean): string {
 }
 
 /* @@@ replaced Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
+
+function missing(): undefined { return undefined; }
+
+function replacedAfterComparison(x: string | undefined): string {
+    const present = x !== missing();
+    x = undefined;
+    if (present) { return /* @@ replacedAfterComparison */x; }
+    return "";
+}
+
+/* @@@ replacedAfterComparison Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */

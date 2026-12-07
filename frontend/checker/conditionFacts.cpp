@@ -70,6 +70,19 @@ static varbinder::Variable const *GetRefinableVariable(ir::Expression const *val
     return value->TsType()->IsPrimitiveType() ? nullptr : variable;
 }
 
+static Type *NarrowComparedValue(Checker *checker, Type *source, Type *tested, bool typeOf, bool strict, bool matched)
+{
+    if (!typeOf) {
+        auto compare = matched ? NarrowByEquality : NarrowByInequality;
+        return compare(checker, source, tested, strict);
+    }
+    // A comparison with an enum payload does not give a typeof tag the
+    // enum's type. Only a string operand supplies a bound on the tag.
+    return checker->Relation()->IsSubtypeOf(tested, checker->GlobalBuiltinStringType())
+               ? NarrowByTypeof(checker, source, tested, matched)
+               : source;
+}
+
 struct ComparedOperand {
     varbinder::Variable const *variable;
     Type *source;
@@ -78,8 +91,7 @@ struct ComparedOperand {
 
     Type *Narrow(Checker *checker, Type *tested, bool strict, bool matched) const
     {
-        auto compare = matched ? NarrowByEquality : NarrowByInequality;
-        auto *result = typeOf ? NarrowByTypeof(checker, source, tested, matched) : compare(checker, source, tested, strict);
+        auto *result = NarrowComparedValue(checker, source, tested, typeOf, strict, matched);
         // A switch keeps its original discriminant. Earlier case misses also
         // hold for the binding when no intervening case test has replaced it.
         return current == nullptr ? result : CreateIntersectionType(checker, {result, current});
@@ -116,9 +128,10 @@ std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Ex
                                operand->Narrow(checker, tested, strict, false)};
 }
 
-// LEGACY independent binding facts. The right operand has already been checked
-// on the short-circuit edge that evaluates it. These per-binding covers cannot
-// preserve a dependency between two values. StableConditions handles those.
+// LEGACY branch snapshots still need eager facts for replaceable locals.
+// For example, `if (x == "a") { break; }` can preserve "a" at the loop
+// exit even though x is assigned on each iteration. A later read query
+// cannot establish that fact once the loop has joined the break snapshots.
 using ConditionFacts = std::map<varbinder::Variable const *, Type *>;
 
 // A written arm with no value in the declared input domain still receives
@@ -192,7 +205,7 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
                           op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
             bool negate = op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
                           op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-            if (!strict && !negate && op != lexer::TokenType::PUNCTUATOR_EQUAL) {
+            if (!binary->IsEquality()) {
                 return {};
             }
             ConditionFacts facts;
@@ -335,11 +348,14 @@ class StableConditions final {
         ComparedValue right;
         bool strict;
         Formula atom;
+        Type *marker {nullptr};
     };
 
 public:
-    StableConditions(Checker *checker, ConditionInputs &inputs, varbinder::Variable const *read = nullptr)
-        : checker_(checker), inputs_(inputs), read_(read)
+    enum class Use { REFINEMENT, EVALUATION };
+    StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
+                     varbinder::Variable const *read = nullptr)
+        : checker_(checker), inputs_(inputs), read_(read), use_(use)
     {
     }
 
@@ -594,7 +610,7 @@ private:
                 work.push_back(i);
                 queued[i] = true;
                 uses[pair.left.variable].push_back(i);
-                if (pair.left.variable != pair.right.variable) {
+                if (pair.right.variable != nullptr && pair.left.variable != pair.right.variable) {
                     uses[pair.right.variable].push_back(i);
                 }
             }
@@ -637,19 +653,15 @@ private:
             };
             auto apply = [&](ComparedValue input, Type *tested) {
                 auto *source = typeOf(input.variable);
-                if (input.typeOf) {
-                    // A tag is a String. Equality against a string enum may
-                    // compare payloads without giving the tag the enum's type.
-                    if (checker_->Relation()->IsSubtypeOf(tested, checker_->GlobalBuiltinStringType())) {
-                        refine(input.variable, source, NarrowByTypeof(checker_, source, tested, outcome > 0));
-                    }
-                } else {
-                    auto narrow = outcome > 0 ? NarrowByEquality : NarrowByInequality;
-                    refine(input.variable, source, narrow(checker_, source, tested, pair.strict));
-                }
+                refine(input.variable, source,
+                       NarrowComparedValue(checker_, source, tested, input.typeOf, pair.strict, outcome > 0));
             };
-            apply(pair.left, comparedType(pair.right));
-            apply(pair.right, comparedType(pair.left));
+            if (pair.marker != nullptr) {
+                apply(pair.left, pair.marker);
+            } else {
+                apply(pair.left, comparedType(pair.right));
+                apply(pair.right, comparedType(pair.left));
+            }
         }
     }
 
@@ -942,10 +954,8 @@ private:
                 return matched ? NarrowByInstanceof(checker_, source, target, diagnostic)
                                : ExcludeInstanceof(checker_, source, target);
             case TestKind::TYPEOF:
-                return NarrowByTypeof(checker_, source, target, matched);
             case TestKind::EQUAL:
-                return matched ? NarrowByEquality(checker_, source, target, true)
-                               : NarrowByInequality(checker_, source, target, true);
+                return NarrowComparedValue(checker_, source, target, kind == TestKind::TYPEOF, true, matched);
             case TestKind::TRUTH:
                 return NarrowByTruthiness(checker_, source, matched);
         }
@@ -1120,7 +1130,7 @@ private:
                       operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
         bool negate = operation == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
                       operation == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
-        if (!strict && operation != lexer::TokenType::PUNCTUATOR_EQUAL && !negate) {
+        if (!binary->IsEquality()) {
             return step;
         }
         auto *value = binary->Left();
@@ -1171,13 +1181,23 @@ private:
             ComparedValue left {Canonical(variable), typeOf};
             ComparedValue right {Canonical(other->AsIdentifier()->Variable()), markerTypeOf};
             auto found = std::find_if(compared_.begin(), compared_.end(), [&](auto const &pair) {
-                return pair.left == left && pair.right == right && pair.strict == strict;
+                return pair.marker == nullptr && pair.left == left && pair.right == right && pair.strict == strict;
             });
             if (found == compared_.end()) {
                 compared_.push_back({left, right, strict, NewAtom()});
                 step.atom = compared_.back().atom;
             } else {
                 step.atom = found->atom;
+            }
+        }
+        if (!step.atom && use_ == Use::REFINEMENT) {
+            auto *tested = const_cast<Type *>(marker->TsType());
+            if (tested->IsNullType() || tested->IsUndefinedType() || tested->IsStringLiteralType()) {
+                // A checked operand type can restrict a local after an actual
+                // comparison. It cannot certify the outcome of that comparison
+                // for reachability or lowering.
+                step.atom = NewAtom();
+                compared_.push_back({{Canonical(variable), typeOf}, {}, strict, *step.atom, tested});
             }
         }
         if (negate && step.atom.has_value()) {
@@ -1189,6 +1209,7 @@ private:
     Checker *const checker_;
     ConditionInputs &inputs_;
     varbinder::Variable const *const read_;
+    Use const use_;
     bool usesMutableInput_ {false};
     DecisionDiagram diagram_;
     size_t nextAtom_ {0};
@@ -1219,7 +1240,7 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
             state.conditionInputs_ = std::make_shared<ConditionInputs>();
         }
         state.conditionInputs_->Synchronize(state.aliases_);
-        StableConditions inference(checker, *state.conditionInputs_);
+        StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::EVALUATION);
         for (auto const &condition : state.conditions_) {
             inference.Observe(condition.expression, condition.value);
         }
@@ -1338,11 +1359,11 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
     }
     auto &inputs = *conditionInputs_;
     inputs.Synchronize(aliases_);
-    type = StableConditions(parent_, inputs).StoredType(read, conditions_, type);
+    type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, conditions_, type);
     if (inputs.predicateInputs.count(variable) == 0) {
         return type;
     }
-    StableConditions inference(parent_, inputs, variable);
+    StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, variable);
     bool observed = false;
     for (auto const &condition : conditions_) {
         if (CheckedOperations::IsReadGuardedBy(parent_, read, condition)) {

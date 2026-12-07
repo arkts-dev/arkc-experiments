@@ -973,113 +973,48 @@ std::optional<bool> GetLiteralTruthiness(ir::Expression const *expr)
 }
 // NOLINTEND(readability-else-after-return)
 
-static bool IsNullishComparisonOperand(const ir::Expression *const expr, bool &compareAgainstNull)
+static Type const *NullishComparisonOperand(Checker *checker, ir::Expression const *expression)
 {
-    if (expr->IsNullLiteral()) {
-        compareAgainstNull = true;
-        return true;
+    if (expression->IsNullLiteral()) {
+        return checker->GlobalNullType();
     }
-    if (expr->IsUndefinedLiteral()) {
-        compareAgainstNull = false;
-        return true;
+    if (expression->IsUndefinedLiteral()) {
+        return checker->GlobalUndefinedType();
     }
-
-    auto *const exprType = expr->TsType();
-    if (exprType == nullptr) {
-        return false;
-    }
-    if (exprType->IsNullType()) {
-        compareAgainstNull = true;
-        return true;
-    }
-    if (exprType->IsUndefinedType()) {
-        compareAgainstNull = false;
-        return true;
-    }
-
-    return false;
+    auto *type = expression->TsType();
+    return type != nullptr && (type->IsNullType() || type->IsUndefinedType()) ? type : nullptr;
 }
 
-static bool ExtractNullishComparisonOperands(const ir::BinaryExpression *binary, const ir::Expression *&checkedExpr,
-                                             bool &compareAgainstNull)
-{
-    if (IsNullishComparisonOperand(binary->Left(), compareAgainstNull)) {
-        checkedExpr = binary->Right();
-        return true;
-    }
-
-    if (IsNullishComparisonOperand(binary->Right(), compareAgainstNull)) {
-        checkedExpr = binary->Left();
-        return true;
-    }
-
-    return false;
-}
-
-static std::optional<bool> EvaluateNullishEqualityTypeResult(Checker *checker, const Type *checkedType,
-                                                             bool compareAgainstNull, bool strict)
-{
-    if (checker->Relation()->IsSubtypeOf(checkedType, checker->GlobalNeverType()))
-        return std::nullopt;
-    auto *target = !strict              ? checker->GlobalUnionUndefinedNull()
-                   : compareAgainstNull ? checker->GlobalNullType()
-                                        : checker->GlobalUndefinedType();
-    if (checker->Relation()->IsSubtypeOf(checkedType, target))
-        return true;
-    bool excluded = !strict              ? checker->Relation()->IsDisjointFromNullish(checkedType)
-                    : compareAgainstNull ? checker->Relation()->IsDisjointFromNull(checkedType)
-                                         : checker->Relation()->IsDisjointFromUndefined(checkedType);
-    return excluded ? std::make_optional(false) : std::nullopt;
-}
-
-static std::optional<bool> TryResolveNullishEqualityTestValue(Checker *checker, const ir::Expression *const test)
+static std::optional<bool> TryResolveNullishEqualityTestValue(Checker *checker, ir::Expression const *test)
 {
     ES2PANDA_ASSERT(test != nullptr);
-
-    if (!test->IsBinaryExpression()) {
+    if (!test->IsBinaryExpression() || !test->AsBinaryExpression()->IsEquality()) {
+        return std::nullopt;
+    }
+    auto *binary = test->AsBinaryExpression();
+    auto *marker = NullishComparisonOperand(checker, binary->Left());
+    auto *source = binary->Right()->TsType();
+    if (marker == nullptr) {
+        marker = NullishComparisonOperand(checker, binary->Right());
+        source = binary->Left()->TsType();
+    }
+    auto *relation = checker->Relation();
+    if (marker == nullptr || source == nullptr || relation->IsSubtypeOf(source, checker->GlobalNeverType())) {
         return std::nullopt;
     }
 
-    auto *const binary = test->AsBinaryExpression();
-    if (!binary->IsEquality()) {
-        return std::nullopt;
+    auto op = binary->OperatorType();
+    bool strict = op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ||
+                  op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+    bool negate = op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL ||
+                  op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
+    if (relation->IsSubtypeOf(source, strict ? marker : checker->GlobalUnionUndefinedNull())) {
+        return !negate;
     }
-
-    bool strict = false;
-    bool negate = false;
-    switch (binary->OperatorType()) {
-        case lexer::TokenType::PUNCTUATOR_EQUAL:
-            break;
-        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
-            negate = true;
-            break;
-        case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
-            strict = true;
-            break;
-        case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
-            strict = true;
-            negate = true;
-            break;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-
-    const ir::Expression *checkedExpr = nullptr;
-    bool compareAgainstNull = false;
-    if (!ExtractNullishComparisonOperands(binary, checkedExpr, compareAgainstNull)) {
-        return std::nullopt;
-    }
-
-    auto *const checkedType = checkedExpr->TsType();
-    if (checkedType == nullptr) {
-        return std::nullopt;
-    }
-    auto const result = EvaluateNullishEqualityTypeResult(checker, checkedType, compareAgainstNull, strict);
-    if (!result.has_value()) {
-        return std::nullopt;
-    }
-
-    return negate ? !result.value() : result.value();
+    bool excluded = !strict               ? relation->IsDisjointFromNullish(source)
+                    : marker->IsNullType() ? relation->IsDisjointFromNull(source)
+                                           : relation->IsDisjointFromUndefined(source);
+    return excluded ? std::optional<bool>(negate) : std::nullopt;
 }
 
 static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const ir::Expression *const test)
