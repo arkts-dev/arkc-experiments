@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
@@ -61,16 +62,6 @@
 
 namespace ark::es2panda::checker {
 
-static bool IsLocalValue(varbinder::Variable const *variable)
-{
-    // Synthetic overload groups need not have a declaration. Without one,
-    // their materialization is not certified as a nonthrowing local load.
-    auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
-    return declaration != nullptr &&
-           (declaration->IsParameterDecl() || variable->HasFlag(varbinder::VariableFlags::LOCAL)) &&
-           !declaration->IsMethodDecl() && !declaration->IsFunctionDecl();
-}
-
 Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinder::Variable const *variable)
 {
     // LEGACY: assignment/declaration checking obtains this value cover from
@@ -82,7 +73,7 @@ Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinde
     // evidence for captured locals too; consumers publishing refinements
     // must separately prove that replacements preserve them. Method and
     // accessor groups do not describe a variable's stored value.
-    return checker != nullptr && IsLocalValue(variable) && stored != nullptr &&
+    return checker != nullptr && HasLocalStorage(variable) && stored != nullptr &&
                    variable->TsType() != nullptr && !ContainsTypeError(stored) &&
                    checker->Relation()->IsSubtypeOf(stored, variable->TsType())
                ? stored
@@ -372,7 +363,7 @@ private:
         // Other stores may invoke a setter or a boxing/conversion operation;
         // those exceptions precede publication of the new binding value.
         bool copy = assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION && left->IsIdentifier() &&
-                    IsLocalValue(left->AsIdentifier()->Variable()) &&
+                    HasLocalStorage(left->AsIdentifier()->Variable()) &&
                     HasNonthrowingStore(right->TsType(), left->AsIdentifier()->Variable()->TsType());
         auto converted = Complete(assignment, store, context, !copy);
         auto rhs = Build(right, converted, context);
@@ -430,7 +421,7 @@ private:
                 }
             }
             auto *variable = identifier->Variable();
-            return Add(FlowOperation::READ, expression, {Complete(expression, next, context, !IsLocalValue(variable))});
+            return Add(FlowOperation::READ, expression, {Complete(expression, next, context, !HasLocalStorage(variable))});
         }
         if (expression->IsAssignmentExpression()) {
             return Assignment(expression->AsAssignmentExpression(), next, context);
