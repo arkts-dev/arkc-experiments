@@ -61,6 +61,7 @@ enum class FlowOperation {
     CONDITION_FALSE,
     NULLISH,
     NON_NULLISH,
+    TYPE_CAST,
     CASE_MATCH,
     CASE_MISS,
     CASE_END,

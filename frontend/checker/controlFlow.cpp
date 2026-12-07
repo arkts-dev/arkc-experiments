@@ -458,7 +458,8 @@ private:
                                   !checker_->Relation()->IsDisjointFromNullish(type);
             // The assertion examines the result of its operand. A handler can
             // observe the operand's stores if the assertion itself fails.
-            return Build(operand, Complete(expression, next, context, mayThrow), context);
+            auto checked = Add(FlowOperation::NON_NULLISH, operand, {next});
+            return Build(operand, Complete(expression, checked, context, mayThrow), context);
         }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
@@ -492,6 +493,9 @@ private:
         }
         if (expression->IsMemberExpression()) {
             return Lvalue(expression, Complete(expression, next, context, true), context, true);
+        }
+        if (checker_ != nullptr && expression->IsTSAsExpression()) {
+            next = Add(FlowOperation::TYPE_CAST, expression, {next});
         }
         // LEGACY operation-effect coverage: source expressions do not yet expose
         // their ordered lowering effects. Conservatively allow exceptions both

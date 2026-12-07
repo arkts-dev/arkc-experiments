@@ -90,20 +90,12 @@ static bool NeedsStructuredEntry(ir::AstNode const *root, ir::AstNode const *nod
 // future stores. Their region retains immutable completed operations;
 // predecessors, observations and dependency state are released before its body.
 struct CheckedOperations::Effect final {
-    Effect(Checker *checker, ir::AstNode const *source, Type *result,
-           std::vector<std::pair<varbinder::Variable const *, Type *>> facts,
-           std::vector<ConditionObservation> observations, bool continues)
-        : type(result),
-          graph(checker, source),
-          refinements(std::move(facts)),
-          conditions(std::move(observations)),
-          normal(continues && graph.IsReachable(graph.NormalExit()))
+    Effect(Checker *checker, ir::AstNode const *source, Type *result, bool continues)
+        : type(result), graph(checker, source), normal(continues && graph.IsReachable(graph.NormalExit()))
     {
     }
     Type *const type;
     ControlFlowGraph const graph;
-    std::vector<std::pair<varbinder::Variable const *, Type *>> const refinements;
-    std::vector<ConditionObservation> const conditions;
     bool const normal;
 };
 
@@ -118,12 +110,13 @@ private:
     enum class State { NEW, ACTIVE, CHECKED, DECLARED };
 
     struct Operation final {
+        explicit Operation(ir::AstNode const *node) : source(node) {}
+
         ir::AstNode const *source;
         std::vector<FlowPoint> entries;
         std::vector<FlowPoint> reads;
         std::vector<FlowPoint> stores;
         AssignedVariables inputs;
-        AssignedVariables written;
         std::set<size_t> dependencies;
         std::vector<FlowConditions::Guard const *> guards;
         std::shared_ptr<Effect const> checked;
@@ -185,7 +178,6 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
             continue;
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr) {
-            operations_[owner].written.insert(written);
             operations_[owner].stores.push_back(point);
             if (values_.TypeInputAt(point) != written) {
                 replaced_.insert(written);
@@ -234,7 +226,7 @@ void CheckedOperations::Preparation::Index(ir::AstNode const *node, size_t owner
     if (owner == NO_OPERATION &&
         (node->IsVariableDeclarator() || node->IsExpression() || IterationFor(node) != nullptr)) {
         owner = operations_.size();
-        operations_.push_back({node, {}, {}, {}, {}, {}, {}, {}, nullptr, true});
+        operations_.emplace_back(node);
     }
     if (owner != NO_OPERATION) {
         owners_.emplace(node, owner);
@@ -409,8 +401,6 @@ bool CheckedOperations::Preparation::Check(size_t index)
                                       observation->value);
         }
     }
-    auto before = state.SaveFlowFacts();
-    std::unordered_map<varbinder::Variable const *, Type *> inputs(before.types.begin(), before.types.end());
     ScopeContext scope(checker_, ir::EnclosingScope(operation.source));
     Type *type;
     if (auto *iteration = IterationFor(operation.source); iteration != nullptr) {
@@ -418,23 +408,7 @@ bool CheckedOperations::Preparation::Check(size_t index)
     } else {
         type = *checker_->Analyzer().CheckNode(const_cast<ir::AstNode *>(operation.source));
     }
-    auto output = state.SaveFlowFacts();
-    output.types.erase(std::remove_if(output.types.begin(), output.types.end(),
-                                      [&](auto const &fact) {
-                                          auto found = inputs.find(fact.first);
-                                          return operation.written.count(fact.first) != 0 ||
-                                                 (found != inputs.end() &&
-                                                  checker_->Relation()->IsIdenticalTo(found->second, fact.second));
-                                      }),
-                       output.types.end());
-    output.conditions.erase(std::remove_if(output.conditions.begin(), output.conditions.end(),
-                                           [&](auto const &condition) {
-                                               return std::find(before.conditions.begin(), before.conditions.end(),
-                                                                condition) != before.conditions.end();
-                                           }),
-                            output.conditions.end());
-    operation.checked = std::make_shared<Effect>(checker_, operation.source, type, std::move(output.types),
-                                                 std::move(output.conditions), state.HasNormalContinuation());
+    operation.checked = std::make_shared<Effect>(checker_, operation.source, type, state.HasNormalContinuation());
     return true;
 }
 
@@ -1041,17 +1015,12 @@ std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
         // an old initializer fact could be resurrected after a replacement.
         // The immutable checked graph is a transfer over this visit's inputs,
         // including nested stores, short circuits and normal-path joins.
-        state.RestoreFlowFacts(FlowTypes::Transfer(checker_, effect.graph, effect.graph.Entry(),
-                                                   effect.graph.NormalExit(), state.SaveFlowFacts()));
-        for (auto const &[variable, type] : effect.refinements) {
-            auto *current = state.GetSmartCast(variable);
-            state.SetSmartCast(variable, current == nullptr ? type : CreateIntersectionType(checker_, {current, type}));
-        }
-        // Stable predicate facts can carry correlations that independent type
-        // covers cannot express. In particular, a non-returning conditional
-        // operand leaves its opposite predicate on every normal continuation.
-        for (auto const &condition : effect.conditions) {
-            ApplyConditionRefinements(checker_, const_cast<ir::Expression *>(condition.expression), condition.value);
+        auto entry = state.SaveFlowFacts();
+        auto const &graph = effect.graph;
+        FlowConditions conditions(checker_, graph, graph.Entry(), entry);
+        state.RestoreFlowFacts(FlowTypes::Transfer(checker_, graph, graph.Entry(), graph.NormalExit(), std::move(entry)));
+        for (auto *guard : conditions.CommonAt({graph.NormalExit()})) {
+            ApplyConditionRefinements(checker_, const_cast<ir::Expression *>(guard->expression), guard->value);
         }
     }
     if (!effect.normal) {

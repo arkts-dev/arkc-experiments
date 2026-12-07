@@ -20,12 +20,15 @@
 #include "checker/flowTypes.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"
+#include "checker/typeErasure.h"
+#include "checker/typeNarrowing.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/ts/tsAsExpression.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/scope.h"
@@ -217,6 +220,43 @@ static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGr
                : nullptr;
 }
 
+static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationTypeBounds(
+    Checker *checker, ControlFlowGraph::Node const &node)
+{
+    auto kind = node.operation;
+    if (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE) {
+        return GetConditionTypeBounds(checker, node.source->AsExpression(), kind == FlowOperation::CONDITION_TRUE);
+    }
+    if (kind != FlowOperation::NON_NULLISH && kind != FlowOperation::TYPE_CAST) {
+        return {};
+    }
+    auto *cast = kind == FlowOperation::TYPE_CAST ? node.source->AsTSAsExpression() : nullptr;
+    auto *operand = cast == nullptr ? node.source->AsExpression() : cast->Expr();
+    if (!operand->IsIdentifier() || operand->TsType() == nullptr || ContainsTypeError(operand->TsType())) {
+        return {};
+    }
+    auto *variable = operand->AsIdentifier()->Variable();
+    if (!CanRefineVariable(variable) || variable->TsType() == nullptr) {
+        return {};
+    }
+    auto *source = const_cast<Type *>(operand->TsType());
+    if (cast == nullptr) {
+        return {{variable, checker->GetNonNullishType(source)}};
+    }
+    auto *target = const_cast<Type *>(cast->TsType());
+    auto *relation = checker->Relation();
+    if (target == nullptr || ContainsTypeError(target) || !source->IsReferenceType() || !target->IsReferenceType() ||
+        relation->IsSubtypeOf(source, target) ||
+        relation->GetCastResult(source, target) == TypeRelation::CastResult::REJECTED) {
+        return {};
+    }
+    auto *accepted = EffectiveTypeQuery(checker).GetCastUpperBound(source, target);
+    if (ContainsTypeError(accepted) || relation->IsSubtypeOf(source, accepted)) {
+        return {};
+    }
+    return {{variable, NarrowByRuntimeCheck(checker, source, accepted)}};
+}
+
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
                      std::vector<Type const *> const *stores, ControlFlowGraph::BranchFilter const &possible)
     : checker_(checker),
@@ -230,9 +270,9 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     // Preserve the existing stable initialization aliases at this entry. These
     // origins were established by ordinary initialization checking, not by
     // equal reaching-definition sets or by a repeated loop definition site.
-    std::unordered_set<varbinder::Variable const *> aliases;
+    std::unordered_map<varbinder::Variable const *, varbinder::Variable const *> aliases;
     for (auto *alias = facts.aliases; alias != nullptr; alias = alias->previous) {
-        if (aliases.insert(alias->variable).second) {
+        if (aliases.emplace(alias->variable, alias->origin).second) {
             if (auto found = entryTypes_.find(alias->origin); found != entryTypes_.end()) {
                 entryTypes_.emplace(alias->variable, found->second);
             }
@@ -247,18 +287,18 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     while (!work.empty()) {
         auto point = work.back();
         work.pop_back();
-        auto kind = nodes[point].operation;
-        // Preparation supplies a store table for a bound graph. Predicates in
-        // that graph have no completed operand types to use here.
-        if (stores == nullptr && (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE)) {
-            auto bounds = GetConditionTypeBounds(checker, nodes[point].source->AsExpression(),
-                                                 kind == FlowOperation::CONDITION_TRUE);
-            if (!bounds.empty()) {
-                for (auto const &[variable, type] : bounds) {
-                    (void)type;
-                    needsQuery_.insert(variable);
+        // Preparation supplies a store table for a bound graph. Only checked
+        // operations supply type bounds on their normal edges.
+        if (stores == nullptr) {
+            auto bounds = OperationTypeBounds(checker, nodes[point]);
+            for (auto &[variable, type] : bounds) {
+                if (auto alias = aliases.find(variable); alias != aliases.end()) {
+                    variable = alias->second;
                 }
-                conditionTypes_.emplace(point, std::move(bounds));
+                needsQuery_.insert(variable);
+            }
+            if (!bounds.empty()) {
+                typeBounds_.emplace(point, std::move(bounds));
             }
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && typeInputs_[point] != written) {
@@ -299,10 +339,10 @@ Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
     return found != entryTypes_.end() ? found->second : variable->TsType();
 }
 
-Type *FlowTypes::ConditionType(FlowPoint point, varbinder::Variable const *variable) const
+Type *FlowTypes::TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const
 {
-    auto conditions = conditionTypes_.find(point);
-    if (conditions == conditionTypes_.end()) {
+    auto conditions = typeBounds_.find(point);
+    if (conditions == typeBounds_.end()) {
         return nullptr;
     }
     auto const &bounds = conditions->second;
@@ -348,7 +388,7 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
                 // the declared domain, never an inferred RHS or generic bound.
                 origins.push_back(CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()));
                 work.emplace_back(predecessor, binding);
-            } else if (auto *type = ConditionType(predecessor, binding); type != nullptr) {
+            } else if (auto *type = TypeBoundAt(predecessor, binding); type != nullptr) {
                 // The predicate covers the value on this predecessor even
                 // when another predecessor established its cover differently.
                 origins.push_back(type);

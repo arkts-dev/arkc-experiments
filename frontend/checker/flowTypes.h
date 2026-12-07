@@ -78,7 +78,7 @@ public:
 
 private:
     Type *EntryType(varbinder::Variable const *variable) const;
-    Type *ConditionType(FlowPoint point, varbinder::Variable const *variable) const;
+    Type *TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const;
 
     Checker *const checker_;
     ControlFlowGraph const &graph_;
@@ -87,7 +87,7 @@ private:
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<bool> reachable_;
     std::vector<varbinder::Variable const *> typeInputs_;
-    std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> conditionTypes_;
+    std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
 };
 }  // namespace ark::es2panda::checker
