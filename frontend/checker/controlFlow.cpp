@@ -451,6 +451,15 @@ private:
             auto argument = Build(expression->AsAwaitExpression()->Argument(), conversion, context);
             return Add(FlowOperation::NONE, expression, {argument, Exception(context)});
         }
+        if (expression->IsTSNonNullExpression()) {
+            auto *operand = expression->AsTSNonNullExpression()->Expr();
+            auto *type = operand->TsType();
+            bool const mayThrow = checker_ == nullptr || type == nullptr || ContainsTypeError(type) ||
+                                  !checker_->Relation()->IsDisjointFromNullish(type);
+            // The assertion examines the result of its operand. A handler can
+            // observe the operand's stores if the assertion itself fails.
+            return Build(operand, Complete(expression, next, context, mayThrow), context);
+        }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
             auto result = Complete(expression, next, context, true);

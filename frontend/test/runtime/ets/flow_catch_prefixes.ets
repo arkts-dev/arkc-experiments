@@ -42,6 +42,14 @@ function earlierValueSurvives(value: Item | undefined, fail: boolean): int {
     }
     return value.read();
 }
+function assertedStore(value: string | undefined): undefined {
+    try {
+        (value = undefined)!;
+    } catch (caught) {
+        if (!(caught instanceof NullPointerError)) { throw caught; }
+        return value;
+    }
+}
 function crossedFinalizer(value: Item | undefined, candidate: Item, error: Error): int {
     try {
         try { throw error; } finally { value = candidate; }
@@ -129,6 +137,7 @@ function main() {
     arktest.assertEQ(alternativeStores(undefined, item, item, error, false), 17);
     arktest.assertEQ(earlierValueSurvives(item, true), 17);
     arktest.assertEQ(earlierValueSurvives(item, false), 17);
+    arktest.assertEQ(assertedStore("present"), undefined);
     arktest.assertEQ(crossedFinalizer(undefined, item, error), 17);
     arktest.assertEQ(diagnosticSubtree(undefined, item, error), 17);
 }
