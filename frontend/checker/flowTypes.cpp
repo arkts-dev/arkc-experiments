@@ -16,6 +16,7 @@
 #include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/flowAnalysis.h"
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/semanticAnalyzer.h"
@@ -75,7 +76,6 @@ static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers
 }
 
 FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts)
-    : conditions_(graph.Nodes().size())
 {
     // A stable Boolean alias reads the inputs of its initialized predicate.
     // Include those dependencies when selecting relevant guards; the ordinary
@@ -103,12 +103,7 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
     if (observations_.empty()) {
         return;
     }
-    conditions_[entry] = std::vector<size_t> {};
-    std::vector<FlowPoint> work {entry};
-    while (!work.empty()) {
-        auto point = work.back();
-        work.pop_back();
-        auto output = *conditions_[point];
+    auto transfer = [&](FlowPoint point, std::vector<size_t> &output) {
         auto *written = nodes[point].WrittenVariable();
         bool const suspended = nodes[point].operation == FlowOperation::SUSPEND;
         if (written != nullptr || suspended) {
@@ -133,19 +128,13 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
                 output.insert(position, value);
             }
         }
-        for (auto next : nodes[point].successors) {
-            auto joined = conditions_[next].has_value() ? CommonObservations(*conditions_[next], output) : output;
-            if (!conditions_[next].has_value() || joined != *conditions_[next]) {
-                conditions_[next] = std::move(joined);
-                work.push_back(next);
-            }
-        }
-    }
+    };
+    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations);
 }
 
 std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<FlowPoint> const &points) const
 {
-    if (points.empty() || !conditions_[points.front()].has_value()) {
+    if (points.empty() || conditions_.empty() || !conditions_[points.front()].has_value()) {
         return {};
     }
     auto common = *conditions_[points.front()];

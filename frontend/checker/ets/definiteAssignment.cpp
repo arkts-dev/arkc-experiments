@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
 #include "checker/ets/definiteAssignment.h"
+#include "checker/flowAnalysis.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "generated/signatures.h"
@@ -49,7 +50,6 @@
 #include <map>
 #include <memory>
 #include <optional>
-#include <queue>
 #include <tuple>
 #include <unordered_map>
 #include <unordered_set>
@@ -1208,34 +1208,6 @@ void AssignmentAnalysis::CheckInit(const ir::AstNode *node, const ir::AstNode *c
 // Iterative DFS avoids a native stack proportional to the number of points in
 // a flat source body. Reverse successor visitation retains source branch order
 // in the resulting reverse postorder, including loop bodies before exits.
-static std::vector<size_t> FlowOrder(ControlFlowGraph const &graph)
-{
-    std::vector<bool> seen(graph.Nodes().size());
-    std::vector<std::pair<FlowPoint, size_t>> stack;
-    std::vector<FlowPoint> postorder;
-    stack.emplace_back(graph.Entry(), graph.Nodes()[graph.Entry()].successors.size());
-    seen[graph.Entry()] = true;
-    while (!stack.empty()) {
-        auto &frame = stack.back();
-        if (frame.second == 0) {
-            postorder.push_back(frame.first);
-            stack.pop_back();
-            continue;
-        }
-        auto successor = graph.Nodes()[frame.first].successors[--frame.second];
-        if (!seen[successor]) {
-            seen[successor] = true;
-            stack.emplace_back(successor, graph.Nodes()[successor].successors.size());
-        }
-    }
-    std::vector<size_t> rank(graph.Nodes().size(), graph.Nodes().size());
-    size_t index = 0;
-    for (auto point = postorder.rbegin(); point != postorder.rend(); ++point) {
-        rank[*point] = index++;
-    }
-    return rank;
-}
-
 void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const *currentTopLevelDecl)
 {
     if (root == nullptr) {
@@ -1256,22 +1228,12 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
             return initialized == other.initialized && unassigned == other.unassigned;
         }
     };
-    std::vector<std::optional<State>> inputs(graph.Nodes().size());
-    inputs[graph.Entry()] = State {inits_, uninits_};
-    // The finite meet domain converges independently of order. Prioritizing
-    // reverse postorder avoids sending each changing backedge input through all
-    // later loops in a long source body before its own header has stabilized.
-    auto rank = FlowOrder(graph);
-    auto compare = [&rank](FlowPoint left, FlowPoint right) { return rank[left] > rank[right]; };
-    std::priority_queue<FlowPoint, std::vector<FlowPoint>, decltype(compare)> work(compare);
-    work.push(graph.Entry());
-    std::vector<bool> queued(graph.Nodes().size());
-    queued[graph.Entry()] = true;
-    while (!work.empty()) {
-        auto point = work.top();
-        work.pop();
-        queued[point] = false;
-        auto output = *inputs[point];
+    auto join = [](State left, State const &right) {
+        left.initialized.AndSet(right.initialized);
+        left.unassigned.AndSet(right.unassigned);
+        return left;
+    };
+    auto transfer = [&](FlowPoint point, State &output) {
         auto const &operation = graph.Nodes()[point];
         if (operation.operation == FlowOperation::DECLARATION || operation.operation == FlowOperation::WRITE) {
             auto *declaration = GetDeclaringNode(operation.source);
@@ -1298,26 +1260,8 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
             // policy unchanged while locating the default at its actual store.
             output.initialized.Incl(slot);
         }
-        for (auto successor : operation.successors) {
-            bool changed;
-            if (!inputs[successor].has_value()) {
-                inputs[successor] = output;
-                changed = true;
-            } else {
-                auto joined = *inputs[successor];
-                joined.initialized.AndSet(output.initialized);
-                joined.unassigned.AndSet(output.unassigned);
-                changed = !(joined == *inputs[successor]);
-                if (changed) {
-                    inputs[successor] = std::move(joined);
-                }
-            }
-            if (changed && !queued[successor]) {
-                queued[successor] = true;
-                work.push(successor);
-            }
-        }
-    }
+    };
+    auto inputs = SolveForward(graph, graph.Entry(), State {inits_, uninits_}, transfer, join);
 
     // Several finalizer continuations can execute the same source read/store.
     // Diagnose the join of their converged inputs once, not the order in which
@@ -1329,16 +1273,8 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
     };
     std::map<DiagnosticKey, State, decltype(compareSource)> diagnostics(compareSource);
     std::optional<State> exits;
-    auto join = [](State &left, State const &right) {
-        left.initialized.AndSet(right.initialized);
-        left.unassigned.AndSet(right.unassigned);
-    };
     auto exit = [&](State const &state) {
-        if (exits.has_value()) {
-            join(*exits, state);
-        } else {
-            exits = state;
-        }
+        exits = exits.has_value() ? join(std::move(*exits), state) : state;
     };
     for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
         if (!inputs[point].has_value()) {
@@ -1352,7 +1288,7 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
             node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) {
             auto [found, inserted] = diagnostics.emplace(std::make_pair(node.source, node.operation), *inputs[point]);
             if (!inserted) {
-                join(found->second, *inputs[point]);
+                found->second = join(std::move(found->second), *inputs[point]);
             }
         }
     }
