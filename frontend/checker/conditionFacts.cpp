@@ -27,6 +27,7 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/stringType.h"
 #include "checker/types/typeRelation.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -426,9 +427,8 @@ public:
     Type *StoredType(ir::Identifier const *read, std::vector<ConditionObservation> const &conditions, Type *current)
     {
         auto *variable = read->Variable();
-        auto *function = util::Helpers::GetContainingFunction(read);
-        if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->TsType()->IsPrimitiveType() ||
-            function == nullptr || WritesIn(function).count(variable) == 0) {
+        auto *frame = CheckedOperations::ReadFrame(checker_, read);
+        if (frame == nullptr || variable->TsType()->IsPrimitiveType() || WritesIn(frame->function_).count(variable) == 0) {
             return current;
         }
         bool observed = false;
@@ -894,7 +894,14 @@ private:
         if (local != writes_.end()) {
             return local->second;
         }
-        auto variables = checker_->Analyzer().State().GetReassignedVariablesInNode(function);
+        // These callers have excluded bindings that another activation can
+        // replace. Only source writes can invalidate their value identity.
+        AssignedVariables variables;
+        function->IterateRecursively([&](auto const *node) {
+            if (node->IsIdentifier() && node->Variable() != nullptr && ir::IsBindingWrite(node->AsIdentifier())) {
+                variables.insert(node->Variable());
+            }
+        });
         if (HasContextualBindingSyntax(function, function)) {
             return writes_.emplace(function, std::move(variables)).first->second;
         }
