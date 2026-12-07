@@ -656,6 +656,24 @@ bool CheckedOperations::StorePreservesType(ir::AstNode const *source, Type const
     return modelled;
 }
 
+template <class Visit>
+static bool VisitBindingStores(ir::ScriptFunction const *function, varbinder::Variable const *variable, Visit visit)
+{
+    // Include nested bodies because they can write a captured local in the
+    // declaring activation. An unresolved write cannot certify preservation.
+    return !function->IsAnyChild([&](ir::AstNode const *node) {
+        if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
+            node->AsVariableDeclarator()->Id()->AsIdentifier()->Variable() == variable) {
+            return !visit(node);
+        }
+        if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
+            auto *written = node->AsIdentifier()->Variable();
+            return written == nullptr || (written == variable && !visit(node));
+        }
+        return false;
+    });
+}
+
 bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, Type const *type)
 {
     // This sufficient proof includes the initial value domain. Parameter entry
@@ -678,25 +696,12 @@ bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, 
     } finish {preserving_, variable};
     auto const &graph = BoundGraph();
     (void)Prepare(graph, graph.Entry(), entry_, {variable});
-    bool preserves = true;
     bool initialized = false;
-    declaringFunction->IterateRecursively([&](ir::AstNode const *node) {
-        if (!preserves) {
-            return;
-        }
-        if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
-            node->AsVariableDeclarator()->Id()->AsIdentifier()->Variable() == variable) {
-            // Initialization is a store too. An async initializer can resume
-            // after its parent publishes a Promise into the captured binding.
-            // Ignoring it would make a fresh predicate unsafe across await.
-            initialized = true;
-            preserves = StorePreservesType(node, type);
-        } else if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
-            auto *written = node->AsIdentifier()->Variable();
-            if (written == nullptr || written == variable) {
-                preserves = written != nullptr && StorePreservesType(node, type);
-            }
-        }
+    // Initialization is a store too. An async initializer can resume after
+    // its parent publishes a Promise into the captured binding.
+    bool const preserves = VisitBindingStores(declaringFunction, variable, [&](auto *source) {
+        initialized |= source->IsVariableDeclarator();
+        return StorePreservesType(source, type);
     });
     return initialized && preserves;
 }
@@ -915,28 +920,18 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         return declared;
     }
     // Each activation owns its parameters and locals. Other activations of the
-    // same function cannot change those slots. Binding records every writer
-    // across a function/class boundary; ordinary local-only writes need no scan.
+    // same function cannot change those slots. The binder marks locals written
+    // across a function or class boundary.
     if (declaringFunction == function && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
         return checker->GlobalNeverType();
     }
     std::vector<ir::AstNode const *> writes;
-    std::vector<ir::VariableDeclarator const *> initializers;
-    bool unknown = false;
-    declaringFunction->IterateRecursively([&](ir::AstNode const *node) {
-        if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
-            node->AsVariableDeclarator()->Id()->AsIdentifier()->Variable() == variable) {
-            initializers.push_back(node->AsVariableDeclarator());
-        } else if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
-            auto *written = node->AsIdentifier()->Variable();
-            if (written == variable) {
-                writes.push_back(node);
-            } else if (written == nullptr) {
-                unknown = true;
-            }
-        }
+    std::vector<ir::AstNode const *> initializers;
+    bool const known = VisitBindingStores(declaringFunction, variable, [&](auto *source) {
+        (source->IsVariableDeclarator() ? initializers : writes).push_back(source);
+        return true;
     });
-    if (unknown) {
+    if (!known) {
         return declared;
     }
     // A lexical binding that is never assigned after initialization cannot be
