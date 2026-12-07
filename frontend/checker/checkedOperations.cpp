@@ -814,6 +814,12 @@ CheckedOperations *CheckedOperations::FunctionFrame(Checker *checker, ir::Script
     return nullptr;
 }
 
+ControlFlowGraph const *CheckedOperations::BoundBody(Checker *checker, ir::ScriptFunction const *function)
+{
+    auto *frame = FunctionFrame(checker, function);
+    return frame != nullptr ? &frame->BoundGraph() : nullptr;
+}
+
 static bool WritesBinding(ir::AstNode const *node, varbinder::Variable const *variable)
 {
     return variable != nullptr && node->IsAnyChild([&](auto *child) {
@@ -938,11 +944,7 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         return checker->GlobalNeverType();
     }
     auto *owner = checker->Analyzer().checkedOperations_;
-    auto activeGraph = [&](ir::ScriptFunction const *function) -> ControlFlowGraph const * {
-        auto *frame = FunctionFrame(checker, function);
-        return frame == nullptr ? nullptr : &frame->BoundGraph();
-    };
-    auto *graph = activeGraph(declaringFunction);
+    auto *graph = BoundBody(checker, declaringFunction);
     std::unique_ptr<ControlFlowGraph const> temporary;
     if (graph == nullptr) {
         temporary = std::make_unique<ControlFlowGraph const>(declaringFunction->Body());
@@ -954,7 +956,7 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         bool reachable = false;
         bool localStore = true;
         auto *writer = util::Helpers::GetContainingFunction(source);
-        auto *writeGraph = writer == declaringFunction ? graph : activeGraph(writer);
+        auto *writeGraph = writer == declaringFunction ? graph : BoundBody(checker, writer);
         if (writeGraph != nullptr) {
             for (auto point : writeGraph->PointsFor(source)) {
                 auto const &node = writeGraph->Nodes()[point];

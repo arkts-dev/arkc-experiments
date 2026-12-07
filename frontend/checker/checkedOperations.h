@@ -52,6 +52,7 @@ public:
                                                    varbinder::Variable const *preserved,
                                                    ControlFlowGraph::BranchFilter const &possible = {});
     static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
+    static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
 
 private:
     ControlFlowGraph const &BoundGraph();

@@ -2024,32 +2024,36 @@ static ir::Identifier const *WrittenIdentifier(ir::AstNode const *node)
     return node->IsIdentifier() ? node->AsIdentifier() : nullptr;
 }
 
-static AssignedVariables WritesAfterClosure(ir::ArrowFunctionExpression const *closure, ir::AstNode const *body,
-                                            AssignedVariables const &replacements)
+static AssignedVariables WritesAfterClosure(Checker *checker, ir::ArrowFunctionExpression const *closure,
+                                            ir::ScriptFunction const *function, AssignedVariables const &replacements)
 {
-    ControlFlowGraph graph(body);
-    auto const &nodes = graph.Nodes();
+    auto const *graph = CheckedOperations::BoundBody(checker, function);
+    std::optional<ControlFlowGraph> detachedBody;
+    if (graph == nullptr) {
+        detachedBody.emplace(function->Body());
+        graph = &*detachedBody;
+    }
+    auto const &nodes = graph->Nodes();
     std::vector<bool> reached(nodes.size());
-    std::vector<FlowPoint> pending;
+    auto pending = graph->PointsFor(closure);
+    pending.erase(std::remove_if(pending.begin(), pending.end(),
+                                 [&](FlowPoint point) { return nodes[point].operation != FlowOperation::FUNCTION; }),
+                  pending.end());
+    if (pending.empty()) {
+        return replacements;
+    }
     std::unordered_set<ir::Identifier const *> modeled;
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        auto const &node = nodes[point];
-        if (node.operation == FlowOperation::FUNCTION && node.source == closure) {
-            pending.push_back(point);
-        } else if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE) {
+    for (auto const &node : nodes) {
+        if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE) {
             if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
                 modeled.insert(identifier);
             }
         }
     }
-    if (pending.empty()) {
-        return replacements;
-    }
-
     AssignedVariables written;
     // Each occurrence matters in shared finalizer syntax. A write with no
     // modeled evaluation point cannot establish stability for a capture.
-    body->IterateRecursively([&](ir::AstNode const *node) {
+    function->Body()->IterateRecursively([&](ir::AstNode const *node) {
         if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) &&
             modeled.count(node->AsIdentifier()) == 0) {
             written.insert(node->AsIdentifier()->Variable());
@@ -2136,7 +2140,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
                     // The current frame may replace a captured binding after
                     // creating the closure. Earlier writes only establish its
                     // present value. Enclosing callers still need the wider cover.
-                    replacements = WritesAfterClosure(expr, function->Body(), replacements);
+                    replacements = WritesAfterClosure(checker, expr, function, replacements);
                 }
                 written.insert(replacements.begin(), replacements.end());
             }

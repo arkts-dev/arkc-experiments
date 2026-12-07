@@ -31,6 +31,7 @@
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
+#include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
@@ -42,53 +43,64 @@
 
 namespace ark::es2panda::checker {
 
-template <typename Callback>
-static void VisitBindingWrites(ir::AstNode const *node, Callback const &visit)
+static void CollectWrites(ir::AstNode const *node, AssignedVariables &variables, bool &hasAwait)
 {
     if (node == nullptr) {
         return;
     }
-    if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) && node->Variable() != nullptr) {
-        visit(node->AsIdentifier());
+    if (node->IsAwaitExpression()) {
+        hasAwait = true;
+    } else if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) && node->Variable() != nullptr) {
+        variables.insert(node->Variable());
     }
-    node->Iterate([&](ir::AstNode *child) { VisitBindingWrites(child, visit); });
-}
-
-static void CollectAssignments(ir::AstNode const *node, AssignedVariables &variables)
-{
-    VisitBindingWrites(node, [&](ir::Identifier const *identifier) { variables.insert(identifier->Variable()); });
+    node->Iterate([&](ir::AstNode *child) { CollectWrites(child, variables, hasAwait); });
 }
 
 AssignedVariables FlowState::GetReassignedVariablesInNode(const ir::AstNode *node) const
 {
     AssignedVariables variables;
-    CollectAssignments(node, variables);
-    if (node == nullptr || (!node->IsAwaitExpression() &&
-                            !node->IsAnyChild([](ir::AstNode const *child) { return child->IsAwaitExpression(); }))) {
+    bool hasAwait = false;
+    CollectWrites(node, variables, hasAwait);
+    if (!hasAwait) {
         return variables;
     }
     // LEGACY summary: explicit writes in nested bodies are included too. The
     // structured condition computers still consume this conservative
     // inventory rather than a shared execution state. Suspension must be in
     // that inventory, otherwise they can resurrect a pre-suspension guard.
-    ControlFlowGraph graph(node->IsScriptFunction() ? node->AsScriptFunction()->Body() : node);
+    auto *root = node->IsScriptFunction() ? node->AsScriptFunction()->Body() : node;
+    auto *function = root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr;
+    auto *body = function != nullptr ? CheckedOperations::BoundBody(parent_, function) : nullptr;
+    std::optional<ControlFlowGraph> region;
+    auto *graph = body;
+    if (graph == nullptr || root != function->Body()) {
+        region.emplace(root);
+        graph = &*region;
+    }
     bool suspended = false;
-    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
-        if (graph.Nodes()[point].operation == FlowOperation::SUSPEND && graph.IsReachable(point)) {
+    for (FlowPoint point = 0; point < graph->Nodes().size(); ++point) {
+        if (graph->Nodes()[point].operation == FlowOperation::SUSPEND && graph->IsReachable(point)) {
             suspended = true;
             break;
         }
     }
     if (suspended) {
-        auto *function = graph.Function();
         AssignedVariables candidates;
         for (auto const &[variable, type] : smartCasts_) {
             (void)type;
             candidates.insert(variable);
         }
         if (function != nullptr && function->HasBody()) {
-            ControlFlowGraph body(function->Body());
-            for (auto const &point : body.Nodes()) {
+            std::optional<ControlFlowGraph> detachedBody;
+            if (body == nullptr) {
+                if (root == function->Body()) {
+                    body = graph;
+                } else {
+                    detachedBody.emplace(function->Body());
+                    body = &*detachedBody;
+                }
+            }
+            for (auto const &point : body->Nodes()) {
                 if (point.operation == FlowOperation::READ && point.source->IsIdentifier()) {
                     candidates.insert(point.source->AsIdentifier()->Variable());
                 }
