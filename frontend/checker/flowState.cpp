@@ -364,49 +364,31 @@ bool FlowState::JoinContinues(ir::LoopStatement const *target, std::optional<Flo
     return JoinJumps(target, true, std::move(normal));
 }
 
-FlowFacts FlowState::TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input, FlowFacts const &output)
+FlowFacts FlowState::TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input)
 {
+    if (!graph.IsReachable(graph.NormalExit())) {
+        return FlowFacts::Unreachable();
+    }
     auto known = GetKnownBranchValues(parent_, graph, input);
     auto possible = [&known](ir::Expression const *expression, bool value) {
         auto found = known.find(expression);
         return found == known.end() || found->second == value;
     };
+    FlowConditions conditions(parent_, graph, graph.Entry(), input, possible);
     auto facts = FlowTypes::Transfer(parent_, graph, graph.Entry(), graph.NormalExit(), std::move(input), possible);
     if (!facts.reachable) {
         return facts;
     }
     RestoreFlowFacts(facts);
-    // LEGACY: the source checker still owns saved predicates and successful
-    // assertion refinements. Its merged output is a postcondition for all
-    // completing paths. Keep it alongside each path's graph transfer until
-    // the checked graph owns these facts too.
-    for (auto const &condition : output.conditions) {
-        if (std::find(conditions_.begin(), conditions_.end(), condition) == conditions_.end()) {
-            conditions_.push_back(condition);
-        }
-    }
-    for (auto [variable, type] : output.types) {
-        auto *previous = GetSmartCast(variable);
-        if (previous == nullptr) {
-            previous = variable->TsType();
-        }
-        if (parent_->Relation()->IsSubtypeOf(previous, type)) {
-            continue;
-        }
-        if (!parent_->Relation()->IsSubtypeOf(type, previous)) {
-            // Internal scalar recovery facts have no reference intersection.
-            if (previous->IsPrimitiveType() || type->IsPrimitiveType()) {
-                continue;
-            }
-            type = parent_->GetNormalizedType(CreateIntersectionType(parent_, {previous, type}));
-        }
-        SetSmartCast(variable, type);
+    // LEGACY predicate checking still resolves saved Boolean aliases. Replay
+    // only the guards that hold on every completing path for this input.
+    for (auto *guard : conditions.CommonAt({graph.NormalExit()})) {
+        ApplyConditionRefinements(parent_, const_cast<ir::Expression *>(guard->expression), guard->value);
     }
     return SaveFlowFacts();
 }
 
-void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal,
-                                FlowFacts const &output)
+void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal)
 {
     auto *body = statement->FinallyBlock();
     std::optional<ControlFlowGraph> graph;
@@ -414,7 +396,7 @@ void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional
         if (!graph.has_value()) {
             graph.emplace(parent_, body);
         }
-        auto facts = TransferFinalizerFacts(*graph, std::move(input), output);
+        auto facts = TransferFinalizerFacts(*graph, std::move(input));
         auto *scope = body->Scope();
         if (scope != nullptr) {
             auto local = [scope](auto const &fact) {
@@ -442,14 +424,11 @@ void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional
         if (!crossesFinalizer(edge)) {
             return false;
         }
-        if (!output.reachable) {
-            return true;
-        }
         edge.facts = transfer(std::move(edge.facts));
         return !edge.facts.reachable;
     });
     jumps_.erase(retained, jumps_.end());
-    if (normal.has_value() && output.reachable) {
+    if (normal.has_value()) {
         RestoreFlowFacts(transfer(std::move(*normal)));
     } else {
         ClearFlowFacts();

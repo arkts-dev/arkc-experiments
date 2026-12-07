@@ -45,7 +45,8 @@ public:
         std::unordered_set<varbinder::Variable const *> inputs;
     };
 
-    FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts);
+    FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
+                   ControlFlowGraph::BranchFilter const &possible = {});
     std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
     bool ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression, bool value) const;
 

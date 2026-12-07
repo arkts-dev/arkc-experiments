@@ -123,7 +123,7 @@ public:
     // normal predecessor. The result reports whether any predecessor exists.
     bool JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal);
     bool JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal);
-    void CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal, FlowFacts const &output);
+    void CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal);
 
 private:
     friend class CheckedOperations;
@@ -154,7 +154,7 @@ private:
 
     void RecordJump(ir::Statement const *statement, ir::AstNode const *target);
     bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);
-    FlowFacts TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input, FlowFacts const &output);
+    FlowFacts TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input);
 };
 
 }  // namespace ark::es2panda::checker

@@ -6573,8 +6573,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         } else {
             checker->Analyzer().CheckUnreachable(st->FinallyBlock());
         }
-        auto finalFacts = state.SaveFlowFacts();
-        state.CompleteFinally(st, std::move(normal), finalFacts);
+        state.CompleteFinally(st, std::move(normal));
     } else {
         state.RestoreFlowFacts(normal.value_or(FlowFacts::Unreachable()));
     }

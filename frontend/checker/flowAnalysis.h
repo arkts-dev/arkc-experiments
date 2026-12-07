@@ -30,7 +30,7 @@ namespace ark::es2panda::checker {
 // a changing loop header ahead of later regions in the worklist.
 template <class State, class Transfer, class Join>
 std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, FlowPoint entry, State initial,
-                                               Transfer transfer, Join join)
+                                               Transfer transfer, Join join, std::vector<bool> const &blocked = {})
 {
     auto const &nodes = graph.Nodes();
     std::vector<size_t> rank(nodes.size(), nodes.size());
@@ -45,7 +45,7 @@ std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, Fl
             continue;
         }
         auto next = nodes[point].successors[--remaining];
-        if (rank[next] == nodes.size()) {
+        if (rank[next] == nodes.size() && (blocked.empty() || !blocked[next])) {
             rank[next] = 0;
             stack.emplace_back(next, nodes[next].successors.size());
         }
@@ -65,6 +65,9 @@ std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, Fl
         auto output = *inputs[point];
         transfer(point, output);
         for (auto next : nodes[point].successors) {
+            if (!blocked.empty() && blocked[next]) {
+                continue;
+            }
             auto merged = inputs[next].has_value() ? join(*inputs[next], output) : output;
             if (!inputs[next].has_value() || !(merged == *inputs[next])) {
                 inputs[next] = std::move(merged);

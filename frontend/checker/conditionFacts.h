@@ -24,6 +24,11 @@
 #include <utility>
 #include <vector>
 
+namespace ark::es2panda::ir {
+class SwitchCaseStatement;
+class SwitchStatement;
+}
+
 namespace ark::es2panda::checker {
 class ControlFlowGraph;
 
@@ -53,6 +58,8 @@ struct EqualityRefinement final {
 // may have different local values from those at this predicate.
 std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
     Checker *checker, ir::Expression const *expression, bool value);
+std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> GetSwitchTypeBounds(
+    Checker *checker, ir::SwitchStatement const *statement);
 
 // Outcomes implied by observations at the entry to a checked graph. The
 // predicate computer correlates reads only when their value identity is stable.

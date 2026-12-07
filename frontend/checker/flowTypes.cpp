@@ -29,6 +29,8 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/switchStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
@@ -75,7 +77,8 @@ static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers
     return result;
 }
 
-FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts)
+FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
+                               ControlFlowGraph::BranchFilter const &possible)
 {
     // A stable Boolean alias reads the inputs of its initialized predicate.
     // Include those dependencies when selecting relevant guards; the ordinary
@@ -87,6 +90,10 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
     auto const &nodes = graph.Nodes();
     std::map<std::pair<ir::AstNode const *, bool>, size_t> ids;
     std::vector<std::optional<size_t>> generated(nodes.size());
+    std::vector<bool> blocked;
+    if (possible) {
+        blocked.resize(nodes.size());
+    }
     for (FlowPoint point = 0; point < nodes.size(); ++point) {
         auto kind = nodes[point].operation;
         if (kind != FlowOperation::CONDITION_TRUE && kind != FlowOperation::CONDITION_FALSE) {
@@ -94,6 +101,10 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         }
         auto *expression = nodes[point].source->AsExpression();
         bool value = kind == FlowOperation::CONDITION_TRUE;
+        if (possible && !possible(expression, value)) {
+            blocked[point] = true;
+            continue;
+        }
         auto [found, inserted] = ids.emplace(std::make_pair(expression, value), observations_.size());
         if (inserted) {
             observations_.push_back({expression, value, ReadBindings(expression, aliases)});
@@ -129,7 +140,7 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
             }
         }
     };
-    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations);
+    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked);
 }
 
 std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<FlowPoint> const &points) const
@@ -291,6 +302,17 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     for (FlowPoint point = 0; point < nodes.size(); ++point) {
         typeInputs_[point] = StoreTypeInput(checker, nodes[point]);
     }
+    auto recordBound = [&](FlowPoint point, varbinder::Variable const *variable, Type *type) {
+        if (type == nullptr) {
+            return;
+        }
+        if (auto alias = aliases.find(variable); alias != aliases.end()) {
+            variable = alias->second;
+        }
+        typeBounds_[point].emplace_back(variable, type);
+        needsQuery_.insert(variable);
+    };
+    std::unordered_set<ir::AstNode const *> switches;
     std::vector<FlowPoint> work {entry_};
     reachable_[entry_] = true;
     while (!work.empty()) {
@@ -299,15 +321,24 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
         // Preparation supplies a store table for a bound graph. Only checked
         // operations supply type bounds on their normal edges.
         if (stores == nullptr) {
-            auto bounds = OperationTypeBounds(checker, nodes[point]);
-            for (auto &[variable, type] : bounds) {
-                if (auto alias = aliases.find(variable); alias != aliases.end()) {
-                    variable = alias->second;
+            auto kind = nodes[point].operation;
+            if (kind == FlowOperation::CASE_MATCH || kind == FlowOperation::CASE_MISS) {
+                auto *owner = nodes[point].source->Parent();
+                if (owner != nullptr && owner->IsSwitchStatement() && switches.insert(owner).second) {
+                    for (auto const &[clause, bound] : GetSwitchTypeBounds(checker, owner->AsSwitchStatement())) {
+                        for (auto edge : graph.PointsFor(clause)) {
+                            if (nodes[edge].operation == FlowOperation::CASE_MATCH) {
+                                recordBound(edge, bound.variable, bound.matched);
+                            } else if (nodes[edge].operation == FlowOperation::CASE_MISS) {
+                                recordBound(edge, bound.variable, bound.unmatched);
+                            }
+                        }
+                    }
                 }
-                needsQuery_.insert(variable);
-            }
-            if (!bounds.empty()) {
-                typeBounds_.emplace(point, std::move(bounds));
+            } else {
+                for (auto const &[variable, type] : OperationTypeBounds(checker, nodes[point])) {
+                    recordBound(point, variable, type);
+                }
             }
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && typeInputs_[point] != written) {

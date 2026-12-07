@@ -38,6 +38,8 @@
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/switchCaseStatement.h"
+#include "ir/statements/switchStatement.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -101,7 +103,7 @@ struct ComparedOperand {
 
 enum class PredicateInput { CURRENT, CHECKED, DECLARED };
 
-static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::Expression *value, Type *tested,
+static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::Expression const *value, Type *tested,
                                                         AssignedVariables const &changed, PredicateInput input)
 {
     if (tested == nullptr || ContainsTypeError(tested) || tested->IsMethodType() || tested->IsExtensionFuncHelperType()) {
@@ -117,7 +119,7 @@ static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::E
     if (current != nullptr && current->IsPrimitiveType()) {
         return std::nullopt;
     }
-    auto *source = input == PredicateInput::DECLARED ? variable->TsType() : operand->TsType();
+    auto *source = input == PredicateInput::DECLARED ? variable->TsType() : const_cast<Type *>(operand->TsType());
     return ComparedOperand {variable, source, current, typeOf};
 }
 
@@ -243,19 +245,66 @@ static ConditionFacts GetIndependentConditionRefinements(Checker *checker, ir::E
     return ComputeConditionFacts(checker, expression, value, changed, input);
 }
 
+static Type *LocalTypeBound(Checker *checker, varbinder::Variable const *variable, Type *type)
+{
+    auto *relation = checker->Relation();
+    return CanRefineVariable(variable) && type != nullptr && !ContainsTypeError(type) &&
+                   !relation->IsSubtypeOf(variable->TsType(), type) &&
+                   !relation->IsSubtypeOf(type, checker->GlobalNeverType()) &&
+                   relation->IsSubtypeOf(type, variable->TsType())
+               ? type
+               : nullptr;
+}
+
 std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
     Checker *checker, ir::Expression const *expression, bool value)
 {
     std::vector<std::pair<varbinder::Variable const *, Type *>> bounds;
-    auto *relation = checker->Relation();
     auto types = GetIndependentConditionRefinements(checker, const_cast<ir::Expression *>(expression), value,
                                                      PredicateInput::CHECKED);
     for (auto [variable, type] : types) {
-        if (CanRefineVariable(variable) && type != nullptr && !ContainsTypeError(type) &&
-            !relation->IsSubtypeOf(variable->TsType(), type) && !relation->IsSubtypeOf(type, checker->GlobalNeverType()) &&
-            relation->IsSubtypeOf(type, variable->TsType())) {
-            bounds.emplace_back(variable, type);
+        if (auto *bound = LocalTypeBound(checker, variable, type); bound != nullptr) {
+            bounds.emplace_back(variable, bound);
         }
+    }
+    return bounds;
+}
+
+std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> GetSwitchTypeBounds(
+    Checker *checker, ir::SwitchStatement const *statement)
+{
+    std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> bounds;
+    auto *value = statement->Discriminant();
+    auto *expression = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
+    auto *binding = expression->IsIdentifier() ? expression->AsIdentifier()->Variable() : nullptr;
+    if (!CanRefineVariable(binding) || binding->TsType() == nullptr) {
+        return bounds;
+    }
+
+    Type *remaining = nullptr;
+    for (auto *clause : statement->Cases()) {
+        auto *test = clause->Test();
+        if (test == nullptr) {
+            continue;
+        }
+        // The labels compare with the saved discriminant. A label that
+        // writes the local separates that saved value from future reads.
+        if (test->IsAnyChild([binding](auto const *node) {
+                return node->IsIdentifier() && node->Variable() == binding &&
+                       ir::IsBindingWrite(node->AsIdentifier());
+            })) {
+            break;
+        }
+        auto *tested = const_cast<Type *>(test->TsType());
+        auto operand = GetComparedOperand(checker, value, tested, {}, PredicateInput::CHECKED);
+        if (!operand.has_value()) {
+            continue;
+        }
+        operand->current = remaining;
+        auto *matched = operand->Narrow(checker, tested, false, true);
+        remaining = operand->Narrow(checker, tested, false, false);
+        bounds.emplace_back(clause, EqualityRefinement {binding, LocalTypeBound(checker, binding, matched),
+                                                        LocalTypeBound(checker, binding, remaining)});
     }
     return bounds;
 }

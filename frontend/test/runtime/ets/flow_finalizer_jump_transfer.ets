@@ -60,6 +60,41 @@ function scopedFinalizer(): int {
     }
     return result.read();
 }
+function checkedCase(value: "a" | "b"): "a" {
+    try {
+        arktest.assertTrue(true);
+    } finally {
+        switch (value) {
+            case "a": break;
+            default: throw new Error("not a");
+        }
+    }
+    return value;
+}
+function firstLabel(): "a" { return "a"; }
+function checkedDefault(value: "a" | "b" | "c"): "c" {
+    try {
+        arktest.assertTrue(true);
+    } finally {
+        switch (value) {
+            case firstLabel(): throw new Error("a");
+            default: break;
+            case "b": throw new Error("b");
+        }
+    }
+    return value;
+}
+function changedDuringCase(value: "a" | "b"): "b" {
+    try {
+        arktest.assertTrue(true);
+    } finally {
+        switch (value) {
+            case ((value = "b") === "b" ? "a" : "b"): break;
+            default: throw new Error("no match");
+        }
+    }
+    return value;
+}
 function stop(): never { throw new Error("unreachable test"); }
 function replaced(): int {
     done: do {
@@ -76,4 +111,10 @@ function main() {
     arktest.assertEQ(separateCompletions(true), "break");
     arktest.assertEQ(separateCompletions(false), "return");
     arktest.assertEQ(scopedFinalizer(), 7);
+    arktest.assertEQ(checkedCase("a"), "a");
+    arktest.assertEQ(checkedDefault("c"), "c");
+    arktest.assertEQ(changedDuringCase("a"), "b");
+    let threw = false;
+    try { checkedCase("b"); } catch (error) { threw = true; }
+    arktest.assertTrue(threw);
 }
