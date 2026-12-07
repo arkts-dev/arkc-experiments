@@ -2018,6 +2018,15 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
         }
 
         if (!IsMethodOverridesOther(checker, itSubst, signature)) {
+            if (signature->Function()->IsInterfaceProperty() && signature->Function()->IsSetter() &&
+                itSubst->Function()->IsSetter() && IsOverridableIn(itSubst) &&
+                !itSubst->HasSignatureFlag(SignatureFlags::STATIC) && signature->Params().size() == 1U &&
+                itSubst->Params().size() == 1U) {
+                checker->LogError(diagnostic::PROP_INCOMPAT,
+                                  {itSubst->Params()[0]->TsType(), signature->Params()[0]->TsType(),
+                                   signature->Function()->Id()->Name()},
+                                  signature->Function()->Id()->Start());
+            }
             continue;
         }
 

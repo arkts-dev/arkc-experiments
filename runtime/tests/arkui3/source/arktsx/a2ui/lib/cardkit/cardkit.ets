@@ -722,8 +722,6 @@ export function CardTextField(style?: CardTextFieldStyle): void {
 
 export interface CardButtonStyle extends Style {
     disabled?: boolean
-    /** Fired when the button is tapped. */
-    onClick?: () => void
 }
 
 /** A button whose label fills it, and whose tap area is the whole cell. */

@@ -13,21 +13,8 @@
  * limitations under the License.
  */
 
-interface OptionalStorageSetting {
+export interface Base<T> { item?: T; }
+export interface OptionalStorageSetting {
     enabled?: boolean;
 }
-
-interface RequiredStorageSetting extends OptionalStorageSetting {
-    enabled: boolean;
-}
-
-function makeSetting(): RequiredStorageSetting {
-    return { enabled: true };
-}
-
-let setting = makeSetting();
-arktest.assertTrue(setting.enabled);
-setting.enabled = false;
-arktest.assertFalse(setting.enabled);
-
-arktest.assertEQ(JSON.stringify(setting), '{"enabled":false}');
+export function write<T>(receiver: Base<T>, value: T | undefined): void { receiver.item = value; }

@@ -15,7 +15,15 @@
 
 class Item {}
 interface Base { item?: Item; }
-interface Derived extends Base { item: Item; }
-const value: Derived = { item: new Item() };
+interface Derived extends Base { /* @@ item */item: Item; }
+interface Generic<T> { entry: T; }
+interface Narrow extends Generic<Item | undefined> { /* @@ generic */entry: Item; }
+interface Same extends Generic<Item> { entry: Item; }
+interface Readable { readonly item?: Item; }
+interface Present extends Readable { readonly item: Item; }
+interface Style { onClick?: (event: Item) => void; }
+interface ButtonStyle extends Style { /* @@ handler */onClick?: () => void; }
 
-/* @@? 18:34 Error Semantic error ESE293850: Method 'item' in 'inherited_property_setter_contract$Derived$ObjectLiteral' conflicts with an inherited method at runtime. */
+/* @@@ item Error Semantic error ESE0319: Type 'Item|undefined' is not compatible with type 'Item' at property 'item' */
+/* @@@ generic Error Semantic error ESE0319: Type 'Item|undefined' is not compatible with type 'Item' at property 'entry' */
+/* @@@ handler Error Semantic error ESE0319: Type '(((p1: Item) => undefined))|undefined' is not compatible with type '((() => undefined))|undefined' at property 'onClick' */

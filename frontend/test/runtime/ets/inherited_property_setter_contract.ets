@@ -18,7 +18,10 @@ class Item {
     constructor(code: int) { this.code = code; }
 }
 interface Base<T> { item?: T; }
-interface Derived<T> extends Base<T> { item: T; }
+interface Derived<T> extends Base<T> {
+    get item(): T
+    set item(value: T | undefined)
+}
 class Holder<T> implements Derived<T> {
     private stored: T;
     constructor(value: T) { this.stored = value; }
