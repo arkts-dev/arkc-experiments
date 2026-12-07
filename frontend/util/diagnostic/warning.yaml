@@ -149,6 +149,10 @@ warning:
   strict: true
   softlist: ["ambient_context_and_missing_type_annotation"]
 
+- name: NON_EXHAUSTIVE_SWITCH
+  id: 192773
+  message: "Switch over '{}' may finish without matching a case."
+
 - name: NON_NULLISH_OPERAND
   id: 15
   message: "Operand of the {} expression is always non-nullish."

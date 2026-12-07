@@ -76,7 +76,39 @@ function fallthrough(x: Choice): Choice {
     }
 }
 
+enum Side { LEFT = 1, RIGHT = 1 }
+
+function byMember(x: Side): int {
+    switch (x) { case Side.LEFT: return 1; case Side.RIGHT: return 2; }
+}
+
+function byBoolean(value: boolean): int {
+    switch (value) { case false: return 0; case true: return 1; }
+}
+
+function visit(x: Choice): int {
+    // @SuppressWarnings("W192773")
+    switch (x) { case "a": return 1; }
+    return 2;
+}
+
+function makeReader(): (x: Choice) => int {
+    return (x: Choice): int => {
+        switch (x) { case "a": return 1; case "b": return 2; }
+    };
+}
+
+function lastCaseFallsThrough(x: Choice): int {
+    switch (x) { case "a": return 1; case "b": break; }
+    return 2;
+}
+
 function main() {
+    arktest.assertEQ(visit("b"), 2);
+    arktest.assertEQ(byBoolean(false), 0);
+    arktest.assertEQ(byBoolean(true), 1);
+    arktest.assertEQ(byMember(Side.LEFT), 1);
+    arktest.assertEQ(byMember(Side.RIGHT), 1);
     arktest.assertEQ(middleDefault("a"), "a");
     arktest.assertEQ(middleDefault("b"), "b");
     arktest.assertEQ(middleDefault("c"), "c");
@@ -92,7 +124,9 @@ function main() {
     let failures = 0;
     try { identity<Choice>(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
     try { initialized(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
-    arktest.assertEQ(failures, 2);
+    try { makeReader()(invalid); } catch (e) { if (e instanceof NeverError) { failures++; } }
+    arktest.assertEQ(failures, 3);
+    arktest.assertEQ(lastCaseFallsThrough("b"), 2);
     arktest.assertTrue(initialized("b") instanceof Object);
     arktest.assertEQ(withDefault(invalid), 3);
     arktest.assertEQ(extraCase(invalid), 4);

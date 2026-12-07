@@ -17,6 +17,7 @@
 #include "checker/controlFlow.h"
 #include "checker/ets/reachability.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/typeNarrowing.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/methodDefinition.h"
@@ -107,7 +108,12 @@ static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::
         return;
     }
     if (node->IsSwitchStatement()) {
-        auto const &cases = node->AsSwitchStatement()->Cases();
+        auto *statement = node->AsSwitchStatement();
+        auto *domain = statement->Discriminant()->TsType();
+        if (!statement->IsExhaustive() && HasFiniteSwitchDomain(checker, const_cast<Type *>(domain))) {
+            checker->LogDiagnostic(diagnostic::NON_EXHAUSTIVE_SWITCH, {domain}, statement->Start());
+        }
+        auto const &cases = statement->Cases();
         for (size_t i = 0; i + 1 < cases.size(); ++i) {
             if (!cases[i]->Consequent().empty() && graph.IsReachable(cases[i], FlowOperation::CASE_END)) {
                 checker->LogDiagnostic(diagnostic::MAYBE_FALLTHROUGH, cases[i]->Start());

@@ -21,6 +21,7 @@ class Checker;
 class Type;
 
 bool HasOrdinaryClassInstances(Checker *checker, Type const *type);
+bool HasFiniteSwitchDomain(Checker *checker, Type *type);
 Type *GetTypeofResult(Checker *checker, Type *source);
 Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted);
 Type *NarrowByInstanceof(Checker *checker, Type *source, Type *target, bool diagnostic);

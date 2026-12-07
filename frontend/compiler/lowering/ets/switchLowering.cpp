@@ -17,15 +17,18 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/switchLowering.h"
 #include "compiler/lowering/util.h"
+#include "ir/ets/intrinsicNode.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
 #include "parser/parser.h"
 #include "varbinder/scope.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace ark::es2panda::compiler {
@@ -81,6 +84,22 @@ static ir::Statement *LowerSwitch(public_lib::Context *ctx, ir::SwitchStatement 
             !checker->Relation()->IsSubtypeOf(clause->Test()->TsType(), checker->GlobalNeverType())) {
             clause->SetTest(MakeCaseTest(ctx, clause, tag));
         }
+    }
+    auto &cases = statement->Cases();
+    if (statement->IsExhaustive() &&
+        std::none_of(cases.begin(), cases.end(), [](auto *clause) { return clause->Test() == nullptr; })) {
+        // After rewriting to switch (true), the original domain is gone. Keep
+        // its unmatched edge in the tree so copying a lambda preserves it.
+        // Putting default first keeps source fallthrough out of the guard.
+        auto *unreachable = ctx->AllocNode<ir::IntrinsicNode>("unreachable",
+                                                              ArenaVector<ir::Expression *> {allocator->Adapter()});
+        ArenaVector<ir::Statement *> body {allocator->Adapter()};
+        body.push_back(ctx->AllocNode<ir::ExpressionStatement>(unreachable));
+        auto *fallback = ctx->AllocNode<ir::SwitchCaseStatement>(nullptr, std::move(body));
+        fallback->SetRange(statement->Range());
+        fallback->SetParent(statement);
+        cases.insert(cases.begin(), fallback);
+        CheckLoweredNode(checker->Binder(), checker, fallback->Consequent().front());
     }
     return block;
 }

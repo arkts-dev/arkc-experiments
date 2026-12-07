@@ -148,6 +148,7 @@
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsNonNullExpression.h"
@@ -164,6 +165,7 @@
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -6306,6 +6308,69 @@ static bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *
     return true;
 }
 
+static ir::Expression *SwitchCaseValue(Checker *checker, ir::Expression *test)
+{
+    // An immutable local names the same value as its initializer. Follow
+    // simple bindings only: a destructuring declaration selects a component.
+    while (test != nullptr && test->IsIdentifier()) {
+        auto *var = test->AsIdentifier()->Variable();
+        auto *decl = var != nullptr ? var->Declaration() : nullptr;
+        if (decl == nullptr || !decl->IsConstDecl() || decl->Node() == nullptr) {
+            break;
+        }
+        auto *binding = decl->Node()->Parent();
+        if (binding == nullptr || !binding->IsVariableDeclarator() ||
+            binding->AsVariableDeclarator()->Id() != decl->Node()) {
+            break;
+        }
+        auto *init = binding->AsVariableDeclarator()->Init();
+        if (init == nullptr || init->Start().index >= test->Start().index || init->TsType() == nullptr ||
+            test->TsType() == nullptr || !checker->Relation()->IsIdenticalTo(init->TsType(), test->TsType())) {
+            break;
+        }
+        test = init;
+    }
+    return test;
+}
+
+// Booleans and enum members do not have singleton source types. A case of
+// type Boolean or E alone cannot cover all values of that type.
+static bool CasesCoverFiniteType(Checker *checker, ir::SwitchStatement *statement, Type *remaining)
+{
+    bool seenTrue = false;
+    bool seenFalse = false;
+    std::unordered_map<EnumType *, std::unordered_set<util::StringView>> members;
+    for (auto *clause : statement->Cases()) {
+        auto *test = SwitchCaseValue(checker, clause->Test());
+        if (test == nullptr || test->TsType() == nullptr) {
+            continue;
+        }
+        if (test->IsBooleanLiteral()) {
+            seenTrue |= test->AsBooleanLiteral()->Value();
+            seenFalse |= !test->AsBooleanLiteral()->Value();
+        } else if (test->TsType()->IsEnumType() && test->IsMemberExpression() &&
+                   test->AsMemberExpression()->Property()->IsIdentifier() &&
+                   test->TsType()->AsEnumType()->NodeIsEnumLiteral(test)) {
+            members[test->TsType()->AsEnumType()].insert(test->AsMemberExpression()->Property()->AsIdentifier()->Name());
+        }
+    }
+    std::vector<Type *> covered;
+    if (seenTrue && seenFalse) {
+        covered.push_back(checker->GlobalBooleanBuiltinType());
+    }
+    for (auto const &entry : members) {
+        auto *type = entry.first;
+        auto const &names = entry.second;
+        auto const &entries = type->GetDeclNode()->AsClassDefinition()->OrigEnumDecl()->Members();
+        if (std::all_of(entries.begin(), entries.end(), [&](auto *entry) {
+                return names.count(entry->AsTSEnumMember()->Name()) != 0;
+            })) {
+            covered.push_back(type);
+        }
+    }
+    return !covered.empty() && checker->Relation()->IsSubtypeOf(remaining, CreateUnionType(checker, std::move(covered)));
+}
+
 checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 {
     auto *checker = GetChecker();
@@ -6389,6 +6454,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
             }
         }
     }
+    auto *domain = st->Discriminant()->TsType();
     bool exhaustive = hasDefault;
     if (literalDispatch) {
         auto *covered = CreateUnionType(checker, std::move(labels));
@@ -6402,6 +6468,11 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     } else if (!exhaustive && !ContainsTypeError(remaining) && !remaining->IsMethodType() &&
                !remaining->IsExtensionFuncHelperType()) {
         exhaustive = checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType());
+    }
+
+    if (!exhaustive && !literalDispatch && search.has_value() && !ContainsTypeError(domain) &&
+        !domain->IsMethodType() && !domain->IsExtensionFuncHelperType() && HasFiniteSwitchDomain(checker, domain)) {
+        exhaustive = CasesCoverFiniteType(checker, st, remaining);
     }
 
     Path fallthrough;

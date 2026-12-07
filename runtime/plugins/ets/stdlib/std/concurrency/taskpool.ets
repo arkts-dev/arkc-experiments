@@ -809,8 +809,9 @@ export namespace taskpool {
                     return WorkerPriority.PRIORITY_LOW;
                 case Priority.IDLE:
                     return WorkerPriority.PRIORITY_IDLE;
+                default:
+                    return WorkerPriority.PRIORITY_DEFAULT;
             }
-            return WorkerPriority.PRIORITY_DEFAULT;
         }
     }
 

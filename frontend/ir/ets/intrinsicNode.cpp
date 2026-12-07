@@ -239,6 +239,25 @@ private:
     util::StringView const name_;
 };
 
+class IntrinsicUnreachable final : public IntrinsicInfo {
+public:
+    util::StringView Name() const override
+    {
+        return "unreachable";
+    }
+
+    checker::Type *Check(checker::Checker *checker, IntrinsicNode *node) const override
+    {
+        return node->Arguments().empty() ? node->SetTsType(checker->GlobalNeverType())
+                                         : InvalidateIntrinsic(checker, node);
+    }
+
+    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *node) const override
+    {
+        etsg->EmitNeverError(node);
+    }
+};
+
 // A successful late-initialization guard excludes undefined, not null. The
 // result type follows the checked operation; no source assertion is involved.
 class IntrinsicCheckDefined final : public IntrinsicInfo {
@@ -453,6 +472,7 @@ IntrinsicInfo::InfosMap IntrinsicInfo::InitIntrinsicInfos()
     registerIntrin(std::make_unique<IntrinsicMethodReference>("directmethod"));
     registerIntrin(std::make_unique<IntrinsicMethodReference>("virtualmethod"));
     registerIntrin(std::make_unique<IntrinsicCheckDefined>());
+    registerIntrin(std::make_unique<IntrinsicUnreachable>());
     registerIntrin(std::make_unique<IntrinsicCreateRawFixedArray>());
     registerIntrin(std::make_unique<IntrinsicCreateRawResizableArray>());
     registerIntrin(std::make_unique<IntrinsicAsyncDispatch>());

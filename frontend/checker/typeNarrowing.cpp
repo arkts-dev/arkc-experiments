@@ -128,6 +128,16 @@ static Type *MapValueType(Checker *checker, Type *source, Map map)
     return checker->GetNormalizedType(visit(visit, source, nullptr, nullptr));
 }
 
+bool HasFiniteSwitchDomain(Checker *checker, Type *type)
+{
+    auto *open = MapValueType(checker, type, [&](Type *part) {
+        bool finite = part->IsStringLiteralType() || part->IsEnumType() || part->IsNullType() ||
+                      part->IsUndefinedType() || checker->MaybeUnboxType(part)->IsBooleanType();
+        return finite ? checker->GlobalNeverType() : checker->GlobalAnyType();
+    });
+    return open->IsNeverType();
+}
+
 template <typename Filter>
 static Type *NarrowValues(Checker *checker, Type *source, Filter filter)
 {

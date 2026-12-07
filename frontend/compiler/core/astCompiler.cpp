@@ -1381,11 +1381,6 @@ static void CompileImpl(const ir::SwitchStatement *self, CodeGen *etsg)
 
     if (defaultIndex >= 0) {
         builder.JumpToDefault(defaultIndex);
-    } else if (self->IsExhaustive()) {
-        // An unchecked assertion can supply a value outside the discriminant's
-        // declared type. Following the switch's normal exit could then expose
-        // an uninitialized local or return from a function without a value.
-        etsg->EmitNeverError(self);
     } else {
         builder.Break();
     }
