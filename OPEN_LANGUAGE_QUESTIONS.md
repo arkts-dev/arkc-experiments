@@ -271,21 +271,30 @@ only when that value remains stable.
 
 ## 19. Inherited setters and implicit field implementations
 
-**Decision.** Decided for inherited setter contracts. Broader property rules are open.
-
-**Implementation.** Implemented for the example below.
-
 ```ets
 class Item {}
 interface Base { item?: Item; }
-interface Derived extends Base { item: Item; }
-const value: Derived = { item: new Item() }; // compilation error
+interface Derived extends Base { item: Item; } // error here
+function clear(x: Base) { x.item = undefined; }
 ```
 
-A getter follows the ordinary rules for method overriding. A writable property must also
-satisfy its inherited setter contract. A plain field cannot implement a setter with a
-wider input type. The broader design for inherited properties and readonly covariance
-remains open.
+**Decision.** Reject the extension at the declaration of `Derived`. A caller
+can pass a `Derived` to `clear`, which would write `undefined` into a property
+whose getter promises `Item`. The derived setter must accept every value the
+inherited setter accepts, even if no object of type `Derived` is constructed.
+
+**Implementation.** The checker diagnoses the incompatible setter on `Derived.item`,
+including when the base property comes from an instantiated generic interface.
+The rules for redeclaring an inherited writable property as readonly remain open.
+
+An explicit `get item(): Item` together with `set item(value: Item | undefined)`
+is valid. This setter accepts every call allowed through `Base`. Its
+implementation can throw on `undefined` before changing the stored `Item`.
+The checker accepts this pair.
+
+**Open.** If the explicit setter takes only `Item`, may it introduce an
+overload alongside the inherited setter? The checker currently accepts
+`derived.item = undefined` through the inherited setter in that case.
 
 ## 20. Overloads with equal emitted parameters and distinct returns
 
@@ -477,16 +486,16 @@ the return in `first`. An explicit `Promise.all<int>(slots)` is also rejected. F
 
 ## 26. What should an empty box return?
 
-`new Box<string>().get()` has type `string`. The empty constructor stores null, so
-using the result as a string throws `ClassCastError`. A box initialized with
-`new Box<string | null>(null)` legitimately returns null.
+**Decision.** A generic `Box<T>` requires an initial value of type `T`.
+Remove the zero-argument constructor. `new Box<string | null>(null).get()`
+returns the supplied `null`. Standard library code representing an absent
+value should use `undefined`. A container should not introduce `null` into
+a program whose caller did not supply it.
 
-**Decision.** Deferred. Returning `T | null` would expose the existing default to
-callers. Throwing on reads from an empty box would require distinguishing an empty
-box from a box whose stored value is null.
-
-**Implementation.** Both constructors and the `get(): T` signature remain available.
-The frontend also uses boxes to store variables captured by closures.
+**Implementation.** The constructor takes a `T`, and `get()` reads a field of
+type `T`. For a captured reference local awaiting its first assignment, the
+frontend can allocate storage that includes `undefined`. An explicitly
+supplied `null` survives capture.
 
 ## 27. Which callbacks can a process event accept?
 
@@ -513,14 +522,39 @@ function choose(x: Choice): int {
 }
 ```
 
-**Decision. May require revision.** Both values of `Choice` return an integer.
-An unchecked cast can still pass `"other"` to `choose`. If no case matches,
-the switch throws `NeverError`. An explicit `default` handles that value.
-A switch over `string` with these same cases can fall through normally.
+**Decision.** The compiler checks the possible values of the discriminant
+at the switch.
+Both cases in `choose` return an integer. If an unchecked cast supplies
+`"other"`, the unmatched path throws `NeverError`. An explicit `default`
+handles an unmatched value. A missing case that leaves an integer-returning
+function without a return must be diagnosed at compile time. A partial
+switch over a finite set of values also warrants a warning when falling
+through is legal, including in a function returning `void`.
 
-**Implementation.** The checker uses the remaining values after each case
-to check returns and definite assignment. The compiler tests the actual value
-at runtime and emits the throw on the unmatched path.
+**Implementation.** A partial switch over `Choice` produces warning
+`W192773`. A missing return also produces error `ESE0104`. If every
+case is covered, the compiler emits the throw on the unmatched path,
+including inside a lambda. Falling through from the final case still
+continues after the switch.
+
+**Enum cases.** An enum member access is not a constant expression. Outside
+the enum declaration, the compiler must make no language decision from
+the values assigned to its members. For `enum E { A = 1, B = 1 }`, a switch
+with only `case E.A` warns that a case is missing. Listing both names covers
+the enum. At runtime, `E.B` matches the first case because the values compare
+equal.
+
+**Deferred enum fixes**
+
+1. Given `function take(i: int)`, a caller compiled with `Code.A = 1`
+   passes `1` in `take(Code.A)` even when the loaded enum defines
+   `Code.A = 2`. An explicit
+   `Code.A.valueOf()` reads `2`. Both conversions should read the loaded
+   member. [Enum conversion lowering](frontend/compiler/lowering/ets/enumPostCheckLowering.cpp)
+2. The compiler accepts `enum Other { B = Code.A }` by copying the value
+   when both enums are in one source file. Moving `Code` to an imported
+   module makes the same initializer fail. Checking this expression must
+   use the same rule across module boundaries. [Constant expression lowering](frontend/compiler/lowering/ets/constantExpressionLowering.cpp)
 
 ## 29. Does an optional chain need a member when its receiver can only be null or undefined?
 
@@ -548,9 +582,10 @@ function f(s: string) {
 }
 ```
 
-**Decision. May require revision.** Accept the assignment. The guard tells
-us which string initializes `t`. A later write can supply any string.
-An explicit annotation on `t` determines which writes it accepts.
+**Decision.** Accept the assignment. A guard restricts the initial value of
+`t`, but the inferred type of a writable local can be widened to `string`.
+An explicit annotation determines which writes the local accepts. The policy
+for inferred return types is open (question 40).
 
 **Implementation.** When inferring a mutable declaration, the checker widens
 `string` with individual literal values excluded to `string`. Reads of `t`
@@ -568,10 +603,18 @@ const entry: Required<Contact> = { name: "present" };
 clearIfContact(entry);
 ```
 
-**Decision. Open.** A distinct runtime class for required objects would make
-this test return false. It would also change the bytecode signatures of methods
-that accept or return required objects. Keeping the same runtime class leaves
-the test unable to distinguish the two kinds of object.
+**Decision.** `Required<Contact>` has the same erased type as `Contact`.
+The object in this example passes `instanceof Contact`. The specification
+gives the two types distinct source contracts and no subtype relation.
+Passing the object through `Object` loses that distinction. The test checks
+its class and allows the write through `Contact`; it cannot guarantee that
+a later read through `Required<Contact>` still produces a string.
+Testing `instanceof Required<Contact>` is a compile-time error because
+erasure loses the required-property restriction.
+
+See [Required utility type](runtime/plugins/ets/doc/spec/3_types.rst#required-utility-type),
+[type erasure](runtime/plugins/ets/doc/spec/15_semantics.rst#type-erasure)
+and [instanceof](runtime/plugins/ets/doc/spec/7_expressions.rst#instanceof-expression).
 
 **Implementation.** The checker rejects passing `entry` directly to a parameter
 of type `Contact`. Passing it through `Object` as shown above succeeds. The VM
@@ -667,9 +710,10 @@ function repeated(flag: boolean): string {
 }
 ```
 
-**Decision. Open.** Should a saved comparison narrow `x` in `saved`?
-Should `repeated` also compile? Its second test relies on knowing which
-assignment ran under the same flag. It never tests `x` for undefined.
+**Decision.** Accept both functions. The saved comparison in `saved`
+establishes that `x` is present. In `repeated`, testing the same flag again
+selects the path that assigned `"ok"`. A write that breaks the relevant
+relationship invalidates the inference.
 
 **Implementation.** The checker accepts both returns while the relevant
 variables keep their values.
@@ -683,9 +727,9 @@ function read(x: string | undefined): string {
 }
 ```
 
-**Decision. Open.** The comparison can succeed only when `x` is a string.
-Should that establish the type of `x` at the return, or must the function
-test `x` directly? Question 29 covers a receiver known to be absent.
+**Decision.** Accept the return. An absent receiver would have made the
+chain return `undefined`, so the successful comparison proves that the local
+receiver is present. It establishes no fact about a later property read.
 
 **Implementation.** The checker accepts the return. When a property can
 itself be undefined, a test of `x?.property === undefined` can succeed with
@@ -703,10 +747,11 @@ function read(x: Parent): int {
 function present(x: string | undefined): string { x!; return x; }
 ```
 
-**Decision. Open.** Do the successful checks establish types for the later
-reads of `x` in both functions? For an erased target, even a successful
-check establishes only what the VM tested. For example, a string check can
-succeed for `"no"` when the assertion target is `"yes"`.
+**Decision.** Accept both functions. On normal completion, a checked cast
+narrows the local operand to what the runtime check established. A successful
+`x!` excludes both `null` and `undefined` on later reads. A cast to an erased
+string literal establishes only `string`. Reassigning the local ends the
+narrowing.
 
 **Implementation.** The checker accepts both functions. After an assertion
 from `Object` to `"yes"`, it allows a later read of the operand as `string`
@@ -720,9 +765,28 @@ const a: Choice = { value: undefined };
 const b: Required<Choice> = { value: undefined };
 ```
 
-**Decision. Open.** Both literals supply the key. Should `Required<Choice>`
-require the key to be present while preserving its declared value type,
-or must `b.value` be a string?
+**Decision.** Accept `a` and reject `b`. The declared property of `Choice`
+accepts `undefined`. Its projection in `Required<Choice>` requires a string
+as well as the presence of the key.
 
 **Implementation.** The checker accepts `a` and rejects `b` because it
 expects a string at the supplied key.
+
+## 40. Which types can an inferred return expose to its caller?
+
+```ets
+function makeReader(s: string) {
+    if (s === "stop") { throw new Error(); }
+    return () => s;
+}
+```
+
+**Decision. Open.** Inside the function, the guard excludes `"stop"`. Should
+the result of the unexported `makeReader` be inferred as `() => string`, should
+it retain the exclusion inside the function type, or should this declaration
+require an explicit return type? Widening mutable locals in question 30
+does not settle the type of a returned lambda.
+
+**Implementation.** The checker infers `() => (string - "stop")` for the
+returned lambda. A caller in the same module sees the exclusion. Adding
+`export` to `makeReader` already requires an explicit return annotation.
