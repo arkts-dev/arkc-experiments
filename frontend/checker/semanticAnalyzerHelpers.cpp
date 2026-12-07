@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checkedOperations.h"
+#include "checker/controlFlow.h"
 #include "checker/declarations.h"
 #include "checker/literalValue.h"
 #include "checker/scopeContext.h"
@@ -1085,10 +1086,16 @@ std::optional<bool> TryResolveConditionalTestValue(Checker *checker, const ir::E
 
 std::array<ir::Expression *, 2> GetConditionalValueOperands(Checker *checker, ir::ConditionalExpression *expression)
 {
-    if (auto known = TryResolveConditionalTestValue(checker, expression->Test()); known.has_value()) {
-        return {*known ? expression->Consequent() : expression->Alternate(), nullptr};
+    auto contributes = [checker](ir::Expression *operand) {
+        return CanCompleteNormally(checker, operand, operand->TsType()) ? operand : nullptr;
+    };
+    if (!CanCompleteNormally(checker, expression->Test(), expression->Test()->TsType())) {
+        return {};
     }
-    return {expression->Consequent(), expression->Alternate()};
+    if (auto known = TryResolveConditionalTestValue(checker, expression->Test()); known.has_value()) {
+        return {contributes(*known ? expression->Consequent() : expression->Alternate()), nullptr};
+    }
+    return {contributes(expression->Consequent()), contributes(expression->Alternate())};
 }
 
 

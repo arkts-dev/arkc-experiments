@@ -44,7 +44,7 @@ Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinde
 
 // A checked value type may also serve diagnostic recovery. Normal completion
 // depends on the operation evaluated to produce the value.
-bool CanCompleteNormally(Checker *checker, ir::Expression const *expression, Type const *type);
+bool CanCompleteNormally(Checker const *checker, ir::Expression const *expression, Type const *type);
 
 enum class FlowOperation {
     NONE,

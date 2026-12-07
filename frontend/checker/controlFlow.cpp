@@ -63,7 +63,7 @@
 
 namespace ark::es2panda::checker {
 
-bool CanCompleteNormally(Checker *checker, ir::Expression const *expression, Type const *type)
+bool CanCompleteNormally(Checker const *checker, ir::Expression const *expression, Type const *type)
 {
     // Invocation descriptors are not expression values. Only the selected
     // call result can establish that a call has no normal continuation.

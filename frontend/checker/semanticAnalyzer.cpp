@@ -4031,7 +4031,8 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
             auto *chain = branch->AsChainExpression();
             checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"optional chain"}, chain->Start());
             CheckSkippedOptionalChain(checker, chain->GetExpression());
-            return chain->SetTsType(checker->GlobalNeverType());
+            chain->SetTsType(checker->GlobalNeverType());
+            return nullptr;
         }
         if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
             ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
@@ -4040,32 +4041,27 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         }
         ApplyConditionRefinements(checker, expr->Test(), whenTrue);
         Type *type = analyzer.CheckNode(branch);
-        if (state.HasNormalContinuation()) {
-            if (normal.has_value()) {
-                state.JoinFlowFacts(*normal);
-            }
-            normal = state.SaveFlowFacts();
+        if (!state.HasNormalContinuation()) {
+            return nullptr;
         }
+        if (normal.has_value()) {
+            state.JoinFlowFacts(*normal);
+        }
+        normal = state.SaveFlowFacts();
         return type;
     };
     auto *consequent = expr->Consequent();
     auto *alternate = expr->Alternate();
     Type *consequentType = visit(consequent, true);
     Type *alternateType = visit(alternate, false);
-    bool const testCompletes = entry.reachable;
     entry.reachable = false;
     state.RestoreFlowFacts(normal.value_or(entry));
-    if (known.has_value() && testCompletes) {
-        return expr->SetTsType(checker->GetNormalizedType(*known ? consequentType : alternateType));
+    if (consequentType == nullptr || alternateType == nullptr) {
+        auto *type = consequentType != nullptr ? consequentType : alternateType;
+        return expr->SetTsType(type == nullptr ? checker->GlobalNeverType() : checker->GetNormalizedType(type));
     }
 
-    if (!testCompletes) {
-        expr->SetTsType(checker->GlobalNeverType());
-    } else if (consequentType->IsNeverType()) {
-        expr->SetTsType(alternateType);
-    } else if (alternateType->IsNeverType()) {
-        expr->SetTsType(consequentType);
-    } else if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
+    if (checker->IsTypeIdenticalTo(consequentType, alternateType)) {
         expr->SetTsType(consequentType);
     } else {
         Type *consequentTypeUnderly =

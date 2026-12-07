@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/controlFlow.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/byteType.h"
 #include "checker/types/ets/intType.h"
@@ -1614,6 +1615,12 @@ void AstCompiler::Compile(const ir::TSNonNullExpression *expr) const
         }
     }
 
+    // A null check can still appear to fall through in bytecode analysis.
+    // Terminate that edge after the actual assertion so it cannot contribute
+    // a reference accumulator to a join that accepts only scalar values.
+    if (!checker::CanCompleteNormally(etsg->Checker(), expr, resultType)) {
+        etsg->EmitNeverError(expr);
+    }
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsSubtypeOf(resultType, expr->Expr()->TsType()));
     etsg->SetAccumulatorType(resultType);
 }
