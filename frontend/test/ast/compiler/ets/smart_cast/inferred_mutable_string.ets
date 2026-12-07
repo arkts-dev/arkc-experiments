@@ -35,9 +35,31 @@ function generic<T extends string>(s: T): T {
     return copy;
 }
 
+function copyUnion(input: Choice, flag: boolean): void {
+    const saved: Choice = input;
+    let direct = input;
+    let throughConst = saved;
+    let throughConditional = flag ? input : input;
+    direct = /* @@ direct */"other";
+    throughConst = /* @@ through_const */"other";
+    throughConditional = /* @@ through_conditional */"other";
+}
+
+function copySingleton(input: Choice): void {
+    if (input === "one") {
+        const saved = input;
+        let copy = saved;
+        copy = /* @@ singleton */"two";
+    }
+}
+
 function main() {}
 
 /* @@@ before Error Semantic error ESE0318: Type '(String - "stop")' cannot be assigned to type 'Int' */
 /* @@@ after Error Semantic error ESE0318: Type '"stop"' cannot be assigned to type 'Int' */
 /* @@@ explicit Error Semantic error ESE0318: Type 'String' cannot be assigned to type '"one"|"two"' */
 /* @@@ generic Error Semantic error ESE0318: Type '"another"' cannot be assigned to type '(T - "one")' */
+/* @@@ direct Error Semantic error ESE0318: Type '"other"' cannot be assigned to type '"one"|"two"' */
+/* @@@ through_const Error Semantic error ESE0318: Type '"other"' cannot be assigned to type '"one"|"two"' */
+/* @@@ through_conditional Error Semantic error ESE0318: Type '"other"' cannot be assigned to type '"one"|"two"' */
+/* @@@ singleton Error Semantic error ESE0318: Type '"two"' cannot be assigned to type '"one"' */

@@ -833,19 +833,6 @@ static bool IsOmitConstInit(ir::ModifierFlags const flags)
            (((flags & ir::ModifierFlags::READONLY) != 0) && ((flags & ir::ModifierFlags::STATIC) != 0));
 }
 
-static bool WidensLiteralInitializer(ir::Expression *e)
-{
-    // LEGACY: positive literal widening depends on initializer syntax. A copy
-    // of a parameter declared as "a" | "b" can retain that write domain, while
-    // copying a const with the same type can infer String.
-    if (e->IsUnaryExpression()) {
-        return WidensLiteralInitializer(e->AsUnaryExpression()->Argument());
-    }
-    const bool isConstInit = e->IsIdentifier() && e->Variable()->Declaration()->IsConstDecl();
-
-    return e->IsConditionalExpression() || e->IsLiteral() || isConstInit || e->IsTemplateLiteral();
-}
-
 static bool IsStringLiteral(Type const *type)
 {
     bool const isLiteral = type->IsStringLiteralType();
@@ -880,11 +867,7 @@ Type *Checker::WidenStringLiterals(Type *type)
 
 static Type *InferMutableVariableType(Checker *checker, ir::Expression *init, Type *type)
 {
-    bool const widenLiteral = WidensLiteralInitializer(init);
-    return WidenStrings(checker, type, [checker, widenLiteral](Type const *part) {
-        if (IsStringLiteral(part)) {
-            return widenLiteral;
-        }
+    return WidenStrings(checker, WidenFreshStringLiterals(checker, init, type), [checker](Type const *part) {
         // Excluding literal spellings from String describes the value read here.
         // Another string can be stored in this variable. Keep its initializer's
         // exact type for flow checking until a subsequent assignment reaches it.

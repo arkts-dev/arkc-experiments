@@ -31,6 +31,18 @@ function replace(input: string | int): string {
     return written;
 }
 
+function copy(input: "one" | "two", flag: boolean): string {
+    let value = flag ? input : input;
+    value = value === "one" ? "two" : "one";
+    return value;
+}
+
+function freshLiteral(flag: boolean): string {
+    let value = flag ? "one" : "two";
+    value = value + ".end";
+    return value;
+}
+
 function main() {
     arktest.assertEQ(path("root", false), "root.end");
     arktest.assertEQ(path("append", false), "append.end");
@@ -39,4 +51,8 @@ function main() {
     arktest.assertEQ(replace("start"), "one");
     arktest.assertEQ(replace(42), "one");
     arktest.assertEQ(replace("two"), "");
+    arktest.assertEQ(copy("one", true), "two");
+    arktest.assertEQ(copy("two", false), "one");
+    arktest.assertEQ(freshLiteral(true), "one.end");
+    arktest.assertEQ(freshLiteral(false), "two.end");
 }

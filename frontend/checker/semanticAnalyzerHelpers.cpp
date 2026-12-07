@@ -722,14 +722,13 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
     return false;
 }
 
-// A fresh string literal widens in an inferred return. Reading a parameter,
-// calling a function, or explicitly asserting a literal type preserves the
-// checked result. A conditional can return a fresh literal from either arm.
-static bool ReturnsFreshString(Checker *checker, ir::Expression *value)
+// Only expressions producing a fresh string literal widen. A conditional
+// forwards the value of its selected arm, including any freshness.
+static bool HasFreshStringLiteral(Checker *checker, ir::Expression *value)
 {
     if (value->IsConditionalExpression()) {
         for (auto *arm : GetConditionalValueOperands(checker, value->AsConditionalExpression())) {
-            if (arm != nullptr && ReturnsFreshString(checker, arm)) {
+            if (arm != nullptr && HasFreshStringLiteral(checker, arm)) {
                 return true;
             }
         }
@@ -738,11 +737,9 @@ static bool ReturnsFreshString(Checker *checker, ir::Expression *value)
     return value->IsStringLiteral() || value->IsTemplateLiteral();
 }
 
-static Type *InferredReturnValueType(Checker *checker, ir::Expression *value)
+Type *WidenFreshStringLiterals(Checker *checker, ir::Expression *value, Type *type)
 {
-    auto *type = value->TsType();
-    ES2PANDA_ASSERT(type != nullptr);
-    if ((type->IsStringLiteralType() || type->IsUnionType()) && ReturnsFreshString(checker, value)) {
+    if ((type->IsStringLiteralType() || type->IsUnionType()) && HasFreshStringLiteral(checker, value)) {
         return checker->WidenStringLiterals(type);
     }
     return type;
@@ -771,7 +768,7 @@ Type *InferReturnTypeFromBody(checker::Checker *checker, ir::ScriptFunction *fun
 
         auto *source = ret->Argument()->TsType();
         ES2PANDA_ASSERT(source != nullptr);
-        auto *widened = InferredReturnValueType(checker, ret->Argument());
+        auto *widened = WidenFreshStringLiterals(checker, ret->Argument(), source);
         auto *target = ret->ReturnType();
         auto *relation = checker->Relation();
         // A checked return conversion determines the produced value's type.
@@ -801,8 +798,8 @@ checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingF
 
     auto *baseFuncReturnType = checker->GlobalUndefinedType();
     if (stArgument != nullptr) {
-        checker->Analyzer().CheckNode(stArgument);
-        baseFuncReturnType = checker->GetNormalizedType(InferredReturnValueType(checker, stArgument));
+        Type *type = checker->Analyzer().CheckNode(stArgument);
+        baseFuncReturnType = checker->GetNormalizedType(WidenFreshStringLiterals(checker, stArgument, type));
     }
     /**
      * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules, and
@@ -881,8 +878,8 @@ checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *con
             checker->SetArrayPreferredTypeForNestedMemberExpressions(stArgument->AsMemberExpression(), funcReturnType);
         }
 
-        checker->Analyzer().CheckNode(stArgument);
-        argumentType = InferredReturnValueType(checker, stArgument);
+        Type *type = checker->Analyzer().CheckNode(stArgument);
+        argumentType = WidenFreshStringLiterals(checker, stArgument, type);
     }
 
     CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);
