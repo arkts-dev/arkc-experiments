@@ -369,7 +369,7 @@ void FlowState::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statem
 }
 
 // LEGACY: finalizer output is checked once against the conservative input cover
-// assembled by the try visitor's syntactic write scan. Its normal postcondition
+// of the paths reaching the finally block. Its normal postcondition
 // is valid for every covered entry, including pending jumps. This transfers that
 // postcondition; it neither computes exception-prefix states nor a loop fixed point.
 FlowFacts FlowState::TransferFinalizerFacts(FlowFacts const &input, FlowFacts const &output,

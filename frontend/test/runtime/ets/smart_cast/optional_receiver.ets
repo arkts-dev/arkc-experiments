@@ -46,7 +46,30 @@ function conditional(x: string | undefined, flag: boolean): string {
     return "absent";
 }
 
+function literalReceiver(x: string | undefined): string {
+    if (x?.toString() === "yes") { return x; }
+    return "absent";
+}
+
+function savedLiteralReceiver(x: string | undefined): string {
+    const different = x?.toString() !== "";
+    return different ? "other" : x;
+}
+
+function selectedLiteral(x: string | undefined, flag: boolean): "yes" | "other" {
+    const matched = "yes" == (flag ? x : undefined);
+    if (matched) { return x; }
+    return "other";
+}
+
 function main() {
+    arktest.assertEQ(literalReceiver("yes"), "yes");
+    arktest.assertEQ(literalReceiver("no"), "absent");
+    arktest.assertEQ(literalReceiver(undefined), "absent");
+    arktest.assertEQ(savedLiteralReceiver(""), "");
+    arktest.assertEQ(savedLiteralReceiver(undefined), "other");
+    arktest.assertEQ(selectedLiteral("yes", true), "yes");
+    arktest.assertEQ(selectedLiteral(undefined, false), "other");
     arktest.assertEQ(receiver(""), "");
     arktest.assertEQ(receiver("v"), "v");
     arktest.assertEQ(receiver(undefined), "absent");

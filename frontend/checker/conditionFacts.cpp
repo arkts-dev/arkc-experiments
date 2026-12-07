@@ -25,6 +25,7 @@
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/stringType.h"
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/binaryExpression.h"
@@ -49,6 +50,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -311,7 +313,8 @@ varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder
 // cannot become an unconditional property of a saved Boolean.
 class StableConditions final {
     using Formula = DecisionDiagram::Formula;
-    enum class Predicate : size_t { NULL_VALUE, UNDEFINED_VALUE, TRUTH, NULLISH };
+    enum class Predicate { NULL_VALUE, UNDEFINED_VALUE, TRUTH, NULLISH };
+    using ValueCondition = std::variant<Predicate, Type *>;
     enum class TestKind { INSTANCEOF, TYPEOF, EQUAL, TRUTH };
     struct ValueTest final {
         Type *target;
@@ -660,7 +663,7 @@ private:
 
     struct Operand {
         ir::Expression const *expression {};
-        Predicate predicate {Predicate::TRUTH};
+        ValueCondition predicate {Predicate::TRUTH};
     };
     enum class FormulaKind { ATOM, VALUE, NEGATION, CONDITIONAL, JOIN };
     struct FormulaStep {
@@ -694,14 +697,14 @@ private:
     {
         auto child = [&](size_t i) {
             auto [expression, predicate] = step.children[i];
-            return expressions_[static_cast<size_t>(predicate)].at(expression);
+            return expressions_[predicate].at(expression);
         };
         if (step.kind == FormulaKind::JOIN) {
             // A read selects one completed store. Only implications common
             // to every possible value can refine another binding after a join.
             Outcomes any {0, 0};
-            auto const &computed = expressions_[static_cast<size_t>(step.source.predicate)];
-            auto const &conditions = expressions_[static_cast<size_t>(Predicate::TRUTH)];
+            auto const &computed = expressions_[step.source.predicate];
+            auto const &conditions = expressions_[Predicate::TRUTH];
             for (auto const &store : step.stores) {
                 Formula path = 1;
                 for (auto const &guard : store.guards) {
@@ -750,7 +753,7 @@ private:
 
     Outcomes Build(ir::Expression const *expression)
     {
-        auto &truth = expressions_[static_cast<size_t>(Predicate::TRUTH)];
+        auto &truth = expressions_[Predicate::TRUTH];
         if (auto found = truth.find(expression); found != truth.end()) {
             return found->second;
         }
@@ -762,12 +765,12 @@ private:
             auto &step = work.back();
             auto child = step.NextChild();
             if (child.expression != nullptr) {
-                if (expressions_[static_cast<size_t>(child.predicate)].try_emplace(child.expression).second) {
+                if (expressions_[child.predicate].try_emplace(child.expression).second) {
                     work.push_back(Describe(child));
                 }
                 continue;
             }
-            expressions_[static_cast<size_t>(step.source.predicate)].at(step.source.expression) = Compute(step);
+            expressions_[step.source.predicate].at(step.source.expression) = Compute(step);
             work.pop_back();
         }
         return truth.at(expression);
@@ -1010,13 +1013,21 @@ private:
 
     FormulaStep Describe(Operand input)
     {
-        auto [expression, predicate] = input;
+        auto [expression, query] = input;
+        auto *literal = std::get_if<Type *>(&query);
+        bool const testsTruth = query == ValueCondition {Predicate::TRUTH};
         FormulaStep step {input};
-        auto forward = [&](ir::Expression const *source, Predicate test, bool invert = false) {
+        auto forward = [&](ir::Expression const *source, ValueCondition test, bool invert = false) {
             step.kind = invert ? FormulaKind::NEGATION : FormulaKind::VALUE;
             step.children[0] = {source, test};
         };
         if (auto truth = GetLiteralTruthiness(expression); truth.has_value()) {
+            if (literal != nullptr) {
+                step.atom = static_cast<Formula>(expression->IsStringLiteral() &&
+                    expression->AsStringLiteral()->Str() == (*literal)->AsStringType()->GetValue());
+                return step;
+            }
+            auto predicate = std::get<Predicate>(query);
             bool yes = predicate == Predicate::TRUTH        ? *truth
                        : predicate == Predicate::NULL_VALUE ? expression->IsNullLiteral()
                        : predicate == Predicate::UNDEFINED_VALUE
@@ -1030,19 +1041,23 @@ private:
             bool available = IsInput(binding);
             if (available) {
                 auto *variable = Canonical(binding);
-                step.atom = ValuePredicate(predicates_[variable], variable->TsType(), predicate);
+                if (literal != nullptr) {
+                    step.atom = PredicateForTest(expression, *literal, TestKind::EQUAL);
+                } else {
+                    step.atom = ValuePredicate(predicates_[variable], variable->TsType(), std::get<Predicate>(query));
+                }
             }
             // A closure can observe a completed initialization in its enclosing
             // activation. Only immutable inputs can explain a later captured read.
             auto definition = inputs_.aliases.find(Canonical(binding));
             if (available && read_ == nullptr && definition != inputs_.aliases.end()) {
-                forward(definition->second->initializer, predicate);
+                forward(definition->second->initializer, query);
             } else if (binding != nullptr && binding != read_ &&
                        (!available || (Canonical(binding) == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         definition != inputs_.aliases.end())) {
                 step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), read_);
                 if (step.stores.size() == 1) {
-                    forward(step.stores.front().expression, predicate);
+                    forward(step.stores.front().expression, query);
                 } else if (!step.stores.empty()) {
                     step.kind = FormulaKind::JOIN;
                 }
@@ -1051,19 +1066,23 @@ private:
         }
         if (expression->IsBlockExpression()) {
             auto *last = expression->AsBlockExpression()->Statements().back();
-            forward(last->AsExpressionStatement()->GetExpression(), predicate);
+            forward(last->AsExpressionStatement()->GetExpression(), query);
             return step;
         }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
             step.kind = FormulaKind::CONDITIONAL;
-            step.children = {Operand {conditional->Test()}, Operand {conditional->Consequent(), predicate},
-                             Operand {conditional->Alternate(), predicate}};
+            step.children = {Operand {conditional->Test()}, Operand {conditional->Consequent(), query},
+                             Operand {conditional->Alternate(), query}};
+            return step;
+        }
+        if (literal != nullptr && expression->IsTypeofExpression()) {
+            step.atom = PredicateForTest(expression->AsTypeofExpression()->Argument(), *literal, TestKind::TYPEOF);
             return step;
         }
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            if (predicate == Predicate::TRUTH) {
+            if (testsTruth) {
                 forward(expression->AsUnaryExpression()->Argument(), Predicate::TRUTH, true);
             } else {
                 step.atom = 0;
@@ -1082,11 +1101,11 @@ private:
             auto *right = binary->Right();
             step.kind = FormulaKind::CONDITIONAL;
             step.children = {Operand {left, coalesce ? Predicate::NULLISH : Predicate::TRUTH},
-                             Operand {disjunction ? left : right, predicate},
-                             Operand {disjunction ? right : left, predicate}};
+                             Operand {disjunction ? left : right, query},
+                             Operand {disjunction ? right : left, query}};
             return step;
         }
-        if (predicate != Predicate::TRUTH) {
+        if (!testsTruth) {
             return step;
         }
         if (operation == lexer::TokenType::KEYW_INSTANCEOF) {
@@ -1124,6 +1143,13 @@ private:
             forward(value, Predicate::TRUTH, marker->AsBooleanLiteral()->Value() == negate);
             return step;
         }
+        if (value->IsStringLiteral()) {
+            std::swap(value, marker);
+        }
+        if (marker->IsStringLiteral() && marker->TsType() != nullptr && marker->TsType()->IsStringLiteralType()) {
+            forward(value, const_cast<Type *>(marker->TsType()), negate);
+            return step;
+        }
         bool const typeOf = value->IsTypeofExpression();
         if (typeOf) {
             value = value->AsTypeofExpression()->Argument();
@@ -1137,7 +1163,6 @@ private:
         if (!IsInput(variable)) {
             return step;
         }
-        auto *target = const_cast<Type *>(marker->TsType());
         bool const markerTypeOf = marker->IsTypeofExpression();
         auto *other = markerTypeOf ? marker->AsTypeofExpression()->Argument() : marker;
         if (other->IsIdentifier() && IsInput(other->AsIdentifier()->Variable()) &&
@@ -1154,10 +1179,6 @@ private:
             } else {
                 step.atom = found->atom;
             }
-        } else if (marker->IsStringLiteral()) {
-            // A literal in the source supplies its actual value. An expression
-            // with a literal annotation can return another string after erasure.
-            step.atom = PredicateForTest(value, target, typeOf ? TestKind::TYPEOF : TestKind::EQUAL);
         }
         if (negate && step.atom.has_value()) {
             step.atom = diagram_.Not(*step.atom);
@@ -1179,7 +1200,7 @@ private:
     std::unordered_map<varbinder::Variable const *, std::vector<ValueTest>> predicates_;
     std::unordered_map<varbinder::Variable const *, bool> stable_;
     std::unordered_map<ir::ScriptFunction const *, AssignedVariables> writes_;
-    std::array<std::unordered_map<ir::Expression const *, Outcomes>, 4> expressions_;
+    std::map<ValueCondition, std::unordered_map<ir::Expression const *, Outcomes>> expressions_;
     std::vector<ComparedValues> compared_;
 };
 

@@ -59,3 +59,12 @@ function afterAssertion(x: One): string {
 /* @@@ called Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
 /* @@@ uncalled Error Semantic error ESE0091: Type 'String|undefined' is not compatible with the enclosing method's return type 'String' */
 /* @@? 29:25 Error Semantic error ESE0087: Property 'value' does not exist on type 'Two' */
+
+function replacedAfterSelection(x: string | undefined, flag: boolean): string {
+    const saved = (flag ? x : undefined) === "yes";
+    if (flag) { x = undefined; }
+    if (saved) { return /* @@ replaced */x; }
+    return "";
+}
+
+/* @@@ replaced Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */

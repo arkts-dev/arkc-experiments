@@ -731,7 +731,9 @@ function read(x: string | undefined): string {
 chain return `undefined`, so the successful comparison proves that the local
 receiver is present. It establishes no fact about a later property read.
 
-**Implementation.** The checker accepts the return. When a property can
+**Implementation.** The checker accepts the return. Comparing a chain result
+with a string literal also establishes receiver presence on the matching path,
+including when the comparison is saved in a local boolean. When a property can
 itself be undefined, a test of `x?.property === undefined` can succeed with
 a present receiver as well.
 
