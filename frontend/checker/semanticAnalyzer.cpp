@@ -4252,20 +4252,8 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
     if (expr->TsType() != nullptr && expr->TsType()->IsTypeError()) {
         return expr->TsType();
     }
-    ES2PANDA_ASSERT(expr->Variable() != nullptr);
-    if (expr->Parent() != nullptr && (!ir::IsBindingWrite(expr) || expr->Parent()->IsUpdateExpression())) {
-        auto *const smartType = checker->Analyzer().State().GetSmartCast(expr);
-        if (smartType != nullptr) {
-            auto *declared = checker->GetNormalizedType(identType);
-            auto *refined = checker->GetNormalizedType(smartType);
-            identType = checker->Relation()->IsIdenticalTo(declared, refined) ? declared : refined;
-        }
-    }
-
-    ES2PANDA_ASSERT(identType != nullptr);
-    expr->SetTsType(identType);
-    ES2PANDA_ASSERT(identType != nullptr);
-    return expr->TsType();
+    ES2PANDA_ASSERT(expr->Variable() != nullptr && identType != nullptr);
+    return expr->SetTsType(identType);
 }
 
 static std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *baseType,

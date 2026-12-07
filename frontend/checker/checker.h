@@ -482,7 +482,7 @@ public:
     Type *MaybeUnboxType(Type *type) const;
     Type const *MaybeBoxType(Type const *type) const;
     Type const *MaybeUnboxType(Type const *type) const;
-    void ValidateResolvedIdentifier(ir::Identifier *ident);
+    void ValidateResolvedIdentifier(ir::Identifier *ident, Type *type);
     static bool IsVariableStatic(const varbinder::Variable *var);
     static bool IsVariableGetterSetter(const varbinder::Variable *var);
     static bool IsVariableGetterSetterClassProperty(const varbinder::Variable *var);

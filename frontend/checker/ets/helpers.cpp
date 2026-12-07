@@ -427,11 +427,26 @@ static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident)
     return setter != nullptr && setter->Params().size() == 1U ? setter->Params()[0]->TsType() : checker->GlobalTypeError();
 }
 
+static Type *GetIdentifierReadType(Checker *checker, ir::Identifier *ident, Type *type)
+{
+    auto *parent = ident->Parent();
+    if (parent == nullptr || !ident->IsReference() || (ir::IsBindingWrite(ident) && !parent->IsUpdateExpression())) {
+        return type;
+    }
+    auto *refined = checker->Analyzer().State().GetSmartCast(ident);
+    if (refined == nullptr) {
+        return type;
+    }
+    auto *declared = checker->GetNormalizedType(type);
+    refined = checker->GetNormalizedType(refined);
+    return checker->Relation()->IsIdenticalTo(declared, refined) ? declared : refined;
+}
+
 Type *Checker::ResolveIdentifier(ir::Identifier *ident)
 {
     auto *resolved = ident->Variable();
     if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        return GetIdentifierReferenceType(this, ident);
+        return GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident));
     }
 
     const auto options = varbinder::ResolveBindingOptions::ALL_VARIABLES |
@@ -454,16 +469,14 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
             return ident->SetTsType(GlobalTypeError());
         }
         ident->SetVariable(resolved);
-        return GetTypeOfVariable(resolved);
+        return GetIdentifierReadType(this, ident, GetTypeOfVariable(resolved));
     }
 
     ident->SetVariable(resolved);
-
-    ValidateResolvedIdentifier(ident);
-
+    auto *type = GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident));
+    ValidateResolvedIdentifier(ident, type);
     ValidatePropertyAccess(resolved, util::Helpers::GetContainingObjectType(ident), ident);
-
-    return GetIdentifierReferenceType(this, ident);
+    return type;
 }
 
 Type *Checker::ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr)

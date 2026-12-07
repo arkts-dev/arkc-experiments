@@ -238,16 +238,14 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
     return isFinished;
 }
 
-void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident)
+void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type)
 {
     varbinder::Variable *const resolved = ident->Variable();
     if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationUsage()) {
         LogError(diagnostic::ANNOT_WITHOUT_AT, {}, ident->Start());
     }
 
-    auto *smartType = Analyzer().State().GetSmartCast(resolved);
-
-    auto *const resolvedType = GetMemberLookupType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
+    auto *const resolvedType = GetMemberLookupType(type);
     bool isValidResolved =
         resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !IsVariableGetterSetter(resolved) &&
         !(resolvedType->IsMethodType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
