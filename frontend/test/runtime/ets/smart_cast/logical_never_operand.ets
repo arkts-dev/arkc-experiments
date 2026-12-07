@@ -24,7 +24,13 @@ function onlyFalse(flag: boolean): boolean {
     return flag && fail();
 }
 
+function presentOrThrow(value: string | undefined): boolean {
+    return value !== undefined || value!;
+}
+
 function main() {
+    arktest.assertTrue(presentOrThrow("yes"));
+    arktest.expectThrow(() => { presentOrThrow(undefined); }, error => error instanceof NullPointerError);
     arktest.assertEQ(requirePresent("yes"), "yes");
     try {
         requirePresent(undefined);

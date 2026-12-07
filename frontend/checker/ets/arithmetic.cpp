@@ -519,25 +519,24 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
     return checker->GlobalTypeError();
 }
 
-static checker::Type *CheckBinaryOperatorLogical(Checker *checker, BinaryOperatorContext const &op)
+static Type *GetLogicalResult(Checker *checker, Type *leftValue, Type *rightValue, bool returnsTruthyLeft,
+                              std::optional<bool> takeRight)
 {
-    auto *leftType = op.leftType;
-    auto *rightType = op.rightType;
+    auto *leftType = leftValue;
+    auto *rightType = rightValue;
     RepairTypeErrorsInOperands(checker, &leftType, &rightType);
     ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
-    if (auto value = TryResolveConditionalTestValue(checker, op.left); value.has_value()) {
-        bool takeRight = op.operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
-        return takeRight ? rightType : leftType;
+    if (takeRight == true) {
+        return rightType->IsUnionType() ? checker->WidenStringLiterals(rightType) : rightType;
     }
     // Logical selection preserves values. In particular a Double literal must
     // not acquire the other operand's Int/Long type (or change its truth value).
-    bool const returnsTruthyLeft = op.operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR;
-    auto *left = checker->MaybeBoxExpression(op.left);
+    auto *left = checker->MaybeBoxType(leftValue);
     auto *selected = NarrowByTruthiness(checker, left, returnsTruthyLeft);
     if (!selected->IsNeverType() && NarrowByTruthiness(checker, left, !returnsTruthyLeft)->IsNeverType()) {
         return left;
     }
-    return checker->GetNormalizedType(CreateUnionType(checker, {selected, checker->MaybeBoxExpression(op.right)}));
+    return checker->GetNormalizedType(CreateUnionType(checker, {selected, checker->MaybeBoxType(rightValue)}));
 }
 
 static bool HasBigIntNonBigIntEqualityPairing(Checker *checker, Type *leftType, Type *rightType)
@@ -735,10 +734,10 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
     return {checker->GlobalBooleanBuiltinType(), retained ? checker->GlobalObjectType() : leftType};
 }
 
-static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, ir::Expression *left, ir::Expression *right,
+static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, Type *leftType, Type *rightType,
                                                   lexer::SourcePosition pos)
 {
-    auto *leftType = checker->GetNormalizedType(left->TsType());
+    leftType = checker->GetNormalizedType(leftType);
     if (leftType->IsNeverType())
         return leftType;
     bool const alwaysLeft = checker->Relation()->IsDisjointFromNullish(leftType);
@@ -758,7 +757,7 @@ static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, ir::Expressi
     if (alwaysLeft) {
         return leftType;
     }
-    auto *rightType = checker->MaybeBoxType(right->TsType());
+    rightType = checker->MaybeBoxType(rightType);
     if (alwaysRight) {
         return rightType;
     }
@@ -816,7 +815,6 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
     lexer::SourcePosition pos = op.pos;
     checker::Type *const leftType = op.leftType;
     checker::Type *const rightType = op.rightType;
-    checker::Type *tsType {};
 
     // Both operands were already checked in evaluation order. Reading their
     // completed types must not replay operand completion or flow transfers.
@@ -825,11 +823,6 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
     BinaryArithmOperands opsRepaired = RepairTypeErrorsInOperands(checker, ops);
 
     switch (op.operationType) {
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_AND:
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            tsType = CheckBinaryOperatorLogical(checker, op);
-            break;
-        }
         case lexer::TokenType::PUNCTUATOR_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EQUAL:
@@ -843,17 +836,9 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorHelper(Checker *checker,
             return CheckBinaryOperatorLessGreater(checker, left, right, op.operationType, pos, op.isEqualOp, leftType,
                                                   rightType, op.unboxedL, op.unboxedR);
         }
-        case lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING: {
-            tsType = CheckBinaryOperatorNullishCoalescing(checker, left, right, pos);
-            break;
-        }
-        default: {
+        default:
             ES2PANDA_UNREACHABLE();
-            break;
-        }
     }
-
-    return {tsType, tsType};
 }
 
 static void CheckEnumComparison(Checker *checker, ir::Expression const *expression, lexer::TokenType operation,
@@ -1039,16 +1024,19 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         Analyzer().CheckUnreachable(right);
         state.RestoreFlowFacts(entry);
         if (!leftCompletes) {
-            return {leftType, leftType};
+            return {GlobalNeverType(), GlobalNeverType()};
         }
         refine(false);
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-            auto *type = CheckBinaryOperatorNullishCoalescing(this, left, right, pos);
+            auto *type = CheckBinaryOperatorNullishCoalescing(this, leftType, GlobalNeverType(), pos);
             return {type, type};
         }
         return {leftType, leftType};
     }
     Type *rightType = Analyzer().CheckNode(right);
+    if (shortCircuit && !state.HasNormalContinuation()) {
+        rightType = GlobalNeverType();
+    }
     if (shortCircuit && !takeRight.has_value()) {
         auto result = state.SaveFlowFacts();
         bool unchanged = result.reachable && PreservesShortCircuitInput(this, entry, rightEntry, result);
@@ -1068,12 +1056,19 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         return {leftType, leftType};
     }
 
-    const bool isLogicalExtendedOperator = (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) ||
-                                           (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR);
-    Type *unboxedL =
-        isLogicalExtendedOperator ? MaybeUnboxConditionalInRelation(leftType) : MaybeUnboxInRelation(leftType);
-    Type *unboxedR =
-        isLogicalExtendedOperator ? MaybeUnboxConditionalInRelation(rightType) : MaybeUnboxInRelation(rightType);
+    if (shortCircuit) {
+        if (CheckBinaryOperatorForBigInt(this, leftType, rightType, operationType)) {
+            return ResolveCheckBinaryOperatorForBigInt(this, leftType, rightType, operationType, pos);
+        }
+        auto *type = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
+                         ? CheckBinaryOperatorNullishCoalescing(this, leftType, rightType, pos)
+                         : GetLogicalResult(this, leftType, rightType,
+                                            operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR, takeRight);
+        return {type, type};
+    }
+
+    Type *unboxedL = MaybeUnboxInRelation(leftType);
+    Type *unboxedR = MaybeUnboxInRelation(rightType);
 
     ES2PANDA_ASSERT(operationType != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     bool isEqualOp = lexer::Token::IsBinaryLvalueToken(operationType) && !forcePromotion;
