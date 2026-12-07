@@ -28,6 +28,7 @@
 
 namespace ark::es2panda::ir {
 class Identifier;
+class ReturnStatement;
 }
 
 namespace ark::es2panda::checker {
@@ -35,8 +36,13 @@ namespace ark::es2panda::checker {
 class FlowConditions;
 class StableConditions;
 
+struct FunctionExits final {
+    std::vector<ir::ReturnStatement *> returns;
+    bool canFallThrough {true};
+};
+
 // The caller enters the bound function scope and starts the body's flow state.
-void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
+FunctionExits CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
 
 // Owns completed operations until their structured visit. Region lifetimes form
 // a stack; a nested body cannot consume another function's checked operation.
@@ -64,7 +70,7 @@ private:
     friend class FlowTypes;
     friend class FlowConditions;
     friend class StableConditions;
-    friend void CheckFunctionBody(Checker *, ir::ScriptFunction *);
+    friend FunctionExits CheckFunctionBody(Checker *, ir::ScriptFunction *);
 
     CheckedOperations(Checker *checker, ir::AstNode const &region);
     ~CheckedOperations();

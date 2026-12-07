@@ -373,7 +373,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         CheckExtensionMethod(checker, scriptFunc, node);
     }
 
-    CheckFunctionBody(checker, scriptFunc);
+    auto exits = CheckFunctionBody(checker, scriptFunc);
     scriptFunc->SetWasChecked();
 
     if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsConstructor()) {
@@ -382,7 +382,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         if (!scriptFunc->IsAsyncImplFunc() && !scriptFunc->IsSetter()) {
             auto flags = scriptFunc->Signature()->Flags();
             flags &= ~SignatureFlags::NEED_RETURN_TYPE;
-            auto *result = InferReturnTypeFromBody(checker, scriptFunc);
+            auto *result = InferReturnTypeFromBody(checker, scriptFunc, exits);
             if (checker->IsCheckingSource() && !HasSourceSpelling(checker, result)) {
                 checker->LogError(diagnostic::INFERRED_RETURN_REQUIRES_ANNOTATION, {result}, scriptFunc->Id()->Start());
                 result = checker->GlobalTypeError();
@@ -402,7 +402,7 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
 
         body.ValidateReturnType();
         auto *operandType = GetReturnOperandType(checker, scriptFunc, scriptFunc->Signature()->ReturnType());
-        for (auto *statement : checker->Analyzer().State().ReturnStatements()) {
+        for (auto *statement : exits.returns) {
             ApplyReturnType(checker, statement, operandType);
         }
     }
@@ -802,22 +802,19 @@ Type *WidenFreshStringLiterals(Checker *checker, ir::Expression *value, Type *ty
     return type;
 }
 
-Type *InferReturnTypeFromBody(checker::Checker *checker, ir::ScriptFunction *func)
+Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *func, FunctionExits const &exits)
 {
     ES2PANDA_ASSERT(func->ReturnTypeAnnotation() == nullptr && func->HasBody());
 
-    // LEGACY: loop and exception edges still use conservative snapshots.
-    // Infer only from return statements the body checker recorded as reachable.
     const bool isAsyncFunc = func->IsAsyncFunc();
-    const bool noNormalExit = !checker->Analyzer().State().HasNormalContinuation();
     // UNDECIDED: only an arrow with an explicit throw and no return infers
     // Never. A named method with the same body can satisfy a void override.
-    if (func->IsArrow() && !func->HasReturnStatement() && func->HasThrowStatement() && noNormalExit) {
+    if (func->IsArrow() && !func->HasReturnStatement() && func->HasThrowStatement() && !exits.canFallThrough) {
         return isAsyncFunc ? checker->CreatePromiseOf(checker->GlobalNeverType()) : checker->GlobalNeverType();
     }
 
     std::vector<Type *> returnTypes {};
-    for (auto *ret : checker->Analyzer().State().ReturnStatements()) {
+    for (auto *ret : exits.returns) {
         if (ret->Argument() == nullptr) {
             returnTypes.push_back(checker->GlobalUndefinedType());
             continue;

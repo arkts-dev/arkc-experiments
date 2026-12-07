@@ -34,7 +34,6 @@ class Statement;
 class TryStatement;
 class Expression;
 class Identifier;
-class ReturnStatement;
 }  // namespace ark::es2panda::ir
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -116,15 +115,6 @@ public:
         normalPathReachable_ = false;
     }
 
-    // These are result-producing exits from executable visits in this body.
-    // Diagnostic-only visits own a disposable copy of the context.
-    std::vector<ir::ReturnStatement *> const &ReturnStatements() const noexcept
-    {
-        return returnStatements_;
-    }
-    void RecordReturn(ir::ReturnStatement *statement);
-    void SelectReturnExits(ir::AstNode const *body);
-
     AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
 
     void RecordJump(ir::BreakStatement const *statement);
@@ -161,7 +151,6 @@ private:
     };
     std::unordered_map<ir::AstNode const *, Type const *> stores_;
     std::vector<JumpState> jumps_;
-    std::vector<ir::ReturnStatement *> returnStatements_;
 
     void RecordJump(ir::Statement const *statement, ir::AstNode const *target);
     bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);

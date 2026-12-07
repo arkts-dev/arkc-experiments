@@ -29,6 +29,7 @@
 #include "ir/expressions/identifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
+#include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "util/helpers.h"
@@ -986,16 +987,41 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
     return covers.empty() ? checker->GlobalNeverType() : CreateUnionType(checker, std::move(covers));
 }
 
-void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
+static FunctionExits GetFunctionExits(Checker *checker, ir::ScriptFunction *function)
+{
+    FunctionExits exits;
+    if (function->ReturnTypeAnnotation() != nullptr || function->IsConstructor() || function->IsStaticBlock() ||
+        (!function->HasReturnStatement() && (!function->IsArrow() || !function->HasThrowStatement()))) {
+        return exits;
+    }
+
+    ControlFlowGraph graph(checker, function->Body());
+    exits.canFallThrough = graph.IsReachable(graph.NormalExit());
+    std::unordered_set<ir::AstNode const *> seen;
+    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
+        auto const &node = graph.Nodes()[point];
+        if (node.operation != FlowOperation::RETURN_EXIT || !graph.IsReachable(point) ||
+            !seen.insert(node.source).second) {
+            continue;
+        }
+        auto *statement = const_cast<ir::ReturnStatement *>(node.source->AsReturnStatement());
+        if (statement->ReturnType() != nullptr &&
+            (statement->Argument() == nullptr || statement->Argument()->TsType() != nullptr)) {
+            exits.returns.push_back(statement);
+        }
+    }
+    // The graph is built backwards. Keep result types in source order.
+    std::stable_sort(exits.returns.begin(), exits.returns.end(),
+                     [](auto *left, auto *right) { return left->Start().index < right->Start().index; });
+    return exits;
+}
+
+FunctionExits CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
 {
     ES2PANDA_ASSERT(function->HasBody());
     CheckedOperations operations(checker, *function->Body());
     checker->Analyzer().CheckNode(function->Body());
-    if (function->ReturnTypeAnnotation() == nullptr && function->Body()->IsAnyChild([](auto const *node) {
-            return node->IsTryStatement() && node->AsTryStatement()->HasFinalizer();
-        })) {
-        checker->Analyzer().State().SelectReturnExits(function->Body());
-    }
+    return GetFunctionExits(checker, function);
 }
 
 std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const

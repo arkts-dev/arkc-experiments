@@ -30,7 +30,6 @@
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/loopStatement.h"
-#include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
@@ -363,26 +362,6 @@ bool FlowState::JoinBreaks(ir::Statement const *target, std::optional<FlowFacts>
 bool FlowState::JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal)
 {
     return JoinJumps(target, true, std::move(normal));
-}
-
-void FlowState::RecordReturn(ir::ReturnStatement *statement)
-{
-    returnStatements_.push_back(statement);
-}
-
-void FlowState::SelectReturnExits(ir::AstNode const *body)
-{
-    if (returnStatements_.empty()) {
-        return;
-    }
-    // The visitor records checked operands. Only the body graph can tell
-    // whether each pending return survives the finalizers it crosses.
-    ControlFlowGraph graph(parent_, body);
-    returnStatements_.erase(std::remove_if(returnStatements_.begin(), returnStatements_.end(),
-                                           [&](auto *statement) {
-                                               return !graph.IsReachable(statement, FlowOperation::RETURN_EXIT);
-                                           }),
-                            returnStatements_.end());
 }
 
 FlowFacts FlowState::TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input, FlowFacts const &output)

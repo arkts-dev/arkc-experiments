@@ -1961,7 +1961,7 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     if (!expr->Function()->HasBody()) {
         return;
     }
-    CheckFunctionBody(checker, expr->Function());
+    auto exits = CheckFunctionBody(checker, expr->Function());
 
     if (expr->Function()->ReturnTypeAnnotation() != nullptr || expr->Function()->Signature() == nullptr) {
         return;
@@ -1972,10 +1972,10 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     // such a value. Infer every unannotated arrow from its checked exits,
     // including empty bodies and bodies ending in a non-returning call.
     auto const *signature = expr->Function()->Signature();
-    Type *computed = InferReturnTypeFromBody(checker, expr->Function());
+    Type *computed = InferReturnTypeFromBody(checker, expr->Function(), exits);
     expr->Function()->SetSignature(signature->WithReturnType(computed));
     auto *operandType = GetReturnOperandType(checker, expr->Function(), computed);
-    for (auto *statement : checker->Analyzer().State().ReturnStatements()) {
+    for (auto *statement : exits.returns) {
         ApplyReturnType(checker, statement, operandType);
     }
 }
@@ -6235,12 +6235,8 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     if (!st->ReturnType() || !checker->Relation()->IsSubtypeOf(st->ReturnType(), functionRetType)) {
         ApplyReturnType(checker, st, functionRetType);
     }
-    bool const operandCompletes = checker->Analyzer().State().HasNormalContinuation();
-    if (operandCompletes) {
+    if (checker->Analyzer().State().HasNormalContinuation()) {
         checker->Analyzer().State().EndPath();
-    }
-    if (!diagnosticOnly && operandCompletes && (st->Argument() == nullptr || st->Argument()->TsType() != nullptr)) {
-        checker->Analyzer().State().RecordReturn(st);
     }
 
     return ReturnTypeForStatement(st);

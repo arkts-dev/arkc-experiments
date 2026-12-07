@@ -28,6 +28,7 @@
 #include <utility>
 
 namespace ark::es2panda::checker {
+struct FunctionExits;
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);
 Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj);
 PropertySearchFlags GetInitialSearchFlags(const ir::Expression *expr);
@@ -35,7 +36,8 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
 Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType);
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 Type *WidenFreshStringLiterals(Checker *checker, ir::Expression *value, Type *type);
-Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *function);
+
+Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *function, FunctionExits const &exits);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);
 void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc);
 Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *member, ir::Expression *source,
