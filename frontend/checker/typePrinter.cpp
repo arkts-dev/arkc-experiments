@@ -385,12 +385,13 @@ void TypePrinter::PrintTypeAliasType(TypeAliasType const *type, std::stringstrea
 
     ss << type->name_;
 
-    if (!type->typeArguments_.empty()) {
+    auto const &arguments = type->TypeArguments();
+    if (!arguments.empty()) {
         ss << compiler::Signatures::GENERIC_BEGIN;
-        for (auto arg = type->typeArguments_.cbegin(); arg != type->typeArguments_.cend(); ++arg) {
+        for (auto arg = arguments.cbegin(); arg != arguments.cend(); ++arg) {
             PrintImpl((*arg), ss);
 
-            if (next(arg) != type->typeArguments_.cend()) {
+            if (next(arg) != arguments.cend()) {
                 ss << lexer::TokenToString(lexer::TokenType::PUNCTUATOR_COMMA);
             }
         }

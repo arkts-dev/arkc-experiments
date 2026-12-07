@@ -23,10 +23,12 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/extensionFuncHelperType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/typeError.h"
@@ -62,6 +64,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_set>
 
 namespace ark::es2panda::checker {
 
@@ -287,6 +290,57 @@ static void CheckNativeConstructorBody(Checker *checker, ir::MethodDefinition *n
     }
 }
 
+static bool HasSourceSpelling(Checker *checker, Type const *result)
+{
+    std::unordered_set<Type const *> visited;
+    std::vector<Type const *> work {result};
+    auto visit = [&](Type const *child) {
+        if (child != nullptr) {
+            work.push_back(child);
+        }
+    };
+    while (!work.empty()) {
+        auto *type = work.back();
+        work.pop_back();
+        if (!visited.insert(type).second || type->IsTypeParameter()) {
+            continue;
+        }
+        // Nominal types and aliases name a declaration. Only their arguments
+        // form part of the written type at this use site.
+        if (type->IsTypeAliasType()) {
+            auto const &arguments = type->AsTypeAliasType()->TypeArguments();
+            work.insert(work.end(), arguments.begin(), arguments.end());
+            continue;
+        }
+        if (type->IsObjectType()) {
+            auto *object = type->AsObjectType();
+            if (auto *projection = object->GetUtilityProjection(); projection != nullptr) {
+                visit(projection->source);
+            } else {
+                auto const &arguments = object->TypeArguments();
+                work.insert(work.end(), arguments.begin(), arguments.end());
+            }
+            continue;
+        }
+        if (type->IsIntersectionType() || type->IsDifferenceType()) {
+            auto *normalized = checker->GetNormalizedType(type);
+            if (!normalized->IsIntersectionType() && !normalized->IsDifferenceType()) {
+                work.push_back(normalized);
+                continue;
+            }
+            if (!normalized->IsDifferenceType() ||
+                !checker->Relation()->IsIdenticalTo(normalized->AsDifferenceType()->Subtrahend(),
+                                                    checker->GlobalUnionUndefinedNull())) {
+                return false;
+            }
+            // NonNullable<T> expresses this difference directly.
+            type = normalized;
+        }
+        type->Iterate(visit);
+    }
+    return true;
+}
+
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
 {
     if (scriptFunc->HasBody()) {
@@ -328,9 +382,12 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
         if (!scriptFunc->IsAsyncImplFunc() && !scriptFunc->IsSetter()) {
             auto flags = scriptFunc->Signature()->Flags();
             flags &= ~SignatureFlags::NEED_RETURN_TYPE;
-            scriptFunc->SetSignature(scriptFunc->Signature()
-                                         ->WithReturnType(InferReturnTypeFromBody(checker, scriptFunc))
-                                         ->WithFlags(flags));
+            auto *result = InferReturnTypeFromBody(checker, scriptFunc);
+            if (checker->IsCheckingSource() && !HasSourceSpelling(checker, result)) {
+                checker->LogError(diagnostic::INFERRED_RETURN_REQUIRES_ANNOTATION, {result}, scriptFunc->Id()->Start());
+                result = checker->GlobalTypeError();
+            }
+            scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(result)->WithFlags(flags));
         }
         /*
          * NOTE(knazarov): To not break compatibility with existing behaviour,

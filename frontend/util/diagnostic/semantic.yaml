@@ -724,6 +724,10 @@ semantic:
   id: 120
   message: "{} is not compatible with type {}"
 
+- name: INFERRED_RETURN_REQUIRES_ANNOTATION
+  id: 547006
+  message: "Add a return type annotation. The inferred type '{}' cannot be written in source."
+
 - name: INFER_FAILURE_FUNC_PARAM
   id: 132
   message: "The type of parameter '{}' cannot be inferred"
