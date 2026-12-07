@@ -2574,11 +2574,11 @@ size_t &Checker::ConstraintCheckScopesCount()
 // the match record does not make its speculative AST transformations sound.
 static std::optional<SignatureMatch> ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
                                                            const ArenaVector<ir::Expression *> &suppliedArguments,
-                                                           ir::CallExpression *callExpr);
+                                                           ir::CallExpression *callExpr, CallCheck check);
 
 std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
                                                             const ArenaVector<ir::Expression *> &arguments,
-                                                            ir::CallExpression *expr)
+                                                            ir::CallExpression *expr, CallCheck check)
 {
     auto callMode =
         IsOverloadDeclaration(expr->Callee()) ? CallMode::OVERLOAD : CallMode::NORMAL;
@@ -2587,7 +2587,7 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
         return MatchOrderSignatures(signatures, arguments, expr, callMode);
     }
 
-    return ResolveTrailingLambda(this, signatures, arguments, expr);
+    return ResolveTrailingLambda(this, signatures, arguments, expr, check);
 }
 
 static void CleanArgumentsInformation(Checker *checker, const ArenaVector<ir::Expression *> &arguments)
@@ -3248,12 +3248,15 @@ static std::optional<SignatureMatch> ResolvePotentialTrailingLambda(Checker *che
 
 static std::optional<SignatureMatch> ResolveTrailingLambda(Checker *checker, Span<Signature const *const> signatures,
                                                            const ArenaVector<ir::Expression *> &suppliedArguments,
-                                                           ir::CallExpression *callExpr)
+                                                           ir::CallExpression *callExpr, CallCheck check)
 {
     auto arguments = ExtendArgumentsWithFakeLamda(checker, callExpr, suppliedArguments);
 
     auto sig = ResolvePotentialTrailingLambda(checker, callExpr, signatures, arguments);
     if (sig.has_value()) {
+        if (check == CallCheck::PROBE) {
+            return sig;
+        }
         // Selection uses the explicit argument view, which may include an extension
         // receiver. Keep that view while the existing trailing-lambda transform
         // appends the real lambda and any omitted optional arguments.
@@ -3269,6 +3272,9 @@ static std::optional<SignatureMatch> ResolveTrailingLambda(Checker *checker, Spa
 
     auto fallback = checker->MatchOrderSignatures(signatures, suppliedArguments, callExpr, CallMode::NORMAL);
     if (fallback.has_value()) {
+        if (check == CallCheck::PROBE) {
+            return callExpr->IsTrailingBlockInNewLine() ? fallback : std::nullopt;
+        }
         EnsureValidCurlyBrace(checker, callExpr);
     }
 

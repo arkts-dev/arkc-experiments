@@ -23,4 +23,32 @@ function value(input: S): int {
     if (input instanceof N) { return input.read(5); }
     return 0;
 }
-function main() { arktest.assertEQ(value(new Both()), 5); }
+interface PlainRead { read(x: Object): int }
+interface CallbackRead { read(x: string, callback: () => void): int }
+class BothRead implements PlainRead, CallbackRead {
+    read(x: Object): int { return 1; }
+    read(x: string, callback: () => void): int { callback(); return 2; }
+}
+
+let callbackCalls: int = 0;
+function readWithBlock(input: PlainRead): int {
+    if (input instanceof CallbackRead) {
+        return input.read("value") { callbackCalls++; };
+    }
+    return 0;
+}
+function readBeforeBlock(input: PlainRead): int {
+    if (input instanceof CallbackRead) {
+        const result = input.read("value")
+        { callbackCalls += 10; }
+        return result;
+    }
+    return 0;
+}
+function main() {
+    arktest.assertEQ(value(new Both()), 5);
+    arktest.assertEQ(readWithBlock(new BothRead()), 2);
+    arktest.assertEQ(callbackCalls, 1);
+    arktest.assertEQ(readBeforeBlock(new BothRead()), 1);
+    arktest.assertEQ(callbackCalls, 11);
+}

@@ -4917,8 +4917,12 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
     auto *call = expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr
                      ? expr->Parent()->AsCallExpression()
                      : nullptr;
-    if (auto *receiver = SelectCommonMethodReceiver(checker, expr, receivers); receiver != nullptr) {
-        return receiver;
+    // A block on the call's line must be consumed by the call. A common
+    // method contract can omit a callback accepted by another receiver.
+    if (call == nullptr || call->TrailingBlock() == nullptr || call->IsTrailingBlockInNewLine()) {
+        if (auto *receiver = SelectCommonMethodReceiver(checker, expr, receivers); receiver != nullptr) {
+            return receiver;
+        }
     }
     std::vector<std::pair<Type *, Signature const *>> applicable;
     std::vector<std::pair<Type *, Type *>> properties;
@@ -4950,15 +4954,16 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         if (call == nullptr) {
             continue;
         }
-        // LEGACY: the flow scope owns the trial's facts. Declaration
-        // completion, argument types and trailing-block rewrites still use
-        // mutable AST metadata. The latter must move to selected checking.
+        // LEGACY: argument and declaration checking still use mutable
+        // AST metadata. Only the selected receiver can schedule the
+        // original trailing block.
         {
             auto &analyzer = checker->Analyzer();
             FlowScope flow(analyzer, analyzer.State().ForkForTrial());
             InferMatchContext trial(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
             auto match = checker->FirstMatchSignatures(
-                Span<Signature const *const>(type->AsMethodType()->CallSignatures()), call->Arguments(), call);
+                Span<Signature const *const>(type->AsMethodType()->CallSignatures()), call->Arguments(), call,
+                CallCheck::PROBE);
             if (match.has_value() && trial.ValidMatchStatus()) {
                 applicable.emplace_back(receiver, match->applied);
             }

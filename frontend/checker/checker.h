@@ -384,7 +384,7 @@ public:
                               std::string_view signatureKind);
     std::optional<SignatureMatch> FirstMatchSignatures(Span<Signature const *const> signatures,
                                                        const ArenaVector<ir::Expression *> &arguments,
-                                                       ir::CallExpression *expr);
+                                                       ir::CallExpression *expr, CallCheck check = CallCheck::SELECT);
     std::optional<SignatureMatch> MatchOrderSignatures(Span<Signature const *const> signatures,
                                                        const ArenaVector<ir::Expression *> &arguments,
                                                        const ir::Expression *expr, CallMode validateFlags,
