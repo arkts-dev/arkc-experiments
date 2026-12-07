@@ -35,7 +35,7 @@ class B extends A {
     public static klass = Class.current()
 }
 
-let boxClass = Class.of(new Box<Int>())
+let boxClass = Class.of(new Box<Int>(0))
 
 function testNewObjSimple() {
     let b = new B()
@@ -55,7 +55,7 @@ function testNewObjPhi(x: boolean) {
 }
 
 function testNewObjStoreLoad() {
-    let box = new Box<A>()
+    let box = new Box<A>(new A())
     box.set(new B())
     let klass1 = Class.of(box)
     let klass2 = Class.of(box.get())
@@ -76,7 +76,7 @@ function __noinline__blackBox() {
 
 
 function testInvalidateSimple() {
-    let box = new Box<A>()
+    let box = new Box<A>(new A())
     box.set(new B())
     let klass1 = Class.of(box.get())
     __noinline__blackBox(box)
@@ -86,7 +86,7 @@ function testInvalidateSimple() {
 }
 
 function testInvalidateInTriangle(x: boolean) {
-    let box = new Box<A>()
+    let box = new Box<A>(new A())
     box.set(new B())
     if (x) {
         __noinline__blackBox(box)
@@ -98,7 +98,7 @@ function testInvalidateInTriangle(x: boolean) {
 function testInvalidateBeforeEdge(x: boolean) {
     let klass1: Class|undefined = undefined
     let klass2: Class|undefined = undefined
-    let box = new Box<A>()
+    let box = new Box<A>(new A())
     box.set(new B())
     if (x) {
         klass1 = Class.of(box.get())
@@ -120,7 +120,7 @@ class Holder {
 let gHolder: Holder = new Holder()
 
 function testEscapeToGObject(x: boolean) {
-    let box = new Box<A>()
+    let box = new Box<A>(new A())
     box.set(new B())
     gObj = box
     if (x) {
@@ -133,7 +133,7 @@ function testEscapeToGObject(x: boolean) {
 }
 
 function testEscapeToGObjectField(x: boolean) {
-    let box = new Box<A>()
+    let box = new Box<A>(new A())
     box.set(new B())
     __noinline__blackBox()
     gHolder.obj = box

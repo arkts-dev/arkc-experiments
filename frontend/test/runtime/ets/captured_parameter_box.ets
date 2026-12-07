@@ -40,7 +40,30 @@ function enumAssignment(): int {
     return update(Count.TWO) + n;
 }
 
+function delayed<T>(value: T): T {
+    let x: T;
+    x = value;
+    const set = (next: T): T => (x = next);
+    set(value);
+    return x;
+}
+
+function nullDefault(): null {
+    let x: null;
+    const read = (): null => x;
+    x = read();
+    return x;
+}
+
 function main() {
+    arktest.assertEQ(delayed<string>("ok"), "ok");
+    arktest.assertTrue(delayed<string | null>(null) === null);
+    arktest.assertTrue(delayed<undefined>(undefined) === undefined);
+    arktest.assertTrue(nullDefault() === null);
+    const box = new Box<string | null>(null);
+    arktest.assertTrue(box.get() === null);
+    arktest.assertEQ(box.set("value"), "value");
+    arktest.assertEQ(box.get(), "value");
     arktest.assertEQ(snapshot(42), 43);
     arktest.assertEQ(snapshot("old"), "new");
     arktest.assertEQ(numericAssignment(5), 1717);

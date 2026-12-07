@@ -26,17 +26,7 @@ package std.core;
  * @FaAndStageModel
  */
 export final class Box<T> {
-    private value: T|null;
-
-    /**
-     * Creates a new instance of Box with null value.
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
-    public constructor() {
-        this.value = null;
-    }
+    private value: T;
 
     /**
      * Creates a new instance of Box with the specified initial value.
@@ -70,10 +60,7 @@ export final class Box<T> {
      * @FaAndStageModel
      */
     public get(): T {
-        // LEGACY: the empty constructor stores null even when T excludes it.
-        // A stored null is also a valid value when T includes null.
-        // @SuppressWarnings("W369037")
-        return this.value as T;
+        return this.value;
     }
 
     /**
@@ -85,7 +72,7 @@ export final class Box<T> {
      * @FaAndStageModel
      */
     public set(value: T): T {
-        return (this.value = value) as T;
+        return this.value = value;
     }
 }
 

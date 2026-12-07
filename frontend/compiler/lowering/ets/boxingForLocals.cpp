@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
+#include "checker/typeCreation.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
@@ -26,6 +27,7 @@
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
@@ -240,21 +242,21 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     auto *oldVar = id->Variable();
     auto *scope = oldVar->GetScope();
     auto *type = oldVar->TsType();
-    auto *boxedType = checker->GlobalBuiltinBoxType(type);
-
     auto initArgs = ArenaVector<ir::Expression *>(allocator->Adapter());
     if (declarator->Init() != nullptr) {
         initArgs.push_back(declarator->Init());
-    } else if (checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
-        // LEGACY: the public Box<T>() stores null even when T excludes it. That is not the source default of
-        // a local admitting undefined. Preserve the declaration's actual value
-        // through the ordinary checked constructor argument; a nullable upper
-        // bound alone never authorizes an undefined write to an unknown T.
-        auto *value = allocator->New<ir::UndefinedLiteral>();
-        value->SetRange(declarator->Range());
-        initArgs.push_back(value);
+    } else if (checker->Relation()->IsIdenticalTo(type, checker->GlobalNullType())) {
+        initArgs.push_back(ctx->AllocNode<ir::NullLiteral>());
+    } else if (!type->IsObjectType() || !type->IsUnboxableObject()) {
+        // Definite assignment checks reads against the source declaration. The
+        // shared cell exists before the first assignment and can hold undefined.
+        type = checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()});
+        initArgs.push_back(ctx->AllocNode<ir::UndefinedLiteral>());
     }
-
+    if (declarator->Init() == nullptr && !initArgs.empty()) {
+        initArgs.front()->SetRange(declarator->Range());
+    }
+    auto *boxedType = checker->GlobalBuiltinBoxType(type);
     auto *newDeclarator = CreateBoxedDeclarator(allocator, declarator, boxedType, std::move(initArgs));
     auto *newVar = SetupNewVariable(allocator, newDeclarator, oldVar, scope);
 
@@ -280,24 +282,30 @@ static bool OnLeftSideOfAssignment(ir::AstNode *ast)
     return ast->Parent()->IsAssignmentExpression() && ast->Parent()->AsAssignmentExpression()->Left() == ast;
 }
 
+// The cell may admit undefined before definite assignment. A source read or
+// assignment expression can also have a narrower flow type than the cell.
+static ir::Expression *CheckedBoxResult(public_lib::Context *ctx, ir::Expression *call, ir::Expression *source)
+{
+    auto *checker = ctx->GetChecker();
+    checker::Type *actual = checker->Analyzer().CheckNode(call);
+    auto *expected = source->TsType();
+    if (checker->IsTypeIdenticalTo(actual, expected) || (source->IsAssignmentExpression() && expected->IsNeverType())) {
+        return call;
+    }
+    auto *result = ctx->parser->CreateFormattedExpression("@@E1 as @@T2", call, expected);
+    result->SetParent(source->Parent());
+    checker->Analyzer().CheckNode(result);
+    ES2PANDA_ASSERT(checker->IsTypeIdenticalTo(result->TsType(), expected));
+    return result;
+}
+
 static ir::AstNode *HandleReference(public_lib::Context *ctx, ir::Identifier *id, varbinder::Variable *var)
 {
-    auto *parser = ctx->parser;
-    auto *checker = ctx->GetChecker();
-
     auto *receiver = ctx->AllocNode<ir::Identifier>(var->Name(), ctx->allocator);
     receiver->SetVariable(var);
-    auto *res = parser->CreateFormattedExpression("@@I1.get()", receiver);
-    // A checked use of the captured variable may have a narrower flow type than the box.
-    if (!checker->IsTypeIdenticalTo(id->TsType(), id->Variable()->TsType())) {
-        res = parser->CreateFormattedExpression("@@E1 as @@T2", res, id->TsType());
-    }
-    res->SetParent(id->Parent());
-    checker->Analyzer().CheckNode(res);
-
-    ES2PANDA_ASSERT(checker->IsTypeIdenticalTo(res->TsType(), id->TsType()));
-
-    return res;
+    auto *call = ctx->parser->CreateFormattedExpression("@@I1.get()", receiver);
+    call->SetParent(id->Parent());
+    return CheckedBoxResult(ctx, call, id);
 }
 
 static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExpression *ass,
@@ -315,11 +323,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
 
     auto *receiver = ctx->AllocNode<ir::Identifier>(newVar->Name(), ctx->allocator);
     receiver->SetVariable(newVar);
-    auto *resultType = ass->TsType();
     auto *res = parser->CreateFormattedExpression("@@I1.set(@@E2)", receiver, ass->Right());
-    if (!resultType->IsNeverType() && !checker->IsTypeIdenticalTo(resultType, oldVar->TsType())) {
-        res = parser->CreateFormattedExpression("@@E1 as @@T2", res, resultType);
-    }
     res->SetParent(ass->Parent());
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
@@ -327,10 +331,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     varBinder->ResolveReferencesForScopeWithContext(res, scope);
-    checker->Analyzer().CheckNode(res);
-
-    ES2PANDA_ASSERT(resultType->IsNeverType() || checker->IsTypeIdenticalTo(resultType, res->TsType()));
-    return res;
+    return CheckedBoxResult(ctx, res, ass);
 }
 
 static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *func)

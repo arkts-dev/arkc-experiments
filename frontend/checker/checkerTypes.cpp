@@ -587,7 +587,7 @@ size_t Checker::GlobalBuiltinFunctionTypeVariadicThreshold() const
 ObjectType *Checker::GlobalBuiltinBoxType(Type *contents)
 {
     ES2PANDA_ASSERT(contents->IsReferenceType());
-    if (!contents->IsUnboxableObject()) {
+    if (!contents->IsObjectType() || !contents->IsUnboxableObject()) {
         auto *base = GetGlobalObjectType(GetGlobalTypesHolder(), &GlobalTypesHolder::GlobalBoxBuiltinType);
         auto substitution = Substitution {};
         ES2PANDA_ASSERT(base != nullptr);
