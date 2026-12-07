@@ -6803,11 +6803,9 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
                                    expression->Start());
         }
     }
-    if (expression->IsIdentifier() && HasLocalStorage(expression->Variable()) &&
-        source->IsReferenceType() && target->IsReferenceType() &&
-        !checker->Relation()->IsSubtypeOf(source, accepted)) {
+    if (expression->IsIdentifier() && HasLocalStorage(expression->Variable())) {
         checker->Analyzer().State().RefineByPredicate(expression->Variable(),
-                                                       NarrowByRuntimeCheck(checker, source, accepted));
+                                                       NarrowByCast(checker, source, target, accepted));
     }
 }
 

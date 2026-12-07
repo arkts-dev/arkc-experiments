@@ -36,6 +36,17 @@ function afterUncheckedCast(x: Object): int {
     return classify(text);
 }
 
+function afterFinalizerCast(x: Object): int {
+    try {
+        arktest.assertTrue(true);
+    } finally {
+        // @SuppressWarnings("W369037")
+        x as "yes";
+    }
+    const text: string = x;
+    return classify(text);
+}
+
 function afterFailure(x: Parent): Parent {
     try { x as Child; } catch (e) { return x; }
     return x;
@@ -48,6 +59,7 @@ function main() {
     try { childValue(new Parent()); } catch (e) { rejected = e instanceof ClassCastError; }
     arktest.assertTrue(rejected);
     arktest.assertEQ(afterUncheckedCast("no"), 2);
+    arktest.assertEQ(afterFinalizerCast("no"), 2);
     const original = new Parent();
     arktest.assertTrue(afterFailure(original) === original);
     rejected = false;

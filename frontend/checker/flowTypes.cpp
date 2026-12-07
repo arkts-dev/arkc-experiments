@@ -253,16 +253,17 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
     }
     auto *target = const_cast<Type *>(cast->TsType());
     auto *relation = checker->Relation();
-    if (target == nullptr || ContainsTypeError(target) || !source->IsReferenceType() || !target->IsReferenceType() ||
-        relation->IsSubtypeOf(source, target) ||
+    if (target == nullptr || ContainsTypeError(target) || relation->IsSubtypeOf(source, target) ||
         relation->GetCastResult(source, target) == TypeRelation::CastResult::REJECTED) {
         return {};
     }
     auto *accepted = EffectiveTypeQuery(checker).GetCastUpperBound(source, target);
-    if (ContainsTypeError(accepted) || relation->IsSubtypeOf(source, accepted)) {
-        return {};
+    if (!ContainsTypeError(accepted)) {
+        if (auto *refined = NarrowByCast(checker, source, target, accepted); refined != nullptr) {
+            return {{variable, refined}};
+        }
     }
-    return {{variable, NarrowByRuntimeCheck(checker, source, accepted)}};
+    return {};
 }
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,

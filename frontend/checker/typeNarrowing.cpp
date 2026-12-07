@@ -193,7 +193,7 @@ static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
                        [&](auto *member) { return HasReadonlyAccess(member, visited); });
 }
 
-Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted)
+static Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted)
 {
     std::set<Type const *> visited;
     source = checker->GetNormalizedType(source);
@@ -218,6 +218,17 @@ Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted)
         }
     }
     return checker->GetNormalizedType(CreateUnionType(checker, std::move(matched)));
+}
+
+Type *NarrowByCast(Checker *checker, Type *source, Type *target, Type *checkedTarget)
+{
+    // Narrow the original value only when the cast tests that value's
+    // reference type. A representation conversion supplies a different value.
+    if (!source->IsReferenceType() || !target->IsReferenceType() ||
+        checker->Relation()->IsSubtypeOf(source, checkedTarget)) {
+        return nullptr;
+    }
+    return NarrowByRuntimeCheck(checker, source, checkedTarget);
 }
 
 Type *NarrowByInstanceof(Checker *checker, Type *source, Type *target, bool diagnostic)
