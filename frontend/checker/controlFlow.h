@@ -123,6 +123,7 @@ public:
     }
 
     bool IsReachable(ir::AstNode const *source, FlowOperation operation) const;
+    std::vector<FlowPoint> const &PointsFor(ir::AstNode const *source) const;
     std::vector<std::vector<FlowPoint>> const &Predecessors() const;
 
     // Last completed stores on paths reaching this evaluation. An empty

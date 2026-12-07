@@ -805,13 +805,13 @@ std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() cons
 template <class Visit>
 bool ControlFlowGraph::BeforeRead(ir::AstNode const *read, Visit visit) const
 {
-    auto found = sourcePoints_.find(read);
-    if (found == sourcePoints_.end()) {
+    auto const &points = PointsFor(read);
+    if (points.empty()) {
         return false;
     }
     auto const &predecessors = Predecessors();
     std::vector<FlowPoint> work;
-    for (auto point : found->second) {
+    for (auto point : points) {
         if (reachable_[point] && nodes_[point].operation == FlowOperation::READ) {
             if (point == entry_) {
                 return false;
@@ -885,13 +885,17 @@ bool ControlFlowGraph::IsReadGuardedBy(ir::AstNode const *read, varbinder::Varia
     });
 }
 
+std::vector<FlowPoint> const &ControlFlowGraph::PointsFor(ir::AstNode const *source) const
+{
+    static const std::vector<FlowPoint> empty;
+    auto found = sourcePoints_.find(source);
+    return found == sourcePoints_.end() ? empty : found->second;
+}
+
 bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation operation) const
 {
-    auto found = sourcePoints_.find(source);
-    if (found == sourcePoints_.end()) {
-        return false;
-    }
-    return std::any_of(found->second.begin(), found->second.end(),
+    auto const &points = PointsFor(source);
+    return std::any_of(points.begin(), points.end(),
                        [&](auto point) { return nodes_[point].operation == operation && reachable_[point]; });
 }
 

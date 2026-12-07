@@ -670,9 +670,8 @@ bool CheckedOperations::StorePreservesType(ir::AstNode const *source, Type const
     // class initializer or another function's write cannot be checked by
     // borrowing only this function's flow facts and lexical scope.
     bool modelled = false;
-    for (FlowPoint point = 0; point < boundGraph_->Nodes().size(); ++point) {
-        auto const &node = boundGraph_->Nodes()[point];
-        if (node.source == source && node.WrittenVariable() != nullptr) {
+    for (auto point : boundGraph_->PointsFor(source)) {
+        if (boundGraph_->Nodes()[point].WrittenVariable() != nullptr) {
             modelled = true;
             if (boundGraph_->IsReachable(point)) {
                 return false;
@@ -756,21 +755,26 @@ static bool CompletesBeforeCapture(ControlFlowGraph const &graph, ir::AstNode co
     auto const &nodes = graph.Nodes();
     std::unordered_set<FlowPoint> stores;
     std::vector<FlowPoint> captures;
-    auto const &predecessors = graph.Predecessors();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        auto const &node = nodes[point];
-        if (node.source == store &&
-            (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::DEFAULT_INITIALIZATION)) {
+    for (auto point : graph.PointsFor(store)) {
+        auto operation = nodes[point].operation;
+        if (operation == FlowOperation::WRITE || operation == FlowOperation::DEFAULT_INITIALIZATION) {
             stores.insert(point);
         }
+    }
+    if (stores.empty()) {
+        return false;
+    }
+    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+        auto const &node = nodes[point];
         if ((node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) &&
             ContainsSource(node.source, function) && graph.IsReachable(point)) {
             captures.push_back(point);
         }
     }
-    if (stores.empty() || captures.empty()) {
+    if (captures.empty()) {
         return false;
     }
+    auto const &predecessors = graph.Predecessors();
     for (auto capture : captures) {
         std::vector<bool> visited(nodes.size());
         std::vector<FlowPoint> work {capture};
@@ -978,10 +982,9 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         auto *writer = util::Helpers::GetContainingFunction(source);
         auto *writeGraph = writer == declaringFunction ? graph : activeGraph(writer);
         if (writeGraph != nullptr) {
-            for (FlowPoint point = 0; point < writeGraph->Nodes().size(); ++point) {
+            for (auto point : writeGraph->PointsFor(source)) {
                 auto const &node = writeGraph->Nodes()[point];
-                if (node.source == source && node.WrittenVariable() == variable &&
-                    node.operation != FlowOperation::DECLARATION) {
+                if (node.WrittenVariable() == variable && node.operation != FlowOperation::DECLARATION) {
                     modelled = true;
                     reachable = reachable || writeGraph->IsReachable(point);
                     localStore = localStore && node.operation != FlowOperation::UNKNOWN_WRITE;

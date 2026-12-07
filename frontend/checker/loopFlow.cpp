@@ -28,8 +28,8 @@ namespace ark::es2panda::checker {
 static FlowPoint FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
 {
     auto const &nodes = graph.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        if (nodes[point].operation == FlowOperation::LOOP_HEADER && nodes[point].source == &loop) {
+    for (auto point : graph.PointsFor(&loop)) {
+        if (nodes[point].operation == FlowOperation::LOOP_HEADER) {
             return point;
         }
     }
