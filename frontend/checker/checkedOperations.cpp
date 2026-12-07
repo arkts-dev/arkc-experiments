@@ -1044,13 +1044,8 @@ std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
         // an old initializer fact could be resurrected after a replacement.
         // The immutable checked graph is a transfer over this visit's inputs,
         // including nested stores, short circuits and normal-path joins.
-        auto entry = state.SaveFlowFacts();
         auto const &graph = effect.graph;
-        FlowConditions conditions(checker_, graph, graph.Entry(), entry);
-        state.RestoreFlowFacts(FlowTypes::Transfer(checker_, graph, graph.Entry(), graph.NormalExit(), std::move(entry)));
-        for (auto *guard : conditions.CommonAt({graph.NormalExit()})) {
-            ApplyConditionRefinements(checker_, const_cast<ir::Expression *>(guard->expression), guard->value);
-        }
+        state.ApplyTransfer(FlowTypes::Transfer(checker_, graph, graph.NormalExit(), state.SaveFlowFacts()));
     }
     if (!effect.normal) {
         checker_->Analyzer().State().EndPath();

@@ -6493,8 +6493,7 @@ static std::optional<FlowFacts> HandlerEntry(Checker *checker, ControlFlowGraph 
     if (!graph.IsReachable(exit)) {
         return std::nullopt;
     }
-    FlowConditions conditions(checker, graph, graph.Entry(), entry);
-    entry = FlowTypes::Transfer(checker, graph, graph.Entry(), exit, std::move(entry));
+    auto transfer = FlowTypes::Transfer(checker, graph, exit, std::move(entry));
     auto outOfScope = [scope](auto const &fact) {
         for (auto *owner = scope; owner != nullptr; owner = owner->Parent()) {
             if (owner == fact.first->GetScope()) {
@@ -6503,20 +6502,14 @@ static std::optional<FlowFacts> HandlerEntry(Checker *checker, ControlFlowGraph 
         }
         return true;
     };
-    entry.types.erase(std::remove_if(entry.types.begin(), entry.types.end(), outOfScope), entry.types.end());
-    // LEGACY: the value transfer covers each checked predicate's independent
-    // bindings. Replaying a common guard still recovers saved Boolean facts,
-    // such as `const present = x !== undefined` tested before throwing.
-    auto guards = conditions.CommonAt({exit});
-    if (guards.empty()) {
-        return entry;
+    auto &types = transfer.facts.types;
+    types.erase(std::remove_if(types.begin(), types.end(), outOfScope), types.end());
+    if (transfer.guards.empty()) {
+        return std::move(transfer.facts);
     }
     auto &analyzer = checker->Analyzer();
     FlowScope handler(analyzer, analyzer.State());
-    analyzer.State().RestoreFlowFacts(entry);
-    for (auto *guard : guards) {
-        ApplyConditionRefinements(checker, const_cast<ir::Expression *>(guard->expression), guard->value);
-    }
+    analyzer.State().ApplyTransfer(transfer);
     return analyzer.State().SaveFlowFacts();
 }
 

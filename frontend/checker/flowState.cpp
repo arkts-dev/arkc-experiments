@@ -18,6 +18,7 @@
 #include "checker/conditionFacts.h"
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
@@ -364,28 +365,15 @@ bool FlowState::JoinContinues(ir::LoopStatement const *target, std::optional<Flo
     return JoinJumps(target, true, std::move(normal));
 }
 
-FlowFacts FlowState::TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input)
+void FlowState::ApplyTransfer(FlowTransfer const &transfer)
 {
-    if (!graph.IsReachable(graph.NormalExit())) {
-        return FlowFacts::Unreachable();
-    }
-    auto known = GetKnownBranchValues(parent_, graph, input);
-    auto possible = [&known](ir::Expression const *expression, bool value) {
-        auto found = known.find(expression);
-        return found == known.end() || found->second == value;
-    };
-    FlowConditions conditions(parent_, graph, graph.Entry(), input, possible);
-    auto facts = FlowTypes::Transfer(parent_, graph, graph.Entry(), graph.NormalExit(), std::move(input), possible);
-    if (!facts.reachable) {
-        return facts;
-    }
-    RestoreFlowFacts(facts);
+    ES2PANDA_ASSERT(&parent_->Analyzer().State() == this);
+    RestoreFlowFacts(transfer.facts);
     // LEGACY predicate checking still resolves saved Boolean aliases. Replay
     // only the guards that hold on every completing path for this input.
-    for (auto *guard : conditions.CommonAt({graph.NormalExit()})) {
-        ApplyConditionRefinements(parent_, const_cast<ir::Expression *>(guard->expression), guard->value);
+    for (auto const &guard : transfer.guards) {
+        ApplyConditionRefinements(parent_, const_cast<ir::Expression *>(guard.expression), guard.value);
     }
-    return SaveFlowFacts();
 }
 
 void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal)
@@ -396,7 +384,20 @@ void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional
         if (!graph.has_value()) {
             graph.emplace(parent_, body);
         }
-        auto facts = TransferFinalizerFacts(*graph, std::move(input));
+        if (!graph->IsReachable(graph->NormalExit())) {
+            return FlowFacts::Unreachable();
+        }
+        auto known = GetKnownBranchValues(parent_, *graph, input);
+        auto possible = [&known](ir::Expression const *expression, bool value) {
+            auto found = known.find(expression);
+            return found == known.end() || found->second == value;
+        };
+        auto effects = FlowTypes::Transfer(parent_, *graph, graph->NormalExit(), std::move(input), possible);
+        if (!effects.facts.reachable) {
+            return std::move(effects.facts);
+        }
+        ApplyTransfer(effects);
+        auto facts = SaveFlowFacts();
         auto *scope = body->Scope();
         if (scope != nullptr) {
             auto local = [scope](auto const &fact) {

@@ -471,12 +471,12 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
     return cover;
 }
 
-FlowFacts FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowPoint exit,
-                              FlowFacts facts, ControlFlowGraph::BranchFilter const &possible)
+FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
+                                 ControlFlowGraph::BranchFilter const &possible)
 {
-    FlowTypes values(checker, graph, entry, facts, nullptr, possible);
+    FlowTypes values(checker, graph, graph.Entry(), facts, nullptr, possible);
     if (!values.IsReachable(exit)) {
-        return FlowFacts::Unreachable();
+        return {FlowFacts::Unreachable(), {}};
     }
     for (auto *variable : values.needsQuery_) {
         if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
@@ -496,7 +496,12 @@ FlowFacts FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, F
             facts.types.emplace_back(variable, type);
         }
     }
-    return facts;
+    FlowConditions conditions(checker, graph, graph.Entry(), facts, possible);
+    std::vector<ConditionObservation> guards;
+    for (auto *guard : conditions.CommonAt({exit})) {
+        guards.push_back({guard->expression, guard->value});
+    }
+    return {std::move(facts), std::move(guards)};
 }
 
 void FlowTypes::ApplySuspension(Checker *checker, ir::AwaitExpression const *source)

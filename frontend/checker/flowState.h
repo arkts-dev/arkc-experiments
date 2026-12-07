@@ -43,7 +43,6 @@ namespace ark::es2panda::checker {
 
 class Type;
 class Checker;
-class ControlFlowGraph;
 struct ConditionInputs;
 struct ConditionAlias;
 
@@ -70,6 +69,11 @@ struct FlowFacts final {
     // A snapshot can carry bindings for diagnostic-only checking even when
     // there is no executable normal predecessor.
     bool reachable {true};
+};
+
+struct FlowTransfer final {
+    FlowFacts facts;
+    std::vector<ConditionObservation> guards;
 };
 
 using AssignedVariables = std::unordered_set<varbinder::Variable const *>;
@@ -104,6 +108,7 @@ public:
     [[nodiscard]] FlowFacts SaveFlowFacts() const;
     void RestoreFlowFacts(FlowFacts const &other);
     void JoinFlowFacts(FlowFacts const &other);
+    void ApplyTransfer(FlowTransfer const &transfer);
 
     bool HasNormalContinuation() const noexcept
     {
@@ -154,7 +159,6 @@ private:
 
     void RecordJump(ir::Statement const *statement, ir::AstNode const *target);
     bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);
-    FlowFacts TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input);
 };
 
 }  // namespace ark::es2panda::checker
