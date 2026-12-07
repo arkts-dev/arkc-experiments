@@ -118,9 +118,7 @@ bool TryStatement::HasDefaultCatchClause() const
 }
 
 TryStatement::TryStatement(TryStatement const &other, ArenaAllocator *allocator)
-    : Statement(other),
-      catchClauses_(allocator->Adapter()),
-      finallyCanCompleteNormally_(other.finallyCanCompleteNormally_)
+    : Statement(other), catchClauses_(allocator->Adapter())
 {
     if (other.block_ == nullptr) {
         block_ = nullptr;

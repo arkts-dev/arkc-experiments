@@ -165,14 +165,6 @@ void CheckReachability(Checker *checker, ControlFlowGraphs *graphs, ir::AstNode 
 {
     std::unordered_set<ir::ScriptFunction const *> visited;
     auto schedule = [&](auto &&self, ir::AstNode const *source) -> void {
-        if (source->IsTryStatement()) {
-            auto *statement = source->AsTryStatement();
-            if (statement->FinallyBlock() != nullptr) {
-                auto const &graph = graphs->For(statement->FinallyBlock());
-                const_cast<ir::TryStatement *>(statement)->SetFinallyCanCompleteNormally(
-                    graph.IsReachable(graph.NormalExit()));
-            }
-        }
         if (source->IsScriptFunction() && visited.insert(source->AsScriptFunction()).second) {
             CheckFunction(checker, graphs, source->AsScriptFunction());
         }

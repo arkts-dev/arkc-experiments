@@ -28,6 +28,7 @@
 #include "ir/statements/labelledStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
+#include "public/public.h"
 
 #include <utility>
 
@@ -99,7 +100,7 @@ TryContext::~TryContext()
 static void CompileFinalizerBody(CodeGen *cg, ir::TryStatement const *statement)
 {
     cg->Compile(statement->FinallyBlock());
-    if (!statement->FinallyCanCompleteNormally()) {
+    if (cg->Context()->unreachableExits.count(statement->FinallyBlock()) != 0) {
         // The source graph proves this continuation empty. A bytecode verifier
         // need not prove constant conditions, so terminate the physical edge as
         // well instead of letting it resume a replaced return/break/continue.
@@ -147,11 +148,18 @@ void TryContext::EmitFinalizerInsertion(CodeGen *etsg, compiler::LabelPair label
 
     ES2PANDA_ASSERT(statement != nullptr);
     compiler::RegScope rs(etsg);
-    if (!tryStmt_->FinallyCanCompleteNormally()) {
+    if (etsg->Context()->unreachableExits.count(tryStmt_->FinallyBlock()) != 0) {
         CompileFinalizerBody(etsg, tryStmt_);
         return;
     }
     bool const isReturn = statement->IsReturnStatement();
+    if (isReturn && labelPair.End() == nullptr && etsg->Context()->unreachableExits.count(statement) != 0) {
+        CompileFinalizerBody(etsg, tryStmt_);
+        // Every source path has replaced this return. The verifier still
+        // needs a terminal instruction where the last finalizer would resume it.
+        etsg->EmitNeverError(statement);
+        return;
+    }
     auto *returnStmt = isReturn ? statement->AsReturnStatement() : nullptr;
     auto *returnType = etsg->ReturnType();
     bool const isReturnVoid =

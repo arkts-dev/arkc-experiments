@@ -2683,7 +2683,8 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
         // An abrupt finalizer replaces this pending completion. Its own source
         // jumps will unwind outer finalizers; do not also schedule the replaced
         // return through them with an unrelated operand/result convention.
-        if (node->AsTryStatement()->FinallyCanCompleteNormally() && node->Parent() != nullptr &&
+        if (Context()->unreachableExits.count(node->AsTryStatement()->FinallyBlock()) == 0 &&
+            node->Parent() != nullptr &&
             node->Parent()->IsStatement()) {
             if (!ExtendWithFinalizer(node->Parent(), originalNode, endLabel)) {
                 endLabel = nullptr;

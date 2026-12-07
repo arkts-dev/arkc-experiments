@@ -123,6 +123,7 @@ public:
         return returnStatements_;
     }
     void RecordReturn(ir::ReturnStatement *statement);
+    void SelectReturnExits(ir::AstNode const *body);
 
     AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
 
@@ -162,7 +163,6 @@ private:
     std::vector<JumpState> jumps_;
     std::vector<ir::ReturnStatement *> returnStatements_;
 
-    void DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement);
     void RecordJump(ir::Statement const *statement, ir::AstNode const *target);
     bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);
     FlowFacts TransferFinalizerFacts(ControlFlowGraph const &graph, FlowFacts input, FlowFacts const &output);

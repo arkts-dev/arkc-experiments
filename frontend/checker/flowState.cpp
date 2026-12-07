@@ -365,17 +365,17 @@ void FlowState::RecordReturn(ir::ReturnStatement *statement)
     returnStatements_.push_back(statement);
 }
 
-void FlowState::DiscardReturnsOverriddenByFinally(ir::TryStatement const *statement)
+void FlowState::SelectReturnExits(ir::AstNode const *body)
 {
+    if (returnStatements_.empty()) {
+        return;
+    }
+    // The visitor records checked operands. Only the body graph can tell
+    // whether each pending return survives the finalizers it crosses.
+    ControlFlowGraph graph(parent_, body);
     returnStatements_.erase(std::remove_if(returnStatements_.begin(), returnStatements_.end(),
-                                           [statement](auto *result) {
-                                               for (auto *child = static_cast<ir::AstNode const *>(result);
-                                                    child != nullptr; child = child->Parent()) {
-                                                   if (child->Parent() == statement) {
-                                                       return child != statement->FinallyBlock();
-                                                   }
-                                               }
-                                               return false;
+                                           [&](auto *statement) {
+                                               return !graph.IsReachable(statement, FlowOperation::RETURN_EXIT);
                                            }),
                             returnStatements_.end());
 }
@@ -465,15 +465,6 @@ void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional
         return !edge.facts.reachable;
     });
     jumps_.erase(retained, jumps_.end());
-    // LEGACY: return inference still records source statements. A conditional
-    // finalizer can override only some returns, but a single merged output only
-    // proves that every incoming return is overridden when it cannot complete.
-    // The post-check reachability graph also lacks the pending branch facts.
-    // A finalizer that returns on precisely the break path can still leave a
-    // false missing-return diagnostic after the enclosing loop.
-    if (!output.reachable) {
-        DiscardReturnsOverriddenByFinally(statement);
-    }
     if (normal.has_value() && output.reachable) {
         RestoreFlowFacts(transfer(std::move(*normal)));
     } else {

@@ -1592,10 +1592,12 @@ static void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
 void UnboxPhase::Setup()
 {
     uctx_.Setup(Context());
+    Context()->unreachableExits.clear();
     SetUpBuiltinConstructorsAndMethods(&uctx_);
 }
 
-static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root)
+static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
+                                    std::unordered_set<ir::AstNode const *> &unreachableExits)
 {
     std::unordered_set<ir::AstNode const *> unreachable;
     root->IterateRecursively([&](ir::AstNode *node) {
@@ -1604,9 +1606,15 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root)
         }
         checker::ControlFlowGraph graph(uctx->checker, node->AsScriptFunction()->Body());
         for (auto const &point : graph.Nodes()) {
-            if (point.operation == checker::FlowOperation::STATEMENT && point.source->IsReturnStatement() &&
-                !graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
+            if (point.operation != checker::FlowOperation::STATEMENT || !point.source->IsReturnStatement()) {
+                continue;
+            }
+            if (!graph.IsReachable(point.source, checker::FlowOperation::STATEMENT)) {
                 unreachable.insert(point.source);
+            } else if (!graph.IsReachable(point.source, checker::FlowOperation::RETURN_EXIT)) {
+                // The operand still executes. Only the return instruction
+                // after the crossed finalizers is unreachable.
+                unreachableExits.insert(point.source);
             }
         }
     });
@@ -1645,17 +1653,20 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root)
 
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
-    LowerUnreachableReturns(&uctx_, program->Ast());
-    program->Ast()->IterateRecursively([checker = uctx_.checker](ir::AstNode *node) {
+    auto &unreachableExits = Context()->unreachableExits;
+    LowerUnreachableReturns(&uctx_, program->Ast(), unreachableExits);
+    program->Ast()->IterateRecursively([checker = uctx_.checker, &unreachableExits](ir::AstNode *node) {
         if (node->IsTryStatement() && node->AsTryStatement()->HasFinalizer()) {
-            auto *statement = node->AsTryStatement();
+            auto *body = node->AsTryStatement()->FinallyBlock();
             // Refresh generated/rewritten finalizers before types describe
             // primitive slots instead of source values. Emission consumes this
             // existing completion product, without reinterpreting erased types.
             // LEGACY condition/effect computers remain documented in the common
             // graph; this query adds no independent value-flow proof.
-            checker::ControlFlowGraph graph(checker, statement->FinallyBlock());
-            statement->SetFinallyCanCompleteNormally(graph.IsReachable(graph.NormalExit()));
+            checker::ControlFlowGraph graph(checker, body);
+            if (!graph.IsReachable(graph.NormalExit())) {
+                unreachableExits.insert(body);
+            }
         }
     });
     NormalizeAllTypes(&uctx_, program->Ast());

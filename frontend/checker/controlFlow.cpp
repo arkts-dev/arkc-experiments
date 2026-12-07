@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -165,7 +166,7 @@ private:
         if (auto found = finalizer.entries.find(destination); found != finalizer.entries.end()) {
             return found->second;
         }
-        auto entry = Add(FlowOperation::NONE, nullptr);
+        auto entry = Add(FlowOperation::FINALLY_ENTRY, finalizer.body);
         finalizer.entries.emplace(destination, entry);
         Connect(entry, Build(finalizer.body, destination, finalizer.outer));
         return entry;
@@ -784,6 +785,23 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
       entry_(ControlFlowBuilder(checker, this, stopBefore).Build(root, NORMAL_EXIT))
 {
+    if (checker != nullptr && function_ != nullptr && function_->Body() == root &&
+        std::any_of(nodes_.begin(), nodes_.end(),
+                    [](auto const &node) { return node.operation == FlowOperation::FINALLY_ENTRY; })) {
+        // The individual continuations through a finally can establish
+        // different facts about the same local. Resolve repeated Boolean
+        // reads before reachability, assignment or return inference consumes
+        // the edges. Unknown comparisons keep both outcomes.
+        FlowConditions conditions(checker, *this, entry_, {});
+        for (FlowPoint point = 0; point < nodes_.size(); ++point) {
+            auto &node = nodes_[point];
+            if ((node.operation == FlowOperation::CONDITION_TRUE || node.operation == FlowOperation::CONDITION_FALSE) &&
+                conditions.ContradictsLocalTest(checker, point, node.source->AsExpression(),
+                                               node.operation == FlowOperation::CONDITION_TRUE)) {
+                node.successors.clear();
+            }
+        }
+    }
     reachable_.resize(nodes_.size());
     std::vector<FlowPoint> work {entry_};
     reachable_[entry_] = true;

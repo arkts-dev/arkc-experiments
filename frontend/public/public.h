@@ -27,6 +27,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace ark::pandasm {
@@ -48,6 +49,9 @@ class MethodType;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::varbinder {
 class FunctionScope;
+}
+namespace ark::es2panda::ir {
+class AstNode;
 }
 
 namespace ark::es2panda::util {
@@ -132,6 +136,9 @@ struct Context final {
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
     std::vector<compiler::LiteralBuffer> contextLiterals;
+    // Finalizer blocks with no normal completion and returns whose pending
+    // value cannot reach a function exit. Computed on the lowered bodies.
+    std::unordered_set<ir::AstNode const *> unreachableExits;
     CodeGenCb codeGenCb;
     compiler::PhaseManager *phaseManager = nullptr;
 

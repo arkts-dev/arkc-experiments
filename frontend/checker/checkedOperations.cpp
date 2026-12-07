@@ -995,6 +995,11 @@ void CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
     ES2PANDA_ASSERT(function->HasBody());
     CheckedOperations operations(checker, *function->Body());
     checker->Analyzer().CheckNode(function->Body());
+    if (function->ReturnTypeAnnotation() == nullptr && function->Body()->IsAnyChild([](auto const *node) {
+            return node->IsTryStatement() && node->AsTryStatement()->HasFinalizer();
+        })) {
+        checker->Analyzer().State().SelectReturnExits(function->Body());
+    }
 }
 
 std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const

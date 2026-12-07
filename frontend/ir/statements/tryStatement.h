@@ -61,16 +61,6 @@ public:
 
     void SetCatchClauses(ArenaVector<CatchClause *> &&catchClausesList);
 
-    bool FinallyCanCompleteNormally() const
-    {
-        return finallyCanCompleteNormally_;
-    }
-
-    void SetFinallyCanCompleteNormally(bool finallyCanCompleteNormally)
-    {
-        finallyCanCompleteNormally_ = finallyCanCompleteNormally;
-    }
-
     void TransformChildren(const NodeTransformer &cb) override;
 
     void Iterate(const NodeTraverser &cb) const override;
@@ -88,7 +78,6 @@ private:
     BlockStatement *block_;
     ArenaVector<CatchClause *> catchClauses_;
     BlockStatement *finalizer_;
-    bool finallyCanCompleteNormally_ {};
 };
 }  // namespace ark::es2panda::ir
 

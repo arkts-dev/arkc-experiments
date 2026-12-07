@@ -58,6 +58,28 @@ function nestedResult() {
         finally { if (true) { return "done"; } }
     } finally { outerFinalizers++; }
 }
+function replaceOnGuard(replace: boolean) {
+    try {
+        try {
+            if (replace) { return original(); }
+            return "kept";
+        } finally {
+            outerFinalizers++;
+        }
+    } finally {
+        if (replace) { return "cleanup"; }
+    }
+}
+function returnInsteadOfBreak(leave: boolean): string {
+    done: while (true) {
+        try {
+            if (leave) { break done; }
+            return "original";
+        } finally {
+            if (leave) { return "cleanup"; }
+        }
+    }
+}
 function main() {
     const text: string = result();
     arktest.assertEQ(text, "done");
@@ -74,4 +96,12 @@ function main() {
     arktest.assertEQ(evaluations, 5);
     arktest.assertEQ(outerFinalizers, 1);
     arktest.assertEQ(caughtReturns, 0);
+    const cleanup: string = replaceOnGuard(true);
+    const kept: string = replaceOnGuard(false);
+    arktest.assertEQ(cleanup, "cleanup");
+    arktest.assertEQ(kept, "kept");
+    arktest.assertEQ(evaluations, 6);
+    arktest.assertEQ(outerFinalizers, 3);
+    arktest.assertEQ(returnInsteadOfBreak(true), "cleanup");
+    arktest.assertEQ(returnInsteadOfBreak(false), "original");
 }

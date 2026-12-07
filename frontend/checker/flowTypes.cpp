@@ -152,6 +152,25 @@ std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<
     return result;
 }
 
+bool FlowConditions::ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression,
+                                         bool value) const
+{
+    if (!expression->IsIdentifier() || conditions_.empty() || !conditions_[point].has_value()) {
+        return false;
+    }
+    auto *binding = expression->AsIdentifier()->Variable();
+    if (!CanRefineVariable(binding) || binding->TsType() == nullptr ||
+        !checker->MaybeUnboxType(binding->TsType())->IsBooleanType()) {
+        return false;
+    }
+    auto const &input = *conditions_[point];
+    return std::any_of(input.begin(), input.end(), [&](size_t observation) {
+        auto const &guard = observations_[observation];
+        return guard.value != value && guard.expression->IsIdentifier() &&
+               guard.expression->AsIdentifier()->Variable() == binding;
+    });
+}
+
 bool HasLocalStorage(varbinder::Variable const *variable)
 {
     auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
