@@ -2667,7 +2667,7 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
         bool const canRetry = !reportErrorsWhileChecking || validateFlags == CallMode::TRAILING_LAMBDA;
         std::optional<FlowState> entry;
         if (canRetry) {
-            entry.emplace(Analyzer().State());
+            entry.emplace(Analyzer().State().ForkForTrial());
         }
         InferMatchContext diagnostics(this, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
         auto match = ValidateOrderSignature(this, sig, typeArguments, arguments, expr->Range(), validateFlags,

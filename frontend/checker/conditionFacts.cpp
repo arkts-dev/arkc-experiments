@@ -305,6 +305,18 @@ struct ConditionInputs final {
     }
 };
 
+FlowState FlowState::ForkForTrial() const
+{
+    auto trial = *this;
+    if (conditionInputs_ != nullptr) {
+        trial.conditionInputs_ = std::make_shared<ConditionInputs>();
+        // Preserve the dependencies of incoming guards. The trial builds
+        // its own index and write summaries from its current bindings.
+        trial.conditionInputs_->predicateInputs = conditionInputs_->predicateInputs;
+    }
+    return trial;
+}
+
 varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable)
 {
     if (variable == nullptr || state.aliases_ == nullptr) {

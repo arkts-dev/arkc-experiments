@@ -502,7 +502,7 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     // into shared signatures (or their source declarations) to combine the groups.
     util::DiagnosticStorage methodErrors;
     {
-        auto entry = checker->Analyzer().State();
+        auto entry = checker->Analyzer().State().ForkForTrial();
         InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
         auto const firstDiagnostic = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).size();
         auto const &methods = type->ClassMethodType()->CallSignatures();

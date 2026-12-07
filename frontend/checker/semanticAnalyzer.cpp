@@ -1747,16 +1747,16 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
 
 static bool CheckArrayLiteralCandidate(Checker *checker, ir::ArrayExpression *literal, Type *candidate)
 {
-    auto entry = checker->Analyzer().State();
+    auto &analyzer = checker->Analyzer();
+    FlowScope trial(analyzer, analyzer.State().ForkForTrial());
     InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, literal->Range(), false);
     literal->SetPreferredType(candidate);
     bool valid = CheckArrayClass(checker, candidate, literal) &&
                  ValidArrayExprSizeForTupleSize(checker, candidate, literal) &&
                  CheckArrayExpressionElements(checker, literal) && diagnostics.ValidMatchStatus();
     diagnostics.Discard();
-    checker->Analyzer().DiscardUnreachableChecks(literal);
+    analyzer.DiscardUnreachableChecks(literal);
     literal->CleanCheckInformation();
-    checker->Analyzer().State() = std::move(entry);
     return valid;
 }
 
@@ -4950,15 +4950,12 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         if (call == nullptr) {
             continue;
         }
-        // LEGACY contextual applicability trial. Restoring FlowState and
-        // cleaning argument types below is not a full transaction: declaration
-        // completion, binding changes and checker-side trailing-block rewrites
-        // can survive it. Pending diagnostic syntax is explicitly discarded
-        // below with the argument metadata. That limited ownership does not
-        // make other check effects transactional; value-flow caches still need
-        // a real attempt owner. The common-contract path performs no trial.
-        auto savedState = checker->Analyzer().State();
+        // LEGACY: the flow scope owns the trial's facts. Declaration
+        // completion, argument types and trailing-block rewrites still use
+        // mutable AST metadata. The latter must move to selected checking.
         {
+            auto &analyzer = checker->Analyzer();
+            FlowScope flow(analyzer, analyzer.State().ForkForTrial());
             InferMatchContext trial(checker, util::DiagnosticType::SEMANTIC, call->Range(), false);
             auto match = checker->FirstMatchSignatures(
                 Span<Signature const *const>(type->AsMethodType()->CallSignatures()), call->Arguments(), call);
@@ -4968,7 +4965,6 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         }
         // Applicability trials do not execute the argument transfers. The
         // selected declaration checks them once in the caller's actual state.
-        checker->Analyzer().State() = std::move(savedState);
         for (auto *argument : call->Arguments()) {
             checker->Analyzer().DiscardUnreachableChecks(argument);
             argument->CleanCheckInformation();
