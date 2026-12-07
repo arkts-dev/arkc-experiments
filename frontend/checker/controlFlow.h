@@ -133,6 +133,7 @@ public:
     // Last completed stores on paths reaching this evaluation. An empty
     // result also covers an incoming parameter or an unmodelled read.
     using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
+    using PointFilter = std::function<bool(Node const &)>;
     std::vector<FlowPoint> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
                                           varbinder::Variable const *preserved, BranchFilter const &possible) const;
     bool IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable, ir::AstNode const *condition,

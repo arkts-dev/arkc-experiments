@@ -81,7 +81,6 @@ private:
     using Records = std::unordered_map<ir::AstNode const *, std::shared_ptr<Effect const>>;
     class Preparation;
     std::vector<std::pair<varbinder::Variable const *, Type *>> Prepare(ControlFlowGraph const &graph, FlowPoint entry,
-                                                                        FlowFacts const &facts,
                                                                         AssignedVariables const &variables);
     std::optional<Type *> Replay(ir::AstNode *node) const;
     static bool AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type);

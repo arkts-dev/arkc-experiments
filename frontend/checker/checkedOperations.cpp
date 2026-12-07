@@ -160,7 +160,7 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
       values_(values),
       stores_(stores),
       checked_(checked),
-      conditions_(checker, graph, header, entry)
+      conditions_(checker, graph, header, entry, &values)
 {
     Index(&region, NO_OPERATION);
     for (auto &operation : operations_) {
@@ -173,9 +173,9 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
         }
     }
     auto const &nodes = graph_.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+    for (auto point : values_.points_) {
         auto owner = Owner(nodes[point].source);
-        if (owner == NO_OPERATION || !values_.IsReachable(point)) {
+        if (owner == NO_OPERATION) {
             continue;
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr) {
@@ -288,9 +288,9 @@ bool CheckedOperations::Preparation::IsEntry(FlowPoint point, size_t owner) cons
 void CheckedOperations::Preparation::FindEntries()
 {
     auto const &nodes = graph_.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+    for (auto point : values_.points_) {
         auto owner = Owner(nodes[point].source);
-        if (owner != NO_OPERATION && values_.IsReachable(point) && IsEntry(point, owner)) {
+        if (owner != NO_OPERATION && IsEntry(point, owner)) {
             operations_[owner].entries.push_back(point);
         }
     }
@@ -469,11 +469,11 @@ void CheckedOperations::Preparation::CheckStores(AssignedVariables const &variab
 {
     std::vector<State> states(operations_.size(), State::NEW);
     auto const &nodes = graph_.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+    for (auto point : values_.points_) {
         auto *variable = nodes[point].WrittenVariable();
         auto owner = Owner(nodes[point].source);
-        if (owner != NO_OPERATION && values_.IsReachable(point) && variables.count(variable) != 0 &&
-            nodes[point].operation == FlowOperation::WRITE && values_.TypeInputAt(point) != variable) {
+        if (owner != NO_OPERATION && variables.count(variable) != 0 && nodes[point].operation == FlowOperation::WRITE &&
+            values_.TypeInputAt(point) != variable) {
             (void)Prepare(owner, states);
         }
     }
@@ -502,20 +502,25 @@ CheckedOperations::~CheckedOperations()
 }
 
 std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::Prepare(
-    ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts, AssignedVariables const &variables)
+    ControlFlowGraph const &graph, FlowPoint entry, AssignedVariables const &variables)
 {
     // Preparation borrows the active function's complete checking context.
     // Another body's writes remain unknown; restoring flow facts alone would
     // not restore its inference, catch or diagnostic context.
     ES2PANDA_ASSERT(&checker_->Analyzer().State() == flow_);
+    // A transfer outside this loop cannot contribute to its next iteration.
+    // Keep an enclosing loop's writes out of this iteration's inputs.
+    auto within = [this](ControlFlowGraph::Node const &node) {
+        return node.source == nullptr || ContainsSource(&region_, node.source);
+    };
     std::vector<Type const *> stores(graph.Nodes().size());
-    FlowTypes values(checker_, graph, entry, facts, &stores);
+    FlowTypes values(checker_, graph, entry, entry_, &stores, {}, within);
     bool needsChecking = false;
-    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
+    for (auto point : values.points_) {
         auto const &node = graph.Nodes()[point];
         auto *written = node.WrittenVariable();
         if (node.operation == FlowOperation::WRITE && variables.count(written) != 0 &&
-            values.TypeInputAt(point) != written && values.IsReachable(point)) {
+            values.TypeInputAt(point) != written) {
             needsChecking = true;
             break;
         }
@@ -528,7 +533,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
                 break;
             }
         }
-        Preparation preparation(checker_, region_, graph, entry, facts, values, stores, checked_, parent);
+        Preparation preparation(checker_, region_, graph, entry, entry_, values, stores, checked_, parent);
         preparation.CheckStores(variables);
         for (auto const &[source, effect] : checked_) {
             (void)source;
@@ -696,7 +701,7 @@ bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, 
         }
     } finish {preserving_, variable};
     auto const &graph = BoundGraph();
-    (void)Prepare(graph, graph.Entry(), entry_, {variable});
+    (void)Prepare(graph, graph.Entry(), {variable});
     bool initialized = false;
     // Initialization is a store too. An async initializer can resume after
     // its parent publishes a Promise into the captured binding.

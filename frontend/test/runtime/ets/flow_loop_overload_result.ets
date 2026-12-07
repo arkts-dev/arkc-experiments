@@ -67,9 +67,25 @@ function feedsBothArguments(x: Root, y: Root, count: int, rightFirst: boolean): 
     return steps.trace;
 }
 
+function nestedLoops(x: Root, count: int): int {
+    const steps = new Steps();
+    outer: while (count-- > 0) {
+        x = freshA();
+        let inner = 2;
+        do {
+            steps.step(x);
+            if (inner > 1) { continue; }
+        } while (--inner > 0);
+        x = new B();
+        if (count > 0) { continue outer; }
+    }
+    return steps.trace;
+}
+
 function main() {
     arktest.assertEQ(feedsNextArgument(new A(), 2), 22);
     arktest.assertEQ(writesIndependently(new A(), 2), 11);
     arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, false), 2222);
     arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, true), 2222);
+    arktest.assertEQ(nestedLoops(new B(), 2), 1111);
 }

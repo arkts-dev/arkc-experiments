@@ -32,6 +32,7 @@ class Expression;
 namespace ark::es2panda::checker {
 struct FlowFacts;
 struct FlowTransfer;
+class FlowTypes;
 
 bool HasLocalStorage(varbinder::Variable const *variable);
 bool CanRefineVariable(varbinder::Variable const *variable);
@@ -47,7 +48,7 @@ public:
     };
 
     FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                   ControlFlowGraph::BranchFilter const &possible = {});
+                   FlowTypes const *values = nullptr);
     std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
     bool ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression, bool value) const;
 
@@ -62,8 +63,8 @@ private:
 class FlowTypes final {
 public:
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-              std::vector<Type const *> const *stores = nullptr,
-              ControlFlowGraph::BranchFilter const &possible = {});
+              std::vector<Type const *> const *stores = nullptr, ControlFlowGraph::BranchFilter const &possible = {},
+              ControlFlowGraph::PointFilter const &within = {});
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
     static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
                                  ControlFlowGraph::BranchFilter const &possible = {});
@@ -80,6 +81,9 @@ public:
     }
 
 private:
+    friend class CheckedOperations;
+    friend class FlowConditions;
+
     Type *EntryType(varbinder::Variable const *variable) const;
     Type *TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const;
 
@@ -88,6 +92,7 @@ private:
     FlowPoint const entry_;
     std::vector<Type const *> const *const stores_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
+    std::vector<FlowPoint> points_;
     std::vector<bool> reachable_;
     std::vector<varbinder::Variable const *> typeInputs_;
     std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;

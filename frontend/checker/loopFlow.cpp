@@ -21,11 +21,14 @@
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/statements/loopStatement.h"
+#include "util/helpers.h"
 #include "varbinder/variable.h"
+
+#include <optional>
 
 namespace ark::es2panda::checker {
 
-static FlowPoint FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
+static std::optional<FlowPoint> FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
 {
     auto const &nodes = graph.Nodes();
     for (auto point : graph.PointsFor(&loop)) {
@@ -33,7 +36,7 @@ static FlowPoint FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement
             return point;
         }
     }
-    ES2PANDA_UNREACHABLE();
+    return std::nullopt;
 }
 
 static bool ContainsSource(ir::AstNode const *root, ir::AstNode const *node)
@@ -52,13 +55,21 @@ LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     if (operations_.entry_.types.empty()) {
         return;
     }
-    ControlFlowGraph graph(&loop);
-    AssignedVariables variables;
-    for (auto const &[variable, type] : operations_.entry_.types) {
-        (void)type;
-        variables.insert(variable);
+    auto *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(&loop));
+    auto header = graph != nullptr ? FindLoopHeader(*graph, loop) : std::nullopt;
+    std::optional<ControlFlowGraph> region;
+    if (!header.has_value()) {
+        // LEGACY trailing-block resolution can introduce a loop after the
+        // enclosing body was indexed in its original syntax.
+        graph = &region.emplace(&loop);
+        header = FindLoopHeader(*graph, loop);
     }
-    auto covers = operations_.Prepare(graph, FindLoopHeader(graph, loop), operations_.entry_, variables);
+    ES2PANDA_ASSERT(header.has_value());
+    AssignedVariables variables;
+    for (auto const &fact : operations_.entry_.types) {
+        variables.insert(fact.first);
+    }
+    auto covers = operations_.Prepare(*graph, *header, variables);
     auto &state = checker_->Analyzer().State();
     for (auto const &[variable, type] : covers) {
         if (checker_->Relation()->IsIdenticalTo(type, variable->TsType())) {
@@ -76,7 +87,9 @@ void LoopFlow::RefineExit() const
         return;
     }
     ControlFlowGraph graph(checker_, &loop_);
-    FlowTypes values(checker_, graph, FindLoopHeader(graph, loop_), operations_.entry_);
+    auto header = FindLoopHeader(graph, loop_);
+    ES2PANDA_ASSERT(header.has_value());
+    FlowTypes values(checker_, graph, *header, operations_.entry_);
     if (!values.IsReachable(graph.NormalExit())) {
         return;
     }

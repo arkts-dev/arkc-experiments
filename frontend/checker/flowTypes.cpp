@@ -78,7 +78,7 @@ static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers
 }
 
 FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                               ControlFlowGraph::BranchFilter const &possible)
+                               FlowTypes const *values)
 {
     // A stable Boolean alias reads the inputs of its initialized predicate.
     // Include those dependencies when selecting relevant guards; the ordinary
@@ -90,26 +90,29 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
     auto const &nodes = graph.Nodes();
     std::map<std::pair<ir::AstNode const *, bool>, size_t> ids;
     std::vector<std::optional<size_t>> generated(nodes.size());
-    std::vector<bool> blocked;
-    if (possible) {
-        blocked.resize(nodes.size());
-    }
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
+    auto addObservation = [&](FlowPoint point) {
         auto kind = nodes[point].operation;
         if (kind != FlowOperation::CONDITION_TRUE && kind != FlowOperation::CONDITION_FALSE) {
-            continue;
+            return;
         }
         auto *expression = nodes[point].source->AsExpression();
         bool value = kind == FlowOperation::CONDITION_TRUE;
-        if (possible && !possible(expression, value)) {
-            blocked[point] = true;
-            continue;
-        }
         auto [found, inserted] = ids.emplace(std::make_pair(expression, value), observations_.size());
         if (inserted) {
             observations_.push_back({expression, value, ReadBindings(expression, aliases)});
         }
         generated[point] = found->second;
+    };
+    // Both analyses must visit the same points once the value transfer has
+    // selected a region or excluded known branch outcomes.
+    if (values != nullptr) {
+        for (auto point : values->points_) {
+            addObservation(point);
+        }
+    } else {
+        for (FlowPoint point = 0; point < nodes.size(); ++point) {
+            addObservation(point);
+        }
     }
     if (observations_.empty()) {
         return;
@@ -140,6 +143,11 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
             }
         }
     };
+    std::vector<bool> blocked;
+    if (values != nullptr) {
+        blocked = values->reachable_;
+        blocked.flip();
+    }
     conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked);
 }
 
@@ -278,7 +286,8 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 }
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                     std::vector<Type const *> const *stores, ControlFlowGraph::BranchFilter const &possible)
+                     std::vector<Type const *> const *stores, ControlFlowGraph::BranchFilter const &possible,
+                     ControlFlowGraph::PointFilter const &within)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
@@ -299,9 +308,6 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
         }
     }
     auto const &nodes = graph_.Nodes();
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        typeInputs_[point] = StoreTypeInput(checker, nodes[point]);
-    }
     auto recordBound = [&](FlowPoint point, varbinder::Variable const *variable, Type *type) {
         if (type == nullptr) {
             return;
@@ -313,11 +319,11 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
         needsQuery_.insert(variable);
     };
     std::unordered_set<ir::AstNode const *> switches;
-    std::vector<FlowPoint> work {entry_};
+    points_.push_back(entry_);
     reachable_[entry_] = true;
-    while (!work.empty()) {
-        auto point = work.back();
-        work.pop_back();
+    for (size_t i = 0; i < points_.size(); ++i) {
+        auto point = points_[i];
+        typeInputs_[point] = StoreTypeInput(checker, nodes[point]);
         // Preparation supplies a store table for a bound graph. Only checked
         // operations supply type bounds on their normal edges.
         if (stores == nullptr) {
@@ -357,7 +363,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
             }
         }
         for (auto next : nodes[point].successors) {
-            if (reachable_[next]) {
+            if (reachable_[next] || (within && !within(nodes[next]))) {
                 continue;
             }
             auto const &successor = nodes[next];
@@ -368,9 +374,10 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
                 continue;
             }
             reachable_[next] = true;
-            work.push_back(next);
+            points_.push_back(next);
         }
     }
+    std::sort(points_.begin(), points_.end());
 }
 
 Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
@@ -496,7 +503,7 @@ FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph
             facts.types.emplace_back(variable, type);
         }
     }
-    FlowConditions conditions(checker, graph, graph.Entry(), facts, possible);
+    FlowConditions conditions(checker, graph, graph.Entry(), facts, &values);
     std::vector<ConditionObservation> guards;
     for (auto *guard : conditions.CommonAt({exit})) {
         guards.push_back({guard->expression, guard->value});
