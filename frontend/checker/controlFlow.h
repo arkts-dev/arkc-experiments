@@ -68,6 +68,7 @@ enum class FlowOperation {
     CASE_END,
     RETURN_EXIT,
     FINALLY_ENTRY,
+    FINALLY_EXIT,
     LOOP_HEADER
 };
 

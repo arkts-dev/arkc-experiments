@@ -70,7 +70,6 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
-#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
@@ -80,6 +79,7 @@
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
+#include <unordered_map>
 #include <unordered_set>
 
 namespace ark::es2panda::compiler {
@@ -1597,15 +1597,21 @@ void UnboxPhase::Setup()
 }
 
 static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
-                                    std::unordered_set<ir::AstNode const *> &unreachableExits)
+                                   std::unordered_set<ir::AstNode const *> &unreachableExits)
 {
     std::unordered_set<ir::AstNode const *> unreachable;
+    std::unordered_map<ir::AstNode const *, bool> resumes;
     root->IterateRecursively([&](ir::AstNode *node) {
         if (!node->IsScriptFunction() || node->AsScriptFunction()->Body() == nullptr) {
             return;
         }
         checker::ControlFlowGraph graph(uctx->checker, node->AsScriptFunction()->Body());
-        for (auto const &point : graph.Nodes()) {
+        for (checker::FlowPoint index = 0; index < graph.Nodes().size(); ++index) {
+            auto const &point = graph.Nodes()[index];
+            if (point.operation == checker::FlowOperation::FINALLY_EXIT) {
+                resumes[point.source] |= graph.IsReachable(index);
+                continue;
+            }
             if (point.operation != checker::FlowOperation::STATEMENT || !point.source->IsReturnStatement()) {
                 continue;
             }
@@ -1618,6 +1624,13 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
             }
         }
     });
+    // Codegen can discard a finalizer's continuation only when every route
+    // through that finalizer replaces its pending completion.
+    for (auto const &[finalizer, reachable] : resumes) {
+        if (!reachable) {
+            unreachableExits.insert(finalizer);
+        }
+    }
     root->TransformChildrenRecursively([&](ir::AstNode *node) -> ir::AstNode * {
         if (unreachable.count(node) == 0) {
             return node;
@@ -1653,22 +1666,7 @@ static void LowerUnreachableReturns(UnboxContext *uctx, ir::AstNode *root,
 
 bool UnboxPhase::PerformForProgram(parser::Program *program)
 {
-    auto &unreachableExits = Context()->unreachableExits;
-    LowerUnreachableReturns(&uctx_, program->Ast(), unreachableExits);
-    program->Ast()->IterateRecursively([checker = uctx_.checker, &unreachableExits](ir::AstNode *node) {
-        if (node->IsTryStatement() && node->AsTryStatement()->HasFinalizer()) {
-            auto *body = node->AsTryStatement()->FinallyBlock();
-            // Refresh generated/rewritten finalizers before types describe
-            // primitive slots instead of source values. Emission consumes this
-            // existing completion product, without reinterpreting erased types.
-            // LEGACY condition/effect computers remain documented in the common
-            // graph; this query adds no independent value-flow proof.
-            checker::ControlFlowGraph graph(checker, body);
-            if (!graph.IsReachable(graph.NormalExit())) {
-                unreachableExits.insert(body);
-            }
-        }
-    });
+    LowerUnreachableReturns(&uctx_, program->Ast(), Context()->unreachableExits);
     NormalizeAllTypes(&uctx_, program->Ast());
 
     program->Ast()->IterateRecursivelyPostorder([uctx = &uctx_](ir::AstNode *ast) {

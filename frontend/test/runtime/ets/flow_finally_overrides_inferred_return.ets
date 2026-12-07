@@ -80,6 +80,17 @@ function returnInsteadOfBreak(leave: boolean): string {
         }
     }
 }
+function resumeOrReplace(replace: boolean): int {
+    done: while (true) {
+        try {
+            if (replace) { return original(); }
+            break done;
+        } finally {
+            if (replace) { return 2; }
+        }
+    }
+    return 3;
+}
 function main() {
     const text: string = result();
     arktest.assertEQ(text, "done");
@@ -104,4 +115,7 @@ function main() {
     arktest.assertEQ(outerFinalizers, 3);
     arktest.assertEQ(returnInsteadOfBreak(true), "cleanup");
     arktest.assertEQ(returnInsteadOfBreak(false), "original");
+    arktest.assertEQ(resumeOrReplace(true), 2);
+    arktest.assertEQ(resumeOrReplace(false), 3);
+    arktest.assertEQ(evaluations, 7);
 }

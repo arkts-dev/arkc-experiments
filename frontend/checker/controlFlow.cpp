@@ -168,7 +168,8 @@ private:
         }
         auto entry = Add(FlowOperation::FINALLY_ENTRY, finalizer.body);
         finalizer.entries.emplace(destination, entry);
-        Connect(entry, Build(finalizer.body, destination, finalizer.outer));
+        auto exit = Add(FlowOperation::FINALLY_EXIT, finalizer.body, {destination});
+        Connect(entry, Build(finalizer.body, exit, finalizer.outer));
         return entry;
     }
 
