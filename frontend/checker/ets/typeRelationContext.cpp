@@ -24,7 +24,6 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "util/helpers.h"
-#include "varbinder/variable.h"
 
 #include <array>
 #include <utility>
@@ -61,25 +60,6 @@ static AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir
     auto result = relation->GetAssignmentResult(source, target);
     if (result != AssignmentResult::REJECTED || node == nullptr) {
         return result;
-    }
-    // LEGACY FLOW LIMITATION: the one-type smart-cast slot selects a view for
-    // member access. This fallback recovers a separate declaration fact; it is
-    // not a general intersection computer or a replacement for a flow overhaul.
-    // Flow checking selects a representable view for member access. That view
-    // does not revoke membership in the binding's declared type: after testing
-    // an unconstrained T against a class, the value still belongs to T. Either
-    // established fact can prove assignment, without an intersection type or
-    // an implicit conversion inferred from the discarded fact.
-    if (node->IsIdentifier()) {
-        auto *variable = node->AsIdentifier()->Variable();
-        // Declaration bindings for methods have MethodType, while a method
-        // reference expression has ArrowType. Only value bindings with an
-        // active flow fact can have lost the declaration membership considered here.
-        if (variable != nullptr && !variable->TsType()->IsMethodType() && !target->IsMethodType() &&
-            relation->GetChecker()->Analyzer().State().GetSmartCast(variable) != nullptr &&
-            relation->IsIdenticalTo(source, node->TsType()) && relation->IsSubtypeOf(variable->TsType(), target)) {
-            return AssignmentResult::ACCEPTED;
-        }
     }
     if (!node->IsConditionalExpression()) {
         return result;
