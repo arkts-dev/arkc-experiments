@@ -28,6 +28,7 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
+#include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/loopStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/tryStatement.h"
@@ -273,10 +274,14 @@ void FlowState::RecordJump(ir::Statement const *statement, ir::AstNode const *ta
         ES2PANDA_ASSERT(parent_->IsAnyError());
         return;
     }
-    auto facts = SaveFlowFacts();
-    // Crossed finally blocks transform this snapshot when their protected
-    // region completes. A jump internal to a try never crosses its finalizer.
-    jumps_.push_back({target->AsStatement(), statement, std::move(facts)});
+    // The structured checker still uses snapshots at break destinations and
+    // when it must check a loop's test or update after checking the body.
+    // The while test and for-of binding have already been checked. Their
+    // continue edges participate in the loop graph without a visitor snapshot.
+    if (statement->IsBreakStatement() || target->IsDoWhileStatement() ||
+        (target->IsForUpdateStatement() && target->AsForUpdateStatement()->Update() != nullptr)) {
+        jumps_.push_back({target->AsStatement(), statement, SaveFlowFacts()});
+    }
     ClearFlowFacts();
     EndPath();
 }

@@ -5901,8 +5901,6 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
 
     auto &state = checker->Analyzer().State();
     checker->Analyzer().CheckNode(st->Body());
-    auto bodyNormal = NormalPath(state);
-    (void)state.JoinContinues(st, std::move(bodyNormal));
     (void)state.JoinBreaks(st, std::move(normal));
     flow.RefineExit();
     return ReturnTypeForStatement(st);
@@ -5962,10 +5960,9 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         }
         analyzer.CheckUnreachable(st->Body());
     }
-    auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
-    bool const reachesUpdate = state.JoinContinues(st, std::move(bodyNormal));
     if (st->Update() != nullptr) {
-        if (reachesUpdate) {
+        auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
+        if (state.JoinContinues(st, std::move(bodyNormal))) {
             analyzer.CheckNode(st->Update());
         } else {
             analyzer.CheckUnreachable(st->Update());
@@ -6714,8 +6711,6 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
         }
         analyzer.CheckUnreachable(st->Body());
     }
-    auto bodyNormal = testCompletes && known != false ? NormalPath(state) : std::nullopt;
-    (void)state.JoinContinues(st, std::move(bodyNormal));
     state.RestoreFlowFacts(entry);
     if (st->Test() != nullptr) {
         ApplyConditionRefinements(checker, st->Test(), false);
