@@ -29,6 +29,13 @@ class GenericSlot<T> {
     $_set(index: int, value: T) { throw new Error("index"); }
 }
 
+class CallbackSlot {
+    result: int = 0;
+    $_set(index: int, callback: (value: int) => int): void {
+        this.result = callback(index);
+    }
+}
+
 function main(): void {
     const slot = new Slot();
     slot[0] = 7;
@@ -37,4 +44,8 @@ function main(): void {
     const generic = new GenericSlot<string>();
     arktest.expectError(() => { throwing[0] = "value"; }, new Error("index"));
     arktest.expectError(() => { generic[0] = "value"; }, new Error("index"));
+    const callback = new CallbackSlot();
+    const offset: int = 5;
+    callback[2] = value => value + offset;
+    arktest.assertEQ(callback.result, 7);
 }

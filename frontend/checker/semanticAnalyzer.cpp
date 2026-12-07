@@ -4567,47 +4567,6 @@ static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
     return true;
 }
 
-static checker::Type *ResolveIndexType(Checker *checker, ir::MemberExpression *expr, bool isSetter,
-                                                                ArenaVector<ir::Expression *> &arguments,
-                                                                const ArenaVector<checker::Signature const *> &signatures,
-                                                                std::string_view const methodName)
-{
-    auto flags = checker::CallMode::NORMAL;
-    auto *exprForMatching = isSetter ? expr->Parent()->AsExpression()  // assignment expression
-                                     : expr;
-
-    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, exprForMatching,
-                                               flags, "indexing");
-    if (!match.has_value()) {
-        if (isSetter) {
-            expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
-        }
-        checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
-        return nullptr;
-    }
-    auto *signature = match->applied;
-    checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr);
-
-    ES2PANDA_ASSERT(signature->Function() != nullptr);
-
-    if (isSetter) {
-        if (checker->IsClassStaticMethod(expr->ObjType(), signature)) {
-            checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()},
-                              expr->Property()->Start());
-        }
-        // Restore the right assignment node's parent to keep AST invariant valid.
-        expr->Parent()->AsAssignmentExpression()->Right()->SetParent(expr->Parent());
-        return signature->Params()[1]->TsType();
-    }
-
-    // #24301: requires enum refactoring
-    if (!signature->Owner()->IsEnumType() && checker->IsClassStaticMethod(expr->ObjType(), signature)) {
-        checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()}, expr->Property()->Start());
-        return nullptr;
-    }
-    return signature->ReturnType();
-}
-
 static bool IsMemberAssignment(ir::MemberExpression const *expr)
 {
     return expr->Parent()->IsAssignmentExpression() && expr->Parent()->AsAssignmentExpression()->Left() == expr;
@@ -4627,13 +4586,12 @@ static varbinder::Variable *FindIndexMethod(Checker *checker, ObjectType *object
 
 static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr)
 {
-    bool const isSetter = IsMemberAssignment(expr);
+    auto *assignment = IsMemberAssignment(expr) ? expr->Parent()->AsAssignmentExpression() : nullptr;
     std::string_view const methodName =
-        isSetter ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
+        assignment != nullptr ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
     auto *const method = FindIndexMethod(checker, expr->ObjType(), methodName);
-    if (isSetter && expr->ObjType()->IsReadonlyArrayType()) {
-        checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {},
-                          expr->Parent()->AsAssignmentExpression()->Left()->Start());
+    if (assignment != nullptr && expr->ObjType()->IsReadonlyArrayType()) {
+        checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Start());
         return nullptr;
     }
 
@@ -4648,18 +4606,32 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
 
     ArenaVector<ir::Expression *> arguments {checker->Allocator()->Adapter()};
     arguments.emplace_back(expr->Property());
-    if (isSetter) {
-        // Legacy matching still inspects the argument parent. Keep this temporary override
-        // until MatchOrderSignatures accepts the assignment context explicitly.
-        //  Temporary change the parent of right assignment node to check if correct "$_set" function presents.
-        //  later on in lowering the entire assignment expression will be replace top the call to that method.
-        auto *value = expr->Parent()->AsAssignmentExpression()->Right();
-        value->SetParent(expr);
-        arguments.emplace_back(value);
+    if (assignment != nullptr) {
+        arguments.emplace_back(assignment->Right());
     }
-    auto &signatures = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
 
-    return ResolveIndexType(checker, expr, isSetter, arguments, signatures, methodName);
+    auto const &signatures = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    auto *source = assignment != nullptr ? static_cast<ir::Expression *>(assignment) : expr;
+    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, source,
+                                              CallMode::NORMAL, "indexing");
+    if (!match.has_value()) {
+        checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
+        return nullptr;
+    }
+
+    auto *signature = match->applied;
+    checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr);
+    ES2PANDA_ASSERT(signature->Function() != nullptr);
+
+    // Enum reads still use a static accessor.
+    if ((assignment != nullptr || !signature->Owner()->IsEnumType()) &&
+        checker->IsClassStaticMethod(expr->ObjType(), signature)) {
+        checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()}, expr->Property()->Start());
+        if (assignment == nullptr) {
+            return nullptr;
+        }
+    }
+    return assignment != nullptr ? signature->Params()[1]->TsType() : signature->ReturnType();
 }
 
 static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)
