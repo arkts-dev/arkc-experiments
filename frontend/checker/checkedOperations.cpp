@@ -33,7 +33,6 @@
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/returnStatement.h"
-#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
@@ -73,10 +72,6 @@ static bool NeedsStructuredEntry(ir::AstNode const *root, ir::AstNode const *nod
         if (node->IsCatchClause() || node->IsSwitchCaseStatement()) {
             return true;
         }
-        auto *parent = node->Parent();
-        if (parent != nullptr && parent->IsTryStatement() && parent->AsTryStatement()->FinallyBlock() == node) {
-            return true;
-        }
     }
     return false;
 }
@@ -104,7 +99,7 @@ private:
         explicit Operation(ir::AstNode const *node) : source(node) {}
 
         ir::AstNode const *source;
-        std::optional<ControlFlowGraph::Evaluation> range;
+        std::vector<FlowPoint> entries;
         std::vector<std::pair<FlowPoint, varbinder::Variable const *>> uses;
         std::vector<FlowPoint> stores;
         std::vector<FlowPoint> refinements;
@@ -201,21 +196,25 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
                 operation.checked = inherited->second;
             }
         }
-        // LEGACY preparation can run before the switch, catch or finally entry
+        // LEGACY preparation can run before the switch and catch entry
         // paths have checked types. Check a store that reads those bindings
         // during the ordinary visit, once those path types are available.
         if (!operation.inputs.empty() && NeedsStructuredEntry(&region, operation.source)) {
             operation.supported = false;
         }
-        operation.range = graph_.EvaluationOf(operation.source);
-        if (!operation.range.has_value()) {
+        auto ranges = graph_.EvaluationsOf(operation.source);
+        if (ranges.Empty()) {
             operation.supported = false;
         } else if (!operation.inputs.empty()) {
-            // Checked inputs come from the evaluation's entry. A finalizer
-            // with several entries still uses ordinary checking above.
-            auto point = operation.range->entry;
-            operation.supported = operation.supported && values_.IsReachable(point);
-            operation.guards = conditions_.CommonAt({point});
+            // Each pending completion can enter a different copy of a
+            // finalizer. Select one operation for all reachable copies.
+            for (auto const &range : ranges) {
+                if (values_.IsReachable(range.entry)) {
+                    operation.entries.push_back(range.entry);
+                }
+            }
+            operation.supported = operation.supported && !operation.entries.empty();
+            operation.guards = conditions_.CommonAt(operation.entries);
         }
     }
 }
@@ -311,8 +310,14 @@ void CheckedOperations::Preparation::FindDependencies(size_t index)
 
 Type *CheckedOperations::Preparation::InputType(Operation const &operation, varbinder::Variable const *variable) const
 {
-    ES2PANDA_ASSERT(operation.range.has_value());
-    return values_.At(operation.range->entry, variable);
+    auto const &entries = operation.entries;
+    ES2PANDA_ASSERT(!entries.empty());
+    if (entries.size() == 1) {
+        return values_.At(entries.front(), variable);
+    }
+    std::vector<Type *> types(entries.size());
+    values_.ReachingTypes(Span<FlowPoint const>(entries), variable, Span<Type *>(types));
+    return CreateUnionType(checker_, Span<Type *const>(types));
 }
 
 static bool HasFreshValues(ir::AstNode const *node);
@@ -359,8 +364,9 @@ bool CheckedOperations::Preparation::Check(size_t index)
     } else {
         type = *checker_->Analyzer().CheckNode(const_cast<ir::AstNode *>(operation.source));
     }
-    ES2PANDA_ASSERT(operation.range.has_value());
-    Effect effect {type, &graph_, *operation.range, state.HasNormalContinuation(), {}};
+    auto range = graph_.EvaluationOf(operation.source);
+    ES2PANDA_ASSERT(range.has_value());
+    Effect effect {type, &graph_, *range, state.HasNormalContinuation(), {}};
     for (auto point : operation.stores) {
         auto const &node = graph_.Nodes()[point];
         auto *binding = node.WrittenVariable();

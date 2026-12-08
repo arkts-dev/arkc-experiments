@@ -638,7 +638,15 @@ private:
                          std::optional<FlowPoint> otherExit = std::nullopt)
     {
         if (bound_ && (HasEvaluationRange(source) || HasAlternativeEntries(source))) {
-            graph_->evaluations_.insert_or_assign(source, ControlFlowGraph::Evaluation {entry, exit, otherExit});
+            ControlFlowGraph::Evaluation range {entry, exit, otherExit};
+            auto [record, inserted] = graph_->evaluations_.try_emplace(source, range);
+            if (!inserted) {
+                if (auto *first = std::get_if<ControlFlowGraph::Evaluation>(&record->second); first != nullptr) {
+                    record->second = std::vector<ControlFlowGraph::Evaluation> {*first, range};
+                } else {
+                    std::get<std::vector<ControlFlowGraph::Evaluation>>(record->second).push_back(range);
+                }
+            }
         }
         return entry;
     }
@@ -1213,7 +1221,7 @@ void ControlFlowGraph::Complete(Checker *checker, ir::AstNode const *root)
         auto &node = nodes_[point];
         node.storedType = GetCompletedStoreType(checker, source->AsTyped()->TsType(), node.WrittenVariable());
     }
-    std::unordered_map<ir::AstNode const *, Evaluation> {}.swap(evaluations_);
+    decltype(evaluations_) {}.swap(evaluations_);
     std::vector<ConditionalEdge> {}.swap(conditionalEdges_);
     std::vector<Branch> {}.swap(branches_);
     predecessors_.clear();
@@ -1245,10 +1253,22 @@ bool ControlFlowGraph::IsDisabled(Edges const &edges, FlowPoint from, FlowPoint 
     return found != edges.end() && std::find(found->second.begin(), found->second.end(), to) != found->second.end();
 }
 
-std::optional<ControlFlowGraph::Evaluation> ControlFlowGraph::EvaluationOf(ir::AstNode const *source) const
+Span<ControlFlowGraph::Evaluation const> ControlFlowGraph::EvaluationsOf(ir::AstNode const *source) const
 {
     auto found = evaluations_.find(source);
-    return found == evaluations_.end() ? std::nullopt : std::optional<Evaluation> {found->second};
+    if (found == evaluations_.end()) {
+        return {};
+    }
+    if (auto *only = std::get_if<Evaluation>(&found->second); only != nullptr) {
+        return {only, 1};
+    }
+    return Span<Evaluation const>(std::get<std::vector<Evaluation>>(found->second));
+}
+
+std::optional<ControlFlowGraph::Evaluation> ControlFlowGraph::EvaluationOf(ir::AstNode const *source) const
+{
+    auto ranges = EvaluationsOf(source);
+    return ranges.Empty() ? std::nullopt : std::optional<Evaluation> {ranges[ranges.Size() - 1U]};
 }
 
 std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::AstNode const *root) const

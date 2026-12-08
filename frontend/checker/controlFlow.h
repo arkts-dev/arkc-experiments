@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_CHECKER_CONTROL_FLOW_H
 #define ES2PANDA_CHECKER_CONTROL_FLOW_H
 
+#include "libarkbase/utils/span.h"
+
 #include <cstddef>
 #include <functional>
 #include <memory>
@@ -154,6 +156,9 @@ public:
         FlowPoint exit;
         std::optional<FlowPoint> otherExit;
     };
+    Span<Evaluation const> EvaluationsOf(ir::AstNode const *source) const;
+    // Isolated transfers supply their own input facts and stop at this
+    // evaluation's exits. Copy-specific incoming facts use EvaluationsOf.
     std::optional<Evaluation> EvaluationOf(ir::AstNode const *source) const;
 
     std::vector<bool> CheckedReachability(Checker *checker, ir::AstNode const *root) const;
@@ -206,7 +211,7 @@ private:
     mutable std::vector<std::vector<FlowPoint>> predecessors_;
     mutable std::optional<std::unordered_set<varbinder::Variable const *>> assignedBindings_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
-    std::unordered_map<ir::AstNode const *, Evaluation> evaluations_;
+    std::unordered_map<ir::AstNode const *, std::variant<Evaluation, std::vector<Evaluation>>> evaluations_;
     ir::ScriptFunction const *const function_;
     static constexpr FlowPoint NORMAL_EXIT = 0;
     static constexpr FlowPoint EXCEPTION_EXIT = 1;

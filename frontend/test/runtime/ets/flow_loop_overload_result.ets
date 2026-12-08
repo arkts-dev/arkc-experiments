@@ -48,6 +48,49 @@ function writesIndependently(x: Root, count: int): int {
     return steps.trace;
 }
 
+function freshFromSeed(seed: int): A {
+    arktest.assertEQ(seed, 1);
+    return new A();
+}
+
+function writesInFinalizer(x: Root, count: int, seed: int): int {
+    if (!(x instanceof A)) { return 0; }
+    const steps = new Steps();
+    while (count-- > 0) {
+        try { steps.step(x); }
+        finally { x = freshFromSeed(seed); }
+    }
+    return steps.trace;
+}
+
+class FinalizerStore {
+    trace: int = 0;
+    copy(value: A): B { this.trace = 1; return new B(); }
+    copy(value: Root): A { this.trace = 2; return new A(); }
+}
+
+function writesOnBothCompletions(x: Root, fallback: Root, count: int, fail: boolean): int {
+    if (!(x instanceof A)) { return 0; }
+    const steps = new Steps();
+    const store = new FinalizerStore();
+    const error = new Error("failed iteration");
+    let seed: Root = x;
+    try {
+        while (count-- > 0) {
+            try {
+                if (fail) { seed = fallback; throw error; }
+                steps.step(x);
+            } finally {
+                x = store.copy(seed);
+            }
+        }
+    } catch (caught) {
+        arktest.assertTrue(caught === error);
+        return store.trace;
+    }
+    return steps.trace;
+}
+
 function freshWithCallback(callback: () => void): A {
     callback();
     return new A();
@@ -104,6 +147,9 @@ function nestedLoops(x: Root, count: int): int {
 function main() {
     arktest.assertEQ(feedsNextArgument(new A(), 2), 22);
     arktest.assertEQ(writesIndependently(new A(), 2), 11);
+    arktest.assertEQ(writesInFinalizer(new A(), 2, 1), 11);
+    arktest.assertEQ(writesOnBothCompletions(new A(), new B(), 2, false), 11);
+    arktest.assertEQ(writesOnBothCompletions(new A(), new B(), 2, true), 2);
     arktest.assertEQ(writesThroughCallback(new A(), 2, false), 11);
     arktest.assertEQ(writesThroughCallback(new A(), 2, true), 11);
     arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, false), 2222);
