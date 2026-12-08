@@ -119,7 +119,7 @@ static checker::ObjectType *CommonOperationOwner(ir::MemberExpression::Component
     return nullptr;
 }
 
-static checker::Signature const *FindPublishedMethod(checker::Checker *checker, checker::ObjectType *owner,
+static checker::Signature const *FindPublishedMethod(checker::Checker *checker, checker::ObjectType const *owner,
                                                       ir::ScriptFunction const *function)
 {
     auto const &methods = owner->InstanceMethods(checker);
@@ -133,28 +133,69 @@ static checker::Signature const *FindPublishedMethod(checker::Checker *checker, 
     return it == group.end() ? nullptr : *it;
 }
 
+static checker::Signature const *ApplyMethod(checker::Checker *checker, checker::Signature const *declaration,
+                                             Span<checker::Type *const> arguments)
+{
+    if (declaration->TypeParams().size() != arguments.size()) {
+        return nullptr;
+    }
+    checker::Substitution substitution;
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter()->GetOriginal(),
+                                      arguments[i]);
+    }
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        auto *bound = declaration->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
+        if (bound == nullptr || !checker->Relation()->IsSubtypeOf(
+                                    arguments[i], bound->Substitute(checker->Relation(), &substitution))) {
+            return nullptr;
+        }
+    }
+    return declaration->ApplyTypeArguments(checker->Relation(), &substitution);
+}
+
 static std::optional<checker::SignatureMatch> ProjectMethod(checker::Checker *checker, checker::ObjectType *owner,
                                                             checker::SignatureMatch const &match)
 {
     auto *declaration = FindPublishedMethod(checker, owner, match.source->Function());
-    if (declaration == nullptr || declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
-        declaration->TypeParams().size() != match.typeArguments.size()) {
+    if (declaration == nullptr || declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
         return std::nullopt;
     }
-    checker::Substitution substitution;
-    for (size_t i = 0; i < match.typeArguments.size(); ++i) {
-        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter()->GetOriginal(),
-                                      match.typeArguments[i]);
+    auto *applied = ApplyMethod(checker, declaration, match.typeArguments);
+    return applied == nullptr ? std::nullopt
+                              : std::optional {checker::SignatureMatch {declaration, applied, match.typeArguments}};
+}
+
+static checker::MethodDeclaration FindSelectedMethod(checker::Checker *checker, checker::ObjectType const *receiver,
+                                                     checker::SignatureMatch const &match)
+{
+    auto *function = match.source->Function();
+    if (auto *method = FindPublishedMethod(checker, receiver, function); method != nullptr) {
+        return {receiver, method};
     }
-    for (size_t i = 0; i < match.typeArguments.size(); ++i) {
-        auto *bound = declaration->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
-        if (bound == nullptr || !checker->Relation()->IsSubtypeOf(
-                                    match.typeArguments[i], bound->Substitute(checker->Relation(), &substitution))) {
-            return std::nullopt;
+    // The declaration owner contains its own binders. Inspect the actual
+    // inherited applications, so a selected Base<Int> member keeps Int even
+    // when the receiver inherits Base through multiple declarations.
+    auto *declaration = match.source->Owner()->GetDeclNode();
+    for (auto *base : checker::CollectSupertypes(receiver)) {
+        if (base->GetDeclNode() != declaration) {
+            continue;
+        }
+        auto *method = FindPublishedMethod(checker, base, function);
+        if (method == nullptr) {
+            continue;
+        }
+        if (method == match.source) {
+            return {base, method};
+        }
+        // Publishing an inferred result can replace the selected header in
+        // the member table. Match its completed application of the same declaration.
+        auto *applied = ApplyMethod(checker, method, match.typeArguments);
+        if (applied != nullptr && checker::SignatureIsIdenticalTo(checker->Relation(), applied, match.applied)) {
+            return {base, method};
         }
     }
-    return checker::SignatureMatch {declaration, declaration->ApplyTypeArguments(checker->Relation(), &substitution),
-                                    match.typeArguments};
+    ES2PANDA_UNREACHABLE();
 }
 
 static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker,
@@ -395,22 +436,20 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
                                                       arguments.front()->CloneReference(allocator, nullptr));
     }
     auto *checker = ctx->GetChecker();
-    auto *lookup = match == nullptr ? nullptr : checker->GetMemberLookupType(branch.receiver);
-    auto *reference = branch.projectedMethod ? branch.projectedMethod->source : nullptr;
-    if (reference == nullptr && lookup != nullptr && lookup->IsObjectType()) {
-        reference = FindPublishedMethod(checker, lookup->AsObjectType(), match->source->Function());
-    }
-    if (reference != nullptr) {
+    if (match != nullptr && !match->source->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         // Check the generated arguments against the selected virtual slot.
         // Resolving a method name again can change selection once earlier
         // lowerings have converted the source operands.
+        auto *receiverType = checker->GetMemberLookupType(branch.receiver)->AsObjectType();
+        auto selected = branch.projectedMethod
+                            ? checker::MethodDeclaration {receiverType, branch.projectedMethod->source}
+                            : FindSelectedMethod(checker, receiverType, *match);
         auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
-        nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, lookup->AsObjectType(), reference, object));
+        nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, selected.owner, selected.signature, object));
         source = "@@E1";
     } else {
-        // LEGACY the method-reference intrinsic checks membership in the
-        // owner's declared method table. Inherited methods still go through
-        // member lookup here, with their checked signature verified below.
+        // LEGACY enum indexing can select a static accessor. Its checked
+        // signature is verified below, since a virtual reference cannot name it.
         auto *name = member->IsComputed() ? match->source->Function()->Id() : member->Property()->AsIdentifier();
         nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), name->Clone(allocator, nullptr)};
         source = "(@@I1 as @@T2).@@I3";
