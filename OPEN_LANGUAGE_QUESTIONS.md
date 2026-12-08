@@ -154,14 +154,15 @@ class C implements I<B> {}            // compilation error
 
 A generic type application is valid when its arguments satisfy its bounds. If two
 overloads accept the same arguments after substitution, a call selects the first
-applicable declaration. An extends or implements clause still checks that inherited
-method contracts have valid implementations.
+applicable declaration. A class can inherit that overload group unchanged. The
+checker requires inherited interface contracts to have valid implementations.
 
 ## 11. Explicit child overrides of substituted overloads
 
 **Decision.** Decided.
 
-**Implementation.** Implemented. An explicit override cannot resolve coincident inherited overloads at the extends clause.
+**Implementation.** Implemented. The checker diagnoses the conflicting contracts
+when the child declares a method that overrides both.
 
 ```ets
 class A {}
@@ -175,9 +176,9 @@ class Child extends Parent<B> {
 }
 ```
 
-Reject an extends clause if substitution makes distinct inherited overloads ambiguous,
-even when one explicit child method satisfies both contracts. Preserve existing override
-relationships when substituting type arguments.
+Reject a new overriding declaration that targets distinct overloads whose parameter
+contracts coincide after substitution. Preserve override relationships already established
+in the generic declaration.
 
 ## 12. Stdlib declarations exposed by erasure checks
 

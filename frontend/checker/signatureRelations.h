@@ -17,8 +17,9 @@
 #define ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 
 namespace ark::es2panda::checker {
-class TypeRelation;
+class Checker;
 class Signature;
+class TypeRelation;
 
 // Borrow a header and its declaration's slot conventions. The explicit form
 // keeps a supplied projection instead of recovering its function's declaration.
@@ -44,6 +45,7 @@ struct RuntimeSignature final {
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
 [[nodiscard]] bool SignatureParametersCanOverride(TypeRelation *, Signature const *base, Signature const *derived);
+[[nodiscard]] bool OverloadsCoincideAfterSubstitution(Checker *, Signature const *, Signature const *);
 // Compare emitted signature keys, independently of method names and staticness.
 // Parameter-only identity is used where source overloads cannot differ by result.
 // Runtime header queries borrow the signatures' compilation domain and do not

@@ -1721,6 +1721,40 @@ static void ReportOverrideError(Checker *checker, Signature const *signature, Si
     }
 }
 
+static bool SameOverloadParameters(Checker *checker, Signature const *first, Signature const *second)
+{
+    auto hasBinders = [](auto *signature) {
+        auto const &parameters = signature->TypeParams();
+        return std::all_of(parameters.begin(), parameters.end(), [](auto *type) {
+            return type->IsTypeParameter() && type->AsTypeParameter()->GetConstraintType() != nullptr;
+        });
+    };
+    if (first->MinimumParameterCount() != second->MinimumParameterCount() || !hasBinders(first) || !hasBinders(second) ||
+        !CheckOverrideTypeParameters(checker, Span<Type const *const>(first->TypeParams()),
+                                     Span<Type const *const>(second->TypeParams())) ||
+        !CheckOverrideTypeParameters(checker, Span<Type const *const>(second->TypeParams()),
+                                     Span<Type const *const>(first->TypeParams()))) {
+        return false;
+    }
+    return SignatureParametersIdentical(checker->Relation(), first, checker->AdjustForTypeParameters(first, second));
+}
+
+bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second)
+{
+    if (!first->HasFunction() || !second->HasFunction() || first->Function() == second->Function() ||
+        first->Owner() == nullptr || second->Owner() == nullptr ||
+        first->Owner()->GetDeclNode() != second->Owner()->GetDeclNode() ||
+        first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) ||
+        second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    auto *declaredFirst = first->Function()->Signature();
+    auto *declaredSecond = second->Function()->Signature();
+    return (first != declaredFirst || second != declaredSecond) &&
+           SameOverloadParameters(checker, first, second) &&
+           !SameOverloadParameters(checker, declaredFirst, declaredSecond);
+}
+
 using OverrideMap = std::unordered_map<ir::ScriptFunction const *, std::vector<ir::ScriptFunction const *>>;
 
 static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature const *signature, ObjectType *site)
@@ -1734,7 +1768,10 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
         return isOverridingAnySignature;
     }
 
-    for (auto *it : target->TsType()->AsMethodType()->CallSignatures()) {
+    auto const &signatures = target->TsType()->AsMethodType()->CallSignatures();
+    bool const compareAppliedOverloads = !site->IsInterface() && !site->TypeArguments().empty() && signatures.size() > 1U;
+    std::vector<Signature const *> overridden;
+    for (auto *it : signatures) {
         bool typeParamError = false;
         if (!checker::CheckOverrideTypeParameters(checker,
                                                     Span<Type const *const>(signature->TypeParams()),
@@ -1776,6 +1813,19 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
         if (auto err = CheckOverride(checker, signature, itSubst); err != OverrideErrorCode::NO_ERROR) {
             ReportOverrideError(checker, signature, it, err);
             return false;
+        }
+
+        if (compareAppliedOverloads) {
+            // Diagnose coincident ancestor contracts at the overriding declaration.
+            if (std::any_of(overridden.begin(), overridden.end(), [&](auto *base) {
+                    return OverloadsCoincideAfterSubstitution(checker, base, it);
+                })) {
+                auto *identifier = signature->Function()->Id();
+                checker->LogError(diagnostic::AMBIGUOUS_METHOD_IMPLEMENTATION,
+                                  {identifier->Name(), signature->Owner()}, identifier->Start());
+                return true;
+            }
+            overridden.push_back(it);
         }
 
         // Function-valued properties can have signatures without method declarations.

@@ -113,7 +113,7 @@ static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector
 static void AddAccessorFlagsForOptionalPropInterface(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
                                                      ir::MethodDefinition *ifaceMethod);
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
-static bool CheckInheritedOverloadApplications(Checker *checker, ObjectType *type,
+static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type,
                                                const lexer::SourcePosition &pos);
 static void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,
                                     varbinder::LocalVariable *function, MethodType *it);
@@ -1088,7 +1088,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     // They will be initialized in different order,
     // and it is possible that the MethodType interface is not yet created.
     if (BuiltinsInitialized()) {  // NOTE(vpukhov): #31391
-        CheckInheritedOverloadApplications(this, interfaceType, interfaceDecl->Id()->Start());
+        CheckInheritedInterfaceApplications(this, interfaceType, interfaceDecl->Id()->Start());
         CheckInterfaceFunctions(this, interfaceType);
         CheckInheritedExplicitOverloadRedeclarationRequirement(interfaceType);
     }
@@ -1808,48 +1808,14 @@ static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
     }
 }
 
-static bool SameOverloadParameters(Checker *checker, Signature const *first, Signature const *second)
-{
-    auto hasBinders = [](auto *signature) {
-        auto const &parameters = signature->TypeParams();
-        return std::all_of(parameters.begin(), parameters.end(), [](auto *type) {
-            return type->IsTypeParameter() && type->AsTypeParameter()->GetConstraintType() != nullptr;
-        });
-    };
-    if (first->MinimumParameterCount() != second->MinimumParameterCount() || !hasBinders(first) || !hasBinders(second) ||
-        !CheckOverrideTypeParameters(checker, Span<Type const *const>(first->TypeParams()),
-                                     Span<Type const *const>(second->TypeParams())) ||
-        !CheckOverrideTypeParameters(checker, Span<Type const *const>(second->TypeParams()),
-                                     Span<Type const *const>(first->TypeParams()))) {
-        return false;
-    }
-    return SignatureParametersIdentical(checker->Relation(), first, checker->AdjustForTypeParameters(first, second));
-}
-
-static bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second)
-{
-    if (!first->HasFunction() || !second->HasFunction() || first->Function() == second->Function() ||
-        first->Owner() == nullptr || second->Owner() == nullptr ||
-        first->Owner()->GetDeclNode() != second->Owner()->GetDeclNode() ||
-        first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) ||
-        second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        return false;
-    }
-    auto *declaredFirst = first->Function()->Signature();
-    auto *declaredSecond = second->Function()->Signature();
-    return (first != declaredFirst || second != declaredSecond) &&
-           SameOverloadParameters(checker, first, second) &&
-           !SameOverloadParameters(checker, declaredFirst, declaredSecond);
-}
-
-static bool CheckInheritedOverloadApplications(Checker *checker, ObjectType *type, const lexer::SourcePosition &pos)
+static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type, const lexer::SourcePosition &pos)
 {
     std::unordered_set<ObjectType *> visited {type};
     auto visit = [&](auto &self, ObjectType *base) -> bool {
         if (base == nullptr || !visited.insert(base).second) {
             return true;
         }
-        auto application = BuildApplicationSubstitution(base);
+        auto application = base->IsInterface() ? BuildApplicationSubstitution(base) : Substitution {};
         if (!application.empty()) {
             for (auto const &[name, property] : base->GetBaseType()->InstanceMethods(checker)) {
                 auto *member = property->TsType();
@@ -1939,7 +1905,7 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     // typed adapter/bridge representation must replace this bypass (#16485).
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
         auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
-        if (!CheckInheritedOverloadApplications(this, classType, position)) {
+        if (!CheckInheritedInterfaceApplications(this, classType, position)) {
             return;
         }
         ValidateOverriding(classType, classDef->Start());

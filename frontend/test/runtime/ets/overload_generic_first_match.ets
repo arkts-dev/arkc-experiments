@@ -26,6 +26,9 @@ class ReversedReader<T extends A> {
     read(value: T): string { return "first"; }
 }
 
+class InheritedReader extends Reader<B> {}
+class InheritedReversedReader extends ReversedReader<B> {}
+
 function invokeEither(reader: Reader<B> | ReversedReader<B>, key: B): string {
     return reader.read(key);
 }
@@ -54,6 +57,12 @@ function main(): void {
     arktest.assertEQ(reversed.read(key), "second");
     arktest.assertEQ(invokeEither(reader, key), "first");
     arktest.assertEQ(invokeEither(reversed, key), "second");
+    const inherited = new InheritedReader();
+    const inheritedReversed = new InheritedReversedReader();
+    arktest.assertEQ(inherited.read(key), "first");
+    arktest.assertEQ(inheritedReversed.read(key), "second");
+    arktest.assertEQ(invokeEither(inherited, key), "first");
+    arktest.assertEQ(invokeEither(inheritedReversed, key), "second");
     arktest.assertEQ(invokeEntry(new EntryImplementation<B>(), key), "first");
     arktest.assertEQ(new PublicReader().read(key), "public");
 }
