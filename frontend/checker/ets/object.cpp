@@ -21,6 +21,7 @@
 #include "checker/objectMembers.h"
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -113,6 +114,8 @@ static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector
 static void AddAccessorFlagsForOptionalPropInterface(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
                                                      ir::MethodDefinition *ifaceMethod);
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
+static bool CheckInheritedOverloadApplications(Checker *checker, ObjectType *type,
+                                               const lexer::SourcePosition &pos);
 static void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,
                                     varbinder::LocalVariable *function, MethodType *it);
 static void AddOptionalProps(std::vector<MethodType *> *optionalPropSignatures, varbinder::LocalVariable *function);
@@ -1086,6 +1089,7 @@ Type *Checker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfa
     // They will be initialized in different order,
     // and it is possible that the MethodType interface is not yet created.
     if (BuiltinsInitialized()) {  // NOTE(vpukhov): #31391
+        CheckInheritedOverloadApplications(this, interfaceType, interfaceDecl->Id()->Start());
         CheckInterfaceFunctions(this, interfaceType);
         CheckInheritedExplicitOverloadRedeclarationRequirement(interfaceType);
     }
@@ -1805,6 +1809,53 @@ static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
     }
 }
 
+static bool CheckInheritedOverloadApplications(Checker *checker, ObjectType *type, const lexer::SourcePosition &pos)
+{
+    std::unordered_set<ObjectType *> visited {type};
+    auto visit = [&](auto &self, ObjectType *base) -> bool {
+        if (base == nullptr || !visited.insert(base).second) {
+            return true;
+        }
+        auto application = BuildApplicationSubstitution(base);
+        if (!application.empty()) {
+            for (auto const &[name, property] : base->GetBaseType()->InstanceMethods(checker)) {
+                auto *member = property->TsType();
+                if (member == nullptr || !member->IsMethodType()) {
+                    continue;
+                }
+                auto const &group = member->AsMethodType()->CallSignatures();
+                if (group.size() < 2U) {
+                    continue;
+                }
+                std::vector<Signature const *> applied;
+                for (auto *signature : group) {
+                    auto *candidate = signature->Substitute(checker->Relation(), &application);
+                    for (auto *other : applied) {
+                        if (OverloadsCoincideAfterSubstitution(checker, candidate, other)) {
+                            checker->LogError(diagnostic::AMBIGUOUS_METHOD_IMPLEMENTATION, {name, type}, pos);
+                            return false;
+                        }
+                    }
+                    applied.push_back(candidate);
+                }
+            }
+        }
+        checker->GetInterfaces(base);
+        for (auto *interface : base->Interfaces()) {
+            if (!self(self, interface)) {
+                return false;
+            }
+        }
+        return base->IsInterface() || self(self, checker->GetSuperType(base));
+    };
+    for (auto *interface : type->Interfaces()) {
+        if (!visit(visit, interface)) {
+            return false;
+        }
+    }
+    return visit(visit, type->SuperType());
+}
+
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 {
@@ -1851,6 +1902,10 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     // inherited runtime invocation protocol has an implementation. A source-
     // typed adapter/bridge representation must replace this bypass (#16485).
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {
+        auto const &position = ident != nullptr ? ident->Start() : classDef->Start();
+        if (!CheckInheritedOverloadApplications(this, classType, position)) {
+            return;
+        }
         ValidateOverriding(classType, classDef->Start());
     }
 

@@ -29,6 +29,8 @@ class Type;
 // element, or the element type of an array rest.
 Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread);
 
+bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second);
+
 // Keep the selected source declaration independent of its call-local generic
 // application. Invocation lowering must retain the checked source protocol.
 struct SignatureMatch final {

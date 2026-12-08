@@ -13,20 +13,10 @@
  * limitations under the License.
  */
 
-class A {}
-class B extends A {}
-interface Entry<T extends A> { read(value: T): int; }
-class Parent<T extends A> implements Entry<T> {
+export class A {}
+export class B extends A {}
+export interface Entry<T extends A> { read(value: T): int; }
+export class Parent<T extends A> implements Entry<T> {
     read(value: T): int { return 1; }
     read(value: B): int { return 2; }
-}
-class Child extends Parent<B> {}
-class GenericChild<U extends B> extends Parent<U> {}
-class Grandchild extends GenericChild<B> {}
-function throughEntry(value: Entry<B>): int { return value.read(new B()); }
-function main() {
-    // The declaration binds Entry<T>.read to Parent.read(T). Applying T = B
-    // must preserve that binding even though both source inputs are now B.
-    arktest.assertEQ(throughEntry(new Child()), 1);
-    arktest.assertEQ(throughEntry(new Grandchild()), 1);
 }

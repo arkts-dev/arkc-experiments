@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { Binding as Parents } from "@dep/parents";
+import { Binding as Children } from "@dep/children";
+
 interface Self<T> { compare(value: T): int; }
 class Item implements Self<Item> { compare(value: Item): int { return 1; } }
 interface Input<T> {
@@ -60,17 +63,8 @@ function bound(value: Bound.Input<int, string>, item: Bound.Item): Bound.Item {
     return value.read<Bound.Item>(1, item);
 }
 namespace Binding {
-    export class A {}
-    export class B extends A {}
-    export interface Input<T> { read(value: T): int; }
-    export interface Specialized<T extends A> extends Input<T> { read(value: T): int; }
-    export class Parent<T extends A> implements Specialized<T> {
-        read(value: T): int { return 11; }
-        read(value: B): int { return 22; }
-    }
-    export class Applied extends Parent<B> {}
-    export function input(value: Input<B>): int { return value.read(new B()); }
-    export function specialized(value: Specialized<B>): int { return value.read(new B()); }
+    export function input(value: Parents.Input<Parents.B>): int { return value.read(new Parents.B()); }
+    export function specialized(value: Parents.Specialized<Parents.B>): int { return value.read(new Parents.B()); }
 }
 function main() {
     const item = new Item();
@@ -83,6 +77,6 @@ function main() {
     arktest.assertTrue(bound(new Bound.Plain(), boundItem) === boundItem);
     arktest.assertTrue(bound(new Bound.Reader(), boundItem) === boundItem);
     // Specializing Parent's T does not reselect its implementation binding.
-    arktest.assertEQ(Binding.input(new Binding.Applied()), 11);
-    arktest.assertEQ(Binding.specialized(new Binding.Applied()), 11);
+    arktest.assertEQ(Binding.input(new Children.Applied()), 11);
+    arktest.assertEQ(Binding.specialized(new Children.Applied()), 11);
 }

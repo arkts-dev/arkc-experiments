@@ -21,4 +21,4 @@ interface Entry<T extends A> {
 }
 class /* @@ conflict */Implementation implements Entry<B> {}
 
-/* @@@ conflict Error Semantic error ESE293851: Bridge for member 'read' conflicts with a member of 'Entry<B>'. */
+/* @@@ conflict Error Semantic error ESE293852: Ambiguous implementation of member 'read' in 'Implementation'. */

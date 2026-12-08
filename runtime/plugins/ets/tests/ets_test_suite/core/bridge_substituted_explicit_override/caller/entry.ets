@@ -13,27 +13,11 @@
  * limitations under the License.
  */
 
-class A {}
-class B extends A {}
-class Parent<T extends A> {
-    read(x: T): string { return "first"; }
-    read(x: B): string { return "second"; }
-}
-class Child extends Parent<B> {
-    read(x: A): string { return "child"; }
-}
-class ReversedParent<T extends A> {
-    read(x: B): string { return "second"; }
-    read(x: T): string { return "first"; }
-}
-class ReversedChild extends ReversedParent<B> {
-    read(x: A): string { return "child"; }
-}
-class GenericChild<T extends A> extends Parent<T> {
-    read(x: A): string { return "child"; }
-}
+import { B, Parent, ReversedParent } from "@dep/parents";
+import { Child, ReversedChild } from "@dep/children";
+import { GenericChild, throughGenericParent } from "@dep/generic";
+
 class DerivedB extends B {}
-function throughGenericParent<T extends B>(value: Parent<T>): string { return value.read(new B()); }
 function throughReversedParent(value: ReversedParent<B>): string { return value.read(new B()); }
 function throughParent(value: Parent<B>): string { return value.read(new B()); }
 function main(): void {

@@ -1,0 +1,25 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/parents": [
+                "../parents/parents"
+            ],
+            "@dep/children": [
+                "../children/children"
+            ]
+        }
+    },
+    "include": [
+        "./*.ets"
+    ],
+    "references": [
+        {
+            "path": "../parents"
+        },
+        {
+            "path": "../children"
+        }
+    ]
+}

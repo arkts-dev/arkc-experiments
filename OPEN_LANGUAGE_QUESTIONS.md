@@ -138,7 +138,7 @@ arguments under the shared conversion rule. The parameter types need no common o
 
 **Decision.** Decided.
 
-**Implementation.** Partial. Type application is valid. Consistent checks at inheritance and calls are pending.
+**Implementation.** Implemented for overloads whose parameter contracts coincide after substitution. Type applications remain valid in annotations. Calls and inheritance report ambiguity at the use.
 
 ```ets
 class A {}
@@ -159,7 +159,7 @@ implements clause or to call a member.
 
 **Decision.** Decided.
 
-**Implementation.** Pending.
+**Implementation.** Implemented. An explicit override cannot resolve coincident inherited overloads at the extends clause.
 
 ```ets
 class A {}

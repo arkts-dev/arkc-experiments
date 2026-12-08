@@ -1,0 +1,31 @@
+{
+    "compilerOptions": {
+        "package": "@entry",
+        "baseUrl": ".",
+        "paths": {
+            "@dep/parents": [
+                "../parents-view/parents"
+            ],
+            "@dep/children": [
+                "../children/children"
+            ],
+            "@dep/generic": [
+                "../generic/generic"
+            ]
+        }
+    },
+    "include": [
+        "./*.ets"
+    ],
+    "references": [
+        {
+            "path": "../parents-view"
+        },
+        {
+            "path": "../children"
+        },
+        {
+            "path": "../generic"
+        }
+    ]
+}
