@@ -38,3 +38,18 @@ function fallthroughSkipsTest(tag: string): int {
 /* @@@ unmatched Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ default Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ fallthrough Error Semantic error ESE0010: Value is possibly nullish. */
+
+async function replacedDuringCase(input: string | undefined): Promise<int> {
+    let value: string | undefined = input;
+    const run = async (): Promise<int> => {
+        switch (value) {
+            case await Promise.resolve<string>("yes"): break;
+            default: return 0;
+        }
+        return /* @@ suspended */value.length;
+    };
+    const pending = run();
+    value = undefined;
+    return await pending;
+}
+/* @@@ suspended Error Semantic error ESE0010: Value is possibly nullish. */

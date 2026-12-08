@@ -425,6 +425,37 @@ void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits)
     }
 }
 
+struct CaseEffects {
+    AssignedVariables writes;
+    bool suspends {false};
+};
+
+static std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects> CollectCaseEffects(
+    ControlFlowGraph const &graph, std::vector<FlowPoint> const &points)
+{
+    std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects> cases;
+    for (auto point : points) {
+        auto const &node = graph.Nodes()[point];
+        auto *binding = node.WrittenVariable();
+        bool const suspends = node.operation == FlowOperation::SUSPEND;
+        if (binding == nullptr && !suspends) {
+            continue;
+        }
+        for (auto *child = node.source; child->Parent() != nullptr; child = child->Parent()) {
+            auto *parent = child->Parent();
+            if (!parent->IsSwitchCaseStatement() || parent->AsSwitchCaseStatement()->Test() != child) {
+                continue;
+            }
+            auto &effects = cases[parent->AsSwitchCaseStatement()];
+            if (binding != nullptr) {
+                effects.writes.insert(binding);
+            }
+            effects.suspends |= suspends;
+        }
+    }
+    return cases;
+}
+
 void FlowTypes::CollectOperations(FlowFacts const &facts)
 {
     entryTypes_.insert(facts.types.begin(), facts.types.end());
@@ -456,6 +487,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
         }
     };
     std::unordered_set<ir::AstNode const *> switches;
+    std::optional<std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects>> caseEffects;
     for (auto point : points_) {
         auto *input = StoreTypeInput(checker_, nodes[point]);
         if (input != nullptr) {
@@ -468,11 +500,39 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
             if (kind == FlowOperation::CASE_MATCH || kind == FlowOperation::CASE_MISS) {
                 auto *owner = nodes[point].source->Parent();
                 if (owner != nullptr && owner->IsSwitchStatement() && switches.insert(owner).second) {
-                    auto bounds = GetSwitchTypeBounds(checker_, owner->AsSwitchStatement());
+                    auto *statement = owner->AsSwitchStatement();
+                    auto bounds = GetSwitchTypeBounds(checker_, statement);
                     auto switchIndex = switchRefinements_.size();
                     auto *binding = canonical(bounds.binding);
-                    for (size_t i = 0; i < bounds.cases.size(); ++i) {
+                    if (!bounds.cases.empty() && bounds.stringDiscriminant == nullptr && !caseEffects.has_value()) {
+                        caseEffects = CollectCaseEffects(graph_, points_);
+                    }
+                    size_t i = 0;
+                    for (auto *clause : statement->Cases()) {
+                        if (i == bounds.cases.size()) {
+                            break;
+                        }
+                        if (bounds.stringDiscriminant == nullptr) {
+                            auto found = caseEffects->find(clause);
+                            if (found != caseEffects->end()) {
+                                auto const &effects = found->second;
+                                auto *never = checker_->GlobalNeverType();
+                                auto *replacement = effects.suspends
+                                                        ? CheckedOperations::ExternalReplacementType(
+                                                              checker_, bounds.binding, graph_.Function())
+                                                        : never;
+                                if (effects.writes.count(bounds.binding) != 0 ||
+                                    !checker_->Relation()->IsSubtypeOf(replacement, never)) {
+                                    // The case still compares the old discriminant.
+                                    // Its result can no longer refine this local.
+                                    break;
+                                }
+                            }
+                        }
                         auto const &test = bounds.cases[i];
+                        if (test.clause != clause) {
+                            continue;
+                        }
                         for (auto edge : graph_.PointsFor(test.clause)) {
                             if (!IsReachable(edge)) {
                                 continue;
@@ -488,6 +548,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                                 }
                             }
                         }
+                        ++i;
                     }
                     if (bounds.stringDiscriminant != nullptr) {
                         switchRefinements_.push_back(std::move(bounds));

@@ -142,7 +142,24 @@ async function loopCaptures(): Promise<int> {
     return total;
 }
 
+async function stableSwitchDiscriminant(input: string | undefined): Promise<int> {
+    let value: string | undefined = input;
+    const run = async (): Promise<int> => {
+        const snapshot = value;
+        switch (snapshot) {
+            case await Promise.resolve<string>("yes"): break;
+            default: return 0;
+        }
+        return snapshot.length;
+    };
+    const pending = run();
+    value = undefined;
+    return await pending;
+}
+
 async function main(): Promise<void> {
+    arktest.assertEQ(await stableSwitchDiscriminant("yes"), 3);
+    arktest.assertEQ(await stableSwitchDiscriminant(undefined), 0);
     arktest.assertEQ(await argumentsOnce(new Item(3)), 3);
     arktest.assertEQ(await argumentsOnce(undefined), 0);
     arktest.assertEQ(await stableParameter(new Item(5)), 5);

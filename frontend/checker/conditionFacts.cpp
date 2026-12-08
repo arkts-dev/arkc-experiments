@@ -316,19 +316,13 @@ SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement cons
         bounds.stringDiscriminant = const_cast<Type *>(value->TsType());
     }
 
+    // These are facts about the saved value. The flow analysis determines
+    // whether each edge can still use them to narrow the original binding.
     Type *remaining = nullptr;
     for (auto *clause : statement->Cases()) {
         auto *test = clause->Test();
         if (test == nullptr) {
             continue;
-        }
-        // The labels compare with the saved discriminant. A label that
-        // writes the local separates that saved value from future reads.
-        if (test->IsAnyChild([binding](auto const *node) {
-                return node->IsIdentifier() && node->Variable() == binding &&
-                       ir::IsBindingWrite(node->AsIdentifier());
-            })) {
-            break;
         }
         auto *tested = const_cast<Type *>(test->TsType());
         auto operand = GetComparedOperand(checker, value, tested, {}, PredicateInput::CHECKED);
