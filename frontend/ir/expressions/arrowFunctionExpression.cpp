@@ -137,7 +137,15 @@ void ArrowFunctionExpression::CleanCheckInformation()
         }
         if (node->IsIdentifier() && node->Parent()->IsCallExpression() &&
             node->Parent()->AsCallExpression()->Callee() == node) {
-            node->AsTyped()->SetVariable(nullptr);
+            auto *variable = node->Variable();
+            auto *declaration = variable != nullptr ? variable->Declaration() : nullptr;
+            // Keep lexical value bindings. Rechecking can select another call
+            // signature, but a local variable's declaration does not change.
+            if (declaration == nullptr || !variable->HasFlag(varbinder::VariableFlags::LOCAL) ||
+                (!declaration->IsParameterDecl() && !declaration->IsVarDecl() &&
+                 !declaration->IsLetOrConstDecl() && !declaration->IsReadonlyDecl())) {
+                node->AsTyped()->SetVariable(nullptr);
+            }
         }
     };
     IterateRecursivelyPostorder(reset);

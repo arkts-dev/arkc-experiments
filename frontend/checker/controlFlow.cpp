@@ -1025,7 +1025,7 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     if (checker != nullptr) {
         Complete(checker, root);
     } else {
-        reachable_ = Reachability();
+        reachable_ = Reachability({entry_});
     }
 }
 
@@ -1049,14 +1049,15 @@ void ControlFlowGraph::Complete(Checker *checker, ir::AstNode const *root)
     std::vector<ConditionalEdge> {}.swap(conditionalEdges_);
     std::vector<Branch> {}.swap(branches_);
     predecessors_.clear();
-    reachable_ = Reachability();
+    reachable_ = Reachability({entry_});
 }
 
-std::vector<bool> ControlFlowGraph::Reachability(EdgeFilter const &allowed) const
+std::vector<bool> ControlFlowGraph::Reachability(std::vector<FlowPoint> work, EdgeFilter const &allowed) const
 {
     std::vector<bool> reachable(nodes_.size());
-    std::vector<FlowPoint> work {entry_};
-    reachable[entry_] = true;
+    for (auto entry : work) {
+        reachable[entry] = true;
+    }
     while (!work.empty()) {
         auto point = work.back();
         work.pop_back();
@@ -1085,7 +1086,7 @@ std::optional<ControlFlowGraph::Evaluation> ControlFlowGraph::EvaluationOf(ir::A
 std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::AstNode const *root) const
 {
     auto disabled = DisabledEdges(checker, root);
-    return Reachability([&](FlowPoint from, FlowPoint to) { return !IsDisabled(disabled, from, to); });
+    return Reachability({entry_}, [&](FlowPoint from, FlowPoint to) { return !IsDisabled(disabled, from, to); });
 }
 
 ControlFlowGraph::EdgeFilter ControlFlowGraph::CheckedEdges(Checker *checker, ir::AstNode const *root,
@@ -1262,6 +1263,28 @@ bool ControlFlowGraph::Assigns(varbinder::Variable const *variable) const
     }
     // An unresolved assignment target can be bound later in checking.
     return assignedBindings_->count(variable) != 0 || assignedBindings_->count(nullptr) != 0;
+}
+
+std::optional<std::unordered_set<varbinder::Variable const *>> ControlFlowGraph::AssignmentsAfter(
+    ir::AstNode const *source, FlowOperation operation) const
+{
+    auto entries = PointsFor(source);
+    entries.erase(std::remove_if(entries.begin(), entries.end(), [&](FlowPoint point) {
+        return !IsReachable(point) || nodes_[point].operation != operation;
+    }), entries.end());
+    if (entries.empty()) {
+        return std::nullopt;
+    }
+    auto reachable = Reachability(std::move(entries));
+    std::unordered_set<varbinder::Variable const *> assigned;
+    for (FlowPoint point = 0; point < nodes_.size(); ++point) {
+        auto const &node = nodes_[point];
+        if (reachable[point] && node.source != nullptr && node.source->IsIdentifier() &&
+            (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE)) {
+            assigned.insert(node.WrittenVariable());
+        }
+    }
+    return assigned;
 }
 
 // Walk every predecessor of a read until the visitor settles that path.

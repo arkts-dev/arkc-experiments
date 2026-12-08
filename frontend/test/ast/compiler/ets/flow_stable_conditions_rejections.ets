@@ -111,3 +111,17 @@ function skippedBoolean(value: Item | undefined, which: int): undefined {
     return undefined;
 }
 /* @@@ skipped_boolean Error Semantic error ESE0091: Type 'Item|undefined' is not compatible with the enclosing method's return type 'undefined' */
+
+function closureAfterArgumentWrite(): int {
+    let value: Item | undefined = new Item();
+    return ((unused: Item | undefined): int => /* @@ replaced_capture */value.read())(value = undefined);
+}
+/* @@@ replaced_capture Error Semantic error ESE0010: Value is possibly nullish. */
+
+function closureBeforeValueReplacement(): int {
+    let value: Item | undefined = new Item();
+    const read = (): int => /* @@ replaced_later */value.read();
+    value = undefined;
+    return read();
+}
+/* @@@ replaced_later Error Semantic error ESE0010: Value is possibly nullish. */

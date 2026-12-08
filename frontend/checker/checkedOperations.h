@@ -62,6 +62,8 @@ public:
     static ControlFlowGraph const *CurrentBodyGraph(Checker *checker, ir::ScriptFunction const *function);
     static FlowTransfer TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
                                            ir::Expression const *operand = nullptr);
+    static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
+                                         ir::ScriptFunction const *function);
 
 private:
     ControlFlowGraph const &BoundGraph();
@@ -101,8 +103,6 @@ private:
     FlowFacts::Types Prepare(ControlFlowGraph const &graph, FlowPoint entry, AssignedVariables const &variables);
     std::optional<Type *> Replay(ir::AstNode *node) const;
     static bool AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type);
-    static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
-                                         ir::ScriptFunction const *function);
     bool IsFreshStore(ir::AstNode const *node) const;
     void RecordStore(ir::AstNode const *source, varbinder::Variable const *variable, Type const *type);
     void RecordStore(ir::AstNode const *operation, Type const *type);

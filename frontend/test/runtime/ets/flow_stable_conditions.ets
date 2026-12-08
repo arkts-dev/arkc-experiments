@@ -83,6 +83,15 @@ function closure(value: Item | undefined): () => int {
     const present = value != undefined;
     return (): int => present ? value.read() : 0;
 }
+function closureAfterDeadArgumentWrite(): int {
+    let value: Item | undefined = new Item();
+    return ((unused: Item | undefined): int => value.read())(false ? (value = undefined) : undefined);
+}
+function closureAfterPriorWrite(): () => int {
+    let value: Item | undefined = undefined;
+    value = new Item();
+    return (): int => value.read();
+}
 function identity<T>(value: T): T { return value; }
 function preserve<T>(value: T): T {
     const present = value != null;
@@ -181,6 +190,8 @@ function main() {
     arktest.assertEQ(preservedAcrossExit(item, undefined, false), 9);
     arktest.assertEQ(closure(item)(), 9);
     arktest.assertEQ(closure(undefined)(), 0);
+    arktest.assertEQ(closureAfterDeadArgumentWrite(), 9);
+    arktest.assertEQ(closureAfterPriorWrite()(), 9);
     arktest.assertEQ(preserve<Item>(item), item);
     arktest.assertEQ(preserve<Item | undefined>(undefined), undefined);
     arktest.assertEQ(preserve<Item | null>(null), null);

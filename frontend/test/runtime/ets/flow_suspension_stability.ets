@@ -157,7 +157,14 @@ async function stableSwitchDiscriminant(input: string | undefined): Promise<int>
     return await pending;
 }
 
+async function applyCaptured<T>(value: Promise<T>, callback: ((item: T) => int) | undefined): Promise<int> {
+    if (callback === undefined) { return 0; }
+    return await value.then((item: T) => callback(item));
+}
+
 async function main(): Promise<void> {
+    arktest.assertEQ(await applyCaptured<int>(Promise.resolve<int>(3), (item: int): int => item + 4), 7);
+    arktest.assertEQ(await applyCaptured<int>(Promise.resolve<int>(3), undefined), 0);
     arktest.assertEQ(await stableSwitchDiscriminant("yes"), 3);
     arktest.assertEQ(await stableSwitchDiscriminant(undefined), 0);
     arktest.assertEQ(await argumentsOnce(new Item(3)), 3);

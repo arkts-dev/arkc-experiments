@@ -942,6 +942,13 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
     if (declaringFunction == function && !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
         return checker->GlobalNeverType();
     }
+    auto *graph = FunctionFrame(checker, declaringFunction) != nullptr ? BoundBody(checker, declaringFunction) : nullptr;
+    if (graph != nullptr && !declaration->IsVarDecl() &&
+        !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) && !graph->Assigns(variable)) {
+        // A lexical initialization creates a fresh slot. Its body graph and
+        // the binder together exclude later stores in any activation.
+        return checker->GlobalNeverType();
+    }
     std::vector<ir::AstNode const *> writes;
     std::vector<ir::AstNode const *> initializers;
     bool const known = VisitBindingStores(declaringFunction, variable, [&](auto *source) {
@@ -957,7 +964,9 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
         return checker->GlobalNeverType();
     }
     auto *owner = checker->Analyzer().checkedOperations_;
-    auto *graph = BoundBody(checker, declaringFunction);
+    if (graph == nullptr) {
+        graph = BoundBody(checker, declaringFunction);
+    }
     std::unique_ptr<ControlFlowGraph const> temporary;
     if (graph == nullptr) {
         temporary = std::make_unique<ControlFlowGraph const>(declaringFunction->Body());

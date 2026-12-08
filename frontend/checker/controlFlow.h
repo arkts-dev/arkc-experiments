@@ -141,6 +141,9 @@ public:
     std::vector<FlowPoint> const &PointsFor(ir::AstNode const *source) const;
     std::vector<std::vector<FlowPoint>> const &Predecessors() const;
     bool Assigns(varbinder::Variable const *variable) const;
+    // An absent result means the source operation has no reachable occurrence.
+    std::optional<std::unordered_set<varbinder::Variable const *>> AssignmentsAfter(
+        ir::AstNode const *source, FlowOperation operation) const;
 
     using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
     using EdgeFilter = std::function<bool(FlowPoint, FlowPoint)>;
@@ -187,7 +190,7 @@ private:
                         std::vector<FlowPoint> const &exits = {}, std::vector<FlowPoint> *reachable = nullptr,
                         std::vector<std::pair<FlowPoint, FlowPoint>> *guardEdges = nullptr) const;
     static bool IsDisabled(Edges const &edges, FlowPoint from, FlowPoint to);
-    std::vector<bool> Reachability(EdgeFilter const &allowed = {}) const;
+    std::vector<bool> Reachability(std::vector<FlowPoint> entries, EdgeFilter const &allowed = {}) const;
     std::vector<ConditionalEdge> conditionalEdges_;
     std::vector<Branch> branches_;
     std::vector<std::pair<FlowPoint, ir::AstNode const *>> storeSources_;

@@ -160,6 +160,7 @@
 #include "ir/typeNode.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
+#include "varbinder/scope.h"
 
 #include <algorithm>
 #include <iterator>
@@ -1997,68 +1998,6 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     return false;
 }
 
-static ir::Identifier const *WrittenIdentifier(ir::AstNode const *node)
-{
-    if (node->IsVariableDeclarator()) {
-        node = node->AsVariableDeclarator()->Id();
-    }
-    return node->IsIdentifier() ? node->AsIdentifier() : nullptr;
-}
-
-static AssignedVariables WritesAfterClosure(Checker *checker, ir::ArrowFunctionExpression const *closure,
-                                            ir::ScriptFunction const *function, AssignedVariables const &replacements)
-{
-    auto const *graph = CheckedOperations::BoundBody(checker, function);
-    std::optional<ControlFlowGraph> detachedBody;
-    if (graph == nullptr) {
-        detachedBody.emplace(function->Body());
-        graph = &*detachedBody;
-    }
-    auto const &nodes = graph->Nodes();
-    std::vector<bool> reached(nodes.size());
-    auto pending = graph->PointsFor(closure);
-    pending.erase(std::remove_if(pending.begin(), pending.end(),
-                                 [&](FlowPoint point) { return nodes[point].operation != FlowOperation::FUNCTION; }),
-                  pending.end());
-    if (pending.empty()) {
-        return replacements;
-    }
-    std::unordered_set<ir::Identifier const *> modeled;
-    for (auto const &node : nodes) {
-        if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE) {
-            if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
-                modeled.insert(identifier);
-            }
-        }
-    }
-    AssignedVariables written;
-    // Each occurrence matters in shared finalizer syntax. A write with no
-    // modeled evaluation point cannot establish stability for a capture.
-    function->Body()->IterateRecursively([&](ir::AstNode const *node) {
-        if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) &&
-            modeled.count(node->AsIdentifier()) == 0) {
-            written.insert(node->AsIdentifier()->Variable());
-        }
-    });
-    while (!pending.empty()) {
-        auto point = pending.back();
-        pending.pop_back();
-        if (reached[point]) {
-            continue;
-        }
-        reached[point] = true;
-        auto const &node = nodes[point];
-        if (node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE ||
-            node.operation == FlowOperation::DEFAULT_INITIALIZATION) {
-            if (auto const *identifier = WrittenIdentifier(node.source); identifier != nullptr) {
-                written.insert(identifier->Variable());
-            }
-        }
-        pending.insert(pending.end(), node.successors.begin(), node.successors.end());
-    }
-    return written;
-}
-
 static Type *FindExtensionReceiverType(ir::AstNode const *node)
 {
     for (auto *function = util::Helpers::GetContainingFunction(node); function != nullptr;
@@ -2095,38 +2034,49 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
 
     auto &state = checker->Analyzer().State();
     auto lambdaFacts = state.SaveFlowFacts();
+    auto *enclosing = util::Helpers::GetContainingFunction(expr);
+    auto const *caller = lambdaFacts.types.empty() ? nullptr : CheckedOperations::CurrentBodyGraph(checker, enclosing);
     FlowScope flow(checker->Analyzer());
 
-    if (!lambdaFacts.types.empty() || !lambdaFacts.conditions.empty()) {
+    if (!lambdaFacts.types.empty()) {
+        AssignedVariables captures;
+        for (auto *variable : varbinder::FindCaptured(checker->Allocator(), expr)) {
+            captures.insert(GetRefinementOrigin(state, variable));
+        }
         auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
         bool const invokedHere = call != nullptr && call->Callee() == expr && !expr->Function()->IsAsyncFunc();
-        if (invokedHere) {
-            // Arguments execute after evaluating the callee and before entering its
-            // body. Even an immediate invocation must kill facts for their writes.
-            auto written = checker->Analyzer().State().GetReassignedVariablesInNode(call);
-            for (auto *variable : written) {
-                lambdaFacts.types.erase(variable);
+        auto localSlot = [&](varbinder::Variable const *binding) {
+            auto *declaration = binding->Declaration();
+            auto *source = declaration->Node();
+            return caller != nullptr && source != nullptr && !declaration->IsVarDecl() &&
+                   !binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) &&
+                   util::Helpers::GetContainingFunction(source) == enclosing;
+        };
+        // For a lexical slot with no external writer, one walk after closure
+        // creation finds the possible replacements in this activation.
+        std::optional<AssignedVariables> futureWrites;
+        if (!invokedHere && std::any_of(captures.begin(), captures.end(), [&](auto *binding) {
+                return lambdaFacts.types.count(binding) != 0 && localSlot(binding) && caller->Assigns(binding);
+            })) {
+            futureWrites = caller->AssignmentsAfter(expr, FlowOperation::FUNCTION);
+        }
+        for (auto fact = lambdaFacts.types.begin(); fact != lambdaFacts.types.end();) {
+            if (captures.count(fact->first) == 0) {
+                fact = lambdaFacts.types.erase(fact);
+                continue;
             }
-        } else {
-            AssignedVariables written;
-            auto *enclosing = util::Helpers::GetContainingFunction(expr);
-            for (auto *function = enclosing; function != nullptr;
-                 function = util::Helpers::GetContainingFunction(function)) {
-                auto replacements = checker->Analyzer().State().GetReassignedVariablesInNode(function->Body());
-                if (function == enclosing && std::any_of(lambdaFacts.types.begin(), lambdaFacts.types.end(),
-                                                        [&](auto const &fact) {
-                                                            return replacements.count(fact.first) != 0;
-                                                        })) {
-                    // The current frame may replace a captured binding after
-                    // creating the closure. Earlier writes only establish its
-                    // present value. Enclosing callers still need the wider cover.
-                    replacements = WritesAfterClosure(checker, expr, function, replacements);
-                }
-                written.insert(replacements.begin(), replacements.end());
+            auto *binding = fact->first;
+            bool replaces;
+            if (invokedHere) {
+                // A direct call enters the closure only after its arguments.
+                replaces = FlowTypes::MayReplaceLocal(checker, call, binding, caller);
+            } else if (localSlot(binding) && futureWrites.has_value()) {
+                replaces = futureWrites->count(nullptr) != 0 || futureWrites->count(binding) != 0;
+            } else {
+                replaces = !checker->Relation()->IsSubtypeOf(
+                    CheckedOperations::ExternalReplacementType(checker, binding, expr->Function()), fact->second);
             }
-            for (auto *variable : written) {
-                lambdaFacts.types.erase(variable);
-            }
+            fact = replaces ? lambdaFacts.types.erase(fact) : std::next(fact);
         }
     }
     lambdaFacts.reachable = true;
