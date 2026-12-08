@@ -2592,17 +2592,6 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
     return ResolveTrailingLambda(this, signatures, arguments, expr, check);
 }
 
-static void CleanArgumentsInformation(Checker *checker, const ArenaVector<ir::Expression *> &arguments)
-{
-    if (arguments.empty()) {
-        return;
-    }
-    for (auto *argument : arguments) {
-        checker->Analyzer().DiscardUnreachableChecks(argument);
-        argument->CleanCheckInformation();
-    }
-}
-
 static void LogOverloadMismatch(Checker *checker, util::StringView callName,
                                 const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                 std::string_view signatureKind);
@@ -2683,7 +2672,9 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
         }
         if (entry.has_value()) {
             diagnostics.Discard();
-            CleanArgumentsInformation(this, arguments);
+            for (auto *argument : arguments) {
+                DiscardExpressionTrial(this, argument);
+            }
             Analyzer().State() = std::move(*entry);
         }
     };

@@ -585,8 +585,7 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     }
     // Contextual inference from a rejected method must not constrain extensions.
     for (auto *argument : expr->Arguments()) {
-        checker->Analyzer().DiscardUnreachableChecks(argument);
-        argument->CleanCheckInformation();
+        DiscardExpressionTrial(checker, argument);
     }
     auto match = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
     if (!match.has_value()) {
@@ -597,6 +596,41 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
                                       expr->Arguments(), expr->Start(), "call");
     }
     return match;
+}
+
+static void ClearTrialTypes(ir::AstNode *node)
+{
+    if (node->IsOpaqueTypeNode()) {
+        return;
+    }
+    if (node->IsArrowFunctionExpression()) {
+        node->CleanCheckInformation();
+        return;
+    }
+    if (node->IsTyped()) {
+        node->AsTyped()->SetTsType(nullptr);
+        node->AsTyped()->SetPreferredType(nullptr);
+    }
+    if (node->IsExpression()) {
+        node->AsExpression()->SetConditionValue(std::nullopt);
+    }
+    node->Iterate(ClearTrialTypes);
+}
+
+void DiscardExpressionTrial(Checker *checker, ir::Expression *expression)
+{
+    checker->Analyzer().DiscardUnreachableChecks(expression);
+    if (checker->IsCheckingSource()) {
+        // LEGACY candidate checking caches types in source expressions. In
+        // take(done(x = undefined)), a rejected candidate can cache done's
+        // result while its trial flow state discards the write. The next
+        // candidate must check the nested argument again to see the write.
+        ClearTrialTypes(expression);
+    } else {
+        // Lowerings also check generated expressions containing already checked
+        // source operands. Their saved types include the original flow facts.
+        expression->CleanCheckInformation();
+    }
 }
 
 static void ProcessExclamationMark(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType)

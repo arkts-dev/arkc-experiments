@@ -500,8 +500,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
             matchingObjectTypes.emplace_back(potentialObjType);
         }
         specificTypeMatchCtx.Discard();
-        checker->Analyzer().DiscardUnreachableChecks(expr);
-        expr->CleanCheckInformation();
+        DiscardExpressionTrial(checker, expr);
         expr->SetPreferredType(preferredType);
         checker->Analyzer().State() = std::move(entry);
     }

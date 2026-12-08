@@ -1751,8 +1751,7 @@ static bool CheckArrayLiteralCandidate(Checker *checker, ir::ArrayExpression *li
                  ValidArrayExprSizeForTupleSize(checker, candidate, literal) &&
                  CheckArrayExpressionElements(checker, literal) && diagnostics.ValidMatchStatus();
     diagnostics.Discard();
-    analyzer.DiscardUnreachableChecks(literal);
-    literal->CleanCheckInformation();
+    DiscardExpressionTrial(checker, literal);
     return valid;
 }
 
@@ -2772,14 +2771,42 @@ static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Va
     checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
 }
 
+static std::pair<ObjectType *, util::StringView> FindReExport(ObjectType *baseType, ir::MemberExpression *expr,
+                                                              util::StringView aliasName, Checker *checker)
+{
+    std::pair<ObjectType *, util::StringView> ret {};
+
+    for (auto *const item : baseType->ReExports()) {
+        auto name = item->GetReExportAliasValue(aliasName);
+        if (name == aliasName && item->IsReExportHaveAliasValue(name)) {
+            continue;
+        }
+
+        if (item->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) != nullptr) {
+            if (ret.first != nullptr) {
+                checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {aliasName}, expr->Start());
+                expr->SetTsType(checker->GlobalTypeError());
+                return ret;
+            }
+            ret = {item, name};
+        }
+
+        if (auto reExportType = FindReExport(item, expr, name, checker); reExportType.first != nullptr) {
+            return reExportType;
+        }
+    }
+
+    return ret;
+}
+
 // checker->NOLINTNEXTLINE(readability-function-size)
 static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
-                                                           const ir::MemberExpression *const memberExpr,
-                                                           ObjectType *const target)
+                                                           ir::MemberExpression const *memberExpr, ObjectType *target,
+                                                           util::StringView name)
 {
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef);
-    auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
+    auto searchName = target->GetReExportAliasValue(name);
     auto *prop = PreferPartialInheritedField(checker, target, searchName, searchFlag);
 
     CheckAnnotationReference(checker, memberExpr, prop);
@@ -2858,7 +2885,9 @@ static checker::Type const *ResolveMethodDefinition(const ir::Expression *const 
         if (auto *objectType = const_cast<checker::Type *>(memberExpression->Object()->TsType());
             objectType != nullptr && objectType->IsObjectType()) {
             // Process possible case of the same name method with receiver defined
-            auto resolved = ResolveMemberReference(checker, memberExpression, objectType->AsObjectType());
+            auto *property = memberExpression->Property()->AsIdentifier();
+            auto resolved = ResolveMemberReference(checker, memberExpression, objectType->AsObjectType(),
+                                                   property->Name());
             if (resolved.size() == 2U && resolved[1].kind == ResolvedKind::PROPERTY) {
                 variable = resolved[1U].variable->AsLocalVariable();
             }
@@ -4174,36 +4203,6 @@ checker::Type *NodeChecker::Check(ir::Identifier *expr)
     return expr->SetTsType(identType);
 }
 
-static std::pair<checker::Type *, util::StringView> SearchReExportsType(ObjectType *baseType,
-                                                                        ir::MemberExpression *expr,
-                                                                        util::StringView const &aliasName,
-                                                                        Checker *checker)
-{
-    std::pair<ObjectType *, util::StringView> ret {};
-
-    for (auto *const item : baseType->ReExports()) {
-        auto name = item->GetReExportAliasValue(aliasName);
-        if (name == aliasName && item->IsReExportHaveAliasValue(name)) {
-            continue;
-        }
-
-        if (item->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) != nullptr) {
-            if (ret.first != nullptr) {
-                checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {aliasName}, expr->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-                return ret;
-            }
-            ret = {item, name};
-        }
-
-        if (auto reExportType = SearchReExportsType(item, expr, name, checker); reExportType.first != nullptr) {
-            return reExportType;
-        }
-    }
-
-    return ret;
-}
-
 static checker::Type *GetTypeOfTupleElement(checker::Checker *checker, ir::MemberExpression *expr,
                                             checker::Type *baseType)
 {
@@ -4229,7 +4228,19 @@ static bool CheckRequiredCallError(ir::MemberExpression const *expression)
 
 static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMember(Checker *checker, ir::MemberExpression *expr)
 {
-    auto resolveRes = ResolveMemberReference(checker, expr, expr->ObjType());
+    auto *owner = expr->ObjType();
+    auto name = expr->Property()->AsIdentifier()->Name();
+    if (!owner->ReExports().empty() && owner->GetProperty(checker, name, PropertySearchFlags::SEARCH_ALL) == nullptr) {
+        if (auto [exporter, exportedName] = FindReExport(owner, expr, name, checker); exporter != nullptr) {
+            // Resolution records the declaring object and binding. Keep the
+            // source selector so it can resolve again during call inference.
+            owner = exporter;
+            name = exportedName;
+            expr->SetObjectType(exporter);
+            expr->SetReceiverType(exporter);
+        }
+    }
+    auto resolveRes = ResolveMemberReference(checker, expr, owner, name);
     if (expr->ObjType() != nullptr && expr->ObjType()->IsRequired() && CheckRequiredCallError(expr)) {
         checker->LogError(diagnostic::REQUIRED_CALL, {}, expr->Start());
         return {checker->GlobalTypeError(), nullptr};
@@ -4845,8 +4856,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         // Applicability trials do not execute the argument transfers. The
         // selected declaration checks them once in the caller's actual state.
         for (auto *argument : call->Arguments()) {
-            checker->Analyzer().DiscardUnreachableChecks(argument);
-            argument->CleanCheckInformation();
+            DiscardExpressionTrial(checker, argument);
         }
     }
     if (!applicable.empty()) {
@@ -4963,18 +4973,6 @@ checker::Type *NodeChecker::Check(ir::MemberExpression *expr)
     ES2PANDA_ASSERT(baseType != nullptr);
     if (checker->Relation()->IsNullishOnly(baseType) && expr->Object()->IsIdentifier()) {
         baseType = expr->Object()->AsIdentifier()->Variable()->TsType();
-    }
-
-    if (baseType->IsObjectType() && !baseType->AsObjectType()->ReExports().empty() &&
-        baseType->AsObjectType()->GetProperty(checker, expr->Property()->AsIdentifier()->Name(),
-                                              PropertySearchFlags::SEARCH_ALL) == nullptr) {
-        if (auto reExportType =
-                SearchReExportsType(baseType->AsObjectType(), expr, expr->Property()->AsIdentifier()->Name(), checker);
-            reExportType.first != nullptr) {
-            baseType = reExportType.first;
-            expr->object_->SetTsType(baseType);
-            expr->property_->AsIdentifier()->SetName(reExportType.second);
-        }
     }
 
     if (!checker->CheckNonNullish(expr->Object())) {
