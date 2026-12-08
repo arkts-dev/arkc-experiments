@@ -274,14 +274,13 @@ bool HasOnlyLiteralCases(ir::SwitchStatement const *statement)
     });
 }
 
-std::pair<varbinder::Variable const *, Type *> GetLiteralCaseMatch(Checker *checker,
-                                                                   ir::Expression const *discriminant, Type *label)
+Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, Type *label, bool matched)
 {
     auto operand = GetComparedOperand(discriminant, label, {}, PredicateInput::CHECKED);
-    if (!operand.has_value() || !CanRefineVariable(operand->variable)) {
-        return {};
+    if (!operand.has_value()) {
+        return nullptr;
     }
-    return {operand->variable, LocalTypeBound(checker, operand->variable, operand->Narrow(checker, label, false, true))};
+    return LocalTypeBound(checker, operand->variable, operand->Narrow(checker, label, false, matched));
 }
 
 // For distinct string literals a match excludes every other label. A miss
@@ -303,51 +302,39 @@ bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *stateme
     return true;
 }
 
-SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement, bool includesUnmatched)
+Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *statement)
 {
-    SwitchRefinements bounds;
     auto *value = statement->Discriminant();
-    auto *binding = SwitchSubject(value);
-    if (!CanRefineVariable(binding)) {
-        return bounds;
+    auto *source = const_cast<Type *>(value->TsType());
+    if (source == nullptr) {
+        return nullptr;
     }
-    bounds.binding = binding;
-    bounds.distinctStrings = value->TsType() != nullptr && HasDistinctStringCases(checker, statement, value->TsType());
+    auto *binding = SwitchSubject(value);
+    if (HasDistinctStringCases(checker, statement, source)) {
+        std::vector<Type *> labels;
+        for (auto *clause : statement->Cases()) {
+            auto *test = clause->Test();
+            if (test != nullptr && test->TsType() != nullptr) {
+                labels.push_back(const_cast<Type *>(test->TsType()));
+            }
+        }
+        auto *excluded = CreateUnionType(checker, std::move(labels));
+        return checker->Relation()->IsSubtypeOf(source, excluded) ? nullptr
+                                                                   : CreateDifferenceType(checker, source, excluded);
+    }
 
-    // These are facts about the saved value. The flow analysis determines
-    // whether each edge can still use them to narrow the original binding.
     Type *remaining = nullptr;
-    std::vector<Type *> excludedLabels;
     for (auto *clause : statement->Cases()) {
         auto *test = clause->Test();
         if (test == nullptr) {
             continue;
         }
-        auto *tested = const_cast<Type *>(test->TsType());
-        auto operand = GetComparedOperand(value, tested, {}, PredicateInput::CHECKED);
-        if (!operand.has_value()) {
-            continue;
-        }
-        auto *matched = LocalTypeBound(checker, binding, operand->Narrow(checker, tested, false, true, remaining));
-        if (bounds.distinctStrings) {
-            if (includesUnmatched) {
-                excludedLabels.push_back(tested);
-            }
-            bounds.cases.push_back({clause, matched, nullptr});
-        } else {
-            remaining = operand->Narrow(checker, tested, false, false, remaining);
-            bounds.cases.push_back({clause, matched, LocalTypeBound(checker, binding, remaining)});
+        auto *label = const_cast<Type *>(test->TsType());
+        if (auto operand = GetComparedOperand(value, label, {}, PredicateInput::CHECKED)) {
+            remaining = operand->Narrow(checker, label, false, false, remaining);
         }
     }
-    if (bounds.distinctStrings && !excludedLabels.empty()) {
-        // Literal dispatch has a single no-match edge after all labels.
-        auto *excluded = CreateUnionType(checker, std::move(excludedLabels));
-        auto *source = const_cast<Type *>(value->TsType());
-        if (!checker->Relation()->IsSubtypeOf(source, excluded)) {
-            bounds.cases.back().missed = CreateDifferenceType(checker, source, excluded);
-        }
-    }
-    return bounds;
+    return LocalTypeBound(checker, binding, remaining);
 }
 
 ConditionAlias::ConditionAlias(varbinder::Variable const *target, ir::Expression const *value,

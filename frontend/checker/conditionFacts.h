@@ -54,24 +54,10 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
 
 bool HasOnlyLiteralCases(ir::SwitchStatement const *statement);
 bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type const *type);
-std::pair<varbinder::Variable const *, Type *> GetLiteralCaseMatch(Checker *checker,
-                                                                   ir::Expression const *discriminant, Type *label);
+Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, Type *label, bool matched);
+Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *statement);
 varbinder::Variable const *SwitchSubject(ir::Expression const *value);
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
-
-struct SwitchRefinements {
-    struct Case {
-        ir::SwitchCaseStatement const *clause;
-        Type *matched;
-        Type *missed;
-    };
-
-    varbinder::Variable const *binding {nullptr};
-    bool distinctStrings {false};
-    std::vector<Case> cases;
-};
-
-SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement, bool includesUnmatched);
 
 void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
 // Complete a checked predicate once in its execution context. Later graph and

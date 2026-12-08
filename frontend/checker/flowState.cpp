@@ -160,8 +160,16 @@ static ConditionAlias const *CommonAliases(ConditionAlias const *left, Condition
     return left;
 }
 
-void FlowState::JoinFlowFacts(FlowFacts const &other)
+void FlowState::JoinTransfer(FlowTransfer transfer)
 {
+    if (!transfer.facts.reachable) {
+        return;
+    }
+    auto other = std::move(facts_);
+    ApplyTransfer(std::move(transfer));
+    if (!other.reachable) {
+        return;
+    }
     facts_.aliases = CommonAliases(facts_.aliases, other.aliases);
     auto &conditions = facts_.conditions;
     conditions.erase(std::remove_if(conditions.begin(), conditions.end(),

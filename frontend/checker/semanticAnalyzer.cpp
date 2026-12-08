@@ -5702,14 +5702,6 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     return nullptr;
 }
 
-// A missing path is unreachable; an empty fact array is a reachable path
-// carrying only declared storage covers. Never use an empty array to invent
-// an exit from a known-true loop or a terminated body.
-static std::optional<FlowFacts> NormalPath(FlowState &state)
-{
-    return state.HasNormalContinuation() ? std::make_optional(state.SaveFlowFacts()) : std::nullopt;
-}
-
 checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
 {
     auto *checker = GetChecker();
@@ -6375,14 +6367,10 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     for (auto *clause : st->Cases()) {
         auto found = entries.find(clause);
         if (found != entries.end()) {
-            // LEGACY the checker still carries the preceding body's normal
-            // completion. Direct case transfers themselves come from the CFG.
+            // A case receives its checked dispatch paths and any normal
+            // completion of the preceding case body.
             for (auto &transferred : found->second) {
-                auto fallthrough = NormalPath(state);
-                state.ApplyTransfer(std::move(transferred));
-                if (fallthrough.has_value()) {
-                    state.JoinFlowFacts(*fallthrough);
-                }
+                state.JoinTransfer(std::move(transferred));
             }
         } else if (!state.HasNormalContinuation()) {
             state.RestoreFlowFacts(FlowFacts::Unreachable());

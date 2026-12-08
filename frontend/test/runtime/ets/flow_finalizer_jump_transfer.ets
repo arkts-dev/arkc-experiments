@@ -167,7 +167,19 @@ function narrowedSwitchExit(value: "a" | "b" | "c"): "a" {
     }
     return value;
 }
+type Choice = "a" | "b";
+
+function explicitDefault(value: Choice, a: "a", b: "b"): int {
+    switch (value) {
+        case a: return 1;
+        case b: return 2;
+        default: return value.length;
+    }
+}
+
 function main() {
+    arktest.assertEQ(explicitDefault("a", "a", "b"), 1);
+    arktest.assertEQ(explicitDefault("other" as Choice, "a", "b"), 5);
     arktest.assertEQ(narrowedSwitchExit("a"), "a");
     arktest.assertEQ(narrowedSwitchExit("b"), "a");
     arktest.assertEQ(narrowedSwitchExit("c"), "a");

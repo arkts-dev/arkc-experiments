@@ -515,67 +515,44 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
         if (stores_ == nullptr) {
             auto kind = nodes[point].operation;
             if (kind == FlowOperation::CASE_MATCH || kind == FlowOperation::CASE_MISS) {
-                auto *owner = nodes[point].source->Parent();
-                auto const &prior = graph_.Predecessors()[point];
-                bool const literal = prior.size() == 1 &&
-                                     nodes[prior.front()].operation == FlowOperation::SWITCH_DISPATCH;
-                ES2PANDA_ASSERT(owner != nullptr && owner->IsSwitchStatement());
-                if (literal && kind == FlowOperation::CASE_MATCH) {
-                    auto *label = nodes[point].source->AsSwitchCaseStatement()->Test()->TsType();
-                    auto [binding, bound] = GetLiteralCaseMatch(checker_, owner->AsSwitchStatement()->Discriminant(),
-                                                                const_cast<Type *>(label));
-                    RecordBound(point, binding, bound);
-                } else if (switches.insert(owner).second) {
-                    auto *statement = owner->AsSwitchStatement();
-                    auto const &clauses = statement->Cases();
-                    auto last = std::find_if(clauses.rbegin(), clauses.rend(),
-                                             [](auto *clause) { return clause->Test() != nullptr; });
-                    ES2PANDA_ASSERT(last != clauses.rend());
-                    auto const &edges = graph_.PointsFor(*last);
-                    bool const includesUnmatched = std::any_of(edges.begin(), edges.end(), [&](FlowPoint edge) {
-                        return IsReachable(edge) && nodes[edge].operation == FlowOperation::CASE_MISS;
-                    });
-                    auto bounds = GetSwitchTypeBounds(checker_, statement, includesUnmatched);
-                    if (!bounds.cases.empty() && !bounds.distinctStrings && !caseEffects.has_value()) {
-                        caseEffects = CollectCaseEffects(graph_, points_);
-                    }
-                    size_t i = 0;
-                    for (auto *clause : statement->Cases()) {
-                        if (i == bounds.cases.size()) {
-                            break;
+                auto *clause = nodes[point].source->AsSwitchCaseStatement();
+                auto *statement = clause->Parent()->AsSwitchStatement();
+                auto *value = statement->Discriminant();
+                auto *binding = SwitchSubject(value);
+                if (CanRefineVariable(binding)) {
+                    auto const &prior = graph_.Predecessors()[point];
+                    bool const literal = prior.size() == 1 &&
+                                         nodes[prior.front()].operation == FlowOperation::SWITCH_DISPATCH;
+                    if (literal) {
+                        auto *label = const_cast<Type *>(clause->Test()->TsType());
+                        RecordBound(point, binding, kind == FlowOperation::CASE_MATCH
+                                                        ? GetCaseTypeBound(checker_, value, label, true)
+                                                        : GetLiteralSwitchMissBound(checker_, statement));
+                    } else if (switches.insert(statement).second) {
+                        if (!caseEffects.has_value()) {
+                            caseEffects = CollectCaseEffects(graph_, points_);
                         }
-                        if (!bounds.distinctStrings) {
-                            auto found = caseEffects->find(clause);
-                            if (found != caseEffects->end()) {
-                                auto const &effects = found->second;
-                                auto *never = checker_->GlobalNeverType();
-                                auto *replacement = effects.suspends
-                                                        ? CheckedOperations::ExternalReplacementType(
-                                                              checker_, bounds.binding, graph_.Function())
-                                                        : never;
-                                if (effects.writes.count(bounds.binding) != 0 ||
-                                    !checker_->Relation()->IsSubtypeOf(replacement, never)) {
-                                    // The case still compares the old discriminant.
-                                    // Its result can no longer refine this local.
-                                    break;
+                        for (auto *test : statement->Cases()) {
+                            auto found = caseEffects->find(test);
+                            if (found != caseEffects->end() &&
+                                (found->second.writes.count(binding) != 0 ||
+                                 (found->second.suspends && !checker_->Relation()->IsSubtypeOf(
+                                      CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()),
+                                      checker_->GlobalNeverType())))) {
+                                // The dispatch still tests the saved value after a
+                                // replacement. Its outcomes no longer refine this local.
+                                break;
+                            }
+                            for (auto edge : graph_.PointsFor(test)) {
+                                auto edgeKind = nodes[edge].operation;
+                                if (IsReachable(edge) &&
+                                    (edgeKind == FlowOperation::CASE_MATCH || edgeKind == FlowOperation::CASE_MISS)) {
+                                    auto *label = const_cast<Type *>(test->Test()->TsType());
+                                    RecordBound(edge, binding, GetCaseTypeBound(checker_, value, label,
+                                                                               edgeKind == FlowOperation::CASE_MATCH));
                                 }
                             }
                         }
-                        auto const &test = bounds.cases[i];
-                        if (test.clause != clause) {
-                            continue;
-                        }
-                        for (auto edge : graph_.PointsFor(test.clause)) {
-                            if (!IsReachable(edge)) {
-                                continue;
-                            }
-                            if (!literal && nodes[edge].operation == FlowOperation::CASE_MATCH) {
-                                RecordBound(edge, bounds.binding, test.matched);
-                            } else if (nodes[edge].operation == FlowOperation::CASE_MISS) {
-                                RecordBound(edge, bounds.binding, test.missed);
-                            }
-                        }
-                        ++i;
                     }
                 }
             } else {
@@ -832,6 +809,13 @@ void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoi
 
 void FlowTypes::PublishCover(FlowFacts &facts, varbinder::Variable const *variable, Type *cover) const
 {
+    // A reachable edge with an empty source cover uses the declared type.
+    // An unchecked cast can still reach an explicit switch default after
+    // all literals of the declared union have been excluded.
+    if (cover->IsNeverType()) {
+        facts.types.erase(variable);
+        return;
+    }
     auto found = facts.types.find(variable);
     auto *previous = found != facts.types.end() ? found->second : nullptr;
     auto *type = TransferredFact(checker_, variable, previous, cover);

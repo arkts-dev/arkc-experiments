@@ -115,8 +115,8 @@ public:
     {
         facts_ = std::move(facts);
     }
-    void JoinFlowFacts(FlowFacts const &other);
     void ApplyTransfer(FlowTransfer transfer);
+    void JoinTransfer(FlowTransfer transfer);
 
     bool HasNormalContinuation() const noexcept
     {
