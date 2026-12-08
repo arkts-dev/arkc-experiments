@@ -754,7 +754,7 @@ private:
         if (node->IsWhileStatement()) {
             auto *loop = node->AsWhileStatement();
             Connect(update, head);
-            auto body = Build(loop->Body(), head, context);
+            auto body = Add(FlowOperation::LOOP_BODY, node, {Build(loop->Body(), head, context)});
             Connect(head, Predicate(loop->Test(), body, next, context));
             return head;
         }
@@ -768,7 +768,7 @@ private:
         if (node->IsForUpdateStatement()) {
             auto *loop = node->AsForUpdateStatement();
             Connect(update, Build(loop->Update(), head, context));
-            auto body = Build(loop->Body(), update, context);
+            auto body = Add(FlowOperation::LOOP_BODY, node, {Build(loop->Body(), update, context)});
             Connect(head, loop->Test() == nullptr ? body : Predicate(loop->Test(), body, next, context));
             return Build(loop->Init(), head, context);
         }

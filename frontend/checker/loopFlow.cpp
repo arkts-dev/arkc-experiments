@@ -80,9 +80,9 @@ bool LoopFlow::Enter(FlowOperation operation) const
     }
     ES2PANDA_ASSERT(header.has_value());
     auto entry = operations_.entry_;
-    if (operation == FlowOperation::LOOP_TAIL) {
-        // This expression is about to be checked. Earlier iterations enter the
-        // body with the closed header types, independent of its own result.
+    if (operation != FlowOperation::LOOP_EXIT) {
+        // Check the next source operation using header types that were
+        // established independently of its overload choices.
         entry.types = headerTypes_;
     }
     auto const &nodes = graph->Nodes();
@@ -93,6 +93,9 @@ bool LoopFlow::Enter(FlowOperation operation) const
         }
     }
     auto transfer = FlowTypes::Transfer(checker_, *graph, *header, loop_, std::move(exits), std::move(entry));
+    if (operation == FlowOperation::LOOP_BODY && !transfer.facts.reachable) {
+        return false;
+    }
     if (operation == FlowOperation::LOOP_EXIT) {
         auto &types = transfer.facts.types;
         for (auto fact = types.begin(); fact != types.end();) {

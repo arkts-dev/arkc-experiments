@@ -75,6 +75,7 @@ enum class FlowOperation {
     FINALLY_ENTRY,
     FINALLY_EXIT,
     LOOP_HEADER,
+    LOOP_BODY,
     LOOP_TAIL,
     LOOP_EXIT
 };

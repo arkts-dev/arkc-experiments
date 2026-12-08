@@ -5927,13 +5927,7 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
             analyzer.CheckUnreachable(st->Test());
         }
     }
-    bool const testCompletes = initCompletes && state.HasNormalContinuation();
-    auto known =
-        st->Test() != nullptr ? TryResolveConditionalTestValue(checker, st->Test()) : std::optional<bool> {true};
-    if (testCompletes && known != false) {
-        if (st->Test() != nullptr) {
-            ApplyConditionRefinements(checker, st->Test(), true);
-        }
+    if (flow.Enter(FlowOperation::LOOP_BODY)) {
         analyzer.CheckNode(st->Body());
     } else {
         if (st->Test() != nullptr) {
@@ -6655,20 +6649,12 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
     auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &analyzer = checker->Analyzer();
-    auto &state = analyzer.State();
     LoopFlow flow(checker, *st);
     checker->CheckTruthinessOfType(st->Test());
-    bool const testCompletes = state.HasNormalContinuation();
-    auto known = TryResolveConditionalTestValue(checker, st->Test());
-    if (testCompletes && known != false) {
-        if (st->Test() != nullptr) {
-            ApplyConditionRefinements(checker, st->Test(), true);
-        }
+    if (flow.Enter(FlowOperation::LOOP_BODY)) {
         analyzer.CheckNode(st->Body());
     } else {
-        if (st->Test() != nullptr) {
-            ApplyDiagnosticConditionRefinements(checker, st->Test(), true);
-        }
+        ApplyDiagnosticConditionRefinements(checker, st->Test(), true);
         analyzer.CheckUnreachable(st->Body());
     }
     flow.Enter(FlowOperation::LOOP_EXIT);

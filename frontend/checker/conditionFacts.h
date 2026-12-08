@@ -77,9 +77,6 @@ struct SwitchRefinements {
 
 SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement);
 
-// Applies the selected predicate edge. Stable-value observations retain their
-// Boolean implications; other bindings use the documented legacy local covers.
-void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
 void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
 // Complete a checked predicate once in its execution context. Later graph and
 // lowering consumers read the expression's evidence without consulting live flow.

@@ -20,6 +20,7 @@
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"
+#include "checker/typeNarrowing.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
@@ -337,17 +338,25 @@ bool CheckedOperations::Preparation::Check(size_t index)
     for (auto *input : operation.inputs) {
         state.SetSmartCast(input, InputType(operation, input));
     }
+    std::vector<ConditionObservation> observations;
     for (auto *observation : operation.guards) {
         auto owner = Owner(observation->expression);
         if (observation->DependsOn(operation.inputs) && owner != NO_OPERATION &&
             operations_[owner].checked.has_value()) {
-            // LEGACY predicate extraction is reused explicitly. Its source
-            // expression was checked with closed inputs; the finite must domain
-            // above has killed the observation after every replacement write.
-            ApplyConditionRefinements(checker_, const_cast<ir::Expression *>(observation->expression),
-                                      observation->value);
+            // These predicates were checked with closed inputs and remained
+            // true on every incoming path. Apply their bounds to the input
+            // types already supplied by reaching stores.
+            for (auto [input, bound] : GetConditionTypeBounds(checker_, observation->expression, observation->value)) {
+                if (operation.inputs.count(input) != 0) {
+                    auto *current = state.GetSmartCast(input);
+                    auto *source = current != nullptr ? current : input->TsType();
+                    state.RefineByPredicate(input, NarrowToTypeBound(checker_, source, bound));
+                }
+            }
+            observations.push_back({observation->expression, observation->value});
         }
     }
+    ApplyConditionObservations(checker_, Span<ConditionObservation const>(observations));
     ScopeContext scope(checker_, ir::EnclosingScope(operation.source));
     Type *type;
     auto *iteration = IterationFor(operation.source);
