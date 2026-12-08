@@ -17,6 +17,7 @@ class Entry { value: string | undefined = undefined }
 
 function pick<T>(entry: Entry, value: T): T { return value; }
 function contextual<S, T>(entry: S, context: S, value: T): T { return value; }
+function defaultContext<S = Entry, T = string>(entry: S, value: T): T { return value; }
 function pass<T>(value: T): T { return value; }
 
 function filledInline(): string {
@@ -40,6 +41,11 @@ function filledFromLaterContext(): string {
     return contextual({value: (value = "later")}, new Entry(), value);
 }
 
+function filledFromDefaultContext(): string {
+    let value: string | undefined = undefined;
+    return defaultContext({value: (value = "default")}, value);
+}
+
 function fail(): string { throw new Error("before the store"); }
 
 function throwsBeforeStore(): void {
@@ -58,5 +64,6 @@ function main(): void {
     arktest.assertEQ(filledBeforehand(), "beforehand");
     arktest.assertEQ(filledNested(), "nested");
     arktest.assertEQ(filledFromLaterContext(), "later");
+    arktest.assertEQ(filledFromDefaultContext(), "default");
     throwsBeforeStore();
 }

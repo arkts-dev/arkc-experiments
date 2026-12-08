@@ -61,6 +61,7 @@ SignatureInfo::SignatureInfo(const SignatureInfo *other) : SignatureInfo(other->
     minArgCount = other->minArgCount;
     params = other->params;
     restVar = other->restVar;
+    resultArguments_ = other->resultArguments_;
 }
 
 Signature::Signature(SignatureInfo *signatureInfo, Type *returnType, ir::ScriptFunction *func, SignatureFlags flags,
@@ -85,6 +86,7 @@ void Signature::CheckDomain(const GlobalTypeContext &types) const
     types.CheckType(returnType_);
     types.CheckType(ownerObj_);
     for (auto *parameter : TypeParams()) {
+        ES2PANDA_ASSERT(parameter->IsTypeParameter());
         types.CheckType(parameter);
     }
     for (auto *parameter : Params()) {
@@ -119,6 +121,23 @@ Signature const *Signature::WithReturnType(Type *type) const
     }
     auto *result = Domain().Allocator()->New<Signature>(signatureInfo_, type, func_, flags_, ownerObj_, ownerVar_, internalName_);
     return result;
+}
+
+Signature const *Signature::WithInferredReturnType(TypeRelation *relation, Signature const *definition) const
+{
+    auto const *arguments = signatureInfo_->resultArguments_;
+    if (arguments == nullptr && signatureInfo_ == definition->signatureInfo_) {
+        return definition;
+    }
+    auto *type = definition->ReturnType();
+    if (arguments != nullptr) {
+        Substitution application(arguments->begin(), arguments->end());
+        type = type->Substitute(relation, &application);
+    }
+    auto flags = static_cast<SignatureFlags>(
+        (flags_ & ~SignatureFlags::NEED_RETURN_TYPE) |
+        (definition->Flags() & (SignatureFlags::INFERRED_RETURN_TYPE | SignatureFlags::THIS_RETURN_TYPE)));
+    return Domain().Allocator()->New<Signature>(signatureInfo_, type, func_, flags, ownerObj_, ownerVar_, internalName_);
 }
 
 Signature const *Signature::WithFlags(SignatureFlags flags) const
@@ -170,14 +189,7 @@ util::StringView Signature::InternalName() const
 
 Signature const *Signature::ApplyTypeArguments(TypeRelation *relation, const Substitution *substitution) const
 {
-    auto *applied = Substitute(relation, substitution);
-    if (applied->TypeParams().empty()) {
-        return applied;
-    }
-    auto *info = Domain().Allocator()->New<SignatureInfo>(applied->GetSignatureInfo());
-    info->typeParams.clear();
-    return Domain().Allocator()->New<Signature>(info, applied->ReturnType(), applied->func_, applied->flags_,
-                                                applied->ownerObj_, applied->ownerVar_, applied->internalName_);
+    return Substitute(relation, substitution, true);
 }
 
 // Specializing an enclosing declaration must also specialize its methods'
@@ -193,16 +205,12 @@ Signature const *Signature::ApplyTypeArguments(TypeRelation *relation, const Sub
 // Never mutate a declaration binder or capture a partly constructed bound in a
 // fresh signature. Explicitly supplied method arguments already replace their
 // binders; independent method scopes need no fresh allocation.
-//
-// LEGACY: general Substitute can temporarily retain applied values in the
-// typeParams array until ApplyTypeArguments clears it. Those values are not
-// quantifiers and must not be treated as binders during further substitution.
 static std::optional<Substitution> SpecializeSignatureBinders(Signature const *signature, TypeRelation *relation,
                                                               Substitution const &outer)
 {
     bool changed = false;
     for (auto *type : signature->TypeParams()) {
-        if (!type->IsTypeParameter() || outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
+        if (outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
             continue;
         }
         auto *parameter = type->AsTypeParameter();
@@ -221,7 +229,7 @@ static std::optional<Substitution> SpecializeSignatureBinders(Signature const *s
     auto *checker = relation->GetChecker();
     auto composed = outer;
     for (auto *type : signature->TypeParams()) {
-        if (!type->IsTypeParameter() || outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
+        if (outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
             continue;
         }
         auto *parameter = type->AsTypeParameter();
@@ -231,7 +239,7 @@ static std::optional<Substitution> SpecializeSignatureBinders(Signature const *s
         composed.emplace(parameter->GetOriginal(), fresh);
     }
     for (auto *type : signature->TypeParams()) {
-        if (!type->IsTypeParameter() || outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
+        if (outer.count(type->AsTypeParameter()->GetOriginal()) != 0) {
             continue;
         }
         auto *parameter = type->AsTypeParameter();
@@ -246,13 +254,23 @@ static std::optional<Substitution> SpecializeSignatureBinders(Signature const *s
 
 Signature const *Signature::Substitute(TypeRelation *relation, const Substitution *substitution) const
 {
+    return Substitute(relation, substitution, false);
+}
+
+Signature const *Signature::Substitute(TypeRelation *relation, const Substitution *substitution, bool apply) const
+{
     CheckDomain(relation->GetChecker()->Types());
     if (substitution == nullptr || substitution->empty()) {
-        return this;
+        if (!apply || TypeParams().empty()) {
+            return this;
+        }
+        auto *info = Domain().Allocator()->New<SignatureInfo>(signatureInfo_);
+        info->typeParams.clear();
+        return Domain().Allocator()->New<Signature>(info, returnType_, func_, flags_, ownerObj_, ownerVar_, internalName_);
     }
     auto *checker = relation->GetChecker();
     auto *allocator = checker->Allocator();
-    auto specialized = SpecializeSignatureBinders(this, relation, *substitution);
+    auto specialized = apply ? std::nullopt : SpecializeSignatureBinders(this, relation, *substitution);
     if (specialized.has_value()) {
         substitution = &*specialized;
     }
@@ -266,21 +284,26 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
         newSigInfo = allocator->New<SignatureInfo>(checker->Types());
         ES2PANDA_ASSERT(newSigInfo != nullptr);
         newSigInfo->minArgCount = signatureInfo_->minArgCount;
+        newSigInfo->restVar = signatureInfo_->restVar;
         newSigInfo->typeParams.insert(newSigInfo->typeParams.end(), signatureInfo_->typeParams.begin(),
                                       signatureInfo_->typeParams.begin() + typeParamIndex);
         newSigInfo->params.insert(newSigInfo->params.end(), signatureInfo_->params.begin(),
                                   signatureInfo_->params.begin() + paramIndex);
     };
 
-    for (auto *tparam : signatureInfo_->typeParams) {
-        auto *newTparam = tparam->Substitute(relation, substitution);
-        if (newTparam != tparam) {
-            ensureSigInfo();
+    if (apply && !TypeParams().empty()) {
+        ensureSigInfo();
+    } else {
+        for (auto *parameter : TypeParams()) {
+            auto *replacement = parameter->Substitute(relation, substitution);
+            if (replacement != parameter) {
+                ensureSigInfo();
+            }
+            if (newSigInfo != nullptr && replacement->IsTypeParameter()) {
+                newSigInfo->typeParams.push_back(replacement);
+            }
+            ++typeParamIndex;
         }
-        if (newSigInfo != nullptr) {
-            newSigInfo->typeParams.push_back(newTparam);
-        }
-        ++typeParamIndex;
     }
 
     for (auto *param : signatureInfo_->params) {
@@ -301,11 +324,22 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
             ensureSigInfo();
             auto *newRestVar = allocator->New<SignatureParameter>(*signatureInfo_->restVar, newRestType);
             newSigInfo->restVar = newRestVar;
-        } else if (newSigInfo != nullptr) {
-            newSigInfo->restVar = &*signatureInfo_->restVar;
         }
     }
 
+    if (HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
+        // The header can be applied before the definition has a result. Its
+        // eventual result uses the same class and method arguments as its inputs.
+        ensureSigInfo();
+        auto application = *substitution;
+        if (auto const *previous = signatureInfo_->resultArguments_; previous != nullptr) {
+            for (auto [parameter, argument] : *previous) {
+                application[parameter] = argument->Substitute(relation, substitution);
+            }
+        }
+        newSigInfo->resultArguments_ = allocator->New<SignatureInfo::ResultArguments>(
+            application.begin(), application.end(), allocator->Adapter());
+    }
     auto *newReturnType = returnType_->Substitute(relation, substitution);
     if (newSigInfo == nullptr && newReturnType == returnType_) {
         return this;

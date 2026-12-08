@@ -676,9 +676,11 @@ void PublishDeclarationSignature(ir::ScriptFunction *function, Signature const *
 FunctionBodyCheck::FunctionBodyCheck(Checker *checker, ir::ScriptFunction *function)
     : checker_(checker), function_(function), previous_(checker->root_.bodyCheck_)
 {
-    if (IsActive(checker, function)) {
-        checker->LogError(diagnostic::RECURSIVE_RETURN_TYPE, {function->Id()->Name()}, function->Id()->Start());
-        return;
+    for (auto *body = previous_; body != nullptr; body = body->previous_) {
+        if (body->function_ == function) {
+            checker->LogError(diagnostic::RECURSIVE_RETURN_TYPE, {function->Id()->Name()}, function->Id()->Start());
+            return;
+        }
     }
     checker->root_.bodyCheck_ = this;
     entered_ = true;
@@ -692,76 +694,31 @@ FunctionBodyCheck::~FunctionBodyCheck()
     }
 }
 
-bool FunctionBodyCheck::IsActive(Checker const *checker, ir::ScriptFunction const *function)
-{
-    for (auto *body = checker->root_.bodyCheck_; body != nullptr; body = body->previous_) {
-        if (body->function_ == function) {
-            return true;
-        }
-    }
-    return false;
-}
-
 Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature)
 {
-    if (!signature->HasFunction()) {
+    if (!signature->HasFunction() || !signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
         return signature;
     }
     auto *function = signature->Function();
-    if (function->WasChecked()) {
-        return signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) ? function->Signature() : signature;
-    }
-    if (!signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) || function->IsConstructor()) {
+    if (function->IsConstructor()) {
         return signature;
     }
-    auto *before = function->Signature();
-    if (before->ReturnType()->IsTypeError()) {
-        return before;
-    }
-    // Only the completed body supplies an inferred result. The body check
-    // reports a recursive dependency if this function is already active.
-    ir::AstNode *methodDef = function;
-    while (!methodDef->IsMethodDefinition()) {
-        methodDef = methodDef->Parent();
-        ES2PANDA_ASSERT(methodDef != nullptr);
-    }
-    DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
-    // An imported body with a known return type needs no checking. Returning
-    // its declaration here would lose type arguments already applied by the
-    // caller, including the input type of a specialized property setter.
-    return before == function->Signature() ? signature : function->Signature();
-}
-
-static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalVariable *prop, TypeRelation *relation,
-                                                               const Substitution *substitution)
-{
-    auto *const checker = relation->GetChecker();
-    Type *varType = Checker::IsVariableGetterSetter(prop) ? prop->TsType() : checker->GetTypeOfVariable(prop);
-    if (varType->IsMethodType()) {
-        auto *method = varType->AsMethodType();
-        auto signatures = method->CallSignatures();
-        bool changed = false;
-        for (auto *&signature : signatures) {
-            // LEGACY member application completes every method in the object.
-            // Specializing a header while its body is active is not a use of
-            // its result. The application is invalidated on publication. Only
-            // an actual result query can diagnose a recursive dependency.
-            if (signature->HasFunction() && FunctionBodyCheck::IsActive(checker, signature->Function())) {
-                continue;
-            }
-            auto *completed = ResolveInferredReturnType(checker, signature);
-            changed |= completed != signature;
-            signature = completed;
+    if (!function->WasChecked() && function->Signature()->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) &&
+        !function->Signature()->ReturnType()->IsTypeError()) {
+        // Only a result query can demand the body. The body check diagnoses
+        // a result dependency on a declaration whose inference is still active.
+        ir::AstNode *methodDef = function;
+        while (!methodDef->IsMethodDefinition()) {
+            methodDef = methodDef->Parent();
+            ES2PANDA_ASSERT(methodDef != nullptr);
         }
-        if (changed) {
-            varType = method->WithSignatures(std::move(signatures));
-        }
+        DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
     }
-    auto *const copiedPropType = varType->Substitute(relation, substitution);
-    auto *const copiedProp = prop->Copy(checker->Allocator(), prop->Declaration());
-    ES2PANDA_ASSERT(copiedProp != nullptr);
-    copiedProp->SetTsType(copiedPropType);
-    return copiedProp;
+    auto *definition = function->Signature();
+    if (definition->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
+        return signature;
+    }
+    return signature->WithInferredReturnType(checker->Relation(), definition);
 }
 
 bool CheckOverrideTypeParameters(Checker *checker, Span<Type const *const> implementation,
@@ -1030,7 +987,11 @@ void ResolveMembers(Checker *checker, ObjectType const *object)
             auto &srcMap = (object->baseType_->*mapFn)(checker);
             for (auto const &[_, prop] : srcMap) {
                 (void)_;
-                auto *copied = CopyPropertyWithTypeArguments(prop, relation, &subst);
+                auto *memberType = Checker::IsVariableGetterSetter(prop) ? prop->TsType()
+                                                                        : checker->GetTypeOfVariable(prop);
+                auto *copied = prop->Copy(checker->Allocator(), prop->Declaration());
+                ES2PANDA_ASSERT(copied != nullptr);
+                copied->SetTsType(memberType->Substitute(relation, &subst));
                 if (type == PropertyType::INSTANCE_FIELD || type == PropertyType::STATIC_FIELD ||
                     type == PropertyType::INSTANCE_METHOD || type == PropertyType::STATIC_METHOD) {
                     copied = ProjectUtilityMember(checker, object, copied);

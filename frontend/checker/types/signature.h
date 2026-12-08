@@ -82,6 +82,10 @@ public:
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
+    friend class Signature;
+    // Arguments already applied to a signature whose result is still being inferred.
+    using ResultArguments = ArenaVector<std::pair<TypeParameter *, Type *>>;
+    ResultArguments const *resultArguments_ {nullptr};
     const GlobalTypeContext &domain_;
 };
 
@@ -169,6 +173,7 @@ public:
     [[nodiscard]] size_t MinimumParameterCount() const;
 
     [[nodiscard]] Signature const *WithReturnType(Type *type) const;
+    [[nodiscard]] Signature const *WithInferredReturnType(TypeRelation *relation, Signature const *definition) const;
     [[nodiscard]] Signature const *WithFlags(SignatureFlags flags) const;
     [[nodiscard]] Signature const *MapTypes(
         const std::function<Type *(Type *, size_t)> &parameters,
@@ -253,6 +258,7 @@ public:
 private:
     friend class ArrowType;
     friend class ark::es2panda::EAllocator;
+    Signature const *Substitute(TypeRelation *relation, const Substitution *substitution, bool apply) const;
     Signature(SignatureInfo const *shape, Type *returnType, ir::ScriptFunction *function, SignatureFlags flags,
               ObjectType *owner, varbinder::Variable *ownerVar, util::StringView internalName);
 

@@ -14,6 +14,18 @@
  */
 
 enum E { One = 1 }
+class First {
+    select<T extends Object>(...values: T[]): T { return values[0]; }
+}
+class Last {
+    select<T extends Object>(...values: T[]): T { return values[values.length - 1]; }
+}
+
+function selectFromTuple(receiver: First | Last): string {
+    const values: ["first", "last"] = ["first", "last"];
+    return receiver.select(...values);
+}
+
 class GenericInput<T> { f(value: T): T { return value; } }
 class IntegerInput { f(value: int): Any { return value; } }
 class NullableInput { f(value: int | undefined): Any { return value; } }
@@ -55,6 +67,8 @@ function integer(value: Any): void {
     arktest.assertEQ(value, 1);
 }
 function main(): void {
+    arktest.assertEQ(selectFromTuple(new First()), "first");
+    arktest.assertEQ(selectFromTuple(new Last()), "last");
     integer(classInteger(new GenericInput<int>()));
     integer(classInteger(new IntegerInput()));
     integer(classNullable(new GenericInput<int | undefined>()));

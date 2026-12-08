@@ -49,9 +49,6 @@ public:
     {
         return !entered_;
     }
-
-    static bool IsActive(Checker const *checker, ir::ScriptFunction const *function);
-
 private:
     Checker *const checker_;
     ir::ScriptFunction *const function_;

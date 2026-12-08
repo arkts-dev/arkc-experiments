@@ -1857,7 +1857,7 @@ TEST_F(GlobalObjectTypeTest, DeclarationQueryRejectsAmbientInitializerWithoutChe
     EXPECT_TRUE(queried);
 }
 
-TEST_F(GlobalObjectTypeTest, MemberSpecializationChecksOnlyInferredBodies)
+TEST_F(GlobalObjectTypeTest, MemberSpecializationLeavesBodiesUnchecked)
 {
     ir::ClassDefinition *declaration = nullptr;
     ir::ScriptFunction *method = nullptr;
@@ -1914,8 +1914,12 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationChecksOnlyInferredBodies)
             EXPECT_EQ(signature->Params()[0]->TsType(), checker->GlobalBuiltinStringType());
             EXPECT_EQ(signature->ReturnType(), checker->GlobalBuiltinStringType());
             auto *inferred = specialized->InstanceMethods(checker).at("inferred")->TsType()->AsMethodType();
-            EXPECT_EQ(inferred->CallSignatures()[0]->ReturnType(), checker->GlobalBuiltinStringType());
-            EXPECT_TRUE(inferred->CallSignatures()[0]->Function()->WasChecked());
+            auto *header = inferred->CallSignatures()[0];
+            EXPECT_TRUE(header->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
+            EXPECT_FALSE(header->Function()->WasChecked());
+            auto *completed = checker::ResolveInferredReturnType(checker, header);
+            EXPECT_EQ(completed->ReturnType(), checker->GlobalBuiltinStringType());
+            EXPECT_TRUE(header->Function()->WasChecked());
             EXPECT_FALSE(specialized->ConstructSignatures(checker).empty());
             EXPECT_FALSE(declaration->IsClassDefinitionChecked());
             EXPECT_FALSE(method->WasChecked());
