@@ -997,7 +997,7 @@ Type *CheckedOperations::ExternalReplacementType(Checker *checker, varbinder::Va
     return covers.empty() ? checker->GlobalNeverType() : CreateUnionType(checker, std::move(covers));
 }
 
-static FunctionExits GetFunctionExits(Checker *checker, ir::ScriptFunction *function)
+FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
 {
     FunctionExits exits;
     if (function->ReturnTypeAnnotation() != nullptr || function->IsConstructor() || function->IsStaticBlock() ||
@@ -1005,13 +1005,17 @@ static FunctionExits GetFunctionExits(Checker *checker, ir::ScriptFunction *func
         return exits;
     }
 
-    ControlFlowGraph graph(checker, function->Body());
-    exits.canFallThrough = graph.IsReachable(graph.NormalExit());
+    auto *graphs = checker_->Analyzer().bodyGraphs_;
+    std::optional<ControlFlowGraph> rewritten;
+    auto const *graph = graphs != nullptr && graphs->invalidated_.count(function->Body()) != 0
+                            ? &rewritten.emplace(function->Body())
+                            : &BoundGraph();
+    auto reachable = graph->CheckedReachability(checker_, function->Body());
+    exits.canFallThrough = reachable[graph->NormalExit()];
     std::unordered_set<ir::AstNode const *> seen;
-    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
-        auto const &node = graph.Nodes()[point];
-        if (node.operation != FlowOperation::RETURN_EXIT || !graph.IsReachable(point) ||
-            !seen.insert(node.source).second) {
+    for (FlowPoint point = 0; point < graph->Nodes().size(); ++point) {
+        auto const &node = graph->Nodes()[point];
+        if (node.operation != FlowOperation::RETURN_EXIT || !reachable[point] || !seen.insert(node.source).second) {
             continue;
         }
         auto *statement = const_cast<ir::ReturnStatement *>(node.source->AsReturnStatement());
@@ -1031,7 +1035,7 @@ FunctionExits CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
     ES2PANDA_ASSERT(function->HasBody());
     CheckedOperations operations(checker, *function->Body());
     checker->Analyzer().CheckNode(function->Body());
-    return GetFunctionExits(checker, function);
+    return operations.Exits(function);
 }
 
 std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const

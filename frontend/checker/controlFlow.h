@@ -19,6 +19,7 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -62,8 +63,6 @@ enum class FlowOperation {
     SUSPEND,
     FUNCTION,
     CLASS,
-    BRANCH,
-    NULLISH_BRANCH,
     CONDITION_TRUE,
     CONDITION_FALSE,
     NULLISH,
@@ -140,6 +139,9 @@ public:
     // result also covers an incoming parameter or an unmodelled read.
     using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
     using PointFilter = std::function<bool(Node const &)>;
+    using EdgeFilter = std::function<bool(FlowPoint, FlowPoint)>;
+
+    std::vector<bool> CheckedReachability(Checker *checker, ir::AstNode const *root) const;
     std::vector<FlowPoint> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
                                           varbinder::Variable const *preserved, BranchFilter const &possible) const;
     bool IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable, ir::AstNode const *condition,
@@ -153,15 +155,25 @@ private:
     bool BeforeRead(ir::AstNode const *read, Visit visit) const;
     ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore);
     using EdgeCondition = bool (*)(Checker *, ir::AstNode const *);
+    using BranchResult = std::optional<bool> (*)(Checker *, ir::AstNode const *);
     struct ConditionalEdge {
         FlowPoint from;
         FlowPoint to;
         EdgeCondition condition;
     };
+    struct Branch {
+        FlowPoint point;
+        FlowPoint whenTrue;
+        FlowPoint whenFalse;
+        BranchResult result;
+    };
     void Complete(Checker *checker, ir::AstNode const *root);
-    void ResolveBranches(Checker *checker);
-    void ComputeReachability();
+    using Edges = std::unordered_map<FlowPoint, std::vector<FlowPoint>>;
+    Edges DisabledEdges(Checker *checker, ir::AstNode const *root) const;
+    static bool IsDisabled(Edges const &edges, FlowPoint from, FlowPoint to);
+    std::vector<bool> Reachability(EdgeFilter const &allowed = {}) const;
     std::vector<ConditionalEdge> conditionalEdges_;
+    std::vector<Branch> branches_;
     std::vector<std::pair<FlowPoint, ir::AstNode const *>> storeSources_;
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;

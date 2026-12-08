@@ -62,6 +62,7 @@ public:
 
 private:
     ControlFlowGraph const &BoundGraph();
+    FunctionExits Exits(ir::ScriptFunction *function);
     static CheckedOperations *ReadFrame(Checker *checker, ir::Identifier const *read);
     static CheckedOperations *FunctionFrame(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;

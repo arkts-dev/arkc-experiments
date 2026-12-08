@@ -184,6 +184,40 @@ static bool EqualityCanThrow(Checker *checker, ir::AstNode const *node)
            !HasNonthrowingStore(checker, left, comparison) || !HasNonthrowingStore(checker, right, comparison);
 }
 
+static std::optional<bool> CheckedTruth(Checker *checker, ir::AstNode const *node)
+{
+    auto *expression = node->AsExpression();
+    if (expression->TsType() == nullptr) {
+        return std::nullopt;
+    }
+    if (auto known = expression->ConditionValue(); known.has_value()) {
+        return known;
+    }
+    // LEGACY conditional simplification still reads the completed source type.
+    // Stable value observations belong to the analysis domains.
+    return TryResolveConditionalTestValue(checker, expression);
+}
+
+static std::optional<bool> CheckedNullishness(Checker *checker, ir::AstNode const *node)
+{
+    auto *type = node->AsExpression()->TsType();
+    if (type == nullptr) {
+        return std::nullopt;
+    }
+    auto *relation = checker->Relation();
+    if (relation->IsNullishOnly(type)) {
+        return true;
+    }
+    return relation->IsDisjointFromNullish(type) ? std::optional<bool> {false} : std::nullopt;
+}
+
+template <bool VALUE>
+static bool CanObserve([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    auto *expression = node->AsExpression();
+    return expression->TsType() == nullptr || expression->ConditionValue().value_or(VALUE) == VALUE;
+}
+
 class ControlFlowBuilder final {
 public:
     ControlFlowBuilder(ControlFlowGraph *graph, ir::BlockStatement const *stopBefore)
@@ -258,6 +292,14 @@ private:
     {
         Connect(from, to);
         graph_->conditionalEdges_.push_back({from, to, condition});
+    }
+
+    FlowPoint Branch(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
+                     ControlFlowGraph::BranchResult result)
+    {
+        auto point = Add(FlowOperation::NONE, expression, {whenTrue, whenFalse});
+        graph_->branches_.push_back({point, whenTrue, whenFalse, result});
+        return point;
     }
 
     FlowPoint Finalize(Finalizer &finalizer, FlowPoint destination)
@@ -360,8 +402,12 @@ private:
                         Context const &context)
     {
         // Each outcome follows evaluation of the operands that produce it.
-        whenTrue = Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue});
-        whenFalse = Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse});
+        auto yes = Add(FlowOperation::CONDITION_TRUE, expression);
+        auto no = Add(FlowOperation::CONDITION_FALSE, expression);
+        ConnectWhen(yes, whenTrue, CanObserve<true>);
+        ConnectWhen(no, whenFalse, CanObserve<false>);
+        whenTrue = yes;
+        whenFalse = no;
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
             return Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context);
@@ -388,7 +434,7 @@ private:
         if (auto known = GetLiteralTruthiness(expression); known.has_value()) {
             return Expression(expression, *known ? whenTrue : whenFalse, context);
         }
-        auto decision = Add(FlowOperation::BRANCH, expression, {whenTrue, whenFalse});
+        auto decision = Branch(expression, whenTrue, whenFalse, CheckedTruth);
         return Expression(expression, decision, context);
     }
 
@@ -397,7 +443,7 @@ private:
     {
         auto nil = Add(FlowOperation::NULLISH, expression, {whenNullish});
         auto present = Add(FlowOperation::NON_NULLISH, expression, {whenPresent});
-        auto decision = Add(FlowOperation::NULLISH_BRANCH, expression, {nil, present});
+        auto decision = Branch(expression, nil, present, CheckedNullishness);
         return Expression(expression, decision, context);
     }
 
@@ -847,105 +893,93 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir
     if (checker != nullptr) {
         Complete(checker, root);
     } else {
-        ComputeReachability();
+        reachable_ = Reachability();
     }
 }
 
 void ControlFlowGraph::Complete(Checker *checker, ir::AstNode const *root)
 {
-    predecessors_.clear();
-    ResolveBranches(checker);
+    auto disabled = DisabledEdges(checker, root);
+    for (auto const &entry : disabled) {
+        auto &outgoing = nodes_[entry.first].successors;
+        auto const &edges = entry.second;
+        outgoing.erase(std::remove_if(outgoing.begin(), outgoing.end(),
+                                      [&](FlowPoint successor) {
+                                          return std::find(edges.begin(), edges.end(), successor) != edges.end();
+                                      }),
+                       outgoing.end());
+    }
     for (auto [point, source] : std::exchange(storeSources_, {})) {
         auto &node = nodes_[point];
         node.storedType = GetCompletedStoreType(checker, source->AsTyped()->TsType(), node.WrittenVariable());
     }
-    if (function_ != nullptr && function_->Body() == root &&
-        std::any_of(nodes_.begin(), nodes_.end(),
-                    [](auto const &node) { return node.operation == FlowOperation::FINALLY_ENTRY; })) {
-        // The individual continuations through a finally can establish
-        // different facts about the same local. Resolve repeated Boolean
-        // reads before reachability, assignment or return inference consumes
-        // the edges. Unknown comparisons keep both outcomes.
-        FlowConditions conditions(checker, *this, entry_, {});
-        for (FlowPoint point = 0; point < nodes_.size(); ++point) {
-            auto &node = nodes_[point];
-            if ((node.operation == FlowOperation::CONDITION_TRUE || node.operation == FlowOperation::CONDITION_FALSE) &&
-                conditions.ContradictsLocalTest(checker, point, node.source->AsExpression(),
-                                               node.operation == FlowOperation::CONDITION_TRUE)) {
-                node.successors.clear();
-            }
-        }
-    }
-    ComputeReachability();
+    std::vector<ConditionalEdge> {}.swap(conditionalEdges_);
+    std::vector<Branch> {}.swap(branches_);
+    predecessors_.clear();
+    reachable_ = Reachability();
 }
 
-void ControlFlowGraph::ComputeReachability()
+std::vector<bool> ControlFlowGraph::Reachability(EdgeFilter const &allowed) const
 {
-    reachable_.assign(nodes_.size(), false);
+    std::vector<bool> reachable(nodes_.size());
     std::vector<FlowPoint> work {entry_};
-    reachable_[entry_] = true;
+    reachable[entry_] = true;
     while (!work.empty()) {
         auto point = work.back();
         work.pop_back();
         for (auto successor : nodes_[point].successors) {
-            if (!reachable_[successor]) {
-                reachable_[successor] = true;
+            if (!reachable[successor] && (!allowed || allowed(point, successor))) {
+                reachable[successor] = true;
                 work.push_back(successor);
             }
         }
     }
+    return reachable;
 }
 
-void ControlFlowGraph::ResolveBranches(Checker *checker)
+bool ControlFlowGraph::IsDisabled(Edges const &edges, FlowPoint from, FlowPoint to)
 {
-    for (auto [from, to, possible] : std::exchange(conditionalEdges_, {})) {
-        auto &node = nodes_[from];
-        if (!possible(checker, node.source)) {
-            node.successors.erase(std::remove(node.successors.begin(), node.successors.end(), to),
-                                  node.successors.end());
+    auto found = edges.find(from);
+    return found != edges.end() && std::find(found->second.begin(), found->second.end(), to) != found->second.end();
+}
+
+std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::AstNode const *root) const
+{
+    auto disabled = DisabledEdges(checker, root);
+    return Reachability([&](FlowPoint from, FlowPoint to) { return !IsDisabled(disabled, from, to); });
+}
+
+ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::AstNode const *root) const
+{
+    Edges disabled;
+    for (auto [from, to, possible] : conditionalEdges_) {
+        if (!possible(checker, nodes_[from].source)) {
+            disabled[from].push_back(to);
         }
     }
-    // Checked outcome evidence belongs to the branch that executes after the
-    // expression. In particular a known result does not bypass its operands.
-    for (auto &node : nodes_) {
-        auto operation = node.operation;
-        if (operation != FlowOperation::BRANCH && operation != FlowOperation::NULLISH_BRANCH &&
-            operation != FlowOperation::CONDITION_TRUE && operation != FlowOperation::CONDITION_FALSE) {
-            continue;
-        }
-        auto *expression = node.source->AsExpression();
-        auto *type = expression->TsType();
-        if (type == nullptr) {
-            continue;
-        }
-        if (operation == FlowOperation::NULLISH_BRANCH) {
-            auto *relation = checker->Relation();
-            auto &outgoing = node.successors;
-            if (relation->IsNullishOnly(type)) {
-                outgoing.pop_back();
-            } else if (relation->IsDisjointFromNullish(type)) {
-                outgoing.erase(outgoing.begin());
-            }
-            continue;
-        }
-        auto known = expression->ConditionValue();
-        if (operation == FlowOperation::BRANCH) {
-            // LEGACY conditional simplification still reads the completed
-            // source type. Stable value observations belong to the domains.
-            if (!known.has_value()) {
-                known = TryResolveConditionalTestValue(checker, expression);
-            }
-            if (known.has_value()) {
-                auto impossible = *known ? FlowOperation::CONDITION_FALSE : FlowOperation::CONDITION_TRUE;
-                auto &outgoing = node.successors;
-                outgoing.erase(std::remove_if(outgoing.begin(), outgoing.end(),
-                                              [&](FlowPoint point) { return nodes_[point].operation == impossible; }),
-                               outgoing.end());
-            }
-        } else if (known.has_value() && *known != (operation == FlowOperation::CONDITION_TRUE)) {
-            node.successors.clear();
+    // Selecting an outcome never skips evaluation of the operands before it.
+    for (auto [point, whenTrue, whenFalse, result] : branches_) {
+        if (auto known = result(checker, nodes_[point].source); known.has_value()) {
+            disabled[point].push_back(*known ? whenFalse : whenTrue);
         }
     }
+    if (function_ != nullptr && function_->Body() == root &&
+        std::any_of(nodes_.begin(), nodes_.end(),
+                    [](auto const &node) { return node.operation == FlowOperation::FINALLY_ENTRY; })) {
+        // The continuations through a finally can establish different facts
+        // about the local tested in its body. Keep unknown outcomes.
+        FlowConditions conditions(checker, *this, entry_, {}, nullptr,
+                                  [&](FlowPoint from, FlowPoint to) { return !IsDisabled(disabled, from, to); });
+        for (FlowPoint point = 0; point < nodes_.size(); ++point) {
+            auto const &node = nodes_[point];
+            if ((node.operation == FlowOperation::CONDITION_TRUE || node.operation == FlowOperation::CONDITION_FALSE) &&
+                conditions.ContradictsLocalTest(checker, point, node.source->AsExpression(),
+                                                node.operation == FlowOperation::CONDITION_TRUE)) {
+                disabled[point] = node.successors;
+            }
+        }
+    }
+    return disabled;
 }
 
 std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() const

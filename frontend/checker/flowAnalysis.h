@@ -30,9 +30,13 @@ namespace ark::es2panda::checker {
 // a changing loop header ahead of later regions in the worklist.
 template <class State, class Transfer, class Join>
 std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, FlowPoint entry, State initial,
-                                               Transfer transfer, Join join, std::vector<bool> const &blocked = {})
+                                               Transfer transfer, Join join, std::vector<bool> const &blocked = {},
+                                               ControlFlowGraph::EdgeFilter const &allowed = {})
 {
     auto const &nodes = graph.Nodes();
+    auto connected = [&](auto from, auto to) {
+        return (blocked.empty() || !blocked[to]) && (!allowed || allowed(from, to));
+    };
     std::vector<size_t> rank(nodes.size(), nodes.size());
     std::vector<std::pair<FlowPoint, size_t>> stack {{entry, nodes[entry].successors.size()}};
     rank[entry] = 0;
@@ -45,7 +49,7 @@ std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, Fl
             continue;
         }
         auto next = nodes[point].successors[--remaining];
-        if (rank[next] == nodes.size() && (blocked.empty() || !blocked[next])) {
+        if (rank[next] == nodes.size() && connected(point, next)) {
             rank[next] = 0;
             stack.emplace_back(next, nodes[next].successors.size());
         }
@@ -65,7 +69,7 @@ std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, Fl
         auto output = *inputs[point];
         transfer(point, output);
         for (auto next : nodes[point].successors) {
-            if (!blocked.empty() && blocked[next]) {
+            if (!connected(point, next)) {
                 continue;
             }
             auto merged = inputs[next].has_value() ? join(*inputs[next], output) : output;

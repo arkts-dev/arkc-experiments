@@ -78,7 +78,7 @@ static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers
 }
 
 FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                               FlowTypes const *values)
+                               FlowTypes const *values, ControlFlowGraph::EdgeFilter const &allowed)
 {
     // A stable Boolean alias reads the inputs of its initialized predicate.
     // Include those dependencies when selecting relevant guards; the ordinary
@@ -148,7 +148,7 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         blocked = values->reachable_;
         blocked.flip();
     }
-    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked);
+    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked, allowed);
 }
 
 std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<FlowPoint> const &points) const

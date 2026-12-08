@@ -38,6 +38,20 @@ function followingBlock(value: Object, count: int): int {
     { return 7; }
 }
 
+function selectedResult(value: Object, count: int, replace: boolean) {
+    if (value instanceof Counter) {
+        while (count-- > 0) {
+            value.count++;
+        }
+    }
+    try {
+        if (replace) { return "discarded"; }
+        return 7;
+    } finally {
+        if (replace) { return 9; }
+    }
+}
+
 function main() {
     const value = new Counter();
     let stopped = false;
@@ -50,4 +64,9 @@ function main() {
     arktest.assertEQ(value.count, 2);
     arktest.assertEQ(followingBlock(value, 1), 7);
     arktest.assertEQ(value.count, 3);
+    const first: int = selectedResult(value, 1, false);
+    const second: int = selectedResult(value, 1, true);
+    arktest.assertEQ(first, 7);
+    arktest.assertEQ(second, 9);
+    arktest.assertEQ(value.count, 5);
 }

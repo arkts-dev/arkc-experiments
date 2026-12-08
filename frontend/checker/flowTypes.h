@@ -48,7 +48,7 @@ public:
     };
 
     FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                   FlowTypes const *values = nullptr);
+                   FlowTypes const *values = nullptr, ControlFlowGraph::EdgeFilter const &allowed = {});
     std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
     bool ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression, bool value) const;
 
