@@ -2653,7 +2653,19 @@ void CodeGen::ThrowException(const ir::Expression *expr)
     EmitThrow(expr, arg);
 }
 
-bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *originalNode, Label *prevFinnaly)
+bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode)
+{
+    ir::AstNode const *target = nullptr;
+    if (originalNode->IsBreakStatement()) {
+        target = originalNode->AsBreakStatement()->Target();
+    } else if (originalNode->IsContinueStatement()) {
+        target = originalNode->AsContinueStatement()->Target();
+    }
+    return ExtendWithFinalizer(node, originalNode, target, nullptr);
+}
+
+bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode,
+                                  ir::AstNode const *target, Label *previousFinalizer)
 {
     ES2PANDA_ASSERT(originalNode != nullptr);
 
@@ -2661,8 +2673,7 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
         return false;
     }
 
-    if ((originalNode->IsContinueStatement() && originalNode->AsContinueStatement()->Target() == node) ||
-        (originalNode->IsBreakStatement() && originalNode->AsBreakStatement()->Target() == node)) {
+    if (node == target) {
         return false;
     }
 
@@ -2671,11 +2682,11 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
         ES2PANDA_ASSERT(context != activeTryContexts_.end());
         Label *beginLabel = nullptr;
 
-        if (prevFinnaly == nullptr) {
+        if (previousFinalizer == nullptr) {
             beginLabel = AllocLabel();
             Branch(originalNode, beginLabel);
         } else {
-            beginLabel = prevFinnaly;
+            beginLabel = previousFinalizer;
         }
 
         Label *endLabel = AllocLabel();
@@ -2686,7 +2697,7 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
         if (Context()->unreachableExits.count(node->AsTryStatement()->FinallyBlock()) == 0 &&
             node->Parent() != nullptr &&
             node->Parent()->IsStatement()) {
-            if (!ExtendWithFinalizer(node->Parent(), originalNode, endLabel)) {
+            if (!ExtendWithFinalizer(node->Parent(), originalNode, target, endLabel)) {
                 endLabel = nullptr;
             }
         } else {
@@ -2711,7 +2722,7 @@ bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *or
         parent = parent->Parent();
     }
 
-    return ExtendWithFinalizer(parent, originalNode, prevFinnaly);
+    return ExtendWithFinalizer(parent, originalNode, target, previousFinalizer);
 }
 
 util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) const

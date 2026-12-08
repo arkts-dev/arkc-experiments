@@ -13,14 +13,23 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/astNode.h"
-#include "continueStatement.h"
-
 #include "ir/astDump.h"
+#include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
+#include "ir/statements/continueStatement.h"
+#include "ir/statements/labelledStatement.h"
+#include "ir/statements/loopStatement.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::ir {
+AstNode const *ContinueStatement::Target() const
+{
+    auto *destination = FindJumpDestination(this, Ident(), true);
+    return destination != nullptr && destination->IsLabelledStatement()
+               ? destination->AsLabelledStatement()->ContinueTarget()
+               : destination;
+}
+
 void ContinueStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (ident_ != nullptr) {

@@ -156,7 +156,7 @@ static ir::Statement *ProcessObjectIterator(public_lib::Context *context, ir::Fo
     CheckLoweredNode(varbinder, checker, loweringResult);
     auto *body = forOfStatement->Body();
     whileBody->AddStatement(body);
-    RetargetLoopJumps(forOfStatement, loweredWhile, whileBody);
+    RetargetLabelledLoop(forOfStatement, loweredWhile);
     BindTransferredLoopBody(varbinder, body, whileBody->Scope(), left->IsVariableDeclaration() ? binding : nullptr);
 
     return loweringResult;

@@ -5493,12 +5493,8 @@ checker::Type *NodeChecker::Check(ir::BreakStatement *st)
 {
     Checker *checker = GetChecker();
 
-    if (!st->HasTarget()) {
-        checker->Analyzer().InvalidateControlFlow(st);
-        compiler::ResolveJumpTarget(checker->Binder(), st);
-    }
-
     if (st->Target() == nullptr) {
+        compiler::ValidateJumpTarget(checker->Binder(), st);
         return checker->GlobalTypeError();
     }
 
@@ -5632,12 +5628,8 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
 {
     Checker *checker = GetChecker();
 
-    if (!st->HasTarget()) {
-        checker->Analyzer().InvalidateControlFlow(st);
-        compiler::ResolveJumpTarget(checker->Binder(), st);
-    }
-
     if (st->Target() == nullptr) {
+        compiler::ValidateJumpTarget(checker->Binder(), st);
         return checker->GlobalTypeError();
     }
 

@@ -24,6 +24,21 @@
 #include <vector>
 
 namespace ark::es2panda::ir {
+AstNode const *FindJumpDestination(AstNode const *source, Identifier const *label, bool continues)
+{
+    for (auto *parent = source->Parent(); parent != nullptr; parent = parent->Parent()) {
+        if (label != nullptr) {
+            if (parent->IsLabelledStatement() && parent->AsLabelledStatement()->Ident()->Name() == label->Name()) {
+                return parent;
+            }
+        } else if (parent->IsDoWhileStatement() || parent->IsWhileStatement() || parent->IsForUpdateStatement() ||
+                   parent->IsForOfStatement() || (!continues && parent->IsSwitchStatement())) {
+            return parent;
+        }
+    }
+    return nullptr;
+}
+
 void LabelledStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {

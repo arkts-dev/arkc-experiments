@@ -15,6 +15,7 @@
 
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "ir/astNode.h"
+#include "ir/expressions/identifier.h"
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/labelledStatement.h"
@@ -29,78 +30,22 @@ static void LogError(const public_lib::Context *ctx, const diagnostic::Diagnosti
     ctx->diagnosticEngine->LogDiagnostic(diagnostic, diagnosticParams, pos);
 }
 
-static void SetTarget(ir::AstNode *const node, ir::AstNode const *const target)
+void ValidateJumpTarget(varbinder::Binder *binder, ir::AstNode const *node)
 {
-    if (node->IsContinueStatement()) {
-        node->AsContinueStatement()->SetTarget(target);
-    } else {
-        ES2PANDA_ASSERT(node->IsBreakStatement());
-        node->AsBreakStatement()->SetTarget(target);
-    }
-}
-
-void ResolveJumpTarget(varbinder::Binder *binder, ir::AstNode *node)
-{
+    bool const continues = node->IsContinueStatement();
+    auto *label = continues ? node->AsContinueStatement()->Ident() : node->AsBreakStatement()->Ident();
+    auto *destination = ir::FindJumpDestination(node, label, continues);
     auto *context = binder->GetContext();
-    // Look for label
-    bool isContinue = node->IsContinueStatement();
-    auto label = isContinue ? node->AsContinueStatement()->Ident() : node->AsBreakStatement()->Ident();
-    if (label != nullptr) {
-        // Label names belong to control syntax, independently of local variables.
-        // Keep an out-of-function target for the ordinary checker diagnostic.
-        for (auto *parent = node->Parent(); parent != nullptr; parent = parent->Parent()) {
-            if (!parent->IsLabelledStatement()) {
-                continue;
-            }
-            auto *statement = parent->AsLabelledStatement();
-            if (statement->Ident()->Name() != label->Name()) {
-                continue;
-            }
-            if (isContinue) {
-                auto *target = statement->ContinueTarget();
-                if (target == nullptr) {
-                    LogError(context, diagnostic::ILLEGALE_CONTINUE, {}, node->Start());
-                }
-                SetTarget(node, target);
-            } else {
-                SetTarget(node, statement);
-            }
-            return;
-        }
-        if (!label->IsErrorPlaceHolder()) {
+    if (destination == nullptr) {
+        if (label == nullptr) {
+            LogError(context, diagnostic::FLOW_REDIRECTION_INVALID_CTX, {}, node->Start());
+        } else if (!label->IsErrorPlaceHolder()) {
             LogError(context, diagnostic::UNRESOLVED_REF, {label->Name()}, label->Start());
         }
-        SetTarget(node, nullptr);
-        return;
+    } else if (continues && destination->IsLabelledStatement() &&
+               destination->AsLabelledStatement()->ContinueTarget() == nullptr) {
+        LogError(context, diagnostic::ILLEGALE_CONTINUE, {}, node->Start());
     }
-
-    // No label, find the nearest loop or switch statement
-    auto *target = node->Parent();
-    while (target != nullptr) {
-        switch (target->Type()) {
-            case ir::AstNodeType::SWITCH_STATEMENT: {
-                if (isContinue) {
-                    break;
-                }
-                [[fallthrough]];
-            }
-            case ir::AstNodeType::DO_WHILE_STATEMENT:
-            case ir::AstNodeType::WHILE_STATEMENT:
-            case ir::AstNodeType::FOR_UPDATE_STATEMENT:
-            case ir::AstNodeType::FOR_OF_STATEMENT: {
-                SetTarget(node, target);
-                return;
-            }
-            default: {
-                break;
-            }
-        }
-
-        target = target->Parent();
-    }
-
-    LogError(context, diagnostic::FLOW_REDIRECTION_INVALID_CTX, {}, node->Start());
-    SetTarget(node, nullptr);
 }
 
 template <typename Callback>
@@ -115,29 +60,18 @@ static void ForEachJump(ir::AstNode *root, Callback const &callback)
     visit(root);
 }
 
-void RetargetLoopJumps(ir::LoopStatement *source, ir::LoopStatement const *replacement, ir::AstNode *body)
+void RetargetLabelledLoop(ir::LoopStatement *source, ir::LoopStatement const *replacement)
 {
-    auto *sourceLabel = source->Parent() != nullptr && source->Parent()->IsLabelledStatement()
-                            ? source->Parent()->AsLabelledStatement()
-                            : nullptr;
-    if (sourceLabel != nullptr) {
-        ES2PANDA_ASSERT(sourceLabel->ContinueTarget() == source);
-        sourceLabel->SetContinueTarget(replacement);
+    auto *parent = source->Parent();
+    if (parent != nullptr && parent->IsLabelledStatement()) {
+        ES2PANDA_ASSERT(parent->AsLabelledStatement()->ContinueTarget() == source);
+        parent->AsLabelledStatement()->SetContinueTarget(replacement);
     }
-    // Transferred checked jumps refer to source control nodes, independently of
-    // scope rebinding. New jumps acquire targets during ordinary checking.
-    ForEachJump(body, [=](ir::AstNode *jump) {
-        auto *target =
-            jump->IsContinueStatement() ? jump->AsContinueStatement()->Target() : jump->AsBreakStatement()->Target();
-        if (target == source) {
-            SetTarget(jump, replacement);
-        }
-    });
 }
 
 bool SetJumpTargetPhase::PerformForProgram(parser::Program *program)
 {
-    ForEachJump(program->Ast(), [binder = program->Binder()](auto *jump) { ResolveJumpTarget(binder, jump); });
+    ForEachJump(program->Ast(), [binder = program->Binder()](auto *jump) { ValidateJumpTarget(binder, jump); });
     return true;
 }
 

@@ -176,7 +176,7 @@ static ir::Statement *ProcessArrayForOf(public_lib::Context *ctx, ir::ForOfState
                                                 : statement->AsForUpdateStatement()->Body())
                      ->AsBlockStatement();
     body->AddStatement(loop->Body());
-    RetargetLoopJumps(loop, replacement, body);
+    RetargetLabelledLoop(loop, replacement);
     BindTransferredLoopBody(binder, loop->Body(), body->Scope(),
                             left->IsVariableDeclaration() ? id->Variable() : nullptr);
     return block;

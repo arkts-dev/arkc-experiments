@@ -36,8 +36,8 @@ public:
     bool PerformForProgram(parser::Program *program) override;
 };
 
-void ResolveJumpTarget(varbinder::Binder *binder, ir::AstNode *node);
-void RetargetLoopJumps(ir::LoopStatement *source, ir::LoopStatement const *replacement, ir::AstNode *body);
+void ValidateJumpTarget(varbinder::Binder *binder, ir::AstNode const *node);
+void RetargetLabelledLoop(ir::LoopStatement *source, ir::LoopStatement const *replacement);
 
 }  // namespace ark::es2panda::compiler
 

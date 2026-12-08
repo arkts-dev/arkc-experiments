@@ -381,7 +381,7 @@ public:
     void EmitClassCastException(const ir::AstNode *node, ark::es2panda::util::StringView err);
     void EmitNeverError(const ir::AstNode *node);
     void ThrowException(const ir::Expression *expr);
-    bool ExtendWithFinalizer(ir::AstNode const *node, const ir::AstNode *originalNode, Label *prevFinnaly = nullptr);
+    bool ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode);
 
     void LogicalNot(const ir::AstNode *node);
 
@@ -595,6 +595,9 @@ public:
     void EmitEtsAsyncReject(const ir::AstNode *node, const VReg error);
 
 private:
+    bool ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode,
+                             ir::AstNode const *target, Label *previousFinalizer);
+
     const VReg dummyReg_ = VReg::RegStart();
 
     util::StringView AssemblerReference(util::StringView ref);

@@ -88,6 +88,10 @@ private:
     Statement *body_;
     LoopStatement const *continueTarget_ {nullptr};
 };
+
+// An explicit label names the labelled region. An unlabelled jump uses the
+// closest enclosing statement that admits it.
+AstNode const *FindJumpDestination(AstNode const *source, Identifier const *label, bool continues);
 }  // namespace ark::es2panda::ir
 
 #endif

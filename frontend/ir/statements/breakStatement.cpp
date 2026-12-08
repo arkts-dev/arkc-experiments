@@ -13,15 +13,19 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/identifier.h"
-#include "util/helpers.h"
-#include "ir/astNode.h"
-#include "breakStatement.h"
-
 #include "ir/astDump.h"
+#include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
+#include "ir/statements/breakStatement.h"
+#include "ir/statements/labelledStatement.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::ir {
+AstNode const *BreakStatement::Target() const
+{
+    return FindJumpDestination(this, Ident(), false);
+}
+
 void BreakStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (ident_ != nullptr) {

@@ -17,13 +17,14 @@
 #define ES2PANDA_IR_STATEMENT_H_CONTINUE_STATEMENT_H
 
 #include "ir/statement.h"
-#include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::compiler {
 class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
+class Identifier;
+
 class ContinueStatement final : public Statement {
 public:
     ~ContinueStatement() override = default;
@@ -44,24 +45,7 @@ public:
         return ident_;
     }
 
-    [[nodiscard]] const ir::AstNode *Target() const
-    {
-        if (target_.has_value()) {
-            return target_.value();
-        }
-
-        return nullptr;
-    }
-
-    [[nodiscard]] bool HasTarget() const noexcept
-    {
-        return target_.has_value();
-    }
-
-    void SetTarget(ir::AstNode const *target) noexcept
-    {
-        target_ = target;
-    }
+    [[nodiscard]] AstNode const *Target() const;
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -77,7 +61,6 @@ public:
 
 private:
     Identifier *ident_ {};
-    std::optional<const ir::AstNode *> target_ {};
 };
 }  // namespace ark::es2panda::ir
 

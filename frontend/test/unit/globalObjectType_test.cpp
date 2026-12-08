@@ -1629,6 +1629,8 @@ TEST_F(GlobalObjectTypeTest, ProgramRecheckResolvesMovedLoopJumps)
 
         loops[0]->SetBody(loops[1]->Body());
         loops[1]->SetBody(movedBody);
+        EXPECT_EQ(continued->AsContinueStatement()->Target(), loops[1]);
+        EXPECT_EQ(broken->AsBreakStatement()->Target(), loops[1]);
         program->SetProgramModified(true);
         auto *checker = context->GetChecker();
         ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
