@@ -73,7 +73,7 @@ public:
                                                   ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
                                                   FlowFacts const &facts);
     static bool MayReplaceLocal(Checker *checker, ir::Expression const *expression,
-                                 varbinder::Variable const *binding);
+                                 varbinder::Variable const *binding, ControlFlowGraph const *graph = nullptr);
     static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
 
 private:
@@ -92,6 +92,8 @@ private:
     void ReachingTypes(Span<FlowPoint const> points, varbinder::Variable const *variable, Span<Type *> types) const;
     void PublishCover(FlowFacts &facts, varbinder::Variable const *variable, Type *cover) const;
     void CollectOperations(FlowFacts const &facts);
+    void RecordOperationBounds(FlowPoint point);
+    void RecordBound(FlowPoint point, varbinder::Variable const *variable, Type *type);
     void KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuards = true);
 
     varbinder::Variable const *TypeInputAt(FlowPoint point) const
@@ -114,6 +116,7 @@ private:
     StoreTypes const *const stores_;
     ControlFlowGraph::EdgeFilter const allowed_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
+    std::unordered_map<varbinder::Variable const *, varbinder::Variable const *> aliases_;
     std::vector<FlowPoint> points_;
     std::vector<bool> reachable_;
     std::vector<bool> candidateObservations_;

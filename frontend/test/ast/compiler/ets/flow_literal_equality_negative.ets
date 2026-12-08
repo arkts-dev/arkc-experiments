@@ -56,3 +56,11 @@ function normalizedJoin<T extends "b">(value: T, choose: boolean): "a" {
 }
 
 /* @@? 55:12 Error Semantic error ESE0091: Type 'T' is not compatible with the enclosing method's return type '"a"' */
+
+function replacedByOtherOperand(value: "a" | "b"): "a" {
+    if (value !== (value = "b")) {
+        return /* @@ replaced */value;
+    }
+    return "a";
+}
+/* @@@ replaced Error Semantic error ESE0091: Type '"b"' is not compatible with the enclosing method's return type '"a"' */

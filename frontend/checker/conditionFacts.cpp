@@ -241,15 +241,6 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
     return selected == nullptr ? ConditionFacts {} : ConditionFacts {{variable, selected}};
 }
 
-static ConditionFacts GetIndependentConditionRefinements(Checker *checker, ir::Expression *expression, bool value,
-                                                        PredicateInput input)
-{
-    // A replacement in the predicate can separate an observed value from the
-    // binding at the branch. Drop that binding's independent refinement.
-    auto changed = checker->Analyzer().State().GetReassignedVariablesInNode(expression);
-    return ComputeConditionFacts(checker, expression, value, changed, input);
-}
-
 static Type *LocalTypeBound(Checker *checker, varbinder::Variable const *variable, Type *type)
 {
     auto *relation = checker->Relation();
@@ -265,8 +256,8 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
     Checker *checker, ir::Expression const *expression, bool value)
 {
     std::vector<std::pair<varbinder::Variable const *, Type *>> bounds;
-    auto types = GetIndependentConditionRefinements(checker, const_cast<ir::Expression *>(expression), value,
-                                                     PredicateInput::CHECKED);
+    auto types = ComputeConditionFacts(checker, const_cast<ir::Expression *>(expression), value, {},
+                                      PredicateInput::CHECKED);
     for (auto [variable, type] : types) {
         if (auto *bound = LocalTypeBound(checker, variable, type); bound != nullptr) {
             bounds.emplace_back(variable, bound);
@@ -1399,7 +1390,8 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // computer. This is diagnostic recovery, never a reachable flow proof.
     auto &state = checker->Analyzer().State();
     state.facts_.conditions.clear();
-    auto refinements = GetIndependentConditionRefinements(checker, expression, value, PredicateInput::DECLARED);
+    auto changed = state.GetReassignedVariablesInNode(expression);
+    auto refinements = ComputeConditionFacts(checker, expression, value, changed, PredicateInput::DECLARED);
     for (auto [variable, selected] : refinements) {
         state.RemoveSmartCast(GetRefinementOrigin(state, variable));
         state.RefineByPredicate(variable, DiagnosticBindingType(checker, variable, selected));

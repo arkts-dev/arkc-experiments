@@ -93,7 +93,7 @@ FlowTransfer CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode c
 class CheckedOperations::Preparation final {
 public:
     Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph, FlowPoint header,
-                FlowFacts const &entry, FlowTypes const &values, FlowTypes::StoreTypes &stores, Records &checked,
+                FlowFacts const &entry, FlowTypes &values, FlowTypes::StoreTypes &stores, Records &checked,
                 Records const *parent);
     void CheckStores(AssignedVariables const &variables);
 
@@ -105,8 +105,9 @@ private:
 
         ir::AstNode const *source;
         std::optional<ControlFlowGraph::Evaluation> range;
-        std::vector<std::pair<FlowPoint, varbinder::Variable const *>> reads;
+        std::vector<std::pair<FlowPoint, varbinder::Variable const *>> uses;
         std::vector<FlowPoint> stores;
+        std::vector<FlowPoint> refinements;
         AssignedVariables inputs;
         std::set<size_t> dependencies;
         std::vector<FlowConditions::Guard const *> guards;
@@ -114,20 +115,20 @@ private:
         bool supported {true};
     };
 
-    void Index(ir::AstNode const *node, size_t owner);
+    size_t IndexOperation(ir::AstNode const *node);
     size_t Owner(ir::AstNode const *node) const;
     void FindDependencies(size_t operation);
     void DependOnStores(size_t operation, FlowPoint read, varbinder::Variable const *variable);
     bool Prepare(size_t operation, std::vector<State> &states);
     bool Check(size_t operation);
     Type *InputType(Operation const &operation, varbinder::Variable const *variable) const;
-    void PublishStores(size_t operation);
+    void Publish(size_t operation);
 
     Checker *const checker_;
     ir::AstNode const &region_;
     ControlFlowGraph const &graph_;
     FlowFacts const &entry_;
-    FlowTypes const &values_;
+    FlowTypes &values_;
     FlowTypes::StoreTypes &stores_;
     Records &checked_;
     std::unordered_map<ir::AstNode const *, size_t> owners_;
@@ -137,7 +138,7 @@ private:
 };
 
 CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph,
-                                            FlowPoint header, FlowFacts const &entry, FlowTypes const &values,
+                                            FlowPoint header, FlowFacts const &entry, FlowTypes &values,
                                             FlowTypes::StoreTypes &stores, Records &checked, Records const *parent)
     : checker_(checker),
       region_(region),
@@ -148,19 +149,10 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
       checked_(checked),
       conditions_(checker, graph, header, &values, {}, nullptr, entry.aliases)
 {
-    Index(&region, NO_OPERATION);
-    for (auto &operation : operations_) {
-        if (auto found = checked.find(operation.source); found != checked.end()) {
-            operation.checked = found->second;
-        } else if (parent != nullptr) {
-            if (auto inherited = parent->find(operation.source); inherited != parent->end()) {
-                operation.checked = inherited->second;
-            }
-        }
-    }
     auto const &nodes = graph_.Nodes();
     for (auto point : values_.points_) {
-        auto owner = Owner(nodes[point].source);
+        ES2PANDA_ASSERT(nodes[point].source == nullptr || ir::IsInSubtree(nodes[point].source, &region_));
+        auto owner = IndexOperation(nodes[point].source);
         if (owner == NO_OPERATION) {
             continue;
         }
@@ -177,7 +169,7 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
             }
             auto &operation = operations_[owner];
             operation.inputs.insert(variable);
-            operation.reads.emplace_back(point, variable);
+            operation.uses.emplace_back(point, variable);
             // A captured input may change across calls or suspension. Early
             // checking needs an independent lifetime proof for such an input.
             if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
@@ -195,17 +187,26 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
                 addInput(variable, node.source);
             }
         }
-    }
-    for (auto &operation : operations_) {
-        // LEGACY switch/catch/finally entry computers still provide refinements
-        // beyond this bound graph. Do not reject an operation using a broader
-        // counterfactual input, or smuggle those computers into a clean-looking
-        // query. Stores independent of local inputs can be checked normally.
-        if (!operation.inputs.empty() && NeedsStructuredEntry(&region, operation.source)) {
-            operation.supported = false;
+        auto kind = node.operation;
+        if (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE ||
+            kind == FlowOperation::NON_NULLISH || kind == FlowOperation::NULLISH || kind == FlowOperation::TYPE_CAST) {
+            operations_[owner].refinements.push_back(point);
         }
     }
     for (auto &operation : operations_) {
+        if (auto found = checked.find(operation.source); found != checked.end()) {
+            operation.checked = found->second;
+        } else if (parent != nullptr) {
+            if (auto inherited = parent->find(operation.source); inherited != parent->end()) {
+                operation.checked = inherited->second;
+            }
+        }
+        // LEGACY preparation can run before the switch, catch or finally entry
+        // paths have checked types. Check a store that reads those bindings
+        // during the ordinary visit, once those path types are available.
+        if (!operation.inputs.empty() && NeedsStructuredEntry(&region, operation.source)) {
+            operation.supported = false;
+        }
         operation.range = graph_.EvaluationOf(operation.source);
         if (!operation.range.has_value()) {
             operation.supported = false;
@@ -219,45 +220,29 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
     }
 }
 
-void CheckedOperations::Preparation::Index(ir::AstNode const *node, size_t owner)
+size_t CheckedOperations::Preparation::IndexOperation(ir::AstNode const *node)
 {
-    if (node->IsExpression() && node->AsExpression()->IsTypeNode()) {
-        return;
+    if (node == &region_ || node == nullptr) {
+        return NO_OPERATION;
     }
-    if (node->IsScriptFunction() || node->IsMethodDefinition() || node->IsClassDefinition() ||
-        node->IsClassDeclaration() || node->IsStructDeclaration()) {
-        if (owner != NO_OPERATION) {
-            owners_.emplace(node, owner);
-        }
-        return;
+    if (auto found = owners_.find(node); found != owners_.end()) {
+        return found->second;
     }
+    auto owner = IndexOperation(node->Parent());
     if (owner == NO_OPERATION &&
         (node->IsVariableDeclarator() || node->IsExpression() || IterationFor(node) != nullptr)) {
         owner = operations_.size();
         operations_.emplace_back(node);
     }
-    if (owner != NO_OPERATION) {
-        owners_.emplace(node, owner);
-        auto &operation = operations_[owner];
-        // LEGACY boundary: these operations need ownership of source exits or
-        // unresolved callback timing, not merely a normal storage result.
-        if (node->IsReturnStatement() || node->IsBreakStatement() || node->IsContinueStatement() ||
-            (node->IsCallExpression() && node->AsCallExpression()->TrailingBlock() != nullptr)) {
-            operation.supported = false;
-        }
-        // Existing metadata was not checked by this owner under closed inputs.
-        // In particular, lowerings attach checked source inputs and contextual
-        // attempts can retain partial results. Never certify them as a fresh
-        // ordinary check simply because an expression already has a type.
-        if ((node->IsExpression() && node->AsExpression()->TsType() != nullptr) ||
-            (node->IsVariableDeclarator() && node->AsVariableDeclarator()->TsType() != nullptr)) {
-            operation.supported = false;
-        }
-        if (node->IsArrowFunctionExpression()) {
-            return;  // The function body has an independent checking context.
-        }
+    owners_.emplace(node, owner);
+    if (owner != NO_OPERATION &&
+        (node->IsReturnStatement() || node->IsBreakStatement() || node->IsContinueStatement() ||
+         (node->IsCallExpression() && node->AsCallExpression()->TrailingBlock() != nullptr))) {
+        // LEGACY this operation still depends on source exits or on the
+        // unresolved timing of a trailing callback.
+        operations_[owner].supported = false;
     }
-    node->Iterate([&](auto *child) { Index(child, owner); });
+    return owner;
 }
 
 size_t CheckedOperations::Preparation::Owner(ir::AstNode const *node) const
@@ -314,7 +299,7 @@ void CheckedOperations::Preparation::FindDependencies(size_t index)
             operation.dependencies.insert(owner);
         }
     }
-    for (auto [point, variable] : operation.reads) {
+    for (auto [point, variable] : operation.uses) {
         DependOnStores(index, point, variable);
     }
     for (auto *observation : operation.guards) {
@@ -333,9 +318,14 @@ Type *CheckedOperations::Preparation::InputType(Operation const &operation, varb
     return values_.At(operation.range->entry, variable);
 }
 
+static bool HasFreshValues(ir::AstNode const *node);
+
 bool CheckedOperations::Preparation::Check(size_t index)
 {
     auto &operation = operations_[index];
+    if (!HasFreshValues(operation.source)) {
+        return false;
+    }
     auto &state = checker_->Analyzer().State();
     for (auto *input : operation.inputs) {
         if (input->TsType() == nullptr) {
@@ -360,16 +350,6 @@ bool CheckedOperations::Preparation::Check(size_t index)
         auto owner = Owner(observation->expression);
         if (observation->DependsOn(operation.inputs) && owner != NO_OPERATION &&
             operations_[owner].checked.has_value()) {
-            // These predicates were checked with closed inputs and remained
-            // true on every incoming path. Apply their bounds to the input
-            // types already supplied by reaching stores.
-            for (auto [input, bound] : GetConditionTypeBounds(checker_, observation->expression, observation->value)) {
-                if (operation.inputs.count(input) != 0) {
-                    auto *current = state.GetSmartCast(input);
-                    auto *source = current != nullptr ? current : input->TsType();
-                    state.RefineByPredicate(input, NarrowToTypeBound(checker_, source, bound));
-                }
-            }
             observations.push_back({observation->expression, observation->value});
         }
     }
@@ -404,12 +384,15 @@ bool CheckedOperations::Preparation::Check(size_t index)
     return true;
 }
 
-void CheckedOperations::Preparation::PublishStores(size_t operation)
+void CheckedOperations::Preparation::Publish(size_t operation)
 {
     for (auto point : operations_[operation].stores) {
         if (auto *stored = graph_.StoredTypeAt(checker_, point); stored != nullptr) {
             stores_[point] = stored;
         }
+    }
+    for (auto point : operations_[operation].refinements) {
+        values_.RecordOperationBounds(point);
     }
 }
 
@@ -421,7 +404,7 @@ bool CheckedOperations::Preparation::Prepare(size_t operation, std::vector<State
     states[operation] = State::ACTIVE;
     auto &record = operations_[operation];
     if (record.checked.has_value()) {
-        PublishStores(operation);
+        Publish(operation);
         states[operation] = State::CHECKED;
         return true;
     }
@@ -438,7 +421,7 @@ bool CheckedOperations::Preparation::Prepare(size_t operation, std::vector<State
     // No member is checked using a provisional result from another member. The
     // later structured visit checks them normally under that closed widening.
     if (supported && Check(operation)) {
-        PublishStores(operation);
+        Publish(operation);
         states[operation] = State::CHECKED;
         return true;
     }

@@ -459,36 +459,50 @@ static std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects> CollectC
     return cases;
 }
 
+void FlowTypes::RecordBound(FlowPoint point, varbinder::Variable const *variable, Type *type)
+{
+    if (type == nullptr) {
+        return;
+    }
+    if (auto alias = aliases_.find(variable); alias != aliases_.end()) {
+        variable = alias->second;
+    }
+    typeBounds_[point].emplace_back(variable, type);
+    needsQuery_.insert(variable);
+    if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+        testedCaptures_.insert(variable);
+    }
+}
+
+void FlowTypes::RecordOperationBounds(FlowPoint point)
+{
+    auto const &node = graph_.Nodes()[point];
+    bool const predicate = node.operation == FlowOperation::CONDITION_TRUE ||
+                           node.operation == FlowOperation::CONDITION_FALSE;
+    for (auto const &[variable, type] : OperationTypeBounds(checker_, node)) {
+        // A comparison can test a value that the other operand replaces.
+        // Keep the bound only when the local still holds the tested value.
+        if (!predicate || node.source->IsIdentifier() ||
+            !MayReplaceLocal(checker_, node.source->AsExpression(), variable, &graph_)) {
+            RecordBound(point, variable, type);
+        }
+    }
+}
+
 void FlowTypes::CollectOperations(FlowFacts const &facts)
 {
     entryTypes_.insert(facts.types.begin(), facts.types.end());
     // Preserve the existing stable initialization aliases at this entry. These
     // origins were established by ordinary initialization checking, not by
     // equal reaching-definition sets or by a repeated loop definition site.
-    std::unordered_map<varbinder::Variable const *, varbinder::Variable const *> aliases;
     for (auto *alias = facts.aliases; alias != nullptr; alias = alias->previous) {
-        if (aliases.emplace(alias->variable, alias->origin).second) {
+        if (aliases_.emplace(alias->variable, alias->origin).second) {
             if (auto found = entryTypes_.find(alias->origin); found != entryTypes_.end()) {
                 entryTypes_.emplace(alias->variable, found->second);
             }
         }
     }
     auto const &nodes = graph_.Nodes();
-    auto canonical = [&](varbinder::Variable const *variable) {
-        auto alias = aliases.find(variable);
-        return alias == aliases.end() ? variable : alias->second;
-    };
-    auto recordBound = [&](FlowPoint point, varbinder::Variable const *variable, Type *type) {
-        if (type == nullptr) {
-            return;
-        }
-        variable = canonical(variable);
-        typeBounds_[point].emplace_back(variable, type);
-        needsQuery_.insert(variable);
-        if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-            testedCaptures_.insert(variable);
-        }
-    };
     std::unordered_set<ir::AstNode const *> switches;
     std::optional<std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects>> caseEffects;
     for (auto point : points_) {
@@ -510,7 +524,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                     auto *label = nodes[point].source->AsSwitchCaseStatement()->Test()->TsType();
                     auto [binding, bound] = GetLiteralCaseMatch(checker_, owner->AsSwitchStatement()->Discriminant(),
                                                                 const_cast<Type *>(label));
-                    recordBound(point, binding, bound);
+                    RecordBound(point, binding, bound);
                 } else if (switches.insert(owner).second) {
                     auto *statement = owner->AsSwitchStatement();
                     auto const &clauses = statement->Cases();
@@ -556,18 +570,16 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                                 continue;
                             }
                             if (!literal && nodes[edge].operation == FlowOperation::CASE_MATCH) {
-                                recordBound(edge, bounds.binding, test.matched);
+                                RecordBound(edge, bounds.binding, test.matched);
                             } else if (nodes[edge].operation == FlowOperation::CASE_MISS) {
-                                recordBound(edge, bounds.binding, test.missed);
+                                RecordBound(edge, bounds.binding, test.missed);
                             }
                         }
                         ++i;
                     }
                 }
             } else {
-                for (auto const &[variable, type] : OperationTypeBounds(checker_, nodes[point])) {
-                    recordBound(point, variable, type);
-                }
+                RecordOperationBounds(point);
             }
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && input != written) {
@@ -840,10 +852,12 @@ void FlowTypes::PublishCover(FlowFacts &facts, varbinder::Variable const *variab
 }
 
 bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expression,
-                                varbinder::Variable const *binding)
+                                varbinder::Variable const *binding, ControlFlowGraph const *graph)
 {
     auto *function = util::Helpers::GetContainingFunction(expression);
-    auto const *graph = CheckedOperations::CurrentBodyGraph(checker, function);
+    if (graph == nullptr) {
+        graph = CheckedOperations::CurrentBodyGraph(checker, function);
+    }
     auto externallyReplaceable = [&]() {
         return !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(checker, binding, function),
                                                   checker->GlobalNeverType());
@@ -855,17 +869,16 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!evaluation.has_value()) {
-        // LEGACY call checking can change the label's evaluated operands.
+        // LEGACY some nested operands have no recorded evaluation range.
+        // The expression's own graph covers its normal completion.
         graph = &detached.emplace(expression);
-        evaluation = graph->EvaluationOf(expression);
+        evaluation = ControlFlowGraph::Evaluation {graph->Entry(), graph->NormalExit(), std::nullopt};
     }
-    ES2PANDA_ASSERT(evaluation.has_value());
     std::vector<FlowPoint> exits {evaluation->exit};
     if (evaluation->otherExit.has_value()) {
         exits.push_back(*evaluation->otherExit);
     }
-    // A label can only replace the saved subject on a path that reaches its
-    // comparison. The label's exception edges never reach that comparison.
+    // Replacement matters only along paths that complete the evaluation.
     auto values = CheckedRegion(checker, *graph, evaluation->entry, *expression, exits);
     exits.erase(std::remove_if(exits.begin(), exits.end(), [&](FlowPoint point) { return !values.IsReachable(point); }),
                 exits.end());

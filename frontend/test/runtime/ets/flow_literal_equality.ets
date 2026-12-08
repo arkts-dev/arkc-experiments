@@ -59,7 +59,15 @@ function differentNil(value: string | null | undefined, marker: null | undefined
     return false;
 }
 function selected(value: Token, choose: boolean): Token { return choose ? value : "b"; }
+function narrowPastDeadWrite(value: "a" | "b"): "b" {
+    if (value === (false ? (value = "a") : "b")) {
+        return value;
+    }
+    return "b";
+}
 function main() {
+    arktest.assertEQ(narrowPastDeadWrite("a"), "b");
+    arktest.assertEQ(narrowPastDeadWrite("b"), "b");
     arktest.assertEQ(positive(selected("a", true)), "a");
     arktest.assertEQ(positive(selected("a", false)), "a");
     arktest.assertEQ(negative(selected("b", true)), "b");
