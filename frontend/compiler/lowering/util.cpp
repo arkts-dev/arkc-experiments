@@ -195,36 +195,6 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
     }
 }
 
-ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept
-{
-    auto result = ArenaSet<varbinder::Variable *> {allocator->Adapter()};
-    auto scopes = ArenaSet<varbinder::Scope *> {allocator->Adapter()};
-    scopeBearer->IterateRecursivelyPreorder([&result, &scopes](ir::AstNode *ast) {
-        if (ast->IsScopeBearer() && ast->Scope() != nullptr) {
-            scopes.insert(ast->Scope());
-            if (ast->Scope()->IsFunctionScope()) {
-                scopes.insert(ast->Scope()->AsFunctionScope()->ParamScope());
-            } else if (ast->IsForUpdateStatement() || ast->IsForInStatement() || ast->IsForOfStatement() ||
-                       ast->IsCatchClause()) {
-                // NOTE(gogabr) LoopScope _does not_ currently respond to IsLoopScope().
-                // For now, this is the way to reach LoopDeclarationScope.
-                scopes.insert(ast->Scope()->Parent());
-            }
-        }
-        if (ast->IsIdentifier()) {
-            auto *var = ast->AsIdentifier()->Variable();
-            if (var == nullptr || !var->HasFlag(varbinder::VariableFlags::LOCAL)) {
-                return;
-            }
-            auto *sc = var->GetScope();
-            if (sc != nullptr && !sc->IsClassScope() && !sc->IsGlobalScope() && scopes.count(var->GetScope()) == 0) {
-                result.insert(var);
-            }
-        }
-    });
-    return result;
-}
-
 static void ResetGlobalClass(parser::Program *prog)
 {
     for (auto *statement : prog->Ast()->Statements()) {

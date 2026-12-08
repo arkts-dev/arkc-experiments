@@ -37,6 +37,7 @@
 #include "ir/statements/variableDeclarator.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
+#include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
@@ -104,7 +105,7 @@ private:
 
         ir::AstNode const *source;
         std::optional<ControlFlowGraph::Evaluation> range;
-        std::vector<FlowPoint> reads;
+        std::vector<std::pair<FlowPoint, varbinder::Variable const *>> reads;
         std::vector<FlowPoint> stores;
         AssignedVariables inputs;
         std::set<size_t> dependencies;
@@ -169,17 +170,29 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
                 replaced_.insert(written);
             }
         }
-        if (nodes[point].operation == FlowOperation::READ && nodes[point].source->IsIdentifier()) {
-            auto *variable = nodes[point].source->AsIdentifier()->Variable();
-            if (HasLocalStorage(variable)) {
-                operations_[owner].inputs.insert(variable);
-                operations_[owner].reads.push_back(point);
-                // A captured input may change across calls or suspension. Do
-                // not precheck its reader in a broader counterfactual context;
-                // an independent lifetime proof is needed before preparing it.
-                if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-                    operations_[owner].supported = false;
-                }
+        auto addInput = [&](varbinder::Variable const *variable, ir::AstNode const *capture = nullptr) {
+            if (!HasLocalStorage(variable) ||
+                (capture != nullptr && ir::IsInSubtree(variable->Declaration()->Node(), capture))) {
+                return;
+            }
+            auto &operation = operations_[owner];
+            operation.inputs.insert(variable);
+            operation.reads.emplace_back(point, variable);
+            // A captured input may change across calls or suspension. Early
+            // checking needs an independent lifetime proof for such an input.
+            if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+                operation.supported = false;
+            }
+        };
+        auto const &node = nodes[point];
+        if (node.operation == FlowOperation::READ && node.source->IsIdentifier()) {
+            addInput(node.source->AsIdentifier()->Variable());
+        } else if (node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) {
+            // Checking the nested body can use the reaching types of captured
+            // locals. Its reads belong to its own graph, so add the capture
+            // dependencies at its creation point in the enclosing graph.
+            for (auto *variable : varbinder::FindCaptured(checker_->Allocator(), node.source)) {
+                addInput(variable, node.source);
             }
         }
     }
@@ -208,9 +221,14 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
 
 void CheckedOperations::Preparation::Index(ir::AstNode const *node, size_t owner)
 {
+    if (node->IsExpression() && node->AsExpression()->IsTypeNode()) {
+        return;
+    }
     if (node->IsScriptFunction() || node->IsMethodDefinition() || node->IsClassDefinition() ||
-        node->IsClassDeclaration() || node->IsStructDeclaration() ||
-        (node->IsExpression() && node->AsExpression()->IsTypeNode())) {
+        node->IsClassDeclaration() || node->IsStructDeclaration()) {
+        if (owner != NO_OPERATION) {
+            owners_.emplace(node, owner);
+        }
         return;
     }
     if (owner == NO_OPERATION &&
@@ -296,9 +314,8 @@ void CheckedOperations::Preparation::FindDependencies(size_t index)
             operation.dependencies.insert(owner);
         }
     }
-    auto const &nodes = graph_.Nodes();
-    for (auto point : operation.reads) {
-        DependOnStores(index, point, nodes[point].source->AsIdentifier()->Variable());
+    for (auto [point, variable] : operation.reads) {
+        DependOnStores(index, point, variable);
     }
     for (auto *observation : operation.guards) {
         if (observation->DependsOn(operation.inputs)) {

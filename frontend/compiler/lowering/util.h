@@ -35,7 +35,6 @@ ir::Identifier *Gensym(public_lib::Context *context);
 util::UString GenName(public_lib::Context *context);
 [[nodiscard]] std::string GenNameString(public_lib::Context *context);
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept;
-ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode *scopeBearer) noexcept;
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range);
 [[nodiscard]] bool IsSyntheticIdentifier(const ir::AstNode *node) noexcept;
 

@@ -213,7 +213,22 @@ function existingIterationBinding(values: Item[]): int {
     return result + item.value;
 }
 
+class CaptureRoot {}
+class CaptureLeaf extends CaptureRoot {
+    read(): CaptureLeaf { return this; }
+}
+function stableCapture(): CaptureRoot {
+    let value: CaptureRoot = new CaptureLeaf();
+    let result: CaptureRoot = new CaptureLeaf();
+    for (let i: int = 0; i < 2; ++i) {
+        result = ((): CaptureLeaf => value.read())();
+        value = new CaptureLeaf();
+    }
+    return result;
+}
+
 function main(): void {
+    arktest.assertTrue(stableCapture() instanceof CaptureLeaf);
     arktest.assertEQ(repeated(0), 1);
     arktest.assertEQ(repeated(2), 3);
     arktest.assertEQ(doLoop(2), 3);

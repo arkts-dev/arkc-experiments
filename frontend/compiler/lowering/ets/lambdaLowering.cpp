@@ -1699,7 +1699,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
         info.originalFuncName = lambda->Parent()->AsAssignmentExpression()->Left()->AsIdentifier()->Name();
     }
 
-    auto capturedVars = FindCaptured(allocator, lambda);
+    auto capturedVars = varbinder::FindCaptured(allocator, lambda);
     info.capturedVars = &capturedVars;
     if (auto *thisOrSuper = FindIfNeedThis(lambda, checker); thisOrSuper != nullptr) {
         info.callReceiver = allocator->New<ir::ThisExpression>();

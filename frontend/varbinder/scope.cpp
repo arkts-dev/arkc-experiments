@@ -1028,4 +1028,34 @@ Variable *Scope::PropagateBinding(ArenaAllocator *allocator, util::StringView na
     res->second->Reset(std::forward<Args>(args)...);
     return res->second;
 }
+
+ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept
+{
+    auto result = ArenaSet<Variable *> {allocator->Adapter()};
+    auto scopes = ArenaSet<Scope *> {allocator->Adapter()};
+    root->IterateRecursivelyPreorder([&result, &scopes](ir::AstNode *ast) {
+        if (ast->IsScopeBearer() && ast->Scope() != nullptr) {
+            scopes.insert(ast->Scope());
+            if (ast->Scope()->IsFunctionScope()) {
+                scopes.insert(ast->Scope()->AsFunctionScope()->ParamScope());
+            } else if (ast->IsForUpdateStatement() || ast->IsForInStatement() || ast->IsForOfStatement() ||
+                       ast->IsCatchClause()) {
+                // Include the parent scope that holds the loop or catch binding.
+                scopes.insert(ast->Scope()->Parent());
+            }
+        }
+        if (ast->IsIdentifier()) {
+            auto *variable = ast->AsIdentifier()->Variable();
+            if (variable == nullptr || !variable->HasFlag(VariableFlags::LOCAL)) {
+                return;
+            }
+            auto *scope = variable->GetScope();
+            if (scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope() && scopes.count(scope) == 0) {
+                result.insert(variable);
+            }
+        }
+    });
+    return result;
+}
+
 }  // namespace ark::es2panda::varbinder

@@ -944,6 +944,8 @@ VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name,
     return variable;
 }
 
+ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept;
+
 }  // namespace ark::es2panda::varbinder
 
 namespace enumbitops {

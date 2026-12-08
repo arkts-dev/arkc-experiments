@@ -91,6 +91,20 @@ class FieldTarget {
     }
 }
 
+class CaptureRoot {}
+class CaptureLeaf extends CaptureRoot {
+    read(): CaptureLeaf { return this; }
+}
+function replacedCapture(): CaptureRoot {
+    let value: CaptureRoot = new CaptureLeaf();
+    let result: CaptureRoot = new CaptureLeaf();
+    for (let i: int = 0; i < 2; ++i) {
+        result = ((): CaptureLeaf => value.read())();
+        value = new CaptureRoot();
+    }
+    return result;
+}
+
 /* @@@ header_clear Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ guard_killed Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ nested_clear Error Semantic error ESE0010: Value is possibly nullish. */
@@ -98,3 +112,4 @@ class FieldTarget {
 /* @@@ nullable_iteration Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ replaced_alias Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ field_target Error Semantic error ESE0099: Cannot obtain iterator type in 'for-of' statement. */
+/* @@? 102:44 Error Semantic error ESE0087: Property 'read' does not exist on type 'CaptureRoot' */
