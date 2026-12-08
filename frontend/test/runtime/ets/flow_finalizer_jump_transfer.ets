@@ -142,7 +142,22 @@ function replaced(): int {
     } while (stop());
     return 9;
 }
+function cancelInnerReturn(early: boolean, cancel: boolean): int {
+    try {
+        if (early) { return 7; }
+    } finally {
+        while (true) {
+            try { return 9; }
+            finally { if (cancel) { break; } }
+        }
+    }
+    return 11;
+}
 function main() {
+    arktest.assertEQ(cancelInnerReturn(true, true), 7);
+    arktest.assertEQ(cancelInnerReturn(false, true), 11);
+    arktest.assertEQ(cancelInnerReturn(true, false), 9);
+    arktest.assertEQ(cancelInnerReturn(false, false), 9);
     arktest.assertEQ(broken(undefined), 7);
     arktest.assertEQ(replaced(), 9);
     arktest.assertEQ(selective(undefined, true), 0);

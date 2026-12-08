@@ -20,8 +20,10 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/statements/tryStatement.h"
 #include "parser/program/program.h"
 #include "test/utils/checker_test.h"
 #include "util/helpers.h"
@@ -204,6 +206,60 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
             visited = true;
         });
     EXPECT_TRUE(visited);
+}
+
+TEST_F(ControlFlowTest, NestedFinalizersReuseIdenticalContinuations)
+{
+    InitializeChecker("nested_finalizers.ets", R"(
+        function run(stop: boolean): int {
+            try {
+                if (stop) { return 1; }
+            } finally {
+                while (true) {
+                    try {
+                        if (stop) { return 2; }
+                    } finally {
+                        while (true) {
+                            try {
+                                if (stop) { return 3; }
+                            } finally {
+                                while (true) {
+                                    try {
+                                        if (stop) { return 4; }
+                                    } finally {}
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+            return 0;
+        }
+    )", [&](public_lib::Context *context) {
+        ASSERT_FALSE(context->GetChecker()->IsAnyError()) << GetAnyError().Message();
+        ir::AstNode const *lastFinalizer = nullptr;
+        std::size_t depth = 0;
+        context->parserProgram->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsTryStatement()) {
+                ++depth;
+                lastFinalizer = node->AsTryStatement()->FinallyBlock();
+            }
+        });
+        ASSERT_NE(lastFinalizer, nullptr);
+        auto *function = util::Helpers::GetContainingFunction(lastFinalizer);
+        checker::ControlFlowGraph graph(function->Body());
+        auto const &points = graph.PointsFor(lastFinalizer);
+        auto entries = std::count_if(points.begin(), points.end(), [&](checker::FlowPoint point) {
+            return graph.Nodes()[point].operation == checker::FlowOperation::FINALLY_ENTRY;
+        });
+        // Each nesting level adds at most one return and one normal
+        // continuation. Every unhandled exception shares the same exit.
+        EXPECT_GT(entries, 0);
+        EXPECT_LE(static_cast<std::size_t>(entries), 2U * depth + 1U);
+    });
 }
 
 TEST_F(ControlFlowTest, WarnOnUnreachableIfBodyAndConditionalOperand)

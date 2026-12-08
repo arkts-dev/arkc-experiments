@@ -971,11 +971,9 @@ FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
                             : &BoundGraph();
     auto reachable = graph->CheckedReachability(checker_, function->Body());
     exits.canFallThrough = reachable[graph->NormalExit()];
-    std::unordered_set<ir::AstNode const *> seen;
     for (FlowPoint point = 0; point < graph->Nodes().size(); ++point) {
         auto const &node = graph->Nodes()[point];
-        if (node.operation != FlowOperation::RETURN_EXIT || !reachable[point] ||
-            !seen.insert(node.source).second) {
+        if (node.operation != FlowOperation::RETURN_EXIT || !reachable[point]) {
             continue;
         }
         auto *statement = const_cast<ir::ReturnStatement *>(node.source->AsReturnStatement());
