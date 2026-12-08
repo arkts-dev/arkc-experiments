@@ -1367,6 +1367,69 @@ void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variabl
     inputs.Synchronize(state.facts_.aliases);
 }
 
+static void CollectWrites(ir::AstNode const *node, AssignedVariables &variables, bool &hasAwait)
+{
+    if (node->IsAwaitExpression()) {
+        hasAwait = true;
+    } else if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) && node->Variable() != nullptr) {
+        variables.insert(node->Variable());
+    }
+    node->Iterate([&](ir::AstNode *child) { CollectWrites(child, variables, hasAwait); });
+}
+
+static AssignedVariables DiagnosticConditionWrites(Checker *checker, ir::Expression const *expression,
+                                                  FlowFacts const &facts)
+{
+    AssignedVariables variables;
+    bool hasAwait = false;
+    CollectWrites(expression, variables, hasAwait);
+    if (!hasAwait) {
+        return variables;
+    }
+    // LEGACY summary: explicit writes in nested bodies are included too. The
+    // structured condition computers still consume this conservative
+    // inventory rather than a shared execution state. Suspension must be in
+    // that inventory, otherwise they can resurrect a pre-suspension guard.
+    auto *function = util::Helpers::GetContainingFunction(expression);
+    auto *body = function != nullptr ? CheckedOperations::BoundBody(checker, function) : nullptr;
+    ControlFlowGraph graph(expression);
+    bool suspended = false;
+    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
+        if (graph.Nodes()[point].operation == FlowOperation::SUSPEND && graph.IsReachable(point)) {
+            suspended = true;
+            break;
+        }
+    }
+    if (suspended) {
+        AssignedVariables candidates;
+        for (auto const &[variable, type] : facts.types) {
+            (void)type;
+            candidates.insert(variable);
+        }
+        if (function != nullptr && function->HasBody()) {
+            std::optional<ControlFlowGraph> detachedBody;
+            if (body == nullptr) {
+                detachedBody.emplace(function->Body());
+                body = &*detachedBody;
+            }
+            for (auto const &point : body->Nodes()) {
+                if (point.operation == FlowOperation::READ && point.source->IsIdentifier()) {
+                    candidates.insert(point.source->AsIdentifier()->Variable());
+                }
+            }
+        }
+        for (auto *variable : candidates) {
+            if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
+                !checker->Relation()->IsSubtypeOf(
+                    CheckedOperations::ExternalReplacementType(checker, variable, function),
+                    checker->GlobalNeverType())) {
+                variables.insert(variable);
+            }
+        }
+    }
+    return variables;
+}
+
 void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value)
 {
     // An unselected arm has no executable input. Check its predicate against the
@@ -1377,7 +1440,7 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // computer. This is diagnostic recovery, never a reachable flow proof.
     auto &state = checker->Analyzer().State();
     state.facts_.conditions.clear();
-    auto changed = state.GetReassignedVariablesInNode(expression);
+    auto changed = DiagnosticConditionWrites(checker, expression, state.facts_);
     auto refinements = ComputeConditionFacts(checker, expression, value, changed, PredicateInput::DECLARED);
     for (auto [variable, selected] : refinements) {
         state.RemoveSmartCast(GetRefinementOrigin(state, variable));

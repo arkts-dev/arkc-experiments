@@ -128,8 +128,6 @@ public:
         facts_.reachable = false;
     }
 
-    AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
-
 private:
     friend class CheckedOperations;
     friend class SemanticAnalyzer;

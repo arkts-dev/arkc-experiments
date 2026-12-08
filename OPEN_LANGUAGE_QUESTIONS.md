@@ -1027,10 +1027,9 @@ either target. Its second element initializes `cell` before the write to
 `cell.step`. Inference for the first element cannot depend on that later
 lookup of the target's receiver.
 
-**Implementation.** The checker looks up `cell.step` while `cell` is
-still undefined and rejects the program. With an initially present
-receiver, a right side that assigns undefined can instead pass checking
-and throw when the emitted code evaluates the target.
+**Implementation.** With `(n: int)`, the assignment compiles. The checker
+looks up `cell.step` after checking the initializer, so a right side that
+replaces `cell` with `undefined` produces a nullish receiver error.
 
 ## 51. Does a newline separate a call from the following block?
 

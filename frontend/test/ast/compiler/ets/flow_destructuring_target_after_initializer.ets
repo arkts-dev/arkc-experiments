@@ -22,3 +22,22 @@ function replacedReceiver(): void {
 }
 
 /* @@@ replaced_receiver Error Semantic error ESE0010: Value is possibly nullish. */
+
+function replacedLiteralReceiver(): void {
+    let target: Cell | undefined = new Cell();
+    let saved: Cell | undefined;
+    [/* @@ replaced_literal_receiver */target.value, saved] = [1, target = undefined];
+}
+
+class CallbackCell {
+    step: (n: int) => int = (n: int) => n;
+}
+
+function missingParameterAnnotation(): void {
+    let target: CallbackCell | undefined = undefined;
+    let saved: CallbackCell | undefined;
+    [target.step, saved] = [(/* @@ implicit_parameter */n) => n + 1, target = new CallbackCell()];
+}
+
+/* @@@ replaced_literal_receiver Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ implicit_parameter Error Semantic error ESE0132: The type of parameter 'n' cannot be inferred */

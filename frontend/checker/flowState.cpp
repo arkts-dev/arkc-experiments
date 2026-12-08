@@ -20,99 +20,12 @@
 #include "checker/flowTypes.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"
-#include "checker/types/typeRelation.h"
-#include "ir/astNode.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/expressions/identifier.h"
-#include "ir/statements/blockStatement.h"
-#include "util/helpers.h"
-#include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
-#include <optional>
-#include <unordered_map>
-#include <unordered_set>
 #include <utility>
-#include <vector>
 
 namespace ark::es2panda::checker {
-
-static void CollectWrites(ir::AstNode const *node, AssignedVariables &variables, bool &hasAwait)
-{
-    if (node == nullptr) {
-        return;
-    }
-    if (node->IsAwaitExpression()) {
-        hasAwait = true;
-    } else if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) && node->Variable() != nullptr) {
-        variables.insert(node->Variable());
-    }
-    node->Iterate([&](ir::AstNode *child) { CollectWrites(child, variables, hasAwait); });
-}
-
-AssignedVariables FlowState::GetReassignedVariablesInNode(const ir::AstNode *node) const
-{
-    AssignedVariables variables;
-    bool hasAwait = false;
-    CollectWrites(node, variables, hasAwait);
-    if (!hasAwait) {
-        return variables;
-    }
-    // LEGACY summary: explicit writes in nested bodies are included too. The
-    // structured condition computers still consume this conservative
-    // inventory rather than a shared execution state. Suspension must be in
-    // that inventory, otherwise they can resurrect a pre-suspension guard.
-    auto *root = node->IsScriptFunction() ? node->AsScriptFunction()->Body() : node;
-    auto *function = root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr;
-    auto *body = function != nullptr ? CheckedOperations::BoundBody(parent_, function) : nullptr;
-    std::optional<ControlFlowGraph> region;
-    auto *graph = body;
-    if (graph == nullptr || root != function->Body()) {
-        region.emplace(root);
-        graph = &*region;
-    }
-    bool suspended = false;
-    for (FlowPoint point = 0; point < graph->Nodes().size(); ++point) {
-        if (graph->Nodes()[point].operation == FlowOperation::SUSPEND && graph->IsReachable(point)) {
-            suspended = true;
-            break;
-        }
-    }
-    if (suspended) {
-        AssignedVariables candidates;
-        for (auto const &[variable, type] : facts_.types) {
-            (void)type;
-            candidates.insert(variable);
-        }
-        if (function != nullptr && function->HasBody()) {
-            std::optional<ControlFlowGraph> detachedBody;
-            if (body == nullptr) {
-                if (root == function->Body()) {
-                    body = graph;
-                } else {
-                    detachedBody.emplace(function->Body());
-                    body = &*detachedBody;
-                }
-            }
-            for (auto const &point : body->Nodes()) {
-                if (point.operation == FlowOperation::READ && point.source->IsIdentifier()) {
-                    candidates.insert(point.source->AsIdentifier()->Variable());
-                }
-            }
-        }
-        for (auto *variable : candidates) {
-            if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
-                !parent_->Relation()->IsSubtypeOf(
-                    CheckedOperations::ExternalReplacementType(parent_, variable, function),
-                    parent_->GlobalNeverType())) {
-                variables.insert(variable);
-            }
-        }
-    }
-    return variables;
-}
 
 FlowState::FlowState(Checker *checker) : parent_(checker) {}
 
