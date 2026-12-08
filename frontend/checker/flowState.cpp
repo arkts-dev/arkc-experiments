@@ -25,18 +25,13 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
-#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/breakStatement.h"
-#include "ir/statements/continueStatement.h"
-#include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/loopStatement.h"
-#include "ir/statements/tryStatement.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -250,121 +245,6 @@ checker::Type *FlowState::GetSmartCast(varbinder::Variable const *variable) cons
     return it == smartCasts_.end() ? nullptr : it->second;
 }
 
-void FlowState::RecordJump(ir::BreakStatement const *statement)
-{
-    RecordJump(statement, statement->Target());
-}
-
-void FlowState::RecordJump(ir::ContinueStatement const *statement)
-{
-    RecordJump(statement, statement->Target());
-}
-
-void FlowState::RecordJump(ir::Statement const *statement, ir::AstNode const *target)
-{
-    if (target == nullptr || !target->IsStatement()) {
-        ES2PANDA_ASSERT(parent_->IsAnyError());
-        return;
-    }
-    auto *ancestor = statement->Parent();
-    while (ancestor != nullptr && ancestor != target) {
-        ancestor = ancestor->Parent();
-    }
-    if (ancestor != target) {
-        ES2PANDA_ASSERT(parent_->IsAnyError());
-        return;
-    }
-    // The structured checker still uses snapshots at break destinations and
-    // when it must check a loop's test or update after checking the body.
-    // The while test and for-of binding have already been checked. Their
-    // continue edges participate in the loop graph without a visitor snapshot.
-    if (statement->IsBreakStatement() || target->IsDoWhileStatement() ||
-        (target->IsForUpdateStatement() && target->AsForUpdateStatement()->Update() != nullptr)) {
-        jumps_.push_back({target->AsStatement(), statement, SaveFlowFacts()});
-    }
-    ClearFlowFacts();
-    EndPath();
-}
-
-static void RemoveExitedScopeFacts(ir::Statement const *jump, ir::Statement const *target, FlowFacts &facts)
-{
-    std::unordered_set<ir::AstNode const *> exitedOwners;
-    auto *ancestor = jump->Parent();
-    for (; ancestor != nullptr && ancestor != target; ancestor = ancestor->Parent()) {
-        if (ancestor->IsScopeBearer()) {
-            exitedOwners.insert(ancestor->Scope()->Node());
-        }
-    }
-    ES2PANDA_ASSERT(ancestor == target);
-    if (jump->IsBreakStatement() && target->IsScopeBearer()) {
-        exitedOwners.insert(target->Scope()->Node());
-    }
-    // Scope exit occurs after crossed finalizers, which can still read and
-    // establish facts about these locals. Prune at arrival, not at the jump.
-    // A loop's declaration and execution scopes share one syntax owner; the
-    // initializer's bindings belong to the former, not the AST's Scope().
-    facts.conditions.erase(std::remove_if(facts.conditions.begin(), facts.conditions.end(),
-                                          [&](auto const &condition) {
-                                              for (auto *node = static_cast<ir::AstNode const *>(condition.expression);
-                                                   node != nullptr; node = node->Parent()) {
-                                                  if (exitedOwners.count(node) != 0) {
-                                                      return true;
-                                                  }
-                                              }
-                                              return false;
-                                          }),
-                           facts.conditions.end());
-    facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(),
-                                     [&](auto const &fact) {
-                                         auto *scope = fact.first->GetScope();
-                                         return scope != nullptr && scope->Node() != nullptr &&
-                                                exitedOwners.count(scope->Node()) != 0;
-                                     }),
-                      facts.types.end());
-}
-
-bool FlowState::JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal)
-{
-    auto retained = std::remove_if(jumps_.begin(), jumps_.end(), [&](JumpState &edge) {
-        if (edge.target != target || edge.jump->IsContinueStatement() != isContinue) {
-            return false;
-        }
-        RemoveExitedScopeFacts(edge.jump, target, edge.facts);
-        if (normal.has_value()) {
-            RestoreFlowFacts(*normal);
-            JoinFlowFacts(edge.facts);
-            normal = SaveFlowFacts();
-        } else {
-            normal = std::move(edge.facts);
-        }
-        return true;
-    });
-    jumps_.erase(retained, jumps_.end());
-    RestoreFlowFacts(normal.value_or(FlowFacts::Unreachable()));
-    return normal.has_value();
-}
-
-bool FlowState::JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal)
-{
-    bool const reachable = JoinJumps(target, false, std::move(normal));
-    if (target->IsScopeBearer()) {
-        for (auto it = smartCasts_.begin(); it != smartCasts_.end();) {
-            auto *scope = it->first->GetScope();
-            if (scope != nullptr && scope->Node() != nullptr && scope->Node() == target->Scope()->Node()) {
-                it = smartCasts_.erase(it);
-            } else {
-                ++it;
-            }
-        }
-    }
-    return reachable;
-}
-
-bool FlowState::JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal)
-{
-    return JoinJumps(target, true, std::move(normal));
-}
-
 void FlowState::ApplyTransfer(FlowTransfer const &transfer)
 {
     ES2PANDA_ASSERT(&parent_->Analyzer().State() == this);
@@ -376,97 +256,4 @@ void FlowState::ApplyTransfer(FlowTransfer const &transfer)
     }
 }
 
-void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal)
-{
-    auto *body = statement->FinallyBlock();
-    ControlFlowGraph const *graph = nullptr;
-    std::optional<ControlFlowGraph> fallback;
-    FlowPoint begin = 0;
-    std::vector<FlowPoint> exits;
-    ControlFlowGraph::EdgeFilter enabled;
-    std::vector<ir::Expression const *> conditions;
-    auto within = [body](ControlFlowGraph::Node const &node) {
-        return node.source == nullptr || ir::IsInSubtree(node.source, body);
-    };
-    auto transfer = [&](FlowFacts input) {
-        if (graph == nullptr) {
-            graph = CheckedOperations::CurrentBodyGraph(parent_, util::Helpers::GetContainingFunction(body));
-            if (graph != nullptr) {
-                if (auto start = graph->FindPoint(body, FlowOperation::FINALLY_ENTRY); start.has_value()) {
-                    begin = *start;
-                    for (auto point : graph->PointsFor(body)) {
-                        if (graph->Nodes()[point].operation == FlowOperation::FINALLY_EXIT) {
-                            exits.push_back(point);
-                        }
-                    }
-                    enabled = graph->CheckedEdges(parent_, body, begin);
-                } else {
-                    graph = nullptr;
-                }
-            }
-            if (graph == nullptr) {
-                graph = &fallback.emplace(parent_, body);
-                begin = graph->Entry();
-                exits = {graph->NormalExit()};
-            }
-            body->IterateRecursively([&](auto *node) {
-                auto const &points = graph->PointsFor(node);
-                if (std::any_of(points.begin(), points.end(), [&](FlowPoint point) {
-                        auto op = graph->Nodes()[point].operation;
-                        return op == FlowOperation::CONDITION_TRUE || op == FlowOperation::CONDITION_FALSE;
-                    })) {
-                    conditions.push_back(node->AsExpression());
-                }
-            });
-        }
-        auto known = GetKnownBranchValues(parent_, conditions, input);
-        auto possible = [&known](ir::Expression const *expression, bool value) {
-            auto found = known.find(expression);
-            return found == known.end() || found->second == value;
-        };
-        FlowTypes values(parent_, *graph, begin, input, nullptr, possible, within, enabled ? &enabled : nullptr);
-        auto effects = values.TransferTo(exits, std::move(input));
-        if (!effects.facts.reachable) {
-            return std::move(effects.facts);
-        }
-        ApplyTransfer(effects);
-        auto facts = SaveFlowFacts();
-        auto *scope = body->Scope();
-        if (scope != nullptr) {
-            auto local = [scope](auto const &fact) {
-                for (auto *owner = fact.first->GetScope(); owner != nullptr; owner = owner->Parent()) {
-                    if (owner == scope) {
-                        return true;
-                    }
-                }
-                return false;
-            };
-            facts.types.erase(std::remove_if(facts.types.begin(), facts.types.end(), local), facts.types.end());
-        }
-        return facts;
-    };
-    auto crossesFinalizer = [statement](JumpState const &edge) {
-        for (auto *child = static_cast<ir::AstNode const *>(edge.jump); child != nullptr && child != edge.target;
-             child = child->Parent()) {
-            if (child->Parent() == statement) {
-                return child != statement->FinallyBlock();
-            }
-        }
-        return false;
-    };
-    auto retained = std::remove_if(jumps_.begin(), jumps_.end(), [&](JumpState &edge) {
-        if (!crossesFinalizer(edge)) {
-            return false;
-        }
-        edge.facts = transfer(std::move(edge.facts));
-        return !edge.facts.reachable;
-    });
-    jumps_.erase(retained, jumps_.end());
-    if (normal.has_value()) {
-        RestoreFlowFacts(transfer(std::move(*normal)));
-    } else {
-        ClearFlowFacts();
-        EndPath();
-    }
-}
 }  // namespace ark::es2panda::checker

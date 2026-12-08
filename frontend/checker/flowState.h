@@ -19,7 +19,6 @@
 #include "util/eheap.h"
 
 #include <memory>
-#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -27,11 +26,6 @@
 
 namespace ark::es2panda::ir {
 class AstNode;
-class LoopStatement;
-class BreakStatement;
-class ContinueStatement;
-class Statement;
-class TryStatement;
 class Expression;
 class Identifier;
 }  // namespace ark::es2panda::ir
@@ -122,14 +116,6 @@ public:
 
     AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
 
-    void RecordJump(ir::BreakStatement const *statement);
-    void RecordJump(ir::ContinueStatement const *statement);
-    // Consume matching jump snapshots and restore their join with the optional
-    // normal predecessor. The result reports whether any predecessor exists.
-    bool JoinBreaks(ir::Statement const *target, std::optional<FlowFacts> normal);
-    bool JoinContinues(ir::LoopStatement const *target, std::optional<FlowFacts> normal);
-    void CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal);
-
 private:
     friend class CheckedOperations;
     friend class SemanticAnalyzer;
@@ -149,16 +135,7 @@ private:
     std::vector<varbinder::Variable const *> catchParams_;
     bool diagnosticOnly_ {false};
 
-    struct JumpState {
-        ir::Statement const *target;
-        ir::Statement const *jump;
-        FlowFacts facts;
-    };
     std::unordered_map<ir::AstNode const *, Type const *> stores_;
-    std::vector<JumpState> jumps_;
-
-    void RecordJump(ir::Statement const *statement, ir::AstNode const *target);
-    bool JoinJumps(ir::Statement const *target, bool isContinue, std::optional<FlowFacts> normal);
 };
 
 }  // namespace ark::es2panda::checker

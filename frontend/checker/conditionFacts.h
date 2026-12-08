@@ -20,7 +20,6 @@
 
 #include <cstddef>
 #include <optional>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -57,13 +56,25 @@ struct EqualityRefinement final {
 // may have different local values from those at this predicate.
 std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
     Checker *checker, ir::Expression const *expression, bool value);
-std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> GetSwitchTypeBounds(
-    Checker *checker, ir::SwitchStatement const *statement);
 
-// Outcomes implied by observations at the entry to a checked graph. The
-// predicate computer correlates reads only when their value identity is stable.
-std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(
-    Checker *checker, std::vector<ir::Expression const *> const &tested, FlowFacts const &entry);
+bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type const *type);
+
+struct SwitchRefinements {
+    struct Case {
+        ir::SwitchCaseStatement const *clause;
+        Type *matched;
+        mutable std::optional<Type *> missed;
+    };
+
+    Type *Missed(Checker *checker, size_t index) const;
+
+    varbinder::Variable const *binding {nullptr};
+    Type *stringDiscriminant {nullptr};
+    std::vector<Case> cases;
+    std::vector<Type *> excludedLabels;
+};
+
+SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement);
 
 // Applies the selected predicate edge. Stable-value observations retain their
 // Boolean implications; other bindings use the documented legacy local covers.

@@ -19,6 +19,10 @@
 #include "checker/checkedOperations.h"
 #include "libarkbase/macros.h"
 
+namespace ark::es2panda::ir {
+class LoopStatement;
+}
+
 namespace ark::es2panda::checker {
 
 // Applies checked store covers at the recurrent header and normal loop exit.
@@ -26,7 +30,7 @@ class LoopFlow final {
 public:
     LoopFlow(Checker *checker, ir::LoopStatement const &loop);
     ~LoopFlow() = default;
-    void RefineExit() const;
+    bool Enter(FlowOperation operation) const;
 
     NO_COPY_SEMANTIC(LoopFlow);
     NO_MOVE_SEMANTIC(LoopFlow);
@@ -35,6 +39,7 @@ private:
     Checker *const checker_;
     ir::LoopStatement const &loop_;
     CheckedOperations operations_;
+    std::vector<std::pair<varbinder::Variable const *, Type *>> headerTypes_;
 };
 
 }  // namespace ark::es2panda::checker

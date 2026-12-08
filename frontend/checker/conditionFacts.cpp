@@ -35,6 +35,7 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/expressionStatement.h"
@@ -270,15 +271,49 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
     return bounds;
 }
 
-std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> GetSwitchTypeBounds(
-    Checker *checker, ir::SwitchStatement const *statement)
+// For distinct string literals a match excludes every other label. A miss
+// excludes the labels tested so far. An expression label may read or replace
+// the binding during the search and must be checked in source order.
+bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type const *type)
 {
-    std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> bounds;
+    if (statement->Discriminant()->IsTypeofExpression() || ContainsTypeError(type) ||
+        !checker->Relation()->IsSubtypeOf(type, checker->GlobalBuiltinStringType())) {
+        return false;
+    }
+    std::unordered_set<util::StringView> seen;
+    for (auto *clause : statement->Cases()) {
+        auto *test = clause->Test();
+        if (test != nullptr && (!test->IsStringLiteral() || !seen.insert(test->AsStringLiteral()->Str()).second)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Type *SwitchRefinements::Missed(Checker *checker, size_t index) const
+{
+    auto &missed = cases[index].missed;
+    if (!missed.has_value()) {
+        // A miss excludes the prefix of labels tested so far. Build that
+        // difference only when a path to the read uses this prefix.
+        auto *excluded = CreateUnionType(checker, Span<Type *const>(excludedLabels.data(), index + 1U));
+        missed = LocalTypeBound(checker, binding, CreateDifferenceType(checker, stringDiscriminant, excluded));
+    }
+    return *missed;
+}
+
+SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement)
+{
+    SwitchRefinements bounds;
     auto *value = statement->Discriminant();
     auto *expression = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
     auto *binding = expression->IsIdentifier() ? expression->AsIdentifier()->Variable() : nullptr;
     if (!CanRefineVariable(binding) || binding->TsType() == nullptr) {
         return bounds;
+    }
+    bounds.binding = binding;
+    if (value->TsType() != nullptr && HasDistinctStringCases(checker, statement, value->TsType())) {
+        bounds.stringDiscriminant = const_cast<Type *>(value->TsType());
     }
 
     Type *remaining = nullptr;
@@ -301,10 +336,14 @@ std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> GetS
             continue;
         }
         operand->current = remaining;
-        auto *matched = operand->Narrow(checker, tested, false, true);
-        remaining = operand->Narrow(checker, tested, false, false);
-        bounds.emplace_back(clause, EqualityRefinement {binding, LocalTypeBound(checker, binding, matched),
-                                                        LocalTypeBound(checker, binding, remaining)});
+        auto *matched = LocalTypeBound(checker, binding, operand->Narrow(checker, tested, false, true));
+        if (bounds.stringDiscriminant != nullptr) {
+            bounds.excludedLabels.push_back(tested);
+            bounds.cases.push_back({clause, matched, std::nullopt});
+        } else {
+            remaining = operand->Narrow(checker, tested, false, false);
+            bounds.cases.push_back({clause, matched, LocalTypeBound(checker, binding, remaining)});
+        }
     }
     return bounds;
 }
@@ -1321,31 +1360,6 @@ private:
     std::map<ValueCondition, std::unordered_map<ir::Expression const *, Outcomes>> expressions_;
     std::vector<ComparedValues> compared_;
 };
-
-std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(
-    Checker *checker, std::vector<ir::Expression const *> const &tested, FlowFacts const &entry)
-{
-    std::unordered_map<ir::Expression const *, bool> known;
-    if (entry.conditions.empty()) {
-        return known;
-    }
-    ConditionInputs inputs;
-    inputs.Synchronize(entry.aliases);
-    StableConditions inference(checker, inputs, StableConditions::Use::EVALUATION);
-    bool observed = false;
-    for (auto const &condition : entry.conditions) {
-        observed |= inference.Observe(condition.expression, condition.value);
-    }
-    if (!observed) {
-        return known;
-    }
-    for (auto *expression : tested) {
-        if (auto result = inference.Evaluate(expression); result.has_value()) {
-            known.emplace(expression, *result);
-        }
-    }
-    return known;
-}
 
 void RecordConditionValue(Checker *checker, ir::Expression *expression)
 {

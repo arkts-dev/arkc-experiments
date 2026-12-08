@@ -78,8 +78,12 @@ static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers
 }
 
 FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                               FlowTypes const *values, ControlFlowGraph::EdgeFilter const &allowed)
+                               FlowTypes const *values, ControlFlowGraph::EdgeFilter const &allowed,
+                               std::vector<FlowPoint> const *points)
 {
+    auto const *region = values != nullptr ? &values->points_ : points;
+    ES2PANDA_ASSERT(region == nullptr || !region->empty());
+    first_ = region != nullptr ? region->front() : 0;
     // A stable Boolean alias reads the inputs of its initialized predicate.
     // Include those dependencies when selecting relevant guards; the ordinary
     // predicate computer still owns their actual refinement semantics.
@@ -89,8 +93,12 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
     }
     auto const &nodes = graph.Nodes();
     std::map<std::pair<ir::AstNode const *, bool>, size_t> ids;
-    std::vector<std::optional<size_t>> generated(nodes.size());
+    auto const last = region != nullptr ? region->back() : nodes.size() - 1U;
+    std::vector<std::optional<size_t>> generated(last - first_ + 1U);
     auto addObservation = [&](FlowPoint point) {
+        if (values != nullptr && !values->candidateObservations_.empty() && !values->candidateObservations_[point]) {
+            return;
+        }
         auto kind = nodes[point].operation;
         if (kind != FlowOperation::CONDITION_TRUE && kind != FlowOperation::CONDITION_FALSE) {
             return;
@@ -101,16 +109,14 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         if (inserted) {
             observations_.push_back({expression, value, ReadBindings(expression, aliases)});
         }
-        generated[point] = found->second;
+        generated[point - first_] = found->second;
     };
-    // Both analyses must visit the same points once the value transfer has
-    // selected a region or excluded known branch outcomes.
-    if (values != nullptr) {
-        for (auto point : values->points_) {
+    if (region != nullptr) {
+        for (auto point : *region) {
             addObservation(point);
         }
     } else {
-        for (FlowPoint point = 0; point < nodes.size(); ++point) {
+        for (FlowPoint point = 0; point <= last; ++point) {
             addObservation(point);
         }
     }
@@ -135,34 +141,45 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
                                         }),
                          output.end());
         }
-        if (generated[point].has_value()) {
-            auto value = *generated[point];
+        auto index = point - first_;
+        if (generated[index].has_value()) {
+            auto value = *generated[index];
             auto position = std::lower_bound(output.begin(), output.end(), value);
             if (position == output.end() || *position != value) {
                 output.insert(position, value);
             }
         }
     };
-    std::vector<bool> blocked;
-    if (values != nullptr) {
-        blocked = values->reachable_;
-        blocked.flip();
-    }
     auto const &edges = values != nullptr && values->allowed_ != nullptr ? *values->allowed_ : allowed;
-    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked, edges);
+    auto traversed = [&](FlowPoint from, FlowPoint to) {
+        return (values == nullptr || values->IsReachable(to)) && (!edges || edges(from, to));
+    };
+    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, traversed,
+                               first_, last);
+}
+
+std::vector<size_t> const *FlowConditions::InputAt(FlowPoint point) const
+{
+    if (point < first_) {
+        return nullptr;
+    }
+    auto index = point - first_;
+    return index < conditions_.size() && conditions_[index].has_value() ? &*conditions_[index] : nullptr;
 }
 
 std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<FlowPoint> const &points) const
 {
-    if (points.empty() || conditions_.empty() || !conditions_[points.front()].has_value()) {
+    auto const *first = points.empty() ? nullptr : InputAt(points.front());
+    if (first == nullptr) {
         return {};
     }
-    auto common = *conditions_[points.front()];
+    auto common = *first;
     for (size_t i = 1; i < points.size() && !common.empty(); ++i) {
-        if (!conditions_[points[i]].has_value()) {
+        auto const *other = InputAt(points[i]);
+        if (other == nullptr) {
             return {};
         }
-        common = CommonObservations(common, *conditions_[points[i]]);
+        common = CommonObservations(common, *other);
     }
     std::vector<Guard const *> result;
     result.reserve(common.size());
@@ -175,7 +192,8 @@ std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<
 bool FlowConditions::ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression,
                                          bool value) const
 {
-    if (!expression->IsIdentifier() || conditions_.empty() || !conditions_[point].has_value()) {
+    auto const *input = expression->IsIdentifier() ? InputAt(point) : nullptr;
+    if (input == nullptr) {
         return false;
     }
     auto *binding = expression->AsIdentifier()->Variable();
@@ -183,8 +201,7 @@ bool FlowConditions::ContradictsLocalTest(Checker *checker, FlowPoint point, ir:
         !checker->MaybeUnboxType(binding->TsType())->IsBooleanType()) {
         return false;
     }
-    auto const &input = *conditions_[point];
-    return std::any_of(input.begin(), input.end(), [&](size_t observation) {
+    return std::any_of(input->begin(), input->end(), [&](size_t observation) {
         auto const &guard = observations_[observation];
         return guard.value != value && guard.expression->IsIdentifier() &&
                guard.expression->AsIdentifier()->Variable() == binding;
@@ -286,17 +303,87 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
     return {};
 }
 
-FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                     std::vector<Type const *> const *stores, ControlFlowGraph::BranchFilter const &possible,
+FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                     StoreTypes const *stores, ControlFlowGraph::BranchFilter const &possible,
                      ControlFlowGraph::PointFilter const &within, ControlFlowGraph::EdgeFilter const *allowed)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
       stores_(stores),
       allowed_(allowed),
-      entryTypes_(facts.types.begin(), facts.types.end()),
       reachable_(graph.Nodes().size())
 {
+    auto const &nodes = graph_.Nodes();
+    points_.push_back(entry_);
+    reachable_[entry_] = true;
+    for (size_t i = 0; i < points_.size(); ++i) {
+        auto point = points_[i];
+        for (auto next : nodes[point].successors) {
+            if (reachable_[next] || (within && !within(nodes[next])) ||
+                (allowed_ != nullptr && !(*allowed_)(point, next))) {
+                continue;
+            }
+            auto const &successor = nodes[next];
+            bool const condition = successor.operation == FlowOperation::CONDITION_TRUE ||
+                                   successor.operation == FlowOperation::CONDITION_FALSE;
+            if (condition && possible &&
+                !possible(successor.source->AsExpression(), successor.operation == FlowOperation::CONDITION_TRUE)) {
+                continue;
+            }
+            reachable_[next] = true;
+            points_.push_back(next);
+        }
+    }
+    std::sort(points_.begin(), points_.end());
+}
+
+void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits)
+{
+    // A type can reach an exit only through a point on one of its incoming
+    // paths. In particular a terminal case body contributes nothing to a
+    // switch's normal continuation.
+    auto const first = points_.front();
+    auto const noPoint = graph_.Nodes().size();
+    std::vector<FlowPoint> next(points_.back() - first + 1U, noPoint);
+    auto pending = exits;
+    for (auto exit : exits) {
+        next[exit - first] = exit;
+    }
+    auto const &predecessors = graph_.Predecessors();
+    for (size_t i = 0; i < pending.size(); ++i) {
+        auto point = pending[i];
+        for (auto prior : predecessors[point]) {
+            if (reachable_[prior] && next[prior - first] == noPoint &&
+                (allowed_ == nullptr || (*allowed_)(prior, point))) {
+                next[prior - first] = point;
+                pending.push_back(prior);
+            }
+        }
+    }
+    points_.erase(std::remove_if(points_.begin(), points_.end(), [&](FlowPoint point) {
+                      reachable_[point] = next[point - first] != noPoint;
+                      return !reachable_[point];
+                  }), points_.end());
+    // Every observation common to the exits occurs on this path. Include
+    // the same observation on other graph instances of a finalizer.
+    candidateObservations_.resize(reachable_.size());
+    auto const &nodes = graph_.Nodes();
+    ES2PANDA_ASSERT(next[entry_ - first] != noPoint);
+    for (auto point = entry_; next[point - first] != point; point = next[point - first]) {
+        auto kind = nodes[point].operation;
+        if (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE) {
+            for (auto instance : graph_.PointsFor(nodes[point].source)) {
+                if (nodes[instance].operation == kind && reachable_[instance]) {
+                    candidateObservations_[instance] = true;
+                }
+            }
+        }
+    }
+}
+
+void FlowTypes::CollectOperations(FlowFacts const &facts)
+{
+    entryTypes_.insert(facts.types.begin(), facts.types.end());
     // Preserve the existing stable initialization aliases at this entry. These
     // origins were established by ordinary initialization checking, not by
     // equal reaching-definition sets or by a repeated loop definition site.
@@ -309,44 +396,58 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
         }
     }
     auto const &nodes = graph_.Nodes();
+    auto canonical = [&](varbinder::Variable const *variable) {
+        auto alias = aliases.find(variable);
+        return alias == aliases.end() ? variable : alias->second;
+    };
     auto recordBound = [&](FlowPoint point, varbinder::Variable const *variable, Type *type) {
         if (type == nullptr) {
             return;
         }
-        if (auto alias = aliases.find(variable); alias != aliases.end()) {
-            variable = alias->second;
-        }
+        variable = canonical(variable);
         typeBounds_[point].emplace_back(variable, type);
         needsQuery_.insert(variable);
     };
     std::unordered_set<ir::AstNode const *> switches;
-    points_.push_back(entry_);
-    reachable_[entry_] = true;
-    for (size_t i = 0; i < points_.size(); ++i) {
-        auto point = points_[i];
-        auto *input = StoreTypeInput(checker, nodes[point]);
+    for (auto point : points_) {
+        auto *input = StoreTypeInput(checker_, nodes[point]);
         if (input != nullptr) {
             typeInputs_.emplace(point, input);
         }
         // Preparation supplies a store table for a bound graph. Only checked
         // operations supply type bounds on their normal edges.
-        if (stores == nullptr) {
+        if (stores_ == nullptr) {
             auto kind = nodes[point].operation;
             if (kind == FlowOperation::CASE_MATCH || kind == FlowOperation::CASE_MISS) {
                 auto *owner = nodes[point].source->Parent();
                 if (owner != nullptr && owner->IsSwitchStatement() && switches.insert(owner).second) {
-                    for (auto const &[clause, bound] : GetSwitchTypeBounds(checker, owner->AsSwitchStatement())) {
-                        for (auto edge : graph.PointsFor(clause)) {
+                    auto bounds = GetSwitchTypeBounds(checker_, owner->AsSwitchStatement());
+                    auto switchIndex = switchRefinements_.size();
+                    auto *binding = canonical(bounds.binding);
+                    for (size_t i = 0; i < bounds.cases.size(); ++i) {
+                        auto const &test = bounds.cases[i];
+                        for (auto edge : graph_.PointsFor(test.clause)) {
+                            if (!IsReachable(edge)) {
+                                continue;
+                            }
                             if (nodes[edge].operation == FlowOperation::CASE_MATCH) {
-                                recordBound(edge, bound.variable, bound.matched);
+                                recordBound(edge, bounds.binding, test.matched);
                             } else if (nodes[edge].operation == FlowOperation::CASE_MISS) {
-                                recordBound(edge, bound.variable, bound.unmatched);
+                                if (test.missed.has_value()) {
+                                    recordBound(edge, bounds.binding, *test.missed);
+                                } else {
+                                    caseMisses_.emplace(edge, CaseMiss {binding, switchIndex, i});
+                                    needsQuery_.insert(binding);
+                                }
                             }
                         }
                     }
+                    if (bounds.stringDiscriminant != nullptr) {
+                        switchRefinements_.push_back(std::move(bounds));
+                    }
                 }
             } else {
-                for (auto const &[variable, type] : OperationTypeBounds(checker, nodes[point])) {
+                for (auto const &[variable, type] : OperationTypeBounds(checker_, nodes[point])) {
                     recordBound(point, variable, type);
                 }
             }
@@ -368,23 +469,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
                 }
             }
         }
-        for (auto next : nodes[point].successors) {
-            if (reachable_[next] || (within && !within(nodes[next])) ||
-                (allowed_ != nullptr && !(*allowed_)(point, next))) {
-                continue;
-            }
-            auto const &successor = nodes[next];
-            bool const condition = successor.operation == FlowOperation::CONDITION_TRUE ||
-                                   successor.operation == FlowOperation::CONDITION_FALSE;
-            if (condition && possible &&
-                !possible(successor.source->AsExpression(), successor.operation == FlowOperation::CONDITION_TRUE)) {
-                continue;
-            }
-            reachable_[next] = true;
-            points_.push_back(next);
-        }
     }
-    std::sort(points_.begin(), points_.end());
 }
 
 Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
@@ -395,6 +480,10 @@ Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
 
 Type *FlowTypes::TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const
 {
+    if (auto miss = caseMisses_.find(point); miss != caseMisses_.end() && miss->second.binding == variable) {
+        auto const &caseMiss = miss->second;
+        return switchRefinements_[caseMiss.switchIndex].Missed(checker_, caseMiss.caseIndex);
+    }
     auto conditions = typeBounds_.find(point);
     if (conditions == typeBounds_.end()) {
         return nullptr;
@@ -458,7 +547,13 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
                 work.emplace_back(predecessor, Value {binding, tested});
                 continue;
             }
-            auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : graph_.StoredTypeAt(checker_, predecessor);
+            Type const *stored = nullptr;
+            if (stores_ != nullptr) {
+                auto found = stores_->find(predecessor);
+                stored = found != stores_->end() ? found->second : nullptr;
+            } else {
+                stored = graph_.StoredTypeAt(checker_, predecessor);
+            }
             auto *source = TypeInputAt(predecessor);
             if (source != nullptr &&
                 (stored == nullptr || checker_->Relation()->IsIdenticalTo(stored, binding->TsType()))) {
@@ -489,17 +584,27 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
 FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
                                  ControlFlowGraph::BranchFilter const &possible)
 {
-    FlowTypes values(checker, graph, graph.Entry(), facts, nullptr, possible);
+    FlowTypes values(checker, graph, graph.Entry(), nullptr, possible);
     return values.TransferTo({exit}, std::move(facts));
 }
 
-FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts) const
+FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                                 std::vector<FlowPoint> exits, FlowFacts facts,
+                                 ControlFlowGraph::PointFilter const &within, ControlFlowGraph::EdgeFilter const &allowed)
+{
+    FlowTypes values(checker, graph, entry, nullptr, {}, within, allowed ? &allowed : nullptr);
+    return values.TransferTo(std::move(exits), std::move(facts));
+}
+
+FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts)
 {
     exits.erase(std::remove_if(exits.begin(), exits.end(), [&](FlowPoint exit) { return !IsReachable(exit); }),
                 exits.end());
     if (!facts.reachable || exits.empty()) {
         return {FlowFacts::Unreachable(), {}};
     }
+    KeepPathsTo(exits);
+    CollectOperations(facts);
     for (auto *variable : needsQuery_) {
         if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
             continue;  // Accessor/method groups are not stored source values.

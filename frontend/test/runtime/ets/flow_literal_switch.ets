@@ -35,6 +35,22 @@ function middleDefault(value: Token): Token {
         case "c": { const result: "c" = value; return result; }
     }
 }
+function afterMatch(value: Token): "c" {
+    switch (value) {
+        case "a": return "c";
+        case "b": return "c";
+        case "c": break;
+    }
+    return value;
+}
+function afterDefault(value: Token): "c" {
+    switch (value) {
+        case "a": return "c";
+        case "b": return "c";
+        default: break;
+    }
+    return value;
+}
 function changed(value: Token): "b" {
     switch (value) {
         case (value = "b"): return value;
@@ -62,6 +78,8 @@ function main() {
     arktest.assertEQ(middleDefault("a"), "a");
     arktest.assertEQ(middleDefault("b"), "b");
     arktest.assertEQ(middleDefault("c"), "c");
+    arktest.assertEQ(afterMatch("c"), "c");
+    arktest.assertEQ(afterDefault("c"), "c");
     arktest.assertEQ(changed("a"), "b");
     arktest.assertEQ(changed("b"), "b");
     arktest.assertEQ(nullishMarker("value", undefined), "value");

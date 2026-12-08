@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_CHECKER_FLOW_TYPES_H
 #define ES2PANDA_CHECKER_FLOW_TYPES_H
 
+#include "checker/conditionFacts.h"
 #include "checker/controlFlow.h"
 
 #include <optional>
@@ -30,8 +31,6 @@ class Expression;
 }
 
 namespace ark::es2panda::checker {
-struct FlowFacts;
-struct FlowTransfer;
 class FlowTypes;
 
 bool HasLocalStorage(varbinder::Variable const *variable);
@@ -48,13 +47,16 @@ public:
     };
 
     FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-                   FlowTypes const *values = nullptr, ControlFlowGraph::EdgeFilter const &allowed = {});
+                   FlowTypes const *values = nullptr, ControlFlowGraph::EdgeFilter const &allowed = {},
+                   std::vector<FlowPoint> const *points = nullptr);
     std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
     bool ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression, bool value) const;
 
 private:
+    FlowPoint first_ {0};
     std::vector<Guard> observations_;
     std::vector<std::optional<std::vector<size_t>>> conditions_;
+    std::vector<size_t> const *InputAt(FlowPoint point) const;
 };
 
 // Value types reaching a graph point. Stores supply the type after conversion
@@ -62,14 +64,26 @@ private:
 // bound. Runtime equality requires separate evidence.
 class FlowTypes final {
 public:
-    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
-              std::vector<Type const *> const *stores = nullptr, ControlFlowGraph::BranchFilter const &possible = {},
-              ControlFlowGraph::PointFilter const &within = {}, ControlFlowGraph::EdgeFilter const *allowed = nullptr);
-    Type *At(FlowPoint point, varbinder::Variable const *variable) const;
-    FlowTransfer TransferTo(std::vector<FlowPoint> exits, FlowFacts facts) const;
     static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
                                  ControlFlowGraph::BranchFilter const &possible = {});
+    static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                                 std::vector<FlowPoint> exits, FlowFacts facts,
+                                 ControlFlowGraph::PointFilter const &within,
+                                 ControlFlowGraph::EdgeFilter const &allowed);
     static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
+
+private:
+    friend class CheckedOperations;
+    friend class FlowConditions;
+
+    using StoreTypes = std::unordered_map<FlowPoint, Type const *>;
+    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, StoreTypes const *stores,
+              ControlFlowGraph::BranchFilter const &possible = {}, ControlFlowGraph::PointFilter const &within = {},
+              ControlFlowGraph::EdgeFilter const *allowed = nullptr);
+    Type *At(FlowPoint point, varbinder::Variable const *variable) const;
+    FlowTransfer TransferTo(std::vector<FlowPoint> exits, FlowFacts facts);
+    void CollectOperations(FlowFacts const &facts);
+    void KeepPathsTo(std::vector<FlowPoint> const &exits);
 
     varbinder::Variable const *TypeInputAt(FlowPoint point) const
     {
@@ -82,24 +96,27 @@ public:
         return reachable_[point];
     }
 
-private:
-    friend class CheckedOperations;
-    friend class FlowConditions;
-    friend class LoopFlow;
-
     Type *EntryType(varbinder::Variable const *variable) const;
     Type *TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const;
 
     Checker *const checker_;
     ControlFlowGraph const &graph_;
     FlowPoint const entry_;
-    std::vector<Type const *> const *const stores_;
+    StoreTypes const *const stores_;
     ControlFlowGraph::EdgeFilter const *const allowed_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<FlowPoint> points_;
     std::vector<bool> reachable_;
+    std::vector<bool> candidateObservations_;
     std::unordered_map<FlowPoint, varbinder::Variable const *> typeInputs_;
     std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;
+    struct CaseMiss {
+        varbinder::Variable const *binding;
+        size_t switchIndex;
+        size_t caseIndex;
+    };
+    std::unordered_map<FlowPoint, CaseMiss> caseMisses_;
+    std::vector<SwitchRefinements> switchRefinements_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
     std::unordered_set<varbinder::Variable const *> replacements_;
 };

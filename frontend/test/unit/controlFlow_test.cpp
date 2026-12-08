@@ -27,6 +27,7 @@
 #include "util/helpers.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <set>
@@ -189,11 +190,14 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
                 checker::FlowFacts input;
                 input.types = {{value, checker->GlobalUndefinedType()}, {other, checker->GlobalObjectType()}};
                 auto output = checker::FlowTypes::Transfer(checker, graph, graph.NormalExit(), std::move(input));
-                checker::FlowTypes result(checker, graph, graph.NormalExit(), output.facts);
-                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(result.At(graph.NormalExit(), value),
-                                                               checker->GlobalObjectType()));
-                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(result.At(graph.NormalExit(), other),
-                                                               checker->GlobalUndefinedType()));
+                EXPECT_TRUE(output.facts.reachable);
+                auto typeAtExit = [&](varbinder::Variable const *variable) {
+                    auto found = std::find_if(output.facts.types.begin(), output.facts.types.end(),
+                                              [variable](auto const &fact) { return fact.first == variable; });
+                    return found == output.facts.types.end() ? variable->TsType() : found->second;
+                };
+                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(typeAtExit(value), checker->GlobalObjectType()));
+                EXPECT_TRUE(checker->Relation()->IsIdenticalTo(typeAtExit(other), checker->GlobalUndefinedType()));
                 ++awaits;
             });
             EXPECT_EQ(awaits, 1U);

@@ -221,10 +221,7 @@ static bool CanObserve([[maybe_unused]] Checker *checker, ir::AstNode const *nod
 
 class ControlFlowBuilder final {
 public:
-    ControlFlowBuilder(ControlFlowGraph *graph, ir::BlockStatement const *stopBefore)
-        : graph_(graph), stopBefore_(stopBefore)
-    {
-    }
+    explicit ControlFlowBuilder(ControlFlowGraph *graph) : graph_(graph) {}
 
     FlowPoint Build(ir::AstNode const *root, FlowPoint exit)
     {
@@ -305,11 +302,6 @@ private:
 
     FlowPoint Finalize(Finalizer &finalizer, FlowPoint destination)
     {
-        // Every completion crossing this finally has reached its entry. Its
-        // destination after the finally is irrelevant to checking the body.
-        if (finalizer.body == stopBefore_) {
-            return graph_->NormalExit();
-        }
         if (auto found = finalizer.entries.find(destination); found != finalizer.entries.end()) {
             return found->second;
         }
@@ -645,10 +637,16 @@ private:
     {
         next = Add(FlowOperation::LOOP_EXIT, node, {next});
         auto head = Add(FlowOperation::LOOP_HEADER, node);
-        auto update = Add(FlowOperation::NONE, nullptr);
+        auto update = Add(FlowOperation::LOOP_TAIL, node);
         JumpTarget const breakTarget {node, {next, context.finalizer}, context.breaks};
         JumpTarget const continueTarget {node, {update, context.finalizer}, context.continues};
-        context.breaks = &breakTarget;
+        auto *parent = node->Parent();
+        bool const labelled = parent != nullptr && parent->IsLabelledStatement() &&
+                              parent->AsLabelledStatement()->ContinueTarget() == node &&
+                              parent->AsLabelledStatement()->Body() == node;
+        // Both forms of break leave the same loop and cross the same finalizers.
+        JumpTarget const labelledBreak {parent, breakTarget.destination, &breakTarget};
+        context.breaks = labelled ? &labelledBreak : &breakTarget;
         context.continues = &continueTarget;
         if (node->IsWhileStatement()) {
             auto *loop = node->AsWhileStatement();
@@ -693,6 +691,7 @@ private:
 
     FlowPoint Switch(ir::SwitchStatement const *statement, FlowPoint next, Context context)
     {
+        next = Add(FlowOperation::STATEMENT_EXIT, statement, {next});
         JumpTarget const breakTarget {statement, {next, context.finalizer}, context.breaks};
         context.breaks = &breakTarget;
         auto const &cases = statement->Cases();
@@ -736,6 +735,7 @@ private:
 
     FlowPoint Try(ir::TryStatement const *statement, FlowPoint next, Context context)
     {
+        next = Add(FlowOperation::STATEMENT_EXIT, statement, {next});
         Finalizer finalizer {statement->FinallyBlock(), context, {}};
         if (finalizer.body != nullptr) {
             context.finalizer = &finalizer;
@@ -800,6 +800,7 @@ private:
         } else if (node->IsSwitchStatement()) {
             entry = Switch(node->AsSwitchStatement(), next, context);
         } else if (node->IsLabelledStatement()) {
+            next = Add(FlowOperation::STATEMENT_EXIT, node, {next});
             auto labelledContext = context;
             JumpTarget const breakTarget {node, {next, context.finalizer}, context.breaks};
             labelledContext.breaks = &breakTarget;
@@ -857,7 +858,6 @@ private:
     }
 
     ControlFlowGraph *const graph_;
-    ir::BlockStatement const *const stopBefore_;
 };
 
 ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
@@ -877,20 +877,10 @@ varbinder::Variable const *ControlFlowGraph::Node::WrittenVariable() const
     return nullptr;
 }
 
-ControlFlowGraph ControlFlowGraph::BeforeFinally(Checker *checker, ir::TryStatement const *statement)
-{
-    ES2PANDA_ASSERT(statement->HasFinalizer());
-    return ControlFlowGraph(checker, statement, statement->FinallyBlock());
-}
-
-ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root) : ControlFlowGraph(checker, root, nullptr)
-{
-}
-
-ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore)
+ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
-      entry_(ControlFlowBuilder(this, stopBefore).Build(root, NORMAL_EXIT))
+      entry_(ControlFlowBuilder(this).Build(root, NORMAL_EXIT))
 {
     std::sort(conditionalEdges_.begin(), conditionalEdges_.end(),
               [](auto const &left, auto const &right) { return left.from < right.from; });
@@ -984,6 +974,8 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                                                         std::optional<FlowPoint> entry) const
 {
     Edges disabled;
+    std::vector<FlowPoint> points;
+    bool hasFinalizer = false;
     auto checkEdge = [&](ConditionalEdge const &edge) {
         if (!edge.condition(checker, nodes_[edge.from].source)) {
             disabled[edge.from].push_back(edge.to);
@@ -1003,9 +995,11 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             auto point = work.back();
             work.pop_back();
             auto const &node = nodes_[point];
-            if (node.source != nullptr && !ir::IsInSubtree(node.source, root)) {
+            if (!ir::IsInSubtree(node.source, root)) {
                 continue;
             }
+            points.push_back(point);
+            hasFinalizer |= node.operation == FlowOperation::FINALLY_ENTRY;
             auto edge = std::lower_bound(conditionalEdges_.begin(), conditionalEdges_.end(), point,
                                          [](auto const &value, FlowPoint at) { return value.from < at; });
             for (; edge != conditionalEdges_.end() && edge->from == point; ++edge) {
@@ -1030,14 +1024,23 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             checkBranch(branch);
         }
     }
-    if (function_ != nullptr && function_->Body() == root &&
-        std::any_of(nodes_.begin(), nodes_.end(),
-                    [](auto const &node) { return node.operation == FlowOperation::FINALLY_ENTRY; })) {
+    if (!entry.has_value() && function_ != nullptr && function_->Body() == root) {
+        hasFinalizer = std::any_of(nodes_.begin(), nodes_.end(),
+                                   [](auto const &node) { return node.operation == FlowOperation::FINALLY_ENTRY; });
+    }
+    if (hasFinalizer) {
         // The continuations through a finally can establish different facts
         // about the local tested in its body. Keep unknown outcomes.
-        FlowConditions conditions(checker, *this, entry_, {}, nullptr,
-                                  [&](FlowPoint from, FlowPoint to) { return !IsDisabled(disabled, from, to); });
-        for (FlowPoint point = 0; point < nodes_.size(); ++point) {
+        std::sort(points.begin(), points.end());
+        auto const *region = entry.has_value() ? &points : nullptr;
+        FlowConditions conditions(checker, *this, entry.value_or(entry_), {}, nullptr,
+                                  [&](FlowPoint from, FlowPoint to) {
+                                      return !IsDisabled(disabled, from, to) &&
+                                             (region == nullptr || ir::IsInSubtree(nodes_[to].source, root));
+                                  }, region);
+        auto count = region != nullptr ? region->size() : nodes_.size();
+        for (size_t index = 0; index < count; ++index) {
+            auto point = region != nullptr ? (*region)[index] : index;
             auto const &node = nodes_[point];
             if ((node.operation == FlowOperation::CONDITION_TRUE || node.operation == FlowOperation::CONDITION_FALSE) &&
                 conditions.ContradictsLocalTest(checker, point, node.source->AsExpression(),

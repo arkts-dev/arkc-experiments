@@ -27,11 +27,9 @@
 
 namespace ark::es2panda::ir {
 class AstNode;
-class BlockStatement;
 class Expression;
 class Identifier;
 class ScriptFunction;
-class TryStatement;
 }
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -55,6 +53,7 @@ bool CanCompleteNormally(Checker const *checker, ir::Expression const *expressio
 enum class FlowOperation {
     NONE,
     STATEMENT,
+    STATEMENT_EXIT,
     DECLARATION,
     DEFAULT_INITIALIZATION,
     READ,
@@ -76,6 +75,7 @@ enum class FlowOperation {
     FINALLY_ENTRY,
     FINALLY_EXIT,
     LOOP_HEADER,
+    LOOP_TAIL,
     LOOP_EXIT
 };
 
@@ -101,7 +101,6 @@ public:
 
     ControlFlowGraph(Checker *checker, ir::AstNode const *root);
     explicit ControlFlowGraph(ir::AstNode const *boundRoot);
-    static ControlFlowGraph BeforeFinally(Checker *checker, ir::TryStatement const *statement);
 
     std::vector<Node> const &Nodes() const noexcept
     {
@@ -157,7 +156,6 @@ private:
     friend class ControlFlowGraphs;
     template <class Visit>
     bool BeforeRead(ir::AstNode const *read, Visit visit) const;
-    ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore);
     using EdgeCondition = bool (*)(Checker *, ir::AstNode const *);
     using BranchResult = std::optional<bool> (*)(Checker *, ir::AstNode const *);
     struct ConditionalEdge {

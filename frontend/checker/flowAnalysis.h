@@ -30,48 +30,59 @@ namespace ark::es2panda::checker {
 // a changing loop header ahead of later regions in the worklist.
 template <class State, class Transfer, class Join>
 std::vector<std::optional<State>> SolveForward(ControlFlowGraph const &graph, FlowPoint entry, State initial,
-                                               Transfer transfer, Join join, std::vector<bool> const &blocked = {},
-                                               ControlFlowGraph::EdgeFilter const &allowed = {})
+                                               Transfer transfer, Join join,
+                                               ControlFlowGraph::EdgeFilter const &allowed = {},
+                                               FlowPoint first = 0, std::optional<FlowPoint> last = std::nullopt)
 {
     auto const &nodes = graph.Nodes();
-    auto connected = [&](auto from, auto to) {
-        return (blocked.empty() || !blocked[to]) && (!allowed || allowed(from, to));
+    auto const limit = last.value_or(nodes.size() - 1U);
+    auto const count = limit - first + 1U;
+    auto const begin = entry - first;
+    auto traversed = [&](FlowPoint from, FlowPoint to) {
+        return to >= first && to <= limit && (!allowed || allowed(from, to));
     };
-    std::vector<size_t> rank(nodes.size(), nodes.size());
-    std::vector<std::pair<FlowPoint, size_t>> stack {{entry, nodes[entry].successors.size()}};
-    rank[entry] = 0;
-    size_t nextRank = nodes.size();
+    std::vector<size_t> rank(count, count);
+    std::vector<std::pair<size_t, size_t>> stack {{begin, nodes[entry].successors.size()}};
+    rank[begin] = 0;
+    size_t nextRank = count;
     while (!stack.empty()) {
-        auto &[point, remaining] = stack.back();
+        auto &[index, remaining] = stack.back();
         if (remaining == 0) {
-            rank[point] = --nextRank;
+            rank[index] = --nextRank;
             stack.pop_back();
             continue;
         }
-        auto next = nodes[point].successors[--remaining];
-        if (rank[next] == nodes.size() && connected(point, next)) {
+        auto point = first + index;
+        auto successor = nodes[point].successors[--remaining];
+        if (!traversed(point, successor)) {
+            continue;
+        }
+        auto next = successor - first;
+        if (rank[next] == count) {
             rank[next] = 0;
-            stack.emplace_back(next, nodes[next].successors.size());
+            stack.emplace_back(next, nodes[successor].successors.size());
         }
     }
 
-    std::vector<std::optional<State>> inputs(nodes.size());
-    inputs[entry] = std::move(initial);
-    auto compare = [&rank](FlowPoint left, FlowPoint right) { return rank[left] > rank[right]; };
-    std::priority_queue<FlowPoint, std::vector<FlowPoint>, decltype(compare)> work(compare);
-    std::vector<bool> queued(nodes.size());
-    work.push(entry);
-    queued[entry] = true;
+    std::vector<std::optional<State>> inputs(count);
+    inputs[begin] = std::move(initial);
+    auto compare = [&rank](size_t left, size_t right) { return rank[left] > rank[right]; };
+    std::priority_queue<size_t, std::vector<size_t>, decltype(compare)> work(compare);
+    std::vector<bool> queued(count);
+    work.push(begin);
+    queued[begin] = true;
     while (!work.empty()) {
-        auto point = work.top();
+        auto index = work.top();
         work.pop();
-        queued[point] = false;
-        auto output = *inputs[point];
+        queued[index] = false;
+        auto point = first + index;
+        auto output = *inputs[index];
         transfer(point, output);
-        for (auto next : nodes[point].successors) {
-            if (!connected(point, next)) {
+        for (auto successor : nodes[point].successors) {
+            if (!traversed(point, successor)) {
                 continue;
             }
+            auto next = successor - first;
             auto merged = inputs[next].has_value() ? join(*inputs[next], output) : output;
             if (!inputs[next].has_value() || !(merged == *inputs[next])) {
                 inputs[next] = std::move(merged);

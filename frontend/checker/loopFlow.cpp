@@ -23,6 +23,7 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/statements/loopStatement.h"
 #include "util/helpers.h"
+#include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
@@ -50,9 +51,9 @@ LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     for (auto const &fact : operations_.entry_.types) {
         variables.insert(fact.first);
     }
-    auto covers = operations_.Prepare(*graph, *header, variables);
+    headerTypes_ = operations_.Prepare(*graph, *header, variables);
     auto &state = checker_->Analyzer().State();
-    for (auto const &[variable, type] : covers) {
+    for (auto const &[variable, type] : headerTypes_) {
         if (checker_->Relation()->IsIdenticalTo(type, variable->TsType())) {
             state.RemoveSmartCast(variable);
         } else {
@@ -61,54 +62,55 @@ LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     }
 }
 
-void LoopFlow::RefineExit() const
+bool LoopFlow::Enter(FlowOperation operation) const
 {
     auto &state = checker_->Analyzer().State();
-    if (!state.HasNormalContinuation()) {
-        return;
+    if (!operations_.entry_.reachable) {
+        state.RestoreFlowFacts(FlowFacts::Unreachable());
+        return false;
     }
     auto const *graph = CheckedOperations::CurrentBodyGraph(checker_, util::Helpers::GetContainingFunction(&loop_));
     auto header = graph != nullptr ? graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER) : std::nullopt;
     std::optional<ControlFlowGraph> region;
     ControlFlowGraph::EdgeFilter enabled;
-    if (!header.has_value()) {
+    if (header.has_value()) {
+        enabled = graph->CheckedEdges(checker_, &loop_, *header);
+    } else {
+        // LEGACY source rewriting may replace a loop after the bound graph was built.
         graph = &region.emplace(checker_, &loop_);
         header = graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER);
-    } else {
-        enabled = graph->CheckedEdges(checker_, &loop_, *header);
     }
     ES2PANDA_ASSERT(header.has_value());
     auto within = [this](ControlFlowGraph::Node const &node) {
-        return node.source == nullptr || ir::IsInSubtree(node.source, &loop_);
+        return ir::IsInSubtree(node.source, &loop_);
     };
-    FlowTypes values(checker_, *graph, *header, operations_.entry_, nullptr, {}, within, enabled ? &enabled : nullptr);
-    auto const &points = graph->PointsFor(&loop_);
-    auto exit = std::find_if(points.begin(), points.end(), [&](FlowPoint point) {
-        return graph->Nodes()[point].operation == FlowOperation::LOOP_EXIT && values.IsReachable(point);
-    });
-    if (exit == points.end()) {
-        return;
+    auto entry = operations_.entry_;
+    if (operation == FlowOperation::LOOP_TAIL) {
+        // This expression is about to be checked. Earlier iterations enter the
+        // body with the closed header types, independent of its own result.
+        entry.types = headerTypes_;
     }
-    AssignedVariables bindings;
-    for (auto const &[variable, type] : operations_.entry_.types) {
-        (void)type;
-        bindings.insert(variable);
-    }
-    for (auto point : values.points_) {
-        auto *variable = graph->Nodes()[point].WrittenVariable();
-        if (CanRefineVariable(variable) && variable->TsType() != nullptr &&
-            !ir::IsInSubtree(variable->Declaration()->Node(), &loop_)) {
-            bindings.insert(variable);
+    auto const &nodes = graph->Nodes();
+    ControlFlowGraph::EdgeFilter traverse = [&](FlowPoint from, FlowPoint to) {
+        return !(nodes[from].source == &loop_ && nodes[from].operation == operation) &&
+               (!enabled || enabled(from, to));
+    };
+    std::vector<FlowPoint> exits;
+    for (auto point : graph->PointsFor(&loop_)) {
+        if (nodes[point].operation == operation) {
+            exits.push_back(point);
         }
     }
-    for (auto *variable : bindings) {
-        auto *cover = values.At(*exit, variable);
-        auto *current = state.GetSmartCast(variable);
-        current = current != nullptr ? current : variable->TsType();
-        if (!checker_->Relation()->IsIdenticalTo(cover, current) && checker_->Relation()->IsSubtypeOf(cover, current)) {
-            state.SetSmartCast(variable, cover);
-        }
+    auto transfer = FlowTypes::Transfer(checker_, *graph, *header, std::move(exits), std::move(entry), within, traverse);
+    if (operation == FlowOperation::LOOP_EXIT) {
+        auto &types = transfer.facts.types;
+        types.erase(std::remove_if(types.begin(), types.end(), [&](auto const &fact) {
+                        auto *scope = fact.first->GetScope();
+                        return scope != nullptr && ir::IsInSubtree(scope->Node(), &loop_);
+                    }), types.end());
     }
+    state.ApplyTransfer(transfer);
+    return state.HasNormalContinuation();
 }
 
 }  // namespace ark::es2panda::checker

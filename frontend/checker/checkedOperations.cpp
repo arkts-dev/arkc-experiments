@@ -93,7 +93,7 @@ struct CheckedOperations::Effect final {
 class CheckedOperations::Preparation final {
 public:
     Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph, FlowPoint header,
-                FlowFacts const &entry, FlowTypes const &values, std::vector<Type const *> &stores, Records &checked,
+                FlowFacts const &entry, FlowTypes const &values, FlowTypes::StoreTypes &stores, Records &checked,
                 Records const *parent);
     void CheckStores(AssignedVariables const &variables);
 
@@ -131,7 +131,7 @@ private:
     FlowPoint const header_;
     FlowFacts const &entry_;
     FlowTypes const &values_;
-    std::vector<Type const *> &stores_;
+    FlowTypes::StoreTypes &stores_;
     Records &checked_;
     std::unordered_map<ir::AstNode const *, size_t> owners_;
     std::vector<Operation> operations_;
@@ -141,7 +141,7 @@ private:
 
 CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph,
                                             FlowPoint header, FlowFacts const &entry, FlowTypes const &values,
-                                            std::vector<Type const *> &stores, Records &checked, Records const *parent)
+                                            FlowTypes::StoreTypes &stores, Records &checked, Records const *parent)
     : checker_(checker),
       region_(region),
       graph_(graph),
@@ -501,10 +501,11 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     // A transfer outside this loop cannot contribute to its next iteration.
     // Keep an enclosing loop's writes out of this iteration's inputs.
     auto within = [this](ControlFlowGraph::Node const &node) {
-        return node.source == nullptr || ir::IsInSubtree(node.source, &region_);
+        return ir::IsInSubtree(node.source, &region_);
     };
-    std::vector<Type const *> stores(graph.Nodes().size());
-    FlowTypes values(checker_, graph, entry, entry_, &stores, {}, within);
+    FlowTypes::StoreTypes stores;
+    FlowTypes values(checker_, graph, entry, &stores, {}, within);
+    values.CollectOperations(entry_);
     bool needsChecking = false;
     for (auto point : values.points_) {
         auto const &node = graph.Nodes()[point];
