@@ -49,8 +49,6 @@ class JobExecutionContext;
 class JobWorkerThread : public Thread {
 public:
     enum class DataIdx {
-        INTEROP_CTX_PTR,
-        EXTERNAL_IFACES,
         FLATTENED_STRING_CACHE,
         DOUBLE_TO_STRING_CACHE,
         FLOAT_TO_STRING_CACHE,

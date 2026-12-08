@@ -7139,17 +7139,6 @@ intrinsics:
     impl: ark::ets::intrinsics::StdCoreRuntimeAllocSameTypeArray
     clear_flags: [ ]
 
-  - name: JStdCoreRuntimeAnyToString
-    space: ets
-    class_name: std.core.Runtime
-    method_name: anyToString
-    static: true
-    signature:
-      ret: std.core.String
-      args: [ Y ]
-    impl: ark::ets::intrinsics::StdCoreRuntimeAnyToString
-    clear_flags: []
-
 ###########################
 # std.core.reflect.Method #
 ###########################

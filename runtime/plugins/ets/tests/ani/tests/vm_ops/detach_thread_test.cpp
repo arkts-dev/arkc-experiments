@@ -41,14 +41,12 @@ static void DoTest(DetachThreadTest *test, const ThreadTestFunc &func)
     }
 }
 
-TEST_F(DetachThreadTest, detach_interop_disabled)
+TEST_F(DetachThreadTest, detach_native_thread)
 {
     ThreadTestFunc fun = [this]() {
         ani_env *etsEnv {nullptr};
-        ani_option interopEnabled {"--interop=disable", nullptr};
-        ani_options aniArgs {1, &interopEnabled};
         EXPECT_NE(vm_, nullptr) << "vm_ is nullptr";
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
         EXPECT_NE(etsEnv, nullptr);
         ani_class kclass {};
         EXPECT_EQ(etsEnv->FindClass("detach_thread_test.A", &kclass), ANI_OK);
@@ -59,14 +57,12 @@ TEST_F(DetachThreadTest, detach_interop_disabled)
     DoTest(this, fun);
 }
 
-TEST_F(DetachThreadTest, detach_three_times_disable)
+TEST_F(DetachThreadTest, detach_three_times)
 {
     ThreadTestFunc fun = [this]() {
         ani_env *etsEnv {nullptr};
-        ani_option interopEnabled {"--interop=disable", nullptr};
-        ani_options aniArgs {1, &interopEnabled};
         EXPECT_NE(vm_, nullptr) << "vm_ is nullptr";
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
         EXPECT_NE(etsEnv, nullptr);
         ani_class kclass {};
         EXPECT_EQ(etsEnv->FindClass("detach_thread_test.A", &kclass), ANI_OK);
@@ -82,10 +78,8 @@ TEST_F(DetachThreadTest, detach_thread_under_pending_error)
 {
     ThreadTestFunc fun = [this]() {
         ani_env *etsEnv {nullptr};
-        ani_option interopEnabled {"--interop=disable", nullptr};
-        ani_options aniArgs {1, &interopEnabled};
         EXPECT_NE(vm_, nullptr) << "vm_ is nullptr";
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
 
         std::string longString(10000U, 'a');
         ani_string strRef {};

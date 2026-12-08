@@ -249,11 +249,7 @@ void StackfulCoroutineWorker::CompleteAllAffinedCoroutines()
 {
     ASSERT(IsDisabledForCrossWorkersLaunch());
 
-    bool asyncWorkExists = true;
-    while (asyncWorkExists) {
-        ExecuteJobsUntilIdle();
-        asyncWorkExists = GetPandaVM()->RunEventLoop(ark::EventLoopRunMode::RUN_NOWAIT);
-    }
+    ExecuteJobsUntilIdle();
 }
 
 bool StackfulCoroutineWorker::HasPendingLocalJobs()

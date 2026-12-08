@@ -23,7 +23,6 @@ build-sdk/sdk/ohos_arm64/lib/libarkbytecodeopt.so
 build-sdk/sdk/ohos_arm64/lib/libarkcompiler.so
 build-sdk/sdk/ohos_arm64/lib/libarkdisassembler.so
 build-sdk/sdk/ohos_arm64/lib/libarkfile.so
-build-sdk/sdk/ohos_arm64/lib/libarkplatform.so
 build-sdk/sdk/ohos_arm64/lib/libarkruntime.so
 build-sdk/sdk/ohos_arm64/lib/libarktarget_options.so
 build-sdk/sdk/ohos_arm64/lib/libani_helpers.so
@@ -33,7 +32,6 @@ build-sdk/sdk/ohos_arm64/lib/libdprof.a
 build-sdk/sdk/ohos_arm64/lib/libe2p_test_plugin.so
 build-sdk/sdk/ohos_arm64/lib/libes2panda-lib.so
 build-sdk/sdk/ohos_arm64/lib/libes2panda-public.so
-build-sdk/sdk/ohos_arm64/lib/libets_interop_js_napi.so
 build-sdk/sdk/ohos_arm64/lib/libhmicui18n.z.so
 build-sdk/sdk/ohos_arm64/lib/libhmicuuc.z.so
 build-sdk/sdk/ohos_arm64/lib/libinit_icu.a

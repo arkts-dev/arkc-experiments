@@ -66,7 +66,6 @@
 #include "plugins/ets/runtime/ets_handle_scope.h"
 #include "plugins/ets/runtime/ets_handle.h"
 #include "plugins/ets/runtime/mem/root_provider.h"
-#include "plugins/ets/runtime/ets_object_state_table.h"
 #include "plugins/ets/runtime/ets_stdlib_cache.h"
 #include "plugins/ets/runtime/unhandled_manager/unhandled_object_manager.h"
 #include "common_interfaces/vm_interface.h"
@@ -77,7 +76,6 @@ class EtsFinalizableWeakRef;
 class FinalizationRegistryManager;
 class EtsVmOutOfMemoryListener;
 
-using WalkEventLoopCallback = std::function<void(void *, void *)>;
 
 class PandaEtsVM final : public PandaVM, public ani_vm {  // NOLINT(fuchsia-multiple-inheritance)
 public:
@@ -285,15 +283,6 @@ public:
         return true;
     }
 
-    void CleanupCompiledFrameResources(Frame *frame) override
-    {
-        auto *executionCtx = EtsExecutionContext::GetCurrent();
-        auto *ifaces = executionCtx->GetExternalIfaceTable();
-        if (ifaces->GetClearInteropHandleScopesFunction()) {
-            ifaces->GetClearInteropHandleScopesFunction()(frame);
-        }
-    }
-
     os::memory::Mutex &GetAniBindMutex()
     {
         return aniBindMutex_;
@@ -328,69 +317,6 @@ public:
     void CleanFinalizableReferenceList();
 
     void BeforeShutdown() override;
-
-    /**
-     * @brief Method creates CallbackPosterFactory with your implementation. Here we use template to avoid
-     * usage of InternalAllocator outside the virtual machine.
-     */
-    template <class FactoryImpl, class... Args>
-    void CreateCallbackPosterFactory(Args... args)
-    {
-        static_assert(std::is_base_of_v<CallbackPosterFactoryIface, FactoryImpl>);
-        static_assert(std::is_constructible_v<FactoryImpl, Args...>);
-        ASSERT(callbackPosterFactory_ == nullptr);
-        callbackPosterFactory_ = MakePandaUnique<FactoryImpl>(args...);
-    }
-
-    /// @brief Method creates CallBackPoster using factory.
-    PandaUniquePtr<CallbackPoster> CreateCallbackPoster()
-    {
-        if (callbackPosterFactory_ == nullptr) {
-            return nullptr;
-        }
-        return callbackPosterFactory_->CreatePoster();
-    }
-
-    using RunEventLoopFunction = std::function<bool(ark::EventLoopRunMode)>;
-
-    void SetRunEventLoopFunction(RunEventLoopFunction &&cb)
-    {
-        ASSERT(!runEventLoop_);
-        runEventLoop_ = std::move(cb);
-    }
-
-    bool RunEventLoop(ark::EventLoopRunMode mode) override
-    {
-        if (!runEventLoop_) {
-            return false;
-        }
-
-        return runEventLoop_(mode);
-    }
-
-    using WalkEventLoopFunction = std::function<void(WalkEventLoopCallback &, void *)>;
-    void SetWalkEventLoopFunction(WalkEventLoopFunction &&cb)
-    {
-        ASSERT(!walkEventLoop_);
-        walkEventLoop_ = std::move(cb);
-    }
-
-    void WalkEventLoop(WalkEventLoopCallback &callback, void *args)
-    {
-        if (walkEventLoop_) {
-            walkEventLoop_(callback, args);
-        }
-    }
-
-    EtsObjectStateTable *GetEtsObjectStateTable() const
-    {
-        return objStateTable_.get();
-    }
-
-    void FreeInternalResources() override
-    {
-        objStateTable_->DeflateInfo();
-    }
 
     uint64_t GetFullGCLongTimeCount() const
     {
@@ -453,7 +379,6 @@ private:
     mem::Reference *finalizableWeakRefList_ {nullptr};
     os::memory::Mutex finalizableWeakRefListLock_;
     NativeLibraryProvider nativeLibraryProvider_;
-    PandaUniquePtr<CallbackPosterFactoryIface> callbackPosterFactory_;
     os::memory::Mutex rootProviderlock_;
     PandaUnorderedSet<mem::RootProvider *> rootProviders_ GUARDED_BY(rootProviderlock_);
     os::memory::Mutex aniBindMutex_;
@@ -466,9 +391,6 @@ private:
     FullGCLongTimeListener *fullGCLongTimeListener_ {nullptr};
     EtsVmOutOfMemoryListener *outOfMemoryListener_ {nullptr};
 
-    PandaUniquePtr<EtsObjectStateTable> objStateTable_ {nullptr};
-    RunEventLoopFunction runEventLoop_ = nullptr;
-    WalkEventLoopFunction walkEventLoop_ = nullptr;
     PandaUniquePtr<StdlibCache> stdLibCache_ {nullptr};
     std::unique_ptr<ark::mem::VMInterface> vmIface_;
 

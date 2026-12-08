@@ -65,11 +65,7 @@ void VisitPreforwardRoots(const RefFieldVisitor &visitor)
 
 void VisitMutatorPreforwardRoot(const RefFieldVisitor &visitor, Mutator &mutator) {}
 
-void UnmarkAllXRefs() {}
 
-void SweepUnmarkedXRefs() {}
 
-void AddXRefToRoots() {}
 
-void RemoveXRefFromRoots() {}
 }  // namespace ark::common_vm

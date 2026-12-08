@@ -172,8 +172,8 @@ sudo static_core/scripts/install-deps-ubuntu -i=test
 cd ../../../
 cmake -B build -DCMAKE_BUILD_TYPE=Release -GNinja \
     -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
-    -S . -Werror=dev  -DPANDA_WITH_TESTS=ON\
-    -DPANDA_ETS_INTEROP_JS=ON
+    -S . -Werror=dev  -DPANDA_WITH_TESTS=ON
+
 cmake --build build --target panda_bins etssdk
 ```
 

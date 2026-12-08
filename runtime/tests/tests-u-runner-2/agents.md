@@ -215,7 +215,6 @@ Delegates to a custom `IGenerator` subclass (via `generator-class`) or an extern
 | `IGenerator` | `igenerator.py` | ABC. `generate() -> list[str]`. |
 | `EtsTemplatesGenerator` | `generators/ets_cts/ets_templates_generator.py` | DFS traversal of `ets-templates` sources. Expands `Benchmark` (Jinja2-like templates). Copies `.expected` files. Handles `--filter` and `--test-file` with dep resolution. |
 | `EtsEsCheckedGenerator` | `generators/ets_es_checked/ets_es_checked_generator.py` | Calls the Ruby/Node.js `generate-es-checked` script to produce ETS tests from TypeScript. |
-| `EtsArkJsXgcGenerator` | `generators/ets_arkjs_xgc/ets_arkjs_xgc_generator.py` | Generator for XGC cross-engine tests. |
 | `HermesGenerator` | `generators/hermes/hermes_generator.py` | Prepares Hermes JS test sources. |
 | `Test262Generator` | `generators/test262/test262_generator.py` | Adapts Test262 ECMAScript tests. |
 | `GTestsEtsCompilerGenerator` | `generators/gtests_ets_compiler/gtests_ets_compiler.py` | Generates ETS GTest compiler inputs. |
@@ -316,8 +315,8 @@ YAML files describing the sequence of binary steps.
 - `from:` key enables step inheritance from a named sub-workflow template.
 - `parameters:` — key-value pairs referenced by `${parameters.<key>}` macros inside steps.
 - Known workflows: `ark`, `panda-int`, `panda-jit`, `panda-aot`, `panda-aot-pgo`, `checker`,
-  `hybrid-ark`, `hybrid-panda-int`, `hybrid-panda-jit`, `panda-vs-node`, `panda-bin-compat`,
-  `es2panda-verifier`, `hybrid-es2panda-verifier`, `declgen-ets2ts`, `run-ani-tests`, `run-srcdumper`.
+  `panda-vs-node`, `panda-bin-compat`,
+  `es2panda-verifier`, `declgen-ets2ts`, `run-ani-tests`, `run-srcdumper`.
 
 ### Test suite files (`cfg/test-suites/`)
 YAML files describing test collections, roots, and generation parameters.

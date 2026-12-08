@@ -989,11 +989,11 @@ public:
         return {"wrong reference", ANIErrorSeverity::FATAL};
     }
 
-    VerificationResult VerifyAnyApiRefIsXRefClass(ani_ref ref)
+    VerificationResult VerifyAnyApiRef(ani_ref ref)
     {
         ScopedManagedCodeFix s(venv_->GetEnv());
         EtsObject *obj = s.ToInternalType(ref);
-        if (obj != nullptr && !obj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
+        if (obj != nullptr) {
             return {"Static types are not supported", ANIErrorSeverity::FATAL};
         }
         return {};
@@ -1005,7 +1005,7 @@ public:
         if (err) {
             return err;
         }
-        return VerifyAnyApiRefIsXRefClass(vref->GetRef());
+        return VerifyAnyApiRef(vref->GetRef());
     }
 
     VerificationResult VerifyRefCallArgs(VRefCallArgs *desc)

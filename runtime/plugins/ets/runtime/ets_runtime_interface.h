@@ -68,9 +68,6 @@ public:
         return ark::cross_values::GetEtsAsyncContextCompiledCodeOffset(arch);
     }
     uint64_t GetUniqueObject() const override;
-    InteropCallKind GetInteropCallKind(MethodPtr methodPtr) const override;
-    char *GetFuncPropName(MethodPtr methodPtr, uint32_t strId) const override;
-    uint64_t GetFuncPropNameOffset(MethodPtr methodPtr, uint32_t strId) const override;
     bool IsMethodStringConcat(MethodPtr method) const override;
     bool IsMethodStringGetLength(MethodPtr method) const override;
     Field *GetFieldPtrByName(ClassPtr klass, std::string_view name) const override;
@@ -156,9 +153,6 @@ public:
     template <panda_file::Type::TypeId FIELD_TYPE>
     compiler::RuntimeInterface::MethodPtr GetLookUpCall(FieldPtr rawField, ClassPtr klass, bool isSetter);
 
-#ifdef PANDA_ETS_INTEROP_JS
-#include "plugins/ets/runtime/interop_js/ets_interop_runtime_interface-inl.h"
-#endif
 };
 }  // namespace ark::ets
 

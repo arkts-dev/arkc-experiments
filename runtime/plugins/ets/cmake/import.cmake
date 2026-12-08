@@ -29,7 +29,3 @@ macro(SUBDIRLIST result curdir)
     ENDFOREACH()
     SET(${result} ${dirlist})
 endmacro()
-
-if(PANDA_ETS_INTEROP_JS)
-    include(cmake/interop_js_plugin.cmake)
-endif()

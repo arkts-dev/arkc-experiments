@@ -16,7 +16,6 @@
 #include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_ani_env.h"
 #include "plugins/ets/runtime/ets_vm.h"
-#include "plugins/ets/runtime/interop_js/interop_context_api.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "runtime/include/file_manager.h"
 #include "runtime/include/thread_scopes.h"
@@ -27,12 +26,6 @@ PANDA_PUBLIC_API void ETSAni::Prefork(ani_env *env, [[maybe_unused]] void *napie
     PandaEtsVM *vm = PandaAniEnv::FromAniEnv(env)->GetEtsVM();
     ProcessTaskpoolWorker(true);
     vm->PreZygoteFork();
-#ifdef PANDA_ETS_INTEROP_JS
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    if (!interop::js::CreateMainInteropContext(executionCtx, napienv)) {
-        LOG(ERROR, RUNTIME) << "Cannot create interop context";
-    }
-#endif
 }
 
 PANDA_PUBLIC_API void ETSAni::Postfork(ani_env *env, const std::vector<ani_option> &options, bool postZygoteFork)

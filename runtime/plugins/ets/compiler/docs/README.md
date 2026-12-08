@@ -10,20 +10,11 @@ Use `../AGENTS.md` for active ETS compiler work and this file as the documentati
   - `../compiler_intrinsic_id_mapping_inl.h`
   - `../../runtime/ets_compiler_intrinsics.yaml`
   - `../../runtime/ets_entrypoints.yaml`
-- JS interop optimization:
-  - `interop_intrinsic_opt_doc.md`
-  - `../optimizer/optimizations/interop_js/`
-  - `../../../tests/interop_js/tests/compiler/interop_intrinsics_opt_test.cpp`
-  - build with `-DPANDA_ETS_INTEROP_JS=ON -DPANDA_JS_ETS_HYBRID_MODE=ON`
-  - run `ninja interop_compiler_unit_tests` and `ninja ets_interop_tests`
 - native call optimization / ANI-sensitive codegen:
   - `native_call_opt_doc.md`
   - `../optimizer/ets_codegen_extensions.*`
   - `../../runtime/ets_entrypoints.*`
   - `../../../tests/checked/ani/`
-- string / const-pool interop work:
-  - `interop_string_constpool_doc.md`
-  - `../../../tests/interop_js/tests/checked/`
 
 ## Important Source Boundaries
 
@@ -48,9 +39,6 @@ Use more than one layer whenever runtime interaction or codegen changes:
 - ETS checked tests:
   - `../../../tests/checked/`
   - `../../../tests/ets_es_checked/`
-- JS interop end-to-end coverage:
-  - target `ets_interop_js_gtests`
-  - target `ets_interop_js_checked_tests`
 - JIT/runtime interface coverage:
   - `../../../tests/jitinterface/`
 - broad execution sweeps:
@@ -64,9 +52,3 @@ Runner-driven ETS checked coverage is owned outside this directory. For URunner2
 
 For core compiler dumps/logs/calling-convention/deopt guidance, also read `../../../../compiler/AGENTS.md` and
 `../../../../compiler/docs/README.md`.
-
-## Frontend Boundary
-
-`interop_string_constpool_doc.md` references frontend code in the sibling `ets_frontend` checkout. When you need to
-change that flow, the relevant tree is outside `static_core`; local URunner/interop docs refer to it through
-`ARKCOMPILER_ETS_FRONTEND_PATH`.

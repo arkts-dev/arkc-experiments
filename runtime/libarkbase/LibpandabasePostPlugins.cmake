@@ -18,7 +18,7 @@ set(LOGGER_GENERATOR "${PROJECT_SOURCE_DIR}/libarkbase/templates/logger_gen.rb")
 add_custom_command(OUTPUT ${LOGGER_FILE}
     COMMENT "Generate logger.yaml"
     COMMAND ${LOGGER_GENERATOR} -d "${LOGGER_CORE_FILE}" -p "${GEN_PLUGIN_OPTIONS_YAML}" -o ${LOGGER_FILE}
-    DEPENDS ${LOGGER_GENERATOR} ${LOGGER_CORE_FILE} plugin_options_merge
+    DEPENDS ${LOGGER_GENERATOR} ${LOGGER_CORE_FILE} ${GEN_PLUGIN_OPTIONS_YAML} plugin_options_merge
 )
 add_custom_target(logger_yaml_gen DEPENDS ${LOGGER_FILE})
 

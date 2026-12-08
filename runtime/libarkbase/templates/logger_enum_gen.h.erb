@@ -31,6 +31,13 @@ enum Component : uint32_t {
     LAST
 };
 
+// Retired component bits remain in ComponentMask's ABI but cannot enable logging.
+static constexpr uint64_t RETIRED_COMPONENT_MASK = 0ULL
+% LoggerData.components.select(&:retired).each do |c|
+    | (1ULL << <%= c.enum %>)
+% end
+    ;
+
 enum class LogDfxComponent : uint8_t {
 % LoggerData.dfx_components.each do |c|
     <%= c.enum %>,

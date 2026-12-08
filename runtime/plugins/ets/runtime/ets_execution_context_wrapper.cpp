@@ -48,10 +48,7 @@ void EtsExecutionContextWrapper::Initialize()
 
 void EtsExecutionContextWrapper::UpdateCachedObjects()
 {
-    // update the interop context pointer
     auto *worker = GetWorker();
-    auto *ptr = worker->GetLocalStorage().Get<JobWorkerThread::DataIdx::INTEROP_CTX_PTR, void *>();
-    executionCtx_.GetLocalStorage().Set<EtsExecutionContext::DataIdx::INTEROP_CTX_PTR>(ptr);
 
     ASSERT_MANAGED_CODE();
     // update the string cache pointer

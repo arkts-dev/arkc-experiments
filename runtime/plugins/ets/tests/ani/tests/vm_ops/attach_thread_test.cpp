@@ -39,19 +39,17 @@ static void DoTest(AttachThreadTest *test, const ThreadTestFunc &func)
     }
 }
 
-TEST_F(AttachThreadTest, attach_interopDisabled)
+TEST_F(AttachThreadTest, attach_native_thread)
 {
     ThreadTestFunc fun = [this]() {
         ani_env *etsEnv {nullptr};
-        ani_option interopEnabled {"--interop=disable", nullptr};
-        ani_options aniArgs {1, &interopEnabled};
         EXPECT_NE(vm_, nullptr) << "vm_ is nullptr";
-        EXPECT_EQ(vm_->c_api->AttachCurrentThread(nullptr, &aniArgs, ANI_VERSION_1, &etsEnv), ANI_INVALID_ARGS);
+        EXPECT_EQ(vm_->c_api->AttachCurrentThread(nullptr, nullptr, ANI_VERSION_1, &etsEnv), ANI_INVALID_ARGS);
         const int32_t versionNew = 2;
         const int32_t versionOld = 0;
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, versionNew, &etsEnv), ANI_INVALID_VERSION);
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, versionOld, &etsEnv), ANI_INVALID_VERSION);
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, nullptr), ANI_INVALID_ARGS);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, versionNew, &etsEnv), ANI_INVALID_VERSION);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, versionOld, &etsEnv), ANI_INVALID_VERSION);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, nullptr), ANI_INVALID_ARGS);
         EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
         EXPECT_NE(etsEnv, nullptr);
         ani_class kclass {};
@@ -62,16 +60,14 @@ TEST_F(AttachThreadTest, attach_interopDisabled)
     DoTest(this, fun);
 }
 
-TEST_F(AttachThreadTest, attach_three_times_disable)
+TEST_F(AttachThreadTest, attach_three_times)
 {
     ThreadTestFunc fun = [this]() {
         ani_env *etsEnv {nullptr};
-        ani_option interopEnabled {"--interop=disable", nullptr};
-        ani_options aniArgs {1, &interopEnabled};
         EXPECT_NE(vm_, nullptr) << "vm_ is nullptr";
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_ERROR);
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_ERROR);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_ERROR);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_ERROR);
         EXPECT_NE(etsEnv, nullptr);
         ani_class kclass {};
         EXPECT_EQ(etsEnv->FindClass("attach_thread_test.A", &kclass), ANI_OK);
@@ -81,25 +77,23 @@ TEST_F(AttachThreadTest, attach_three_times_disable)
     DoTest(this, fun);
 }
 
-TEST_F(AttachThreadTest, attach_many_times_disable)
+TEST_F(AttachThreadTest, attach_many_times)
 {
     ThreadTestFunc fun = [this]() {
         ani_env *etsEnv {nullptr};
-        ani_option interopEnabled {"--interop=disable", nullptr};
-        ani_options aniArgs {1, &interopEnabled};
         EXPECT_NE(vm_, nullptr) << "vm_ is nullptr";
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
         EXPECT_NE(etsEnv, nullptr);
         ani_class kclass {};
         EXPECT_EQ(etsEnv->FindClass("attach_thread_test.A", &kclass), ANI_OK);
         EXPECT_NE(kclass, nullptr);
         EXPECT_EQ(vm_->DetachCurrentThread(), ANI_OK);
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
         EXPECT_NE(etsEnv, nullptr);
         EXPECT_EQ(etsEnv->FindClass("attach_thread_test.A", &kclass), ANI_OK);
         EXPECT_NE(kclass, nullptr);
         EXPECT_EQ(vm_->DetachCurrentThread(), ANI_OK);
-        EXPECT_EQ(vm_->AttachCurrentThread(&aniArgs, ANI_VERSION_1, &etsEnv), ANI_OK);
+        EXPECT_EQ(vm_->AttachCurrentThread(nullptr, ANI_VERSION_1, &etsEnv), ANI_OK);
         EXPECT_NE(etsEnv, nullptr);
         EXPECT_EQ(etsEnv->FindClass("attach_thread_test.A", &kclass), ANI_OK);
         EXPECT_NE(kclass, nullptr);

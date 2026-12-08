@@ -5,7 +5,6 @@
  */
 export const ARK_AOT_FLAGS = [
   "--load-runtimes=ets",
-  "--compiler-enable-fast-interop=false",
   "--compiler-ignore-failures",
 ] as const;
 

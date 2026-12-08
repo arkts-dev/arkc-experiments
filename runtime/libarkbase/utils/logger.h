@@ -194,6 +194,7 @@ public:
     static bool IsLoggingOn(Level level, Component component)
     {
         return IsInitialized() && level <= logger_->level_ &&
+               !ComponentMask(RETIRED_COMPONENT_MASK).test(component) &&
                (logger_->componentMask_.test(component) || level == Level::FATAL);
     }
 
@@ -363,7 +364,8 @@ private:
 
 inline constexpr uint64_t MASK_ALL = 0xFFFF'FFFF'FFFF'FFFFUL;
 static_assert(sizeof(MASK_ALL) * BITS_PER_BYTE > Logger::Component::LAST);
-inline constexpr Logger::ComponentMask LOGGER_COMPONENT_MASK_ALL = Logger::ComponentMask(MASK_ALL);
+inline constexpr Logger::ComponentMask LOGGER_COMPONENT_MASK_ALL =
+    Logger::ComponentMask(MASK_ALL & ~Logger::RETIRED_COMPONENT_MASK);
 
 class FileLogger : public Logger {
 protected:

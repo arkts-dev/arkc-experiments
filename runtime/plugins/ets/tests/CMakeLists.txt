@@ -671,7 +671,7 @@ add_dependencies(ets_gtests ets_common_gtests)
 add_subdirectory(mock)
 add_subdirectory(native)
 
-if(PANDA_COMPILER_ENABLE OR PANDA_ETS_INTEROP_JS)
+if(PANDA_COMPILER_ENABLE)
     add_subdirectory(jitinterface)
 endif()
 
@@ -681,9 +681,6 @@ if(PANDA_COMPILER_ENABLE)
 endif()
 
 
-if (PANDA_ETS_INTEROP_JS)
-    add_subdirectory(interop_js)
-endif()
 
 add_subdirectory(debugger)
 

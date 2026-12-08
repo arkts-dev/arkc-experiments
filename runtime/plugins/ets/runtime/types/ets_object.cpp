@@ -16,8 +16,6 @@
 #include "plugins/ets/runtime/types/ets_object.h"
 #include <atomic>
 #include <cstdint>
-#include "plugins/ets/runtime/ets_mark_word.h"
-#include "plugins/ets/runtime/ets_object_state_info.h"
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_coroutine.h"
 #include "runtime/handle_base-inl.h"
@@ -53,65 +51,17 @@ uint32_t EtsObject::GetHashCode()
     return hash;
 }
 
-uint32_t EtsObject::GetInteropIndex(PandaEtsVM *vm) const
-{
-    uint32_t index = 0;
-    while (!TryGetInteropIndex(vm, &index)) {
-    }
-    return index;
-}
-
-void EtsObject::SetInteropIndex(uint32_t index)
-{
-    while (!TrySetInteropIndex(index)) {
-    }
-}
-
-void EtsObject::DropInteropIndex(PandaEtsVM *vm)
-{
-    while (!TryDropInteropIndex(vm)) {
-    }
-}
-
-bool EtsObject::HasInteropIndex() const
-{
-    auto *execCtx = EtsExecutionContext::GetCurrent();
-    ASSERT(execCtx != nullptr);
-    auto *vm = execCtx->GetPandaVM();
-    ASSERT(vm != nullptr);
-    return HasInteropIndex(vm);
-}
-
-bool EtsObject::HasInteropIndex(PandaEtsVM *vm) const
-{
-    bool hasInteropIndex = false;
-    while (!TryCheckIfHasInteropIndex(vm, &hasInteropIndex)) {
-    }
-    return hasInteropIndex;
-}
-
 bool EtsObject::TryGetHashCode(uint32_t *hash)
 {
     ASSERT(hash != nullptr);
-    //  Atomic with relaxed order reason: on this level of execution where we use only atomic mark word for testing the
-    //  state and its changing if it's needed. When we EtsObjectStateInfo static methods, we will reread value of mark
-    //  word with acquire order to mark future relaxed read from EtsObjectStateInfo visible for us.
-    EtsMarkWord currentMarkWord = AtomicGetMark(std::memory_order_relaxed);
+    // Hash installation uses CAS on the mark word; relaxed ordering is sufficient.
+    MarkWord currentMarkWord = ObjectHeader::AtomicGetMark(std::memory_order_relaxed);
     switch (currentMarkWord.GetState()) {
-        case EtsMarkWord::STATE_HASHED: {
+        case MarkWord::STATE_HASHED: {
             *hash = currentMarkWord.GetHash();
             return true;
         }
-        case EtsMarkWord::STATE_HAS_INTEROP_INDEX: {
-            auto localHash = GenerateHashCode();
-            auto interopHash = currentMarkWord.GetInteropIndex();
-            if (!EtsObjectStateInfo::TryAddNewInfo(this, localHash, interopHash)) {
-                return false;
-            }
-            *hash = localHash;
-            return true;
-        }
-        case EtsMarkWord::STATE_UNLOCKED: {
+        case MarkWord::STATE_UNLOCKED: {
             // In STATE_UNLOCKED case we should just set mark word in HASHED_STATE with new hash.
             auto newMarkWord = currentMarkWord.DecodeFromHash(GenerateHashCode());
             // Atomic with relaxed order reason: AtomicSetMark is CAS operation so if 'currentMarkWord' is not actual
@@ -120,10 +70,6 @@ bool EtsObject::TryGetHashCode(uint32_t *hash)
             AtomicSetMark(currentMarkWord, newMarkWord, std::memory_order_relaxed);
             return false;
         }
-        case EtsMarkWord::STATE_USE_INFO: {
-            //  In STATE_USE_INFO case we should read hash from EtsObjectState table.
-            return EtsObjectStateInfo::TryReadEtsHash(this, hash);
-        }
         default: {
             LOG(FATAL, RUNTIME) << "Error on TryGetHashCode(): invalid state " << currentMarkWord.GetState();
             return true;  // go out of loop
@@ -131,118 +77,12 @@ bool EtsObject::TryGetHashCode(uint32_t *hash)
     }
 }
 
-bool EtsObject::TryGetInteropIndex(PandaEtsVM *vm, uint32_t *index) const
-{
-    ASSERT(index != nullptr);
-    ASSERT(vm != nullptr);
-    //  Atomic with relaxed order reason: on this level of execution where we use only atomic mark word for testing the
-    //  state and its changing if it's needed. When we use EtsObjectStateInfo static methods, we will reread value of
-    //  mark word with acquire order to mark future relaxed read from EtsObjectStateInfo visible for us.
-    EtsMarkWord currentMarkWord = AtomicGetMark(std::memory_order_relaxed);
-    switch (currentMarkWord.GetState()) {
-        case EtsMarkWord::STATE_HAS_INTEROP_INDEX: {
-            *index = currentMarkWord.GetInteropIndex();
-            return true;
-        }
-        case EtsMarkWord::STATE_USE_INFO: {
-            // In STATE_USE_INFO case we should read hash from EtsObjectState table.
-            return EtsObjectStateInfo::TryReadInteropIndex(vm, this, index);
-        }
-        default: {
-            LOG(FATAL, RUNTIME) << "Error on TryGetInteropCode(): invalid state " << currentMarkWord.GetState();
-            return true;  // go out of loop
-        }
-    }
-}
-
-bool EtsObject::TrySetInteropIndex(uint32_t index)
-{
-    //  Atomic with relaxed order reason: on this level of execution where we use only atomic mark word for testing the
-    //  state and its changing if it's needed. When we use EtsObjectStateInfo static methods, we will reread value of
-    //  mark word with acquire order to mark future relaxed read from EtsObjectStateInfo visible for us.
-    EtsMarkWord currentMarkWord = AtomicGetMark(std::memory_order_relaxed);
-    switch (currentMarkWord.GetState()) {
-        case EtsMarkWord::STATE_UNLOCKED:
-            [[fallthrough]];
-        case EtsMarkWord::STATE_HAS_INTEROP_INDEX: {
-            auto newMarkWord = currentMarkWord.DecodeFromInteropIndex(index);
-            // Atomic with relaxed order reason: AtomicSetMark is CAS operation so if 'currentMarkWord' is not actual
-            // this commend will find actual one and next load will read it. In this execution branch we have no relaxed
-            // or non-atomic store, so release ordering is not needed.
-            return AtomicSetMark(currentMarkWord, newMarkWord, std::memory_order_relaxed);
-        }
-        case EtsMarkWord::STATE_HASHED: {
-            auto hash = currentMarkWord.GetHash();
-            return EtsObjectStateInfo::TryAddNewInfo(this, hash, index);
-        }
-        case EtsMarkWord::STATE_USE_INFO: {
-            // we should check if interop index is invalid. If it's true, we can set new one, otherwise we should fail.
-            return EtsObjectStateInfo::TryResetInteropIndex(this, index);
-        }
-        default: {
-            LOG(FATAL, RUNTIME) << "Error on TrySetInteropCode(): invalid state " << currentMarkWord.GetState();
-            return true;  // go out of loop
-        }
-    }
-}
-
-bool EtsObject::TryDropInteropIndex(PandaEtsVM *vm)
-{
-    ASSERT(vm != nullptr);
-    //  Atomic with relaxed order reason: on this level of execution where we use only atomic mark word for testing the
-    //  state and its changing if it's needed. When we EtsObjectStateInfo static methods, we will reread value of mark
-    //  word with acquire order to mark future relaxed read from EtsObjectStateInfo visible for us.
-    EtsMarkWord currentMarkWord = AtomicGetMark(std::memory_order_relaxed);
-    switch (currentMarkWord.GetState()) {
-        case EtsMarkWord::STATE_HAS_INTEROP_INDEX: {
-            auto newMarkWord = currentMarkWord.DecodeFromUnlocked();
-            return AtomicSetMark(currentMarkWord, newMarkWord, std::memory_order_relaxed);
-        }
-        case EtsMarkWord::STATE_USE_INFO: {
-            return EtsObjectStateInfo::TryDropInteropIndex(vm, this);
-        }
-        default: {
-            LOG(FATAL, RUNTIME) << "Error on TryDropInteropCode(): invalid state " << currentMarkWord.GetState();
-            return true;  // go out of loop
-        }
-    }
-}
-
-bool EtsObject::TryCheckIfHasInteropIndex(PandaEtsVM *vm, bool *hasInteropIndex) const
-{
-    //  Atomic with relaxed order reason: on this level of execution where we use only atomic mark word for testing the
-    //  state and its changing if it's needed. When we EtsObjectStateInfo static methods, we will reread value of mark
-    //  word with acquire order to mark future relaxed read from EtsObjectStateInfo visible for us.
-    EtsMarkWord currentMarkWord = AtomicGetMark(std::memory_order_relaxed);
-    switch (currentMarkWord.GetState()) {
-        case EtsMarkWord::STATE_USE_INFO: {
-            return EtsObjectStateInfo::TryCheckIfInteropIndexIsValid(vm, this, hasInteropIndex);
-        }
-        case EtsMarkWord::STATE_HAS_INTEROP_INDEX: {
-            *hasInteropIndex = true;
-            return true;
-        }
-        case EtsMarkWord::STATE_HASHED: {
-            [[fallthrough]];
-        }
-        case EtsMarkWord::UNUSED_STATE_STATE_LIGHT_LOCKED: {
-            [[fallthrough]];
-        }
-        case EtsMarkWord::STATE_UNLOCKED: {
-            *hasInteropIndex = false;
-            return true;
-        }
-        default:
-            LOG(FATAL, RUNTIME) << "Invalid state " << currentMarkWord.GetState();
-            return true;
-    }
-}
-
 /*static*/
 uint32_t EtsObject::GenerateHashCode()
 {
     auto hash = ObjectHeader::GenerateHashCode();
-    return hash >> EtsMarkWord::INTEROP_INDEX_FLAG_SIZE;
+    // Preserve the existing ETS identity-hash range.
+    return hash >> 1U;
 }
 
 }  // namespace ark::ets

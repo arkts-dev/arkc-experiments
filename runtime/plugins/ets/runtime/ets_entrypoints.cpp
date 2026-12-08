@@ -55,7 +55,6 @@
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_async_context-inl.h"
-#include "plugins/ets/runtime/job_queue.h"
 #include "runtime/execution/job_events.h"
 #include "runtime/include/mem/panda_containers.h"
 #include "runtime/execution/stackless/suspendable_job.h"

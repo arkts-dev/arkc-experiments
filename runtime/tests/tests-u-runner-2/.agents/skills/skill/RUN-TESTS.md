@@ -64,7 +64,6 @@ WORK_DIR=<path to temporary folder for intermediate files and reports>
 | `unit-tests` | Unit tests (GTest binaries) |
 | `srcdumper` | Source dumper tests |
 | `recheck` | Re-check / rerun previously failing tests |
-| `xgc-ts-tests` | XGC TypeScript cross-engine tests |
 
 ### Available workflows (`cfg/workflows/`)
 
@@ -83,10 +82,6 @@ WORK_DIR=<path to temporary folder for intermediate files and reports>
 | `ark-aot-pgo` | Ark AOT PGO workflow |
 | `checker` | Ruby checker pipeline (Ark + AOT validation) |
 | `es2panda-verifier` | Compiler + verifier only (no runtime) |
-| `hybrid-ark` | Hybrid Ark runtime workflow |
-| `hybrid-panda-int` | Hybrid interpreter workflow |
-| `hybrid-panda-jit` | Hybrid JIT workflow |
-| `hybrid-es2panda-verifier` | Hybrid compiler + verifier workflow |
 | `declgen-ets2ts` | Declgen ETS→TS pipeline |
 | `run-ani-tests` | ANI test execution workflow |
 | `run-srcdumper` | Source dumper workflow |

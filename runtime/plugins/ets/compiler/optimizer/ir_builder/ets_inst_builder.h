@@ -16,9 +16,6 @@
 #ifndef PLUGINS_ETS_COMPILER_OPTIMIZER_IR_BUILDER_ETS_INST_BUILDER_H
 #define PLUGINS_ETS_COMPILER_OPTIMIZER_IR_BUILDER_ETS_INST_BUILDER_H
 
-#ifdef PANDA_ETS_INTEROP_JS
-#include "plugins/ets/compiler/optimizer/ir_builder/js_interop/js_interop_inst_builder.h"
-#endif
 
 template <bool IS_ABC_KIT = false>
 void BuildLdObjByName(const BytecodeInstruction *bcInst, compiler::DataType::Type type);

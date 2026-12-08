@@ -131,11 +131,7 @@ Defaults are:
 | `swift_*`     | `swift`    | `*.swift`                   |
 | `v_8_*`       | `ts`, `js` | `*.ts`, `*.js`              |
 | `node_*`      | `ts`, `js` | `*.ts`, `*.js`              |
-| `interop_s2d` | `ets`      | `*.ets` + `lib*.*`          |
-| `interop_d2s` | `ts`, `js` | `*.ts`, `*.js` + `lib*.ets` |
-| `interop_d2d` | `ts`, `js` | `*.ts`, `*.js` + `lib*.*`   |
-| `hap_s2*`     | `ets`      | `*.ets` + `lib*.*`          |
-| `hap_d2*`     | `ts`       | `*.ts` + `lib*.*`           |
+| `hap_d2d`     | `ts`       | `*.ts` + `lib*.*`           |
 
 ## Selecting and filtering tests:
 - Any positional argument to `all` or `gen` command would be treated
@@ -487,19 +483,7 @@ vmb all -p hap -A examples/benchmarks/ets
 | v_8_device     |    V     |   n/a    |    V     |   n/a    |    n/a    |    n/a    |    V    |
 | v_8_host       |    V     |   n/a    |    V     |   n/a    |    n/a    |    n/a    |    V    |
 | v_8_ohos       |    V     |   n/a    |    V     |   n/a    |    n/a    |    n/a    |    V    |
-| interop_d2s    |    V     |   n/a    |   n/a    |   n/a    |    n/a    |    n/a    |    V    |
-| interop_s2d    |    V     |   n/a    |   n/a    |   n/a    |    n/a    |    n/a    |    V    |
-| interop_d2d    |    V     |   n/a    |   n/a    |   n/a    |    n/a    |    n/a    |    V    |
-| hap_d2s        |    V     |    X     |    X     |   n/a    |    n/a    |    n/a    |    V    |
-| hap_s2d        |    V     |    X     |    X     |   n/a    |    n/a    |    n/a    |    V    |
 | hap_d2d        |    V     |    X     |    X     |   n/a    |    n/a    |    n/a    |    V    |
-| hap_s2s        |    V     |    X     |    X     |   n/a    |    n/a    |    n/a    |    V    |
-
-## Interoperability tests:
-
-Please refer to [this manual](./examples/benchmarks/interop/readme.md) and [examples](./examples/benchmarks/interop).
-
-See also [readme here](../../plugins/ets/tests/benchmarks/interop_js/README.md)
 
 ## Self tests and linters
 

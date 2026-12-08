@@ -111,8 +111,6 @@ public:
 
     bool MarkObjectIfNotMarked(ObjectHeader *object) override;
 
-    void MarkObjectRecursively(ObjectHeader *object);
-
     bool InGCSweepRange(const ObjectHeader *object) const override;
 
     void OnMutatorTerminate(Mutator *mutator, MutatorUnregistrationMode mode,
@@ -152,7 +150,6 @@ public:
     void ComputeNewSize() override;
     bool Trigger(PandaUniquePtr<GCTask> task) override;
     void EvacuateStartingWith(void *ref) override;
-    void SetExtensionData(GCExtensionData *data) override;
 
 protected:
     ALWAYS_INLINE ObjectAllocatorG1<LanguageConfig::MT_MODE> *GetG1ObjectAllocator() const
@@ -371,7 +368,7 @@ private:
      * Mark the heap in concurrent mode and calculate live bytes
      */
     template <bool PROCESS_WEAK_REFS, typename Marker>
-    void ConcurrentMark(const GCTask &task, GCMarkingStackType *objectsStack, Marker &marker);
+    void ConcurrentMark(GCMarkingStackType *objectsStack, Marker &marker);
 
     /// ReMarks objects after Concurrent marking and actualize information about live bytes
     template <bool PROCESS_WEAK_REFS, typename Marker>
@@ -506,9 +503,6 @@ private:
     G1GCMarker<LanguageConfig, true> marker_;
     G1GCMarker<LanguageConfig, false> concMarker_;
     G1GCMixedMarker<LanguageConfig> mixedMarker_;
-    XGCMarker<LanguageConfig, true> onPauseXMarker_;
-    // NOTE(audovichenko): Do not use atomics in concXMarker_
-    XGCMarker<LanguageConfig, true> concXMarker_;
     /// Flag indicates if we currently in concurrent marking phase
     std::atomic<bool> concurrentMarkingFlag_ {false};
     /// Flag indicates if we need to interrupt concurrent marking

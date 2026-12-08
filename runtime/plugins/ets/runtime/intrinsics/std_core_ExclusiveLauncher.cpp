@@ -89,7 +89,6 @@ public:
             auto *jobMan = jobCtx->GetManager();
 
             jobMan->ExecuteJobs();
-            EtsExecutionContext::FromMT(jobCtx)->GetPandaVM()->RunEventLoop(EventLoopRunMode::RUN_NOWAIT);
         };
         auto entrypoint = helpers::NativeEntrypoint {schedEntrypoint, nullptr};
         auto tid = helpers::CreateTimer(std::move(entrypoint), PERIODIC_SCHEDULING_DELAY, true);

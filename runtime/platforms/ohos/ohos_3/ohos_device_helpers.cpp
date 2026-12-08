@@ -48,9 +48,5 @@ std::string GetDebuggerLibraryPath()
 #endif
 }
 
-bool GetInteropHybridStackEnable()
-{
-    return OHOS::system::GetBoolParameter("persist.ark.interop.hybridstack.enable", false);
-}
 
 }  // namespace ark::ohos_device

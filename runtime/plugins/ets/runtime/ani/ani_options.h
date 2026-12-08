@@ -35,9 +35,6 @@ public:
         LOGGER,
         VERIFY_ANI,
         VERIFY_ANI_WORKAROUND_NO_CRASH_IF_INVALID_USAGE,
-#ifdef PANDA_ETS_INTEROP_JS
-        INTEROP,
-#endif  // PANDA_ETS_INTEROP_JS
 
         NUMBER_OF_ELEMENTS,
     };
@@ -60,19 +57,6 @@ public:
         const OptionValue *v = GetValue(OptionKey::VERIFY_ANI_WORKAROUND_NO_CRASH_IF_INVALID_USAGE);
         return v != nullptr ? std::get<bool>(v->value) : false;
     }
-
-#ifdef PANDA_ETS_INTEROP_JS
-    bool IsInteropMode() const
-    {
-        const OptionValue *v = GetValue(OptionKey::INTEROP);
-        return v != nullptr ? std::get<0>(v->value) : false;
-    }
-
-    void *GetInteropEnv() const
-    {
-        return GetExtra(OptionKey::INTEROP);
-    }
-#endif  // PANDA_ETS_INTEROP_JS
 
 private:
     struct OptionValue {

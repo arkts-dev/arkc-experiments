@@ -14,9 +14,6 @@
  */
 
 #include "plugins/ets/runtime/ets_coroutine.h"
-#include "plugins/ets/runtime/ets_execution_context.h"
-#include "mem/refstorage/global_object_storage.h"
-#include "plugins/ets/runtime/ets_call_stack.h"
 #include "runtime/include/value.h"
 #include "libarkbase/macros.h"
 #include "mem/refstorage/reference.h"
@@ -182,11 +179,8 @@ EtsObject *EtsCoroutine::GetReturnValueAsObject(panda_file::Type returnType, Val
 
 void EtsCoroutine::UpdateCachedObjects()
 {
-    // update the interop context pointer
     auto *worker = GetWorker();
     ASSERT(worker != nullptr);
-    auto *ptr = worker->GetLocalStorage().Get<JobWorkerThread::DataIdx::INTEROP_CTX_PTR, void *>();
-    executionCtx_.GetLocalStorage().Set<EtsExecutionContext::DataIdx::INTEROP_CTX_PTR>(ptr);
 
     if (GetType() == Coroutine::Type::MUTATOR) {
         ASSERT_MANAGED_CODE();
@@ -233,42 +227,6 @@ void EtsCoroutine::HandleUncaughtException()
 void EtsCoroutine::ListUnhandledEventsOnProgramExit()
 {
     executionCtx_.ProcessUnhandledRejectedPromises(true);
-}
-
-bool EtsCoroutine::IsContextSwitchRisky() const
-{
-    auto *callStk =
-        executionCtx_.GetLocalStorage().Get<EtsExecutionContext::DataIdx::INTEROP_CALL_STACK_PTR, EtsCallStack *>();
-    return callStk != nullptr && callStk->Current() != nullptr;
-}
-
-void EtsCoroutine::PrintCallStack() const
-{
-    auto *callStk =
-        executionCtx_.GetLocalStorage().Get<EtsExecutionContext::DataIdx::INTEROP_CALL_STACK_PTR, EtsCallStack *>();
-    if (callStk == nullptr) {
-        Coroutine::PrintCallStack();
-        return;
-    }
-    auto istk = callStk->GetRecords();
-    auto istkIt = istk.rbegin();
-
-    auto printIstkFrames = [&istkIt, &istk](void *fp) {
-        while (istkIt != istk.rend() && fp == istkIt->frame) {
-            LOG(ERROR, COROUTINES) << "<interop> " << (istkIt->descr != nullptr ? istkIt->descr : "unknown");
-            istkIt++;
-        }
-    };
-
-    for (auto stack = StackWalker::Create(this); stack.HasFrame(); stack.NextFrame()) {
-        printIstkFrames((istkIt != istk.rend()) ? istkIt->frame : nullptr);
-        Method *method = stack.GetMethod();
-        ASSERT(method != nullptr);
-        LOG(ERROR, COROUTINES) << method->GetClass()->GetName() << "." << method->GetName().data << " at "
-                               << method->GetLineNumberAndSourceFile(stack.GetBytecodePc());
-    }
-    ASSERT(istkIt == istk.rend() || !istkIt->isStaticFrame);
-    printIstkFrames(nullptr);
 }
 
 }  // namespace ark::ets

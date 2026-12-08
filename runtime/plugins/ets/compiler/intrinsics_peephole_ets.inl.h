@@ -30,15 +30,4 @@ static bool PeepholeNullcheck(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeStringFromCharCodeSingle(GraphVisitor *v, IntrinsicInst *intrinsic);
 static bool PeepholeIstrue(GraphVisitor *v, IntrinsicInst *intrinsic);
 
-#ifdef PANDA_ETS_INTEROP_JS
-bool TryFuseGetPropertyAndCast(IntrinsicInst *intrinsic, RuntimeInterface::IntrinsicId newId);
-static bool PeepholeJSRuntimeGetValueString(GraphVisitor *v, IntrinsicInst *intrinsic);
-static bool PeepholeJSRuntimeGetValueDouble(GraphVisitor *v, IntrinsicInst *intrinsic);
-static bool PeepholeJSRuntimeGetValueBoolean(GraphVisitor *v, IntrinsicInst *intrinsic);
-bool TryFuseCastAndSetProperty(IntrinsicInst *intrinsic, RuntimeInterface::IntrinsicId newId);
-static bool PeepholeJSRuntimeNewJSValueString(GraphVisitor *v, IntrinsicInst *intrinsic);
-static bool PeepholeJSRuntimeNewJSValueDouble(GraphVisitor *v, IntrinsicInst *intrinsic);
-static bool PeepholeJSRuntimeNewJSValueBoolean(GraphVisitor *v, IntrinsicInst *intrinsic);
-static bool PeepholeResolveQualifiedJSCall(GraphVisitor *v, IntrinsicInst *intrinsic);
-#endif
 #endif  // PANDA_PLUGINS_ETS_COMPILER_INTRINSICS_PEEPHOLE_ETS_INL_H

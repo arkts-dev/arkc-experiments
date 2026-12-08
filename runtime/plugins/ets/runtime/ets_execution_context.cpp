@@ -23,10 +23,6 @@
 
 namespace ark::ets {
 
-// ExternalIfaceTable contains std::function, which cannot be trivially constructed even for nullptr
-// NOLINTNEXTLINE(fuchsia-statically-constructed-objects)
-ExternalIfaceTable EtsExecutionContext::emptyExternalIfaceTable_ = ExternalIfaceTable();
-
 EtsExecutionContext::EtsExecutionContext(ManagedThread *mThread) : mThread_(mThread) {}
 
 void EtsExecutionContext::Initialize()
@@ -35,7 +31,7 @@ void EtsExecutionContext::Initialize()
     auto allocator = mThread->GetVM()->GetHeapManager()->GetInternalAllocator();
     auto etsAniEnv = PandaAniEnv::Create(this, allocator);
     if (!etsAniEnv) {
-        LOG(FATAL, RUNTIME) << "Cannot create PandaEtsNapiEnv: " << etsAniEnv.Error();
+        LOG(FATAL, RUNTIME) << "Cannot create PandaAniEnv: " << etsAniEnv.Error();
     }
     etsAniEnv_ = etsAniEnv.Value();
     // Main EtsExecutionContext is Initialized before class linker and promise_class_ptr_ will be set after creating the
@@ -85,16 +81,6 @@ EtsExecutionContext *EtsExecutionContext::FromMT(ManagedThread *mThread)
 PandaEtsVM *EtsExecutionContext::GetPandaVM() const
 {
     return static_cast<PandaEtsVM *>(GetMT()->GetVM());
-}
-
-ExternalIfaceTable *EtsExecutionContext::GetExternalIfaceTable()
-{
-    auto *worker = JobExecutionContext::CastFromMutator(GetMT())->GetWorker();
-    auto *table = worker->GetLocalStorage().Get<JobWorkerThread::DataIdx::EXTERNAL_IFACES, ExternalIfaceTable *>();
-    if (table != nullptr) {
-        return table;
-    }
-    return &emptyExternalIfaceTable_;
 }
 
 void EtsExecutionContext::SetTaskpoolTaskId(int32_t taskid)

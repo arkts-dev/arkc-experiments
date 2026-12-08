@@ -50,9 +50,6 @@ group("ark_packages") {
   if (with_sdk) {
     deps += [ ":etssdk" ]
   }
-  if (ark_ets_interop_js) {
-    deps += [ "runtime/interop_js:ets_interop_js_napi" ]
-  }
   if (!is_host_product &&
       !(ark_standalone_build ||
         (defined(ohos_indep_compiler_enable) && ohos_indep_compiler_enable) ||
@@ -200,9 +197,6 @@ group("ark_host_mac_tools_packages") {
 config("ark_config") {
   defines = [ "PANDA_WITH_ETS" ]
 
-  if (ark_ets_interop_js) {
-    defines += [ "PANDA_ETS_INTEROP_JS" ]
-  }
 }
 
 # TODO(nsizov): Fix and clean after PR480 is merged
@@ -329,7 +323,6 @@ if (with_stdlib) {
         "      \"std/math\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/math/consts\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/containers\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/interop/js\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/time\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/debug\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/debug/concurrency\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
@@ -337,21 +330,7 @@ if (with_stdlib) {
         "      \"std/testing\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/concurrency\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/annotations\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/interop\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"arkruntime\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"dynamic_import_tests\": {\"language\": \"js\", \"ohmUrl\": \"dynamic_import_tests\"},",
-        "      \"dynamic_import_tests/modules/instanceof\": {",
-        "        \"language\": \"js\", \"path\": \"" + rebase_path(
-                "${ark_es2panda_root}/test/parser/ets/dynamic_import_tests/modules/instanceof.ets") + "\",",
-        "        \"ohmUrl\": \"" + rebase_path(
-                "${ark_es2panda_root}/test/parser/ets/dynamic_import_tests/modules/instanceof.ets") + "\"",
-        "      },",
-        "      \"dynamic_import_tests/modules/module\": {",
-        "        \"language\": \"js\", \"path\": \"" + rebase_path(
-                "${ark_es2panda_root}/test/parser/ets/dynamic_import_tests/modules/module.ets") + "\",",
-        "        \"ohmUrl\": \"" + rebase_path(
-                "${ark_es2panda_root}/test/parser/ets/dynamic_import_tests/modules/module.ets") + "\"",
-        "      }",
+        "      \"arkruntime\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" }",
         "    }",
         "  }",
         "}",
@@ -448,22 +427,7 @@ if (with_stdlib) {
     deps = [ "tests:ets_func_tests_int_jit_aot" ]
   }
 
-  if (ark_standalone_build) {
-    testonly = true
-    group("hybrid_tests") {
-      deps = [
-        "$ark_root/tools/ark_js_napi_cli:HybridXGCTests",
-        "tests/interop_js/eacoro:eacoro_tests",
-        "tests/interop_js/load_dynamic_sdk:load_dynamic_sdk_tests",
-        "tests/interop_js/serialize:serialize_tests",
-        "tests/interop_js/taskpool:taskpool_tests",
-        "tests/interop_js/xgc:xgc_tests",
 
-        # Check for offsets between managed and mirror classes
-        "tests/runtime/types:ets_internal_objects_tests_gtests",
-      ]
-    }
-  }
 }
 
 if (with_sdk) {

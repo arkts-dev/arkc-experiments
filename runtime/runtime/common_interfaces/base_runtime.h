@@ -59,7 +59,7 @@ enum GCReason : uint32_t {
     GC_REASON_HEU_SYNC,                // Just wait one gc request to reduce heap fragmentation.
     GC_REASON_NATIVE_SYNC,             // Just wait one gc request to reduce native heap consumption.
     GC_REASON_FORCE,                   // force gc is triggered when runtime triggers gc actively.
-    GC_REASON_XREF,                    // force gc the whole heap include XRef.
+    GC_REASON_RESERVED,                // Former cross-VM collection request; keep later values stable.
     GC_REASON_BACKGROUND,              // trigger gc caused by switching to background.
     GC_REASON_HINT,                    // trigger gc caused by hint gc.
     GC_REASON_IDLE,                    // When in a low activity state, trigger gc to reduce resicdent memory.

@@ -35,9 +35,6 @@ ohos_source_set("ani_helpers_static") {
     "concurrency_helpers.cpp",
     "external_array_buffer.cpp",
   ]
-  if (ark_ets_interop_js) {
-    deps = [ "interop_js:hybridgref_static" ]
-  }
 
   part_name = ark_part_name
   subsystem_name = "$ark_subsystem_name"

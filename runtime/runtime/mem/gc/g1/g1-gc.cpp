@@ -38,14 +38,8 @@
 #include "runtime/include/stack_walker-inl.h"
 #include "runtime/mem/refstorage/global_object_storage.h"
 #include "runtime/mem/gc/g1/g1-evacuate-regions-worker-state-inl.h"
-#include "runtime/mem/gc/g1/xgc-extension-data.h"
 
 namespace ark::mem {
-
-void Unreachable([[maybe_unused]] ObjectHeader *obj)
-{
-    UNREACHABLE();
-}
 
 /* static */
 template <class LanguageConfig>
@@ -63,8 +57,6 @@ G1GC<LanguageConfig>::G1GC(ObjectAllocatorBase *objectAllocator, const GCSetting
       marker_(this),
       concMarker_(this),
       mixedMarker_(this),
-      onPauseXMarker_(this, Unreachable),
-      concXMarker_(this, Unreachable),
       concurrentMarkingStack_(this),
       numberOfMixedTenuredRegions_(settings.GetG1NumberOfTenuredRegionsAtMixedCollection()),
       regionGarbageRateThreshold_(settings.G1RegionGarbageRateThreshold()),
@@ -581,10 +573,6 @@ void G1GC<LanguageConfig>::WorkerTaskProcessing(GCWorkersTask *task, [[maybe_unu
             ExecuteHugeArrayMarkTask(hugeArrayTask->GetMarkingStack(), marker_);
             break;
         }
-        case GCWorkersTaskTypes::TASK_XREMARK: {
-            ExecuteRemarkTask(task->Cast<GCMarkWorkersTask>()->GetMarkingStack(), onPauseXMarker_);
-            break;
-        }
         case GCWorkersTaskTypes::TASK_FULL_MARK: {
             ExecuteFullMarkingTask(task->Cast<GCMarkWorkersTask>()->GetMarkingStack());
             break;
@@ -763,15 +751,6 @@ bool G1GC<LanguageConfig>::NeedFullGC(const ark::GCTask &task)
 }
 
 template <class LanguageConfig>
-void G1GC<LanguageConfig>::SetExtensionData(GCExtensionData *data)
-{
-    GenerationalGC<LanguageConfig>::SetExtensionData(data);
-    auto *xdata = reinterpret_cast<XGCExtensionData *>(data);
-    onPauseXMarker_ = XGCMarker<LanguageConfig, true>(this, xdata->GetXObjectHandler());
-    concXMarker_ = XGCMarker<LanguageConfig, true>(this, xdata->GetXObjectHandler());
-}
-
-template <class LanguageConfig>
 void G1GC<LanguageConfig>::StartGCCollection(ark::GCTask &task)
 {
     GCScopedPauseStats scopedPauseStats(this->GetPandaVm()->GetGCStats());
@@ -828,9 +807,7 @@ void G1GC<LanguageConfig>::RunPhasesImpl(ark::GCTask &task)
         if (fullCollectionSetPromotion_) {
             isMixedGcRequired_ = true;
         }
-        if (task.reason == GCTaskCause::CROSSREF_CAUSE) {
-            RunConcurrentGC(task, onPauseXMarker_, concXMarker_);
-        } else if (ScheduleMixedGCAndConcurrentMark(task)) {
+        if (ScheduleMixedGCAndConcurrentMark(task)) {
             RunConcurrentGC(task, marker_, concMarker_);
         }
     }
@@ -1052,7 +1029,7 @@ void G1GC<LanguageConfig>::RunConcurrentGC(ark::GCTask &task, OnPauseMarker &pma
         VerifyHeapBeforeConcurrent();
     }
 
-    bool refProcess = task.reason == GCTaskCause::NATIVE_ALLOC_CAUSE || task.reason == GCTaskCause::CROSSREF_CAUSE;
+    bool refProcess = task.reason == GCTaskCause::NATIVE_ALLOC_CAUSE;
     {
         PauseTimeGoalDelay();
         auto scopedTracker = g1PauseTracker_.CreateScope();
@@ -1065,9 +1042,9 @@ void G1GC<LanguageConfig>::RunConcurrentGC(ark::GCTask &task, OnPauseMarker &pma
     }
 
     if (UNLIKELY(refProcess)) {
-        ConcurrentMark<true>(task, &concurrentMarkingStack_, cmarker);
+        ConcurrentMark<true>(&concurrentMarkingStack_, cmarker);
     } else {
-        ConcurrentMark<false>(task, &concurrentMarkingStack_, cmarker);
+        ConcurrentMark<false>(&concurrentMarkingStack_, cmarker);
     }
     PauseTimeGoalDelay();
 
@@ -1115,11 +1092,6 @@ void G1GC<LanguageConfig>::RunConcurrentGC(ark::GCTask &task, OnPauseMarker &pma
 template <class LanguageConfig>
 void G1GC<LanguageConfig>::ConcurrentSweep(ark::GCTask &task, PandaVector<Region *> &&emptyTenuredRegions)
 {
-    // NOTE(ipetrov, 20146): Cross reference can be allocated during concurrent sweep, so XGC should handle this
-    // situation. There is hot fix: XGC does not concurrent sweep
-    if (task.reason == GCTaskCause::CROSSREF_CAUSE) {
-        return;
-    }
     ScopedTiming t("Concurrent Sweep", *this->GetTiming());
     ConcurrentScope concurrentScope(this);
     if (this->IsConcurrencyAllowed()) {
@@ -1213,24 +1185,6 @@ bool G1GC<LanguageConfig>::MarkObjectIfNotMarked(ObjectHeader *object)
         return mixedMarker_.MarkIfNotMarked(object);
     }
     return marker_.MarkIfNotMarked(object);
-}
-
-template <class LanguageConfig>
-void G1GC<LanguageConfig>::MarkObjectRecursively(ObjectHeader *object)
-{
-    ASSERT(object != nullptr);
-    ASSERT(this->GetLastGCCause() == GCTaskCause::CROSSREF_CAUSE);
-    [[maybe_unused]] auto phase = this->GetGCPhase();  // Load phase once to avoid false-positive assertion failure
-    ASSERT_PRINT(phase == GCPhase::GC_PHASE_RUNNING || phase == GCPhase::GC_PHASE_INITIAL_MARK ||
-                     phase == GCPhase::GC_PHASE_MARK || phase == GCPhase::GC_PHASE_REMARK,
-                 GCScopedPhase::GetPhaseAbbr(phase));
-    if (concXMarker_.MarkIfNotMarked(object)) {
-        GCMarkingStackType stack(this);
-        stack.PushToStack(RootType::ROOT_VM, object);
-        this->MarkStack(&concXMarker_, &stack, CalcLiveBytesMarkPreprocess<true>);
-    } else {
-        LOG_DEBUG_GC << "Skip object: " << object << " since it is already marked";
-    }
 }
 
 template <class LanguageConfig>
@@ -2123,17 +2077,12 @@ void G1GC<LanguageConfig>::UnmarkAll([[maybe_unused]] Marker &marker)
 
 template <class LanguageConfig>
 template <bool PROCESS_WEAK_REFS, typename Marker>
-void G1GC<LanguageConfig>::ConcurrentMark(const GCTask &task, GCMarkingStackType *objectsStack, Marker &marker)
+void G1GC<LanguageConfig>::ConcurrentMark(GCMarkingStackType *objectsStack, Marker &marker)
 {
     ConcurrentScope concurrentScope(this);
     GCScope<TRACE_TIMING_PHASE> scope(__FUNCTION__, this, GCPhase::GC_PHASE_MARK);
-    if (task.reason == GCTaskCause::CROSSREF_CAUSE) {
-        // Live region bytes calculation does from GC several thread, so atomic calculation is required
-        this->ConcurrentMarkImpl<PROCESS_WEAK_REFS, true>(objectsStack, marker);
-    } else {
-        // Only GC thread can modify live bytes in region, so no need atomically calculation
-        this->ConcurrentMarkImpl<PROCESS_WEAK_REFS, false>(objectsStack, marker);
-    }
+    // Only GC thread can modify live bytes in region, so no need atomically calculation
+    this->ConcurrentMarkImpl<PROCESS_WEAK_REFS, false>(objectsStack, marker);
 }
 
 template <class LanguageConfig>
@@ -2152,8 +2101,7 @@ void G1GC<LanguageConfig>::Remark(const GCTask &task, Marker &marker)
         bool useGcWorkers = this->GetSettings()->ParallelMarkingEnabled();
         GCMarkingStackType stack(this, useGcWorkers ? this->GetSettings()->GCRootMarkingStackMaxSize() : 0,
                                  useGcWorkers ? this->GetSettings()->GCWorkersMarkingStackMaxSize() : 0,
-                                 task.reason == GCTaskCause::CROSSREF_CAUSE ? GCWorkersTaskTypes::TASK_XREMARK
-                                                                            : GCWorkersTaskTypes::TASK_REMARK,
+                                 GCWorkersTaskTypes::TASK_REMARK,
                                  this->GetSettings()->GCMarkingStackNewTasksFrequency());
 
         // The mutator may create new regions.
@@ -2786,8 +2734,7 @@ bool G1GC<LanguageConfig>::ShouldRunTenuredGC(const GCTask &task)
 template <class LanguageConfig>
 void G1GC<LanguageConfig>::OnWaitForIdleFail()
 {
-    // NOTE(ipetrov, #22715): Don't interrupt XGC while it is not support in another
-    if (this->GetGCPhase() == GCPhase::GC_PHASE_MARK && this->GetLastGCCause() != GCTaskCause::CROSSREF_CAUSE) {
+    if (this->GetGCPhase() == GCPhase::GC_PHASE_MARK) {
         // Atomic with release order reason: write to this variable should become visible in concurrent marker check
         interruptConcurrentFlag_.store(true, std::memory_order_release);
         if (this->GetSettings()->G1EnablePauseTimeGoal()) {

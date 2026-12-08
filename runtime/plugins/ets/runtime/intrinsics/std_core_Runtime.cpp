@@ -26,9 +26,6 @@
 #include "plugins/ets/runtime/types/ets_map.h"
 #include "plugins/ets/runtime/ets_stubs.h"
 
-#ifdef PANDA_ETS_INTEROP_JS
-#include "plugins/ets/runtime/interop_js/intrinsics_api_impl.h"
-#endif
 namespace ark::ets::intrinsics {
 
 EtsBoolean StdCoreRuntimeIsLittleEndianPlatform()
@@ -66,15 +63,6 @@ ObjectHeader *StdCoreRuntimeAllocSameTypeArray(EtsClass *cls, int32_t length)
         return nullptr;
     }
     return coretypes::Array::Create(cls->GetRuntimeClass(), length);
-}
-
-EtsString *StdCoreRuntimeAnyToString([[maybe_unused]] EtsObject *anyObj)
-{
-    ASSERT(anyObj->GetClass()->GetRuntimeClass()->IsXRefClass());
-#ifdef PANDA_ETS_INTEROP_JS
-    return interop::js::JSValueToString(interop::js::JSValue::FromEtsObject(anyObj));
-#endif
-    UNREACHABLE();
 }
 
 }  // namespace ark::ets::intrinsics

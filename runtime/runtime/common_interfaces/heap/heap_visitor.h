@@ -40,22 +40,14 @@ void VisitWeakGlobalRoots(const WeakRefFieldVisitor &visitorFunc, bool isYoung);
 void VisitPreforwardRoots(const RefFieldVisitor &visitor);
 
 void VisitMutatorPreforwardRoot(const RefFieldVisitor &visitor, Mutator &mutator);
-void UnmarkAllXRefs();
-void SweepUnmarkedXRefs();
-void AddXRefToRoots();
-void RemoveXRefFromRoots();
 
 using VisitStaticRootsHookFunc = void (*)(const RefFieldVisitor &visitor);
 using UpdateStaticRootsHookFunc = void (*)(const RefFieldVisitor &visitor);
 using SweepStaticRootsHookFunc = void (*)(const WeakRefFieldVisitor &visitor);
-using UnmarkAllXRefsHookFunc = void (*)();
-using SweepUnmarkedXRefsHookFunc = void (*)();
 
 PANDA_PUBLIC_API void RegisterVisitStaticRootsHook(VisitStaticRootsHookFunc func);
 PANDA_PUBLIC_API void RegisterUpdateStaticRootsHook(UpdateStaticRootsHookFunc func);
 PANDA_PUBLIC_API void RegisterSweepStaticRootsHook(SweepStaticRootsHookFunc func);
-PANDA_PUBLIC_API void RegisterUnmarkAllXRefsHook(UnmarkAllXRefsHookFunc func);
-PANDA_PUBLIC_API void RegisterSweepUnmarkedXRefsHook(SweepUnmarkedXRefsHookFunc func);
 }  // namespace ark::common_vm
 
 namespace ark::mem {

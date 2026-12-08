@@ -26,17 +26,3 @@ ohos_prebuilt_etc("Runtime.para.dac") {
   subsystem_name = "arkcompiler"
   module_install_dir = "etc/param"
 }
-
-ohos_prebuilt_etc("Interop.para") {
-  source = "$ark_root/runtime/para/Interop.para"
-  part_name = "runtime_core"
-  subsystem_name = "arkcompiler"
-  module_install_dir = "etc/param"
-}
-
-ohos_prebuilt_etc("Interop.para.dac") {
-  source = "$ark_root/runtime/para/Interop.para.dac"
-  part_name = "runtime_core"
-  subsystem_name = "arkcompiler"
-  module_install_dir = "etc/param"
-}

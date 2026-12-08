@@ -27,7 +27,6 @@
 #include "plugins/ets/runtime/ani/ani_interaction_api.h"
 #include "plugins/ets/runtime/ets_coroutine.h"
 #include "plugins/ets/runtime/ets_vm.h"
-#include "plugins/ets/runtime/interop_js/interop_context_api.h"
 #include "libarkbase/utils/logger.h"
 #include "libarkbase/utils/pandargs.h"
 
@@ -56,17 +55,6 @@ extern "C" ani_status ANI_CreateVM(const ani_options *options, uint32_t version,
 
     auto *mThread = ark::ManagedThread::GetCurrent();
     ASSERT(mThread != nullptr);
-#ifdef PANDA_ETS_INTEROP_JS
-    if (aniOptions.IsInteropMode()) {
-        bool created = ark::ets::interop::js::CreateMainInteropContext(ark::ets::EtsExecutionContext::FromMT(mThread),
-                                                                       aniOptions.GetInteropEnv());
-        if (!created) {
-            LOG(ERROR, ANI) << "Cannot create interop context";
-            ark::Runtime::Destroy();
-            return ANI_ERROR;
-        }
-    }
-#endif /* PANDA_ETS_INTEROP_JS */
 
     *result = ark::ets::EtsExecutionContext::FromMT(mThread)->GetPandaVM();
     ASSERT(*result != nullptr);
@@ -161,13 +149,14 @@ NO_UB_SANITIZE static ani_status GetEnv(ani_vm *vm, uint32_t version, ani_env **
  * This function attaches the current OS thread to the VM, thus allowing for ArkTS-Sta bytecode execution
  * in the arbitrary thread created by an ANI user.
  *
- * For a real OS thread, no additional environment setup is performed (except JS runtime creation in the interop mode).
+ * For a real OS thread, no additional environment setup is performed.
  *
  * For a FFRT "thread", this function disables the FFRT task migration between threads by turning on the
  * legacy task mode to ensure correct operation.
  */
 
-static ani_status AttachCurrentThread(ani_vm *vm, const ani_options *options, uint32_t version, ani_env **result)
+static ani_status AttachCurrentThread(ani_vm *vm, [[maybe_unused]] const ani_options *options, uint32_t version,
+                                      ani_env **result)
 {
     ANI_DEBUG_TRACE(vm);
     ANI_CHECK_RETURN_IF_EQ(vm, nullptr, ANI_INVALID_ARGS);
@@ -177,20 +166,6 @@ static ani_status AttachCurrentThread(ani_vm *vm, const ani_options *options, ui
     if (Mutator::GetCurrent() != nullptr) {
         LOG(ERROR, ANI) << "Cannot attach current thread, thread has already been attached";
         return ANI_ERROR;
-    }
-
-    bool interopEnabled = false;
-    void *jsEnv = nullptr;
-    if (options != nullptr) {
-        for (auto option : Span(options->options, options->nr_options)) {
-            PandaString opt(option.option);
-            if (opt == "--interop=enable") {
-                interopEnabled = true;
-                jsEnv = option.extra;
-            } else if (opt == "--interop=disable") {
-                interopEnabled = false;
-            }
-        }
     }
 
     auto *runtime = Runtime::GetCurrent();
@@ -204,16 +179,6 @@ static ani_status AttachCurrentThread(ani_vm *vm, const ani_options *options, ui
 
     ASSERT(exclusiveCoro == JobExecutionContext::GetCurrent());
 
-    if (interopEnabled) {
-        bool isJsEnvCreatedExternally = true;
-        auto *ifaceTable = EtsExecutionContext::FromMT(jobMan->GetMainThread())->GetExternalIfaceTable();
-        if (jsEnv == nullptr) {
-            jsEnv = ifaceTable->CreateJSRuntime();
-            isJsEnvCreatedExternally = false;
-            ASSERT(jsEnv != nullptr);
-        }
-        ifaceTable->CreateInteropCtx(EtsExecutionContext::FromMT(exclusiveCoro), jsEnv, isJsEnvCreatedExternally);
-    }
     *result = EtsExecutionContext::FromMT(exclusiveCoro)->GetPandaAniEnv();
 
 #ifdef PANDA_USE_FFRT
@@ -226,7 +191,7 @@ static ani_status AttachCurrentThread(ani_vm *vm, const ani_options *options, ui
  * This function detaches the current OS thread from the VM, thus revoking the ability to execute
  * ArkTS-Sta bytecode in this thread.
  *
- * For a real OS thread, no additional environment cleanup is performed (except JSEnv cleanup in the interop mode).
+ * For a real OS thread, no additional environment cleanup is performed.
  *
  * For a FFRT "thread", this function re-enables FFRT task migration between threads by turning off
  * the legacy task mode that was turned on by AttachCurrentThread.
@@ -243,15 +208,7 @@ static ani_status DetachCurrentThread(ani_vm *vm)
     auto *etsVM = PandaEtsVM::FromAniVM(vm);
     auto *jobMan = etsVM->GetJobManager();
 
-    auto *ifaceTable = EtsExecutionContext::FromMT(jobMan->GetMainThread())->GetExternalIfaceTable();
-    bool isJsEnvCreatedExternally = ifaceTable->IsJsEnvCreatedExternally();
-    auto *jsEnv = ifaceTable->GetJSEnv();
     auto result = jobMan->DetachExclusiveWorker();
-    if (jsEnv != nullptr) {
-        if (!isJsEnvCreatedExternally) {
-            ifaceTable->CleanUpJSEnv(jsEnv);
-        }
-    }
     if (!result) {
         LOG(ERROR, ANI) << "Cannot DetachThread, thread was not attached";
         return ANI_ERROR;

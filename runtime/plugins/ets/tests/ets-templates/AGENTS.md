@@ -9,7 +9,7 @@ Neighbouring trees serve other concerns:
 - Compiler / VM internals → `../../runtime/`, `../../compiler/`,
   `../verifier-tests-ets/`.
 - Stdlib API behavior → `../ets_func_tests/`, `../ets_sdk/`.
-- ANI / JS interop → `../ani/`, `../interop_js/`.
+- ANI → `../ani/`.
 
 The test *runner* lives elsewhere: `static_core/tests/tests-u-runner-2` (URunner v2). New suites and workflows must use 
 `tests-u-runner-2`; the legacy `static_core/tests/tests-u-runner` is kept only for `astchecker`. URunner generates 

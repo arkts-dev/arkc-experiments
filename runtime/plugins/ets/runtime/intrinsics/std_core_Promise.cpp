@@ -27,7 +27,6 @@
 #include "plugins/ets/runtime/ets_execution_context.h"
 #include "plugins/ets/runtime/ets_handle_scope.h"
 #include "plugins/ets/runtime/ets_handle.h"
-#include "plugins/ets/runtime/job_queue.h"
 #include "runtime/execution/job_events.h"
 #include "runtime/include/mem/panda_containers.h"
 #include "runtime/execution/job_execution_context.h"

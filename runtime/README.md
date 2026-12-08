@@ -243,7 +243,7 @@ You can explicitly enable/disable language by cmake option `-DPANDA_WITH_<LANG>`
 
 ### Using bootstrap
 
-Build `arkts_bin`, `ark_aot`, `es2panda`, `verifier_bin` and `ets_interop_js_napi` targets.Launch cross-compiled ARM64/ARM32 tests with QEMU
+Build `arkts_bin`, `ark_aot`, `es2panda`, `verifier_bin` targets.Launch cross-compiled ARM64/ARM32 tests with QEMU
 
 ```bash
 cd runtime_core/static_core

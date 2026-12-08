@@ -245,12 +245,10 @@ templates:
     % is_range = inst.opcode.include? 'range'
     % is_virtual = inst.opcode.include? 'virt'
     % acc_read = inst.acc_read?
-    if (!TryBuildInteropCall(instruction, <%= is_range ? 'true' : 'false' %>, <%= acc_read %>)) {
-      if (graph_->IsAbcKit()) {
-        BuildCallHelper<Opcode::<%= is_virtual ? 'CallVirtual' : 'CallStatic' %>, <%= is_range ? 'true' : 'false' %>, <%= acc_read %>, false>(instruction, this);
-      } else {
-        BuildCallHelper<Opcode::<%= is_virtual ? 'CallVirtual' : 'CallStatic' %>, <%= is_range ? 'true' : 'false' %>, <%= acc_read %>, true>(instruction, this);
-      }
+    if (graph_->IsAbcKit()) {
+      BuildCallHelper<Opcode::<%= is_virtual ? 'CallVirtual' : 'CallStatic' %>, <%= is_range ? 'true' : 'false' %>, <%= acc_read %>, false>(instruction, this);
+    } else {
+      BuildCallHelper<Opcode::<%= is_virtual ? 'CallVirtual' : 'CallStatic' %>, <%= is_range ? 'true' : 'false' %>, <%= acc_read %>, true>(instruction, this);
     }
   monitor: |-
     % is_enter = inst.mnemonic.end_with?('enter')

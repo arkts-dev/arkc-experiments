@@ -30,7 +30,6 @@ bool GetEnableDebugMode();
 
 std::string GetDebuggerLibraryPath();
 
-bool GetInteropHybridStackEnable();
 
 }  // namespace ark::ohos_device
 

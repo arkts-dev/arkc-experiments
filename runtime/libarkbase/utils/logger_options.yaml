@@ -54,7 +54,6 @@ options:
   - classlinker
   - common
   - core
-  - ets_interop_js
   - gc
   - gc_trigger
   - reference_processor

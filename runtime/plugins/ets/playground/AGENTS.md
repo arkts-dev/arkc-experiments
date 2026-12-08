@@ -326,8 +326,8 @@ Backend requires ArkTS compiler binaries to be built first:
 cd ../../../
 cmake -B build -DCMAKE_BUILD_TYPE=Release -GNinja \
     -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
-    -S . -Werror=dev  -DPANDA_WITH_TESTS=ON\
-    -DPANDA_ETS_INTEROP_JS=ON
+    -S . -Werror=dev  -DPANDA_WITH_TESTS=ON
+
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target panda_bins etssdk
 ```

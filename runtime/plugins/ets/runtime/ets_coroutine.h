@@ -104,11 +104,6 @@ public:
     /// @brief print stack and exit the program
     void HandleUncaughtException() override;
 
-    /// The method returns true if there are interop JS code frames in the coroutine call stack
-    bool IsContextSwitchRisky() const override;
-
-    void PrintCallStack() const override;
-
     static constexpr CoroutinePriority ASYNC_CALL = CoroutinePriority::HIGH_PRIORITY;
     static constexpr CoroutinePriority PROMISE_CALLBACK = CoroutinePriority::HIGH_PRIORITY;
     static constexpr CoroutinePriority TIMER_CALLBACK = CoroutinePriority::MEDIUM_PRIORITY;

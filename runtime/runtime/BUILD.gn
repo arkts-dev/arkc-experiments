@@ -473,19 +473,9 @@ _libarkruntime_calculated_external_deps = [
   zlib_dep,
 ]
 
-if (!is_host_product && ark_ets_interop_js) {
-  _libarkruntime_calculated_external_deps += [
-    "napi:ace_napi",
-    "node:node_header_notice",
-  ]
-}
 
 _libarkruntime_calculated_defines = []
 _libarkruntime_calculated_include_dirs = []
-
-if (!is_host_product && !ark_standalone_build) {
-  _libarkruntime_calculated_external_deps += [ "napi:ace_napi" ]
-}
 
 _libarkruntime_calculated_deps += plugin_runtime_deps
 _libarkruntime_calculated_deps += plugin_arkruntime_stdlib_plugin_deps
@@ -546,8 +536,6 @@ if (is_ohos && is_standard_system) {
       "$ark_root/runtime:runtime.para.dac",
       "$ark_root/runtime/para:Runtime.para",
       "$ark_root/runtime/para:Runtime.para.dac",
-      "$ark_root/runtime/para:Interop.para",
-      "$ark_root/runtime/para:Interop.para.dac",
     ]
   }
 }

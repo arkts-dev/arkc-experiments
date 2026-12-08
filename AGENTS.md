@@ -2,7 +2,7 @@
 
 First-party source roots are `runtime/` (formerly static_core) and `frontend/` (formerly ets2panda). Read the nearest component guide before source edits. Preserve runtime bytecode/ABI and frontend public/plugin interfaces.
 
-Build: `./setup.sh`, then `./build.sh`. The default FastVerify build has no coverage instrumentation; coverage requires an explicit separate build. Keep the default flags in `build-options.json`. Tests: `./test.sh brief` or `./test.sh full`. CTS version is 7.0. JS interop and hybrid mode are disabled. Native APIs required by ArkUI3 remain supported.
+Build: `./setup.sh`, then `./build.sh`. The default FastVerify build has no coverage instrumentation; coverage requires an explicit separate build. Keep the default flags in `build-options.json`. Tests: `./test.sh brief` or `./test.sh full`. CTS version is 7.0. The JS interop and hybrid backend is retired. Native APIs required by ArkUI3 remain supported.
 
 ArkUI3 source workload and integration tooling live in `runtime/tests/arkui3/`. Downloaded dependencies, SDKs, build products and reports are ignored, under `runtime/third_party/`, `.venv/` and `build/`. Do not reintroduce source references to the original sibling repositories.
 

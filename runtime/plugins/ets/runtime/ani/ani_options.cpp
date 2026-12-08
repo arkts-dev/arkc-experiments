@@ -107,24 +107,6 @@ const std::map<std::string_view, ANIOptions::OptionHandler> &ANIOptions::GetOpti
                 },
             },
         },
-#ifdef PANDA_ETS_INTEROP_JS
-        // clang-format off
-        {
-            "--ext:interop",
-            {
-                OptionKey::INTEROP,
-                [](std::string_view value, void *extra) -> Expected<std::unique_ptr<OptionValue>, std::string> {
-                    if (!value.empty()) {
-                        std::stringstream ss;
-                        ss << "'--ext:interop' option mustn't have value, value='" << value << "'";
-                        return Unexpected(ss.str());
-                    }
-                    return std::make_unique<OptionValue>(OptionValue {true, extra});
-                }
-            },
-        },
-    // clang-format on
-#endif  // PANDA_ETS_INTEROP_JS
     };
 
     return OPTIONS_MAP;

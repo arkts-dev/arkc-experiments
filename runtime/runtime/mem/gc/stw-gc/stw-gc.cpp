@@ -51,7 +51,7 @@ void StwGC<LanguageConfig>::InitializeImpl()
 template <class LanguageConfig>
 bool StwGC<LanguageConfig>::CheckGCCause(GCTaskCause cause) const
 {
-    return cause != GCTaskCause::CROSSREF_CAUSE && cause != GCTaskCause::INVALID_CAUSE;
+    return cause != GCTaskCause::INVALID_CAUSE;
 }
 
 template <class LanguageConfig>

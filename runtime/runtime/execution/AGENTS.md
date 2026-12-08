@@ -54,7 +54,6 @@ Foundation Layer (../fibers)
 ../../plugins/ets/runtime/ets_coroutine.h/cpp          # ETS coroutine implementation
 ../../plugins/ets/runtime/types/                       # Runtime types (Job, Promise, SyncPrimitives, Atomics)
 ../../plugins/ets/runtime/intrinsics/                  # Standard library implementations
-../../plugins/ets/runtime/interop_js/                  # JavaScript interoperability
 ../../plugins/ets/runtime/libani_helpers/              # ANI helpers
 
 ../../plugins/ets/stdlib/                  # Standard library (ArkTS/TypeScript)
@@ -84,7 +83,7 @@ Key components:
 User-mode context switching library providing fiber primitives. Cross-platform support for ARM32, ARM64, and AMD64 architectures. Zero system call design for maximum efficiency. Used by stackful coroutines as the foundation for context switching.
 
 ### `../../plugins/ets/runtime` - ETS Runtime
-ETS (Ark TypeScript) runtime implementation. Extends base coroutine functionality with ETS-specific features including synchronization primitives (Mutex, Event, RWLock, CondVar), atomic operations (AtomicFlag, AtomicInt), Promise and Job implementations, and JavaScript interoperability via NAPI.
+ETS (Ark TypeScript) runtime implementation. Extends base coroutine functionality with ETS-specific features including synchronization primitives (Mutex, Event, RWLock, CondVar), atomic operations (AtomicFlag, AtomicInt), Promise and Job implementations.
 
 ### `../../plugins/ets/stdlib` - Standard Library
 User-facing APIs for ArkTS applications. Written in ArkTS (TypeScript variant). Provides:
@@ -100,7 +99,7 @@ User-facing APIs for ArkTS applications. Written in ArkTS (TypeScript variant). 
 - **Language docs** (../../plugins/ets/doc/concurrency): User-facing API specifications for developers
 
 ### Test Suites (../../plugins/ets/tests)
-Comprehensive validation including atomic operations tests, coroutine tests, container tests, taskpool tests, JavaScript interoperability tests, and performance benchmarks.
+Comprehensive validation including atomic operations tests, coroutine tests, container tests, taskpool tests, and performance benchmarks.
 
 ## Execution Model
 

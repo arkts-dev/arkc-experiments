@@ -32,11 +32,13 @@ end
 class Component
   attr_reader :name
   attr_reader :enum
+  attr_reader :retired
 
   def initialize(dscr)
     @dscr = dscr
     @name = dscr['name']
     @enum = dscr['enum'] || @name.upcase
+    @retired = dscr['retired']
   end
 end
 

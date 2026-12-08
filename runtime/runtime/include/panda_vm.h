@@ -48,7 +48,6 @@ class ReferenceProcessor;
 
 enum class PandaVMType : size_t { ECMA_VM };  // Deprecated. Only for Compability with js_runtime.
 
-enum class EventLoopRunMode : int { RUN_DEFAULT = 0, RUN_ONCE, RUN_NOWAIT };
 
 class PandaVM {
 public:
@@ -239,14 +238,6 @@ public:
     }
 
     virtual void FreeInternalResources();
-
-    // Current runtime implementation requires event loop support
-    // in a core non-language-specific runtime component,
-    // particularly StackfulCoroutineManager.
-    virtual bool RunEventLoop([[maybe_unused]] EventLoopRunMode mode)
-    {
-        return false;
-    }
 
     virtual void PostForkStart() {};
 

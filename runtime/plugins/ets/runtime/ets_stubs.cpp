@@ -25,33 +25,7 @@
 #include "plugins/ets/runtime/types/ets_object.h"
 #include "plugins/ets/runtime/types/ets_string.h"
 
-#ifdef PANDA_ETS_INTEROP_JS
-#include "plugins/ets/runtime/interop_js/intrinsics_api_impl.h"
-#include "plugins/ets/runtime/interop_js/xref_object_operator.h"
-#include "plugins/ets/runtime/interop_js/interop_common.h"
-#endif
-
 namespace ark::ets {
-#ifdef PANDA_ETS_INTEROP_JS
-using JSValue = interop::js::JSValue;
-using JSConvertEtsObject = interop::js::JSConvertEtsObject;
-
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define PANDA_ETS_INTEROP_JS_GUARD(code)   \
-    do {                                   \
-        code                               \
-        /* CC-OFFNXT(G.PRE.09) code gen */ \
-    } while (0);
-#else
-// CC-OFFNXT(G.PRE.09) code gen
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define PANDA_ETS_INTEROP_JS_GUARD(code)                                     \
-    do {                                                                     \
-        LOG(FATAL, RUNTIME) << "Found dynamic object without interop build"; \
-        UNREACHABLE();                                                       \
-        /* CC-OFFNXT(G.PRE.09) code gen */                                   \
-    } while (0);
-#endif
 
 template <typename T>
 static std::optional<T> GetBoxedNumericValue(EtsPlatformTypes const *ptypes, EtsObject *obj)
@@ -282,14 +256,6 @@ bool EtsValueTypedEquals(EtsExecutionContext *executionCtx, EtsObject *obj1, Ets
         return EtsReferenceEquals(executionCtx, recv1, recv2);
     }
 
-    if (cls1->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            if (UNLIKELY(!cls2->GetRuntimeClass()->IsXRefClass())) {
-                return false;
-            }
-            return interop::js::XRefObjectOperator::StrictEquals(executionCtx, obj1, obj2);
-        });
-    }
     UNREACHABLE();
 }
 
@@ -381,10 +347,6 @@ EtsString *EtsGetTypeof(EtsExecutionContext *executionCtx, EtsObject *obj)
     if (cls->IsFunctionReference()) {
         return EtsString::CreateFromMUtf8("function");
     }
-    if (cls->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD(
-            { return EtsString::CreateFromMUtf8(interop::js::XRefObjectOperator::TypeOf(executionCtx, obj).c_str()); });
-    }
 
     ASSERT(cls->IsBoxed());
     ASSERT(DbgIsBoxedClass(cls));
@@ -420,21 +382,18 @@ bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj)
         return EtsGetIstrue(executionCtx, value);
     }
 
-    ASSERT(cls->IsBoxed() || cls->GetRuntimeClass()->IsXRefClass());
+    ASSERT(cls->IsBoxed());
 
     auto ptypes = PlatformTypes(executionCtx);
     if (cls == ptypes->coreBoolean) {
         return EtsBoxPrimitive<EtsBoolean>::FromCoreType(obj)->GetValue() != 0;
     }
 
-    ASSERT(DbgIsBoxedClass(cls) || cls->GetRuntimeClass()->IsXRefClass());
+    ASSERT(DbgIsBoxedClass(cls));
     if (auto num = GetBoxedNumericValue<EtsDouble>(ptypes, obj); num.has_value()) {
         return num.value() != 0 && !std::isnan(num.value());
     }
 
-    if (cls->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({ return interop::js::XRefObjectOperator::IsTrue(executionCtx, obj); });
-    }
     UNREACHABLE();
 }
 
@@ -510,50 +469,31 @@ bool EtsHasPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx, Et
     PandaVector<uint8_t> tree8Buf;
     auto nameView = name->ConvertToStringView(&tree8Buf);
     PandaString str(nameView);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            // NOLINTNEXTLINE(readability-redundant-string-cstr)
-            return xRefObjectOperator.HasProperty(executionCtx, str.c_str());
-        })
-    } else {
-        auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(str.c_str());
-        if (fieldIndex != static_cast<uint32_t>(-1)) {
-            return true;
-        }
-        auto method = thisObj->GetClass()->GetInstanceMethod(str.c_str(), nullptr);
-        if (method != nullptr) {
-            return true;
-        }
-        return FindGetterMethod(thisObj->GetClass(), str.c_str()) != nullptr;
+    auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(str.c_str());
+    if (fieldIndex != static_cast<uint32_t>(-1)) {
+        return true;
     }
+    auto method = thisObj->GetClass()->GetInstanceMethod(str.c_str(), nullptr);
+    if (method != nullptr) {
+        return true;
+    }
+    return FindGetterMethod(thisObj->GetClass(), str.c_str()) != nullptr;
 }
 
 bool EtsHasPropertyByIdx([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
                          [[maybe_unused]] uint32_t idx)
 {
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            return xRefObjectOperator.HasProperty(executionCtx, idx);
-        })
-    } else {
-        EtsMethod *method = FindGetMethod(executionCtx, thisObj->GetClass());
-        if (method == nullptr) {
-            return false;
-        }
-        std::array args {Value(thisObj->GetCoreType()), Value(idx)};
-        Value res = method->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
-        EtsObject *obj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
-        if (executionCtx->GetMT()->HasPendingException()) {
-            return false;
-        }
-        return obj != nullptr;
+    EtsMethod *method = FindGetMethod(executionCtx, thisObj->GetClass());
+    if (method == nullptr) {
+        return false;
     }
+    std::array args {Value(thisObj->GetCoreType()), Value(idx)};
+    Value res = method->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
+    EtsObject *obj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
+    if (executionCtx->GetMT()->HasPendingException()) {
+        return false;
+    }
+    return obj != nullptr;
 }
 
 bool EtsHasOwnPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
@@ -562,43 +502,19 @@ bool EtsHasOwnPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx,
     PandaVector<uint8_t> tree8Buf;
     auto fieldName = name->ConvertToStringView(&tree8Buf);
     PandaString str(fieldName);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            // NOLINTNEXTLINE(readability-redundant-string-cstr)
-            return xRefObjectOperator.HasProperty(executionCtx, str.c_str(), true);
-        });
-    } else {
-        EtsField *etsFiled = thisObj->GetClass()->GetDeclaredFieldIDByName(str.c_str());
-        if (etsFiled != nullptr) {
-            return true;
-        }
-        auto etsMethod = thisObj->GetClass()->GetDirectMethod(str.c_str());
-        if (etsMethod != nullptr) {
-            return true;
-        }
-        return FindGetterMethod(thisObj->GetClass(), str.c_str()) != nullptr;
+    EtsField *etsFiled = thisObj->GetClass()->GetDeclaredFieldIDByName(str.c_str());
+    if (etsFiled != nullptr) {
+        return true;
     }
-}
-
-bool HandleJSValueHasProperty([[maybe_unused]] EtsExecutionContext *executionCtx, [[maybe_unused]] EtsObject *thisObj,
-                              [[maybe_unused]] EtsObject *property, [[maybe_unused]] bool isOwn)
-{
-    PANDA_ETS_INTEROP_JS_GUARD({
-        [[maybe_unused]] EtsHandleScope s(executionCtx);
-        EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-        EtsHandle<EtsObject> propertyHandle(executionCtx, property);
-        auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-        return xRefObjectOperator.HasProperty(executionCtx, propertyHandle, isOwn);
-    });
+    auto etsMethod = thisObj->GetClass()->GetDirectMethod(str.c_str());
+    if (etsMethod != nullptr) {
+        return true;
+    }
+    return FindGetterMethod(thisObj->GetClass(), str.c_str()) != nullptr;
 }
 
 bool HandleStaticHasProperty(EtsExecutionContext *executionCtx, EtsObject *thisObj, EtsObject *property, bool isOwn)
 {
-    // ASSERTION. LHS is not a JSValue
-    // then it is must a static object
     if (property->IsStringClass()) {
         if (isOwn) {
             return EtsHasOwnPropertyByName(executionCtx, thisObj, EtsString::FromEtsObject(property));
@@ -613,31 +529,12 @@ bool HandleStaticHasProperty(EtsExecutionContext *executionCtx, EtsObject *thisO
         ASSERT(!isOwn);
         return EtsHasPropertyByIdx(executionCtx, thisObj, unboxedValue.value());
     }
-    if (property->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            auto ctx = interop::js::InteropCtx::Current(executionCtx);
-            auto env = ctx->GetJSEnv();
-            interop::js::ets_proxy::SharedReferenceStorage *storage = ctx->GetSharedRefStorage();
-            if (LIKELY(storage->HasReference(thisObj, env))) {
-                bool res = false;
-                if (isOwn) {
-                    res = interop::js::JSRuntimeHasOwnPropertyObject(thisObj, property);
-                } else {
-                    res = interop::js::JSRuntimeHasPropertyObject(thisObj, property);
-                }
-                return res;
-            }
-        });
-    }
     return false;
 }
 
 bool EtsHasPropertyByValue([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
                            [[maybe_unused]] EtsObject *property, bool isOwn)
 {
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        return HandleJSValueHasProperty(executionCtx, thisObj, property, isOwn);
-    }
     return HandleStaticHasProperty(executionCtx, thisObj, property, isOwn);
 }
 
@@ -645,206 +542,99 @@ EtsObject *EtsLdbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::F
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
     auto fieldName = utf::Mutf8AsCString(name.data);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            return xRefObjectOperator.GetProperty(executionCtx, fieldName);
-        });
-    } else {
-        auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(fieldName);
-        EtsField *field = thisObj->GetClass()->GetFieldByIndex(fieldIndex);
-        if (field != nullptr) {
-            return GetPropertyValue(executionCtx, thisObj, field);
-        }
-        auto getMethod = FindGetterMethod(thisObj->GetClass(), fieldName);
-        if (getMethod != nullptr) {
-            std::array args {ark::Value(thisObj->GetCoreType())};
-            Value res = getMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
-            EtsObject *resObj {};
-            if (res.IsPrimitive()) {
-                EtsType returnType = getMethod->GetReturnValueType();
-                resObj = GetBoxedValue(executionCtx, res, returnType);
-            } else if (res.IsReference()) {
-                resObj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
-            } else {
-                UNREACHABLE();
-            }
-            return resObj;
-        }
-        ThrowEtsFieldNotFoundException(executionCtx, thisObj->GetClass()->GetDescriptor(), fieldName);
-        return nullptr;
+    auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(fieldName);
+    EtsField *field = thisObj->GetClass()->GetFieldByIndex(fieldIndex);
+    if (field != nullptr) {
+        return GetPropertyValue(executionCtx, thisObj, field);
     }
+    auto getMethod = FindGetterMethod(thisObj->GetClass(), fieldName);
+    if (getMethod != nullptr) {
+        std::array args {ark::Value(thisObj->GetCoreType())};
+        Value res = getMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
+        EtsObject *resObj {};
+        if (res.IsPrimitive()) {
+            EtsType returnType = getMethod->GetReturnValueType();
+            resObj = GetBoxedValue(executionCtx, res, returnType);
+        } else if (res.IsReference()) {
+            resObj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
+        } else {
+            UNREACHABLE();
+        }
+        return resObj;
+    }
+    ThrowEtsFieldNotFoundException(executionCtx, thisObj->GetClass()->GetDescriptor(), fieldName);
+    return nullptr;
 }
 
 bool EtsStbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name, EtsObject *value)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
     auto fieldName = utf::Mutf8AsCString(name.data);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            EtsHandle<EtsObject> valueHandle(executionCtx, value);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            return xRefObjectOperator.SetProperty(executionCtx, fieldName, valueHandle);
-        });
-    } else {
-        // ASSERTION. LHS is not a JSValue
-        // then it is must a static object
-        auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(fieldName);
-        EtsField *field = thisObj->GetClass()->GetFieldByIndex(fieldIndex);
-        if (field != nullptr) {
-            SetPropertyValue(executionCtx, thisObj, field, value);
-            return true;
-        }
-
-        auto setMethod = FindSetterMethod(thisObj->GetClass(), fieldName);
-        if (setMethod != nullptr) {
-            std::array args {ark::Value(thisObj->GetCoreType()), ark::Value(value->GetCoreType())};
-            setMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
-            return true;
-        }
-        ThrowEtsFieldNotFoundException(executionCtx, thisObj->GetClass()->GetDescriptor(), fieldName);
-        return false;
+    auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(fieldName);
+    EtsField *field = thisObj->GetClass()->GetFieldByIndex(fieldIndex);
+    if (field != nullptr) {
+        SetPropertyValue(executionCtx, thisObj, field, value);
+        return true;
     }
+
+    auto setMethod = FindSetterMethod(thisObj->GetClass(), fieldName);
+    if (setMethod != nullptr) {
+        std::array args {ark::Value(thisObj->GetCoreType()), ark::Value(value->GetCoreType())};
+        setMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
+        return true;
+    }
+    ThrowEtsFieldNotFoundException(executionCtx, thisObj->GetClass()->GetDescriptor(), fieldName);
+    return false;
 }
 
 EtsObject *EtsLdbyidx(ManagedThread *mThread, EtsObject *thisObj, [[maybe_unused]] uint32_t index)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            return xRefObjectOperator.GetProperty(executionCtx, index);
-        });
-    } else {
-        auto getMethod = FindGetMethod(executionCtx, thisObj->GetClass());
-        if (getMethod == nullptr) {
-            return nullptr;
-        }
-        std::array args {ark::Value(thisObj->GetCoreType()), ark::Value(index)};
-        Value res = getMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
-        return EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
+    auto getMethod = FindGetMethod(executionCtx, thisObj->GetClass());
+    if (getMethod == nullptr) {
+        return nullptr;
     }
+    std::array args {ark::Value(thisObj->GetCoreType()), ark::Value(index)};
+    Value res = getMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
+    return EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
 }
 
 bool EtsStbyidx(ManagedThread *mThread, EtsObject *thisObj, uint32_t idx, EtsObject *value)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            EtsHandle<EtsObject> valueHandle(executionCtx, value);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            return xRefObjectOperator.SetProperty(executionCtx, idx, valueHandle);
-        });
-    } else {
-        // ASSERTION. LHS is not a JSValue
-        // then it is must a static object
-        auto setMethod = FindSetMethod(executionCtx, thisObj->GetClass());
-        if (setMethod == nullptr) {
-            return false;
-        }
-        std::array args {ark::Value(thisObj->GetCoreType()), ark::Value(idx), ark::Value(value->GetCoreType())};
-        setMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
-        return true;
+    auto setMethod = FindSetMethod(executionCtx, thisObj->GetClass());
+    if (setMethod == nullptr) {
+        return false;
     }
+    std::array args {ark::Value(thisObj->GetCoreType()), ark::Value(idx), ark::Value(value->GetCoreType())};
+    setMethod->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
+    return true;
     UNREACHABLE();
 }
 
 EtsObject *EtsLdbyval(ManagedThread *mThread, EtsObject *thisObj, EtsObject *valObj)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectThis = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            if (valObj->IsStringClass()) {
-                PandaVector<uint8_t> tree8Buf;
-                EtsString *valObjStr = EtsString::FromEtsObject(valObj);
-                auto nameView = valObjStr->ConvertToStringView(&tree8Buf);
-                PandaString str(nameView);
-                return xRefObjectThis.GetProperty(executionCtx, str);
-            }
-            EtsHandle<EtsObject> valObjHandle(executionCtx, valObj);
-            return xRefObjectThis.GetProperty(executionCtx, valObjHandle);
-        });
-    } else {
-        // ASSERTION. LHS is not a JSValue
-        // then it is must a static object
-        if (valObj->IsStringClass()) {
-            PandaVector<uint8_t> tree8Buf;
-            EtsString *valObjStr = EtsString::FromEtsObject(valObj);
-            auto nameView = valObjStr->ConvertToStringView(&tree8Buf);
-            PandaString str(nameView);
-            panda_file::File::StringData propName = {valObjStr->GetUtf16Length(), utf::CStringAsMutf8(str.c_str())};
-            return EtsLdbyname(executionCtx->GetMT(), thisObj, propName);
-        }
-        auto unboxedValue = GetBoxedNumericValue<int64_t>(PlatformTypes(executionCtx), valObj);
-        if (unboxedValue.has_value()) {
-            return EtsLdbyidx(executionCtx->GetMT(), thisObj, unboxedValue.value());
-        }
-        if (valObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-            PANDA_ETS_INTEROP_JS_GUARD({
-                INTEROP_TRACE();
-                auto ctx = interop::js::InteropCtx::Current(executionCtx);
-                auto env = ctx->GetJSEnv();
-                interop::js::ets_proxy::SharedReferenceStorage *storage = ctx->GetSharedRefStorage();
-                if (LIKELY(storage->HasReference(thisObj, env))) {
-                    auto jsThis = storage->GetJsObject(thisObj, env);
-                    return interop::js::GetPropertyObject(JSValue::Create(executionCtx, ctx, jsThis),
-                                                          JSValue::FromEtsObject(valObj));
-                }
-            });
-        }
-        ThrowEtsInvalidKey(executionCtx, valObj->GetClass());
-        return nullptr;
+    if (valObj->IsStringClass()) {
+        PandaVector<uint8_t> tree8Buf;
+        EtsString *valObjStr = EtsString::FromEtsObject(valObj);
+        auto nameView = valObjStr->ConvertToStringView(&tree8Buf);
+        PandaString str(nameView);
+        panda_file::File::StringData propName = {valObjStr->GetUtf16Length(), utf::CStringAsMutf8(str.c_str())};
+        return EtsLdbyname(executionCtx->GetMT(), thisObj, propName);
     }
-}
-
-static ALWAYS_INLINE inline bool EtsStbyvalWithXRefClass([[maybe_unused]] EtsExecutionContext *executionCtx,
-                                                         [[maybe_unused]] EtsObject *obj,
-                                                         [[maybe_unused]] EtsObject *key,
-                                                         [[maybe_unused]] EtsObject *value)
-{
-    PANDA_ETS_INTEROP_JS_GUARD({
-        INTEROP_TRACE();
-        [[maybe_unused]] EtsHandleScope s(executionCtx);
-        EtsHandle<EtsObject> objHandle(executionCtx, obj);
-        EtsHandle<EtsObject> valueHandle(executionCtx, value);
-        auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(objHandle);
-        if (key->IsStringClass()) {
-            PandaVector<uint8_t> tree8Buf;
-            auto keyStr = EtsString::FromEtsObject(key);
-            auto strObj = keyStr->IsTreeString() ? keyStr->GetTreeStringDataMUtf8(tree8Buf) : keyStr->GetDataMUtf8();
-            std::string name = utf::Mutf8AsCString(strObj);
-            return xRefObjectOperator.SetProperty(executionCtx, name, valueHandle);
-        }
-        EtsHandle<EtsObject> keyHandle(executionCtx, key);
-        return xRefObjectOperator.SetProperty(executionCtx, keyHandle, valueHandle);
-    });
+    auto unboxedValue = GetBoxedNumericValue<int64_t>(PlatformTypes(executionCtx), valObj);
+    if (unboxedValue.has_value()) {
+        return EtsLdbyidx(executionCtx->GetMT(), thisObj, unboxedValue.value());
+    }
+    ThrowEtsInvalidKey(executionCtx, valObj->GetClass());
+    return nullptr;
 }
 
 bool EtsStbyval(ManagedThread *mThread, EtsObject *obj, EtsObject *key, EtsObject *value)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (obj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        return EtsStbyvalWithXRefClass(executionCtx, obj, key, value);
-    }
 
-    // ASSERTION. LHS is not a JSValue
-    // then it is must a static object
     if (key->IsStringClass()) {
         PandaVector<uint8_t> tree8Buf;
         EtsString *keyStr = EtsString::FromEtsObject(key);
@@ -857,37 +647,12 @@ bool EtsStbyval(ManagedThread *mThread, EtsObject *obj, EtsObject *key, EtsObjec
     if (unboxedValue.has_value()) {
         return EtsStbyidx(executionCtx->GetMT(), obj, unboxedValue.value(), value);
     }
-    if (key->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            auto ctx = interop::js::InteropCtx::Current();
-            auto env = ctx->GetJSEnv();
-            interop::js::ets_proxy::SharedReferenceStorage *storage = ctx->GetSharedRefStorage();
-            if (LIKELY(storage->HasReference(obj, env))) {
-                auto jsThis = storage->GetJsObject(obj, env);
-                interop::js::SetPropertyWithObject(JSValue::Create(executionCtx, ctx, jsThis),
-                                                   JSValue::FromEtsObject(key), value);
-                return true;
-            }
-        });
-    }
     ThrowEtsInvalidKey(executionCtx, key->GetClass());
     return false;
 }
 
-bool EtsIsinstance([[maybe_unused]] ManagedThread *mThread, EtsObject *lhsObj, EtsObject *rhsObj)
+bool EtsIsinstance(ManagedThread *, EtsObject *, EtsObject *)
 {
-    if (lhsObj->GetClass()->GetRuntimeClass()->IsXRefClass() && rhsObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> lhsObjHandle(executionCtx, lhsObj);
-            EtsHandle<EtsObject> rhsObjHandle(executionCtx, rhsObj);
-            auto lhsXrefObjOperator = interop::js::XRefObjectOperator::FromEtsObject(lhsObjHandle);
-            auto rhsXrefObjOperator = interop::js::XRefObjectOperator::FromEtsObject(rhsObjHandle);
-            return lhsXrefObjOperator.IsInstanceOf(executionCtx, rhsXrefObjOperator);
-        });
-    }
     return false;
 }
 
@@ -895,98 +660,55 @@ EtsObject *EtsCall([[maybe_unused]] ManagedThread *mThread, EtsObject *funcObj,
                    [[maybe_unused]] Span<VMHandle<ObjectHeader>> args)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (funcObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> funcObjHandle(executionCtx, funcObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(funcObjHandle);
-            return xRefObjectOperator.Invoke(executionCtx, args);
-        });
-    } else {
-        if (!funcObj->GetClass()->IsFunction()) {
-            ThrowEtsInvalidType(executionCtx, funcObj->GetClass());
-            return nullptr;
-        }
-        constexpr size_t UNSAFE_CALL_PARAM_COUNT = 2;
-        auto method = funcObj->GetClass()->GetInstanceMethod("unsafeCall", nullptr);
-        EtsHandle<EtsObject> funcObjHandle(executionCtx, funcObj);
-        auto restParam = EtsObjectArray::Create(PlatformTypes(executionCtx)->coreObject, args.size());
-        for (size_t i = 0; i < args.size(); i++) {
-            restParam->Set(i, EtsObject::FromCoreType(args[i].GetPtr()));
-        }
-        std::array<ark::Value, UNSAFE_CALL_PARAM_COUNT> realArgs {Value(funcObjHandle.GetPtr()->GetCoreType()),
-                                                                  Value(restParam->GetCoreType())};
-        ark::Value res = method->GetPandaMethod()->Invoke(executionCtx->GetMT(), realArgs.data());
-        EtsObject *resObj {};
-        if (res.IsPrimitive()) {
-            EtsType returnType = method->GetReturnValueType();
-            resObj = GetBoxedValue(executionCtx, res, returnType);
-        } else if (res.IsReference()) {
-            resObj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
-        } else {
-            UNREACHABLE();
-        }
-        return resObj;
+    if (!funcObj->GetClass()->IsFunction()) {
+        ThrowEtsInvalidType(executionCtx, funcObj->GetClass());
+        return nullptr;
     }
+    constexpr size_t UNSAFE_CALL_PARAM_COUNT = 2;
+    auto method = funcObj->GetClass()->GetInstanceMethod("unsafeCall", nullptr);
+    EtsHandle<EtsObject> funcObjHandle(executionCtx, funcObj);
+    auto restParam = EtsObjectArray::Create(PlatformTypes(executionCtx)->coreObject, args.size());
+    for (size_t i = 0; i < args.size(); i++) {
+        restParam->Set(i, EtsObject::FromCoreType(args[i].GetPtr()));
+    }
+    std::array<ark::Value, UNSAFE_CALL_PARAM_COUNT> realArgs {Value(funcObjHandle.GetPtr()->GetCoreType()),
+                                                              Value(restParam->GetCoreType())};
+    ark::Value res = method->GetPandaMethod()->Invoke(executionCtx->GetMT(), realArgs.data());
+    EtsObject *resObj {};
+    if (res.IsPrimitive()) {
+        EtsType returnType = method->GetReturnValueType();
+        resObj = GetBoxedValue(executionCtx, res, returnType);
+    } else if (res.IsReference()) {
+        resObj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
+    } else {
+        UNREACHABLE();
+    }
+    return resObj;
 }
 
 EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, [[maybe_unused]] panda_file::File::StringData name,
                        [[maybe_unused]] Span<VMHandle<ObjectHeader>> args)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    [[maybe_unused]] auto fieldName = utf::Mutf8AsCString(name.data);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            std::string methodName = utf::Mutf8AsCString(name.data);
-            return xRefObjectOperator.InvokeMethod(executionCtx, methodName, args);
-        });
-    } else {
-        // Not supported yet, need rethink for overload case
-        ThrowEtsInvalidType(executionCtx, thisObj->GetClass());
-        return nullptr;
-    }
+    // Not supported yet, need rethink for overload case
+    ThrowEtsInvalidType(executionCtx, thisObj->GetClass());
+    return nullptr;
 }
 
 EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, [[maybe_unused]] EtsObject *funcObj,
                        [[maybe_unused]] Span<VMHandle<ObjectHeader>> args)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (thisObj->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-            EtsHandle<EtsObject> funcObjHandle(executionCtx, funcObj);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(thisObjHandle);
-            return xRefObjectOperator.InvokeMethod(executionCtx, funcObjHandle, args);
-        });
-    } else {
-        // Not supported yet, need rethink for overload case
-        ThrowEtsInvalidType(executionCtx, thisObj->GetClass());
-        return nullptr;
-    }
+    // Not supported yet, need rethink for overload case
+    ThrowEtsInvalidType(executionCtx, thisObj->GetClass());
+    return nullptr;
 }
 
 EtsObject *EtsCallNew([[maybe_unused]] ManagedThread *mThread, EtsObject *ctor,
                       [[maybe_unused]] Span<VMHandle<ObjectHeader>> args)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    if (ctor->GetClass()->GetRuntimeClass()->IsXRefClass()) {
-        PANDA_ETS_INTEROP_JS_GUARD({
-            INTEROP_TRACE();
-            [[maybe_unused]] EtsHandleScope s(executionCtx);
-            EtsHandle<EtsObject> ctorHandle(executionCtx, ctor);
-            auto xRefObjectOperator = interop::js::XRefObjectOperator::FromEtsObject(ctorHandle);
-            return xRefObjectOperator.Instantiate(executionCtx, args);
-        });
-    } else {
-        ThrowEtsInvalidType(executionCtx, ctor->GetClass());
-        return nullptr;
-    }
+    ThrowEtsInvalidType(executionCtx, ctor->GetClass());
+    return nullptr;
 }
 }  // namespace ark::ets

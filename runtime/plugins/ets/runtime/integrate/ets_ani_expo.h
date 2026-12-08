@@ -42,7 +42,6 @@ using ETSUncaughtExceptionCallback = std::function<void(ani_error aniError)>;
 class PANDA_ETS_ANI_EXPO_PUBLIC_API ETSAni {
 public:
     static constexpr std::string_view AOT_FILES_OPTION_PREFIX = "--ext:--aot-files=";
-    static constexpr std::string_view INTEROP_OPTION_PREFIX = "--ext:interop";
     static constexpr std::string_view ENABLE_AN_OPTION = "--ext:--enable-an";
     static constexpr std::string_view ETSSTDLIB_ABC = "/system/framework/etsstdlib_bootabc.abc";
     static void Prefork(ani_env *env, void *napienv);

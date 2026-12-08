@@ -42,9 +42,6 @@ static constexpr std::array AVAILABLE_RUNTIME_OPTIONS_IN_PRODUCT = {
     "sampling-profiler-enable",
     "sampling-profiler-output-file",
     "verification-mode",
-#ifdef PANDA_ETS_INTEROP_JS
-    "xgc-min-trigger-threshold",
-#endif  // PANDA_ETS_INTEROP_JS
 };
 // clang-format on
 

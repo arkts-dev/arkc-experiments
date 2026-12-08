@@ -51,7 +51,6 @@ bool GetEnableDebugMode();
 
 std::string GetDebuggerLibraryPath();
 
-bool GetInteropHybridStackEnable();
 
 }  // namespace ark::default_target_options
 

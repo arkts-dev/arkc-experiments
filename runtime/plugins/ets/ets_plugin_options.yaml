@@ -63,6 +63,7 @@
           - name: ani
           - name: ets
           - name: ets_interop_js
+            retired: true # Keep the published ComponentMask width and bit positions.
 
       Verification:
         header: plugins/ets/verification/ets_plugin.h
@@ -104,8 +105,6 @@
         async_suspend_codegen: EtsAsyncSuspend
         async_dispatch_codegen: EtsAsyncDispatch
         resolve_call_by_name: ResolveCallByNameCodegen
-        pipeline_includes: plugins/ets/compiler/optimizer/ets_pipeline_includes.inl.h
-        optimizations_after_unroll: plugins/ets/compiler/optimizer/ets_optimizations_after_unroll.inl
       runtime_defines:
         defines_header_path: plugins/ets/runtime/asm_defines/defines.h
         asm_defines_def: plugins/ets/runtime/asm_defines/asm_defines.def

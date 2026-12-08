@@ -61,7 +61,6 @@
 #include "plugins/ets/runtime/hybrid/mem/static_object_operator.h"
 #include "plugins/ets/runtime/finalreg/finalization_registry_manager.h"
 
-#include "plugins/ets/runtime/ets_object_state_table.h"
 #include "libarkbase/taskmanager/task_manager.h"
 
 namespace ark::mem::ets {
@@ -282,7 +281,6 @@ PandaEtsVM::PandaEtsVM(Runtime *runtime, const RuntimeOptions &options, mem::Mem
         UNREACHABLE();
     }
     rendezvous_ = allocator->New<Rendezvous>(this);
-    objStateTable_ = MakePandaUnique<EtsObjectStateTable>(allocator);
     InitializeRandomEngine();
     outOfMemoryListener_ = allocator->New<EtsVmOutOfMemoryListener>(this);
 }
@@ -306,8 +304,6 @@ PandaEtsVM::~PandaEtsVM()
     if (saverWorker_ != nullptr) {
         allocator->Delete(saverWorker_);
     }
-
-    objStateTable_.reset();
 
     ASSERT(mm_ != nullptr);
     mm_->Finalize();
@@ -849,12 +845,6 @@ void PandaEtsVM::VisitVmRoots(const GCRootVisitor &visitor)
 void PandaEtsVM::UpdateAndSweepVmRefs(const ReferenceUpdater &updater)
 {
     PandaVM::UpdateAndSweepVmRefs(updater);
-    objStateTable_->EnumerateObjectStates([&updater](EtsObjectStateInfo *info) {
-        auto *obj = info->GetEtsObject()->GetCoreType();
-        [[maybe_unused]] ObjectStatus status = updater(&obj);
-        ASSERT(status == ObjectStatus::ALIVE_OBJECT);
-        info->SetEtsObject(EtsObject::FromCoreType(obj));
-    });
     finalizationRegistryManager_->UpdateAndSweep(updater);
     {
         os::memory::LockHolder lock(rootProviderlock_);

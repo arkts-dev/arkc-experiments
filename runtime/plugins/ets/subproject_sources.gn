@@ -45,16 +45,6 @@ runtime_yamls = [
 ]
 
 arkcompiler_deps = []
-if (ark_ets_interop_js) {
-  srcs_compiler += [
-    "compiler/optimizer/ir_builder/js_interop/js_interop_inst_builder.cpp",
-    "compiler/optimizer/optimizations/interop_js/interop_intrinsic_optimization.cpp",
-  ]
-
-  arkcompiler_deps +=
-      [ "$ark_root/plugins/ets/runtime/interop_js:interop_intrinsic_kinds_h" ]
-
-}
 
 option_yaml_path = "ets_plugin_options.yaml"
 
@@ -88,8 +78,6 @@ arkruntime_deps = [
   "$ark_root/libarkfile:libarktsfile_static",
   "$_plugin_dir:etsstdlib",
 ]
-
-arkcompiler_deps += [ "$_plugin_dir/runtime/interop_js:interop_intrinsic_kinds_h(${default_toolchain})" ]
 
 srcs_runtime = [
   "dfx/heap_helpers.cpp",
@@ -125,8 +113,6 @@ srcs_runtime = [
   "runtime/ets_native_library_provider.cpp",
   "runtime/ets_namespace_manager.cpp",
   "runtime/ets_namespace_manager_impl.cpp",
-  "runtime/ets_object_state_info.cpp",
-  "runtime/ets_object_state_table.cpp",
   "runtime/ets_platform_types.cpp",
   "runtime/ets_runtime_interface.cpp",
   "runtime/ets_stdlib_cache.cpp",
@@ -287,84 +273,6 @@ if (is_ohos && is_standard_system && !ark_standalone_build) {
 }
 
 configs_runtime = []
-
-if (ark_ets_interop_js) {
-  runtime_option_yaml_path += [ "runtime/interop_js/runtime_options.yaml" ]
-  srcs_runtime += [
-    "runtime/interop_js/call/call_ets.cpp",
-    "runtime/interop_js/call/call_js.cpp",
-    "runtime/interop_js/code_scopes.cpp",
-    "runtime/interop_js/ets_proxy/ets_class_wrapper.cpp",
-    "runtime/interop_js/ets_proxy/ets_field_wrapper.cpp",
-    "runtime/interop_js/ets_proxy/ets_method_set.cpp",
-    "runtime/interop_js/ets_proxy/ets_method_wrapper.cpp",
-    "runtime/interop_js/ets_proxy/ets_proxy.cpp",
-    "runtime/interop_js/ets_proxy/shared_reference.cpp",
-    "runtime/interop_js/ets_proxy/shared_reference_storage.cpp",
-    "runtime/interop_js/ets_proxy/shared_reference_storage_verifier.cpp",
-    "runtime/interop_js/event_loop_module.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_check.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_instance.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_invoke.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_accessor.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_unwrap.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_wrap.cpp",
-    "runtime/interop_js/st_value/ets_vm_STValue_param_getter.cpp",
-    "runtime/interop_js/timer_helper/timer.cpp",
-    "runtime/interop_js/timer_helper/interop_timer_helper.cpp",
-    "runtime/interop_js/interop_common.cpp",
-    "runtime/interop_js/interop_context.cpp",
-    "runtime/interop_js/interop_stacks.cpp",
-    "runtime/interop_js/intrinsics_api_impl.cpp",
-    "runtime/interop_js/js_job_queue.cpp",
-    "runtime/interop_js/js_proxy/js_proxy.cpp",
-    "runtime/interop_js/js_refconvert.cpp",
-    "runtime/interop_js/js_refconvert_builtin.cpp",
-    "runtime/interop_js/js_refconvert_function.cpp",
-    "runtime/interop_js/js_refconvert_union.cpp",
-    "runtime/interop_js/js_refconvert_record.cpp",
-    "runtime/interop_js/js_refconvert_tuple.cpp",
-    "runtime/interop_js/js_value.cpp",
-    "runtime/interop_js/napi_impl/napi_impl.cpp",
-    "runtime/interop_js/native_api/arkts_interop_js_api_impl.cpp",
-    "runtime/interop_js/stack_info.cpp",
-    "runtime/interop_js/sts_vm_interface_impl.cpp",
-    "runtime/interop_js/timer_module.cpp",
-    "runtime/interop_js/xgc/xgc.cpp",
-    "runtime/interop_js/xgc/xgc_vm_adaptor.cpp",
-    "runtime/interop_js/xref_object_operator.cpp",
-    "runtime/interop_js/tooling/internal_api.cpp",
-  ]
-
-  if (ark_ets_hybrid) {
-    srcs_runtime += [ "runtime/interop_js/handshake.cpp" ]
-  }
-
-  if (is_ohos && is_standard_system) {
-    srcs_runtime += [ "runtime/dfx/async_stack_helper.cpp" ]
-  }
-
-  if (current_cpu == "amd64" || current_cpu == "x64" ||
-      current_cpu == "x86_64") {
-    srcs_runtime += [ "runtime/interop_js/arch/amd64/call_bridge_amd64.S" ]
-  } else if (current_cpu == "arm64") {
-    srcs_runtime += [ "runtime/interop_js/arch/arm64/call_bridge_aarch64.S" ]
-  } else if (current_cpu == "arm") {
-    srcs_runtime += [ "runtime/interop_js/arch/arm32/call_bridge_arm32.S" ]
-  }
-
-  configs_runtime += [ "runtime/interop_js:interop_js_public_config" ]
-
-  arkruntime_deps += [ "$arkplatform_root:libarkplatform" ]
-
-  if (ark_standalone_build && ark_ets_hybrid) {
-    arkruntime_deps += [
-      "$ark_third_party_root/libuv:uv",
-      "$arkui_root/napi:ace_napi",
-    ]
-  }
-}
 
 if (current_cpu == "amd64" || current_cpu == "x64" || current_cpu == "x86_64") {
   srcs_runtime += [

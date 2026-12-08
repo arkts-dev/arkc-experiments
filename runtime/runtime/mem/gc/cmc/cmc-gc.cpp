@@ -254,37 +254,6 @@ typename CmcGC<LanguageConfig>::MarkingRefFieldVisitor CmcGC<LanguageConfig>::Cr
     return visitor;
 }
 
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-// note each ref-field will not be traced twice, so each old pointer the tracer meets must come from previous gc.
-template <class LanguageConfig>
-void CmcGC<LanguageConfig>::MarkingXRef(RefField<> &field, ParallelLocalMarkStack &workStack) const
-{
-    BaseObject *targetObj = field.GetTargetObject();
-    auto region = RegionDesc::GetRegionDescAt(reinterpret_cast<MAddress>(targetObj));
-    // field is tagged object, should be in heap
-    DCHECK(Heap::IsHeapAddress(targetObj));
-
-    LOG(DEBUG, GC) << "trace obj " << targetObj << " <" << targetObj->GetTypeInfo() << ">(" << targetObj->GetSize()
-                   << ")";
-    if (region->IsNewObjectSinceForward(targetObj)) {
-        LOG(DEBUG, GC) << "trace: skip new obj " << targetObj << "<" << targetObj->GetTypeInfo() << ">("
-                       << targetObj->GetSize() << ")";
-        return;
-    }
-    DCHECK(!field.IsWeak());
-    if (!region->MarkObject(targetObj)) {
-        workStack.Push(targetObj);
-    }
-}
-
-template <class LanguageConfig>
-void CmcGC<LanguageConfig>::MarkingObjectXRef(BaseObject *obj, ParallelLocalMarkStack &workStack)
-{
-    auto refFunc = [this, &workStack](RefField<> &field) { MarkingXRef(field, workStack); };
-
-    obj->IterateXRef(refFunc);
-}
-#endif
 
 template <class LanguageConfig>
 void CmcGC<LanguageConfig>::FixRefField(BaseObject *obj, RefField<> &field) const
@@ -888,54 +857,6 @@ void CmcGC<LanguageConfig>::FixHeap()
     WVerify::VerifyAfterFix();
 }
 
-template <class LanguageConfig>
-void CmcGC<LanguageConfig>::CollectGarbageWithXRef()
-{
-    const bool isNotYoungGC = gcReason_ != GCReason::GC_REASON_YOUNG;
-#ifdef ENABLE_CMC_RB_DFX
-    WVerify::DisableReadBarrierDFX(*this);
-#endif
-    STWParam stwParam {"stw-gc"};
-    ScopedStopTheWorld stw(stwParam);
-    ark::common_vm::RemoveXRefFromRoots();
-
-    auto collectedRoots = EnumRoots<EnumRootsPolicy::NO_STW_AND_NO_FLIP_MUTATOR>();
-    MarkingHeap(collectedRoots);
-    TransitionToGCPhase(ark::common_vm::GCPhase::GC_PHASE_FINAL_MARK);
-    Remark();
-    ark::common_vm::SweepUnmarkedXRefs();
-    PostMarking();
-
-    ark::common_vm::AddXRefToRoots();
-    Preforward();
-    ConcurrentPreforward();
-    // reclaim large objects should after preforward(may process weak ref) and
-    // before fix heap(may clear live bit)
-    if (isNotYoungGC) {
-        CollectLargeGarbage();
-    }
-
-    CopyFromSpace();
-    WVerify::VerifyAfterForward();
-
-    PrepareFix();
-    FixHeap();
-    if (isNotYoungGC) {
-        CollectNonMovableGarbage();
-    }
-
-    TransitionToGCPhase(ark::common_vm::GCPhase::GC_PHASE_IDLE);
-
-    ClearAllGCInfo();
-    CollectSmallSpace();
-    ark::common_vm::UnmarkAllXRefs();
-
-#if defined(ENABLE_CMC_RB_DFX)
-    WVerify::EnableReadBarrierDFX(*this);
-#endif
-    GetGCStats().recordSTWTime(stwParam.GetElapsedNs());
-}
-
 class GCTracer final {
 public:
     GCTracer(ark::common_vm::GCReason reason, ark::common_vm::GCType type) : gcReason_(reason), gcType_(type)
@@ -1036,10 +957,6 @@ void CmcGC<LanguageConfig>::DoGarbageCollection()
     GCTracer gcTracer(gcReason_, gcType_);
     const bool isYoungGC = gcReason_ == GCReason::GC_REASON_YOUNG;
     OHOS_HITRACE(HITRACE_LEVEL_COMMERCIAL, "CMCGC::DoGarbageCollection", "");
-    if (gcReason_ == GCReason::GC_REASON_XREF) {
-        CollectGarbageWithXRef();
-        return;
-    }
     if (gcMode_ == GCMode::STW) {  // 2: stw-gc
 #ifdef ENABLE_CMC_RB_DFX
         WVerify::DisableReadBarrierDFX(*this);
@@ -1830,7 +1747,7 @@ const size_t CmcGC<LanguageConfig>::MAX_MARKING_WORK_SIZE = 16;  // fork task if
 template <class LanguageConfig>
 const size_t CmcGC<LanguageConfig>::MIN_MARKING_WORK_SIZE = 8;  // forbid forking task if smaller
 
-template <class LanguageConfig, bool ProcessXRef>
+template <class LanguageConfig>
 class ConcurrentMarkingTask : public Task {
 public:
     ConcurrentMarkingTask(uint32_t id, CmcGC<LanguageConfig> &tc, ParallelMarkingMonitor &monitor,
@@ -1849,7 +1766,7 @@ public:
             if (!monitor_.TryStartStep()) {
                 break;
             }
-            collector_.template ProcessMarkStack<ProcessXRef>(threadIndex, markStack);
+            collector_.ProcessMarkStack(threadIndex, markStack);
             monitor_.FinishStep();
         } while (monitor_.WaitNextStepOrFinished());
         monitor_.NotifyFinishOne();
@@ -1907,7 +1824,6 @@ void CmcGC<LanguageConfig>::ProcessWeakStack(WeakStack &weakStack)
 }
 
 template <class LanguageConfig>
-template <bool ProcessXRef>
 void CmcGC<LanguageConfig>::ProcessMarkStack([[maybe_unused]] uint32_t threadIndex, ParallelLocalMarkStack &markStack)
 {
     size_t nNewlyMarked = 0;
@@ -1940,11 +1856,6 @@ void CmcGC<LanguageConfig>::ProcessMarkStack([[maybe_unused]] uint32_t threadInd
             auto objSize =
                 object->ForEachRefFieldAndGetSize(visitor.GetRefFieldVisitor(), visitor.GetWeakRefFieldVisitor());
             region->AddLiveByteCount(objSize);
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-            if constexpr (ProcessXRef) {
-                MarkingObjectXRef(object, markStack);
-            }
-#endif
         }
         // Try some task from satb buffer, bound the loop to make sure it converges in time
         if (++iterationCnt >= maxIterationLoopNum) {
@@ -1995,15 +1906,7 @@ void CmcGC<LanguageConfig>::TracingSerial(GlobalMarkStack &globalMarkStack)
     // So for convenience just use a fake dummy parallel one.
     ParallelMarkingMonitor dummyMonitor(0, 0);
     ParallelLocalMarkStack markStack(&globalMarkStack, &dummyMonitor);
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-    if (gcReason_ == GCReason::GC_REASON_XREF) {
-        ProcessMarkStack<true>(0, markStack);
-    } else {
-        ProcessMarkStack<false>(0, markStack);
-    }
-#else
-    ProcessMarkStack<false>(0, markStack);
-#endif
+    ProcessMarkStack(0, markStack);
 }
 
 template <class LanguageConfig>
@@ -2025,33 +1928,15 @@ void CmcGC<LanguageConfig>::TracingImpl(GlobalMarkStack &globalMarkStack, bool p
         }
         ParallelMarkingMonitor monitor(parallelCount, parallelCount);
         for (uint32_t i = 0; i < parallelCount; ++i) {
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-            if (gcReason_ == GCReason::GC_REASON_XREF) {
-                threadPool->PostTask(
-                    std::make_unique<ConcurrentMarkingTask<LanguageConfig, true>>(0, *this, monitor, globalMarkStack));
-            } else {
-                threadPool->PostTask(
-                    std::make_unique<ConcurrentMarkingTask<LanguageConfig, false>>(0, *this, monitor, globalMarkStack));
-            }
-#else
             threadPool->PostTask(
-                std::make_unique<ConcurrentMarkingTask<LanguageConfig, false>>(0, *this, monitor, globalMarkStack));
-#endif
+                std::make_unique<ConcurrentMarkingTask<LanguageConfig>>(0, *this, monitor, globalMarkStack));
         }
         ParallelLocalMarkStack markStack(&globalMarkStack, &monitor);
         do {
             if (!monitor.TryStartStep()) {
                 break;
             }
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-            if (gcReason_ == GCReason::GC_REASON_XREF) {
-                ProcessMarkStack<true>(0, markStack);
-            } else {
-                ProcessMarkStack<false>(0, markStack);
-            }
-#else
-            ProcessMarkStack<false>(0, markStack);
-#endif
+            ProcessMarkStack(0, markStack);
             monitor.FinishStep();
         } while (monitor.WaitNextStepOrFinished());
         monitor.WaitAllFinished();
@@ -2677,9 +2562,6 @@ bool CmcGC<LanguageConfig>::WaitForGC([[maybe_unused]] ark::GCTask task)
             break;
         case ark::GCTaskCause::OOM_CAUSE:
             reason = ark::common_vm::GCReason::GC_REASON_OOM;
-            break;
-        case ark::GCTaskCause::CROSSREF_CAUSE:
-            reason = ark::common_vm::GCReason::GC_REASON_BACKUP;
             break;
         default:
             UNREACHABLE();

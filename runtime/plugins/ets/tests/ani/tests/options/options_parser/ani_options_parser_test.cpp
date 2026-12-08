@@ -118,11 +118,7 @@ TEST_F(AniOptionsParserTest, interop)
         optionsArray.data(),
     };
     OptionsParser::ErrorMsg errorMsg = parser_.Parse(&opts);
-#ifdef PANDA_ETS_INTEROP_JS
-    ASSERT_ERROR_MSG(errorMsg, "");
-#else
     ASSERT_ERROR_MSG(errorMsg, "'--ext:interop' option is not supported");
-#endif
 }
 
 TEST_F(AniOptionsParserTest, invalidExtOption)

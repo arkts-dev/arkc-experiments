@@ -17,7 +17,7 @@
 
 static const char *GetComponentTag(Logger::Component component)
 {
-% LoggerData.components.each do |c|
+% LoggerData.components.reject(&:retired).each do |c|
     if (component == Logger::Component::<%= c.enum %>) {
         return "<%= c.name %>";
     }
@@ -52,7 +52,7 @@ Logger::Level Logger::LevelFromString(std::string_view s)
 /* static */
 Logger::ComponentMask Logger::ComponentMaskFromString(std::string_view s)
 {
-% LoggerData.components.each do |c|
+% LoggerData.components.reject(&:retired).each do |c|
     if (s == "<%= c.name %>") {
         return ark::Logger::ComponentMask().set(Logger::Component::<%= c.enum %>);
     }
@@ -94,7 +94,7 @@ bool Logger::IsInLevelList(std::string_view s)
 /* static */
 bool Logger::IsInComponentList(std::string_view s)
 {
-% LoggerData.components.each do |c|
+% LoggerData.components.reject(&:retired).each do |c|
     if (s == "<%= c.name %>") {
         return true;
     }

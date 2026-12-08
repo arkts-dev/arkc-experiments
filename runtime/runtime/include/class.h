@@ -182,9 +182,8 @@ public:
     using UniqId = uint64_t;
     static constexpr uint32_t STRING_CLASS = DYNAMIC_CLASS << 1U;
     static constexpr uint32_t IS_CLONEABLE = STRING_CLASS << 1U;
-    static constexpr uint32_t XREF_CLASS = IS_CLONEABLE << 1U;
     // Should be true if parent classes dont have reference fields
-    static constexpr uint32_t NO_REFS_IN_PARENTS = XREF_CLASS << 1U;
+    static constexpr uint32_t NO_REFS_IN_PARENTS = IS_CLONEABLE << 2U;
     static constexpr uint32_t OBJECT_CLASS = NO_REFS_IN_PARENTS << 1U;
     static constexpr uint32_t ANY_CLASS = OBJECT_CLASS << 1U;
     static constexpr uint32_t NEVER_CLASS = ANY_CLASS << 1U;
@@ -476,11 +475,6 @@ public:
         return (GetFlags() & STRING_CLASS) != 0;
     }
 
-    bool IsXRefClass() const
-    {
-        return (GetFlags() & XREF_CLASS) != 0;
-    }
-
     // Should be true if parents have no refs (Class itself CAN have references)
     bool HaveNoRefsInParents() const
     {
@@ -537,11 +531,6 @@ public:
     void SetNeverClass()
     {
         SetFlags(GetFlags() | NEVER_CLASS);
-    }
-
-    void SetXRefClass()
-    {
-        SetFlags(GetFlags() | XREF_CLASS);
     }
 
     bool IsVariableSize() const

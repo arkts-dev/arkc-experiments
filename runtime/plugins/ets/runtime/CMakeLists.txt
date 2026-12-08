@@ -159,8 +159,6 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/types/ets_legacy_atomics.cpp
     ${ETS_EXT_SOURCES}/ets_vm_api.cpp
     ${ETS_EXT_SOURCES}/ets_utils.cpp
-    ${ETS_EXT_SOURCES}/ets_object_state_info.cpp
-    ${ETS_EXT_SOURCES}/ets_object_state_table.cpp
     ${ETS_EXT_SOURCES}/static_object_accessor.cpp
     ${ETS_EXT_SOURCES}/static_type_converter.cpp
     ${ETS_EXT_SOURCES}/entrypoints/ets_async_entrypoints.cpp
@@ -252,13 +250,6 @@ if(PANDA_TARGET_OHOS)
     panda_target_link_libraries(arkruntime_obj hilog_ndk.z)
 endif()
 
-if (PANDA_ETS_INTEROP_JS)
-    add_subdirectory(${PANDA_ROOT}/../arkplatform ${PANDA_BINARY_ROOT}/arkplatform)
-    if (PANDA_JS_ETS_HYBRID_MODE)
-        panda_target_compile_definitions(arkruntime_obj PRIVATE PANDA_JS_ETS_HYBRID_MODE)
-    endif(PANDA_JS_ETS_HYBRID_MODE)
-    add_subdirectory(interop_js)
-endif()
 
 add_subdirectory(libani_helpers)
 

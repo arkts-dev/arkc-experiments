@@ -30,6 +30,21 @@ namespace ark::test {
 
 // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg)
 
+#ifdef PANDA_WITH_ETS
+TEST(Logger, RetiredInteropComponent)
+{
+    static_assert(Logger::ETS_INTEROP_JS == Logger::ETS + 1);
+    static_assert(Logger::LAST == Logger::ETS_INTEROP_JS + 1);
+    EXPECT_FALSE(Logger::IsInComponentList("ets_interop_js"));
+    EXPECT_FALSE(Logger::ComponentMaskFromString("all").test(Logger::ETS_INTEROP_JS));
+    Logger::InitializeStdLogging(Logger::Level::DEBUG, LOGGER_COMPONENT_MASK_ALL);
+    Logger::EnableComponent(Logger::ETS_INTEROP_JS);
+    EXPECT_FALSE(Logger::IsLoggingOn(Logger::Level::ERROR, Logger::ETS_INTEROP_JS));
+    EXPECT_TRUE(Logger::IsLoggingOn(Logger::Level::ERROR, Logger::ETS));
+    Logger::Destroy();
+}
+#endif
+
 DEATH_TEST(Logger, Initialization)
 {
     EXPECT_FALSE(Logger::IsLoggingOn(Logger::Level::FATAL, Logger::Component::ALLOC));

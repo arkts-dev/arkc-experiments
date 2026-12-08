@@ -501,9 +501,6 @@ if (PANDA_USE_PREBUILT_TARGETS)
     set(CMAKE_NO_SYSTEM_FROM_IMPORTED   ON)
 endif()
 
-if (PANDA_ETS_INTEROP_JS OR PANDA_JS_ETS_HYBRID_MODE)
-    message(FATAL_ERROR "JS interop and hybrid mode require the retired std.interop library")
-endif()
 
 if (PANDA_WITH_SAFEPOINT_CHECKER)
     panda_set_flag(SAFEPOINT_TIME_CHECKER_ENABLED)

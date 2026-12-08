@@ -333,11 +333,7 @@ void StacklessJobWorkerThread::CompleteAllAffinedJobs()
 {
     ASSERT(IsDisabledForCrossWorkersLaunch());
 
-    bool hasAsyncWork = true;
-    while (hasAsyncWork) {
-        ExecuteJobsUntilIdle();
-        hasAsyncWork = GetPandaVM()->RunEventLoop(EventLoopRunMode::RUN_NOWAIT);
-    }
+    ExecuteJobsUntilIdle();
 }
 
 void StacklessJobWorkerThread::ProcessTimerEvents()

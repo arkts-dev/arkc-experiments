@@ -15,7 +15,6 @@ The **ETS runtime** extends the core ArkVM runtime with ETS language-specific fe
 - **ANI**: Ark Native Interface for C/C++ interop
 - **Class Linking**: ETS-specific class loading and resolution
 - **Entrypoints**: Generated runtime intrinsics for ETS operations
-- **Interop**: Integration with ArkTS-Dyn engines
 - **Finalization**: Finalization registry for weak references
 
 ## Directory Structure
@@ -36,15 +35,11 @@ plugins/ets/runtime/
 ├── ets_coroutine.cpp/h          # Async/await support
 │
 ├── ets_exceptions.cpp/h         # ETS exception handling
-├── ets_call_stack.h             # ETS call stack tracking
 ├── ets_handle_scope.h           # GC handle scope
 ├── ets_handle.h                 # Object handles
 │
 ├── ets_namespace_manager.cpp/h   # Namespace support
 ├── ets_annotation.cpp/h         # Annotation support
-├── ets_object_state_table.h     # Object state tracking
-├── ets_object_state_info.cpp/h
-├── ets_mark_word.h              # GC marking
 │
 ├── ets_entrypoints.cpp/h
 ├── ets_entrypoints.yaml         # Entrypoints definition
@@ -78,12 +73,9 @@ plugins/ets/runtime/
 │   ├── finalization_registry_manager.cpp/h
 │   └── ...
 │
-├── ets_napi_env.h              # N-API interface
 ├── ets_native_library_provider.h
 ├── app_state.h                 # Application state
-├── scoped_objects_fix.h        # Scoped objects
-│
-└── interop_js/                 # interop
+└── scoped_objects_fix.h        # Scoped objects
 ```
 
 ## Key Components

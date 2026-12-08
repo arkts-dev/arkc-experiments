@@ -23,7 +23,7 @@ cd ../../../
 cmake -B build -DCMAKE_BUILD_TYPE=Debug -GNinja \
     -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
     -S . -Werror=dev -DCMAKE_CXX_FLAGS="-fno-limit-debug-info" \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_ETS_INTEROP_JS=ON -DPANDA_WITH_TESTS=ON
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_WITH_TESTS=ON
 
 # Build
 cd build && ninja panda_bins
@@ -43,7 +43,7 @@ cd ../../../
 cmake -B build -DCMAKE_BUILD_TYPE=Debug -GNinja \
     -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
     -S . -Werror=dev -DCMAKE_CXX_FLAGS="-fno-limit-debug-info" \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_ETS_INTEROP_JS=ON -DPANDA_WITH_TESTS=ON
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_WITH_TESTS=ON
 
 ```
 Common build types:
@@ -79,7 +79,7 @@ rm -rf build
 cmake -B build -DCMAKE_BUILD_TYPE=Debug -GNinja \
     -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
     -S . -Werror=dev -DCMAKE_CXX_FLAGS="-fno-limit-debug-info" \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_ETS_INTEROP_JS=ON \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DPANDA_WITH_TESTS=ON
 cmake --build build --target panda_bins etssdk
 ```
@@ -107,7 +107,7 @@ Common configuration options:
 cmake -B build -DCMAKE_BUILD_TYPE=Debug \
     -GNinja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
     -S . -Werror=dev -DCMAKE_CXX_FLAGS="-fno-limit-debug-info" \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_ETS_INTEROP_JS=ON -DPANDA_WITH_TESTS=ON
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_WITH_TESTS=ON
 ```
 
 ## Build Outputs
@@ -129,7 +129,7 @@ rm -rf build/CMakeCache.txt build/CMakeFiles
 cd ../../../ && cmake -B build -DCMAKE_BUILD_TYPE=Debug \
     -GNinja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
     -S . -Werror=dev -DCMAKE_CXX_FLAGS="-fno-limit-debug-info" \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_ETS_INTEROP_JS=ON -DPANDA_WITH_TESTS=ON
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPANDA_WITH_TESTS=ON
 ```
 
 ### Ninja Build Fails

@@ -46,7 +46,6 @@ enum class GCTriggerType {
     PAUSE_TIME_GOAL_TRIGGER,  // Triggers concurrent marking by heap size threshold and ask GC to change eden size to
                               // satisfy pause time goal
     CMC_GC,                   // No-op trigger for CMC-GC (triggering is handled by common_runtime)
-    XGC,                      // Trigger for cross VM references GC
 };
 
 class GCTriggerConfig {

@@ -19,11 +19,9 @@
 #include "runtime/include/mem/allocator.h"
 #include "runtime/include/panda_vm.h"
 #include "runtime/execution/local_storage.h"
-#include "plugins/ets/runtime/external_iface_table.h"
 #include "plugins/ets/runtime/ets_ani_env.h"
 
 namespace ark::ets {
-class PandaEtsNapiEnv;
 class PandaEtsVM;
 
 class EtsExecutionContext {
@@ -31,7 +29,7 @@ public:
     NO_COPY_SEMANTIC(EtsExecutionContext);
     NO_MOVE_SEMANTIC(EtsExecutionContext);
 
-    enum class DataIdx { ETS_PLATFORM_TYPES_PTR, INTEROP_CTX_PTR, INTEROP_CALL_STACK_PTR, LAST_ID };
+    enum class DataIdx { ETS_PLATFORM_TYPES_PTR, LAST_ID };
     using LocalStorage = StaticLocalStorage<DataIdx>;
 
     explicit EtsExecutionContext(ManagedThread *mThread);
@@ -59,8 +57,6 @@ public:
     {
         return mThread_;
     }
-
-    ExternalIfaceTable *GetExternalIfaceTable();
 
     void SetPromiseClass(void *promiseClass)
     {
@@ -137,8 +133,6 @@ private:
     void *promiseClassPtr_ {nullptr};
 
     ObjectHeader *nullValue_ {};
-
-    static ExternalIfaceTable emptyExternalIfaceTable_;
 
     LocalStorage localStorage_;
 

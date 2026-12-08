@@ -81,7 +81,7 @@ public:
 
 template <class LanguageConfig>
 class MarkingWork;
-template <class LanguageConfig, bool ProcessXRef>
+template <class LanguageConfig>
 class ConcurrentMarkingWork;
 constexpr size_t LOCAL_MARK_STACK_CAPACITY = 128;
 using GlobalMarkStack = ark::common_vm::StackList<BaseObject, LOCAL_MARK_STACK_CAPACITY>;
@@ -103,7 +103,7 @@ enum class GCMode : uint8_t { CMC = 0, CONCURRENT_MARK = 1, STW = 2 };
 template <class LanguageConfig>
 class CmcGC : public GCLang<LanguageConfig>, public ark::common_vm::Collector {
     friend class MarkingWork<LanguageConfig>;
-    template <class LC, bool ProcessXRef>
+    template <class LC>
     friend class ConcurrentMarkingWork;
 
 public:
@@ -218,7 +218,6 @@ public:
     bool ShouldIgnoreRequest(ark::common_vm::GCRequest &request) override;
     bool MarkObject(BaseObject *obj) const;
 
-    template <bool ProcessXRef>
     void ProcessMarkStack(uint32_t threadIndex, ParallelLocalMarkStack &workStack);
     void ProcessWeakStack(WeakStack &weakStack);
 
@@ -268,10 +267,6 @@ public:
         std::shared_ptr<BaseObject *> closure_;
     };
     MarkingRefFieldVisitor CreateMarkingObjectRefFieldsVisitor(ParallelLocalMarkStack &workStack, WeakStack &weakStack);
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-    void MarkingXRef(RefField<> &ref, ParallelLocalMarkStack &workStack) const;
-    void MarkingObjectXRef(BaseObject *obj, ParallelLocalMarkStack &workStack);
-#endif
 
     void FixObjectRefFields(BaseObject *obj) const override;
     void FixRefField(BaseObject *obj, RefField<> &field) const;
@@ -570,8 +565,6 @@ private:
     WeakRefFieldVisitor GetWeakRefFieldVisitor();
     RefFieldVisitor GetPrefowardRefFieldVisitor();
     void PreforwardFlip();
-
-    void CollectGarbageWithXRef();
 
     template <EnumRootsPolicy policy>
     void PreforwardNonHeapRoots(GlobalEvacuationStack &globalStack);

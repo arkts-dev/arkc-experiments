@@ -97,14 +97,6 @@ bool CreateRuntime(std::function<bool(logger::Options *, RuntimeOptions *)> cons
 
     LOG(DEBUG, RUNTIME) << "CreateRuntime";
 
-#ifdef PANDA_JS_ETS_HYBRID_MODE
-    if ((runtimeOptions.GetXgcTriggerType() != "never") &&
-        (runtimeOptions.GetGcType("ets") != "g1-gc" || runtimeOptions.IsNoAsyncJit())) {
-        // XGC is not implemented for other GC types
-        LOG(ERROR, RUNTIME) << "GC type must be g1-gc and no-async-jit option must be false";
-        return false;
-    }
-#endif
 
     if (!ark::Runtime::Create(runtimeOptions)) {
         LOG(ERROR, RUNTIME) << "CreateRuntime: cannot create ets runtime";

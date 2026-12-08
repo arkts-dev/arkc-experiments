@@ -55,7 +55,7 @@ See @../AGENTS.md
 - `ninja irtoc-interpreter-tests` - run irtoc interpreter validation
 - compiler gtests are defined under `compiler/` and described in `compiler/AGENTS.md`
 - runtime/compiler boundary gtests live in `runtime/tests/stack_walker_test.cpp`, `runtime/tests/c2i_bridge_test.cpp`, and `runtime/tests/i2c_bridge_test.cpp`
-- ETS compiler-facing targets include `ets_tests_compiler_optimizer`, `compiler_wrong_boot_context_test`, `ets_interop_js_gtests`, `ets_interop_js_checked_tests`, `ets_run_jit_ets_code_tests`, `ets_run_jit_osr_ets_code_tests`, and `ets_run_aot_ets_code_tests`
+- ETS compiler-facing targets include `ets_tests_compiler_optimizer`, `compiler_wrong_boot_context_test`, `ets_run_jit_ets_code_tests`, `ets_run_jit_osr_ets_code_tests`, and `ets_run_aot_ets_code_tests`
 
 ### irtoc Change Checklist
 

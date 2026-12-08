@@ -148,9 +148,6 @@ export final class Runtime {
         return __lambdaUnsafeCallStub(fn, r)
     }
 
-    // Internal stub to convert any to string
-    private static native anyToString(a: Any): String;
-
     /**
     * Converts Any object to a string
     *
@@ -168,7 +165,7 @@ export final class Runtime {
         if (a === null) {
             return "null";
         }
-        return Runtime.anyToString(a);
+        throw Runtime.createNeverError();
     }
 
     static createNeverError(): Error {

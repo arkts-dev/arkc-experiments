@@ -130,56 +130,6 @@ uint64_t EtsRuntimeInterface::GetUniqueObject() const
     return ToUintPtr(PandaEtsVM::GetCurrent()->GetNullValue());
 }
 
-compiler::RuntimeInterface::InteropCallKind EtsRuntimeInterface::GetInteropCallKind(MethodPtr methodPtr) const
-{
-    auto className = GetClassNameFromMethod(methodPtr);
-    auto classNameSuffix = className.substr(className.find_last_of('.') + 1);
-    if (classNameSuffix == "$jsnew") {
-        return InteropCallKind::NEW_INSTANCE;
-    }
-    if (classNameSuffix != "$jscall") {
-        return InteropCallKind::UNKNOWN;
-    }
-
-    auto method = MethodCast(methodPtr);
-
-    ASSERT(method->GetArgType(0).IsReference());  // arg0 is always a reference
-    if (method->GetArgType(1).IsReference()) {
-        auto pf = method->GetPandaFile();
-        panda_file::ProtoDataAccessor pda(*pf, panda_file::MethodDataAccessor::GetProtoId(*pf, method->GetFileId()));
-        ClassLinker *classLinker = Runtime::GetCurrent()->GetClassLinker();
-        auto linkerCtx = method->GetClass()->GetLoadContext();
-        uint32_t const argReftypeShift = method->GetReturnType().IsReference() ? 1 : 0;
-        ScopedManagedHeapAccess scope;
-        auto cls = classLinker->GetClass(*pf, pda.GetReferenceType(1 + argReftypeShift), linkerCtx);
-        ASSERT(cls != nullptr);
-        if (!cls->IsStringClass()) {
-            return InteropCallKind::CALL_BY_VALUE;
-        }
-    } else {
-        // arg1 and arg2 are start position and length of qualified name
-        ASSERT(method->GetArgType(1).GetId() == panda_file::Type::TypeId::I32);
-        ASSERT(method->GetArgType(2U).GetId() == panda_file::Type::TypeId::I32);
-    }
-    return InteropCallKind::CALL;
-}
-
-char *EtsRuntimeInterface::GetFuncPropName(MethodPtr methodPtr, uint32_t strId) const
-{
-    auto method = MethodCast(methodPtr);
-    auto pf = method->GetPandaFile();
-    auto str = reinterpret_cast<const char *>(pf->GetStringData(ark::panda_file::File::EntityId(strId)).data);
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    return const_cast<char *>(std::strrchr(str, '.') + 1);
-}
-
-uint64_t EtsRuntimeInterface::GetFuncPropNameOffset(MethodPtr methodPtr, uint32_t strId) const
-{
-    auto pf = MethodCast(methodPtr)->GetPandaFile();
-    auto str = GetFuncPropName(methodPtr, strId);
-    return reinterpret_cast<uint64_t>(str) - reinterpret_cast<uint64_t>(pf->GetBase());
-}
-
 bool EtsRuntimeInterface::HasAsyncAnnotation(MethodPtr methodPtr) const
 {
     return MethodCast(methodPtr)->HasAsyncAnnotation();

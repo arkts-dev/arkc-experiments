@@ -69,16 +69,6 @@ private:
     bool destroyInPlace_ = false;
 };
 
-class CallbackPosterFactoryIface {
-public:
-    CallbackPosterFactoryIface() = default;
-    virtual ~CallbackPosterFactoryIface() = default;
-    NO_COPY_SEMANTIC(CallbackPosterFactoryIface);
-    NO_MOVE_SEMANTIC(CallbackPosterFactoryIface);
-
-    virtual PandaUniquePtr<CallbackPoster> CreatePoster() = 0;
-};
-
 }  // namespace ark
 
 #endif  // PANDA_RUNTIME_EXTERNAL_CALLBACK_POSTER_H

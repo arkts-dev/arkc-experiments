@@ -84,8 +84,6 @@ class PassConfig:
         'adjust-refs': None,
         'scalar-replacement': 'pea',
         'simplify-string-builder': 'simplify-sb',
-        'enable-fast-interop': None,
-        'interop-intrinsic-optimization': 'interop-intrinsic-opt',
         'peepholes': 'peephole',
         'move-constants': None,
         'if-merging': 'if-merging',

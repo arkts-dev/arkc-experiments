@@ -119,47 +119,6 @@ public:
         return (state_ == STATE_LINKED);
     }
 
-    bool IsProxy() const
-    {
-        return GetLinkedPromise(EtsExecutionContext::GetCurrent()) != nullptr;
-    }
-
-    EtsObject *GetInteropObject(EtsExecutionContext *executionCtx) const
-    {
-        auto *obj = ObjectAccessor::GetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsPromise, interopObject_));
-        return EtsObject::FromCoreType(obj);
-    }
-
-    void SetInteropObject(EtsExecutionContext *executionCtx, EtsObject *o)
-    {
-        ASSERT(o != nullptr);
-        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsPromise, interopObject_),
-                                  o->GetCoreType());
-    }
-
-    EtsObject *GetLinkedPromise(EtsExecutionContext *executionCtx) const
-    {
-        auto *obj = ObjectAccessor::GetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsPromise, linkedPromise_));
-        return EtsObject::FromCoreType(obj);
-    }
-
-    void SetLinkedPromise(EtsExecutionContext *executionCtx, EtsObject *p)
-    {
-        ObjectAccessor::SetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsPromise, linkedPromise_),
-                                  p->GetCoreType());
-    }
-
-    static void CreateLink(EtsObject *source, EtsPromise *target)
-    {
-        ASSERT(target != nullptr);
-        auto *executionCtx = EtsExecutionContext::GetCurrent();
-        auto *jobQueue = executionCtx->GetExternalIfaceTable()->GetJobQueue();
-        if (jobQueue != nullptr) {
-            ASSERT(target != nullptr);
-            jobQueue->CreateLink(source, target->AsObject());
-        }
-    }
-
     EtsMutex *GetMutex(EtsExecutionContext *executionCtx) const
     {
         auto *obj = ObjectAccessor::GetObject(executionCtx->GetMT(), this, MEMBER_OFFSET(EtsPromise, mutex_));
@@ -286,8 +245,6 @@ private:
     ObjectPointer<EtsObjectArray>
         callbackQueue_;  // the queue of 'then and catch' calbacks which will be called when the Promise gets fulfilled
     ObjectPointer<EtsIntArray> workerDomainQueue_;  // the queue of callbacks' launch mode
-    ObjectPointer<EtsObject> interopObject_;        // internal object used in js interop
-    ObjectPointer<EtsObject> linkedPromise_;        // linked JS promise as JSValue (if exists)
     EtsInt queueSize_;
     std::atomic<uint32_t> state_;  // the Promise's state
 

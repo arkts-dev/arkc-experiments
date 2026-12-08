@@ -451,14 +451,6 @@ private:
     template <bool IS_STATIC>
     bool IsInConstructor() const;
 
-#ifndef PANDA_ETS_INTEROP_JS
-    bool TryBuildInteropCall([[maybe_unused]] const BytecodeInstruction *bcInst, [[maybe_unused]] bool isRange,
-                             [[maybe_unused]] bool accRead)
-    {
-        return false;
-    }
-#endif
-
 #ifndef NDEBUG
     void ResetSafepointDistance()
     {

@@ -91,8 +91,6 @@ public:
         NamedAccessProfileType type;
     };
 
-    enum class InteropCallKind { UNKNOWN = 0, CALL, CALL_BY_VALUE, NEW_INSTANCE, COUNT };
-
     RuntimeInterface() = default;
     virtual ~RuntimeInterface() = default;
 
@@ -462,11 +460,6 @@ public:
     virtual bool IsMethodStringBuilderGetStringLength([[maybe_unused]] MethodPtr method) const
     {
         return false;
-    }
-
-    virtual FieldPtr GetInteropConstantPoolOffsetField([[maybe_unused]] ClassPtr klass) const
-    {
-        return nullptr;
     }
 
     virtual bool IsMethodStringBuilderAppend([[maybe_unused]] MethodPtr method) const
@@ -1670,49 +1663,9 @@ public:
         return static_cast<EntrypointId>(0);
     }
 
-    virtual InteropCallKind GetInteropCallKind([[maybe_unused]] MethodPtr method) const
-    {
-        return InteropCallKind::UNKNOWN;
-    }
-
-    virtual void GetInfoForInteropCallArgsConversion(
-        [[maybe_unused]] MethodPtr methodPtr, [[maybe_unused]] uint32_t skipArgs,
-        [[maybe_unused]] ArenaVector<std::pair<IntrinsicId, DataType::Type>> *intrinsics) const
-    {
-        UNREACHABLE();
-    }
-
-    virtual std::optional<std::pair<IntrinsicId, compiler::DataType::Type>> GetInfoForInteropCallRetValueConversion(
-        [[maybe_unused]] MethodPtr methodPtr) const
-    {
-        UNREACHABLE();
-    }
-
-    virtual char *GetFuncPropName([[maybe_unused]] MethodPtr methodPtr, [[maybe_unused]] uint32_t strId) const
-    {
-        UNREACHABLE();
-    }
-
-    virtual uint64_t GetFuncPropNameOffset([[maybe_unused]] MethodPtr methodPtr, [[maybe_unused]] uint32_t strId) const
-    {
-        UNREACHABLE();
-    }
-
-    virtual uint32_t GetAnnotationElementUniqueIndex([[maybe_unused]] MethodPtr methodPtr,
-                                                     [[maybe_unused]] const char *annotation,
-                                                     [[maybe_unused]] uint32_t index)
-    {
-        UNREACHABLE();
-    }
-
     virtual bool HasAsyncAnnotation([[maybe_unused]] MethodPtr methodPtr) const
     {
         return false;
-    }
-
-    virtual ClassPtr GetRetValueClass([[maybe_unused]] MethodPtr methodPtr) const
-    {
-        UNREACHABLE();
     }
 
     /// Dynamic object information
