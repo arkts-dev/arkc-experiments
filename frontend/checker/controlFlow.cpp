@@ -219,9 +219,20 @@ static bool CanObserve([[maybe_unused]] Checker *checker, ir::AstNode const *nod
     return expression->TsType() == nullptr || expression->ConditionValue().value_or(VALUE) == VALUE;
 }
 
+// Store preparation uses these ranges both for loop inputs and for captured
+// bindings anywhere in a function. A declarator or a statement's expression
+// owns its children, including their conversion and storage steps.
+static bool HasEvaluationRange(ir::AstNode const *source)
+{
+    auto *parent = source->Parent();
+    return source->IsVariableDeclarator() ||
+           (parent != nullptr && parent->IsStatement() &&
+            (!parent->IsVariableDeclarator() || parent->AsVariableDeclarator()->Init() != source));
+}
+
 class ControlFlowBuilder final {
 public:
-    explicit ControlFlowBuilder(ControlFlowGraph *graph) : graph_(graph) {}
+    explicit ControlFlowBuilder(ControlFlowGraph *graph, bool bound) : graph_(graph), bound_(bound) {}
 
     FlowPoint Build(ir::AstNode const *root, FlowPoint exit)
     {
@@ -391,6 +402,15 @@ private:
         return next;
     }
 
+    FlowPoint Evaluation(ir::AstNode const *source, FlowPoint entry, FlowPoint exit,
+                         std::optional<FlowPoint> otherExit = std::nullopt)
+    {
+        if (bound_ && HasEvaluationRange(source)) {
+            graph_->evaluations_.insert_or_assign(source, ControlFlowGraph::Evaluation {entry, exit, otherExit});
+        }
+        return entry;
+    }
+
     FlowPoint Predicate(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
                         Context const &context)
     {
@@ -399,36 +419,37 @@ private:
         auto no = Add(FlowOperation::CONDITION_FALSE, expression);
         ConnectWhen(yes, whenTrue, CanObserve<true>);
         ConnectWhen(no, whenFalse, CanObserve<false>);
+        auto finish = [&](FlowPoint entry) { return Evaluation(expression, entry, yes, no); };
         whenTrue = yes;
         whenFalse = no;
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            return Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context);
+            return finish(Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context));
         }
         if (expression->IsBinaryExpression()) {
             auto *binary = expression->AsBinaryExpression();
             if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-                return Predicate(binary->Left(), Predicate(binary->Right(), whenTrue, whenFalse, context), whenFalse,
-                                 context);
+                return finish(Predicate(binary->Left(), Predicate(binary->Right(), whenTrue, whenFalse, context),
+                                        whenFalse, context));
             }
             if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-                return Predicate(binary->Left(), whenTrue, Predicate(binary->Right(), whenTrue, whenFalse, context),
-                                 context);
+                return finish(Predicate(binary->Left(), whenTrue,
+                                        Predicate(binary->Right(), whenTrue, whenFalse, context), context));
             }
         }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
             auto trueResult = Complete(expression, whenTrue, context, true);
             auto falseResult = Complete(expression, whenFalse, context, true);
-            return Predicate(conditional->Test(),
-                             Predicate(conditional->Consequent(), trueResult, falseResult, context),
-                             Predicate(conditional->Alternate(), trueResult, falseResult, context), context);
+            return finish(Predicate(conditional->Test(),
+                                    Predicate(conditional->Consequent(), trueResult, falseResult, context),
+                                    Predicate(conditional->Alternate(), trueResult, falseResult, context), context));
         }
         if (auto known = GetLiteralTruthiness(expression); known.has_value()) {
-            return Expression(expression, *known ? whenTrue : whenFalse, context);
+            return finish(Expression(expression, *known ? whenTrue : whenFalse, context));
         }
         auto decision = Branch(expression, whenTrue, whenFalse, CheckedTruth);
-        return Expression(expression, decision, context);
+        return finish(Expression(expression, decision, context));
     }
 
     FlowPoint Nullish(ir::Expression const *expression, FlowPoint whenNullish, FlowPoint whenPresent,
@@ -673,6 +694,7 @@ private:
         Connect(update, head);
         auto body = Build(loop->Body(), head, context);
         auto *left = loop->Left();
+        auto bodyEntry = body;
         if (left->IsVariableDeclaration()) {
             auto const &declarations = left->AsVariableDeclaration()->Declarators();
             for (auto it = declarations.rbegin(); it != declarations.rend(); ++it) {
@@ -683,7 +705,7 @@ private:
             body = Lvalue(left->AsExpression(), store, context, false);
         }
         // Iterator creation/next may throw before the next iteration's store.
-        Connect(head, body);
+        Connect(head, Evaluation(left, body, bodyEntry));
         Connect(head, next);
         Connect(head, Exception(context));
         return Build(loop->Right(), head, context);
@@ -783,7 +805,7 @@ private:
             return Add(FlowOperation::NONE, node, {store, Exception(context)});
         }
         if (node->IsExpression()) {
-            return Expression(node->AsExpression(), next, context);
+            return Evaluation(node, Expression(node->AsExpression(), next, context), next);
         }
         FlowPoint entry = next;
         if (node->IsScriptFunction() || node->IsMethodDefinition()) {
@@ -832,13 +854,14 @@ private:
                         entry = Add(FlowOperation::DECLARATION, *element, {entry});
                     }
                 }
-                return entry;
+                return Evaluation(node, entry, next);
             }
             if (declaration->Parent() != nullptr && declaration->Parent()->Parent() != nullptr &&
                 declaration->Parent()->Parent()->IsForOfStatement()) {
                 auto store = Store(FlowOperation::WRITE, node, node, next);
-                return Add(FlowOperation::DECLARATION, node,
-                           {Add(FlowOperation::NONE, node, {store, Exception(context)})});
+                entry = Add(FlowOperation::DECLARATION, node,
+                            {Add(FlowOperation::NONE, node, {store, Exception(context)})});
+                return Evaluation(node, entry, next);
             }
             auto *initializer = declaration->Init();
             auto kind = initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE;
@@ -850,6 +873,7 @@ private:
             auto condition = initializer != nullptr ? InitializerConversionCanThrow : DefaultInitializationCanThrow;
             initialized = Conversion(node, initialized, context, condition);
             entry = Add(FlowOperation::DECLARATION, node, {Build(declaration->Init(), initialized, context)});
+            return Evaluation(node, entry, next);
         } else {
             entry = Sequence(node, next, context);
         }
@@ -858,6 +882,7 @@ private:
     }
 
     ControlFlowGraph *const graph_;
+    bool const bound_;
 };
 
 ControlFlowGraph::ControlFlowGraph(ir::AstNode const *boundRoot) : ControlFlowGraph(nullptr, boundRoot) {}
@@ -880,7 +905,7 @@ varbinder::Variable const *ControlFlowGraph::Node::WrittenVariable() const
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
-      entry_(ControlFlowBuilder(this).Build(root, NORMAL_EXIT))
+      entry_(ControlFlowBuilder(this, checker == nullptr).Build(root, NORMAL_EXIT))
 {
     std::sort(conditionalEdges_.begin(), conditionalEdges_.end(),
               [](auto const &left, auto const &right) { return left.from < right.from; });
@@ -909,6 +934,7 @@ void ControlFlowGraph::Complete(Checker *checker, ir::AstNode const *root)
         auto &node = nodes_[point];
         node.storedType = GetCompletedStoreType(checker, source->AsTyped()->TsType(), node.WrittenVariable());
     }
+    std::unordered_map<ir::AstNode const *, Evaluation> {}.swap(evaluations_);
     std::vector<ConditionalEdge> {}.swap(conditionalEdges_);
     std::vector<Branch> {}.swap(branches_);
     predecessors_.clear();
@@ -937,6 +963,12 @@ bool ControlFlowGraph::IsDisabled(Edges const &edges, FlowPoint from, FlowPoint 
 {
     auto found = edges.find(from);
     return found != edges.end() && std::find(found->second.begin(), found->second.end(), to) != found->second.end();
+}
+
+std::optional<ControlFlowGraph::Evaluation> ControlFlowGraph::EvaluationOf(ir::AstNode const *source) const
+{
+    auto found = evaluations_.find(source);
+    return found == evaluations_.end() ? std::nullopt : std::optional<Evaluation> {found->second};
 }
 
 std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::AstNode const *root) const

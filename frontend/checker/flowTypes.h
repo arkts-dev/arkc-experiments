@@ -64,12 +64,9 @@ private:
 // bound. Runtime equality requires separate evidence.
 class FlowTypes final {
 public:
-    static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
-                                 ControlFlowGraph::BranchFilter const &possible = {});
+    static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts);
     static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                 std::vector<FlowPoint> exits, FlowFacts facts,
-                                 ControlFlowGraph::PointFilter const &within,
-                                 ControlFlowGraph::EdgeFilter const &allowed);
+                                 ir::AstNode const *scope, std::vector<FlowPoint> exits, FlowFacts facts);
     static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
 
 private:
@@ -78,7 +75,7 @@ private:
 
     using StoreTypes = std::unordered_map<FlowPoint, Type const *>;
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, StoreTypes const *stores,
-              ControlFlowGraph::BranchFilter const &possible = {}, ControlFlowGraph::PointFilter const &within = {},
+              ir::AstNode const *scope, std::vector<FlowPoint> const &exits = {},
               ControlFlowGraph::EdgeFilter const *allowed = nullptr);
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
     FlowTransfer TransferTo(std::vector<FlowPoint> exits, FlowFacts facts);

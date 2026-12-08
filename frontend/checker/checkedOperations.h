@@ -79,8 +79,22 @@ private:
     NO_COPY_SEMANTIC(CheckedOperations);
     NO_MOVE_SEMANTIC(CheckedOperations);
 
-    struct Effect;
-    using Records = std::unordered_map<ir::AstNode const *, std::shared_ptr<Effect const>>;
+    struct Effect {
+        struct Store {
+            ir::AstNode const *source;
+            varbinder::Variable const *binding;
+            Type const *type;
+        };
+
+        Type *type;
+        ControlFlowGraph const *graph;
+        ControlFlowGraph::Evaluation range;
+        bool continues;
+        std::vector<Store> captures;
+
+        FlowTransfer Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const;
+    };
+    using Records = std::unordered_map<ir::AstNode const *, Effect>;
     class Preparation;
     std::vector<std::pair<varbinder::Variable const *, Type *>> Prepare(ControlFlowGraph const &graph, FlowPoint entry,
                                                                         AssignedVariables const &variables);

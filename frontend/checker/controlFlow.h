@@ -138,8 +138,14 @@ public:
     std::vector<std::vector<FlowPoint>> const &Predecessors() const;
 
     using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
-    using PointFilter = std::function<bool(Node const &)>;
     using EdgeFilter = std::function<bool(FlowPoint, FlowPoint)>;
+
+    struct Evaluation {
+        FlowPoint entry;
+        FlowPoint exit;
+        std::optional<FlowPoint> otherExit;
+    };
+    std::optional<Evaluation> EvaluationOf(ir::AstNode const *source) const;
 
     std::vector<bool> CheckedReachability(Checker *checker, ir::AstNode const *root) const;
     EdgeFilter CheckedEdges(Checker *checker, ir::AstNode const *root, FlowPoint entry) const;
@@ -181,6 +187,7 @@ private:
     std::vector<bool> reachable_;
     mutable std::vector<std::vector<FlowPoint>> predecessors_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
+    std::unordered_map<ir::AstNode const *, Evaluation> evaluations_;
     ir::ScriptFunction const *const function_;
     static constexpr FlowPoint NORMAL_EXIT = 0;
     static constexpr FlowPoint EXCEPTION_EXIT = 1;

@@ -6009,27 +6009,13 @@ static FlowTransfer TransferStatement(Checker *checker, ir::Statement const *sta
     }
     ES2PANDA_ASSERT(begin.has_value());
     auto const &nodes = graph->Nodes();
-    auto isExit = [destination, operation](ControlFlowGraph::Node const &node) {
-        return node.source == destination && node.operation == operation;
-    };
-    auto within = [&](ControlFlowGraph::Node const &node) {
-        if (isExit(node)) {
-            return true;
-        }
-        return ir::IsInSubtree(node.source, source) &&
-               (operation != FlowOperation::FINALLY_ENTRY || !ir::IsInSubtree(node.source, destination));
-    };
     std::vector<FlowPoint> exits;
     for (auto point : graph->PointsFor(destination)) {
-        if (isExit(nodes[point])) {
+        if (nodes[point].operation == operation) {
             exits.push_back(point);
         }
     }
-    auto enabled = graph->CheckedEdges(checker, source, *begin);
-    ControlFlowGraph::EdgeFilter traversed = [&](FlowPoint from, FlowPoint to) {
-        return !isExit(nodes[from]) && (!enabled || enabled(from, to));
-    };
-    return FlowTypes::Transfer(checker, *graph, *begin, std::move(exits), std::move(entry), within, traversed);
+    return FlowTypes::Transfer(checker, *graph, *begin, source, std::move(exits), std::move(entry));
 }
 
 static void ContinueAfterStatement(Checker *checker, ir::Statement const *statement, FlowFacts entry)

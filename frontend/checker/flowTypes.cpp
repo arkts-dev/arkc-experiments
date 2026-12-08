@@ -26,6 +26,7 @@
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/identifier.h"
@@ -304,8 +305,8 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 }
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                     StoreTypes const *stores, ControlFlowGraph::BranchFilter const &possible,
-                     ControlFlowGraph::PointFilter const &within, ControlFlowGraph::EdgeFilter const *allowed)
+                     StoreTypes const *stores, ir::AstNode const *scope, std::vector<FlowPoint> const &exits,
+                     ControlFlowGraph::EdgeFilter const *allowed)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
@@ -319,15 +320,11 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     for (size_t i = 0; i < points_.size(); ++i) {
         auto point = points_[i];
         for (auto next : nodes[point].successors) {
-            if (reachable_[next] || (within && !within(nodes[next])) ||
-                (allowed_ != nullptr && !(*allowed_)(point, next))) {
+            if (reachable_[next] || (allowed_ != nullptr && !(*allowed_)(point, next))) {
                 continue;
             }
-            auto const &successor = nodes[next];
-            bool const condition = successor.operation == FlowOperation::CONDITION_TRUE ||
-                                   successor.operation == FlowOperation::CONDITION_FALSE;
-            if (condition && possible &&
-                !possible(successor.source->AsExpression(), successor.operation == FlowOperation::CONDITION_TRUE)) {
+            if (scope != nullptr && !ir::IsInSubtree(nodes[next].source, scope) &&
+                std::find(exits.begin(), exits.end(), next) == exits.end()) {
                 continue;
             }
             reachable_[next] = true;
@@ -581,19 +578,20 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
     return cover;
 }
 
-FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
-                                 ControlFlowGraph::BranchFilter const &possible)
+FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts)
 {
-    FlowTypes values(checker, graph, graph.Entry(), nullptr, possible);
-    return values.TransferTo({exit}, std::move(facts));
+    return Transfer(checker, graph, graph.Entry(), nullptr, {exit}, std::move(facts));
 }
 
 FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                 std::vector<FlowPoint> exits, FlowFacts facts,
-                                 ControlFlowGraph::PointFilter const &within, ControlFlowGraph::EdgeFilter const &allowed)
+                                 ir::AstNode const *scope, std::vector<FlowPoint> exits, FlowFacts facts)
 {
-    FlowTypes values(checker, graph, entry, nullptr, {}, within, allowed ? &allowed : nullptr);
-    return values.TransferTo(std::move(exits), std::move(facts));
+    auto checked = scope != nullptr ? graph.CheckedEdges(checker, scope, entry) : ControlFlowGraph::EdgeFilter {};
+    ControlFlowGraph::EdgeFilter traversed = [&](FlowPoint from, FlowPoint to) {
+        return std::find(exits.begin(), exits.end(), from) == exits.end() && (!checked || checked(from, to));
+    };
+    FlowTypes values(checker, graph, entry, nullptr, scope, exits, &traversed);
+    return values.TransferTo(exits, std::move(facts));
 }
 
 FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts)

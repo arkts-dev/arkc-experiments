@@ -77,18 +77,14 @@ static bool NeedsStructuredEntry(ir::AstNode const *root, ir::AstNode const *nod
     return false;
 }
 
-// Preparation owns the bound dependency graph only while closing and checking
-// future stores. Their region retains immutable completed operations;
-// predecessors, observations and dependency state are released before its body.
-struct CheckedOperations::Effect final {
-    Effect(Checker *checker, ir::AstNode const *source, Type *result, bool continues)
-        : type(result), graph(checker, source), normal(continues && graph.IsReachable(graph.NormalExit()))
-    {
+FlowTransfer CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const
+{
+    std::vector<FlowPoint> exits {range.exit};
+    if (range.otherExit.has_value()) {
+        exits.push_back(*range.otherExit);
     }
-    Type *const type;
-    ControlFlowGraph const graph;
-    bool const normal;
-};
+    return FlowTypes::Transfer(checker, *graph, range.entry, source, std::move(exits), std::move(facts));
+}
 
 class CheckedOperations::Preparation final {
 public:
@@ -104,20 +100,18 @@ private:
         explicit Operation(ir::AstNode const *node) : source(node) {}
 
         ir::AstNode const *source;
-        std::vector<FlowPoint> entries;
+        std::optional<ControlFlowGraph::Evaluation> range;
         std::vector<FlowPoint> reads;
         std::vector<FlowPoint> stores;
         AssignedVariables inputs;
         std::set<size_t> dependencies;
         std::vector<FlowConditions::Guard const *> guards;
-        std::shared_ptr<Effect const> checked;
+        std::optional<Effect> checked;
         bool supported {true};
     };
 
     void Index(ir::AstNode const *node, size_t owner);
     size_t Owner(ir::AstNode const *node) const;
-    void FindEntries();
-    bool IsEntry(FlowPoint point, size_t owner) const;
     void FindDependencies(size_t operation);
     void DependOnStores(size_t operation, FlowPoint read, varbinder::Variable const *variable);
     bool Prepare(size_t operation, std::vector<State> &states);
@@ -128,7 +122,6 @@ private:
     Checker *const checker_;
     ir::AstNode const &region_;
     ControlFlowGraph const &graph_;
-    FlowPoint const header_;
     FlowFacts const &entry_;
     FlowTypes const &values_;
     FlowTypes::StoreTypes &stores_;
@@ -145,7 +138,6 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
     : checker_(checker),
       region_(region),
       graph_(graph),
-      header_(header),
       entry_(entry),
       values_(values),
       stores_(stores),
@@ -197,12 +189,16 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
             operation.supported = false;
         }
     }
-    FindEntries();
     for (auto &operation : operations_) {
-        if (operation.entries.empty()) {
+        operation.range = graph_.EvaluationOf(operation.source);
+        if (!operation.range.has_value()) {
             operation.supported = false;
-        } else {
-            operation.guards = conditions_.CommonAt(operation.entries);
+        } else if (!operation.inputs.empty()) {
+            // Checked inputs come from the evaluation's entry. A finalizer
+            // with several entries still uses ordinary checking above.
+            auto point = operation.range->entry;
+            operation.supported = operation.supported && values_.IsReachable(point);
+            operation.guards = conditions_.CommonAt({point});
         }
     }
 }
@@ -247,43 +243,6 @@ size_t CheckedOperations::Preparation::Owner(ir::AstNode const *node) const
 {
     auto found = owners_.find(node);
     return found != owners_.end() ? found->second : NO_OPERATION;
-}
-
-bool CheckedOperations::Preparation::IsEntry(FlowPoint point, size_t owner) const
-{
-    auto const &predecessors = graph_.Predecessors();
-    std::vector<FlowPoint> work(predecessors[point]);
-    std::unordered_set<FlowPoint> visited;
-    while (!work.empty()) {
-        auto predecessor = work.back();
-        work.pop_back();
-        if (!visited.insert(predecessor).second || !values_.IsReachable(predecessor)) {
-            continue;
-        }
-        if (predecessor == header_) {
-            return true;
-        }
-        auto const &node = graph_.Nodes()[predecessor];
-        if (node.source != nullptr) {
-            if (Owner(node.source) != owner) {
-                return true;
-            }
-        } else {
-            work.insert(work.end(), predecessors[predecessor].begin(), predecessors[predecessor].end());
-        }
-    }
-    return point == header_;
-}
-
-void CheckedOperations::Preparation::FindEntries()
-{
-    auto const &nodes = graph_.Nodes();
-    for (auto point : values_.points_) {
-        auto owner = Owner(nodes[point].source);
-        if (owner != NO_OPERATION && IsEntry(point, owner)) {
-            operations_[owner].entries.push_back(point);
-        }
-    }
 }
 
 void CheckedOperations::Preparation::DependOnStores(size_t operation, FlowPoint read,
@@ -352,11 +311,8 @@ void CheckedOperations::Preparation::FindDependencies(size_t index)
 
 Type *CheckedOperations::Preparation::InputType(Operation const &operation, varbinder::Variable const *variable) const
 {
-    std::vector<Type *> alternatives;
-    for (auto point : operation.entries) {
-        alternatives.push_back(values_.At(point, variable));
-    }
-    return CreateUnionType(checker_, std::move(alternatives));
+    ES2PANDA_ASSERT(operation.range.has_value());
+    return values_.At(operation.range->entry, variable);
 }
 
 bool CheckedOperations::Preparation::Check(size_t index)
@@ -385,7 +341,7 @@ bool CheckedOperations::Preparation::Check(size_t index)
         auto owner = Owner(observation->expression);
         bool relevant = std::any_of(observation->inputs.begin(), observation->inputs.end(),
                                     [&](auto *variable) { return operation.inputs.count(variable) != 0; });
-        if (relevant && owner != NO_OPERATION && operations_[owner].checked != nullptr) {
+        if (relevant && owner != NO_OPERATION && operations_[owner].checked.has_value()) {
             // LEGACY predicate extraction is reused explicitly. Its source
             // expression was checked with closed inputs; the finite must domain
             // above has killed the observation after every replacement write.
@@ -395,29 +351,39 @@ bool CheckedOperations::Preparation::Check(size_t index)
     }
     ScopeContext scope(checker_, ir::EnclosingScope(operation.source));
     Type *type;
-    if (auto *iteration = IterationFor(operation.source); iteration != nullptr) {
+    auto *iteration = IterationFor(operation.source);
+    if (iteration != nullptr) {
         type = checker_->Analyzer().CheckIterationBinding(const_cast<ir::ForOfStatement *>(iteration));
     } else {
         type = *checker_->Analyzer().CheckNode(const_cast<ir::AstNode *>(operation.source));
     }
-    operation.checked = std::make_shared<Effect>(checker_, operation.source, type, state.HasNormalContinuation());
+    ES2PANDA_ASSERT(operation.range.has_value());
+    Effect effect {type, &graph_, *operation.range, state.HasNormalContinuation(), {}};
+    for (auto point : operation.stores) {
+        auto const &node = graph_.Nodes()[point];
+        auto *binding = node.WrittenVariable();
+        if (binding == nullptr || !binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+            continue;
+        }
+        auto accepted = state.stores_.find(node.source);
+        auto *stored = accepted != state.stores_.end() ? accepted->second : nullptr;
+        if (iteration != nullptr && stored == nullptr) {
+            // Iteration binding supplies the selected conversion directly.
+            stored = GetCompletedStoreType(checker_, type, binding);
+        }
+        if (stored != nullptr) {
+            effect.captures.push_back({node.source, binding, stored});
+        }
+    }
+    operation.checked = std::move(effect);
     return true;
 }
 
 void CheckedOperations::Preparation::PublishStores(size_t operation)
 {
-    std::unordered_map<ir::AstNode const *, Type const *> completed;
-    // The ordinary graph constructor owns the shared storage-conversion proof.
-    // These snapshots come only from a completed operation under closed inputs.
-    for (auto const &node : operations_[operation].checked->graph.Nodes()) {
-        if (node.storedType != nullptr) {
-            completed.emplace(node.source, node.storedType);
-        }
-    }
     for (auto point : operations_[operation].stores) {
-        auto found = completed.find(graph_.Nodes()[point].source);
-        if (found != completed.end()) {
-            stores_[point] = found->second;
+        if (auto *stored = graph_.StoredTypeAt(checker_, point); stored != nullptr) {
+            stores_[point] = stored;
         }
     }
 }
@@ -429,7 +395,7 @@ bool CheckedOperations::Preparation::Prepare(size_t operation, std::vector<State
     }
     states[operation] = State::ACTIVE;
     auto &record = operations_[operation];
-    if (record.checked != nullptr) {
+    if (record.checked.has_value()) {
         PublishStores(operation);
         states[operation] = State::CHECKED;
         return true;
@@ -468,8 +434,8 @@ void CheckedOperations::Preparation::CheckStores(AssignedVariables const &variab
         }
     }
     for (auto const &operation : operations_) {
-        if (operation.checked != nullptr) {
-            checked_.emplace(operation.source, operation.checked);
+        if (operation.checked.has_value()) {
+            checked_.emplace(operation.source, *operation.checked);
         }
     }
 }
@@ -500,11 +466,8 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     ES2PANDA_ASSERT(&checker_->Analyzer().State() == flow_);
     // A transfer outside this loop cannot contribute to its next iteration.
     // Keep an enclosing loop's writes out of this iteration's inputs.
-    auto within = [this](ControlFlowGraph::Node const &node) {
-        return ir::IsInSubtree(node.source, &region_);
-    };
     FlowTypes::StoreTypes stores;
-    FlowTypes values(checker_, graph, entry, &stores, {}, within);
+    FlowTypes values(checker_, graph, entry, &stores, &region_);
     values.CollectOperations(entry_);
     bool needsChecking = false;
     for (auto point : values.points_) {
@@ -528,12 +491,8 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
         preparation.CheckStores(variables);
         for (auto const &[source, effect] : checked_) {
             (void)source;
-            auto const &nodes = effect->graph.Nodes();
-            for (FlowPoint point = 0; point < nodes.size(); ++point) {
-                auto const &node = nodes[point];
-                if (node.storedType != nullptr && effect->graph.IsReachable(point)) {
-                    RecordStore(node.source, node.WrittenVariable(), node.storedType);
-                }
+            for (auto const &store : effect.captures) {
+                RecordStore(store.source, store.binding, store.type);
             }
         }
     }
@@ -1054,19 +1013,12 @@ std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
         }
         return previous_ != nullptr ? previous_->Replay(node) : std::nullopt;
     }
-    auto const &effect = *found->second;
+    auto const &effect = found->second;
     auto &state = checker_->Analyzer().State();
-    if (effect.normal) {
-        // A conditional store preserves the actual incoming value on its other
-        // path. Replaying a saved final fact map would erase that dependence:
-        // an old initializer fact could be resurrected after a replacement.
-        // The immutable checked graph is a transfer over this visit's inputs,
-        // including nested stores, short circuits and normal-path joins.
-        auto const &graph = effect.graph;
-        state.ApplyTransfer(FlowTypes::Transfer(checker_, graph, graph.NormalExit(), state.SaveFlowFacts()));
-    }
-    if (!effect.normal) {
-        checker_->Analyzer().State().EndPath();
+    if (effect.continues) {
+        state.ApplyTransfer(effect.Transfer(checker_, node, state.SaveFlowFacts()));
+    } else {
+        state.EndPath();
     }
     return effect.type;
 }

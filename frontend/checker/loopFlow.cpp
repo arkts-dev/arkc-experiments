@@ -39,11 +39,10 @@ LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     }
     auto *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(&loop));
     auto header = graph != nullptr ? graph->FindPoint(&loop, FlowOperation::LOOP_HEADER) : std::nullopt;
-    std::optional<ControlFlowGraph> region;
     if (!header.has_value()) {
         // LEGACY trailing-block resolution can introduce a loop after the
         // enclosing body was indexed in its original syntax.
-        graph = &region.emplace(&loop);
+        graph = &operations_.BoundGraph();
         header = graph->FindPoint(&loop, FlowOperation::LOOP_HEADER);
     }
     ES2PANDA_ASSERT(header.has_value());
@@ -72,18 +71,12 @@ bool LoopFlow::Enter(FlowOperation operation) const
     auto const *graph = CheckedOperations::CurrentBodyGraph(checker_, util::Helpers::GetContainingFunction(&loop_));
     auto header = graph != nullptr ? graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER) : std::nullopt;
     std::optional<ControlFlowGraph> region;
-    ControlFlowGraph::EdgeFilter enabled;
-    if (header.has_value()) {
-        enabled = graph->CheckedEdges(checker_, &loop_, *header);
-    } else {
+    if (!header.has_value()) {
         // LEGACY source rewriting may replace a loop after the bound graph was built.
         graph = &region.emplace(checker_, &loop_);
         header = graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER);
     }
     ES2PANDA_ASSERT(header.has_value());
-    auto within = [this](ControlFlowGraph::Node const &node) {
-        return ir::IsInSubtree(node.source, &loop_);
-    };
     auto entry = operations_.entry_;
     if (operation == FlowOperation::LOOP_TAIL) {
         // This expression is about to be checked. Earlier iterations enter the
@@ -91,17 +84,13 @@ bool LoopFlow::Enter(FlowOperation operation) const
         entry.types = headerTypes_;
     }
     auto const &nodes = graph->Nodes();
-    ControlFlowGraph::EdgeFilter traverse = [&](FlowPoint from, FlowPoint to) {
-        return !(nodes[from].source == &loop_ && nodes[from].operation == operation) &&
-               (!enabled || enabled(from, to));
-    };
     std::vector<FlowPoint> exits;
     for (auto point : graph->PointsFor(&loop_)) {
         if (nodes[point].operation == operation) {
             exits.push_back(point);
         }
     }
-    auto transfer = FlowTypes::Transfer(checker_, *graph, *header, std::move(exits), std::move(entry), within, traverse);
+    auto transfer = FlowTypes::Transfer(checker_, *graph, *header, &loop_, std::move(exits), std::move(entry));
     if (operation == FlowOperation::LOOP_EXIT) {
         auto &types = transfer.facts.types;
         types.erase(std::remove_if(types.begin(), types.end(), [&](auto const &fact) {
