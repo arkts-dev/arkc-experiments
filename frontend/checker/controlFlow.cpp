@@ -1065,7 +1065,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // about the local tested in its body. Keep unknown outcomes.
         std::sort(points.begin(), points.end());
         auto const *region = entry.has_value() ? &points : nullptr;
-        FlowConditions conditions(checker, *this, entry.value_or(entry_), {}, nullptr,
+        FlowConditions conditions(checker, *this, entry.value_or(entry_), nullptr,
                                   [&](FlowPoint from, FlowPoint to) {
                                       return !IsDisabled(disabled, from, to) &&
                                              (region == nullptr || ir::IsInSubtree(nodes_[to].source, root));

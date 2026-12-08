@@ -142,7 +142,7 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
       values_(values),
       stores_(stores),
       checked_(checked),
-      conditions_(checker, graph, header, entry, &values)
+      conditions_(checker, graph, header, &values, {}, nullptr, entry.aliases)
 {
     Index(&region, NO_OPERATION);
     for (auto &operation : operations_) {
@@ -298,9 +298,7 @@ void CheckedOperations::Preparation::FindDependencies(size_t index)
         DependOnStores(index, point, nodes[point].source->AsIdentifier()->Variable());
     }
     for (auto *observation : operation.guards) {
-        bool relevant = std::any_of(observation->inputs.begin(), observation->inputs.end(),
-                                    [&](auto *variable) { return operation.inputs.count(variable) != 0; });
-        if (relevant) {
+        if (observation->DependsOn(operation.inputs)) {
             auto owner = Owner(observation->expression);
             if (owner != NO_OPERATION && owner != index) {
                 operation.dependencies.insert(owner);
@@ -339,9 +337,8 @@ bool CheckedOperations::Preparation::Check(size_t index)
     }
     for (auto *observation : operation.guards) {
         auto owner = Owner(observation->expression);
-        bool relevant = std::any_of(observation->inputs.begin(), observation->inputs.end(),
-                                    [&](auto *variable) { return operation.inputs.count(variable) != 0; });
-        if (relevant && owner != NO_OPERATION && operations_[owner].checked.has_value()) {
+        if (observation->DependsOn(operation.inputs) && owner != NO_OPERATION &&
+            operations_[owner].checked.has_value()) {
             // LEGACY predicate extraction is reused explicitly. Its source
             // expression was checked with closed inputs; the finite must domain
             // above has killed the observation after every replacement write.
@@ -843,7 +840,7 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
     // replaceable input have a shorter lifetime, proved separately at its read.
     bool guarded = preserved == nullptr && stores.size() > 1;
     if (guarded && frame->guards_ == nullptr) {
-        frame->guards_ = std::make_unique<FlowConditions>(checker, graph, graph.Entry(), frame->entry_);
+        frame->guards_ = std::make_unique<FlowConditions>(checker, graph, graph.Entry());
     }
     std::vector<StoredValue> values;
     for (auto point : stores) {

@@ -60,12 +60,24 @@ function localLoopValue(value: Item | undefined, again: boolean): int {
     }
     return 0;
 }
+function replacedOnBreak(value: Item | undefined): int {
+    const present = value !== undefined;
+    while (true) {
+        if (present) {
+            value = undefined;
+            break;
+        }
+        return 0;
+    }
+    return /* @@ replaced_on_break */value.read();
+}
 
-// A Boolean observation cannot outlive a replacement of its source value.
+// A saved Boolean describes the value its initializer tested.
 /* @@@ stale Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ different_value Error Semantic error ESE0010: Value is possibly nullish. */
 /* @@@ loop Error Semantic error ESE0010: Value is possibly nullish. */
+/* @@@ replaced_on_break Error Semantic error ESE0010: Value is possibly nullish. */
 // Excluding nullish values from an unconstrained binder supplies no Object membership.
 /* @@@ generic Error Semantic error ESE0087: Property 'toString' does not exist on type 'NonNullable<Any>' */
 // False payloads are not nullish values.

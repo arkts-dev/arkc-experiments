@@ -54,7 +54,7 @@ static std::vector<size_t> CommonObservations(std::vector<size_t> const &left, s
 
 using AliasInitializers = std::unordered_map<varbinder::Variable const *, ir::Expression const *>;
 
-static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers const &aliases)
+static AssignedVariables ReadBindings(ir::AstNode const *root)
 {
     AssignedVariables result;
     std::vector<ir::AstNode const *> work {root};
@@ -66,30 +66,52 @@ static AssignedVariables ReadBindings(ir::AstNode const *root, AliasInitializers
         }
         if (node->IsIdentifier() && node->AsIdentifier()->IsReference() &&
             HasLocalStorage(node->AsIdentifier()->Variable())) {
-            auto *variable = node->AsIdentifier()->Variable();
-            if (result.insert(variable).second) {
-                if (auto found = aliases.find(variable); found != aliases.end()) {
-                    work.push_back(found->second);
-                }
-            }
+            result.insert(node->AsIdentifier()->Variable());
         }
         node->Iterate([&](auto *child) { work.push_back(child); });
     }
     return result;
 }
 
-FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
+static AssignedVariables InitializerInputs(AliasInitializers const &initializers, AssignedVariables const &inputs)
+{
+    if (initializers.empty()) {
+        return {};
+    }
+    AssignedVariables dependencies;
+    std::vector<varbinder::Variable const *> work(inputs.begin(), inputs.end());
+    for (size_t i = 0; i < work.size(); ++i) {
+        auto found = initializers.find(work[i]);
+        if (found == initializers.end()) {
+            continue;
+        }
+        for (auto *variable : ReadBindings(found->second)) {
+            if (inputs.count(variable) == 0 && dependencies.insert(variable).second) {
+                work.push_back(variable);
+            }
+        }
+    }
+    return dependencies;
+}
+
+bool FlowConditions::Guard::DependsOn(AssignedVariables const &variables) const
+{
+    auto used = [&](auto *variable) { return variables.count(variable) != 0; };
+    return std::any_of(inputs.begin(), inputs.end(), used) || std::any_of(dependencies.begin(), dependencies.end(), used);
+}
+
+FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                                FlowTypes const *values, ControlFlowGraph::EdgeFilter const &allowed,
-                               std::vector<FlowPoint> const *points)
+                               std::vector<FlowPoint> const *points, ConditionAlias const *initializers)
 {
     auto const *region = values != nullptr ? &values->points_ : points;
     ES2PANDA_ASSERT(region == nullptr || !region->empty());
     first_ = region != nullptr ? region->front() : 0;
-    // A stable Boolean alias reads the inputs of its initialized predicate.
-    // Include those dependencies when selecting relevant guards; the ordinary
-    // predicate computer still owns their actual refinement semantics.
+    // Preparation needs to schedule the operations that produced a saved
+    // predicate. Replacing an initializer input later changes neither the
+    // saved value nor a copy that still holds the value it tested.
     AliasInitializers aliases;
-    for (auto *alias = facts.aliases; alias != nullptr; alias = alias->previous) {
+    for (auto *alias = initializers; alias != nullptr; alias = alias->previous) {
         aliases.emplace(alias->variable, alias->initializer);
     }
     auto const &nodes = graph.Nodes();
@@ -108,7 +130,9 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         bool value = kind == FlowOperation::CONDITION_TRUE;
         auto [found, inserted] = ids.emplace(std::make_pair(expression, value), observations_.size());
         if (inserted) {
-            observations_.push_back({expression, value, ReadBindings(expression, aliases)});
+            auto inputs = ReadBindings(expression);
+            auto dependencies = InitializerInputs(aliases, inputs);
+            observations_.push_back({expression, value, std::move(inputs), std::move(dependencies)});
         }
         generated[point - first_] = found->second;
     };
@@ -626,7 +650,7 @@ FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts
             facts.types.emplace_back(variable, type);
         }
     }
-    FlowConditions conditions(checker_, graph_, entry_, facts, this);
+    FlowConditions conditions(checker_, graph_, entry_, this);
     std::vector<ConditionObservation> guards;
     for (auto *guard : conditions.CommonAt(exits)) {
         guards.push_back({guard->expression, guard->value});

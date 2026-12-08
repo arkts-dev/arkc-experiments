@@ -43,12 +43,15 @@ public:
     struct Guard {
         ir::Expression const *expression;
         bool value;
-        std::unordered_set<varbinder::Variable const *> inputs;
+        AssignedVariables inputs;
+        AssignedVariables dependencies;
+
+        bool DependsOn(AssignedVariables const &variables) const;
     };
 
-    FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
+    FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                    FlowTypes const *values = nullptr, ControlFlowGraph::EdgeFilter const &allowed = {},
-                   std::vector<FlowPoint> const *points = nullptr);
+                   std::vector<FlowPoint> const *points = nullptr, ConditionAlias const *initializers = nullptr);
     std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
     bool ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression, bool value) const;
 

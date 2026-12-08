@@ -127,6 +127,33 @@ function arrowAlias(value: ((argument: int) => int) | undefined): int {
     if (other != undefined) { return value(5); }
     return 0;
 }
+function savedGuardAfterBreak(input: Item | undefined): int {
+    let value: Item | undefined = input;
+    const present = value !== undefined;
+    const copy = value;
+    while (true) {
+        if (present) {
+            value = undefined;
+            break;
+        }
+        return 0;
+    }
+    return copy.read();
+}
+function savedGuardAfterFinally(input: Item | undefined): int {
+    let value: Item | undefined = input;
+    const present = value !== undefined;
+    const copy = value;
+    while (true) {
+        try {
+            if (!present) { return 0; }
+            break;
+        } finally {
+            value = undefined;
+        }
+    }
+    return copy.read();
+}
 function main() {
     const item = new Item();
     arktest.assertEQ(booleanAlias(item), 9);
@@ -172,4 +199,8 @@ function main() {
     arktest.assertEQ(readonlyView(undefined), 0);
     arktest.assertEQ(arrowAlias((value: int): int => value + 1), 6);
     arktest.assertEQ(arrowAlias(undefined), 0);
+    arktest.assertEQ(savedGuardAfterBreak(item), 9);
+    arktest.assertEQ(savedGuardAfterBreak(undefined), 0);
+    arktest.assertEQ(savedGuardAfterFinally(item), 9);
+    arktest.assertEQ(savedGuardAfterFinally(undefined), 0);
 }
