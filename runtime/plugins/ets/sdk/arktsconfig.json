@@ -9,7 +9,7 @@
         "outDir": "../cache"
     },
     "files" : [
-        "./api/@ohos.buffer.ets",
+        "./arkts/@arkts.collections.ets",
         "./arkts/@arkts.math.Decimal.ets"
     ]
 }

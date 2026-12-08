@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { BusinessError } from "@ohos.base";
-
 export type Rounding = int
 export type Modulo = int
 export type Value = Decimal | double | string;
@@ -191,7 +189,7 @@ export class Decimal {
      * @param { Value } min {double | string | Decimal}
      * @param { Value } max {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200001 - The value of `min` is out of range.
+     * @throws { Error } 10200001 - The value of `min` is out of range.
      */
     public clamp(min: Value, max: Value): Decimal {
         let minDecimal = new Decimal(min);
@@ -298,7 +296,7 @@ export class Decimal {
      *
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits` is out of range.
      */
     public toBinary(significantDigits: double): string {
         return this.toStringBinary(2, significantDigits);
@@ -311,7 +309,7 @@ export class Decimal {
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits | rounding` is out of range.
      */
     public toBinary(significantDigits: double, rounding: Rounding): string {
         return this.toStringBinary(2, significantDigits, rounding);
@@ -331,7 +329,7 @@ export class Decimal {
      *
      * @param { double } significantDigits {double | string | Decimal}
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits` is out of range.
      */
     public toOctal(significantDigits: double): string {
         return this.toStringBinary(8, significantDigits);
@@ -344,7 +342,7 @@ export class Decimal {
      * @param { double } significantDigits {double | string | Decimal}
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits | rounding` is out of range.
      */
     public toOctal(significantDigits: double, rounding: Rounding): string {
         return this.toStringBinary(8, significantDigits, rounding);
@@ -364,7 +362,7 @@ export class Decimal {
      *
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits` is out of range.
      */
     public toHexadecimal(significantDigits: double): string {
         return this.toStringBinary(16, significantDigits);
@@ -377,7 +375,7 @@ export class Decimal {
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits | rounding` is out of range.
      */
     public toHexadecimal(significantDigits: double, rounding: Rounding): string {
         return this.toStringBinary(16, significantDigits, rounding);
@@ -456,7 +454,7 @@ export class Decimal {
      *
      * @param { double } decimalPlaces Decimal places. Integer, 0 to MAX_DIGITS inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `decimalPlaces` is out of range.
+     * @throws { Error } 10200001 - The value of `decimalPlaces` is out of range.
      */
     public toExponential(decimalPlaces: double): string {
         return this.toExponential(decimalPlaces, Decimal.rounding);
@@ -469,7 +467,7 @@ export class Decimal {
      * @param { double } decimalPlaces Decimal places. Integer, 0 to MAX_DIGITS inclusive.
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `decimalPlaces | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `decimalPlaces | rounding` is out of range.
      */
     public toExponential(decimalPlaces: double, rounding: Rounding): string {
         Utils.checkInt32(decimalPlaces, 0, MAX_DIGITS);
@@ -495,7 +493,7 @@ export class Decimal {
      *
      * @param { double } decimalPlaces Decimal places. Integer, 0 to MAX_DIGITS inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `decimalPlaces` is out of range.
+     * @throws { Error } 10200001 - The value of `decimalPlaces` is out of range.
      */
     public toFixed(decimalPlaces: double): string {
         return this.toFixed(decimalPlaces, Decimal.rounding);
@@ -508,7 +506,7 @@ export class Decimal {
      * @param { double } decimalPlaces Decimal places. Integer, 0 to MAX_DIGITS inclusive.
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `decimalPlaces | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `decimalPlaces | rounding` is out of range.
      */
     public toFixed(decimalPlaces: double, rounding: Rounding): string {
         Utils.checkInt32(decimalPlaces, 0, MAX_DIGITS);
@@ -535,7 +533,7 @@ export class Decimal {
      * @param { Value } n {double | string | Decimal}
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200001 - The value of `rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `rounding` is out of range.
      */
     public toNearest(n: Value, rounding: Rounding): Decimal {
         let x = new Decimal(this);
@@ -585,7 +583,7 @@ export class Decimal {
      *
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits` is out of range.
      */
     public toPrecision(significantDigits: double): string {
         return this.toPrecision(significantDigits, Decimal.rounding);
@@ -598,7 +596,7 @@ export class Decimal {
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { string } the string type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits | rounding` is out of range.
      */
     public toPrecision(significantDigits: double, rounding: Rounding): string {
         Utils.checkInt32(significantDigits, 1, MAX_DIGITS);
@@ -623,7 +621,7 @@ export class Decimal {
      *
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits` is out of range.
      */
     public toSignificantDigits(significantDigits: double): Decimal {
         return this.toSignificantDigits(significantDigits, Decimal.rounding);
@@ -636,7 +634,7 @@ export class Decimal {
      * @param { double } significantDigits Significant digits. Integer, 1 to MAX_DIGITS inclusive.
      * @param { Rounding } rounding Rounding mode. Integer, 0 to 8 inclusive.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200001 - The value of `significantDigits | rounding` is out of range.
+     * @throws { Error } 10200001 - The value of `significantDigits | rounding` is out of range.
      */
     public toSignificantDigits(significantDigits: double, rounding: Rounding): Decimal {
         Utils.checkInt32(significantDigits, 1, MAX_DIGITS);
@@ -723,7 +721,7 @@ export class Decimal {
      * @param { boolean | int } includeZeros Whether to count integer-part trailing zeros: true, false,
      * 1 or 0.
      * @returns { double } the number type
-     * @throws { BusinessError } 10200001 - The value of `includeZeros` is out of range.
+     * @throws { Error } 10200001 - The value of `includeZeros` is out of range.
      */
     public precision(includeZeros: boolean | int): double {
         let result: double;
@@ -906,7 +904,7 @@ export class Decimal {
      * @param { Value } base {double | string | Decimal} The base.
      * @param { Value } exponent {double | string | Decimal} The exponent.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static pow(base: Value, exponent: Value): Decimal {
         return new Decimal(base).pow(exponent);
@@ -918,7 +916,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static exp(n: Value): Decimal {
         return new Decimal(n).exp();
@@ -931,7 +929,7 @@ export class Decimal {
      * @param { Value } n {double | string | Decimal}
      * @param { Value } base {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static log(n: Value, base: Value): Decimal {
         return new Decimal(n).log(base);
@@ -943,7 +941,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static ln(n: Value): Decimal {
         return new Decimal(n).ln();
@@ -955,7 +953,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static log2(n: Value): Decimal {
         return new Decimal(n).log(2);
@@ -967,7 +965,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static log10(n: Value): Decimal {
         return new Decimal(n).log(10);
@@ -1044,7 +1042,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static acos(n: Value): Decimal {
         return new Decimal(n).acos();
@@ -1056,7 +1054,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static asin(n: Value): Decimal {
         return new Decimal(n).asin();
@@ -1068,7 +1066,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static atan(n: Value): Decimal {
         return new Decimal(n).atan();
@@ -1080,7 +1078,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static acosh(n: Value): Decimal {
         return new Decimal(n).acosh();
@@ -1092,7 +1090,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal} A value in radians.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
 
      */
     static asinh(n: Value): Decimal {
@@ -1105,7 +1103,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal} A value in radians.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static atanh(n: Value): Decimal {
         return new Decimal(n).atanh();
@@ -1118,7 +1116,7 @@ export class Decimal {
      * @param { Value } y {double | string | Decimal} The y-coordinate.
      * @param { Value } x {double | string | Decimal} The x-coordinate.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     static atan2(y: Value, x: Value): Decimal {
         y = new Decimal(y);
@@ -1227,7 +1225,7 @@ export class Decimal {
      * Returns a new Decimal with a random value equal to or greater than 0 and less than 1.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200061 - Crypto unavailable
+     * @throws { Error } 10200061 - Crypto unavailable
      */
     static random(): Decimal {
         return Utils.random();
@@ -1239,7 +1237,7 @@ export class Decimal {
      *
      * @param { double } significantDigits Significant digits. Integer, 0 to MAX_DIGITS inclusive.
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200061 - Crypto unavailable
+     * @throws { Error } 10200061 - Crypto unavailable
      */
     static random(significantDigits: double): Decimal {
         return Utils.random(significantDigits);
@@ -1286,8 +1284,8 @@ export class Decimal {
      *   crypto     {boolean}
      *   defaults   {true}
      * @returns { void }
-     * @throws { BusinessError } 10200001 - The value of `DecimalConfig.properties` is out of range.
-     * @throws { BusinessError } 10200061 - Crypto unavailable
+     * @throws { Error } 10200001 - The value of `DecimalConfig.properties` is out of range.
+     * @throws { Error } 10200061 - Crypto unavailable
      */
     static set(config: DecimalConfig): void {
         let useDefaults = (config.defaults != undefined && config.defaults === true);
@@ -1674,7 +1672,7 @@ export class Decimal {
      *
      * @param { Value } n {double | string | Decimal}
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public log(n: Value): Decimal {
         let base = new Decimal(n);
@@ -1757,7 +1755,7 @@ export class Decimal {
      * rounded to `precision` significant digits using rounding mode `rounding`.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public ln(): Decimal {
         return this.naturalLogarithm(this);
@@ -2011,7 +2009,7 @@ export class Decimal {
      * Return a new Decimal whose value is the arccosine (inverse cosine) in radians of the value of this Decimal.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public acos(): Decimal {
         let x: Decimal = this;
@@ -2047,7 +2045,7 @@ export class Decimal {
      * Decimal.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public asin(): Decimal {
         let x: Decimal = this;
@@ -2084,7 +2082,7 @@ export class Decimal {
      * Return a new Decimal whose value is the arctangent (inverse tangent) in radians of the value of this Decimal.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public atan(): Decimal {
         let x: Decimal = this;
@@ -2153,7 +2151,7 @@ export class Decimal {
      * value of this Decimal.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public acosh(): Decimal {
         let x: Decimal = this;
@@ -2184,7 +2182,7 @@ export class Decimal {
      * of this Decimal.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public asinh(): Decimal {
         let x: Decimal = this;
@@ -2212,7 +2210,7 @@ export class Decimal {
      * value of this Decimal.
      *
      * @returns { Decimal } the Decimal type
-     * @throws { BusinessError } 10200060 - Precision limit exceeded.
+     * @throws { Error } 10200060 - Precision limit exceeded.
      */
     public atanh(): Decimal {
         let x: Decimal = this;
@@ -3994,7 +3992,7 @@ class Utils {
     }
 
     public static createBusinessError(code: int, message: string) {
-        return new BusinessError(code, new Error('BusinessError', message, undefined));
+        return new Error("BusinessError", code, message);
     }
 
     public static greaterThan(left: Decimal, right: Decimal): boolean {

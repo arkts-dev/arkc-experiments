@@ -78,9 +78,6 @@ function copy_into_sdk() {
 function copy_abc_files() {
     local build_dir="$1"
     mkdir -p "$PANDA_SDK_PATH"/ets
-    if [[ -f "$build_dir"/plugins/ets/sdk/etssdk.abc ]]; then
-        [[ -f "$PANDA_SDK_PATH"/ets/etssdk.abc ]] || cp "$build_dir"/plugins/ets/sdk/etssdk.abc "$PANDA_SDK_PATH"/ets
-    fi
     if [[ -f "$build_dir"/plugins/ets/etsstdlib.abc ]]; then
         cp "$build_dir"/plugins/ets/etsstdlib.abc "$PANDA_SDK_PATH"/ets
         mkdir -p "${PANDA_SDK_PATH}/ets/stdlib"
@@ -157,6 +154,8 @@ function linux_tools() {
     # Generated headers
     copy_into_sdk "$linux_build_dir" "$headers_dst" "$SCRIPT_DIR"/gen_headers.txt '\(\.h$\|\.inl$\|\.inc$\|\.idl$\)'
     copy_abc_files "$linux_build_dir"
+    # Only the host build above links etssdk; never pick up cross-build leftovers.
+    cp "$linux_build_dir"/plugins/ets/sdk/etssdk.abc "$PANDA_SDK_PATH"/ets/etssdk.abc
 }
 
 function windows_tools() {
@@ -289,7 +288,8 @@ function ets_std_lib() {
 function ets_sdk() {
     echo "> Copying ets sdk into SDK..."
     mkdir -p "$PANDA_SDK_PATH"/ets/sdk
-    cp -r "$ARK_ROOT"/plugins/ets/sdk "$PANDA_SDK_PATH"/ets/sdk
+    # Ship only the bundled ArkTS module sources, not SDK build files.
+    cp -r "$ARK_ROOT"/plugins/ets/sdk/arkts "$PANDA_SDK_PATH"/ets/sdk
 }
 
 function icu_dat_file() {

@@ -115,12 +115,7 @@ class TestDeclgenETS2TS(TestFileBased):
                 tsconfig = f"""\
                 {{
                     "compilerOptions": {{
-                    "baseUrl": "{self.decl_path}",
-                    "paths": {{
-                        "@ohos.base": [
-                            "{self.decl_path}/api/@ohos.base.d.ets"
-                        ]
-                    }}
+                    "baseUrl": "{self.decl_path}"
                 }},
                 "files" : [
                     "{test_dets}"

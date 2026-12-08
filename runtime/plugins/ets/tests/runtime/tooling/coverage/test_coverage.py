@@ -108,8 +108,7 @@ class TestCoverageScript(unittest.TestCase):
         self.assertTrue(os.path.exists(self.ark_path), f"{self.ark_path} not exists")
 
         # execute coverage.py
-        ohos_ets_api_path = os.path.join(self.static_core_path, "plugins/ets/sdk/api/")
-        ohos_ets_arkts_path = os.path.join(self.static_core_path, "plugins/ets/sdk/arkts/")
+        ets_arkts_path = os.path.join(self.static_core_path, "plugins/ets/sdk/arkts/")
         std_path = os.path.join(self.static_core_path, "plugins/ets/stdlib/std")
 
         subprocess.run(
@@ -117,7 +116,7 @@ class TestCoverageScript(unittest.TestCase):
                 "python", self.script_path, "gen_ast", f"--src={self.src_path}", f"--output={self.output_path}",
                 f"--es2panda={self.es2panda_path}", f"--ark-link={self.ark_link_path}", "--mode=host-multi",
                 "--abc-link-name=coverage_spec.abc",
-                f"--ets-arkts-path={ohos_ets_arkts_path}", f"--ets-api-path={ohos_ets_api_path}",
+                f"--ets-arkts-path={ets_arkts_path}",
                 f"--std-path={std_path}"
             ],
             check=True

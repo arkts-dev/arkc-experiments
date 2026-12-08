@@ -455,7 +455,7 @@ function main(): int {
     return 0;
 }
 
-// Checker below based on plugins/ets/sdk/api/@ohos.url.ets
+// Checker below adapted from the former bundled @ohos.url.ets
 // Expected successful compilation
 
 //! CHECKER       AOT IR Builder, Bugfix 25869

@@ -14,7 +14,6 @@
  */
 
 import { collections } from "@arkts.collections"
-import { BusinessError } from "@ohos.base";
 
 function main() {
     const suite = new arktest.ArkTestsuite("BitVector API tests");

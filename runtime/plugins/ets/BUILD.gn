@@ -86,41 +86,6 @@ if (!is_host_product &&
     deps = [ ":etsstdlib_bootabc_etc" ]
   }
 
-  ohos_prebuilt_etc("ets2abc_commonsdk_api_etc") {
-    source = "$target_out_dir/ets2abc_commonsdk_api.abc"
-    module_install_dir = "framework"
-    subsystem_name = "arkcompiler"
-    part_name = "runtime_core"
-    deps = [ ":ets2abc_commonsdk_api" ]
-  }
-
-  generate_static_abc("ets2abc_commonsdk_api") {
-    base_url = "./sdk/api"
-    files = [
-      "./sdk/api/@ohos.buffer.ets",
-      "./sdk/api/@ohos.uri.ets",
-      "./sdk/api/@ohos.url.ets",
-      "./sdk/api/@ohos.util.ArrayList.ets",
-      "./sdk/api/@ohos.util.Deque.ets",
-      "./sdk/api/@ohos.util.HashMap.ets",
-      "./sdk/api/@ohos.util.HashSet.ets",
-      "./sdk/api/@ohos.util.LightWeightMap.ets",
-      "./sdk/api/@ohos.util.LightWeightSet.ets",
-      "./sdk/api/@ohos.util.LinkedList.ets",
-      "./sdk/api/@ohos.util.List.ets",
-      "./sdk/api/@ohos.util.PlainArray.ets",
-      "./sdk/api/@ohos.util.Queue.ets",
-      "./sdk/api/@ohos.util.Stack.ets",
-      "./sdk/api/@ohos.util.stream.ets",
-      "./sdk/api/@ohos.util.ets",
-      "./sdk/api/@ohos.util.TreeMap.ets",
-      "./sdk/api/@ohos.util.TreeSet.ets",
-      "./sdk/api/@ohos.xml.ets",
-    ]
-    is_boot_abc = "True"
-    device_dst_file = "/system/framework/ets2abc_commonsdk_api.abc"
-  }
-
   ohos_prebuilt_etc("ets2abc_commonsdk_arkts_etc") {
     source = "$target_out_dir/ets2abc_commonsdk_arkts.abc"
     module_install_dir = "framework"
@@ -139,46 +104,9 @@ if (!is_host_product &&
     device_dst_file = "/system/framework/ets2abc_commonsdk_arkts.abc"
   }
 
-  ohos_shared_library("ets_sdk_native") {
-    include_dirs = [
-      "$ark_root/plugins/ets",
-      "$ark_root/plugins/ets/runtime",
-      "$ark_root/plugins/ets/runtime/ani",
-      "$ark_root/plugins/ets/sdk",
-      "$ark_root/plugins/ets/sdk/native",
-    ]
-    sources = [
-      "$ark_root/plugins/ets/sdk/native/api/Util.cpp",
-      "$ark_root/plugins/ets/sdk/native/api/ani_stringdecoder.cpp",
-      "$ark_root/plugins/ets/sdk/native/api/ani_textdecoder.cpp",
-      "$ark_root/plugins/ets/sdk/native/api/ani_textencoder.cpp",
-      "$ark_root/plugins/ets/sdk/native/api/ani_textencoder_helper.cpp",
-      "$ark_root/plugins/ets/sdk/native/api/ani_xmlpullparser.cpp",
-      "$ark_root/plugins/ets/sdk/native/main.cpp",
-      "$ark_root/plugins/ets/stdlib/native/core/stdlib_ani_helpers.cpp",
-    ]
-    external_deps = [
-      "bounds_checking_function:libsec_shared",
-      "c_utils:utils",
-      "ets_utils:console",
-      "hilog:libhilog",
-      "libuv:uv",
-      "openssl:libcrypto_shared",
-      icuuc_dep,
-    ]
-    deps = [
-      "$ark_root/libarkbase:libarktsbase_static",
-      "$ark_root/plugins/ets/runtime/ani:ani",
-    ]
-    subsystem_name = "arkcompiler"
-    part_name = "runtime_core"
-    output_extension = "so"
-  }
   group("commonsdk_packages") {
     deps = [
-      ":ets2abc_commonsdk_api_etc",
       ":ets2abc_commonsdk_arkts_etc",
-      ":ets_sdk_native",
     ]
   }
 }
@@ -294,26 +222,6 @@ if (with_stdlib) {
         "    \"baseUrl\": \"../..\",",
         "    \"cacheDir\": \"${etsgen_relative_path}/decls\",",
         "    \"paths\": {",
-        "      \"@ohos.buffer\": [\"${sdk_src_dir}${delim}api${delim}@ohos.buffer.ets\"],",
-        "      \"@ohos.util.ArrayList\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.ArrayList.ets\"],",
-        "      \"@ohos.util.Deque\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.Deque.ets\"],",
-        "      \"@ohos.util.HashMap\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.HashMap.ets\"],",
-        "      \"@ohos.util.HashSet\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.HashSet.ets\"],",
-        "      \"@ohos.util.LightWeightMap\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.LightWeightMap.ets\"],",
-        "      \"@ohos.util.LightWeightSet\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.LightWeightSet.ets\"],",
-        "      \"@ohos.util.LinkedList\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.LinkedList.ets\"],",
-        "      \"@ohos.util.List\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.List.ets\"],",
-        "      \"@ohos.util.PlainArray\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.PlainArray.ets\"],",
-        "      \"@ohos.util.Queue\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.Queue.ets\"],",
-        "      \"@ohos.util.Stack\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.Stack.ets\"],",
-        "      \"@ohos.util.stream\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.stream.ets\"],",
-        "      \"@ohos.util\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.ets\"],",
-        "      \"@ohos.util.TreeMap\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.TreeMap.ets\"],",
-        "      \"@ohos.util.TreeSet\": [\"${sdk_src_dir}${delim}api${delim}@ohos.util.TreeSet.ets\"],",
-        "      \"@ohos.uri\": [\"${sdk_src_dir}${delim}api${delim}@ohos.uri.ets\"],",
-        "      \"@ohos.url\": [\"${sdk_src_dir}${delim}api${delim}@ohos.url.ets\"],",
-        "      \"@ohos.xml\": [\"${sdk_src_dir}${delim}api${delim}@ohos.xml.ets\"],",
-        "      \"@ohos.base\": [\"${sdk_src_dir}${delim}api${delim}@ohos.base.ets\"],",
         "      \"@arkts.math.Decimal\": [\"${sdk_src_dir}${delim}arkts${delim}@arkts.math.Decimal.ets\"],",
         "      \"@arkts.collections\": [\"${sdk_src_dir}${delim}arkts${delim}@arkts.collections.ets\"],",
         "      \"import_tests\": [\"" + rebase_path("${ark_es2panda_root}/test/parser/ets/import_tests") + "\"]",
@@ -343,8 +251,8 @@ if (with_stdlib) {
         "    \"baseUrl\": \"$abs_ark_root\",",
         "    \"paths\": {",
         "      \"std\": [\"$abs_ark_root" + "/plugins/ets/stdlib/std\"],",
-        "      \"api\": [\"$abs_ark_root" + "/plugins/ets/sdk/api\"],",
-        "      \"arkts\": [\"$abs_ark_root" + "/plugins/ets/sdk/arkts\"],",
+        "      \"@arkts.math.Decimal\": [\"$abs_ark_root/plugins/ets/sdk/arkts/@arkts.math.Decimal.ets\"],",
+        "      \"@arkts.collections\": [\"$abs_ark_root/plugins/ets/sdk/arkts/@arkts.collections.ets\"],",
         "      \"import_tests\": [\"$abs_ark_root" +
             "$ark_es2panda_root/test/parser/ets/import_tests\"]",
         "    },",

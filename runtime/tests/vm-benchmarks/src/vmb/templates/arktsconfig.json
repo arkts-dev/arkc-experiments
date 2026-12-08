@@ -3,7 +3,6 @@
           "baseUrl": "$ROOT",
           "paths": {
               "std": ["$ROOT/plugins/ets/stdlib/std"],
-              "api": ["$ROOT/plugins/ets/sdk/api"],
               "arkts": ["$ROOT/plugins/ets/sdk/arkts"],
               "import_tests": [
                   "$ROOT/tools/es2panda/test/parser/ets/import_tests"]

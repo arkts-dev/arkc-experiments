@@ -17,7 +17,7 @@
 //! DEFINE_FRONTEND_OPTIONS            DEFAULT ARGS
 //! RUN_FRONTEND            options: "--ets-strings-concat=false --opt-level=1"
 
-// Checker below based on plugins/ets/sdk/api/@ohos.buffer.ets
+// Checker below adapted from the former bundled @ohos.buffer.ets
 // Expected successful compilation
 
 //! CHECKER       AOT IR Builder, Bugfix 30601

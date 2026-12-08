@@ -14,17 +14,11 @@
  */
 
 
-import { BusinessError } from "@ohos.base"
-
 const OutOfBoundsErrorCodeId: int = 10200001;
 const TypeErrorCodeId: int = 401;
 
 function createBusinessError(code: int, message: string) {
-    let err = new BusinessError();
-    err.code = code;
-    err.name = 'BusinessError';
-    err.message = message;
-    return err;
+    return new Error("BusinessError", code, message);
 }
 
 export namespace collections {
@@ -133,7 +127,7 @@ export namespace collections {
          *
          * @param { int } index - The zero-based index of the desired code unit.
          * @returns { int } The element in the bitVector matching the given index.
-         * @throws { BusinessError } 10200001 - If the index is out of range.
+         * @throws { Error } 10200001 - If the index is out of range.
          */
         public $_get(index: int): int {
             this.checkIndex(index);
@@ -146,7 +140,7 @@ export namespace collections {
          *
          * @param { int } index - The zero-based index of the desired code unit.
          * @param { int } value - The value to set at the given index.
-         * @throws { BusinessError } 10200001 - If the index is out of range.
+         * @throws { Error } 10200001 - If the index is out of range.
          */
         public $_set(index: int, value: int): void {
             this.checkIndex(index);
@@ -161,10 +155,10 @@ export namespace collections {
          * @param { int } toIndex - The end of the index, containing the value at that index.
          * @returns { boolean } The boolean type, if bit vector contains the specified element, return true,
                                  else return false.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public has(element: int, fromIndex: int, toIndex: int): boolean {
             this.checkRange(fromIndex, toIndex);
@@ -208,8 +202,8 @@ export namespace collections {
          * Returns an iterable of values in the bit vector
          *
          * @returns { IterableIterator<int> }  A new iterable iterator object.
-         * @throws { BusinessError } 10200011 - The values method cannot be bound.
-         * @throws { BusinessError } 10200201 - Concurrent modification error.
+         * @throws { Error } 10200011 - The values method cannot be bound.
+         * @throws { Error } 10200201 - Concurrent modification error.
          * @syscap SystemCapability.Utils.Lang
          * @crossplatform
          * @atomicservice
@@ -224,10 +218,10 @@ export namespace collections {
          * Flips the bit value by index in a bit vector.(Flip 0 to 1, flip 1 to 0)
          *
          * @param { int } index - The index in the bit vector.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of index is out of range.
+         * @throws { Error } 10200001 - The value of index is out of range.
          */
         public flipBitByIndex(index: int): void {
             this.checkIndex(index);
@@ -241,10 +235,10 @@ export namespace collections {
          *
          * @param { int } fromIndex - The starting position of the index, containing the value at that index position.
          * @param { int } toIndex - The end of the index, excluding the value at that index.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public flipBitsByRange(fromIndex: int, toIndex: int): void {
             this.checkRange(fromIndex, toIndex);
@@ -276,10 +270,10 @@ export namespace collections {
          * @param { int } fromIndex - The starting position of the index, containing the value at that index position.
          * @param { int } toIndex - The end of the index, excluding the value at that index.
          * @returns { BitVector } The BitVector type, returns the bit values in a range of indices in a bit vector.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public getBitsByRange(fromIndex: int, toIndex: int): BitVector {
             this.checkRange(fromIndex, toIndex);
@@ -307,10 +301,10 @@ export namespace collections {
          * @param { int } element - Element to be set (0 means 0, else means 1).
          * @param { int } fromIndex - The starting position of the index, containing the value at that index position.
          * @param { int } toIndex - The end of the index, excluding the value at that index.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public setBitsByRange(element: int, fromIndex: int, toIndex: int): void {
             this.checkRange(fromIndex, toIndex);
@@ -358,10 +352,10 @@ export namespace collections {
          *
          * @param { int } size - The new size for bitVector. If count is greater than the current size of bitVector,
          * the additional bit elements are set to 0.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                            1.Mandatory parameters are left unspecified.
          *                            2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of size is out of range.
+         * @throws { Error } 10200001 - The value of size is out of range.
          */
         public resize(size: int): void {
             if (size < 0) {
@@ -397,10 +391,10 @@ export namespace collections {
          * @param { int } fromIndex - The starting position of the index, containing the value at that index position.
          * @param { int } toIndex - The end of the index, excluding the value at that index.
          * @returns { int } The number type, return the number of times a certain bit element
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public getBitCountByRange(element: int, fromIndex: int, toIndex: int): int {
             this.checkRange(fromIndex, toIndex);
@@ -436,10 +430,10 @@ export namespace collections {
          * @param { int } toIndex - The end of the index, excluding the value at that index.
          * @returns { int } The number type, return the first index of specified bit within a range,
          * or -1 if this range of the bitVector does not contain the element.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public getIndexOf(element: int, fromIndex: int, toIndex: int): int {
             this.checkRange(fromIndex, toIndex);
@@ -485,10 +479,10 @@ export namespace collections {
          * @param { int } toIndex - The end of the index, excluding the value at that index.
          * @returns { int } The number type, return the last index of specified bit within a range,
          * or -1 if this range of the bitVector does not contain the element.
-         * @throws { BusinessError } 401 - Parameter error. Possible causes:
+         * @throws { Error } 401 - Parameter error. Possible causes:
          *                                    1.Mandatory parameters are left unspecified.
          *                                    2.Incorrect parameter types.
-         * @throws { BusinessError } 10200001 - The value of fromIndex or toIndex is out of range.
+         * @throws { Error } 10200001 - The value of fromIndex or toIndex is out of range.
          */
         public getLastIndexOf(element: int, fromIndex: int, toIndex: int): int {
             this.checkRange(fromIndex, toIndex);

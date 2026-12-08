@@ -14,7 +14,6 @@
  */
 
 import { collections } from "@arkts.collections"
-import { BusinessError } from "@ohos.base";
 
 const OutOfBoundsErrorCodeId: int = 10200001;
 
@@ -56,7 +55,7 @@ function BitVector_getIndexOf_Func_002() {
     bitVector.push(1);
     bitVector.push(0);
     let exceptionCheck = (e: Error): boolean | string => {
-        if (e instanceof BusinessError) {
+        if (e instanceof Error) {
             return e.name == "BusinessError" && e.code === OutOfBoundsErrorCodeId &&
                 e.message === `The value of \"toIndex\" is out of range. It must be >= 0 && <= 8. Received value is: -3`;
         }
@@ -77,7 +76,7 @@ function BitVector_getIndexOf_Func_003() {
     bitVector.push(1);
     bitVector.push(0);
     let exceptionCheck = (e: Error): boolean | string => {
-        if (e instanceof BusinessError) {
+        if (e instanceof Error) {
             return e.name == "BusinessError" && e.code === OutOfBoundsErrorCodeId &&
                 e.message === `The value of \"toIndex\" is out of range. It must be >= 0 && <= 8. Received value is: -3`;
         }
@@ -98,7 +97,7 @@ function BitVector_getIndexOf_Func_004() {
     bitVector.push(1);
     bitVector.push(0);
     let exceptionCheck = (e: Error): boolean | string => {
-        if (e instanceof BusinessError) {
+        if (e instanceof Error) {
             return e.name == "BusinessError" && e.code === OutOfBoundsErrorCodeId &&
                 e.message === `The value of \"fromIndex\" is out of range. It must be >= 0 && <= 7. Received value is: -3`;
         }

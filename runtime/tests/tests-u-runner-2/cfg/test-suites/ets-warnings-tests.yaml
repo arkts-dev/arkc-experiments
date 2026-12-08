@@ -12,7 +12,7 @@
 # limitations under the License.
 
 type: test-suite
-suite-name: ets-sdk
+suite-name: ets-warnings-tests
 test-root: ${ARKCOMPILER_RUNTIME_CORE_PATH}/plugins/ets/tests/ets_warnings_tests
 list-root: ${ARKCOMPILER_RUNTIME_CORE_PATH}/plugins/ets/tests/test-lists/system
 workflows: [es2panda-verifier]

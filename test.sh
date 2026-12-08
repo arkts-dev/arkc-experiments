@@ -31,6 +31,7 @@ Brief profiles (interpreter for runner execution):
 Full profile and individual checks:
   full           Build; ninja tests; diagnostics; runtime/func/common/CTS 7.0 in INT/JIT/AOT
   func-all       Complete functional suite, interpreter
+  sdk            Retained SDK modules, interpreter (build etssdk first)
   common         Common tests via runner unit-tests, interpreter
   cts            CTS 7.0, interpreter
   parser         Legacy ETS parser/compiler tests
@@ -54,7 +55,7 @@ if [[ "$COMMAND" == help || "$COMMAND" == --help || "$COMMAND" == -h ]]; then
   usage; exit 0
 fi
 case "$COMMAND" in
-  setup|build|names|astchecker|runtime|plugin|func|brief|full|func-all|common|cts|parser|warnings|srcdumper|checker|linker|probes|jit-smoke|aot-smoke) ;;
+  setup|build|names|astchecker|runtime|plugin|func|brief|full|func-all|sdk|common|cts|parser|warnings|srcdumper|checker|linker|probes|jit-smoke|aot-smoke) ;;
   *) usage >&2; exit 2 ;;
 esac
 if (( $# )); then
@@ -127,6 +128,7 @@ profile() {
     plugin) run_logged brief-plugin ninja -C "$BUILD" -j"$JOBS" es2panda-brief-plugin-int ;;
     func) ur brief-func panda-int ets-func-tests --filter='ets_func_tests/algorithms/*' "$@" ;;
     func-all) ur func-all panda-int ets-func-tests "$@" ;;
+    sdk) ur sdk panda-int ets-sdk "$@" ;;
     common) ur common panda-int unit-tests "$@" ;;
     cts) ur cts-7.0 panda-int ets-cts-7.0 --opt-level=0 "$@" ;;
     parser) ur parser es2panda-verifier parser --filter='*/ets/*' "$@" ;;

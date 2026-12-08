@@ -14,7 +14,6 @@
  */
 
 import { collections } from "@arkts.collections"
-import { BusinessError } from "@ohos.base";
 
 const OutOfBoundsErrorCodeId: int = 10200001;
 const TypeErrorCodeId: int = 401;
@@ -118,7 +117,7 @@ function BitVector_resize_Func_004() {
     bitVector.push(1);
     bitVector.push(0);
     let exceptionCheck = (e: Error): boolean | string => {
-        if (e instanceof BusinessError) {
+        if (e instanceof Error) {
             return e.name == "BusinessError" &&
                 e.message === `The value of "length" is out of range. It must be >= 0. Received value is: -4` &&
                 e.code === OutOfBoundsErrorCodeId;
