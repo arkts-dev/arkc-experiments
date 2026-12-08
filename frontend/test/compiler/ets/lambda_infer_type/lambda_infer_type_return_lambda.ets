@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-function main() {
+function make() {
     let x = ()=>{
         let y = ()=>{
             return 1

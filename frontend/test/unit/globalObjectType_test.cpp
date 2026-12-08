@@ -881,10 +881,12 @@ TEST_F(GlobalObjectTypeTest, ReturnInferenceReturnsUnionType)
                 return candidate->IsReturnStatement();
             });
             ASSERT_NE(node, nullptr);
-            auto *statement = node->AsReturnStatement();
-            auto *function = const_cast<ir::ScriptFunction *>(util::Helpers::GetContainingFunction(statement));
-
-            EXPECT_TRUE(checker::ProcessReturnStatements(checker, function, statement, statement->Argument())->IsUnionType());
+            auto *function = util::Helpers::GetContainingFunction(node);
+            ASSERT_NE(function, nullptr);
+            auto *result = function->Signature()->ReturnType();
+            auto *expected = checker::CreateUnionType(
+                checker, {checker->GlobalBuiltinStringType(), checker->GlobalBooleanBuiltinType()});
+            EXPECT_TRUE(checker->Relation()->IsIdenticalTo(result, expected));
             EXPECT_FALSE(checker->IsAnyError());
         });
     EXPECT_FALSE(Checker()->IsAnyError());

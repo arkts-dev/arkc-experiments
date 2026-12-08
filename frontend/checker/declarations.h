@@ -37,8 +37,7 @@ class MethodType;
 class Signature;
 class SignatureInfo;
 
-// A checking execution owns recursive return assumptions; semantic signatures
-// remain immutable, and no assumption survives completion of its body.
+// An active body cannot supply its own inferred result to a recursive use.
 class FunctionBodyCheck final {
 public:
     FunctionBodyCheck(Checker *checker, ir::ScriptFunction *function);
@@ -51,14 +50,12 @@ public:
         return !entered_;
     }
 
-    static Signature const *AssumeActiveReturn(Checker *checker, ir::ScriptFunction *function);
-    void ValidateReturnType();
+    static bool IsActive(Checker const *checker, ir::ScriptFunction const *function);
 
 private:
     Checker *const checker_;
     ir::ScriptFunction *const function_;
     FunctionBodyCheck *const previous_;
-    std::vector<Signature const *> assumptions_;
     bool entered_ {false};
 };
 

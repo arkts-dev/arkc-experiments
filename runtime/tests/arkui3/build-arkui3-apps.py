@@ -85,28 +85,44 @@ def prepare_io_test_resources(out):
 def prepare_sdk_source_compatibility(env,out):
     version = '1.5.0-dev.78036-10034'
     patches = [
-        ('compat', 'src/arkts/observable.ts', 'koalaui-compat-wildcard-array.patch',
-         '470c4ba0aebb5d1c6b5c4667b5f8cbb4a160aa0efc06647dfd66c30313e6294a',
-         '238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c'),
-        ('interop', 'src/arkts/SerializerBase.ts', 'koalaui-interop-serializer-array.patch',
-         'b84d53bdafab7356f65e45166e55aa8aed972dcda7112ab839fbde7b294b6877', '0200339a589bc08fb9936cad22681b0a8c2650efc550a05aa0b08c2472da294f'),
+        ('compat', 'src/arkts/observable.ts', [
+            ('koalaui-compat-wildcard-array.patch',
+             '470c4ba0aebb5d1c6b5c4667b5f8cbb4a160aa0efc06647dfd66c30313e6294a',
+             '238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c'),
+            ('koalaui-compat-collect-result.patch',
+             '238eb5f9c3552e5cad37fd644ff472af285adf330a27703f60fbc26efd01b60c',
+             '54fb8f2cb899f2316212337ee593b9b63c17a3e4743c1dc9d0f636b2b6bc0545'),
+        ]),
+        ('interop', 'src/arkts/SerializerBase.ts', [
+            ('koalaui-interop-serializer-array.patch',
+             'b84d53bdafab7356f65e45166e55aa8aed972dcda7112ab839fbde7b294b6877',
+             '0200339a589bc08fb9936cad22681b0a8c2650efc550a05aa0b08c2472da294f'),
+        ]),
+        ('runtime', 'src/common/Observable.ets', [
+            ('koalaui-runtime-collect-result.patch',
+             'cf4d896953c32b82afed8239422e64395bcca2d99f508b21cf8bfbc76221e064',
+             'fab457a57fdd3a5c4b9fe0aed9cbcb5e50431b83cbe24b5575a85bb939307e62'),
+        ]),
     ]
     report = []
-    for name, file, patch_name, before, after in patches:
+    for name, file, edits in patches:
         package = ROOT/'build/arkts-cache/@koalaui'/name/version
         source = package/file
         actual = hashlib.sha256(source.read_bytes()).hexdigest()
-        if actual == before:
+        for patch_name, before, after in edits:
+            if actual != before:
+                continue
             patch = pathlib.Path(__file__).resolve().parent/'patches'/patch_name
             if call(['patch', '--batch', '--fuzz=0', '-p1', '--input', patch], package, env,
-                    out/'logs'/f'sdk-{name}-compatibility.log'):
+                    out/'logs'/f'sdk-{patch.stem}.log'):
                 raise RuntimeError(f'Failed to patch {source}')
-        elif actual != after:
+            actual = hashlib.sha256(source.read_bytes()).hexdigest()
+            if actual != after:
+                raise RuntimeError(f'Patched SDK source checksum mismatch: {source}')
+        if actual != edits[-1][2]:
             raise RuntimeError(f'Unexpected pinned SDK source: {source}')
-        if hashlib.sha256(source.read_bytes()).hexdigest() != after:
-            raise RuntimeError(f'Patched SDK source checksum mismatch: {source}')
         report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
-                       'original_sha256': before, 'adapted_sha256': after})
+                       'original_sha256': edits[0][1], 'adapted_sha256': actual})
     (out/'sdk-source-compatibility.json').write_text(json.dumps(report, indent=2)+'\n')
 
 

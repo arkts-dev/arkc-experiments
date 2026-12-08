@@ -52,14 +52,11 @@ void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, ch
 checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::AstNode *left);
 // Shared by ordinary for-of checking and its generated iterator protocol.
 Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source);
-void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker, ir::ScriptFunction *containingFunc,
-                                 ir::ReturnStatement *st);
+void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunction *function,
+                                 lexer::SourcePosition const &position);
 bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
                      ir::Expression *stArgument, ir::ScriptFunction *containingFunc);
-checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingFunc, ir::Expression *stArgument);
 bool IsArrayExpressionValidInitializerForType(Checker *checker, const Type *arrayExprPreferredType);
-checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *containingFunc, ir::ReturnStatement *st,
-                                       ir::Expression *stArgument);
 bool CheckReturnTypeNecessity(ir::MethodDefinition *node);
 
 void CheckAllConstPropertyInitialized(checker::Checker *checker, ir::Module *pkg);

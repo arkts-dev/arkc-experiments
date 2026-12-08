@@ -140,6 +140,13 @@ static bool AssignmentConversionCanThrow(Checker *checker, ir::AstNode const *no
 static bool ReturnConversionCanThrow(Checker *checker, ir::AstNode const *node)
 {
     auto *statement = node->AsReturnStatement();
+    auto *function = util::Helpers::GetContainingFunction(statement);
+    if (function != nullptr && function->GetPreferredReturnType() == nullptr && function->Signature() != nullptr &&
+        function->Signature()->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
+        // The inferred result can require a conversion after the operand
+        // completes. The operand's own type supplies no conversion proof.
+        return true;
+    }
     return !HasNonthrowingStore(checker, statement->Argument()->TsType(), statement->ReturnType());
 }
 

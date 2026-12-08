@@ -546,7 +546,6 @@ public:
     void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
     void CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl);
 
-    void ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType);
 
     std::recursive_mutex *Mutex()
     {

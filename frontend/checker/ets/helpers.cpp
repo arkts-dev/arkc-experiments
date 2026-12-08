@@ -513,29 +513,6 @@ Type *Checker::ApplyUnaryOperatorPromotion(Type *type, bool isCondExpr)
     return type;
 }
 
-void Checker::ResolveReturnStatement(ir::ScriptFunction *containingFunc, checker::Type *argumentType)
-{
-    auto *const signature = containingFunc->Signature();
-    ES2PANDA_ASSERT(signature);
-
-    auto *funcReturnType = signature->ReturnType();
-    ES2PANDA_ASSERT(!Relation()->IsIdenticalTo(funcReturnType, argumentType));
-
-    ES2PANDA_ASSERT(funcReturnType->IsReferenceType() || argumentType->IsReferenceType());
-
-    // Join return types, unwrapping async results before constructing the promise.
-    if (containingFunc->IsAsyncFunc()) {
-        funcReturnType = CreatePromiseOf(
-            checker::CreateUnionType(this, {UnwrapPromiseType(funcReturnType), UnwrapPromiseType(argumentType)}));
-    } else {
-        funcReturnType = checker::CreateUnionType(this, {funcReturnType, argumentType});
-    }
-
-    auto flags = signature->Flags();
-    flags |= SignatureFlags::INFERRED_RETURN_TYPE;
-    containingFunc->SetSignature(signature->WithReturnType(funcReturnType)->WithFlags(flags));
-}
-
 static Type *GetElementTypeFromNumericLiterals(Checker *checker, ArenaVector<ir::Expression *> &elements)
 {
     ES2PANDA_ASSERT(!elements.empty());

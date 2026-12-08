@@ -36,6 +36,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/parameterExpression.h"
+#include "ir/statements/returnStatement.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -48,6 +49,23 @@
 #include <vector>
 
 namespace ark::es2panda::checker {
+
+static bool HasReturnValue(ir::AstNode const *body)
+{
+    std::vector<ir::AstNode const *> work {body};
+    while (!work.empty()) {
+        auto *node = work.back();
+        work.pop_back();
+        if (node->IsReturnStatement() && node->AsReturnStatement()->Argument() != nullptr) {
+            return true;
+        }
+        if (!node->IsScriptFunction()) {
+            node->Iterate([&work](auto *child) { work.push_back(child); });
+        }
+    }
+    return false;
+}
+
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                             varbinder::Variable *nameVar)
 {
@@ -57,7 +75,9 @@ Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, Si
         flags |= SignatureFlags::BRIDGE;
     }
     const auto *returnTypeAnnotation = func->ReturnTypeAnnotation();
-    if (returnTypeAnnotation == nullptr && func->HasReturnStatement()) {
+    // A named function with no value returns has its default result type
+    // before checking its body. The body still has to be checked normally.
+    if (returnTypeAnnotation == nullptr && func->HasBody() && (func->IsArrow() || HasReturnValue(func->Body()))) {
         flags |= SignatureFlags::NEED_RETURN_TYPE;
     }
     if (returnTypeAnnotation != nullptr && returnTypeAnnotation->IsTSThisType()) {
@@ -656,11 +676,9 @@ void PublishDeclarationSignature(ir::ScriptFunction *function, Signature const *
 FunctionBodyCheck::FunctionBodyCheck(Checker *checker, ir::ScriptFunction *function)
     : checker_(checker), function_(function), previous_(checker->root_.bodyCheck_)
 {
-    for (auto *body = previous_; body != nullptr; body = body->previous_) {
-        if (body->function_ == function) {
-            checker->LogError(diagnostic::CIRCULAR_DEPENDENCY, {function->Id()->Name()}, function->Id()->Start());
-            return;
-        }
+    if (IsActive(checker, function)) {
+        checker->LogError(diagnostic::RECURSIVE_RETURN_TYPE, {function->Id()->Name()}, function->Id()->Start());
+        return;
     }
     checker->root_.bodyCheck_ = this;
     entered_ = true;
@@ -674,57 +692,14 @@ FunctionBodyCheck::~FunctionBodyCheck()
     }
 }
 
-Signature const *FunctionBodyCheck::AssumeActiveReturn(Checker *checker, ir::ScriptFunction *function)
+bool FunctionBodyCheck::IsActive(Checker const *checker, ir::ScriptFunction const *function)
 {
-    auto *signature = function->Signature();
-    if (signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE)) {
-        return nullptr;
-    }
     for (auto *body = checker->root_.bodyCheck_; body != nullptr; body = body->previous_) {
-        if (body->function_ != function) {
-            continue;
+        if (body->function_ == function) {
+            return true;
         }
-        /*
-         * Completing a body is different from knowing enough to type a recursive
-         * call. For example, a graph walk may return its Set parameter before
-         * recursively visiting its children, or a factorial may return 1 before
-         * using its own result. Demanding a completed body for those calls would
-         * incorrectly re-enter that same body and report a circular dependency.
-         *
-         * The first inferred return is NOT proof that the final result is stable:
-         * a later return can widen it. Borrow the current immutable signature as
-         * an explicit upper-bound assumption, recorded only in this body check.
-         * Before publishing completion, prove that the final result is a subtype
-         * of EVERY borrowed result, and preserve any receiver-dependent 'this'
-         * contract. Then earlier call/value types remain sound without mutation
-         * or a recheck. If the proof fails, require an explicit return annotation;
-         * do not silently widen types already used by recursive callers. Cycles
-         * reached before any inferred return still need an annotation as before.
-         */
-        if (std::find(body->assumptions_.begin(), body->assumptions_.end(), signature) == body->assumptions_.end()) {
-            body->assumptions_.push_back(signature);
-        }
-        return signature;
     }
-    return nullptr;
-}
-
-void FunctionBodyCheck::ValidateReturnType()
-{
-    auto *completed = function_->Signature();
-    if (completed->ReturnType()->IsTypeError()) {
-        return;
-    }
-    for (auto *assumption : assumptions_) {
-        if (checker_->Relation()->IsSubtypeOf(completed->ReturnType(), assumption->ReturnType()) &&
-            (!assumption->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE) ||
-             completed->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE))) {
-            continue;
-        }
-        checker_->LogError(diagnostic::RECURSIVE_RETURN_TYPE, {function_->Id()->Name()}, function_->Id()->Start());
-        function_->SetSignature(completed->WithReturnType(checker_->GlobalTypeError()));
-        return;
-    }
+    return false;
 }
 
 Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature)
@@ -736,24 +711,20 @@ Signature const *ResolveInferredReturnType(Checker *checker, Signature const *si
     if (function->WasChecked()) {
         return signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) ? function->Signature() : signature;
     }
-    if (function->ReturnTypeAnnotation() != nullptr || function->IsConstructor() || !function->HasBody()) {
+    if (!signature->HasSignatureFlag(SignatureFlags::NEED_RETURN_TYPE) || function->IsConstructor()) {
         return signature;
     }
-    if (auto *recursive = FunctionBodyCheck::AssumeActiveReturn(checker, function); recursive != nullptr) {
-        return recursive;
+    auto *before = function->Signature();
+    if (before->ReturnType()->IsTypeError()) {
+        return before;
     }
-    // NEED_RETURN_TYPE only described the first return encountered. It cannot
-    // establish completion: later returns may widen the result. Always complete
-    // the declaration before publishing a value signature. A body with no return
-    // syntax can still be non-returning; its initial Undefined cover does not
-    // establish the completed result. The body query's
-    // existing cycle guard requires an annotation when inference is recursive.
+    // Only the completed body supplies an inferred result. The body check
+    // reports a recursive dependency if this function is already active.
     ir::AstNode *methodDef = function;
     while (!methodDef->IsMethodDefinition()) {
         methodDef = methodDef->Parent();
         ES2PANDA_ASSERT(methodDef != nullptr);
     }
-    auto *before = function->Signature();
     DoBodyTypeChecking(checker, methodDef->AsMethodDefinition(), function);
     // An imported body with a known return type needs no checking. Returning
     // its declaration here would lose type arguments already applied by the
@@ -771,6 +742,13 @@ static varbinder::LocalVariable *CopyPropertyWithTypeArguments(varbinder::LocalV
         auto signatures = method->CallSignatures();
         bool changed = false;
         for (auto *&signature : signatures) {
+            // LEGACY member application completes every method in the object.
+            // Specializing a header while its body is active is not a use of
+            // its result. The application is invalidated on publication. Only
+            // an actual result query can diagnose a recursive dependency.
+            if (signature->HasFunction() && FunctionBodyCheck::IsActive(checker, signature->Function())) {
+                continue;
+            }
             auto *completed = ResolveInferredReturnType(checker, signature);
             changed |= completed != signature;
             signature = completed;

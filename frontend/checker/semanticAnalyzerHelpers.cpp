@@ -380,28 +380,32 @@ void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::Script
     if (scriptFunc->ReturnTypeAnnotation() == nullptr && !scriptFunc->IsConstructor()) {
         // Setters retain the accessor protocol's result slot. A throwing
         // optional-property default cannot specialize that slot to Never.
-        if (!scriptFunc->IsAsyncImplFunc() && !scriptFunc->IsSetter()) {
+        if (!scriptFunc->IsSetter()) {
             auto flags = scriptFunc->Signature()->Flags();
             flags &= ~SignatureFlags::NEED_RETURN_TYPE;
             auto *result = InferReturnTypeFromBody(checker, scriptFunc, exits);
+            if (scriptFunc->IsAsyncImplFunc()) {
+                result = CreateUnionType(checker, {checker->CreatePromiseOf(result), result});
+            }
+            if (!exits.returns.empty()) {
+                const bool returnsReceiver = scriptFunc->IsMethod() && !exits.canFallThrough &&
+                    std::all_of(exits.returns.begin(), exits.returns.end(), [](auto *statement) {
+                        auto *value = statement->Argument();
+                        return value != nullptr && value->IsIdentifier() && value->OriginalNode() != nullptr &&
+                               value->OriginalNode()->IsThisExpression();
+                    });
+                flags |= returnsReceiver ? SignatureFlags::THIS_RETURN_TYPE : SignatureFlags::INFERRED_RETURN_TYPE;
+            }
             if (checker->IsCheckingSource() && !HasSourceSpelling(checker, result)) {
                 checker->LogError(diagnostic::INFERRED_RETURN_REQUIRES_ANNOTATION, {result}, scriptFunc->Id()->Start());
                 result = checker->GlobalTypeError();
             }
             scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(result)->WithFlags(flags));
+            checker->Binder()->BuildFunctionName(scriptFunc);
+            if (!result->IsTypeError() && !exits.returns.empty()) {
+                CheckMainFunctionReturnType(result, checker, scriptFunc, exits.returns.front()->Start());
+            }
         }
-        /*
-         * NOTE(knazarov): To not break compatibility with existing behaviour,
-         * we keep return type of the AsyncImpl methods as Object.
-         */
-        if (scriptFunc->IsAsyncImplFunc()) {
-            const auto oldReturnType = scriptFunc->Signature()->ReturnType();
-            const auto newReturnType =
-                checker::CreateUnionType(checker, {checker->CreatePromiseOf(oldReturnType), oldReturnType});
-            scriptFunc->SetSignature(scriptFunc->Signature()->WithReturnType(newReturnType));
-        }
-
-        body.ValidateReturnType();
         auto *operandType = GetReturnOperandType(checker, scriptFunc, scriptFunc->Signature()->ReturnType());
         for (auto *statement : exits.returns) {
             ApplyReturnType(checker, statement, operandType);
@@ -664,31 +668,30 @@ checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::As
     return checker->WidenStringLiterals(iterType);
 }
 
-void CheckMainFunctionReturnType(checker::Type *funcReturnType, Checker *checker, ir::ScriptFunction *containingFunc,
-                                 ir::ReturnStatement *st)
+void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunction *function,
+                                 lexer::SourcePosition const &position)
 {
-    const auto name = containingFunc->Scope()->InternalName().Mutf8();
+    const auto name = function->Scope()->InternalName().Mutf8();
     if (name.find(compiler::Signatures::MAIN_WITH_MANGLE_BEGIN) == std::string::npos) {
         return;
     }
 
-    if (!containingFunc->IsDeclaredAsync()) {
-        if (!funcReturnType->IsUndefinedType() &&
-            !checker->Relation()->IsSubtypeOf(funcReturnType, checker->GlobalIntBuiltinType())) {
-            checker->LogError(diagnostic::MAIN_BAD_RETURN, {}, st->Start());
+    if (!function->IsDeclaredAsync()) {
+        if (!type->IsUndefinedType() && !checker->Relation()->IsSubtypeOf(type, checker->GlobalIntBuiltinType())) {
+            checker->LogError(diagnostic::MAIN_BAD_RETURN, {}, position);
         }
         return;
     }
 
-    if (!checker->IsPromiseType(funcReturnType) || !funcReturnType->IsObjectType()) {
-        checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, st->Start());
+    if (!checker->IsPromiseType(type) || !type->IsObjectType()) {
+        checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
         return;
     }
 
-    const auto rType = checker->PromiseTypeArg(funcReturnType->AsObjectType());
+    const auto rType = checker->PromiseTypeArg(type->AsObjectType());
     if (!checker->Relation()->IsSubtypeOf(rType, checker->GlobalUndefinedType()) &&
         !checker->Relation()->IsSubtypeOf(rType, checker->GlobalIntBuiltinType())) {
-        checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, st->Start());
+        checker->LogError(diagnostic::ASYNC_MAIN_BAD_RETURN, {}, position);
         return;
     }
 }
@@ -805,7 +808,8 @@ Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *func, Functi
         // Otherwise preserve a proven contextual refinement (for example a
         // String literal result) instead of widening it away. An unresolved
         // inference target supplies no such evidence about its own solution.
-        if (target != nullptr && !ContainsTypeError(source) && !ContainsTypeError(target) &&
+        if (func->GetPreferredReturnType() != nullptr && target != nullptr &&
+            !ContainsTypeError(source) && !ContainsTypeError(target) &&
             !checker->Analyzer().ContainsInferenceParameter(target) &&
             relation->GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED &&
             (!relation->IsSubtypeOf(source, target) || relation->IsSubtypeOf(target, widened))) {
@@ -821,58 +825,6 @@ Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *func, Functi
     return isAsyncFunc ? checker->CreatePromiseOf(checker->UnwrapPromiseType(result)) : result;
 }
 
-checker::Type *InferReturnType(Checker *checker, ir::ScriptFunction *containingFunc, ir::Expression *stArgument)
-{
-    ES2PANDA_ASSERT(containingFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE));
-    ES2PANDA_ASSERT(containingFunc->ReturnTypeAnnotation() == nullptr);
-
-    auto *baseFuncReturnType = checker->GlobalUndefinedType();
-    if (stArgument != nullptr) {
-        Type *type = checker->Analyzer().CheckNode(stArgument);
-        baseFuncReturnType = checker->GetNormalizedType(WidenFreshStringLiterals(checker, stArgument, type));
-    }
-    /**
-     * 15.7.2: If a function, a method, or a lambda is async, a return type is inferred by applying the above rules, and
-     * if the return type T is not Promise, then the return type is assumed to be Promise<T>;
-     */
-    // NOTE(knazarov): Already implemented as `... and the return type is assumed to be Promise<Awaited<T>>` here, need
-    // to consult with the spec before merge;
-    const auto funcReturnType = containingFunc->IsAsyncFunc()
-                                    ? checker->CreatePromiseOf(checker->UnwrapPromiseType(baseFuncReturnType))
-                                    : baseFuncReturnType;
-    auto flags = containingFunc->Signature()->Flags();
-    flags &= ~SignatureFlags::NEED_RETURN_TYPE;
-
-    ES2PANDA_ASSERT(funcReturnType != nullptr);
-    if (funcReturnType->IsTypeError()) {
-        containingFunc->SetSignature(containingFunc->Signature()->WithReturnType(funcReturnType)->WithFlags(flags));
-        return funcReturnType;
-    }
-
-    /*
-    when st_argment is ArrowFunctionExpression, need infer type for st_argment
-    example code:
-    ```
-    return () => {}
-    ```
-    */
-
-    if (stArgument != nullptr && stArgument->IsIdentifier() && stArgument->OriginalNode() != nullptr &&
-        stArgument->OriginalNode()->IsThisExpression() && containingFunc->IsMethod()) {
-        flags |= SignatureFlags::THIS_RETURN_TYPE;
-    } else {
-        flags |= SignatureFlags::INFERRED_RETURN_TYPE;
-    }
-    containingFunc->SetSignature(containingFunc->Signature()->WithReturnType(funcReturnType)->WithFlags(flags));
-    checker->Binder()->BuildFunctionName(containingFunc);
-
-    if (stArgument != nullptr) {
-        stArgument->SetPreferredType(funcReturnType);
-    }
-
-    return funcReturnType;
-}
-
 bool IsArrayExpressionValidInitializerForType(Checker *checker, const Type *const arrayExprPreferredType)
 {
     const auto validForTarget = arrayExprPreferredType == nullptr  // preferred type will be inferred from elements
@@ -881,57 +833,6 @@ bool IsArrayExpressionValidInitializerForType(Checker *checker, const Type *cons
                                        checker->GlobalObjectType(), arrayExprPreferredType);
 
     return validForTarget;
-}
-
-checker::Type *ProcessReturnStatements(Checker *checker, ir::ScriptFunction *containingFunc, ir::ReturnStatement *st,
-                                       ir::Expression *stArgument)
-{
-    const auto funcReturnType = containingFunc->Signature()->ReturnType();
-
-    checker::Type *argumentType = nullptr;
-    if (stArgument == nullptr) {
-        // Assert that we did not deduce the type as `never` beforehand;
-        ES2PANDA_ASSERT(
-            !(containingFunc->IsDeclaredAsync() && checker->UnwrapPromiseType(funcReturnType)->IsNeverType()) &&
-            !(!containingFunc->IsDeclaredAsync() && funcReturnType->IsNeverType()));
-        /**
-         * 15.7.2: If at least one of return statements has no expression, then type undefined is added to the return
-         * type union.
-         */
-        argumentType = checker->GlobalUndefinedType();
-    } else {
-        if (stArgument->IsObjectExpression()) {
-            stArgument->AsObjectExpression()->SetPreferredType(funcReturnType);
-        }
-
-        if (stArgument->IsMemberExpression()) {
-            checker->SetArrayPreferredTypeForNestedMemberExpressions(stArgument->AsMemberExpression(), funcReturnType);
-        }
-
-        Type *type = checker->Analyzer().CheckNode(stArgument);
-        argumentType = WidenFreshStringLiterals(checker, stArgument, type);
-    }
-
-    CheckMainFunctionReturnType(funcReturnType, checker, containingFunc, st);
-    ES2PANDA_ASSERT(argumentType != nullptr);
-
-    auto *const relation = checker->Relation();
-
-    /*
-     * 15.7.2: If there are k return statements (where k is 1 or more) with the identical type (see Type Identity)
-     * expression R, then R is the return type;
-     */
-    if (!relation->IsIdenticalTo(funcReturnType, argumentType)) {
-        /*
-         * 15.7.2: If there are k return statements (where k is 2 or more) with expressions of types T1, ..., Tk,
-         * then R is the union type of these types (T1 | ... | Tk), and its normalized version is the return type.
-         * If at least one of return statements has no expression, then type undefined is added to the return type
-         * union;
-         */
-        checker->ResolveReturnStatement(containingFunc, argumentType);
-    }
-
-    return containingFunc->Signature()->ReturnType();
 }
 
 bool CheckReturnTypeNecessity(ir::MethodDefinition *node)

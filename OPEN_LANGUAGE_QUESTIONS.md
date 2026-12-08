@@ -989,10 +989,8 @@ function make(first: boolean) {
 **Decision.** Require `: Item` in both orders. An inferred result from
 one return statement cannot supply the expected type of another return.
 
-**Implementation.** The checker accepts this order because the first
-return supplies a provisional result of `Item`. If the conditional
-returns the object literal and the final statement returns `new Item()`,
-the checker reports ESE0062. With a `: Item` annotation, both forms compile.
+**Implementation.** Both orders require `: Item`. The checker checks
+each return operand before publishing the inferred function result.
 
 ## 49. When does a recursive function need a result annotation?
 
@@ -1006,10 +1004,10 @@ function count(n: int) {
 **Decision.** Require `: int` in both orders. A recursive call that needs
 the function's result type requires a result annotation.
 
-**Implementation.** The checker accepts this order and `count(3)` returns
-3. If the conditional checks `n > 0` and returns `count(n - 1) + 1` before
-the `return 0`, the checker reports a circular dependency. With `: int`,
-both forms compile.
+**Implementation.** Both orders require `: int`. A named function with
+no value-returning statements has its default result type before body
+checking, so a recursive call to such a function can compile without an
+annotation.
 
 ## 50. When can a destructuring target supply an array element's type?
 

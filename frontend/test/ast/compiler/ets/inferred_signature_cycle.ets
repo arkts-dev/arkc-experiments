@@ -26,7 +26,7 @@ class MutualReturnCycle {
     second() { return this.first; }
 }
 
-/* @@? 17:5 Error Semantic error ESE0308: Circular dependency detected for identifier: read */
-/* @@? 21:9 Error Semantic error ESE0308: Circular dependency detected for identifier: value */
+/* @@? 17:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'read'. */
+/* @@? 21:9 Error Semantic error ESE292623: An explicit return type is required for recursive function 'value'. */
 /* @@? 21:31 Warning Warning W0023: Reading the value of the property inside its getter may lead to an endless loop. */
-/* @@? 25:5 Error Semantic error ESE0308: Circular dependency detected for identifier: first */
+/* @@? 25:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'first'. */

@@ -24,7 +24,24 @@ function read(value: string | undefined): string {
     }
 }
 
+class Item { value: int = 0; }
+
+function objectLast(first: boolean): Item {
+    if (first) { return new Item(); }
+    return { value: 1 };
+}
+
+function objectFirst(first: boolean): Item {
+    if (first) { return { value: 1 }; }
+    return new Item();
+}
+
 function main() {
+    arktest.assertEQ(objectLast(true).value, 0);
+    arktest.assertEQ(objectLast(false).value, 1);
+    arktest.assertEQ(objectFirst(true).value, 1);
+    arktest.assertEQ(objectFirst(false).value, 0);
+
     const action: () => void = inferred;
     let caught = false;
     try { action(); } catch (error) { caught = true; }

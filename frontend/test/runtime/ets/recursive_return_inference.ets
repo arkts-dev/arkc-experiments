@@ -16,7 +16,7 @@
 class GraphNode {
     children: GraphNode[] = [];
 
-    collect(seen: Set<GraphNode>) {
+    collect(seen: Set<GraphNode>): Set<GraphNode> {
         if (seen.has(this)) return seen;
         seen.add(this);
         this.children.forEach((child: GraphNode) => { child.collect(seen); });
@@ -24,25 +24,39 @@ class GraphNode {
     }
 }
 
-function factorial(value: int) {
+function factorial(value: int): int {
     if (value <= 1) return 1;
     return value * factorial(value - 1);
 }
 
-function even(value: int) {
+function even(value: int): boolean {
     if (value == 0) return true;
     return odd(value - 1);
 }
 
-function odd(value: int) {
+function odd(value: int): boolean {
     if (value == 0) return false;
     return even(value - 1);
 }
 
-function viaReference(stop: boolean) {
+function viaReference(stop: boolean): int {
     if (stop) return 1;
     let self: (value: boolean) => int = viaReference;
     return self(true);
+}
+
+function visitRemaining(n: int) {
+    if (n <= 0) { return; }
+    visitRemaining(n - 1);
+}
+
+class Applied<T> extends Base<T> {}
+class Base<T> {
+    touch(): void {}
+    count(value: Applied<T>) {
+        value.touch();
+        return 3;
+    }
 }
 
 function main(): void {
@@ -58,4 +72,6 @@ function main(): void {
     arktest.assertTrue(even(4));
     arktest.assertFalse(odd(4));
     arktest.assertEQ(viaReference(false), 1);
+    visitRemaining(3);
+    arktest.assertEQ(new Base<int>().count(new Applied<int>()), 3);
 }

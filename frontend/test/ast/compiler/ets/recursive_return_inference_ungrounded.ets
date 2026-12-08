@@ -13,6 +13,19 @@
  * limitations under the License.
  */
 
-function loop() { return loop(); }
+function /* @@ loop */loop() { return loop(); }
 
-/* @@? 16:10 Error Semantic error ESE0308: Circular dependency detected for identifier: loop */
+/* @@@ loop Error Semantic error ESE292623: An explicit return type is required for recursive function 'loop'. */
+
+function /* @@ base */base(n: int) {
+    if (n <= 0) { return 0; }
+    return base(n - 1) + 1;
+}
+
+function /* @@ recurse */recurse(n: int) {
+    if (n > 0) { return recurse(n - 1) + 1; }
+    return 0;
+}
+
+/* @@@ base Error Semantic error ESE292623: An explicit return type is required for recursive function 'base'. */
+/* @@@ recurse Error Semantic error ESE292623: An explicit return type is required for recursive function 'recurse'. */

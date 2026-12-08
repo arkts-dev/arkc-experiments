@@ -1249,6 +1249,8 @@
 04.names_declarations_and_scopes/07.function_declarations/07.return_type/ret_type_n_4.ets
 13.modules_and_namespaces/11.program_entry_point/main_n_2.ets
 13.modules_and_namespaces/11.program_entry_point/main_n_4.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_8.ets
+13.modules_and_namespaces/11.program_entry_point/main_n_11.ets
 
 # Inference joins every argument. These eight original programs compile, verify and run in both modes.
 # Rejecting different input types is obsolete; frontend inference_union_inputs checks the returned values.
