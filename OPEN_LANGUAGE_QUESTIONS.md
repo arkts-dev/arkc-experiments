@@ -636,6 +636,12 @@ permits this because it exempts mutable fields of type `T` from definite
 assignment when the upper bound admits undefined. The same exemption permits
 the inactive protected field in `Either<L, R>` to remain uninitialized.
 
+The same choice affects user-defined classes. For example, the checker accepts
+`class Slot<T> { value: T; }` and a function declared to return `string` that
+returns `new Slot<string>().value`. Should the checker require the constructor
+to initialize this field whenever `undefined` is not valid for every permitted
+`T`? A class that needs an empty slot could declare `value: T | undefined`.
+
 ## 33. Can a guard on a readonly field narrow a later read of that field?
 
 ```ets
@@ -715,6 +721,10 @@ establishes that `x` is present. In `repeated`, testing the same flag again
 selects the path that assigned `"ok"`. A write that breaks the relevant
 relationship invalidates the inference.
 
+These are minimum guarantees. A checker may establish more precise facts
+when they hold on every execution reaching the use. Question 46 gives a
+further guarantee for overload selection when a local copy retains the tested value.
+
 **Implementation.** The checker accepts both returns while the relevant
 variables keep their values.
 
@@ -783,12 +793,262 @@ function makeReader(s: string) {
 }
 ```
 
-**Decision. Open.** Inside the function, the guard excludes `"stop"`. Should
-the result of the unexported `makeReader` be inferred as `() => string`, should
-it retain the exclusion inside the function type, or should this declaration
-require an explicit return type? Widening mutable locals in question 30
-does not settle the type of a returned lambda.
+**Decision.** A named function's inferred signature must be expressible
+in source, including the result of a lambda it returns. Inside the body,
+checking can use the more precise type. If the normalized inferred result
+cannot be written in source, require an explicit return annotation. The
+author chooses the type visible to the caller. For example, `makeReader`
+can declare its return type as `() => string`. Ordinary source-level unions
+remain eligible for inference.
 
-**Implementation.** The checker infers `() => (string - "stop")` for the
-returned lambda. A caller in the same module sees the exclusion. Adding
-`export` to `makeReader` already requires an explicit return annotation.
+**Implementation.** The checker reports ESE547006 on `makeReader` because
+its inferred result is `() => (string - "stop")`. It accepts an explicit
+result of `() => string`. After tests against independent interfaces
+`A` and `B`, `wrap<T>(value: T): Cell<T>` can still infer `T = A & B`
+inside the function. Returning that cell from a named function also requires
+an explicit result annotation.
+
+## 41. Can testing the same Boolean twice prove a local was initialized?
+
+```ets
+function pick<T>(ready: boolean, value: T): T {
+    let result: T;
+    if (ready) { result = value; }
+    if (ready) { return result; }
+    return value;
+}
+```
+
+**Decision.** Definite assignment may conservatively reject this read. The
+language requires no separate proof that correlates the two tests for
+initialization. An implementation that already establishes that every path
+to the read assigned `result` may accept it. If `ready = !ready` appears
+between the tests, the read can execute without the assignment and must be
+rejected. The smart-cast guarantees in question 36 still apply.
+
+**Implementation.** The checker reports ESE0375 on the read in both versions.
+It accepts the function if the assignment and the read are in the same `if`.
+
+## 42. Does a return replaced by a finalizer contribute to the inferred return type?
+
+```ets
+function choose(flag: boolean) {
+    try {
+        if (flag) { return "unused"; }
+        return 1;
+    } finally {
+        if (flag) { return 2; }
+    }
+}
+function use(flag: boolean): int { return choose(flag); }
+```
+
+**Decision.** An explicit `: int` checks each return operand against `int`,
+so the string return produces an error even when the finalizer replaces it.
+With an inferred result, use the returns that can reach the caller according
+to ordinary flow analysis. In this example the caller receives 2 or 1. When
+the analysis preserves the unchanged flag on the pending string return, it
+can infer `int`. A conservative union is permitted when it loses that
+relationship. This rule requires no additional analysis of correlated paths.
+Evaluating a replaced operand still performs its side effects and can throw.
+
+**Implementation.** The checker recognizes that the same unchanged local
+controls both branches, infers `int`, and accepts `use`. With the explicit
+`int` annotation it reports ESE0091 on `"unused"` itself. A write to the
+local between the tests invalidates the first observation.
+
+## 43. Which strings can be assigned to a mutable copy of a literal union?
+
+```ets
+type Choice = "a" | "b";
+function write(input: Choice): void {
+    const saved: Choice = input;
+    let first = input;
+    let second = saved;
+    first = "c";
+    second = "c";
+}
+```
+
+**Decision.** Reject both assignments. Copying the same `Choice` through a
+`const` local or selecting it in both branches of a conditional preserves
+the two alternatives allowed for later writes.
+Question 30 covers a string with a value excluded by a guard.
+
+**Implementation.** The checker rejects both assignments with ESE0318.
+`let y = flag ? input : input` also preserves `Choice`.
+
+## 44. What element type does iteration over a tuple promise?
+
+```ets
+function first(xs: [string, string]): string {
+    for (const x of xs) { return x; }
+    return "";
+}
+```
+
+**Decision.** Keep the iterator's declared element type under the current
+tuple subtyping rules. A three-element tuple of type `[string, string, int]`
+can be passed to a parameter of type `[string, string]`. Iteration visits
+the integer as well as both strings. A more precise rule for iteration
+depends on revisiting tuple subtyping and the iterator contract.
+
+**Implementation.** The tuple iterator declares elements of type `Any`. The
+checker gives `x` type `Any` and rejects the return with ESE0091. Testing
+`x instanceof string` before returning it makes the example compile.
+There is a second way to observe an integer here. A subclass of
+`Tuple2<string, string>` can override `unsafeGet(index: int): Any` and
+return an integer for either position. Such an instance is accepted as
+`[string, string]`, and the inherited iterator calls the override.
+
+## 45. What can be written to a copy made inside a guard?
+
+```ets
+type Choice = "a" | "b";
+function write(p: Choice): void {
+    if (p === "a") {
+        let y = p;
+        y = "b";
+    }
+}
+```
+
+**Decision.** Reject the assignment. The read of `p` in the initializer
+has type `"a"`, so the inferred write type of `y` is `"a"`. An intervening
+`const saved = p` preserves that type. To allow either value, declare
+`let y: Choice = p`. Question 43 covers copying the whole union without
+a guard. Question 30 covers widening a string with a spelling excluded.
+
+**Implementation.** The checker rejects `y = "b"` with ESE0318, including
+when `y` is initialized from an intermediate `const` local.
+
+## 46. Which overload applies to a copy of the value tested by a saved guard?
+
+```ets
+class Tags {
+    tag(value: string): int { return 1; }
+    tag(value: Any): int { return 2; }
+}
+function read(x: string | undefined): int {
+    const present = x !== undefined;
+    const copy = x;
+    x = undefined;
+    return present ? new Tags().tag(copy) : 0;
+}
+```
+
+**Decision.** A saved guard narrows a local copy while the copy still holds
+the tested value. Reassigning `x` leaves `copy` unchanged. On the true branch,
+`copy` has type `string`, so the first applicable overload is `tag(string)`.
+`read("a")` must return 1.
+
+When a call's result feeds an argument on a later loop iteration, resolve
+the call using a bound justified independently of the overload choice. Use
+the local's declared type if no tighter independent bound is available.
+For example, let `x: Root` initially hold an `A`, with sibling classes
+`A` and `B` and overloads `step(A): B` followed by `step(Root): A`.
+The loop body `x = step(x)` requires `step(Root)`. In the loop body
+`step(x); x = freshA()`, an independent `freshA(): A` establishes `A`
+for the next iteration, so `step(A)` applies.
+
+**Implementation.** The saved guard in this example selects `tag(string)`.
+If `x` may be replaced between the test and the copy, the compiler uses
+`tag(Any)`. A copy that holds the tested value still narrows after a `break`
+or a `finally` block that replaces `x`. Copies whose value can only be
+tracked across loop iterations still need support. Both loop examples
+select the required overload.
+
+## 47. Does a trailing lambda select the same overload as a lambda argument?
+
+```ets
+function integer(callback: () => int): int { return callback(); }
+function text(callback: () => string): int { return callback().length; }
+overload choose { integer, text }
+
+function run(): int { return choose() { return "hello"; }; }
+```
+
+**Decision.** Check a trailing lambda using the same argument inference
+and first-match overload resolution as an explicit lambda. The lambda's
+body participates in applicability, so `run()` returns 5.
+
+**Implementation.** `choose(() => "hello")` selects `text`. With the
+trailing block, the checker chooses `integer` before checking the body
+and rejects its string return.
+
+## 48. Can one inferred return supply the type of another return's object literal?
+
+```ets
+class Item { value: int = 0; }
+function make(first: boolean) {
+    if (first) { return new Item(); }
+    return { value: 1 };
+}
+```
+
+**Decision.** Require `: Item` in both orders. An inferred result from
+one return statement cannot supply the expected type of another return.
+
+**Implementation.** The checker accepts this order because the first
+return supplies a provisional result of `Item`. If the conditional
+returns the object literal and the final statement returns `new Item()`,
+the checker reports ESE0062. With a `: Item` annotation, both forms compile.
+
+## 49. When does a recursive function need a result annotation?
+
+```ets
+function count(n: int) {
+    if (n <= 0) { return 0; }
+    return count(n - 1) + 1;
+}
+```
+
+**Decision.** Require `: int` in both orders. A recursive call that needs
+the function's result type requires a result annotation.
+
+**Implementation.** The checker accepts this order and `count(3)` returns
+3. If the conditional checks `n > 0` and returns `count(n - 1) + 1` before
+the `return 0`, the checker reports a circular dependency. With `: int`,
+both forms compile.
+
+## 50. When can a destructuring target supply an array element's type?
+
+```ets
+class Cell {
+    step: (n: int) => int = (n: int) => n;
+}
+function setStep(): void {
+    let cell: Cell | undefined = undefined;
+    let saved: Cell | undefined;
+    [cell.step, saved] = [(n) => n + 1, cell = new Cell()];
+}
+```
+
+**Decision.** Require `(n: int)` here. The right side evaluates before
+either target. Its second element initializes `cell` before the write to
+`cell.step`. Inference for the first element cannot depend on that later
+lookup of the target's receiver.
+
+**Implementation.** The checker looks up `cell.step` while `cell` is
+still undefined and rejects the program. With an initially present
+receiver, a right side that assigns undefined can instead pass checking
+and throw when the emitted code evaluates the target.
+
+## 51. Does a newline separate a call from the following block?
+
+```ets
+function ping(): void {}
+function read(): int {
+    ping()
+    { return 7; }
+}
+```
+
+**Decision.** Open. A newline could end the call, leaving the following
+block as a statement in `read`. If only a semicolon separates them, the
+block is a trailing lambda and the call must accept it as an argument.
+Either rule lets the parser determine which body owns `return 7`.
+
+**Implementation.** The compiler accepts this example and `read()`
+returns `7`. If the call can accept a trailing lambda, the checker can
+instead attach a block on the next line as the call's last argument.
