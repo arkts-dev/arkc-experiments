@@ -785,7 +785,7 @@ ControlFlowGraph const *CheckedOperations::CurrentBodyGraph(Checker *checker, ir
     auto *frame = FunctionFrame(checker, function);
     auto *graphs = analyzer.bodyGraphs_;
     if (frame == nullptr || frame->flow_ != &analyzer.State() ||
-        (graphs != nullptr && graphs->invalidated_.count(&frame->region_) != 0)) {
+        (graphs != nullptr && graphs->IsInvalidated(&frame->region_))) {
         return nullptr;
     }
     return &frame->BoundGraph();
@@ -837,7 +837,7 @@ ControlFlowGraph const *CheckedOperations::BoundBody(Checker *checker, ir::Scrip
     }
     if (auto *graphs = checker->Analyzer().bodyGraphs_; graphs != nullptr) {
         auto *body = function->Body();
-        return graphs->invalidated_.count(body) == 0 ? &graphs->Bound(body) : nullptr;
+        return graphs->IsInvalidated(body) ? nullptr : &graphs->Bound(body);
     }
     auto *frame = FunctionFrame(checker, function);
     return frame != nullptr ? &frame->BoundGraph() : nullptr;
@@ -1013,7 +1013,7 @@ FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
 
     auto *graphs = checker_->Analyzer().bodyGraphs_;
     std::optional<ControlFlowGraph> rewritten;
-    auto const *graph = graphs != nullptr && graphs->invalidated_.count(function->Body()) != 0
+    auto const *graph = graphs != nullptr && graphs->IsInvalidated(function->Body())
                             ? &rewritten.emplace(function->Body())
                             : &BoundGraph();
     auto reachable = graph->CheckedReachability(checker_, function->Body());

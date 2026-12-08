@@ -221,12 +221,18 @@ private:
     friend class SemanticAnalyzer;
     ControlFlowGraph const &Bound(ir::AstNode const *body);
     void Invalidate(ir::AstNode const *body);
+    bool IsInvalidated(ir::AstNode const *body) const;
+
+    enum class State { BOUND, INVALIDATED, COMPLETE };
+
+    struct Body {
+        std::unique_ptr<ControlFlowGraph> graph;
+        State state {State::BOUND};
+    };
 
     Checker *const checker_;
     ControlFlowGraphs *const outer_;
-    std::unordered_map<ir::AstNode const *, std::unique_ptr<ControlFlowGraph>> bound_;
-    std::unordered_map<ir::AstNode const *, std::unique_ptr<ControlFlowGraph>> graphs_;
-    std::unordered_set<ir::AstNode const *> invalidated_;
+    std::unordered_map<ir::AstNode const *, Body> bodies_;
 };
 }  // namespace ark::es2panda::checker
 

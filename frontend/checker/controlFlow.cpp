@@ -1406,37 +1406,37 @@ ControlFlowGraphs::~ControlFlowGraphs()
 
 ControlFlowGraph const &ControlFlowGraphs::Bound(ir::AstNode const *body)
 {
-    if (auto found = graphs_.find(body); found != graphs_.end()) {
-        return *found->second;
-    }
-    auto [found, inserted] = bound_.try_emplace(body);
+    auto [found, inserted] = bodies_.try_emplace(body);
     if (inserted) {
-        found->second = std::make_unique<ControlFlowGraph>(body);
+        found->second.graph = std::make_unique<ControlFlowGraph>(body);
     }
-    return *found->second;
+    return *found->second.graph;
 }
 
 void ControlFlowGraphs::Invalidate(ir::AstNode const *body)
 {
-    if (bound_.count(body) != 0) {
+    if (auto found = bodies_.find(body); found != bodies_.end() && found->second.state == State::BOUND) {
         // LEGACY call checking can change the source tree. Active bound
         // queries keep their conservative graph until this body check ends.
-        invalidated_.insert(body);
+        found->second.state = State::INVALIDATED;
     }
+}
+
+bool ControlFlowGraphs::IsInvalidated(ir::AstNode const *body) const
+{
+    auto found = bodies_.find(body);
+    return found != bodies_.end() && found->second.state == State::INVALIDATED;
 }
 
 ControlFlowGraph const &ControlFlowGraphs::For(ir::AstNode const *root)
 {
-    auto [found, inserted] = graphs_.try_emplace(root);
-    if (inserted) {
-        auto bound = bound_.extract(root);
-        if (bound.empty() || invalidated_.erase(root) != 0) {
-            found->second = std::make_unique<ControlFlowGraph>(checker_, root);
-        } else {
-            found->second = std::move(bound.mapped());
-            found->second->Complete(checker_, root);
-        }
+    auto &body = bodies_[root];
+    if (body.state == State::INVALIDATED || body.graph == nullptr) {
+        body.graph = std::make_unique<ControlFlowGraph>(checker_, root);
+    } else if (body.state == State::BOUND) {
+        body.graph->Complete(checker_, root);
     }
-    return *found->second;
+    body.state = State::COMPLETE;
+    return *body.graph;
 }
 }  // namespace ark::es2panda::checker
