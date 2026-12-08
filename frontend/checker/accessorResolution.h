@@ -18,6 +18,8 @@
 
 #include "util/eheap.h"
 
+#include <variant>
+
 namespace ark::es2panda::ir {
 class Expression;
 }
@@ -30,8 +32,12 @@ namespace ark::es2panda::checker {
 class Checker;
 class Signature;
 class MethodType;
+class Type;
 
 enum class AccessorKind { GETTER, SETTER };
+
+using StoreOperand = std::variant<ir::Expression *, Type *>;
+StoreOperand GetStoreOperand(ir::Expression *target, Type *extracted = nullptr);
 
 // A checked access records both operations independently. A compound access can
 // read through one declaration and write through another, including a mix of
@@ -58,7 +64,7 @@ private:
 bool HasOrdinaryAccessor(MethodType const *method, AccessorKind kind);
 Signature const *ResolveOrdinaryGetter(Checker *checker, MethodType const *method,
                                        lexer::SourcePosition const &position);
-Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *method, ir::Expression *value,
+Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *method, StoreOperand value,
                                        ir::Expression *use);
 }  // namespace ark::es2panda::checker
 

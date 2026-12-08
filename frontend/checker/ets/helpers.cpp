@@ -352,6 +352,13 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
         case ir::AstNodeType::UPDATE_EXPRESSION: {
             return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS | SETTER_FLAGS;
         }
+        case ir::AstNodeType::DESTRUCTURING: {
+            auto *use = expr->Parent()->Parent();
+            if (use != nullptr && use->IsAssignmentExpression()) {
+                return PropertySearchFlags::SEARCH_FIELD | SETTER_FLAGS;
+            }
+            break;
+        }
         case ir::AstNodeType::UNARY_EXPRESSION:
         case ir::AstNodeType::BINARY_EXPRESSION: {
             return PropertySearchFlags::SEARCH_FIELD | GETTER_FLAGS;
@@ -376,7 +383,7 @@ PropertySearchFlags GetInitialSearchFlags(const ir::Expression *const expr)
     return PropertySearchFlags::SEARCH_FIELD | FUNCTIONAL_FLAGS | GETTER_FLAGS;
 }
 
-static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident)
+static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident, Type *extracted)
 {
     auto *variable = ident->Variable();
     if (variable->TsType() == nullptr) {
@@ -405,12 +412,8 @@ static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident)
         ident->SetTsType(getter->ReturnType());
     }
     if ((flags & PropertySearchFlags::IS_SETTER) != 0) {
-        auto *parent = ident->Parent();
-        auto *value = parent->IsAssignmentExpression() &&
-                              parent->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION
-                          ? parent->AsAssignmentExpression()->Right()
-                          : ident;
-        setter = ResolveOrdinarySetter(checker, method, value, parent->AsExpression());
+        auto *use = extracted == nullptr ? ident->Parent()->AsExpression() : ident;
+        setter = ResolveOrdinarySetter(checker, method, GetStoreOperand(ident, extracted), use);
         if (setter == nullptr && !HasOrdinaryAccessor(method, AccessorKind::SETTER)) {
             checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, ident->Start());
         }
@@ -442,11 +445,11 @@ static Type *GetIdentifierReadType(Checker *checker, ir::Identifier *ident, Type
     return checker->Relation()->IsIdenticalTo(declared, refined) ? declared : refined;
 }
 
-Type *Checker::ResolveIdentifier(ir::Identifier *ident)
+Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
 {
     auto *resolved = ident->Variable();
     if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        return GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident));
+        return GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));
     }
 
     const auto options = varbinder::ResolveBindingOptions::ALL_VARIABLES |
@@ -473,7 +476,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident)
     }
 
     ident->SetVariable(resolved);
-    auto *type = GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident));
+    auto *type = GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));
     ValidateResolvedIdentifier(ident, type);
     ValidatePropertyAccess(resolved, util::Helpers::GetContainingObjectType(ident), ident);
     return type;

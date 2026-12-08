@@ -188,7 +188,29 @@ static Substitution ComposeTemporarySubstitution(Checker *checker, Substitution 
     return res;
 }
 
-static void InferArguments(Signature const *signature, const ArenaVector<ir::Expression *> &arguments, Checker *checker,
+namespace {
+struct CallOperands final {
+    ArenaVector<ir::Expression *> const &syntax;
+    // Implicit operands, such as a destructured element, have already been
+    // evaluated. They supply type evidence and take part in arity checking.
+    Span<Type *const> values {};
+
+    size_t Size() const { return syntax.size() + values.Size(); }
+    ir::Expression *ExpressionAt(size_t index) const { return index < syntax.size() ? syntax[index] : nullptr; }
+    bool IsSpreadAt(size_t index) const
+    {
+        auto *operand = ExpressionAt(index);
+        return operand != nullptr && operand->IsSpreadElement();
+    }
+    Type *ValueAt(size_t index) const
+    {
+        ES2PANDA_ASSERT(index >= syntax.size());
+        return values[index - syntax.size()];
+    }
+};
+}  // namespace
+
+static void InferArguments(Signature const *signature, CallOperands arguments, Checker *checker,
                            Substitution *substitution, Substitution const *literalContext);
 
 static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam, Type *typeArgument,
@@ -390,15 +412,15 @@ static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node
 }
 
 static std::optional<Substitution> InferLiteralContext(Checker *checker, Signature const *signature,
-                                           const ArenaVector<ir::Expression *> &arguments,
+                                           CallOperands arguments,
                                            const lexer::SourceRange &range)
 {
     if (!checker->IsCheckingSource()) {
         return std::nullopt;
     }
     bool needsLiteralContext = false;
-    for (size_t i = 0; i < arguments.size(); ++i) {
-        if (arguments[i]->IsObjectExpression() &&
+    for (size_t i = 0; i < arguments.syntax.size(); ++i) {
+        if (arguments.syntax[i]->IsObjectExpression() &&
             ContainsLocalParameter(GetCallParameterType(checker, signature, i, false), signature->TypeParams())) {
             needsLiteralContext = true;
             break;
@@ -426,14 +448,14 @@ static std::optional<Substitution> InferLiteralContext(Checker *checker, Signatu
         }
     }
     diagnostics.Discard();
-    for (auto *argument : arguments) {
+    for (auto *argument : arguments.syntax) {
         DiscardExpressionTrial(checker, argument);
     }
     return context;
 }
 
 static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
-                                                                         const ArenaVector<ir::Expression *> &arguments,
+                                                                         CallOperands arguments,
                                                                          const lexer::SourceRange &range)
 {
     auto substitution = Substitution {};
@@ -444,17 +466,17 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
     InferArguments(sigRenamed, arguments, checker, &substitution, literalContext ? &*literalContext : nullptr);
-    bool const invalid = std::any_of(arguments.begin(), arguments.end(), [](auto *argument) {
+    bool const invalid = std::any_of(arguments.syntax.begin(), arguments.syntax.end(), [](auto *argument) {
         return argument->TsType() != nullptr && ContainsTypeError(argument->TsType());
     });
     if (invalid) {
         // An erroneous argument supplies no type evidence. Keep its primary
         // diagnostic instead of reporting invented missing generic arguments.
-        for (auto *argument : arguments) {
+        for (auto *argument : arguments.syntax) {
             ReportUninferredLambdaParameters(checker, argument);
         }
     }
-    DiscardProvisionalArgumentTypes(checker, arguments, sigParams);
+    DiscardProvisionalArgumentTypes(checker, arguments.syntax, sigParams);
     if (invalid) {
         return std::nullopt;
     }
@@ -512,7 +534,7 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
 
 static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
                                                              ir::TSTypeParameterInstantiation const *typeArguments,
-                                                             const ArenaVector<ir::Expression *> &arguments,
+                                                             CallOperands arguments,
                                                              const lexer::SourceRange &range)
 {
     if (typeArguments != nullptr) {
@@ -1226,7 +1248,8 @@ private:
 static bool AddCallArgumentConstraint(Checker *checker, ArgumentConstraints &constraints, Signature const *signature,
                                       Type *parameter, Type *operand, ir::Expression *argument, size_t index)
 {
-    if (!argument->IsSpreadElement() || index < signature->ArgCount() || signature->RestVar() == nullptr ||
+    if (argument == nullptr || !argument->IsSpreadElement() || index < signature->ArgCount() ||
+        signature->RestVar() == nullptr ||
         signature->RestVar()->TsType()->IsTupleType()) {
         return constraints.Add(parameter, operand);
     }
@@ -1253,51 +1276,57 @@ static bool InferTypeArguments(Checker *checker, ArenaVector<Type *> const &para
     return true;
 }
 
-static void InferArguments(Signature const *signature, const ArenaVector<ir::Expression *> &arguments, Checker *checker,
+static void InferArguments(Signature const *signature, CallOperands arguments, Checker *checker,
                            Substitution *substitution, Substitution const *literalContext)
 {
     auto const &parameters = signature->TypeParams();
     ArgumentConstraints constraints(checker, parameters, *substitution);
-    std::vector<bool> inferred(arguments.size(), false);
+    std::vector<bool> inferred(arguments.Size(), false);
     bool progress = true;
     // Contextual expressions can depend on candidates supplied by another
     // argument. Each successful argument contributes constraints once. Knowing
     // every binder does not justify skipping later argument contributions.
     while (progress) {
         progress = false;
-        for (size_t i = 0; i < arguments.size(); ++i) {
-            auto *argument = arguments[i];
+        for (size_t i = 0; i < arguments.Size(); ++i) {
+            auto *argument = arguments.ExpressionAt(i);
             if (inferred[i]) {
                 continue;
             }
-            auto *parameter = GetCallParameterType(checker, signature, i, argument->IsSpreadElement());
+            auto *parameter = GetCallParameterType(checker, signature, i, arguments.IsSpreadAt(i));
             if (parameter == nullptr) {
                 continue;
             }
-            auto *preferred = parameter->Substitute(checker->Relation(), substitution);
-            if (argument->IsObjectExpression()) {
-                bool const dependsOnInference = ContainsLocalParameter(parameter, parameters);
-                if (dependsOnInference && literalContext == nullptr) {
-                    continue;
-                }
-                if (dependsOnInference && ContainsLocalParameter(preferred, parameters)) {
-                    preferred = preferred->Substitute(checker->Relation(), literalContext);
-                    if (ContainsLocalParameter(preferred, parameters)) {
+            Type *type = nullptr;
+            if (argument == nullptr) {
+                type = arguments.ValueAt(i);
+            } else {
+                auto *preferred = parameter->Substitute(checker->Relation(), substitution);
+                if (argument->IsObjectExpression()) {
+                    bool const dependsOnInference = ContainsLocalParameter(parameter, parameters);
+                    if (dependsOnInference && literalContext == nullptr) {
+                        continue;
+                    }
+                    if (dependsOnInference && ContainsLocalParameter(preferred, parameters)) {
+                        preferred = preferred->Substitute(checker->Relation(), literalContext);
+                        if (ContainsLocalParameter(preferred, parameters)) {
+                            continue;
+                        }
+                    }
+                    preferred = checker->GetNonNullishType(preferred);
+                    if (!dependsOnInference) {
+                        argument->SetPreferredType(preferred);
+                        checker->Analyzer().CheckNode(argument);
+                        inferred[i] = true;
                         continue;
                     }
                 }
-                argument->SetPreferredType(checker->GetNonNullishType(preferred));
-                if (!dependsOnInference) {
-                    checker->Analyzer().CheckNode(argument);
-                    inferred[i] = true;
+                argument->SetPreferredType(preferred);
+                auto [checked, deferred] = GetArgumentTypeForInfer(checker, argument);
+                if (deferred) {
                     continue;
                 }
-            } else {
-                argument->SetPreferredType(preferred);
-            }
-            auto [type, deferred] = GetArgumentTypeForInfer(checker, argument);
-            if (deferred) {
-                continue;
+                type = checked;
             }
             if (!AddCallArgumentConstraint(checker, constraints, signature, parameter, type, argument, i)) {
                 continue;
@@ -1332,13 +1361,13 @@ static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
                                                     varbinder::VariableFlags::TYPE_ALIAS);
 }
 
-static bool ValidateCallArity(Checker *checker, Signature const *signature,
-                              ArenaVector<ir::Expression *> const &arguments, lexer::SourcePosition const &pos)
+static bool ValidateCallArity(Checker *checker, Signature const *signature, CallOperands arguments,
+                              lexer::SourcePosition const &pos)
 {
-    size_t const argCount = arguments.size();
+    size_t const argCount = arguments.Size();
     auto const hasRestParameter = signature->HasRestParameter();
 
-    if (!hasRestParameter && argCount > 0 && arguments[argCount - 1]->IsSpreadElement()) {
+    if (!hasRestParameter && argCount > 0 && arguments.IsSpreadAt(argCount - 1)) {
         checker->LogError(diagnostic::ERROR_ARKTS_SPREAD_ONLY_WITH_REST, {}, pos);
         return false;
     }
@@ -1429,17 +1458,18 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam = false);
 
 static bool ValidateSignatureRestParams(Checker *checker, Signature const *substitutedSig,
-                                        const ArenaVector<ir::Expression *> &arguments)
+                                        CallOperands arguments, lexer::SourcePosition const &position)
 {
-    size_t const argumentCount = arguments.size();
+    size_t const argumentCount = arguments.Size();
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
     auto restParamType = substitutedSig->RestVar()->TsType();
     if (restParamType->IsTupleType()) {
         // A fixed rest tuple describes positional parameters, just as it does
         // in arrow subtyping and the generated invoke adapter. A single tuple
         // spread supplies the same positions through the existing spread path.
-        bool tupleSpread = argumentCount == commonArity + 1U && arguments.back()->IsSpreadElement();
-        bool hasSpread = std::any_of(arguments.begin() + commonArity, arguments.end(),
+        bool tupleSpread = argumentCount == commonArity + 1U && arguments.IsSpreadAt(commonArity);
+        auto const sourcePrefix = std::min(commonArity, arguments.syntax.size());
+        bool hasSpread = std::any_of(arguments.syntax.begin() + sourcePrefix, arguments.syntax.end(),
                                      [](auto *argument) { return argument->IsSpreadElement(); });
         if ((!tupleSpread && hasSpread) ||
             (!tupleSpread && argumentCount - commonArity != restParamType->AsTupleType()->GetTupleSize())) {
@@ -1448,12 +1478,21 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
     }
 
     for (size_t index = commonArity; index < argumentCount; ++index) {
-        auto &argument = arguments[index];
+        auto *argument = arguments.ExpressionAt(index);
         auto *preferredType = restParamType->IsTupleType()
-                                  ? (argument->IsSpreadElement()
+                                  ? (arguments.IsSpreadAt(index)
                                          ? restParamType
                                          : restParamType->AsTupleType()->GetTypeAtIndex(index - commonArity))
                                   : checker->GetElementTypeOfArray(restParamType);
+        if (argument == nullptr) {
+            auto *type = arguments.ValueAt(index);
+            if (!InvocationContext(checker->Relation(), nullptr, type, preferredType, position,
+                                   {{diagnostic::REST_PARAM_INCOMPAT_AT, {type, preferredType, index + 1}}})
+                     .IsInvocable()) {
+                return false;
+            }
+            continue;
+        }
         if (!SetPreferredTypeBeforeValidate(checker, argument, preferredType, true)) {
             return false;
         }
@@ -2188,7 +2227,7 @@ struct SignatureApplication final {
 
 static std::optional<SignatureApplication> ValidateOrderSignature(Checker *checker, Signature const *baseSignature,
                                                                   ir::TSTypeParameterInstantiation const *typeArguments,
-                                                                  const ArenaVector<ir::Expression *> &arguments,
+                                                                  CallOperands arguments,
                                                                   const lexer::SourceRange &range,
                                                                   InferMatchContext &diagnostics);
 
@@ -2223,7 +2262,8 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                                                       const ir::Expression *expr, CallMode validateFlags,
                                                       std::string_view signatureKind,
                                                       ir::CallExpression *trailingCall = nullptr,
-                                                      CallCheck check = CallCheck::SELECT)
+                                                      CallCheck check = CallCheck::SELECT,
+                                                      Span<Type *const> values = {})
 {
     Signature const *notVisibleSignature = nullptr;
     Signature const *ambiguousSignature = nullptr;
@@ -2277,7 +2317,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             withTrailing->push_back(lambda);
         }
         auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
-        auto match = ValidateOrderSignature(checker, sig, typeArguments, operands, expr->Range(), diagnostics);
+        auto match = ValidateOrderSignature(checker, sig, typeArguments, {operands, values}, expr->Range(), diagnostics);
         if (match.has_value()) {
             if (IsSignatureAccessible(sig, owner, checker->Relation())) {
                 if (HasOverloadConflict(checker, signatures, sig, owner)) {
@@ -2369,6 +2409,15 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
     return MatchSignatures(this, signatures, arguments, expr, mode, signatureKind);
 }
 
+Signature const *MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
+                                          const ArenaVector<ir::Expression *> &syntax, Span<Type *const> values,
+                                          ir::Expression *use)
+{
+    auto match = MatchSignatures(checker, signatures, syntax, use, CallMode::NORMAL, {}, nullptr, CallCheck::SELECT,
+                                 values);
+    return match ? match->applied : nullptr;
+}
+
 std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
                                                             const ArenaVector<ir::Expression *> &arguments,
                                                             ir::CallExpression *expr, CallCheck check)
@@ -2381,7 +2430,7 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments);
+                                                 CallOperands arguments, lexer::SourcePosition const &position);
 
 static SignatureMatch CompleteSignatureMatch(Checker *checker, Signature const *source, Signature const *applied,
                                               Substitution const &substitution)
@@ -2499,7 +2548,7 @@ struct UnionCallApplication final {
 
 static bool ValidateCheckedCallArity(Checker *checker, Signature const *signature, CallSite const &call)
 {
-    if (!ValidateCallArity(checker, signature, call.arguments, call.source->Start())) {
+    if (!ValidateCallArity(checker, signature, {call.arguments}, call.source->Start())) {
         return false;
     }
     if (!signature->HasRestParameter() || !signature->RestVar()->TsType()->IsTupleType()) {
@@ -2764,7 +2813,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
 
 static std::optional<SignatureApplication> ValidateOrderSignature(Checker *checker, Signature const *baseSignature,
                                                                   ir::TSTypeParameterInstantiation const *typeArguments,
-                                                                  const ArenaVector<ir::Expression *> &arguments,
+                                                                  CallOperands arguments,
                                                                   const lexer::SourceRange &range,
                                                                   InferMatchContext &diagnostics)
 {
@@ -2779,20 +2828,20 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
     }
     auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &substitution.value());
 
-    size_t const argCount = arguments.size();
+    size_t const argCount = arguments.Size();
     auto const hasRestParameter = signature->RestVar() != nullptr;
 
     auto count = std::min(signature->ArgCount(), argCount);
     // Check all required formal parameter(s) first
 
-    if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments) ||
+    if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, range.start) ||
         !diagnostics.ValidMatchStatus()) {
         return std::nullopt;
     }
 
     // Check rest parameter(s) if any exists
     if (hasRestParameter && (count < argCount || signature->RestVar()->TsType()->IsTupleType()) &&
-        (!ValidateSignatureRestParams(checker, signature, arguments) || !diagnostics.ValidMatchStatus())) {
+        (!ValidateSignatureRestParams(checker, signature, arguments, range.start) || !diagnostics.ValidMatchStatus())) {
         return std::nullopt;
     }
 
@@ -2826,24 +2875,27 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments)
+                                                 CallOperands arguments, lexer::SourcePosition const &position)
 {
-    auto commonArity = std::min(arguments.size(), substitutedSig->ArgCount());
+    auto commonArity = std::min(arguments.Size(), substitutedSig->ArgCount());
     for (size_t index = 0; index < commonArity; ++index) {
-        auto &argument = arguments[index];
-        auto const paramType = checker->GetNonNullishType(substitutedSig->Params()[index]->TsType());
-        if (!SetPreferredTypeBeforeValidate(checker, argument, paramType)) {
-            return false;
-        }
-
-        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
-            checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
-            return false;
-        }
-
-        Type *argumentType = checker->Analyzer().CheckNode(argument);
+        auto *argument = arguments.ExpressionAt(index);
         auto *targetType = substitutedSig->Params()[index]->TsType();
-        if (!InvocationContext(checker->Relation(), argument, argumentType, targetType, argument->Start(),
+        Type *argumentType = nullptr;
+        if (argument == nullptr) {
+            argumentType = arguments.ValueAt(index);
+        } else {
+            if (!SetPreferredTypeBeforeValidate(checker, argument, checker->GetNonNullishType(targetType))) {
+                return false;
+            }
+            if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
+                checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
+                return false;
+            }
+            argumentType = checker->Analyzer().CheckNode(argument);
+        }
+        if (!InvocationContext(checker->Relation(), argument, argumentType, targetType,
+                               argument == nullptr ? position : argument->Start(),
                                {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}})
                  .IsInvocable()) {
             return false;

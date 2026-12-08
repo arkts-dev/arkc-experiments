@@ -16,11 +16,13 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/declarations.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
 
 #include <algorithm>
 
@@ -31,6 +33,21 @@ AccessorResolution::AccessorResolution(Signature const *getter, Signature const 
 {
     ES2PANDA_ASSERT(getter == nullptr || getter->HasSignatureFlag(SignatureFlags::GETTER));
     ES2PANDA_ASSERT(setter == nullptr || setter->HasSignatureFlag(SignatureFlags::SETTER));
+}
+
+StoreOperand GetStoreOperand(ir::Expression *target, Type *extracted)
+{
+    if (extracted != nullptr) {
+        return extracted;
+    }
+    auto *parent = target->Parent();
+    if (parent->IsAssignmentExpression() &&
+        parent->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        return parent->AsAssignmentExpression()->Right();
+    }
+    // A compound update converts the computed result back to its read type.
+    ES2PANDA_ASSERT(target->TsType() != nullptr);
+    return target;
 }
 
 static bool IsOrdinaryAccessor(Signature const *signature, AccessorKind kind)
@@ -121,7 +138,7 @@ static bool SetterOverrides(Checker *checker, Signature const *candidate, Signat
            SignatureParametersCanOverride(checker->Relation(), base, candidate);
 }
 
-Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *method, ir::Expression *value,
+Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *method, StoreOperand value,
                                        ir::Expression *use)
 {
     ArenaVector<Signature const *> candidates(checker->Allocator()->Adapter());
@@ -155,7 +172,11 @@ Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *metho
     // the actual written value to select the operation, just as for a method
     // call; never choose a representative by vector order or fabricated types.
     ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
-    arguments.push_back(value);
+    if (auto *extracted = std::get_if<Type *>(&value)) {
+        return MatchArgumentsWithValues(checker, Span<Signature const *const>(candidates), arguments, {extracted, 1},
+                                        use);
+    }
+    arguments.push_back(std::get<ir::Expression *>(value));
     auto match = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,
                                                CallMode::NORMAL, method->Name().Utf8());
     return match ? match->applied : nullptr;

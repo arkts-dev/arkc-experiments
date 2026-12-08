@@ -457,7 +457,7 @@ public:
     Type *RemoveUndefinedType(Type *type);
 
     Type *HandleStringConcatenation(Type *leftType, Type *rightType);
-    Type *ResolveIdentifier(ir::Identifier *ident);
+    Type *ResolveIdentifier(ir::Identifier *ident, Type *extracted = nullptr);
     MethodType *FindFunctionInVectorGivenByName(util::StringView name, std::vector<MethodType *> &list);
     void MergeComputedAbstracts(std::vector<MethodType *> &merged, std::vector<MethodType *> &current);
     ir::AstNode *FindAncestorGivenByType(ir::AstNode *node, ir::AstNodeType type, const ir::AstNode *endNode = nullptr);

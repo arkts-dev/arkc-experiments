@@ -16,9 +16,14 @@
 #ifndef ES2PANDA_CHECKER_SIGNATURE_MATCH_H
 #define ES2PANDA_CHECKER_SIGNATURE_MATCH_H
 
+#include "libarkbase/utils/arena_containers.h"
 #include "libarkbase/utils/span.h"
 
 #include <cstddef>
+
+namespace ark::es2panda::ir {
+class Expression;
+}
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -30,6 +35,10 @@ class Type;
 Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread);
 
 bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second);
+
+Signature const *MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
+                                          const ArenaVector<ir::Expression *> &syntax, Span<Type *const> values,
+                                          ir::Expression *use);
 
 // Keep the selected source declaration independent of its call-local generic
 // application. Invocation lowering must retain the checked source protocol.
