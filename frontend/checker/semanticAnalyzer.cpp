@@ -6305,134 +6305,130 @@ static bool CasesCoverFiniteType(Checker *checker, ir::SwitchStatement *statemen
     return !covered.empty() && checker->Relation()->IsSubtypeOf(remaining, CreateUnionType(checker, std::move(covered)));
 }
 
+static std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTransfer>> SwitchEntries(
+    Checker *checker, ir::SwitchStatement const *statement, FlowFacts const &input)
+{
+    if (!input.reachable) {
+        return {};
+    }
+    auto *function = util::Helpers::GetContainingFunction(statement);
+    auto const *graph = CheckedOperations::CurrentBodyGraph(checker, function);
+    auto entry = graph != nullptr ? graph->FindPoint(statement, FlowOperation::STATEMENT) : std::nullopt;
+    std::optional<ControlFlowGraph> detached;
+    if (!entry.has_value()) {
+        // LEGACY call checking can rewrite a label and invalidate the bound
+        // body during the search. Use the resolved source for this projection.
+        graph = &detached.emplace(statement);
+        entry = graph->FindPoint(statement, FlowOperation::STATEMENT);
+    }
+    ES2PANDA_ASSERT(entry.has_value());
+
+    std::vector<FlowPoint> exits;
+    std::vector<ir::SwitchCaseStatement const *> clauses;
+    auto const &nodes = graph->Nodes();
+    // Stop at every case body. Its dispatch edge has executed, but any
+    // fallthrough from that body belongs to the later source check.
+    for (auto *clause : statement->Cases()) {
+        for (auto point : graph->PointsFor(clause)) {
+            if (nodes[point].operation == FlowOperation::CASE_BODY) {
+                exits.push_back(point);
+                clauses.push_back(clause);
+            }
+        }
+    }
+    auto outputs = FlowTypes::TransferEach(checker, *graph, *entry, *statement, exits, input);
+    std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTransfer>> entries;
+    for (size_t i = 0; i < outputs.size(); ++i) {
+        if (outputs[i].facts.reachable) {
+            entries[clauses[i]].push_back(std::move(outputs[i]));
+        }
+    }
+    return entries;
+}
+
 checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 {
     auto *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
-    auto &state = checker->Analyzer().State();
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
     auto input = state.SaveFlowFacts();
-    Type *remaining = checker->Analyzer().CheckNode(st->Discriminant());
-
-    // Bytecode searches every non-default test before dispatching to default,
-    // even when default is in the middle. Fallthrough enters a body without
-    // evaluating that body's test. Mixing tests and bodies loses both effects.
-    using Path = std::optional<FlowFacts>;
-    std::vector<Path> matches(st->Cases().size());
-    Path search = NormalPath(state);
-    AssignedVariables testWrites;
-    bool const literalDispatch = HasDistinctStringCases(checker, st, remaining);
-    std::vector<Type *> labels;
-    varbinder::Variable const *discriminant = nullptr;
-    auto unmatchedString = [&]() {
-        return CreateDifferenceType(checker, remaining, CreateUnionType(checker, Span<Type *const>(labels)));
-    };
+    Type *domain = analyzer.CheckNode(st->Discriminant());
+    auto *remaining = domain;
+    bool const distinctStrings = HasDistinctStringCases(checker, st, domain);
+    auto *subject = SwitchSubject(st->Discriminant());
     bool hasDefault = false;
-    for (size_t i = 0; i < st->Cases().size(); ++i) {
-        auto *clause = st->Cases()[i];
-        if (clause->Test() == nullptr) {
+    std::vector<Type *> labels;
+    for (auto *clause : st->Cases()) {
+        auto *test = clause->Test();
+        if (test == nullptr) {
             hasDefault = true;
             continue;
         }
-        state.RestoreFlowFacts(search.value_or(FlowFacts::Unreachable()));
-        if (!search.has_value()) {
-            checker->Analyzer().CheckUnreachable(clause->Test());
+        if (!state.HasNormalContinuation()) {
+            analyzer.CheckUnreachable(test);
             continue;
         }
-        auto *caseType = static_cast<Type *>(checker->Analyzer().CheckNode(clause->Test()));
+        Type *caseType = analyzer.CheckNode(test);
         if (!state.HasNormalContinuation()) {
-            search.reset();
-        } else {
-            search = state.SaveFlowFacts();
-            // Case tests compare the saved discriminant. A replacement
-            // during the search severs its identity with the binding.
-            if (!literalDispatch && !ContainsTypeError(remaining) && !ContainsTypeError(caseType) &&
-                !caseType->IsMethodType() && !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
-                !remaining->IsExtensionFuncHelperType()) {
-                remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
-            }
-            if (!clause->Test()->IsLiteral()) {
-                auto written = state.GetReassignedVariablesInNode(clause->Test());
-                testWrites.insert(written.begin(), written.end());
-            }
-            matches[i] = search;
-            if (auto tested = GetEqualityRefinement(checker, st->Discriminant(), caseType, false, testWrites);
-                tested.has_value()) {
-                auto [variable, matched, missed] = *tested;
-                auto *beforeMatch = state.GetSmartCast(variable);
-                auto *fallback = beforeMatch != nullptr ? beforeMatch : variable->TsType();
-                if (checker->Relation()->IsSubtypeOf(matched, checker->GlobalNeverType())) {
-                    // A written case outside the annotation can still match an
-                    // unchecked input. Check it with the preceding misses.
-                    matched = fallback;
-                    if (literalDispatch && !labels.empty()) {
-                        auto *prefix = unmatchedString();
-                        matched = checker->Relation()->IsSubtypeOf(prefix, checker->GlobalNeverType())
-                                      ? variable->TsType()
-                                      : prefix;
-                    }
-                }
-                state.RefineByPredicate(variable, matched);
-                matches[i] = state.SaveFlowFacts();
-                state.RestoreFlowFacts(*search);
-                if (literalDispatch) {
-                    discriminant = variable;
-                } else {
-                    state.RefineByPredicate(variable,
-                                            checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType())
-                                                ? variable->TsType()
-                                                : missed);
-                    search = state.SaveFlowFacts();
-                }
-            }
-            if (literalDispatch) {
-                labels.push_back(caseType);
-            }
+            continue;
+        }
+        if (distinctStrings) {
+            labels.push_back(caseType);
+            continue;
+        }
+        if (!ContainsTypeError(remaining) && !ContainsTypeError(caseType) && !caseType->IsMethodType() &&
+            !remaining->IsMethodType() && !caseType->IsExtensionFuncHelperType() &&
+            !remaining->IsExtensionFuncHelperType()) {
+            remaining = NarrowByInequality(checker, checker->MaybeBoxType(remaining), caseType, false);
+        }
+        // A miss constrains the saved value. It constrains a later read of
+        // the local only if the local still holds that value.
+        if (subject != nullptr && !test->IsLiteral() && FlowTypes::MayReplaceLocal(checker, test, subject)) {
+            subject = nullptr;
+        }
+        if (subject != nullptr) {
+            ApplyCaseMiss(checker, st->Discriminant(), caseType);
         }
     }
-    auto *domain = st->Discriminant()->TsType();
+
     bool exhaustive = hasDefault;
-    if (literalDispatch) {
-        auto *covered = CreateUnionType(checker, std::move(labels));
-        bool all = checker->Relation()->IsSubtypeOf(remaining, covered);
-        exhaustive |= all;
-        if (discriminant != nullptr) {
-            state.RefineByPredicate(discriminant,
-                                    all ? discriminant->TsType() : CreateDifferenceType(checker, remaining, covered));
-            search = state.SaveFlowFacts();
-        }
+    if (distinctStrings) {
+        exhaustive |= checker->Relation()->IsSubtypeOf(domain, CreateUnionType(checker, std::move(labels)));
     } else if (!exhaustive && !ContainsTypeError(remaining) && !remaining->IsMethodType() &&
                !remaining->IsExtensionFuncHelperType()) {
         exhaustive = checker->Relation()->IsSubtypeOf(remaining, checker->GlobalNeverType());
-    }
-
-    if (!exhaustive && !literalDispatch && search.has_value() && !ContainsTypeError(domain) &&
-        !domain->IsMethodType() && !domain->IsExtensionFuncHelperType() && HasFiniteSwitchDomain(checker, domain)) {
-        exhaustive = CasesCoverFiniteType(checker, st, remaining);
-    }
-
-    Path fallthrough;
-    for (size_t i = 0; i < st->Cases().size(); ++i) {
-        auto *clause = st->Cases()[i];
-        Path entry = clause->Test() == nullptr ? search : matches[i];
-        state.RestoreFlowFacts(entry.value_or(FlowFacts::Unreachable()));
-        if (fallthrough.has_value()) {
-            if (entry.has_value()) {
-                state.JoinFlowFacts(*fallthrough);
-            } else {
-                state.RestoreFlowFacts(*fallthrough);
-                entry = fallthrough;
-            }
+        if (!exhaustive && state.HasNormalContinuation() && HasFiniteSwitchDomain(checker, domain)) {
+            exhaustive = CasesCoverFiniteType(checker, st, remaining);
         }
-        for (auto *statement : clause->Consequent()) {
-            if (!entry.has_value() || !state.HasNormalContinuation()) {
-                checker->Analyzer().CheckUnreachable(statement);
-            } else {
-                checker->Analyzer().CheckNode(statement);
-            }
-        }
-        fallthrough = NormalPath(state);
     }
     st->SetExhaustive(exhaustive);
+
+    auto entries = SwitchEntries(checker, st, input);
+    state.EndPath();
+    for (auto *clause : st->Cases()) {
+        auto found = entries.find(clause);
+        if (found != entries.end()) {
+            // LEGACY the checker still carries the preceding body's normal
+            // completion. Direct case transfers themselves come from the CFG.
+            for (auto &transferred : found->second) {
+                auto fallthrough = NormalPath(state);
+                state.ApplyTransfer(std::move(transferred));
+                if (fallthrough.has_value()) {
+                    state.JoinFlowFacts(*fallthrough);
+                }
+            }
+        } else if (!state.HasNormalContinuation()) {
+            state.RestoreFlowFacts(FlowFacts::Unreachable());
+        }
+        for (auto *statement : clause->Consequent()) {
+            if (state.HasNormalContinuation()) {
+                analyzer.CheckNode(statement);
+            } else {
+                analyzer.CheckUnreachable(statement);
+            }
+        }
+    }
     ContinueAfterStatement(checker, st, std::move(input));
     return nullptr;
 }

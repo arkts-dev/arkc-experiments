@@ -57,6 +57,14 @@ function changed(value: Token): "b" {
         default: return value;
     }
 }
+function onlyB(value: "b"): "b" { return value; }
+function ignoresDeadWrite(value: "a" | "b"): int {
+    switch (value) {
+        case (false ? (value = "b") : "a"): return 1;
+        case onlyB(value): return 2;
+        default: return 0;
+    }
+}
 function nullishMarker(value: string | null | undefined, marker: null | undefined): string {
     const expected = marker;
     switch (value) {
@@ -82,6 +90,8 @@ function main() {
     arktest.assertEQ(afterDefault("c"), "c");
     arktest.assertEQ(changed("a"), "b");
     arktest.assertEQ(changed("b"), "b");
+    arktest.assertEQ(ignoresDeadWrite("a"), 1);
+    arktest.assertEQ(ignoresDeadWrite("b"), 2);
     arktest.assertEQ(nullishMarker("value", undefined), "value");
     arktest.assertEQ(nullishMarker(null, undefined), "nil");
     arktest.assertEQ(nullishMarker(undefined, null), "nil");

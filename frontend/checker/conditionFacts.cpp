@@ -119,21 +119,28 @@ static std::optional<ComparedOperand> GetComparedOperand(ir::Expression const *v
     return ComparedOperand {variable, source, typeOf};
 }
 
-std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested, bool strict,
-                                                       AssignedVariables const &changed)
+varbinder::Variable const *SwitchSubject(ir::Expression const *value)
 {
-    auto operand = GetComparedOperand(value, tested, changed, PredicateInput::CHECKED);
+    auto *operand = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
+    return GetRefinableVariable(operand, {});
+}
+
+void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested)
+{
+    auto operand = GetComparedOperand(value, tested, {}, PredicateInput::CHECKED);
     if (!operand) {
-        return std::nullopt;
+        return;
     }
-    // LEGACY the live switch check accumulates previous misses in flow facts.
-    // Those facts constrain which values can still reach this label.
-    auto *current = checker->Analyzer().State().GetSmartCast(operand->variable);
+    auto &state = checker->Analyzer().State();
+    auto *current = state.GetSmartCast(operand->variable);
     if (current != nullptr && current->IsPrimitiveType()) {
-        return std::nullopt;
+        return;
     }
-    return EqualityRefinement {operand->variable, operand->Narrow(checker, tested, strict, true, current),
-                               operand->Narrow(checker, tested, strict, false, current)};
+    auto *missed = operand->Narrow(checker, tested, false, false, current);
+    state.RefineByPredicate(operand->variable,
+                            checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType())
+                                ? operand->variable->TsType()
+                                : missed);
 }
 
 using ConditionFacts = std::map<varbinder::Variable const *, Type *>;
@@ -268,6 +275,24 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
     return bounds;
 }
 
+bool HasOnlyLiteralCases(ir::SwitchStatement const *statement)
+{
+    auto const &cases = statement->Cases();
+    return std::all_of(cases.begin(), cases.end(), [](auto *clause) {
+        return clause->Test() == nullptr || clause->Test()->IsLiteral();
+    });
+}
+
+std::pair<varbinder::Variable const *, Type *> GetLiteralCaseMatch(Checker *checker,
+                                                                   ir::Expression const *discriminant, Type *label)
+{
+    auto operand = GetComparedOperand(discriminant, label, {}, PredicateInput::CHECKED);
+    if (!operand.has_value() || !CanRefineVariable(operand->variable)) {
+        return {};
+    }
+    return {operand->variable, LocalTypeBound(checker, operand->variable, operand->Narrow(checker, label, false, true))};
+}
+
 // For distinct string literals a match excludes every other label. A miss
 // excludes the labels tested so far. An expression label may read or replace
 // the binding during the search and must be checked in source order.
@@ -291,9 +316,8 @@ SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement cons
 {
     SwitchRefinements bounds;
     auto *value = statement->Discriminant();
-    auto *expression = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
-    auto *binding = expression->IsIdentifier() ? expression->AsIdentifier()->Variable() : nullptr;
-    if (!CanRefineVariable(binding) || binding->TsType() == nullptr) {
+    auto *binding = SwitchSubject(value);
+    if (!CanRefineVariable(binding)) {
         return bounds;
     }
     bounds.binding = binding;

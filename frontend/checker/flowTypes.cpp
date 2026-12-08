@@ -177,7 +177,7 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
             }
         }
     };
-    auto const &edges = values != nullptr && values->allowed_ != nullptr ? *values->allowed_ : allowed;
+    auto const &edges = values != nullptr && values->allowed_ ? values->allowed_ : allowed;
     auto traversed = [&](FlowPoint from, FlowPoint to) {
         return (values == nullptr || values->IsReachable(to)) && (!edges || edges(from, to));
     };
@@ -345,12 +345,12 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                      StoreTypes const *stores, ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
-                     ControlFlowGraph::EdgeFilter const *allowed, std::vector<FlowPoint> points)
+                     ControlFlowGraph::EdgeFilter allowed, std::vector<FlowPoint> points)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
       stores_(stores),
-      allowed_(allowed),
+      allowed_(std::move(allowed)),
       points_(std::move(points)),
       reachable_(graph.Nodes().size())
 {
@@ -367,7 +367,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     for (size_t i = 0; i < points_.size(); ++i) {
         auto point = points_[i];
         for (auto next : nodes[point].successors) {
-            if (reachable_[next] || (allowed_ != nullptr && !(*allowed_)(point, next))) {
+            if (reachable_[next] || (allowed_ && !allowed_(point, next))) {
                 continue;
             }
             if (!ir::IsInSubtree(nodes[next].source, &scope) &&
@@ -381,7 +381,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     std::sort(points_.begin(), points_.end());
 }
 
-void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits)
+void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuards)
 {
     // A type can reach an exit only through a point on one of its incoming
     // paths. In particular a terminal case body contributes nothing to a
@@ -398,7 +398,7 @@ void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits)
         auto point = pending[i];
         for (auto prior : predecessors[point]) {
             if (reachable_[prior] && next[prior - first] == noPoint &&
-                (allowed_ == nullptr || (*allowed_)(prior, point))) {
+                (!allowed_ || allowed_(prior, point))) {
                 next[prior - first] = point;
                 pending.push_back(prior);
             }
@@ -408,6 +408,9 @@ void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits)
                       reachable_[point] = next[point - first] != noPoint;
                       return !reachable_[point];
                   }), points_.end());
+    if (!commonGuards) {
+        return;
+    }
     // Every observation common to the exits occurs on this path. Include
     // the same observation on other graph instances of a finalizer.
     candidateObservations_.resize(reachable_.size());
@@ -499,7 +502,16 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
             auto kind = nodes[point].operation;
             if (kind == FlowOperation::CASE_MATCH || kind == FlowOperation::CASE_MISS) {
                 auto *owner = nodes[point].source->Parent();
-                if (owner != nullptr && owner->IsSwitchStatement() && switches.insert(owner).second) {
+                auto const &prior = graph_.Predecessors()[point];
+                bool const literal = prior.size() == 1 &&
+                                     nodes[prior.front()].operation == FlowOperation::SWITCH_DISPATCH;
+                ES2PANDA_ASSERT(owner != nullptr && owner->IsSwitchStatement());
+                if (literal && kind == FlowOperation::CASE_MATCH) {
+                    auto *label = nodes[point].source->AsSwitchCaseStatement()->Test()->TsType();
+                    auto [binding, bound] = GetLiteralCaseMatch(checker_, owner->AsSwitchStatement()->Discriminant(),
+                                                                const_cast<Type *>(label));
+                    recordBound(point, binding, bound);
+                } else if (switches.insert(owner).second) {
                     auto *statement = owner->AsSwitchStatement();
                     auto const &clauses = statement->Cases();
                     auto last = std::find_if(clauses.rbegin(), clauses.rend(),
@@ -543,7 +555,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                             if (!IsReachable(edge)) {
                                 continue;
                             }
-                            if (nodes[edge].operation == FlowOperation::CASE_MATCH) {
+                            if (!literal && nodes[edge].operation == FlowOperation::CASE_MATCH) {
                                 recordBound(edge, bounds.binding, test.matched);
                             } else if (nodes[edge].operation == FlowOperation::CASE_MISS) {
                                 recordBound(edge, bounds.binding, test.missed);
@@ -597,11 +609,19 @@ Type *FlowTypes::TypeBoundAt(FlowPoint point, varbinder::Variable const *variabl
 
 Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
 {
-    ES2PANDA_ASSERT(IsReachable(point) && variable->TsType() != nullptr);
+    Type *type = nullptr;
+    ReachingTypes(Span<FlowPoint const>(&point, 1), variable, Span<Type *>(&type, 1));
+    return type;
+}
+
+void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable const *variable, Span<Type *> types) const
+{
+    ES2PANDA_ASSERT(points.Size() == types.Size() && variable->TsType() != nullptr);
     // A primitive slot always receives its declared representation. Updates
     // and self-copies of other slots retain the input cover.
     if (variable->TsType()->IsPrimitiveType() || needsQuery_.find(variable) == needsQuery_.end()) {
-        return EntryType(variable);
+        std::fill(types.begin(), types.end(), EntryType(variable));
+        return;
     }
     struct Demand {
         FlowPoint point;
@@ -631,9 +651,12 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
         return std::exchange(dest.type, merged) != merged;
     };
 
-    // Trace which stored values the read can depend on. Each demanded binding
-    // at a point has one input state, even when several paths reach it.
-    demand(point, variable);
+    // Trace dependencies for all outputs together. Two outputs that depend
+    // on the same input at a graph point share its converged type.
+    for (auto point : points) {
+        ES2PANDA_ASSERT(IsReachable(point));
+        demand(point, variable);
+    }
     auto const &nodes = graph_.Nodes();
     auto const &predecessors = graph_.Predecessors();
     for (size_t i = 0; i < demands.size(); ++i) {
@@ -643,7 +666,7 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
             join(demands[i], EntryType(binding), nullptr);
         }
         for (auto predecessor : predecessors[current]) {
-            if (!reachable_[predecessor] || (allowed_ != nullptr && !(*allowed_)(predecessor, current))) {
+            if (!reachable_[predecessor] || (allowed_ && !allowed_(predecessor, current))) {
                 continue;
             }
             auto *bound = TypeBoundAt(predecessor, binding);
@@ -695,7 +718,9 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
             }
         }
     }
-    return demands.front().type;
+    for (size_t i = 0; i < points.Size(); ++i) {
+        types[i] = demands[indices.at({points[i], variable})].type;
+    }
 }
 
 // Publish value covers without introducing stored-signature narrowing for a
@@ -712,66 +737,153 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
     return cover;
 }
 
+FlowTypes FlowTypes::CheckedRegion(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                                    ir::AstNode const &scope, std::vector<FlowPoint> const &exits)
+{
+    std::vector<FlowPoint> points;
+    auto edges = graph.CheckedEdges(checker, &scope, entry, exits, points);
+    return FlowTypes(checker, graph, entry, nullptr, scope, exits, std::move(edges), std::move(points));
+}
+
 FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                                  ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts)
 {
-    if (!facts.reachable || exits.empty()) {
-        return {FlowFacts::Unreachable(), {}};
-    }
-    std::vector<FlowPoint> points;
-    auto checked = graph.CheckedEdges(checker, &scope, entry, exits, points);
-    ControlFlowGraph::EdgeFilter traversed = [&](FlowPoint from, FlowPoint to) {
-        return std::find(exits.begin(), exits.end(), from) == exits.end() && (!checked || checked(from, to));
-    };
-    FlowTypes values(checker, graph, entry, nullptr, scope, exits, &traversed, std::move(points));
-    return values.TransferTo(exits, std::move(facts));
+    FlowTransfer result {FlowFacts::Unreachable(), {}};
+    Project(checker, graph, entry, scope, exits, std::move(facts), Span<FlowTransfer>(&result, 1));
+    return result;
 }
 
-FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts)
+std::vector<FlowTransfer> FlowTypes::TransferEach(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
+                                                   ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
+                                                   FlowFacts const &facts)
 {
-    exits.erase(std::remove_if(exits.begin(), exits.end(), [&](FlowPoint exit) { return !IsReachable(exit); }),
-                exits.end());
+    std::vector<FlowTransfer> results(exits.size(), {FlowFacts::Unreachable(), {}});
+    Project(checker, graph, entry, scope, exits, facts, Span<FlowTransfer>(results));
+    return results;
+}
+
+void FlowTypes::Project(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, ir::AstNode const &scope,
+                        std::vector<FlowPoint> const &exits, FlowFacts facts, Span<FlowTransfer> results)
+{
     if (!facts.reachable || exits.empty()) {
-        return {FlowFacts::Unreachable(), {}};
+        return;
     }
-    KeepPathsTo(exits);
-    CollectOperations(facts);
-    for (auto *variable : needsQuery_) {
-        if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
-            continue;  // Accessor/method groups are not stored source values.
-        }
-        auto found = facts.types.find(variable);
-        auto *previous = found != facts.types.end() ? found->second : nullptr;
-        std::vector<Type *> covers;
-        covers.reserve(exits.size());
-        for (auto exit : exits) {
-            covers.push_back(At(exit, variable));
-        }
-        auto *cover = CreateUnionType(checker_, std::move(covers));
-        auto *type = TransferredFact(checker_, variable, previous, cover);
-        // A newly observed cover for a captured slot must hold across every
-        // possible replacement. Ordinary writes alone do not refine it.
-        if (type != cover && testedCaptures_.count(variable) != 0 && !ContainsTypeError(cover) &&
-            !checker_->Relation()->IsIdenticalTo(cover, variable->TsType()) &&
-            CheckedOperations::AllWritesPreserveType(checker_, variable, cover)) {
-            type = cover;
-        }
-        if (found != facts.types.end()) {
-            if (type == nullptr) {
-                facts.types.erase(found);
-            } else {
-                found->second = type;
+    auto values = CheckedRegion(checker, graph, entry, scope, exits);
+    bool const separate = results.Size() > 1;
+    std::vector<FlowPoint> reached;
+    std::vector<size_t> indices;
+    for (size_t i = 0; i < exits.size(); ++i) {
+        if (values.IsReachable(exits[i])) {
+            reached.push_back(exits[i]);
+            if (separate) {
+                indices.push_back(i);
+                results[i].facts = facts;
             }
-        } else if (type != nullptr) {
-            facts.types.emplace(variable, type);
         }
     }
-    FlowConditions conditions(checker_, graph_, entry_, this);
-    std::vector<ConditionObservation> guards;
-    for (auto *guard : conditions.CommonAt(exits)) {
-        guards.push_back({guard->expression, guard->value});
+    if (reached.empty()) {
+        return;
     }
-    return {std::move(facts), std::move(guards)};
+    values.KeepPathsTo(reached, !separate);
+    values.CollectOperations(facts);
+    if (!separate) {
+        results[0].facts = std::move(facts);
+    }
+    std::vector<Type *> covers(reached.size());
+    for (auto *variable : values.needsQuery_) {
+        if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
+            continue;
+        }
+        values.ReachingTypes(Span<FlowPoint const>(reached), variable, Span<Type *>(covers));
+        if (separate) {
+            for (size_t i = 0; i < indices.size(); ++i) {
+                values.PublishCover(results[indices[i]].facts, variable, covers[i]);
+            }
+        } else {
+            values.PublishCover(results[0].facts, variable, CreateUnionType(checker, Span<Type *const>(covers)));
+        }
+    }
+    FlowConditions conditions(checker, graph, entry, &values);
+    auto addGuards = [&](FlowTransfer &result, std::vector<FlowPoint> const &points) {
+        for (auto *guard : conditions.CommonAt(points)) {
+            result.guards.push_back({guard->expression, guard->value});
+        }
+    };
+    if (separate) {
+        for (size_t i = 0; i < indices.size(); ++i) {
+            addGuards(results[indices[i]], {reached[i]});
+        }
+    } else {
+        addGuards(results[0], reached);
+    }
+}
+
+void FlowTypes::PublishCover(FlowFacts &facts, varbinder::Variable const *variable, Type *cover) const
+{
+    auto found = facts.types.find(variable);
+    auto *previous = found != facts.types.end() ? found->second : nullptr;
+    auto *type = TransferredFact(checker_, variable, previous, cover);
+    // A newly observed cover for a captured slot must hold across every
+    // possible replacement. Ordinary writes alone do not refine it.
+    if (type != cover && testedCaptures_.count(variable) != 0 && !ContainsTypeError(cover) &&
+        !checker_->Relation()->IsIdenticalTo(cover, variable->TsType()) &&
+        CheckedOperations::AllWritesPreserveType(checker_, variable, cover)) {
+        type = cover;
+    }
+    if (type == nullptr) {
+        if (found != facts.types.end()) {
+            facts.types.erase(found);
+        }
+    } else {
+        facts.types.insert_or_assign(variable, type);
+    }
+}
+
+bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expression,
+                                varbinder::Variable const *binding)
+{
+    auto *function = util::Helpers::GetContainingFunction(expression);
+    auto const *graph = CheckedOperations::CurrentBodyGraph(checker, function);
+    auto externallyReplaceable = [&]() {
+        return !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(checker, binding, function),
+                                                  checker->GlobalNeverType());
+    };
+    if (graph != nullptr && !binding->Declaration()->IsVarDecl() && !graph->Assigns(binding) &&
+        !externallyReplaceable()) {
+        return false;
+    }
+    auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
+    std::optional<ControlFlowGraph> detached;
+    if (!evaluation.has_value()) {
+        // LEGACY call checking can change the label's evaluated operands.
+        graph = &detached.emplace(expression);
+        evaluation = graph->EvaluationOf(expression);
+    }
+    ES2PANDA_ASSERT(evaluation.has_value());
+    std::vector<FlowPoint> exits {evaluation->exit};
+    if (evaluation->otherExit.has_value()) {
+        exits.push_back(*evaluation->otherExit);
+    }
+    // A label can only replace the saved subject on a path that reaches its
+    // comparison. The label's exception edges never reach that comparison.
+    auto values = CheckedRegion(checker, *graph, evaluation->entry, *expression, exits);
+    exits.erase(std::remove_if(exits.begin(), exits.end(), [&](FlowPoint point) { return !values.IsReachable(point); }),
+                exits.end());
+    if (exits.empty()) {
+        return false;
+    }
+    values.KeepPathsTo(exits, false);
+    bool suspends = false;
+    auto const &nodes = graph->Nodes();
+    for (auto point : values.points_) {
+        auto const &node = nodes[point];
+        if (node.WrittenVariable() == binding ||
+            (node.operation == FlowOperation::UNKNOWN_WRITE && node.WrittenVariable() == nullptr)) {
+            return true;
+        }
+        suspends |= node.operation == FlowOperation::SUSPEND;
+    }
+    return suspends && externallyReplaceable();
 }
 
 void FlowTypes::ApplySuspension(Checker *checker, ir::AwaitExpression const *source)

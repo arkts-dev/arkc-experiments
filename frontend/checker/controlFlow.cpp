@@ -802,9 +802,7 @@ private:
         next = Add(FlowOperation::STATEMENT_EXIT, statement, {next});
         context.breaks = AddJumpTarget(statement, {next, context.finalizer}, context.breaks);
         auto const &cases = statement->Cases();
-        bool const literalTests = std::all_of(cases.begin(), cases.end(), [](auto *clause) {
-            return clause->Test() == nullptr || clause->Test()->IsLiteral();
-        });
+        bool const literalTests = HasOnlyLiteralCases(statement);
         std::vector<FlowPoint> bodies(cases.size());
         auto fallthrough = next;
         for (size_t i = cases.size(); i > 0; --i) {
@@ -814,8 +812,8 @@ private:
             for (auto it = statements.rbegin(); it != statements.rend(); ++it) {
                 body = Build(*it, body, context);
             }
-            bodies[i - 1] = body;
-            fallthrough = body;
+            fallthrough = Add(FlowOperation::CASE_BODY, clause, {body});
+            bodies[i - 1] = fallthrough;
         }
         auto fallback =
             std::find_if(cases.begin(), cases.end(), [](auto *clause) { return clause->Test() == nullptr; });
@@ -849,7 +847,8 @@ private:
                     mayAllocate |= !IsScalarLiteral(clause->Test());
                 } else {
                     auto miss = Add(FlowOperation::CASE_MISS, clause, {search});
-                    search = Build(clause->Test(), Add(FlowOperation::NONE, clause, {match, miss}), context);
+                    auto decision = Add(FlowOperation::NONE, clause, {match, miss});
+                    search = Build(clause->Test(), decision, context);
                 }
             }
         }
@@ -858,7 +857,7 @@ private:
             if (mayAllocate) {
                 matches.push_back(Exception(context));
             }
-            search = Add(FlowOperation::NONE, statement, std::move(matches));
+            search = Add(FlowOperation::SWITCH_DISPATCH, statement, std::move(matches));
         }
         return Build(statement->Discriminant(), search, context);
     }
@@ -1094,11 +1093,10 @@ ControlFlowGraph::EdgeFilter ControlFlowGraph::CheckedEdges(Checker *checker, ir
                                                             std::vector<FlowPoint> &reachable) const
 {
     auto disabled = DisabledEdges(checker, root, entry, exits, &reachable);
-    if (disabled.empty()) {
-        return {};
-    }
-    return [disabled = std::move(disabled)](FlowPoint from, FlowPoint to) {
-        return !IsDisabled(disabled, from, to);
+    auto stops = exits;
+    std::sort(stops.begin(), stops.end());
+    return [disabled = std::move(disabled), stops = std::move(stops)](FlowPoint from, FlowPoint to) {
+        return !std::binary_search(stops.begin(), stops.end(), from) && !IsDisabled(disabled, from, to);
     };
 }
 
@@ -1135,6 +1133,26 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         }
     };
     if (entry.has_value() && (!conditionalEdges_.empty() || !branches_.empty())) {
+        std::unordered_set<FlowPoint> stops(exits.begin(), exits.end());
+        // Check the edges on paths to the requested points. In particular,
+        // a case body does not need any other dispatch path that cannot fall
+        // through to it.
+        Edges paths;
+        std::vector<FlowPoint> pending = exits;
+        std::unordered_set<FlowPoint> needed(exits.begin(), exits.end());
+        auto const &predecessors = Predecessors();
+        for (size_t i = 0; i < pending.size(); ++i) {
+            auto point = pending[i];
+            for (auto from : predecessors[point]) {
+                if (!ir::IsInSubtree(nodes_[from].source, root) || stops.count(from) != 0) {
+                    continue;
+                }
+                paths[from].push_back(point);
+                if (needed.insert(from).second) {
+                    pending.push_back(from);
+                }
+            }
+        }
         // A live region may have a few checked operations in a large body.
         // Index their edges by the source point and leave other regions alone.
         std::vector<FlowPoint> work {*entry};
@@ -1143,7 +1161,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             auto point = work.back();
             work.pop_back();
             auto const &node = nodes_[point];
-            bool const exit = std::find(exits.begin(), exits.end(), point) != exits.end();
+            bool const exit = stops.count(point) != 0;
             if (!exit && !ir::IsInSubtree(node.source, root)) {
                 continue;
             }
@@ -1162,9 +1180,11 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             if (branch != branches_.end() && branch->point == point) {
                 checkBranch(*branch);
             }
-            for (auto next : node.successors) {
-                if (!IsDisabled(disabled, point, next) && reached.insert(next).second) {
-                    work.push_back(next);
+            if (auto outgoing = paths.find(point); outgoing != paths.end()) {
+                for (auto next : outgoing->second) {
+                    if (!IsDisabled(disabled, point, next) && reached.insert(next).second) {
+                        work.push_back(next);
+                    }
                 }
             }
         }

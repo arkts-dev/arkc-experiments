@@ -46,19 +46,18 @@ struct ConditionAlias final {
     size_t const depth;
 };
 
-struct EqualityRefinement final {
-    varbinder::Variable const *variable;
-    Type *matched;
-    Type *unmatched;
-};
-
 // Upper bounds on the values of local bindings after a checked predicate.
 // Read the completed operand types. The caller's current checking position
 // may have different local values from those at this predicate.
 std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBounds(
     Checker *checker, ir::Expression const *expression, bool value);
 
+bool HasOnlyLiteralCases(ir::SwitchStatement const *statement);
 bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type const *type);
+std::pair<varbinder::Variable const *, Type *> GetLiteralCaseMatch(Checker *checker,
+                                                                   ir::Expression const *discriminant, Type *label);
+varbinder::Variable const *SwitchSubject(ir::Expression const *value);
+void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
 
 struct SwitchRefinements {
     struct Case {
@@ -83,8 +82,6 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
 // Ordinary source initialization only; a lazy initializer type query is not an execution.
 void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer);
 varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
-std::optional<EqualityRefinement> GetEqualityRefinement(Checker *checker, ir::Expression *value, Type *tested,
-                                                       bool strict, AssignedVariables const &changed);
 }  // namespace ark::es2panda::checker
 
 #endif
