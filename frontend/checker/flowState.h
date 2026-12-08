@@ -143,7 +143,6 @@ private:
     friend void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
-    std::vector<varbinder::Variable const *> catchParams_;
     bool diagnosticOnly_ {false};
 
     std::unordered_map<ir::AstNode const *, Type const *> stores_;

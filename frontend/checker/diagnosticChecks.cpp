@@ -39,13 +39,13 @@ struct DiagnosticChecks::State final {
 
     struct Pending final {
         ir::AstNode *node;
-        FlowState flow;
+        FlowFacts facts;
+        bool warnAtEntry;
     };
 
     Checker *const checker;
-    size_t nextTask {0};
-    std::deque<size_t> order;
-    std::unordered_map<size_t, Pending> pending;
+    size_t firstTask {0};
+    std::deque<std::optional<Pending>> pending;
     std::unordered_map<ir::AstNode const *, std::vector<size_t>> owners;
 };
 
@@ -65,25 +65,15 @@ DiagnosticChecks::~DiagnosticChecks()
 
 void DiagnosticChecks::Schedule(ir::AstNode *node)
 {
-    auto id = state_->nextTask++;
-    state_->pending.emplace(id, State::Pending {node, analyzer_.State()});
-    state_->order.push_back(id);
+    auto id = state_->firstTask + state_->pending.size();
+    state_->pending.emplace_back(
+        State::Pending {node, analyzer_.State().SaveFlowFacts(), !analyzer_.IsCheckingUnreachable()});
     // Cancellation follows actual syntax ownership, not a diagnostic range.
     // Index ancestors once so a contextual retry does not scan unrelated dead
     // statements from every previously checked function in the program.
     for (auto *owner = node; owner != nullptr; owner = owner->Parent()) {
         state_->owners[owner].push_back(id);
     }
-}
-
-static bool IsOwnedBy(ir::AstNode const *owner, ir::AstNode const *node)
-{
-    for (auto *ancestor = node; ancestor != nullptr; ancestor = ancestor->Parent()) {
-        if (ancestor == owner) {
-            return true;
-        }
-    }
-    return false;
 }
 
 bool DiagnosticChecks::Discard(ir::AstNode const *owner)
@@ -96,8 +86,11 @@ bool DiagnosticChecks::Discard(ir::AstNode const *owner)
     state_->owners.erase(found);
     bool discarded = false;
     for (auto id : ids) {
-        auto task = state_->pending.find(id);
-        if (task != state_->pending.end() && IsOwnedBy(owner, task->second.node)) {
+        if (id < state_->firstTask) {
+            continue;
+        }
+        auto &task = state_->pending[id - state_->firstTask];
+        if (task.has_value() && ir::IsInSubtree(task->node, owner)) {
             // LEGACY contextual checking can cache an enclosing expression
             // before its unselected source operand is checked. Cancelling that
             // pending work must invalidate the path that scheduled it too:
@@ -107,7 +100,7 @@ bool DiagnosticChecks::Discard(ir::AstNode const *owner)
             // again, and send unchecked syntax to lowering. Keep unrelated
             // completed subtrees; ordinary checking revisits this actual path
             // in the selected context and owns the replacement pending work.
-            for (auto *node = task->second.node; node != nullptr; node = node->Parent()) {
+            for (auto *node = task->node; node != nullptr; node = node->Parent()) {
                 if (node->IsTyped()) {
                     node->AsTyped()->SetTsType(nullptr);
                 }
@@ -118,7 +111,7 @@ bool DiagnosticChecks::Discard(ir::AstNode const *owner)
                     break;
                 }
             }
-            state_->pending.erase(task);
+            task.reset();
             discarded = true;
         }
     }
@@ -129,18 +122,16 @@ void DiagnosticChecks::Drain()
 {
     auto *checker = state_->checker;
     auto *binder = checker->Binder();
-    while (!state_->order.empty()) {
-        auto id = state_->order.front();
-        state_->order.pop_front();
-        auto found = state_->pending.find(id);
-        if (found == state_->pending.end()) {
+    while (!state_->pending.empty()) {
+        auto task = std::move(state_->pending.front());
+        state_->pending.pop_front();
+        ++state_->firstTask;
+        if (!task.has_value()) {
             continue;
         }
-        auto task = std::move(found->second);
-        state_->pending.erase(found);
         auto *savedProgram = binder->Program();
-        auto *boundScope = ir::EnclosingScope(task.node);
-        auto *root = ir::TopStatement(task.node);
+        auto *boundScope = ir::EnclosingScope(task->node);
+        auto *root = ir::TopStatement(task->node);
         ES2PANDA_ASSERT(boundScope != nullptr && root->IsModule());
         auto *program = root->AsModule()->Program();
         auto table = varbinder::RecordTableContext(binder, program);
@@ -148,8 +139,9 @@ void DiagnosticChecks::Drain()
         auto binding = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, boundScope);
         auto scope = ScopeContext(checker, boundScope);
         binder->SetProgram(program);
-        FlowScope flow(analyzer_, std::move(task.flow));
-        analyzer_.CheckDiagnosticNow(task.node);
+        FlowScope flow(analyzer_);
+        analyzer_.State().RestoreFlowFacts(std::move(task->facts));
+        analyzer_.CheckDiagnosticNow(task->node, task->warnAtEntry);
         binder->SetProgram(savedProgram);
     }
 }

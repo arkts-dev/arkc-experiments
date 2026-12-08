@@ -82,7 +82,7 @@ private:
     friend class CheckedOperations;
     friend class ControlFlowGraphs;
     friend class FlowScope;
-    void CheckDiagnosticNow(ir::AstNode *node);
+    void CheckDiagnosticNow(ir::AstNode *node, bool warnAtEntry);
     DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
     CheckedOperations *checkedOperations_ {nullptr};

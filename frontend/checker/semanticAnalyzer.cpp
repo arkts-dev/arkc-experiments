@@ -230,8 +230,7 @@ static std::string DiagnosticSourceSpelling(const ir::AstNode *node)
 // AST-friend access are implementation details, not part of SemanticAnalyzer's API.
 class NodeChecker final {
 public:
-    NodeChecker(Checker *checker, std::vector<const varbinder::Variable *> &catchParams)
-        : checker_(checker), catchParamStack_(catchParams)
+    explicit NodeChecker(Checker *checker) : checker_(checker)
     {
     }
     checker::Type *Check(ir::AstNode *node);
@@ -255,7 +254,6 @@ private:
 #undef DECLARE_CHECK_METHOD
 
     Checker *checker_;
-    std::vector<const varbinder::Variable *> &catchParamStack_;
 };
 
 // Invalid or already lowered nodes must never reach this stage.
@@ -478,20 +476,8 @@ checker::Type *NodeChecker::Check(ir::CatchClause *st)
 {
     auto *checker = GetChecker();
     auto *exceptionType = CheckCatchParameter(checker, st);
-    const varbinder::Variable *catchVar = nullptr;
-    if (st->Param() != nullptr && st->Param()->IsIdentifier()) {
-        catchVar = st->Param()->AsIdentifier()->Variable();
-        ES2PANDA_ASSERT(catchVar != nullptr);
-        catchParamStack_.push_back(catchVar);
-    }
-
     checker->Analyzer().CheckNode(st->Body());
-
-    if (catchVar != nullptr) {
-        catchParamStack_.pop_back();
-    }
-
-    return st->SetTsType(exceptionType);
+    return exceptionType;
 }
 
 checker::Type *NodeChecker::Check(ir::ClassDefinition *node)
@@ -5856,7 +5842,7 @@ Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
     // This is the ordinary iteration-binding operation, not an estimate of an
     // unchecked declaration's default value. The surrounding loop owns zero
     // iterations and executes the source expression only once.
-    NodeChecker(checker_, State().catchParams_).Check(loop->Left());
+    NodeChecker(checker_).Check(loop->Left());
     auto *stored = CheckIteratorStore(checker_, element, loop);
     if (stored->IsTypeError()) {
         return stored;
@@ -6454,18 +6440,8 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
 checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
 {
     Checker *checker = GetChecker();
-    const auto *arg = st->argument_;
-    checker::Type *argType = checker->Analyzer().CheckNode(st->argument_);
-
-    bool isRethrow = false;
-    if (arg->IsIdentifier() && !catchParamStack_.empty()) {
-        const varbinder::Variable *sym = arg->AsIdentifier()->Variable();
-        ES2PANDA_ASSERT(sym != nullptr);
-        if (!catchParamStack_.empty() && sym == catchParamStack_.back()) {
-            isRethrow = true;
-        }
-    }
-    if (!isRethrow && !argType->IsTypeError()) {
+    Type *argType = checker->Analyzer().CheckNode(st->argument_);
+    if (!argType->IsTypeError()) {
         checker->CheckExceptionOrErrorType(argType, st->Start());
     }
 
@@ -7061,7 +7037,7 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
     auto *owner = checkedOperations_;
     bool const freshStore =
         owner != nullptr && !IsCheckingUnreachable() && State().HasNormalContinuation() && owner->IsFreshStore(node);
-    auto *type = NodeChecker(checker_, State().catchParams_).Check(node);
+    auto *type = NodeChecker(checker_).Check(node);
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
@@ -7095,7 +7071,7 @@ void SemanticAnalyzer::CheckUnreachable(ir::AstNode *node)
         diagnosticChecks_->Schedule(node);
     } else {
         FlowScope flow(*this, State());
-        CheckDiagnosticNow(node);
+        CheckDiagnosticNow(node, !IsCheckingUnreachable());
     }
 }
 
@@ -7108,7 +7084,7 @@ bool SemanticAnalyzer::DiscardUnreachableChecks(ir::AstNode const *owner)
     return discarded;
 }
 
-void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node)
+void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, bool warnAtEntry)
 {
     auto *parent = node->Parent();
     auto *test = parent == nullptr ? nullptr
@@ -7116,7 +7092,7 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node)
                  : parent->IsConditionalExpression() ? parent->AsConditionalExpression()->Test() : nullptr;
     // Warn on an arm excluded by the source literal itself. Defensive checks
     // can still matter at a boundary where a declared type was asserted.
-    if (!IsCheckingUnreachable() && test != nullptr && GetLiteralTruthiness(test).has_value() &&
+    if (warnAtEntry && test != nullptr && GetLiteralTruthiness(test).has_value() &&
         test->End().index < node->Start().index) {
         checker_->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
     }
