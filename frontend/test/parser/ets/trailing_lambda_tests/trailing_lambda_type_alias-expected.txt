@@ -417,6 +417,57 @@
                         },
                         "arguments": [],
                         "optional": false,
+                        "trailingLambda": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [],
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 11,
+                                  "program": "trailing_lambda_type_alias.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 14,
+                                  "program": "trailing_lambda_type_alias.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 11,
+                                "program": "trailing_lambda_type_alias.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 14,
+                                "program": "trailing_lambda_type_alias.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 11,
+                              "program": "trailing_lambda_type_alias.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 14,
+                              "program": "trailing_lambda_type_alias.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 24,

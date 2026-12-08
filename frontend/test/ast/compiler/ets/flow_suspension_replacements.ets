@@ -108,7 +108,7 @@ function trailingBlock(signal: Promise<int>): Promise<void> {
             while (count-- > 0) {
                 // A later iteration can observe the parent's replacement.
                 /* @@ trailing */value.value;
-                noop()
+                noop();
                 { await signal; }
             }
         }

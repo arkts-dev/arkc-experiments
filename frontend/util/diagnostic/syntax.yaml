@@ -34,6 +34,10 @@ syntax:
   message: "Using '{}' function type notation in a union causes ambiguity. Parenthesize the function type or its return type
     to make the meaning explicit."
 
+- name: AMBIGUOUS_TRAILING_BLOCK
+  id: 345
+  message: "Place the opening brace on the same line as the call, or add a semicolon before the block."
+
 - name: ANNOTATION_AT_NAME_GAP
   id: 125879
   message: "No white space or line separator is allowed between '@' and the annotation name."

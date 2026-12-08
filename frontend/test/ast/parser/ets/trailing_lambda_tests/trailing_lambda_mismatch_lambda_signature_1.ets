@@ -18,9 +18,10 @@ function f(c: ()=>void) {
 }
 
 function main() {
-    f() {
+    f() /* @@ lambda */{
         return /* @@ label */1
     }
 }
 
+/* @@@ lambda Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '(() => undefined)' at index 1 */
 /* @@@ label Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'undefined' */

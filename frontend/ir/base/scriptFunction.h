@@ -256,11 +256,6 @@ public:
         return (Flags() & ir::ScriptFunctionFlags::HAS_THROW) != 0;
     }
 
-    [[nodiscard]] bool IsTrailingLambda() const noexcept
-    {
-        return (Flags() & ir::ScriptFunctionFlags::TRAILING_LAMBDA) != 0;
-    }
-
     [[nodiscard]] bool IsSynthetic() const noexcept
     {
         return (Flags() & ir::ScriptFunctionFlags::SYNTHETIC) != 0;

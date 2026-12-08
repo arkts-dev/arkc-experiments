@@ -25,7 +25,7 @@ function test_captures(): void {
     // capture in lambda
     foo() {
         arktest.assertEQ(num_const, 1)
-        arktest.assertEQ(num, 2)
+        arktest.assertEQ(num, 2);
         {
             num++
             arktest.assertEQ(num_const, 1)

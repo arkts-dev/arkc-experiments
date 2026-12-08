@@ -17,7 +17,7 @@ function stop(): never { throw new Error("stop"); }
 function plain(): int { return 2; }
 function read(): int {
     try {
-        const first = stop(), second = plain()
+        const first = stop(), second = plain();
         {
             const invalid: int = /* @@ dead_source */"bad";
         }

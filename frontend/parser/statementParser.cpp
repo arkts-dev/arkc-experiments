@@ -1122,8 +1122,7 @@ ir::Statement *Parser::ParseReturnStatement()
 {
     bool inClassInitializer =
         (context_.Status() & ParserStatus::IN_CLASS_BODY) != 0 && (context_.Status() & ParserStatus::STATIC_BLOCK) != 0;
-    if ((context_.Status() & ParserStatus::FUNCTION) == 0 &&
-        (context_.Status() & ParserStatus::PARSE_TRAILING_BLOCK) == 0 && !(inClassInitializer)) {
+    if ((context_.Status() & ParserStatus::FUNCTION) == 0 && !inClassInitializer) {
         LogError(diagnostic::RETURN_IN_FUN_BODY);
     }
 

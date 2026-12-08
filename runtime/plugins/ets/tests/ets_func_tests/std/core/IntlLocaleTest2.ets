@@ -260,7 +260,7 @@ function testCreateWithOtherLocale() : int {
 
 function testManyExtensions() : int {
     // NOTE(ekaterinazaytseva) only 1 u-extension in tag is allowed
-    processCreateLocaleError(() => new Intl.Locale('ru-u-ca-gregory-u-nu-arab'))
+    processCreateLocaleError(() => new Intl.Locale('ru-u-ca-gregory-u-nu-arab'));
     {
         const validExtensions: ReadonlyArray<string> = Array.of<string>('-u-ca-gregory', '-u-nu-arab', '-u-kn', '-u-co-emoji', '-u-kf-upper', '-u-hc-h12')
         for (let i = 0;  i < validExtensions.length; ++i) {

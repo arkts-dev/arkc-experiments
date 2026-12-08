@@ -34,7 +34,7 @@ function followingBlock(value: Object, count: int): int {
             value.count++;
         }
     }
-    noCallback()
+    noCallback();
     { return 7; }
 }
 

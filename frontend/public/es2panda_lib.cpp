@@ -33,6 +33,7 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/newArrayInstanceExpression.h"
@@ -714,6 +715,39 @@ extern "C" es2panda_Signature *ScriptFunctionSignature([[maybe_unused]] es2panda
 {
     auto const *function = reinterpret_cast<ir::AstNode const *>(classInstance)->AsScriptFunction();
     return const_cast<es2panda_Signature *>(reinterpret_cast<es2panda_Signature const *>(function->Signature()));
+}
+
+// The plugin still supplies a block. Source calls carry a regular lambda
+// from parsing onward, including when a plugin supplies the syntax.
+extern "C" void CallExpressionSetTrailingBlock(es2panda_Context *context, es2panda_AstNode *classInstance,
+                                                es2panda_AstNode *block)
+{
+    auto *call = reinterpret_cast<ir::CallExpression *>(classInstance);
+    if (auto *program = const_cast<parser::Program *>(call->Program()); program != nullptr) {
+        program->SetProgramModified(true);
+    }
+    if (block == nullptr) {
+        call->SetTrailingLambda(nullptr);
+        return;
+    }
+    auto *ctx = reinterpret_cast<Context *>(context);
+    auto *allocator = ctx->Allocator();
+    auto *body = reinterpret_cast<ir::BlockStatement *>(block);
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    auto *function = ctx->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
+                                                          ir::ScriptFunctionFlags::ARROW});
+    auto *lambda = ctx->AllocNode<ir::ArrowFunctionExpression>(function, allocator);
+    function->SetRange(body->Range());
+    lambda->SetRange(body->Range());
+    call->SetTrailingLambda(lambda);
+}
+
+extern "C" es2panda_AstNode *CallExpressionTrailingBlockConst([[maybe_unused]] es2panda_Context *context,
+                                                              es2panda_AstNode *classInstance)
+{
+    auto *lambda = reinterpret_cast<ir::CallExpression const *>(classInstance)->TrailingLambda();
+    return lambda == nullptr ? nullptr : reinterpret_cast<es2panda_AstNode *>(lambda->Function()->Body());
 }
 
 extern "C" bool AstNodeIsStaticConst([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *classInstance)

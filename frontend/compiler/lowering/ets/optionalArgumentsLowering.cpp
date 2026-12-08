@@ -28,18 +28,6 @@ namespace ark::es2panda::compiler {
 static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature const *signature,
                                ArenaVector<ir::Expression *> &arguments);
 
-static void TransformArgumentsForTrailingLambda(public_lib::Context *ctx, ir::CallExpression *callExpr,
-                                                checker::Signature const *sig)
-{
-    ES2PANDA_ASSERT(!callExpr->Arguments().empty());
-    auto lastArg = callExpr->Arguments().back();
-    callExpr->Arguments().pop_back();
-    TransformArguments(ctx, callExpr, sig, callExpr->Arguments());
-    // Here the last param to match the trailing lamda must be optional, so we pop the last argument.
-    callExpr->Arguments().pop_back();
-    callExpr->Arguments().push_back(lastArg);
-}
-
 static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature const *signature,
                                ArenaVector<ir::Expression *> &arguments)
 {
@@ -48,8 +36,7 @@ static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLik
         return;
     }
     ES2PANDA_ASSERT(signature->ArgCount() >= signature->MinArgCount());
-    ES2PANDA_ASSERT((callLike->IsCallExpression() && callLike->AsCallExpression()->IsTrailingCall()) ||
-                    arguments.size() >= signature->MinArgCount());
+    ES2PANDA_ASSERT(arguments.size() >= signature->MinArgCount());
 
     auto const checker = ctx->GetChecker();
     auto const allocator = ctx->allocator;
@@ -76,9 +63,7 @@ bool OptionalArgumentsLowering::PerformForProgram(parser::Program *program)
                     return node;
                 }
 
-                callExpr->IsTrailingCall()
-                    ? TransformArgumentsForTrailingLambda(ctx, callExpr->AsCallExpression(), callExpr->Signature())
-                    : TransformArguments(ctx, callExpr, callExpr->Signature(), callExpr->Arguments());
+                TransformArguments(ctx, callExpr, callExpr->Signature(), callExpr->Arguments());
             } else if (node->IsNewClassInstanceExpression()) {
                 auto newExpr = node->AsNewClassInstanceExpression();
                 if (newExpr->Signature() == nullptr) {

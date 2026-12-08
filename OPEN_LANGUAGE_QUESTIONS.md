@@ -972,9 +972,8 @@ function run(): int { return choose() { return "hello"; }; }
 and first-match overload resolution as an explicit lambda. The lambda's
 body participates in applicability, so `run()` returns 5.
 
-**Implementation.** `choose(() => "hello")` selects `text`. With the
-trailing block, the checker chooses `integer` before checking the body
-and rejects its string return.
+**Implementation.** Both forms select `text` and return 5. The checker
+checks the lambda body as part of testing each candidate.
 
 ## 48. Can one inferred return supply the type of another return's object literal?
 
@@ -1041,11 +1040,9 @@ function read(): int {
 }
 ```
 
-**Decision.** Open. A newline could end the call, leaving the following
-block as a statement in `read`. If only a semicolon separates them, the
-block is a trailing lambda and the call must accept it as an argument.
-Either rule lets the parser determine which body owns `return 7`.
+**Decision.** Reject this example as ambiguous. Put the opening brace
+on the same line as the closing parenthesis for a trailing lambda.
+End the call with a semicolon before a separate block.
 
-**Implementation.** The compiler accepts this example and `read()`
-returns `7`. If the call can accept a trailing lambda, the checker can
-instead attach a block on the next line as the call's last argument.
+**Implementation.** Enforced by the parser. The lambda has its own scope
+before the checker selects an overload.

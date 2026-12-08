@@ -41,7 +41,8 @@ void NumberLiteral::Dump(ir::AstDumper *dumper) const
 
 void NumberLiteral::Dump(ir::SrcDumper *dumper) const
 {
-    if (std::string(number_.Str()).empty() || (parent_ != nullptr && parent_->IsTSEnumMember())) {
+    auto const spelling = number_.Str().Utf8();
+    if (spelling.empty() || (parent_ != nullptr && parent_->IsTSEnumMember())) {
         if (number_.IsInt()) {
             dumper->Add(number_.GetInt());
             return;
@@ -73,7 +74,13 @@ void NumberLiteral::Dump(ir::SrcDumper *dumper) const
         }
     }
 
-    dumper->Add(number_.Str().Utf8());
+    // Radix literals keep the token spelling when the lexer consumes a
+    // leading minus into the stored value.
+    if (!spelling.empty() && spelling.front() != '-' && !number_.ConversionError() &&
+        (number_.IsNegativeZero() || (number_.IsInteger() && number_.GetLong() < 0))) {
+        dumper->Add("-");
+    }
+    dumper->Add(spelling);
 }
 
 NumberLiteral *NumberLiteral::Clone(ArenaAllocator *const allocator, AstNode *const parent)

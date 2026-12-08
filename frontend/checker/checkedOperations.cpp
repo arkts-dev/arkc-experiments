@@ -237,9 +237,9 @@ size_t CheckedOperations::Preparation::IndexOperation(ir::AstNode const *node)
     owners_.emplace(node, owner);
     if (owner != NO_OPERATION &&
         (node->IsReturnStatement() || node->IsBreakStatement() || node->IsContinueStatement() ||
-         (node->IsCallExpression() && node->AsCallExpression()->TrailingBlock() != nullptr))) {
-        // LEGACY this operation still depends on source exits or on the
-        // unresolved timing of a trailing callback.
+         (node->IsCallExpression() && node->AsCallExpression()->TrailingLambda() != nullptr))) {
+        // LEGACY early loop checking defers source exits and call syntax
+        // that still needs a receiver or omitted arguments resolved.
         operations_[owner].supported = false;
     }
     return owner;

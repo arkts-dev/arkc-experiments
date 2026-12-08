@@ -714,6 +714,156 @@
                           }
                         ],
                         "optional": false,
+                        "trailingLambda": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [
+                                {
+                                  "type": "ExpressionStatement",
+                                  "expression": {
+                                    "type": "CallExpression",
+                                    "callee": {
+                                      "type": "MemberExpression",
+                                      "object": {
+                                        "type": "Identifier",
+                                        "name": "console",
+                                        "loc": {
+                                          "start": {
+                                            "line": 26,
+                                            "column": 9,
+                                            "program": "trailing_lambda_overload_1.ets"
+                                          },
+                                          "end": {
+                                            "line": 26,
+                                            "column": 16,
+                                            "program": "trailing_lambda_overload_1.ets"
+                                          }
+                                        }
+                                      },
+                                      "property": {
+                                        "type": "Identifier",
+                                        "name": "println",
+                                        "loc": {
+                                          "start": {
+                                            "line": 26,
+                                            "column": 17,
+                                            "program": "trailing_lambda_overload_1.ets"
+                                          },
+                                          "end": {
+                                            "line": 26,
+                                            "column": 24,
+                                            "program": "trailing_lambda_overload_1.ets"
+                                          }
+                                        }
+                                      },
+                                      "computed": false,
+                                      "optional": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 26,
+                                          "column": 9,
+                                          "program": "trailing_lambda_overload_1.ets"
+                                        },
+                                        "end": {
+                                          "line": 26,
+                                          "column": 24,
+                                          "program": "trailing_lambda_overload_1.ets"
+                                        }
+                                      }
+                                    },
+                                    "arguments": [
+                                      {
+                                        "type": "StringLiteral",
+                                        "value": "call back!",
+                                        "loc": {
+                                          "start": {
+                                            "line": 26,
+                                            "column": 25,
+                                            "program": "trailing_lambda_overload_1.ets"
+                                          },
+                                          "end": {
+                                            "line": 26,
+                                            "column": 37,
+                                            "program": "trailing_lambda_overload_1.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "optional": false,
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 9,
+                                        "program": "trailing_lambda_overload_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 38,
+                                        "program": "trailing_lambda_overload_1.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 26,
+                                      "column": 9,
+                                      "program": "trailing_lambda_overload_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 26,
+                                      "column": 38,
+                                      "program": "trailing_lambda_overload_1.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 25,
+                                  "column": 23,
+                                  "program": "trailing_lambda_overload_1.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 6,
+                                  "program": "trailing_lambda_overload_1.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 23,
+                                "program": "trailing_lambda_overload_1.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 6,
+                                "program": "trailing_lambda_overload_1.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 23,
+                              "program": "trailing_lambda_overload_1.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 6,
+                              "program": "trailing_lambda_overload_1.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 25,
@@ -721,7 +871,7 @@
                             "program": "trailing_lambda_overload_1.ets"
                           },
                           "end": {
-                            "line": 28,
+                            "line": 27,
                             "column": 6,
                             "program": "trailing_lambda_overload_1.ets"
                           }
@@ -734,7 +884,7 @@
                           "program": "trailing_lambda_overload_1.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 27,
                           "column": 6,
                           "program": "trailing_lambda_overload_1.ets"
                         }
@@ -748,7 +898,7 @@
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 28,
                       "column": 2,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -761,7 +911,7 @@
                     "program": "trailing_lambda_overload_1.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 28,
                     "column": 2,
                     "program": "trailing_lambda_overload_1.ets"
                   }
@@ -774,7 +924,7 @@
                   "program": "trailing_lambda_overload_1.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 28,
                   "column": 2,
                   "program": "trailing_lambda_overload_1.ets"
                 }
@@ -788,7 +938,7 @@
                 "program": "trailing_lambda_overload_1.ets"
               },
               "end": {
-                "line": 29,
+                "line": 28,
                 "column": 2,
                 "program": "trailing_lambda_overload_1.ets"
               }
@@ -829,9 +979,10 @@
       "program": "trailing_lambda_overload_1.ets"
     },
     "end": {
-      "line": 30,
+      "line": 29,
       "column": 1,
       "program": "trailing_lambda_overload_1.ets"
     }
   }
 }
+[trailing_lambda_overload_1.ets:25:5] Semantic error ESE0140: No matching call signature with trailing lambda

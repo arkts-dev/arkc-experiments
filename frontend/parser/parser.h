@@ -905,7 +905,6 @@ private:
     bool IsExportedDeclaration(ir::ModifierFlags memberModifiers);
     ir::Statement *ParseTopLevelDeclStatement(StatementParsingFlags flags);
     ir::Statement *ParseTopLevelStatement();
-    void ParseTrailingBlock([[maybe_unused]] ir::CallExpression *callExpr);
     bool IsInOperatorTypeSupported() const
     {
         return false;

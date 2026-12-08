@@ -383,7 +383,6 @@ ir::ArrowFunctionExpression *Parser::ParseArrowFunctionExpressionBody(ArrowFunct
 {
     context_.Status() |= desc->newStatus;
 
-    lexer_->NextToken();  // eat '=>'
     ir::ScriptFunction *funcNode {};
 
     ir::AstNode *body = nullptr;
@@ -498,6 +497,7 @@ ir::ArrowFunctionExpression *Parser::ParseArrowFunctionExpression(ir::Expression
     FunctionParameterContext functionParamContext(&context_);
     ArrowFunctionDescriptor desc = ConvertToArrowParameter(expr, isAsync);
 
+    lexer_->NextToken();  // consume '=>'
     return ParseArrowFunctionExpressionBody(&arrowFunctionContext, &desc, typeParamDecl, returnTypeAnnotation);
 }
 
@@ -1068,9 +1068,17 @@ ir::CallExpression *Parser::ParseCallExpression(ir::Expression *callee, bool isO
     auto *callExpr = AllocNode<ir::CallExpression>(callee, std::move(arguments), nullptr, isOptionalChain, trailingComma);
     ES2PANDA_ASSERT(callExpr != nullptr);
     callExpr->SetRange({callee->Start(), endLoc});
-    ParseTrailingBlock(callExpr);
-    if (callExpr->TrailingBlock() != nullptr) {
-        callExpr->SetEnd(callExpr->TrailingBlock()->End());
+    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+        if (lexer_->GetToken().NewLine()) {
+            LogError(diagnostic::AMBIGUOUS_TRAILING_BLOCK);
+        } else {
+            ArrowFunctionContext context(this, false);
+            ArrowFunctionDescriptor descriptor {
+                ArenaVector<ir::Expression *>(Allocator()->Adapter()), lexer_->GetToken().Start(), ParserStatus::NO_OPTS};
+            auto *lambda = ParseArrowFunctionExpressionBody(&context, &descriptor, nullptr, nullptr);
+            callExpr->SetTrailingLambda(lambda);
+            callExpr->SetEnd(lambda->End());
+        }
     }
     return callExpr;
 }

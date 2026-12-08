@@ -104,7 +104,6 @@ enum class ScriptFunctionFlags : uint32_t {
     EXTERNAL_OVERLOAD = 1U << 20U,
     HAS_THROW = 1U << 21U,
     IN_RECORD = 1U << 22U,
-    TRAILING_LAMBDA = 1U << 23U,
     SYNTHETIC = 1U << 24U,
     EXPLICIT_THIS_CALL = 1U << 26U,
     EXPLICIT_SUPER_CALL = 1U << 27U,

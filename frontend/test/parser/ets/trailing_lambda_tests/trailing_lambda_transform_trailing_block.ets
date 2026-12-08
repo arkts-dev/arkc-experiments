@@ -24,16 +24,14 @@ function main() {
         console.println("I am call back!")
     }
 
-    f()
-    {
+    f() {
         console.println("I am call back!")
     }
 
     // Case 2: transform trailing lambda for variable declaration
     let a: int = f() {}
 
-    let b: int = f()
-    {}
+    let b: int = f() {}
 
     // Case 3: transform trailing lambda for arktest.assert statement
     arktest.assertEQ(1, f(){});

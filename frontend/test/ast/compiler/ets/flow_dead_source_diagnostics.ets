@@ -20,7 +20,7 @@ function deadAssignment(): void {
 function plain(): void {}
 function trailing(): void {
     return;
-    plain()
+    plain();
     {
         const invalid: int = "bad";
     }

@@ -18,7 +18,7 @@ function read(): int {
     let calls = 0;
     const next = (): int => { calls++; return 2; };
     try {
-        const first = stop(), second = next()
+        const first = stop(), second = next();
         {
             calls += 100;
         }

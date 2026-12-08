@@ -496,15 +496,10 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           });
                           ASSERT_NE(node, nullptr);
                           auto *original = node->AsCallExpression();
-                          auto *first = original->Clone(Allocator(), nullptr);
-                          first->SetIsTrailingCall(true);
-                          first->SetIsTrailingBlockInNewLine(false);
-                          auto *copy = first->Clone(Allocator(), nullptr);
+                          auto *copy = original->Clone(Allocator(), nullptr);
                           EXPECT_EQ(copy->ArrowView(), original->ArrowView());
                           EXPECT_EQ(copy->Signature(), original->Signature());
                           EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
-                          EXPECT_TRUE(copy->IsTrailingCall());
-                          EXPECT_FALSE(copy->IsTrailingBlockInNewLine());
                           EXPECT_TRUE(copy->HasTrailingComma());
                           copy->CleanUp();
                           EXPECT_EQ(copy->ArrowView(), nullptr);

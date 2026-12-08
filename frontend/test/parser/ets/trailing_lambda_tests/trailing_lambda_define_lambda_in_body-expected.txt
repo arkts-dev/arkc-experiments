@@ -340,6 +340,237 @@
                         },
                         "arguments": [],
                         "optional": false,
+                        "trailingLambda": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [
+                                {
+                                  "type": "VariableDeclaration",
+                                  "declarations": [
+                                    {
+                                      "type": "VariableDeclarator",
+                                      "id": {
+                                        "type": "Identifier",
+                                        "name": "x",
+                                        "typeAnnotation": {
+                                          "type": "FunctionType",
+                                          "params": [],
+                                          "returnType": {
+                                            "type": "PrimitiveType",
+                                            "loc": {
+                                              "start": {
+                                                "line": 22,
+                                                "column": 20,
+                                                "program": "trailing_lambda_define_lambda_in_body.ets"
+                                              },
+                                              "end": {
+                                                "line": 22,
+                                                "column": 24,
+                                                "program": "trailing_lambda_define_lambda_in_body.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 16,
+                                              "program": "trailing_lambda_define_lambda_in_body.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 24,
+                                              "program": "trailing_lambda_define_lambda_in_body.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 13,
+                                            "program": "trailing_lambda_define_lambda_in_body.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 14,
+                                            "program": "trailing_lambda_define_lambda_in_body.ets"
+                                          }
+                                        }
+                                      },
+                                      "init": {
+                                        "type": "ArrowFunctionExpression",
+                                        "function": {
+                                          "type": "ScriptFunction",
+                                          "id": null,
+                                          "generator": false,
+                                          "async": false,
+                                          "expression": false,
+                                          "params": [],
+                                          "body": {
+                                            "type": "BlockStatement",
+                                            "statements": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 22,
+                                                "column": 31,
+                                                "program": "trailing_lambda_define_lambda_in_body.ets"
+                                              },
+                                              "end": {
+                                                "line": 24,
+                                                "column": 10,
+                                                "program": "trailing_lambda_define_lambda_in_body.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 27,
+                                              "program": "trailing_lambda_define_lambda_in_body.ets"
+                                            },
+                                            "end": {
+                                              "line": 24,
+                                              "column": 10,
+                                              "program": "trailing_lambda_define_lambda_in_body.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 27,
+                                            "program": "trailing_lambda_define_lambda_in_body.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 10,
+                                            "program": "trailing_lambda_define_lambda_in_body.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 13,
+                                          "program": "trailing_lambda_define_lambda_in_body.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 10,
+                                          "program": "trailing_lambda_define_lambda_in_body.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "kind": "let",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 9,
+                                      "program": "trailing_lambda_define_lambda_in_body.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 10,
+                                      "program": "trailing_lambda_define_lambda_in_body.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "ExpressionStatement",
+                                  "expression": {
+                                    "type": "CallExpression",
+                                    "callee": {
+                                      "type": "Identifier",
+                                      "name": "x",
+                                      "loc": {
+                                        "start": {
+                                          "line": 25,
+                                          "column": 9,
+                                          "program": "trailing_lambda_define_lambda_in_body.ets"
+                                        },
+                                        "end": {
+                                          "line": 25,
+                                          "column": 10,
+                                          "program": "trailing_lambda_define_lambda_in_body.ets"
+                                        }
+                                      }
+                                    },
+                                    "arguments": [],
+                                    "optional": false,
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 9,
+                                        "program": "trailing_lambda_define_lambda_in_body.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 12,
+                                        "program": "trailing_lambda_define_lambda_in_body.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 25,
+                                      "column": 9,
+                                      "program": "trailing_lambda_define_lambda_in_body.ets"
+                                    },
+                                    "end": {
+                                      "line": 25,
+                                      "column": 12,
+                                      "program": "trailing_lambda_define_lambda_in_body.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 11,
+                                  "program": "trailing_lambda_define_lambda_in_body.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 6,
+                                  "program": "trailing_lambda_define_lambda_in_body.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 11,
+                                "program": "trailing_lambda_define_lambda_in_body.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 6,
+                                "program": "trailing_lambda_define_lambda_in_body.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 11,
+                              "program": "trailing_lambda_define_lambda_in_body.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 6,
+                              "program": "trailing_lambda_define_lambda_in_body.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 21,

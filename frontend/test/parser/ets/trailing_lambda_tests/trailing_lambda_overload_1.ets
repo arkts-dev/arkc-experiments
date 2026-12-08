@@ -20,10 +20,9 @@ function foo(c2: (a: int)=>void) {
 }
 
 function main() {
-    // signature with trailling lambda will have high precedence, thus the following will match the first signature,
-    // expected to throw error because the first parameter is not compatible.
-    foo((a: int)=>{})
-    {
+    // A trailing lambda is an argument, so the one-parameter overload
+    // cannot match this call.
+    foo((a: int)=>{}) {
         console.println("call back!")
     }
 }

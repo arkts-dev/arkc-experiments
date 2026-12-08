@@ -42,8 +42,8 @@ LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     auto *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(&loop));
     auto header = graph != nullptr ? graph->FindPoint(&loop, FlowOperation::LOOP_HEADER) : std::nullopt;
     if (!header.has_value()) {
-        // LEGACY trailing-block resolution can introduce a loop after the
-        // enclosing body was indexed in its original syntax.
+        // LEGACY a lowering can check a generated loop before the enclosing
+        // body's graph has been rebuilt.
         graph = &operations_.BoundGraph();
         header = graph->FindPoint(&loop, FlowOperation::LOOP_HEADER);
     }

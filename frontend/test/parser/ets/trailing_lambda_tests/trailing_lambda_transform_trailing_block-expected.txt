@@ -356,6 +356,156 @@
                         },
                         "arguments": [],
                         "optional": false,
+                        "trailingLambda": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [
+                                {
+                                  "type": "ExpressionStatement",
+                                  "expression": {
+                                    "type": "CallExpression",
+                                    "callee": {
+                                      "type": "MemberExpression",
+                                      "object": {
+                                        "type": "Identifier",
+                                        "name": "console",
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 9,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 16,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          }
+                                        }
+                                      },
+                                      "property": {
+                                        "type": "Identifier",
+                                        "name": "println",
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 17,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 24,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          }
+                                        }
+                                      },
+                                      "computed": false,
+                                      "optional": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 9,
+                                          "program": "trailing_lambda_transform_trailing_block.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 24,
+                                          "program": "trailing_lambda_transform_trailing_block.ets"
+                                        }
+                                      }
+                                    },
+                                    "arguments": [
+                                      {
+                                        "type": "StringLiteral",
+                                        "value": "I am call back!",
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 25,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 42,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "optional": false,
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 9,
+                                        "program": "trailing_lambda_transform_trailing_block.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 43,
+                                        "program": "trailing_lambda_transform_trailing_block.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 9,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 43,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 9,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 6,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "trailing_lambda_transform_trailing_block.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 6,
+                                "program": "trailing_lambda_transform_trailing_block.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "trailing_lambda_transform_trailing_block.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 6,
+                              "program": "trailing_lambda_transform_trailing_block.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 23,
@@ -404,6 +554,156 @@
                         },
                         "arguments": [],
                         "optional": false,
+                        "trailingLambda": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [
+                                {
+                                  "type": "ExpressionStatement",
+                                  "expression": {
+                                    "type": "CallExpression",
+                                    "callee": {
+                                      "type": "MemberExpression",
+                                      "object": {
+                                        "type": "Identifier",
+                                        "name": "console",
+                                        "loc": {
+                                          "start": {
+                                            "line": 28,
+                                            "column": 9,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          },
+                                          "end": {
+                                            "line": 28,
+                                            "column": 16,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          }
+                                        }
+                                      },
+                                      "property": {
+                                        "type": "Identifier",
+                                        "name": "println",
+                                        "loc": {
+                                          "start": {
+                                            "line": 28,
+                                            "column": 17,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          },
+                                          "end": {
+                                            "line": 28,
+                                            "column": 24,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          }
+                                        }
+                                      },
+                                      "computed": false,
+                                      "optional": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 28,
+                                          "column": 9,
+                                          "program": "trailing_lambda_transform_trailing_block.ets"
+                                        },
+                                        "end": {
+                                          "line": 28,
+                                          "column": 24,
+                                          "program": "trailing_lambda_transform_trailing_block.ets"
+                                        }
+                                      }
+                                    },
+                                    "arguments": [
+                                      {
+                                        "type": "StringLiteral",
+                                        "value": "I am call back!",
+                                        "loc": {
+                                          "start": {
+                                            "line": 28,
+                                            "column": 25,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          },
+                                          "end": {
+                                            "line": 28,
+                                            "column": 42,
+                                            "program": "trailing_lambda_transform_trailing_block.ets"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "optional": false,
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 9,
+                                        "program": "trailing_lambda_transform_trailing_block.ets"
+                                      },
+                                      "end": {
+                                        "line": 28,
+                                        "column": 43,
+                                        "program": "trailing_lambda_transform_trailing_block.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 9,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 43,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 9,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 6,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 9,
+                                "program": "trailing_lambda_transform_trailing_block.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 6,
+                                "program": "trailing_lambda_transform_trailing_block.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 9,
+                              "program": "trailing_lambda_transform_trailing_block.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 6,
+                              "program": "trailing_lambda_transform_trailing_block.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 27,
@@ -411,7 +711,7 @@
                             "program": "trailing_lambda_transform_trailing_block.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 29,
                             "column": 6,
                             "program": "trailing_lambda_transform_trailing_block.ets"
                           }
@@ -424,7 +724,7 @@
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 29,
                           "column": 6,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         }
@@ -442,12 +742,12 @@
                               "type": "PrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 32,
                                   "column": 12,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 32,
                                   "column": 15,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 }
@@ -455,12 +755,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 32,
                                 "column": 9,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 32,
                                 "column": 10,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -473,12 +773,12 @@
                               "name": "f",
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 32,
                                   "column": 18,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 32,
                                   "column": 19,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 }
@@ -486,14 +786,65 @@
                             },
                             "arguments": [],
                             "optional": false,
+                            "trailingLambda": {
+                              "type": "ArrowFunctionExpression",
+                              "function": {
+                                "type": "ScriptFunction",
+                                "id": null,
+                                "generator": false,
+                                "async": false,
+                                "expression": false,
+                                "params": [],
+                                "body": {
+                                  "type": "BlockStatement",
+                                  "statements": [],
+                                  "loc": {
+                                    "start": {
+                                      "line": 32,
+                                      "column": 22,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    },
+                                    "end": {
+                                      "line": 32,
+                                      "column": 24,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 22,
+                                    "program": "trailing_lambda_transform_trailing_block.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 24,
+                                    "program": "trailing_lambda_transform_trailing_block.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 32,
+                                  "column": 22,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 32,
+                                  "column": 24,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 32,
                                 "column": 18,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 32,
                                 "column": 24,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -501,12 +852,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 32,
                               "column": 9,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 32,
                               "column": 24,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             }
@@ -516,12 +867,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 32,
                           "column": 5,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 32,
                           "column": 24,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         }
@@ -539,12 +890,12 @@
                               "type": "PrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 35,
+                                  "line": 34,
                                   "column": 12,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 },
                                 "end": {
-                                  "line": 35,
+                                  "line": 34,
                                   "column": 15,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 }
@@ -552,12 +903,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 35,
+                                "line": 34,
                                 "column": 9,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 35,
+                                "line": 34,
                                 "column": 10,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -570,12 +921,12 @@
                               "name": "f",
                               "loc": {
                                 "start": {
-                                  "line": 35,
+                                  "line": 34,
                                   "column": 18,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 },
                                 "end": {
-                                  "line": 35,
+                                  "line": 34,
                                   "column": 19,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 }
@@ -583,28 +934,79 @@
                             },
                             "arguments": [],
                             "optional": false,
+                            "trailingLambda": {
+                              "type": "ArrowFunctionExpression",
+                              "function": {
+                                "type": "ScriptFunction",
+                                "id": null,
+                                "generator": false,
+                                "async": false,
+                                "expression": false,
+                                "params": [],
+                                "body": {
+                                  "type": "BlockStatement",
+                                  "statements": [],
+                                  "loc": {
+                                    "start": {
+                                      "line": 34,
+                                      "column": 22,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    },
+                                    "end": {
+                                      "line": 34,
+                                      "column": 24,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 22,
+                                    "program": "trailing_lambda_transform_trailing_block.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 24,
+                                    "program": "trailing_lambda_transform_trailing_block.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 34,
+                                  "column": 22,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 24,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
-                                "line": 35,
+                                "line": 34,
                                 "column": 18,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 36,
-                                "column": 7,
+                                "line": 34,
+                                "column": 24,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
                             }
                           },
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 34,
                               "column": 9,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             },
                             "end": {
-                              "line": 36,
-                              "column": 7,
+                              "line": 34,
+                              "column": 24,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             }
                           }
@@ -613,13 +1015,13 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 35,
+                          "line": 34,
                           "column": 5,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         },
                         "end": {
-                          "line": 36,
-                          "column": 7,
+                          "line": 34,
+                          "column": 24,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         }
                       }
@@ -635,12 +1037,12 @@
                             "name": "arktest",
                             "loc": {
                               "start": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 5,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 12,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -651,12 +1053,12 @@
                             "name": "assertEQ",
                             "loc": {
                               "start": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 13,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 21,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -666,12 +1068,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 39,
+                              "line": 37,
                               "column": 5,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             },
                             "end": {
-                              "line": 39,
+                              "line": 37,
                               "column": 21,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             }
@@ -683,12 +1085,12 @@
                             "value": 1,
                             "loc": {
                               "start": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 22,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 23,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -701,12 +1103,12 @@
                               "name": "f",
                               "loc": {
                                 "start": {
-                                  "line": 39,
+                                  "line": 37,
                                   "column": 25,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 },
                                 "end": {
-                                  "line": 39,
+                                  "line": 37,
                                   "column": 26,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 }
@@ -714,14 +1116,65 @@
                             },
                             "arguments": [],
                             "optional": false,
+                            "trailingLambda": {
+                              "type": "ArrowFunctionExpression",
+                              "function": {
+                                "type": "ScriptFunction",
+                                "id": null,
+                                "generator": false,
+                                "async": false,
+                                "expression": false,
+                                "params": [],
+                                "body": {
+                                  "type": "BlockStatement",
+                                  "statements": [],
+                                  "loc": {
+                                    "start": {
+                                      "line": 37,
+                                      "column": 28,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    },
+                                    "end": {
+                                      "line": 37,
+                                      "column": 30,
+                                      "program": "trailing_lambda_transform_trailing_block.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 37,
+                                    "column": 28,
+                                    "program": "trailing_lambda_transform_trailing_block.ets"
+                                  },
+                                  "end": {
+                                    "line": 37,
+                                    "column": 30,
+                                    "program": "trailing_lambda_transform_trailing_block.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 37,
+                                  "column": 28,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                },
+                                "end": {
+                                  "line": 37,
+                                  "column": 30,
+                                  "program": "trailing_lambda_transform_trailing_block.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 25,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 39,
+                                "line": 37,
                                 "column": 30,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -731,12 +1184,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 39,
+                            "line": 37,
                             "column": 5,
                             "program": "trailing_lambda_transform_trailing_block.ets"
                           },
                           "end": {
-                            "line": 39,
+                            "line": 37,
                             "column": 31,
                             "program": "trailing_lambda_transform_trailing_block.ets"
                           }
@@ -744,12 +1197,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 39,
+                          "line": 37,
                           "column": 5,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         },
                         "end": {
-                          "line": 39,
+                          "line": 37,
                           "column": 32,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         }
@@ -766,12 +1219,12 @@
                             "name": "arktest",
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 5,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 12,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -782,12 +1235,12 @@
                             "name": "assertEQ",
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 13,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 21,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -797,12 +1250,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 40,
+                              "line": 38,
                               "column": 5,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             },
                             "end": {
-                              "line": 40,
+                              "line": 38,
                               "column": 21,
                               "program": "trailing_lambda_transform_trailing_block.ets"
                             }
@@ -814,12 +1267,12 @@
                             "value": 1,
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 22,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 23,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -832,12 +1285,12 @@
                               "name": "f",
                               "loc": {
                                 "start": {
-                                  "line": 40,
+                                  "line": 38,
                                   "column": 25,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 },
                                 "end": {
-                                  "line": 40,
+                                  "line": 38,
                                   "column": 26,
                                   "program": "trailing_lambda_transform_trailing_block.ets"
                                 }
@@ -858,12 +1311,12 @@
                                     "statements": [],
                                     "loc": {
                                       "start": {
-                                        "line": 40,
+                                        "line": 38,
                                         "column": 31,
                                         "program": "trailing_lambda_transform_trailing_block.ets"
                                       },
                                       "end": {
-                                        "line": 40,
+                                        "line": 38,
                                         "column": 33,
                                         "program": "trailing_lambda_transform_trailing_block.ets"
                                       }
@@ -871,12 +1324,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 40,
+                                      "line": 38,
                                       "column": 27,
                                       "program": "trailing_lambda_transform_trailing_block.ets"
                                     },
                                     "end": {
-                                      "line": 40,
+                                      "line": 38,
                                       "column": 33,
                                       "program": "trailing_lambda_transform_trailing_block.ets"
                                     }
@@ -884,12 +1337,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 38,
                                     "column": 27,
                                     "program": "trailing_lambda_transform_trailing_block.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 38,
                                     "column": 33,
                                     "program": "trailing_lambda_transform_trailing_block.ets"
                                   }
@@ -899,12 +1352,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 25,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               },
                               "end": {
-                                "line": 40,
+                                "line": 38,
                                 "column": 34,
                                 "program": "trailing_lambda_transform_trailing_block.ets"
                               }
@@ -914,12 +1367,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 40,
+                            "line": 38,
                             "column": 5,
                             "program": "trailing_lambda_transform_trailing_block.ets"
                           },
                           "end": {
-                            "line": 40,
+                            "line": 38,
                             "column": 35,
                             "program": "trailing_lambda_transform_trailing_block.ets"
                           }
@@ -927,12 +1380,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 40,
+                          "line": 38,
                           "column": 5,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         },
                         "end": {
-                          "line": 40,
+                          "line": 38,
                           "column": 36,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         }
@@ -943,12 +1396,12 @@
                       "statements": [],
                       "loc": {
                         "start": {
-                          "line": 41,
+                          "line": 39,
                           "column": 5,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         },
                         "end": {
-                          "line": 42,
+                          "line": 40,
                           "column": 6,
                           "program": "trailing_lambda_transform_trailing_block.ets"
                         }
@@ -962,7 +1415,7 @@
                       "program": "trailing_lambda_transform_trailing_block.ets"
                     },
                     "end": {
-                      "line": 43,
+                      "line": 41,
                       "column": 2,
                       "program": "trailing_lambda_transform_trailing_block.ets"
                     }
@@ -975,7 +1428,7 @@
                     "program": "trailing_lambda_transform_trailing_block.ets"
                   },
                   "end": {
-                    "line": 43,
+                    "line": 41,
                     "column": 2,
                     "program": "trailing_lambda_transform_trailing_block.ets"
                   }
@@ -988,7 +1441,7 @@
                   "program": "trailing_lambda_transform_trailing_block.ets"
                 },
                 "end": {
-                  "line": 43,
+                  "line": 41,
                   "column": 2,
                   "program": "trailing_lambda_transform_trailing_block.ets"
                 }
@@ -1002,7 +1455,7 @@
                 "program": "trailing_lambda_transform_trailing_block.ets"
               },
               "end": {
-                "line": 43,
+                "line": 41,
                 "column": 2,
                 "program": "trailing_lambda_transform_trailing_block.ets"
               }
@@ -1043,7 +1496,7 @@
       "program": "trailing_lambda_transform_trailing_block.ets"
     },
     "end": {
-      "line": 44,
+      "line": 42,
       "column": 1,
       "program": "trailing_lambda_transform_trailing_block.ets"
     }

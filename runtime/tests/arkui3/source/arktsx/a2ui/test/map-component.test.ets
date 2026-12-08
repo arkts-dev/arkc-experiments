@@ -20,7 +20,7 @@ import { A2UIMapOptions } from "arktsx.a2ui"
  * Test Map component parsing from restaurant test service JSON format
  */
 export async function main(): Promise<void> {
-    console.log("[MapComponentTest] Testing Map component parsing")
+    console.log("[MapComponentTest] Testing Map component parsing");
 
     // Test 1: Parse basic map with center array and markers (restaurant test service format)
     {

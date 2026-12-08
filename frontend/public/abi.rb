@@ -54,6 +54,10 @@ module Es2pandaLibApi
     # Keep that historical C shape in the adapter; semantic signatures stay const.
     add.call('ScriptFunctionSignature', 'es2panda_Signature *',
              'es2panda_Context *context, es2panda_AstNode *classInstance')
+    add.call('CallExpressionSetTrailingBlock', 'void ',
+             'es2panda_Context *context, es2panda_AstNode *classInstance, es2panda_AstNode *block')
+    add.call('CallExpressionTrailingBlockConst', 'es2panda_AstNode *',
+             'es2panda_Context *context, es2panda_AstNode *classInstance')
     add.call('TypeClone', 'es2panda_Type *',
              'es2panda_Context *context, es2panda_Type *classInstance')
     add.call('AstNodeName', 'char const *', 'es2panda_AstNode *ast')

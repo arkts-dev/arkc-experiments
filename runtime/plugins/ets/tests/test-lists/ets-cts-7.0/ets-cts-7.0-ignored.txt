@@ -276,6 +276,32 @@
 #33744
 17.experimental_features/14.trailing_lambdas/trailing_lambda_n_0.ets
 
+# A trailing lambda opens on the call's line. A separate block requires a semicolon.
+04.names_declarations_and_scopes/03.scopes/block_scope_const.ets
+04.names_declarations_and_scopes/03.scopes/block_scope_let.ets
+13.modules_and_namespaces/08.top-level_statements/block_declaration_9.ets
+13.modules_and_namespaces/08.top-level_statements/block_execution.ets
+13.modules_and_namespaces/08.top-level_statements/import_tls.ets
+17.experimental_features/14.trailing_lambdas/trlambda_func_2.ets
+17.experimental_features/14.trailing_lambdas/trlambda_func_3.ets
+17.experimental_features/14.trailing_lambdas/trlambda_func_4.ets
+17.experimental_features/14.trailing_lambdas/trlambda_func_5.ets
+17.experimental_features/14.trailing_lambdas/trlambda_func_11.ets
+17.experimental_features/14.trailing_lambdas/trlambda_met_2.ets
+17.experimental_features/14.trailing_lambdas/trlambda_met_3.ets
+17.experimental_features/14.trailing_lambdas/trlambda_met_4.ets
+17.experimental_features/14.trailing_lambdas/trlambda_met_5.ets
+17.experimental_features/14.trailing_lambdas/trlambda_static_met_2.ets
+17.experimental_features/14.trailing_lambdas/trlambda_static_met_3.ets
+17.experimental_features/14.trailing_lambdas/trlambda_static_met_4.ets
+17.experimental_features/14.trailing_lambdas/trlambda_static_met_5.ets
+
+# The trailing lambda counts as an argument. The first argument has the wrong type.
+17.experimental_features/14.trailing_lambdas/trailing_lambda_n_3.ets
+
+# A function value can accept a trailing lambda as its callable parameter.
+07.expressions/12.function_call_expression/fcall_n_12.ets
+
 #34397 retention annotations are not implemented fully
 18.annotations/05.standard_annotations/01.retention_annotation/default_retention_annotation.ets
 18.annotations/05.standard_annotations/01.retention_annotation/retention_annotation_n_14.ets

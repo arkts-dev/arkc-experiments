@@ -2006,15 +2006,6 @@ bool Parser::IsStructKeyword() const
             Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_STRUCT);
 }
 
-void Parser::ParseTrailingBlock(ir::CallExpression *callExpr)
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        SavedParserContext svCtx(this, ParserStatus::PARSE_TRAILING_BLOCK);
-        callExpr->SetIsTrailingBlockInNewLine(Lexer()->GetToken().NewLine());
-        callExpr->SetTrailingBlock(ParseBlockStatement());
-    }
-}
-
 // LEGACY ambient admission: this parses a declaration in ambient mode without
 // rejecting an explicit declare in a concrete enclosing module or namespace.
 void Parser::CheckDeclare()

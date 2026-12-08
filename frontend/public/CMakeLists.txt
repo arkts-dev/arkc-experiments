@@ -397,7 +397,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/varbinder/recordTable.yaml
     ${LIBGEN_DIR}/gen/headers/checker/checker.yaml
     ${LIBGEN_DIR}/gen/headers/checker/verifiedType.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/resolveResult.yaml
     ${LIBGEN_DIR}/gen/headers/parser/parserFlags.yaml
     ${LIBGEN_DIR}/gen/headers/parser/parser.yaml
     ${LIBGEN_DIR}/gen/headers/parser/program/program.yaml

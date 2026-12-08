@@ -67,7 +67,6 @@ enum class ParserStatus : uint64_t {
     FUNCTION_HAS_THROW_STATEMENT = 1ULL << 34ULL,
     ALLOW_RECEIVER = 1ULL << 35ULL,
     HAS_RECEIVER = 1ULL << 36ULL,
-    PARSE_TRAILING_BLOCK = 1ULL << 37ULL,
 
     // Bit 38 is reserved for the retired dependency-analyzer mode.
 

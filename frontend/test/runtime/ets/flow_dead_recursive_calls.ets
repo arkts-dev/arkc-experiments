@@ -46,7 +46,7 @@ function plain(): void {}
 function trailing(flag: boolean): string {
     if (flag) {
         return "done";
-        plain()
+        plain();
         {
             arktest.assertTrue(false);
         }

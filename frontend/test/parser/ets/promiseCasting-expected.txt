@@ -3236,6 +3236,123 @@
                                     }
                                   }
                                 },
+                                "trailingLambda": {
+                                  "type": "ArrowFunctionExpression",
+                                  "function": {
+                                    "type": "ScriptFunction",
+                                    "id": null,
+                                    "generator": false,
+                                    "async": false,
+                                    "expression": false,
+                                    "params": [],
+                                    "body": {
+                                      "type": "BlockStatement",
+                                      "statements": [
+                                        {
+                                          "type": "ReturnStatement",
+                                          "argument": {
+                                            "type": "CallExpression",
+                                            "callee": {
+                                              "type": "Identifier",
+                                              "name": "foo",
+                                              "loc": {
+                                                "start": {
+                                                  "line": 45,
+                                                  "column": 20,
+                                                  "program": "promiseCasting.ets"
+                                                },
+                                                "end": {
+                                                  "line": 45,
+                                                  "column": 23,
+                                                  "program": "promiseCasting.ets"
+                                                }
+                                              }
+                                            },
+                                            "arguments": [
+                                              {
+                                                "type": "Identifier",
+                                                "name": "i",
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 45,
+                                                    "column": 24,
+                                                    "program": "promiseCasting.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 45,
+                                                    "column": 25,
+                                                    "program": "promiseCasting.ets"
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "optional": false,
+                                            "loc": {
+                                              "start": {
+                                                "line": 45,
+                                                "column": 20,
+                                                "program": "promiseCasting.ets"
+                                              },
+                                              "end": {
+                                                "line": 45,
+                                                "column": 26,
+                                                "program": "promiseCasting.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 45,
+                                              "column": 13,
+                                              "program": "promiseCasting.ets"
+                                            },
+                                            "end": {
+                                              "line": 45,
+                                              "column": 26,
+                                              "program": "promiseCasting.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 44,
+                                          "column": 30,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 46,
+                                          "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 44,
+                                        "column": 30,
+                                        "program": "promiseCasting.ets"
+                                      },
+                                      "end": {
+                                        "line": 46,
+                                        "column": 10,
+                                        "program": "promiseCasting.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 44,
+                                      "column": 30,
+                                      "program": "promiseCasting.ets"
+                                    },
+                                    "end": {
+                                      "line": 46,
+                                      "column": 10,
+                                      "program": "promiseCasting.ets"
+                                    }
+                                  }
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 44,

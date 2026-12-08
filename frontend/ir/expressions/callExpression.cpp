@@ -13,10 +13,13 @@
  * limitations under the License.
  */
 
-#include "callExpression.h"
+#include "ir/expressions/callExpression.h"
+
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/srcDump.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -53,10 +56,10 @@ void CallExpression::TransformChildren(const NodeTransformer &cb)
         }
     }
 
-    if (trailingLambdaInfo_.block != nullptr) {
-        if (auto *transformedNode = cb(trailingLambdaInfo_.block); trailingLambdaInfo_.block != transformedNode) {
-            trailingLambdaInfo_.block->SetTransformedNode(transformedNode);
-            trailingLambdaInfo_.block = transformedNode->AsBlockStatement();
+    if (trailingLambda_ != nullptr) {
+        if (auto *transformedNode = cb(trailingLambda_); trailingLambda_ != transformedNode) {
+            trailingLambda_->SetTransformedNode(transformedNode);
+            trailingLambda_ = transformedNode->AsArrowFunctionExpression();
         }
     }
 }
@@ -73,8 +76,8 @@ void CallExpression::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    if (trailingLambdaInfo_.block != nullptr) {
-        cb(trailingLambdaInfo_.block);
+    if (trailingLambda_ != nullptr) {
+        cb(trailingLambda_);
     }
 }
 
@@ -84,8 +87,8 @@ void CallExpression::Dump(ir::AstDumper *dumper) const
                  {"callee", callee_},
                  {"arguments", arguments_},
                  {"optional", IsOptional()},
-                 {"typeParameters", AstDumper::Optional(typeParams_)}});
-    // #22953: trailing block is not handled
+                 {"typeParameters", AstDumper::Optional(typeParams_)},
+                 {"trailingLambda", AstDumper::Optional(trailingLambda_)}});
 }
 
 void CallExpression::Dump(ir::SrcDumper *dumper) const
@@ -108,11 +111,17 @@ void CallExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add(")");
-    if (trailingLambdaInfo_.block != nullptr) {
-        if (trailingLambdaInfo_.isBlockInNewLine) {
+    if (trailingLambda_ != nullptr) {
+        auto *body = trailingLambda_->Function()->Body()->AsBlockStatement();
+        dumper->Add(" {");
+        if (!body->Statements().empty()) {
+            dumper->IncrIndent();
+            dumper->Endl();
+            body->Dump(dumper);
+            dumper->DecrIndent();
             dumper->Endl();
         }
-        trailingLambdaInfo_.block->Dump(dumper);
+        dumper->Add("}");
     }
 }
 
@@ -121,8 +130,8 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
       arguments_(allocator->Adapter()),
       signature_(other.signature_),
       arrowView_(other.arrowView_),
-      trailingLambdaInfo_(other.trailingLambdaInfo_),
-      uncheckedType_(other.uncheckedType_)
+      uncheckedType_(other.uncheckedType_),
+      hasTrailingComma_(other.hasTrailingComma_)
 {
     callee_ = other.callee_->Clone(allocator, this)->AsExpression();
     typeParams_ = other.typeParams_ != nullptr ? other.typeParams_->Clone(allocator, this) : nullptr;
@@ -131,9 +140,9 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
         arguments_.emplace_back(argument->Clone(allocator, this)->AsExpression());
     }
 
-    trailingLambdaInfo_.block = other.trailingLambdaInfo_.block != nullptr
-                                    ? other.trailingLambdaInfo_.block->Clone(allocator, this)->AsBlockStatement()
-                                    : nullptr;
+    if (other.trailingLambda_ != nullptr) {
+        trailingLambda_ = other.trailingLambda_->Clone(allocator, this);
+    }
 }
 
 CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -156,11 +165,11 @@ void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noe
     }
 }
 
-void CallExpression::SetTrailingBlock(ir::BlockStatement *const block) noexcept
+void CallExpression::SetTrailingLambda(ArrowFunctionExpression *lambda) noexcept
 {
-    trailingLambdaInfo_.block = block;
-    if (trailingLambdaInfo_.block != nullptr) {
-        trailingLambdaInfo_.block->SetParent(this);
+    trailingLambda_ = lambda;
+    if (trailingLambda_ != nullptr) {
+        trailingLambda_->SetParent(this);
     }
 }
 

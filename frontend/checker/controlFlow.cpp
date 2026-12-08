@@ -474,16 +474,7 @@ private:
                        ControlFlowGraph::EdgeCondition canThrow = nullptr)
     {
         std::vector<ir::AstNode const *> children;
-        node->Iterate([&](auto *child) {
-            // LEGACY trailing blocks have not yet been disambiguated as callback
-            // syntax or a separate statement. Neither interpretation permits a
-            // return in that block to terminate this call's source continuation.
-            // Unknown binding effects are supplied separately below.
-            if (node->IsCallExpression() && child == node->AsCallExpression()->TrailingBlock()) {
-                return;
-            }
-            children.push_back(child);
-        });
+        node->Iterate([&](auto *child) { children.push_back(child); });
         for (auto it = children.rbegin(); it != children.rend(); ++it) {
             if (betweenChildren) {
                 // A conversion between operands can throw after a proper prefix
@@ -620,12 +611,6 @@ private:
 
     FlowPoint UnknownWrites(ir::AstNode const *node, FlowPoint next)
     {
-        if (node->IsAwaitExpression()) {
-            // LEGACY trailing-block fallback can execute this syntax in the
-            // enclosing body. Its possible suspension must be visible before
-            // the checker later transfers that block out of the call.
-            next = Add(FlowOperation::SUSPEND, node, {next});
-        }
         if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
             return Add(FlowOperation::UNKNOWN_WRITE, node, {next});
         }
@@ -637,14 +622,6 @@ private:
     {
         if (expression->IsTypeNode()) {
             return next;
-        }
-        if (expression->IsCallExpression()) {
-            if (auto *trailing = expression->AsCallExpression()->TrailingBlock(); trailing != nullptr) {
-                // LEGACY unresolved trailing-block protocol: preserve every
-                // potentially replaced binding without assuming callback timing
-                // or interpreting its abrupt completions as call completions.
-                next = UnknownWrites(trailing, next);
-            }
         }
         if (expression->IsArrowFunctionExpression()) {
             // Materializing the closure can allocate before its value exists.

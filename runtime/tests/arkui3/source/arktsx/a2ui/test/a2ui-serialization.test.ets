@@ -21,7 +21,7 @@ import { CreateComponentCommand, AttachComponentCommand, UpdateDynamicStringValu
  * Test serialization of SurfaceCommand classes
  */
 export async function main(): Promise<void> {
-    console.log("[A2UISerialization] Testing SurfaceCommand serialization")
+    console.log("[A2UISerialization] Testing SurfaceCommand serialization");
 
     // Test CreateSurfaceCommand
     {

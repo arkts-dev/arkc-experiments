@@ -239,6 +239,10 @@ namespace <%= namespaceName %> {
     ": #{classData.extends_classname}" if classData && classData.extends_classname &&
     !Es2pandaLibApi::idl_remove_extends.include?(classData.extends_classname)
 %> {
+%     if namespaceName == 'ir' && className == 'CallExpression'
+    [set] void SetTrailingBlock(es2panda_Context context, ir.BlockStatement block);
+    [get] ir.BlockStatement TrailingBlockConst(es2panda_Context context);
+%     end
 %     classData.class_constructors&.each_with_index do |constructor, index|
 %     api_class_type = Es2pandaLibApi::Arg.type_to_idl(classData.constructor_type.idl_type)
 % if Es2pandaLibApi.abi_enabled?('Create' + className + constructor['overload'])

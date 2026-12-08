@@ -201,43 +201,6 @@ static void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker:
     CheckExtensionIsShadowedByMethod(checker, objType->SuperType(), extensionFunc, signature);
 }
 
-static bool IsThisAssignmentTarget(const ir::ThisExpression *thisNode)
-{
-    auto *parent = thisNode->Parent();
-    if (parent == nullptr || !parent->IsAssignmentExpression()) {
-        return false;
-    }
-    return parent->AsAssignmentExpression()->Left() == thisNode;
-}
-
-static void ReplaceThisInExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc)
-{
-    //  Skip processing of possibly invalid extension method
-    if (extensionFunc->Params().empty() ||
-        !extensionFunc->Params()[0]->AsParameterExpression()->Ident()->IsReceiver()) {
-        ES2PANDA_ASSERT(checker->IsAnyError());
-        return;
-    }
-
-    auto thisVariable = extensionFunc->Params()[0]->Variable();
-    checker->Analyzer().InvalidateControlFlow(extensionFunc->Body());
-    extensionFunc->Body()->TransformChildrenRecursively(
-        [=](ir::AstNode *ast) {
-            if (ast->IsThisExpression()) {
-                if (IsThisAssignmentTarget(ast->AsThisExpression())) {
-                    checker->LogError(diagnostic::ASSIGNMENT_INVALID_LHS, {}, ast->Start());
-                }
-                auto *thisParam = checker->Allocator()->New<ir::Identifier>(varbinder::Binder::MANDATORY_PARAM_THIS,
-                                                                            checker->Allocator());
-                thisParam->SetRange(ast->Range());
-                thisParam->SetParent(ast->Parent());
-                thisParam->SetVariable(thisVariable);
-                return static_cast<ir::AstNode *>(thisParam);
-            }
-            return ast;
-        });
-}
-
 void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node)
 {
     auto *const thisType =
@@ -245,8 +208,6 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
 
     // "Extension Functions" are only allowed for classes, interfaces, arrays and type parameters extends from object.
     if (IsValidReceiverParameter(thisType)) {
-        // NOTE(gogabr): should be done in a lowering
-        ReplaceThisInExtensionMethod(checker, extensionFunc);
         if (extensionFunc->IsArrow()) {
             return;
         }

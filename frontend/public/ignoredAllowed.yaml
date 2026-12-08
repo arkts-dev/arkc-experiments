@@ -59,14 +59,13 @@ ignored_list:
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]
       MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
-      CallExpression: [ArrowView, SetArrowView]
+      CallExpression: [ArrowView, SetArrowView, TrailingLambda, SetTrailingLambda]
       # Checked predicate evidence and type mutation are internal semantic state.
       Expression: [SetTsType, ConditionValue, SetConditionValue]
       SwitchStatement: [IsExhaustive, SetExhaustive]
       MethodDefinition: [BridgeDeclaration, Bridge, SetBridge]
       ScriptFunction: [BridgeDeclaration]
       # Consuming checker-side source transfers are not plugin operations.
-      BlockStatement: [TakeTrailingBlock]
 
     # For classes listed below methods will not be generated
     call_class:

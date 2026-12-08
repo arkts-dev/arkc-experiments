@@ -2031,7 +2031,8 @@ static Type *FindExtensionReceiverType(ir::AstNode const *node)
             auto const *receiver = parameters.front()->AsParameterExpression()->Variable();
             return receiver != nullptr ? receiver->TsType() : nullptr;
         }
-        if (!function->IsArrow()) {
+        if (!function->IsArrow() || (declaration != nullptr && declaration->IsProperty() &&
+                                     declaration->AsProperty()->IsMethod())) {
             break;
         }
     }
@@ -4804,7 +4805,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
                      : nullptr;
     // A block on the call's line must be consumed by the call. A common
     // method contract can omit a callback accepted by another receiver.
-    if (call == nullptr || call->TrailingBlock() == nullptr || call->IsTrailingBlockInNewLine()) {
+    if (call == nullptr || call->TrailingLambda() == nullptr) {
         if (auto *receiver = SelectCommonMethodReceiver(checker, expr, receivers); receiver != nullptr) {
             return receiver;
         }
@@ -4839,9 +4840,9 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         if (call == nullptr) {
             continue;
         }
-        // LEGACY: argument and declaration checking still use mutable
-        // AST metadata. Only the selected receiver can schedule the
-        // original trailing block.
+        // LEGACY argument and declaration checking still cache trial types
+        // on the source AST. Keep the trailing lambda in its source position
+        // until a receiver contract has been selected.
         {
             auto &analyzer = checker->Analyzer();
             FlowScope flow(analyzer, analyzer.State().ForkForTrial());
@@ -5412,50 +5413,17 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
     return checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier());
 }
 
-// LEGACY source transformation: trailing-call fallback can detach a parsed
-// block during contextual checking. This must eventually move to lowering with
-// an explicit source schedule. For now normal and deferred statement visits
-// consume the same transfer exactly once; deferral must not lose original source
-// or substitute manufactured checked syntax for that block.
-static void CheckTransferredTrailingBlock(Checker *checker, ir::BlockStatement *owner, ir::Statement *statement)
-{
-    auto *block = owner->TakeTrailingBlock(statement);
-    if (block == nullptr) {
-        return;
-    }
-    if (!checker->Analyzer().State().HasNormalContinuation() || checker->Analyzer().IsCheckingUnreachable()) {
-        checker->Analyzer().CheckUnreachable(block);
-    } else {
-        checker->Analyzer().CheckNode(block);
-    }
-    auto const &statements = owner->Statements();
-    auto position = std::find(statements.begin(), statements.end(), statement);
-    ES2PANDA_ASSERT(position != statements.end());
-    owner->AddStatement(static_cast<size_t>(position - statements.begin()), block);
-}
-
 // compile methods for STATEMENTS in alphabetical order
 checker::Type *NodeChecker::Check(ir::BlockStatement *st)
 {
     Checker *checker = GetChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
-    // Iterator type checking of statements is modified to index type, to allow modifying the statement list during
-    // checking without invalidating the iterator
-    //---- Don't modify this to iterator, as it may break things during checking
-    for (std::size_t idx = 0; idx < st->Statements().size(); ++idx) {
-        auto *stmt = st->Statements()[idx];
-
+    for (auto *stmt : st->Statements()) {
         if (!checker->Analyzer().State().HasNormalContinuation()) {
             checker->Analyzer().CheckUnreachable(stmt);
         } else {
             checker->Analyzer().CheckNode(stmt);
-        }
-
-        auto const count = st->Statements().size();
-        CheckTransferredTrailingBlock(checker, st, stmt);
-        if (st->Statements().size() != count) {
-            ++idx;
         }
     }
 
@@ -6973,16 +6941,6 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, bool warnAtEntry)
     State().diagnosticOnly_ = true;
     State().facts_.reachable = true;
     CheckNode(node);
-    // A dead sibling declarator can finish after its enclosing declaration
-    // statement was visited. Consume any original trailing-block fallback using
-    // that actual statement owner, just as for a deferred whole statement.
-    auto *statement = node->IsVariableDeclarator() && node->Parent() != nullptr &&
-                              node->Parent()->IsVariableDeclaration()
-                          ? node->Parent()
-                          : node;
-    if (statement->IsStatement() && statement->Parent() != nullptr && statement->Parent()->IsBlockStatement()) {
-        CheckTransferredTrailingBlock(checker_, statement->Parent()->AsBlockStatement(), statement->AsStatement());
-    }
 }
 
 checker::Type *NodeChecker::Check(ir::AstNode *node)

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// test transformation of trailing lambda
+// Test trailing lambdas and explicitly separated blocks.
 let x: int = 1;
 const y: int = 3;
 
@@ -32,25 +32,23 @@ function f3(callback: ()=>void) :int {
 
 function test_transform() {
     x = 1
-    f1() {  // Test '{' at the same line as call expression, block statement can be transformed to trailing lambda
+    f1() {
         x++
     }
     arktest.assertEQ(x, 2, "expected: " + 2 + " actual: " + x)
 
-    f1()
-    {  // Test '{' not the same line as call expression, block statement can be transformed to trailing lambda
+    f1() {
         x++
     }
     arktest.assertEQ(x, 3, "expected: " + 3 + " actual: " + x)
 
-    f2()
-    {  // Test this block run as a standalone code block
+    f2();
+    {
         x++
     }
     arktest.assertEQ(x, 5, "expected: " + 5 + " actual: " + x)
 
-    let b = f3()
-    { x++ }
+    let b = f3() { x++ }
     arktest.assertEQ(x, 6, "expected: " + 6 + " actual: " + x)
     arktest.assertEQ(b, y, "expected: " + y + " actual: " + b)
 
@@ -59,7 +57,7 @@ function test_transform() {
     arktest.assertEQ(a, y, "expected: " + y + " actual: " + a)
 
     arktest.assertEQ(y, f3(){})
-    arktest.assertEQ(y, f3(()=>{}))
+    arktest.assertEQ(y, f3(()=>{}));
     {
     }
 }
@@ -74,10 +72,7 @@ function f_overload(num: Int): Int {
 }
 
 function test_overload() {
-    let num = f_overload(1)
-    {
-        // This block will be transform to a trailing lambda
-    }
+    let num = f_overload(1) {}
     arktest.assertEQ(num, 0, "expected: " + 0 + " actual: " + num)
 }
 
@@ -133,10 +128,10 @@ class B {
 function test_scope(): void {
     foo() {
        let num: int = 3;
-       arktest.assertEQ(num, 3, "expected: " + 3 + " actual: " + num)
+       arktest.assertEQ(num, 3, "expected: " + 3 + " actual: " + num);
        {
             num++;
-            arktest.assertEQ(num, 4, "expected: " + 4 + " actual: " + num)
+            arktest.assertEQ(num, 4, "expected: " + 4 + " actual: " + num);
             {
                 num++;
                 arktest.assertEQ(num, 5, "expected: " + 5 + " actual: " + num)
@@ -156,10 +151,9 @@ function test_scope(): void {
     };
 }
 
-// test recovery of trailing block
-function test_recover_trailing_block() {
+function test_separate_block() {
     let a = 100;
-    foo(()=>{})
+    foo(()=>{});
     {
         let k = a;
         let b = new B(k);
@@ -172,7 +166,7 @@ function test_recover_trailing_block() {
 
 function main() {
     test_transform();
-    test_recover_trailing_block();
+    test_separate_block();
     test_overload();
     test_class_method();
     test_scope();

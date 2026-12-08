@@ -22,4 +22,4 @@ function main(): void {
   }
 }
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for with(Math) */
+/* @@@ label Error Semantic error ESE0140: No matching call signature with trailing lambda */

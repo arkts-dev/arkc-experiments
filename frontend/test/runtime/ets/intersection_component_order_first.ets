@@ -39,7 +39,7 @@ function readWithBlock(input: PlainRead): int {
 }
 function readBeforeBlock(input: PlainRead): int {
     if (input instanceof CallbackRead) {
-        const result = input.read("value")
+        const result = input.read("value");
         { callbackCalls += 10; }
         return result;
     }

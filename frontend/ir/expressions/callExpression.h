@@ -32,6 +32,7 @@ class AstCompiler;
 }  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
+class ArrowFunctionExpression;
 class TSTypeParameterInstantiation;
 
 class CallExpression final : public MaybeOptionalExpression {
@@ -49,7 +50,7 @@ public:
           callee_(callee),
           typeParams_(typeParams),
           arguments_(std::move(arguments)),
-          trailingLambdaInfo_({nullptr, false, false, trailingComma})
+          hasTrailingComma_(trailingComma)
     {
     }
 
@@ -99,7 +100,7 @@ public:
 
     [[nodiscard]] bool HasTrailingComma() const noexcept
     {
-        return trailingLambdaInfo_.hasTrailingComma;
+        return hasTrailingComma_;
     }
 
     [[nodiscard]] checker::Signature const *Signature() noexcept
@@ -141,33 +142,13 @@ public:
         uncheckedType_ = type;
     }
 
-    void SetTrailingBlock(ir::BlockStatement *const block) noexcept;
+    void SetTrailingLambda(ArrowFunctionExpression *lambda) noexcept;
 
     bool IsExtensionAccessorCall();
 
-    [[nodiscard]] ir::BlockStatement *TrailingBlock() const noexcept
+    [[nodiscard]] ArrowFunctionExpression *TrailingLambda() const noexcept
     {
-        return trailingLambdaInfo_.block;
-    }
-
-    void SetIsTrailingBlockInNewLine(bool const isNewLine) noexcept
-    {
-        trailingLambdaInfo_.isBlockInNewLine = isNewLine;
-    }
-
-    [[nodiscard]] bool IsTrailingBlockInNewLine() const noexcept
-    {
-        return trailingLambdaInfo_.isBlockInNewLine;
-    }
-
-    void SetIsTrailingCall(bool const isTrailingCall) noexcept
-    {
-        trailingLambdaInfo_.isTrailingCall = isTrailingCall;
-    }
-
-    [[nodiscard]] bool IsTrailingCall() const noexcept
-    {
-        return trailingLambdaInfo_.isTrailingCall;
+        return trailingLambda_;
     }
 
     bool IsConstructorCall() const noexcept
@@ -196,14 +177,6 @@ public:
         uncheckedType_ = nullptr;
     }
 
-private:
-    struct TrailingLambdaInfo final {
-        EPtr<ir::BlockStatement> block {nullptr};
-        bool isTrailingCall {false};
-        bool isBlockInNewLine {false};
-        bool hasTrailingComma {false};
-    };
-
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     EPtr<Expression> callee_;
@@ -212,8 +185,9 @@ protected:
     EPtr<const checker::Signature> signature_ {};
     EPtr<const checker::ArrowType> arrowView_ {};
     // for trailing lambda feature in ets
-    TrailingLambdaInfo trailingLambdaInfo_ {};
+    EPtr<ArrowFunctionExpression> trailingLambda_ {};
     EPtr<checker::Type> uncheckedType_ {};
+    bool hasTrailingComma_ {false};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 }  // namespace ark::es2panda::ir

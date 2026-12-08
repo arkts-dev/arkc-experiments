@@ -93,30 +93,6 @@ public:
         statements.emplace_back(statement);
     }
 
-    void AddStatement(std::size_t idx, Statement *statement)
-    {
-        statement->SetParent(this);
-        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
-        statements.emplace(std::next(statements.begin() + idx), statement);
-    }
-
-    void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
-    {
-        AstNode::AsMutable<BlockStatement>()->trailingBlocks_.emplace(stmt, trailingBlock);
-    }
-
-    BlockStatement *TakeTrailingBlock(Statement *item)
-    {
-        auto &blocks = AstNode::AsMutable<BlockStatement>()->trailingBlocks_;
-        auto found = blocks.find(item);
-        if (found == blocks.end()) {
-            return nullptr;
-        }
-        auto *block = found->second;
-        blocks.erase(found);
-        return block;
-    }
-
     void TransformChildren(const NodeTransformer &cb) override;
 
     AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
@@ -133,7 +109,6 @@ public:
 private:
     EPtr<varbinder::Scope> scope_ {};
     ArenaVector<Statement *> statements_;
-    ArenaUnorderedMap<AstNode *, BlockStatement *> trailingBlocks_;
 };
 }  // namespace ark::es2panda::ir
 

@@ -635,6 +635,421 @@
                         },
                         "arguments": [],
                         "optional": false,
+                        "trailingLambda": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [
+                                {
+                                  "type": "SwitchStatement",
+                                  "discriminant": {
+                                    "type": "Identifier",
+                                    "name": "switch_arg",
+                                    "loc": {
+                                      "start": {
+                                        "line": 27,
+                                        "column": 17,
+                                        "program": "FunctionInSwitch.ets"
+                                      },
+                                      "end": {
+                                        "line": 27,
+                                        "column": 27,
+                                        "program": "FunctionInSwitch.ets"
+                                      }
+                                    }
+                                  },
+                                  "cases": [
+                                    {
+                                      "type": "SwitchCase",
+                                      "test": {
+                                        "type": "CallExpression",
+                                        "callee": {
+                                          "type": "Identifier",
+                                          "name": "is_active",
+                                          "loc": {
+                                            "start": {
+                                              "line": 28,
+                                              "column": 18,
+                                              "program": "FunctionInSwitch.ets"
+                                            },
+                                            "end": {
+                                              "line": 28,
+                                              "column": 27,
+                                              "program": "FunctionInSwitch.ets"
+                                            }
+                                          }
+                                        },
+                                        "arguments": [],
+                                        "optional": false,
+                                        "trailingLambda": {
+                                          "type": "ArrowFunctionExpression",
+                                          "function": {
+                                            "type": "ScriptFunction",
+                                            "id": null,
+                                            "generator": false,
+                                            "async": false,
+                                            "expression": false,
+                                            "params": [],
+                                            "body": {
+                                              "type": "BlockStatement",
+                                              "statements": [
+                                                {
+                                                  "type": "ReturnStatement",
+                                                  "argument": {
+                                                    "type": "NumberLiteral",
+                                                    "value": 1,
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 28,
+                                                        "column": 39,
+                                                        "program": "FunctionInSwitch.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 28,
+                                                        "column": 40,
+                                                        "program": "FunctionInSwitch.ets"
+                                                      }
+                                                    }
+                                                  },
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 28,
+                                                      "column": 32,
+                                                      "program": "FunctionInSwitch.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 28,
+                                                      "column": 40,
+                                                      "program": "FunctionInSwitch.ets"
+                                                    }
+                                                  }
+                                                }
+                                              ],
+                                              "loc": {
+                                                "start": {
+                                                  "line": 28,
+                                                  "column": 30,
+                                                  "program": "FunctionInSwitch.ets"
+                                                },
+                                                "end": {
+                                                  "line": 28,
+                                                  "column": 42,
+                                                  "program": "FunctionInSwitch.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 28,
+                                                "column": 30,
+                                                "program": "FunctionInSwitch.ets"
+                                              },
+                                              "end": {
+                                                "line": 28,
+                                                "column": 42,
+                                                "program": "FunctionInSwitch.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 28,
+                                              "column": 30,
+                                              "program": "FunctionInSwitch.ets"
+                                            },
+                                            "end": {
+                                              "line": 28,
+                                              "column": 42,
+                                              "program": "FunctionInSwitch.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 28,
+                                            "column": 18,
+                                            "program": "FunctionInSwitch.ets"
+                                          },
+                                          "end": {
+                                            "line": 28,
+                                            "column": 42,
+                                            "program": "FunctionInSwitch.ets"
+                                          }
+                                        }
+                                      },
+                                      "consequent": [
+                                        {
+                                          "type": "BreakStatement",
+                                          "label": null,
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 17,
+                                              "program": "FunctionInSwitch.ets"
+                                            },
+                                            "end": {
+                                              "line": 30,
+                                              "column": 17,
+                                              "program": "FunctionInSwitch.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 28,
+                                          "column": 13,
+                                          "program": "FunctionInSwitch.ets"
+                                        },
+                                        "end": {
+                                          "line": 30,
+                                          "column": 17,
+                                          "program": "FunctionInSwitch.ets"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "SwitchCase",
+                                      "test": {
+                                        "type": "NumberLiteral",
+                                        "value": 2,
+                                        "loc": {
+                                          "start": {
+                                            "line": 30,
+                                            "column": 18,
+                                            "program": "FunctionInSwitch.ets"
+                                          },
+                                          "end": {
+                                            "line": 30,
+                                            "column": 19,
+                                            "program": "FunctionInSwitch.ets"
+                                          }
+                                        }
+                                      },
+                                      "consequent": [
+                                        {
+                                          "type": "BreakStatement",
+                                          "label": null,
+                                          "loc": {
+                                            "start": {
+                                              "line": 31,
+                                              "column": 17,
+                                              "program": "FunctionInSwitch.ets"
+                                            },
+                                            "end": {
+                                              "line": 32,
+                                              "column": 20,
+                                              "program": "FunctionInSwitch.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 30,
+                                          "column": 13,
+                                          "program": "FunctionInSwitch.ets"
+                                        },
+                                        "end": {
+                                          "line": 32,
+                                          "column": 20,
+                                          "program": "FunctionInSwitch.ets"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "SwitchCase",
+                                      "test": null,
+                                      "consequent": [
+                                        {
+                                          "type": "ExpressionStatement",
+                                          "expression": {
+                                            "type": "CallExpression",
+                                            "callee": {
+                                              "type": "MemberExpression",
+                                              "object": {
+                                                "type": "Identifier",
+                                                "name": "arktest",
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 32,
+                                                    "column": 22,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 32,
+                                                    "column": 29,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  }
+                                                }
+                                              },
+                                              "property": {
+                                                "type": "Identifier",
+                                                "name": "assertTrue",
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 32,
+                                                    "column": 30,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 32,
+                                                    "column": 40,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  }
+                                                }
+                                              },
+                                              "computed": false,
+                                              "optional": false,
+                                              "loc": {
+                                                "start": {
+                                                  "line": 32,
+                                                  "column": 22,
+                                                  "program": "FunctionInSwitch.ets"
+                                                },
+                                                "end": {
+                                                  "line": 32,
+                                                  "column": 40,
+                                                  "program": "FunctionInSwitch.ets"
+                                                }
+                                              }
+                                            },
+                                            "arguments": [
+                                              {
+                                                "type": "BooleanLiteral",
+                                                "value": false,
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 32,
+                                                    "column": 41,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 32,
+                                                    "column": 46,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "StringLiteral",
+                                                "value": "Not expected execution here",
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 32,
+                                                    "column": 48,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 32,
+                                                    "column": 77,
+                                                    "program": "FunctionInSwitch.ets"
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "optional": false,
+                                            "loc": {
+                                              "start": {
+                                                "line": 32,
+                                                "column": 22,
+                                                "program": "FunctionInSwitch.ets"
+                                              },
+                                              "end": {
+                                                "line": 32,
+                                                "column": 78,
+                                                "program": "FunctionInSwitch.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 32,
+                                              "column": 22,
+                                              "program": "FunctionInSwitch.ets"
+                                            },
+                                            "end": {
+                                              "line": 32,
+                                              "column": 79,
+                                              "program": "FunctionInSwitch.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 32,
+                                          "column": 13,
+                                          "program": "FunctionInSwitch.ets"
+                                        },
+                                        "end": {
+                                          "line": 32,
+                                          "column": 79,
+                                          "program": "FunctionInSwitch.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 27,
+                                      "column": 9,
+                                      "program": "FunctionInSwitch.ets"
+                                    },
+                                    "end": {
+                                      "line": 33,
+                                      "column": 10,
+                                      "program": "FunctionInSwitch.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 18,
+                                  "program": "FunctionInSwitch.ets"
+                                },
+                                "end": {
+                                  "line": 34,
+                                  "column": 6,
+                                  "program": "FunctionInSwitch.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 18,
+                                "program": "FunctionInSwitch.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 6,
+                                "program": "FunctionInSwitch.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 18,
+                              "program": "FunctionInSwitch.ets"
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 6,
+                              "program": "FunctionInSwitch.ets"
+                            }
+                          }
+                        },
                         "loc": {
                           "start": {
                             "line": 26,

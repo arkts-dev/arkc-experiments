@@ -46,7 +46,7 @@ function main() {
     Tracker.reset();
     new TestClass().withMandatoryLambda(1, () => {
         Tracker.lambdaCalled = true;
-    }) 
+    });
     {
         Tracker.blockExecuted = true;
     }
@@ -57,7 +57,7 @@ function main() {
     Tracker.reset();
     new TestClass().withOptionalLambda(1, () => {
         Tracker.lambdaCalled = true;
-    }) 
+    });
     {
         Tracker.blockExecuted = true;
     }
@@ -68,7 +68,7 @@ function main() {
     Tracker.reset();
     testFunction(1, () => {
         Tracker.lambdaCalled = true;
-    }) 
+    });
     {
         Tracker.blockExecuted = true;
     }
@@ -77,7 +77,7 @@ function main() {
 
     /* Scenario 4: No lambda + block ​*/
     Tracker.reset();
-    new TestClass().withOptionalLambda(1) // No lambda parameter
+    new TestClass().withOptionalLambda(1);
     {
         Tracker.blockExecuted = true;
     }
@@ -86,8 +86,7 @@ function main() {
 
     /* Scenario 5: only trailing lambda ​*/
     Tracker.reset();
-    new TestClass().withOptionalLambda() // No lambda parameter
-    {
+    new TestClass().withOptionalLambda() {
         Tracker.lambdaCalled = true;
     }
     arktest.assertTrue(Tracker.lambdaCalled, "Boundary Test: Lambda should be executed");

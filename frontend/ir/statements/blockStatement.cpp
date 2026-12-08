@@ -13,23 +13,19 @@
  * limitations under the License.
  */
 
-#include "util/helpers.h"
-#include "ir/astNode.h"
-#include "ir/statement.h"
-#include "blockStatement.h"
-
 #include "compiler/core/regScope.h"
 #include "ir/astDump.h"
+#include "ir/astNode.h"
 #include "ir/srcDump.h"
+#include "ir/statement.h"
+#include "ir/statements/blockStatement.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::ir {
 
-BlockStatement::BlockStatement(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList)
-    : Statement(AstNodeType::BLOCK_STATEMENT),
-      statements_(std::move(statementList)),
-      trailingBlocks_(allocator->Adapter())
+BlockStatement::BlockStatement([[maybe_unused]] ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList)
+    : Statement(AstNodeType::BLOCK_STATEMENT), statements_(std::move(statementList))
 {
-
     // NOTE(dkofanov): Some approximation to new node range.
     // There should be a generalized way to initialize node range from childs.
     if (!statements_.empty()) {
@@ -86,8 +82,8 @@ void BlockStatement::Dump(ir::AstDumper *dumper) const
 void BlockStatement::Dump(ir::SrcDumper *dumper) const
 {
     auto const &statements = Statements();
-    // NOTE(nsizov): trailing blocks
-    if (Parent() != nullptr && (Parent()->IsBlockStatement() || Parent()->IsCallExpression())) {
+    bool const nestedBlock = Parent() != nullptr && Parent()->IsBlockStatement();
+    if (nestedBlock) {
         dumper->Add("{");
         if (!statements.empty()) {
             dumper->IncrIndent();
@@ -100,7 +96,7 @@ void BlockStatement::Dump(ir::SrcDumper *dumper) const
             dumper->Endl();
         }
     }
-    if (Parent() != nullptr && (Parent()->IsBlockStatement() || Parent()->IsCallExpression())) {
+    if (nestedBlock) {
         if (!statements.empty()) {
             dumper->DecrIndent();
             dumper->Endl();

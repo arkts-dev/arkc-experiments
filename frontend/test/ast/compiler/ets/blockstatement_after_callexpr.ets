@@ -17,7 +17,7 @@ function foo(callback: (str: String) => void): void {
     callback("Hello");
 }
 
-console.log("hello")
+console.log("hello");
 {
     if (2 < 4) {
         return; // CTE
@@ -27,7 +27,7 @@ console.log("hello")
        return; // CTE;
     }
 
-    console.log("world")
+    console.log("world");
     {
         return; // CTE
     }
