@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_CHECKER_FLOW_STATE_H
 #define ES2PANDA_CHECKER_FLOW_STATE_H
 
-#include "util/eheap.h"
+#include "libarkbase/macros.h"
 
 #include <memory>
 #include <unordered_map>
@@ -51,12 +51,14 @@ struct ConditionObservation final {
 };
 
 struct FlowFacts final {
+    using Types = std::unordered_map<varbinder::Variable const *, Type *>;
+
     static FlowFacts Unreachable()
     {
         return {{}, {}, nullptr, false};
     }
 
-    std::vector<std::pair<varbinder::Variable const *, checker::Type *>> types;
+    Types types;
     // Only predicates of stable source values may enter this path environment.
     std::vector<ConditionObservation> conditions;
     ConditionAlias const *aliases {nullptr};
@@ -82,15 +84,15 @@ public:
 
     void ClearFlowFacts() noexcept
     {
-        smartCasts_.clear();
-        conditions_.clear();
-        aliases_ = nullptr;
+        facts_.types.clear();
+        facts_.conditions.clear();
+        facts_.aliases = nullptr;
     }
 
     // Scope cleanup erases this binding's entry, never an outer alias origin.
     void RemoveSmartCast(varbinder::Variable const *const variable) noexcept
     {
-        smartCasts_.erase(variable);
+        facts_.types.erase(variable);
     }
 
     void SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept;
@@ -99,19 +101,26 @@ public:
     [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
     [[nodiscard]] checker::Type *GetSmartCast(ir::Identifier const *read) const;
     [[nodiscard]] FlowState ForkForTrial() const;
-    [[nodiscard]] FlowFacts SaveFlowFacts() const;
-    void RestoreFlowFacts(FlowFacts const &other);
+    [[nodiscard]] FlowFacts SaveFlowFacts() const
+    {
+        return facts_;
+    }
+
+    void RestoreFlowFacts(FlowFacts facts)
+    {
+        facts_ = std::move(facts);
+    }
     void JoinFlowFacts(FlowFacts const &other);
-    void ApplyTransfer(FlowTransfer const &transfer);
+    void ApplyTransfer(FlowTransfer transfer);
 
     bool HasNormalContinuation() const noexcept
     {
-        return normalPathReachable_;
+        return facts_.reachable;
     }
 
     void EndPath() noexcept
     {
-        normalPathReachable_ = false;
+        facts_.reachable = false;
     }
 
     AssignedVariables GetReassignedVariablesInNode(const ir::AstNode *node) const;
@@ -121,10 +130,7 @@ private:
     friend class SemanticAnalyzer;
 
     Checker *parent_;
-    bool normalPathReachable_ {true};
-    ArenaMap<varbinder::Variable const *, checker::Type *> smartCasts_;
-    std::vector<ConditionObservation> conditions_;
-    ConditionAlias const *aliases_ {nullptr};
+    FlowFacts facts_;
     mutable std::shared_ptr<ConditionInputs> conditionInputs_;
     friend varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
     friend void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable,

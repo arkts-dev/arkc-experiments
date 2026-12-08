@@ -329,7 +329,7 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 }
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                     StoreTypes const *stores, ir::AstNode const *scope, std::vector<FlowPoint> const &exits,
+                     StoreTypes const *stores, ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
                      ControlFlowGraph::EdgeFilter const *allowed)
     : checker_(checker),
       graph_(graph),
@@ -347,7 +347,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
             if (reachable_[next] || (allowed_ != nullptr && !(*allowed_)(point, next))) {
                 continue;
             }
-            if (scope != nullptr && !ir::IsInSubtree(nodes[next].source, scope) &&
+            if (!ir::IsInSubtree(nodes[next].source, &scope) &&
                 std::find(exits.begin(), exits.end(), next) == exits.end()) {
                 continue;
             }
@@ -602,15 +602,10 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
     return cover;
 }
 
-FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts)
-{
-    return Transfer(checker, graph, graph.Entry(), nullptr, {exit}, std::move(facts));
-}
-
 FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                                 ir::AstNode const *scope, std::vector<FlowPoint> exits, FlowFacts facts)
+                                 ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts)
 {
-    auto checked = scope != nullptr ? graph.CheckedEdges(checker, scope, entry) : ControlFlowGraph::EdgeFilter {};
+    auto checked = graph.CheckedEdges(checker, &scope, entry);
     ControlFlowGraph::EdgeFilter traversed = [&](FlowPoint from, FlowPoint to) {
         return std::find(exits.begin(), exits.end(), from) == exits.end() && (!checked || checked(from, to));
     };
@@ -631,8 +626,7 @@ FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts
         if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
             continue;  // Accessor/method groups are not stored source values.
         }
-        auto found = std::find_if(facts.types.begin(), facts.types.end(),
-                                  [variable](auto const &fact) { return fact.first == variable; });
+        auto found = facts.types.find(variable);
         auto *previous = found != facts.types.end() ? found->second : nullptr;
         std::vector<Type *> covers;
         covers.reserve(exits.size());
@@ -647,7 +641,7 @@ FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts
                 found->second = type;
             }
         } else if (type != nullptr) {
-            facts.types.emplace_back(variable, type);
+            facts.types.emplace(variable, type);
         }
     }
     FlowConditions conditions(checker_, graph_, entry_, this);
@@ -687,7 +681,7 @@ void FlowTypes::ApplySuspension(Checker *checker, ir::AwaitExpression const *sou
     }
     // Initialization equations and Boolean observations describe immutable,
     // unreplaced values. Their stronger identity invariant survives suspension.
-    state.RestoreFlowFacts(facts);
+    state.RestoreFlowFacts(std::move(facts));
 }
 
 }  // namespace ark::es2panda::checker

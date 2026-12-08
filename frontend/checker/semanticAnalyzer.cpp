@@ -162,6 +162,7 @@
 #include "util/helpers.h"
 
 #include <algorithm>
+#include <iterator>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
@@ -2123,10 +2124,9 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
             // Arguments execute after evaluating the callee and before entering its
             // body. Even an immediate invocation must kill facts for their writes.
             auto written = checker->Analyzer().State().GetReassignedVariablesInNode(call);
-            lambdaFacts.types.erase(
-                std::remove_if(lambdaFacts.types.begin(), lambdaFacts.types.end(),
-                               [&](auto const &fact) { return written.count(fact.first) != 0; }),
-                lambdaFacts.types.end());
+            for (auto *variable : written) {
+                lambdaFacts.types.erase(variable);
+            }
         } else {
             AssignedVariables written;
             auto *enclosing = util::Helpers::GetContainingFunction(expr);
@@ -2144,14 +2144,13 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
                 }
                 written.insert(replacements.begin(), replacements.end());
             }
-            lambdaFacts.types.erase(
-                std::remove_if(lambdaFacts.types.begin(), lambdaFacts.types.end(),
-                               [&](auto const &fact) { return written.count(fact.first) != 0; }),
-                lambdaFacts.types.end());
+            for (auto *variable : written) {
+                lambdaFacts.types.erase(variable);
+            }
         }
     }
     lambdaFacts.reachable = true;
-    checker->Analyzer().State().RestoreFlowFacts(lambdaFacts);
+    checker->Analyzer().State().RestoreFlowFacts(std::move(lambdaFacts));
 
     bool bodyChecked = false;
     if (expr->PreferredType() != nullptr &&
@@ -6015,7 +6014,7 @@ static FlowTransfer TransferStatement(Checker *checker, ir::Statement const *sta
             exits.push_back(point);
         }
     }
-    return FlowTypes::Transfer(checker, *graph, *begin, source, std::move(exits), std::move(entry));
+    return FlowTypes::Transfer(checker, *graph, *begin, *source, std::move(exits), std::move(entry));
 }
 
 static void ContinueAfterStatement(Checker *checker, ir::Statement const *statement, FlowFacts entry)
@@ -6023,11 +6022,11 @@ static void ContinueAfterStatement(Checker *checker, ir::Statement const *statem
     auto transfer = TransferStatement(checker, statement, statement, statement, FlowOperation::STATEMENT_EXIT,
                                       std::move(entry));
     auto &types = transfer.facts.types;
-    types.erase(std::remove_if(types.begin(), types.end(), [&](auto const &fact) {
-                    auto *scope = fact.first->GetScope();
-                    return scope != nullptr && ir::IsInSubtree(scope->Node(), statement);
-                }), types.end());
-    checker->Analyzer().State().ApplyTransfer(transfer);
+    for (auto fact = types.begin(); fact != types.end();) {
+        auto *scope = fact->first->GetScope();
+        fact = scope != nullptr && ir::IsInSubtree(scope->Node(), statement) ? types.erase(fact) : std::next(fact);
+    }
+    checker->Analyzer().State().ApplyTransfer(std::move(transfer));
 }
 
 checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
@@ -6492,7 +6491,9 @@ static void KeepHandlerScope(varbinder::Scope const *scope, FlowTransfer &transf
         return true;
     };
     auto &types = transfer.facts.types;
-    types.erase(std::remove_if(types.begin(), types.end(), outOfScope), types.end());
+    for (auto fact = types.begin(); fact != types.end();) {
+        fact = outOfScope(*fact) ? types.erase(fact) : std::next(fact);
+    }
 }
 
 checker::Type *NodeChecker::Check(ir::TryStatement *st)
@@ -6535,7 +6536,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     if (st->HasFinalizer()) {
         auto incoming = TransferStatement(checker, st, st, st->FinallyBlock(), FlowOperation::FINALLY_ENTRY, entry);
         KeepHandlerScope(scope, incoming);
-        state.ApplyTransfer(incoming);
+        state.ApplyTransfer(std::move(incoming));
         if (incoming.facts.reachable) {
             checker->Analyzer().CheckNode(st->FinallyBlock());
         } else {
@@ -7137,7 +7138,7 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node)
     // The caller owns this disposable context. A queued visit already has its
     // own snapshot; cloning it again would double retained fact-map storage.
     State().diagnosticOnly_ = true;
-    State().normalPathReachable_ = true;
+    State().facts_.reachable = true;
     CheckNode(node);
     // A dead sibling declarator can finish after its enclosing declaration
     // statement was visited. Consume any original trailing-block fallback using

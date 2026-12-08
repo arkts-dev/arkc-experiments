@@ -189,11 +189,11 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
                 // into value. The operation must instead use its incoming facts.
                 checker::FlowFacts input;
                 input.types = {{value, checker->GlobalUndefinedType()}, {other, checker->GlobalObjectType()}};
-                auto output = checker::FlowTypes::Transfer(checker, graph, graph.NormalExit(), std::move(input));
+                auto output = checker::FlowTypes::Transfer(checker, graph, graph.Entry(), *node, {graph.NormalExit()},
+                                                           std::move(input));
                 EXPECT_TRUE(output.facts.reachable);
                 auto typeAtExit = [&](varbinder::Variable const *variable) {
-                    auto found = std::find_if(output.facts.types.begin(), output.facts.types.end(),
-                                              [variable](auto const &fact) { return fact.first == variable; });
+                    auto found = output.facts.types.find(variable);
                     return found == output.facts.types.end() ? variable->TsType() : found->second;
                 };
                 EXPECT_TRUE(checker->Relation()->IsIdenticalTo(typeAtExit(value), checker->GlobalObjectType()));

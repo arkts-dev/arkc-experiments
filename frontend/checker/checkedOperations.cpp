@@ -83,7 +83,7 @@ FlowTransfer CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode c
     if (range.otherExit.has_value()) {
         exits.push_back(*range.otherExit);
     }
-    return FlowTypes::Transfer(checker, *graph, range.entry, source, std::move(exits), std::move(facts));
+    return FlowTypes::Transfer(checker, *graph, range.entry, *source, std::move(exits), std::move(facts));
 }
 
 class CheckedOperations::Preparation final {
@@ -454,8 +454,8 @@ CheckedOperations::~CheckedOperations()
     checker_->Analyzer().checkedOperations_ = previous_;
 }
 
-std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::Prepare(
-    ControlFlowGraph const &graph, FlowPoint entry, AssignedVariables const &variables)
+FlowFacts::Types CheckedOperations::Prepare(ControlFlowGraph const &graph, FlowPoint entry,
+                                            AssignedVariables const &variables)
 {
     // Preparation borrows the active function's complete checking context.
     // Another body's writes remain unknown; restoring flow facts alone would
@@ -464,7 +464,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     // A transfer outside this loop cannot contribute to its next iteration.
     // Keep an enclosing loop's writes out of this iteration's inputs.
     FlowTypes::StoreTypes stores;
-    FlowTypes values(checker_, graph, entry, &stores, &region_);
+    FlowTypes values(checker_, graph, entry, &stores, region_);
     values.CollectOperations(entry_);
     bool needsChecking = false;
     for (auto point : values.points_) {
@@ -493,9 +493,9 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
             }
         }
     }
-    std::vector<std::pair<varbinder::Variable const *, Type *>> covers;
+    FlowFacts::Types covers;
     for (auto *variable : variables) {
-        covers.emplace_back(variable, values.At(entry, variable));
+        covers.emplace(variable, values.At(entry, variable));
     }
     return covers;
 }

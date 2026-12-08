@@ -39,7 +39,7 @@ private:
     Checker *const checker_;
     ir::LoopStatement const &loop_;
     CheckedOperations operations_;
-    std::vector<std::pair<varbinder::Variable const *, Type *>> headerTypes_;
+    FlowFacts::Types headerTypes_;
 };
 
 }  // namespace ark::es2panda::checker

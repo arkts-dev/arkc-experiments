@@ -96,8 +96,7 @@ private:
     };
     using Records = std::unordered_map<ir::AstNode const *, Effect>;
     class Preparation;
-    std::vector<std::pair<varbinder::Variable const *, Type *>> Prepare(ControlFlowGraph const &graph, FlowPoint entry,
-                                                                        AssignedVariables const &variables);
+    FlowFacts::Types Prepare(ControlFlowGraph const &graph, FlowPoint entry, AssignedVariables const &variables);
     std::optional<Type *> Replay(ir::AstNode *node) const;
     static bool AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type);
     static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,

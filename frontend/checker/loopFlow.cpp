@@ -27,7 +27,9 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
+#include <utility>
 
 namespace ark::es2panda::checker {
 
@@ -90,15 +92,15 @@ bool LoopFlow::Enter(FlowOperation operation) const
             exits.push_back(point);
         }
     }
-    auto transfer = FlowTypes::Transfer(checker_, *graph, *header, &loop_, std::move(exits), std::move(entry));
+    auto transfer = FlowTypes::Transfer(checker_, *graph, *header, loop_, std::move(exits), std::move(entry));
     if (operation == FlowOperation::LOOP_EXIT) {
         auto &types = transfer.facts.types;
-        types.erase(std::remove_if(types.begin(), types.end(), [&](auto const &fact) {
-                        auto *scope = fact.first->GetScope();
-                        return scope != nullptr && ir::IsInSubtree(scope->Node(), &loop_);
-                    }), types.end());
+        for (auto fact = types.begin(); fact != types.end();) {
+            auto *scope = fact->first->GetScope();
+            fact = scope != nullptr && ir::IsInSubtree(scope->Node(), &loop_) ? types.erase(fact) : std::next(fact);
+        }
     }
-    state.ApplyTransfer(transfer);
+    state.ApplyTransfer(std::move(transfer));
     return state.HasNormalContinuation();
 }
 

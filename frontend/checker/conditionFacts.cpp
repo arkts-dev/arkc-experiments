@@ -428,14 +428,14 @@ FlowState FlowState::ForkForTrial() const
 
 varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable)
 {
-    if (variable == nullptr || state.aliases_ == nullptr) {
+    if (variable == nullptr || state.facts_.aliases == nullptr) {
         return variable;
     }
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     auto &inputs = *state.conditionInputs_;
-    inputs.Synchronize(state.aliases_);
+    inputs.Synchronize(state.facts_.aliases);
     auto found = inputs.aliases.find(variable);
     return found == inputs.aliases.end() ? variable : found->second->origin;
 }
@@ -1375,9 +1375,9 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
         if (state.conditionInputs_ == nullptr) {
             state.conditionInputs_ = std::make_shared<ConditionInputs>();
         }
-        state.conditionInputs_->Synchronize(state.aliases_);
+        state.conditionInputs_->Synchronize(state.facts_.aliases);
         StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::EVALUATION);
-        for (auto const &condition : state.conditions_) {
+        for (auto const &condition : state.facts_.conditions) {
             inference.Observe(condition.expression, condition.value);
         }
         value = inference.Evaluate(expression);
@@ -1397,22 +1397,22 @@ void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variabl
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     auto &inputs = *state.conditionInputs_;
-    inputs.Synchronize(state.aliases_);
+    inputs.Synchronize(state.facts_.aliases);
     StableConditions inference(checker, inputs);
     auto *origin = inference.InitializedOrigin(variable, initializer);
     if (origin == nullptr) {
         return;
     }
     auto previous = inputs.aliases.find(variable);
-    state.aliases_ = checker->Allocator()->New<ConditionAlias>(
-        variable, initializer, origin, state.aliases_, previous == inputs.aliases.end() ? nullptr : previous->second);
+    state.facts_.aliases = checker->Allocator()->New<ConditionAlias>(
+        variable, initializer, origin, state.facts_.aliases, previous == inputs.aliases.end() ? nullptr : previous->second);
     // The origin already describes this successfully copied value. Keeping an
     // independent initializer refinement on the copy could mask a later guard
     // on the origin. Ordinary stores cannot replace either eligible binding.
     if (origin != variable) {
-        state.smartCasts_.erase(variable);
+        state.facts_.types.erase(variable);
     }
-    inputs.Synchronize(state.aliases_);
+    inputs.Synchronize(state.facts_.aliases);
 }
 
 void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value)
@@ -1424,7 +1424,7 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // LEGACY: predicate extraction below still uses the independent binding
     // computer. This is diagnostic recovery, never a reachable flow proof.
     auto &state = checker->Analyzer().State();
-    state.conditions_.clear();
+    state.facts_.conditions.clear();
     auto refinements = GetIndependentConditionRefinements(checker, expression, value, PredicateInput::DECLARED);
     for (auto [variable, selected] : refinements) {
         state.RemoveSmartCast(GetRefinementOrigin(state, variable));
@@ -1433,12 +1433,12 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
-    state.conditionInputs_->Synchronize(state.aliases_);
+    state.conditionInputs_->Synchronize(state.facts_.aliases);
     StableConditions inference(checker, *state.conditionInputs_);
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
-        state.conditions_.push_back({expression, value});
+        state.facts_.conditions.push_back({expression, value});
         inference.Refine(true);
     }
 }
@@ -1474,13 +1474,13 @@ void ApplyConditionObservation(Checker *checker, ir::Expression const *expressio
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
-    state.conditionInputs_->Synchronize(state.aliases_);
+    state.conditionInputs_->Synchronize(state.facts_.aliases);
     StableConditions inference(checker, *state.conditionInputs_);
     bool observed = inference.Observe(expression, value);
     if (!observed && !inference.UsesMutableInput()) {
         return;
     }
-    auto &conditions = state.conditions_;
+    auto &conditions = state.facts_.conditions;
     if (observed) {
         for (auto const &condition : conditions) {
             inference.Observe(condition.expression, condition.value);
@@ -1497,12 +1497,12 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
 {
     auto *variable = read->Variable();
     auto *type = GetSmartCast(variable);
-    if (conditions_.empty() || conditionInputs_ == nullptr || diagnosticOnly_) {
+    if (facts_.conditions.empty() || conditionInputs_ == nullptr || diagnosticOnly_) {
         return type;
     }
     auto &inputs = *conditionInputs_;
-    inputs.Synchronize(aliases_);
-    type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, conditions_, type);
+    inputs.Synchronize(facts_.aliases);
+    type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, facts_.conditions, type);
     // The binding's immutable initializer can retain an earlier value of a
     // replaceable local. Check its source read against the predicate's read.
     ir::Identifier const *copiedFrom = nullptr;
@@ -1519,7 +1519,7 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
     }
     StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, variable, copiedFrom);
     bool observed = false;
-    for (auto const &condition : conditions_) {
+    for (auto const &condition : facts_.conditions) {
         if (CheckedOperations::IsReadGuardedBy(parent_, read, condition)) {
             observed |= inference.Observe(condition.expression, condition.value);
         }
