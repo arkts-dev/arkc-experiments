@@ -54,7 +54,6 @@ if (ark_ets_interop_js) {
   arkcompiler_deps +=
       [ "$ark_root/plugins/ets/runtime/interop_js:interop_intrinsic_kinds_h" ]
 
-  runtime_yamls += [ "runtime/interop_js/intrinsics/std_js_jsruntime.yaml" ]
 }
 
 option_yaml_path = "ets_plugin_options.yaml"
@@ -317,7 +316,6 @@ if (ark_ets_interop_js) {
     "runtime/interop_js/interop_common.cpp",
     "runtime/interop_js/interop_context.cpp",
     "runtime/interop_js/interop_stacks.cpp",
-    "runtime/interop_js/intrinsics/std_js_jsruntime.cpp",
     "runtime/interop_js/intrinsics_api_impl.cpp",
     "runtime/interop_js/js_job_queue.cpp",
     "runtime/interop_js/js_proxy/js_proxy.cpp",

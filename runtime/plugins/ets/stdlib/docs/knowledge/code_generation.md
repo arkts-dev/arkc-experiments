@@ -28,7 +28,6 @@ Template file (.j2) → genlib.sh → Generated .ets file
 | `Function.ets.j2` | `std/core/Function.ets` |
 | `Tuple.ets.j2` | `std/core/Tuple.ets` |
 | `DataView.ets.j2` | `std/core/DataView.ets` |
-| `InteropTransferHelper.ets.j2` | `std/interop/js/InteropTransferHelper.ets` |
 | `Array_builtin_algorithms.ets.j2` | `std/core/BuiltinArrayAlgorithms.ets` |
 | `Array_builtin_sort.ets.j2` | `std/core/BuiltinArraySort.ets` |
 

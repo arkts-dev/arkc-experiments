@@ -56,7 +56,6 @@ if (PANDA_TARGET_OHOS)
 endif()
 
 panda_target_sources(arkruntime_obj PRIVATE
-        ${ETS_EXT_SOURCES}/interop_js/intrinsics/std_js_jsruntime.cpp
         ${ETS_EXT_SOURCES}/interop_js/interop_context.cpp
         ${ETS_EXT_SOURCES}/interop_js/interop_stacks.cpp
         ${ETS_EXT_SOURCES}/interop_js/intrinsics_api_impl.cpp

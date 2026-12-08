@@ -121,15 +121,7 @@ declare_args() {
     runtime_core_enable_ffrt = true
   }
 
-  if ((is_ohos && is_standard_system) || ark_ets_hybrid) {
-    ark_ets_interop_js = true
-  } else {
-    ark_ets_interop_js = false
-  }
-
-  if (panda_runtime_sdk_build) {
-    ark_ets_interop_js = true
-  }
+  ark_ets_interop_js = false
 
   if (ark_static_standalone_build) {
     abckit_enable = false
@@ -139,6 +131,9 @@ declare_args() {
 
   is_ark_dfx_memory = false
 }
+
+assert(!ark_ets_interop_js && !ark_ets_hybrid,
+       "JS interop and hybrid mode require the retired std.interop library")
 
 declare_args() {
   if (!defined(is_llvm_interpreter)) {

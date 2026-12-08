@@ -294,8 +294,6 @@
   "plugins/ets/runtime/interop_js/interop_context.h": "*",
   "plugins/ets/runtime/interop_js/interop_error.h": "*",
   "plugins/ets/runtime/interop_js/interop_stacks.h": "*",
-  "plugins/ets/runtime/interop_js/intrinsics/public_intrinsics.h": "*",
-  "plugins/ets/runtime/interop_js/intrinsics/std_js_jsruntime.h": "*",
   "plugins/ets/runtime/interop_js/intrinsics_api.h": "*",
   "plugins/ets/runtime/interop_js/intrinsics_api_impl.h": "*",
   "plugins/ets/runtime/interop_js/intrinsics_declaration.h": "*",

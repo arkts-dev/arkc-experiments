@@ -151,15 +151,6 @@ extern "C" EtsBoolean IsUsingLaunchMode()
     return ark::ets::ToEtsBoolean(res);
 }
 
-extern "C" EtsBoolean IsSupportingInterop()
-{
-    bool res = false;
-#ifdef PANDA_ETS_INTEROP_JS
-    res = Runtime::GetOptions().IsTaskpoolSupportInterop(plugins::LangToRuntimeType(panda_file::SourceLang::ETS));
-#endif /* PANDA_ETS_INTEROP_JS */
-    return ark::ets::ToEtsBoolean(res);
-}
-
 extern "C" void SetCurrentTaskpoolWorkerPriority(EtsInt priority)
 {
     [[maybe_unused]] auto result = QosHelper::SetCurrentWorkerPriority(static_cast<::Priority>(priority));

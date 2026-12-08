@@ -22,5 +22,5 @@ if [ ! -d $GN_PATH ]; then
 fi
 
 cd $ARK_ROOT
-$GN_PATH gen out --args="is_standard_system=true ark_ets_interop_js=true"
-ninja -C out arkts_bin ark_aot ets2panda verifier_bin ets_interop_js_napi
+$GN_PATH gen out --args="is_standard_system=true"
+ninja -C out arkts_bin ark_aot ets2panda verifier_bin

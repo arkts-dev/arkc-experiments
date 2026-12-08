@@ -28,7 +28,6 @@
 #include "plugins/ets/runtime/interop_js/js_job_queue.h"
 #include "plugins/ets/runtime/interop_js/js_refconvert.h"
 #include "plugins/ets/runtime/interop_js/interop_stacks.h"
-#include "plugins/ets/runtime/interop_js/intrinsics/std_js_jsruntime.h"
 #include "runtime/execution/job_execution_context.h"
 #include "runtime/execution/job_worker_thread.h"
 #include "runtime/include/value.h"
@@ -371,8 +370,6 @@ public:
     static napi_value CreateJSTypeError(napi_env env, const std::string &code, const std::string &msg);
 
     static void InitializeDefaultLinkerCtxIfNeeded(EtsRuntimeLinker *linker);
-    static void SetDefaultLinkerContext(EtsRuntimeLinker *linker);
-    static EtsRuntimeLinker *GetDefaultInteropLinker();
     void ForwardEtsException(EtsExecutionContext *executionCtx);
     void ForwardJSException(EtsExecutionContext *executionCtx);
 

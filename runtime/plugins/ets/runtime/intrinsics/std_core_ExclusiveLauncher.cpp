@@ -65,17 +65,10 @@ static void ResolveJoiningPromise(mem::Reference *joiningPromiseRef, mem::Global
     joiningPromise->Resolve(execCtx, nullptr);
 }
 
-static JobExecutionContext *TryCreateEAWorker(PandaEtsVM *etsVM, bool needInterop, bool &limitIsReached,
-                                              bool &jsEnvEmpty)
+static JobExecutionContext *TryCreateEAWorker(PandaEtsVM *etsVM, bool &limitIsReached)
 {
     auto *runtime = Runtime::GetCurrent();
     auto *jobMan = etsVM->GetJobManager();
-    auto *ifaceTable = EtsExecutionContext::FromMT(jobMan->GetMainThread())->GetExternalIfaceTable();
-    if (needInterop && !ifaceTable->AreInteropInterfacesAvailable()) {
-        jsEnvEmpty = true;
-        LOG(ERROR, COROUTINES) << "Cannot create EAWorker support interop without JsEnv";
-        return nullptr;
-    }
     auto *eaExecCtx = jobMan->AttachExclusiveWorker(runtime, etsVM);
     // eaExecCtx == nullptr means that we reached the limit of eaworkers count or memory resources
     if (eaExecCtx == nullptr) {
@@ -141,78 +134,7 @@ static void EAWorkerLoop(PandaEtsVM *etsVM, mem::Reference *taskRef, [[maybe_unu
     ResolveJoiningPromise(joiningPromiseRef, refStorage);
 }
 
-static bool HasPendingError(bool limitIsReached, bool jsEnvEmpty)
-{
-    if (limitIsReached) {
-        ThrowCoroutinesLimitExceedError("The limit of Exclusive Workers has been reached");
-        return true;
-    }
-    if (jsEnvEmpty) {
-        ThrowRuntimeException("Cannot create EAWorker support interop without JsEnv");
-        return true;
-    }
-    return false;
-}
-
-static bool PrepareInteropEnv(PandaEtsVM *etsVM, JobExecutionContext *eaExecCtx)
-{
-    auto *coroMan = etsVM->GetJobManager();
-    auto *ifaceTable = EtsExecutionContext::FromMT(coroMan->GetMainThread())->GetExternalIfaceTable();
-    void *jsEnv = nullptr;
-    jsEnv = ifaceTable->CreateJSRuntime();
-    if (jsEnv == nullptr) {
-        LOG(ERROR, COROUTINES) << "Cannot create EAWorker support interop without JsEnv";
-        return false;
-    }
-
-    ifaceTable->CreateInteropCtx(EtsExecutionContext::FromMT(eaExecCtx), jsEnv);
-    return true;
-}
-
-static void HandleInteropEnvError()
-{
-    auto *executionCtx = JobExecutionContext::GetCurrent();
-    auto *method = PlatformTypes()->coreEAWorkerHandleInteropEnvError;
-    if (method == nullptr) {
-        LOG(ERROR, COROUTINES) << "EAWorker handleInteropEnvError method is not found";
-        executionCtx->GetManager()->DetachExclusiveWorker();
-        return;
-    }
-    method->GetPandaMethod()->Invoke(executionCtx, nullptr);
-    executionCtx->GetManager()->DetachExclusiveWorker();
-}
-
-static void DestroyExclusiveWorker(PandaEtsVM *etsVM, bool supportInterop)
-{
-    auto *jobMan = etsVM->GetJobManager();
-    if (supportInterop) {
-        auto *ifaceTable = EtsExecutionContext::FromMT(jobMan->GetMainThread())->GetExternalIfaceTable();
-        auto *jsEnv = ifaceTable->GetJSEnv();
-        jobMan->DetachExclusiveWorker();
-        ifaceTable->CleanUpJSEnv(jsEnv);
-    } else {
-        jobMan->DetachExclusiveWorker();
-    }
-}
-
-static void SetupAndRunExclusiveWorker(PandaEtsVM *etsVM, JobExecutionContext *eaExecCtx, bool supportInterop,
-                                       mem::Reference *taskRef, mem::Reference *joiningPromiseRef)
-{
-    bool res = true;
-    if (supportInterop) {
-        res = PrepareInteropEnv(etsVM, eaExecCtx);
-    }
-    if (!res) {
-        g_eaWorkerHelper.StopPeriodicScheduling(eaExecCtx->GetWorker()->GetId());
-        HandleInteropEnvError();
-        etsVM->GetGlobalObjectStorage()->Remove(taskRef);
-        return;
-    }
-    EAWorkerLoop(etsVM, taskRef, joiningPromiseRef);
-    DestroyExclusiveWorker(etsVM, supportInterop);
-}
-
-EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *name, uint8_t needInterop)
+EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *name)
 {
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     ASSERT(executionCtx != nullptr);
@@ -227,8 +149,6 @@ EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *n
     auto *joiningPromiseRef = refStorage->Add(joiningPromise->GetCoreType(), mem::Reference::ObjectType::GLOBAL);
     ASSERT(joiningPromiseRef != nullptr);
     auto limitIsReached = false;
-    auto jsEnvEmpty = false;
-    bool supportInterop = static_cast<bool>(needInterop);
     int32_t workerId = 0;
 
     {
@@ -239,8 +159,8 @@ EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *n
         ScopedNativeCodeThread nativeScope(executionCtx->GetMT());
         auto event = os::memory::Event();
         auto t = std::thread(
-            [&jsEnvEmpty, &limitIsReached, &event, &workerId, etsVM, taskRef, joiningPromiseRef, supportInterop]() {
-                auto *eaExecCtx = TryCreateEAWorker(etsVM, supportInterop, limitIsReached, jsEnvEmpty);
+            [&limitIsReached, &event, &workerId, etsVM, taskRef, joiningPromiseRef]() {
+                auto *eaExecCtx = TryCreateEAWorker(etsVM, limitIsReached);
                 if (eaExecCtx == nullptr) {
                     LOG(ERROR, COROUTINES) << "Cannot create EAWorker";
                     event.Fire();
@@ -249,13 +169,15 @@ EtsInt ExclusiveLaunch(EtsObject *task, EtsPromise *joiningPromise, EtsString *n
                 workerId = eaExecCtx->GetWorker()->GetId();
                 g_eaWorkerHelper.StartPeriodicScheduling();
                 event.Fire();
-                SetupAndRunExclusiveWorker(etsVM, eaExecCtx, supportInterop, taskRef, joiningPromiseRef);
+                EAWorkerLoop(etsVM, taskRef, joiningPromiseRef);
+                etsVM->GetJobManager()->DetachExclusiveWorker();
             });
         os::thread::SetThreadName(t.native_handle(), nameStr.c_str());
         event.Wait();
         t.detach();
     }
-    if (HasPendingError(limitIsReached, jsEnvEmpty)) {
+    if (limitIsReached) {
+        ThrowCoroutinesLimitExceedError("The limit of Exclusive Workers has been reached");
         refStorage->Remove(taskRef);
         refStorage->Remove(joiningPromiseRef);
         return INVALID_WORKER_ID;

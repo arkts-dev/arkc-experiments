@@ -15,8 +15,6 @@
 
 package std.core;
 
-import { InteropSerializeHelper } from "std/interop";
-
 type Task = () => void;
 type ErrorHandlerType = (error: Error) => void;
 
@@ -39,7 +37,6 @@ const MAIN_WORKER_ID = 0;
  * This class is needed to run Task in exclusive mode:
  * elaunch method creates a new worker and this task will be scheduled on it.
  * All child coroutines will be scheduled on the same worker.
- * A JS runtime is also created if the needInterop parameter is set to true
  */
 class ExclusiveLauncher {
     /**
@@ -48,10 +45,9 @@ class ExclusiveLauncher {
      *
      * @param { Task } task will be scheduled on created worker
      * @param { string } name the name of the worker
-     * @param { boolean } [needInterop=false] true if need to create JS runtime
      * @returns { int } the id of the worker
      */
-    static native elaunch(task: Object, joiningPromise: Promise<void>, name: string, needInterop: boolean): int;
+    static native elaunch(task: Object, joiningPromise: Promise<void>, name: string): int;
 };
 
 /**
@@ -71,50 +67,34 @@ export class EAWorker {
 
     /**
      * Create EAWorker instance
-     * @param { boolean } [needInterop=false] true if need to create JS runtime
      */
-    constructor(needInterop: boolean = false) {
-        this("EAWorker", needInterop);
+    constructor() {
+        this("EAWorker");
     }
 
     /**
      * Create EAWorker instance with specified name
      * @param { string } name The name of the worker
-     * @param { boolean } [needInterop=false] true if need to create JS runtime
      */
-    constructor(name: string, needInterop: boolean = false) {
-        this.worker = needInterop ? new InteropWorker(name) : new StaticWorker(name);
-    }
-
-    /**
-     * Create EAWorker instance with specified name and whether it is a taskpool worker
-     * Internal usage only
-     * @param { string } name The name of the worker
-     * @param { boolean } supportInterop true if need to create JS runtime
-     * @param { boolean } isTaskpool true if the worker is a taskpool worker
-     */
-    protected constructor(name: string, supportInterop: boolean, isTaskpool: boolean) {
-        this.isTaskpool = isTaskpool;
-        this.worker = supportInterop ? new InteropWorker(name) : new StaticWorker(name);
+    constructor(name: string) {
+        this.worker = new StaticWorker(name);
     }
 
     /**
      * Create EAWorker instance with specified task
      * @param { Task } task The task function to execute
-     * @param { boolean } [needInterop=false] true if need to create JS runtime
      */
-    constructor(task: Task, needInterop: boolean = false) {
-        this("EAWorker", task, needInterop);
+    constructor(task: Task) {
+        this("EAWorker", task);
     }
 
     /**
      * Create EAWorker instance with specified name and task
      * @param { string } name The name of the worker
      * @param { Task } task The task function to execute
-     * @param { boolean } [needInterop=false] true if need to create JS runtime
      */
-    constructor(name: string, task: Task, needInterop: boolean = false) {
-        this.worker = needInterop ? new InteropWorker(name) : new StaticWorker(name);
+    constructor(name: string, task: Task) {
+        this.worker = new StaticWorker(name);
         this.initialTask = task;
     }
 
@@ -126,18 +106,17 @@ export class EAWorker {
     }
 
     /**
-     * Create EAWorker instance with specified name and supportInterop and whether it is a taskpool worker
+     * Create EAWorker instance with specified name and whether it is a taskpool worker
      * Internal usage only
      * @param { string } name The name of the worker
      * @param { Object } task The initial task to execute
-     * @param { boolean } supportInterop true if need to create JS runtime
      * @param { boolean } isTaskpool true if the worker is a taskpool worker
      */
-    protected constructor(task: Object, name: string, supportInterop: boolean = false, isTaskpool: boolean = false) {
+    protected constructor(task: Object, name: string, isTaskpool: boolean = false) {
         this.isTaskpool = isTaskpool;
         // @SuppressWarnings("W369037")
         this.initialTask = task as Task;
-        this.worker = supportInterop ? new InteropWorker(name) : new StaticWorker(name);
+        this.worker = new StaticWorker(name);
     }
 
     protected setInitialTask(task: Object): void {
@@ -380,22 +359,6 @@ export class EAWorker {
             EAWorker.activeUserWorkers.fetchSub(1);
         }
     }
-
-    private static handleInteropEnvError() {
-        let currentWorker = EAWorker.current();
-        currentWorker?.handleInteropEnvErrorInternal();
-    }
-
-    private handleInteropEnvErrorInternal() {
-        this.loopStarted.set(false);
-        this.loopJoined.set(true);
-        EAWorker.getWorkers().delete(this.worker.getWorkerId());
-        this.releaseUserWorkerSlot();
-        this.worker.handleCreateInteropEnvError();
-        EAWorker.postToMain<void>(() => {
-            throw new Error('EAWorker:: Cannot create EAWorker support interop without JsEnv');
-        });
-    }
 };
 
 export abstract class InternalWorker {
@@ -416,12 +379,12 @@ export abstract class InternalWorker {
 
     abstract start(initialTask: Task): void;
 
-    protected startImpl(initialTask: Task, needInterop: boolean): void {
+    protected startImpl(initialTask: Task): void {
         let wrappedTask = () => {
             this.workerId = CoroutineExtras.getWorkerId();
             initialTask();
         }
-        this.workerId = ExclusiveLauncher.elaunch(wrappedTask, this.joiningPromise, this.getName(), needInterop);
+        this.workerId = ExclusiveLauncher.elaunch(wrappedTask, this.joiningPromise, this.getName());
     }
 
     join(finalTask: Task): Promise<void> {
@@ -429,8 +392,6 @@ export abstract class InternalWorker {
         InternalWorker.join(this.workerId);
         return this.joiningPromise;
     }
-
-    abstract handleCreateInteropEnvError(): void;
 
     getName(): string {
         return this.name;
@@ -481,110 +442,13 @@ export abstract class InternalWorker {
     private static native join(workerId: int): void;
 }
 
-class InteropWorker extends InternalWorker {
-    private interopInitialized: AtomicFlag = new AtomicFlag(false);
-    private pendingTasks: containers.stackless.ConcurrentQueue<PendingTaskHandler> =
-        new containers.stackless.LinkedConcurrentQueue<PendingTaskHandler>();
-
-    constructor(name: string) {
-        super(name, INVALID_WORKER_ID);
-    }
-
-    start(initialTask: Task) {
-        let wrappedTask = () => {
-            try {
-                initialTask();
-            } finally {
-                this.interopInitialized.set(true);
-                this.processPendingTasks();
-            }
-        }
-        super.startImpl(wrappedTask, true);
-    }
-
-    private processPendingTasks() { 
-        while (this.pendingTasks.size > 0) {
-            let deferredTask = this.pendingTasks.poll();
-            if (deferredTask !== undefined) {
-                deferredTask.runTask();
-            }
-        }
-    }
-
-    public override run<R>(task: Function, ...args: FixedArray<Any>): Promise<R> {
-        if (this.interopInitialized.get()) {
-            return this.runInternal<R>(task, args);
-        }
-
-        return new Promise<R>((resolve: (value: R) => void, reject: (error: Error) => void) => {
-            let pendingTask: Task = () => {
-                try {
-                    let serializeHelper = new InteropSerializeHelper(args);
-                    // @SuppressWarnings("W369037")
-                    let res = task.unsafeCall(...serializeHelper.deserialize()) as R;
-                    resolve(res);
-                } catch (e) {
-                    reject(e as Error);
-                }
-            }
-            let failJob: ErrorHandlerType = (err: Error) => {
-                reject(err);
-            }
-            let deferredTask = new PendingTaskHandler(failJob, pendingTask);
-            this.pendingTasks.add(deferredTask);
-        });
-    }
-
-    private runInternal<R>(task: Function, args: FixedArray<Any>): Promise<R> {
-        let serializeHelper = new InteropSerializeHelper(args);
-        let wrappedTask = (): R => {
-            // @SuppressWarnings("W369037")
-            return task.unsafeCall(...serializeHelper.deserialize()) as R;
-        }
-        return super.runImpl<R>(wrappedTask);
-    }
-
-    handleCreateInteropEnvError() {
-        let err = new Error('EAWorker:: Cannot create EAWorker support interop without JsEnv');
-        while (this.pendingTasks.size > 0) {
-            let deferredTask = this.pendingTasks.poll();
-            if (deferredTask !== undefined) {
-                deferredTask.failJob(err);
-            }
-        }
-    }
-}
-
-
-class PendingTaskHandler {
-    private failJobHandler: ErrorHandlerType;
-    private task: Task;
-
-    constructor (failJobHandler: ErrorHandlerType, task: Task) {
-        this.failJobHandler = failJobHandler;
-        this.task = task;
-    }
-
-    public failJob(err: Error) {
-        this.failJobHandler(err);
-    }
-
-    public runTask() {
-        this.task();
-    }
-}
-
 class StaticWorker extends InternalWorker {
     constructor(name: string) {
         super(name, INVALID_WORKER_ID);
     }
 
     start(initialTask: Task) {
-        super.startImpl(initialTask, false);
-    }
-
-    handleCreateInteropEnvError() {
-        throw new Error("EAWorker:: Static worker does not support interop");
+        super.startImpl(initialTask);
     }
 }
 
@@ -605,10 +469,6 @@ export class MainWorker extends InternalWorker {
 
     join(finalTask: Task): Promise<void> {
         throw new Error('EAWorker:: Main worker cannot be stopped');
-    }
-
-    handleCreateInteropEnvError(): void {
-        throw new Error("EAWorker:: Main worker do not need to handle create interop env error");
     }
 
     override setPriority(priority: WorkerPriority): void {

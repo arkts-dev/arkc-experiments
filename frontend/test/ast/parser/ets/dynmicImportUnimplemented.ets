@@ -16,7 +16,7 @@
 async function foo() {
     try {
         await import("hello")
-            .then((m: JSValue): null => null)
+            .then((m: Object): null => null)
             .catch((a): never => {
                 throw a as Error
             })

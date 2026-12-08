@@ -22,7 +22,6 @@
 #include "plugins/ets/runtime/interop_js/interop_context.h"
 #include "plugins/ets/runtime/types/ets_std_core_array.h"
 #include "plugins/ets/runtime/types/ets_object.h"
-#include "plugins/ets/runtime/types/ets_typeapi_type.h"
 
 namespace ark::ets::interop::js {
 
@@ -58,7 +57,6 @@ uint8_t JSRuntimeHasOwnProperty(EtsObject *object, EtsString *name);
 uint8_t JSRuntimeHasOwnPropertyObject(EtsObject *object, EtsObject *property);
 EtsString *JSRuntimeTypeOf(JSValue *object);
 uint8_t JSRuntimeIsPromise(JSValue *object);
-uint8_t JSRuntimeInstanceOfStaticType(JSValue *object, EtsTypeAPIType *paramType);
 EtsObject *JSRuntimeInvoke(EtsObject *recv, EtsObject *func, EtsArray *args);
 EtsObject *JSRuntimeInstantiate(EtsObject *callable, EtsArray *args);
 void ESValueAnyIndexedSetter(EtsObject *etsObject, int32_t index, EtsObject *value);
@@ -91,23 +89,9 @@ void *CompilerLoadJSConstantPool();
 void CompilerInitJSCallClassForCtx(void *klassPtr);
 void *CompilerConvertVoidToLocal();
 void *CompilerConvertRefTypeToLocal(EtsObject *etsValue);
-void PromiseInteropResolve(EtsObject *etsValue, EtsLong deferred);
-void PromiseInteropReject(EtsObject *etsValue, EtsLong deferred);
-EtsString *JSONStringify(JSValue *jsvalue);
 EtsString *CompilerConvertLocalToString(void *value);
 EtsObject *CompilerConvertLocalToRefType(void *klassPtr, void *value);
 JSValue *JSRuntimeGetPropertyJSValueyByKey(JSValue *objectValue, JSValue *keyValue);
-EtsStdCoreArrayBuffer *TransferArrayBufferToStatic(ESValue *object);
-EtsObject *TransferArrayBufferToDynamic(EtsStdCoreArrayBuffer *staticArrayBuffer);
-EtsObject *CreateDynamicTypedArray(EtsStdCoreArrayBuffer *staticArrayBuffer, int32_t typedArrayType, double length,
-                                   double byteOffset);
-EtsObject *CreateDynamicDataView(EtsStdCoreArrayBuffer *staticArrayBuffer, double byteLength, double byteOffset);
-void SetInteropRuntimeLinker(EtsRuntimeLinker *linker);
-EtsRuntimeLinker *GetInteropRuntimeLinker();
-EtsBoolean IsJSInteropRef(EtsObject *value);
-EtsLong SerializeHandle(JSValue *value);
-JSValue *DeserializeHandle(EtsLong value);
-EtsObject *JSRuntimeInvokeDynamicFunction(EtsObject *functionObject, EtsObjectArray *args);
 
 template <typename T>
 typename T::cpptype JSValueNamedGetter(JSValue *etsJsValue, EtsString *etsPropName)

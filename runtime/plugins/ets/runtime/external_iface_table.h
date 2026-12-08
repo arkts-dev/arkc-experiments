@@ -94,11 +94,6 @@ public:
         return jsEnv;
     }
 
-    bool AreInteropInterfacesAvailable()
-    {
-        return createJSRuntime_ != nullptr && createInteropCtx_ != nullptr;
-    }
-
     void CleanUpJSEnv(JSEnv env)
     {
         if (cleanUpJSEnv_) {

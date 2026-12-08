@@ -187,6 +187,10 @@ def main():
     validate_templates(template_dir, std_lib_dir.parent)
     target_dir.mkdir(parents=True, exist_ok=True)
     hiddable_apis = read_hiddable_apis(std_lib_dir, json_file)
+    # Incremental packaging must not retain the retired interop package.
+    retired_interop = target_dir / "std" / "interop"
+    if retired_interop.exists():
+        shutil.rmtree(retired_interop)
     copy_files_with_filter(std_lib_dir, target_dir, hiddable_apis)
 
     arkruntime_target_dir = target_dir / arkruntime_lib_dir.name

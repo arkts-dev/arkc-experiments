@@ -30,7 +30,7 @@ export let car: Car
 // No default value
 export let animal: Animal
 export let mutant: Car | Animal
-export let jsvalue: JSValue
+export let jsvalue: String
 export let plug: Plug
 
 console.log(car, animal, mutant, jsvalue, plug)

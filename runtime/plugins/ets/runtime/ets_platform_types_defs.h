@@ -142,7 +142,6 @@
     SM("Lstd/concurrency/taskpool;", "retriggerTaskPoolBlockedExpandMonitor", ":V",                                   \
        stdConcurrencyTaskpoolRetriggerTaskPoolBlockedExpandMonitor)                                                   \
     TP("Lstd/core/EAWorker;", coreEAWorker)                                                                           \
-    SM("Lstd/core/EAWorker;", "handleInteropEnvError", ":V", coreEAWorkerHandleInteropEnvError)                       \
     /* Finalization */                                                                                                \
     TP("Lstd/core/BaseWeakRef;", coreBaseWeakRef)                                                                     \
     TP("Lstd/core/FinalizableWeakRef;", coreFinalizableWeakRef)                                                       \
@@ -187,16 +186,6 @@
     TP("Lstd/core/ArrayKeysIterator;", coreArrayKeysIterator)                                                         \
     TP("Lstd/core/ArrayValuesIterator_T;", coreArrayValuesIteratorT)                                                  \
     TP("Lstd/core/IteratorResult;", coreIteratorResult)                                                               \
-    /* Interop */                                                                                                     \
-    TP("Lstd/interop/js/JSRuntime;", interopJSRuntime)                                                                \
-    TP("Lstd/interop/js/JSValue;", interopJSValue)                                                                    \
-    TP("Lstd/interop/ESValue;", interopESValue)                                                                       \
-    TP("Lstd/interop/js/ESError;", interopESError)                                                                    \
-    TP("Lstd/interop/js/NoInteropContextError;", interopNoInteropContextError)                                        \
-    TP("Lstd/interop/js/DynamicFunction;", interopDynamicFunction)                                                    \
-    TP("Lstd/interop/js/PromiseInterop;", interopPromiseInterop)                                                      \
-    SM("Lstd/interop/js/PromiseInterop;", "connectPromise", "Lstd/core/Promise;J:V",                                  \
-       interopPromiseInteropConnectPromise)                                                                           \
     /* TypeAPI */                                                                                                     \
     TP("Lstd/core/Field;", coreField)                                                                                 \
     TP("Lstd/core/Method;", coreMethod)                                                                               \

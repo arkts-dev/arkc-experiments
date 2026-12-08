@@ -283,14 +283,6 @@ bool EtsClassLinkerExtension::InitializeImpl(bool compressedStringEnabled)
         LOG(ERROR, CLASS_LINKER) << "Cannot create String classes";
         return false;
     }
-    auto *jsValueClass =
-        GetClassLinker()->GetClass(utf::CStringAsMutf8("Lstd/interop/js/JSValue;"), false, GetBootContext());
-    if (jsValueClass == nullptr) {
-        LOG(ERROR, CLASS_LINKER) << "Cannot find XRef class";
-        return false;
-    }
-    jsValueClass->SetXRefClass();
-    jsValueClass->SetBase(nullptr);
     InitializeClassRoots();
     return true;
 }

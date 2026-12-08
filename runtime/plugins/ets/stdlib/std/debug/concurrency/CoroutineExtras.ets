@@ -48,8 +48,6 @@ export final class CoroutineExtras {
     public static native isExternalTimerEnabled(): boolean;
     // is taskpool using launch mode
     public static native isTaskpoolUsingLaunchMode(): boolean;
-    // is taskpool supporting interop
-    public static native isTaskpoolSupportingInterop(): boolean;
     // set taskpool shrink interval
     public static native setTaskPoolTriggerShrinkInterval(interval: int): void;
     // set taskpool idle threshold

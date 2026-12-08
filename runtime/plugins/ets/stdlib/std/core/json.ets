@@ -750,8 +750,6 @@ export class JSON {
         return JSON.stringify(record);
     }
 
-    private static native stringifyJSValue(d: JSValue): String;
-
     /**
      * Converts an object to a JavaScript Object Notation (JSON) string.
      *
@@ -765,9 +763,6 @@ export class JSON {
         }
         if (obj instanceof Function) {
             return ''
-        }
-        if (obj instanceof JSValue) {
-            return JSON.stringifyJSValue(obj)
         }
         return new JSONWriter().writeFast(obj)
     }
@@ -1183,7 +1178,6 @@ export class JSON {
 }
 
 class JSONWriter {
-    private static readonly STD_CORE_INTEROP_JSVALUE_CLASS = Class.from<JSValue>()
     // Length of the bytecode getter prefix "%%get-" (GETTER_BEGIN in ets_type.h)
     private static readonly GETTER_PREFIX_LEN: int = 6
     private static readonly maxSpaceLength = 10
@@ -1295,8 +1289,6 @@ class JSONWriter {
         } else if (obj instanceof JsonReplacer) {
             const record = obj.jsonReplacer()
             this.writeStdCoreRecord(record)
-        } else if (obj instanceof ESValue) {
-            this.writeInteropESValue(obj)
         } else if (obj instanceof jsonx.JsonElementSerializable) {
             this.buffer.append(JSON.stringifyJsonElement(obj))
         } else if (obj instanceof JsonSerializable) {
@@ -1318,8 +1310,6 @@ class JSONWriter {
             this.writeTypedArray(obj)
         } else if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
             this.buffer.append(JSONObject.EMPTY)
-        } else if (obj instanceof JSValue) {
-            this.buffer.append(JSON.stringify(obj))
         } else if (obj instanceof Object) {
             const objCls = Class.of(obj)
             if (objCls.isFixedArray()) {
@@ -1491,8 +1481,6 @@ class JSONWriter {
         } else if (obj instanceof JsonReplacer) {
             let temp: Record<String, Any> = obj.jsonReplacer()
             this.writeStdCoreRecord(temp)
-        } else if (obj instanceof ESValue) {
-            this.writeInteropESValue(obj)
         } else if (obj instanceof JsonSerializable) {
             this.buffer.append('"'.concat(obj.toJSON(), '"'))
         } else if (obj instanceof jsonx.JsonElementSerializable) {
@@ -1514,8 +1502,6 @@ class JSONWriter {
             this.writeTypedArray(obj)
         } else if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
             this.buffer.append(JSONObject.EMPTY)
-        } else if (obj instanceof JSValue) {
-            this.buffer.append(JSON.stringify(obj))
         } else if (obj instanceof Object) {
             const objCls = Class.of(obj)
             if (objCls.isFixedArray()) {
@@ -1660,19 +1646,6 @@ class JSONWriter {
         const entryName = entryKey.toString()
         const replacedVal = this.useReplacer ? this.replacer!(entryName, entryVal) : entryVal
         return this.writeField(entryName, replacedVal, entryDumped)
-    }
-
-    private writeInteropESValue(obj: ESValue): void {
-        try {
-            const json = JSON.stringify(obj.unwrap())
-            this.buffer.append(json.toString())
-        } catch (e) {
-            if (e instanceof TypeError) {
-                throw new TypeError('cyclic object value')
-            } else {
-                throw e
-            }
-        }
     }
 
     private writeClassValue(obj: Object, objCls: Class): void {

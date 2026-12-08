@@ -610,9 +610,6 @@ bool JSONStringifier::SerializeObject(EtsHandle<EtsObject> &value)
         isSuccessful = SerializeEmptyObject();
     } else if (value->GetCoreType() == executionCtx->GetNullValue()) {
         isSuccessful = SerializeJSONNullValue();
-    } else if (value->IsInstanceOf(platformTypes->interopJSValue) ||
-               value->IsInstanceOf(platformTypes->interopESValue)) {
-        isSuccessful = false;
     } else if (valueCls->IsEtsEnum()) {
         isSuccessful = false;
     } else if (value->IsInstanceOf(platformTypes->coreArrayLike)) {

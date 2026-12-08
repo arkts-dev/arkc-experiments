@@ -4539,16 +4539,6 @@ intrinsics:
       args: []
     impl: ark::ets::intrinsics::taskpool::IsUsingLaunchMode
 
-  - name: TaskpoolIsSupportInterop
-    space: ets
-    class_name: std.concurrency.taskpool
-    method_name: isSupportingInterop
-    static: true
-    signature:
-      ret: u1
-      args: []
-    impl: ark::ets::intrinsics::taskpool::IsSupportingInterop
-
   - name: TaskpoolGenerateSequenceRunnerId
     space: ets
     class_name: std.concurrency.taskpool.SequenceRunner
@@ -6863,16 +6853,6 @@ intrinsics:
       ret: i32
       args: []
     impl: ark::intrinsics::SystemCoroutineGetWorkerId
-
-  - name: StdTaskPoolIsSupportingInterop
-    space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
-    method_name: isTaskpoolSupportingInterop
-    static: true
-    signature:
-      ret: u1
-      args: []
-    impl: ark::ets::intrinsics::taskpool::IsSupportingInterop
 
   - name: StdTaskPoolIsUsingLaunchMode
     space: ets
@@ -10141,7 +10121,7 @@ intrinsics:
     static: true
     signature:
       ret: i32
-      args: [std.core.Object, std.core.Promise, std.core.String, u1]
+      args: [std.core.Object, std.core.Promise, std.core.String]
     impl: ark::ets::intrinsics::ExclusiveLaunch
 
 ###################

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-let callbackc = (arrElem: JSValue) => {
+let callbackc = (arrElem: Object) => {
     import {a} from
 }
 

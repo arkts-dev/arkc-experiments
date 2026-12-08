@@ -16,7 +16,6 @@
 package std.concurrency;
 
 import { PromiseWithResolvers, WorkerPriority } from "std/core";
-import { InteropSerializeHelper } from "std/interop";
 
 export namespace taskpool {
     const TASKPOOL_ERROR_NOT_IN_TASKPOOL: int = 10200022;
@@ -309,17 +308,16 @@ export namespace taskpool {
     class GlobalQueueWorker extends EAWorker {
         public static closingTask: Task = new Task("closingTask", (): void => {});
 
-        constructor (supportInterop: boolean) {
-            super(((): void => {}) as Object, "taskpool", supportInterop, true);
+        constructor () {
+            super(((): void => {}) as Object, "taskpool", true);
             this.setInitialTask((() => this.workerBody()) as Object);
             initGlobalTaskQueues();
-            this.needInterop = supportInterop;
             this.start();
             this.workerId = this.getWorkerId()!.toInt();
         }
 
-        constructor () {
-            super("managerWorker", false, true);
+        constructor (name: string) {
+            super(((): void => {}) as Object, name, true);
             this.start();
         }
 
@@ -526,7 +524,7 @@ export namespace taskpool {
                             const step: int = min(desiredTotal, available);
                             if (step > 0) {
                                 for (let i = 0; i < step; ++i) {
-                                    let w: GlobalQueueWorker = new GlobalQueueWorker(isTaskpoolSupportInterop);
+                                    let w: GlobalQueueWorker = new GlobalQueueWorker();
                                     if (this.isAlive()) {
                                         workers.add(w);
                                     } else {
@@ -691,7 +689,7 @@ export namespace taskpool {
 
                         for (let i: int = 0; i < expandCount; ++i) {
                             const blockedId: int = newlyBlockedWorkerIds[i];
-                            let w: GlobalQueueWorker = new GlobalQueueWorker(isTaskpoolSupportInterop);
+                            let w: GlobalQueueWorker = new GlobalQueueWorker();
                             if (this.isAlive()) {
                                 workers.add(w);
                                 // Record only workers that actually triggered a special expansion in this tick.
@@ -768,7 +766,6 @@ export namespace taskpool {
         public isAliveMutex: Object = ConcurrencyHelpers.mutexCreate();
         public newTaskCondVar: Object = ConcurrencyHelpers.condVarCreate();
 
-        private needInterop: boolean = false;
         public isActive: boolean = true;
         public workerId: int = -1;
         public currentPriority?: Priority = Priority.HIGH;
@@ -1538,17 +1535,9 @@ export namespace taskpool {
         constructor(name: string, func: Function, ...args: FixedArray<Any>) {
             this.name = name;
             this.arguments = Array.from(args);
-            if (isTaskpoolSupportInterop) {
-                let serializeHelper = new InteropSerializeHelper(args);
-                this.taskFunction = (): Any => {
-                    let deserializedArgs = serializeHelper.deserialize();
-                    return func.unsafeCall(...deserializedArgs);
-                };
-            } else {
-                this.taskFunction = (): Any => {
-                    return func.unsafeCall(...args);
-                };
-            }
+            this.taskFunction = (): Any => {
+                return func.unsafeCall(...args);
+            };
             this.totalDuration = 0;
             this.ioDuration = 0;
             this.cpuDuration = 0;
@@ -3194,7 +3183,7 @@ export namespace taskpool {
                 return;
             }
             for (let i = workersNum; i < num; ++i) {
-                let w = new GlobalQueueWorker(isTaskpoolSupportInterop);
+                let w = new GlobalQueueWorker();
                 workers.add(w);
             }
         })
@@ -3221,7 +3210,7 @@ export namespace taskpool {
 
                 if (managerWorker === undefined) {
                     // Create managerWorker, and start to trigger shrink.
-                    const worker = new GlobalQueueWorker();
+                    const worker = new GlobalQueueWorker("managerWorker");
                     managerWorker = worker;
                     worker.retriggerShrink();
                     // Start blocked-worker expansion monitor separately from shrink logic.
@@ -3230,7 +3219,7 @@ export namespace taskpool {
 
                 // Init taskpool worker pool.
                 for (let i = 0; i < initialWorkersNumber; ++i) {
-                    let w = new GlobalQueueWorker(isTaskpoolSupportInterop);
+                    let w = new GlobalQueueWorker();
                     workers.add(w);
                 }
                 for(let i = 0; i < waitingTasksNum.load(); i++) {
@@ -3259,7 +3248,7 @@ export namespace taskpool {
 
             if (managerWorker === undefined) {
                 // Create managerWorker, and start to trigger shrink.
-                const worker = new GlobalQueueWorker();
+                const worker = new GlobalQueueWorker("managerWorker");
                 managerWorker = worker;
                 worker.retriggerShrink();
                 // Start blocked-worker expansion monitor separately from shrink logic.
@@ -3267,7 +3256,7 @@ export namespace taskpool {
             }
 
             for (let i = 0; i < initialWorkersNumber; ++i) {
-                let w = new GlobalQueueWorker(isTaskpoolSupportInterop);
+                let w = new GlobalQueueWorker();
                 workers.add(w);
             }
             isWorkersInitialized.set(true);
@@ -3608,7 +3597,6 @@ export namespace taskpool {
     }
 
     native function isUsingLaunch(): boolean;
-    native function isSupportingInterop(): boolean;
     native function getDefaultTaskPoolWorkersLimit(): int;
     native function currentWorkerHasPendingLocalJobs(): boolean;
     native function getTaskId(): int;
@@ -3656,10 +3644,8 @@ export namespace taskpool {
     let allGroups: containers.ConcurrentHashMap<int, TaskGroup> = new containers.ConcurrentHashMap<int, TaskGroup>();
 
     const isTaskPoolUseLaunch: boolean = isUsingLaunch();
-    const isTaskpoolSupportInterop: boolean = isSupportingInterop();
 
-    // If taskpool supports interop, reduce initialWorkersNumber to minimize VM creation
-    const initialWorkersNumber: int = isTaskpoolSupportInterop ? 1 : 2;
+    const initialWorkersNumber: int = 2;
     const continuousExecutionCount: int = 5;
 
     const taskCountMutex: Object = ConcurrencyHelpers.mutexCreate();

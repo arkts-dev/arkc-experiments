@@ -12,14 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 /*---
-  tags: [compile-only]
+  tags: [not-a-test]
 ---*/
 
-type NullishEntryType = ESValue;
-
-function foo(objEntries: NullishEntryType): void {
-    for (const objEntry of objEntries) {
-			console.log(objEntry);
-		}
+export function isString(value: Any): boolean {
+    return typeof value == "string";
 }

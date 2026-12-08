@@ -702,9 +702,9 @@ std::string Helpers::UTF16toUTF8(const char16_t c)
 std::vector<std::string> const &Helpers::StdLib()
 {
     static std::vector<std::string> stdlib {
-        "std/core",        "std/math",        "std/containers",        "std/interop/js",
+        "std/core",        "std/math",        "std/containers",
         "std/time",        "std/debug",       "std/debug/concurrency", "std/dfx",
-        "std/testing",     "std/concurrency", "std/annotations",       "std/interop",
+        "std/testing",     "std/concurrency", "std/annotations",
         "std/math/consts", "arkruntime"};
     return stdlib;
 }

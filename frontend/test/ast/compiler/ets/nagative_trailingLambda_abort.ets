@@ -14,7 +14,7 @@
  */
 
 *22Array() {
-    let callback = (arrElem: JSValue) => {
+    let callback = (arrElem: Object) => {
         if (arrElem as string !== expectedArr[idx]) {}
         console.log(`fasdfasdfafd:`);
         console.log(`arrElem = ${arrElem}, expectedArr[${idx}] = ${expan xxxxse istribumptyArr agreed )

@@ -776,7 +776,7 @@ function isProxyTestReference() {
     arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<int>()))
     arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<int | double>()))
     arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<String | I1Impl>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<ESValue>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<Promise<int>>()))
     arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<Any>()))
     arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<never>()))
 
