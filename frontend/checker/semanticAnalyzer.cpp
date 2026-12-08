@@ -5604,6 +5604,7 @@ checker::Type *NodeChecker::Check(ir::BreakStatement *st)
     Checker *checker = GetChecker();
 
     if (!st->HasTarget()) {
+        checker->Analyzer().InvalidateControlFlow(st);
         compiler::ResolveJumpTarget(checker->Binder(), st);
     }
 
@@ -5742,6 +5743,7 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     Checker *checker = GetChecker();
 
     if (!st->HasTarget()) {
+        checker->Analyzer().InvalidateControlFlow(st);
         compiler::ResolveJumpTarget(checker->Binder(), st);
     }
 
@@ -7120,6 +7122,16 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
         owner->RecordStore(node, type);
     }
     return {node, type};
+}
+
+void SemanticAnalyzer::InvalidateControlFlow(ir::AstNode const *source)
+{
+    if (bodyGraphs_ == nullptr) {
+        return;
+    }
+    if (auto *function = util::Helpers::GetContainingFunction(source); function != nullptr && function->HasBody()) {
+        bodyGraphs_->Invalidate(function->Body());
+    }
 }
 
 bool SemanticAnalyzer::IsCheckingUnreachable() const

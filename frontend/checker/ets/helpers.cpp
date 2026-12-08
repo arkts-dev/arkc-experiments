@@ -2089,6 +2089,7 @@ static ir::Expression *GenerateImplicitInstantiateArg(Checker *checker, parser::
 static void CreateTransformedCallee(Checker *checker, ir::Identifier *ident, ir::Identifier *classId,
                                     ir::Identifier *methodId, ir::CallExpression *callExpr)
 {
+    checker->Analyzer().InvalidateControlFlow(callExpr);
     ir::MemberExpression *transformedCallee = nullptr;
     classId->SetRange(ident->Range());
     if (ident->Parent()->IsMemberExpression()) {

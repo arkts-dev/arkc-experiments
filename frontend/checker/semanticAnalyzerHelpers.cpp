@@ -220,6 +220,7 @@ static void ReplaceThisInExtensionMethod(checker::Checker *checker, ir::ScriptFu
     }
 
     auto thisVariable = extensionFunc->Params()[0]->Variable();
+    checker->Analyzer().InvalidateControlFlow(extensionFunc->Body());
     extensionFunc->Body()->TransformChildrenRecursively(
         [=](ir::AstNode *ast) {
             if (ast->IsThisExpression()) {
@@ -491,6 +492,7 @@ static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *
 static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallExpression *expr, Signature const *signature)
 {
     ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
+    checker->Analyzer().InvalidateControlFlow(expr);
     auto *memberExpr = expr->Callee()->AsMemberExpression();
     if (expr->Arguments().empty() || expr->Arguments()[0] != memberExpr->Object()) {
         expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());

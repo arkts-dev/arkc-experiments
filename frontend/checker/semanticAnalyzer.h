@@ -37,11 +37,13 @@ class Type;
 class ArgumentInferenceScope;
 class DiagnosticChecks;
 class CheckedOperations;
+class ControlFlowGraphs;
 
 class SemanticAnalyzer final {
 public:
     // Owns semantic dispatch; AST nodes carry syntax and checked metadata only.
     VerifiedType CheckNode(ir::AstNode *node);
+    void InvalidateControlFlow(ir::AstNode const *source);
     // The iterator source is checked separately; this operation validates and
     // publishes the type stored by each successful iteration binding.
     Type *CheckIterationBinding(ir::ForOfStatement *loop);
@@ -65,7 +67,7 @@ public:
 
     void Reset()
     {
-        ES2PANDA_ASSERT(flow_ == &rootFlow_);
+        ES2PANDA_ASSERT(flow_ == &rootFlow_ && bodyGraphs_ == nullptr);
         rootFlow_ = FlowState(checker_);
     }
 
@@ -78,11 +80,13 @@ private:
     friend class ArgumentInferenceScope;
     friend class DiagnosticChecks;
     friend class CheckedOperations;
+    friend class ControlFlowGraphs;
     friend class FlowScope;
     void CheckDiagnosticNow(ir::AstNode *node);
     DiagnosticChecks *diagnosticChecks_ {nullptr};
     ArgumentInferenceScope *argumentInference_ {nullptr};
     CheckedOperations *checkedOperations_ {nullptr};
+    ControlFlowGraphs *bodyGraphs_ {nullptr};
     Checker *checker_;
     FlowState rootFlow_;
     FlowState *flow_ {&rootFlow_};

@@ -30,6 +30,7 @@
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <set>
+#include <utility>
 
 using ControlFlowTest = test::utils::CheckerTest;
 
@@ -187,8 +188,8 @@ TEST_F(ControlFlowTest, SuspensionTransfersItsArgumentsOnceBeforeResuming)
                 // into value. The operation must instead use its incoming facts.
                 checker::FlowFacts input;
                 input.types = {{value, checker->GlobalUndefinedType()}, {other, checker->GlobalObjectType()}};
-                auto output = checker::FlowTypes::Transfer(checker, graph, graph.Entry(), graph.NormalExit(), input);
-                checker::FlowTypes result(checker, graph, graph.NormalExit(), output);
+                auto output = checker::FlowTypes::Transfer(checker, graph, graph.NormalExit(), std::move(input));
+                checker::FlowTypes result(checker, graph, graph.NormalExit(), output.facts);
                 EXPECT_TRUE(checker->Relation()->IsIdenticalTo(result.At(graph.NormalExit(), value),
                                                                checker->GlobalObjectType()));
                 EXPECT_TRUE(checker->Relation()->IsIdenticalTo(result.At(graph.NormalExit(), other),

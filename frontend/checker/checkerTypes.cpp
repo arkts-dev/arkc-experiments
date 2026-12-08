@@ -321,11 +321,11 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 
     DiagnosticChecks diagnostics(this);
     if (runAnalysis) {
+        ControlFlowGraphs graphs(this);
         Analyzer().CheckNode(Program()->Ast());
         ES2PANDA_ASSERT(root_.bodyCheck_ == nullptr);
         diagnostics.Drain();
         if (!IsAnyError()) {
-            ControlFlowGraphs graphs(this);
             CheckReachability(this, &graphs, Program()->Ast());
             CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }

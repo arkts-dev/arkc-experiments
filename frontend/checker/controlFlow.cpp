@@ -18,6 +18,7 @@
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/literalValue.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeError.h"
@@ -97,17 +98,96 @@ Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinde
     // evidence for captured locals too; consumers publishing refinements
     // must separately prove that replacements preserve them. Method and
     // accessor groups do not describe a variable's stored value.
-    return checker != nullptr && HasLocalStorage(variable) && stored != nullptr &&
-                   variable->TsType() != nullptr && !ContainsTypeError(stored) &&
-                   checker->Relation()->IsSubtypeOf(stored, variable->TsType())
+    return HasLocalStorage(variable) && stored != nullptr && variable->TsType() != nullptr &&
+                   !ContainsTypeError(stored) && checker->Relation()->IsSubtypeOf(stored, variable->TsType())
                ? stored
                : nullptr;
 }
 
+static bool ExpressionCanComplete(Checker *checker, ir::AstNode const *node)
+{
+    auto *expression = node->AsExpression();
+    return CanCompleteNormally(checker, expression, expression->TsType());
+}
+
+static bool HasNonthrowingStore(Checker *checker, Type const *source, Type const *target)
+{
+    if (source == nullptr || target == nullptr || !checker->Relation()->IsSubtypeOf(source, target)) {
+        return false;
+    }
+    // Source subtyping does not describe the representation chosen by
+    // primitive lowering. Int <: Object still needs an allocating box when
+    // the Int expression uses a scalar slot. Use the lowering's primitive
+    // projection without unboxing symbolic bounds. The general ordered
+    // lowering-effect inventory remains LEGACY, as documented below.
+    auto *from = checker->MaybeUnboxType(checker->GetNormalizedType(source));
+    auto *to = checker->MaybeUnboxType(checker->GetNormalizedType(target));
+    return from->IsPrimitiveType() == to->IsPrimitiveType() && checker->Relation()->IsSubtypeOf(from, to);
+}
+
+static bool AssignmentConversionCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *assignment = node->AsAssignmentExpression();
+    auto *right = assignment->Right()->TsType();
+    auto *binding = assignment->Left()->Variable();
+    return !HasLocalStorage(binding) || !HasNonthrowingStore(checker, right, binding->TsType()) ||
+           right->IsBigIntType();
+}
+
+static bool ReturnConversionCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *statement = node->AsReturnStatement();
+    return !HasNonthrowingStore(checker, statement->Argument()->TsType(), statement->ReturnType());
+}
+
+static bool InitializerConversionCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *declaration = node->AsVariableDeclarator();
+    auto *variable = declaration->Id()->AsIdentifier()->Variable();
+    return variable == nullptr || !HasNonthrowingStore(checker, declaration->Init()->TsType(), variable->TsType());
+}
+
+static bool DefaultInitializationCanThrow([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    auto *binding = node->AsVariableDeclarator()->Id()->AsIdentifier()->Variable();
+    auto *type = binding != nullptr ? binding->TsType() : nullptr;
+    return type == nullptr || (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive());
+}
+
+static bool AssertionCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *type = node->AsTSNonNullExpression()->Expr()->TsType();
+    return type == nullptr || ContainsTypeError(type) || !checker->Relation()->IsDisjointFromNullish(type);
+}
+
+static bool SwitchCanFallThrough([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    return !node->AsSwitchStatement()->IsExhaustive();
+}
+
+static bool SwitchThrows([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    return node->AsSwitchStatement()->IsExhaustive();
+}
+
+static bool EqualityCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *binary = node->AsBinaryExpression();
+    auto *left = binary->Left()->TsType();
+    auto *right = binary->Right()->TsType();
+    auto *comparison = binary->OperationType();
+    if (left == nullptr || right == nullptr || comparison == nullptr) {
+        return true;
+    }
+    auto *relation = checker->Relation();
+    return (!relation->IsNullishOnly(left) && !relation->IsNullishOnly(right)) ||
+           !HasNonthrowingStore(checker, left, comparison) || !HasNonthrowingStore(checker, right, comparison);
+}
+
 class ControlFlowBuilder final {
 public:
-    ControlFlowBuilder(Checker *checker, ControlFlowGraph *graph, ir::BlockStatement const *stopBefore)
-        : checker_(checker), graph_(graph), stopBefore_(stopBefore)
+    ControlFlowBuilder(ControlFlowGraph *graph, ir::BlockStatement const *stopBefore)
+        : graph_(graph), stopBefore_(stopBefore)
     {
     }
 
@@ -147,13 +227,21 @@ private:
         std::unordered_map<FlowPoint, FlowPoint> entries;
     };
 
-    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {},
-                  Type const *storedType = nullptr)
+    FlowPoint Add(FlowOperation operation, ir::AstNode const *source, std::vector<FlowPoint> successors = {})
     {
         auto point = graph_->nodes_.size();
-        graph_->nodes_.push_back({operation, source, std::move(successors), storedType});
+        graph_->nodes_.push_back({operation, source, std::move(successors)});
         if (source != nullptr) {
             graph_->sourcePoints_[source].push_back(point);
+        }
+        return point;
+    }
+
+    FlowPoint Store(FlowOperation operation, ir::AstNode const *source, ir::AstNode const *converted, FlowPoint next)
+    {
+        auto point = Add(operation, source, {next});
+        if (converted != nullptr) {
+            graph_->storeSources_.emplace_back(point, converted);
         }
         return point;
     }
@@ -164,6 +252,12 @@ private:
         if (std::find(successors.begin(), successors.end(), to) == successors.end()) {
             successors.push_back(to);
         }
+    }
+
+    void ConnectWhen(FlowPoint from, FlowPoint to, ControlFlowGraph::EdgeCondition condition)
+    {
+        Connect(from, to);
+        graph_->conditionalEdges_.push_back({from, to, condition});
     }
 
     FlowPoint Finalize(Finalizer &finalizer, FlowPoint destination)
@@ -198,21 +292,46 @@ private:
         return Route(context.exception, context.finalizer);
     }
 
+    void AddException(FlowPoint point, FlowPoint next, Context const &context,
+                      ControlFlowGraph::EdgeCondition condition)
+    {
+        auto exceptional = Exception(context);
+        if (exceptional != next) {
+            ConnectWhen(point, exceptional, condition);
+        }
+    }
+
+    FlowPoint Conversion(ir::AstNode const *source, FlowPoint next, Context const &context,
+                         ControlFlowGraph::EdgeCondition condition)
+    {
+        auto point = Add(FlowOperation::NONE, source, {next});
+        AddException(point, next, context, condition);
+        return point;
+    }
+
     FlowPoint Complete(ir::AstNode const *node, FlowPoint next, Context const &context, bool mayThrow,
-                       FlowOperation operation = FlowOperation::NONE)
+                       FlowOperation operation = FlowOperation::NONE,
+                       ControlFlowGraph::EdgeCondition canThrow = nullptr)
     {
         auto point = Add(operation, node);
-        if (checker_ == nullptr || !node->IsExpression() ||
-            CanCompleteNormally(checker_, node->AsExpression(), node->AsExpression()->TsType())) {
+        auto exception = mayThrow ? std::optional<FlowPoint> {Exception(context)} : std::nullopt;
+        if (node->IsExpression() && exception != next) {
+            ConnectWhen(point, next, ExpressionCanComplete);
+        } else {
             Connect(point, next);
         }
-        if (mayThrow) {
-            Connect(point, Exception(context));
+        if (exception.has_value() && *exception != next) {
+            if (canThrow == nullptr) {
+                Connect(point, *exception);
+            } else {
+                ConnectWhen(point, *exception, canThrow);
+            }
         }
         return point;
     }
 
-    FlowPoint Sequence(ir::AstNode const *node, FlowPoint next, Context const &context, bool betweenChildren = false)
+    FlowPoint Sequence(ir::AstNode const *node, FlowPoint next, Context const &context, bool betweenChildren = false,
+                       ControlFlowGraph::EdgeCondition canThrow = nullptr)
     {
         std::vector<ir::AstNode const *> children;
         node->Iterate([&](auto *child) {
@@ -220,8 +339,7 @@ private:
             // syntax or a separate statement. Neither interpretation permits a
             // return in that block to terminate this call's source continuation.
             // Unknown binding effects are supplied separately below.
-            if (checker_ == nullptr && node->IsCallExpression() &&
-                child == node->AsCallExpression()->TrailingBlock()) {
+            if (node->IsCallExpression() && child == node->AsCallExpression()->TrailingBlock()) {
                 return;
             }
             children.push_back(child);
@@ -230,7 +348,8 @@ private:
             if (betweenChildren) {
                 // A conversion between operands can throw after a proper prefix
                 // of their effects, even when entry and final values coincide.
-                next = Add(FlowOperation::NONE, node, {next, Exception(context)});
+                next = canThrow == nullptr ? Add(FlowOperation::NONE, node, {next, Exception(context)})
+                                           : Conversion(node, next, context, canThrow);
             }
             next = Build(*it, next, context);
         }
@@ -240,26 +359,9 @@ private:
     FlowPoint Predicate(ir::Expression const *expression, FlowPoint whenTrue, FlowPoint whenFalse,
                         Context const &context)
     {
-        if (checker_ != nullptr && expression->TsType() == nullptr) {
-            // A skipped source operand may still await its diagnostic visit.
-            // It supplies no completed control/effect information to this query.
-            return ControlFlowBuilder(nullptr, graph_, stopBefore_).Predicate(expression, whenTrue, whenFalse, context);
-        }
-        ES2PANDA_ASSERT(checker_ == nullptr || expression->TsType() != nullptr);
-        // A caller can use the result of the whole condition even when its
-        // operands have separate short-circuit edges. Put its outcome after
-        // every operand and conversion that must complete to produce it.
-        auto checkedValue = checker_ != nullptr ? expression->ConditionValue() : std::nullopt;
-        if (checkedValue.has_value()) {
-            // Operand evaluation and short-circuiting still take place below.
-            auto operation = *checkedValue ? FlowOperation::CONDITION_TRUE : FlowOperation::CONDITION_FALSE;
-            auto selected = Add(operation, expression, {*checkedValue ? whenTrue : whenFalse});
-            whenTrue = selected;
-            whenFalse = selected;
-        } else {
-            whenTrue = Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue});
-            whenFalse = Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse});
-        }
+        // Each outcome follows evaluation of the operands that produce it.
+        whenTrue = Add(FlowOperation::CONDITION_TRUE, expression, {whenTrue});
+        whenFalse = Add(FlowOperation::CONDITION_FALSE, expression, {whenFalse});
         if (expression->IsUnaryExpression() &&
             expression->AsUnaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
             return Predicate(expression->AsUnaryExpression()->Argument(), whenFalse, whenTrue, context);
@@ -283,38 +385,19 @@ private:
                              Predicate(conditional->Consequent(), trueResult, falseResult, context),
                              Predicate(conditional->Alternate(), trueResult, falseResult, context), context);
         }
-        if (whenTrue == whenFalse) {
-            return Expression(expression, whenTrue, context);
+        if (auto known = GetLiteralTruthiness(expression); known.has_value()) {
+            return Expression(expression, *known ? whenTrue : whenFalse, context);
         }
-        // LEGACY constant-condition computer shared with source checking. It
-        // consumes already checked syntax; it supplies no value identities,
-        // loop induction, cast-overlap proof or relational branch environment.
-        // Those facts must come from a flow domain over these edges, not from
-        // treating this stored expression type as a new program-point query.
-        auto known = checker_ != nullptr ? TryResolveConditionalTestValue(checker_, expression)
-                                         : GetLiteralTruthiness(expression);
-        auto decision = Add(FlowOperation::NONE, expression);
-        if (known.value_or(true)) {
-            Connect(decision, whenTrue);
-        }
-        if (!known.value_or(false)) {
-            Connect(decision, whenFalse);
-        }
+        auto decision = Add(FlowOperation::BRANCH, expression, {whenTrue, whenFalse});
         return Expression(expression, decision, context);
     }
 
     FlowPoint Nullish(ir::Expression const *expression, FlowPoint whenNullish, FlowPoint whenPresent,
                       Context const &context)
     {
-        auto decision = Add(FlowOperation::NONE, expression);
-        auto *type = expression->TsType();
-        ES2PANDA_ASSERT(checker_ == nullptr || type != nullptr);
-        if (checker_ == nullptr || !checker_->Relation()->IsDisjointFromNullish(type)) {
-            Connect(decision, Add(FlowOperation::NULLISH, expression, {whenNullish}));
-        }
-        if (checker_ == nullptr || !checker_->Relation()->IsNullishOnly(type)) {
-            Connect(decision, Add(FlowOperation::NON_NULLISH, expression, {whenPresent}));
-        }
+        auto nil = Add(FlowOperation::NULLISH, expression, {whenNullish});
+        auto present = Add(FlowOperation::NON_NULLISH, expression, {whenPresent});
+        auto decision = Add(FlowOperation::NULLISH_BRANCH, expression, {nil, present});
         return Expression(expression, decision, context);
     }
 
@@ -338,17 +421,17 @@ private:
 
     FlowPoint PatternStores(ir::Destructuring const *pattern, FlowPoint next, Context const &context)
     {
-        if (checker_ == nullptr) {
-            // Source patterns have not yet been validated or converted. Cover
-            // their binding effects without assuming checked element protocols.
+        auto const &elements = pattern->Elements();
+        if (std::any_of(elements.begin(), elements.end(),
+                        [](auto *element) { return element->IsRestElement() || element->IsAssignmentPattern(); })) {
+            // Rejected patterns still receive source diagnostics. Their
+            // bindings cannot supply a checked element store.
             return UnknownWrites(pattern, Add(FlowOperation::NONE, pattern, {next, Exception(context)}));
         }
-        auto const &elements = pattern->Elements();
         for (auto element = elements.rbegin(); element != elements.rend(); ++element) {
             if ((*element)->IsOmittedExpression()) {
                 continue;
             }
-            ES2PANDA_ASSERT(!(*element)->IsRestElement() && !(*element)->IsAssignmentPattern());
             auto store = Add(FlowOperation::WRITE, *element, {next});
             // The lowering evaluates a target reference, extracts its element,
             // then stores it. Extraction/conversion can fail before that store.
@@ -356,22 +439,6 @@ private:
             next = Lvalue(*element, extracted, context, false);
         }
         return next;
-    }
-
-    bool HasNonthrowingStore(Type const *source, Type const *target) const
-    {
-        if (checker_ == nullptr || source == nullptr || target == nullptr ||
-            !checker_->Relation()->IsSubtypeOf(source, target)) {
-            return false;
-        }
-        // Source subtyping does not describe the representation chosen by
-        // primitive lowering. Int <: Object still needs an allocating box when
-        // the Int expression uses a scalar slot. Use the lowering's primitive
-        // projection without unboxing symbolic bounds. The general ordered
-        // lowering-effect inventory remains LEGACY, as documented below.
-        auto *from = checker_->MaybeUnboxType(checker_->GetNormalizedType(source));
-        auto *to = checker_->MaybeUnboxType(checker_->GetNormalizedType(target));
-        return from->IsPrimitiveType() == to->IsPrimitiveType() && checker_->Relation()->IsSubtypeOf(from, to);
     }
 
     FlowPoint Assignment(ir::AssignmentExpression const *assignment, FlowPoint next, Context const &context)
@@ -382,17 +449,13 @@ private:
             // Targets receive no initialization fact until the RHS has finished.
             return Build(right, PatternStores(left->AsDestructuring(), next, context), context);
         }
-        auto *stored = left->IsIdentifier()
-                           ? GetCompletedStoreType(checker_, assignment->TsType(), left->AsIdentifier()->Variable())
-                           : nullptr;
-        auto store = Add(FlowOperation::WRITE, left, {next}, stored);
+        auto store = Store(FlowOperation::WRITE, left, left->IsIdentifier() ? assignment : nullptr, next);
         bool plainLocal = assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
                           left->IsIdentifier() && HasLocalStorage(left->AsIdentifier()->Variable());
         // A local reference requires no evaluation before the RHS. Its
         // conversion and any bigint allocation happen before the store.
-        bool mayThrow = !plainLocal || !HasNonthrowingStore(right->TsType(), left->Variable()->TsType()) ||
-                        right->TsType()->IsBigIntType();
-        auto converted = Complete(assignment, store, context, mayThrow);
+        auto converted = Complete(assignment, store, context, true, FlowOperation::NONE,
+                                  plainLocal ? AssignmentConversionCanThrow : nullptr);
         auto rhs = Build(right, converted, context);
         if (!plainLocal) {
             rhs = Add(FlowOperation::NONE, assignment, {rhs, Exception(context)});
@@ -420,10 +483,7 @@ private:
         if (expression->IsTypeNode()) {
             return next;
         }
-        if (checker_ != nullptr && expression->TsType() == nullptr) {
-            return ControlFlowBuilder(nullptr, graph_, stopBefore_).Expression(expression, next, context);
-        }
-        if (checker_ == nullptr && expression->IsCallExpression()) {
+        if (expression->IsCallExpression()) {
             if (auto *trailing = expression->AsCallExpression()->TrailingBlock(); trailing != nullptr) {
                 // LEGACY unresolved trailing-block protocol: preserve every
                 // potentially replaced binding without assuming callback timing
@@ -470,13 +530,11 @@ private:
         }
         if (expression->IsTSNonNullExpression()) {
             auto *operand = expression->AsTSNonNullExpression()->Expr();
-            auto *type = operand->TsType();
-            bool const mayThrow = checker_ == nullptr || type == nullptr || ContainsTypeError(type) ||
-                                  !checker_->Relation()->IsDisjointFromNullish(type);
             // The assertion examines the result of its operand. A handler can
             // observe the operand's stores if the assertion itself fails.
             auto checked = Add(FlowOperation::NON_NULLISH, operand, {next});
-            return Build(operand, Complete(expression, checked, context, mayThrow), context);
+            auto assertion = Complete(expression, checked, context, true, FlowOperation::NONE, AssertionCanThrow);
+            return Build(operand, assertion, context);
         }
         if (expression->IsConditionalExpression()) {
             auto *conditional = expression->AsConditionalExpression();
@@ -495,17 +553,12 @@ private:
                 auto result = Complete(expression, next, context, true);
                 return Nullish(binary->Left(), Build(binary->Right(), result, context), result, context);
             }
-            if (checker_ != nullptr && binary->IsEquality()) {
-                auto *left = binary->Left()->TsType();
-                auto *right = binary->Right()->TsType();
-                auto *comparison = binary->OperationType();
-                if (left != nullptr && right != nullptr && comparison != nullptr &&
-                    (checker_->Relation()->IsNullishOnly(left) || checker_->Relation()->IsNullishOnly(right)) &&
-                    HasNonthrowingStore(left, comparison) && HasNonthrowingStore(right, comparison)) {
-                    // A nullish reference comparison needs no allocation or
-                    // user call. Each operand retains its own exception edges.
-                    return Sequence(expression, Complete(expression, next, context, false), context);
-                }
+            if (binary->IsEquality()) {
+                // A reference comparison with a nullish value can leave
+                // both operands unchanged. Retain their own potential throws.
+                auto result = Complete(expression, next, context, true, FlowOperation::NONE, EqualityCanThrow);
+                auto entry = Sequence(expression, result, context, true, EqualityCanThrow);
+                return Conversion(expression, entry, context, EqualityCanThrow);
             }
         }
         if (expression->IsMemberExpression()) {
@@ -533,9 +586,12 @@ private:
         bool pure = expression->IsThisExpression() || expression->IsSuperExpression() || expression->IsNullLiteral() ||
                     expression->IsUndefinedLiteral() || expression->IsBooleanLiteral() ||
                     expression->IsNumberLiteral() || expression->IsCharLiteral();
-        auto completion = Complete(expression, next, context, !pure);
-        auto entry = Sequence(expression, completion, context, !pure);
-        return pure ? entry : Add(FlowOperation::NONE, expression, {entry, Exception(context)});
+        if (pure) {
+            return Sequence(expression, Add(FlowOperation::NONE, expression, {next}), context);
+        }
+        auto completion = Complete(expression, next, context, true);
+        auto entry = Sequence(expression, completion, context, true);
+        return Add(FlowOperation::NONE, expression, {entry, Exception(context)});
     }
 
     FlowPoint Loop(ir::AstNode const *node, FlowPoint next, Context context)
@@ -574,16 +630,11 @@ private:
         if (left->IsVariableDeclaration()) {
             auto const &declarations = left->AsVariableDeclaration()->Declarators();
             for (auto it = declarations.rbegin(); it != declarations.rend(); ++it) {
-                body = Add(FlowOperation::DECLARATION, *it,
-                           {Add(FlowOperation::WRITE, *it, {body},
-                                GetCompletedStoreType(checker_, (*it)->TsType(), (*it)->Id()->Variable()))});
+                body = Add(FlowOperation::DECLARATION, *it, {Store(FlowOperation::WRITE, *it, *it, body)});
             }
         } else {
-            auto *stored = left->IsIdentifier()
-                               ? GetCompletedStoreType(checker_, left->AsIdentifier()->TsType(),
-                                                       left->AsIdentifier()->Variable())
-                               : nullptr;
-            body = Lvalue(left->AsExpression(), Add(FlowOperation::WRITE, left, {body}, stored), context, false);
+            auto store = Store(FlowOperation::WRITE, left, left->IsIdentifier() ? left : nullptr, body);
+            body = Lvalue(left->AsExpression(), store, context, false);
         }
         // Iterator creation/next may throw before the next iteration's store.
         Connect(head, body);
@@ -609,11 +660,19 @@ private:
             bodies[i - 1] = body;
             fallthrough = body;
         }
-        auto search = checker_ != nullptr && statement->IsExhaustive() ? Exception(context) : next;
-        for (size_t i = 0; i < cases.size(); ++i) {
-            if (cases[i]->Test() == nullptr) {
-                search = bodies[i];
-                break;
+        auto fallback =
+            std::find_if(cases.begin(), cases.end(), [](auto *clause) { return clause->Test() == nullptr; });
+        FlowPoint search;
+        if (fallback != cases.end()) {
+            search = bodies[static_cast<size_t>(fallback - cases.begin())];
+        } else {
+            search = Add(FlowOperation::NONE, statement);
+            auto exceptional = Exception(context);
+            if (next == exceptional) {
+                Connect(search, next);
+            } else {
+                ConnectWhen(search, next, SwitchCanFallThrough);
+                ConnectWhen(search, exceptional, SwitchThrows);
             }
         }
         for (size_t i = cases.size(); i > 0; --i) {
@@ -672,9 +731,7 @@ private:
             node->Parent()->AsForOfStatement()->Left() == node) {
             // A standalone iteration-binding query is a store, not a load of
             // the binding's old value. Iterator next/conversion can throw first.
-            auto store = Add(FlowOperation::WRITE, node, {next},
-                             GetCompletedStoreType(checker_, node->AsIdentifier()->TsType(),
-                                                   node->AsIdentifier()->Variable()));
+            auto store = Store(FlowOperation::WRITE, node, node, next);
             return Add(FlowOperation::NONE, node, {store, Exception(context)});
         }
         if (node->IsExpression()) {
@@ -707,11 +764,10 @@ private:
             auto exit = Add(FlowOperation::RETURN_EXIT, node);
             auto *statement = node->AsReturnStatement();
             auto continuation = Route({exit, nullptr}, context.finalizer);
-            if (statement->Argument() != nullptr &&
-                !HasNonthrowingStore(statement->Argument()->TsType(), statement->ReturnType())) {
+            if (statement->Argument() != nullptr) {
                 // The return conversion happens before crossing finalizers and
                 // can itself throw (for example while allocating a boxed value).
-                continuation = Add(FlowOperation::NONE, node, {continuation, Exception(context)});
+                continuation = Conversion(node, continuation, context, ReturnConversionCanThrow);
             }
             entry = Build(statement->Argument(), continuation, context);
         } else if (node->IsThrowStatement()) {
@@ -729,39 +785,21 @@ private:
                 }
                 return entry;
             }
-            auto *variable = declaration->Id()->AsIdentifier()->Variable();
-            if (checker_ != nullptr && (variable == nullptr || variable->TsType() == nullptr)) {
-                return ControlFlowBuilder(nullptr, graph_, stopBefore_).Build(node, next, context);
-            }
             if (declaration->Parent() != nullptr && declaration->Parent()->Parent() != nullptr &&
                 declaration->Parent()->Parent()->IsForOfStatement()) {
-                auto store = Add(FlowOperation::WRITE, node, {next},
-                                 GetCompletedStoreType(checker_, declaration->TsType(), variable));
+                auto store = Store(FlowOperation::WRITE, node, node, next);
                 return Add(FlowOperation::DECLARATION, node,
                            {Add(FlowOperation::NONE, node, {store, Exception(context)})});
             }
             auto *initializer = declaration->Init();
-            auto initialized = Add(initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE,
-                                   node, {next}, GetCompletedStoreType(checker_, declaration->TsType(), variable));
-            ES2PANDA_ASSERT(checker_ == nullptr || (variable != nullptr && variable->TsType() != nullptr));
-            if (initializer != nullptr) {
-                if (variable == nullptr || !HasNonthrowingStore(initializer->TsType(), variable->TsType())) {
-                    // Storage conversion follows initializer evaluation. A boxing
-                    // allocation may fail before this declaration is initialized.
-                    initialized = Add(FlowOperation::NONE, node, {initialized, Exception(context)});
-                }
-            } else {
-                // A default is published only after this declaration executes.
-                // LEGACY lowering effects: a boxed default can invoke a constructor
-                // before its store. Primitive lowering often removes that allocation;
-                // until it publishes effects, keep the possible exceptional prefix.
-                bool mayAllocate = checker_ == nullptr || variable == nullptr ||
-                                   (variable->TsType()->IsObjectType() &&
-                                    variable->TsType()->AsObjectType()->IsBoxedPrimitive());
-                if (mayAllocate) {
-                    initialized = Add(FlowOperation::NONE, node, {initialized, Exception(context)});
-                }
-            }
+            auto kind = initializer == nullptr ? FlowOperation::DEFAULT_INITIALIZATION : FlowOperation::WRITE;
+            auto initialized = Store(kind, node, node, next);
+            // A declaration publishes its value only after initialization.
+            // LEGACY lowering effects can box either the initializer or the
+            // default. Keep the exceptional prefix until lowering publishes
+            // whether the selected representation allocates.
+            auto condition = initializer != nullptr ? InitializerConversionCanThrow : DefaultInitializationCanThrow;
+            initialized = Conversion(node, initialized, context, condition);
             entry = Add(FlowOperation::DECLARATION, node, {Build(declaration->Init(), initialized, context)});
         } else {
             entry = Sequence(node, next, context);
@@ -770,7 +808,6 @@ private:
                                                                     : entry;
     }
 
-    Checker *const checker_;
     ControlFlowGraph *const graph_;
     ir::BlockStatement const *const stopBefore_;
 };
@@ -805,9 +842,24 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root) : 
 ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore)
     : nodes_ {{FlowOperation::NONE, nullptr, {}}, {FlowOperation::NONE, nullptr, {}}},
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
-      entry_(ControlFlowBuilder(checker, this, stopBefore).Build(root, NORMAL_EXIT))
+      entry_(ControlFlowBuilder(this, stopBefore).Build(root, NORMAL_EXIT))
 {
-    if (checker != nullptr && function_ != nullptr && function_->Body() == root &&
+    if (checker != nullptr) {
+        Complete(checker, root);
+    } else {
+        ComputeReachability();
+    }
+}
+
+void ControlFlowGraph::Complete(Checker *checker, ir::AstNode const *root)
+{
+    predecessors_.clear();
+    ResolveBranches(checker);
+    for (auto [point, source] : std::exchange(storeSources_, {})) {
+        auto &node = nodes_[point];
+        node.storedType = GetCompletedStoreType(checker, source->AsTyped()->TsType(), node.WrittenVariable());
+    }
+    if (function_ != nullptr && function_->Body() == root &&
         std::any_of(nodes_.begin(), nodes_.end(),
                     [](auto const &node) { return node.operation == FlowOperation::FINALLY_ENTRY; })) {
         // The individual continuations through a finally can establish
@@ -824,7 +876,12 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir
             }
         }
     }
-    reachable_.resize(nodes_.size());
+    ComputeReachability();
+}
+
+void ControlFlowGraph::ComputeReachability()
+{
+    reachable_.assign(nodes_.size(), false);
     std::vector<FlowPoint> work {entry_};
     reachable_[entry_] = true;
     while (!work.empty()) {
@@ -835,6 +892,58 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir
                 reachable_[successor] = true;
                 work.push_back(successor);
             }
+        }
+    }
+}
+
+void ControlFlowGraph::ResolveBranches(Checker *checker)
+{
+    for (auto [from, to, possible] : std::exchange(conditionalEdges_, {})) {
+        auto &node = nodes_[from];
+        if (!possible(checker, node.source)) {
+            node.successors.erase(std::remove(node.successors.begin(), node.successors.end(), to),
+                                  node.successors.end());
+        }
+    }
+    // Checked outcome evidence belongs to the branch that executes after the
+    // expression. In particular a known result does not bypass its operands.
+    for (auto &node : nodes_) {
+        auto operation = node.operation;
+        if (operation != FlowOperation::BRANCH && operation != FlowOperation::NULLISH_BRANCH &&
+            operation != FlowOperation::CONDITION_TRUE && operation != FlowOperation::CONDITION_FALSE) {
+            continue;
+        }
+        auto *expression = node.source->AsExpression();
+        auto *type = expression->TsType();
+        if (type == nullptr) {
+            continue;
+        }
+        if (operation == FlowOperation::NULLISH_BRANCH) {
+            auto *relation = checker->Relation();
+            auto &outgoing = node.successors;
+            if (relation->IsNullishOnly(type)) {
+                outgoing.pop_back();
+            } else if (relation->IsDisjointFromNullish(type)) {
+                outgoing.erase(outgoing.begin());
+            }
+            continue;
+        }
+        auto known = expression->ConditionValue();
+        if (operation == FlowOperation::BRANCH) {
+            // LEGACY conditional simplification still reads the completed
+            // source type. Stable value observations belong to the domains.
+            if (!known.has_value()) {
+                known = TryResolveConditionalTestValue(checker, expression);
+            }
+            if (known.has_value()) {
+                auto impossible = *known ? FlowOperation::CONDITION_FALSE : FlowOperation::CONDITION_TRUE;
+                auto &outgoing = node.successors;
+                outgoing.erase(std::remove_if(outgoing.begin(), outgoing.end(),
+                                              [&](FlowPoint point) { return nodes_[point].operation == impossible; }),
+                               outgoing.end());
+            }
+        } else if (known.has_value() && *known != (operation == FlowOperation::CONDITION_TRUE)) {
+            node.successors.clear();
         }
     }
 }
@@ -971,12 +1080,47 @@ bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation oper
                        [&](auto point) { return nodes_[point].operation == operation && reachable_[point]; });
 }
 
+ControlFlowGraphs::ControlFlowGraphs(Checker *checker) : checker_(checker), outer_(checker->Analyzer().bodyGraphs_)
+{
+    checker_->Analyzer().bodyGraphs_ = this;
+}
+
+ControlFlowGraphs::~ControlFlowGraphs()
+{
+    ES2PANDA_ASSERT(checker_->Analyzer().bodyGraphs_ == this);
+    checker_->Analyzer().bodyGraphs_ = outer_;
+}
+
+ControlFlowGraph const &ControlFlowGraphs::Bound(ir::AstNode const *body)
+{
+    auto [found, inserted] = bound_.try_emplace(body);
+    if (inserted) {
+        found->second = std::make_unique<ControlFlowGraph>(body);
+    }
+    return *found->second;
+}
+
+void ControlFlowGraphs::Invalidate(ir::AstNode const *body)
+{
+    if (bound_.count(body) != 0) {
+        // LEGACY call checking can change the source tree. Active bound
+        // queries keep their conservative graph until this body check ends.
+        invalidated_.insert(body);
+    }
+}
+
 ControlFlowGraph const &ControlFlowGraphs::For(ir::AstNode const *root)
 {
-    auto found = graphs_.find(root);
-    if (found != graphs_.end()) {
-        return *found->second;
+    auto [found, inserted] = graphs_.try_emplace(root);
+    if (inserted) {
+        auto bound = bound_.extract(root);
+        if (bound.empty() || invalidated_.erase(root) != 0) {
+            found->second = std::make_unique<ControlFlowGraph>(checker_, root);
+        } else {
+            found->second = std::move(bound.mapped());
+            found->second->Complete(checker_, root);
+        }
     }
-    return *graphs_.emplace(root, std::make_unique<ControlFlowGraph>(checker_, root)).first->second;
+    return *found->second;
 }
 }  // namespace ark::es2panda::checker

@@ -2414,7 +2414,7 @@ void Checker::ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder::S
     });
 }
 
-static void MoveTrailingBlockToEnclosingBlockStatement(ir::CallExpression *callExpr)
+static void MoveTrailingBlockToEnclosingBlockStatement(Checker *checker, ir::CallExpression *callExpr)
 {
     if (callExpr == nullptr) {
         return;
@@ -2428,6 +2428,7 @@ static void MoveTrailingBlockToEnclosingBlockStatement(ir::CallExpression *callE
             parent = parent->Parent();
         } else {
             // Collect trailing block, insert it only when block statements traversal ends to avoid order mismatch.
+            checker->Analyzer().InvalidateControlFlow(callExpr);
             parent->AsBlockStatement()->AddTrailingBlock(current, callExpr->TrailingBlock());
             callExpr->TrailingBlock()->SetParent(parent);
             callExpr->SetTrailingBlock(nullptr);
@@ -2496,6 +2497,7 @@ static void TransformTraillingLambda(Checker *checker, ir::CallExpression *callE
     auto *trailingBlock = callExpr->TrailingBlock();
     ES2PANDA_ASSERT(trailingBlock != nullptr);
 
+    checker->Analyzer().InvalidateControlFlow(callExpr);
     auto *funcNode = CreateLambdaFunction(checker, trailingBlock, sig);
     funcNode->AddFlag(ir::ScriptFunctionFlags::TRAILING_LAMBDA);
     checker->ReplaceScope(funcNode->Body(), trailingBlock, funcNode->Scope());
@@ -2552,7 +2554,7 @@ static void EnsureValidCurlyBrace(Checker *checker, ir::CallExpression *callExpr
     }
 
     if (callExpr->IsTrailingBlockInNewLine()) {
-        MoveTrailingBlockToEnclosingBlockStatement(callExpr);
+        MoveTrailingBlockToEnclosingBlockStatement(checker, callExpr);
         return;
     }
 

@@ -20,6 +20,8 @@
 #include <functional>
 #include <memory>
 #include <unordered_map>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace ark::es2panda::ir {
@@ -37,6 +39,8 @@ class Variable;
 namespace ark::es2panda::checker {
 class Checker;
 class ControlFlowBuilder;
+class ControlFlowGraphs;
+class SemanticAnalyzer;
 class Type;
 
 // Validates an ordinary check's completed storage conversion. This does not
@@ -58,6 +62,8 @@ enum class FlowOperation {
     SUSPEND,
     FUNCTION,
     CLASS,
+    BRANCH,
+    NULLISH_BRANCH,
     CONDITION_TRUE,
     CONDITION_FALSE,
     NULLISH,
@@ -87,7 +93,7 @@ public:
         std::vector<FlowPoint> successors;
         // Present only for a completed, checked storage conversion. Bound
         // syntax and possible writes supply no checked value evidence.
-        Type const *const storedType {nullptr};
+        Type const *storedType {nullptr};
 
         varbinder::Variable const *WrittenVariable() const;
     };
@@ -142,9 +148,21 @@ public:
 
 private:
     friend class ControlFlowBuilder;
+    friend class ControlFlowGraphs;
     template <class Visit>
     bool BeforeRead(ir::AstNode const *read, Visit visit) const;
     ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir::BlockStatement const *stopBefore);
+    using EdgeCondition = bool (*)(Checker *, ir::AstNode const *);
+    struct ConditionalEdge {
+        FlowPoint from;
+        FlowPoint to;
+        EdgeCondition condition;
+    };
+    void Complete(Checker *checker, ir::AstNode const *root);
+    void ResolveBranches(Checker *checker);
+    void ComputeReachability();
+    std::vector<ConditionalEdge> conditionalEdges_;
+    std::vector<std::pair<FlowPoint, ir::AstNode const *>> storeSources_;
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
     mutable std::vector<std::vector<FlowPoint>> predecessors_;
@@ -159,12 +177,23 @@ private:
 // in Checker or the AST after lowerings start replacing the source control tree.
 class ControlFlowGraphs final {
 public:
-    explicit ControlFlowGraphs(Checker *checker) : checker_(checker) {}
+    explicit ControlFlowGraphs(Checker *checker);
+    ~ControlFlowGraphs();
+    ControlFlowGraphs(ControlFlowGraphs const &) = delete;
+    ControlFlowGraphs &operator=(ControlFlowGraphs const &) = delete;
     ControlFlowGraph const &For(ir::AstNode const *root);
 
 private:
+    friend class CheckedOperations;
+    friend class SemanticAnalyzer;
+    ControlFlowGraph const &Bound(ir::AstNode const *body);
+    void Invalidate(ir::AstNode const *body);
+
     Checker *const checker_;
+    ControlFlowGraphs *const outer_;
+    std::unordered_map<ir::AstNode const *, std::unique_ptr<ControlFlowGraph>> bound_;
     std::unordered_map<ir::AstNode const *, std::unique_ptr<ControlFlowGraph>> graphs_;
+    std::unordered_set<ir::AstNode const *> invalidated_;
 };
 }  // namespace ark::es2panda::checker
 

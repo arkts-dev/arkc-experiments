@@ -642,7 +642,8 @@ Type *CheckedOperations::StoredType(ir::AstNode const *source) const
     return nullptr;
 }
 
-bool CheckedOperations::StorePreservesType(ir::AstNode const *source, Type const *type) const
+bool CheckedOperations::StorePreservesType(ControlFlowGraph const &graph, ir::AstNode const *source,
+                                           Type const *type) const
 {
     if (auto *stored = StoredType(source); stored != nullptr) {
         return checker_->Relation()->IsSubtypeOf(stored, type);
@@ -651,10 +652,10 @@ bool CheckedOperations::StorePreservesType(ir::AstNode const *source, Type const
     // class initializer or another function's write cannot be checked by
     // borrowing only this function's flow facts and lexical scope.
     bool modelled = false;
-    for (auto point : boundGraph_->PointsFor(source)) {
-        if (boundGraph_->Nodes()[point].WrittenVariable() != nullptr) {
+    for (auto point : graph.PointsFor(source)) {
+        if (graph.Nodes()[point].WrittenVariable() != nullptr) {
             modelled = true;
-            if (boundGraph_->IsReachable(point)) {
+            if (graph.IsReachable(point)) {
                 return false;
             }
         }
@@ -707,7 +708,7 @@ bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, 
     // its parent publishes a Promise into the captured binding.
     bool const preserves = VisitBindingStores(declaringFunction, variable, [&](auto *source) {
         initialized |= source->IsVariableDeclarator();
-        return StorePreservesType(source, type);
+        return StorePreservesType(graph, source, type);
     });
     return initialized && preserves;
 }
@@ -810,6 +811,10 @@ static bool CompletesBeforeCapture(ControlFlowGraph const &graph, ir::AstNode co
 
 ControlFlowGraph const &CheckedOperations::BoundGraph()
 {
+    auto *graphs = checker_->Analyzer().bodyGraphs_;
+    if (graphs != nullptr && IsFunctionBody(region_)) {
+        return graphs->Bound(&region_);
+    }
     if (boundGraph_ == nullptr) {
         boundGraph_ = std::make_unique<ControlFlowGraph const>(&region_);
     }

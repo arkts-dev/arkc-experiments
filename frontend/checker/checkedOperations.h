@@ -90,7 +90,7 @@ private:
     void RecordStore(ir::AstNode const *source, varbinder::Variable const *variable, Type const *type);
     void RecordStore(ir::AstNode const *operation, Type const *type);
     bool WritesPreserveType(varbinder::Variable const *variable, Type const *type);
-    bool StorePreservesType(ir::AstNode const *source, Type const *type) const;
+    bool StorePreservesType(ControlFlowGraph const &graph, ir::AstNode const *source, Type const *type) const;
     Type *StoredType(ir::AstNode const *source) const;
 
     Checker *const checker_;
