@@ -409,25 +409,6 @@ private:
         qualifying_.erase(type);
         return result;
     }
-    // LEGACY covariance of the declared Awaited operator is retained explicitly.
-    // It is not a claimed monotonicity law for arbitrary runtime PromiseLike
-    // resolution; that contract must be migrated with Promise construction.
-    bool AtomicSubtype(AtomTerm sub, AtomTerm super)
-    {
-        if (sub.type == nullptr || super.type == nullptr)
-            return false;
-        if (sub.projection == Projection::READONLY_BOUND) {
-            if (super.projection == Projection::READONLY_BOUND)
-                return relation_.IsSubtypeOf(sub.type, super.type);
-            if (super.projection != Projection::TYPE || !relation_.PreservesReadonlyAccess(super.type))
-                return false;
-            return relation_.IsSubtypeOf(
-                sub.type, super.type->IsReadonlyType() ? super.type->AsReadonlyType()->GetUnderlying() : super.type);
-        }
-        if (sub.projection != super.projection)
-            return false;
-        return relation_.IsSubtypeOf(sub.type, super.type);
-    }
     // An atomic constraint either implies membership in another atom or
     // excludes it. Propagate these binary clauses along a diagram path rather
     // than constructing a second diagram for their conjunction. At a true
@@ -754,11 +735,28 @@ private:
         if (sub.type == nullptr || super.type == nullptr) {
             return false;
         }
+        if (sub.projection == Projection::TYPE && super.projection == Projection::TYPE &&
+            sub.type->IsReturnTypeUtilityType() && super.type->IsReturnTypeUtilityType()) {
+            // Callable subtyping preserves result compatibility. Keep the
+            // symbolic result when a bound relates two callable parameters.
+            return relation_.IsSubtypeOf(sub.type->AsReturnTypeUtilityType()->GetUnderlying(),
+                                         super.type->AsReturnTypeUtilityType()->GetUnderlying());
+        }
         if (judgment == Judgment::SUBTYPE && sub.projection != Projection::LEGACY_AWAITED &&
             (sub.type->IsTypeParameter() || sub.type->IsReturnTypeUtilityType()) && !super.type->IsReadonlyType()) {
             return false;
         }
-        return AtomicSubtype(sub, super);
+        if (sub.projection == Projection::READONLY_BOUND) {
+            if (super.projection == Projection::READONLY_BOUND)
+                return relation_.IsSubtypeOf(sub.type, super.type);
+            if (super.projection != Projection::TYPE || !relation_.PreservesReadonlyAccess(super.type))
+                return false;
+            return relation_.IsSubtypeOf(
+                sub.type, super.type->IsReadonlyType() ? super.type->AsReadonlyType()->GetUnderlying() : super.type);
+        }
+        // LEGACY declared Awaited covariance remains here. General PromiseLike
+        // resolution needs a different contract, including Promise construction.
+        return sub.projection == super.projection && relation_.IsSubtypeOf(sub.type, super.type);
     }
 
     TypeRelation &relation_;

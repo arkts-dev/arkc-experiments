@@ -44,9 +44,14 @@ function wrongResult(): void {
     /* @@ wrongCall */withCallable((): string => "ok", /* @@ wrongValue */new A());
 }
 
+function narrow<F extends Function, G extends F>(value: ReturnType<F>): ReturnType<G> {
+    return /* @@ narrower */value;
+}
+
 /* @@? 31:13 Error Semantic error ESE0127: No matching call signature for foo1(A) */
 /* @@? 31:13 Error Semantic error ESE8745: Type parameter 'P' can not be inferred for the call to 'foo1'. Specify the type argument explicitly. */
 /* @@@ noCallable Error Semantic error ESE0127: No matching call signature for foo2(A) */
 /* @@@ noCallable Error Semantic error ESE8745: Type parameter 'P' can not be inferred for the call to 'foo2'. Specify the type argument explicitly. */
 /* @@@ wrongCall Error Semantic error ESE0127: No matching call signature for withCallable((() => String), A) */
 /* @@@ wrongValue Error Semantic error ESE0046: Type 'A' is not compatible with type 'String' at index 2 */
+/* @@@ narrower Error Semantic error ESE0091: Type 'ReturnType<F>' is not compatible with the enclosing method's return type 'ReturnType<G>' */

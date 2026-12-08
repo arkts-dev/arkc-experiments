@@ -1057,10 +1057,11 @@ function choose<F extends Function>(value: ReturnType<F>): F | undefined {
 }
 ```
 
-**Decision.** A value with type `ReturnType<G>` can supply `G` as a candidate
-for `F`. A concrete value such as `"x"` must fit the result of the inferred
-function. If the call leaves `F` undetermined, write the type argument, as in
-`choose<() => string>("x")`.
+**Decision.** A value of type `ReturnType<G>` can supply `G` as a candidate
+for `F`. If `G extends F`, a value of type `ReturnType<G>` satisfies
+`ReturnType<F>`. A concrete value such as `"x"` must fit the result of the
+callable chosen by inference, a default, or an explicit type argument.
 
-**Implementation.** Ordinary call inference collects the available bounds and
-checks the substituted return type alongside the other argument types.
+**Implementation.** Call inference collects bounds from symbolic results.
+The type relation uses declared callable bounds to compare those results.
+The checker verifies the substituted result alongside the other argument types.

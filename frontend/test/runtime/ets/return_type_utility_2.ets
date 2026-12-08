@@ -23,6 +23,20 @@ class A { check: boolean = true }
 
 function withDefault<F extends Function = () => A>(value: ReturnType<F>): ReturnType<F> { return value; }
 
+type Result<F extends Function> = ReturnType<F>;
+
+function choose<F extends Function>(value: Result<F>, fn: F): F { return fn; }
+
+function eitherResult<F extends Function, G extends Function>(value: Result<F> | Result<G>): Result<F | G> {
+    return foo(value);
+}
+
+function widen<F extends Function, G extends F>(value: Result<G>): Result<F> { return value; }
+
+function chooseWithBound<F extends Function, G extends F>(value: Result<G>, fn: F): F {
+    return choose(value, fn);
+}
+
 function main(): void {
     let a: A|Int = foo<(()=>A) | (()=>Int)>(new A());
     let b: A|Int = foo<(()=>A) | (()=>Int)>(2);
@@ -39,4 +53,11 @@ function main(): void {
     arktest.assertEQ(fn(), "ok");
     arktest.assertTrue(fromSymbolicResult<() => A>(new A()).check);
     arktest.assertTrue(withDefault(new A()).check);
+    const format = choose("example", (n: int): string => n.toString());
+    arktest.assertEQ(format(7), "7");
+    arktest.assertEQ(eitherResult<() => string, () => Int>("a"), "a");
+    arktest.assertEQ(eitherResult<() => string, () => Int>(2), 2);
+    arktest.assertEQ(widen<() => Object, () => string>("value"), "value");
+    const callback = chooseWithBound<() => Object, () => string>("input", () => new A());
+    arktest.assertTrue(callback() instanceof A);
 }
