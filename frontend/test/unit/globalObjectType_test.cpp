@@ -1531,29 +1531,6 @@ TEST_F(GlobalObjectTypeTest, ArrowConstructionUsesExplicitCheckingOperation)
     EXPECT_DEATH(Checker()->CreateArrowType(signature), "different storage domains");
 }
 
-TEST_F(GlobalObjectTypeTest, ParameterCoverageReturnsItsOwnAnswer)
-{
-    InitializeChecker("_.ets", R"(
-        enum CoverageColor { Red, Green }
-        class CoverageProbe {
-            number(value: int): void {}
-            color(value: CoverageColor): void {}
-        }
-    )",
-                      [&](public_lib::Context *context) {
-                          auto *checker = context->GetChecker();
-                          auto *type = FindClassType(checker->Binder(), "CoverageProbe")->AsObjectType();
-                          auto &methods = type->InstanceMethods(checker);
-                          auto *number = methods.at("number")->TsType()->AsMethodType()->CallSignatures()[0];
-                          auto *color = methods.at("color")->TsType()->AsMethodType()->CallSignatures()[0];
-                          auto *relation = checker->Relation();
-
-                          EXPECT_FALSE(checker::SignatureParametersCoveredBy(relation, number, color));
-                          EXPECT_TRUE(checker::SignatureParametersCoveredBy(relation, color, number));
-                          EXPECT_FALSE(checker->IsAnyError());
-                      });
-}
-
 TEST_F(GlobalObjectTypeTest, SelectedOverloadDoesNotReplaceBinding)
 {
     bool checked = false;

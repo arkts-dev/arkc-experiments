@@ -38,7 +38,6 @@
 #include "checker/types/typeRelation.h"
 #include "libarkbase/compat/macros.h"
 #include "util/es2pandaMacros.h"
-#include "util/helpers.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -1056,78 +1055,6 @@ bool SignatureIsSubtypeOf(TypeRelation *relation, Signature const *sub, Signatur
         }
     }
     return relation->IsSubtypeOf(sub->ReturnType(), super->ReturnType());
-}
-
-// LEGACY overload coverage approximation; see SignatureParametersCoveredBy.
-// This compares accepted assignments, not normalized callable-domain inclusion.
-static bool IsCoveredByDetailedCheck(TypeRelation *relation, Signature const *super, Signature const *sub)
-{
-    auto const *checker = relation->GetChecker();
-    // Signature coverage compares types; it must not convert the caller's expression.
-
-    auto const checkCompatibility = [relation](Type const *subT, Type const *superT) -> bool {
-        if (subT->IsTypeError() || superT->IsTypeError()) {
-            return false;
-        }
-
-        if (subT == superT) {
-            return true;
-        }
-
-        return relation->IsAssignableTo(superT, subT);
-    };
-
-    size_t const argsToProcess =
-        std::max(sub->ArgCount(), super->ArgCount()) + (sub->HasRestParameter() || super->HasRestParameter());
-
-    for (size_t idx = 0; idx < argsToProcess; ++idx) {
-        Type const *subParamType = nullptr;
-        Type const *superParamType = nullptr;
-
-        if (idx < sub->ArgCount()) {
-            subParamType = sub->Params()[idx]->TsType();
-        } else if (sub->HasRestParameter() && util::Helpers::IsArrayType(sub->RestVar()->TsType())) {
-            subParamType = checker->GetElementTypeOfArray(sub->RestVar()->TsType());
-        } else {
-            return false;
-        }
-
-        if (idx < super->ArgCount()) {
-            superParamType = super->Params()[idx]->TsType();
-        } else if (super->HasRestParameter() && util::Helpers::IsArrayType(super->RestVar()->TsType())) {
-            superParamType = checker->GetElementTypeOfArray(super->RestVar()->TsType());
-        } else {
-            break;
-        }
-
-        if (!checkCompatibility(subParamType, superParamType)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-bool SignatureParametersCoveredBy(TypeRelation *relation, Signature const *super, Signature const *sub)
-{
-    if (sub->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
-        super->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        return false;
-    }
-
-    if (sub->GetSignatureInfo()->typeParams.size() != super->GetSignatureInfo()->typeParams.size()) {
-        return false;
-    }
-
-    if (sub->MinArgCount() > super->MinArgCount()) {
-        return false;
-    }
-
-    if (super->HasRestParameter() && !sub->HasRestParameter()) {
-        return false;
-    }
-
-    return IsCoveredByDetailedCheck(relation, super, sub);
 }
 
 bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Signature const *target)

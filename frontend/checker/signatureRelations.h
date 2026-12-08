@@ -53,9 +53,6 @@ struct RuntimeSignature final {
 // Compare declaration headers as emitted after primitive lowering, using Ark dispatch variance.
 [[nodiscard]] bool RuntimeSignatureOverrides(Signature const *base, Signature const *derived);
 [[nodiscard]] bool RuntimeSignatureOverrides(RuntimeSignature const &base, RuntimeSignature const &derived);
-// LEGACY overload-domain approximation: assignment-compatible parameters and
-// optional/rest counts are not a normalized inclusion proof for callable domains.
-[[nodiscard]] bool SignatureParametersCoveredBy(TypeRelation *, Signature const *, Signature const *);
 
 }  // namespace ark::es2panda::checker
 #endif

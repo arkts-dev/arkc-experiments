@@ -26,6 +26,7 @@
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -839,40 +840,60 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
     return methodType;
 }
 
-// CC-OFFNXT(G.NAM.03-CPP) project code style
-static bool IsSignatureUnreachable(Checker *checker, Signature const *currSig, Signature const *prevSig,
-                                   std::optional<lexer::SourcePosition> start_pos)
+// LEGACY W2323 estimates overload coverage using assignment conversions.
+// Its arity comparison handles fixed parameters and array rests. Treating a
+// tuple rest as an empty suffix used to mark (...xs: [string]) unreachable
+// after (...xs: int[]), even though a call with a string selects it.
+static bool EarlierOverloadCovers(Checker *checker, Signature const *earlier, Signature const *later)
 {
-    if (checker::SignatureParametersCoveredBy(checker->Relation(), currSig, prevSig)) {
-        auto start = start_pos.has_value() ? start_pos.value() : currSig->Function()->Id()->Start();
-        checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
-                          {checker::TypePrinter::ToString(currSig), checker::TypePrinter::ToString(prevSig)}, start);
-        return true;
-    }
-    return false;
-}
-
-static Type *CheckUnreachableSignatureInFunctionType(
-    Checker *checker, Type *type,
-    std::optional<lexer::SourcePosition> start_pos = std::optional<lexer::SourcePosition>())
-{
-    if (type == nullptr || !type->IsMethodType()) {
-        return type;
+    auto hasUnsupportedRest = [](Signature const *signature) {
+        auto *rest = signature->RestVar();
+        return rest != nullptr && !util::Helpers::IsArrayType(rest->TsType());
+    };
+    if (earlier->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
+            later->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) ||
+        earlier->TypeParams().size() != later->TypeParams().size() ||
+        earlier->MinArgCount() > later->MinArgCount() || (later->HasRestParameter() && !earlier->HasRestParameter()) ||
+        hasUnsupportedRest(earlier) || hasUnsupportedRest(later)) {
+        return false;
     }
 
-    auto &signatures = type->AsMethodType()->CallSignatures();
-    for (size_t j = 1; j < signatures.size(); ++j) {
-        for (size_t i = 0; i < j; ++i) {
-            auto *currSig = signatures[j];
-            auto *prevSig = signatures[i];
-
-            if (IsSignatureUnreachable(checker, currSig, prevSig, start_pos)) {
-                break;
-            }
+    auto count = std::max(earlier->ArgCount(), later->ArgCount()) +
+                 (earlier->HasRestParameter() || later->HasRestParameter());
+    for (size_t i = 0; i < count; ++i) {
+        auto *target = GetCallParameterType(checker, earlier, i, false);
+        if (target == nullptr) {
+            return false;
+        }
+        auto *source = GetCallParameterType(checker, later, i, false);
+        if (source == nullptr) {
+            break;
+        }
+        if (source->IsTypeError() || target->IsTypeError() ||
+            (source != target && !checker->Relation()->IsAssignableTo(source, target))) {
+            return false;
         }
     }
+    return true;
+}
 
-    return type;
+static void CheckOverloadOrder(Checker *checker, Type const *type,
+                               std::optional<lexer::SourcePosition> position = std::nullopt)
+{
+    if (type == nullptr || !type->IsMethodType()) {
+        return;
+    }
+    auto const &signatures = type->AsMethodType()->CallSignatures();
+    for (auto later = signatures.begin(); later != signatures.end(); ++later) {
+        auto earlier = std::find_if(signatures.begin(), later, [&](auto *candidate) {
+            return EarlierOverloadCovers(checker, candidate, *later);
+        });
+        if (earlier != later) {
+            checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
+                              {TypePrinter::ToString(*later), TypePrinter::ToString(*earlier)},
+                              position.has_value() ? *position : (*later)->Function()->Id()->Start());
+        }
+    }
 }
 
 static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node);
@@ -930,7 +951,8 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
     }
 
     auto *type = CheckMethodDefinitionHelper(checker, node);
-    return CheckUnreachableSignatureInFunctionType(checker, type);
+    CheckOverloadOrder(checker, type);
+    return type;
 }
 
 static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
@@ -1080,7 +1102,8 @@ checker::Type *NodeChecker::Check(ir::OverloadDeclaration *node)
     }
 
     auto *type = checker->CreateSyntheticTypeFromOverload(node->Id()->Variable());
-    return CheckUnreachableSignatureInFunctionType(checker, type, node->Id()->Start());
+    CheckOverloadOrder(checker, type, node->Id()->Start());
+    return type;
 }
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::Property *expr)

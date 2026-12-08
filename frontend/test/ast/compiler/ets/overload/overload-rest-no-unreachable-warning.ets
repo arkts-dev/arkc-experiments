@@ -20,9 +20,15 @@ function f2(...args: int[]): int {
     return 2;
 }
 
+function word(...args: [string]): int {
+    return 3;
+}
+
 overload foo {f1, f2}
+overload pick {f2, word}
 
 function main(): void {
     arktest.assertEQ(foo("aa"), 1)
     arktest.assertEQ(foo(1), 2)
+    arktest.assertEQ(pick("x"), 3);
 }
