@@ -49,16 +49,6 @@ namespace ark::es2panda::checker {
 
 static constexpr size_t NO_OPERATION = std::numeric_limits<size_t>::max();
 
-static bool ContainsSource(ir::AstNode const *root, ir::AstNode const *node)
-{
-    for (; node != nullptr; node = node->Parent()) {
-        if (node == root) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static bool IsFunctionBody(ir::AstNode const &region)
 {
     auto *parent = region.Parent();
@@ -511,7 +501,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     // A transfer outside this loop cannot contribute to its next iteration.
     // Keep an enclosing loop's writes out of this iteration's inputs.
     auto within = [this](ControlFlowGraph::Node const &node) {
-        return node.source == nullptr || ContainsSource(&region_, node.source);
+        return node.source == nullptr || ir::IsInSubtree(node.source, &region_);
     };
     std::vector<Type const *> stores(graph.Nodes().size());
     FlowTypes values(checker_, graph, entry, entry_, &stores, {}, within);
@@ -528,7 +518,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> CheckedOperations::P
     if (needsChecking) {
         Records const *parent = nullptr;
         for (auto *outer = previous_; outer != nullptr; outer = outer->previous_) {
-            if (outer->flow_ == flow_ && !outer->checked_.empty() && ContainsSource(&outer->region_, &region_)) {
+            if (outer->flow_ == flow_ && !outer->checked_.empty() && ir::IsInSubtree(&region_, &outer->region_)) {
                 parent = &outer->checked_;
                 break;
             }
@@ -754,7 +744,7 @@ static bool CompletesBeforeCapture(ControlFlowGraph const &graph, ir::AstNode co
     for (FlowPoint point = 0; point < nodes.size(); ++point) {
         auto const &node = nodes[point];
         if ((node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) &&
-            ContainsSource(node.source, function) && graph.IsReachable(point)) {
+            ir::IsInSubtree(function, node.source) && graph.IsReachable(point)) {
             captures.push_back(point);
         }
     }
@@ -819,6 +809,18 @@ ControlFlowGraph const &CheckedOperations::BoundGraph()
         boundGraph_ = std::make_unique<ControlFlowGraph const>(&region_);
     }
     return *boundGraph_;
+}
+
+ControlFlowGraph const *CheckedOperations::CurrentBodyGraph(Checker *checker, ir::ScriptFunction const *function)
+{
+    auto &analyzer = checker->Analyzer();
+    auto *frame = FunctionFrame(checker, function);
+    auto *graphs = analyzer.bodyGraphs_;
+    if (frame == nullptr || frame->flow_ != &analyzer.State() ||
+        (graphs != nullptr && graphs->invalidated_.count(&frame->region_) != 0)) {
+        return nullptr;
+    }
+    return &frame->BoundGraph();
 }
 
 CheckedOperations *CheckedOperations::FunctionFrame(Checker *checker, ir::ScriptFunction const *function)
@@ -1015,7 +1017,8 @@ FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
     std::unordered_set<ir::AstNode const *> seen;
     for (FlowPoint point = 0; point < graph->Nodes().size(); ++point) {
         auto const &node = graph->Nodes()[point];
-        if (node.operation != FlowOperation::RETURN_EXIT || !reachable[point] || !seen.insert(node.source).second) {
+        if (node.operation != FlowOperation::RETURN_EXIT || !reachable[point] ||
+            !seen.insert(node.source).second) {
             continue;
         }
         auto *statement = const_cast<ir::ReturnStatement *>(node.source->AsReturnStatement());

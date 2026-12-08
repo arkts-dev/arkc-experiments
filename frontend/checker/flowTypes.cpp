@@ -148,7 +148,8 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         blocked = values->reachable_;
         blocked.flip();
     }
-    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked, allowed);
+    auto const &edges = values != nullptr && values->allowed_ != nullptr ? *values->allowed_ : allowed;
+    conditions_ = SolveForward(graph, entry, std::vector<size_t> {}, transfer, CommonObservations, blocked, edges);
 }
 
 std::vector<FlowConditions::Guard const *> FlowConditions::CommonAt(std::vector<FlowPoint> const &points) const
@@ -287,14 +288,14 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
                      std::vector<Type const *> const *stores, ControlFlowGraph::BranchFilter const &possible,
-                     ControlFlowGraph::PointFilter const &within)
+                     ControlFlowGraph::PointFilter const &within, ControlFlowGraph::EdgeFilter const *allowed)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
       stores_(stores),
+      allowed_(allowed),
       entryTypes_(facts.types.begin(), facts.types.end()),
-      reachable_(graph.Nodes().size()),
-      typeInputs_(graph.Nodes().size())
+      reachable_(graph.Nodes().size())
 {
     // Preserve the existing stable initialization aliases at this entry. These
     // origins were established by ordinary initialization checking, not by
@@ -323,7 +324,10 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
     reachable_[entry_] = true;
     for (size_t i = 0; i < points_.size(); ++i) {
         auto point = points_[i];
-        typeInputs_[point] = StoreTypeInput(checker, nodes[point]);
+        auto *input = StoreTypeInput(checker, nodes[point]);
+        if (input != nullptr) {
+            typeInputs_.emplace(point, input);
+        }
         // Preparation supplies a store table for a bound graph. Only checked
         // operations supply type bounds on their normal edges.
         if (stores == nullptr) {
@@ -347,7 +351,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
                 }
             }
         }
-        if (auto *written = nodes[point].WrittenVariable(); written != nullptr && typeInputs_[point] != written) {
+        if (auto *written = nodes[point].WrittenVariable(); written != nullptr && input != written) {
             needsQuery_.insert(written);
             replacements_.insert(written);
         }
@@ -365,7 +369,8 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
             }
         }
         for (auto next : nodes[point].successors) {
-            if (reachable_[next] || (within && !within(nodes[next]))) {
+            if (reachable_[next] || (within && !within(nodes[next])) ||
+                (allowed_ != nullptr && !(*allowed_)(point, next))) {
                 continue;
             }
             auto const &successor = nodes[next];
@@ -435,7 +440,7 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
             addOrigin(EntryType(binding), bound);
         }
         for (auto predecessor : graph_.Predecessors()[current]) {
-            if (!reachable_[predecessor]) {
+            if (!reachable_[predecessor] || (allowed_ != nullptr && !(*allowed_)(predecessor, current))) {
                 continue;
             }
             // LEGACY checked predicates carry the closest type bound on this
@@ -453,8 +458,8 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
                 work.emplace_back(predecessor, Value {binding, tested});
                 continue;
             }
-            auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : node.storedType;
-            auto *source = typeInputs_[predecessor];
+            auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : graph_.StoredTypeAt(checker_, predecessor);
+            auto *source = TypeInputAt(predecessor);
             if (source != nullptr &&
                 (stored == nullptr || checker_->Relation()->IsIdenticalTo(stored, binding->TsType()))) {
                 work.emplace_back(predecessor, Value {source, tested});
@@ -485,17 +490,29 @@ FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph
                                  ControlFlowGraph::BranchFilter const &possible)
 {
     FlowTypes values(checker, graph, graph.Entry(), facts, nullptr, possible);
-    if (!values.IsReachable(exit)) {
+    return values.TransferTo({exit}, std::move(facts));
+}
+
+FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts) const
+{
+    exits.erase(std::remove_if(exits.begin(), exits.end(), [&](FlowPoint exit) { return !IsReachable(exit); }),
+                exits.end());
+    if (!facts.reachable || exits.empty()) {
         return {FlowFacts::Unreachable(), {}};
     }
-    for (auto *variable : values.needsQuery_) {
+    for (auto *variable : needsQuery_) {
         if (!HasLocalStorage(variable) || variable->TsType() == nullptr) {
             continue;  // Accessor/method groups are not stored source values.
         }
         auto found = std::find_if(facts.types.begin(), facts.types.end(),
                                   [variable](auto const &fact) { return fact.first == variable; });
         auto *previous = found != facts.types.end() ? found->second : nullptr;
-        auto *type = TransferredFact(checker, variable, previous, values.At(exit, variable));
+        std::vector<Type *> covers;
+        covers.reserve(exits.size());
+        for (auto exit : exits) {
+            covers.push_back(At(exit, variable));
+        }
+        auto *type = TransferredFact(checker_, variable, previous, CreateUnionType(checker_, std::move(covers)));
         if (found != facts.types.end()) {
             if (type == nullptr) {
                 facts.types.erase(found);
@@ -506,9 +523,9 @@ FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph
             facts.types.emplace_back(variable, type);
         }
     }
-    FlowConditions conditions(checker, graph, graph.Entry(), facts, &values);
+    FlowConditions conditions(checker_, graph_, entry_, facts, this);
     std::vector<ConditionObservation> guards;
-    for (auto *guard : conditions.CommonAt({exit})) {
+    for (auto *guard : conditions.CommonAt(exits)) {
         guards.push_back({guard->expression, guard->value});
     }
     return {std::move(facts), std::move(guards)};

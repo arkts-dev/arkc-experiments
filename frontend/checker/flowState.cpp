@@ -379,20 +379,53 @@ void FlowState::ApplyTransfer(FlowTransfer const &transfer)
 void FlowState::CompleteFinally(ir::TryStatement const *statement, std::optional<FlowFacts> normal)
 {
     auto *body = statement->FinallyBlock();
-    std::optional<ControlFlowGraph> graph;
+    ControlFlowGraph const *graph = nullptr;
+    std::optional<ControlFlowGraph> fallback;
+    FlowPoint begin = 0;
+    std::vector<FlowPoint> exits;
+    ControlFlowGraph::EdgeFilter enabled;
+    std::vector<ir::Expression const *> conditions;
+    auto within = [body](ControlFlowGraph::Node const &node) {
+        return node.source == nullptr || ir::IsInSubtree(node.source, body);
+    };
     auto transfer = [&](FlowFacts input) {
-        if (!graph.has_value()) {
-            graph.emplace(parent_, body);
+        if (graph == nullptr) {
+            graph = CheckedOperations::CurrentBodyGraph(parent_, util::Helpers::GetContainingFunction(body));
+            if (graph != nullptr) {
+                if (auto start = graph->FindPoint(body, FlowOperation::FINALLY_ENTRY); start.has_value()) {
+                    begin = *start;
+                    for (auto point : graph->PointsFor(body)) {
+                        if (graph->Nodes()[point].operation == FlowOperation::FINALLY_EXIT) {
+                            exits.push_back(point);
+                        }
+                    }
+                    enabled = graph->CheckedEdges(parent_, body, begin);
+                } else {
+                    graph = nullptr;
+                }
+            }
+            if (graph == nullptr) {
+                graph = &fallback.emplace(parent_, body);
+                begin = graph->Entry();
+                exits = {graph->NormalExit()};
+            }
+            body->IterateRecursively([&](auto *node) {
+                auto const &points = graph->PointsFor(node);
+                if (std::any_of(points.begin(), points.end(), [&](FlowPoint point) {
+                        auto op = graph->Nodes()[point].operation;
+                        return op == FlowOperation::CONDITION_TRUE || op == FlowOperation::CONDITION_FALSE;
+                    })) {
+                    conditions.push_back(node->AsExpression());
+                }
+            });
         }
-        if (!graph->IsReachable(graph->NormalExit())) {
-            return FlowFacts::Unreachable();
-        }
-        auto known = GetKnownBranchValues(parent_, *graph, input);
+        auto known = GetKnownBranchValues(parent_, conditions, input);
         auto possible = [&known](ir::Expression const *expression, bool value) {
             auto found = known.find(expression);
             return found == known.end() || found->second == value;
         };
-        auto effects = FlowTypes::Transfer(parent_, *graph, graph->NormalExit(), std::move(input), possible);
+        FlowTypes values(parent_, *graph, begin, input, nullptr, possible, within, enabled ? &enabled : nullptr);
+        auto effects = values.TransferTo(exits, std::move(input));
         if (!effects.facts.reachable) {
             return std::move(effects.facts);
         }

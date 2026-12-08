@@ -64,15 +64,17 @@ class FlowTypes final {
 public:
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, FlowFacts const &facts,
               std::vector<Type const *> const *stores = nullptr, ControlFlowGraph::BranchFilter const &possible = {},
-              ControlFlowGraph::PointFilter const &within = {});
+              ControlFlowGraph::PointFilter const &within = {}, ControlFlowGraph::EdgeFilter const *allowed = nullptr);
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
+    FlowTransfer TransferTo(std::vector<FlowPoint> exits, FlowFacts facts) const;
     static FlowTransfer Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit, FlowFacts facts,
                                  ControlFlowGraph::BranchFilter const &possible = {});
     static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
 
     varbinder::Variable const *TypeInputAt(FlowPoint point) const
     {
-        return typeInputs_[point];
+        auto found = typeInputs_.find(point);
+        return found == typeInputs_.end() ? nullptr : found->second;
     }
 
     bool IsReachable(FlowPoint point) const
@@ -83,6 +85,7 @@ public:
 private:
     friend class CheckedOperations;
     friend class FlowConditions;
+    friend class LoopFlow;
 
     Type *EntryType(varbinder::Variable const *variable) const;
     Type *TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const;
@@ -91,10 +94,11 @@ private:
     ControlFlowGraph const &graph_;
     FlowPoint const entry_;
     std::vector<Type const *> const *const stores_;
+    ControlFlowGraph::EdgeFilter const *const allowed_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<FlowPoint> points_;
     std::vector<bool> reachable_;
-    std::vector<varbinder::Variable const *> typeInputs_;
+    std::unordered_map<FlowPoint, varbinder::Variable const *> typeInputs_;
     std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
     std::unordered_set<varbinder::Variable const *> replacements_;

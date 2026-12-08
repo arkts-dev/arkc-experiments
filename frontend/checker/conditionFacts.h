@@ -30,7 +30,6 @@ class SwitchStatement;
 }
 
 namespace ark::es2panda::checker {
-class ControlFlowGraph;
 
 // Persistent, immutable initialization equations. The checking arena owns the
 // nodes; snapshots retain a prefix, and joins retain their common ancestor.
@@ -63,8 +62,8 @@ std::vector<std::pair<ir::SwitchCaseStatement const *, EqualityRefinement>> GetS
 
 // Outcomes implied by observations at the entry to a checked graph. The
 // predicate computer correlates reads only when their value identity is stable.
-std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(Checker *checker, ControlFlowGraph const &graph,
-                                                                      FlowFacts const &entry);
+std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(
+    Checker *checker, std::vector<ir::Expression const *> const &tested, FlowFacts const &entry);
 
 // Applies the selected predicate edge. Stable-value observations retain their
 // Boolean implications; other bindings use the documented legacy local covers.

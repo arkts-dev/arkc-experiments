@@ -20,34 +20,15 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/statements/loopStatement.h"
 #include "util/helpers.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <optional>
 
 namespace ark::es2panda::checker {
-
-static std::optional<FlowPoint> FindLoopHeader(ControlFlowGraph const &graph, ir::LoopStatement const &loop)
-{
-    auto const &nodes = graph.Nodes();
-    for (auto point : graph.PointsFor(&loop)) {
-        if (nodes[point].operation == FlowOperation::LOOP_HEADER) {
-            return point;
-        }
-    }
-    return std::nullopt;
-}
-
-static bool ContainsSource(ir::AstNode const *root, ir::AstNode const *node)
-{
-    for (; node != nullptr; node = node->Parent()) {
-        if (node == root) {
-            return true;
-        }
-    }
-    return false;
-}
 
 LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
     : checker_(checker), loop_(loop), operations_(checker, loop)
@@ -56,13 +37,13 @@ LoopFlow::LoopFlow(Checker *checker, ir::LoopStatement const &loop)
         return;
     }
     auto *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(&loop));
-    auto header = graph != nullptr ? FindLoopHeader(*graph, loop) : std::nullopt;
+    auto header = graph != nullptr ? graph->FindPoint(&loop, FlowOperation::LOOP_HEADER) : std::nullopt;
     std::optional<ControlFlowGraph> region;
     if (!header.has_value()) {
         // LEGACY trailing-block resolution can introduce a loop after the
         // enclosing body was indexed in its original syntax.
         graph = &region.emplace(&loop);
-        header = FindLoopHeader(*graph, loop);
+        header = graph->FindPoint(&loop, FlowOperation::LOOP_HEADER);
     }
     ES2PANDA_ASSERT(header.has_value());
     AssignedVariables variables;
@@ -86,11 +67,26 @@ void LoopFlow::RefineExit() const
     if (!state.HasNormalContinuation()) {
         return;
     }
-    ControlFlowGraph graph(checker_, &loop_);
-    auto header = FindLoopHeader(graph, loop_);
+    auto const *graph = CheckedOperations::CurrentBodyGraph(checker_, util::Helpers::GetContainingFunction(&loop_));
+    auto header = graph != nullptr ? graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER) : std::nullopt;
+    std::optional<ControlFlowGraph> region;
+    ControlFlowGraph::EdgeFilter enabled;
+    if (!header.has_value()) {
+        graph = &region.emplace(checker_, &loop_);
+        header = graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER);
+    } else {
+        enabled = graph->CheckedEdges(checker_, &loop_, *header);
+    }
     ES2PANDA_ASSERT(header.has_value());
-    FlowTypes values(checker_, graph, *header, operations_.entry_);
-    if (!values.IsReachable(graph.NormalExit())) {
+    auto within = [this](ControlFlowGraph::Node const &node) {
+        return node.source == nullptr || ir::IsInSubtree(node.source, &loop_);
+    };
+    FlowTypes values(checker_, *graph, *header, operations_.entry_, nullptr, {}, within, enabled ? &enabled : nullptr);
+    auto const &points = graph->PointsFor(&loop_);
+    auto exit = std::find_if(points.begin(), points.end(), [&](FlowPoint point) {
+        return graph->Nodes()[point].operation == FlowOperation::LOOP_EXIT && values.IsReachable(point);
+    });
+    if (exit == points.end()) {
         return;
     }
     AssignedVariables bindings;
@@ -98,15 +94,15 @@ void LoopFlow::RefineExit() const
         (void)type;
         bindings.insert(variable);
     }
-    for (auto const &node : graph.Nodes()) {
-        auto *variable = node.WrittenVariable();
+    for (auto point : values.points_) {
+        auto *variable = graph->Nodes()[point].WrittenVariable();
         if (CanRefineVariable(variable) && variable->TsType() != nullptr &&
-            !ContainsSource(&loop_, variable->Declaration()->Node())) {
+            !ir::IsInSubtree(variable->Declaration()->Node(), &loop_)) {
             bindings.insert(variable);
         }
     }
     for (auto *variable : bindings) {
-        auto *cover = values.At(graph.NormalExit(), variable);
+        auto *cover = values.At(*exit, variable);
         auto *current = state.GetSmartCast(variable);
         current = current != nullptr ? current : variable->TsType();
         if (!checker_->Relation()->IsIdenticalTo(cover, current) && checker_->Relation()->IsSubtypeOf(cover, current)) {

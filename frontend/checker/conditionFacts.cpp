@@ -1322,8 +1322,8 @@ private:
     std::vector<ComparedValues> compared_;
 };
 
-std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(Checker *checker, ControlFlowGraph const &graph,
-                                                                      FlowFacts const &entry)
+std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(
+    Checker *checker, std::vector<ir::Expression const *> const &tested, FlowFacts const &entry)
 {
     std::unordered_map<ir::Expression const *, bool> known;
     if (entry.conditions.empty()) {
@@ -1339,16 +1339,9 @@ std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(Checker *c
     if (!observed) {
         return known;
     }
-    std::unordered_set<ir::Expression const *> tested;
-    for (auto const &node : graph.Nodes()) {
-        if (node.operation != FlowOperation::CONDITION_TRUE && node.operation != FlowOperation::CONDITION_FALSE) {
-            continue;
-        }
-        auto *expression = node.source->AsExpression();
-        if (tested.insert(expression).second) {
-            if (auto result = inference.Evaluate(expression); result.has_value()) {
-                known.emplace(expression, *result);
-            }
+    for (auto *expression : tested) {
+        if (auto result = inference.Evaluate(expression); result.has_value()) {
+            known.emplace(expression, *result);
         }
     }
     return known;

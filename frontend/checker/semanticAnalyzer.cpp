@@ -6489,13 +6489,47 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
     return ReturnTypeForStatement(st);
 }
 
-static std::optional<FlowFacts> HandlerEntry(Checker *checker, ControlFlowGraph const &graph, FlowPoint exit,
-                                             varbinder::Scope const *scope, FlowFacts entry)
+static FlowTransfer TryExit(Checker *checker, ir::TryStatement const *statement, FlowOperation operation,
+                            FlowFacts entry)
 {
-    if (!graph.IsReachable(exit)) {
+    bool const toFinally = operation == FlowOperation::FINALLY_ENTRY;
+    auto const *source = toFinally ? static_cast<ir::AstNode const *>(statement) : statement->Block();
+    auto const *destination = toFinally ? static_cast<ir::AstNode const *>(statement->FinallyBlock()) : statement;
+    auto const *graph = CheckedOperations::CurrentBodyGraph(checker, util::Helpers::GetContainingFunction(statement));
+    if (graph != nullptr) {
+        if (auto begin = graph->FindPoint(source, FlowOperation::STATEMENT); begin.has_value()) {
+            std::vector<FlowPoint> exits;
+            for (auto point : graph->PointsFor(destination)) {
+                if (graph->Nodes()[point].operation == operation) {
+                    exits.push_back(point);
+                }
+            }
+            auto within = [&](ControlFlowGraph::Node const &node) {
+                if (node.source == nullptr || (node.source == destination && node.operation == operation)) {
+                    return true;
+                }
+                return ir::IsInSubtree(node.source, source) && (!toFinally || !ir::IsInSubtree(node.source, destination));
+            };
+            auto enabled = graph->CheckedEdges(checker, source, *begin);
+            FlowTypes values(checker, *graph, *begin, entry, nullptr, {}, within, enabled ? &enabled : nullptr);
+            return values.TransferTo(std::move(exits), std::move(entry));
+        }
+    }
+    // LEGACY bound-source rewrites and copies checked outside their program
+    // do not have a current body topology to borrow.
+    if (toFinally) {
+        auto region = ControlFlowGraph::BeforeFinally(checker, statement);
+        return FlowTypes::Transfer(checker, region, region.NormalExit(), std::move(entry));
+    }
+    ControlFlowGraph region(checker, statement->Block());
+    return FlowTypes::Transfer(checker, region, region.ExceptionExit(), std::move(entry));
+}
+
+static std::optional<FlowFacts> HandlerEntry(Checker *checker, varbinder::Scope const *scope, FlowTransfer transfer)
+{
+    if (!transfer.facts.reachable) {
         return std::nullopt;
     }
-    auto transfer = FlowTypes::Transfer(checker, graph, exit, std::move(entry));
     auto outOfScope = [scope](auto const &fact) {
         for (auto *owner = scope; owner != nullptr; owner = owner->Parent()) {
             if (owner == fact.first->GetScope()) {
@@ -6529,8 +6563,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     auto normal = NormalPath(state);
     std::optional<FlowFacts> catchEntry;
     if (!st->CatchClauses().empty()) {
-        ControlFlowGraph graph(checker, st->Block());
-        catchEntry = HandlerEntry(checker, graph, graph.ExceptionExit(), scope, entry);
+        catchEntry = HandlerEntry(checker, scope, TryExit(checker, st, FlowOperation::CATCH_DISPATCH, entry));
     }
     bool defaultCatchFound = false;
     for (auto *catchClause : st->CatchClauses()) {
@@ -6560,8 +6593,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     }
 
     if (st->HasFinalizer()) {
-        auto graph = ControlFlowGraph::BeforeFinally(checker, st);
-        auto input = HandlerEntry(checker, graph, graph.NormalExit(), scope, std::move(entry));
+        auto input = HandlerEntry(checker, scope, TryExit(checker, st, FlowOperation::FINALLY_ENTRY, std::move(entry)));
         state.RestoreFlowFacts(input.value_or(FlowFacts::Unreachable()));
         if (input.has_value()) {
             checker->Analyzer().CheckNode(st->FinallyBlock());

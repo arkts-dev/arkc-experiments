@@ -22,6 +22,16 @@ namespace ark::es2panda::ir {
 
 class ClassElement;
 
+inline bool IsInSubtree(AstNode const *node, AstNode const *root) noexcept
+{
+    for (; node != nullptr; node = node->Parent()) {
+        if (node == root) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // True only for writes to the binding itself; member receivers and computed keys
 // remain reads. Includes destructuring targets, but not default initializers.
 bool IsBindingWrite(Identifier const *identifier) noexcept;

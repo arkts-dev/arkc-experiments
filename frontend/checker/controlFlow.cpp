@@ -63,6 +63,7 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <unordered_set>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -642,6 +643,7 @@ private:
 
     FlowPoint Loop(ir::AstNode const *node, FlowPoint next, Context context)
     {
+        next = Add(FlowOperation::LOOP_EXIT, node, {next});
         auto head = Add(FlowOperation::LOOP_HEADER, node);
         auto update = Add(FlowOperation::NONE, nullptr);
         JumpTarget const breakTarget {node, {next, context.finalizer}, context.breaks};
@@ -739,7 +741,7 @@ private:
             context.finalizer = &finalizer;
         }
         auto normal = Route({next, finalizer.outer.finalizer}, context.finalizer);
-        auto dispatch = Add(FlowOperation::NONE, statement);
+        auto dispatch = Add(FlowOperation::CATCH_DISPATCH, statement);
         // Catch types may be erased; do not omit a possible handler on the
         // strength of source syntax alone. Typed exception filtering is a
         // separate precision improvement over this conservative dispatch.
@@ -890,6 +892,10 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root, ir
       function_(root != nullptr ? util::Helpers::GetContainingFunction(root) : nullptr),
       entry_(ControlFlowBuilder(this, stopBefore).Build(root, NORMAL_EXIT))
 {
+    std::sort(conditionalEdges_.begin(), conditionalEdges_.end(),
+              [](auto const &left, auto const &right) { return left.from < right.from; });
+    std::sort(branches_.begin(), branches_.end(),
+              [](auto const &left, auto const &right) { return left.point < right.point; });
     if (checker != nullptr) {
         Complete(checker, root);
     } else {
@@ -949,18 +955,79 @@ std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::As
     return Reachability([&](FlowPoint from, FlowPoint to) { return !IsDisabled(disabled, from, to); });
 }
 
-ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::AstNode const *root) const
+ControlFlowGraph::EdgeFilter ControlFlowGraph::CheckedEdges(Checker *checker, ir::AstNode const *root,
+                                                            FlowPoint entry) const
+{
+    auto disabled = DisabledEdges(checker, root, entry);
+    if (disabled.empty()) {
+        return {};
+    }
+    return [disabled = std::move(disabled)](FlowPoint from, FlowPoint to) {
+        return !IsDisabled(disabled, from, to);
+    };
+}
+
+Type const *ControlFlowGraph::StoredTypeAt(Checker *checker, FlowPoint point) const
+{
+    auto const &node = nodes_[point];
+    if (storeSources_.empty() || node.WrittenVariable() == nullptr) {
+        return node.storedType;
+    }
+    auto found = std::lower_bound(storeSources_.begin(), storeSources_.end(), point,
+                                  [](auto const &store, FlowPoint at) { return store.first < at; });
+    return found == storeSources_.end() || found->first != point
+               ? nullptr
+               : GetCompletedStoreType(checker, found->second->AsTyped()->TsType(), node.WrittenVariable());
+}
+
+ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::AstNode const *root,
+                                                        std::optional<FlowPoint> entry) const
 {
     Edges disabled;
-    for (auto [from, to, possible] : conditionalEdges_) {
-        if (!possible(checker, nodes_[from].source)) {
-            disabled[from].push_back(to);
+    auto checkEdge = [&](ConditionalEdge const &edge) {
+        if (!edge.condition(checker, nodes_[edge.from].source)) {
+            disabled[edge.from].push_back(edge.to);
         }
-    }
-    // Selecting an outcome never skips evaluation of the operands before it.
-    for (auto [point, whenTrue, whenFalse, result] : branches_) {
-        if (auto known = result(checker, nodes_[point].source); known.has_value()) {
-            disabled[point].push_back(*known ? whenFalse : whenTrue);
+    };
+    auto checkBranch = [&](Branch const &branch) {
+        if (auto known = branch.result(checker, nodes_[branch.point].source); known.has_value()) {
+            disabled[branch.point].push_back(*known ? branch.whenFalse : branch.whenTrue);
+        }
+    };
+    if (entry.has_value() && (!conditionalEdges_.empty() || !branches_.empty())) {
+        // A live region may have a few checked operations in a large body.
+        // Index their edges by the source point and leave other regions alone.
+        std::vector<FlowPoint> work {*entry};
+        std::unordered_set<FlowPoint> reached {*entry};
+        while (!work.empty()) {
+            auto point = work.back();
+            work.pop_back();
+            auto const &node = nodes_[point];
+            if (node.source != nullptr && !ir::IsInSubtree(node.source, root)) {
+                continue;
+            }
+            auto edge = std::lower_bound(conditionalEdges_.begin(), conditionalEdges_.end(), point,
+                                         [](auto const &value, FlowPoint at) { return value.from < at; });
+            for (; edge != conditionalEdges_.end() && edge->from == point; ++edge) {
+                checkEdge(*edge);
+            }
+            auto branch = std::lower_bound(branches_.begin(), branches_.end(), point,
+                                           [](auto const &value, FlowPoint at) { return value.point < at; });
+            if (branch != branches_.end() && branch->point == point) {
+                checkBranch(*branch);
+            }
+            for (auto next : node.successors) {
+                if (reached.insert(next).second) {
+                    work.push_back(next);
+                }
+            }
+        }
+    } else {
+        for (auto const &edge : conditionalEdges_) {
+            checkEdge(edge);
+        }
+        for (auto const &branch : branches_) {
+            checkBranch(branch);
         }
     }
     if (function_ != nullptr && function_->Body() == root &&
@@ -1112,6 +1179,16 @@ bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation oper
     auto const &points = PointsFor(source);
     return std::any_of(points.begin(), points.end(),
                        [&](auto point) { return nodes_[point].operation == operation && reachable_[point]; });
+}
+
+std::optional<FlowPoint> ControlFlowGraph::FindPoint(ir::AstNode const *source, FlowOperation operation) const
+{
+    for (auto point : PointsFor(source)) {
+        if (nodes_[point].operation == operation) {
+            return point;
+        }
+    }
+    return std::nullopt;
 }
 
 ControlFlowGraphs::ControlFlowGraphs(Checker *checker) : checker_(checker), outer_(checker->Analyzer().bodyGraphs_)
