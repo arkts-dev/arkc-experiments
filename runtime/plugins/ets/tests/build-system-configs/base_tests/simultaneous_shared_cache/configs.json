@@ -1,0 +1,28 @@
+{
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/lib2": "${INTERMEDIATE}/lib2_a.ets.abc",
+      "@panda/lib1": "${INTERMEDIATE}/lib1_a.ets.abc"
+    }
+  },
+  "arktsconfig-lib1.json": {
+    "package": "@panda/lib1",
+    "rootDir": ".",
+    "files": [
+      "lib1_a.ets",
+      "lib1_b.ets"
+    ]
+  },
+  "arktsconfig-lib2.json": {
+    "package": "@panda/lib2",
+    "rootDir": ".",
+    "dependencies": {
+      "@panda/lib1": "${INTERMEDIATE}/lib1_a.ets.abc"
+    },
+    "files": [
+      "lib2_a.ets",
+      "lib2_b.ets"
+    ]
+  }
+}

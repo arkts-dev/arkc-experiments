@@ -83,6 +83,9 @@ class TestPreparationStep(ABC):
         self._collect_deps(test_path, seen, result)
         return result
 
+    def cache_key(self) -> str:
+        return ""
+
     @abstractmethod
     def transform(self, force_generated: bool) -> Generator[Path, None, None]:
         pass
@@ -148,6 +151,12 @@ class CustomGeneratorTestPreparationStep(TestPreparationStep):
                 f"Generator class '{clazz}' not found. "
                 f"Check value of 'generator-class' option")
         return class_obj
+
+    def cache_key(self) -> str:
+        if self.collection.generator_class is None:
+            return ""
+        generator = self.__get_generator_class(self.collection.generator_class)
+        return generator.cache_key(self.test_source_path, self.config)
 
     def transform(self, force_generated: bool) -> Generator[Path, None, None]:
         # call of the custom generator

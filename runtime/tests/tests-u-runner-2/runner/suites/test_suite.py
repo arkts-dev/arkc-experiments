@@ -332,7 +332,9 @@ class TestSuite(ITestSuite):
         """
         util = StepUtils()
         tests: list[Path] = []
-        if not force_generate and util.are_tests_generated(self.test_root):
+        cache_keys = {str(step.test_gen_path.relative_to(self.test_root)): key
+                      for step in self._preparation_steps if (key := step.cache_key())}
+        if not force_generate and util.are_tests_generated(self.test_root, cache_keys):
             _LOGGER.all(f"Reused earlier generated tests from {self.test_root}")
             return self.__load_generated_test_files()
 
@@ -349,7 +351,7 @@ class TestSuite(ITestSuite):
             _LOGGER.default(message)
             raise InvalidConfiguration(message)
 
-        util.create_report(self.test_root, tests)
+        util.create_report(self.test_root, tests, cache_keys)
 
         return tests
 

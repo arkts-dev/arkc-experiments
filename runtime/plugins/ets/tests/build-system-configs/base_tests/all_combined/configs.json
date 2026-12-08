@@ -1,0 +1,58 @@
+{
+  "arktsconfig-1.json": {
+    "package": "@panda/lib1"
+  },
+  "arktsconfig-2.json": {
+    "package": "@panda/lib2"
+  },
+  "arktsconfig-34.json": {
+    "package": "@panda/lib34",
+    "rootDir": ".",
+    "dependencies": {
+      "@panda/lib1": "${INTERMEDIATE}/l1.ets.abc",
+      "@panda/lib2": "${INTERMEDIATE}/l2.ets.abc"
+    },
+    "files": [
+      "l3.ets",
+      "l4.ets"
+    ]
+  },
+  "arktsconfig-5.json": {
+    "package": "@panda/lib5",
+    "dependencies": {
+      "@panda/lib1": "${INTERMEDIATE}/l1.ets.abc"
+    }
+  },
+  "arktsconfig-6.json": {
+    "package": "@panda/lib6",
+    "dependencies": {
+      "@panda/lib1": "${INTERMEDIATE}/l1.ets.abc",
+      "@panda/lib2": "${INTERMEDIATE}/l2.ets.abc",
+      "@panda/lib34": "${INTERMEDIATE}/l3.ets.abc"
+    }
+  },
+  "arktsconfig-789.json": {
+    "package": "@panda/lib789",
+    "rootDir": ".",
+    "dependencies": {
+      "@panda/lib1": "${INTERMEDIATE}/l1.ets.abc",
+      "@panda/lib5": "${INTERMEDIATE}/l5.ets.abc"
+    },
+    "files": [
+      "l7.ets",
+      "l8.ets",
+      "l9.ets"
+    ]
+  },
+  "arktsconfig-main.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/lib1": "${INTERMEDIATE}/l1.ets.abc",
+      "@panda/lib2": "${INTERMEDIATE}/l2.ets.abc",
+      "@panda/lib34": "${INTERMEDIATE}/l3.ets.abc",
+      "@panda/lib5": "${INTERMEDIATE}/l5.ets.abc",
+      "@panda/lib6": "${INTERMEDIATE}/l6.ets.abc",
+      "@panda/lib789": "${INTERMEDIATE}/l7.ets.abc"
+    }
+  }
+}

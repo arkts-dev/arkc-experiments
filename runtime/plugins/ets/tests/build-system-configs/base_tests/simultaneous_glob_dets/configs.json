@@ -1,0 +1,6 @@
+{
+  "arktsconfig.json": {
+    "rootDir": ".",
+    "outDir": "out"
+  }
+}

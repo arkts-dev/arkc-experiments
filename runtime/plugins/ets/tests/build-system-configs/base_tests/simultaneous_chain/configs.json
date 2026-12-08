@@ -1,0 +1,36 @@
+{
+  "arktsconfig-app.json": {
+    "package": "@panda/app",
+    "rootDir": ".",
+    "dependencies": {
+      "@panda/middle": "${INTERMEDIATE}/middle.ets.abc",
+      "@panda/core": "${INTERMEDIATE}/core_a.ets.abc"
+    },
+    "files": [
+      "app_x.ets",
+      "app_y.ets"
+    ]
+  },
+  "arktsconfig-core.json": {
+    "package": "@panda/core",
+    "rootDir": ".",
+    "files": [
+      "core_a.ets",
+      "core_b.ets"
+    ]
+  },
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/app": "${INTERMEDIATE}/app_x.ets.abc",
+      "@panda/middle": "${INTERMEDIATE}/middle.ets.abc",
+      "@panda/core": "${INTERMEDIATE}/core_a.ets.abc"
+    }
+  },
+  "arktsconfig-middle.json": {
+    "package": "@panda/middle",
+    "dependencies": {
+      "@panda/core": "${INTERMEDIATE}/core_a.ets.abc"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "arktsconfig-alt-app.json": {
+    "package": "@panda/altapp",
+    "rootDir": ".",
+    "dependencies": {
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc"
+    },
+    "files": [
+      "alt_app_main.ets",
+      "alt_app_ext.ets"
+    ]
+  },
+  "arktsconfig-alt-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/altapp": "${INTERMEDIATE}/alt_app_main.ets.abc",
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc"
+    }
+  },
+  "arktsconfig-app.json": {
+    "package": "@panda/app",
+    "rootDir": ".",
+    "dependencies": {
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc",
+      "@panda/utils": "${INTERMEDIATE}/lib_utils.ets.abc"
+    },
+    "files": [
+      "app_main.ets",
+      "app_ext.ets"
+    ]
+  },
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/app": "${INTERMEDIATE}/app_main.ets.abc",
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc",
+      "@panda/utils": "${INTERMEDIATE}/lib_utils.ets.abc"
+    }
+  },
+  "arktsconfig-types-only.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc"
+    }
+  },
+  "arktsconfig-types.json": {
+    "package": "@panda/types",
+    "rootDir": ".",
+    "files": [
+      "lib_types.ets",
+      "lib_impls.ets"
+    ]
+  },
+  "arktsconfig-utils-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc",
+      "@panda/utils": "${INTERMEDIATE}/lib_utils.ets.abc"
+    }
+  },
+  "arktsconfig-utils.json": {
+    "package": "@panda/utils",
+    "dependencies": {
+      "@panda/types": "${INTERMEDIATE}/lib_types.ets.abc"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "arktsconfig-child-pkg.json": {
+    "package": "@panda/child",
+    "dependencies": {
+      "@panda/lib": "${INTERMEDIATE}/lib_base.ets.abc"
+    }
+  },
+  "arktsconfig-import-pkg.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/lib": "${INTERMEDIATE}/lib_base.ets.abc",
+      "@panda/child": "${INTERMEDIATE}/lib_child_pkg.ets.abc"
+    }
+  },
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/lib": "${INTERMEDIATE}/lib_base.ets.abc"
+    }
+  },
+  "arktsconfig-lib.json": {
+    "package": "@panda/lib",
+    "rootDir": ".",
+    "files": [
+      "lib_base.ets",
+      "lib_child.ets"
+    ]
+  }
+}

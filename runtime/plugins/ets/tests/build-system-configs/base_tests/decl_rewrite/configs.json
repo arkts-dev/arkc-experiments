@@ -1,0 +1,18 @@
+{
+  "arktsconfig-consumer.json": {
+    "package": "@panda/consumer",
+    "dependencies": {
+      "@panda/lib": "${INTERMEDIATE}/test_lib.ets.abc"
+    }
+  },
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/lib": "${INTERMEDIATE}/test_lib.ets.abc",
+      "@panda/consumer": "${INTERMEDIATE}/test_consumer.ets.abc"
+    }
+  },
+  "arktsconfig-lib.json": {
+    "package": "@panda/lib"
+  }
+}

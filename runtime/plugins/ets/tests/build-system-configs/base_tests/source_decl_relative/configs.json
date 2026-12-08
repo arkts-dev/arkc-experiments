@@ -1,0 +1,7 @@
+{
+  "arktsconfig.json": {
+    "files": [
+      "test_relative_decl.ets"
+    ]
+  }
+}

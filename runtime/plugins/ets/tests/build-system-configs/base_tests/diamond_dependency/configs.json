@@ -1,0 +1,25 @@
+{
+  "arktsconfig-base.json": {
+    "package": "@panda/base"
+  },
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/base": "${INTERMEDIATE}/lib_base.ets.abc",
+      "@panda/left": "${INTERMEDIATE}/lib_left.ets.abc",
+      "@panda/right": "${INTERMEDIATE}/lib_right.ets.abc"
+    }
+  },
+  "arktsconfig-left.json": {
+    "package": "@panda/left",
+    "dependencies": {
+      "@panda/base": "${INTERMEDIATE}/lib_base.ets.abc"
+    }
+  },
+  "arktsconfig-right.json": {
+    "package": "@panda/right",
+    "dependencies": {
+      "@panda/base": "${INTERMEDIATE}/lib_base.ets.abc"
+    }
+  }
+}

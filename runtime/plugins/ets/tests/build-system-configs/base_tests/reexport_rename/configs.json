@@ -1,0 +1,18 @@
+{
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/origin": "${INTERMEDIATE}/lib_origin.ets.abc",
+      "@panda/proxy": "${INTERMEDIATE}/lib_proxy.ets.abc"
+    }
+  },
+  "arktsconfig-origin.json": {
+    "package": "@panda/origin"
+  },
+  "arktsconfig-proxy.json": {
+    "package": "@panda/proxy",
+    "dependencies": {
+      "@panda/origin": "${INTERMEDIATE}/lib_origin.ets.abc"
+    }
+  }
+}

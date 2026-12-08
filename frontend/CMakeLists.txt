@@ -58,6 +58,19 @@ endif()
 file(MAKE_DIRECTORY "${GENERATED_DIR}")
 set(DEFAULT_CACHE_DIR "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}stdlib${DELIM}decls")
 file(MAKE_DIRECTORY "${DEFAULT_CACHE_DIR}")
+# Keep the compiler and metadata fixtures on the same package inventory.
+set(STDLIB_PACKAGE_FILE "${PANDA_ROOT}/plugins/ets/stdlib-packages.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${STDLIB_PACKAGE_FILE}")
+file(STRINGS "${STDLIB_PACKAGE_FILE}" STDLIB_PACKAGES)
+set(STDLIB_DEPENDENCIES "")
+foreach(PACKAGE IN LISTS STDLIB_PACKAGES)
+    if(NOT STDLIB_DEPENDENCIES STREQUAL "")
+        string(APPEND STDLIB_DEPENDENCIES ",\n")
+    endif()
+    string(APPEND STDLIB_DEPENDENCIES
+        "      \"${PACKAGE}\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" }")
+endforeach()
+
     function(gen_arktsconfig DST_CONFIG_FILE IS_CONFIG_FOR_SDK_ARTIFACTS)
         function (write_cfg DST_PATH BASE_URL STDLIB_DECL_DIR SDK_SRC_DIR)
             message("Generate ${DST_PATH} (calulated 'baseUrl': ${BASE_URL})")
@@ -94,20 +107,7 @@ file(MAKE_DIRECTORY "${DEFAULT_CACHE_DIR}")
                 "      \"import_tests\": [\"${CMAKE_CURRENT_SOURCE_DIR}/test/parser/ets/import_tests\"]\n"
                 "    },\n"
                 "    \"dependencies\": {\n"
-                "      \"std/core\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/math\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/math/consts\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/containers\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/interop/js\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/time\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/debug\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/debug/concurrency\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/dfx\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/testing\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/concurrency\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/annotations\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"std/interop\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" },\n"
-                "      \"arkruntime\": { \"path\": \".${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc\" }\n"
+                "${STDLIB_DEPENDENCIES}\n"
                 "    }\n"
                 "  }\n"
                 "}\n"

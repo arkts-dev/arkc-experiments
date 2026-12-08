@@ -34,6 +34,11 @@ class IGenerator(ABC):
         if not self._source.is_dir():
             raise InvalidConfiguration(f"{self._source.absolute()!s} must be a directory")
 
+    @staticmethod
+    def cache_key(_source: Path, _config: Config) -> str:
+        """Fingerprint external inputs that must invalidate generated tests."""
+        return ""
+
     @abstractmethod
     def generate(self) -> list[str]:
         pass

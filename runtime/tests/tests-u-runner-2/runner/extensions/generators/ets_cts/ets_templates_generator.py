@@ -24,6 +24,7 @@ from pathlib import Path
 
 from runner.common_exceptions import InvalidConfiguration
 from runner.extensions.generators.ets_cts.benchmark import Benchmark
+from runner.extensions.generators.ets_cts.build_system_configs import BuildSystemConfigs
 from runner.extensions.generators.igenerator import IGenerator
 from runner.logger import Log
 from runner.macro_utils import Macro, has_macro, replace_macro
@@ -45,6 +46,11 @@ class EtsTemplatesGenerator(IGenerator):
         self.test_file = self._config.test_suite.test_lists.explicit_file
         self._generated_deps: set[Path] = set()
         self._test_root = config.test_suite.test_root
+        self._build_system_configs = BuildSystemConfigs(config)
+
+    @staticmethod
+    def cache_key(source: Path, config: Config) -> str:
+        return BuildSystemConfigs.cache_key(source, config)
 
     @staticmethod
     def get_expected_files_for_test(test_path: Path) -> list[Path]:
@@ -206,7 +212,8 @@ class EtsTemplatesGenerator(IGenerator):
         self.generated_tests.extend(generated_tests)
 
         self._copy_expected_file(path)
-        self._copy_arktsconfig_file(path, generated_tests)
+        if not self._build_system_configs.generate_for_test(path, output):
+            self._copy_arktsconfig_file(path, generated_tests)
 
         if self.test_file is not None or self.filter != DEFAULT_FILTER:
             d_ets_files, seen_d_ets = self._collect_d_ets(test_full_name, seen_d_ets)

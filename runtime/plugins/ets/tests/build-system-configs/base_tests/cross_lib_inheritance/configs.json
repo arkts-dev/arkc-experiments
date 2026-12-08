@@ -1,0 +1,18 @@
+{
+  "arktsconfig-animal.json": {
+    "package": "@panda/animal"
+  },
+  "arktsconfig-dog.json": {
+    "package": "@panda/dog",
+    "dependencies": {
+      "@panda/animal": "${INTERMEDIATE}/lib_animal.ets.abc"
+    }
+  },
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/animal": "${INTERMEDIATE}/lib_animal.ets.abc",
+      "@panda/dog": "${INTERMEDIATE}/lib_dog.ets.abc"
+    }
+  }
+}

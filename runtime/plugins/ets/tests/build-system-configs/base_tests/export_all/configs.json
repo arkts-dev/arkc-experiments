@@ -1,0 +1,18 @@
+{
+  "arktsconfig-import.json": {
+    "package": "Entry",
+    "dependencies": {
+      "@panda/origin": "${INTERMEDIATE}/lib_origin.ets.abc",
+      "@panda/reexport": "${INTERMEDIATE}/lib_reexport.ets.abc"
+    }
+  },
+  "arktsconfig-origin.json": {
+    "package": "@panda/origin"
+  },
+  "arktsconfig-reexport.json": {
+    "package": "@panda/reexport",
+    "dependencies": {
+      "@panda/origin": "${INTERMEDIATE}/lib_origin.ets.abc"
+    }
+  }
+}

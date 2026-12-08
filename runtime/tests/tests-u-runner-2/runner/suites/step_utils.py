@@ -26,11 +26,16 @@ _LOGGER = Log.get_logger(__file__)
 class StepUtils:
     TEST_GENERATOR_REPORT = "test_generator_report.yaml"
 
-    def are_tests_generated(self, generated_folder: Path) -> bool:
-        report_path = generated_folder / self.TEST_GENERATOR_REPORT
-        return report_path.is_file()
+    GENERATOR_INPUTS = "generator_inputs.yaml"
 
-    def create_report(self, generated_folder: Path, tests: list[Path]) -> None:
+    def are_tests_generated(self, generated_folder: Path, cache_keys: dict[str, str]) -> bool:
+        report_path = generated_folder / self.TEST_GENERATOR_REPORT
+        keys_path = generated_folder / self.GENERATOR_INPUTS
+        return report_path.is_file() and (not cache_keys or (
+            keys_path.is_file() and keys_path.read_text(encoding="utf-8") == yaml.safe_dump(cache_keys)
+        ))
+
+    def create_report(self, generated_folder: Path, tests: list[Path], cache_keys: dict[str, str]) -> None:
         report_path = generated_folder / self.TEST_GENERATOR_REPORT
         report_obj = {}
         for test_full_name in tests:
@@ -42,4 +47,5 @@ class StepUtils:
             else:
                 report_obj[test_dir].append(test_name)
         report_path.parent.mkdir(exist_ok=True)
+        (generated_folder / self.GENERATOR_INPUTS).write_text(yaml.safe_dump(cache_keys), encoding="utf-8")
         report_path.write_text(yaml.dump(report_obj), encoding="utf-8")
