@@ -92,6 +92,16 @@ function closureAfterPriorWrite(): () => int {
     value = new Item();
     return (): int => value.read();
 }
+function collect<T>(value: T, callback: (item: T) => Array<T>): Array<T> {
+    return callback(value);
+}
+function seed(): string { return "seed"; }
+function guardedArray(flag: boolean, value: string | undefined): string {
+    const present = value !== undefined;
+    if (!present) { return "none"; }
+    return collect(seed(), (item) => flag ? [value] : [item])[0];
+}
+
 function identity<T>(value: T): T { return value; }
 function preserve<T>(value: T): T {
     const present = value != null;
@@ -192,6 +202,9 @@ function main() {
     arktest.assertEQ(closure(undefined)(), 0);
     arktest.assertEQ(closureAfterDeadArgumentWrite(), 9);
     arktest.assertEQ(closureAfterPriorWrite()(), 9);
+    arktest.assertEQ(guardedArray(true, "value"), "value");
+    arktest.assertEQ(guardedArray(false, "value"), "seed");
+    arktest.assertEQ(guardedArray(true, undefined), "none");
     arktest.assertEQ(preserve<Item>(item), item);
     arktest.assertEQ(preserve<Item | undefined>(undefined), undefined);
     arktest.assertEQ(preserve<Item | null>(null), null);

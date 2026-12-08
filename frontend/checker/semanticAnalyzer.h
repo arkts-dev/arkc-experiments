@@ -62,8 +62,8 @@ public:
     // Contextual checking may defer admission of a type containing these local
     // inference parameters. This is never evidence for a type relation.
     bool ContainsInferenceParameter(Type const *type) const;
-    bool DeferArgumentCheck(Type const *source, Type const *target, std::function<bool(Substitution const &)> check,
-                            ir::Expression const *use = nullptr);
+    bool DeferArgumentCheck(Type *source, Type *target, ir::Expression *value,
+                            std::function<bool(Type *, Type *, ir::Expression *)> check);
 
     void Reset()
     {
@@ -133,8 +133,8 @@ public:
     }
     bool Check(Substitution const &substitution)
     {
-        // Replayed checks use completed substitutions; nested inference may still
-        // defer checks to an enclosing call that owns other unresolved parameters.
+        // A completed substitution discharges this call's constraints.
+        // An enclosing call can still own unresolved parameters in them.
         analyzer_.argumentInference_ = parent_;
         bool valid = true;
         for (auto const &check : checks_)

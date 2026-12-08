@@ -163,7 +163,9 @@
 #include "varbinder/scope.h"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
+#include <optional>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
@@ -173,27 +175,39 @@
 
 namespace ark::es2panda::checker {
 
-bool SemanticAnalyzer::DeferArgumentCheck(Type const *source, Type const *target,
-                                          std::function<bool(Substitution const &)> check, ir::Expression const *use)
+bool SemanticAnalyzer::DeferArgumentCheck(Type *source, Type *target, ir::Expression *value,
+                                          std::function<bool(Type *, Type *, ir::Expression *)> check)
 {
     if (!ContainsInferenceParameter(source) && !ContainsInferenceParameter(target)) {
         return false;
     }
     ES2PANDA_ASSERT(argumentInference_ != nullptr);
-    if (use == nullptr) {
-        argumentInference_->checks_.push_back(std::move(check));
-        return true;
-    }
-
-    // Substitution can finish after the body that requested the check has
-    // returned. Any expression checks must use its lexical scope and facts.
-    auto *boundScope = ir::EnclosingScope(use);
-    argumentInference_->checks_.push_back(
-        [this, boundScope, facts = State(), check = std::move(check)](Substitution const &substitution) {
-            ScopeContext scope(checker_, boundScope);
-            FlowScope flow(*this, facts);
-            return check(substitution);
-        });
+    bool const branches = value != nullptr && value->IsConditionalExpression() && source->IsUnionType();
+    auto operands = branches ? GetConditionalValueOperands(checker_, value->AsConditionalExpression())
+                             : std::array<ir::Expression *, 2> {};
+    std::array<Type *, 2> types {operands[0] != nullptr ? operands[0]->TsType() : nullptr,
+                                 operands[1] != nullptr ? operands[1]->TsType() : nullptr};
+    auto *scope = value != nullptr ? ir::EnclosingScope(value) : nullptr;
+    // The expression has already been checked. Substitution completes its
+    // pending conversion using those operand types and its lexical scope.
+    argumentInference_->checks_.push_back([=, check = std::move(check)](Substitution const &substitution) {
+        std::optional<ScopeContext> lexical;
+        if (scope != nullptr) {
+            lexical.emplace(checker_, scope);
+        }
+        auto *relation = checker_->Relation();
+        auto *applied = target->Substitute(relation, &substitution);
+        if (!branches) {
+            return check(source->Substitute(relation, &substitution), applied, value);
+        }
+        bool valid = true;
+        for (size_t i = 0; i < operands.size(); ++i) {
+            if (operands[i] != nullptr) {
+                valid = check(types[i]->Substitute(relation, &substitution), applied, operands[i]) && valid;
+            }
+        }
+        return valid;
+    });
     return true;
 }
 
@@ -6043,10 +6057,8 @@ static bool CheckBareReturnType(Checker *checker, Type *source, Type *target, le
     // A bare return contributes undefined to callback inference just like a
     // return expression. Validate its requirement after the owning call has
     // substituted its parameters; never relax a core subtype judgment.
-    if (checker->Analyzer().DeferArgumentCheck(source, target, [=](Substitution const &substitution) {
-            auto *relation = checker->Relation();
-            return CheckBareReturnType(checker, source->Substitute(relation, &substitution),
-                                       target->Substitute(relation, &substitution), pos);
+    if (checker->Analyzer().DeferArgumentCheck(source, target, nullptr, [=](Type *from, Type *to, ir::Expression *) {
+            return CheckBareReturnType(checker, from, to, pos);
         })) {
         return true;
     }

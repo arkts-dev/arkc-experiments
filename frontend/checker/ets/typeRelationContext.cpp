@@ -21,11 +21,11 @@
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "util/helpers.h"
 
-#include <array>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -80,6 +80,33 @@ static AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir
     return accepted;
 }
 
+static bool CheckArrayElementConversions(Checker *checker, ir::ArrayExpression *array, Type *target)
+{
+    if (target->IsTupleType()) {
+        return true;
+    }
+    auto *elementType = checker->GetElementTypeOfArray(target);
+    bool valid = true;
+    for (uint32_t index = 0; index < array->Elements().size(); ++index) {
+        auto *element = array->Elements()[index];
+        auto *type = element->TsType();
+        if (type == nullptr) {
+            return false;
+        }
+        if (element->IsSpreadElement()) {
+            type = type->IsTupleType()
+                       ? util::Helpers::CreateUnionOfTupleConstituentTypes(checker, type->AsTupleType())
+                       : checker->GetElementTypeOfSpreadType(type, element);
+        }
+        AssignmentContext conversion(checker->Relation(), element, type, elementType, element->Start(), std::nullopt);
+        if (!conversion.IsAssignable()) {
+            checker->LogError(diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT, {index, type, elementType}, element->Start());
+            valid = false;
+        }
+    }
+    return valid;
+}
+
 AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                                      const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag)
 {
@@ -87,46 +114,15 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
     ES2PANDA_ASSERT(node != nullptr);
     ES2PANDA_ASSERT(source != nullptr);
     auto *checker = relation->GetChecker();
-    // Contextual argument checking gathers requirements while call-local
-    // parameters are unresolved. Replay these checks after inference rather
-    // than reporting optimistic identity/subtyping facts or caching them.
-    auto *conditional = node != nullptr && node->IsConditionalExpression() && source->IsUnionType()
-                            ? node->AsConditionalExpression()
-                            : nullptr;
-    auto operands = conditional == nullptr ? std::array<ir::Expression *, 2> {}
-                                           : GetConditionalValueOperands(relation->GetChecker(), conditional);
-    std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
-                                 operands[1] == nullptr ? nullptr : operands[1]->TsType()};
     if (checker->Analyzer().DeferArgumentCheck(
-            source, target,
-            [=](Substitution const &substitution) {
-                if (conditional != nullptr) {
-                    auto *appliedTarget = target->Substitute(relation, &substitution);
-                    bool accepted = true;
-                    for (size_t index = 0; index < operands.size(); ++index) {
-                        if (operands[index] != nullptr) {
-                            auto *type = types[index]->Substitute(relation, &substitution);
-                            AssignmentContext branch {relation, operands[index], type, appliedTarget, pos, diag};
-                            accepted = branch.IsAssignable() && accepted;
-                        }
-                    }
-                    return accepted;
-                }
-
-                AssignmentContext completed {relation,
-                                             node,
-                                             source->Substitute(relation, &substitution),
-                                             target->Substitute(relation, &substitution),
-                                             pos,
-                                             diag};
-                return completed.IsAssignable();
-            },
-            node)) {
+            source, target, node, [=](Type *from, Type *to, ir::Expression *value) {
+                return AssignmentContext {relation, value, from, to, pos, diag}.IsAssignable();
+            })) {
         assignable_ = true;
         return;
     }
     if (util::Helpers::IsArrayType(target) && node->IsArrayExpression()) {
-        assignable_ = checker->ValidateArrayTypeInitializerByElement(node->AsArrayExpression(), target);
+        assignable_ = CheckArrayElementConversions(checker, node->AsArrayExpression(), target);
         return;
     }
 
@@ -145,38 +141,10 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
                                      const lexer::SourcePosition &pos,
                                      const std::optional<util::DiagnosticWithParams> &diag)
 {
-    auto *conditional = node != nullptr && node->IsConditionalExpression() && source->IsUnionType()
-                            ? node->AsConditionalExpression()
-                            : nullptr;
-    auto operands = conditional == nullptr ? std::array<ir::Expression *, 2> {}
-                                           : GetConditionalValueOperands(relation->GetChecker(), conditional);
-    std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
-                                 operands[1] == nullptr ? nullptr : operands[1]->TsType()};
     if (relation->GetChecker()->Analyzer().DeferArgumentCheck(
-            source, target,
-            [=](Substitution const &substitution) {
-                if (conditional != nullptr) {
-                    auto *appliedTarget = target->Substitute(relation, &substitution);
-                    bool accepted = true;
-                    for (size_t index = 0; index < operands.size(); ++index) {
-                        if (operands[index] != nullptr) {
-                            auto *type = types[index]->Substitute(relation, &substitution);
-                            InvocationContext branch {relation, operands[index], type, appliedTarget, pos, diag};
-                            accepted = branch.IsInvocable() && accepted;
-                        }
-                    }
-                    return accepted;
-                }
-
-                InvocationContext completed {relation,
-                                             node,
-                                             source->Substitute(relation, &substitution),
-                                             target->Substitute(relation, &substitution),
-                                             pos,
-                                             diag};
-                return completed.IsInvocable();
-            },
-            node)) {
+            source, target, node, [=](Type *from, Type *to, ir::Expression *value) {
+                return InvocationContext {relation, value, from, to, pos, diag}.IsInvocable();
+            })) {
         invocable_ = true;
         return;
     }
@@ -201,10 +169,8 @@ static bool CheckInstantiationArgument(Checker *checker, Type *argument, Type *c
         return true;
     }
     if (checker->Analyzer().DeferArgumentCheck(
-            argument, constraint, [checker, argument, constraint, pos](Substitution const &substitution) {
-                auto *relation = checker->Relation();
-                return CheckInstantiationArgument(checker, argument->Substitute(relation, &substitution),
-                                                  constraint->Substitute(relation, &substitution), pos);
+            argument, constraint, nullptr, [checker, pos](Type *from, Type *to, ir::Expression *) {
+                return CheckInstantiationArgument(checker, from, to, pos);
             })) {
         return true;
     }

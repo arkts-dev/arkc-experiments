@@ -704,36 +704,10 @@ static bool CheckReturnTypeAssignability(Checker *checker, checker::Type *funcRe
 bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,
                      ir::Expression *stArgument, ir::ScriptFunction *containingFunc)
 {
-    // Whether an async return needs unwrapping depends on the completed
-    // contextual return type. Defer the operation, not a guessed inner branch.
-    auto *conditional = stArgument != nullptr && stArgument->IsConditionalExpression() && argumentType->IsUnionType()
-                            ? stArgument->AsConditionalExpression()
-                            : nullptr;
-    auto operands = conditional == nullptr ? std::array<ir::Expression *, 2> {}
-                                           : GetConditionalValueOperands(checker, conditional);
-    std::array<Type *, 2> types {operands[0] == nullptr ? nullptr : operands[0]->TsType(),
-                                 operands[1] == nullptr ? nullptr : operands[1]->TsType()};
     if (checker->Analyzer().DeferArgumentCheck(
-            argumentType, funcReturnType,
-            [=](Substitution const &substitution) {
-                if (conditional != nullptr) {
-                    auto *target = funcReturnType->Substitute(checker->Relation(), &substitution);
-                    bool accepted = true;
-                    for (size_t index = 0; index < operands.size(); ++index) {
-                        if (operands[index] != nullptr) {
-                            auto *type = types[index]->Substitute(checker->Relation(), &substitution);
-                            accepted =
-                                CheckReturnType(checker, target, type, operands[index], containingFunc) && accepted;
-                        }
-                    }
-                    return accepted;
-                }
-
-                return CheckReturnType(checker, funcReturnType->Substitute(checker->Relation(), &substitution),
-                                       argumentType->Substitute(checker->Relation(), &substitution), stArgument,
-                                       containingFunc);
-            },
-            stArgument)) {
+            argumentType, funcReturnType, stArgument, [=](Type *source, Type *target, ir::Expression *value) {
+                return CheckReturnType(checker, target, source, value, containingFunc);
+            })) {
         return true;
     }
     // NOTE(knazarov): if false, funcReturnType is either invalid or under inference;

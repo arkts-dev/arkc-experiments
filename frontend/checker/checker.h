@@ -360,7 +360,6 @@ public:
     bool CheckIfNumeric(Type *type);
     bool CheckIfFloatingPoint(Type *type);
 
-    bool ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, Type *target);
     Type *HandleArithmeticOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
     template <typename TargetType>
     Type *PerformRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);

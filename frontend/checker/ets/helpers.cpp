@@ -1944,36 +1944,6 @@ bool Checker::CheckNumberOfTypeArguments(ObjectType *const type, ir::TSTypeParam
     return true;
 }
 
-bool Checker::ValidateArrayTypeInitializerByElement(ir::ArrayExpression *node, Type *target)
-{
-    bool ok = true;
-    ES2PANDA_ASSERT(node != nullptr);
-    ES2PANDA_ASSERT(target != nullptr);
-    if (target->IsTupleType()) {
-        return true;
-    }
-
-    for (uint32_t index = 0; index < node->Elements().size(); index++) {
-        ir::Expression *currentArrayElem = node->Elements()[index];
-        Type *currentArrayElementType = Analyzer().CheckNode(currentArrayElem);
-        if (currentArrayElem->IsSpreadElement() && currentArrayElementType->IsTupleType()) {
-            currentArrayElementType =
-                util::Helpers::CreateUnionOfTupleConstituentTypes(this, currentArrayElementType->AsTupleType());
-        } else if (currentArrayElem->IsSpreadElement()) {
-            currentArrayElementType = GetElementTypeOfSpreadType(currentArrayElementType, currentArrayElem);
-        }
-        auto assignCtx =
-            AssignmentContext(Relation(), currentArrayElem, currentArrayElementType, GetElementTypeOfArray(target),
-                              currentArrayElem->Start(), std::nullopt);
-        if (!assignCtx.IsAssignable()) {
-            LogError(diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT,
-                     {index, currentArrayElementType, GetElementTypeOfArray(target)}, currentArrayElem->Start());
-            ok = false;
-        }
-    }
-    return ok;
-}
-
 bool Checker::NeedTypeInference(const ir::ScriptFunction *lambda)
 {
     if (lambda->ReturnTypeAnnotation() == nullptr) {
