@@ -16,7 +16,10 @@
 #include "extensionAccessorLowering.h"
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/scopeContext.h"
+#include "checker/semanticAnalyzer.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -24,6 +27,40 @@
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
+
+static void LowerExtensionCall(public_lib::Context *context, ir::CallExpression *call)
+{
+    auto *receiver = ir::GetExtensionReceiver(call);
+    if (receiver == nullptr || call->TsType() == nullptr) {
+        return;
+    }
+    auto *binding = call->Signature()->OwnerVar();
+    ES2PANDA_ASSERT(binding != nullptr);
+    auto *allocator = context->Allocator();
+    // The source checker selected the declaration and checked all operands,
+    // receiver first. Bind this reference to that declaration so a lexical
+    // name lookup cannot select a different function at the call site.
+    auto *callee = allocator->New<ir::Identifier>(binding->Name(), allocator);
+    callee->SetVariable(binding);
+    callee->SetRange(call->Callee()->AsMemberExpression()->Property()->Range());
+    call->SetCallee(callee);
+    call->Arguments().insert(call->Arguments().begin(), receiver);
+    receiver->SetParent(call);
+
+    auto *checker = context->GetChecker();
+    checker::ScopeContext scope(checker, ir::EnclosingScope(call));
+    checker->Analyzer().CheckNode(callee);
+}
+
+bool ExtensionCallPhase::PerformForProgram(parser::Program *program)
+{
+    program->Ast()->IterateRecursively([context = Context()](ir::AstNode *node) {
+        if (node->IsCallExpression()) {
+            LowerExtensionCall(context, node->AsCallExpression());
+        }
+    });
+    return true;
+}
 
 static ir::CallExpression *CreateAccessorCall(public_lib::Context *context, ir::MemberExpression *member,
                                              checker::Signature const *signature, ir::Expression *value,
@@ -58,6 +95,10 @@ bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
 {
     auto *context = Context();
     program->Ast()->TransformChildrenRecursively([context](ir::AstNode *node) -> ir::AstNode * {
+        if (node->IsCallExpression()) {
+            LowerExtensionCall(context, node->AsCallExpression());
+            return node;
+        }
         if (node->IsAssignmentExpression()) {
             auto *assignment = node->AsAssignmentExpression();
             if (assignment->Left()->IsMemberExpression()) {

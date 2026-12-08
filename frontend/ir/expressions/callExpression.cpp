@@ -15,16 +15,30 @@
 
 #include "ir/expressions/callExpression.h"
 
+#include "checker/types/signature.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/srcDump.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 
 namespace ark::es2panda::ir {
+Expression *GetExtensionReceiver(CallExpression *call)
+{
+    auto *signature = call->Signature();
+    if (signature == nullptr || !signature->IsExtensionFunction() || signature->IsExtensionAccessor() ||
+        !signature->HasSignatureFlag(checker::SignatureFlags::STATIC) || !call->Callee()->IsMemberExpression()) {
+        return nullptr;
+    }
+    auto *member = call->Callee()->AsMemberExpression();
+    return member->PropVar() == nullptr ? member->Object() : nullptr;
+}
+
 void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
 {
     auto &arguments = this->Arguments();

@@ -18,11 +18,17 @@ class Receiver {
 }
 function pick(this: Receiver, message: string): never { throw new Error(message); }
 function fail(receiver: Receiver): never { receiver.pick("extension"); }
+
+function value(this: Receiver, ...values: int[]): int { return values[0]; }
+
 function main() {
     const receiver = new Receiver();
     arktest.assertEQ(receiver.pick(1), 2);
     const arrow = (value: int): int => receiver.pick(value);
     arktest.assertEQ(arrow(2), 3);
+    const value = (receiver: Receiver, argument: int): int => argument + 1;
+    arktest.assertEQ(value(receiver, 10), 11);
+    arktest.assertEQ(receiver.value(10), 10);
     let caught = false;
     try { fail(receiver); } catch (error) { caught = true; }
     arktest.assertTrue(caught);

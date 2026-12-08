@@ -531,7 +531,6 @@ public:
     ObjectType *CheckExceptionOrErrorType(checker::Type *type, lexer::SourcePosition pos);
 
     // Extension function
-    void HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr);
 
     // Static invoke
     void CheckInvokeMethodsLegitimacy(ObjectType *classType);

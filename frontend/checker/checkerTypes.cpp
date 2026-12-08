@@ -641,11 +641,6 @@ Type *Checker::TypeError(ir::Typed<ir::AstNode> *node, const diagnostic::Diagnos
     return InvalidateType(node);
 }
 
-void Checker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
-{
-    Binder()->HandleCustomNodes(callExpr);
-}
-
 Type *Checker::SelectGlobalIntegerTypeForNumeric(Type *type) const
 {
     if (type->IsObjectType()) {

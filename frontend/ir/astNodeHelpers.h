@@ -36,6 +36,8 @@ inline bool IsInSubtree(AstNode const *node, AstNode const *root) noexcept
 // remain reads. Includes destructuring targets, but not default initializers.
 bool IsBindingWrite(Identifier const *identifier) noexcept;
 
+Expression *GetExtensionReceiver(CallExpression *call);
+
 inline const AstNode *ExportOwner(const AstNode *node) noexcept
 {
     return node->IsClassDefinition() ? node->Parent() : node;

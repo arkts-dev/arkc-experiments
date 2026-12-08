@@ -454,24 +454,6 @@ static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *
     checker->LogError(diagnostic::RETURN_ISNT_ITERATOR, {scriptFunc->Id()->Name()}, position);
 }
 
-static void SwitchMethodCallToFunctionCall(checker::Checker *checker, ir::CallExpression *expr, Signature const *signature)
-{
-    ES2PANDA_ASSERT(expr->Callee()->IsMemberExpression());
-    checker->Analyzer().InvalidateControlFlow(expr);
-    auto *memberExpr = expr->Callee()->AsMemberExpression();
-    if (expr->Arguments().empty() || expr->Arguments()[0] != memberExpr->Object()) {
-        expr->Arguments().insert(expr->Arguments().begin(), memberExpr->Object());
-    }
-    expr->SetSignature(signature);
-    expr->SetCallee(memberExpr->Property());
-    memberExpr->Property()->AsIdentifier()->SetParent(expr);
-    expr->Arguments()[0]->SetParent(expr);
-    auto scopeCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), ir::EnclosingScope(expr));
-    checker->HandleUpdatedCallExpressionNode(expr);
-    // Set TsType for new Callee(original member expression's Object)
-    checker->Analyzer().CheckNode(expr->Callee());
-}
-
 std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,
                                                            ir::CallExpression *expr)
 {
@@ -491,8 +473,9 @@ std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *
     // 2. Make ExtensionFunction as MethodCall: `a.foo(...)`, here `a` is the receiver;
     auto const &signatures = functionType->CallSignatures();
     if (expr->Callee()->IsMemberExpression()) {
-        // Match the explicit receiver argument without modifying the call or
-        // any candidate declaration. Adapt the selected call only after resolution.
+        // Check the receiver as the first argument. The selected signature
+        // identifies the static operation for lowering, and the graph keeps
+        // the source receiver in its original evaluation position.
         auto *memberExpr = expr->Callee()->AsMemberExpression();
         ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
         arguments.push_back(memberExpr->Object());
@@ -503,13 +486,7 @@ std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *
                 extSignatures.push_back(sig);
             }
         }
-        auto match = checker->FirstMatchSignatures(Span<Signature const *const>(extSignatures), arguments, expr);
-        if (!match.has_value()) {
-            return std::nullopt;
-        }
-
-        SwitchMethodCallToFunctionCall(checker, expr, match->applied);
-        return match;
+        return checker->FirstMatchSignatures(Span<Signature const *const>(extSignatures), arguments, expr);
     }
 
     return checker->FirstMatchSignatures(Span<Signature const *const>(signatures), expr->Arguments(), expr);

@@ -1276,12 +1276,13 @@ static bool CheckRestArrayClass(Checker *checker, Signature const *signature, ir
 }
 
 static bool CheckCallRestArrayClass(Checker *checker, Signature const *signature, ir::Expression const *call,
-                                    ArenaVector<ir::Expression *> const &arguments)
+                                    ArenaVector<ir::Expression *> const &arguments, size_t implicitArguments = 0)
 {
     if (!signature->HasRestParameter()) {
         return true;
     }
-    auto const prefix = signature->ArgCount();
+    ES2PANDA_ASSERT(signature->ArgCount() >= implicitArguments);
+    auto const prefix = signature->ArgCount() - implicitArguments;
     // LEGACY: collect<T>(...xs) packs the erased bound and may return an array of the wrong class.
     // Copying xs's class instead could reject writes through a wider rest parameter.
     if (arguments.size() > prefix &&
@@ -3721,7 +3722,10 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         expr->SetArrowView(*selected);
     }
     auto *signature = match->applied;
-    if (!CheckCallRestArrayClass(checker, signature, expr, expr->Arguments())) {
+    expr->SetSignature(signature);
+    auto *extensionReceiver = ir::GetExtensionReceiver(expr);
+    if (!CheckCallRestArrayClass(checker, signature, expr, expr->Arguments(), extensionReceiver != nullptr ? 1U : 0U)) {
+        expr->SetSignature(nullptr);
         return checker->GlobalTypeError();
     }
 
@@ -3732,18 +3736,19 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
             results.push_back(
                 UnionMethodResult(checker, receiver, std::get<SignatureMatch const *>(binding)->applied, expr));
         }
-        expr->SetSignature(signature);
         return checker->GetNormalizedType(CreateUnionType(checker, Span<Type *const>(results)));
     }
 
     if (calleeType->IsMethodType()) {
-        ObjectType *calleeObj = GetCallExpressionCalleeObject(checker, expr, calleeType);
+        auto *calleeObj = extensionReceiver == nullptr ? GetCallExpressionCalleeObject(checker, expr, calleeType)
+                                                       : util::Helpers::GetContainingObjectType(expr);
         checker->ValidateSignatureAccessibility(calleeObj, signature, expr);
     }
 
     if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
-        auto *receiver = signature->IsExtensionFunction() ? expr->Arguments().front()->TsType()
-                                                         : ResolveThisTypeForThisReturnCall(checker, expr, calleeType);
+        auto *receiver = signature->IsExtensionFunction()
+                             ? (extensionReceiver != nullptr ? extensionReceiver : expr->Arguments().front())->TsType()
+                             : ResolveThisTypeForThisReturnCall(checker, expr, calleeType);
         // A direct call retains its declaration's receiver-return contract.
         signature = signature->WithReturnType(receiver);
     }
@@ -3753,7 +3758,7 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
 
 static void CheckAbstractCall(Checker *checker, ir::CallExpression *expr)
 {
-    if (expr->Callee()->IsMemberExpression()) {
+    if (expr->Callee()->IsMemberExpression() && ir::GetExtensionReceiver(expr) == nullptr) {
         auto obj = expr->Callee()->AsMemberExpression()->Object();
         if (obj != nullptr && obj->IsSuperExpression()) {
             if ((expr->Signature() != nullptr) && (expr->Signature()->HasSignatureFlag(SignatureFlags::ABSTRACT))) {
@@ -3829,7 +3834,8 @@ static void CheckCallee(Checker *checker, ir::CallExpression *expr)
 
 static void CheckOverloadCall(Checker *checker, ir::CallExpression *expr)
 {
-    if (!expr->Callee()->IsMemberExpression() || !checker->IsOverloadDeclaration(expr->Callee())) {
+    if (!expr->Callee()->IsMemberExpression() || ir::GetExtensionReceiver(expr) != nullptr ||
+        !checker->IsOverloadDeclaration(expr->Callee())) {
         return;
     }
 

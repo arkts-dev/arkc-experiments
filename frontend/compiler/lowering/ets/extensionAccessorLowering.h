@@ -20,6 +20,16 @@
 
 namespace ark::es2panda::compiler {
 
+class ExtensionCallPhase final : public PhaseForProgramsWithBodies {
+public:
+    std::string_view Name() const override
+    {
+        return "ExtensionCallPhase";
+    }
+
+    bool PerformForProgram(parser::Program *program) override;
+};
+
 class ExtensionAccessorPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override

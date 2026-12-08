@@ -120,6 +120,7 @@ std::vector<Phase *> GetPhaseList()
         new CheckerPhase,
         // Checked-tree consumers require bound selectors, including on optional chains.
         new LowerCheckedOptionalChains,
+        new ExtensionCallPhase,
         new MetadataSerializationPhase,
         new DeclGenPhase,
         new InternalAPICheck,
