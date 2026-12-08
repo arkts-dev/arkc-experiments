@@ -287,19 +287,7 @@ bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *stateme
     return true;
 }
 
-Type *SwitchRefinements::Missed(Checker *checker, size_t index) const
-{
-    auto &missed = cases[index].missed;
-    if (!missed.has_value()) {
-        // A miss excludes the prefix of labels tested so far. Build that
-        // difference only when a path to the read uses this prefix.
-        auto *excluded = CreateUnionType(checker, Span<Type *const>(excludedLabels.data(), index + 1U));
-        missed = LocalTypeBound(checker, binding, CreateDifferenceType(checker, stringDiscriminant, excluded));
-    }
-    return *missed;
-}
-
-SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement)
+SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement, bool includesUnmatched)
 {
     SwitchRefinements bounds;
     auto *value = statement->Discriminant();
@@ -309,13 +297,12 @@ SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement cons
         return bounds;
     }
     bounds.binding = binding;
-    if (value->TsType() != nullptr && HasDistinctStringCases(checker, statement, value->TsType())) {
-        bounds.stringDiscriminant = const_cast<Type *>(value->TsType());
-    }
+    bounds.distinctStrings = value->TsType() != nullptr && HasDistinctStringCases(checker, statement, value->TsType());
 
     // These are facts about the saved value. The flow analysis determines
     // whether each edge can still use them to narrow the original binding.
     Type *remaining = nullptr;
+    std::vector<Type *> excludedLabels;
     for (auto *clause : statement->Cases()) {
         auto *test = clause->Test();
         if (test == nullptr) {
@@ -327,12 +314,22 @@ SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement cons
             continue;
         }
         auto *matched = LocalTypeBound(checker, binding, operand->Narrow(checker, tested, false, true, remaining));
-        if (bounds.stringDiscriminant != nullptr) {
-            bounds.excludedLabels.push_back(tested);
-            bounds.cases.push_back({clause, matched, std::nullopt});
+        if (bounds.distinctStrings) {
+            if (includesUnmatched) {
+                excludedLabels.push_back(tested);
+            }
+            bounds.cases.push_back({clause, matched, nullptr});
         } else {
             remaining = operand->Narrow(checker, tested, false, false, remaining);
             bounds.cases.push_back({clause, matched, LocalTypeBound(checker, binding, remaining)});
+        }
+    }
+    if (bounds.distinctStrings && !excludedLabels.empty()) {
+        // Literal dispatch has a single no-match edge after all labels.
+        auto *excluded = CreateUnionType(checker, std::move(excludedLabels));
+        auto *source = const_cast<Type *>(value->TsType());
+        if (!checker->Relation()->IsSubtypeOf(source, excluded)) {
+            bounds.cases.back().missed = CreateDifferenceType(checker, source, excluded);
         }
     }
     return bounds;

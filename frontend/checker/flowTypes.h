@@ -16,8 +16,8 @@
 #ifndef ES2PANDA_CHECKER_FLOW_TYPES_H
 #define ES2PANDA_CHECKER_FLOW_TYPES_H
 
-#include "checker/conditionFacts.h"
 #include "checker/controlFlow.h"
+#include "checker/flowState.h"
 
 #include <optional>
 #include <unordered_map>
@@ -109,13 +109,6 @@ private:
     std::vector<bool> candidateObservations_;
     std::unordered_map<FlowPoint, varbinder::Variable const *> typeInputs_;
     std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;
-    struct CaseMiss {
-        varbinder::Variable const *binding;
-        size_t switchIndex;
-        size_t caseIndex;
-    };
-    std::unordered_map<FlowPoint, CaseMiss> caseMisses_;
-    std::vector<SwitchRefinements> switchRefinements_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
     std::unordered_set<varbinder::Variable const *> testedCaptures_;
 };

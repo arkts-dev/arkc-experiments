@@ -194,6 +194,9 @@ static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
 
 Type *NarrowToTypeBound(Checker *checker, Type *source, Type *bound)
 {
+    if (bound->IsDifferenceType() && bound->AsDifferenceType()->Minuend() == source) {
+        return bound;
+    }
     auto *relation = checker->Relation();
     if (relation->IsSubtypeOf(source, bound) || !source->IsReferenceType() || !bound->IsReferenceType()) {
         return source;

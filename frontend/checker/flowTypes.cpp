@@ -501,10 +501,16 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                 auto *owner = nodes[point].source->Parent();
                 if (owner != nullptr && owner->IsSwitchStatement() && switches.insert(owner).second) {
                     auto *statement = owner->AsSwitchStatement();
-                    auto bounds = GetSwitchTypeBounds(checker_, statement);
-                    auto switchIndex = switchRefinements_.size();
-                    auto *binding = canonical(bounds.binding);
-                    if (!bounds.cases.empty() && bounds.stringDiscriminant == nullptr && !caseEffects.has_value()) {
+                    auto const &clauses = statement->Cases();
+                    auto last = std::find_if(clauses.rbegin(), clauses.rend(),
+                                             [](auto *clause) { return clause->Test() != nullptr; });
+                    ES2PANDA_ASSERT(last != clauses.rend());
+                    auto const &edges = graph_.PointsFor(*last);
+                    bool const includesUnmatched = std::any_of(edges.begin(), edges.end(), [&](FlowPoint edge) {
+                        return IsReachable(edge) && nodes[edge].operation == FlowOperation::CASE_MISS;
+                    });
+                    auto bounds = GetSwitchTypeBounds(checker_, statement, includesUnmatched);
+                    if (!bounds.cases.empty() && !bounds.distinctStrings && !caseEffects.has_value()) {
                         caseEffects = CollectCaseEffects(graph_, points_);
                     }
                     size_t i = 0;
@@ -512,7 +518,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                         if (i == bounds.cases.size()) {
                             break;
                         }
-                        if (bounds.stringDiscriminant == nullptr) {
+                        if (!bounds.distinctStrings) {
                             auto found = caseEffects->find(clause);
                             if (found != caseEffects->end()) {
                                 auto const &effects = found->second;
@@ -540,18 +546,10 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                             if (nodes[edge].operation == FlowOperation::CASE_MATCH) {
                                 recordBound(edge, bounds.binding, test.matched);
                             } else if (nodes[edge].operation == FlowOperation::CASE_MISS) {
-                                if (test.missed.has_value()) {
-                                    recordBound(edge, bounds.binding, *test.missed);
-                                } else {
-                                    caseMisses_.emplace(edge, CaseMiss {binding, switchIndex, i});
-                                    needsQuery_.insert(binding);
-                                }
+                                recordBound(edge, bounds.binding, test.missed);
                             }
                         }
                         ++i;
-                    }
-                    if (bounds.stringDiscriminant != nullptr) {
-                        switchRefinements_.push_back(std::move(bounds));
                     }
                 }
             } else {
@@ -586,10 +584,6 @@ Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
 
 Type *FlowTypes::TypeBoundAt(FlowPoint point, varbinder::Variable const *variable) const
 {
-    if (auto miss = caseMisses_.find(point); miss != caseMisses_.end() && miss->second.binding == variable) {
-        auto const &caseMiss = miss->second;
-        return switchRefinements_[caseMiss.switchIndex].Missed(checker_, caseMiss.caseIndex);
-    }
     auto conditions = typeBounds_.find(point);
     if (conditions == typeBounds_.end()) {
         return nullptr;
@@ -653,14 +647,6 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
                 continue;
             }
             auto *bound = TypeBoundAt(predecessor, binding);
-            if (bound != nullptr) {
-                if (auto search = graph_.LiteralCaseSearchEntry(predecessor);
-                    search.has_value() && reachable_[*search]) {
-                    // This edge already covers every preceding literal test.
-                    demands[demand(*search, binding)].uses.emplace_back(i, bound);
-                    continue;
-                }
-            }
             auto const &node = nodes[predecessor];
             if (node.operation == FlowOperation::SUSPEND) {
                 join(demands[i], CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()),
@@ -717,7 +703,7 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
 // all-writes proof: retain that contract if still valid, otherwise discard it.
 static Type *TransferredFact(Checker *checker, varbinder::Variable const *variable, Type *previous, Type *cover)
 {
-    if (ContainsTypeError(cover) || checker->Relation()->IsIdenticalTo(cover, variable->TsType())) {
+    if (ContainsTypeError(cover) || cover == variable->TsType()) {
         return nullptr;
     }
     if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {

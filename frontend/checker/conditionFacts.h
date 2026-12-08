@@ -64,18 +64,15 @@ struct SwitchRefinements {
     struct Case {
         ir::SwitchCaseStatement const *clause;
         Type *matched;
-        mutable std::optional<Type *> missed;
+        Type *missed;
     };
 
-    Type *Missed(Checker *checker, size_t index) const;
-
     varbinder::Variable const *binding {nullptr};
-    Type *stringDiscriminant {nullptr};
+    bool distinctStrings {false};
     std::vector<Case> cases;
-    std::vector<Type *> excludedLabels;
 };
 
-SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement);
+SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement const *statement, bool includesUnmatched);
 
 void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
 // Complete a checked predicate once in its execution context. Later graph and

@@ -231,6 +231,12 @@ static bool IsShortCircuit(ir::AstNode const *node)
            op == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
 }
 
+static bool IsScalarLiteral(ir::Expression const *expression)
+{
+    return expression->IsNullLiteral() || expression->IsUndefinedLiteral() || expression->IsBooleanLiteral() ||
+           expression->IsNumberLiteral() || expression->IsCharLiteral();
+}
+
 static bool HasAlternativeEntries(ir::AstNode const *source)
 {
     if (source->IsConditionalExpression() || IsShortCircuit(source)) {
@@ -724,9 +730,7 @@ private:
         // These are conservative effect covers, not claims of actual throws.
         // Scalar literal instructions only materialize constants. Any later
         // boxing belongs to the enclosing store/call conversion, not this value.
-        bool pure = expression->IsThisExpression() || expression->IsSuperExpression() || expression->IsNullLiteral() ||
-                    expression->IsUndefinedLiteral() || expression->IsBooleanLiteral() ||
-                    expression->IsNumberLiteral() || expression->IsCharLiteral();
+        bool pure = expression->IsThisExpression() || expression->IsSuperExpression() || IsScalarLiteral(expression);
         if (pure) {
             return Sequence(expression, Add(FlowOperation::NONE, expression, {next}), context);
         }
@@ -801,7 +805,6 @@ private:
         bool const literalTests = std::all_of(cases.begin(), cases.end(), [](auto *clause) {
             return clause->Test() == nullptr || clause->Test()->IsLiteral();
         });
-        auto entry = literalTests ? std::optional<FlowPoint> {Add(FlowOperation::NONE, statement)} : std::nullopt;
         std::vector<FlowPoint> bodies(cases.size());
         auto fallthrough = next;
         for (size_t i = cases.size(); i > 0; --i) {
@@ -829,22 +832,35 @@ private:
                 ConnectWhen(search, exceptional, SwitchThrows);
             }
         }
+        std::vector<FlowPoint> matches;
+        auto unmatched = search;
+        bool mayAllocate = false;
         for (size_t i = cases.size(); i > 0; --i) {
             auto *clause = cases[i - 1];
             if (clause->Test() != nullptr) {
                 auto match = Add(FlowOperation::CASE_MATCH, clause, {bodies[i - 1]});
-                auto miss = Add(FlowOperation::CASE_MISS, clause, {search});
-                if (entry.has_value()) {
-                    graph_->literalCaseEntries_.emplace_back(match, *entry);
-                    graph_->literalCaseEntries_.emplace_back(miss, *entry);
+                if (literalTests) {
+                    // Literal labels cannot read or replace a local or
+                    // suspend. All outcomes follow the same incoming state.
+                    matches.push_back(match);
+                    if (search == unmatched) {
+                        search = Add(FlowOperation::CASE_MISS, clause, {unmatched});
+                    }
+                    mayAllocate |= !IsScalarLiteral(clause->Test());
+                } else {
+                    auto miss = Add(FlowOperation::CASE_MISS, clause, {search});
+                    search = Build(clause->Test(), Add(FlowOperation::NONE, clause, {match, miss}), context);
                 }
-                search = Build(clause->Test(), Add(FlowOperation::NONE, clause, {match, miss}), context);
             }
         }
-        if (entry.has_value()) {
-            Connect(*entry, search);
+        if (!matches.empty()) {
+            matches.push_back(search);
+            if (mayAllocate) {
+                matches.push_back(Exception(context));
+            }
+            search = Add(FlowOperation::NONE, statement, std::move(matches));
         }
-        return Build(statement->Discriminant(), entry.value_or(search), context);
+        return Build(statement->Discriminant(), search, context);
     }
 
     FlowPoint Try(ir::TryStatement const *statement, FlowPoint next, Context context)
@@ -1065,14 +1081,6 @@ std::optional<ControlFlowGraph::Evaluation> ControlFlowGraph::EvaluationOf(ir::A
 {
     auto found = evaluations_.find(source);
     return found == evaluations_.end() ? std::nullopt : std::optional<Evaluation> {found->second};
-}
-
-std::optional<FlowPoint> ControlFlowGraph::LiteralCaseSearchEntry(FlowPoint outcome) const
-{
-    auto found = std::lower_bound(literalCaseEntries_.begin(), literalCaseEntries_.end(), outcome,
-                                  [](auto const &entry, FlowPoint point) { return entry.first < point; });
-    return found != literalCaseEntries_.end() && found->first == outcome ? std::optional<FlowPoint> {found->second}
-                                                                        : std::nullopt;
 }
 
 std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::AstNode const *root) const
