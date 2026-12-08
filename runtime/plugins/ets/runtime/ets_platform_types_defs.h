@@ -20,7 +20,7 @@
 
 // ETS runtime type dependencies list. Each entry MUST follow the common naming schema.
 // CC-OFFNXT(G.PRE.06) macro list
-#define ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM)                                                                       \
+#define ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM, RESERVED)                                                                       \
     /* Core runtime type system */                                                                                    \
     TP("Lstd/core/Object;", coreObject)                                                                               \
     TP("Lstd/core/Class;", coreClass)                                                                                 \
@@ -186,11 +186,10 @@
     TP("Lstd/core/ArrayKeysIterator;", coreArrayKeysIterator)                                                         \
     TP("Lstd/core/ArrayValuesIterator_T;", coreArrayValuesIteratorT)                                                  \
     TP("Lstd/core/IteratorResult;", coreIteratorResult)                                                               \
-    /* TypeAPI */                                                                                                     \
-    TP("Lstd/core/Field;", coreField)                                                                                 \
-    TP("Lstd/core/Method;", coreMethod)                                                                               \
-    TP("Lstd/core/TypeAPIParameter;", coreTypeAPIParameter)                                                           \
-    TP("Lstd/core/ClassType;", coreClassType)                                                                         \
+    RESERVED(retiredCoreField)                                                                                        \
+    RESERVED(retiredCoreMethod)                                                                                       \
+    RESERVED(retiredCoreTypeAPIParameter)                                                                             \
+    RESERVED(retiredCoreClassType)                                                                                    \
     TP("Lstd/core/reflect/InstanceField;", coreReflectInstanceField)                                                  \
     TP("Lstd/core/reflect/InstanceMethod;", coreReflectInstanceMethod)                                                \
     TP("Lstd/core/reflect/StaticField;", coreReflectStaticField)                                                      \

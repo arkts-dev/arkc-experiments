@@ -31,7 +31,6 @@
 :@phases/ObjectLiteralLowering              :  time=20.91ms       maxrss=0.00MB      
 :@phases/SpreadConstructionPhase            :  time=20.25ms       maxrss=0.36MB      
 :@phases/ClassFromExpressionLowering        :  time=19.78ms       maxrss=0.00MB      
-:@phases/TypeFromLowering                   :  time=19.56ms       maxrss=0.00MB      
 :@phases/OverloadMappingLowering            :  time=18.44ms       maxrss=0.03MB      
 :@phases/ArrayLiteralLowering               :  time=18.32ms       maxrss=0.26MB      
 :@phases/RecordLowering                     :  time=18.17ms       maxrss=0.17MB      

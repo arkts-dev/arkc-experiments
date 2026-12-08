@@ -18,5 +18,5 @@ interface A {
 }
 let a : A = {name:"name"}
 
-arktest.assertEQ(((reflect.Value.of(a)) as ClassValue).getFieldByName("name").toString(), "name")
+arktest.assertEQ(Object.entries(a)[0]![1], "name")
 

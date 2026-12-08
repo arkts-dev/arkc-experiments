@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-import {ESObject, Class, MethodType} from "./include/KeywordClass";
+import {ESObject, Class} from "./include/KeywordClass";
 import { NormalClass } from "./include/lib";
 export class Test{
     ESObject: ESObject;
     Class: Class;
-    MethodType: MethodType;
     NormalClass: NormalClass;
     b: NormalClass;
 }

@@ -32,7 +32,6 @@
 :@phases/SetterLowering                     :  time=0.43ms        maxrss=0.00MB      
 :@phases/StringConstructorLowering          :  time=0.42ms        maxrss=0.00MB      
 :@phases/ClassFromExpressionLowering        :  time=0.39ms        maxrss=0.00MB      
-:@phases/TypeFromLowering                   :  time=0.39ms        maxrss=0.00MB      
 :@phases/ExpandBracketsPhase                :  time=0.37ms        maxrss=0.00MB      
 :@phases/SpreadConstructionPhase            :  time=0.35ms        maxrss=0.00MB      
 :@phases/CapturedVariables                  :  time=0.35ms        maxrss=0.00MB      

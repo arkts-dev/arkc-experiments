@@ -31,18 +31,26 @@ class AnyTestClass {
 }
 
 function anyNullTest() {
-    let ct = Type.from<AnyTestClass>() as ClassType;
+    let ct = Class.from<AnyTestClass>();
     let obj = new AnyTestClass();
-    let num = ct.getMethodsNum();
-    for (let i = 0; i < num; i++) {
-        let method = ct.getMethod(i);
+    for (const method of ct.getInstanceMethods()) {
         if (method.getName() == 'isNull') {
-            method.invoke(method.isStatic() ? null : obj, [null]);
+            method.invoke(obj, [null]);
         }
 
         if (method.getName() == 'isRestNull') {
             let args = [null];
-            method.invoke(method.isStatic() ? null : obj, [args]);
+            method.invoke(obj, [args]);
+        }
+    }
+    for (const method of ct.getStaticMethods()) {
+        if (method.getName() == 'isNull') {
+            method.invoke([null]);
+        }
+
+        if (method.getName() == 'isRestNull') {
+            let args = [null];
+            method.invoke([args]);
         }
     }
 }
@@ -66,18 +74,26 @@ class ObjectTestClass {
 }
 
 function objectNullTest() {
-    let ct = Type.from<ObjectTestClass>() as ClassType;
+    let ct = Class.from<ObjectTestClass>();
     let obj = new ObjectTestClass();
-    let num = ct.getMethodsNum();
-    for (let i = 0; i < num; i++) {
-        let method = ct.getMethod(i);
+    for (const method of ct.getInstanceMethods()) {
         if (method.getName() == 'isNull') {
-            method.invoke(method.isStatic() ? null : obj, [null]);
+            arktest.expectThrow(() => { method.invoke(obj, [null]) }, (e) => e instanceof TypeError);
         }
 
         if (method.getName() == 'isRestNull') {
             let args = [null];
-            arktest.expectThrow(() => { method.invoke(method.isStatic() ? null : obj, [args]) }, (e) => e instanceof ClassCastError)
+            arktest.expectThrow(() => { method.invoke(obj, [args]) }, (e) => e instanceof ClassCastError)
+        }
+    }
+    for (const method of ct.getStaticMethods()) {
+        if (method.getName() == 'isNull') {
+            arktest.expectThrow(() => { method.invoke([null]) }, (e) => e instanceof TypeError);
+        }
+
+        if (method.getName() == 'isRestNull') {
+            let args = [null];
+            arktest.expectThrow(() => { method.invoke([args]) }, (e) => e instanceof ClassCastError)
         }
     }
 }

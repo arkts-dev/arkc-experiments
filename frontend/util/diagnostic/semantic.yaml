@@ -1542,22 +1542,6 @@ semantic:
   id: 72257
   message: "Signature '{}' is not generic, but {} type argument(s) were passed"
 
-- name: TYPE_FROM_STRING_LITERAL_TYPE_UNSUPPORTED
-  id: 287
-  message: "Acquiring types for string literal types is not supported."
-
-- name: TYPE_FROM_TUPLE_TYPE_UNSUPPORTED
-  id: 286
-  message: "Acquiring types for tuple types is not supported."
-
-- name: TYPE_FROM_UNION_TYPE_UNSUPPORTED
-  id: 284
-  message: "Acquiring types for union types is not supported."
-
-- name: TYPE_FROM_UNRESOLVABLE_TYPE
-  id: 285
-  message: "Unable to resolve type."
-
 - name: TYPE_MISMATCH_AT_IDX
   id: 46
   message: "Type '{}' is not compatible with type '{}' at index {}"

@@ -55,7 +55,6 @@ ast/parser/ets/unexpected_token_51.ets
 ast/compiler/ets/lambda_infer_type/lambda_param_type_cannot_be_determined.ets
 
 # No-primitives #24986 [start]
-ast/compiler/ets/func_as_param.ets
 
 # New error: annotations: expected a constant literal
 ast/compiler/ets/annotation_tests/annotation_as_negative_case.ets

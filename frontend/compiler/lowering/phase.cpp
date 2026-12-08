@@ -72,7 +72,6 @@
 #include "compiler/lowering/ets/stringConstructorLowering.h"
 #include "compiler/lowering/ets/switchLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
-#include "compiler/lowering/ets/typeFromLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/plugin_phase.h"
@@ -167,7 +166,6 @@ std::vector<Phase *> GetPhaseList()
         new OptionalArgumentsLowering, // #22952 could be moved to earlier phase
         new ObjectIndexLowering,
         new MethodBridgesPhase,
-        new TypeFromLowering,
         new ClassFromExpressionLowering,
         new PrimitiveConversionPhase,
         new InstantiateMethodsPhase,

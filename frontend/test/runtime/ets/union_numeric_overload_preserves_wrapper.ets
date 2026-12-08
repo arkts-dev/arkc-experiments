@@ -14,7 +14,7 @@
  */
 
 function runtimeName(value: Float | Double): string {
-    return Type.of(value).toString();
+    return Class.ofAny(value)!.getName();
 }
 
 arktest.assertEQ(runtimeName(new Float(1.0f)), "std.core.Float");

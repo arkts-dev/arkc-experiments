@@ -13,7 +13,7 @@
 
 ---
 cases:
-  # Type.from with NonNullable
+  # Class.from with NonNullable
   - decl: |-
       let type_of_int: Class = Class.from<NonNullable<int|null|undefined>>()
     type: |-

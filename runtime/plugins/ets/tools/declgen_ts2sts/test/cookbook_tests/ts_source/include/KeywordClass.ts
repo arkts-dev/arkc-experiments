@@ -20,7 +20,3 @@ export class ESObject {
 export class Class {
     method2(): void {}
 }
-
-export class MethodType {
-    method3(): void {}
-}

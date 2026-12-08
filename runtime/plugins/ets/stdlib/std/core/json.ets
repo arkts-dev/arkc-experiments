@@ -1039,24 +1039,6 @@ export class JSON {
         return false
     }
 
-    public static parse<T = Any>(text: String, type: Type): T | null | undefined {
-        const cls = type.getClass()
-        if (cls !== undefined) {
-            return JSON.parse<T>(text, undefined, cls)
-        }
-        throw new Error(`Unable to resolve type ${type} runtime class`)
-    }
-
-    public static parse<T = Any>(text: string, reviver: ((key: string, value: Any) => Any) | undefined, type: Type,
-        options?: jsonx.ParseOptions): T | null | undefined {
-
-        const cls = type.getClass()
-        if (cls !== undefined) {
-            return JSON.parse<T>(text, reviver, cls, options)
-        }
-        throw new Error(`Unable to resolve type ${type} runtime class`)
-    }
-
     public static parse<T = Any>(json: string, type: Class): T | null | undefined {
         return JSON.parse<T>(json, undefined, type)
     }
@@ -3483,26 +3465,25 @@ class JSONValueParser {
 
         const typedArr = reflect.internals.createFixedArray(componentType, len)
         for (let i = 0; i < len; i++) {
-            const idx: long = i.toLong()
             const elem = parsed.at(i)
             if (elem instanceof Numeric) {
                 if (Types.isIntType(componentType)) {
-                    ValueAPISetElementInt(typedArr, idx, elem.toInt())
+                    (typedArr as ValueArray<int>)[i] = elem.toInt()
                 } else if (Types.isDoubleType(componentType)) {
-                    ValueAPISetElementDouble(typedArr, idx, elem.toDouble())
+                    (typedArr as ValueArray<double>)[i] = elem.toDouble()
                 } else if (Types.isLongType(componentType)) {
-                    ValueAPISetElementLong(typedArr, idx, elem.toLong())
+                    (typedArr as ValueArray<long>)[i] = elem.toLong()
                 } else if (Types.isFloatType(componentType)) {
-                    ValueAPISetElementFloat(typedArr, idx, elem.toFloat())
+                    (typedArr as ValueArray<float>)[i] = elem.toFloat()
                 } else if (Types.isShortType(componentType)) {
-                    ValueAPISetElementShort(typedArr, idx, elem.toShort())
+                    (typedArr as ValueArray<short>)[i] = elem.toShort()
                 } else if (Types.isByteType(componentType)) {
-                    ValueAPISetElementByte(typedArr, idx, elem.toByte())
+                    (typedArr as ValueArray<byte>)[i] = elem.toByte()
                 }
             } else if (elem instanceof Boolean) {
-                ValueAPISetElementBoolean(typedArr, idx, elem.toBoolean())
+                (typedArr as ValueArray<boolean>)[i] = elem.toBoolean()
             } else if (elem instanceof Char) {
-                ValueAPISetElementChar(typedArr, idx, elem.toChar())
+                (typedArr as ValueArray<char>)[i] = elem.toChar()
             }
         }
 

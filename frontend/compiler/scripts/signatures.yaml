@@ -191,30 +191,6 @@ defines:
     ref: STD_CORE_ARRAY
   - name: 'std.core.ReadonlyArray'
     ref: STD_CORE_READONLYARRAY
-  - name: 'ByteType.VAL'
-    ref: BYTETYPE_VAL
-  - name: 'IntType.VAL'
-    ref: INTTYPE_VAL
-  - name: 'LongType.VAL'
-    ref: LONGTYPE_VAL
-  - name: 'ShortType.VAL'
-    ref: SHORTTYPE_VAL
-  - name: 'FloatType.VAL'
-    ref: FLOATTYPE_VAL
-  - name: 'DoubleType.VAL'
-    ref: DOUBLETYPE_VAL
-  - name: 'BooleanType.VAL'
-    ref: BOOLEANTYPE_VAL
-  - name: 'CharType.VAL'
-    ref: CHARTYPE_VAL
-  - name: 'VoidType.VAL'
-    ref: VOIDTYPE_VAL
-  - name: 'UndefinedType.REF'
-    ref: UNDEFINEDTYPE_REF
-  - name: 'NullType.REF'
-    ref: NULLTYPE_REF
-  - name: 'Type'
-    ref: TYPE
   - name: 'from'
     ref: FROM
   - name: 'Numeric'
@@ -377,9 +353,6 @@ builtins:
   - name: StringBuilder
     package: PKG_STD_CORE
     ref: BUILTIN_STRING_BUILDER
-  - name: Type
-    package: PKG_STD_CORE
-    ref: BUILTIN_TYPE
   - name: Boolean
     package: PKG_STD_CORE
     ref: BUILTIN_BOOLEAN

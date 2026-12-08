@@ -20,6 +20,9 @@
 
 package std.core;
 
+native function getInstanceFieldByNameInternal(cls: Class, name: string, publicOnly: boolean): reflect.InstanceField | undefined
+native function getInstanceFieldsInternal(cls: Class, publicOnly: boolean): FixedArray<reflect.InstanceField>
+
 /**
  * Class used to describe runtime types
  * @syscap SystemCapability.Utils.Lang
@@ -414,7 +417,7 @@ export final class Class {
         if (this.isInterface()) {
             return []
         }
-        return this.getInstanceFieldsInternal(true)
+        return getInstanceFieldsInternal(this, true)
     }
 
     /**
@@ -426,7 +429,7 @@ export final class Class {
      * @FaAndStageModel
      */
     public getInstanceField(name: string): reflect.InstanceField | undefined {
-        return this.getInstanceFieldByNameInternal(name, true)
+        return getInstanceFieldByNameInternal(this, name, true)
     }
 
     /**
@@ -555,8 +558,6 @@ export final class Class {
 
     private native getInstanceMethodsInternal(publicOnly: boolean): FixedArray<reflect.InstanceMethod>
     private native getInstanceMethodInternal(name: string, signature: FixedArray<Class> | undefined, publicOnly: boolean): reflect.InstanceMethod | undefined
-    private native getInstanceFieldByNameInternal(name: string, publicOnly: boolean): reflect.InstanceField | undefined
-    private native getInstanceFieldsInternal(publicOnly: boolean): FixedArray<reflect.InstanceField>
     private native getStaticMethodsInternal(publicOnly: boolean): FixedArray<reflect.StaticMethod>
     private native getStaticFieldsInternal(publicOnly: boolean): FixedArray<reflect.StaticField>
     private native getStaticFieldByNameInternal(name: string, publicOnly: boolean): reflect.StaticField | undefined

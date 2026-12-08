@@ -13,54 +13,30 @@
  * limitations under the License.
  */
 
-function main(): int {
-    let failCounter: int = 0;
-    let testResult: int = 0;
-    let arrayVar : FixedArray<{{.item.name}}> = [];
-    let expectedType : Type;
-    let arrayType : ArrayType;
-    let obj : FixedArray<{{.item.name}}>;
+function main(): void {
     {% for array_size in item.array_sizes %}
-      arrayVar = new FixedArray<{{.item.name}}>({{.array_size}}, {{.item.init_value}});
-      arrayType = Type.of(arrayVar) as ArrayType;
-      testResult = checkTestResult(arrayType.getElementType(), Type.of({{.item.init_value}}));
-      printTestVerdict(testResult, "Type.of({{.item.name}}[]).getElementType() == {{.item.name}}");
-      failCounter += testResult;
-      obj = arrayType.make({{.array_size}}) as FixedArray<{{.item.name}}>;
-      testResult = checkTestResult(obj, arrayVar);
-      printTestVerdict(testResult, "Type.of({{.item.name}}[]).make()");
-      failCounter += testResult;
-    {% endfor %}
-    if (failCounter > 0) return 1
-    return 0;
-}
-
-function printTestVerdict(flag: int, testName: String) {
-    if (flag == 0) {
-      console.println(testName + " : PASSED")
-    } else {
-      console.println(testName + " : FAILED")
+    {
+        const array = new FixedArray<{{.item.name}}>({{.array_size}}, {{.item.init_value}});
+        const type = Class.of(array);
+        arktest.assertTrue(type.isFixedArray());
+        const component = type.getFixedArrayComponentType()!;
+        arktest.assertEQ(component, Class.ofAny(array[0]));
+        const result = reflect.internals.createFixedArray(component, {{.array_size}});
+        arktest.assertEQ(Class.of(result), type);
+        const values = Object.values(result);
+        arktest.assertEQ(values.length, {{.array_size}});
+        const typed = result as FixedArray<{{.item.name}}>;
+        arktest.assertEQ(typed.length, array.length);
+        for (let i = 0; i < values.length; i++) {
+            arktest.assertEQ(values[i], undefined);
+            typed[i] = array[i];
+            arktest.assertEQ(typed[i], array[i]);
+        }
+        const written = Object.values(result);
+        arktest.assertEQ(written.length, array.length);
+        for (let i = 0; i < written.length; i++) {
+            arktest.assertEQ(written[i], array[i]);
+        }
     }
-}
-
-function checkTestResult(actual: Type, expected: Type) : int {
-   if (actual.equals(expected)) return 0;
-   return 1;
-}
-
-function checkTestResult(actual : FixedArray<{{.item.name}}>, expected : FixedArray<{{.item.name}}>) : int {
-  console.print("\nACTUAL\n")
-  for (let i: int = 0; i < actual.length; i++) {
-     console.print(actual[i] + " ")
-  }
-  console.print("\nEXPECTED\n")
-  for (let i: int = 0; i < expected.length; i++) {
-     console.print(expected[i] + " ")
-  }
-
-  for (let i: int = 0; i < actual.length; i++) {
-     if (actual[i] != expected[i])  return 1
-  }
-  console.println("\n****")
-  return 0;
+    {% endfor %}
 }

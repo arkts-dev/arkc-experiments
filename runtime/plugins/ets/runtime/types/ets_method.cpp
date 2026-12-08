@@ -33,32 +33,6 @@ namespace ark::ets {
 
 class EtsObject;
 
-bool EtsMethod::IsMethod(const PandaString &td)
-{
-    return td[0] == METHOD_PREFIX;
-}
-
-EtsMethod *EtsMethod::FromTypeDescriptor(const PandaString &td, EtsRuntimeLinker *contextLinker)
-{
-    ASSERT(contextLinker != nullptr);
-    auto *ctx = contextLinker->GetClassLinkerContext();
-
-    EtsClassLinker *classLinker = PandaEtsVM::GetCurrent()->GetClassLinker();
-    ASSERT(td[0] == METHOD_PREFIX);
-    // here we resolve method in existing class, which is stored as pointer to panda file + entity id
-    uint64_t filePtr = 0;
-    uint64_t id = 0;
-    const auto scanfStr = std::string_view {td}.substr(1).data();
-    // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg,cert-err34-c)
-    [[maybe_unused]] auto res = sscanf_s(scanfStr, "%" PRIu64 ";%" PRIu64 ";", &filePtr, &id);
-    // NOLINTEND(cppcoreguidelines-pro-type-vararg,cert-err34-c)
-    [[maybe_unused]] static constexpr int SCANF_PARAM_CNT = 2;
-    ASSERT(res == SCANF_PARAM_CNT);
-    auto pandaFile = reinterpret_cast<const panda_file::File *>(filePtr);
-    auto *method = classLinker->GetMethod(*pandaFile, panda_file::File::EntityId(id), ctx);
-    return EtsMethod::FromRuntimeMethod(method);
-}
-
 ani_status EtsMethod::Invoke(ani::ScopedManagedCodeFix &s, Value *args, EtsValue *result)
 {
     Value res = GetPandaMethod()->Invoke(s.GetExecutionContext()->GetMT(), args);
@@ -259,18 +233,6 @@ PandaString EtsMethod::GetMethodSignature(bool includeReturnType) const
         }
     }
     return signature.str();
-}
-
-PandaString EtsMethod::GetDescriptor() const
-{
-    constexpr size_t TD_MAX_SIZE = 256;
-    std::array<char, TD_MAX_SIZE> actualTd;  // NOLINT(cppcoreguidelines-pro-type-member-init)
-    // initialize in printf
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
-    snprintf_s(actualTd.data(), actualTd.size(), actualTd.size() - 1, "%c%" PRIu64 ";%" PRIu64 ";", METHOD_PREFIX,
-               reinterpret_cast<uint64_t>(GetPandaMethod()->GetPandaFile()),
-               static_cast<uint64_t>(GetPandaMethod()->GetFileId().GetOffset()));
-    return {actualTd.data()};
 }
 
 }  // namespace ark::ets

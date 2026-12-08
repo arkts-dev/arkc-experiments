@@ -19,9 +19,9 @@ function main() {
     const c : long = b as long;
     const d : float = 1;
     const e : number = 1;
-    arktest.assertEQ(Type.of(a) instanceof IntType, true);
-    arktest.assertEQ(Type.of(b) instanceof LongType, true);
-    arktest.assertEQ(Type.of(c) instanceof LongType, true);
-    arktest.assertEQ(Type.of(d) instanceof FloatType, true);
-    arktest.assertEQ(Type.of(e) instanceof DoubleType, true);
+    arktest.assertEQ(Class.ofAny(a), Class.from<Int>());
+    arktest.assertEQ(Class.ofAny(b), Class.from<Long>());
+    arktest.assertEQ(Class.ofAny(c), Class.from<Long>());
+    arktest.assertEQ(Class.ofAny(d), Class.from<Float>());
+    arktest.assertEQ(Class.ofAny(e), Class.from<Double>());
 }

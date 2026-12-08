@@ -98,13 +98,10 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Promise.cpp
     ${ETS_EXT_SOURCES}/intrinsics/arkruntime_StackTrace.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_dfx_StackTrace.cpp
-    ${ETS_EXT_SOURCES}/intrinsics/std_core_Type.cpp
     ${ETS_EXT_SOURCES}/intrinsics/reflect_Proxy.cpp
-    ${ETS_EXT_SOURCES}/intrinsics/std_core_Method.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_reflect_Method.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_reflect_Field.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_reflect_internals.cpp
-    ${ETS_EXT_SOURCES}/intrinsics/std_core_Value.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Arrays.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Timers.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_concurrency_Launch.cpp
@@ -146,11 +143,8 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/types/ets_sync_primitives.cpp
     ${ETS_EXT_SOURCES}/types/ets_string_builder.cpp
     ${ETS_EXT_SOURCES}/types/ets_string.cpp
-    ${ETS_EXT_SOURCES}/types/ets_typeapi_field.cpp
     ${ETS_EXT_SOURCES}/types/ets_reflect_field.cpp
-    ${ETS_EXT_SOURCES}/types/ets_typeapi_method.cpp
     ${ETS_EXT_SOURCES}/types/ets_reflect_method.cpp
-    ${ETS_EXT_SOURCES}/types/ets_typeapi_parameter.cpp
     ${ETS_EXT_SOURCES}/types/ets_waiters_list.cpp
     ${ETS_EXT_SOURCES}/types/ets_finalizable_weak_ref.cpp
     ${ETS_EXT_SOURCES}/types/ets_map.cpp

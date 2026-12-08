@@ -32,7 +32,7 @@ const PREDEFINED_GLOBAL_LIBS: File[] = [
       noChange: true,
       noWrite: true
     },
-    content: `declare global { export type Any = any; export class Class {} export class MethodType {} }; export {};`
+    content: `declare global { export type Any = any; export class Class {} }; export {};`
   }
 ];
 

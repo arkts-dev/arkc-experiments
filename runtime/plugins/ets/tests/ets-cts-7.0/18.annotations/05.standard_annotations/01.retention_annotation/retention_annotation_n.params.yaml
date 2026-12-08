@@ -90,7 +90,7 @@ cases:
         f: string = "str"
       }
     use: |-
-      type T = Type.from<I>
+      type T = Class.from<I>
       class C implements T {}
     error: |-
       Semantic error ESE0179: Interface expected here.
@@ -100,7 +100,7 @@ cases:
         f: string = "str"
       }
     use: |-
-      type T = Type.from<I>
+      type T = Class.from<I>
       class C extends T {}
     error: |-
       Semantic error ESE0176: The super type of 'C' class is not extensible.

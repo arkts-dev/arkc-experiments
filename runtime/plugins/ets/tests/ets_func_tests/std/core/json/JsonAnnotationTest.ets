@@ -159,7 +159,7 @@ function jsonStringify() {
     obj.setNickName('test123')
     let json = JSON.stringify(obj)
     arktest.assertEQ(json, '{"__backing_user":"tester","nickname":"test123"}')
-    let jsonObj: TestClass1 = JSON.parse<TestClass1>(json, Type.of(obj)) as TestClass1
+    let jsonObj: TestClass1 = JSON.parse<TestClass1>(json, Class.of(obj)) as TestClass1
     arktest.assertEQ(Object.keys(jsonObj).length, 3)
     arktest.assertEQ(jsonObj?.user, 'tester')
     arktest.assertEQ(jsonObj?.password, 0)
@@ -229,10 +229,10 @@ function jsonStringifyNest() {
     let obj8: TestClass8 = new TestClass8()
     let json9 = JSON.stringify(obj9)
     arktest.assertEQ(json9, '{"name1":"TestClass9","nickname":{"name8":"TestClass8","nickname":"class8_nickname"}}')
-    let jsonObj: TestClass9 = JSON.parse<TestClass9>(json9, Type.from<TestClass9>()) as TestClass9
+    let jsonObj: TestClass9 = JSON.parse<TestClass9>(json9, Class.from<TestClass9>()) as TestClass9
     arktest.assertEQ(Object.keys(jsonObj).length, 2)
     arktest.assertEQ(jsonObj.name1, 'TestClass9')
-    arktest.assertEQ(Type.of(jsonObj.nickname).equals(Type.of(obj8)), true)
+    arktest.assertEQ(Class.ofAny(jsonObj.nickname) === Class.of(obj8), true)
     let obj3 = (jsonObj.nickname) as TestClass8
     arktest.assertEQ(Object.hasOwn(obj3, 'name8'), false)
     arktest.assertEQ(obj3.name1, 'TestClass8')

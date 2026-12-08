@@ -27,8 +27,6 @@ namespace ark::ets {
 static constexpr char ARRAY_TYPE_PREFIX = '[';
 static constexpr char CLASS_TYPE_PREFIX = 'L';
 static constexpr char UNION_OR_ENUM_TYPE_PREFIX = '{';
-static constexpr char METHOD_PREFIX = 'M';
-static constexpr const char *TYPE_API_UNDEFINED_TYPE_DESC = "__TYPE_API_UNDEFINED";
 static constexpr const char *INVOKE_METHOD_NAME = "$_invoke";
 static constexpr const char *CONSTRUCTOR_NAME = "constructor";
 static constexpr char TYPE_DESC_DELIMITER = ';';

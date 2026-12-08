@@ -17,17 +17,13 @@
 
 #include "ets_coroutine.h"
 #include "ets_vm.h"
-
-#include "plugins/ets/runtime/types/ets_typeapi_field.h"
-#include "plugins/ets/runtime/types/ets_typeapi_method.h"
-#include "plugins/ets/runtime/types/ets_typeapi_parameter.h"
-#include "plugins/ets/runtime/types/ets_typeapi_type.h"
+#include "types/ets_class.h"
 
 namespace ark::ets::test {
 
-class EtsAnyTypeAPITest : public testing::Test {
+class EtsAnyClassTest : public testing::Test {
 public:
-    EtsAnyTypeAPITest()
+    EtsAnyClassTest()
     {
         options_.SetShouldLoadBootPandaFiles(true);
         options_.SetShouldInitializeIntrinsics(true);
@@ -45,13 +41,13 @@ public:
         Runtime::Create(options_);
     }
 
-    ~EtsAnyTypeAPITest() override
+    ~EtsAnyClassTest() override
     {
         Runtime::Destroy();
     }
 
-    NO_COPY_SEMANTIC(EtsAnyTypeAPITest);
-    NO_MOVE_SEMANTIC(EtsAnyTypeAPITest);
+    NO_COPY_SEMANTIC(EtsAnyClassTest);
+    NO_MOVE_SEMANTIC(EtsAnyClassTest);
 
     void SetUp() override
     {
@@ -73,14 +69,14 @@ private:
     EtsCoroutine *coroutine_ = nullptr;
 };
 
-TEST_F(EtsAnyTypeAPITest, AnyTypeBaseClass)
+TEST_F(EtsAnyClassTest, AnyTypeBaseClass)
 {
     auto *anyClass = vm_->GetClassLinker()->GetClass("LY;");
     ASSERT(anyClass != nullptr);
     ASSERT_EQ(anyClass->GetBase(), nullptr);
 }
 
-TEST_F(EtsAnyTypeAPITest, AnyTypeMethods)
+TEST_F(EtsAnyClassTest, AnyTypeMethods)
 {
     auto *anyClass = vm_->GetClassLinker()->GetClass("LY;");
     ASSERT(anyClass != nullptr);
@@ -88,7 +84,7 @@ TEST_F(EtsAnyTypeAPITest, AnyTypeMethods)
     ASSERT_EQ(methods.size(), 0);
 }
 
-TEST_F(EtsAnyTypeAPITest, AnyTypeFields)
+TEST_F(EtsAnyClassTest, AnyTypeFields)
 {
     auto *anyClass = vm_->GetClassLinker()->GetClass("LY;");
     ASSERT(anyClass != nullptr);

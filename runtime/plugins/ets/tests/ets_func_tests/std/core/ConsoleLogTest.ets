@@ -30,6 +30,13 @@ class B {
     }
 }
 
+class Nested {
+    value: Object;
+    constructor(value: Object) {
+        this.value = value;
+    }
+}
+
 function main() {
     // Basic values
     console.log("Simple string message");
@@ -87,8 +94,10 @@ function main() {
     console.log([new B(buf1), new B(buf2)]);
     console.log(new B(buf1), new B(buf2));
 
-    const arrayBuffer = new ArrayBuffer(10);
-    const arrayBufferValue = reflect.Value.of(arrayBuffer);
-    const result = arrayBufferValue.toPrint(0).toString();
-    console.log(result);
+    // The retired Value.toPrint(0) case is now reached through console's depth limit.
+    let nested: Object = new ArrayBuffer(10);
+    for (let i = 0; i < 10; ++i) {
+        nested = new Nested(nested);
+    }
+    console.log(nested);
 }

@@ -42,10 +42,6 @@ class PandaEtsEnv;
 
 class EtsMethod {
 public:
-    PANDA_PUBLIC_API static EtsMethod *FromTypeDescriptor(const PandaString &td, EtsRuntimeLinker *contextLinker);
-
-    PANDA_PUBLIC_API static bool IsMethod(const PandaString &td);
-
     PANDA_PUBLIC_API ani_status Invoke(ani::ScopedManagedCodeFix &s, Value *args, EtsValue *result);
 
     uint32_t GetParametersNum() const
@@ -340,8 +336,6 @@ public:
     }
 
     PANDA_PUBLIC_API PandaString GetMethodSignature(bool includeReturnType = true) const;
-
-    PANDA_PUBLIC_API PandaString GetDescriptor() const;
 
     NO_COPY_SEMANTIC(EtsMethod);
     NO_MOVE_SEMANTIC(EtsMethod);

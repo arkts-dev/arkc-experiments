@@ -15,7 +15,7 @@
 
 export class AbstractDaoSession{
     public async queryRaw<T,K>(entityClass: T,where: string, ...selectionArgs: dataRdb.ValueType[]):Promise<Any>{
-        let paramUse = Type.of(entityClass)
+        let paramUse = Class.ofAny(entityClass)
         let dao:AbstractDao<Any,Any> = this.getDao(DbUtils.getEntityClassName(paramUse));
         return await dao.queryRaw(where, ...selectionArgs);
     }

@@ -57,7 +57,6 @@ panda_ets_add_gtest(
         ets_finalization_registry_test.cpp
         ets_runtime_linker_test.cpp
         ets_abc_runtime_linker_test.cpp
-        ets_typeapi_test.cpp
         ets_reflect_test.cpp
         typed_arrays_test.cpp
         ets_base_enum_test.cpp

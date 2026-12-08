@@ -158,6 +158,64 @@ export class Object {
         return keys
     }
 
+    // Object enumeration includes inherited and non-public instance fields,
+    // unlike the public Class field APIs. Visit base classes first.
+    private static instanceFields(cls: Class): Array<reflect.InstanceField> {
+        let res = new Array<reflect.InstanceField>()
+        let current: Class | undefined = cls
+        while (current !== undefined) {
+            res.unshift(...getInstanceFieldsInternal(current, false))
+            current = current.getSuper()
+        }
+        return res
+    }
+
+    private static fixedArrayLength(o: Object): int {
+        if (o instanceof FixedArray<Any>) {
+            return o.length
+        } else if (o instanceof ValueArray<boolean>) {
+            return o.length
+        } else if (o instanceof ValueArray<byte>) {
+            return o.length
+        } else if (o instanceof ValueArray<char>) {
+            return o.length
+        } else if (o instanceof ValueArray<short>) {
+            return o.length
+        } else if (o instanceof ValueArray<int>) {
+            return o.length
+        } else if (o instanceof ValueArray<long>) {
+            return o.length
+        } else if (o instanceof ValueArray<float>) {
+            return o.length
+        } else if (o instanceof ValueArray<double>) {
+            return o.length
+        }
+        throw new TypeError("unexpected FixedArray type: " + Class.of(o).getName())
+    }
+
+    private static fixedArrayElement(o: Object, index: int): Any {
+        if (o instanceof FixedArray<Any>) {
+            return o[index]
+        } else if (o instanceof ValueArray<boolean>) {
+            return o[index]
+        } else if (o instanceof ValueArray<byte>) {
+            return o[index]
+        } else if (o instanceof ValueArray<char>) {
+            return o[index]
+        } else if (o instanceof ValueArray<short>) {
+            return o[index]
+        } else if (o instanceof ValueArray<int>) {
+            return o[index]
+        } else if (o instanceof ValueArray<long>) {
+            return o[index]
+        } else if (o instanceof ValueArray<float>) {
+            return o[index]
+        } else if (o instanceof ValueArray<double>) {
+            return o[index]
+        }
+        throw new TypeError("unexpected FixedArray type: " + Class.of(o).getName())
+    }
+
     /**
      * Generates a string key array starting from 0 and incrementing based on the given length.
      *
@@ -201,43 +259,15 @@ export class Object {
         } else if (o instanceof Array) {
             return Object.generateKeyArray(o.length)
         }
-        const t = Type.of(o)
-        if (t instanceof ClassType) {
-            const ct = t as ClassType
-            const fnum = ct.getFieldsNum()
-            if (fnum == 0) {
-                return new string[0]("")
-            }
-            let n: int = 0
-            for (let i = 0; i < fnum; i++) {
-                if (!ct.getField(i).isStatic()) {
-                    n++
-                }
-            }
-            let res: string[] = new string[n]("")
-            let j: int = 0
-            for (let i = 0; i < fnum; i++) {
-                let f = ct.getField(i)
-                if (!f.isStatic()) {
-                    res[j] = f.getName()
-                    j++
-                }
-            }
-            return res
-        } else if (t instanceof ArrayType) {
-            const av = reflect.Value.of(o) as ArrayValue
-            return Object.generateKeyArray(av.getLength())
-        } else if (t instanceof LambdaType) {
-            return new string[0]("")
-        } else if (t instanceof EnumType) {
-            throw new Error("Invalid EnumType")
-        } else if (t instanceof UnionType) {
-            throw new Error("Invalid UnionType")
-        } else if (t instanceof TupleType) {
-            throw new Error("Invalid TupleType")
+        const cls = Class.of(o)
+        if (cls.isFixedArray()) {
+            return Object.generateKeyArray(Object.fixedArrayLength(o))
         }
-
-        throw new TypeError("Invalid object type");
+        if (o instanceof Function) {
+            return []
+        }
+        const fields = Object.instanceFields(cls)
+        return fields.map((f: reflect.InstanceField): string => f.getName())
     }
 
     public static values(rec: Record<PropertyKey, Any>): Any[] {
@@ -283,50 +313,46 @@ export class Object {
             }
             return res
         }
-        const t = Type.of(o)
-        if (t instanceof ClassType) {
-            if (Class.of(o) === Class.from<Array<Any>>()) {
-                const arr = o as ArrayLike<Any>
-                let len = arr.length
-                let res: Any[] = new Any[len](undefined)
-                for (let i = 0;i < len; i++) {
-                    res[i] = arr[i]
-                }
-                return res
-            }
-            const cv = reflect.Value.of(o) as ClassValue
-            if (cv.getFieldsNum() == 0) {
-                return new Any[0](undefined)
-            }
-            const keys = Object.keys(o)
-            const len = keys.length
-            let res: Any[] = new Any[len](undefined)
-            for (let i = 0; i < len; i++) {
-                res[i] = cv.getFieldByName(keys[i]).getData()
+        const cls = Class.of(o)
+        if (cls === Class.from<Array<Any>>()) {
+            const arr = o as ArrayLike<Any>
+            let res = new Any[arr.length](undefined)
+            for (let i = 0; i < arr.length; i++) {
+                res[i] = arr[i]
             }
             return res
-        } else if (t instanceof ArrayType) {
-            const av = reflect.Value.of(o) as ArrayValue
-            const len = av.getLength()
-            if (len == 0) {
-                return new Any[0](undefined)
-            }
-            let res: Any[] = new Any[len.toInt()](undefined)
-            for (let i = 0; i < len; i++) {
-                res[i] = av.getElement(i).getData()
-            }
-            return res
-        } else if (t instanceof LambdaType) {
-            return new Any[0](undefined)
-        } else if (t instanceof EnumType) {
-            throw new Error("Invalid EnumType")
-        } else if (t instanceof UnionType) {
-            throw new Error("Invalid UnionType")
-        } else if (t instanceof TupleType) {
-            throw new Error("Invalid TupleType")
         }
+        if (cls.isFixedArray()) {
+            const len = Object.fixedArrayLength(o)
+            let res = new Any[len](undefined)
+            for (let i = 0; i < len; i++) {
+                res[i] = Object.fixedArrayElement(o, i)
+            }
+            return res
+        }
+        if (o instanceof Function) {
+            return []
+        }
+        // Preserve the old lookup order: keys are base-first, but values are
+        // resolved by name starting at the most derived class.
+        const keys = Object.keys(o)
+        let res = new Any[keys.length](undefined)
+        for (let i = 0; i < keys.length; i++) {
+            res[i] = Object.fieldValue(o, cls, keys[i])
+        }
+        return res
+    }
 
-        throw new TypeError("Invalid object type")
+    private static fieldValue(o: Object, cls: Class, name: string): Any {
+        let current: Class | undefined = cls
+        while (current !== undefined) {
+            const field = getInstanceFieldByNameInternal(current, name, false)
+            if (field !== undefined) {
+                return field.getValue(o)
+            }
+            current = current.getSuper()
+        }
+        throw new TypeError("no field \"" + name + "\"")
     }
 
     /**
@@ -356,72 +382,25 @@ export class Object {
     * @returns array representation of key/value
     */
     public static entries(o: Object): NullishEntryType[] {
-        if (o instanceof Char ||
-            o instanceof Boolean ||
-            o instanceof Byte ||
-            o instanceof Short ||
-            o instanceof Int ||
-            o instanceof Long ||
-            o instanceof Float ||
-            o instanceof Double) {
-            return new NullishEntryType[0](undefined)
-        }
-        if (o instanceof String) {
-            const sv = o as string
-            const len = sv.getLength()
-            if (len == 0) {
-                return new NullishEntryType[0](undefined)
-            }
-            let res: NullishEntryType[] = new NullishEntryType[len](undefined)
-            for (let i = 0; i < len; i++) {
-                res[i] = [new Int(i).toString(), new Char(sv.charAt(i)).toString()] as EntryType
+        const cls = Class.of(o)
+        // Array subclasses expose their instance fields here, rather than the
+        // indexed elements of an ordinary Array.
+        if (o instanceof Array && cls !== Class.from<Array<Any>>()) {
+            const fields = Object.instanceFields(cls)
+            let res = new NullishEntryType[fields.length](undefined)
+            for (let i = 0; i < fields.length; i++) {
+                const name = fields[i].getName()
+                res[i] = [name, Object.fieldValue(o, cls, name)] as EntryType
             }
             return res
         }
-        const t = Type.of(o)
-        if (t instanceof ClassType) {
-            if (Class.of(o) === Class.from<Array<Any>>()) {
-                const arr = o as ArrayLike<Any>
-                let len = arr.length
-                let res: NullishEntryType[] = new NullishEntryType[len](undefined)
-                for (let i = 0;i < len; i++) {
-                    res[i] = [new Int(i).toString(), arr[i]] as EntryType
-                }
-                return res
-            }
-            const cv = reflect.Value.of(o) as ClassValue
-            if (cv.getFieldsNum() == 0) {
-                return new NullishEntryType[0](undefined)
-            }
-            const keys = Object.keys(o)
-            const len = keys.length
-            let res: NullishEntryType[] = new NullishEntryType[len](undefined)
-            for (let i = 0; i < len; i++) {
-                res[i] = [keys[i], cv.getFieldByName(keys[i]).getData()] as EntryType
-            }
-            return res
-        } else if (t instanceof ArrayType) {
-            const av = reflect.Value.of(o) as ArrayValue
-            const len = av.getLength()
-            if (len == 0) {
-                return new NullishEntryType[0](undefined)
-            }
-            let res: NullishEntryType[] = new NullishEntryType[len.toInt()](undefined)
-            for (let i = 0; i < len; i++) {
-                res[i] = [new Int(i).toString(), av.getElement(i).getData()] as EntryType
-            }
-            return res
-        } else if (t instanceof LambdaType) {
-            return new NullishEntryType[0](undefined)
-        } else if (t instanceof EnumType) {
-            throw new Error("Invalid EnumType")
-        } else if (t instanceof UnionType) {
-            throw new Error("Invalid UnionType")
-        } else if (t instanceof TupleType) {
-            throw new Error("Invalid TupleType")
+        const keys = Object.keys(o)
+        const vals = Object.values(o)
+        let res = new NullishEntryType[keys.length](undefined)
+        for (let i = 0; i < keys.length; i++) {
+            res[i] = [keys[i], vals[i]] as EntryType
         }
-
-        throw new TypeError("Invalid object type")
+        return res
     }
 
     public static getOwnPropertyNames(rec: Record<PropertyKey, Any>): string[] {
@@ -446,30 +425,15 @@ export class Object {
             o instanceof Double) {
             return new string[0]("")
         }
-        const t = Type.of(o)
-        if (t instanceof StringType || t instanceof ArrayType || o instanceof Array) {
+        if (o instanceof String || Class.of(o).isFixedArray() || o instanceof Array) {
             const keys = Object.keys(o)
-            const len = keys.length
-            let res: string[] = new string[len + 1]("")
-            for (let i = 0; i < len; i++) {
-                res[i] = keys[i]
-            }
-            res[len] = ARRAY_LENGTH_MEMBER_NAME
-            return res
+            keys.push(ARRAY_LENGTH_MEMBER_NAME)
+            return keys
         }
-        if (t instanceof ClassType) {
-            return Object.keys(o)
-        } else if (t instanceof LambdaType) {
+        if (o instanceof Function) {
             return [FUNCTION_LENGTH_MEMBER_NAME, FUNCTION_NAME_MEMBER_NAME]
-        } else if (t instanceof EnumType) {
-            throw new Error("Invalid EnumType")
-        } else if (t instanceof UnionType) {
-            throw new Error("Invalid UnionType")
-        } else if (t instanceof TupleType) {
-            throw new Error("Invalid TupleType")
         }
-
-        throw new TypeError("Invalid object type")
+        return Object.keys(o)
     }
 
     /**
@@ -486,18 +450,10 @@ export class Object {
             const len = sv.getLength()
             return (0 <= idx && idx < len)
         }
-        const t = Type.of(this)
         const cls = Class.of(this)
-        if (t instanceof ArrayType) {
-            const av = reflect.Value.of(this) as ArrayValue
-            const len = av.getLength()
+        if (cls.isFixedArray()) {
+            const len = Object.fixedArrayLength(this)
             return (0 <= idx && idx < len)
-        } else if (t instanceof EnumType) {
-            throw new Error("Invalid EnumType")
-        } else if (t instanceof UnionType) {
-            throw new Error("Invalid UnionType")
-        } else if (t instanceof TupleType) {
-            throw new Error("Invalid TupleType")
         } else if (cls.isSubtypeOf(Class.from<ArrayLike<Any>>())) {
             let arrLike = this as ArrayLike<Any>
             let len = arrLike.length

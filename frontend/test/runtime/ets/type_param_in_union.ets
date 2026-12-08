@@ -32,7 +32,7 @@
 //     p.then<Number, Error>(cb1, cb2);
 // }
 
-function foo<T>(val: T | () => T)) {
+function foo<T>(val: T | (() => T)) {
     return true
 }
 
@@ -43,19 +43,19 @@ class X<T> {
 }
 
 export class TestPromiseFulfilledResult<T> {
-    status: string;
-    value: T;
+    status: string = "";
+    value: T | undefined;
 }
 
 export class TestPromiseRejectedResult {
-    status: string;
-    reason: Object;
+    status: string = "";
+    reason: Object = new Object();
 }
 
 type TestPromiseSettledResult<T> = TestPromiseFulfilledResult<T> | TestPromiseRejectedResult;
 
-function functionOverValue<Value>(value: Value | () => Value)): boolean {
-    return Type.of(value) instanceof FunctionType
+function functionOverValue<Value>(value: Value | (() => Value)): boolean {
+    return value instanceof Function
 }
 
 function main() {
@@ -68,5 +68,5 @@ function main() {
     let res: TestPromiseSettledResult<number | Error> = new TestPromiseFulfilledResult<number | Error>();
 
     arktest.assertTrue(!functionOverValue(123))
-    arktest.assertTrue(functionOverValue(() => 123) as () => number))
+    arktest.assertTrue(functionOverValue((() => 123) as () => number))
 }

@@ -17,17 +17,13 @@
 
 #include "ets_coroutine.h"
 #include "ets_vm.h"
-
-#include "plugins/ets/runtime/types/ets_typeapi_field.h"
-#include "plugins/ets/runtime/types/ets_typeapi_method.h"
-#include "plugins/ets/runtime/types/ets_typeapi_parameter.h"
-#include "plugins/ets/runtime/types/ets_typeapi_type.h"
+#include "types/ets_class.h"
 
 namespace ark::ets::test {
 
-class EtsNullTypeAPITest : public testing::Test {
+class EtsNullClassTest : public testing::Test {
 public:
-    EtsNullTypeAPITest()
+    EtsNullClassTest()
     {
         options_.SetShouldLoadBootPandaFiles(true);
         options_.SetShouldInitializeIntrinsics(true);
@@ -45,13 +41,13 @@ public:
         Runtime::Create(options_);
     }
 
-    ~EtsNullTypeAPITest() override
+    ~EtsNullClassTest() override
     {
         Runtime::Destroy();
     }
 
-    NO_COPY_SEMANTIC(EtsNullTypeAPITest);
-    NO_MOVE_SEMANTIC(EtsNullTypeAPITest);
+    NO_COPY_SEMANTIC(EtsNullClassTest);
+    NO_MOVE_SEMANTIC(EtsNullClassTest);
 
     void SetUp() override
     {
@@ -73,14 +69,14 @@ private:
     EtsCoroutine *coroutine_ = nullptr;
 };
 
-TEST_F(EtsNullTypeAPITest, NullTypeBaseClass)
+TEST_F(EtsNullClassTest, NullTypeBaseClass)
 {
     auto *nullClass = vm_->GetClassLinker()->GetClass("Lstd/core/Null;");
     ASSERT(nullClass != nullptr);
     ASSERT_EQ(nullClass->GetBase(), nullptr);
 }
 
-TEST_F(EtsNullTypeAPITest, NullTypeMethods)
+TEST_F(EtsNullClassTest, NullTypeMethods)
 {
     auto *nullClass = vm_->GetClassLinker()->GetClass("Lstd/core/Null;");
     ASSERT(nullClass != nullptr);
@@ -88,7 +84,7 @@ TEST_F(EtsNullTypeAPITest, NullTypeMethods)
     ASSERT_EQ(methods.size(), 0);
 }
 
-TEST_F(EtsNullTypeAPITest, NullTypeFields)
+TEST_F(EtsNullClassTest, NullTypeFields)
 {
     auto *nullClass = vm_->GetClassLinker()->GetClass("Lstd/core/Null;");
     ASSERT(nullClass != nullptr);

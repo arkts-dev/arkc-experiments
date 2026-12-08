@@ -15,6 +15,7 @@
 
 {% if item.value_name == "Array" %}
 function checkTestResult(actual : {{.item.name}}, expected : {{.item.name}}) : int {
+  if (actual.length != expected.length) return 1;
   console.print("\nACTUAL\n")
   for (let i: int = 0; i < actual.length; i++) {
      console.print(actual[i] + " ")

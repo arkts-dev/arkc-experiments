@@ -90,7 +90,7 @@ function jsonParseUsingRevivierWhichReturnsUndefined(): void {
     arktest.assertEQ(undefined, parsedPoint)
 }
 
-const STRING_ARRAY_TYPE = Type.of([] as FixedArray<string>)
+const STRING_ARRAY_TYPE = Class.of([] as FixedArray<string>)
 
 function jsonParseArrayUsingReviverWhichReturnsUndefined(): void {
     const parsedArray = JSON.parse<FixedArray<string | null | undefined>>(`["one","two"]`, newUndefiningReviver("0"), STRING_ARRAY_TYPE)
@@ -155,7 +155,7 @@ class BooleanTestClass {
 
 function jsonParseWithBoolean(): void {
     let str = '{"flag":true}'
-    let type = Type.from<BooleanTestClass>()
+    let type = Class.from<BooleanTestClass>()
     let ret = JSON.parse<BooleanTestClass>(str, type) as BooleanTestClass
     arktest.assertEQ(ret.flag, true)
 }
@@ -181,7 +181,7 @@ class interfaceTest {
 
 function jsonParseWithInterface(): void {
     let str = '{"name":"tester"}'
-    let type = Type.from<interfaceTest>()
+    let type = Class.from<interfaceTest>()
     let ret = JSON.parse<interfaceTest>(str, type) as interfaceTest
     arktest.assertEQ(ret.name, "tester")
 }
@@ -194,11 +194,11 @@ function jsonParseWithBigInt(): void {
     const integerStr = "{\"a\": 949491916515615615646465644892374983279473243480923840328049823094}"
     const integerStr2 = "{\"a\": 949491916515615615646465644892374983279473243480923840328049823094.0}"
     const nonIntergerStr = "{\"a\": 949491916515615615646465644892374983279473243480923840328049823094.1}"
-    const objI = JSON.parse<BigIntTest>(integerStr, undefined, Type.from<BigIntTest>(),
+    const objI = JSON.parse<BigIntTest>(integerStr, undefined, Class.from<BigIntTest>(),
         { bigIntMode: jsonx.BigIntMode.ALWAYS_PARSE_AS_BIGINT } as jsonx.ParseOptions) as BigIntTest
-    const objI2 = JSON.parse<BigIntTest>(integerStr2, undefined, Type.from<BigIntTest>(),
+    const objI2 = JSON.parse<BigIntTest>(integerStr2, undefined, Class.from<BigIntTest>(),
         { bigIntMode: jsonx.BigIntMode.ALWAYS_PARSE_AS_BIGINT } as jsonx.ParseOptions) as BigIntTest
-    const objNI = JSON.parse<BigIntTest>(nonIntergerStr, undefined, Type.from<BigIntTest>(),
+    const objNI = JSON.parse<BigIntTest>(nonIntergerStr, undefined, Class.from<BigIntTest>(),
         { bigIntMode: jsonx.BigIntMode.ALWAYS_PARSE_AS_BIGINT } as jsonx.ParseOptions) as BigIntTest
     arktest.assertEQ(objI.a, 949491916515615615646465644892374983279473243480923840328049823094n)
     arktest.assertEQ(objI2.a, 949491916515615615646465644892374983279473243480923840328049823094n)
@@ -216,7 +216,7 @@ class TokenTest {
 function jsonParseWithSpecialToken(): void {
     const jsonStr = '\t\r \n{\t\r \n' +
         '"property"\t\r \n:\t\r \n{\t\r"ele": \t "def"}\t\t \n}\t\t \n'
-    const obj = JSON.parse<TokenTest>(jsonStr, Type.from<TokenTest>()) as TokenTest
+    const obj = JSON.parse<TokenTest>(jsonStr, Class.from<TokenTest>()) as TokenTest
     arktest.assertEQ(obj.property.ele, "def")
 }
 
@@ -544,6 +544,6 @@ function main(): int {
     return suite.run();
 }
 
-function typeFor<T>(a: FixedArray<T>): Type {
-    return (Type.of(a) as ArrayType).getElementType()
+function typeFor<T>(a: FixedArray<T>): Class {
+    return Class.of(a).getFixedArrayComponentType()!
 }

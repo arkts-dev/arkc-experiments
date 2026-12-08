@@ -16,27 +16,27 @@ limitations under the License.
 let ts = new arktest.ArkTestsuite('Limits')
 
 function assertByte(value: byte | int) {
-    arktest.assertEQ(Type.of(value).toString(), 'std.core.Byte')
+    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Byte')
 }
 
 function assertShort(value: short | int) {
-    arktest.assertEQ(Type.of(value).toString(), 'std.core.Short')
+    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Short')
 }
 
 function assertInt(value: int | long) {
-    arktest.assertEQ(Type.of(value).toString(), 'std.core.Int')
+    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Int')
 }
 
 function assertLong(value: int | long) {
-    arktest.assertEQ(Type.of(value).toString(), 'std.core.Long')
+    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Long')
 }
 
 function assertFloat(value: float | double) {
-    arktest.assertEQ(Type.of(value).toString(), 'std.core.Float')
+    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Float')
 }
 
 function assertDouble(value: float | double) {
-    arktest.assertEQ(Type.of(value).toString(), 'std.core.Double')
+    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Double')
 }
 
 //  Byte

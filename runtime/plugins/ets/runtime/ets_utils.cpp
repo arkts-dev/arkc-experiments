@@ -139,21 +139,6 @@ EtsString *ManglingUtils::GetDisplayNameStringFromField(EtsField *field)
     return EtsString::Resolve(fieldNameData.data, fieldNameData.utf16Length);
 }
 
-EtsField *ManglingUtils::GetFieldIDByDisplayName(EtsClass *klass, const PandaString &name, const char *sig)
-{
-    auto u8name = utf::CStringAsMutf8(name.c_str());
-    auto *field = EtsField::FromRuntimeField(klass->GetRuntimeClass()->GetInstanceFieldByName(u8name));
-
-    if (sig != nullptr && field != nullptr) {
-        auto fieldTypeDescriptor = reinterpret_cast<const uint8_t *>(field->GetTypeDescriptor());
-        if (utf::CompareMUtf8ToMUtf8(fieldTypeDescriptor, reinterpret_cast<const uint8_t *>(sig)) != 0) {
-            return nullptr;
-        }
-    }
-
-    return field;
-}
-
 EtsObject *GetPropertyValue(EtsExecutionContext *executionCtx, const EtsObject *etsObj, EtsField *field)
 {
     EtsType type = field->GetEtsType();

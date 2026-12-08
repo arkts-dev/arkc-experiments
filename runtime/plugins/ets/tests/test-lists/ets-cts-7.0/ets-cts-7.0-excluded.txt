@@ -39,3 +39,6 @@
 07.expressions/32.assignment/02.compound_assignment_operators/ops_boxed_12.ets
 07.expressions/32.assignment/02.compound_assignment_operators/ops_boxed_13.ets
 07.expressions/32.assignment/02.compound_assignment_operators/ops_boxed_14.ets
+
+# The retired std.core.UndefinedType reflection class no longer resolves; this case expects an assignment error to it.
+13.modules_and_namespaces/05.top-level_declarations/top_level_declarations_negative_21.ets

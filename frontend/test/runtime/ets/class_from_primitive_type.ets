@@ -14,65 +14,65 @@
   */
 
 function main(){
-   let byte1  = Type.from<byte>();
-   let byte2  = Type.from<byte>();
-   let byte3  = Type.from<Byte>();
+   let byte1  = Class.from<byte>();
+   let byte2  = Class.from<byte>();
+   let byte3  = Class.from<Byte>();
    arktest.assertTrue(byte1 == byte2)
    arktest.assertTrue(byte1 == byte3)
 
-   let char1  = Type.from<char>();
-   let char2  = Type.from<char>();
-   let char3  = Type.from<Char>();
+   let char1  = Class.from<char>();
+   let char2  = Class.from<char>();
+   let char3  = Class.from<Char>();
    arktest.assertTrue(char1 == char2)
    arktest.assertTrue(char1 == char3)
 
-   let short1  = Type.from<short>();
-   let short2 = Type.from<short>();
-   let short3  = Type.from<Short>();
+   let short1  = Class.from<short>();
+   let short2 = Class.from<short>();
+   let short3  = Class.from<Short>();
    arktest.assertTrue(short1 == short2)
    arktest.assertTrue(short1 == short3)
 
-   let int1  = Type.from<int>();
-   let int2  = Type.from<int>();
-   let int3  = Type.from<Int>();
+   let int1  = Class.from<int>();
+   let int2  = Class.from<int>();
+   let int3  = Class.from<Int>();
    arktest.assertTrue(int1 == int2)
    arktest.assertTrue(int1 == int3)
 
-   let long1  = Type.from<long>();
-   let long2  = Type.from<long>();
-   let long3  = Type.from<Long>();
+   let long1  = Class.from<long>();
+   let long2  = Class.from<long>();
+   let long3  = Class.from<Long>();
    arktest.assertTrue(long1 == long2)
    arktest.assertTrue(long1 == long3)
 
-   let float1  = Type.from<float>();
-   let float2  = Type.from<float>();
-   let float3  = Type.from<Float>();
+   let float1  = Class.from<float>();
+   let float2  = Class.from<float>();
+   let float3  = Class.from<Float>();
    arktest.assertTrue(float1 == float2)
    arktest.assertTrue(float1 == float3)
 
-   let double1  = Type.from<double>();
-   let double2  = Type.from<double>();
-   let double3  = Type.from<Double>();
+   let double1  = Class.from<double>();
+   let double2  = Class.from<double>();
+   let double3  = Class.from<Double>();
    arktest.assertTrue(double1 == double2)
    arktest.assertTrue(double1 == double3)
 
 
-   let number1  = Type.from<number>();
-   let number2  = Type.from<number>();
-   let number3  = Type.from<Number>();
+   let number1  = Class.from<number>();
+   let number2  = Class.from<number>();
+   let number3  = Class.from<Number>();
    arktest.assertTrue(number1 == number2)
    arktest.assertTrue(number1 == number3)
 
 
-   let boolean1  = Type.from<boolean>();
-   let boolean2 = Type.from<boolean>();
-   let boolean3  = Type.from<Boolean>();
+   let boolean1  = Class.from<boolean>();
+   let boolean2 = Class.from<boolean>();
+   let boolean3  = Class.from<Boolean>();
    arktest.assertTrue(boolean1 == boolean2)
    arktest.assertTrue(boolean1 == boolean3)
 
-  let void1  = Type.from<void>();
-  let void2 = Type.from<void>();
-  let void3 = Type.from<undefined>();
+  let void1  = Class.from<void>();
+  let void2 = Class.from<void>();
+  let void3 = Class.from<undefined>();
   arktest.assertTrue(void1 == void2)
   arktest.assertTrue(void1 == void3)
 

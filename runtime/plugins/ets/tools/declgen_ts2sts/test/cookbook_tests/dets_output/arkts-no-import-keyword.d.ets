@@ -17,7 +17,6 @@ import { NormalClass } from "./include/lib";
 export declare class Test {
     ESObject: Any;
     Class: Class;
-    MethodType: MethodType;
     NormalClass: NormalClass;
     b: NormalClass;
 }

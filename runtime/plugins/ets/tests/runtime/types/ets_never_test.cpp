@@ -17,17 +17,13 @@
 
 #include "ets_coroutine.h"
 #include "ets_vm.h"
-
-#include "plugins/ets/runtime/types/ets_typeapi_field.h"
-#include "plugins/ets/runtime/types/ets_typeapi_method.h"
-#include "plugins/ets/runtime/types/ets_typeapi_parameter.h"
-#include "plugins/ets/runtime/types/ets_typeapi_type.h"
+#include "types/ets_class.h"
 
 namespace ark::ets::test {
 
-class EtsNeverTypeAPITest : public testing::Test {
+class EtsNeverClassTest : public testing::Test {
 public:
-    EtsNeverTypeAPITest()
+    EtsNeverClassTest()
     {
         options_.SetShouldLoadBootPandaFiles(true);
         options_.SetShouldInitializeIntrinsics(true);
@@ -45,13 +41,13 @@ public:
         Runtime::Create(options_);
     }
 
-    ~EtsNeverTypeAPITest() override
+    ~EtsNeverClassTest() override
     {
         Runtime::Destroy();
     }
 
-    NO_COPY_SEMANTIC(EtsNeverTypeAPITest);
-    NO_MOVE_SEMANTIC(EtsNeverTypeAPITest);
+    NO_COPY_SEMANTIC(EtsNeverClassTest);
+    NO_MOVE_SEMANTIC(EtsNeverClassTest);
 
     void SetUp() override
     {
@@ -73,14 +69,14 @@ private:
     EtsCoroutine *coroutine_ = nullptr;
 };
 
-TEST_F(EtsNeverTypeAPITest, NeverTypeBaseClass)
+TEST_F(EtsNeverClassTest, NeverTypeBaseClass)
 {
     auto *neverClass = vm_->GetClassLinker()->GetClass("LN;");
     ASSERT(neverClass != nullptr);
     ASSERT_EQ(neverClass->GetBase(), nullptr);
 }
 
-TEST_F(EtsNeverTypeAPITest, NeverTypeMethods)
+TEST_F(EtsNeverClassTest, NeverTypeMethods)
 {
     auto *neverClass = vm_->GetClassLinker()->GetClass("LN;");
     ASSERT(neverClass != nullptr);
@@ -88,7 +84,7 @@ TEST_F(EtsNeverTypeAPITest, NeverTypeMethods)
     ASSERT_EQ(methods.size(), 0);
 }
 
-TEST_F(EtsNeverTypeAPITest, NeverTypeFields)
+TEST_F(EtsNeverClassTest, NeverTypeFields)
 {
     auto *neverClass = vm_->GetClassLinker()->GetClass("LN;");
     ASSERT(neverClass != nullptr);

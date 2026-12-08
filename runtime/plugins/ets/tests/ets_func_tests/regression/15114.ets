@@ -18,18 +18,18 @@ desc: Issue 15114
 tags: [compile-only]
 ---*/
 
-type FunctionValue = () => reflect.Value
+type FunctionValue = () => Object
 
 export function functionOverValue1<Value>(value: Value|(() => Value)): boolean {
-    return Type.of(value) instanceof FunctionType;
+    return value instanceof Function;
 }
 
 export function functionOverValue2<Value>(value: (() => Value)|Value): boolean {
-    return Type.of(value) instanceof FunctionType;
+    return value instanceof Function;
 }
 
 export function functionOverValue3<Value>(value: FunctionValue|Value): boolean {
-    return Type.of(value) instanceof FunctionType;
+    return value instanceof Function;
 }
 
 function main(): void {

@@ -16,7 +16,7 @@
 #include "plugins/ets/runtime/types/ets_reflect_method.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/types/ets_method.h"
-#include "plugins/ets/runtime/types/ets_typeapi.h"
+#include "plugins/ets/runtime/types/ets_reflect_attributes.h"
 #include "plugins/ets/runtime/ets_annotation.h"
 
 namespace ark::ets {
@@ -55,22 +55,22 @@ EtsReflectMethod *EtsReflectMethod::CreateFromEtsMethod(EtsExecutionContext *exe
 
     // Set specific attributes
     uint32_t attr = 0;
-    attr |= isStatic ? static_cast<uint32_t>(EtsTypeAPIAttributes::STATIC) : 0U;
-    attr |= isConstructor ? static_cast<uint32_t>(EtsTypeAPIAttributes::CONSTRUCTOR) : 0U;
-    attr |= (method->IsAbstract()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::ABSTRACT) : 0U;
-    attr |= (method->IsGetter()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::GETTER) : 0U;
-    attr |= (method->IsSetter()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::SETTER) : 0U;
-    attr |= (method->IsFinal()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::FINAL) : 0U;
+    attr |= isStatic ? static_cast<uint32_t>(EtsReflectAttributes::STATIC) : 0U;
+    attr |= isConstructor ? static_cast<uint32_t>(EtsReflectAttributes::CONSTRUCTOR) : 0U;
+    attr |= (method->IsAbstract()) ? static_cast<uint32_t>(EtsReflectAttributes::ABSTRACT) : 0U;
+    attr |= (method->IsGetter()) ? static_cast<uint32_t>(EtsReflectAttributes::GETTER) : 0U;
+    attr |= (method->IsSetter()) ? static_cast<uint32_t>(EtsReflectAttributes::SETTER) : 0U;
+    attr |= (method->IsFinal()) ? static_cast<uint32_t>(EtsReflectAttributes::FINAL) : 0U;
     panda_file::File::EntityId asyncAnnId = EtsAnnotation::FindAsyncAnnotation(method->GetPandaMethod());
-    attr |= (method->IsNative() && !asyncAnnId.IsValid()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::NATIVE) : 0U;
-    attr |= (asyncAnnId.IsValid()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::ASYNC) : 0U;
+    attr |= (method->IsNative() && !asyncAnnId.IsValid()) ? static_cast<uint32_t>(EtsReflectAttributes::NATIVE) : 0U;
+    attr |= (asyncAnnId.IsValid()) ? static_cast<uint32_t>(EtsReflectAttributes::ASYNC) : 0U;
 
     reflectMethod->SetAttributes(attr);
 
     int8_t accessMod = method->IsPublic()
-                           ? static_cast<int8_t>(EtsTypeAPIAccessModifier::PUBLIC)
-                           : (method->IsProtected() ? static_cast<int8_t>(EtsTypeAPIAccessModifier::PROTECTED)
-                                                    : static_cast<int8_t>(EtsTypeAPIAccessModifier::PRIVATE));
+                           ? static_cast<int8_t>(EtsReflectAccessModifier::PUBLIC)
+                           : (method->IsProtected() ? static_cast<int8_t>(EtsReflectAccessModifier::PROTECTED)
+                                                    : static_cast<int8_t>(EtsReflectAccessModifier::PRIVATE));
 
     reflectMethod->SetAccessModifier(accessMod);
 

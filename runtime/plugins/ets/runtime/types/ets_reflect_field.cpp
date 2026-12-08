@@ -15,7 +15,7 @@
 
 #include "plugins/ets/runtime/types/ets_reflect_field.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
-#include "plugins/ets/runtime/types/ets_typeapi.h"
+#include "plugins/ets/runtime/types/ets_reflect_attributes.h"
 
 namespace ark::ets {
 
@@ -46,15 +46,15 @@ EtsReflectField *EtsReflectField::CreateFromEtsField(EtsExecutionContext *execut
     reflectField->SetOwnerType(field->GetDeclaringClass());
 
     uint32_t attr = 0;
-    attr |= (field->IsStatic()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::STATIC) : 0U;
-    attr |= (field->IsReadonly()) ? static_cast<uint32_t>(EtsTypeAPIAttributes::READONLY) : 0U;
+    attr |= (field->IsStatic()) ? static_cast<uint32_t>(EtsReflectAttributes::STATIC) : 0U;
+    attr |= (field->IsReadonly()) ? static_cast<uint32_t>(EtsReflectAttributes::READONLY) : 0U;
 
     reflectField->SetAttributes(attr);
 
     int8_t accessMod = field->IsPublic()
-                           ? static_cast<int8_t>(EtsTypeAPIAccessModifier::PUBLIC)
-                           : (field->IsProtected() ? static_cast<int8_t>(EtsTypeAPIAccessModifier::PROTECTED)
-                                                   : static_cast<int8_t>(EtsTypeAPIAccessModifier::PRIVATE));
+                           ? static_cast<int8_t>(EtsReflectAccessModifier::PUBLIC)
+                           : (field->IsProtected() ? static_cast<int8_t>(EtsReflectAccessModifier::PROTECTED)
+                                                   : static_cast<int8_t>(EtsReflectAccessModifier::PRIVATE));
     reflectField->SetAccessModifier(accessMod);
 
     return reflectField.GetPtr();

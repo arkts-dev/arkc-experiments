@@ -20,6 +20,29 @@
 
 package std.core;
 
+export class Attributes {
+    public static readonly STATIC: int      = 1 << 0  // Field, Method
+    public static readonly READONLY: int    = 1 << 1  // Field
+    public static readonly FINAL: int       = 1 << 2  // Method, Class
+    public static readonly ABSTRACT: int    = 1 << 3  // Method
+    public static readonly CONSTRUCTOR: int = 1 << 4  // Method
+    public static readonly NATIVE: int      = 1 << 7  // Method, Lambda
+    public static readonly ASYNC: int       = 1 << 8  // Method, Lambda
+    public static readonly GETTER: int      = 1 << 9  // Method
+    public static readonly SETTER: int      = 1 << 10 // Method
+
+    private constructor() {}
+}
+
+export class AccessModifier {
+    public static readonly PUBLIC: byte       = 0
+    public static readonly PRIVATE: byte      = 1
+    public static readonly PROTECTED: byte    = 2
+
+    private constructor() {}
+}
+
+
 /**
  * Namespace for ArkTS reflection-related internal unstable APIs, including type operations, conversions, and checks.
  *

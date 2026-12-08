@@ -1058,7 +1058,7 @@ function multiLangPunctReviver(): void {
     const jsonStr: string = JSON.stringify(originalObj)
     const parsedObj: MultiLangPunctObj = JSON.parse<MultiLangPunctObj>(jsonStr, (key: string, value: Any) => {
         return value
-    }, Type.from<MultiLangPunctObj>()) as MultiLangPunctObj
+    }, Class.from<MultiLangPunctObj>()) as MultiLangPunctObj
 
     arktest.assertEQ(parsedObj.messages.fr, 'Bonjour ! Comment allez-vous ?')
     arktest.assertEQ(parsedObj.messages.zh, '你好！你怎么样？')
@@ -1078,7 +1078,7 @@ function reviverCharCount(): void {
             return { text: (v as CharCount).text, count: c } as CharCount
         }
         return v
-    }, Type.from<CharCount>()) as CharCount
+    }, Class.from<CharCount>()) as CharCount
     arktest.assertEQ(parsed.count, 2)
 }
 
@@ -1091,7 +1091,7 @@ function reviverStringReplace(): void {
             return { text: (v as StringReplace).text, replaced: r } as StringReplace
         }
         return v
-    }, Type.from<StringReplace>()) as StringReplace
+    }, Class.from<StringReplace>()) as StringReplace
     arktest.assertEQ(parsed.replaced, 'xbc')
 }
 

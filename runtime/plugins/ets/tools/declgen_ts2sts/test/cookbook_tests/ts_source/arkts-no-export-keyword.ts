@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-export { ESObject, Class, MethodType, NormalClass };
+export { ESObject, Class, NormalClass };
 
 class ESObject {
   method1(): void {}
@@ -21,10 +21,6 @@ class ESObject {
 
 class Class {
   method2(): void {}
-}
-
-class MethodType {
-  method3(): void {}
 }
 
 class NormalClass {

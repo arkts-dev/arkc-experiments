@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,17 +13,10 @@
  * limitations under the License.
  */
 
-#include "plugins/ets/runtime/types/ets_typeapi_field.h"
-#include "plugins/ets/runtime/ets_platform_types.h"
-#include "plugins/ets/runtime/ets_vm.h"
-
-namespace ark::ets {
-
-EtsTypeAPIField *EtsTypeAPIField::Create(EtsExecutionContext *executionCtx)
-{
-    EtsClass *klass = PlatformTypes(executionCtx)->coreField;
-    EtsObject *etsObject = EtsObject::Create(executionCtx, klass);
-    return reinterpret_cast<EtsTypeAPIField *>(etsObject);
+function main(): void {
+    Type.from<Object>();
+    reflect.Value.of(new Object());
 }
 
-}  // namespace ark::ets
+/* @@? 17:5 Error Semantic error ESE0143: Unresolved reference Type */
+/* @@? 18:13 Error Semantic error ESE0087: Property 'Value' does not exist on type 'reflect' */

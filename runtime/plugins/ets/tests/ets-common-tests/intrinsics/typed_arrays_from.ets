@@ -594,9 +594,9 @@ function testIU64FromArrayLikeNumber() {
     checkException(() => { return BigUint64Array.from(BigInt64Array.of()) }, BigUint64Array.of());
 }
 
-function checkException<Arr>(creator: () => Arr, empty: Arr): void {
+function checkException<Arr extends Object>(creator: () => Arr, empty: Arr): void {
     arktest.expectThrow(() => {creator();}, (e: Error) => {
-        const arrayClassName: string = (Type.of(empty) as ClassType).getName().substring('std.core.'.length);
+        const arrayClassName: string = Class.of(empty).getName().substring('std.core.'.length);
         return e.message == arrayClassName + '.from: not implemented';
     });
 }

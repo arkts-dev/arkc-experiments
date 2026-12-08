@@ -70,7 +70,7 @@ enum class GlobalTypeId : std::size_t {
     UNCAUGHT_EXCEPTION_ERROR_BUILTIN,
     STRING_BUILTIN,
     STRING_BUILDER_BUILTIN,
-    TYPE_BUILTIN,
+    TYPE_BUILTIN,  // Retired ABI slot.
     TYPES_BUILTIN,
     PROMISE_BUILTIN,
     FUNCTION_BUILTIN,
@@ -239,7 +239,6 @@ public:
     Type *GlobalStringBuiltinType();
     Type *GlobalBigIntBuiltinType();
     Type *GlobalStringBuilderBuiltinType();
-    Type *GlobalTypeBuiltinType();
     Type *GlobalTypesBuiltinType();
     Type *GlobalPromiseBuiltinType();
     Type *GlobalFunctionBuiltinType();

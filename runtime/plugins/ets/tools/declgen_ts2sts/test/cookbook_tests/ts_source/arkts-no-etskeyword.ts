@@ -21,7 +21,3 @@ export class MyClass{
     name:string;
     ESObject: string;
 }
-export class MethodType{
-    name:string;
-    age:number;
-}

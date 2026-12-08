@@ -12,12 +12,6 @@
         ]
     },
     {
-        "file": "core/EnumConstant.ets",
-        "interfaces": [
-            "EnumConstant"
-        ]
-    },
-    {
         "file": "core/Void.ets",
         "interfaces": [
             "Void"
@@ -57,24 +51,6 @@
         ]
     },
     {
-        "file": "core/Value.ets",
-        "interfaces": [
-            "LambdaValue",
-            "BooleanValue",
-            "ByteValue",
-            "ShortValue",
-            "CharValue",
-            "IntValue",
-            "FloatValue",
-            "DoubleValue",
-            "LongValue",
-            "StringValue",
-            "NullValue",
-            "UndefinedValue",
-            "VoidValue"
-        ]
-    },
-    {
         "file": "core/DisplayNames.ets",
         "interfaces": [
             "DisplayNamesLocaleMatcherOptions",
@@ -102,18 +78,6 @@
         "file": "core/System.ets",
         "interfaces": [
             "stackTraceLines"
-        ]
-    },
-    {
-        "file": "core/Parameter.ets",
-        "interfaces": [
-            "Parameter"
-        ]
-    },
-    {
-        "file": "core/UnionCase.ets",
-        "interfaces": [
-            "UnionCase"
         ]
     },
     {

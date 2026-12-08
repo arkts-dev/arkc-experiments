@@ -31,10 +31,10 @@ function testObjectAssignKeys(): void {
 	 	arktest.assertEQ(objKeys[i],  newObjKeys[i], "unexpected property name: " + newObjKeys[i])
 
 		const propName = objKeys[i]
-		const newObjVal = reflect.Value.of(newObj) as ClassValue
+
 		const propVal = newObj[propName]
 
-		arktest.assertEQ((reflect.Value.of(obj) as ClassValue).getFieldByName(propName).getData(),
+		arktest.assertEQ(Class.of(obj).getInstanceField(propName)!.getValue(obj),
 					      propVal, `unexpected '${propName}' property value: ${propVal}`)
 	}
 }

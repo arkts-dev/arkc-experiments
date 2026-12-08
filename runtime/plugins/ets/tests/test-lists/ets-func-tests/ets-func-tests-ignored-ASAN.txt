@@ -122,10 +122,8 @@ ets_func_tests/std/core/ArrayFindIndexTest.ets
 ets_func_tests/std/core/ArrayNullSafe.ets
 ets_func_tests/std/core/ArrayShrinkTest.ets
 ets_func_tests/std/core/ArrayTestFrom.ets
-ets_func_tests/std/core/ArrayTypeAllTests.ets
 ets_func_tests/std/core/BigIntToLocaleStringTest.ets
 ets_func_tests/std/core/BigInt64Test.ets
-ets_func_tests/std/core/ClassTypeAllTests.ets
 ets_func_tests/std/core/CollatorTest.ets
 ets_func_tests/std/core/ConsoleAssertTest.ets
 ets_func_tests/std/core/ConsoleFormatSpecTest.ets
@@ -157,7 +155,6 @@ ets_func_tests/std/core/regexp/RegExpExecTest.ets
 ets_func_tests/std/core/sparsearray/SparseArrayTest.ets
 ets_func_tests/std/core/StringGetTest.ets
 ets_func_tests/std/core/tolocalestr/BigIntLocaleStringTest.ets
-ets_func_tests/std/core/TypeClassTypeTest.ets
 ets-func-tests-templates/spec/15.Semantic_Rules/Compatibility_Features/Extended_Conditional_Expressions/test-ext-cond-expr-0029.ets
 stdlib-templates/spec/expressions/compound_assignment_01_byte_mult_float.ets
 stdlib-templates/spec/expressions/compound_assignment_01_short_mult_int.ets

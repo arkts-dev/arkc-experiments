@@ -30,10 +30,10 @@ desc: >-
 @ClassAnnotation({name: "Odenkirk"})
 class C {}
 
-type t = Type.from<ClassAnnotation>
+type t = Class.from<ClassAnnotation>
 
 @ClassAnnotation({name: "Test"})
-type d = Type.from<ClassAnnotation>
+type d = Class.from<ClassAnnotation>
 
 function foo(i: ClassAnnotation) {
   return i.name

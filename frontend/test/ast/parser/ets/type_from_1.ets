@@ -13,7 +13,7 @@
   * limitations under the License.
   */
   function foo(){
-   let a  = Type.from<>();
+   let a  = Class.from<>();
   }
 
 /* @@? 16:13 Error Semantic error ESE0273: Expected 1 type arguments, got 0 . */

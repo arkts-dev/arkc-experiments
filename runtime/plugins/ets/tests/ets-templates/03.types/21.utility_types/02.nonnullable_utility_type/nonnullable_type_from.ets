@@ -17,7 +17,7 @@
 
 /*---
 desc: Type NonNullable<T> constructs a type by excluding null and undefined types
-      Type.from with NonNullable
+      Class.from with NonNullable
 ---*/
 
 {% if c.decl %}

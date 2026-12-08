@@ -42,9 +42,6 @@ class EtsString;
 class EtsArray;
 class EtsPromise;
 class EtsErrorOptions;
-class EtsTypeAPIField;
-class EtsTypeAPIMethod;
-class EtsTypeAPIParameter;
 class EtsReflectMethod;
 class EtsReflectField;
 class EtsRuntimeLinker;
@@ -73,8 +70,6 @@ public:
 
     uint32_t GetFieldsNumber();
 
-    uint32_t GetOwnFieldsNumber();  // Without inherited fields
-
     uint32_t GetStaticFieldsNumber()
     {
         return GetRuntimeClass()->GetStaticFields().size();
@@ -94,7 +89,6 @@ public:
     EtsField *GetFieldIDByOffset(uint32_t fieldOffset);
     PANDA_PUBLIC_API EtsField *GetFieldIDByName(const char *name, const char *sig = nullptr);
 
-    EtsField *GetOwnFieldByIndex(uint32_t i);
     EtsField *GetDeclaredFieldIDByName(std::string_view name);
 
     PANDA_PUBLIC_API EtsField *GetStaticFieldIDByName(const char *name, const char *sig = nullptr);

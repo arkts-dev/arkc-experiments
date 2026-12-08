@@ -18,8 +18,8 @@ namespace LocalShadow {
     export class Void { value: int = 7; }
 }
 function main(): void {
-    let reflected = Type.from<LocalShadow.Void>();
-    arktest.assertEQ(reflected.getName(), Class.from<LocalShadow.Void>().getName());
-    arktest.assertNE(reflected.getName(), Type.from<void>().getName());
+    let reflected = Class.from<LocalShadow.Void>();
+    arktest.assertEQ(reflected.getName(), Class.of(new LocalShadow.Void()).getName());
+    arktest.assertNE(reflected.getName(), Class.from<void>().getName());
     arktest.assertEQ(new LocalShadow.Void().value, 7);
 }

@@ -23,7 +23,6 @@
 #include "plugins/ets/runtime/types/ets_class.h"
 #include "plugins/ets/runtime/types/ets_method.h"
 #include "plugins/ets/runtime/types/ets_string.h"
-#include "plugins/ets/runtime/types/ets_typeapi_type.h"
 #include "runtime/execution/job_execution_context.h"
 #include "runtime/handle_scope-inl.h"
 #include "runtime/handle_scope.h"

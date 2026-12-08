@@ -94,10 +94,7 @@ function dateFormatWithoutParameters(): void {
 
 function testConsoleLogNegativeDate() {
     let d = new Date(-271822)
-    const MAX_CONSOLE_PRINT_DEPTH: int = 10
-    // console.log stub
-    let res = reflect.Value.of(d as Any).toPrint(MAX_CONSOLE_PRINT_DEPTH)
-    arktest.assertEQ(res, "Date: \"1969-12-31T23:55:28.178Z\"")
+    arktest.assertEQ(d.toISOString(), "1969-12-31T23:55:28.178Z")
 }
 
 function testDateForamtTest() {
@@ -176,7 +173,7 @@ function main(): int {
     suite.addTest("date format with custom locale and default options", dateFormatWithCustomLocaleAndDefaultOptions)
     suite.addTest("date format with custom locale and options containing invalid time zone", dateFormatWithInvalidTimeZone)
     suite.addTest("format w/o parameters", dateFormatWithoutParameters)
-    suite.addTest("Test console.log out for Date with negative constructor", testConsoleLogNegativeDate)
+    suite.addTest("ISO string for Date with negative constructor", testConsoleLogNegativeDate)
     suite.addTest("date format test", testDateForamtTest)
 
     return suite.run()

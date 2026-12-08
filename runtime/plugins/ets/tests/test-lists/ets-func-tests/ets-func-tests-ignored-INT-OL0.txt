@@ -23,6 +23,3 @@ std/core/std_core_typeduarrays_methods__Uint16Array.ets
 std/core/std_core_typeduarrays_methods__Uint32Array.ets
 std/core/std_core_typeduarrays_methods__Uint8Array.ets
 std/core/std_core_typeduarrays_methods__Uint8ClampedArray.ets
-std/core/TypeClassTypeTest.ets
-std/core/TypeFieldTest.ets
-std/core/TypeMethodTest.ets

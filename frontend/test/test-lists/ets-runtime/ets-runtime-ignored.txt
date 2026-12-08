@@ -39,9 +39,6 @@ top_level_03.ets
 lambdaExpressionWithRestParameter.ets
 funcRefWithRestArguments.ets
 
-# Wrong type inferred for lambda
-type_param_in_union.ets
-
 #33655
 n_overrideWithNullable.ets
 nullableType.ets

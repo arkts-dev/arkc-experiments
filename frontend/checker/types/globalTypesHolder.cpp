@@ -129,7 +129,6 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace("String", GlobalTypeId::STRING_BUILTIN);
     builtinNameMappings_.emplace("BigInt", GlobalTypeId::BIG_INT_BUILTIN);
     builtinNameMappings_.emplace("StringBuilder", GlobalTypeId::STRING_BUILDER_BUILTIN);
-    builtinNameMappings_.emplace("Type", GlobalTypeId::TYPE_BUILTIN);
     builtinNameMappings_.emplace("Types", GlobalTypeId::TYPES_BUILTIN);
     builtinNameMappings_.emplace("Promise", GlobalTypeId::PROMISE_BUILTIN);
     builtinNameMappings_.emplace("Function", GlobalTypeId::FUNCTION_BUILTIN);
@@ -406,11 +405,6 @@ Type *GlobalTypesHolder::GlobalBigIntBuiltinType()
 Type *GlobalTypesHolder::GlobalStringBuilderBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING_BUILDER_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalTypeBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TYPE_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalTypesBuiltinType()

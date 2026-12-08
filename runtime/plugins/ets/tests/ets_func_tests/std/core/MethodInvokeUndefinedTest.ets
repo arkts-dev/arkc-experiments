@@ -79,7 +79,7 @@ class UndefinedUnionTypeTestClass {
         return arg === undefined ? 1 : 0;
     }
 
-    public functionUndefined(arg: (a: int) => boolean | undefined): int {
+    public functionUndefined(arg: ((a: int) => boolean) | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
@@ -151,7 +151,7 @@ class UndefinedUnionTypeTestClass {
         return arg === undefined ? 1 : 0;
     }
 
-    public static functionUndefined(arg: (a: int) => boolean | undefined): int {
+    public static functionUndefined(arg: ((a: int) => boolean) | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
@@ -170,18 +170,21 @@ class UndefinedUnionTypeTestClass {
 
 function undefinedUnionTypeTest() {
     let obj = new UndefinedUnionTypeTestClass();
-    let ct = Type.from<UndefinedUnionTypeTestClass>() as ClassType;
-    let num = ct.getMethodsNum();
-    for (let i = 0; i < num; i++) {
-        let method = ct.getMethod(i);
+    let ct = Class.from<UndefinedUnionTypeTestClass>();
+    for (const method of ct.getInstanceMethods()) {
         if (method.getName().contains('Undefined', 0)) {
-            arktest.assertEQ(method.invoke(method.isStatic() ? null : obj, [undefined]), 1);
+            arktest.assertEQ(method.invoke(obj, [undefined]), 1);
+        }
+    }
+    for (const method of ct.getStaticMethods()) {
+        if (method.getName().contains('Undefined', 0)) {
+            arktest.assertEQ(method.invoke([undefined]), 1);
         }
     }
 }
 
 class ReferenceTypeTestClass {
-    public stringWithUndefined(arg: string): int {
+    public stringWithUndefined(arg: string | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
@@ -189,51 +192,51 @@ class ReferenceTypeTestClass {
         return arg === undefined ? 1 : 0;
     }
 
-    public arrayWithUndefined(arg: Array<int>): int {
+    public arrayWithUndefined(arg: Array<int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public fixedArrayWithUndefined(arg: FixedArray<int>): int {
+    public fixedArrayWithUndefined(arg: FixedArray<int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public tupleWithUndefined(arg: [int, double, byte]): int {
+    public tupleWithUndefined(arg: [int, double, byte] | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public recordWithUndefined(arg: Record<string, double>): int {
+    public recordWithUndefined(arg: Record<string, double> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public mapWithUndefined(arg: Map<int, int>): int {
+    public mapWithUndefined(arg: Map<int, int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public setWithUndefined(arg: Set<int>): int {
+    public setWithUndefined(arg: Set<int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public restWithUndefined<T>(...args: T[]): int {
+    public restWithUndefined<T>(args: T[] | undefined): int {
         return args === undefined ? 1 : 0;
     }
 
-    public enumWithUndefined(arg: TestEnum): int {
+    public enumWithUndefined(arg: TestEnum | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public classWithUndefined(arg: TestClass): int {
+    public classWithUndefined(arg: TestClass | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public interfaceWithUndefined(arg: TestInterface): int {
+    public interfaceWithUndefined(arg: TestInterface | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public unionWithUndefined(arg: int | double): int {
+    public unionWithUndefined(arg: int | double | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static stringWithUndefined(arg: string): int {
+    public static stringWithUndefined(arg: string | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
@@ -241,71 +244,77 @@ class ReferenceTypeTestClass {
         return arg === undefined ? 1 : 0;
     }
 
-    public static arrayWithUndefined(arg: Array<int>): int {
+    public static arrayWithUndefined(arg: Array<int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static fixedArrayWithUndefined(arg: FixedArray<int>): int {
+    public static fixedArrayWithUndefined(arg: FixedArray<int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static tupleWithUndefined(arg: [int, double, byte]): int {
+    public static tupleWithUndefined(arg: [int, double, byte] | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static recordWithUndefined(arg: Record<string, double>): int {
+    public static recordWithUndefined(arg: Record<string, double> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static mapWithUndefined(arg: Map<int, int>): int {
+    public static mapWithUndefined(arg: Map<int, int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static setWithUndefined(arg: Set<int>): int {
+    public static setWithUndefined(arg: Set<int> | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static restWithUndefined<T>(...args: T[]): int {
+    public static restWithUndefined<T>(args: T[] | undefined): int {
         return args === undefined ? 1 : 0;
     }
 
-    public static enumWithUndefined(arg: TestEnum): int {
+    public static enumWithUndefined(arg: TestEnum | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static classWithUndefined(arg: TestClass): int {
+    public static classWithUndefined(arg: TestClass | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static interfaceWithUndefined(arg: TestInterface): int {
+    public static interfaceWithUndefined(arg: TestInterface | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public static unionWithUndefined(arg: int | double): int {
+    public static unionWithUndefined(arg: int | double | undefined): int {
         return arg === undefined ? 1 : 0;
     }
 
-    public restTest(...args: string[]): int {
+    public restTest(...args: (string | undefined)[]): int {
         return args[0] == 'a' && args[1] === undefined && args[2] == 'b' ? 1 : 0;
     }
 
-    public static restTest(...args: string[]): int {
+    public static restTest(...args: (string | undefined)[]): int {
         return args[0] == 'a' && args[1] === undefined && args[2] == 'b' ? 1 : 0;
     }
 }
 
 function referenceTypeTest() {
     let obj = new ReferenceTypeTestClass();
-    let ct = Type.from<ReferenceTypeTestClass>() as ClassType;
-    let num = ct.getMethodsNum();
-    for (let i = 0; i < num; i++) {
-        let method = ct.getMethod(i);
+    let ct = Class.from<ReferenceTypeTestClass>();
+    for (const method of ct.getInstanceMethods()) {
         if (method.getName().contains('Undefined', 0)) {
-            arktest.assertEQ(method.invoke(method.isStatic() ? null : obj, [undefined]), 1);
+            arktest.assertEQ(method.invoke(obj, [undefined]), 1);
         }
 
         if (method.getName() == 'restTest') {
-            arktest.assertEQ(method.invoke(method.isStatic() ? null : obj, ['a', undefined, 'b']), 1);
+            arktest.assertEQ(method.invoke(obj, [['a', undefined, 'b'] as Array<string | undefined>]), 1);
+        }
+    }
+    for (const method of ct.getStaticMethods()) {
+        if (method.getName().contains('Undefined', 0)) {
+            arktest.assertEQ(method.invoke([undefined]), 1);
+        }
+        if (method.getName() == 'restTest') {
+            arktest.assertEQ(method.invoke([['a', undefined, 'b'] as Array<string | undefined>]), 1);
         }
     }
 }
@@ -313,6 +322,6 @@ function referenceTypeTest() {
 function main(): int {
     const suite = new arktest.ArkTestsuite('Method invoke');
     suite.addTest('Union type for undefined test', undefinedUnionTypeTest);
-    suite.addTest('Reference type for undefined test', undefinedUnionTypeTest);
+    suite.addTest('Reference type for undefined test', referenceTypeTest);
     return suite.run();
 }

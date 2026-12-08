@@ -335,11 +335,3 @@ spec/15.Semantic_Rules/Compatibility_Features/Extended_Conditional_Expressions/s
 # Patch4: reference equality executes without a compile-time overlap/comparability gate.
 # This negative compile-only test still requires the removed diagnostic.
 spec/03.types/References_Types/unions/union_compare_n_09.ets
-
-# functionUndefined declares a non-nullable arrow with a nullable RESULT, then
-# reflectively supplies undefined as that arrow and expects its non-nullable
-# parameter to compare equal to undefined. Both suite entries run that same check.
-# The reflection boundary policy is unresolved.
-# Frontend reflection_optional_arrow_parameter covers nullable arrow inputs,
-# both instance/static reflection APIs and nullable results.
-std/core/MethodInvokeUndefinedTest.ets

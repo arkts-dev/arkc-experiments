@@ -24,10 +24,9 @@ class C extends A {
 }
 
 function main(): void {
-    const a = Type.resolve("TypeMethodInvokeVirt.A") as ClassType
+    const a = Class.from<A>()
     let got = 0
-    for (let i = 0; i < a.getMethodsNum(); i++) {
-        const m = a.getMethod(i)
+    for (const m of a.getInstanceMethods()) {
         if (m.getName() != "foo") {
             continue
         }

@@ -51,14 +51,20 @@ class MethodTestClass {
 
 function testBoolean(): void {
     let obj = new MethodTestClass();
-    let ct = Type.from<MethodTestClass>() as ClassType;
-    let num = ct.getMethodsNum();
-    for (let i = 0; i < num; i++) {
-        let method = ct.getMethod(i);
+    let ct = Class.from<MethodTestClass>();
+    for (const method of ct.getInstanceMethods()) {
         if (method.getName().endsWith('BooleanTest') && !method.getName().startsWith('rest')) {
-            let ret = method.invoke(method.isStatic() ? null : obj, [false]);
+            let ret = method.invoke(obj, [false]);
             arktest.assertFalse(ret as boolean);
-            ret = method.invoke(method.isStatic() ? null : obj, [new Boolean(true)]);
+            ret = method.invoke(obj, [new Boolean(true)]);
+            arktest.assertTrue(ret as boolean);
+        }
+    }
+    for (const method of ct.getStaticMethods()) {
+        if (method.getName().endsWith('BooleanTest') && !method.getName().startsWith('rest')) {
+            let ret = method.invoke([false]);
+            arktest.assertFalse(ret as boolean);
+            ret = method.invoke([new Boolean(true)]);
             arktest.assertTrue(ret as boolean);
         }
     }
@@ -66,14 +72,18 @@ function testBoolean(): void {
 
 function testRestBoolean(): void {
     let obj = new MethodTestClass();
-    let ct = Type.from<MethodTestClass>() as ClassType;
-    let num = ct.getMethodsNum();
+    let ct = Class.from<MethodTestClass>();
     let args = [true, new Boolean(true), false, new Boolean(false)];
     let result = 'truetruefalsefalse';
-    for (let i = 0; i < num; i++) {
-        let method = ct.getMethod(i);
+    for (const method of ct.getInstanceMethods()) {
         if (method.getName().startsWith('rest')) {
-            let ret = method.invoke(method.isStatic() ? null : obj, [args]);
+            let ret = method.invoke(obj, [args]);
+            arktest.assertEQ(result, ret);
+        }
+    }
+    for (const method of ct.getStaticMethods()) {
+        if (method.getName().startsWith('rest')) {
+            let ret = method.invoke([args]);
             arktest.assertEQ(result, ret);
         }
     }

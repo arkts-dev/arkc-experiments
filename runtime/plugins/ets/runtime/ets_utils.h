@@ -55,8 +55,6 @@ private:
 class ManglingUtils {
 public:
     PANDA_PUBLIC_API static EtsString *GetDisplayNameStringFromField(EtsField *field);
-    PANDA_PUBLIC_API static EtsField *GetFieldIDByDisplayName(EtsClass *klass, const PandaString &name,
-                                                              const char *sig = nullptr);
 
     NO_COPY_SEMANTIC(ManglingUtils);
     NO_MOVE_SEMANTIC(ManglingUtils);

@@ -4,7 +4,9 @@ This document only covers architectural constraints of the ArkTS reflection syst
 
 ## Core Model
 
-Reflection directly manipulates VM internal objects via intrinsics, making extensive use of boxing/unboxing (`EtsBoxPrimitive<T>`).
+`Class` is the runtime reflection entry point. Use `Class.from<T>()` or `Class.of(value)` for class identity, and `RuntimeLinker.loadClass(name)` for lookups by name. Descriptor-based `Type` and `reflect.Value` are no longer provided. Source and bytecode referencing those declarations must be migrated and recompiled.
+
+Reflection directly manipulates VM internal objects via intrinsics, making extensive use of boxing/unboxing (`EtsBoxPrimitive<T>`). Public `Class` field queries expose public fields. `Object` enumeration uses the same internal field metadata but includes inherited and non-public instance fields, in base-to-derived order.
 
 ```
 ETS application layer (Class.from<T>() / method.invoke() / field.getValue())

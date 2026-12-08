@@ -71,41 +71,21 @@ function getNameOfClass(o: Object): string {
     return Class.of(o).getName();
 }
 
-function getMethodByName(classType: ClassType, name: string): Method | undefined {
-    const numOfMethods = classType.getMethodsNum();
-    for (let i = 0; i < numOfMethods; i++) {
-        const method = classType.getMethod(i);
-        if (method.getName() == name) {
-            return method;
-        }
-    }
-    return undefined;
-}
-
-function testStdCoreType() {
+function testClassLookup() {
     const obj = foo.dummy();
     arktest.assertTrue(obj instanceof foo.Dummy);
     const objName = getNameOfClass(obj);
     arktest.assertEQ(objName, "@foo.foo.Dummy");
-
-    const objType = Type.of(obj);
-    arktest.assertEQ(objType.getName(), objName, "names obtained via std.core.Type and std.core.Class must match");
-
-    const classType = objType as ClassType;
-    const objClass = Class.of(obj);
-    arktest.assertEQ(classType.getName(), objClass.getName(), "Class objects must match");
-    const classTypeFromLinker = objClass.getLinker().getType(objClass.getName());
-    arktest.assertNE(classTypeFromLinker, undefined, "RuntimeLinker must correctly resolve class type '" + objClass.getName() + "'");
-    arktest.assertTrue(classType.equals(classTypeFromLinker!), "RuntimeLinker must correctly resolve class type '" + objClass.getName() + "'");
-
-    const method = getMethodByName(classType, "foo");
-    arktest.assertNE(method, undefined, "method 'foo' must be in class @foo.foo.Dummy");
-    arktest.assertTrue(method!.getType().hasReceiver());
-    arktest.assertEQ((method!.getType().getReceiverType() as ClassType).getName(), classType.getName(), "method 'foo' must be declared in interface 'Base'");
+    const cls = Class.of(obj);
+    arktest.assertEQ(cls, Class.from<foo.Dummy>());
+    arktest.assertEQ(cls.getLinker().loadClass(objName), cls);
+    const method = cls.getInstanceMethod("foo");
+    arktest.assertNE(method, undefined);
+    arktest.assertEQ(method!.getOwner(), cls);
 }
 
 function testArrayClass() {
-    const arr: FixedArray<foo.Dummy> = new FixedArray<foo.Dummy>(0);
+    const arr: FixedArray<foo.Dummy> = [];
     const arrClass = Class.of(arr);
     arktest.assertNE(arrClass, undefined);
 
@@ -153,7 +133,7 @@ function testNames() {
     arktest.assertTrue(module3.dummy() instanceof module3.Dummy)
     arktest.assertEQ(getNameOfClass(module3.dummy()), "@app.module3.Dummy")
 
-    testStdCoreType()
+    testClassLookup()
 
     testArrayClass()
     testUnionClass()

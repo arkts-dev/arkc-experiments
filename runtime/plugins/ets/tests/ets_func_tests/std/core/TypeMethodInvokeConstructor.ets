@@ -23,15 +23,15 @@ class C {
 
 function main(): void {
     const c = new C(1)
-    const cType = Type.of(c) as ClassType
-    arktest.assertEQ( cType.getConstructorsNum(), 1)
-    const m = cType.getConstructor(0)
+    const cType = Class.of(c)
+    arktest.assertEQ( cType.getConstructors().length, 1)
+    const m = cType.getConstructors()[0]
     const args : FixedArray<Any> = new FixedArray<Any>(1);
     args[0] = 10
-    let res = m.invoke(null, args) as C
+    let res = m.createInstance(args) as C
     arktest.assertEQ( res.a, 10)
 
     args[0] = 30
-    res = m.invoke(null, args) as C
+    res = m.createInstance(args) as C
     arktest.assertEQ( res.a, 30)
 }
