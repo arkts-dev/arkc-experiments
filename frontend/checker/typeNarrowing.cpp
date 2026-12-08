@@ -151,10 +151,9 @@ static Type *NarrowValues(Checker *checker, Type *source, Filter filter)
     return checker->GetNormalizedType(CreateIntersectionType(checker, {source, cover}));
 }
 
-// LEGACY readonly qualification policy. This recursive access-view query still
-// belongs to the structured checker; it does not define value-set intersection.
-// A runtime test checks value membership. Preserve any readonly access
-// restriction of the source when adding the tested membership.
+// LEGACY readonly qualification policy. Readonly access is encoded in source
+// types, so a runtime check on Readonly<Base> still needs to preserve readonly
+// access even when the tested class is Derived.
 static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
 {
     if (type == nullptr) {
@@ -191,6 +190,32 @@ static bool HasReadonlyAccess(Type const *type, std::set<Type const *> &visited)
         type->IsUnionType() ? type->AsUnionType()->ConstituentTypes() : type->AsIntersectionType()->ConstituentTypes();
     return std::any_of(members.begin(), members.end(),
                        [&](auto *member) { return HasReadonlyAccess(member, visited); });
+}
+
+Type *NarrowToTypeBound(Checker *checker, Type *source, Type *bound)
+{
+    auto *relation = checker->Relation();
+    if (relation->IsSubtypeOf(source, bound) || !source->IsReferenceType() || !bound->IsReferenceType()) {
+        return source;
+    }
+    std::set<Type const *> visited;
+    if (HasReadonlyAccess(source, visited)) {
+        auto *domain = checker->GetNormalizedType(source);
+        if (domain->IsUnionType()) {
+            std::vector<Type *> selected;
+            for (auto *part : domain->AsUnionType()->ConstituentTypes()) {
+                selected.push_back(NarrowToTypeBound(checker, part, bound));
+            }
+            return checker->GetNormalizedType(CreateUnionType(checker, std::move(selected)));
+        }
+        // A test constrains value membership. It cannot grant permissions
+        // that this source value lost when it acquired its readonly view.
+        bound = checker->GetReadonlyType(bound);
+    }
+    if (relation->IsSubtypeOf(bound, source)) {
+        return bound;
+    }
+    return checker->GetNormalizedType(CreateIntersectionType(checker, {source, bound}));
 }
 
 static Type *NarrowByRuntimeCheck(Checker *checker, Type *source, Type *accepted)

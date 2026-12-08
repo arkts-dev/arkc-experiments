@@ -95,6 +95,46 @@ function changedDuringCase(value: "a" | "b"): "b" {
     }
     return value;
 }
+type FinalizerChoice = "a" | "b" | "c";
+function retainsPendingValue(stop: boolean, value: FinalizerChoice): "a" {
+    while (true) {
+        try {
+            if (stop) {
+                value = "a";
+                break;
+            }
+            value = "b";
+            return "a";
+        } finally {
+            if (value === "c") {
+                throw new Error("unexpected");
+            }
+        }
+    }
+    return value;
+}
+function afterEitherGuard(value: FinalizerChoice, first: boolean): "a" | "b" {
+    try {
+        arktest.assertTrue(true);
+    } finally {
+        if (first) {
+            if (value !== "a") { throw new Error("a required"); }
+        } else {
+            if (value !== "b") { throw new Error("b required"); }
+        }
+    }
+    return value;
+}
+function afterStore(value: FinalizerChoice): "b" {
+    try {
+        value = "a";
+        arktest.assertTrue(true);
+    } finally {
+        value = "b";
+        if (value === "c") { throw new Error("unexpected"); }
+    }
+    return value;
+}
 function stop(): never { throw new Error("unreachable test"); }
 function replaced(): int {
     done: do {
@@ -114,6 +154,11 @@ function main() {
     arktest.assertEQ(checkedCase("a"), "a");
     arktest.assertEQ(checkedDefault("c"), "c");
     arktest.assertEQ(changedDuringCase("a"), "b");
+    arktest.assertEQ(retainsPendingValue(true, "c"), "a");
+    arktest.assertEQ(retainsPendingValue(false, "c"), "a");
+    arktest.assertEQ(afterEitherGuard("a", true), "a");
+    arktest.assertEQ(afterEitherGuard("b", false), "b");
+    arktest.assertEQ(afterStore("c"), "b");
     let threw = false;
     try { checkedCase("b"); } catch (error) { threw = true; }
     arktest.assertTrue(threw);

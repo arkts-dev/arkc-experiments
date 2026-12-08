@@ -23,6 +23,7 @@ class Type;
 bool HasOrdinaryClassInstances(Checker *checker, Type const *type);
 bool HasFiniteSwitchDomain(Checker *checker, Type *type);
 Type *GetTypeofResult(Checker *checker, Type *source);
+Type *NarrowToTypeBound(Checker *checker, Type *source, Type *bound);
 Type *NarrowByCast(Checker *checker, Type *source, Type *target, Type *checkedTarget);
 Type *NarrowByInstanceof(Checker *checker, Type *source, Type *target, bool diagnostic);
 Type *ExcludeInstanceof(Checker *checker, Type *source, Type *target);

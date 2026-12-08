@@ -143,7 +143,7 @@ private:
     friend varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
     friend void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable,
                                        ir::Expression const *initializer);
-    friend void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
+    friend void ApplyConditionObservation(Checker *checker, ir::Expression const *expression, bool value);
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     std::vector<varbinder::Variable const *> catchParams_;

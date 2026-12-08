@@ -369,10 +369,10 @@ void FlowState::ApplyTransfer(FlowTransfer const &transfer)
 {
     ES2PANDA_ASSERT(&parent_->Analyzer().State() == this);
     RestoreFlowFacts(transfer.facts);
-    // LEGACY predicate checking still resolves saved Boolean aliases. Replay
-    // only the guards that hold on every completing path for this input.
+    // LEGACY saved Boolean aliases still use the observation solver. Direct
+    // predicate bounds were already applied to the values on this path.
     for (auto const &guard : transfer.guards) {
-        ApplyConditionRefinements(parent_, const_cast<ir::Expression *>(guard.expression), guard.value);
+        ApplyConditionObservation(parent_, guard.expression, guard.value);
     }
 }
 

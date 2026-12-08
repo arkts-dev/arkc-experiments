@@ -69,6 +69,7 @@ std::unordered_map<ir::Expression const *, bool> GetKnownBranchValues(Checker *c
 // Applies the selected predicate edge. Stable-value observations retain their
 // Boolean implications; other bindings use the documented legacy local covers.
 void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
+void ApplyConditionObservation(Checker *checker, ir::Expression const *expression, bool value);
 // Complete a checked predicate once in its execution context. Later graph and
 // lowering consumers read the expression's evidence without consulting live flow.
 void RecordConditionValue(Checker *checker, ir::Expression *expression);

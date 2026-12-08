@@ -1458,6 +1458,11 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
         }
         checker->Analyzer().State().RefineByPredicate(variable, selected);
     }
+    ApplyConditionObservation(checker, expression, value);
+}
+
+void ApplyConditionObservation(Checker *checker, ir::Expression const *expression, bool value)
+{
     auto &state = checker->Analyzer().State();
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();

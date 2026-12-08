@@ -97,6 +97,7 @@ private:
     std::vector<varbinder::Variable const *> typeInputs_;
     std::unordered_map<FlowPoint, std::vector<std::pair<varbinder::Variable const *, Type *>>> typeBounds_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
+    std::unordered_set<varbinder::Variable const *> replacements_;
 };
 }  // namespace ark::es2panda::checker
 

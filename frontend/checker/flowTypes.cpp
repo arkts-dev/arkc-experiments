@@ -349,6 +349,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && typeInputs_[point] != written) {
             needsQuery_.insert(written);
+            replacements_.insert(written);
         }
         if (nodes[point].operation == FlowOperation::SUSPEND) {
             auto *function = graph_.Function();
@@ -359,6 +360,7 @@ FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint 
                         CheckedOperations::ExternalReplacementType(checker_, variable, function),
                         checker_->GlobalNeverType())) {
                     needsQuery_.insert(variable);
+                    replacements_.insert(variable);
                 }
             }
         }
@@ -408,55 +410,56 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
         return EntryType(variable);
     }
     auto const &nodes = graph_.Nodes();
-    std::unordered_map<varbinder::Variable const *, std::vector<bool>> visited;
-    std::vector<std::pair<FlowPoint, varbinder::Variable const *>> work {{point, variable}};
+    using Value = std::pair<varbinder::Variable const *, Type *>;
+    std::map<Value, std::vector<bool>> visited;
+    std::vector<std::pair<FlowPoint, Value>> work {{point, {variable, nullptr}}};
     std::vector<Type *> origins;
+    auto addOrigin = [&](Type *type, Type *bound) {
+        origins.push_back(bound == nullptr ? type : NarrowToTypeBound(checker_, type, bound));
+    };
     while (!work.empty()) {
-        auto [current, binding] = work.back();
+        auto [current, value] = work.back();
         work.pop_back();
-        auto [found, inserted] = visited.try_emplace(binding, nodes.size(), false);
-        (void)inserted;
-        if (found->second[current]) {
+        auto [binding, bound] = value;
+        if (bound != nullptr && replacements_.count(binding) == 0) {
+            addOrigin(EntryType(binding), bound);
             continue;
         }
-        found->second[current] = true;
+        auto [seen, inserted] = visited.try_emplace(value, nodes.size(), false);
+        (void)inserted;
+        if (seen->second[current]) {
+            continue;
+        }
+        seen->second[current] = true;
         if (current == entry_) {
-            origins.push_back(EntryType(binding));
+            addOrigin(EntryType(binding), bound);
         }
         for (auto predecessor : graph_.Predecessors()[current]) {
             if (!reachable_[predecessor]) {
                 continue;
             }
+            // LEGACY checked predicates carry the closest type bound on this
+            // path. Apply it to the actual origin rather than treating it as a
+            // replacement value. Composing all earlier tested values requires
+            // the same selected operation effects as ordinary read checking.
+            auto *tested = bound != nullptr ? bound : TypeBoundAt(predecessor, binding);
             auto const &node = nodes[predecessor];
-            auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : node.storedType;
             if (node.operation == FlowOperation::SUSPEND) {
-                // Other activations may leave the value unchanged or publish a
-                // replacement. Keep both paths; an unknown writer contributes
-                // the declared domain, never an inferred RHS or generic bound.
-                origins.push_back(CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()));
-                work.emplace_back(predecessor, binding);
-            } else if (auto *type = TypeBoundAt(predecessor, binding); type != nullptr) {
-                // The predicate covers the value on this predecessor even
-                // when another predecessor established its cover differently.
-                origins.push_back(type);
-            } else if (node.WrittenVariable() != binding) {
-                work.emplace_back(predecessor, binding);
-            } else if (stored != nullptr && !checker_->Relation()->IsIdenticalTo(stored, binding->TsType())) {
-                // A checked predicate may have narrowed this source copy at
-                // its actual store. Retain that completed cover instead of
-                // following the source back to its wider declared domain.
-                origins.push_back(const_cast<Type *>(stored));
-            } else if (auto *source = typeInputs_[predecessor]; source != nullptr) {
-                work.emplace_back(predecessor, source);
-            } else if (stored != nullptr) {
-                origins.push_back(const_cast<Type *>(stored));
+                addOrigin(CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()), tested);
+                work.emplace_back(predecessor, Value {binding, tested});
+                continue;
+            }
+            if (node.WrittenVariable() != binding) {
+                work.emplace_back(predecessor, Value {binding, tested});
+                continue;
+            }
+            auto *stored = stores_ != nullptr ? (*stores_)[predecessor] : node.storedType;
+            auto *source = typeInputs_[predecessor];
+            if (source != nullptr &&
+                (stored == nullptr || checker_->Relation()->IsIdenticalTo(stored, binding->TsType()))) {
+                work.emplace_back(predecessor, Value {source, tested});
             } else {
-                // LEGACY precision boundary: unknown effects and unchecked
-                // stores contribute their declared storage cover. A future
-                // checked-result query must own the actual operation's scope,
-                // closed inputs and cached normal-flow effects. No unchecked
-                // RHS estimate or optimistic AST metadata belongs here.
-                return variable->TsType();
+                addOrigin(stored != nullptr ? const_cast<Type *>(stored) : binding->TsType(), tested);
             }
         }
     }
