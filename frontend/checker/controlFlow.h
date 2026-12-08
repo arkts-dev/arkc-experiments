@@ -149,6 +149,7 @@ public:
         std::optional<FlowPoint> otherExit;
     };
     std::optional<Evaluation> EvaluationOf(ir::AstNode const *source) const;
+    std::optional<FlowPoint> LiteralCaseSearchEntry(FlowPoint outcome) const;
 
     std::vector<bool> CheckedReachability(Checker *checker, ir::AstNode const *root) const;
     EdgeFilter CheckedEdges(Checker *checker, ir::AstNode const *root, FlowPoint entry,
@@ -189,6 +190,7 @@ private:
     std::vector<ConditionalEdge> conditionalEdges_;
     std::vector<Branch> branches_;
     std::vector<std::pair<FlowPoint, ir::AstNode const *>> storeSources_;
+    std::vector<std::pair<FlowPoint, FlowPoint>> literalCaseEntries_;
     // Independent source checks may start without the incoming guards that
     // made these edges impossible in the function's execution.
     std::vector<std::pair<FlowPoint, FlowPoint>> guardEdges_;

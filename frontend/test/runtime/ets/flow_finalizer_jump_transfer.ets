@@ -153,7 +153,24 @@ function cancelInnerReturn(early: boolean, cancel: boolean): int {
     }
     return 11;
 }
+function narrowedSwitchExit(value: "a" | "b" | "c"): "a" {
+    done: while (true) {
+        try {
+            switch (value) {
+                case "a": break done;
+                case "b": break done;
+                default: return "a";
+            }
+        } finally {
+            if (value === "b") { return "a"; }
+        }
+    }
+    return value;
+}
 function main() {
+    arktest.assertEQ(narrowedSwitchExit("a"), "a");
+    arktest.assertEQ(narrowedSwitchExit("b"), "a");
+    arktest.assertEQ(narrowedSwitchExit("c"), "a");
     arktest.assertEQ(cancelInnerReturn(true, true), 7);
     arktest.assertEQ(cancelInnerReturn(false, true), 11);
     arktest.assertEQ(cancelInnerReturn(true, false), 9);

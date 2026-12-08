@@ -562,7 +562,6 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && input != written) {
             needsQuery_.insert(written);
-            replacements_.insert(written);
         }
         if (nodes[point].operation == FlowOperation::SUSPEND) {
             auto *function = graph_.Function();
@@ -573,7 +572,6 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                         CheckedOperations::ExternalReplacementType(checker_, variable, function),
                         checker_->GlobalNeverType())) {
                     needsQuery_.insert(variable);
-                    replacements_.insert(variable);
                 }
             }
         }
@@ -606,53 +604,70 @@ Type *FlowTypes::TypeBoundAt(FlowPoint point, varbinder::Variable const *variabl
 Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
 {
     ES2PANDA_ASSERT(IsReachable(point) && variable->TsType() != nullptr);
-    // Updates and self-copies retain the input cover. A loop with only those
-    // stores needs no separate graph walk for each numeric binding.
-    if (needsQuery_.find(variable) == needsQuery_.end()) {
+    // A primitive slot always receives its declared representation. Updates
+    // and self-copies of other slots retain the input cover.
+    if (variable->TsType()->IsPrimitiveType() || needsQuery_.find(variable) == needsQuery_.end()) {
         return EntryType(variable);
     }
-    auto const &nodes = graph_.Nodes();
-    using Value = std::pair<varbinder::Variable const *, Type *>;
-    std::map<Value, std::vector<bool>> visited;
-    std::vector<std::pair<FlowPoint, Value>> work {{point, {variable, nullptr}}};
-    std::vector<Type *> origins;
-    auto addOrigin = [&](Type *type, Type *bound) {
-        origins.push_back(bound == nullptr ? type : NarrowToTypeBound(checker_, type, bound));
+    struct Demand {
+        FlowPoint point;
+        varbinder::Variable const *binding;
+        Type *type;
+        std::vector<std::pair<size_t, Type *>> uses;
     };
-    while (!work.empty()) {
-        auto [current, value] = work.back();
-        work.pop_back();
-        auto [binding, bound] = value;
-        if (bound != nullptr && replacements_.count(binding) == 0) {
-            addOrigin(EntryType(binding), bound);
-            continue;
+    auto *never = checker_->GlobalNeverType();
+    auto *relation = checker_->Relation();
+    std::vector<Demand> demands;
+    std::map<std::pair<FlowPoint, varbinder::Variable const *>, size_t> indices;
+    auto demand = [&](FlowPoint at, varbinder::Variable const *binding) {
+        auto [found, inserted] = indices.try_emplace({at, binding}, demands.size());
+        if (inserted) {
+            demands.push_back({at, binding, never, {}});
         }
-        auto [seen, inserted] = visited.try_emplace(value, nodes.size(), false);
-        (void)inserted;
-        if (seen->second[current]) {
-            continue;
+        return found->second;
+    };
+    auto join = [&](Demand &dest, Type *source, Type *bound) {
+        source = bound != nullptr ? NarrowToTypeBound(checker_, source, bound) : source;
+        if (source == dest.type || (dest.type != never && relation->IsSubtypeOf(source, dest.type))) {
+            return false;
         }
-        seen->second[current] = true;
+        auto *merged = dest.type == never || relation->IsSubtypeOf(dest.type, source)
+                           ? source
+                           : checker_->GetNormalizedType(CreateUnionType(checker_, {dest.type, source}));
+        return std::exchange(dest.type, merged) != merged;
+    };
+
+    // Trace which stored values the read can depend on. Each demanded binding
+    // at a point has one input state, even when several paths reach it.
+    demand(point, variable);
+    auto const &nodes = graph_.Nodes();
+    auto const &predecessors = graph_.Predecessors();
+    for (size_t i = 0; i < demands.size(); ++i) {
+        auto const current = demands[i].point;
+        auto const *binding = demands[i].binding;
         if (current == entry_) {
-            addOrigin(EntryType(binding), bound);
+            join(demands[i], EntryType(binding), nullptr);
         }
-        for (auto predecessor : graph_.Predecessors()[current]) {
+        for (auto predecessor : predecessors[current]) {
             if (!reachable_[predecessor] || (allowed_ != nullptr && !(*allowed_)(predecessor, current))) {
                 continue;
             }
-            // LEGACY checked predicates carry the closest type bound on this
-            // path. Apply it to the actual origin rather than treating it as a
-            // replacement value. Composing all earlier tested values requires
-            // the same selected operation effects as ordinary read checking.
-            auto *tested = bound != nullptr ? bound : TypeBoundAt(predecessor, binding);
+            auto *bound = TypeBoundAt(predecessor, binding);
+            if (bound != nullptr) {
+                if (auto search = graph_.LiteralCaseSearchEntry(predecessor);
+                    search.has_value() && reachable_[*search]) {
+                    // This edge already covers every preceding literal test.
+                    demands[demand(*search, binding)].uses.emplace_back(i, bound);
+                    continue;
+                }
+            }
             auto const &node = nodes[predecessor];
             if (node.operation == FlowOperation::SUSPEND) {
-                addOrigin(CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()), tested);
-                work.emplace_back(predecessor, Value {binding, tested});
-                continue;
+                join(demands[i], CheckedOperations::ExternalReplacementType(checker_, binding, graph_.Function()),
+                     bound);
             }
             if (node.WrittenVariable() != binding) {
-                work.emplace_back(predecessor, Value {binding, tested});
+                demands[demand(predecessor, binding)].uses.emplace_back(i, bound);
                 continue;
             }
             Type const *stored = nullptr;
@@ -665,14 +680,36 @@ Type *FlowTypes::At(FlowPoint point, varbinder::Variable const *variable) const
             auto *source = TypeInputAt(predecessor);
             if (source != nullptr &&
                 (stored == nullptr || checker_->Relation()->IsIdenticalTo(stored, binding->TsType()))) {
-                work.emplace_back(predecessor, Value {source, tested});
+                demands[demand(predecessor, source)].uses.emplace_back(i, bound);
             } else {
-                addOrigin(stored != nullptr ? const_cast<Type *>(stored) : binding->TsType(), tested);
+                join(demands[i], stored != nullptr ? const_cast<Type *>(stored) : binding->TsType(), bound);
             }
         }
     }
-    ES2PANDA_ASSERT(!origins.empty());
-    return CreateUnionType(checker_, std::move(origins));
+
+    // Propagate completed stores and predicate effects towards the read. A
+    // successful test restricts the joined incoming value, so earlier tests
+    // survive even when a catch or finalizer had several possible inputs.
+    std::vector<size_t> work;
+    std::vector<bool> queued(demands.size());
+    for (size_t i = 0; i < demands.size(); ++i) {
+        if (demands[i].type != never) {
+            work.push_back(i);
+            queued[i] = true;
+        }
+    }
+    while (!work.empty()) {
+        auto i = work.back();
+        work.pop_back();
+        queued[i] = false;
+        for (auto [use, bound] : demands[i].uses) {
+            if (join(demands[use], demands[i].type, bound) && !queued[use]) {
+                work.push_back(use);
+                queued[use] = true;
+            }
+        }
+    }
+    return demands.front().type;
 }
 
 // Publish value covers without introducing stored-signature narrowing for a

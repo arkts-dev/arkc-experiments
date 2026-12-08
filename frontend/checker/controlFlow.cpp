@@ -798,6 +798,10 @@ private:
         next = Add(FlowOperation::STATEMENT_EXIT, statement, {next});
         context.breaks = AddJumpTarget(statement, {next, context.finalizer}, context.breaks);
         auto const &cases = statement->Cases();
+        bool const literalTests = std::all_of(cases.begin(), cases.end(), [](auto *clause) {
+            return clause->Test() == nullptr || clause->Test()->IsLiteral();
+        });
+        auto entry = literalTests ? std::optional<FlowPoint> {Add(FlowOperation::NONE, statement)} : std::nullopt;
         std::vector<FlowPoint> bodies(cases.size());
         auto fallthrough = next;
         for (size_t i = cases.size(); i > 0; --i) {
@@ -830,10 +834,17 @@ private:
             if (clause->Test() != nullptr) {
                 auto match = Add(FlowOperation::CASE_MATCH, clause, {bodies[i - 1]});
                 auto miss = Add(FlowOperation::CASE_MISS, clause, {search});
+                if (entry.has_value()) {
+                    graph_->literalCaseEntries_.emplace_back(match, *entry);
+                    graph_->literalCaseEntries_.emplace_back(miss, *entry);
+                }
                 search = Build(clause->Test(), Add(FlowOperation::NONE, clause, {match, miss}), context);
             }
         }
-        return Build(statement->Discriminant(), search, context);
+        if (entry.has_value()) {
+            Connect(*entry, search);
+        }
+        return Build(statement->Discriminant(), entry.value_or(search), context);
     }
 
     FlowPoint Try(ir::TryStatement const *statement, FlowPoint next, Context context)
@@ -1054,6 +1065,14 @@ std::optional<ControlFlowGraph::Evaluation> ControlFlowGraph::EvaluationOf(ir::A
 {
     auto found = evaluations_.find(source);
     return found == evaluations_.end() ? std::nullopt : std::optional<Evaluation> {found->second};
+}
+
+std::optional<FlowPoint> ControlFlowGraph::LiteralCaseSearchEntry(FlowPoint outcome) const
+{
+    auto found = std::lower_bound(literalCaseEntries_.begin(), literalCaseEntries_.end(), outcome,
+                                  [](auto const &entry, FlowPoint point) { return entry.first < point; });
+    return found != literalCaseEntries_.end() && found->first == outcome ? std::optional<FlowPoint> {found->second}
+                                                                        : std::nullopt;
 }
 
 std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::AstNode const *root) const

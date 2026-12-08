@@ -33,4 +33,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0091: Type 'undefined|"a"' is not compatible with the enclosing method's return type 'undefined' */
+/* @@@ label Error Semantic error ESE0091: Type '"a"|undefined' is not compatible with the enclosing method's return type 'undefined' */

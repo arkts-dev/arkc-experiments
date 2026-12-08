@@ -53,3 +53,19 @@ async function replacedDuringCase(input: string | undefined): Promise<int> {
     return await pending;
 }
 /* @@@ suspended Error Semantic error ESE0010: Value is possibly nullish. */
+
+function replacedOnExit(value: "a" | "b" | "c"): "a" {
+    done: while (true) {
+        try {
+            switch (value) {
+                case "a": value = "c"; break done;
+                case "b": break done;
+                default: return "a";
+            }
+        } finally {
+            if (value === "b") { return "a"; }
+        }
+    }
+    return /* @@ replaced */value;
+}
+/* @@@ replaced Error Semantic error ESE0091: Type '"c"' is not compatible with the enclosing method's return type '"a"' */

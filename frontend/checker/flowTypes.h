@@ -117,7 +117,6 @@ private:
     std::unordered_map<FlowPoint, CaseMiss> caseMisses_;
     std::vector<SwitchRefinements> switchRefinements_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
-    std::unordered_set<varbinder::Variable const *> replacements_;
     std::unordered_set<varbinder::Variable const *> testedCaptures_;
 };
 }  // namespace ark::es2panda::checker
