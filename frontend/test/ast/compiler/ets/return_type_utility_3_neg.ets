@@ -30,7 +30,7 @@ function foo3(): Int {}
 class A {}
 
 function main(): void {
-    let a: A|undefined = foo2(new A());
+    let a: A|undefined = foo2<() => A>(new A());
 }
 
 /* @@? 16:29 Error Semantic error ESE36530: Type 'String' cannot be used as type parameter for ReturnType utility type */
@@ -41,4 +41,4 @@ function main(): void {
 /* @@? 22:29 Error Semantic error ESE36530: Type '[(() => Double), (() => Int)]' cannot be used as type parameter for ReturnType utility type */
 /* @@? 23:29 Error Semantic error ESE36530: Type 'Array<(() => Double|((() => Int)))>' cannot be used as type parameter for ReturnType utility type */
 /* @@? 26:32 Error Semantic error ESE36530: Type 'T' cannot be used as type parameter for ReturnType utility type */
-/* @@? 33:26 Error Semantic error ESE0318: Type 'Function|undefined' cannot be assigned to type 'A|undefined' */
+/* @@? 33:26 Error Semantic error ESE0318: Type '((() => A))|undefined' cannot be assigned to type 'A|undefined' */

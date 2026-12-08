@@ -15,7 +15,13 @@
 
 function foo<R extends Function>(a0: ReturnType<R>): ReturnType<R> { return a0; }
 
+function withCallable<F extends Function>(fn: F, value: ReturnType<F>): F { return fn; }
+
+function fromSymbolicResult<F extends Function>(value: ReturnType<F>): ReturnType<F> { return foo(value); }
+
 class A { check: boolean = true }
+
+function withDefault<F extends Function = () => A>(value: ReturnType<F>): ReturnType<F> { return value; }
 
 function main(): void {
     let a: A|Int = foo<(()=>A) | (()=>Int)>(new A());
@@ -28,4 +34,9 @@ function main(): void {
     arktest.assertTrue(d.check)
     let e: ReturnType<ReturnType<()=>(()=>A)> | ReturnType<()=>(()=>Int)>> = 3;
     arktest.assertEQ(e, 3);
+
+    const fn = withCallable((): string => "ok", "x");
+    arktest.assertEQ(fn(), "ok");
+    arktest.assertTrue(fromSymbolicResult<() => A>(new A()).check);
+    arktest.assertTrue(withDefault(new A()).check);
 }

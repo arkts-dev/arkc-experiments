@@ -31,8 +31,22 @@ function main(): void {
     let c = foo1(new A());
     arktest.assertTrue(c.check);
 
-    let d: Function|undefined = foo2(new A());
+    let d: Function|undefined = /* @@ noCallable */foo2(new A());
+}
+
+function fromSymbolicResult<Q extends Function>(value: ReturnType<Q>): Q | undefined {
+    return foo2(value);
+}
+
+function withCallable<F extends Function>(fn: F, value: ReturnType<F>): F { return fn; }
+
+function wrongResult(): void {
+    /* @@ wrongCall */withCallable((): string => "ok", /* @@ wrongValue */new A());
 }
 
 /* @@? 31:13 Error Semantic error ESE0127: No matching call signature for foo1(A) */
 /* @@? 31:13 Error Semantic error ESE8745: Type parameter 'P' can not be inferred for the call to 'foo1'. Specify the type argument explicitly. */
+/* @@@ noCallable Error Semantic error ESE0127: No matching call signature for foo2(A) */
+/* @@@ noCallable Error Semantic error ESE8745: Type parameter 'P' can not be inferred for the call to 'foo2'. Specify the type argument explicitly. */
+/* @@@ wrongCall Error Semantic error ESE0127: No matching call signature for withCallable((() => String), A) */
+/* @@@ wrongValue Error Semantic error ESE0046: Type 'A' is not compatible with type 'String' at index 2 */

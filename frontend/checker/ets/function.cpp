@@ -1140,6 +1140,15 @@ private:
             auto *payload = argument->IsAwaitedType() ? argument->AsAwaitedType()->GetUnderlying() : argument;
             return Collect(parameter->AsAwaitedType()->GetUnderlying(), payload, direction, input);
         }
+        if (parameter->IsReturnTypeUtilityType()) {
+            // A symbolic result carries its function type. A concrete result
+            // supplies no function bounds. The original constraint checks it
+            // against the return type after substitution.
+            return argument->IsReturnTypeUtilityType()
+                       ? Collect(parameter->AsReturnTypeUtilityType()->GetUnderlying(),
+                                 argument->AsReturnTypeUtilityType()->GetUnderlying(), direction, input)
+                       : input;
+        }
         if (direction == Direction::LOWER && argument->IsNeverType()) {
             // Algebraic operands above can expose a result binder. A structural
             // constructor cannot: no value means no array element, function
@@ -1147,16 +1156,6 @@ private:
             auto output = input;
             RecordEmptyInput(parameter, argument, output);
             return output;
-        }
-        if (parameter->IsReturnTypeUtilityType()) {
-            // LEGACY inverse inference: a result type does not determine the
-            // function's parameter protocol. Only paired ReturnType terms can
-            // supply their original function; other inputs retain the previous
-            // builtin Function proposal, checked by the original obligation.
-            auto *function = argument->IsReturnTypeUtilityType()
-                                 ? argument->AsReturnTypeUtilityType()->GetUnderlying()
-                                 : static_cast<Type *>(checker_->GlobalBuiltinFunctionType());
-            return Collect(parameter->AsReturnTypeUtilityType()->GetUnderlying(), function, direction, input);
         }
         if (parameter->IsArrowType() && argument->IsArrowType()) {
             auto *target = parameter->AsArrowType()->ArrowSignature();

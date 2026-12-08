@@ -1046,3 +1046,19 @@ End the call with a semicolon before a separate block.
 
 **Implementation.** Enforced by the parser. The lambda has its own scope
 before the checker selects an overload.
+
+## 52. What can a `ReturnType<F>` parameter tell the checker about `F`?
+
+```ets
+function choose<F extends Function>(value: ReturnType<F>): F | undefined {
+    return undefined;
+}
+```
+
+**Decision.** A value with type `ReturnType<G>` can supply `G` as a candidate
+for `F`. A concrete value such as `"x"` must fit the result of the inferred
+function. If the call leaves `F` undetermined, write the type argument, as in
+`choose<() => string>("x")`.
+
+**Implementation.** Ordinary call inference collects the available bounds and
+checks the substituted return type alongside the other argument types.
