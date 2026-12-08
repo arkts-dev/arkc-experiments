@@ -1005,7 +1005,7 @@ ControlFlowGraph::ControlFlowGraph(Checker *checker, ir::AstNode const *root)
 
 void ControlFlowGraph::Complete(Checker *checker, ir::AstNode const *root)
 {
-    auto disabled = DisabledEdges(checker, root);
+    auto disabled = DisabledEdges(checker, root, {}, {}, nullptr, &guardEdges_);
     for (auto const &entry : disabled) {
         auto &outgoing = nodes_[entry.first].successors;
         auto const &edges = entry.second;
@@ -1091,7 +1091,8 @@ Type const *ControlFlowGraph::StoredTypeAt(Checker *checker, FlowPoint point) co
 ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::AstNode const *root,
                                                         std::optional<FlowPoint> entry,
                                                         std::vector<FlowPoint> const &exits,
-                                                        std::vector<FlowPoint> *reachable) const
+                                                        std::vector<FlowPoint> *reachable,
+                                                        std::vector<std::pair<FlowPoint, FlowPoint>> *guardEdges) const
 {
     Edges disabled;
     std::vector<FlowPoint> points;
@@ -1170,6 +1171,13 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             if ((node.operation == FlowOperation::CONDITION_TRUE || node.operation == FlowOperation::CONDITION_FALSE) &&
                 conditions.ContradictsLocalTest(checker, point, node.source->AsExpression(),
                                                 node.operation == FlowOperation::CONDITION_TRUE)) {
+                if (guardEdges != nullptr) {
+                    for (auto successor : node.successors) {
+                        if (!IsDisabled(disabled, point, successor)) {
+                            guardEdges->emplace_back(point, successor);
+                        }
+                    }
+                }
                 disabled[point] = node.successors;
             }
         }
@@ -1326,6 +1334,34 @@ bool ControlFlowGraph::IsReachable(ir::AstNode const *source, FlowOperation oper
     auto const &points = PointsFor(source);
     return std::any_of(points.begin(), points.end(),
                        [&](auto point) { return nodes_[point].operation == operation && reachable_[point]; });
+}
+
+std::unordered_set<FlowPoint> ControlFlowGraph::ReachableWithin(ir::AstNode const *root, FlowOperation entry) const
+{
+    auto start = FindPoint(root, entry);
+    ES2PANDA_ASSERT(start.has_value());
+    // Repeated finally entries differ in their external continuation. A
+    // diagnostic enters its source once, without an incoming guard or a
+    // destination outside the region.
+    std::unordered_set<FlowPoint> reached {*start};
+    std::vector<FlowPoint> work {*start};
+    for (size_t i = 0; i < work.size(); ++i) {
+        auto point = work[i];
+        auto visit = [&](FlowPoint successor) {
+            if (ir::IsInSubtree(nodes_[successor].source, root) && reached.insert(successor).second) {
+                work.push_back(successor);
+            }
+        };
+        for (auto successor : nodes_[point].successors) {
+            visit(successor);
+        }
+        auto edge = std::lower_bound(guardEdges_.begin(), guardEdges_.end(), point,
+                                     [](auto const &candidate, FlowPoint from) { return candidate.first < from; });
+        for (; edge != guardEdges_.end() && edge->first == point; ++edge) {
+            visit(edge->second);
+        }
+    }
+    return reached;
 }
 
 std::optional<FlowPoint> ControlFlowGraph::FindPoint(ir::AstNode const *source, FlowOperation operation) const

@@ -30,15 +30,28 @@
 #include "ir/statements/switchStatement.h"
 #include "ir/statements/tryStatement.h"
 
+#include <algorithm>
 #include <unordered_set>
 
 namespace ark::es2panda::checker {
 
+static bool Reaches(ControlFlowGraph const &graph, std::unordered_set<FlowPoint> const *within,
+                    ir::AstNode const *source, FlowOperation operation)
+{
+    if (within == nullptr) {
+        return graph.IsReachable(source, operation);
+    }
+    auto const &points = graph.PointsFor(source);
+    return std::any_of(points.begin(), points.end(), [&](FlowPoint point) {
+        return graph.Nodes()[point].operation == operation && within->count(point) != 0;
+    });
+}
+
 // Optional unreachable-code diagnostics retain source statement granularity.
 // Dead parent statements suppress descendant statement warnings; nested function
 // contracts are scheduled separately and always have independent entries.
-static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::AstNode const *node,
-                               ControlFlowGraph const &graph)
+static void DiagnoseStatements(Checker *checker, ir::AstNode const *node, ControlFlowGraph const &graph,
+                               std::unordered_set<FlowPoint> const *within = nullptr)
 {
     if ((node->IsExpression() && node->AsExpression()->IsTypeNode()) || node->IsTSTypeParameterInstantiation() ||
         node->IsTSTypeParameterDeclaration() || node->IsAnnotationUsage() || node->IsParameterExpression()) {
@@ -51,20 +64,21 @@ static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::
     if (node->IsSwitchCaseStatement()) {
         auto *clause = node->AsSwitchCaseStatement();
         if (clause->Test() != nullptr) {
-            DiagnoseStatements(checker, graphs, clause->Test(), graph);
+            DiagnoseStatements(checker, clause->Test(), graph, within);
         }
         for (auto *statement : clause->Consequent()) {
-            DiagnoseStatements(checker, graphs, statement, graph);
+            DiagnoseStatements(checker, statement, graph, within);
         }
         return;
     }
-    if (node->IsStatement() && !node->IsVariableDeclarator() && !graph.IsReachable(node, FlowOperation::STATEMENT)) {
+    if (node->IsStatement() && !node->IsVariableDeclarator() &&
+        !Reaches(graph, within, node, FlowOperation::STATEMENT)) {
         checker->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
         return;
     }
     if (node->IsIfStatement()) {
         auto *statement = node->AsIfStatement();
-        DiagnoseStatements(checker, graphs, statement->Test(), graph);
+        DiagnoseStatements(checker, statement->Test(), graph, within);
         auto known = TryResolveConditionalTestValue(checker, statement->Test());
         auto visit = [&](ir::Statement const *arm, bool truth) {
             if (arm == nullptr) {
@@ -72,8 +86,12 @@ static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::
             }
             // The checker visits the unselected arm for source diagnostics.
             // Check reachability inside that arm from its own entry.
-            auto const &component = known.has_value() && *known != truth ? graphs->For(arm) : graph;
-            DiagnoseStatements(checker, graphs, arm, component);
+            if (known.has_value() && *known != truth) {
+                auto component = graph.ReachableWithin(arm, FlowOperation::STATEMENT);
+                DiagnoseStatements(checker, arm, graph, &component);
+            } else {
+                DiagnoseStatements(checker, arm, graph, within);
+            }
         };
         visit(statement->Consequent(), true);
         visit(statement->Alternate(), false);
@@ -83,27 +101,31 @@ static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::
         // An iteration binding is not a standalone source statement. Its store
         // executes after iterator advancement; diagnostics belong to the body.
         auto *loop = node->AsForOfStatement();
-        DiagnoseStatements(checker, graphs, loop->Right(), graph);
-        DiagnoseStatements(checker, graphs, loop->Body(), graph);
+        DiagnoseStatements(checker, loop->Right(), graph, within);
+        DiagnoseStatements(checker, loop->Body(), graph, within);
         return;
     }
     if (node->IsTryStatement()) {
         auto *statement = node->AsTryStatement();
-        DiagnoseStatements(checker, graphs, statement->Block(), graph);
+        DiagnoseStatements(checker, statement->Block(), graph, within);
         for (auto *clause : statement->CatchClauses()) {
             auto *body = clause->Body();
             // Preserve internal checking without introducing optional warnings
             // at a handler entry merely because its try has no throwing edge.
-            auto const &component = graph.IsReachable(body, FlowOperation::STATEMENT) ? graph : graphs->For(body);
-            DiagnoseStatements(checker, graphs, body, component);
+            if (Reaches(graph, within, body, FlowOperation::STATEMENT)) {
+                DiagnoseStatements(checker, body, graph, within);
+            } else {
+                auto component = graph.ReachableWithin(body, FlowOperation::STATEMENT);
+                DiagnoseStatements(checker, body, graph, &component);
+            }
         }
         if (auto *finally = statement->FinallyBlock(); finally != nullptr) {
-            auto const &component = graphs->For(finally);
-            if (!component.IsReachable(component.NormalExit())) {
+            auto component = graph.ReachableWithin(finally, FlowOperation::FINALLY_ENTRY);
+            if (!Reaches(graph, &component, finally, FlowOperation::FINALLY_EXIT)) {
                 checker->LogDiagnostic(diagnostic::FINALLY_CANT_COMPLETE, finally->Start());
             }
-            auto const &diagnostics = graph.IsReachable(finally, FlowOperation::STATEMENT) ? graph : component;
-            DiagnoseStatements(checker, graphs, finally, diagnostics);
+            auto const *diagnostics = Reaches(graph, within, finally, FlowOperation::STATEMENT) ? within : &component;
+            DiagnoseStatements(checker, finally, graph, diagnostics);
         }
         return;
     }
@@ -115,12 +137,12 @@ static void DiagnoseStatements(Checker *checker, ControlFlowGraphs *graphs, ir::
         }
         auto const &cases = statement->Cases();
         for (size_t i = 0; i + 1 < cases.size(); ++i) {
-            if (!cases[i]->Consequent().empty() && graph.IsReachable(cases[i], FlowOperation::CASE_END)) {
+            if (!cases[i]->Consequent().empty() && Reaches(graph, within, cases[i], FlowOperation::CASE_END)) {
                 checker->LogDiagnostic(diagnostic::MAYBE_FALLTHROUGH, cases[i]->Start());
             }
         }
     }
-    node->Iterate([&](auto *child) { DiagnoseStatements(checker, graphs, child, graph); });
+    node->Iterate([&](auto *child) { DiagnoseStatements(checker, child, graph, within); });
 }
 
 static void CheckFunction(Checker *checker, ControlFlowGraphs *graphs, ir::ScriptFunction const *function)
@@ -142,7 +164,7 @@ static void CheckFunction(Checker *checker, ControlFlowGraphs *graphs, ir::Scrip
     auto const &errorPosition =
         parent != nullptr && parent->IsArrowFunctionExpression() ? parent->Start() : function->Start();
     auto const &graph = graphs->For(function->Body());
-    DiagnoseStatements(checker, graphs, function->Body(), graph);
+    DiagnoseStatements(checker, function->Body(), graph);
     auto *result = function->Signature()->ReturnType();
     bool acceptsUndefined = checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), result);
     if (!acceptsUndefined && function->IsAsyncFunc() && checker->IsPromiseType(result)) {

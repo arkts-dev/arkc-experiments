@@ -134,6 +134,7 @@ public:
     }
 
     bool IsReachable(ir::AstNode const *source, FlowOperation operation) const;
+    std::unordered_set<FlowPoint> ReachableWithin(ir::AstNode const *root, FlowOperation entry) const;
     std::optional<FlowPoint> FindPoint(ir::AstNode const *source, FlowOperation operation) const;
     std::vector<FlowPoint> const &PointsFor(ir::AstNode const *source) const;
     std::vector<std::vector<FlowPoint>> const &Predecessors() const;
@@ -181,12 +182,16 @@ private:
     void Complete(Checker *checker, ir::AstNode const *root);
     using Edges = std::unordered_map<FlowPoint, std::vector<FlowPoint>>;
     Edges DisabledEdges(Checker *checker, ir::AstNode const *root, std::optional<FlowPoint> entry = {},
-                        std::vector<FlowPoint> const &exits = {}, std::vector<FlowPoint> *reachable = nullptr) const;
+                        std::vector<FlowPoint> const &exits = {}, std::vector<FlowPoint> *reachable = nullptr,
+                        std::vector<std::pair<FlowPoint, FlowPoint>> *guardEdges = nullptr) const;
     static bool IsDisabled(Edges const &edges, FlowPoint from, FlowPoint to);
     std::vector<bool> Reachability(EdgeFilter const &allowed = {}) const;
     std::vector<ConditionalEdge> conditionalEdges_;
     std::vector<Branch> branches_;
     std::vector<std::pair<FlowPoint, ir::AstNode const *>> storeSources_;
+    // Independent source checks may start without the incoming guards that
+    // made these edges impossible in the function's execution.
+    std::vector<std::pair<FlowPoint, FlowPoint>> guardEdges_;
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
     mutable std::vector<std::vector<FlowPoint>> predecessors_;
