@@ -137,6 +137,7 @@ public:
     std::optional<FlowPoint> FindPoint(ir::AstNode const *source, FlowOperation operation) const;
     std::vector<FlowPoint> const &PointsFor(ir::AstNode const *source) const;
     std::vector<std::vector<FlowPoint>> const &Predecessors() const;
+    bool Assigns(varbinder::Variable const *variable) const;
 
     using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
     using EdgeFilter = std::function<bool(FlowPoint, FlowPoint)>;
@@ -189,6 +190,7 @@ private:
     std::vector<Node> nodes_;
     std::vector<bool> reachable_;
     mutable std::vector<std::vector<FlowPoint>> predecessors_;
+    mutable std::optional<std::unordered_set<varbinder::Variable const *>> assignedBindings_;
     std::unordered_map<ir::AstNode const *, std::vector<FlowPoint>> sourcePoints_;
     std::unordered_map<ir::AstNode const *, Evaluation> evaluations_;
     ir::ScriptFunction const *const function_;

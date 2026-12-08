@@ -832,6 +832,13 @@ CheckedOperations *CheckedOperations::FunctionFrame(Checker *checker, ir::Script
 
 ControlFlowGraph const *CheckedOperations::BoundBody(Checker *checker, ir::ScriptFunction const *function)
 {
+    if (function == nullptr || !function->HasBody()) {
+        return nullptr;
+    }
+    if (auto *graphs = checker->Analyzer().bodyGraphs_; graphs != nullptr) {
+        auto *body = function->Body();
+        return graphs->invalidated_.count(body) == 0 ? &graphs->Bound(body) : nullptr;
+    }
     auto *frame = FunctionFrame(checker, function);
     return frame != nullptr ? &frame->BoundGraph() : nullptr;
 }

@@ -338,25 +338,6 @@ SwitchRefinements GetSwitchTypeBounds(Checker *checker, ir::SwitchStatement cons
     return bounds;
 }
 
-// LEGACY checker-side binding rewrites are not transactional. A nested source
-// body, an object literal or unresolved trailing block can have its bindings
-// completed/replaced during contextual trials. Such functions keep per-query
-// write scans. Ordinary bodies retain their bound source tree throughout their
-// check, so its immutable write summary can be reused independently of type
-// metadata, branch facts or the selected generic substitution. A future source
-// scheduling phase should retire this distinction with the remaining rewrites.
-static bool HasContextualBindingSyntax(ir::AstNode const *node, ir::ScriptFunction const *root)
-{
-    if ((node != root && node->IsScriptFunction()) || node->IsArrowFunctionExpression() ||
-        node->IsClassDefinition() || node->IsObjectExpression() ||
-        (node->IsCallExpression() && node->AsCallExpression()->TrailingBlock() != nullptr)) {
-        return true;
-    }
-    bool found = false;
-    node->Iterate([&](auto *child) { found = found || HasContextualBindingSyntax(child, root); });
-    return found;
-}
-
 ConditionAlias::ConditionAlias(varbinder::Variable const *target, ir::Expression const *value,
                                varbinder::Variable const *valueOrigin, ConditionAlias const *parent,
                                ConditionAlias const *olderBinding)
@@ -365,15 +346,9 @@ ConditionAlias::ConditionAlias(varbinder::Variable const *target, ir::Expression
 {
 }
 
-// Checking-context owned source inputs, not a cache of flow answers. Contextual
-// bodies own fresh contexts; diagnostic snapshots can share an immutable source
-// summary. No type or AST node retains this table after that check ends.
+// The index of initialized aliases and predicate inputs belongs to one source
+// check. A contextual trial builds its own index from the incoming facts.
 struct ConditionInputs final {
-    struct Writes final {
-        ir::AstNode const *body;
-        AssignedVariables variables;
-    };
-    std::unordered_map<ir::ScriptFunction const *, Writes> writes;
     AssignedVariables predicateInputs;
     ConditionAlias const *head {nullptr};
     std::unordered_map<varbinder::Variable const *, ConditionAlias const *> aliases;
@@ -410,7 +385,7 @@ FlowState FlowState::ForkForTrial() const
     if (conditionInputs_ != nullptr) {
         trial.conditionInputs_ = std::make_shared<ConditionInputs>();
         // Preserve the dependencies of incoming guards. The trial builds
-        // its own index and write summaries from its current bindings.
+        // its own index from its current bindings.
         trial.conditionInputs_->predicateInputs = conditionInputs_->predicateInputs;
     }
     return trial;
@@ -507,7 +482,7 @@ public:
     {
         auto *variable = read->Variable();
         auto *frame = CheckedOperations::ReadFrame(checker_, read);
-        if (frame == nullptr || variable->TsType()->IsPrimitiveType() || WritesIn(frame->function_).count(variable) == 0) {
+        if (frame == nullptr || variable->TsType()->IsPrimitiveType() || !Assigns(frame->function_, variable)) {
             return current;
         }
         bool observed = false;
@@ -957,35 +932,23 @@ private:
             }
         }
         if (stable) {
-            stable = WritesIn(function).count(variable) == 0;
+            stable = !Assigns(function, variable);
         }
         stable_.emplace(variable, stable);
         return stable;
     }
 
-    AssignedVariables const &WritesIn(ir::ScriptFunction const *function)
+    bool Assigns(ir::ScriptFunction const *function, varbinder::Variable const *variable)
     {
-        auto shared = inputs_.writes.find(function);
-        if (shared != inputs_.writes.end() && shared->second.body == function->Body()) {
-            return shared->second.variables;
+        if (auto *graph = CheckedOperations::BoundBody(checker_, function); graph != nullptr) {
+            return graph->Assigns(variable);
         }
-        auto local = writes_.find(function);
-        if (local != writes_.end()) {
-            return local->second;
-        }
-        // These callers have excluded bindings that another activation can
-        // replace. Only source writes can invalidate their value identity.
-        AssignedVariables variables;
-        function->IterateRecursively([&](auto const *node) {
-            if (node->IsIdentifier() && node->Variable() != nullptr && ir::IsBindingWrite(node->AsIdentifier())) {
-                variables.insert(node->Variable());
-            }
+        // LEGACY rewriting can invalidate a body's graph while it is being
+        // checked. Retain the lexical write check for the rewritten region.
+        return function->IsAnyChild([&](auto const *node) {
+            return node->IsIdentifier() && (node->Variable() == variable || node->Variable() == nullptr) &&
+                   ir::IsBindingWrite(node->AsIdentifier());
         });
-        if (HasContextualBindingSyntax(function, function)) {
-            return writes_.emplace(function, std::move(variables)).first->second;
-        }
-        return inputs_.writes.insert_or_assign(function, ConditionInputs::Writes {function->Body(), std::move(variables)})
-            .first->second.variables;
     }
 
     varbinder::Variable const *Canonical(varbinder::Variable const *variable)
@@ -1347,7 +1310,6 @@ private:
     std::vector<Formula> storedFacts_;
     std::unordered_map<varbinder::Variable const *, std::vector<ValueTest>> predicates_;
     std::unordered_map<varbinder::Variable const *, bool> stable_;
-    std::unordered_map<ir::ScriptFunction const *, AssignedVariables> writes_;
     std::map<ValueCondition, std::unordered_map<ir::Expression const *, Outcomes>> expressions_;
     std::vector<ComparedValues> compared_;
 };

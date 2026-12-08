@@ -1194,6 +1194,21 @@ std::vector<std::vector<FlowPoint>> const &ControlFlowGraph::Predecessors() cons
     return predecessors_;
 }
 
+bool ControlFlowGraph::Assigns(varbinder::Variable const *variable) const
+{
+    if (!assignedBindings_.has_value()) {
+        auto &assigned = assignedBindings_.emplace();
+        for (auto const &node : nodes_) {
+            if ((node.operation == FlowOperation::WRITE || node.operation == FlowOperation::UNKNOWN_WRITE) &&
+                node.source->IsIdentifier()) {
+                assigned.insert(node.WrittenVariable());
+            }
+        }
+    }
+    // An unresolved assignment target can be bound later in checking.
+    return assignedBindings_->count(variable) != 0 || assignedBindings_->count(nullptr) != 0;
+}
+
 // Walk every predecessor of a read until the visitor settles that path.
 // Reaching the function entry without evidence leaves the query unproved.
 template <class Visit>
@@ -1336,6 +1351,9 @@ ControlFlowGraphs::~ControlFlowGraphs()
 
 ControlFlowGraph const &ControlFlowGraphs::Bound(ir::AstNode const *body)
 {
+    if (auto found = graphs_.find(body); found != graphs_.end()) {
+        return *found->second;
+    }
     auto [found, inserted] = bound_.try_emplace(body);
     if (inserted) {
         found->second = std::make_unique<ControlFlowGraph>(body);
