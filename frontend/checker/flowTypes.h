@@ -78,7 +78,7 @@ private:
     using StoreTypes = std::unordered_map<FlowPoint, Type const *>;
     FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, StoreTypes const *stores,
               ir::AstNode const &scope, std::vector<FlowPoint> const &exits = {},
-              ControlFlowGraph::EdgeFilter const *allowed = nullptr);
+              ControlFlowGraph::EdgeFilter const *allowed = nullptr, std::vector<FlowPoint> points = {});
     Type *At(FlowPoint point, varbinder::Variable const *variable) const;
     FlowTransfer TransferTo(std::vector<FlowPoint> exits, FlowFacts facts);
     void CollectOperations(FlowFacts const &facts);
@@ -118,6 +118,7 @@ private:
     std::vector<SwitchRefinements> switchRefinements_;
     std::unordered_set<varbinder::Variable const *> needsQuery_;
     std::unordered_set<varbinder::Variable const *> replacements_;
+    std::unordered_set<varbinder::Variable const *> testedCaptures_;
 };
 }  // namespace ark::es2panda::checker
 

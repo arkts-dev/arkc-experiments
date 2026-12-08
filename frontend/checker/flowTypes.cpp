@@ -23,12 +23,14 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
+#include "checker/types/ets/unionType.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/awaitExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
@@ -295,9 +297,18 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 {
     auto kind = node.operation;
     if (kind == FlowOperation::CONDITION_TRUE || kind == FlowOperation::CONDITION_FALSE) {
-        return GetConditionTypeBounds(checker, node.source->AsExpression(), kind == FlowOperation::CONDITION_TRUE);
+        auto *expression = node.source->AsExpression();
+        // A combined Boolean outcome records an observation. Its constituent
+        // tests already contribute their type effects on the evaluated paths.
+        if (expression->IsIdentifier() ||
+            (expression->IsBinaryExpression() &&
+             (expression->AsBinaryExpression()->IsEquality() ||
+              expression->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF))) {
+            return GetConditionTypeBounds(checker, expression, kind == FlowOperation::CONDITION_TRUE);
+        }
+        return {};
     }
-    if (kind != FlowOperation::NON_NULLISH && kind != FlowOperation::TYPE_CAST) {
+    if (kind != FlowOperation::NON_NULLISH && kind != FlowOperation::NULLISH && kind != FlowOperation::TYPE_CAST) {
         return {};
     }
     auto *cast = kind == FlowOperation::TYPE_CAST ? node.source->AsTSAsExpression() : nullptr;
@@ -306,12 +317,16 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
         return {};
     }
     auto *variable = operand->AsIdentifier()->Variable();
-    if (!CanRefineVariable(variable) || variable->TsType() == nullptr) {
+    if (!HasLocalStorage(variable) || variable->TsType() == nullptr || variable->TsType()->IsMethodType() ||
+        variable->TsType()->IsExtensionFuncHelperType()) {
         return {};
     }
     auto *source = const_cast<Type *>(operand->TsType());
     if (cast == nullptr) {
-        return {{variable, checker->GetNonNullishType(source)}};
+        auto *type = kind == FlowOperation::NULLISH
+                         ? CreateIntersectionType(checker, {source, checker->GlobalUnionUndefinedNull()})
+                         : checker->GetNonNullishType(source);
+        return {{variable, type}};
     }
     auto *target = const_cast<Type *>(cast->TsType());
     auto *relation = checker->Relation();
@@ -330,14 +345,22 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                      StoreTypes const *stores, ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
-                     ControlFlowGraph::EdgeFilter const *allowed)
+                     ControlFlowGraph::EdgeFilter const *allowed, std::vector<FlowPoint> points)
     : checker_(checker),
       graph_(graph),
       entry_(entry),
       stores_(stores),
       allowed_(allowed),
+      points_(std::move(points)),
       reachable_(graph.Nodes().size())
 {
+    if (!points_.empty()) {
+        for (auto point : points_) {
+            reachable_[point] = true;
+        }
+        std::sort(points_.begin(), points_.end());
+        return;
+    }
     auto const &nodes = graph_.Nodes();
     points_.push_back(entry_);
     reachable_[entry_] = true;
@@ -428,6 +451,9 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
         variable = canonical(variable);
         typeBounds_[point].emplace_back(variable, type);
         needsQuery_.insert(variable);
+        if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+            testedCaptures_.insert(variable);
+        }
     };
     std::unordered_set<ir::AstNode const *> switches;
     for (auto point : points_) {
@@ -605,11 +631,15 @@ static Type *TransferredFact(Checker *checker, varbinder::Variable const *variab
 FlowTransfer FlowTypes::Transfer(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                                  ir::AstNode const &scope, std::vector<FlowPoint> exits, FlowFacts facts)
 {
-    auto checked = graph.CheckedEdges(checker, &scope, entry);
+    if (!facts.reachable || exits.empty()) {
+        return {FlowFacts::Unreachable(), {}};
+    }
+    std::vector<FlowPoint> points;
+    auto checked = graph.CheckedEdges(checker, &scope, entry, exits, points);
     ControlFlowGraph::EdgeFilter traversed = [&](FlowPoint from, FlowPoint to) {
         return std::find(exits.begin(), exits.end(), from) == exits.end() && (!checked || checked(from, to));
     };
-    FlowTypes values(checker, graph, entry, nullptr, scope, exits, &traversed);
+    FlowTypes values(checker, graph, entry, nullptr, scope, exits, &traversed, std::move(points));
     return values.TransferTo(exits, std::move(facts));
 }
 
@@ -633,7 +663,15 @@ FlowTransfer FlowTypes::TransferTo(std::vector<FlowPoint> exits, FlowFacts facts
         for (auto exit : exits) {
             covers.push_back(At(exit, variable));
         }
-        auto *type = TransferredFact(checker_, variable, previous, CreateUnionType(checker_, std::move(covers)));
+        auto *cover = CreateUnionType(checker_, std::move(covers));
+        auto *type = TransferredFact(checker_, variable, previous, cover);
+        // A newly observed cover for a captured slot must hold across every
+        // possible replacement. Ordinary writes alone do not refine it.
+        if (type != cover && testedCaptures_.count(variable) != 0 && !ContainsTypeError(cover) &&
+            !checker_->Relation()->IsIdenticalTo(cover, variable->TsType()) &&
+            CheckedOperations::AllWritesPreserveType(checker_, variable, cover)) {
+            type = cover;
+        }
         if (found != facts.types.end()) {
             if (type == nullptr) {
                 facts.types.erase(found);

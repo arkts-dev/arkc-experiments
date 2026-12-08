@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/flowTypes.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
@@ -41,6 +43,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <utility>
 
 namespace ark::es2panda::checker {
 
@@ -925,69 +928,25 @@ static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target,
     return magnitude == 0 || MinimumBitsToStore(magnitude >> Ctz(magnitude)) <= static_cast<size_t>(precision);
 }
 
-// If normal evaluation of the right operand leaves its input facts intact,
-// taking or skipping it adds no information after the expression. Recovery
-// can widen an impossible predicate, so check that the evaluated path still
-// satisfies any narrower facts which preceded the left operand's test.
-static bool PreservesShortCircuitInput(Checker *checker, FlowFacts const &entry, FlowFacts const &tested,
-                                       FlowFacts const &result)
-{
-    if (result.types != tested.types || result.conditions != tested.conditions || result.aliases != entry.aliases ||
-        result.conditions.size() < entry.conditions.size() ||
-        !std::equal(entry.conditions.begin(), entry.conditions.end(), result.conditions.begin())) {
-        return false;
-    }
-    auto &state = checker->Analyzer().State();
-    return std::all_of(entry.types.begin(), entry.types.end(), [&](auto const &binding) {
-        auto *current = state.GetSmartCast(binding.first);
-        return checker->Relation()->IsSubtypeOf(current == nullptr ? binding.first->TsType() : current, binding.second);
-    });
-}
-
 std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,
                                                         ir::Expression *expr, lexer::TokenType operationType,
                                                         lexer::SourcePosition pos, bool forcePromotion)
 {
-    checker::Type *leftType = Analyzer().CheckNode(left);
-
+    bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
+                              operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
+                              operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+    auto &state = Analyzer().State();
+    auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
+    Type *leftType = Analyzer().CheckNode(left);
     if (leftType == nullptr) {
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());
         auto rightType = Analyzer().CheckNode(right);
         return {rightType, rightType};
     }
 
-    bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
-                              operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
-                              operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
-    if (shortCircuit && operationType != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-        RecordConditionValue(this, left);
-    }
-    auto &state = Analyzer().State();
-    auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
-    bool const leftCompletes = entry.reachable;
+    bool const leftCompletes = state.HasNormalContinuation();
     std::optional<bool> takeRight;
-    auto refine = [&](bool evaluatedRight, bool diagnostic = false) {
-        bool const trueEdge = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
-        if (diagnostic) {
-            ApplyDiagnosticConditionRefinements(this, left, trueEdge == evaluatedRight);
-        }
-        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-            auto *variable = left->IsIdentifier() ? left->AsIdentifier()->Variable() : nullptr;
-            // A named method's binding describes a declaration, while evaluating
-            // its reference produces an arrow value. Neither that descriptor nor
-            // an extension lookup descriptor is a refinable source-value binding.
-            if (variable != nullptr && variable->TsType() != nullptr && !leftType->IsTypeError() &&
-                !variable->TsType()->IsMethodType() && !variable->TsType()->IsExtensionFuncHelperType()) {
-                auto *source = diagnostic ? variable->TsType() : leftType;
-                auto *partition = evaluatedRight ? CreateIntersectionType(this, {source, GlobalUnionUndefinedNull()})
-                                                 : GetNonNullishType(source);
-                Analyzer().State().RefineByPredicate(variable, GetNormalizedType(partition));
-            }
-        } else if (!diagnostic) {
-            ApplyConditionRefinements(this, left, trueEdge == evaluatedRight);
-        }
-    };
-    FlowFacts rightEntry;
+    FlowTransfer rightEntry {FlowFacts::Unreachable(), {}};
     if (shortCircuit) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             if (Relation()->IsDisjointFromNullish(leftType)) {
@@ -996,14 +955,12 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                 takeRight = true;
             }
         } else {
+            RecordConditionValue(this, left);
             if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
                 takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
             }
         }
-        refine(true, takeRight == false || !leftCompletes);
-        if (!takeRight.has_value() && leftCompletes) {
-            rightEntry = state.SaveFlowFacts();
-        }
+        rightEntry = CheckedOperations::TransferExpression(this, expr, entry, right);
     }
     // Contextualize a fresh integer literal through the ordinary literal checker.
     // Bounds of T are read covers, not literal write targets. Fractional/suffixed
@@ -1017,38 +974,36 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             right->SetPreferredType(preferred);
         }
     }
-    if (shortCircuit && (takeRight == false || !leftCompletes)) {
-        // The skipped operand has no produced value. Complete its source checks
-        // later, without giving this expression a provisional RHS type or
-        // borrowing an active recursive declaration's return convention.
+    if (shortCircuit && !rightEntry.facts.reachable) {
+        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+            auto *variable = left->IsIdentifier() ? left->AsIdentifier()->Variable() : nullptr;
+            if (HasLocalStorage(variable) && variable->TsType() != nullptr) {
+                auto *partition = CreateIntersectionType(this, {variable->TsType(), GlobalUnionUndefinedNull()});
+                state.RefineByPredicate(variable, GetNormalizedType(partition));
+            }
+        } else {
+            ApplyDiagnosticConditionRefinements(this, left, operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND);
+        }
         Analyzer().CheckUnreachable(right);
-        state.RestoreFlowFacts(entry);
+        state.ApplyTransfer(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
         if (!leftCompletes) {
             return {GlobalNeverType(), GlobalNeverType()};
         }
-        refine(false);
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             auto *type = CheckBinaryOperatorNullishCoalescing(this, leftType, GlobalNeverType(), pos);
             return {type, type};
         }
         return {leftType, leftType};
     }
-    Type *rightType = Analyzer().CheckNode(right);
-    if (shortCircuit && !state.HasNormalContinuation()) {
-        rightType = GlobalNeverType();
+    if (shortCircuit) {
+        state.ApplyTransfer(std::move(rightEntry));
     }
-    if (shortCircuit && !takeRight.has_value()) {
-        auto result = state.SaveFlowFacts();
-        bool unchanged = result.reachable && PreservesShortCircuitInput(this, entry, rightEntry, result);
-        state.RestoreFlowFacts(entry);
-        if (!unchanged) {
-            refine(false);
-            if (result.reachable) {
-                auto skipped = state.SaveFlowFacts();
-                state.RestoreFlowFacts(result);
-                state.JoinFlowFacts(skipped);
-            }
+    Type *rightType = Analyzer().CheckNode(right);
+    if (shortCircuit) {
+        if (!state.HasNormalContinuation()) {
+            rightType = GlobalNeverType();
         }
+        state.ApplyTransfer(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
     }
 
     if (rightType == nullptr) {

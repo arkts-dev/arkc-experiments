@@ -172,12 +172,6 @@
 
 namespace ark::es2panda::checker {
 
-static checker::Type *ReturnTypeForStatement([[maybe_unused]] const ir::Statement *const st)
-{
-    ES2PANDA_ASSERT(st->IsStatement());
-    return nullptr;
-}
-
 bool SemanticAnalyzer::DeferArgumentCheck(Type const *source, Type const *target,
                                           std::function<bool(Substitution const &)> check, ir::Expression const *use)
 {
@@ -898,7 +892,7 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
                                                scriptFunc->ReturnTypeAnnotation());
 
     if (scriptFunc->IsProxy()) {
-        return ReturnTypeForStatement(node);
+        return nullptr;
     }
 
     ES2PANDA_ASSERT(!(scriptFunc->IsGetter() && scriptFunc->IsSetter()));
@@ -1473,7 +1467,7 @@ checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::PackageDeclaration *st)
 {
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
@@ -1507,7 +1501,7 @@ checker::Type *NodeChecker::Check(ir::StructDeclaration *node)
     ES2PANDA_ASSERT(GetChecker()->IsAnyError());
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(node->Definition());
-    return ReturnTypeForStatement(node);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::TypeReference *node)
@@ -4021,44 +4015,44 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
-    checker->CheckTruthinessOfType(expr->Test());
     auto entry = state.SaveFlowFacts();
+    checker->CheckTruthinessOfType(expr->Test());
+    auto diagnosticFacts = state.SaveFlowFacts();
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
-    std::optional<FlowFacts> normal;
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
         if (expr->PreferredType() != nullptr) {
             branch->SetPreferredType(expr->PreferredType());
         }
-        state.RestoreFlowFacts(entry);
         if (branch->IsChainExpression() && !whenTrue && known == true) {
+            state.RestoreFlowFacts(diagnosticFacts);
             auto *chain = branch->AsChainExpression();
             checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"optional chain"}, chain->Start());
             CheckSkippedOptionalChain(checker, chain->GetExpression());
             chain->SetTsType(checker->GlobalNeverType());
             return nullptr;
         }
-        if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
+        auto next = CheckedOperations::TransferExpression(checker, expr, entry, branch);
+        if (!next.facts.reachable) {
+            state.RestoreFlowFacts(diagnosticFacts);
             ApplyDiagnosticConditionRefinements(checker, expr->Test(), whenTrue);
             analyzer.CheckUnreachable(branch);
             return nullptr;
         }
-        ApplyConditionRefinements(checker, expr->Test(), whenTrue);
+        state.ApplyTransfer(std::move(next));
         Type *type = analyzer.CheckNode(branch);
-        if (!state.HasNormalContinuation()) {
-            return nullptr;
-        }
-        if (normal.has_value()) {
-            state.JoinFlowFacts(*normal);
-        }
-        normal = state.SaveFlowFacts();
-        return type;
+        return state.HasNormalContinuation() ? type : nullptr;
     };
     auto *consequent = expr->Consequent();
     auto *alternate = expr->Alternate();
     Type *consequentType = visit(consequent, true);
     Type *alternateType = visit(alternate, false);
-    entry.reachable = false;
-    state.RestoreFlowFacts(normal.value_or(entry));
+    auto flow = CheckedOperations::TransferExpression(checker, expr, std::move(entry));
+    if (flow.facts.reachable) {
+        state.ApplyTransfer(std::move(flow));
+    } else {
+        diagnosticFacts.reachable = false;
+        state.RestoreFlowFacts(std::move(diagnosticFacts));
+    }
     if (consequentType == nullptr || alternateType == nullptr) {
         auto *type = consequentType != nullptr ? consequentType : alternateType;
         return expr->SetTsType(type == nullptr ? checker->GlobalNeverType() : checker->GetNormalizedType(type));
@@ -5476,7 +5470,7 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
 {
     Checker *checker = GetChecker();
     if (st->Local()->Name().Empty()) {
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     if (st->Local()->AsIdentifier()->TsType() != nullptr) {
@@ -5548,7 +5542,7 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
 
     auto const *const scope = st->Scope();
     if (scope == nullptr) {
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     //  Remove possible smart casts for variables declared in inner scope:
@@ -5569,7 +5563,7 @@ checker::Type *NodeChecker::Check(ir::BlockStatement *st)
         st->AsModule()->Program() == checker->Binder()->GetContext()->parserProgram) {
         CheckAllConstPropertyInitialized(checker, st->AsModule());
     }
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static void CheckJumpStatement(ir::AstNode *st, Checker *checker)
@@ -5614,20 +5608,20 @@ checker::Type *NodeChecker::Check(ir::BreakStatement *st)
     CheckJumpStatement(st, checker);
 
     checker->Analyzer().State().EndPath();
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::ClassDeclaration *st)
 {
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(st->Definition());
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::AnnotationDeclaration *st)
 {
     if (st->Expr()->TsType() != nullptr) {
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(st->Expr());
@@ -5667,7 +5661,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationDeclaration *st)
         }
     }
 
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap,
@@ -5684,7 +5678,7 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
 checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
 {
     if (st->Expr()->TsType() != nullptr) {
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(st->Expr());
@@ -5696,7 +5690,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
         }
 
         ES2PANDA_ASSERT(checker->IsAnyError());
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     if (baseName->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE) && !util::Helpers::IsStdLib(st->Program())) {
@@ -5722,7 +5716,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
 
     if (annoDecl->Properties().size() < st->Properties().size()) {
         checker->LogError(diagnostic::ANNOTATION_ARG_COUNT_MISMATCH, {}, st->Start());
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     if (st->Properties().size() == 1 && st->Properties().at(0)->AsClassProperty()->Id() != nullptr &&
@@ -5734,7 +5728,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     }
 
     ProcessRequiredFields(fieldMap, st, checker);
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
@@ -5753,7 +5747,7 @@ checker::Type *NodeChecker::Check(ir::ContinueStatement *st)
     CheckJumpStatement(st, checker);
 
     checker->Analyzer().State().EndPath();
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 // A missing path is unreachable; an empty fact array is a reachable path
@@ -5777,12 +5771,12 @@ checker::Type *NodeChecker::Check(ir::DoWhileStatement *st)
         analyzer.CheckUnreachable(st->Test());
     }
     flow.Enter(FlowOperation::LOOP_EXIT);
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::EmptyStatement *st)
 {
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::ExpressionStatement *st)
@@ -5891,7 +5885,7 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
 
     checker->Analyzer().CheckNode(st->Body());
     flow.Enter(FlowOperation::LOOP_EXIT);
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static bool HasMissingInitOrType(ir::VariableDeclaration *varDecl, Checker *checker)
@@ -5955,56 +5949,27 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
         }
     }
     flow.Enter(FlowOperation::LOOP_EXIT);
-    return ReturnTypeForStatement(st);
-}
-
-checker::Type *NodeChecker::Check(ir::IfStatement *st)
-{
-    auto *checker = GetChecker();
-    auto &analyzer = checker->Analyzer();
-    auto &state = analyzer.State();
-    checker->CheckTruthinessOfType(st->Test());
-    auto known = TryResolveConditionalTestValue(checker, st->Test());
-    auto entry = state.SaveFlowFacts();
-    std::optional<FlowFacts> normal;
-    auto visit = [&](ir::Statement *arm, bool whenTrue) {
-        state.RestoreFlowFacts(entry);
-        if (!entry.reachable || (known.has_value() && *known != whenTrue)) {
-            ApplyDiagnosticConditionRefinements(checker, st->Test(), whenTrue);
-            if (arm != nullptr) {
-                analyzer.CheckUnreachable(arm);
-            }
-            return;
-        }
-        ApplyConditionRefinements(checker, st->Test(), whenTrue);
-        if (arm != nullptr) {
-            analyzer.CheckNode(arm);
-        }
-        if (state.HasNormalContinuation()) {
-            if (normal.has_value()) {
-                state.JoinFlowFacts(*normal);
-            }
-            normal = state.SaveFlowFacts();
-        }
-    };
-    visit(st->Consequent(), true);
-    visit(st->Alternate(), false);
-    entry.reachable = false;
-    state.RestoreFlowFacts(normal.value_or(entry));
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static FlowTransfer TransferStatement(Checker *checker, ir::Statement const *statement, ir::AstNode const *source,
                                       ir::AstNode const *destination, FlowOperation operation, FlowFacts entry)
 {
+    auto entryPoint = [source](ControlFlowGraph const &graph) -> std::optional<FlowPoint> {
+        if (source->IsExpression()) {
+            auto evaluation = graph.EvaluationOf(source);
+            return evaluation.has_value() ? std::optional<FlowPoint> {evaluation->entry} : std::nullopt;
+        }
+        return graph.FindPoint(source, FlowOperation::STATEMENT);
+    };
     auto const *graph = CheckedOperations::CurrentBodyGraph(checker, util::Helpers::GetContainingFunction(statement));
-    auto begin = graph != nullptr ? graph->FindPoint(source, FlowOperation::STATEMENT) : std::nullopt;
+    auto begin = graph != nullptr ? entryPoint(*graph) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!begin.has_value()) {
         // LEGACY bound-source rewrites and standalone generated nodes can
         // require rebuilding the affected source region.
         graph = &detached.emplace(statement);
-        begin = graph->FindPoint(source, FlowOperation::STATEMENT);
+        begin = entryPoint(*graph);
     }
     ES2PANDA_ASSERT(begin.has_value());
     auto const &nodes = graph->Nodes();
@@ -6029,6 +5994,40 @@ static void ContinueAfterStatement(Checker *checker, ir::Statement const *statem
     checker->Analyzer().State().ApplyTransfer(std::move(transfer));
 }
 
+checker::Type *NodeChecker::Check(ir::IfStatement *st)
+{
+    auto *checker = GetChecker();
+    auto &analyzer = checker->Analyzer();
+    auto &state = analyzer.State();
+    auto entry = state.SaveFlowFacts();
+    checker->CheckTruthinessOfType(st->Test());
+    auto diagnosticFacts = state.SaveFlowFacts();
+    auto visit = [&](ir::Statement *arm, bool whenTrue) {
+        if (arm == nullptr) {
+            return;
+        }
+        auto input = TransferStatement(checker, st, st->Test(), arm, FlowOperation::STATEMENT, entry);
+        if (input.facts.reachable) {
+            state.ApplyTransfer(std::move(input));
+            analyzer.CheckNode(arm);
+            return;
+        }
+        state.RestoreFlowFacts(diagnosticFacts);
+        ApplyDiagnosticConditionRefinements(checker, st->Test(), whenTrue);
+        analyzer.CheckUnreachable(arm);
+    };
+    visit(st->Consequent(), true);
+    visit(st->Alternate(), false);
+    auto output = TransferStatement(checker, st, st, st, FlowOperation::STATEMENT_EXIT, std::move(entry));
+    if (output.facts.reachable) {
+        state.ApplyTransfer(std::move(output));
+    } else {
+        diagnosticFacts.reachable = false;
+        state.RestoreFlowFacts(std::move(diagnosticFacts));
+    }
+    return nullptr;
+}
+
 checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
 {
     auto *checker = GetChecker();
@@ -6042,7 +6041,7 @@ checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
         analyzer.CheckNode(st->Body());
         ContinueAfterStatement(checker, st, std::move(entry));
     }
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static bool ValidateThisReturnOperand(ir::Expression *arg, ir::ReturnStatement *st, Checker *checker)
@@ -6224,7 +6223,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
 
     if (containingFunc->Signature() == nullptr) {
         ES2PANDA_ASSERT(checker->IsAnyError());
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     bool const diagnosticOnly = checker->Analyzer().IsCheckingUnreachable();
@@ -6239,7 +6238,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
         if (checker->Analyzer().State().HasNormalContinuation()) {
             checker->Analyzer().State().EndPath();
         }
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     if (containingFunc->IsConstructor()) {
@@ -6248,7 +6247,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
             checker->LogError(diagnostic::NON_VOID_RETURN_IN_CONSTRUCTOR, {}, st->Start());
             return checker->GlobalTypeError();
         }
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     const auto functionRetType = GetReturnOperandType(
@@ -6260,7 +6259,7 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
         checker->Analyzer().State().EndPath();
     }
 
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static ir::Expression *SwitchCaseValue(Checker *checker, ir::Expression *test)
@@ -6455,7 +6454,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     }
     st->SetExhaustive(exhaustive);
     ContinueAfterStatement(checker, st, std::move(input));
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
@@ -6477,7 +6476,7 @@ checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
     }
 
     checker->Analyzer().State().EndPath();
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 static void KeepHandlerScope(varbinder::Scope const *scope, FlowTransfer &transfer)
@@ -6537,14 +6536,14 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
         auto incoming = TransferStatement(checker, st, st, st->FinallyBlock(), FlowOperation::FINALLY_ENTRY, entry);
         KeepHandlerScope(scope, incoming);
         state.ApplyTransfer(std::move(incoming));
-        if (incoming.facts.reachable) {
+        if (state.HasNormalContinuation()) {
             checker->Analyzer().CheckNode(st->FinallyBlock());
         } else {
             checker->Analyzer().CheckUnreachable(st->FinallyBlock());
         }
     }
     ContinueAfterStatement(checker, st, std::move(entry));
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 // Helper function extracted from 'NodeChecker::Check(ir::VariableDeclarator *st)' to reduce its size.
@@ -6648,7 +6647,7 @@ checker::Type *NodeChecker::Check(ir::VariableDeclaration *st)
         }
     }
 
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::WhileStatement *st)
@@ -6673,7 +6672,7 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
         analyzer.CheckUnreachable(st->Body());
     }
     flow.Enter(FlowOperation::LOOP_EXIT);
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::TSArrayType *node)
@@ -6792,10 +6791,10 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     return expr->SetTsType(targetType);
 }
 
-checker::Type *NodeChecker::Check(ir::TSEnumDeclaration *st)
+checker::Type *NodeChecker::Check(ir::TSEnumDeclaration *)
 {
     // Some invalid TSEnumDeclaration will not be transformed to class.
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::TSInterfaceDeclaration *st)
@@ -6987,7 +6986,7 @@ checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
         if ((ir::IsExported(st) || ir::IsDefaultExported(st)) && st->TypeAnnotation()->TsType() != nullptr) {
             CheckExport(checker, st->TypeAnnotation()->TsType());
         }
-        return ReturnTypeForStatement(st);
+        return nullptr;
     }
 
     if (st->TypeParameterTypes().empty()) {
@@ -7008,7 +7007,7 @@ checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
         CheckExport(checker, st->TypeAnnotation()->TsType());
     }
 
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 
 checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
@@ -7053,10 +7052,10 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::checker {
-checker::Type *NodeChecker::Check(ir::ForInStatement *st)
+checker::Type *NodeChecker::Check(ir::ForInStatement *)
 {
     ES2PANDA_ASSERT(GetChecker()->IsAnyError());
-    return ReturnTypeForStatement(st);
+    return nullptr;
 }
 }  // namespace ark::es2panda::checker
 

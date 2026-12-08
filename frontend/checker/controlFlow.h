@@ -148,7 +148,8 @@ public:
     std::optional<Evaluation> EvaluationOf(ir::AstNode const *source) const;
 
     std::vector<bool> CheckedReachability(Checker *checker, ir::AstNode const *root) const;
-    EdgeFilter CheckedEdges(Checker *checker, ir::AstNode const *root, FlowPoint entry) const;
+    EdgeFilter CheckedEdges(Checker *checker, ir::AstNode const *root, FlowPoint entry,
+                            std::vector<FlowPoint> const &exits, std::vector<FlowPoint> &reachable) const;
     Type const *StoredTypeAt(Checker *checker, FlowPoint point) const;
     // An empty result also covers an incoming parameter or an unmodelled read.
     std::vector<FlowPoint> ReachingStores(ir::AstNode const *read, varbinder::Variable const *variable,
@@ -177,7 +178,8 @@ private:
     };
     void Complete(Checker *checker, ir::AstNode const *root);
     using Edges = std::unordered_map<FlowPoint, std::vector<FlowPoint>>;
-    Edges DisabledEdges(Checker *checker, ir::AstNode const *root, std::optional<FlowPoint> entry = {}) const;
+    Edges DisabledEdges(Checker *checker, ir::AstNode const *root, std::optional<FlowPoint> entry = {},
+                        std::vector<FlowPoint> const &exits = {}, std::vector<FlowPoint> *reachable = nullptr) const;
     static bool IsDisabled(Edges const &edges, FlowPoint from, FlowPoint to);
     std::vector<bool> Reachability(EdgeFilter const &allowed = {}) const;
     std::vector<ConditionalEdge> conditionalEdges_;

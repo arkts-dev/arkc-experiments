@@ -201,9 +201,7 @@ void FlowState::ApplyTransfer(FlowTransfer transfer)
     RestoreFlowFacts(std::move(transfer.facts));
     // LEGACY saved Boolean aliases still use the observation solver. Direct
     // predicate bounds were already applied to the values on this path.
-    for (auto const &guard : transfer.guards) {
-        ApplyConditionObservation(parent_, guard.expression, guard.value);
-    }
+    ApplyConditionObservations(parent_, Span<ConditionObservation const>(transfer.guards));
 }
 
 }  // namespace ark::es2panda::checker

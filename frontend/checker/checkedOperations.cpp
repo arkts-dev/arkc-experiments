@@ -25,7 +25,9 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/forOfStatement.h"
@@ -778,6 +780,35 @@ ControlFlowGraph const *CheckedOperations::CurrentBodyGraph(Checker *checker, ir
         return nullptr;
     }
     return &frame->BoundGraph();
+}
+
+FlowTransfer CheckedOperations::TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
+                                                   ir::Expression const *operand)
+{
+    auto const *graph = CurrentBodyGraph(checker, util::Helpers::GetContainingFunction(expression));
+    std::optional<ControlFlowGraph> detached;
+    auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
+    auto alternative = graph != nullptr && operand != nullptr ? graph->EvaluationOf(operand) : std::nullopt;
+    if (!evaluation.has_value() || (operand != nullptr && !alternative.has_value())) {
+        // LEGACY standalone lowering checks and source rewrites can require
+        // a graph of the expression in its current form.
+        graph = &detached.emplace(expression);
+        evaluation = graph->EvaluationOf(expression);
+        alternative = operand != nullptr ? graph->EvaluationOf(operand) : std::nullopt;
+    }
+    ES2PANDA_ASSERT(evaluation.has_value());
+    ES2PANDA_ASSERT(operand == nullptr || alternative.has_value());
+    std::vector<FlowPoint> exits {alternative.has_value() ? alternative->entry : evaluation->exit};
+    if (!alternative.has_value() && evaluation->otherExit.has_value()) {
+        exits.push_back(*evaluation->otherExit);
+    }
+    auto *scope = expression;
+    if (operand != nullptr) {
+        // The operand entry can only be reached through the selecting test.
+        scope = expression->IsConditionalExpression() ? expression->AsConditionalExpression()->Test()
+                                                      : expression->AsBinaryExpression()->Left();
+    }
+    return FlowTypes::Transfer(checker, *graph, evaluation->entry, *scope, std::move(exits), std::move(entry));
 }
 
 CheckedOperations *CheckedOperations::FunctionFrame(Checker *checker, ir::ScriptFunction const *function)

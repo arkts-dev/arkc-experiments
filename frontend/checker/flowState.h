@@ -24,6 +24,11 @@
 #include <utility>
 #include <vector>
 
+namespace ark {
+template <class T>
+class Span;
+}
+
 namespace ark::es2panda::ir {
 class AstNode;
 class Expression;
@@ -135,7 +140,7 @@ private:
     friend varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
     friend void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable,
                                        ir::Expression const *initializer);
-    friend void ApplyConditionObservation(Checker *checker, ir::Expression const *expression, bool value);
+    friend void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
     std::vector<varbinder::Variable const *> catchParams_;

@@ -221,6 +221,32 @@ static bool CanObserve([[maybe_unused]] Checker *checker, ir::AstNode const *nod
     return expression->TsType() == nullptr || expression->ConditionValue().value_or(VALUE) == VALUE;
 }
 
+static bool IsShortCircuit(ir::AstNode const *node)
+{
+    if (!node->IsBinaryExpression()) {
+        return false;
+    }
+    auto op = node->AsBinaryExpression()->OperatorType();
+    return op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
+           op == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+}
+
+static bool HasAlternativeEntries(ir::AstNode const *source)
+{
+    if (source->IsConditionalExpression() || IsShortCircuit(source)) {
+        return true;
+    }
+    auto *parent = source->Parent();
+    if (parent == nullptr) {
+        return false;
+    }
+    if (parent->IsConditionalExpression()) {
+        auto *choice = parent->AsConditionalExpression();
+        return choice->Consequent() == source || choice->Alternate() == source;
+    }
+    return IsShortCircuit(parent) && parent->AsBinaryExpression()->Right() == source;
+}
+
 // Store preparation uses these ranges both for loop inputs and for captured
 // bindings anywhere in a function. A declarator or a statement's expression
 // owns its children, including their conversion and storage steps.
@@ -460,7 +486,7 @@ private:
     FlowPoint Evaluation(ir::AstNode const *source, FlowPoint entry, FlowPoint exit,
                          std::optional<FlowPoint> otherExit = std::nullopt)
     {
-        if (bound_ && HasEvaluationRange(source)) {
+        if (bound_ && (HasEvaluationRange(source) || HasAlternativeEntries(source))) {
             graph_->evaluations_.insert_or_assign(source, ControlFlowGraph::Evaluation {entry, exit, otherExit});
         }
         return entry;
@@ -871,6 +897,7 @@ private:
             entry = Loop(node, next, context);
         } else if (node->IsIfStatement()) {
             auto *statement = node->AsIfStatement();
+            next = Add(FlowOperation::STATEMENT_EXIT, node, {next});
             entry = Predicate(statement->Test(), Build(statement->Consequent(), next, context),
                               Build(statement->Alternate(), next, context), context);
         } else if (node->IsSwitchStatement()) {
@@ -1036,9 +1063,10 @@ std::vector<bool> ControlFlowGraph::CheckedReachability(Checker *checker, ir::As
 }
 
 ControlFlowGraph::EdgeFilter ControlFlowGraph::CheckedEdges(Checker *checker, ir::AstNode const *root,
-                                                            FlowPoint entry) const
+                                                            FlowPoint entry, std::vector<FlowPoint> const &exits,
+                                                            std::vector<FlowPoint> &reachable) const
 {
-    auto disabled = DisabledEdges(checker, root, entry);
+    auto disabled = DisabledEdges(checker, root, entry, exits, &reachable);
     if (disabled.empty()) {
         return {};
     }
@@ -1061,7 +1089,9 @@ Type const *ControlFlowGraph::StoredTypeAt(Checker *checker, FlowPoint point) co
 }
 
 ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::AstNode const *root,
-                                                        std::optional<FlowPoint> entry) const
+                                                        std::optional<FlowPoint> entry,
+                                                        std::vector<FlowPoint> const &exits,
+                                                        std::vector<FlowPoint> *reachable) const
 {
     Edges disabled;
     std::vector<FlowPoint> points;
@@ -1085,10 +1115,14 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             auto point = work.back();
             work.pop_back();
             auto const &node = nodes_[point];
-            if (!ir::IsInSubtree(node.source, root)) {
+            bool const exit = std::find(exits.begin(), exits.end(), point) != exits.end();
+            if (!exit && !ir::IsInSubtree(node.source, root)) {
                 continue;
             }
             points.push_back(point);
+            if (exit) {
+                continue;
+            }
             hasFinalizer |= node.operation == FlowOperation::FINALLY_ENTRY;
             auto edge = std::lower_bound(conditionalEdges_.begin(), conditionalEdges_.end(), point,
                                          [](auto const &value, FlowPoint at) { return value.from < at; });
@@ -1101,7 +1135,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                 checkBranch(*branch);
             }
             for (auto next : node.successors) {
-                if (reached.insert(next).second) {
+                if (!IsDisabled(disabled, point, next) && reached.insert(next).second) {
                     work.push_back(next);
                 }
             }
@@ -1126,6 +1160,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         FlowConditions conditions(checker, *this, entry.value_or(entry_), nullptr,
                                   [&](FlowPoint from, FlowPoint to) {
                                       return !IsDisabled(disabled, from, to) &&
+                                             std::find(exits.begin(), exits.end(), from) == exits.end() &&
                                              (region == nullptr || ir::IsInSubtree(nodes_[to].source, root));
                                   }, region);
         auto count = region != nullptr ? region->size() : nodes_.size();
@@ -1138,6 +1173,10 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                 disabled[point] = node.successors;
             }
         }
+    } else if (reachable != nullptr) {
+        // The transfer can reuse this walk. Finalizer analysis can disable
+        // additional edges after the walk and then needs fresh reachability.
+        *reachable = std::move(points);
     }
     return disabled;
 }

@@ -249,7 +249,7 @@ static ConditionFacts GetIndependentConditionRefinements(Checker *checker, ir::E
 static Type *LocalTypeBound(Checker *checker, varbinder::Variable const *variable, Type *type)
 {
     auto *relation = checker->Relation();
-    return CanRefineVariable(variable) && type != nullptr && !ContainsTypeError(type) &&
+    return type != nullptr && !ContainsTypeError(type) &&
                    !relation->IsSubtypeOf(variable->TsType(), type) &&
                    !relation->IsSubtypeOf(type, checker->GlobalNeverType()) &&
                    relation->IsSubtypeOf(type, variable->TsType())
@@ -482,6 +482,7 @@ public:
 
     bool Observe(ir::Expression const *expression, bool value)
     {
+        usesMutableInput_ = false;
         auto [yes, no] = Build(expression);
         auto required = value ? yes : no;
         if (required < 2) {
@@ -1465,31 +1466,37 @@ void ApplyConditionRefinements(Checker *checker, ir::Expression *expression, boo
         }
         checker->Analyzer().State().RefineByPredicate(variable, selected);
     }
-    ApplyConditionObservation(checker, expression, value);
+    ConditionObservation observation {expression, value};
+    ApplyConditionObservations(checker, {&observation, 1});
 }
 
-void ApplyConditionObservation(Checker *checker, ir::Expression const *expression, bool value)
+void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations)
 {
+    if (observations.Empty()) {
+        return;
+    }
     auto &state = checker->Analyzer().State();
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     state.conditionInputs_->Synchronize(state.facts_.aliases);
     StableConditions inference(checker, *state.conditionInputs_);
-    bool observed = inference.Observe(expression, value);
-    if (!observed && !inference.UsesMutableInput()) {
-        return;
-    }
     auto &conditions = state.facts_.conditions;
-    if (observed) {
-        for (auto const &condition : conditions) {
+    auto const previousCount = conditions.size();
+    bool hasObservation = false;
+    for (auto const &observation : observations) {
+        bool const observed = inference.Observe(observation.expression, observation.value);
+        hasObservation |= observed;
+        if ((observed || inference.UsesMutableInput()) &&
+            std::find(conditions.begin(), conditions.end(), observation) == conditions.end()) {
+            conditions.push_back(observation);
+        }
+    }
+    if (hasObservation) {
+        for (auto const &condition : Span<ConditionObservation const>(conditions.data(), previousCount)) {
             inference.Observe(condition.expression, condition.value);
         }
         inference.Refine(false);
-    }
-    ConditionObservation observation {expression, value};
-    if (std::find(conditions.begin(), conditions.end(), observation) == conditions.end()) {
-        conditions.push_back(observation);
     }
 }
 

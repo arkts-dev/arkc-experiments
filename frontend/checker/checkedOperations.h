@@ -60,6 +60,8 @@ public:
     static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
     static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
     static ControlFlowGraph const *CurrentBodyGraph(Checker *checker, ir::ScriptFunction const *function);
+    static FlowTransfer TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
+                                           ir::Expression const *operand = nullptr);
 
 private:
     ControlFlowGraph const &BoundGraph();
