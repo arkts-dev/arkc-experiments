@@ -694,7 +694,7 @@ public:
     }
 
     [[nodiscard]] bool ValidMatchStatus() noexcept;
-    void Discard();
+    void Discard(util::DiagnosticStorage *errors = nullptr);
     bool IsInRange(const util::DiagnosticBase &diagnostic) const noexcept;
 
     // NOLINTNEXTLINE(bugprone-exception-escape)

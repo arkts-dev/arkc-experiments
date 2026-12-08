@@ -1361,33 +1361,6 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
     return calleeType;
 }
 
-/*
- * Object literals do not get checked in the process of call resolution; we need to check them separately
- * afterwards.
- */
-static void CheckObjectLiteralArguments(Checker *checker, Signature const *signature,
-                                        ArenaVector<ir::Expression *> const &arguments)
-{
-    for (uint32_t index = 0; index < arguments.size(); index++) {
-        if (!arguments[index]->IsObjectExpression()) {
-            continue;
-        }
-
-        Type *tp;
-        if (index >= signature->Params().size()) {
-            ES2PANDA_ASSERT(signature->RestVar());
-            // Use element type as rest object literal type
-            tp = checker->GetElementTypeOfArray(signature->RestVar()->TsType());
-        } else {
-            // #22952: infer optional parameter heuristics
-            tp = checker->GetNonNullishType(signature->Params()[index]->TsType());
-        }
-
-        arguments[index]->SetPreferredType(tp);
-        checker->Analyzer().CheckNode(arguments[index]);
-    }
-}
-
 Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj)
 {
     expr->SetTsType(calleeObj);
@@ -1409,7 +1382,6 @@ Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpressio
     if (!CheckCallRestArrayClass(checker, signature, expr, expr->GetArguments())) {
         return checker->InvalidateType(expr);
     }
-    CheckObjectLiteralArguments(checker, signature, expr->GetArguments());
 
     checker->ValidateSignatureAccessibility(calleeObj, signature, expr);
 
@@ -2240,20 +2212,12 @@ static checker::Type *MaybeReadonlyType(Checker *checker, checker::Type *sourceT
     return sourceType;
 }
 
-// LEGACY binding refinement: retain the existing qualification and unique
-// conversion-destination approximations while flow facts are migrated. This is
-// a cover for a successful store, with invalid inputs used only for error
-// recovery. Ordinary assignment checking decides whether the store is allowed.
 static checker::Type *GetStoredValueType(Checker *checker, checker::Type *sourceType, checker::Type *targetType)
 {
-    // This legacy consumer needs materialized source views. Structural unions no
-    // longer freeze a reduced snapshot, including readonly-dominated alternatives.
     sourceType = checker->GetNormalizedType(sourceType);
     targetType = checker->GetNormalizedType(targetType);
-    //  For left-hand variable of primitive type leave it as is.
     ES2PANDA_ASSERT(!targetType->IsPrimitiveType() && !sourceType->IsPrimitiveType());
 
-    //  For left-hand invalid variable set smart type to right-hand type.
     if (targetType->IsTypeError() || targetType->IsWildcardType()) {
         return sourceType;
     }
@@ -2275,25 +2239,12 @@ static checker::Type *GetStoredValueType(Checker *checker, checker::Type *source
         return sourceType->IsTypeParameter() ? sourceType : MaybeReadonlyType(checker, sourceType, targetType);
     }
 
-    // LEGACY assignment-flow selection: the stored value has undergone the
-    // accepted assignment conversion. For Int -> Long | undefined, retaining
-    // Int is false and retaining the full union loses the established Long fact.
-    // Select only a unique accepted conversion destination; this is not an
-    // intersection or a proof that the original source was already its subtype.
-    if (targetType->IsUnionType() &&
-        checker->Relation()->GetAssignmentResult(sourceType, targetType) == AssignmentResult::ACCEPTED) {
-        Type *convertedType = nullptr;
-        for (auto *member : targetType->AsUnionType()->ConstituentTypes()) {
-            if (checker->Relation()->GetAssignmentResult(sourceType, member) == AssignmentResult::ACCEPTED) {
-                if (convertedType != nullptr) {
-                    return targetType;
-                }
-                convertedType = member;
-            }
-        }
-        if (convertedType != nullptr) {
-            return MaybeReadonlyType(checker, convertedType, targetType);
-        }
+    // The result of Int -> Long | undefined is Long. For expression-specific
+    // conversions without a single destination (such as conditional operands),
+    // the write is covered by its declared target.
+    auto conversion = checker->Relation()->CheckAssignment(sourceType, targetType);
+    if (conversion.destination != nullptr) {
+        return MaybeReadonlyType(checker, checker->MaybeBoxType(const_cast<Type *>(conversion.destination)), targetType);
     }
     return targetType;
 }
@@ -3768,7 +3719,6 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     if (!CheckCallRestArrayClass(checker, signature, expr, expr->Arguments())) {
         return checker->GlobalTypeError();
     }
-    CheckObjectLiteralArguments(checker, signature, expr->Arguments());
 
     if (auto bindings = UnionCallBindings(expr); !bindings.empty()) {
         std::vector<Type *> results;

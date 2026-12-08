@@ -39,6 +39,13 @@ class ArrowType;
 
 enum class AssignmentResult { REJECTED, ACCEPTED, AMBIGUOUS };
 
+struct AssignmentConversion final {
+    AssignmentResult result;
+    // The destination of a value conversion. A successful assignment with
+    // no destination here preserves the source value.
+    Type const *destination {nullptr};
+};
+
 class TypeRelation final {
 public:
     explicit TypeRelation(Checker *checker);
@@ -60,7 +67,12 @@ public:
         return GetAssignmentResult(source, target) == AssignmentResult::ACCEPTED;
     }
 
-    AssignmentResult GetAssignmentResult(Type const *source, Type const *target);
+    AssignmentResult GetAssignmentResult(Type const *source, Type const *target)
+    {
+        return CheckAssignment(source, target).result;
+    }
+
+    AssignmentConversion CheckAssignment(Type const *source, Type const *target);
     // Assertion admission policy, not a "castable" algebraic relation. The legacy
     // scalar representation restrictions are explicit in its implementation;
     // possible success and target-erasure analysis are separate questions.
@@ -130,7 +142,7 @@ private:
     bool CheckIdentity(Type const *first, Type const *second);
     bool CheckFunctionIdentity(Signature const *first, Signature const *second);
     bool CanExpandAlias(TypeAliasType const *alias) const;
-    AssignmentResult CheckImplicitConversion(Type const *source, Type const *target);
+    AssignmentConversion CheckImplicitConversion(Type const *source, Type const *target);
     bool CheckSubtype(Type const *sub, Type const *super);
     bool CheckObjectSubtype(ObjectType const *sub, Type const *super);
     void PreventCaching() const;
@@ -143,7 +155,7 @@ private:
         }
     };
     using Cache = ArenaUnorderedMap<TypePair, bool, TypePairHash>;
-    using AssignmentCache = ArenaUnorderedMap<TypePair, AssignmentResult, TypePairHash>;
+    using AssignmentCache = ArenaUnorderedMap<TypePair, AssignmentConversion, TypePairHash>;
     bool IsIdenticalRelationInProgress(TypePair types) const;
 
     std::vector<Type const *> reducingTypes_;

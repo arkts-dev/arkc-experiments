@@ -95,11 +95,8 @@ bool CanCompleteNormally(Checker const *checker, ir::Expression const *expressio
 
 Type const *GetCompletedStoreType(Checker *checker, Type const *stored, varbinder::Variable const *variable)
 {
-    // LEGACY: assignment/declaration checking obtains this value cover from
-    // GetStoredValueType. Record its completed storage-conversion result,
-    // never the raw RHS or a type parameter's bound. Consumers do not
-    // validate or extend that computer. Retain the declared cover unless
-    // the checked result proves source inclusion in the binding's type.
+    // Record the checked result after storage conversion. A refinement
+    // requires proof that this result belongs to the binding's type.
     // Recording a store does not establish a stable read. Keep this
     // evidence for captured locals too; consumers publishing refinements
     // must separately prove that replacements preserve them. Method and

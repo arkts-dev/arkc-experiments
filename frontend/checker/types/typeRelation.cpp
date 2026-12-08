@@ -382,7 +382,7 @@ bool TypeRelation::IsSubtypeOf(Type const *sub, Type const *super)
     return related;
 }
 
-AssignmentResult TypeRelation::GetAssignmentResult(Type const *source, Type const *target)
+AssignmentConversion TypeRelation::CheckAssignment(Type const *source, Type const *target)
 {
     ES2PANDA_ASSERT(source != nullptr && target != nullptr);
     checker_->Types().CheckType(source);
@@ -391,13 +391,14 @@ AssignmentResult TypeRelation::GetAssignmentResult(Type const *source, Type cons
     source = NormalizeRelationOperand(source);
     target = NormalizeRelationOperand(target);
     if (source == target) {
-        return AssignmentResult::ACCEPTED;
+        return {AssignmentResult::ACCEPTED};
     }
     TypePair const key {source, target};
     if (auto cached = assignableResults_.find(key); cached != assignableResults_.end()) {
         return cached->second;
     }
-    auto result = IsSubtypeOf(source, target) ? AssignmentResult::ACCEPTED : CheckImplicitConversion(source, target);
+    auto result = IsSubtypeOf(source, target) ? AssignmentConversion {AssignmentResult::ACCEPTED}
+                                              : CheckImplicitConversion(source, target);
     cacheScope.CacheResult(assignableResults_, key, result);
     return result;
 }
@@ -700,46 +701,42 @@ static bool CanWidenPrimitive(Type const *source, Type const *target)
     }
 }
 
-static AssignmentResult Assignment(bool accepted)
-{
-    return accepted ? AssignmentResult::ACCEPTED : AssignmentResult::REJECTED;
-}
-
-static AssignmentResult CheckUnionAssignment(TypeRelation *relation, Type const *source, UnionType const *target)
+static AssignmentConversion CheckUnionAssignment(TypeRelation *relation, Type const *source, UnionType const *target)
 {
     // Prefer preserving a reference representation over converting its value.
     if (relation->IsSubtypeOf(relation->GetChecker()->MaybeBoxType(source), target)) {
-        return AssignmentResult::ACCEPTED;
+        return {AssignmentResult::ACCEPTED};
     }
-    AssignmentResult result {AssignmentResult::REJECTED};
+    Type const *destination = nullptr;
     for (auto const *member : relation->GetUnionMembers(target)) {
-        auto candidate = relation->GetAssignmentResult(source, member);
-        if (candidate == AssignmentResult::AMBIGUOUS ||
-            (candidate == AssignmentResult::ACCEPTED && result == AssignmentResult::ACCEPTED)) {
-            return AssignmentResult::AMBIGUOUS;
+        auto candidate = relation->CheckAssignment(source, member);
+        if (candidate.result == AssignmentResult::AMBIGUOUS ||
+            (candidate.result == AssignmentResult::ACCEPTED && destination != nullptr)) {
+            return {AssignmentResult::AMBIGUOUS};
         }
-        if (candidate == AssignmentResult::ACCEPTED) {
-            result = candidate;
+        if (candidate.result == AssignmentResult::ACCEPTED) {
+            destination = candidate.destination == nullptr ? member : candidate.destination;
         }
     }
-    return result;
+    return destination == nullptr ? AssignmentConversion {AssignmentResult::REJECTED}
+                                  : AssignmentConversion {AssignmentResult::ACCEPTED, destination};
 }
 
-AssignmentResult TypeRelation::CheckImplicitConversion(Type const *source, Type const *target)
+AssignmentConversion TypeRelation::CheckImplicitConversion(Type const *source, Type const *target)
 {
     // Recovery acceptance must not be mistaken for a subtype proof.
     if (source->IsTypeError() || target->IsTypeError()) {
-        return AssignmentResult::ACCEPTED;
+        return {AssignmentResult::ACCEPTED};
     }
     if (source->IsTypeAliasType() || target->IsTypeAliasType()) {
         bool sourceAlias = source->IsTypeAliasType();
         auto const *alias = (sourceAlias ? source : target)->AsTypeAliasType();
         if (!CanExpandAlias(alias)) {
-            return AssignmentResult::REJECTED;
+            return {AssignmentResult::REJECTED};
         }
         TypeExpansionContext::Scope expansion {*checker_->ExpansionContext(), alias->GetBaseType()};
-        return GetAssignmentResult(sourceAlias ? alias->GetTargetType() : source,
-                                   sourceAlias ? target : alias->GetTargetType());
+        return CheckAssignment(sourceAlias ? alias->GetTargetType() : source,
+                               sourceAlias ? target : alias->GetTargetType());
     }
     if (source->IsTypeParameter() || source->IsDifferenceType() || source->IsIntersectionType()) {
         // A read can use conversions established by the declared upper bound.
@@ -748,19 +745,24 @@ AssignmentResult TypeRelation::CheckImplicitConversion(Type const *source, Type 
         auto const *bound = GetConversionBound(source);
         if (bound == nullptr) {
             PreventCaching();
-            return AssignmentResult::REJECTED;
+            return {AssignmentResult::REJECTED};
         }
-        return bound == source ? AssignmentResult::REJECTED : GetAssignmentResult(bound, target);
+        return bound == source ? AssignmentConversion {AssignmentResult::REJECTED} : CheckAssignment(bound, target);
     }
     if (source->IsUnionType()) {
         // Subtype membership was already checked. A reference union has no
         // per-member value conversion without a runtime dispatch operation.
-        return AssignmentResult::REJECTED;
+        return {AssignmentResult::REJECTED};
     }
     if (source->IsEnumType()) {
         // The whole enum has its declared underlying value type. No member
         // introduces a separate type or refines that underlying type.
-        return GetAssignmentResult(source->AsEnumType()->Underlying(), target);
+        auto *underlying = source->AsEnumType()->Underlying();
+        auto conversion = CheckAssignment(underlying, target);
+        if (conversion.result == AssignmentResult::ACCEPTED && conversion.destination == nullptr) {
+            conversion.destination = underlying;
+        }
+        return conversion;
     }
     if (target->IsUnionType()) {
         return CheckUnionAssignment(this, source, target->AsUnionType());
@@ -768,13 +770,17 @@ AssignmentResult TypeRelation::CheckImplicitConversion(Type const *source, Type 
     auto const *unboxedSource = checker_->MaybeUnboxType(source);
     auto const *unboxedTarget = checker_->MaybeUnboxType(target);
     if (unboxedSource->IsPrimitiveType() && unboxedTarget->IsPrimitiveType()) {
-        return Assignment(IsIdenticalTo(unboxedSource, unboxedTarget) ||
-                          CanWidenPrimitive(unboxedSource, unboxedTarget));
+        if (IsIdenticalTo(unboxedSource, unboxedTarget) || CanWidenPrimitive(unboxedSource, unboxedTarget)) {
+            return {AssignmentResult::ACCEPTED, target};
+        }
     }
     if (source->IsPrimitiveType()) {
-        return Assignment(IsSubtypeOf(checker_->MaybeBoxType(source), target));
+        auto *boxed = checker_->MaybeBoxType(source);
+        if (IsSubtypeOf(boxed, target)) {
+            return {AssignmentResult::ACCEPTED, boxed};
+        }
     }
-    return AssignmentResult::REJECTED;
+    return {AssignmentResult::REJECTED};
 }
 
 static bool MatchSubtypeArguments(TypeRelation *relation, ObjectType const *sub, ObjectType const *super)

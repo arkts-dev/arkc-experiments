@@ -118,7 +118,7 @@ InferMatchContext::~InferMatchContext() noexcept
     }
 }
 
-void InferMatchContext::Discard()
+void InferMatchContext::Discard(util::DiagnosticStorage *errors)
 {
     auto const current = diagnosticEngine_.Save();
     if (current == diagnosticCheckpoint_) {
@@ -131,6 +131,8 @@ void InferMatchContext::Discard()
         for (size_t index = diagnosticCheckpoint_[kind]; index < current[kind]; ++index) {
             if (!IsInRange(*log[index])) {
                 retained.push_back(log[index]);
+            } else if (errors != nullptr && kind == diagnosticKind_) {
+                errors->push_back(log[index]);
             }
         }
     }
