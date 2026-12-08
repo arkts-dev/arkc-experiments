@@ -404,7 +404,6 @@ public:
                                        ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
                                        varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
                                        ir::AstNode *body);
-    void ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder::Scope *newScope);
 
     // Helpers
     std::string FunctionalInterfaceInvokeName(size_t arity, bool hasRest);

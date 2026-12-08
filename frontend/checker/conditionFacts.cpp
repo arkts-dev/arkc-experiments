@@ -101,22 +101,18 @@ struct ComparedOperand {
     }
 };
 
-enum class PredicateInput { CHECKED, DECLARED };
-
-static std::optional<ComparedOperand> GetComparedOperand(ir::Expression const *value, Type *tested,
-                                                        AssignedVariables const &changed, PredicateInput input)
+static std::optional<ComparedOperand> GetComparedOperand(ir::Expression const *value, Type *tested)
 {
     if (tested == nullptr || ContainsTypeError(tested) || tested->IsMethodType() || tested->IsExtensionFuncHelperType()) {
         return std::nullopt;
     }
     bool typeOf = value->IsTypeofExpression();
     auto *operand = typeOf ? value->AsTypeofExpression()->Argument() : value;
-    auto *variable = GetRefinableVariable(operand, changed);
+    auto *variable = GetRefinableVariable(operand, {});
     if (variable == nullptr || (typeOf && !tested->IsStringLiteralType())) {
         return std::nullopt;
     }
-    auto *source = input == PredicateInput::DECLARED ? variable->TsType() : const_cast<Type *>(operand->TsType());
-    return ComparedOperand {variable, source, typeOf};
+    return ComparedOperand {variable, const_cast<Type *>(operand->TsType()), typeOf};
 }
 
 varbinder::Variable const *SwitchSubject(ir::Expression const *value)
@@ -127,7 +123,7 @@ varbinder::Variable const *SwitchSubject(ir::Expression const *value)
 
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested)
 {
-    auto operand = GetComparedOperand(value, tested, {}, PredicateInput::CHECKED);
+    auto operand = GetComparedOperand(value, tested);
     if (!operand) {
         return;
     }
@@ -154,60 +150,16 @@ static Type *DiagnosticBindingType(Checker *checker, varbinder::Variable const *
                : selected;
 }
 
-static ConditionFacts CombineFacts(Checker *checker, ConditionFacts left, ConditionFacts const &right, bool both)
+static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression const *expression, bool value)
 {
-    if (both) {
-        for (auto [variable, type] : right) {
-            auto [entry, inserted] = left.emplace(variable, type);
-            if (!inserted && entry->second != type) {
-                entry->second = CreateIntersectionType(checker, {entry->second, type});
-            }
-        }
-        return left;
-    }
-    // Either operand may establish the result. A missing entry admits the
-    // entire domain, so only bindings constrained by both operands survive.
-    for (auto it = left.begin(); it != left.end();) {
-        auto other = right.find(it->first);
-        if (other == right.end()) {
-            it = left.erase(it);
-        } else {
-            if (it->second != other->second) {
-                it->second = CreateUnionType(checker, {it->second, other->second});
-            }
-            ++it;
-        }
-    }
-    return left;
-}
-
-static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *expression, bool value,
-                                           AssignedVariables const &changed, PredicateInput input)
-{
-    if (expression->IsUnaryExpression()) {
-        auto *unary = expression->AsUnaryExpression();
-        if (unary->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
-            return ComputeConditionFacts(checker, unary->Argument(), !value, changed, input);
-        }
-        return {};
-    }
     auto *operand = expression;
     Type *target = nullptr;
     if (expression->IsBinaryExpression()) {
         auto *binary = expression->AsBinaryExpression();
         auto op = binary->OperatorType();
-        if (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
-            auto left = ComputeConditionFacts(checker, binary->Left(), value, changed, input);
-            bool both = value == (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND);
-            if (!both && left.empty()) {
-                return {};
-            }
-            auto right = ComputeConditionFacts(checker, binary->Right(), value, changed, input);
-            return CombineFacts(checker, std::move(left), right, both);
-        }
         if (op == lexer::TokenType::KEYW_INSTANCEOF) {
             operand = binary->Left();
-            target = binary->Right()->TsType();
+            target = const_cast<Type *>(binary->Right()->TsType());
             if (target == nullptr || target->IsTypeError()) {
                 return {};
             }
@@ -220,23 +172,23 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression *ex
                 return {};
             }
             ConditionFacts facts;
-            auto add = [&](ir::Expression *arg, Type *tested) {
-                if (auto compared = GetComparedOperand(arg, tested, changed, input)) {
+            auto add = [&](ir::Expression const *arg, Type *tested) {
+                if (auto compared = GetComparedOperand(arg, tested)) {
                     facts.emplace(compared->variable, compared->Narrow(checker, tested, strict, value != negate));
                 }
             };
-            add(binary->Left(), binary->Right()->TsType());
-            add(binary->Right(), binary->Left()->TsType());
+            add(binary->Left(), const_cast<Type *>(binary->Right()->TsType()));
+            add(binary->Right(), const_cast<Type *>(binary->Left()->TsType()));
             return facts;
         }
     }
-    auto *variable = GetRefinableVariable(operand, changed);
+    auto *variable = GetRefinableVariable(operand, {});
     if (variable == nullptr) {
         return {};
     }
-    auto *source = input == PredicateInput::DECLARED ? variable->TsType() : operand->TsType();
+    auto *source = const_cast<Type *>(operand->TsType());
     auto *selected = target == nullptr ? NarrowByTruthiness(checker, source, value)
-                     : value ? NarrowByInstanceof(checker, source, target, input == PredicateInput::DECLARED)
+                     : value ? NarrowByInstanceof(checker, source, target, false)
                              : ExcludeInstanceof(checker, source, target);
     return selected == nullptr ? ConditionFacts {} : ConditionFacts {{variable, selected}};
 }
@@ -256,8 +208,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
     Checker *checker, ir::Expression const *expression, bool value)
 {
     std::vector<std::pair<varbinder::Variable const *, Type *>> bounds;
-    auto types = ComputeConditionFacts(checker, const_cast<ir::Expression *>(expression), value, {},
-                                      PredicateInput::CHECKED);
+    auto types = ComputeConditionFacts(checker, expression, value);
     for (auto [variable, type] : types) {
         if (auto *bound = LocalTypeBound(checker, variable, type); bound != nullptr) {
             bounds.emplace_back(variable, bound);
@@ -276,7 +227,7 @@ bool HasOnlyLiteralCases(ir::SwitchStatement const *statement)
 
 Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, Type *label, bool matched)
 {
-    auto operand = GetComparedOperand(discriminant, label, {}, PredicateInput::CHECKED);
+    auto operand = GetComparedOperand(discriminant, label);
     if (!operand.has_value()) {
         return nullptr;
     }
@@ -330,7 +281,7 @@ Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *sta
             continue;
         }
         auto *label = const_cast<Type *>(test->TsType());
-        if (auto operand = GetComparedOperand(value, label, {}, PredicateInput::CHECKED)) {
+        if (auto operand = GetComparedOperand(value, label)) {
             remaining = operand->Narrow(checker, label, false, false, remaining);
         }
     }
@@ -439,8 +390,10 @@ class StableConditions final {
 public:
     enum class Use { REFINEMENT, EVALUATION };
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
-                     varbinder::Variable const *read = nullptr, ir::Identifier const *copiedFrom = nullptr)
-        : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use)
+                     varbinder::Variable const *read = nullptr, ir::Identifier const *copiedFrom = nullptr,
+                     AssignedVariables const *diagnosticWrites = nullptr)
+        : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use),
+          diagnosticWrites_(diagnosticWrites)
     {
     }
 
@@ -534,9 +487,9 @@ public:
 
     Type *Refine(bool declaredInputs, Type *readType = nullptr)
     {
-        auto feasible = diagram_.And(Observations(), Conjunction(domains_));
+        auto feasible = Observations();
         if (!declaredInputs) {
-            feasible = diagram_.And(feasible, Conjunction(storedFacts_));
+            feasible = diagram_.And(diagram_.And(feasible, Conjunction(domains_)), Conjunction(storedFacts_));
         }
         if ((predicates_.empty() && compared_.empty()) || feasible == 0) {
             // An inconsistent path has no runtime execution. Keep the existing
@@ -550,15 +503,18 @@ public:
         // Other facts derived along the way are local to the query.
         std::unordered_map<varbinder::Variable const *, Type *> local;
         auto get = [&](auto *variable) {
-            if (read_ != nullptr) {
+            if (read_ != nullptr || declaredInputs) {
                 if (auto found = local.find(variable); found != local.end()) {
                     return found->second;
                 }
             }
+            if (declaredInputs) {
+                return variable->TsType();
+            }
             return variable == read_ && readType != nullptr ? readType : state.GetSmartCast(variable);
         };
         auto publish = [&](auto *variable, Type *type) {
-            if (read_ != nullptr) {
+            if (read_ != nullptr || declaredInputs) {
                 local.insert_or_assign(variable, type);
             } else {
                 state.RefineByPredicate(variable, type);
@@ -593,6 +549,12 @@ public:
             publish(variable, type);
         }
         RefineComparisons(get, publish, values);
+        if (declaredInputs) {
+            for (auto [variable, type] : local) {
+                state.RemoveSmartCast(GetRefinementOrigin(state, variable));
+                state.RefineByPredicate(variable, type);
+            }
+        }
         auto result = local.find(read_);
         return result == local.end() ? nullptr : result->second;
     }
@@ -879,7 +841,11 @@ private:
         if (variable == nullptr) {
             return nullptr;
         }
-        if (variable == read_ || IsStable(variable)) {
+        if (diagnosticWrites_ != nullptr && diagnosticWrites_->count(variable) != 0) {
+            return nullptr;
+        }
+        if (variable == read_ || IsStable(variable) ||
+            (diagnosticWrites_ != nullptr && GetRefinableVariable(identifier, *diagnosticWrites_) != nullptr)) {
             return Canonical(variable);
         }
         if (copiedFrom_ != nullptr && variable == copiedFrom_->Variable()) {
@@ -1120,6 +1086,9 @@ private:
             step.children[0] = {source, test};
         };
         if (auto truth = GetLiteralTruthiness(expression); truth.has_value()) {
+            if (diagnosticWrites_ != nullptr && testsTruth) {
+                return step;
+            }
             if (literal != nullptr) {
                 step.atom = static_cast<Formula>(expression->IsStringLiteral() &&
                     expression->AsStringLiteral()->Str() == (*literal)->AsStringType()->GetValue());
@@ -1150,7 +1119,7 @@ private:
             if (variable != nullptr && (read_ == nullptr || copiedFrom_ != nullptr) &&
                 definition != inputs_.aliases.end()) {
                 forward(definition->second->initializer, query);
-            } else if (binding != nullptr && binding != read_ &&
+            } else if (diagnosticWrites_ == nullptr && binding != nullptr && binding != read_ &&
                        (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         definition != inputs_.aliases.end())) {
                 step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), read_);
@@ -1299,6 +1268,7 @@ private:
     varbinder::Variable const *const read_;
     ir::Identifier const *const copiedFrom_;
     Use const use_;
+    AssignedVariables const *const diagnosticWrites_;
     bool usesMutableInput_ {false};
     DecisionDiagram diagram_;
     size_t nextAtom_ {0};
@@ -1436,21 +1406,15 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // declared domain, preserving unrelated lexical facts, instead of imposing
     // an impossible prefix intersection (for example null & String). These
     // counterfactual covers belong only to the disposable diagnostic context.
-    // LEGACY: predicate extraction below still uses the independent binding
-    // computer. This is diagnostic recovery, never a reachable flow proof.
     auto &state = checker->Analyzer().State();
     state.facts_.conditions.clear();
     auto changed = DiagnosticConditionWrites(checker, expression, state.facts_);
-    auto refinements = ComputeConditionFacts(checker, expression, value, changed, PredicateInput::DECLARED);
-    for (auto [variable, selected] : refinements) {
-        state.RemoveSmartCast(GetRefinementOrigin(state, variable));
-        state.RefineByPredicate(variable, DiagnosticBindingType(checker, variable, selected));
-    }
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     state.conditionInputs_->Synchronize(state.facts_.aliases);
-    StableConditions inference(checker, *state.conditionInputs_);
+    StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::REFINEMENT, nullptr,
+                               nullptr, &changed);
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.

@@ -840,7 +840,7 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
 {
     auto *function = util::Helpers::GetContainingFunction(expression);
     if (graph == nullptr) {
-        graph = CheckedOperations::CurrentBodyGraph(checker, function);
+        graph = CheckedOperations::BoundBody(checker, function);
     }
     auto externallyReplaceable = [&]() {
         return !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(checker, binding, function),

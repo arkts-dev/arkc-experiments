@@ -660,6 +660,12 @@ bool CheckedOperations::WritesPreserveType(varbinder::Variable const *variable, 
         }
     } finish {preserving_, variable};
     auto const &graph = BoundGraph();
+    // LEGACY capture admission requires a cover for all reachable writes,
+    // including the current closure's writes after this guard. Check eligible
+    // stores whose input types are known independently of this guard and
+    // keep the result for the ordinary visit. A store depending on this proof
+    // cannot supply its own evidence. A broader cover keeps the guard from
+    // refining the slot.
     (void)Prepare(graph, graph.Entry(), {variable});
     bool initialized = false;
     // Initialization is a store too. An async initializer can resume after
@@ -779,22 +785,10 @@ ControlFlowGraph const &CheckedOperations::BoundGraph()
     return *boundGraph_;
 }
 
-ControlFlowGraph const *CheckedOperations::CurrentBodyGraph(Checker *checker, ir::ScriptFunction const *function)
-{
-    auto &analyzer = checker->Analyzer();
-    auto *frame = FunctionFrame(checker, function);
-    auto *graphs = analyzer.bodyGraphs_;
-    if (frame == nullptr || frame->flow_ != &analyzer.State() ||
-        (graphs != nullptr && graphs->IsInvalidated(&frame->region_))) {
-        return nullptr;
-    }
-    return &frame->BoundGraph();
-}
-
 FlowTransfer CheckedOperations::TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
                                                    ir::Expression const *operand)
 {
-    auto const *graph = CurrentBodyGraph(checker, util::Helpers::GetContainingFunction(expression));
+    auto const *graph = BoundBody(checker, util::Helpers::GetContainingFunction(expression));
     std::optional<ControlFlowGraph> detached;
     auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
     auto alternative = graph != nullptr && operand != nullptr ? graph->EvaluationOf(operand) : std::nullopt;
@@ -1052,7 +1046,7 @@ FunctionExits CheckFunctionBody(Checker *checker, ir::ScriptFunction *function)
     return operations.Exits(function);
 }
 
-std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
+std::optional<Type *> CheckedOperations::ApplyCheckedOperation(ir::AstNode *node) const
 {
     auto found = checked_.find(node);
     bool const ownsFlow = flow_ == &checker_->Analyzer().State();
@@ -1062,7 +1056,7 @@ std::optional<Type *> CheckedOperations::Replay(ir::AstNode *node) const
         if (ownsFlow && IsFunctionBody(region_)) {
             return std::nullopt;
         }
-        return previous_ != nullptr ? previous_->Replay(node) : std::nullopt;
+        return previous_ != nullptr ? previous_->ApplyCheckedOperation(node) : std::nullopt;
     }
     auto const &effect = found->second;
     auto &state = checker_->Analyzer().State();

@@ -59,7 +59,6 @@ public:
                                                    ControlFlowGraph::BranchFilter const &possible = {});
     static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
     static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
-    static ControlFlowGraph const *CurrentBodyGraph(Checker *checker, ir::ScriptFunction const *function);
     static FlowTransfer TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
                                            ir::Expression const *operand = nullptr);
     static Type *ExternalReplacementType(Checker *checker, varbinder::Variable const *variable,
@@ -101,7 +100,7 @@ private:
     using Records = std::unordered_map<ir::AstNode const *, Effect>;
     class Preparation;
     FlowFacts::Types Prepare(ControlFlowGraph const &graph, FlowPoint entry, AssignedVariables const &variables);
-    std::optional<Type *> Replay(ir::AstNode *node) const;
+    std::optional<Type *> ApplyCheckedOperation(ir::AstNode *node) const;
     static bool AllWritesPreserveType(Checker *checker, varbinder::Variable const *variable, Type const *type);
     bool IsFreshStore(ir::AstNode const *node) const;
     void RecordStore(ir::AstNode const *source, varbinder::Variable const *variable, Type const *type);

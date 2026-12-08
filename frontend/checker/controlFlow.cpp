@@ -1123,7 +1123,6 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // Check the edges on paths to the requested points. In particular,
         // a case body does not need any other dispatch path that cannot fall
         // through to it.
-        Edges paths;
         std::vector<FlowPoint> pending = exits;
         std::unordered_set<FlowPoint> needed(exits.begin(), exits.end());
         auto const &predecessors = Predecessors();
@@ -1133,7 +1132,6 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                 if (!ir::IsInSubtree(nodes_[from].source, root) || stops.count(from) != 0) {
                     continue;
                 }
-                paths[from].push_back(point);
                 if (needed.insert(from).second) {
                     pending.push_back(from);
                 }
@@ -1142,7 +1140,7 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // A live region may have a few checked operations in a large body.
         // Index their edges by the source point and leave other regions alone.
         std::vector<FlowPoint> work {*entry};
-        std::unordered_set<FlowPoint> reached {*entry};
+        needed.erase(*entry);
         while (!work.empty()) {
             auto point = work.back();
             work.pop_back();
@@ -1166,11 +1164,9 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             if (branch != branches_.end() && branch->point == point) {
                 checkBranch(*branch);
             }
-            if (auto outgoing = paths.find(point); outgoing != paths.end()) {
-                for (auto next : outgoing->second) {
-                    if (!IsDisabled(disabled, point, next) && reached.insert(next).second) {
-                        work.push_back(next);
-                    }
+            for (auto next : node.successors) {
+                if (!IsDisabled(disabled, point, next) && needed.erase(next) != 0) {
+                    work.push_back(next);
                 }
             }
         }

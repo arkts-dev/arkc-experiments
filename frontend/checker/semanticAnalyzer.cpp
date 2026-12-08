@@ -2051,7 +2051,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     auto &state = checker->Analyzer().State();
     auto lambdaFacts = state.SaveFlowFacts();
     auto *enclosing = util::Helpers::GetContainingFunction(expr);
-    auto const *caller = lambdaFacts.types.empty() ? nullptr : CheckedOperations::CurrentBodyGraph(checker, enclosing);
+    auto const *caller = lambdaFacts.types.empty() ? nullptr : CheckedOperations::BoundBody(checker, enclosing);
     FlowScope flow(checker->Analyzer());
 
     if (!lambdaFacts.types.empty()) {
@@ -5724,7 +5724,7 @@ Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression con
 Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
 {
     if (checkedOperations_ != nullptr && !IsCheckingUnreachable()) {
-        if (auto checked = checkedOperations_->Replay(loop->Left()); checked.has_value()) {
+        if (auto checked = checkedOperations_->ApplyCheckedOperation(loop->Left()); checked.has_value()) {
             return *checked;
         }
     }
@@ -5835,7 +5835,7 @@ static FlowTransfer TransferStatement(Checker *checker, ir::Statement const *sta
         }
         return graph.FindPoint(source, FlowOperation::STATEMENT);
     };
-    auto const *graph = CheckedOperations::CurrentBodyGraph(checker, util::Helpers::GetContainingFunction(statement));
+    auto const *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(statement));
     auto begin = graph != nullptr ? entryPoint(*graph) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!begin.has_value()) {
@@ -6160,7 +6160,7 @@ static std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTrans
         return {};
     }
     auto *function = util::Helpers::GetContainingFunction(statement);
-    auto const *graph = CheckedOperations::CurrentBodyGraph(checker, function);
+    auto const *graph = CheckedOperations::BoundBody(checker, function);
     auto entry = graph != nullptr ? graph->FindPoint(statement, FlowOperation::STATEMENT) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!entry.has_value()) {
@@ -6870,7 +6870,7 @@ Type *NodeChecker::Check(ir::ObjectExpression *node)
 VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
 {
     if (checkedOperations_ != nullptr && !IsCheckingUnreachable()) {
-        if (auto cached = checkedOperations_->Replay(node); cached.has_value()) {
+        if (auto cached = checkedOperations_->ApplyCheckedOperation(node); cached.has_value()) {
             return {node, *cached};
         }
     }

@@ -70,7 +70,7 @@ bool LoopFlow::Enter(FlowOperation operation) const
         state.RestoreFlowFacts(FlowFacts::Unreachable());
         return false;
     }
-    auto const *graph = CheckedOperations::CurrentBodyGraph(checker_, util::Helpers::GetContainingFunction(&loop_));
+    auto const *graph = CheckedOperations::BoundBody(checker_, util::Helpers::GetContainingFunction(&loop_));
     auto header = graph != nullptr ? graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER) : std::nullopt;
     std::optional<ControlFlowGraph> region;
     if (!header.has_value()) {

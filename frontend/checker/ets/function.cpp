@@ -45,7 +45,6 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -69,13 +68,7 @@
 #include "ir/expressions/objectExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/doWhileStatement.h"
 #include "ir/statements/expressionStatement.h"
-#include "ir/statements/forInStatement.h"
-#include "ir/statements/forOfStatement.h"
-#include "ir/statements/forUpdateStatement.h"
-#include "ir/statements/switchStatement.h"
-#include "ir/statements/whileStatement.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -507,44 +500,6 @@ static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, 
     return (typeArguments != nullptr)
                ? BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), pos)
                : BuildImplicitSubstitutionForArguments(checker, signature, arguments, pos);
-}
-
-static varbinder::Scope *NodeScope(ir::AstNode *ast)
-{
-    if (ast->IsBlockStatement()) {
-        return ast->AsBlockStatement()->Scope();
-    }
-    if (ast->IsBlockExpression()) {
-        return ast->AsBlockExpression()->Scope();
-    }
-    if (ast->IsDoWhileStatement()) {
-        return ast->AsDoWhileStatement()->Scope();
-    }
-    if (ast->IsForInStatement()) {
-        return ast->AsForInStatement()->Scope();
-    }
-    if (ast->IsForOfStatement()) {
-        return ast->AsForOfStatement()->Scope();
-    }
-    if (ast->IsForUpdateStatement()) {
-        return ast->AsForUpdateStatement()->Scope();
-    }
-    if (ast->IsSwitchStatement()) {
-        return ast->AsSwitchStatement()->Scope();
-    }
-    if (ast->IsWhileStatement()) {
-        return ast->AsWhileStatement()->Scope();
-    }
-    if (ast->IsCatchClause()) {
-        return ast->AsCatchClause()->Scope();
-    }
-    if (ast->IsClassDefinition()) {
-        return ast->AsClassDefinition()->Scope();
-    }
-    if (ast->IsScriptFunction()) {
-        return ast->AsScriptFunction()->Scope()->ParamScope();
-    }
-    return nullptr;
 }
 
 // NOTE: #14993 share type-argument validation with declaration instantiation.
@@ -2309,25 +2264,6 @@ ir::MethodDefinition *Checker::CreateMethod(const util::StringView &name, ir::Mo
         Allocator(), ir::MethodDefinitionKind::METHOD, nameClone, funcExpr, modifiers, Allocator(), false);
 
     return method;
-}
-
-void Checker::ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder::Scope *newScope)
-{
-    if (root == nullptr) {
-        return;
-    }
-
-    root->Iterate([this, oldNode, newScope](ir::AstNode *child) {
-        auto *scope = NodeScope(child);
-        if (scope != nullptr) {
-            while (scope->Parent() != nullptr && scope->Parent()->Node() != oldNode) {
-                scope = scope->Parent();
-            }
-            scope->SetParent(newScope);
-        } else {
-            ReplaceScope(child, oldNode, newScope);
-        }
-    });
 }
 
 static bool LastParameterHasReceiver(Checker *checker, Signature const *signature)

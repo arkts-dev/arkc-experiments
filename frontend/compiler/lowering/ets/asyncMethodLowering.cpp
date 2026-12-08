@@ -193,6 +193,25 @@ static void BuildProxyMethod(varbinder::Binder *binder, const ir::ScriptFunction
     }
 }
 
+static void ReparentAsyncBodyScopes(ir::AstNode *body, varbinder::FunctionScope *source,
+                                    varbinder::FunctionScope *target)
+{
+    // The implementation already owns the body node. Move each lexical
+    // scope that still reaches the original function or its parameters.
+    body->IterateRecursively([&](ir::AstNode *child) {
+        if (!child->IsScopeBearer()) {
+            return;
+        }
+        for (auto *scope = child->Scope(); scope != nullptr && scope != target; scope = scope->Parent()) {
+            auto *parent = scope->Parent();
+            if (parent == source || parent == source->ParamScope()) {
+                scope->SetParent(target);
+                return;
+            }
+        }
+    });
+}
+
 static ir::MethodDefinition *CreateAsyncProxy(checker::Checker *checker, ir::MethodDefinition *asyncMethod,
                                               ir::ClassDefinition *classDef)
 {
@@ -211,7 +230,7 @@ static ir::MethodDefinition *CreateAsyncProxy(checker::Checker *checker, ir::Met
         implFuncScope->InsertBinding(decl->Name(), var);
     }
 
-    checker->ReplaceScope(implMethod->Function()->Body(), asyncFunc, implFuncScope);
+    ReparentAsyncBodyScopes(implMethod->Function()->Body(), asyncFunc->Scope(), implFuncScope);
 
     bool isStatic = asyncMethod->HasAnyModifier(ir::ModifierFlags::STATIC);
     if (isStatic) {
