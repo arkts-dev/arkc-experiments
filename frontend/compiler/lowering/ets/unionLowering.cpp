@@ -119,22 +119,28 @@ static checker::ObjectType *CommonOperationOwner(ir::MemberExpression::Component
     return nullptr;
 }
 
-static std::optional<checker::SignatureMatch> ProjectMethod(checker::Checker *checker, checker::ObjectType *owner,
-                                                            checker::SignatureMatch const &match)
+static checker::Signature const *FindPublishedMethod(checker::Checker *checker, checker::ObjectType *owner,
+                                                      ir::ScriptFunction const *function)
 {
-    auto *function = match.source->Function();
     auto const &methods = owner->InstanceMethods(checker);
     auto member = methods.find(function->Id()->Name());
     if (member == methods.end() || !member->second->TsType()->IsMethodType()) {
-        return std::nullopt;
+        return nullptr;
     }
     auto const &group = member->second->TsType()->AsMethodType()->CallSignatures();
-    auto it = std::find_if(group.begin(), group.end(), [function](auto *sig) { return sig->Function() == function; });
-    if (it == group.end() || (*it)->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
-        (*it)->TypeParams().size() != match.typeArguments.size()) {
+    auto it = std::find_if(group.begin(), group.end(),
+                           [function](auto *sig) { return sig->HasFunction() && sig->Function() == function; });
+    return it == group.end() ? nullptr : *it;
+}
+
+static std::optional<checker::SignatureMatch> ProjectMethod(checker::Checker *checker, checker::ObjectType *owner,
+                                                            checker::SignatureMatch const &match)
+{
+    auto *declaration = FindPublishedMethod(checker, owner, match.source->Function());
+    if (declaration == nullptr || declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
+        declaration->TypeParams().size() != match.typeArguments.size()) {
         return std::nullopt;
     }
-    auto *declaration = *it;
     checker::Substitution substitution;
     for (size_t i = 0; i < match.typeArguments.size(); ++i) {
         substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter()->GetOriginal(),
@@ -388,14 +394,23 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         return ctx->parser->CreateFormattedExpression("@@E1[@@I2]", object,
                                                       arguments.front()->CloneReference(allocator, nullptr));
     }
-    if (branch.projectedMethod) {
-        // Looking up the name again on C<*> can admit overloads that were
-        // inapplicable on every source receiver. Keep the checked virtual slot.
+    auto *checker = ctx->GetChecker();
+    auto *lookup = match == nullptr ? nullptr : checker->GetMemberLookupType(branch.receiver);
+    auto *reference = branch.projectedMethod ? branch.projectedMethod->source : nullptr;
+    if (reference == nullptr && lookup != nullptr && lookup->IsObjectType()) {
+        reference = FindPublishedMethod(checker, lookup->AsObjectType(), match->source->Function());
+    }
+    if (reference != nullptr) {
+        // Check the generated arguments against the selected virtual slot.
+        // Resolving a method name again can change selection once earlier
+        // lowerings have converted the source operands.
         auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
-        nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, branch.receiver->AsObjectType(),
-                                              branch.projectedMethod->source, object));
+        nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, lookup->AsObjectType(), reference, object));
         source = "@@E1";
     } else {
+        // LEGACY the method-reference intrinsic checks membership in the
+        // owner's declared method table. Inherited methods still go through
+        // member lookup here, with their checked signature verified below.
         auto *name = member->IsComputed() ? match->source->Function()->Id() : member->Property()->AsIdentifier();
         nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), name->Clone(allocator, nullptr)};
         source = "(@@I1 as @@T2).@@I3";
