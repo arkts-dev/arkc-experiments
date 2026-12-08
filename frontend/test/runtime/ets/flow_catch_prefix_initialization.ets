@@ -14,6 +14,7 @@
  */
 
 class Item {
+    value: int = 7;
     read(): int { return 7; }
     fail(): int { throw new Error("after store"); }
 }
@@ -72,6 +73,16 @@ function receiverStore(item: Item): int {
     return 0;
 }
 
+function arithmeticBeforeThrow(item: Item, failure: Error, first: boolean): int {
+    let saved: Item;
+    try {
+        const sum = first ? (saved = item).value + 1 : 1 + (saved = item).value;
+        throw failure;
+    } catch (error) {
+        return saved.read();
+    }
+}
+
 function main() {
     arktest.assertEQ(explicitThrow(new Item()), 7);
     arktest.assertEQ(normalOrCatch(new Item(), true), 7);
@@ -80,4 +91,6 @@ function main() {
     arktest.assertEQ(genericReference<int>(1, new Item()), 7);
     arktest.assertTrue(nestedStore(new Item(), new Object()));
     arktest.assertEQ(receiverStore(new Item()), 7);
+    arktest.assertEQ(arithmeticBeforeThrow(new Item(), new Error(), true), 7);
+    arktest.assertEQ(arithmeticBeforeThrow(new Item(), new Error(), false), 7);
 }

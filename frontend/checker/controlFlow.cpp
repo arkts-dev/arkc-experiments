@@ -27,7 +27,10 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/property.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/destructuring.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -121,8 +124,7 @@ static bool HasNonthrowingStore(Checker *checker, Type const *source, Type const
     // Source subtyping does not describe the representation chosen by
     // primitive lowering. Int <: Object still needs an allocating box when
     // the Int expression uses a scalar slot. Use the lowering's primitive
-    // projection without unboxing symbolic bounds. The general ordered
-    // lowering-effect inventory remains LEGACY, as documented below.
+    // projection without unboxing symbolic bounds.
     auto *from = checker->MaybeUnboxType(checker->GetNormalizedType(source));
     auto *to = checker->MaybeUnboxType(checker->GetNormalizedType(target));
     return from->IsPrimitiveType() == to->IsPrimitiveType() && checker->Relation()->IsSubtypeOf(from, to);
@@ -180,6 +182,12 @@ static bool SwitchThrows([[maybe_unused]] Checker *checker, ir::AstNode const *n
     return node->AsSwitchStatement()->IsExhaustive();
 }
 
+static bool IsScalarLiteral(ir::Expression const *expression)
+{
+    return expression->IsNullLiteral() || expression->IsUndefinedLiteral() || expression->IsBooleanLiteral() ||
+           expression->IsNumberLiteral() || expression->IsCharLiteral();
+}
+
 static bool EqualityCanThrow(Checker *checker, ir::AstNode const *node)
 {
     auto *binary = node->AsBinaryExpression();
@@ -192,6 +200,78 @@ static bool EqualityCanThrow(Checker *checker, ir::AstNode const *node)
     auto *relation = checker->Relation();
     return (!relation->IsNullishOnly(left) && !relation->IsNullishOnly(right)) ||
            !HasNonthrowingStore(checker, left, comparison) || !HasNonthrowingStore(checker, right, comparison);
+}
+
+static bool BinaryLeftConversionCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *binary = node->AsBinaryExpression();
+    auto *left = binary->Left()->TsType();
+    auto *operation = binary->OperationType();
+    if (left == nullptr || operation == nullptr) {
+        return true;
+    }
+    if (binary->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) {
+        return left->IsPrimitiveType() && !left->IsVoidType();
+    }
+    if (binary->IsEquality()) {
+        auto *right = binary->Right()->TsType();
+        return right == nullptr || !HasNonthrowingStore(checker, left, operation) ||
+               (left->IsNumericEnumType() && !checker->Relation()->IsNullishOnly(right));
+    }
+    if (left->IsEnumType()) {
+        return true;  // The operation can extract the enum value before evaluating the right operand.
+    }
+    if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_PLUS && operation->IsStringType()) {
+        return true;  // A string builder may be allocated before evaluating the right operand.
+    }
+    if (IsScalarLiteral(binary->Left())) {
+        return false;
+    }
+    auto *bound = checker->Relation()->GetConversionBound(left);
+    return bound == nullptr || (bound->IsObjectType() && bound->AsObjectType()->IsBoxedPrimitive());
+}
+
+static bool BinaryResultCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *binary = node->AsBinaryExpression();
+    if (binary->IsEquality()) {
+        return EqualityCanThrow(checker, node);
+    }
+    auto *operation = binary->OperationType();
+    auto *right = binary->Right()->TsType();
+    if (operation == nullptr || right == nullptr || !right->IsPrimitiveType() ||
+        !checker->MaybeUnboxType(operation)->IsPrimitiveType() ||
+        binary->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF) {
+        return true;
+    }
+    return binary->OperatorType() == lexer::TokenType::PUNCTUATOR_DIVIDE ||
+           binary->OperatorType() == lexer::TokenType::PUNCTUATOR_MOD;
+}
+
+static bool ArrayAllocationPrecedesElements([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    auto *type = node->AsExpression()->TsType();
+    // A tuple is constructed from evaluated arguments. Array literals
+    // allocate storage before filling it.
+    return type == nullptr || !type->IsTupleType();
+}
+
+static bool ConstructorPacksRestBeforeArguments([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    auto *call = node->AsNewClassInstanceExpression();
+    auto *signature = call->Signature();
+    if (signature == nullptr) {
+        return true;
+    }
+    if (!signature->Params().empty() || !signature->HasRestParameter() ||
+        signature->RestVar()->TsType()->IsTupleType()) {
+        return false;
+    }
+    auto const &arguments = call->GetArguments();
+    // Packing a single indexed spread first evaluates the array to copy.
+    // Other array rest arguments fill storage allocated before their evaluation.
+    return arguments.size() != 1 || !arguments.front()->IsSpreadElement() ||
+           arguments.front()->AsSpreadElement()->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::INDEXABLE;
 }
 
 static std::optional<bool> CheckedTruth(Checker *checker, ir::AstNode const *node)
@@ -236,12 +316,6 @@ static bool IsShortCircuit(ir::AstNode const *node)
     auto op = node->AsBinaryExpression()->OperatorType();
     return op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
            op == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
-}
-
-static bool IsScalarLiteral(ir::Expression const *expression)
-{
-    return expression->IsNullLiteral() || expression->IsUndefinedLiteral() || expression->IsBooleanLiteral() ||
-           expression->IsNumberLiteral() || expression->IsCharLiteral();
 }
 
 static bool HasAlternativeEntries(ir::AstNode const *source)
@@ -470,17 +544,13 @@ private:
         return point;
     }
 
-    FlowPoint Sequence(ir::AstNode const *node, FlowPoint next, Context const &context, bool betweenChildren = false,
-                       ControlFlowGraph::EdgeCondition canThrow = nullptr)
+    FlowPoint Sequence(ir::AstNode const *node, FlowPoint next, Context const &context, bool betweenChildren = false)
     {
         std::vector<ir::AstNode const *> children;
         node->Iterate([&](auto *child) { children.push_back(child); });
         for (auto it = children.rbegin(); it != children.rend(); ++it) {
-            if (betweenChildren) {
-                // A conversion between operands can throw after a proper prefix
-                // of their effects, even when entry and final values coincide.
-                next = canThrow == nullptr ? Add(FlowOperation::NONE, node, {next, Exception(context)})
-                                           : Conversion(node, next, context, canThrow);
+            if (betweenChildren && (*it)->IsExpression() && !(*it)->AsExpression()->IsTypeNode()) {
+                next = Add(FlowOperation::NONE, node, {next, Exception(context)});
             }
             next = Build(*it, next, context);
         }
@@ -653,12 +723,9 @@ private:
         if (expression->IsAwaitExpression()) {
             // Evaluate the argument before suspension. A rejected promise can
             // enter a catch after other activations have replaced captures.
-            // Keep the legacy conversion/allocation exception cover on both
-            // sides of argument evaluation as well.
             auto suspended = Add(FlowOperation::SUSPEND, expression, {Complete(expression, next, context, true)});
             auto conversion = Add(FlowOperation::NONE, expression, {suspended, Exception(context)});
-            auto argument = Build(expression->AsAwaitExpression()->Argument(), conversion, context);
-            return Add(FlowOperation::NONE, expression, {argument, Exception(context)});
+            return Build(expression->AsAwaitExpression()->Argument(), conversion, context);
         }
         if (expression->IsTSNonNullExpression()) {
             auto *operand = expression->AsTSNonNullExpression()->Expr();
@@ -685,13 +752,13 @@ private:
                 auto result = Complete(expression, next, context, true);
                 return Nullish(binary->Left(), Build(binary->Right(), result, context), result, context);
             }
-            if (binary->IsEquality()) {
-                // A reference comparison with a nullish value can leave
-                // both operands unchanged. Retain their own potential throws.
-                auto result = Complete(expression, next, context, true, FlowOperation::NONE, EqualityCanThrow);
-                auto entry = Sequence(expression, result, context, true, EqualityCanThrow);
-                return Conversion(expression, entry, context, EqualityCanThrow);
-            }
+            // Lowering evaluates the left operand, adapts its representation,
+            // then evaluates the right. String concatenation can also allocate
+            // after the left operand. Comparison and arithmetic follow both.
+            auto result = Complete(binary, next, context, true, FlowOperation::NONE, BinaryResultCanThrow);
+            auto right = Build(binary->Right(), result, context);
+            auto left = Conversion(binary, right, context, BinaryLeftConversionCanThrow);
+            return Build(binary->Left(), left, context);
         }
         if (expression->IsMemberExpression()) {
             return Lvalue(expression, Complete(expression, next, context, true), context, true);
@@ -701,27 +768,34 @@ private:
             auto checked = Add(FlowOperation::TYPE_CAST, cast, {next});
             return Build(cast->Expr(), Complete(cast, checked, context, true), context);
         }
-        if (expression->IsCallExpression()) {
-            // Receiver evaluation comes first. Argument conversions and rest
-            // packing may throw between operands. Invocation follows them.
+        if (expression->IsCallExpression() || expression->IsNewMultiDimArrayInstanceExpression()) {
+            // Evaluate operands and convert each argument before invocation.
             return Sequence(expression, Complete(expression, next, context, true), context, true);
         }
-        // LEGACY operation-effect coverage: source expressions do not yet expose
-        // their ordered lowering effects. Conservatively allow exceptions both
-        // before and after child evaluation for allocation/conversion-capable
-        // operations, and between every evaluated child. An edge only after
-        // children would falsely initialize catches when allocation fails first;
-        // entry and completion alone would miss intermediate overwritten values.
-        // These are conservative effect covers, not claims of actual throws.
-        // Scalar literal instructions only materialize constants. Any later
-        // boxing belongs to the enclosing store/call conversion, not this value.
-        bool pure = expression->IsThisExpression() || expression->IsSuperExpression() || IsScalarLiteral(expression);
-        if (pure) {
-            return Sequence(expression, Add(FlowOperation::NONE, expression, {next}), context);
+        if (expression->IsNewClassInstanceExpression()) {
+            auto arguments = Sequence(expression, Complete(expression, next, context, true), context, true);
+            return Conversion(expression, arguments, context, ConstructorPacksRestBeforeArguments);
         }
-        auto completion = Complete(expression, next, context, true);
-        auto entry = Sequence(expression, completion, context, true);
-        return Add(FlowOperation::NONE, expression, {entry, Exception(context)});
+        if (expression->IsNewArrayInstanceExpression()) {
+            auto *array = expression->AsNewArrayInstanceExpression();
+            auto fill = Build(array->Initializer(), Complete(array, next, context, true), context);
+            auto allocate = Add(FlowOperation::NONE, array, {fill, Exception(context)});
+            return Build(array->Dimension(), allocate, context);
+        }
+        if (expression->IsArrayExpression() || expression->IsObjectExpression() || expression->IsTemplateLiteral()) {
+            // Array and object literals fill allocated storage. Template
+            // interpolation can append to a builder allocated before its
+            // first operand. Filling or appending can throw after each operand.
+            auto result = Complete(expression, next, context, true);
+            auto operands = Sequence(expression, result, context, true);
+            return expression->IsArrayExpression()
+                       ? Conversion(expression, operands, context, ArrayAllocationPrecedesElements)
+                       : Add(FlowOperation::NONE, expression, {operands, Exception(context)});
+        }
+        bool const mayThrow = expression->IsUnaryExpression() || expression->IsTypeofExpression() ||
+                              expression->IsBigIntLiteral() || expression->IsStringLiteral() ||
+                              expression->IsClassLiteral() || expression->IsSpreadElement();
+        return Sequence(expression, Complete(expression, next, context, mayThrow), context);
     }
 
     FlowPoint Loop(ir::AstNode const *node, FlowPoint next, Context context)

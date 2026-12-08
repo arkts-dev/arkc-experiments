@@ -355,6 +355,25 @@ varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder
     return found == inputs.aliases.end() ? variable : found->second->origin;
 }
 
+// A choice forwards the value of whichever operand completes. Keep a fact
+// about that value only when all completing operands establish it.
+template <class Predicate>
+static bool ValueComesFromRead(Checker *checker, ir::Expression const *expression, Predicate const &matches)
+{
+    if (expression->IsIdentifier()) {
+        return matches(expression->AsIdentifier());
+    }
+    if (!expression->IsConditionalExpression()) {
+        return false;
+    }
+    auto operands =
+        GetConditionalValueOperands(checker, const_cast<ir::ConditionalExpression *>(expression->AsConditionalExpression()));
+    return std::any_of(operands.begin(), operands.end(), [](auto *operand) { return operand != nullptr; }) &&
+           std::all_of(operands.begin(), operands.end(), [&](auto *operand) {
+               return operand == nullptr || ValueComesFromRead(checker, operand, matches);
+           });
+}
+
 // Observations identify values. An immutable copy preserves its source's
 // identity. A replaceable local needs a proof at the read that no intervening
 // write changed it. A getter with unknown behavior can give either outcome.
@@ -390,7 +409,7 @@ class StableConditions final {
 public:
     enum class Use { REFINEMENT, EVALUATION };
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
-                     varbinder::Variable const *read = nullptr, ir::Identifier const *copiedFrom = nullptr,
+                     varbinder::Variable const *read = nullptr, ir::Expression const *copiedFrom = nullptr,
                      AssignedVariables const *diagnosticWrites = nullptr)
         : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use),
           diagnosticWrites_(diagnosticWrites)
@@ -471,11 +490,20 @@ public:
         if (!IsStable(variable)) {
             return nullptr;
         }
-        if (initializer->IsIdentifier()) {
-            auto *source = initializer->AsIdentifier()->Variable();
-            if (IsStable(source) && checker_->Relation()->IsIdenticalTo(variable->TsType(), source->TsType())) {
-                return Canonical(source);
+        varbinder::Variable const *origin = nullptr;
+        if (ValueComesFromRead(checker_, initializer, [&](auto *id) {
+            auto *source = id->Variable();
+            if (!IsStable(source) || !checker_->Relation()->IsIdenticalTo(variable->TsType(), source->TsType())) {
+                return false;
             }
+            auto *input = Canonical(source);
+            if (origin != nullptr && origin != input) {
+                return false;
+            }
+            origin = input;
+            return true;
+        })) {
+            return origin;
         }
         auto *value = const_cast<Type *>(initializer->TsType());
         return value != nullptr && !ContainsTypeError(value) &&
@@ -848,12 +876,15 @@ private:
             (diagnosticWrites_ != nullptr && GetRefinableVariable(identifier, *diagnosticWrites_) != nullptr)) {
             return Canonical(variable);
         }
-        if (copiedFrom_ != nullptr && variable == copiedFrom_->Variable()) {
-            auto *frame = CheckedOperations::ReadFrame(checker_, copiedFrom_);
-            if (frame != nullptr && frame == CheckedOperations::ReadFrame(checker_, identifier) &&
-                frame->BoundGraph().ReadsSameValue(copiedFrom_, identifier)) {
-                return read_;
-            }
+        if (copiedFrom_ != nullptr && ValueComesFromRead(checker_, copiedFrom_, [&](auto *source) {
+                if (source->Variable() != variable) {
+                    return false;
+                }
+                auto *frame = CheckedOperations::ReadFrame(checker_, source);
+                return frame != nullptr && frame == CheckedOperations::ReadFrame(checker_, identifier) &&
+                       frame->BoundGraph().ReadsSameValue(source, identifier);
+            })) {
+            return read_;
         }
         if (CanRefineVariable(variable) && variable->TsType() != nullptr && !ContainsTypeError(variable->TsType()) &&
             !variable->TsType()->IsMethodType() && !variable->TsType()->IsExtensionFuncHelperType()) {
@@ -1266,7 +1297,7 @@ private:
     Checker *const checker_;
     ConditionInputs &inputs_;
     varbinder::Variable const *const read_;
-    ir::Identifier const *const copiedFrom_;
+    ir::Expression const *const copiedFrom_;
     Use const use_;
     AssignedVariables const *const diagnosticWrites_;
     bool usesMutableInput_ {false};
@@ -1465,14 +1496,14 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
     type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, facts_.conditions, type);
     // The binding's immutable initializer can retain an earlier value of a
     // replaceable local. Check its source read against the predicate's read.
-    ir::Identifier const *copiedFrom = nullptr;
+    ir::Expression const *copiedFrom = nullptr;
     auto alias = inputs.aliases.find(GetRefinementOrigin(*this, variable));
-    if (alias != inputs.aliases.end() && alias->second->initializer->IsIdentifier()) {
-        auto *source = alias->second->initializer->AsIdentifier();
-        if (inputs.predicateInputs.count(source->Variable()) != 0 &&
-            parent_->Relation()->IsIdenticalTo(variable->TsType(), source->Variable()->TsType())) {
-            copiedFrom = source;
-        }
+    if (alias != inputs.aliases.end() && ValueComesFromRead(parent_, alias->second->initializer, [&](auto *source) {
+            auto *binding = source->Variable();
+            return inputs.predicateInputs.count(binding) != 0 &&
+                   parent_->Relation()->IsIdenticalTo(variable->TsType(), binding->TsType());
+        })) {
+        copiedFrom = alias->second->initializer;
     }
     if (copiedFrom == nullptr && inputs.predicateInputs.count(variable) == 0) {
         return type;

@@ -25,4 +25,14 @@ function read(fail: boolean): int {
 }
 function main() {}
 
+class Pack { constructor(...items: FixedArray<int>) {} }
+
+function pack(item: Item): int {
+    let saved: Item;
+    try { new Pack((saved = item).read()); }
+    catch (error) { return /* @@ rest */saved.read(); }
+    return 0;
+}
+
 /* @@? 24:28 Error Semantic error ESE0375: Variable 'result' is used before being assigned. */
+/* @@@ rest Error Semantic error ESE0375: Variable 'saved' is used before being assigned. */

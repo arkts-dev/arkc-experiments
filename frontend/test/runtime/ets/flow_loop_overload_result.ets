@@ -48,6 +48,25 @@ function writesIndependently(x: Root, count: int): int {
     return steps.trace;
 }
 
+function freshWithCallback(callback: () => void): A {
+    callback();
+    return new A();
+}
+
+function writesThroughCallback(x: Root, count: int, trailing: boolean): int {
+    if (!(x instanceof A)) { return 0; }
+    const steps = new Steps();
+    while (count-- > 0) {
+        steps.step(x);
+        if (trailing) {
+            x = freshWithCallback() {};
+        } else {
+            x = freshWithCallback(() => {});
+        }
+    }
+    return steps.trace;
+}
+
 function feedsBothArguments(x: Root, y: Root, count: int, rightFirst: boolean): int {
     if (!(x instanceof A) || !(y instanceof A)) { return 0; }
     const steps = new Steps();
@@ -85,6 +104,8 @@ function nestedLoops(x: Root, count: int): int {
 function main() {
     arktest.assertEQ(feedsNextArgument(new A(), 2), 22);
     arktest.assertEQ(writesIndependently(new A(), 2), 11);
+    arktest.assertEQ(writesThroughCallback(new A(), 2, false), 11);
+    arktest.assertEQ(writesThroughCallback(new A(), 2, true), 11);
     arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, false), 2222);
     arktest.assertEQ(feedsBothArguments(new A(), new A(), 2, true), 2222);
     arktest.assertEQ(nestedLoops(new B(), 2), 1111);

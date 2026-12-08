@@ -39,10 +39,35 @@ function replacementBeforeCopy(x: string | undefined, replace: boolean): int {
     return present ? new Tags().tag(copy) : 0;
 }
 
+function conditionalCopy(x: string | undefined, first: boolean): int {
+    const present = x !== undefined;
+    const copy = first ? x : x;
+    x = undefined;
+    return present ? new Tags().tag(copy) : 0;
+}
+
+function conditionalReplacement(x: string | undefined, first: boolean): int {
+    const present = x !== undefined;
+    const copy = first ? x : (x = undefined);
+    return present ? new Tags().tag(copy) : 0;
+}
+
+function conditionalAlias(x: string | undefined, first: boolean): int {
+    const alias = x;
+    const present = x !== undefined;
+    const copy = first ? x : alias;
+    return present ? new Tags().tag(copy) : 0;
+}
+
 function main() {
     arktest.assertEQ(testedBeforeCopy("a"), 1);
     arktest.assertEQ(testedBeforeCopy(undefined), 0);
     arktest.assertEQ(testedAfterCopy("a"), 1);
     arktest.assertEQ(testedAfterCopy(undefined), 0);
     arktest.assertEQ(replacementBeforeCopy("a", true), 2);
+    arktest.assertEQ(conditionalCopy("a", true), 1);
+    arktest.assertEQ(conditionalCopy("a", false), 1);
+    arktest.assertEQ(conditionalCopy(undefined, false), 0);
+    arktest.assertEQ(conditionalReplacement("a", false), 2);
+    arktest.assertEQ(conditionalAlias("a", false), 1);
 }
