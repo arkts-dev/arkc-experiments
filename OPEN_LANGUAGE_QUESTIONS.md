@@ -138,7 +138,8 @@ arguments under the shared conversion rule. The parameter types need no common o
 
 **Decision.** Decided.
 
-**Implementation.** Implemented for overloads whose parameter contracts coincide after substitution. Type applications remain valid in annotations. Calls and inheritance report ambiguity at the use.
+**Implementation.** Calls use first-match overload resolution after substitution.
+Inheritance checks diagnose conflicting inherited method contracts.
 
 ```ets
 class A {}
@@ -151,9 +152,10 @@ let value: I<B>;                       // valid type application
 class C implements I<B> {}            // compilation error
 ```
 
-A generic type application is valid when its arguments satisfy its bounds. Check whether
-distinct overloads become ambiguous when the applied type is used in an extends or
-implements clause or to call a member.
+A generic type application is valid when its arguments satisfy its bounds. If two
+overloads accept the same arguments after substitution, a call selects the first
+applicable declaration. An extends or implements clause still checks that inherited
+method contracts have valid implementations.
 
 ## 11. Explicit child overrides of substituted overloads
 

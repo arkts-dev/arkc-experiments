@@ -21,7 +21,6 @@
 #include "checker/objectMembers.h"
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
-#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -1809,6 +1808,40 @@ static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
     }
 }
 
+static bool SameOverloadParameters(Checker *checker, Signature const *first, Signature const *second)
+{
+    auto hasBinders = [](auto *signature) {
+        auto const &parameters = signature->TypeParams();
+        return std::all_of(parameters.begin(), parameters.end(), [](auto *type) {
+            return type->IsTypeParameter() && type->AsTypeParameter()->GetConstraintType() != nullptr;
+        });
+    };
+    if (first->MinimumParameterCount() != second->MinimumParameterCount() || !hasBinders(first) || !hasBinders(second) ||
+        !CheckOverrideTypeParameters(checker, Span<Type const *const>(first->TypeParams()),
+                                     Span<Type const *const>(second->TypeParams())) ||
+        !CheckOverrideTypeParameters(checker, Span<Type const *const>(second->TypeParams()),
+                                     Span<Type const *const>(first->TypeParams()))) {
+        return false;
+    }
+    return SignatureParametersIdentical(checker->Relation(), first, checker->AdjustForTypeParameters(first, second));
+}
+
+static bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second)
+{
+    if (!first->HasFunction() || !second->HasFunction() || first->Function() == second->Function() ||
+        first->Owner() == nullptr || second->Owner() == nullptr ||
+        first->Owner()->GetDeclNode() != second->Owner()->GetDeclNode() ||
+        first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) ||
+        second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    auto *declaredFirst = first->Function()->Signature();
+    auto *declaredSecond = second->Function()->Signature();
+    return (first != declaredFirst || second != declaredSecond) &&
+           SameOverloadParameters(checker, first, second) &&
+           !SameOverloadParameters(checker, declaredFirst, declaredSecond);
+}
+
 static bool CheckInheritedOverloadApplications(Checker *checker, ObjectType *type, const lexer::SourcePosition &pos)
 {
     std::unordered_set<ObjectType *> visited {type};
@@ -1829,6 +1862,9 @@ static bool CheckInheritedOverloadApplications(Checker *checker, ObjectType *typ
                 }
                 std::vector<Signature const *> applied;
                 for (auto *signature : group) {
+                    if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
+                        continue;
+                    }
                     auto *candidate = signature->Substitute(checker->Relation(), &application);
                     for (auto *other : applied) {
                         if (OverloadsCoincideAfterSubstitution(checker, candidate, other)) {

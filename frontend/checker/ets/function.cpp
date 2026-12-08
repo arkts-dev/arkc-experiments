@@ -1528,49 +1528,6 @@ bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingCla
     return false;
 }
 
-static bool SameOverloadParameters(Checker *checker, Signature const *first, Signature const *second)
-{
-    auto hasBinders = [](auto *signature) {
-        auto const &parameters = signature->TypeParams();
-        return std::all_of(parameters.begin(), parameters.end(), [](auto *type) {
-            return type->IsTypeParameter() && type->AsTypeParameter()->GetConstraintType() != nullptr;
-        });
-    };
-    if (first->MinimumParameterCount() != second->MinimumParameterCount() || !hasBinders(first) || !hasBinders(second) ||
-        !CheckOverrideTypeParameters(checker, Span<Type const *const>(first->TypeParams()),
-                                     Span<Type const *const>(second->TypeParams())) ||
-        !CheckOverrideTypeParameters(checker, Span<Type const *const>(second->TypeParams()),
-                                     Span<Type const *const>(first->TypeParams()))) {
-        return false;
-    }
-    return SignatureParametersIdentical(checker->Relation(), first, checker->AdjustForTypeParameters(first, second));
-}
-
-bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second)
-{
-    if (!first->HasFunction() || !second->HasFunction() || first->Function() == second->Function() ||
-        first->Owner() == nullptr || second->Owner() == nullptr ||
-        first->Owner()->GetDeclNode() != second->Owner()->GetDeclNode() ||
-        first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) ||
-        second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-        return false;
-    }
-    auto *declaredFirst = first->Function()->Signature();
-    auto *declaredSecond = second->Function()->Signature();
-    return (first != declaredFirst || second != declaredSecond) &&
-           SameOverloadParameters(checker, first, second) &&
-           !SameOverloadParameters(checker, declaredFirst, declaredSecond);
-}
-
-static bool HasOverloadConflict(Checker *checker, Span<Signature const *const> group,
-                               Signature const *selected, ObjectType *owner)
-{
-    return std::any_of(group.begin(), group.end(), [&](auto *other) {
-        return OverloadsCoincideAfterSubstitution(checker, selected, other) &&
-               IsSignatureAccessible(other, owner, checker->Relation());
-    });
-}
-
 static void LogOverloadMismatch(Checker *checker, std::string name,
                                 const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                 std::string_view signatureKind)
@@ -2266,7 +2223,6 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                                                       Span<Type *const> values = {})
 {
     Signature const *notVisibleSignature = nullptr;
-    Signature const *ambiguousSignature = nullptr;
 
     const ir::TSTypeParameterInstantiation *typeArguments =
         expr->IsCallExpression() ? expr->AsCallExpression()->TypeParams() : nullptr;
@@ -2320,10 +2276,6 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         auto match = ValidateOrderSignature(checker, sig, typeArguments, {operands, values}, expr->Range(), diagnostics);
         if (match.has_value()) {
             if (IsSignatureAccessible(sig, owner, checker->Relation())) {
-                if (HasOverloadConflict(checker, signatures, sig, owner)) {
-                    ambiguousSignature = sig;
-                    break;
-                }
                 if (check == CallCheck::SELECT) {
                     ApplyNumberArgumentWidths(checker, operands);
                 }
@@ -2367,10 +2319,6 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     };
 
     if (check == CallCheck::PROBE) {
-        return std::nullopt;
-    }
-    if (ambiguousSignature != nullptr) {
-        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {ambiguousSignature->Function()->Id()->Name()}, pos);
         return std::nullopt;
     }
     if (notVisibleSignature != nullptr) {
@@ -2593,7 +2541,6 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
 {
     auto const &signatures = method->CallSignatures();
     Signature const *invisible = nullptr;
-    Signature const *ambiguous = nullptr;
     auto *owner = util::Helpers::GetContainingObjectType(call.source);
     for (size_t i = 0; i < signatures.size(); ++i) {
         auto *source = signatures[i];
@@ -2614,15 +2561,9 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
             invisible = source;
             continue;
         }
-        if (HasOverloadConflict(checker, Span<Signature const *const>(signatures), source, owner)) {
-            ambiguous = source;
-            break;
-        }
         return UnionCallApplication {group, source, applied, std::move(*substitution)};
     }
-    if (ambiguous != nullptr) {
-        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {ambiguous->Function()->Id()->Name()}, call.source->Start());
-    } else if (invisible != nullptr) {
+    if (invisible != nullptr) {
         checker->LogError(diagnostic::SIG_INVISIBLE, {invisible->Function()->Id()->Name(), invisible},
                           call.source->Start());
     }

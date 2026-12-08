@@ -34,8 +34,6 @@ class Type;
 // element, or the element type of an array rest.
 Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread);
 
-bool OverloadsCoincideAfterSubstitution(Checker *checker, Signature const *first, Signature const *second);
-
 Signature const *MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
                                           const ArenaVector<ir::Expression *> &syntax, Span<Type *const> values,
                                           ir::Expression *use);
