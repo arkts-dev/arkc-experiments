@@ -25,6 +25,6 @@ Obb.foos(){}
 
 Error().fromEntries() {}
 
-/* @@? 23:1 Error Semantic error ESE0140: No matching call signature with trailing lambda */
-/* @@? 26:1 Error Semantic error ESE0140: No matching call signature with trailing lambda */
+/* @@? 23:11 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'A<undefined>' at index 1 */
+/* @@? 26:23 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'Iterable<[String, Any]>' at index 1 */
 /* @@? 26:9 Error Semantic error ESE0207: 'fromEntries' is a static property of 'Object' */

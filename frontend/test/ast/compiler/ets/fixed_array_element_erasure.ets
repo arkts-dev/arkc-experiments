@@ -74,7 +74,7 @@ function testArrow(x: () => void): boolean { return x instanceof /* @@ arrowTest
 function optionalCallback(xs: FixedArray<int | undefined>): void {
     /* @@ callback */forEach(/* @@ input */xs, (n: int | undefined) => {});
 }
-/* @@@ callback Error Semantic error ESE0127: No matching call signature for forEach(FixedArray<(Int|undefined)>, ((p1: Int|undefined) => undefined)) */
+/* @@@ callback Error Semantic error ESE0127: No matching call signature for forEach(FixedArray<(Int|undefined)>, ...) */
 /* @@@ input Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'ValueArray<Char>' at index 1 */
 
 function invalidFill(): void {

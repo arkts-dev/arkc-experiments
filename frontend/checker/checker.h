@@ -365,9 +365,6 @@ public:
     Type *PerformRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
 
     // Function
-    static bool NeedTypeInference(const ir::ScriptFunction *lambda);
-    void InferTypesForLambda(ir::ScriptFunction *lambda, Signature const *signature);
-    void TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, ArrowType *calleeType);
 
     void EmplaceSubstituted(Substitution *substitution, TypeParameter *tparam, Type *typeArg);
 
@@ -390,7 +387,6 @@ public:
                                                        std::string_view signatureKind = "call");
 
     Signature const *ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr);
-    Type *ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr);
     static Signature const *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
     Signature const *AdjustForTypeParameters(Signature const *source, Signature const *target);
     void CheckOverride(Signature const *signature);

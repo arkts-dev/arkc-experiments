@@ -1921,72 +1921,6 @@ bool Checker::CheckNumberOfTypeArguments(ObjectType *const type, ir::TSTypeParam
     return true;
 }
 
-bool Checker::NeedTypeInference(const ir::ScriptFunction *lambda)
-{
-    if (lambda->ReturnTypeAnnotation() == nullptr) {
-        return true;
-    }
-    for (auto *const param : lambda->Params()) {
-        if (param->AsParameterExpression()->TypeAnnotation() == nullptr) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static Type *ContextualLambdaParameterType(Checker *checker, Signature const *signature, size_t index, bool isRest)
-{
-    auto const &parameters = signature->Params();
-    auto *rest = signature->RestVar();
-    if (isRest) {
-        return index == parameters.size() && rest != nullptr ? rest->TsType() : nullptr;
-    }
-    if (index < parameters.size()) {
-        return parameters[index]->TsType();
-    }
-    if (rest == nullptr) {
-        return nullptr;
-    }
-    auto *restType = rest->TsType();
-    if (restType->IsTupleType()) {
-        auto *tuple = restType->AsTupleType();
-        auto offset = index - parameters.size();
-        return offset < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(offset) : nullptr;
-    }
-    return checker->GetElementTypeOfArray(restType);
-}
-
-void Checker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature const *signature)
-{
-    for (size_t i = 0; i < lambda->Params().size(); ++i) {
-        if (!lambda->Params().at(i)->IsParameterExpression()) {
-            LogError(diagnostic::INVALID_LAMBDA_PARAMETER, lambda->Params().at(i)->Start());
-            continue;
-        }
-        auto *const lambdaParam = lambda->Params().at(i)->AsParameterExpression()->Ident();
-        if (lambdaParam->TypeAnnotation() == nullptr) {
-            auto *type = ContextualLambdaParameterType(this, signature, i,
-                                                       lambda->Params()[i]->AsParameterExpression()->IsRestParameter());
-            if (type != nullptr) {
-                lambdaParam->Variable()->SetTsType(type);
-                lambdaParam->SetTsType(type);
-            }
-        }
-    }
-
-    if (lambda->ReturnTypeAnnotation() == nullptr) {
-        lambda->SetPreferredReturnType(signature->ReturnType());
-        /*
-         * NOTE(knazarov): Should be intersection of type Promise<T> with the preferred type of the func;
-         * However, current implementation lacks the support for intersection of two types;
-         * Rewrite when intersection types are supported;
-         */
-        if (lambda->IsAsyncFunc()) {
-            lambda->SetPreferredReturnType(ResolvePreferredReturnTypeForAsyncFunction(lambda));
-        }
-    }
-}
-
 void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *const newPreferredType)
 {
     // After modifying the preferred type of an array expression, it needs to be rechecked at the call site
@@ -1997,19 +1931,6 @@ void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *co
         if (element->IsArrayExpression()) {
             ModifyPreferredType(element->AsArrayExpression(), nullptr);
         }
-    }
-}
-
-void Checker::TryInferTypeForLambdaTypeAlias(ir::ArrowFunctionExpression *expr, ArrowType *calleeType)
-{
-    ES2PANDA_ASSERT(expr->IsArrowFunctionExpression());
-    ES2PANDA_ASSERT(calleeType->IsArrowType());
-
-    ir::ScriptFunction *const lambda = expr->AsArrowFunctionExpression()->Function();
-
-    auto *signature = calleeType->ArrowSignature();
-    if (NeedTypeInference(lambda)) {
-        InferTypesForLambda(lambda, signature);
     }
 }
 

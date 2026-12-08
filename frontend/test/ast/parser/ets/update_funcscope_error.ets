@@ -37,12 +37,9 @@ export const updateIfChanged = (t: Record<string, Object>) => {
 /* @@? 19:14 Error Semantic error ESE71336: Exported variable 'updateIfChanged' requires type annotation. */
 
 /* @@? 21:19 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 22:26 Error Semantic error ESE0127: No matching call signature for reduce(..., ((p1: Record<String,Object>) => undefined)) */
-/* @@? 25:23 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 27:11 Error Semantic error ESE0393: Invalid record property */
+/* @@? 22:26 Error Semantic error ESE0127: No matching call signature for reduce(..., ...) */
 /* @@? 28:11 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 28:12 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 28:12 Error Semantic error ESE0046: Type '*ERROR_TYPE*' is not compatible with type 'String' at index 1 */
 /* @@? 28:15 Error Syntax error ESY0230: Expected '{', got ']'. */
 /* @@? 28:15 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 28:15 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */

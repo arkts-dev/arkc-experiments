@@ -54,7 +54,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/typeReference.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -238,6 +237,11 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
     // A stable result type can still cache work depending on a provisional
     // child. Invalidate the path to that child so ordinary checking revisits it.
     if (invalid) {
+        if (node->IsArrowFunctionExpression()) {
+            // The body signature also retains inferred parameter types.
+            node->CleanCheckInformation();
+            return true;
+        }
         typed->SetTsType(nullptr);
         if (node->IsCallExpression()) {
             auto *call = node->AsCallExpression();
@@ -388,14 +392,18 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
     ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
     InferArguments(sigRenamed, arguments, checker, &substitution);
-    if (std::any_of(arguments.begin(), arguments.end(), [](auto *argument) {
-            return argument->TsType() != nullptr && ContainsTypeError(argument->TsType());
-        })) {
+    bool const invalid = std::any_of(arguments.begin(), arguments.end(), [](auto *argument) {
+        return argument->TsType() != nullptr && ContainsTypeError(argument->TsType());
+    });
+    if (invalid) {
         // An erroneous argument supplies no type evidence. Keep its primary
         // diagnostic instead of reporting invented missing generic arguments.
         for (auto *argument : arguments) {
             ReportUninferredLambdaParameters(checker, argument);
         }
+    }
+    DiscardProvisionalArgumentTypes(checker, arguments, sigParams);
+    if (invalid) {
         return std::nullopt;
     }
 
@@ -407,7 +415,6 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             !CompleteInferredConstraints(checker, &substitution, pos) || !inference.Check(substitution)) {
             return std::nullopt;
         }
-        DiscardProvisionalArgumentTypes(checker, arguments, sigParams);
         return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
     }
     for (const auto typeParam : sigParams) {
@@ -427,11 +434,7 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             return std::nullopt;
         }
     }
-    if (substitution.size() != sigParams.size() &&
-        (signature->Function()->ReturnTypeAnnotation() == nullptr ||
-         sigRenamed->Function()->ReturnTypeAnnotation()->TsType() == nullptr || sigRenamed->ReturnType() == nullptr ||
-         !InferTypeArguments(checker, sigInfo->typeParams, sigRenamed->Function()->ReturnTypeAnnotation()->TsType(),
-                             sigRenamed->ReturnType(), &substitution))) {
+    if (substitution.size() != sigParams.size()) {
         return std::nullopt;
     }
 
@@ -439,7 +442,6 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
         !CompleteInferredConstraints(checker, &substitution, pos) || !inference.Check(substitution)) {
         return std::nullopt;
     }
-    DiscardProvisionalArgumentTypes(checker, arguments, sigParams);
     return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
 }
 
@@ -746,8 +748,13 @@ private:
         return std::find(parameters_.begin(), parameters_.end(), binder) == parameters_.end() ? nullptr : binder;
     }
 
-    void RecordEmptyInput(Type const *pattern, Candidates &candidates) const
+    void RecordEmptyInput(Type const *pattern, Type const *argument, Candidates &candidates) const
     {
+        // A contextual callback parameter can still refer to the binder being
+        // inferred. Its self-reference gives no evidence that the slot is empty.
+        if (ContainsLocalParameter(argument, parameters_)) {
+            return;
+        }
         for (auto *type : parameters_) {
             auto *binder = type->AsTypeParameter()->GetOriginal();
             if (binder->GetDefaultType() != nullptr || !pattern->TypeExpressionContains([binder](Type const *part) {
@@ -999,7 +1006,7 @@ private:
                         continue;
                     }
                     auto alternatives = Collect(target, residual, Direction::LOWER, input);
-                    RecordEmptyInput(parameter, alternatives);
+                    RecordEmptyInput(parameter, argument, alternatives);
                     output.insert(output.end(), std::make_move_iterator(alternatives.begin()),
                                   std::make_move_iterator(alternatives.end()));
                 }
@@ -1032,7 +1039,7 @@ private:
             for (auto *arm : arms) {
                 if (!ContainsLocalParameter(arm, parameters_) && MatchesClosed(arm, argument, direction)) {
                     auto output = input;
-                    RecordEmptyInput(parameter, output);
+                    RecordEmptyInput(parameter, argument, output);
                     return output;
                 }
             }
@@ -1053,7 +1060,7 @@ private:
                               std::make_move_iterator(bare.end()));
             }
             auto chosen = output.empty() ? std::move(bare) : std::move(output);
-            RecordEmptyInput(parameter, chosen);
+            RecordEmptyInput(parameter, argument, chosen);
             return chosen;
         }
         if (parameter->IsIntersectionType()) {
@@ -1117,7 +1124,7 @@ private:
             // constructor cannot: no value means no array element, function
             // signature or class argument from which to infer its parameters.
             auto output = input;
-            RecordEmptyInput(parameter, output);
+            RecordEmptyInput(parameter, argument, output);
             return output;
         }
         if (parameter->IsReturnTypeUtilityType()) {
@@ -1264,94 +1271,6 @@ static void InferArguments(Signature const *signature, const ArenaVector<ir::Exp
     } else {
         substitution->clear();
     }
-}
-
-// #22952: optional arrow leftovers
-static bool CheckLambdaAssignable(Checker *checker, ir::Expression *expr, Type *paramType, ir::ScriptFunction *lambda);
-
-static bool CheckLambdaAssignableUnion(Checker *checker, ir::Expression *expr, UnionType *paramType,
-                                       ir::ScriptFunction *lambda)
-{
-    for (auto *type : paramType->ConstituentTypes()) {
-        if (CheckLambdaAssignable(checker, expr, type, lambda)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool CheckLambdaTypeParameter(Checker *checker, ir::ScriptFunction *lambda)
-{
-    if (lambda->Params().empty()) {
-        return true;
-    }
-    for (auto param : lambda->Params()) {
-        if (param->IsParameterExpression() && param->AsParameterExpression()->Ident()->TypeAnnotation() == nullptr &&
-            param->AsParameterExpression()->Ident()->TsType()->IsTypeError()) {
-            checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {param->AsParameterExpression()->Ident()->Name()},
-                              param->Start());
-            return false;
-        }
-    }
-    return true;
-}
-
-// #22952: optional arrow leftovers
-static bool CheckLambdaAssignable(Checker *checker, ir::Expression *expr, Type *paramType, ir::ScriptFunction *lambda)
-{
-    // LEGACY contextual lambda-shape heuristic. It must inspect the current
-    // apparent union/arrow view, including a difference on an alias. This only
-    // selects a candidate shape; it cannot prove assignment into an unknown
-    // type argument. ValidateOrderSignatureInvocationContext checks the original
-    // written parameter type through the ordinary relation afterward.
-    paramType = checker->GetMemberLookupType(paramType);
-
-    if (!paramType->IsArrowType()) {
-        // the surrounding function is made so we can *bypass* the typecheck in the "inference" context,
-        // however the body of the function has to be checked in any case
-        if (paramType->IsUnionType()) {
-            return CheckLambdaAssignableUnion(checker, expr, paramType->AsUnionType(), lambda);
-        }
-
-        if (checker->Relation()->IsSubtypeOf(checker->GlobalBuiltinFunctionType(), paramType)) {
-            ES2PANDA_ASSERT(lambda->Parent()->IsArrowFunctionExpression());
-            lambda->Parent()->AsArrowFunctionExpression()->SetPreferredType(nullptr);
-            checker->Analyzer().CheckNode(lambda->Parent());
-            return true;
-        }
-        return false;
-    }
-
-    // Workaround for lambda with type param, should be removed after preferred type regularization
-    ir::AstNode *typeAnn = expr->AsParameterExpression()->Ident()->TypeAnnotation();
-    if (typeAnn == nullptr) {
-        return false;
-    }
-    if (typeAnn->IsTypeReference() && !typeAnn->AsTypeReference()->TsType()->IsArrayType()) {
-        typeAnn = util::Helpers::DerefTypeReference(typeAnn);
-    }
-    if (typeAnn->IsTSTypeParameter() && !CheckLambdaTypeParameter(checker, lambda)) {
-        return false;
-    }
-
-    auto *calleeType = paramType->AsArrowType();
-    const size_t restVarCount = calleeType->ArrowSignature()->RestVar() != nullptr ? 1 : 0;
-    return lambda->Params().size() <= calleeType->ArrowSignature()->Params().size() + restVarCount;
-}
-
-// #22952: remove optional arrow leftovers
-static bool CheckOptionalLambdaFunction(Checker *checker, ir::Expression *argument, Signature const *substitutedSig,
-                                        size_t index)
-{
-    auto param = substitutedSig->Params()[index]->Declaration()->Node()->AsParameterExpression();
-    if (argument->IsArrowFunctionExpression()) {
-        auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
-        ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-
-        return CheckLambdaAssignable(checker, param, substitutedSig->Params()[index]->TsType(), lambda);
-    }
-
-    return true;
 }
 
 static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
@@ -1521,183 +1440,46 @@ bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingCla
     return false;
 }
 
-static std::vector<bool> FindTypeInferenceArguments(const ArenaVector<ir::Expression *> &arguments)
+static void LogOverloadMismatch(Checker *checker, std::string name,
+                                const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
+                                std::string_view signatureKind)
 {
-    std::vector<bool> argTypeInferenceRequired(arguments.size());
-    size_t index = 0;
-    auto isNeedInterLambda = [](ir::AstNode *arg) {
-        if (arg->IsArrowFunctionExpression()) {
-            ir::ScriptFunction *const lambda = arg->AsArrowFunctionExpression()->Function();
-            return Checker::NeedTypeInference(lambda);
+    auto &analyzer = checker->Analyzer();
+    // LEGACY mismatch diagnostics check operands omitted by a rejected
+    // candidate. Keep this recovery out of the body's executable flow.
+    FlowScope diagnosticFlow(analyzer, analyzer.State().ForkForTrial());
+    name += '(';
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        if (i != 0) {
+            name += ", ";
         }
-        return false;
-    };
-    for (ir::Expression *arg : arguments) {
-        if (arg->IsArrayExpression()) {
-            if (arg->IsAnyChild(isNeedInterLambda)) {
-                argTypeInferenceRequired[index] = true;
-            }
-        } else {
-            argTypeInferenceRequired[index] = isNeedInterLambda(arg);
-        }
-        ++index;
+        auto *argument = arguments[i];
+        // A callback whose contextual type was discarded has no completed
+        // signature to print. Checking it without the rejected parameter
+        // would invent an inference error while formatting the mismatch.
+        Type const *type = argument->IsArrowFunctionExpression() ? argument->TsType() : analyzer.CheckNode(argument);
+        name += type != nullptr && !ContainsTypeError(type) ? TypePrinter::ToString(type) : argument->ToString();
     }
-    return argTypeInferenceRequired;
-}
-
-static bool CheckLambdaInfer(Checker *checker, ir::AstNode *typeAnnotation,
-                             ir::ArrowFunctionExpression *const arrowFuncExpr, Type *const subParameterType)
-{
-    if (typeAnnotation->IsTypeReference()) {
-        typeAnnotation = util::Helpers::DerefTypeReference(typeAnnotation);
-    }
-
-    if (typeAnnotation->IsTSTypeParameter()) {
-        return true;
-    }
-
-    if (!typeAnnotation->IsFunctionType()) {
-        return false;
-    }
-
-    ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    checker->InferTypesForLambda(lambda, subParameterType->AsArrowType()->ArrowSignature());
-
-    return true;
-}
-
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-static bool CheckLambdaTypeAnnotation(Checker *checker, ir::ParameterExpression *param,
-                                      ir::ArrowFunctionExpression *const arrowFuncExpr, Type *const parameterType)
-{
-    ir::AstNode *typeAnnotation = param->Ident()->TypeAnnotation();
-    if (typeAnnotation->IsTypeReference()) {
-        typeAnnotation = util::Helpers::DerefTypeReference(typeAnnotation);
-    }
-    auto checkInvocable = [&arrowFuncExpr, &parameterType, checker]() {
-        arrowFuncExpr->SetPreferredType(parameterType);
-        Type *const argumentType = checker->Analyzer().CheckNode(arrowFuncExpr);
-
-        checker::InvocationContext invocationCtx(checker->Relation(), arrowFuncExpr, argumentType, parameterType,
-                                                 arrowFuncExpr->Start(), std::nullopt);
-        return invocationCtx.IsInvocable();
-    };
-
-    //  process `single` type as usual.
-    if (!typeAnnotation->IsUnionType()) {
-        // #22952: infer optional parameter heuristics
-        auto nonNullishParam = param->IsOptional() ? checker->GetNonNullishType(parameterType) : parameterType;
-        ES2PANDA_ASSERT(nonNullishParam != nullptr);
-        if (!nonNullishParam->IsArrowType()) {
-            checker->Analyzer().CheckNode(arrowFuncExpr);
-            return true;
-        }
-
-        return CheckLambdaInfer(checker, typeAnnotation, arrowFuncExpr, nonNullishParam) && checkInvocable();
-    }
-
-    // Preserve actual lambda types
-    ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    std::vector<ir::TypeNode *> lambdaParamTypes {};
-    for (auto *const lambdaParam : lambda->Params()) {
-        lambdaParamTypes.emplace_back(lambdaParam->AsParameterExpression()->Ident()->TypeAnnotation());
-    }
-    auto *const lambdaReturnTypeAnnotation = lambda->ReturnTypeAnnotation();
-
-    if (!parameterType->IsUnionType() ||
-        parameterType->AsUnionType()->ConstituentTypes().size() != typeAnnotation->AsUnionType()->Types().size()) {
-        Type *const argumentType = checker->Analyzer().CheckNode(arrowFuncExpr);
-        return checker->Relation()->IsSubtypeOf(argumentType, parameterType);
-    }
-
-    const auto typeAnnsOfUnion = typeAnnotation->AsUnionType()->Types();
-    const auto typeParamOfUnion = parameterType->AsUnionType()->ConstituentTypes();
-    for (size_t ix = 0; ix < typeAnnsOfUnion.size(); ++ix) {
-        auto *typeNode = typeAnnsOfUnion[ix];
-        auto *paramNode = typeParamOfUnion[ix];
-
-        if (CheckLambdaInfer(checker, typeNode, arrowFuncExpr, paramNode) && checkInvocable()) {
-            return true;
-        }
-
-        //  Restore inferring lambda types:
-        for (std::size_t i = 0U; i < lambda->Params().size(); ++i) {
-            if (lambdaParamTypes[i] == nullptr) {
-                lambda->Params()[i]->AsParameterExpression()->Ident()->SetTsTypeAnnotation(nullptr);
-            }
-        }
-        if (lambdaReturnTypeAnnotation == nullptr) {
-            lambda->SetReturnTypeAnnotation(nullptr);
-        }
-    }
-
-    return false;
-}
-
-static bool CheckContextualLambdaArgument(Checker *checker, Signature const *signature, size_t index,
-                                          ir::ArrowFunctionExpression *arrowFuncExpr)
-{
-    ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    if (!checker->NeedTypeInference(lambda)) {
-        return true;
-    }
-
-    arrowFuncExpr->SetTsType(nullptr);
-    arrowFuncExpr->SetPreferredType(nullptr);
-    auto *const param =
-        signature->GetSignatureInfo()->params[index]->Declaration()->Node()->AsParameterExpression();
-    Type *const parameterType = signature->Params()[index]->TsType();
-
-    bool rc = CheckLambdaTypeAnnotation(checker, param, arrowFuncExpr, parameterType);
-    if (!rc) {
-        Type *const argumentType = checker->Analyzer().CheckNode(arrowFuncExpr);
-        checker->LogError(diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, parameterType, index + 1},
-                          arrowFuncExpr->Start());
-        rc = false;
-    }
-    return rc;
+    name += ')';
+    checker->LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, name.c_str()}, pos);
 }
 
 void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
                                    const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                    std::string_view signatureKind)
 {
-    if (!arguments.empty() && !signatures.Empty()) {
-        std::string msg {};
-        auto someSignature = signatures[0];
-
-        if (someSignature->HasFunction()) {
-            if (someSignature->Function()->IsConstructor()) {
-                msg += util::Helpers::GetClassDefinition(someSignature->Function())->InternalName().Utf8();
-            } else {
-                msg += someSignature->Function()->Id()->Name().Utf8();
-            }
-        }
-
-        msg += '(';
-
-        for (std::size_t index = 0U; index < arguments.size(); ++index) {
-            auto const &argument = arguments[index];
-            Type const *const argumentType = Analyzer().CheckNode(argument);
-            if (argumentType != nullptr && !ContainsTypeError(argumentType)) {
-                msg += checker::TypePrinter::ToString(argumentType);
-            } else {
-                //  NOTE (DZ): extra cases for some specific nodes can be added here (as for
-                //  'ArrowFunctionExpression')
-                msg += argument->ToString();
-            }
-
-            if (index == arguments.size() - 1U) {
-                msg += ')';
-                LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, msg.c_str()}, pos);
-                return;
-            }
-
-            msg += ", ";
-        }
+    if (arguments.empty() || signatures.Empty()) {
+        LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
+        return;
     }
-
-    LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
+    auto *signature = signatures[0];
+    std::string name;
+    if (signature->HasFunction()) {
+        auto *function = signature->Function();
+        name = function->IsConstructor() ? util::Helpers::GetClassDefinition(function)->InternalName().Utf8()
+                                         : function->Id()->Name().Utf8();
+    }
+    LogOverloadMismatch(this, std::move(name), arguments, pos, signatureKind);
 }
 
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
@@ -2308,15 +2090,10 @@ size_t &Checker::ConstraintCheckScopesCount()
     return root_.constraintCheckScopesCount_;
 }
 
-static void LogOverloadMismatch(Checker *checker, util::StringView callName,
-                                const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
-                                std::string_view signatureKind);
-
 static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Signature const *baseSignature,
                                                             ir::TSTypeParameterInstantiation const *typeArguments,
                                                             const ArenaVector<ir::Expression *> &arguments,
-                                                            const lexer::SourceRange &range, CallMode flags,
-                                                            const std::vector<bool> &argTypeInferenceRequired,
+                                                            const lexer::SourceRange &range,
                                                             InferMatchContext &diagnostics);
 
 static util::StringView GetInvocationTargetName(const ir::Expression *expr)
@@ -2350,7 +2127,6 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                                                       CallCheck check = CallCheck::SELECT)
 {
     Signature const *notVisibleSignature = nullptr;
-    std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
 
     const ir::TSTypeParameterInstantiation *typeArguments =
         expr->IsCallExpression() ? expr->AsCallExpression()->TypeParams() : nullptr;
@@ -2400,11 +2176,9 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                 withTrailing->push_back(missing);
             }
             withTrailing->push_back(lambda);
-            argTypeInferenceRequired = FindTypeInferenceArguments(*withTrailing);
         }
         auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
-        auto match = ValidateOrderSignature(checker, sig, typeArguments, operands, expr->Range(), validateFlags,
-                                            argTypeInferenceRequired, diagnostics);
+        auto match = ValidateOrderSignature(checker, sig, typeArguments, operands, expr->Range(), diagnostics);
         if (match.has_value()) {
             if (IsSignatureAccessible(sig, owner, checker->Relation())) {
                 if (check == CallCheck::SELECT) {
@@ -2453,7 +2227,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     if (!signatureKind.empty()) {
         util::StringView name = GetInvocationTargetName(expr);
         if (!name.Empty()) {
-            LogOverloadMismatch(checker, name, arguments, pos, signatureKind);
+            LogOverloadMismatch(checker, name.Mutf8(), arguments, pos, signatureKind);
         } else {
             checker->LogSignatureMismatch(Span<Signature const *const>(signatures), arguments, pos, signatureKind);
         }
@@ -2482,8 +2256,7 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments, CallMode flags,
-                                                 const std::vector<bool> &argTypeInferenceRequired);
+                                                 const ArenaVector<ir::Expression *> &arguments);
 
 static SignatureMatch CompleteSignatureMatch(Checker *checker, Signature const *source, Signature const *applied,
                                               Substitution const &substitution)
@@ -2876,10 +2649,14 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
 static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Signature const *baseSignature,
                                                             ir::TSTypeParameterInstantiation const *typeArguments,
                                                             const ArenaVector<ir::Expression *> &arguments,
-                                                            const lexer::SourceRange &range, CallMode flags,
-                                                            const std::vector<bool> &argTypeInferenceRequired,
+                                                            const lexer::SourceRange &range,
                                                             InferMatchContext &diagnostics)
 {
+    // The declaration determines arity before the checker applies type arguments.
+    if (!ValidateCallArity(checker, baseSignature, arguments, range.start)) {
+        return std::nullopt;
+    }
+
     auto substitution = BuildSignatureSubstitution(checker, baseSignature, typeArguments, arguments, range.start);
     if (!substitution.has_value()) {
         return std::nullopt;
@@ -2889,14 +2666,10 @@ static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Si
     size_t const argCount = arguments.size();
     auto const hasRestParameter = signature->RestVar() != nullptr;
 
-    if (!ValidateCallArity(checker, signature, arguments, range.start)) {
-        return std::nullopt;
-    }
-
     auto count = std::min(signature->ArgCount(), argCount);
     // Check all required formal parameter(s) first
 
-    if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, flags, argTypeInferenceRequired) ||
+    if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments) ||
         !diagnostics.ValidMatchStatus()) {
         return std::nullopt;
     }
@@ -2915,7 +2688,13 @@ static std::optional<SignatureMatch> ValidateOrderSignature(Checker *checker, Si
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
 {
-    if (argument->IsObjectExpression() || argument->IsArrayExpression() || argument->IsConditionalExpression()) {
+    if (argument->IsArrowFunctionExpression()) {
+        auto *context = checker->GetMemberLookupType(paramType);
+        if (checker->IsCheckingSource() && argument->TsType() != nullptr && argument->PreferredType() != context) {
+            DiscardExpressionTrial(checker, argument);
+        }
+        argument->SetPreferredType(context);
+    } else if (argument->IsObjectExpression() || argument->IsArrayExpression() || argument->IsConditionalExpression()) {
         argument->SetPreferredType(paramType);
     }
 
@@ -2933,35 +2712,8 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     return true;
 }
 
-static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature const *substitutedSig,
-                                                    ir::Expression *argument, std::size_t index,
-                                                    CallMode flags);
-
-static bool ValidateTypeInferenceRequiredArgument(Checker *checker, Signature const *substitutedSig,
-                                                  ir::Expression *argument, size_t index, Type *paramType)
-{
-    auto *targetParm = substitutedSig->Params()[index]->Declaration()->Node();
-
-    if (argument->IsArrowFunctionExpression()) {
-        // Note: If the signatures are from lambdas, then they have no `Function`.
-        ir::ScriptFunction *const lambda = argument->AsArrowFunctionExpression()->Function();
-        ERROR_SANITY_CHECK(checker, targetParm->IsParameterExpression(), return false);
-        return CheckLambdaAssignable(checker, targetParm->AsParameterExpression(), paramType, lambda) &&
-               CheckContextualLambdaArgument(checker, substitutedSig, index, argument->AsArrowFunctionExpression());
-    }
-
-    if (!argument->IsArrayExpression() || !ContainsTypeError(paramType)) {
-        return true;
-    }
-
-    checker->LogError(diagnostic::INFER_FAILURE_FUNC_PARAM, {targetParm->AsParameterExpression()->Ident()->Name()},
-                      argument->Start());
-    return false;
-}
-
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
-                                                 const ArenaVector<ir::Expression *> &arguments, CallMode flags,
-                                                 const std::vector<bool> &argTypeInferenceRequired)
+                                                 const ArenaVector<ir::Expression *> &arguments)
 {
     auto commonArity = std::min(arguments.size(), substitutedSig->ArgCount());
     for (size_t index = 0; index < commonArity; ++index) {
@@ -2971,17 +2723,16 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
             return false;
         }
 
-        if (argTypeInferenceRequired[index] &&
-            !ValidateTypeInferenceRequiredArgument(checker, substitutedSig, argument, index, paramType)) {
-            return false;
-        }
-
         if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
             checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return false;
         }
 
-        if (!ValidateOrderSignatureInvocationContext(checker, substitutedSig, argument, index, flags)) {
+        Type *argumentType = checker->Analyzer().CheckNode(argument);
+        auto *targetType = substitutedSig->Params()[index]->TsType();
+        if (!InvocationContext(checker->Relation(), argument, argumentType, targetType, argument->Start(),
+                               {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}})
+                 .IsInvocable()) {
             return false;
         }
     }
@@ -2989,56 +2740,10 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
     return true;
 }
 
-static bool ValidateOrderSignatureInvocationContext(Checker *checker, Signature const *substitutedSig,
-                                                    ir::Expression *argument, std::size_t index, CallMode flags)
-{
-    Type *targetType = substitutedSig->Params()[index]->TsType();
-
-    Type *argumentType = checker->Analyzer().CheckNode(argument);
-
-    if (flags != CallMode::OVERLOAD) {
-        InferMatchContext sctx {checker, util::DiagnosticType::SEMANTIC, argument->Range(), false};
-        if (!CheckOptionalLambdaFunction(checker, argument, substitutedSig, index)) {
-            return false;
-        }
-    }
-
-    auto const invocationCtx =
-        checker::InvocationContext(checker->Relation(), argument, argumentType, targetType, argument->Start(),
-                                   {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}});
-
-    return invocationCtx.IsInvocable();
-}
-
 std::optional<Substitution> Checker::CheckTypeParamsAndBuildSubstitutionIfValid(
     Signature const *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos)
 {
     return BuildExplicitSubstitutionForArguments(this, signature, params, pos);
-}
-
-static void LogOverloadMismatch(Checker *checker, util::StringView callName,
-                                const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
-                                std::string_view signatureKind)
-{
-    std::string msg = callName.Mutf8();
-    msg += '(';
-
-    for (std::size_t index = 0U; index < arguments.size(); ++index) {
-        auto const &argument = arguments[index];
-        Type const *const argumentType = checker->Analyzer().CheckNode(argument);
-        if (argumentType != nullptr && !ContainsTypeError(argumentType)) {
-            msg += checker::TypePrinter::ToString(argumentType);
-        } else {
-            //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')
-            msg += argument->ToString();
-        }
-
-        if (index != arguments.size() - 1U) {
-            msg += ", ";
-        }
-    }
-    msg += ')';
-    checker->LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, msg.c_str()}, pos);
 }
 
 }  // namespace ark::es2panda::checker

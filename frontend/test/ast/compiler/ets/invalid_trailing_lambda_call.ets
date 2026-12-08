@@ -29,7 +29,3 @@ foo5(){}
 /* @@? 18:17 Error Syntax error ESY0242: 'Partial' is reserved and cannot be used as a variable/type name */
 /* @@? 19:17 Error Syntax error ESY0242: 'Readonly' is reserved and cannot be used as a variable/type name */
 /* @@? 20:17 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
-/* @@? 23:1 Error Semantic error ESE0140: No matching call signature with trailing lambda */
-/* @@? 24:1 Error Semantic error ESE0140: No matching call signature with trailing lambda */
-/* @@? 25:1 Error Semantic error ESE0140: No matching call signature with trailing lambda */
-/* @@? 26:1 Error Semantic error ESE0140: No matching call signature with trailing lambda */

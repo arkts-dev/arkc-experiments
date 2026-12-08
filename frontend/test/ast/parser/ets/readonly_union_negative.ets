@@ -60,4 +60,4 @@ function main(): void {
 /* @@? 44:5 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
 /* @@? 44:5 Error Semantic error ESE0127: No matching call signature for test_negative_6(undefined, Int) */
 /* @@? 45:5 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 45:5 Error Semantic error ESE0127: No matching call signature for test_negative_7((() => undefined), "test") */
+/* @@? 45:5 Error Semantic error ESE0127: No matching call signature for test_negative_7(..., "test") */

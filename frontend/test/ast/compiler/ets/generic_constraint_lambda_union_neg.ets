@@ -22,4 +22,4 @@ function main() {
 }
 
 /* @@@ label Error Semantic error ESE0127: No matching call signature for h4(...) */
-/* @@? 21:23 Error Semantic error ESE0132: The type of parameter 'p' cannot be inferred */
+/* @@@ label Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'h4'. Specify the type argument explicitly. */

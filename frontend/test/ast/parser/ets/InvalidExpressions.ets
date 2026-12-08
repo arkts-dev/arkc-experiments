@@ -95,7 +95,7 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 48:5 Error Syntax error ESY0230: Expected '=>', got '}'. */
 /* @@? 48:5 Error Syntax error ESY0227: Unexpected token '}'. */
 /* @@? 48:5 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 50:5 Error Semantic error ESE0140: No matching call signature with trailing lambda */
+/* @@? 50:10 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'Int|undefined' at index 1 */
 /* @@? 51:13 Error Syntax error ESY0227: Unexpected token '.99'. */
 /* @@? 51:16 Error Syntax error ESY0053: Invalid left-hand side operator. */
 /* @@? 55:1 Error Syntax error ESY0227: Unexpected token 'function'. */

@@ -17,8 +17,6 @@
 #include "checker/typeCreation.h"
 #include "checker/types/ets/tupleType.h"
 #include "generated/signatures.h"
-#include "helpers.h"
-#include "importPathManager.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
@@ -32,8 +30,6 @@
 #include "ir/ets/destructuring.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -48,11 +44,12 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
 #include "lexer/token/letters.h"
 #include "libarkbase/os/file.h"
 #include "libarkbase/utils/utf.h"
 #include "parser/program/program.h"
+#include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "util/ustring.h"
 #include "varbinder/binder.h"
 #include "varbinder/privateBinding.h"
@@ -770,29 +767,6 @@ checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNod
 {
     ES2PANDA_ASSERT(type != nullptr || !node->IsExpression());
     return type;
-}
-
-ir::AstNode *Helpers::DerefTypeReference(ir::AstNode *node)
-{
-    ES2PANDA_ASSERT(node->IsTypeReference());
-    do {
-        auto *name = node->AsTypeReference()->Part()->GetIdent();
-
-        ES2PANDA_ASSERT(name->IsIdentifier());
-        if (varbinder::Binder::IsSpecialName(name->Name())) {
-            return node;
-        }
-        auto *var = name->AsIdentifier()->Variable();
-        if (var == nullptr) {
-            return node;
-        }
-        auto *declNode = var->Declaration()->Node();
-        if (!declNode->IsTSTypeAliasDeclaration()) {
-            return declNode;
-        }
-        node = declNode->AsTSTypeAliasDeclaration()->TypeAnnotation();
-    } while (node->IsTypeReference());
-    return node;
 }
 
 bool Helpers::IsGlobalVar(const ark::es2panda::varbinder::Variable *var)

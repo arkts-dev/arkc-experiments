@@ -1904,24 +1904,19 @@ static Type *ExtractAsyncFunctionPreferredReturnType(Checker *checker, Type *ori
     return GetAppropriatePreferredType(origType, [&](Type *t) { return checker->IsPromiseType(t); });
 }
 
-Type *Checker::ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *expr)
+static Type *PreferredAsyncReturnType(Checker *checker, Type *preferredType)
 {
-    ES2PANDA_ASSERT(expr);
-    ES2PANDA_ASSERT(expr->IsAsyncFunc());
-    ES2PANDA_ASSERT(expr->GetPreferredReturnType());
-
-    auto preferredType = expr->GetPreferredReturnType();
     if (preferredType->IsTypeError()) {
         return preferredType;
     }
 
     // if preferredType <: Promise<Any> -- return immediately;
-    if (IsPromiseType(preferredType)) {
+    if (checker->IsPromiseType(preferredType)) {
         return preferredType;
     }
 
     // Try to first match the whole preferredType to a Promise type;
-    Type *preferredReturnType = ExtractAsyncFunctionPreferredReturnType(this, preferredType);
+    Type *preferredReturnType = ExtractAsyncFunctionPreferredReturnType(checker, preferredType);
     if (preferredReturnType != nullptr) {
         return preferredReturnType;
     }
@@ -1930,18 +1925,66 @@ Type *Checker::ResolvePreferredReturnTypeForAsyncFunction(ir::ScriptFunction *ex
     if (preferredType->IsUnionType()) {
         std::vector<Type *> possibleReturnTypes = {};
         for (const auto &ct : preferredType->AsUnionType()->ConstituentTypes()) {
-            auto candidate = ExtractAsyncFunctionPreferredReturnType(this, ct);
+            auto candidate = ExtractAsyncFunctionPreferredReturnType(checker, ct);
             if (candidate) {
                 possibleReturnTypes.push_back(candidate);
             }
         }
         if (!possibleReturnTypes.empty()) {
-            return checker::CreateUnionType(this, std::move(possibleReturnTypes));
+            return checker::CreateUnionType(checker, std::move(possibleReturnTypes));
         }
     }
 
     // If no candidates found -- return original preferred type and fail down the line;
     return preferredType;
+}
+
+static Type *ContextualLambdaParameterType(Checker *checker, Signature const *signature, size_t index, bool isRest)
+{
+    auto const &parameters = signature->Params();
+    auto *rest = signature->RestVar();
+    if (isRest) {
+        return index == parameters.size() && rest != nullptr ? rest->TsType() : nullptr;
+    }
+    if (index < parameters.size()) {
+        return parameters[index]->TsType();
+    }
+    if (rest == nullptr) {
+        return nullptr;
+    }
+    auto *restType = rest->TsType();
+    if (restType->IsTupleType()) {
+        auto *tuple = restType->AsTupleType();
+        auto offset = index - parameters.size();
+        return offset < tuple->GetTupleSize() ? tuple->GetTypeAtIndex(offset) : nullptr;
+    }
+    return checker->GetElementTypeOfArray(restType);
+}
+
+static void ApplyLambdaContext(Checker *checker, ir::ScriptFunction *lambda, Signature const *signature)
+{
+    for (size_t i = 0; i < lambda->Params().size(); ++i) {
+        if (!lambda->Params().at(i)->IsParameterExpression()) {
+            checker->LogError(diagnostic::INVALID_LAMBDA_PARAMETER, lambda->Params().at(i)->Start());
+            continue;
+        }
+        auto *const lambdaParam = lambda->Params().at(i)->AsParameterExpression()->Ident();
+        if (lambdaParam->TypeAnnotation() == nullptr) {
+            auto *type = ContextualLambdaParameterType(checker, signature, i,
+                                                       lambda->Params()[i]->AsParameterExpression()->IsRestParameter());
+            if (type != nullptr) {
+                lambdaParam->Variable()->SetTsType(type);
+                lambdaParam->SetTsType(type);
+            }
+        }
+    }
+
+    if (lambda->ReturnTypeAnnotation() == nullptr) {
+        lambda->SetPreferredReturnType(signature->ReturnType());
+        if (lambda->IsAsyncFunc()) {
+            lambda->SetPreferredReturnType(PreferredAsyncReturnType(checker, lambda->GetPreferredReturnType()));
+        }
+    }
 }
 
 static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir::ArrowFunctionExpression *expr)
@@ -1982,7 +2025,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     ES2PANDA_ASSERT(preferredType->IsUnionType() || preferredType->IsArrowType());
 
     if (preferredType->IsArrowType()) {
-        checker->TryInferTypeForLambdaTypeAlias(expr, preferredType->AsArrowType());
+        ApplyLambdaContext(checker, expr->Function(), preferredType->AsArrowType()->ArrowSignature());
         checker::BuildFunctionSignature(checker, expr->Function());
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         return true;
@@ -1995,7 +2038,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
             continue;
         }
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
-        checker->TryInferTypeForLambdaTypeAlias(expr, ct->AsArrowType());
+        ApplyLambdaContext(checker, expr->Function(), ct->AsArrowType()->ArrowSignature());
         checker::BuildFunctionSignature(checker, expr->Function());
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         if (specificTypeMatchCtx.ValidMatchStatus()) {
@@ -3393,14 +3436,8 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
                                           ShouldSkipContextualTypingForArrayLiteral(checker, leftType);
         checker->ModifyPreferredType(arrayExpr, skipContextualTyping ? nullptr : leftType);
     } else if (expr->Right()->IsArrowFunctionExpression() && (leftType->IsArrowType() || leftType->IsUnionType())) {
-        if (auto *preferredType = GetAppropriatePreferredType(leftType, [](Type *tp) { return tp->IsArrowType(); });
-            preferredType != nullptr) {
-            checker->TryInferTypeForLambdaTypeAlias(expr->Right()->AsArrowFunctionExpression(),
-                                                    preferredType->AsArrowType());
-        } else {
-            // Try infer the type from the UnionType.
-            expr->Right()->SetPreferredType(leftType);
-        }
+        auto *preferredType = GetAppropriatePreferredType(leftType, [](Type *type) { return type->IsArrowType(); });
+        expr->Right()->SetPreferredType(preferredType != nullptr ? preferredType : leftType);
     } else if (expr->Right()->IsObjectExpression()) {
         expr->Right()->AsObjectExpression()->SetPreferredType(leftType);
     } else {

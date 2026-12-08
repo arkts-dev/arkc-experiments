@@ -17,8 +17,14 @@ function apply<T, R>(transform: (value: T) => R, value: T): R {
     return transform(value);
 }
 
+function first<L, R>(left: L, right: R): L { return left; }
+
 function main(): void {
-    /* @@ call */apply((value): string => value, 7);
+    /* @@ missing */first(1);
+    /* @@ call */apply((value): string => /* @@ result */value, 7);
 }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for apply(((p1: T) => String), Int) */
+/* @@@ call Error Semantic error ESE0127: No matching call signature for apply(..., Int) */
+/* @@@ result Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'String' */
+/* @@@ missing Error Semantic error ESE0124: Expected 2 arguments, got 1. */
+/* @@@ missing Error Semantic error ESE0127: No matching call signature for first(Int) */

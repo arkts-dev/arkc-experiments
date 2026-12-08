@@ -80,12 +80,14 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 #include "lexer/token/number.h"
 #include "util/diagnostic.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variableFlags.h"
 
@@ -564,13 +566,36 @@ static bool CheckObjectTypeAndSuperType(Checker *checker, ObjectType *type)
     return false;
 }
 
+static ir::AstNode *ResolveBaseTypeReference(ir::AstNode *node)
+{
+    ES2PANDA_ASSERT(node->IsTypeReference());
+    do {
+        auto *name = node->AsTypeReference()->Part()->GetIdent();
+
+        ES2PANDA_ASSERT(name->IsIdentifier());
+        if (varbinder::Binder::IsSpecialName(name->Name())) {
+            return node;
+        }
+        auto *var = name->AsIdentifier()->Variable();
+        if (var == nullptr) {
+            return node;
+        }
+        auto *declNode = var->Declaration()->Node();
+        if (!declNode->IsTSTypeAliasDeclaration()) {
+            return declNode;
+        }
+        node = declNode->AsTSTypeAliasDeclaration()->TypeAnnotation();
+    } while (node->IsTypeReference());
+    return node;
+}
+
 static bool CheckUtilityTypeInheritance(ir::ClassDefinition *classDef, Checker *checker)
 {
     if (!classDef->Super()->IsTypeReference()) {
         return true;
     }
 
-    auto typeAnnotation = util::Helpers::DerefTypeReference(classDef->Super());
+    auto typeAnnotation = ResolveBaseTypeReference(classDef->Super());
     if (typeAnnotation->IsTypeReference()) {
         const std::string_view &utilityType = typeAnnotation->AsTypeReference()->Part()->GetIdent()->Name().Utf8();
         if (utilityType == compiler::Signatures::PARTIAL_TYPE_NAME ||
