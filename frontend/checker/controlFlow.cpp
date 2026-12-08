@@ -579,7 +579,8 @@ private:
             if ((*element)->IsOmittedExpression()) {
                 continue;
             }
-            auto store = Add(FlowOperation::WRITE, *element, {next});
+            auto *target = *element;
+            auto store = Store(FlowOperation::WRITE, target, target->IsIdentifier() ? target : nullptr, next);
             // The lowering evaluates a target reference, extracts its element,
             // then stores it. Extraction/conversion can fail before that store.
             auto extracted = Add(FlowOperation::NONE, pattern, {store, Exception(context)});

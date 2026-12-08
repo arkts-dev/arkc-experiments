@@ -3066,75 +3066,84 @@ static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *
     }
 }
 
-checker::Type *NodeChecker::Check(ir::Destructuring *const expr)
+static Type *CheckDestructuringTarget(Checker *checker, ir::Expression *target)
 {
-    Checker *checker = GetChecker();
-
-    std::vector<checker::Type *> tupleTypeList;
-
-    for (auto *elem : expr->Elements()) {
-        if (elem->IsOmittedExpression()) {
-            continue;
-        }
-        if (elem->IsRestElement()) {
-            checker->LogError(diagnostic::REST_UNSUPPORTED_IN_DESTRUCTURING, {}, elem->Start());
-            continue;
-        }
-        if (elem->IsAssignmentPattern()) {
-            checker->LogError(diagnostic::DEFAULT_UNSUPPORTED_IN_DESTRUCTURING, {}, elem->Start());
-            continue;
-        }
-        checker->Analyzer().CheckNode(elem);
-        tupleTypeList.emplace_back(elem->TsType());
+    if (target->IsOmittedExpression()) {
+        return nullptr;
     }
-
-    return expr->SetTsType(checker->CreateTupleType(std::move(tupleTypeList), false));
+    if (target->IsRestElement()) {
+        checker->LogError(diagnostic::REST_UNSUPPORTED_IN_DESTRUCTURING, {}, target->Start());
+        return nullptr;
+    }
+    if (target->IsAssignmentPattern()) {
+        checker->LogError(diagnostic::DEFAULT_UNSUPPORTED_IN_DESTRUCTURING, {}, target->Start());
+        return nullptr;
+    }
+    return checker->Analyzer().CheckNode(target);
 }
 
-static checker::Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir::Destructuring *dstrNode,
-                                                           ir::Expression *initializer)
+checker::Type *NodeChecker::Check(ir::Destructuring *const expr)
 {
-    bool isVarDecl = dstrNode->Parent()->IsVariableDeclarator();
-    auto initType = checker->Analyzer().CheckNode(initializer);
-    for (auto *variable : checker->Analyzer().State().GetReassignedVariablesInNode(dstrNode)) {
-        checker->Analyzer().State().RemoveSmartCast(variable);
+    auto *checker = GetChecker();
+    std::vector<Type *> targets;
+    for (auto *element : expr->Elements()) {
+        if (auto *type = CheckDestructuringTarget(checker, element); type != nullptr) {
+            targets.push_back(type);
+        }
     }
-    if (initType->IsAnyArrayOrTupleType()) {
-        bool isTuple = initType->IsTupleType();
-        auto *initArrayElementType = !isTuple ? checker->GetElementTypeOfArray(initType) : nullptr;
-        if (isTuple && initType->AsTupleType()->GetTupleSize() < dstrNode->Size()) {
-            checker->LogError(diagnostic::INVALID_DESTRUCTURING_INIT_SIZE,
-                              {initType->AsTupleType()->GetTupleSize(), dstrNode->Size()}, initializer->Start());
-            return initType;
+    return expr->SetTsType(checker->CreateTupleType(std::move(targets), false));
+}
+
+static Type *CheckArrayOrTupleTypeInDestructuring(Checker *checker, ir::Destructuring *pattern,
+                                                 ir::Expression *initializer)
+{
+    bool const declaration = pattern->Parent()->IsVariableDeclarator();
+    auto &analyzer = checker->Analyzer();
+    Type *initializerType = analyzer.CheckNode(initializer);
+    auto *tuple = initializerType->IsTupleType() ? initializerType->AsTupleType() : nullptr;
+    if (!initializerType->IsAnyArrayOrTupleType() || (tuple != nullptr && tuple->GetTupleSize() < pattern->Size())) {
+        if (!declaration) {
+            analyzer.CheckNode(pattern);
         }
-
-        for (uint32_t idx = 0; idx < dstrNode->Size(); idx++) {
-            auto *initElementType = isTuple ? initType->AsTupleType()->GetTypeAtIndex(idx) : initArrayElementType;
-            auto *dstrElement = dstrNode->GetExpressionAtIndex(idx);
-            auto *targetType = dstrElement->TsType();
-            ES2PANDA_ASSERT(initElementType != nullptr);
-
-            if (dstrElement->IsOmittedExpression() || dstrElement->IsRestElement() ||
-                dstrElement->IsAssignmentPattern()) {
-                continue;
-            }
-
-            if (isVarDecl) {
-                dstrElement->SetTsType(initElementType);
-                continue;
-            }
-
-            if (!checker->Relation()->IsAssignableTo(initElementType, targetType)) {
-                checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {initElementType, targetType}, dstrElement->Start());
-            } else if (dstrElement->IsIdentifier() && dstrElement->Variable() != nullptr) {
-                RecordAssignment(checker, dstrElement, dstrElement->Variable(), initElementType, targetType);
-            }
+        if (tuple == nullptr) {
+            checker->LogError(diagnostic::INVALID_DESTRUCTURING_TARGET, {}, initializer->Start());
+        } else {
+            checker->LogError(diagnostic::INVALID_DESTRUCTURING_INIT_SIZE, {tuple->GetTupleSize(), pattern->Size()},
+                              initializer->Start());
         }
-    } else {
-        checker->LogError(diagnostic::INVALID_DESTRUCTURING_TARGET, {}, initializer->Start());
+        return initializerType;
     }
 
-    return initType;
+    auto *elementType = tuple == nullptr ? checker->GetElementTypeOfArray(initializerType) : nullptr;
+    std::vector<Type *> targets;
+    for (size_t index = 0; index < pattern->Size(); ++index) {
+        auto *target = pattern->GetExpressionAtIndex(index);
+        auto *value = tuple != nullptr ? tuple->GetTypeAtIndex(index) : elementType;
+        ES2PANDA_ASSERT(value != nullptr);
+        if (declaration) {
+            if (!target->IsOmittedExpression() && !target->IsRestElement() && !target->IsAssignmentPattern()) {
+                target->SetTsType(value);
+            }
+            continue;
+        }
+
+        // The initializer has completed. Check each target using the local
+        // values left by the preceding target's store.
+        auto *destination = CheckDestructuringTarget(checker, target);
+        if (destination == nullptr) {
+            continue;
+        }
+        targets.push_back(destination);
+        if (!checker->Relation()->IsAssignableTo(value, destination)) {
+            checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {value, destination}, target->Start());
+        } else if (target->IsIdentifier() && target->Variable() != nullptr) {
+            RecordAssignment(checker, target, target->Variable(), value, destination);
+        }
+    }
+    if (!declaration) {
+        pattern->SetTsType(checker->CreateTupleType(std::move(targets), false));
+    }
+    return initializerType;
 }
 
 // LEGACY destructuring admission checks read-side element types. It does not
@@ -3254,11 +3263,18 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
         checker->WarnForEndlessLoopInGetterSetter(expr->Left()->AsMemberExpression());
     }
 
-    checker::Type *leftType = checker->Analyzer().CheckNode(expr->Left());
-
     if (expr->Left()->IsDestructuring()) {
-        return expr->SetTsType(CheckDestructuringExpression(checker, expr->Left()->AsDestructuring(), expr->Right()));
+        auto *pattern = expr->Left()->AsDestructuring();
+        if (expr->Right()->IsArrayExpression()) {
+            // LEGACY array literals obtain their expected element types
+            // before checking the initializer. This reads a receiver too
+            // early if an element initializes it before the target store.
+            checker->Analyzer().CheckNode(pattern);
+        }
+        return expr->SetTsType(CheckDestructuringExpression(checker, pattern, expr->Right()));
     }
+
+    checker::Type *leftType = checker->Analyzer().CheckNode(expr->Left());
 
     if (IsInvalidArrayMemberAssignment(expr, checker) || IsInvalidMethodAssignment(expr, checker)) {
         expr->SetTsType(checker->GlobalTypeError());

@@ -15,7 +15,41 @@
 
 class Item { read(): int { return 7; } }
 function pair(value: Item): [Item, Item] { return [value, value]; }
+class Cell {
+    value: int = 0;
+    values(): [int] { return [1]; }
+}
+
+function elements(): [Cell, int] { return [new Cell(), 1]; }
+function cell(): [Cell] { return [new Cell()]; }
+
+function targetAfterInitializer(): int {
+    let target: Cell | undefined = undefined;
+    [target.value] = (target = new Cell()).values();
+    return target.value;
+}
+
+function targetAfterStore(): int {
+    let target: Cell | undefined = undefined;
+    [target, target.value] = elements();
+    return target.value;
+}
+
+function readAfterJoin(flag: boolean): int {
+    let target: Cell | undefined = undefined;
+    if (flag) {
+        [target] = cell();
+    } else {
+        target = new Cell();
+    }
+    return target.value;
+}
+
 function main() {
+    arktest.assertEQ(targetAfterInitializer(), 1);
+    arktest.assertEQ(targetAfterStore(), 1);
+    arktest.assertEQ(readAfterJoin(true), 0);
+    arktest.assertEQ(readAfterJoin(false), 0);
     const value = new Item();
     let first: Item, second: Item;
     [first, second] = pair(value);
