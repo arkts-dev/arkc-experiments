@@ -31,6 +31,7 @@
 #include "ir/ets/destructuring.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -253,22 +254,106 @@ static bool ArrayAllocationPrecedesElements([[maybe_unused]] Checker *checker, i
     return type == nullptr || !type->IsTupleType();
 }
 
+static bool PacksRestBeforeArgument(Signature const *signature, ArenaVector<ir::Expression *> const &arguments,
+                                   size_t argument, size_t implicitArguments)
+{
+    if (signature == nullptr) {
+        return true;
+    }
+    if (argument + implicitArguments != signature->ArgCount() || !signature->HasRestParameter() ||
+        signature->RestVar()->TsType()->IsTupleType()) {
+        return false;
+    }
+    // Packing a single indexed spread first evaluates the array to copy.
+    // Other array rest arguments fill storage allocated before their evaluation.
+    return arguments.size() != argument + 1U || !arguments[argument]->IsSpreadElement() ||
+           arguments[argument]->AsSpreadElement()->GetResolvedSpreadKind() !=
+               ir::SpreadElement::ResolvedSpreadKind::INDEXABLE;
+}
+
 static bool ConstructorPacksRestBeforeArguments([[maybe_unused]] Checker *checker, ir::AstNode const *node)
 {
     auto *call = node->AsNewClassInstanceExpression();
+    return PacksRestBeforeArgument(call->Signature(), call->GetArguments(), 0, 0);
+}
+
+static std::optional<bool> SkipsMemberCalleeEvaluation([[maybe_unused]] Checker *checker, ir::AstNode const *node)
+{
+    auto *call = node->AsCallExpression();
+    auto *signature = call->Signature();
+    if (signature == nullptr) {
+        return std::nullopt;
+    }
+    if (call->ArrowView() != nullptr || ir::GetExtensionReceiver(call) != nullptr) {
+        return false;
+    }
+    return signature->HasSignatureFlag(SignatureFlags::STATIC) &&
+           call->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors().empty();
+}
+
+static bool IdentifierCalleeCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *call = node->Parent()->AsCallExpression();
+    auto *type = checker->GetNormalizedType(node->AsIdentifier()->TsType());
+    return call->Signature() == nullptr || call->ArrowView() != nullptr || (type != nullptr && type->IsArrowType());
+}
+
+static bool MemberCalleeCanThrow(Checker *checker, ir::AstNode const *node)
+{
+    auto *member = node->AsMemberExpression();
+    auto *call = member->Parent()->AsCallExpression();
+    if (ir::GetExtensionReceiver(call) != nullptr) {
+        return false;  // The receiver is evaluated as the extension's first argument.
+    }
+    auto *method = member->TsType();
+    auto *receiver = member->ReceiverType();
+    if (call->ArrowView() != nullptr || method == nullptr || !method->IsMethodType() || member->IsComputed() ||
+        receiver == nullptr) {
+        return true;
+    }
+    return !HasNonthrowingStore(checker, member->Object()->TsType(), receiver) ||
+           !checker->Relation()->IsRuntimeSubtypeOf(member->Object()->TsType(), receiver);
+}
+
+static bool ArgumentConversionCanThrow(Checker *checker, Signature const *signature, ir::Expression const *argument,
+                                       size_t index)
+{
+    if (argument->IsSpreadElement() || index >= signature->ArgCount() || !signature->HasFunction()) {
+        return true;
+    }
+    auto *source = argument->TsType();
+    auto *target = signature->Params()[index]->TsType();
+    if (source == nullptr || target == nullptr ||
+        (source != target &&
+         (!HasNonthrowingStore(checker, source, target) || !checker->Relation()->IsRuntimeSubtypeOf(source, target)))) {
+        return true;
+    }
+    // Code generation also adapts the argument to the declaration's slot.
+    auto *declaration = signature->Function()->Signature();
+    if (declaration == nullptr || index >= declaration->ArgCount()) {
+        return true;
+    }
+    auto *slot = declaration->Params()[index]->TsType();
+    return target != slot &&
+           (!HasNonthrowingStore(checker, target, slot) || !checker->Relation()->IsRuntimeSubtypeOf(target, slot));
+}
+
+static bool CallArgumentBoundaryCanThrow(Checker *checker, ir::CallExpression const *call, size_t nextArgument)
+{
     auto *signature = call->Signature();
     if (signature == nullptr) {
         return true;
     }
-    if (!signature->Params().empty() || !signature->HasRestParameter() ||
-        signature->RestVar()->TsType()->IsTupleType()) {
-        return false;
+    auto const &arguments = call->Arguments();
+    auto *receiver = ir::GetExtensionReceiver(call);
+    auto offset = receiver != nullptr ? 1U : 0U;
+    if (PacksRestBeforeArgument(signature, arguments, nextArgument, offset)) {
+        return true;
     }
-    auto const &arguments = call->GetArguments();
-    // Packing a single indexed spread first evaluates the array to copy.
-    // Other array rest arguments fill storage allocated before their evaluation.
-    return arguments.size() != 1 || !arguments.front()->IsSpreadElement() ||
-           arguments.front()->AsSpreadElement()->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::INDEXABLE;
+    if (nextArgument != 0) {
+        return ArgumentConversionCanThrow(checker, signature, arguments[nextArgument - 1], nextArgument - 1 + offset);
+    }
+    return receiver != nullptr && ArgumentConversionCanThrow(checker, signature, receiver, 0);
 }
 
 static std::optional<bool> CheckedTruth(Checker *checker, ir::AstNode const *node)
@@ -462,7 +547,8 @@ private:
         }
     }
 
-    void ConnectWhen(FlowPoint from, FlowPoint to, ControlFlowGraph::EdgeCondition condition)
+    void ConnectWhen(FlowPoint from, FlowPoint to,
+                     std::variant<ControlFlowGraph::EdgeCondition, ControlFlowGraph::CallArgumentBoundary> condition)
     {
         Connect(from, to);
         graph_->conditionalEdges_.push_back({from, to, condition});
@@ -503,20 +589,14 @@ private:
         return Route(context.exception, context.finalizer);
     }
 
-    void AddException(FlowPoint point, FlowPoint next, Context const &context,
-                      ControlFlowGraph::EdgeCondition condition)
+    FlowPoint Conversion(ir::AstNode const *source, FlowPoint next, Context const &context,
+                         std::variant<ControlFlowGraph::EdgeCondition, ControlFlowGraph::CallArgumentBoundary> condition)
     {
+        auto point = Add(FlowOperation::NONE, source, {next});
         auto exceptional = Exception(context);
         if (exceptional != next) {
             ConnectWhen(point, exceptional, condition);
         }
-    }
-
-    FlowPoint Conversion(ir::AstNode const *source, FlowPoint next, Context const &context,
-                         ControlFlowGraph::EdgeCondition condition)
-    {
-        auto point = Add(FlowOperation::NONE, source, {next});
-        AddException(point, next, context, condition);
         return point;
     }
 
@@ -629,6 +709,36 @@ private:
             return Build(member->Object(), next, context);
         }
         return Build(expression, next, context);
+    }
+
+    FlowPoint Call(ir::CallExpression const *call, FlowPoint next, Context const &context)
+    {
+        auto entry = Complete(call, next, context, true);
+        auto const &arguments = call->Arguments();
+        if (auto *trailing = call->TrailingLambda(); trailing != nullptr) {
+            entry = Build(trailing, entry, context);
+            entry = Conversion(call, entry, context, ControlFlowGraph::CallArgumentBoundary {arguments.size()});
+        }
+        for (size_t i = arguments.size(); i != 0; --i) {
+            entry = Build(arguments[i - 1], entry, context);
+            // Conversion of the previous operand and preparation of the next
+            // rest packet see the same stores. The last conversion can share
+            // the invocation's exceptional edge.
+            entry = Conversion(call, entry, context, ControlFlowGraph::CallArgumentBoundary {i - 1});
+        }
+        auto *callee = call->Callee();
+        if (callee->IsMemberExpression()) {
+            auto access = Complete(callee, entry, context, true, FlowOperation::NONE, MemberCalleeCanThrow);
+            return Branch(call, entry, Lvalue(callee, access, context, true), SkipsMemberCalleeEvaluation);
+        }
+        if (callee->IsIdentifier()) {
+            auto *identifier = callee->AsIdentifier();
+            return identifier->IsReference()
+                       ? Complete(identifier, entry, context, !HasLocalStorage(identifier->Variable()),
+                                  FlowOperation::READ, IdentifierCalleeCanThrow)
+                       : entry;
+        }
+        return Build(callee, entry, context);
     }
 
     FlowPoint PatternStores(ir::Destructuring const *pattern, FlowPoint next, Context const &context)
@@ -765,8 +875,10 @@ private:
             auto checked = Add(FlowOperation::TYPE_CAST, cast, {next});
             return Build(cast->Expr(), Complete(cast, checked, context, true), context);
         }
-        if (expression->IsCallExpression() || expression->IsNewMultiDimArrayInstanceExpression()) {
-            // Evaluate operands and convert each argument before invocation.
+        if (expression->IsCallExpression()) {
+            return Call(expression->AsCallExpression(), next, context);
+        }
+        if (expression->IsNewMultiDimArrayInstanceExpression()) {
             return Sequence(expression, Complete(expression, next, context, true), context, true);
         }
         if (expression->IsNewClassInstanceExpression()) {
@@ -1180,7 +1292,13 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
     std::vector<FlowPoint> points;
     bool hasFinalizer = false;
     auto checkEdge = [&](ConditionalEdge const &edge) {
-        if (!edge.condition(checker, nodes_[edge.from].source)) {
+        auto *source = nodes_[edge.from].source;
+        auto *condition = std::get_if<EdgeCondition>(&edge.condition);
+        auto allowed = condition != nullptr
+                           ? (*condition)(checker, source)
+                           : CallArgumentBoundaryCanThrow(checker, source->AsCallExpression(),
+                                                          std::get<CallArgumentBoundary>(edge.condition).nextArgument);
+        if (!allowed) {
             disabled[edge.from].push_back(edge.to);
         }
     };

@@ -83,6 +83,37 @@ function arithmeticBeforeThrow(item: Item, failure: Error, first: boolean): int 
     }
 }
 
+class Calls {
+    static fail(first: Item, second: Item): never { throw new Error("static method"); }
+}
+
+function fail(value: Item): never { throw new Error("function"); }
+
+function fail(this: Item, value: Item): never { throw new Error("extension"); }
+
+function directCall(item: Item): Item {
+    let saved: Item;
+    try { fail(saved = item); } catch (error) { return saved; }
+}
+
+function staticCall(item: Item): Item {
+    let saved: Item;
+    try { Calls.fail(item, saved = item); } catch (error) { return saved; }
+}
+
+function extensionCall(item: Item): Item {
+    let saved: Item;
+    try { item.fail(saved = item); } catch (error) { return saved; }
+}
+
+function invoke(read: () => int): int { return read(); }
+
+function trailingCaptureAfterStore(): int {
+    let value: Object = new Object();
+    value = new Item();
+    return invoke() { return value.read(); };
+}
+
 function main() {
     arktest.assertEQ(explicitThrow(new Item()), 7);
     arktest.assertEQ(normalOrCatch(new Item(), true), 7);
@@ -93,4 +124,9 @@ function main() {
     arktest.assertEQ(receiverStore(new Item()), 7);
     arktest.assertEQ(arithmeticBeforeThrow(new Item(), new Error(), true), 7);
     arktest.assertEQ(arithmeticBeforeThrow(new Item(), new Error(), false), 7);
+    const item = new Item();
+    arktest.assertTrue(directCall(item) === item);
+    arktest.assertTrue(staticCall(item) === item);
+    arktest.assertTrue(extensionCall(item) === item);
+    arktest.assertEQ(trailingCaptureAfterStore(), 7);
 }

@@ -28,7 +28,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 
 namespace ark::es2panda::ir {
-Expression *GetExtensionReceiver(CallExpression *call)
+Expression const *GetExtensionReceiver(CallExpression const *call)
 {
     auto *signature = call->Signature();
     if (signature == nullptr || !signature->IsExtensionFunction() || signature->IsExtensionAccessor() ||
@@ -37,6 +37,11 @@ Expression *GetExtensionReceiver(CallExpression *call)
     }
     auto *member = call->Callee()->AsMemberExpression();
     return member->PropVar() == nullptr ? member->Object() : nullptr;
+}
+
+Expression *GetExtensionReceiver(CallExpression *call)
+{
+    return const_cast<Expression *>(GetExtensionReceiver(static_cast<CallExpression const *>(call)));
 }
 
 void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)

@@ -23,6 +23,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace ark::es2panda::ir {
@@ -173,10 +174,13 @@ private:
     bool BeforeRead(ir::AstNode const *read, Visit visit) const;
     using EdgeCondition = bool (*)(Checker *, ir::AstNode const *);
     using BranchResult = std::optional<bool> (*)(Checker *, ir::AstNode const *);
+    struct CallArgumentBoundary {
+        size_t nextArgument;
+    };
     struct ConditionalEdge {
         FlowPoint from;
         FlowPoint to;
-        EdgeCondition condition;
+        std::variant<EdgeCondition, CallArgumentBoundary> condition;
     };
     struct Branch {
         FlowPoint point;

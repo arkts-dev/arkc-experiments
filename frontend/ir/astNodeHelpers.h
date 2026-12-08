@@ -37,6 +37,7 @@ inline bool IsInSubtree(AstNode const *node, AstNode const *root) noexcept
 bool IsBindingWrite(Identifier const *identifier) noexcept;
 
 Expression *GetExtensionReceiver(CallExpression *call);
+Expression const *GetExtensionReceiver(CallExpression const *call);
 
 inline const AstNode *ExportOwner(const AstNode *node) noexcept
 {

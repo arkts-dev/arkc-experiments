@@ -36,3 +36,33 @@ function pack(item: Item): int {
 
 /* @@? 24:28 Error Semantic error ESE0375: Variable 'result' is used before being assigned. */
 /* @@@ rest Error Semantic error ESE0375: Variable 'saved' is used before being assigned. */
+
+function failAfterBox(first: Object, second: Item): never { throw new Error(); }
+
+function callBoxingBeforeStore(number: int, item: Item): Item {
+    let saved: Item;
+    try { failAfterBox(number, saved = item); }
+    catch (error) { return /* @@ argument_conversion */saved; }
+}
+
+function failAfterPacking(...items: FixedArray<Item>): never { throw new Error(); }
+
+function callPackingBeforeStore(item: Item): Item {
+    let saved: Item;
+    try { failAfterPacking(saved = item); }
+    catch (error) { return /* @@ rest_allocation */saved; }
+}
+
+class Reader {
+    get read(): (item: Item) => int { throw new Error("getter"); }
+}
+
+function callGetterBeforeStore(receiver: Reader, item: Item): int {
+    let saved: Item;
+    try { return receiver.read(saved = item); }
+    catch (error) { return /* @@ callee */saved.read(); }
+}
+
+/* @@@ argument_conversion Error Semantic error ESE0375: Variable 'saved' is used before being assigned. */
+/* @@@ rest_allocation Error Semantic error ESE0375: Variable 'saved' is used before being assigned. */
+/* @@@ callee Error Semantic error ESE0375: Variable 'saved' is used before being assigned. */
