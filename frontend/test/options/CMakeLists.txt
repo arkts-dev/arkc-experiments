@@ -49,3 +49,13 @@ add_custom_target(es2panda-language-profile-test
     VERBATIM
 )
 add_dependencies(es2panda_tests_options es2panda-language-profile-test)
+
+add_custom_target(es2panda-static-member-bytecode-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/static_member_bytecode.py
+            $<TARGET_FILE:es2panda> $<TARGET_FILE:ark_disasm>
+            ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/ets/union_member_without_unchecked_guard.ets
+            ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS es2panda ark_disasm etsstdlib
+    VERBATIM
+)
+add_dependencies(es2panda_tests_options es2panda-static-member-bytecode-test)

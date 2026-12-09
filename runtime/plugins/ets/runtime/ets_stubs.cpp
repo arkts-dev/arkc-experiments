@@ -463,81 +463,6 @@ static inline EtsMethod *FindGetterMethod(EtsClass *cls, const char *methodName)
     return getterMethod;
 }
 
-bool EtsHasPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                          [[maybe_unused]] EtsString *name)
-{
-    PandaVector<uint8_t> tree8Buf;
-    auto nameView = name->ConvertToStringView(&tree8Buf);
-    PandaString str(nameView);
-    auto fieldIndex = thisObj->GetClass()->GetFieldIndexByName(str.c_str());
-    if (fieldIndex != static_cast<uint32_t>(-1)) {
-        return true;
-    }
-    auto method = thisObj->GetClass()->GetInstanceMethod(str.c_str(), nullptr);
-    if (method != nullptr) {
-        return true;
-    }
-    return FindGetterMethod(thisObj->GetClass(), str.c_str()) != nullptr;
-}
-
-bool EtsHasPropertyByIdx([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                         [[maybe_unused]] uint32_t idx)
-{
-    EtsMethod *method = FindGetMethod(executionCtx, thisObj->GetClass());
-    if (method == nullptr) {
-        return false;
-    }
-    std::array args {Value(thisObj->GetCoreType()), Value(idx)};
-    Value res = method->GetPandaMethod()->Invoke(executionCtx->GetMT(), args.data());
-    EtsObject *obj = EtsObject::FromCoreType(res.GetAs<ObjectHeader *>());
-    if (executionCtx->GetMT()->HasPendingException()) {
-        return false;
-    }
-    return obj != nullptr;
-}
-
-bool EtsHasOwnPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                             [[maybe_unused]] EtsString *name)
-{
-    PandaVector<uint8_t> tree8Buf;
-    auto fieldName = name->ConvertToStringView(&tree8Buf);
-    PandaString str(fieldName);
-    EtsField *etsFiled = thisObj->GetClass()->GetDeclaredFieldIDByName(str.c_str());
-    if (etsFiled != nullptr) {
-        return true;
-    }
-    auto etsMethod = thisObj->GetClass()->GetDirectMethod(str.c_str());
-    if (etsMethod != nullptr) {
-        return true;
-    }
-    return FindGetterMethod(thisObj->GetClass(), str.c_str()) != nullptr;
-}
-
-bool HandleStaticHasProperty(EtsExecutionContext *executionCtx, EtsObject *thisObj, EtsObject *property, bool isOwn)
-{
-    if (property->IsStringClass()) {
-        if (isOwn) {
-            return EtsHasOwnPropertyByName(executionCtx, thisObj, EtsString::FromEtsObject(property));
-        }
-        PandaVector<uint8_t> tree8Buf;
-        EtsString *propertyStr = EtsString::FromEtsObject(property);
-        EtsHandle<EtsObject> thisObjHandle(executionCtx, thisObj);
-        return EtsHasPropertyByName(executionCtx, thisObjHandle.GetPtr(), propertyStr);
-    }
-    auto unboxedValue = GetBoxedNumericValue<int64_t>(PlatformTypes(executionCtx), property);
-    if (unboxedValue.has_value()) {
-        ASSERT(!isOwn);
-        return EtsHasPropertyByIdx(executionCtx, thisObj, unboxedValue.value());
-    }
-    return false;
-}
-
-bool EtsHasPropertyByValue([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                           [[maybe_unused]] EtsObject *property, bool isOwn)
-{
-    return HandleStaticHasProperty(executionCtx, thisObj, property, isOwn);
-}
-
 EtsObject *EtsLdbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);
@@ -687,15 +612,6 @@ EtsObject *EtsCall([[maybe_unused]] ManagedThread *mThread, EtsObject *funcObj,
 }
 
 EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, [[maybe_unused]] panda_file::File::StringData name,
-                       [[maybe_unused]] Span<VMHandle<ObjectHeader>> args)
-{
-    auto *executionCtx = EtsExecutionContext::FromMT(mThread);
-    // Not supported yet, need rethink for overload case
-    ThrowEtsInvalidType(executionCtx, thisObj->GetClass());
-    return nullptr;
-}
-
-EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, [[maybe_unused]] EtsObject *funcObj,
                        [[maybe_unused]] Span<VMHandle<ObjectHeader>> args)
 {
     auto *executionCtx = EtsExecutionContext::FromMT(mThread);

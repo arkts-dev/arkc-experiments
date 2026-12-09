@@ -25,6 +25,24 @@ namespace ark::test {
 // NOLINTNEXTLINE(google-build-using-namespace)
 using namespace ark::pandasm;
 
+TEST(parsertests, RejectRetiredInstructions)
+{
+    const char *mnemonics[] = {
+        "any.ldbyname", "any.ldbyname.v", "any.stbyname", "any.stbyname.v", "any.ldbyidx", "any.stbyidx",
+        "any.ldbyval", "any.stbyval", "any.isinstance", "any.call.0", "any.call.short", "any.call.range",
+        "any.call.this.0", "any.call.this.short", "any.call.this.range", "any.call.new.0", "any.call.new.short",
+        "any.call.new.range", "ets.ldobj.name", "ets.ldobj.name.64", "ets.ldobj.name.obj", "ets.stobj.name",
+        "ets.stobj.name.64", "ets.stobj.name.obj", "ets.call.name.short", "ets.call.name", "ets.call.name.range",
+    };
+    for (auto mnemonic : mnemonics) {
+        SCOPED_TRACE(mnemonic);
+        Parser parser;
+        auto result = parser.Parse(std::string(".function void retired() {\n    ") + mnemonic + "\n}\n");
+        EXPECT_FALSE(result.HasValue());
+        EXPECT_EQ(parser.ShowError().err, Error::ErrorType::ERR_BAD_OPERATION_NAME);
+    }
+}
+
 TEST(parsertests, test1)
 {
     std::vector<std::vector<ark::pandasm::Token>> v;

@@ -22,7 +22,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const ISA_H = path.join(
+const ISA_H = process.argv[2] ?? path.join(
     here, '..', '..', '..', 'third-party', 'assembler', 'prebuilt',
     'a034e743', 'Release-linux-x64', 'include', 'assembler-gen', 'isa.h')
 const OUT = path.join(here, '..', 'lib', 'isa.ets')
@@ -37,6 +37,8 @@ let match
 while ((match = entryPattern.exec(macro)) !== null) {
     const [, , name, optype, flags] = match
     if (/\bPSEUDO\b/.test(flags)) continue // pseudo-ops (MOVX, LDAX, ...) are not bytecode
+    // The pinned prebuilt may still expose instructions retired by the runtime.
+    if (/^(any\.|ets\.(ldobj|stobj|call)\.name)/.test(name)) continue
     opcodes.push({ name, optype })
 }
 

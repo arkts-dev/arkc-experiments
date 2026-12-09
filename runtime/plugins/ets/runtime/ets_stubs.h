@@ -22,8 +22,6 @@
 
 namespace ark::ets {
 
-constexpr static uint64_t METHOD_FLAG_MASK = 0x00000001;
-
 class EtsExecutionContext;
 class EtsObject;
 class EtsClass;
@@ -48,6 +46,7 @@ EtsString *EtsGetTypeof(EtsExecutionContext *executionCtx, EtsObject *obj);
 
 bool EtsGetIstrue(EtsExecutionContext *executionCtx, EtsObject *obj);
 
+// Property access and calls for the ANI Any APIs.
 EtsObject *EtsLdbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name);
 
 bool EtsStbyname(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name, EtsObject *value);
@@ -66,71 +65,8 @@ EtsObject *EtsCall(ManagedThread *mThread, EtsObject *funcObj, Span<VMHandle<Obj
 
 EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, panda_file::File::StringData name,
                        Span<VMHandle<ObjectHeader>> args);
-EtsObject *EtsCallThis(ManagedThread *mThread, EtsObject *thisObj, EtsObject *funcObj,
-                       Span<VMHandle<ObjectHeader>> args);
-
-EtsObject *EtsCallObject(ManagedThread *mThread, EtsObject *thisObj, EtsObject *funcObj,
-                         Span<VMHandle<ObjectHeader>> args);
-
 EtsObject *EtsCallNew(ManagedThread *mThread, EtsObject *ctor, Span<VMHandle<ObjectHeader>> args);
 
-bool EtsHasPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                          [[maybe_unused]] EtsString *name);
-bool EtsHasPropertyByIdx([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                         [[maybe_unused]] uint32_t idx);
-bool EtsHasPropertyByValue([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                           [[maybe_unused]] EtsObject *property, bool isOwn);
-
-bool EtsHasOwnPropertyByName([[maybe_unused]] EtsExecutionContext *executionCtx, EtsObject *thisObj,
-                             [[maybe_unused]] EtsString *name);
-
-template <bool IS_GETTER>
-inline void LookUpException(ark::Class *klass, Field *rawField);
-
-inline void LookUpException(ark::Class *klass, ark::Method *rawMethod);
-
-template <bool IS_GETTER = true>
-inline Field *GetFieldByName(InterpreterCache::Entry *entry, ark::Method *method, Field *rawField,
-                             const uint8_t *address, ark::Class *klass);
-
-template <panda_file::Type::TypeId FIELD_TYPE, bool IS_GETTER>
-inline ark::Method *GetAccessorByName(InterpreterCache::Entry *entry, ark::Method *method, Field *rawField,
-                                      const uint8_t *address, ark::Class *klass);
-
-inline Field *LookupFieldByName(panda_file::File::StringData name, const ark::Class *klass);
-
-template <panda_file::Type::TypeId FIELD_TYPE>
-inline ark::Method *LookupGetterByName(panda_file::File::StringData name, const ark::Class *klass);
-
-template <panda_file::Type::TypeId FIELD_TYPE>
-inline ark::Method *LookupSetterByName(panda_file::File::StringData name, const ark::Class *klass);
-
-struct ETSStubCacheInfo {
-public:
-    ETSStubCacheInfo(InterpreterCache::Entry *entry, Method *instMethod, const uint8_t *instAddress)
-        : entry_(entry), instMethod_(instMethod), instAddress_(instAddress)
-    {
-    }
-
-    void *GetItem() const
-    {
-        return entry_->item;
-    }
-
-    void UpdateItem(void *value) const
-    {
-        auto mUint = reinterpret_cast<uint64_t>(value);
-        *entry_ = {instAddress_, instMethod_, reinterpret_cast<Method *>(mUint | METHOD_FLAG_MASK)};
-    }
-
-private:
-    InterpreterCache::Entry *entry_ {};
-    Method *instMethod_ {};
-    const uint8_t *instAddress_ {};
-};
-
-Method *GetMethodByName(EtsExecutionContext *executionCtx, ETSStubCacheInfo const &cache, Method *rawMethod,
-                        ark::Class *klass);
 }  // namespace ark::ets
 
 #endif  // PANDA_PLUGINS_ETS_RUNTIME_STUBS_H

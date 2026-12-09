@@ -77,7 +77,7 @@ const cast = [
 const check = [
     'AnyTypeCheck', 'BoundsCheck', 'BoundsCheckI', 'HclassCheck',
     'NegativeCheck', 'NotPositiveCheck', 'NullCheck', 'ObjByIndexCheck',
-    'RefTypeCheck', 'ResolveByName', 'ResolveObjectField',
+    'RefTypeCheck', 'ResolveObjectField',
     'ResolveObjectFieldStatic', 'ResolveStatic', 'ResolveVirtual',
     'StringFlatCheck', 'ZeroCheck',
 ];

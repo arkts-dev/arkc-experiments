@@ -87,7 +87,7 @@ namespace ark::es2panda::compiler {
 %
 constexpr std::array<OperandKind, 0> LABEL_OPERAND_REG_KIND = { };
 %
-% Panda::instructions.reject { |insn| insn.mnemonic.start_with?("any.") }.group_by(&:mnemonic).each do |mnemonic, group|
+% Panda::instructions.group_by(&:mnemonic).each do |mnemonic, group|
 % insn = group.first
 % formats = group.map {|i| make_format(i,insn) }
 % reg_limit_widths = group.map {|i| get_reg_limit_for_format(i)}

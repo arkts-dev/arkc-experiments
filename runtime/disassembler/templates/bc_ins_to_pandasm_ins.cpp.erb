@@ -23,6 +23,9 @@ pandasm::Ins Disassembler::BytecodeInstructionToPandasmInstruction(BytecodeInstr
     pandasm::Ins ins{};
 
     ins.opcode = BytecodeOpcodeToPandasmOpcode(bcIns.GetOpcode());
+    if (ins.opcode == pandasm::Opcode::INVALID) {
+        return ins;
+    }
 
     const BytecodeInstruction::Format format = bcIns.GetFormat();
 

@@ -305,36 +305,3 @@ templates:
   nop: |-
   unimplemented: |-
     // TODO(msherstennikov): implement
-  any: |-
-    if (GetGraph()->IsBytecodeOptimizer()) {
-      UnsupportedAnyInst(instruction);
-    } else {
-    % name = inst.opcode.split('_')[1]
-    % case name
-    % when "ldbyname"
-      BuildLoadFromAnyByName< <%= inst.acc_write? %> >(instruction);
-    % when "stbyname"
-      BuildStoreFromAnyByName< <%= inst.acc_read? %> >(instruction);
-    % when "ldbyidx"
-      BuildLoadFromAnyByIdx(instruction);
-    % when "stbyidx"
-      BuildStoreFromAnyByIdx(instruction);
-    % when "ldbyval"
-      BuildLoadFromAnyByVal(instruction);
-    % when "stbyval"
-      BuildStoreFromAnyByVal(instruction);
-    % when "isinstance"
-      BuildIsInstanceAny(instruction);
-    % when "call"
-    %   type = inst.opcode.split('_')[2]
-    %   if type == "new" || type == "this"
-    %     args = inst.opcode.split('_')[3]
-    %   else
-    %     args = type
-    %     type = ""
-    %   end
-    BuildAnyCall<%= type.capitalize %><%= args.capitalize %>(instruction);
-    % else
-      UNREACHABLE();
-    % end
-    }

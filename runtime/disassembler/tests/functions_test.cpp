@@ -193,6 +193,39 @@ static std::unique_ptr<const panda_file::File> GetPandaFile(std::vector<uint8_t>
     return panda_file::File::OpenFromMemory(std::move(ptr));
 }
 
+TEST(DisassemblerTest, RejectRetiredInstructions)
+{
+    constexpr auto NOP = static_cast<uint8_t>(BytecodeInstruction::Opcode::NOP);
+    constexpr auto RETURN = static_cast<uint8_t>(BytecodeInstruction::Opcode::RETURN_VOID);
+    const std::vector<std::vector<uint8_t>> invalidCases {
+        {0xeb, 0x00, RETURN}, {NOP, 0xeb, 0x11, RETURN},
+#ifdef PANDA_WITH_ETS
+        {0xff, 0x00, RETURN}, {NOP, 0xff, 0x08, RETURN},
+#endif
+    };
+    constexpr auto FILE_NAME = "disassembler_retired_instructions.abc";
+    auto disassemble = [](const std::vector<uint8_t> &instructions) {
+        panda_file::ItemContainer items;
+        auto *klass = items.GetOrCreateGlobalClassItem();
+        auto *proto = items.GetOrCreateProtoItem(items.GetOrCreatePrimitiveTypeItem(panda_file::Type::TypeId::VOID), {});
+        auto *method = klass->AddMethod(items.GetOrCreateStringItem("test"), proto, ACC_STATIC | ACC_PUBLIC,
+                                       std::vector<panda_file::MethodParamItem> {});
+        method->SetCode(items.CreateItem<panda_file::CodeItem>(0, 0, instructions));
+        {
+            panda_file::FileWriter writer(FILE_NAME);
+            EXPECT_TRUE(items.Write(&writer));
+        }
+        Disassembler disassembler;
+        bool result = disassembler.Disassemble(FILE_NAME);
+        std::remove(FILE_NAME);
+        return result;
+    };
+    EXPECT_TRUE(disassemble({NOP, RETURN}));
+    for (const auto &instructions : invalidCases) {
+        EXPECT_FALSE(disassemble(instructions));
+    }
+}
+
 TEST(DisassemblerTest, FullRecordNameEmptyNameDeathTest)
 {
     // Write panda file to memory

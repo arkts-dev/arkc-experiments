@@ -146,13 +146,6 @@ public:
     bool IsClassBoxedDouble(ClassPtr klass) const override;
     compiler::DataType::Type GetBoxedClassDataType(ClassPtr klass) const override;
     bool HasAsyncAnnotation(MethodPtr methodPtr) const override;
-
-    FieldPtr ResolveLookUpField(FieldPtr rawField, ClassPtr klass) override;
-    MethodPtr ResolveLookUpCall(FieldPtr rawField, ClassPtr klass, bool isSetter) override;
-
-    template <panda_file::Type::TypeId FIELD_TYPE>
-    compiler::RuntimeInterface::MethodPtr GetLookUpCall(FieldPtr rawField, ClassPtr klass, bool isSetter);
-
 };
 }  // namespace ark::ets
 

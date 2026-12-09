@@ -28,15 +28,11 @@
         lang_type: static
         mt_mode: task
         has_value_object_types: false
-        has_any_insturction_handlers: true
       ctor_name: <ctor>
       cctor_name: <cctor>
 
       directive_name: eTS
       string_class_descriptor: Lstd/core/String;
-      any:
-        handlers_path: plugins/ets/runtime/interpreter/any_opcodes.inc
-
       Intrinsics:
         header: plugins/ets/runtime/intrinsics_declaration.h
         codegen: plugins/ets/compiler/codegen_intrinsics_ets_ext.inl.h
@@ -104,7 +100,6 @@
         wrap_object_native_codegen: EtsWrapObjectNative
         async_suspend_codegen: EtsAsyncSuspend
         async_dispatch_codegen: EtsAsyncDispatch
-        resolve_call_by_name: ResolveCallByNameCodegen
       runtime_defines:
         defines_header_path: plugins/ets/runtime/asm_defines/defines.h
         asm_defines_def: plugins/ets/runtime/asm_defines/asm_defines.def

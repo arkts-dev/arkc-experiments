@@ -17,14 +17,6 @@
 #define PLUGINS_ETS_COMPILER_OPTIMIZER_IR_BUILDER_ETS_INST_BUILDER_H
 
 
-template <bool IS_ABC_KIT = false>
-void BuildLdObjByName(const BytecodeInstruction *bcInst, compiler::DataType::Type type);
-template <bool IS_ABC_KIT = false>
-IntrinsicInst *CreateStObjByNameIntrinsic(size_t pc, compiler::DataType::Type type);
-template <bool IS_ABC_KIT = false>
-void BuildStObjByName(const BytecodeInstruction *bcInst, compiler::DataType::Type type);
-template <bool IS_RANGE>
-void BuildCallByName(const BytecodeInstruction *bcInst);
 virtual void BuildIsNullValue(const BytecodeInstruction *bcInst);
 virtual void BuildNullcheck(const BytecodeInstruction *bcInst);
 template <bool IS_STRICT = false>

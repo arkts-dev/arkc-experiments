@@ -82,6 +82,7 @@ public:
 
 private:
     void DisassembleImpl(const bool quiet = false, const bool skipStrings = false);
+    bool CheckInstructions(const uint8_t *start, size_t size) const;
     static inline bool IsSystemType(const std::string &typeName);
 
     void GetRecord(pandasm::Record &record, const panda_file::File::EntityId &recordId);
@@ -231,6 +232,7 @@ private:
 
     std::unique_ptr<panda_file::DebugInfoExtractor> debugInfoExtractor_ {nullptr};
 
+    bool invalidInstructions_ {false};
     bool quiet_ {false};
     bool skipStrings_ {false};
 

@@ -17,6 +17,7 @@ class UnionPlainFirst {
     field: int = 3;
     get count(): int { return 11; }
     mixed: int = 21;
+    total(a: int, b: int, c: int, d: int): int { return this.mixed + a + b + c + d; }
 }
 class UnionPlainSecond {
     field: int = 4;
@@ -24,6 +25,10 @@ class UnionPlainSecond {
     private stored: int = 22;
     get mixed(): int { return this.stored; }
     set mixed(value: int) { this.stored = value; }
+    total(a: int, b: int, c: int, d: int): int { return this.mixed * 2 + a + b + c + d; }
+}
+function callTotal(value: UnionPlainFirst | UnionPlainSecond): int {
+    return value.total(1, 2, 3, 4);
 }
 function readPlainField(value: UnionPlainFirst | UnionPlainSecond): int {
     return value.field;
@@ -54,6 +59,8 @@ function main(): void {
     writeMixed(second, 32);
     arktest.assertEQ(readMixed(first), 31);
     arktest.assertEQ(readMixed(second), 32);
+    arktest.assertEQ(callTotal(first), 41);
+    arktest.assertEQ(callTotal(second), 74);
     arktest.assertEQ(readPlainField(new UnionPlainFirst()), 3);
     arktest.assertEQ(readPlainField(new UnionPlainSecond()), 4);
     arktest.assertEQ(readPlainGetter(new UnionPlainFirst()), 11);

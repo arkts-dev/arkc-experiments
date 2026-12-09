@@ -254,7 +254,10 @@ public:
     }
 
 private:
-    bool IsSuitableForInline(const BytecodeInstruction *inst) override;
+    bool IsSuitableForInline(const BytecodeInstruction * /* inst */) override
+    {
+        return true;
+    }
 };
 
 }  // namespace ark::compiler

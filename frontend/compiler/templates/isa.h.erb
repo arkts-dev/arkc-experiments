@@ -161,7 +161,7 @@ static OperandType GetOperandRegTypeForNormalCall(const std::string &calleeInter
 %     return ops,ctor_args,op_map
 % end
 %
-% Panda::instructions.reject { |insn| insn.mnemonic.start_with?("any.") }.group_by(&:mnemonic).each do |mnemonic, group|
+% Panda::instructions.group_by(&:mnemonic).each do |mnemonic, group|
 % insn = group.first
 % node_kind = get_node_kind(mnemonic)
 % class_name = insn2node(insn)
@@ -258,10 +258,6 @@ public:
     OperandType GetOperandRegType([[maybe_unused]] size_t idx) const override {
 % if insn.mnemonic.start_with?('call.virt')
         return GetOperandRegTypeWithThis(string_id_.Mutf8(), idx);
-% elsif insn.mnemonic.start_with?('ets.call.name')
-        {
-            return GetOperandRegTypeWithThis(string_id_.Mutf8(), idx);
-        }
 % elsif insn.mnemonic.start_with?('call.acc')
         {
             size_t argIdx = (idx >= static_cast<size_t>(imm0_)) ? idx + 1 : idx;

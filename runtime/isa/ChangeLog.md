@@ -1,6 +1,12 @@
 File format and ISA ChangeLog
 =============================
 
+* Unreleased
+    + Removed `any.*` and ETS by-name field and call instructions. The assembler rejects
+      their mnemonics, and the verifier rejects bytecode using primary opcode `0xeb`
+      or ETS prefix `0xff` with secondary opcode `0x00`–`0x08` as invalid. Retained
+      instruction encodings are unchanged.
+
 * 0.0.0.6
     + Added export table for faster reading from abc
     + Changed header - 2 new items for supporting table

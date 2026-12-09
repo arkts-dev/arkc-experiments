@@ -16,12 +16,6 @@ require 'ostruct'
 require 'digest'
 require 'set'
 
-module Enumerable
-  def stable_sort_by
-    sort_by.with_index { |x, idx| [yield(x), idx] }
-  end
-end
-
 module Util
   module_function
 
@@ -395,7 +389,13 @@ class DispatchTable
                Panda.prefixes.select(&:public?) +
                Array.new(invalid_prefixes_interval.size, Invalid.new) +
                Panda.prefixes.reject(&:public?) +
-               Panda.instructions.select(&:prefix).stable_sort_by { |i| Panda.prefixes_hash[i.prefix.name].opcode_idx }
+               Panda.prefixes.flat_map do |p|
+                 slots = Array.new(secondary_opcode_bound(p) + 1, Invalid.new)
+                 Panda.instructions.select { |i| i.prefix && i.prefix.name == p.name }.each do |i|
+                   slots[i.opcode_idx >> 8] = i
+                 end
+                 slots
+               end
 
     handlers.map(&:handler_name)
   end
@@ -424,7 +424,9 @@ class DispatchTable
   cached def prefix_data
     cur_delta = 0
     Panda.prefixes.each_with_object({}) do |p, obj|
-      prefix_instructions_num = Panda.instructions.select { |i| i.prefix && (i.prefix.name == p.name) }.size
+      # Include retired secondary opcode slots in the dispatch span.
+      prefix_instructions_num = Panda.instructions.select { |i| i.prefix && i.prefix.name == p.name }
+                                   .map { |i| i.opcode_idx >> 8 }.max + 1
       obj[p.name] = { delta: cur_delta, number_of_insns: prefix_instructions_num }
       cur_delta += prefix_instructions_num
     end
@@ -436,6 +438,11 @@ class OpcodeAssigner
   def initialize
     @table = Hash.new { |h, k| h[k] = Set.new }
     @all_opcodes = Set.new(0..255)
+    @reserved = Hash.new { |h, k| h[k] = Set.new }
+  end
+
+  def reserve(opcodes, prefix = 'non_prefixed')
+    @reserved[prefix].merge(opcodes)
   end
 
   def consume(item)
@@ -445,10 +452,14 @@ class OpcodeAssigner
   end
 
   def yield_opcode(item)
-    return item.opcode_idx if item.opcode_idx
+    key = prefix(item)
+    if item.opcode_idx
+      raise "Reserved opcode #{item.opcode_idx} in #{key}" if @reserved[key].include?(item.opcode_idx)
 
-    opcodes = @table[prefix(item)]
-    choose_opcode(opcodes)
+      return item.opcode_idx
+    end
+
+    choose_opcode(@table[key] | @reserved[key])
   end
 
   private
@@ -547,6 +558,10 @@ module Panda
   # Array of Instruction instances for every possible instruction
   cached def instructions
     opcodes = OpcodeAssigner.new
+    opcodes.reserve(@data.reserved_primary_opcodes || [])
+    (@data.reserved_secondary_opcodes || []).each do |reservation|
+      opcodes.reserve(reservation.opcode_idx, reservation.prefix)
+    end
     tmp_public = initialize_instructions(opcodes, &:opcode_idx)
     tmp_private = initialize_instructions(opcodes) { |ins| !ins.opcode_idx }
     tmp = tmp_public + tmp_private
@@ -555,6 +570,7 @@ module Panda
 
   cached def prefixes
     opcodes = PrefixOpcodeAssigner.new
+    opcodes.reserve(@data.reserved_primary_opcodes || [])
     tmp_public = initialize_prefixes(opcodes, &:opcode_idx)
     tmp_private = initialize_prefixes(opcodes) { |p| !p.opcode_idx }
     tmp = tmp_public + tmp_private

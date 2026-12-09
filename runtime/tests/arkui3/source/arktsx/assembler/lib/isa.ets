@@ -28,7 +28,7 @@ import { Register } from "./register"
 import { pointer } from "@koalaui/interop"
 
 /**
- * Every real pandasm opcode name, as a String constant (308 total).
+ * Every real pandasm opcode name, as a String constant (281 total).
  */
 export class Opcode {
     static readonly nop: String = "nop"
@@ -199,102 +199,75 @@ export class Opcode {
     static readonly mulv: String = "mulv"
     static readonly divv: String = "divv"
     static readonly modv: String = "modv"
-    static readonly anyLdbyname: String = "any.ldbyname"
     static readonly fmovi: String = "fmovi"
     static readonly i32tof64: String = "i32tof64"
     static readonly ucmp: String = "ucmp"
     static readonly not: String = "not"
-    static readonly etsLdobjName: String = "ets.ldobj.name"
-    static readonly anyLdbynameV: String = "any.ldbyname.v"
     static readonly fldai: String = "fldai"
     static readonly u32tof64: String = "u32tof64"
     static readonly ucmp64: String = "ucmp.64"
     static readonly not64: String = "not.64"
-    static readonly etsLdobjName64: String = "ets.ldobj.name.64"
-    static readonly anyStbyname: String = "any.stbyname"
     static readonly fcmpl: String = "fcmpl"
     static readonly i64tof64: String = "i64tof64"
     static readonly divu2: String = "divu2"
     static readonly and2: String = "and2"
-    static readonly etsLdobjNameObj: String = "ets.ldobj.name.obj"
-    static readonly anyStbynameV: String = "any.stbyname.v"
     static readonly fcmpg: String = "fcmpg"
     static readonly u64tof64: String = "u64tof64"
     static readonly divu264: String = "divu2.64"
     static readonly and264: String = "and2.64"
-    static readonly etsStobjName: String = "ets.stobj.name"
-    static readonly anyLdbyidx: String = "any.ldbyidx"
     static readonly fneg: String = "fneg"
     static readonly f64toi32: String = "f64toi32"
     static readonly modu2: String = "modu2"
     static readonly or2: String = "or2"
-    static readonly etsStobjName64: String = "ets.stobj.name.64"
-    static readonly anyStbyidx: String = "any.stbyidx"
     static readonly fadd2: String = "fadd2"
     static readonly f64toi64: String = "f64toi64"
     static readonly modu264: String = "modu2.64"
     static readonly or264: String = "or2.64"
-    static readonly etsStobjNameObj: String = "ets.stobj.name.obj"
-    static readonly anyLdbyval: String = "any.ldbyval"
     static readonly fsub2: String = "fsub2"
     static readonly f64tou32: String = "f64tou32"
     static readonly divu2v: String = "divu2v"
     static readonly xor2: String = "xor2"
-    static readonly etsCallNameShort: String = "ets.call.name.short"
-    static readonly anyStbyval: String = "any.stbyval"
     static readonly fmul2: String = "fmul2"
     static readonly f64tou64: String = "f64tou64"
     static readonly divu2v64: String = "divu2v.64"
     static readonly xor264: String = "xor2.64"
-    static readonly etsCallName: String = "ets.call.name"
-    static readonly anyCall0: String = "any.call.0"
     static readonly fdiv2: String = "fdiv2"
     static readonly i32tou1: String = "i32tou1"
     static readonly modu2v: String = "modu2v"
     static readonly shl2: String = "shl2"
-    static readonly etsCallNameRange: String = "ets.call.name.range"
-    static readonly anyCallRange: String = "any.call.range"
     static readonly fmod2: String = "fmod2"
     static readonly i64tou1: String = "i64tou1"
     static readonly modu2v64: String = "modu2v.64"
     static readonly shl264: String = "shl2.64"
     static readonly etsLdnullvalue: String = "ets.ldnullvalue"
-    static readonly anyCallShort: String = "any.call.short"
     static readonly i32tof32: String = "i32tof32"
     static readonly u32tou1: String = "u32tou1"
     static readonly shr2: String = "shr2"
     static readonly etsMovnullvalue: String = "ets.movnullvalue"
-    static readonly anyCallThis0: String = "any.call.this.0"
     static readonly u32tof32: String = "u32tof32"
     static readonly u64tou1: String = "u64tou1"
     static readonly shr264: String = "shr2.64"
     static readonly etsIsnullvalue: String = "ets.isnullvalue"
-    static readonly anyCallThisRange: String = "any.call.this.range"
     static readonly i64tof32: String = "i64tof32"
     static readonly i32toi64: String = "i32toi64"
     static readonly ashr2: String = "ashr2"
     static readonly etsEquals: String = "ets.equals"
-    static readonly anyCallThisShort: String = "any.call.this.short"
     static readonly u64tof32: String = "u64tof32"
     static readonly i32toi16: String = "i32toi16"
     static readonly ashr264: String = "ashr2.64"
     static readonly etsStrictequals: String = "ets.strictequals"
-    static readonly anyCallNew0: String = "any.call.new.0"
     static readonly f32tof64: String = "f32tof64"
     static readonly i32tou16: String = "i32tou16"
     static readonly xori: String = "xori"
     static readonly etsTypeof: String = "ets.typeof"
-    static readonly anyCallNewRange: String = "any.call.new.range"
     static readonly f32toi32: String = "f32toi32"
     static readonly i32toi8: String = "i32toi8"
     static readonly and: String = "and"
     static readonly etsIstrue: String = "ets.istrue"
-    static readonly anyCallNewShort: String = "any.call.new.short"
     static readonly f32toi64: String = "f32toi64"
     static readonly i32tou8: String = "i32tou8"
     static readonly or: String = "or"
     static readonly etsNullcheck: String = "ets.nullcheck"
-    static readonly anyIsinstance: String = "any.isinstance"
     static readonly f32tou32: String = "f32tou32"
     static readonly i64toi32: String = "i64toi32"
     static readonly xor: String = "xor"
@@ -567,102 +540,75 @@ export class Builder {
     mulv(r0: Register, r1: Register): void { this.p.addIns("mulv"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     divv(r0: Register, r1: Register): void { this.p.addIns("divv"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     modv(r0: Register, r1: Register): void { this.p.addIns("modv"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
-    anyLdbyname(r0: Register, id: String, imm0: long): void { this.p.addIns("any.ldbyname"); this.p.addReg(r0.toInt()); this.p.addId(id); this.p.addImm(imm0) }
     fmovi(r0: Register, imm0: double): void { this.p.addIns("fmovi"); this.p.addReg(r0.toInt()); this.p.addImmF64(imm0) }
     i32tof64(): void { this.p.addIns("i32tof64") }
     ucmp(r0: Register): void { this.p.addIns("ucmp"); this.p.addReg(r0.toInt()) }
     not(): void { this.p.addIns("not") }
-    etsLdobjName(r0: Register, id: String): void { this.p.addIns("ets.ldobj.name"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyLdbynameV(r0: Register, r1: Register, id: String, imm0: long): void { this.p.addIns("any.ldbyname.v"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addId(id); this.p.addImm(imm0) }
     fldai(imm0: double): void { this.p.addIns("fldai"); this.p.addImmF64(imm0) }
     u32tof64(): void { this.p.addIns("u32tof64") }
     ucmp64(r0: Register): void { this.p.addIns("ucmp.64"); this.p.addReg(r0.toInt()) }
     not64(): void { this.p.addIns("not.64") }
-    etsLdobjName64(r0: Register, id: String): void { this.p.addIns("ets.ldobj.name.64"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyStbyname(r0: Register, id: String, imm0: long): void { this.p.addIns("any.stbyname"); this.p.addReg(r0.toInt()); this.p.addId(id); this.p.addImm(imm0) }
     fcmpl(r0: Register): void { this.p.addIns("fcmpl"); this.p.addReg(r0.toInt()) }
     i64tof64(): void { this.p.addIns("i64tof64") }
     divu2(r0: Register): void { this.p.addIns("divu2"); this.p.addReg(r0.toInt()) }
     and2(r0: Register): void { this.p.addIns("and2"); this.p.addReg(r0.toInt()) }
-    etsLdobjNameObj(r0: Register, id: String): void { this.p.addIns("ets.ldobj.name.obj"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyStbynameV(r0: Register, r1: Register, id: String, imm0: long): void { this.p.addIns("any.stbyname.v"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addId(id); this.p.addImm(imm0) }
     fcmpg(r0: Register): void { this.p.addIns("fcmpg"); this.p.addReg(r0.toInt()) }
     u64tof64(): void { this.p.addIns("u64tof64") }
     divu264(r0: Register): void { this.p.addIns("divu2.64"); this.p.addReg(r0.toInt()) }
     and264(r0: Register): void { this.p.addIns("and2.64"); this.p.addReg(r0.toInt()) }
-    etsStobjName(r0: Register, id: String): void { this.p.addIns("ets.stobj.name"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyLdbyidx(r0: Register, imm0: long): void { this.p.addIns("any.ldbyidx"); this.p.addReg(r0.toInt()); this.p.addImm(imm0) }
     fneg(): void { this.p.addIns("fneg") }
     f64toi32(): void { this.p.addIns("f64toi32") }
     modu2(r0: Register): void { this.p.addIns("modu2"); this.p.addReg(r0.toInt()) }
     or2(r0: Register): void { this.p.addIns("or2"); this.p.addReg(r0.toInt()) }
-    etsStobjName64(r0: Register, id: String): void { this.p.addIns("ets.stobj.name.64"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyStbyidx(r0: Register, r1: Register, imm0: long): void { this.p.addIns("any.stbyidx"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0) }
     fadd2(r0: Register): void { this.p.addIns("fadd2"); this.p.addReg(r0.toInt()) }
     f64toi64(): void { this.p.addIns("f64toi64") }
     modu264(r0: Register): void { this.p.addIns("modu2.64"); this.p.addReg(r0.toInt()) }
     or264(r0: Register): void { this.p.addIns("or2.64"); this.p.addReg(r0.toInt()) }
-    etsStobjNameObj(r0: Register, id: String): void { this.p.addIns("ets.stobj.name.obj"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyLdbyval(r0: Register, r1: Register, imm0: long): void { this.p.addIns("any.ldbyval"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0) }
     fsub2(r0: Register): void { this.p.addIns("fsub2"); this.p.addReg(r0.toInt()) }
     f64tou32(): void { this.p.addIns("f64tou32") }
     divu2v(r0: Register, r1: Register): void { this.p.addIns("divu2v"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     xor2(r0: Register): void { this.p.addIns("xor2"); this.p.addReg(r0.toInt()) }
-    etsCallNameShort(r0: Register, r1: Register, id: String): void { this.p.addIns("ets.call.name.short"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addId(id) }
-    anyStbyval(r0: Register, r1: Register, imm0: long): void { this.p.addIns("any.stbyval"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0) }
     fmul2(r0: Register): void { this.p.addIns("fmul2"); this.p.addReg(r0.toInt()) }
     f64tou64(): void { this.p.addIns("f64tou64") }
     divu2v64(r0: Register, r1: Register): void { this.p.addIns("divu2v.64"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     xor264(r0: Register): void { this.p.addIns("xor2.64"); this.p.addReg(r0.toInt()) }
-    etsCallName(r0: Register, r1: Register, r2: Register, r3: Register, id: String): void { this.p.addIns("ets.call.name"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addReg(r2.toInt()); this.p.addReg(r3.toInt()); this.p.addId(id) }
-    anyCall0(r0: Register, imm0: long): void { this.p.addIns("any.call.0"); this.p.addReg(r0.toInt()); this.p.addImm(imm0) }
     fdiv2(r0: Register): void { this.p.addIns("fdiv2"); this.p.addReg(r0.toInt()) }
     i32tou1(): void { this.p.addIns("i32tou1") }
     modu2v(r0: Register, r1: Register): void { this.p.addIns("modu2v"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     shl2(r0: Register): void { this.p.addIns("shl2"); this.p.addReg(r0.toInt()) }
-    etsCallNameRange(r0: Register, id: String): void { this.p.addIns("ets.call.name.range"); this.p.addReg(r0.toInt()); this.p.addId(id) }
-    anyCallRange(r0: Register, r1: Register, imm0: long, imm1: long): void { this.p.addIns("any.call.range"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0); this.p.addImm(imm1) }
     fmod2(r0: Register): void { this.p.addIns("fmod2"); this.p.addReg(r0.toInt()) }
     i64tou1(): void { this.p.addIns("i64tou1") }
     modu2v64(r0: Register, r1: Register): void { this.p.addIns("modu2v.64"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     shl264(r0: Register): void { this.p.addIns("shl2.64"); this.p.addReg(r0.toInt()) }
     etsLdnullvalue(): void { this.p.addIns("ets.ldnullvalue") }
-    anyCallShort(r0: Register, r1: Register, imm0: long): void { this.p.addIns("any.call.short"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0) }
     i32tof32(): void { this.p.addIns("i32tof32") }
     u32tou1(): void { this.p.addIns("u32tou1") }
     shr2(r0: Register): void { this.p.addIns("shr2"); this.p.addReg(r0.toInt()) }
     etsMovnullvalue(r0: Register): void { this.p.addIns("ets.movnullvalue"); this.p.addReg(r0.toInt()) }
-    anyCallThis0(r0: Register, imm0: long, id: String): void { this.p.addIns("any.call.this.0"); this.p.addReg(r0.toInt()); this.p.addImm(imm0); this.p.addId(id) }
     u32tof32(): void { this.p.addIns("u32tof32") }
     u64tou1(): void { this.p.addIns("u64tou1") }
     shr264(r0: Register): void { this.p.addIns("shr2.64"); this.p.addReg(r0.toInt()) }
     etsIsnullvalue(): void { this.p.addIns("ets.isnullvalue") }
-    anyCallThisRange(r0: Register, r1: Register, imm0: long, imm1: long, id: String): void { this.p.addIns("any.call.this.range"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0); this.p.addImm(imm1); this.p.addId(id) }
     i64tof32(): void { this.p.addIns("i64tof32") }
     i32toi64(): void { this.p.addIns("i32toi64") }
     ashr2(r0: Register): void { this.p.addIns("ashr2"); this.p.addReg(r0.toInt()) }
     etsEquals(r0: Register, r1: Register): void { this.p.addIns("ets.equals"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
-    anyCallThisShort(r0: Register, r1: Register, imm0: long, id: String): void { this.p.addIns("any.call.this.short"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0); this.p.addId(id) }
     u64tof32(): void { this.p.addIns("u64tof32") }
     i32toi16(): void { this.p.addIns("i32toi16") }
     ashr264(r0: Register): void { this.p.addIns("ashr2.64"); this.p.addReg(r0.toInt()) }
     etsStrictequals(r0: Register, r1: Register): void { this.p.addIns("ets.strictequals"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
-    anyCallNew0(r0: Register, imm0: long): void { this.p.addIns("any.call.new.0"); this.p.addReg(r0.toInt()); this.p.addImm(imm0) }
     f32tof64(): void { this.p.addIns("f32tof64") }
     i32tou16(): void { this.p.addIns("i32tou16") }
     xori(imm0: long): void { this.p.addIns("xori"); this.p.addImm(imm0) }
     etsTypeof(r0: Register): void { this.p.addIns("ets.typeof"); this.p.addReg(r0.toInt()) }
-    anyCallNewRange(r0: Register, r1: Register, imm0: long, imm1: long): void { this.p.addIns("any.call.new.range"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0); this.p.addImm(imm1) }
     f32toi32(): void { this.p.addIns("f32toi32") }
     i32toi8(): void { this.p.addIns("i32toi8") }
     and(r0: Register, r1: Register): void { this.p.addIns("and"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     etsIstrue(r0: Register): void { this.p.addIns("ets.istrue"); this.p.addReg(r0.toInt()) }
-    anyCallNewShort(r0: Register, r1: Register, imm0: long): void { this.p.addIns("any.call.new.short"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()); this.p.addImm(imm0) }
     f32toi64(): void { this.p.addIns("f32toi64") }
     i32tou8(): void { this.p.addIns("i32tou8") }
     or(r0: Register, r1: Register): void { this.p.addIns("or"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }
     etsNullcheck(): void { this.p.addIns("ets.nullcheck") }
-    anyIsinstance(r0: Register, imm0: long): void { this.p.addIns("any.isinstance"); this.p.addReg(r0.toInt()); this.p.addImm(imm0) }
     f32tou32(): void { this.p.addIns("f32tou32") }
     i64toi32(): void { this.p.addIns("i64toi32") }
     xor(r0: Register, r1: Register): void { this.p.addIns("xor"); this.p.addReg(r0.toInt()); this.p.addReg(r1.toInt()) }

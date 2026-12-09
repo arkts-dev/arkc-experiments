@@ -1206,185 +1206,6 @@ public:
     }
 
     template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCall0()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        LOG_INST() << "any.call.0 v" << vs1 << ", " << icSlot;
-        ObjectHeader *funcObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCall0(this->GetThread(), funcObj);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallRange()
-    {
-        auto argc = this->GetInst().template GetImm<FORMAT, 0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 1>();
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t argStart = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        LOG_INST() << "any.call.range v" << vs1 << ", v" << argStart << ", " << argc << ", " << icSlot;
-        ObjectHeader *funcObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallRange(this->GetThread(), this->GetFrame(), funcObj, argStart, argc);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallShort()
-    {
-        // This should be generated from plugin.erb file
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        LOG_INST() << "any.call.short v" << vs1 << ", v" << vs2 << ", " << icSlot;
-        ObjectHeader *funcObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        ObjectHeader *arg = this->GetFrame()->GetVReg(vs2).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallShort(this->GetThread(), funcObj, arg);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallThis0()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        auto stringId = this->GetInst().template GetId<FORMAT>().AsRawValue();
-        LOG_INST() << "any.call.this.0 v" << vs1 << ", " << icSlot << ", " << stringId;
-        ObjectHeader *thisObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallThis0(this->GetThread(), this->GetFrame(), thisObj, stringId);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallThisRange()
-    {
-        auto argc = this->GetInst().template GetImm<FORMAT, 0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 1>();
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        auto stringId = this->GetInst().template GetId<FORMAT>().AsRawValue();
-        uint16_t argStart = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        LOG_INST() << "any.call.this.range v" << vs1 << ", v" << argStart << ", " << argc << ", " << icSlot << ", "
-                   << stringId;
-        ObjectHeader *thisObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallThisRange(this->GetThread(), this->GetFrame(), thisObj, stringId, argStart, argc);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallThisShort()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        auto stringId = this->GetInst().template GetId<FORMAT>().AsRawValue();
-        LOG_INST() << "any.call.this.short v" << vs1 << ", v" << vs2 << ", " << icSlot << ", " << stringId;
-        ObjectHeader *thisObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        ObjectHeader *arg = this->GetFrame()->GetVReg(vs2).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallThisShort(this->GetThread(), this->GetFrame(), thisObj, stringId, arg);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallNew0()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        LOG_INST() << "any.call.new.0 v" << vs1 << ", " << icSlot;
-        ObjectHeader *ctor = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallNew0(this->GetThread(), ctor);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallNewRange()
-    {
-        auto argc = this->GetInst().template GetImm<FORMAT, 0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 1>();
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t argStart = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        LOG_INST() << "any.call.new.range v" << vs1 << ", v" << argStart << ", " << argc << ", " << icSlot;
-        ObjectHeader *ctor = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallNewRange(this->GetThread(), this->GetFrame(), ctor, argStart, argc);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyCallNewShort()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        LOG_INST() << "any.call.new.short v" << vs1 << ", v" << vs2 << ", " << icSlot;
-        ObjectHeader *ctor = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        ObjectHeader *arg = this->GetFrame()->GetVReg(vs2).template GetAs<ObjectHeader *>();
-        auto ret = intrinsics::AnyCallNewShort(this->GetThread(), ctor, arg);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyIsinstance()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        LOG_INST() << "any.isinstance v" << vs1 << ", " << icSlot;
-
-        ObjectHeader *lhsObj = this->GetAcc().template GetAs<ObjectHeader *>();
-        ObjectHeader *rhsObj = this->GetFrame()->GetVReg(vs1).template GetAs<ObjectHeader *>();
-        bool ret = intrinsics::AnyIsinstance(this->GetThread(), lhsObj, rhsObj);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetPrimitive(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
     ALWAYS_INLINE void HandleAddi()
     {
         LOG_INST() << "addi ->";
@@ -3422,35 +3243,6 @@ public:
             curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 3U>());
     }
 
-    template <bool IS_DYNAMIC_T, BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE inline void CopyCallArguments(Frame &frame, uint32_t numVregs, uint32_t numActualArgs)
-    {
-        auto curFrameHandler = this->template GetFrameHandler<IS_DYNAMIC_T>();
-        auto frameHandler = this->template GetFrameHandler<IS_DYNAMIC_T>(&frame);
-
-#ifdef PANDA_WITH_ETS
-        if constexpr (FORMAT == BytecodeInstruction::Format::PREF_V4_V4_ID16) {
-            frameHandler.GetVReg(numVregs) = curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 0>());
-            frameHandler.GetVReg(numVregs + 1U) =
-                curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 1U>());
-            return;
-        } else if constexpr (FORMAT == BytecodeInstruction::Format::PREF_V4_V4_V4_V4_ID16) {
-            frameHandler.GetVReg(numVregs) = curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 0>());
-            frameHandler.GetVReg(numVregs + 1U) =
-                curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 1U>());
-            frameHandler.GetVReg(numVregs + 2U) =
-                curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 2U>());
-            frameHandler.GetVReg(numVregs + 3U) =
-                curFrameHandler.GetVReg(this->GetInst().template GetVReg<FORMAT, 3U>());
-            return;
-        }
-#endif
-        frameHandler.GetVReg(numVregs) = curFrameHandler.GetVReg(this->GetInst().GetVReg(0));
-        if (numActualArgs == 2) {
-            frameHandler.GetVReg(numVregs + 1U).Move(this->template GetAccAsVReg<IS_DYNAMIC_T>());
-        }
-    }
-
     template <BytecodeInstruction::Format FORMAT, bool IS_DYNAMIC_T, bool INITOBJ>
     ALWAYS_INLINE inline void CopyRangeArguments(Frame &frame, uint32_t numVregs, uint32_t numActualArgs)
     {
@@ -3468,7 +3260,7 @@ public:
     }
 
     template <class FrameHelper, BytecodeInstruction::Format FORMAT, bool IS_DYNAMIC_T, bool IS_RANGE, bool ACCEPT_ACC,
-              bool INITOBJ, bool CALL>
+              bool INITOBJ>
     ALWAYS_INLINE inline void CopyArguments(Frame &frame, uint32_t numVregs, [[maybe_unused]] uint32_t numActualArgs,
                                             uint32_t numArgs)
     {
@@ -3490,8 +3282,6 @@ public:
             } else {
                 UNREACHABLE();
             }
-        } else if constexpr (!CALL) {
-            CopyCallArguments<IS_DYNAMIC_T, FORMAT>(frame, numVregs, numActualArgs);
         } else {
             if constexpr (FORMAT == BytecodeInstruction::Format::V4_V4_ID16) {
                 CopyCallShortArguments<FORMAT, IS_DYNAMIC_T, INITOBJ>(frame, numVregs);
@@ -3504,7 +3294,7 @@ public:
     }
 
     template <class FrameHelper, BytecodeInstruction::Format FORMAT, bool IS_DYNAMIC_T, bool IS_RANGE, bool ACCEPT_ACC,
-              bool INITOBJ, bool CALL, bool STACK_LESS>
+              bool INITOBJ>
     ALWAYS_INLINE inline bool CreateAndSetFrame(Method *method, Frame **frame, uint32_t numVregs)
     {
         uint32_t numDeclaredArgs = method->GetNumArgs();
@@ -3543,7 +3333,7 @@ public:
             (*frame)->SetDynamic();
         }
 
-        CopyArguments<FrameHelper, FORMAT, IS_DYNAMIC_T, IS_RANGE, ACCEPT_ACC, INITOBJ, CALL>(
+        CopyArguments<FrameHelper, FORMAT, IS_DYNAMIC_T, IS_RANGE, ACCEPT_ACC, INITOBJ>(
             **frame, numVregs, numActualArgs, numDeclaredArgs);
 
         RuntimeIfaceT::SetCurrentFrame(current, *frame);
@@ -3572,14 +3362,14 @@ public:
     }
 
     template <class FrameHelper, BytecodeInstruction::Format FORMAT, bool IS_DYNAMIC_T, bool IS_RANGE, bool ACCEPT_ACC,
-              bool INITOBJ, bool CALL>
+              bool INITOBJ>
     ALWAYS_INLINE inline void CallInterpreterStackless(Method *method)
     {
         uint32_t numVregs = method->GetNumVregs();
         auto *instructions = method->GetInstructions();
 
         Frame *frame = nullptr;
-        if (!CreateAndSetFrame<FrameHelper, FORMAT, IS_DYNAMIC_T, IS_RANGE, ACCEPT_ACC, INITOBJ, CALL, true>(
+        if (!CreateAndSetFrame<FrameHelper, FORMAT, IS_DYNAMIC_T, IS_RANGE, ACCEPT_ACC, INITOBJ>(
                 method, &frame, numVregs)) {
             return;
         }
@@ -3634,7 +3424,7 @@ public:
     }
 
     template <class FrameHelper, BytecodeInstruction::Format FORMAT, bool IS_DYNAMIC_T = false, bool IS_RANGE = false,
-              bool ACCEPT_ACC = false, bool INITOBJ = false, bool CALL = true>
+              bool ACCEPT_ACC = false, bool INITOBJ = false>
     ALWAYS_INLINE void HandleCall(Method *method)
     {
         HandleCallPrologue<IS_DYNAMIC_T>(method);
@@ -3642,7 +3432,7 @@ public:
         if (method->HasCompiledCode()) {
             CallCompiledCode<FORMAT, IS_DYNAMIC_T>(method);
         } else {
-            CallInterpreterStackless<FrameHelper, FORMAT, IS_DYNAMIC_T, IS_RANGE, ACCEPT_ACC, INITOBJ, CALL>(method);
+            CallInterpreterStackless<FrameHelper, FORMAT, IS_DYNAMIC_T, IS_RANGE, ACCEPT_ACC, INITOBJ>(method);
         }
     }
 
@@ -3983,163 +3773,6 @@ public:
         } else {
             this->UpdateBytecodeOffset();
             InitializeObject<FORMAT>(klass, method);
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyLdbyname()
-    {
-        uint16_t vs = this->GetInst().template GetVReg<FORMAT>();
-        auto id = this->GetInst().template GetId<FORMAT>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-
-        LOG_INST() << "any.ldbyname v" << vs << ", " << std::hex << "0x" << id << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs).GetReference();
-        auto ret = intrinsics::AnyLdbyname(this->GetThread(), this->GetFrame(), obj, id.AsRawValue());
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyLdbynameV()
-    {
-        uint16_t vd = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto id = this->GetInst().template GetId<FORMAT>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-
-        LOG_INST() << "any.ldbyname.v v" << vd << ", v" << vs << ", " << std::hex << "0x" << id << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs).GetReference();
-        auto ret = intrinsics::AnyLdbyname(this->GetThread(), this->GetFrame(), obj, id.AsRawValue());
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetFrameHandler().GetVReg(vd).SetReference(ret);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyStbyname()
-    {
-        uint16_t vs = this->GetInst().template GetVReg<FORMAT>();
-        auto id = this->GetInst().template GetId<FORMAT>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-
-        LOG_INST() << "any.stbyname v" << vs << ", " << std::hex << "0x" << id << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs).GetReference();
-        ObjectHeader *val = this->GetAccAsVReg().GetReference();
-        intrinsics::AnyStbyname(this->GetThread(), this->GetFrame(), obj, id.AsRawValue(), val);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyStbynameV()
-    {
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto id = this->GetInst().template GetId<FORMAT>();
-
-        LOG_INST() << "any.stbyname.v v" << vs1 << ", v" << vs2 << ", " << std::hex << "0x" << id << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs2).GetReference();
-        ObjectHeader *val = this->GetFrame()->GetVReg(vs1).GetReference();
-        intrinsics::AnyStbyname(this->GetThread(), this->GetFrame(), obj, id.AsRawValue(), val);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyLdbyidx()
-    {
-        uint16_t vs = this->GetInst().template GetVReg<FORMAT>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-        LOG_INST() << "any.ldbyidx v" << vs << ", " << std::hex << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs).GetReference();
-        ASSERT(!this->GetAccAsVReg().HasObject());
-
-        double index = this->GetAccAsVReg().GetDouble();
-        auto ldObj = intrinsics::AnyLdbyidx(this->GetThread(), obj, index);
-        this->GetAccAsVReg().SetReference(ldObj);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyStbyidx()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-
-        LOG_INST() << "any.stbyidx v" << vs1 << ", " << vs2 << ", " << std::hex << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs1).GetReference();
-        [[maybe_unused]] double index = this->GetFrame()->GetVReg(vs2).GetDouble();
-        ObjectHeader *val = this->GetAccAsVReg().GetReference();
-        intrinsics::AnyStbyidx(this->GetThread(), obj, index, val);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyLdbyval()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-
-        LOG_INST() << "any.ldbyval v" << vs1 << ", v" << vs2 << ", " << std::hex << ", " << icSlot;
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs1).GetReference();
-        ObjectHeader *valObj = this->GetFrame()->GetVReg(vs2).GetReference();
-        auto ldObj = intrinsics::AnyLdbyval(this->GetThread(), obj, valObj);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->GetAccAsVReg().SetReference(ldObj);
-            this->template MoveToNextInst<FORMAT, true>();
-        }
-    }
-
-    template <BytecodeInstruction::Format FORMAT>
-    ALWAYS_INLINE void HandleAnyStbyval()
-    {
-        uint16_t vs1 = this->GetInst().template GetVReg<FORMAT, 0x0>();
-        uint16_t vs2 = this->GetInst().template GetVReg<FORMAT, 0x1>();
-        auto icSlot = this->GetInst().template GetImm<FORMAT, 0>();
-
-        LOG_INST() << "any.stbyval v" << vs1 << ", v" << vs2 << ", " << std::hex << ", " << icSlot;
-
-        ObjectHeader *obj = this->GetFrame()->GetVReg(vs1).GetReference();
-        ObjectHeader *key = this->GetFrame()->GetVReg(vs2).GetReference();
-        ObjectHeader *val = this->GetAccAsVReg().GetReference();
-        intrinsics::AnyStbyval(this->GetThread(), obj, key, val);
-        if (UNLIKELY(this->GetThread()->HasPendingException())) {
-            this->MoveToExceptionHandler();
-        } else {
-            this->template MoveToNextInst<FORMAT, true>();
         }
     }
 

@@ -32,6 +32,36 @@ end
 
 assert('Unique opcodes') { Panda.instructions.map(&:opcode).uniq? }
 
+assert('Reserved encodings are skipped by implicit allocation and rejected by explicit allocation') do
+  [[OpcodeAssigner.new, nil], [PrefixOpcodeAssigner.new, nil], [OpcodeAssigner.new, 'ets']].all? do |assigner, prefix|
+    implicit = OpenStruct.new(prefix: prefix)
+    reserved = assigner.yield_opcode(implicit)
+    assigner.reserve([reserved], prefix || 'non_prefixed')
+    next false if assigner.yield_opcode(implicit) == reserved
+    next false if prefix && assigner.yield_opcode(OpenStruct.new) != reserved
+
+    begin
+      assigner.yield_opcode(OpenStruct.new(prefix: prefix, opcode_idx: reserved))
+      false
+    rescue RuntimeError => e
+      e.message.start_with?('Reserved opcode ')
+    end
+  end
+end
+
+assert('Reserved encodings are invalid dispatch slots') do
+  dispatch = Panda.dispatch_table
+  handlers = dispatch.handler_names
+  primary = (Panda.reserved_primary_opcodes || []).all? { |opcode| handlers[opcode] == 'INVALID' }
+  secondary = (Panda.reserved_secondary_opcodes || []).all? do |reservation|
+    prefix = Panda.prefixes_hash[reservation.prefix]
+    offset = dispatch.secondary_opcode_offset(prefix)
+    bound = dispatch.secondary_opcode_bound(prefix)
+    reservation.opcode_idx.all? { |opcode| opcode <= bound && handlers[offset + opcode] == 'INVALID' }
+  end
+  primary && secondary
+end
+
 assert('Non-prefixed instruction opcodes and prefixes should fit one byte') do
   Panda.instructions.reject(&:prefix).size + Panda.prefixes.size <= 256
 end
@@ -183,11 +213,11 @@ assert('Register encoding width should be the same in instruction') do
   end.all?
 end
 
-assert('Calls should have call or call_any property and x_call exception tag') do
+assert('Calls should have call property and x_call exception tag') do
   Panda.instructions.map do |i|
     next true unless i.mnemonic.start_with?('call')
 
-    (i.properties.include?('call') || i.properties.include?('call_any')) && i.exceptions.include?('x_call')
+    i.properties.include?('call') && i.exceptions.include?('x_call')
   end.all?
 end
 

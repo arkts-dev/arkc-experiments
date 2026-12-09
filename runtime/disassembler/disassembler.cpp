@@ -38,7 +38,7 @@ bool Disassembler::Disassemble(std::string_view filenameIn, const bool quiet, co
     }
 
     Disassemble(file, quiet, skipStrings);
-    return true;
+    return !invalidInstructions_;
 }
 
 void Disassembler::Disassemble(const panda_file::File &file, const bool quiet, const bool skipStrings)
@@ -56,6 +56,7 @@ void Disassembler::Disassemble(std::unique_ptr<const panda_file::File> &file, co
 void Disassembler::DisassembleImpl(const bool quiet, const bool skipStrings)
 {
     prog_ = pandasm::Program {};
+    invalidInstructions_ = false;
 
     recordNameToId_.clear();
     methodStaticNameToId_.clear();
@@ -117,6 +118,9 @@ void Disassembler::GetInsInfo(panda_file::MethodDataAccessor &mda, const panda_f
 
     auto insSz = codeAccessor.GetCodeSize();
     auto insArr = codeAccessor.GetInstructions();
+    if (invalidInstructions_ && !CheckInstructions(insArr, insSz)) {
+        return;
+    }
 
     auto bcIns = BytecodeInstruction(insArr);
     auto bcInsLast = bcIns.JumpTo(insSz);
@@ -1987,6 +1991,26 @@ void Disassembler::CollectExternalFields(const panda_file::FieldDataAccessor &fi
     }
 }
 
+bool Disassembler::CheckInstructions(const uint8_t *start, size_t size) const
+{
+    const auto *end = start + size;
+    for (auto inst = BytecodeInstruction(start); inst.GetAddress() < end;) {
+        const auto remaining = static_cast<size_t>(end - inst.GetAddress());
+        if (!inst.IsPrimaryOpcodeValid() || (inst.IsPrefixed() && remaining < 2U) ||
+            BytecodeOpcodeToPandasmOpcode(inst.GetOpcode()) == pandasm::Opcode::INVALID) {
+            LOG(ERROR, DISASSEMBLER) << "Invalid opcode at bytecode offset " << (inst.GetAddress() - start);
+            return false;
+        }
+        auto instructionSize = inst.GetSize();
+        if (instructionSize > remaining) {
+            LOG(ERROR, DISASSEMBLER) << "Truncated instruction at bytecode offset " << (inst.GetAddress() - start);
+            return false;
+        }
+        inst = inst.JumpTo(instructionSize);
+    }
+    return true;
+}
+
 // CC-OFFNXT(huge_method) solid logic
 IdList Disassembler::GetInstructions(pandasm::Function *method, panda_file::File::EntityId methodId,
                                      panda_file::File::EntityId codeId)
@@ -1994,6 +2018,11 @@ IdList Disassembler::GetInstructions(pandasm::Function *method, panda_file::File
     panda_file::CodeDataAccessor codeAccessor(*file_, codeId);
 
     const auto insArr = codeAccessor.GetInstructions();
+    // Exception and jump labels also walk instructions, so validate before either walk.
+    if (!CheckInstructions(insArr, codeAccessor.GetCodeSize())) {
+        invalidInstructions_ = true;
+        return {};
+    }
 
     method->regsNum = codeAccessor.GetNumVregs();
 

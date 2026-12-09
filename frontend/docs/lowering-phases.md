@@ -470,33 +470,9 @@ the `for of` loop converts to
   1. processes field access to union
   1. cast to primitive type
 
-If all union constituents has some common field then we need to generate special class for it for correct
-processing in runtime, e.g. for this code:
-
-```
-class A { n: int = 42 }
-class B { n: int = 43 }
-class C { n: int = 44 }
-function foo(x: A|B|C) {
-  x.n
-}
-```
-We will generate special class union_field with field named n which type is int. In the bytecode will look
-like this:
-
-```
-.union_field i32 n
-
-.function void ETSGLOBAL.foo(std.core.Object a0) <static, access.function=public> {
-  ets.ldobj.name a0, n
-  return.void
-}
-```
-Runtime will look at `union_field` inside handle of `ets.ldobj.name` instruction and will get the value of this filed
-from it.
-
-Note: ets.ldobj.name instruction generation happens at `CodeGen` stage when `UnionType` is set to
-`ir::MemberExpression`.
+Union member reads, writes, and calls are lowered to branches that select the applicable receiver type.
+Each branch uses the field, accessor, or method resolved by the checker for that type. The receiver
+and any operands shared by the branches are evaluated only once.
 
 Union cast to primitive will be updated soon and will look like this:
 ```
