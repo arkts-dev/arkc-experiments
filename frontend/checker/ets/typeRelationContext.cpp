@@ -54,8 +54,8 @@ ConstraintCheckScope::~ConstraintCheckScope()
 // A contextual conversion can be applied independently in conditional branches.
 // A union-valued variable has no such control-flow conversion in the existing
 // lowering. Keep that distinction in expression checking, outside type judgments.
-static AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir::Expression *node, Type *source,
-                                                      Type *target)
+AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir::Expression *node, Type const *source,
+                                               Type const *target)
 {
     auto result = relation->GetAssignmentResult(source, target);
     if (result != AssignmentResult::REJECTED || node == nullptr) {

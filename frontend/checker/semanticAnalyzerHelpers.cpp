@@ -506,7 +506,6 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     {
         auto entry = checker->Analyzer().State().ForkForTrial();
         InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
-        auto const firstDiagnostic = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).size();
         auto const &methods = type->ClassMethodType()->CallSignatures();
         auto match = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
         if (match.has_value() && context.ValidMatchStatus()) {
@@ -515,10 +514,7 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
         }
         // A failed method must not pollute a successful extension call. Retain
         // its local diagnostics until we know that both candidate sets failed.
-        auto const &diagnostics = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
-        std::copy_if(diagnostics.begin() + firstDiagnostic, diagnostics.end(), std::back_inserter(methodErrors),
-                     [&context](auto const &diagnostic) { return context.IsInRange(*diagnostic); });
-        context.Discard();
+        context.Discard(&methodErrors);
         checker->Analyzer().State() = std::move(entry);
     }
     // Contextual inference from a rejected method must not constrain extensions.
@@ -533,8 +529,6 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
         for (auto &diagnostic : methodErrors) {
             checker->DiagnosticEngine().InsertLog(std::move(diagnostic));
         }
-        checker->LogSignatureMismatch(Span<Signature const *const>(type->ExtensionMethodType()->CallSignatures()),
-                                      expr->Arguments(), expr->Start(), "call");
     }
     return match;
 }

@@ -236,6 +236,9 @@ struct CallOperands final {
 };
 }  // namespace
 
+static bool InferCheckedArguments(Checker *checker, Signature const *signature, CallOperands operands,
+                                  Span<Type *const> values, Substitution &substitution);
+
 static void InferArguments(Signature const *signature, CallOperands arguments, Checker *checker,
                            Substitution *substitution, Substitution const *literalContext);
 
@@ -483,12 +486,20 @@ static std::optional<Substitution> InferLiteralContext(Checker *checker, Signatu
 
 static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
                                                                          CallOperands arguments,
-                                                                         const lexer::SourceRange &range)
+                                                                         const lexer::SourceRange &range,
+                                                                         std::optional<Span<Type *const>> checked)
 {
     auto substitution = Substitution {};
     auto paramRenamer = RenameParameters(checker, signature);
     auto sigRenamed = signature->Substitute(checker->Relation(), &paramRenamer);
     auto const &sigParams = sigRenamed->TypeParams();
+    if (checked.has_value()) {
+        if (!InferCheckedArguments(checker, sigRenamed, arguments, *checked, substitution) ||
+            !CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start)) {
+            return std::nullopt;
+        }
+        return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
+    }
     auto const literalContext = InferLiteralContext(checker, sigRenamed, arguments, range);
     ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
@@ -562,7 +573,8 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
 static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
                                                              ir::TSTypeParameterInstantiation const *typeArguments,
                                                              CallOperands arguments,
-                                                             const lexer::SourceRange &range)
+                                                             const lexer::SourceRange &range,
+                                                             std::optional<Span<Type *const>> checked = std::nullopt)
 {
     if (typeArguments != nullptr) {
         return BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), range.start);
@@ -571,7 +583,7 @@ static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, 
         return Substitution {};
     }
 
-    return BuildImplicitSubstitutionForArguments(checker, signature, arguments, range);
+    return BuildImplicitSubstitutionForArguments(checker, signature, arguments, range, checked);
 }
 
 // NOTE: #14993 share type-argument validation with declaration instantiation.
@@ -1376,6 +1388,32 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
     }
 }
 
+static bool InferCheckedArguments(Checker *checker, Signature const *signature, CallOperands operands,
+                                  Span<Type *const> values, Substitution &substitution)
+{
+    auto const &parameters = signature->TypeParams();
+    ArgumentConstraints constraints(checker, parameters, substitution);
+    for (size_t i = 0; i < values.Size(); ++i) {
+        auto *parameter = GetCallParameterType(checker, signature, i, operands.IsSpreadAt(i));
+        if (parameter == nullptr) {
+            return false;
+        }
+        // A fixed parameter supplies no evidence for inference. Its conversion
+        // is checked after substitution, including conversions within an operand.
+        if (ContainsLocalParameter(parameter, parameters) &&
+            !AddCallArgumentConstraint(checker, constraints, signature, parameter, values[i], operands.ExpressionAt(i),
+                                       i)) {
+            return false;
+        }
+    }
+    auto solution = constraints.Resolve();
+    if (!solution.has_value() || !solution->satisfiesConstraints) {
+        return false;
+    }
+    substitution = std::move(solution->arguments);
+    return true;
+}
+
 static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
 {
     auto *variable = identifier->Variable();
@@ -1484,34 +1522,43 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam = false);
 
+static bool HasValidTupleRestArguments(Signature const *signature, CallOperands arguments)
+{
+    auto *rest = signature->RestVar();
+    if (rest == nullptr || !rest->TsType()->IsTupleType()) {
+        return true;
+    }
+    auto const count = arguments.Size();
+    auto const prefix = std::min(signature->ArgCount(), count);
+    // A single spread supplies the entire fixed tuple. Otherwise each tuple
+    // position requires its own operand, and none of them can be spreads.
+    if (count == prefix + 1U && arguments.IsSpreadAt(prefix)) {
+        return true;
+    }
+    if (count - prefix != rest->TsType()->AsTupleType()->GetTupleSize()) {
+        return false;
+    }
+    for (size_t index = prefix; index < count; ++index) {
+        if (arguments.IsSpreadAt(index)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool ValidateSignatureRestParams(Checker *checker, Signature const *substitutedSig,
                                         CallOperands arguments, lexer::SourcePosition const &position)
 {
     size_t const argumentCount = arguments.Size();
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
-    auto restParamType = substitutedSig->RestVar()->TsType();
-    if (restParamType->IsTupleType()) {
-        // A fixed rest tuple describes positional parameters, just as it does
-        // in arrow subtyping and the generated invoke adapter. A single tuple
-        // spread supplies the same positions through the existing spread path.
-        bool tupleSpread = argumentCount == commonArity + 1U && arguments.IsSpreadAt(commonArity);
-        auto const sourcePrefix = std::min(commonArity - std::min(commonArity, arguments.Prefix()),
-                                           arguments.syntax.size());
-        bool hasSpread = std::any_of(arguments.syntax.begin() + sourcePrefix, arguments.syntax.end(),
-                                     [](auto *argument) { return argument->IsSpreadElement(); });
-        if ((!tupleSpread && hasSpread) ||
-            (!tupleSpread && argumentCount - commonArity != restParamType->AsTupleType()->GetTupleSize())) {
-            return false;
-        }
+    if (!HasValidTupleRestArguments(substitutedSig, arguments)) {
+        return false;
     }
 
     for (size_t index = commonArity; index < argumentCount; ++index) {
         auto *argument = arguments.ExpressionAt(index);
-        auto *preferredType = restParamType->IsTupleType()
-                                  ? (arguments.IsSpreadAt(index)
-                                         ? restParamType
-                                         : restParamType->AsTupleType()->GetTypeAtIndex(index - commonArity))
-                                  : checker->GetElementTypeOfArray(restParamType);
+        auto *preferredType = GetCallParameterType(checker, substitutedSig, index, arguments.IsSpreadAt(index));
+        ES2PANDA_ASSERT(preferredType != nullptr);
         if (argument == nullptr) {
             auto *type = arguments.ValueAt(checker, index);
             if (!InvocationContext(checker->Relation(), nullptr, type, preferredType, position,
@@ -1612,6 +1659,8 @@ void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
                                    const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                    std::string_view signatureKind)
 {
+    // LEGACY Array.create can reject a dimension before overload matching.
+    // Check the remaining operands for independent errors in that case.
     if (!signatures.Empty()) {
         CheckRejectedArguments(this, arguments);
     }
@@ -2480,40 +2529,6 @@ struct CallSite final {
 };
 }  // namespace
 
-// Infer from completed operand types. Ordinary contextual checking owns the
-// source expression, and each other receiver gets its own signature application.
-static std::optional<Substitution> InferCheckedCallArguments(Checker *checker, Signature const *signature,
-                                                             Span<Type *const> arguments, CallSite const &call)
-{
-    if (signature->TypeParams().empty()) {
-        return Substitution {};
-    }
-    auto *relation = checker->Relation();
-    auto renaming = RenameParameters(checker, signature);
-    auto *fresh = signature->Substitute(relation, &renaming);
-    Substitution substitution;
-    ArgumentConstraints constraints(checker, fresh->TypeParams(), substitution);
-    for (size_t i = 0; i < arguments.Size(); ++i) {
-        auto *expression = call.operands.ExpressionAt(i);
-        auto *parameter = GetCallParameterType(checker, fresh, i, call.operands.IsSpreadAt(i));
-        if (parameter == nullptr) {
-            return std::nullopt;
-        }
-        if (!AddCallArgumentConstraint(checker, constraints, fresh, parameter, arguments[i], expression, i)) {
-            return std::nullopt;
-        }
-    }
-    auto solution = constraints.Resolve();
-    if (!solution.has_value() || !solution->satisfiesConstraints) {
-        return std::nullopt;
-    }
-    auto &inferred = solution->arguments;
-    if (!CompleteCallTypeArguments(checker, fresh, &inferred, call.source->Start())) {
-        return std::nullopt;
-    }
-    return ComposeTemporarySubstitution(checker, &renaming, &inferred);
-}
-
 // A context is chosen only to type source expressions. It is not a synthetic
 // common signature or a proof that the union call is applicable. Completed
 // operands must still satisfy every independently applied declaration below.
@@ -2556,24 +2571,10 @@ struct UnionCallApplication final {
     Substitution substitution;
 };
 
-static bool ValidateCheckedCallArity(Checker *checker, Signature const *signature, CallSite const &call)
-{
-    if (!ValidateCallArity(checker, signature, call.operands, call.source->Start())) {
-        return false;
-    }
-    if (!signature->HasRestParameter() || !signature->RestVar()->TsType()->IsTupleType()) {
-        return true;
-    }
-    auto const count = call.operands.Size();
-    bool const tupleSpread = count == signature->ArgCount() + 1U && call.operands.IsSpreadAt(count - 1U);
-    auto const prefixCount = std::min(count, signature->ArgCount());
-    return tupleSpread || count - prefixCount == signature->RestVar()->TsType()->AsTupleType()->GetTupleSize();
-}
-
 static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature, Span<Type *const> arguments,
                                     CallSite const &call)
 {
-    if (!ValidateCheckedCallArity(checker, signature, call)) {
+    if (!HasValidTupleRestArguments(signature, call.operands)) {
         return false;
     }
     for (size_t i = 0; i < arguments.Size(); ++i) {
@@ -2583,10 +2584,15 @@ static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature
         }
         auto *target = GetCallParameterType(checker, signature, i, spread);
         auto *operand = arguments[i];
-        if (spread && util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
-            operand = GetCallSpreadElementType(checker, operand, call.operands.ExpressionAt(i));
+        auto *expression = call.operands.ExpressionAt(i);
+        if (spread) {
+            if (util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
+                operand = GetCallSpreadElementType(checker, operand, expression);
+            }
+            expression = expression->AsSpreadElement()->Argument();
         }
-        if (target == nullptr || !checker->Relation()->IsAssignableTo(operand, target)) {
+        if (target == nullptr || GetExpressionAssignmentResult(checker->Relation(), expression, operand, target) !=
+                                     AssignmentResult::ACCEPTED) {
             return false;
         }
     }
@@ -2608,10 +2614,11 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
         auto *source = signatures[i];
         InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call.source->Range(),
                                       i + 1U == signatures.size());
-        auto substitution = call.typeParams != nullptr
-                                ? BuildExplicitSubstitutionForArguments(checker, source, call.typeParams->Params(),
-                                                                        call.source->Start())
-                                : InferCheckedCallArguments(checker, source, arguments, call);
+        if (!ValidateCallArity(checker, source, call.operands, call.source->Start())) {
+            continue;
+        }
+        auto substitution = BuildSignatureSubstitution(checker, source, call.typeParams, call.operands,
+                                                       call.source->Range(), arguments);
         if (!substitution.has_value()) {
             continue;
         }
@@ -2640,9 +2647,6 @@ static bool ValidateUnionCallInputs(Checker *checker, CallSite const &call,
     auto *first = applications.front().applied;
     for (auto const &application : applications) {
         auto *signature = application.applied;
-        if (!ValidateCheckedCallArity(checker, signature, call)) {
-            return false;
-        }
         // Rest packing currently precedes union dispatch. Keep one identical
         // applied packet layout; per-receiver packing is a separate lowering
         // change. Parameter conversions and declaration ABI remain distinct.
@@ -2652,7 +2656,6 @@ static bool ValidateUnionCallInputs(Checker *checker, CallSite const &call,
               !relation->IsIdenticalTo(signature->RestVar()->TsType(), first->RestVar()->TsType())))) {
             return false;
         }
-
     }
     for (size_t i = 0; i < arguments.size(); ++i) {
         bool const spread = call.operands.IsSpreadAt(i);

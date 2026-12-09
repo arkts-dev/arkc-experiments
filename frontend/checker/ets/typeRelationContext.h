@@ -26,6 +26,9 @@ class Expression;
 namespace ark::es2panda::checker {
 class Checker;
 
+AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir::Expression *node, Type const *source,
+                                               Type const *target);
+
 class AssignmentContext final {
 public:
     AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,

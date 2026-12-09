@@ -689,7 +689,6 @@ public:
 
     [[nodiscard]] bool ValidMatchStatus() noexcept;
     void Discard(util::DiagnosticStorage *errors = nullptr);
-    bool IsInRange(const util::DiagnosticBase &diagnostic) const noexcept;
 
     // NOLINTNEXTLINE(bugprone-exception-escape)
     ~InferMatchContext() noexcept;
@@ -698,6 +697,8 @@ public:
     NO_MOVE_SEMANTIC(InferMatchContext);
 
 private:
+    bool IsInRange(const util::DiagnosticBase &diagnostic) const noexcept;
+
     util::DiagnosticEngine &diagnosticEngine_;
     std::array<size_t, util::DiagnosticType::COUNT> diagnosticCheckpoint_;
     util::DiagnosticType diagnosticKind_;
