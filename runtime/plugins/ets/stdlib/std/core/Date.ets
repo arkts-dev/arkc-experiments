@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Date for ArkTS
- * @kit ArkTS
- */
 package std.core;
 
 // TODO To offer protection against timing attacks and fingerprinting, the precision of `Date.getTime()`,
@@ -84,9 +80,7 @@ const firstDayInMonthLeap: int[];
 /**
  * Returns first day with respect to year and month
  *
- * @param year
  *
- * @param month
  *
  * @returns first day
  */
@@ -188,7 +182,6 @@ function ecmaDateFromTime(time: long): byte {
 /**
  * @see ECMA-262, 21.4.1.5
  *
- * @param time
  *
  * @returns Week day.
  */
@@ -202,7 +195,6 @@ function ecmaWeekDay(time: long): byte {
 /**
  * @see ECMA-262, 21.4.1.5
  *
- * @param time
  *
  * @returns Week day.
  */
@@ -254,13 +246,9 @@ function ecmaMsFromTime(time: long): short {
 /**
  * @see ECMA-262, 21.4.1.14
  *
- * @param hr
  *
- * @param min
  *
- * @param sec
  *
- * @param ms
  *
  * @returns Constructed time in milliseconds.
  */
@@ -271,13 +259,9 @@ function ecmaMakeTime(hr: long, min: long, sec: long, ms: long): long {
 /**
  * @see ECMA-262, 21.4.1.14
  *
- * @param hr
  *
- * @param min
  *
- * @param sec
  *
- * @param ms
  *
  * @returns Constructed time in milliseconds.
  */
@@ -293,7 +277,6 @@ function ecmaMakeTime(hr: double, min: double, sec: double, ms: double): long {
 /**
  * @see ECMA-262, 21.4.1.30
  *
- * @param year
  *
  * @returns returns the full year associated with the integer part of year
  */
@@ -307,7 +290,6 @@ function ecmaMakeFullYear(year: long): long {
 /**
  * @see ECMA-262, 21.4.1.30
  *
- * @param year
  *
  * @returns returns the full year associated with the integer part of year
  */
@@ -319,11 +301,8 @@ function ecmaMakeFullYear(year: double): long {
 /**
  * @see ECMA-262, 21.4.1.15
  *
- * @param year
  *
- * @param month
  *
- * @param date
  *
  * @returns Elapsed number of days since Unix Epoch.
  */
@@ -343,11 +322,8 @@ function ecmaMakeDay(year: long, month: long, date: long): long {
 /**
  * @see ECMA-262, 21.4.1.15
  *
- * @param year
  *
- * @param month
  *
- * @param day
  *
  * @returns Elapsed number of days since Unix Epoch.
  */
@@ -363,7 +339,6 @@ function ecmaMakeDay(year: double, month: double, day: double): long {
  * @see ECMA-262, 21.4.1.16
  *
  * @returns Elapsed number of milliseconds since Unix Epoch.
- *
  */
 function ecmaMakeDate(day: long, time: long): long {
     return day * msPerDay + time;
@@ -373,7 +348,6 @@ function ecmaMakeDate(day: long, time: long): long {
  * @see ECMA-262, 21.4.1.17
  *
  * @returns Elapsed number of milliceconds since Unix Epoch.
- *
  */
 function ecmaTimeClip(time: long): long {
     if (time > maxDateOffset || time < -maxDateOffset) {
@@ -385,7 +359,6 @@ function ecmaTimeClip(time: long): long {
 /**
  * Returns first day of a given year since epoch.
  *
- * @param year
  *
  * @returns day from year
  *
@@ -401,7 +374,6 @@ function ecmaDayFromYear(year: int): int {
 /**
  * Returns first day of a given year since epoch.
  *
- * @param year
  *
  * @returns day from year
  *
@@ -425,9 +397,6 @@ function ecmaInLeapYear(year: int): byte {
 
 /**
  * Date JS API-compatible class
- *
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class Date {
     private static readonly DATE_TIME_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -535,9 +504,6 @@ export class Date {
 
     /**
      * Default constructor.Initializes Date instance with current time.
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor() {
         this.ms = Date.now();
@@ -546,10 +512,6 @@ export class Date {
     /**
      * `Date` constructor. NOTE: Dates before `1921-01-01T00:00:00 GMT`
      * can be represented as UTC milliseconds in different ways then TS do.
-     *
-     * @param { long | string | Date } value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(value: long | string | Date) {
         if (value instanceof Date) {
@@ -564,16 +526,6 @@ export class Date {
     /**
      * `Date` constructor. NOTE: Dates before `1921-01-01T00:00:00 GMT`
      * can be represented as UTC milliseconds in different ways then TS do.
-     *
-     * @param { int } year
-     * @param { int } monthIndex
-     * @param { int } [ day ]
-     * @param { int } [ hours ]
-     * @param { int } [ minutes ]
-     * @param { int } [ seconds ]
-     * @param { int } [ ms ]
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(year: int, monthIndex: int, day?: int, hours?: int, minutes?: int, seconds?: int, ms?: int) {
         this.ms = ecmaMakeDate(
@@ -587,9 +539,6 @@ export class Date {
      * Creates a new instance of a Date as a string
      *
      * @returns { string } A new Date instance as a string
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(): string {
         return new Date().toString();
@@ -613,8 +562,6 @@ export class Date {
      * (equivalent to ±8,640,000,000,000,000 milliseconds).
      *
      * @returns { boolean } return current date is valid date
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isDateValid(): boolean {
         return this.isDateValid(this.ms);
@@ -624,8 +571,6 @@ export class Date {
      * The `valueOf()` method returns the primitive value of a `Date` object.
      *
      * @returns { long } return the primitive value of a `Date` object
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public valueOf(): long {
         return this.ms;
@@ -635,42 +580,21 @@ export class Date {
      * The `now()` static method returns the number of milliseconds elapsed since the epoch,
      * which is defined as the midnight at the beginning of
      * January 1, 1970, UTC. which is defined as the midnight at the beginning of January 1, 1970, UTC.
-     *
-     * @returns { long }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native now(): long;
 
     /**
      * Gets local time offset.
-     *
-     * @param { long } ms
-     * @returns { long }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native getLocalTimezoneOffset(ms: long): long;
 
     /**
      * Gets time zone name.
-     *
-     * @param { long } ms
-     * @returns { String }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native getTimezoneName(ms: long): String;
 
     /**
      * Gets a string with a language-sensitive representation of the time portion of the date.
-     *
-     * @returns { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleTimeString(): string {
         return this.toLocaleTimeString(undefined)
@@ -721,13 +645,9 @@ export class Date {
      * Gets a string with a language-sensitive representation of
      * the time portion of the date with respect to locale.
      *
-     * @param { Intl.LocalesArgument } [ locales ]
-     * @param { Intl.DateTimeFormatOptions } [ options ]
      * @returns { string } Gets a string with a language-sensitive representation of
      *     the time portion of the date
      * @throws { TypeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleTimeString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
         if (options && options.dateStyle) {
@@ -747,8 +667,6 @@ export class Date {
     //  * @param { Intl.DateTimeFormatOptions } [ options ]  An object with some or all of the properties of the
     //  *     Intl.DateTimeFormatOptions options
     //  * @returns { string } Gets a string with a language-sensitive representation of this date
-    //  * @syscap SystemCapability.Utils.Lang
-    //  * @FaAndStageModel
     //  */
     // public toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
     //     const formatter = new Intl.DateTimeFormat(Intl.intlLocalesToLanguageTags(locales), options ?? Date.DATE_TIME_FORMAT_OPTIONS)
@@ -783,8 +701,6 @@ export class Date {
      * @param { object } [ options ] An object with some or all of the properties of the
      *     Intl.DateTimeFormatOptions options
      * @returns { string } Gets a string with a language-sensitive representation of this date
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         let options_: Intl.DateTimeFormatOptions | undefined = undefined
@@ -805,8 +721,6 @@ export class Date {
      *
      * @returns { string } Gets a string with a language-sensitive representation of the date
      * @throws { TypeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleDateString(): string {
         return this.toLocaleDateString(undefined)
@@ -834,12 +748,7 @@ export class Date {
      * in the user agent's timezone.
      * of the date portion of the specified date in the user agent's timezone.
      *
-     * @param { Intl.LocalesArgument } [ locales ]
-     * @param { Intl.DateTimeFormatOptions } [ options ]
-     * @returns { string }
      * @throws { TypeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleDateString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
         if (options && options.timeStyle) {
@@ -853,10 +762,6 @@ export class Date {
 
     /**
      * The `getDate()` method returns the day of the month for the specified date according to local time.
-     *
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getDate(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -870,9 +775,6 @@ export class Date {
      * Changes the day of the month of a given Date instance, based on local time.
      *
      * @param { int } value new day.
-     * @returns { long }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setDate(value: int): long {
         let day = this.getDate();
@@ -883,10 +785,6 @@ export class Date {
 
     /**
      * Returns the day of the month (from 1 to 31) in the specified date according to universal time.
-     *
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCDate(): int {
         let localTime = this.ms;
@@ -900,9 +798,6 @@ export class Date {
      * Changes the day of the month of a given Date instance, based on UTC time.
      *
      * @param { int } value new day.
-     * @returns { long }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCDate(value: int): long {
         let day = this.getUTCDate();
@@ -916,8 +811,6 @@ export class Date {
      *
      * @param { int } value new day.
      * @returns { long } set UTCDay
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCDay(value: int): long {
         this.setUTCDate(value);
@@ -929,8 +822,6 @@ export class Date {
      * where 0 represents Sunday. For the day of the month, see @link{getDayOfMonth}.
      *
      * @returns { int } get day
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getDay(): int {
         return ecmaWeekDay(this.ms - this.TZOffset * 60 * msPerSecond);
@@ -940,8 +831,6 @@ export class Date {
      * Returns the day of the week in the specified date according to universal time, where 0 represents Sunday.
      *
      * @returns { int } get UTCday
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCDay(): int {
         return ecmaWeekDay(this.ms);
@@ -951,8 +840,6 @@ export class Date {
      * Returns the year of the specified date according to local time.
      *
      * @returns { int } get year
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getYear(): int {
         return this.getFullYear();
@@ -963,8 +850,6 @@ export class Date {
      * For dates between the years 1000 and 9999, `getUTCFullYear()` returns a four-digit number,
      * for example, 1995. Use this function to make sure a year is compliant with years after 2000.
      * @returns { int } get the UTCYear
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCFullYear(): int {
         return ecmaYearFromTime(this.ms);
@@ -977,8 +862,6 @@ export class Date {
      * ```ets const today = new Date(); const year = today.getYearFull();
      *
      * @returns { int } get fullyear
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getFullYear(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -990,8 +873,6 @@ export class Date {
      *
      * @param { int } value new year
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCFullYear(value: int): long {
         let currentYear = ecmaYearFromTime(this.ms);
@@ -1007,8 +888,6 @@ export class Date {
      * @param { int } value new year
      * @param { int } month new month
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCFullYear(value: int, month: int): long {
         this.setUTCFullYear(value);
@@ -1023,8 +902,6 @@ export class Date {
      * @param { int } month new month
      * @param { int } date new date
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCFullYear(value: int, month: int, date: int): long {
         this.setUTCFullYear(value);
@@ -1037,8 +914,6 @@ export class Date {
      * This function is an alias to @link{setFullYear} and left for compatibility with ECMA-262.
      *
      * @param { int } value new year
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setYear(value: int): void {
         this.setFullYear(value);
@@ -1049,8 +924,6 @@ export class Date {
      *
      * @param { int } value new year
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setFullYear(value: int): long {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond
@@ -1067,8 +940,6 @@ export class Date {
      * @param { int } value new year
      * @param { int } month new month
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setFullYear(value: int, month: int): long {
         this.setFullYear(value);
@@ -1083,8 +954,6 @@ export class Date {
      * @param { int } month new month
      * @param { int } date new date
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setFullYear(value: int, month: int, date: int): long {
         this.setFullYear(value);
@@ -1097,8 +966,6 @@ export class Date {
      * Returns the hour for the specified date, according to local time. ```ets const today = new Date(); const hours = today.getHour(); ```
      *
      * @returns { int } get new date hour value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getHours(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -1109,8 +976,6 @@ export class Date {
      * Returns the hours in the specified date according to universal time.
      *
      * @returns { int } get new date hour value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCHours(): int {
         return ecmaHourFromTime(this.ms);
@@ -1121,8 +986,6 @@ export class Date {
      *
      * @param { int } value new hours
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setHours(value: int): long {
         let hours = ecmaHourFromTime(this.ms - this.TZOffset * 60 * msPerSecond);
@@ -1135,10 +998,7 @@ export class Date {
      * Sets the hours for a specified date according to local time.
      *
      * @param { int } value new hours
-     * @param { int } min
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setHours(value: int, min: int): long {
         this.setHours(value);
@@ -1150,11 +1010,7 @@ export class Date {
      * Sets the hours for a specified date according to local time.
      *
      * @param { int } value new hours
-     * @param { int } min
-     * @param { int } sec
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setHours(value: int, min: int, sec: int): long {
         this.setHours(value);
@@ -1167,12 +1023,7 @@ export class Date {
      * Sets the hours for a specified date according to local time.
      *
      * @param { int } value new hours
-     * @param { int } min
-     * @param { int } sec
-     * @param { int } ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setHours(value: int, min: int, sec: int, ms: int): long {
         this.setHours(value);
@@ -1187,8 +1038,6 @@ export class Date {
      *
      * @param { int } value new hours
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCHours(value: int): long {
         let hours = ecmaHourFromTime(this.ms);
@@ -1201,10 +1050,7 @@ export class Date {
      * Sets the hour for a specified date according to universal time.
      *
      * @param { int } value new hours
-     * @param { int } min
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCHours(value: int, min: int): long {
         this.setUTCHours(value);
@@ -1216,11 +1062,6 @@ export class Date {
      * Sets the hour for a specified date according to universal time.
      *
      * @param { int } value new hours
-     * @param { int } min
-     * @param { int } sec
-     * @returns { long }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCHours(value: int, min: int, sec: int): long {
         this.setUTCHours(value);
@@ -1233,12 +1074,6 @@ export class Date {
      * Sets the hour for a specified date according to universal time.
      *
      * @param { int } value new hours
-     * @param { int } min
-     * @param { int } sec
-     * @param { int } ms
-     * @returns { long }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCHours(value: int, min: int, sec: int, ms: int): long {
         this.setUTCHours(value);
@@ -1250,10 +1085,6 @@ export class Date {
 
     /**
      * Returns the milliseconds in the specified date according to local time.
-     *
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getMilliseconds(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -1266,9 +1097,6 @@ export class Date {
      *
      * @param { Date } d to be converted to milliseconds.
      * @returns { long } get new date value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static UTC(d: Date): long {
         return d.ms;
@@ -1280,9 +1108,6 @@ export class Date {
      *
      * @param { int } year to be converted to milliseconds.
      * @returns { long } get new date value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static UTC(year: int): long {
         return ecmaMakeDate(ecmaMakeDay(ecmaMakeFullYear(year), 0.0, 1.0), ecmaMakeTime(0.0, 0.0, 0.0, 0.0));
@@ -1300,9 +1125,6 @@ export class Date {
      * @param { int } seconds to be converted to milliseconds.
      * @param { int } ms to be converted to milliseconds.
      * @returns { long } get new date value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static UTC(year: int, month: int, day?: int, hours?: int, minutes?: int, seconds?: int, ms?: int): long {
         return ecmaMakeDate(
@@ -1322,10 +1144,6 @@ export class Date {
 
     /**
      * Returns the milliseconds portion of the time object's value according to universal time.
-     *
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCMilliseconds(): int {
         let localTime = this.ms;
@@ -1337,8 +1155,6 @@ export class Date {
      *
      * @param { int } value new ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setMilliseconds(value: int): long {
         let ms = ecmaMsFromTime(this.ms - this.TZOffset * 60 * msPerSecond);
@@ -1352,8 +1168,6 @@ export class Date {
      *
      * @param { int } value new ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCMilliseconds(value: int): long {
         let ms = ecmaMsFromTime(this.ms);
@@ -1367,8 +1181,6 @@ export class Date {
      *
      * @returns { int } An integer number, between 0 and 59
      *     representing the seconds in the given date according to local time.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getSeconds(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -1379,8 +1191,6 @@ export class Date {
      * Returns the seconds in the specified date according to universal time.
      *
      * @returns { int } the seconds in the specified date according to universal time.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCSeconds(): int {
         return ecmaSecFromTime(this.ms);
@@ -1391,8 +1201,6 @@ export class Date {
      *
      * @param { int } value new seconds
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setSeconds(value: int): long {
         let sec = ecmaSecFromTime(this.ms - this.TZOffset * 60 * msPerSecond);
@@ -1405,10 +1213,7 @@ export class Date {
      * Sets the seconds for a specified date according to local time.
      *
      * @param { int } value new seconds
-     * @param { int } ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setSeconds(value: int, ms: int): long {
         this.setSeconds(value);
@@ -1421,8 +1226,6 @@ export class Date {
      *
      * @param { int } value new seconds
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCSeconds(value: int): long {
         let sec = ecmaSecFromTime(this.ms);
@@ -1435,10 +1238,6 @@ export class Date {
      * Sets the seconds for a specified date according to universal time.
      *
      * @param { int } value new seconds
-     * @param { int } ms
-     * @returns { long }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCSeconds(value: int, ms: int): long {
         this.setUTCSeconds(value);
@@ -1451,8 +1250,6 @@ export class Date {
      *
      * @returns { int } An integer number, between 0 and 59
      *     representing the minutes in the given date according to local time.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getMinutes(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -1464,8 +1261,6 @@ export class Date {
      *
      * @param { int } value new minutes
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCMinutes(value: int): long {
         let min = ecmaMinFromTime(this.ms);
@@ -1478,10 +1273,7 @@ export class Date {
      * Sets the minutes for a specified date according to universal time.
      *
      * @param { int } value new minutes
-     * @param { int } sec
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCMinutes(value: int, sec: int): long {
         this.setUTCMinutes(value);
@@ -1493,11 +1285,7 @@ export class Date {
      * Sets the minutes for a specified date according to universal time.
      *
      * @param { int } value new minutes
-     * @param { int } sec
-     * @param { int } ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCMinutes(value: int, sec: int, ms: int): long {
         this.setUTCMinutes(value);
@@ -1510,8 +1298,6 @@ export class Date {
      * Returns the minutes in the specified date according to universal time.
      *
      * @returns { int } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCMinutes(): int {
         return ecmaMinFromTime(this.ms);
@@ -1522,8 +1308,6 @@ export class Date {
      *
      * @param { int } value new minutes
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setMinutes(value: int): long {
         let min = ecmaMinFromTime(this.ms - this.TZOffset * 60 * msPerSecond);
@@ -1536,10 +1320,7 @@ export class Date {
      * Sets the minutes for a specified date according to local time.
      *
      * @param { int } value new minutes
-     * @param { int } sec
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setMinutes(value: int, sec: int): long {
         this.setMinutes(value);
@@ -1551,11 +1332,7 @@ export class Date {
      * Sets the minutes for a specified date according to local time.
      *
      * @param { int } value new minutes
-     * @param { int } sec
-     * @param { int } ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setMinutes(value: int, sec: int, ms: int): long {
         this.setMinutes(value);
@@ -1569,8 +1346,6 @@ export class Date {
      * as a zero-based value (where zero indicates the first month of the year).
      *
      * @returns { int } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getMonth(): int {
         let localTime = this.ms - this.TZOffset * 60 * msPerSecond;
@@ -1582,8 +1357,6 @@ export class Date {
      *     as a zero-based value (where zero indicates the first month of the year).
      *
      * @returns { int } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUTCMonth(): int {
         return ecmaMonthFromTime(this.ms);
@@ -1594,8 +1367,6 @@ export class Date {
      *
      * @param { int } month new month
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setMonth(month: int): long {
         let yearsNow: int = this.getFullYear();
@@ -1618,10 +1389,7 @@ export class Date {
      * Sets the month for a specified date according to the currently set year.
      *
      * @param { int } month new month
-     * @param { int } date
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setMonth(month: int, date: int): long {
         this.setMonth(month);
@@ -1634,8 +1402,6 @@ export class Date {
      *
      * @param { int } month new month
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCMonth(month: int): long {
         let yearsNow: int = this.getUTCFullYear();
@@ -1659,10 +1425,7 @@ export class Date {
      * Sets the month for a specified date according to universal time.
      *
      * @param { int } month new month
-     * @param { int } date
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setUTCMonth(month: int, date: int): long {
         this.setUTCMonth(month);
@@ -1675,8 +1438,6 @@ export class Date {
      * which is defined as the midnight at the beginning of January 1, 1970, UTC.
      *
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getTime(): long {
         return this.ms;
@@ -1688,8 +1449,6 @@ export class Date {
      *
      * @param { long } value new ms
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setTime(value: long): long {
         this.ms = value;
@@ -1710,9 +1469,6 @@ export class Date {
      * @param { string } dateStr to be parsed
      * @returns { long } get new date value
      * @throws { RangeError } if the argument doesn't represent a valid date.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static parse(dateStr: string): long {
         return Date.parseDateFromString(dateStr);
@@ -1723,8 +1479,6 @@ export class Date {
      * evaluated in the UTC time zone, and the same date as evaluated in the local time zone.
      *
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getTimezoneOffset(): long {
         return this.TZOffset;
@@ -1736,8 +1490,6 @@ export class Date {
      *
      * @param { int } value new timezone offset
      * @returns { long } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setTimezoneOffset(value: int): long {
         const diff = value - this.getTimezoneOffset();
@@ -1752,8 +1504,6 @@ export class Date {
      * as denoted by the suffix Z.
      *
      * @returns { string } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toISOString(): string {
         let sb = new StringBuilder();
@@ -1827,8 +1577,6 @@ export class Date {
      * Returns a string representation of the Date object.
      *
      * @returns { string | null } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toJSON(): string | null {
         if (!this.isDateValid()) {
@@ -1841,8 +1589,6 @@ export class Date {
      * Returns the time portion of a `Date` object interpreted in the local timezone in English.
      *
      * @returns { string } get new date value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toTimeString(): string {
         return this.timeString() + " " + this.timeZoneString();
@@ -1882,8 +1628,6 @@ export class Date {
      *
      * @returns { string } get new date value
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toDateString(): string {
         return this.dateString();
@@ -1955,8 +1699,6 @@ export class Date {
      *
      * @returns { string } get new date value
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): string {
         let res: String = "Invalid Date";
@@ -1975,8 +1717,6 @@ export class Date {
      *
      * @returns { stirng } get new UTC date value
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toUTCString(): string {
         if (!this.isDateValid()) {

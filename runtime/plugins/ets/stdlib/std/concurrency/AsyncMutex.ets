@@ -17,17 +17,11 @@ package std.concurrency;
 
 /**
 * The concurrency.stackless module provides APIs for stackless coroutines.
-*
-* @namespace concurrency.stackless
-* @syscap SystemCapability.Utils.Lang
-*/
+ */
 export namespace concurrency.stackless {
 
 /**
  * Coroutine mutex, that ensures that only one coroutine can access the critical section.
- *
- * @class AsyncMutex
- * @syscap SystemCapability.Utils.Lang
  */
 export class AsyncMutex {
     constructor() {
@@ -39,7 +33,6 @@ export class AsyncMutex {
      * Acquires the mutex. Blocks if already locked by another coroutine.
      *
      * @returns { Promise<void> } A promise that resolves when the mutex is acquired
-     * @syscap SystemCapability.Utils.Lang
      */
     public async lock(): Promise<void> {
         if (this.waiters_.fetchAdd(1) == 0) {
@@ -51,8 +44,6 @@ export class AsyncMutex {
 
     /**
      * Releases the mutex, allowing other coroutines to acquire it.
-     *
-     * @syscap SystemCapability.Utils.Lang
      */
     public unlock(): void {
         if (this.waiters_.load() == 0) {

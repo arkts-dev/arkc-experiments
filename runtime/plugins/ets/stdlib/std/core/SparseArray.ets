@@ -93,11 +93,6 @@ class SparseArrayEntriesIterator<T> implements IterableIterator<[int, T]> {
 
 /**
  * Represents a SparseArray.
- *
- * @class SparseArray
- * @implements Iterable<T>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class SparseArray<T> implements Iterable<T> {
     private buffer: Map<int, T>
@@ -107,8 +102,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Get the length of the array.
      *
      * @returns { int } The length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get length(): int {
         return this.maxLength
@@ -118,9 +111,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Set the length of the array.
      *
      * @param { int } newLen The new length of the array.
-     * @returns { void }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set length(newLen: int) {
         const len = newLen
@@ -137,9 +127,6 @@ export final class SparseArray<T> implements Iterable<T> {
 
     /**
      * Creates a new empty instance of SparseArray.
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor() {
         this.buffer = new Map<int, T>()
@@ -150,9 +137,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Creates a new instance of SparseArray with the specified initial length.
      *
      * @param { int } length The initial length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     * 
      */
     public constructor(length: int) {
         this.buffer = new Map<int, T>()
@@ -163,8 +147,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Creates a new instance of SparseArray with the given elements.
      *
      * @param { T[] } values The rest of the elements to initialize the array with.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(...values: T[]) {
         this.buffer = new Map<int, T>()
@@ -179,9 +161,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { ArrayLike<T> } arr An array-like object to convert to an array.
      * @returns { SparseArray<T> } A new SparseArray instance containing the elements from the array-like object.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T>(arr: ArrayLike<T>): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -199,9 +178,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { ArrayLike<T> | Iterable<T> } iterable An iterable or array-like object to convert to an array.
      * @returns { SparseArray<T> } A new SparseArray instance containing the elements from the iterable.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T>(iterable: ArrayLike<T> | Iterable<T>): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -221,9 +197,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { ArrayLike<T> | Iterable<T> } iterable The source primitive array.
      * @param { function } mapfn A mapping function to call on every element of the array.
      * @returns { SparseArray<U> } A new SparseArray instance with the mapped values.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T, U>(iterable: ArrayLike<T> | Iterable<T>, mapfn: (v: T, k: int) => U): SparseArray<U> {
         const ret: SparseArray<U> = new SparseArray<U>()
@@ -243,9 +216,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { Any } o The value to be checked.
      * @returns { boolean } True if the value is an SparseArray; otherwise, false.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isArray(o: Any): boolean {
         return o instanceof SparseArray
@@ -256,9 +226,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { T[] } values Elements of which to create the array.
      * @returns { SparseArray<T> } A new SparseArray instance.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static of<T>(...values: T[]): SparseArray<T> {
         return new SparseArray<T>(...values)
@@ -269,8 +236,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { T } val The element to add to the end of the array.
      * @returns { int } The new length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public push(val: T): int {
         this.buffer.set(this.maxLength, val)
@@ -283,8 +248,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { T[] } val The elements to add to the end of the array.
      * @returns { int } The new length of the array upon which the method was called.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public push(...val: T[]): int {
         const length: int = val.length
@@ -299,8 +262,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Removes the last element from an array and returns that element. This method changes the length of the array.
      *
      * @returns { T | undefined } The removed element from the array; undefined if the array is empty.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public pop(): T | undefined {
         if (this.maxLength == 0) {
@@ -316,8 +277,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Removes the first element from an array and returns that removed element. This method changes the length of the array.
      *
      * @returns { T | undefined } The removed element from the array; undefined if the array is empty.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public shift(): T | undefined {
         if (this.maxLength == 0) {
@@ -342,8 +301,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { int } start The index at which to start changing the array.
      * @returns { SparseArray<T> } An array containing the deleted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public splice(start: int): SparseArray<T> {
         return this.splice(start, this.maxLength)
@@ -356,8 +313,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { int | undefined } delete The number of items to remove after the start index.
      * @param { T[] } items The elements to add to the array, beginning from start.
      * @returns { SparseArray<T> } An array containing the deleted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public splice(start: int, delete: int | undefined, ...items: T[]): SparseArray<T> {
         if (delete === undefined) {
@@ -399,8 +354,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * first.
      *
      * @returns { this } The reversed array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public reverse(): this {
         const newBuffer: Map<int, T> = new Map<int, T>()
@@ -440,8 +393,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { function } [comparator] Optional. A function that defines the sort order. If omitted, the array is sorted
      *     according to each character's Unicode code point value, according to the string conversion of each element.
      * @returns { this } The sorted array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public sort(comparator?: (a: T, b: T) => int): this {
         if (this.maxLength <= 1) {
@@ -483,8 +434,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { int } start Zero-based index at which to start copying elements from.
      * @param { int } [end] Zero-based index at which to end copying elements from.
      * @returns { this } The modified array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public copyWithin(target: int, start: int = 0, end: int = this.maxLength): this {
         target = normalizeIndex(target, this.maxLength)
@@ -542,8 +491,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { int } [start] The index at which to start filling (optional).
      * @param { int } [end] The index at which to end filling (optional, not included).
      * @returns { this } The modified array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public fill(value: T, start: int = 0, end: int = this.maxLength): this {
         start = normalizeIndex(start, this.maxLength)
@@ -560,8 +507,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { FixedArray<ConcatArray<T>> } items Arrays and/or values to concatenate into a new array.
      * @returns { SparseArray<T> } A new Array instance.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public concat(...items: FixedArray<ConcatArray<T>>): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -594,8 +539,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { int } start The beginning index of the specified portion of the array.
      * @returns { SparseArray<T> } A new SparseArray object containing the extracted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public slice(start: int = 0, end: int = this.maxLength): SparseArray<T> {
         const len: int = this.maxLength
@@ -640,8 +583,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
      *     elements are separated with a comma.
      * @returns { string } A string with all array elements joined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public join(sep?: String): string {
         if (this.maxLength == 0) {
@@ -720,8 +661,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
 
      * @returns { string } A string representing the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): string {
         return this.join(",")
@@ -735,8 +674,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *     array of such strings.
      * @param { object } [ options ] An object with configuration properties.
      * @returns { string } A string representing the elements of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: Object): string {
         const len = this.maxLength;
@@ -763,8 +700,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
      *     function one time for each element in the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public forEach(callbackfn: (value: T, index: int, array: SparseArray<T>) => void): void {
         for (let i: int = 0; i < this.maxLength; i++) {
@@ -783,8 +718,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { function } callbackfn Function that is called for every element of the array. Each time callbackfn
      *     executes, the returned value is added to the new array.
      * @returns { SparseArray<U> } A new array with each element being the result of the callback function.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public map<U>(callbackfn: (value: T, index: int, array: SparseArray<T>) => U): SparseArray<U> {
         const ret: SparseArray<U> = new SparseArray<U>()
@@ -807,8 +740,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { function } predicate A function that accepts up to three arguments. The filter method calls the
      *     predicate function one time for each element in the array.
      * @returns { SparseArray<T> } A new array with the elements that pass the test.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public filter(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -835,10 +766,7 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
      *     callbackfn function one time for each element in the array.
-     * @returns { T } The accumulated result.
      * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public reduce(callbackfn: (previousValue: T, currentValue: T, index: int, array: SparseArray<T>) => T): T {
         let first: boolean = true
@@ -873,9 +801,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
      *     callbackfn function one time for each element in the array.
      * @param { T } initialValue The initial value of the accumulator.
-     * @returns { T } The accumulated result.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public reduceRight(callbackfn: (previousValue: T, currentValue: T, index: int, array: SparseArray<T>) => T): T {
         let first: boolean = true
@@ -909,8 +834,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *     function for each element in the array until the predicate returns a value which is
      *     coercible to the Boolean value true, or until the end of the array.
      * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public some(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): boolean {
         for (let i: int = 0; i < this.maxLength; i++) {
@@ -927,8 +850,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { int } depth The depth level specifying how deep a nested array structure should be flattened.
      * @returns { SparseArray<U> } A new array with the sub-array elements concatenated into it.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public flat<U = T>(depth: int): SparseArray<U> {
         const ret: SparseArray<U> = new SparseArray<U>()
@@ -961,8 +882,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Creates a new SparseArray with all sub-array elements concatenated into it recursively with a default depth of 1.
      *
      * @returns { SparseArray<U> } A new array with the sub-array elements concatenated into it.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public flat<U = T>(): SparseArray<U> {
         return this.flat<U>(1)
@@ -974,8 +893,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } fn A function that produces an element of the new SparseArray.
      * @returns { SparseArray<U> } A new array with each element being the result of the callback function and flattened.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public flatMap<U>(fn: (v: T, k: int, arr: SparseArray<T>) => U): SparseArray<U> {
         const ret: SparseArray<U> = new SparseArray<U>()
@@ -997,8 +914,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Returns a new SparseArray Iterator object that contains the keys for each index in the array.
      *
      * @returns { IterableIterator<int> } A new SparseArray Iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public keys(): IterableIterator<int> {
         return new SparseArrayKeysIterator<T>(this)
@@ -1008,8 +923,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Returns a new SparseArray Iterator object that contains the values for each index in the array.
      *
      * @returns { IterableIterator<T> } A new SparseArray Iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public values(): IterableIterator<T> {
         return new SparseArrayValuesIterator<T>(this)
@@ -1019,8 +932,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Returns a new SparseArray Iterator object that contains the key/value pairs for each index in the array.
      *
      * @returns {IterableIterator<[int, T]> } A new SparseArray Iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public entries(): IterableIterator<[int, T]> {
         return new SparseArrayEntriesIterator<T>(this)
@@ -1033,8 +944,6 @@ export final class SparseArray<T> implements Iterable<T> {
 
      * @param { int } index Zero-based index of the array element to be returned.
      * @returns { T | undefined} The element at the given index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public at(index: int): T | undefined {
         if (this.maxLength == 0) {
@@ -1060,8 +969,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { T | undefined } The value of the first element that satisfies the provided testing function;
      *     otherwise, undefined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public find(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): T | undefined {
         for (let i: int = 0; i < this.maxLength; i++) {
@@ -1081,8 +988,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public findIndex(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): int {
         for (let i: int = 0; i < this.maxLength; i++) {
@@ -1100,8 +1005,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { T | undefined } The value of the element if found; otherwise, undefined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public findLast(predicate: (elem: T, index: int, array: SparseArray<T>) => boolean): T | undefined {
         for (let i: int = this.maxLength - 1; i >= 0; i--) {
@@ -1122,8 +1025,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public findLastIndex(predicate: (element: T, index: int, array: SparseArray<T>) => boolean): int {
         for (let i: int = this.maxLength - 1; i >= 0; i--) {
@@ -1187,8 +1088,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { T } val The value to search for.
      * @param { int } [fromIndex] The position in this array at which to begin searching for value.
      * @returns { boolean } True if the value is found, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public includes(val: T, fromIndex?: int): boolean {
         const fi: int = fromIndex === undefined ? 0 : asIntOrDefault(fromIndex, 0)
@@ -1212,8 +1111,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { T } val The element to locate in the array.
      * @param { int } [fromIndex] The index to start the search at.
      * @returns { int } The first index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public indexOf(val: T, fromIndex: int = 0): int {
         const start: int = normalizeIndex(fromIndex, this.maxLength)
@@ -1233,8 +1130,6 @@ export final class SparseArray<T> implements Iterable<T> {
 
      * @param { T } searchElement The element to locate in the array.
      * @returns { int } The last index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public lastIndexOf(searchElement: T): int {
         return this.lastIndexOf(searchElement, this.maxLength - 1)
@@ -1248,8 +1143,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { T } searchElement The element to locate in the array.
      * @param { int } [fromIndex] The index at which to start searching backwards.
      * @returns { int } The last index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public lastIndexOf(searchElement: T, fromIndex: int = 0): int {
         if (this.maxLength == 0) {
@@ -1279,8 +1172,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { int } idx The index of the element to get.
      * @returns { T } The element at the specified index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public $_get(index: int): T | undefined {
         if (index < 0 || index >= this.maxLength) {
@@ -1294,8 +1185,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { int } idx The index of the element to set.
      * @param { T } val The value to set at the specified index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public $_set(index: int, value: T): void {
         if (index < 0) {
@@ -1312,8 +1201,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { T[] } values The elements to add to the front of the array.
      * @returns { int } The new length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public unshift(...values: T[]): int {
         const length: int = values.length
@@ -1343,8 +1230,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *     function for each element in the array until the predicate returns a value which is
      *     coercible to the Boolean value false, or until the end of the array.
      * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public every(predicate: (value: T, index: int, array: SparseArray<T>) => boolean): boolean {
         for (let i: int = 0; i < this.maxLength; i++) {
@@ -1360,8 +1245,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Returns an iterator over all values
      *
      * @returns { IterableIterator<T> } An iterator over all values.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public $_iterator(): IterableIterator<T> {
         return this.values()
@@ -1371,8 +1254,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Returns a new sparse array with the elements in reversed order.
      *
      * @returns { SparseArray<T> } A new reversed sparse array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toReversed(): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -1393,8 +1274,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * Returns a new array with the elements sorted in ascending order.
      *
      * @returns { SparseArray<T> } A new sorted array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSorted(): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -1426,8 +1305,6 @@ export final class SparseArray<T> implements Iterable<T> {
      *
      * @param { function } comparator A function that defines the sort order.
      * @returns { SparseArray<T> } A new sorted array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSorted(comparator: (a: T, b: T) => int): SparseArray<T> {
         const ret: SparseArray<T> = new SparseArray<T>()
@@ -1462,8 +1339,6 @@ export final class SparseArray<T> implements Iterable<T> {
      * @param { int } delete The number of elements to remove.
      * @param { FixedArray<T> } items The elements to add to the array.
      * @returns { SparsedArray<T> } A new array with the changes applied.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSpliced(start: int, delete: int, ...items: FixedArray<T>): SparseArray<T> {
         start = normalizeIndex(start, this.maxLength)

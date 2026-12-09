@@ -48,8 +48,6 @@ export namespace annotation {
     * An annotation that marks that a functional
     * object is named function.
     * @typedef { namedFunctionObject }
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     * @since 24
     */
     @annotation.BytecodeAPI
@@ -61,8 +59,6 @@ export namespace annotation {
     * An annotation that marks that a functional
     * object was lowered from an async function.
     * @typedef { AsyncFunctionObject }
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     * @since 24
     */
     @annotation.BytecodeAPI
@@ -71,16 +67,11 @@ export namespace annotation {
     /**
     * Defines ModuleDeclaration annotation
     * Support import from .abc file.
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     * @since 24
     */
     export @interface ModuleDeclaration {
         /**
         * string with declaration text, which is used for typecheck when binary import is performed
-        * @type { string }
-        * @syscap SystemCapability.Utils.Lang
-        * @FaAndStageModel
         * @since 24
         */
         declaration: string;
@@ -89,16 +80,11 @@ export namespace annotation {
     /**
      * Defines OptionalParametersAnnotation annotation
      * Mark function which contain optional param and rest param.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      * @since 24
      */
     export @interface OptionalParametersAnnotation {
         /**
          * Minimum number of optional param and rest param.
-         * @type { int }
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          * @since 24
          */
         minArgCount: int

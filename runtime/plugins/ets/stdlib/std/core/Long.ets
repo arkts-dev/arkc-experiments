@@ -34,8 +34,6 @@ export final class Long extends Integral implements Comparable<Long> {
 
     /**
      * Constructs a new Long instance with provided initial value
-     *
-     * @param value the initial value
      */
     public constructor(value: long) {
         this.value = value;
@@ -124,67 +122,18 @@ export final class Long extends Integral implements Comparable<Long> {
         return this.value.toChar();
     }
 
-    /**
-     * Returns the primitive as byte value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toByte(value: long): byte;
 
-    /**
-     * Returns the primitive as short value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toShort(value: long): short;
 
-    /**
-     * Returns the primitive as int value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toInt(value: long): int;
 
-    /**
-     * Returns the primitive as float value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toFloat(value: long): float;
 
-    /**
-     * Returns the primitive as double value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toDouble(value: long): double;
 
-    /**
-     * Returns the primitive as char value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toChar(value: long): char;
 
-    /**
-     * Returns the primitive as long value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static toLong(value: long): long {
         return value;
     }
@@ -209,22 +158,10 @@ export final class Long extends Integral implements Comparable<Long> {
         return 1;
     }
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param v value to be converted
-     *
-     * @returns result of the conversion
-     */
     public static toString(v: long): string {
         return StringBuilder.toString(v);
     }
 
-    /**
-     * Converts this object to a string
-     *
-     * @returns result of the conversion
-     */
     public override toString(): String {
         return StringBuilder.toString(this.value);
     }
@@ -233,8 +170,6 @@ export final class Long extends Integral implements Comparable<Long> {
      * Converts this object to a string
      *
      * @param radix the radix base for string representation
-     *
-     * @returns result of the conversion
      */
     public toString(radix: int): string {
         if (radix < 2 || radix > 36) {
@@ -293,8 +228,6 @@ export final class Long extends Integral implements Comparable<Long> {
      * @param { Intl.NumberFormatOptions } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): String {
         const formatter = new Intl.NumberFormat(Intl.intlLocalesToLanguageTags(locales), options)
@@ -309,8 +242,6 @@ export final class Long extends Integral implements Comparable<Long> {
      * @param { object } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         if (options instanceof Intl.NumberFormatOptions) {

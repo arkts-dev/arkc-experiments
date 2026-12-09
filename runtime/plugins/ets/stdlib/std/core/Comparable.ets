@@ -13,18 +13,11 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines the Comparable for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * Can be implemented by any type that supports comparison.
- * @interface Comparable
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface Comparable<in T> {
 
@@ -33,11 +26,6 @@ export interface Comparable<in T> {
      * The result is less than 0 if this instance lesser than provided object
      * 0 if they are equal
      * and greater than 0 otherwise.
-     *
-     * @param { T } to 
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     compareTo(to: T): int;
 }

@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Global for ArkTS
- * @kit ArkTS
- */
 
 
 package std.core;
@@ -25,20 +21,12 @@ import { CoroutineExtras } from "arkruntime/debug";
 /**
  * Defines NaN
  * Represents the NaN value according to IEEE-754 specification.
- *
- * @type { number }
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export const NaN: number;
 
 /**
  * Defines Infinity
  * Represents the +Infinity value according to IEEE-754 specification.
- *
- * @type { number }
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export const Infinity: number;
 
@@ -48,8 +36,6 @@ export const Infinity: number;
  *
  * @param { String } s - a string that needs to be parsed
  * @returns { number } - result of parsing
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function parseInt(s: String): number {
     return Double.parseInt(s);
@@ -62,8 +48,6 @@ export function parseInt(s: String): number {
  * @param { String } s - a string that needs to be parsed
  * @param { int } radix - radix format
  * @returns { number } - result of parsing
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function parseInt(s: String, radix: int): number {
     return Double.parseInt(s, radix);
@@ -76,8 +60,6 @@ export function parseInt(s: String, radix: int): number {
  * @param { String } s - a string that needs to be parsed
  * @param { number } radix - radix format
  * @returns { number } - result of parsing
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function parseInt(s: String, radix: number): number {
     return Double.parseInt(s, radix);
@@ -89,8 +71,6 @@ export function parseInt(s: String, radix: number): number {
  *
  * @param { String } s - a string that needs to be parsed
  * @returns { number } - result of parsing
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function parseFloat(s: String): number {
     return Double.parseFloat(s);
@@ -101,8 +81,6 @@ export function parseFloat(s: String): number {
  *
  * @param { byte } b - the `byte` value to test
  * @returns { boolean } - unconditionally returns `false`. Integral types can not be `NaN`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isNaN(b: byte): boolean { return false; }
 
@@ -111,8 +89,6 @@ export function isNaN(b: byte): boolean { return false; }
  *
  * @param { short } s - the `short` value to test
  * @returns { boolean } - unconditionally returns `false`. Integral types can not be `NaN`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isNaN(s: short): boolean { return false; }
 
@@ -121,8 +97,6 @@ export function isNaN(s: short): boolean { return false; }
  *
  * @param { int } i - the `int` value to test
  * @returns { boolean } - unconditionally returns `false`. Integral types can not be `NaN`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isNaN(i: int): boolean { return false; }
 
@@ -131,8 +105,6 @@ export function isNaN(i: int): boolean { return false; }
  *
  * @param { long } l - the `long` value to test
  * @returns { boolean } - unconditionally returns `false`. Integral types can not be `NaN`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isNaN(l: long): boolean { return false; }
 
@@ -141,8 +113,6 @@ export function isNaN(l: long): boolean { return false; }
  *
  * @param { float } f - the `float` value to test
  * @returns { boolean } - `true` if the argument is `NaN`, `false` otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isNaN(f: float): boolean {
     return Float.isNaN(f);
@@ -153,8 +123,6 @@ export function isNaN(f: float): boolean {
  *
  * @param { number } d - the `number` to test
  * @returns { boolean } - `true` if the argument is `NaN`, `false` otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isNaN(d: number): boolean {
     return d.isNaN();
@@ -165,8 +133,6 @@ export function isNaN(d: number): boolean {
  *
  * @param { byte } b - the `byte` value to test
  * @returns { boolean } - unconditionally returns `true`. Integral types can not be `NaN` or `Infinity`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFinite(b: byte): boolean { return true; }
 
@@ -175,8 +141,6 @@ export function isFinite(b: byte): boolean { return true; }
  *
  * @param { short } s - the `short` value to test
  * @returns { boolean } - unconditionally returns `true`. Integral types can not be `NaN` or `Infinity`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFinite(s: short): boolean { return true; }
 
@@ -185,8 +149,6 @@ export function isFinite(s: short): boolean { return true; }
  *
  * @param { int } i - the `int` value to test
  * @returns { boolean } - unconditionally returns `true`. Integral types can not be `NaN` or `Infinity`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFinite(i: int): boolean { return true; }
 
@@ -195,8 +157,6 @@ export function isFinite(i: int): boolean { return true; }
  *
  * @param { long } l - the `long` value to test
  * @returns { boolean } - unconditionally returns `true`. Integral types can not be `NaN` or `Infinity`.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFinite(l: long): boolean { return true; }
 
@@ -205,8 +165,6 @@ export function isFinite(l: long): boolean { return true; }
  *
  * @param { float } f - the `float` value to test
  * @returns { boolean } - `true` if the argument is a floating point value, `false` otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFinite(f: float): boolean {
     return f.isFinite();
@@ -217,8 +175,6 @@ export function isFinite(f: float): boolean {
  *
  * @param { number } d - the `double` value to test
  * @returns { boolean } - `true` if the argument is a floating point value, `false` otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFinite(d: number): boolean {
     return d.isFinite();
@@ -229,8 +185,6 @@ export function isFinite(d: number): boolean {
  *
  * @param { byte } b - the `byte` value to test
  * @returns { boolean } - unconditionally returns `true` as integral types are integer.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isInteger(b: byte): boolean { return true; }
 
@@ -239,8 +193,6 @@ export function isInteger(b: byte): boolean { return true; }
  *
  * @param { short } s - the `short` value to test
  * @returns { boolean } - unconditionally returns `true` as integral types are integer.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isInteger(s: short): boolean { return true; }
 
@@ -249,8 +201,6 @@ export function isInteger(s: short): boolean { return true; }
  *
  * @param { int } i - the `int` value to test
  * @returns { boolean } - unconditionally returns `true` as integral types are integer.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isInteger(i: int): boolean { return true; }
 
@@ -259,8 +209,6 @@ export function isInteger(i: int): boolean { return true; }
  *
  * @param { long } l - the `long` value to test
  * @returns { boolean } - unconditionally returns `true` as integral types are integer.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isInteger(l: long): boolean { return true; }
 
@@ -269,8 +217,6 @@ export function isInteger(l: long): boolean { return true; }
  *
  * @param { float } f - the `float` value to test
  * @returns { boolean } - true if the argument is similar to an integer value
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isInteger(v: float): boolean {
     return v.isInteger();
@@ -281,8 +227,6 @@ export function isInteger(v: float): boolean {
  *
  * @param { number } v - the `double` value to test
  * @returns { boolean } - true if the argument is similar to an integer value
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isInteger(v: number): boolean {
     return v.isInteger();
@@ -293,8 +237,6 @@ export function isInteger(v: number): boolean {
  *
  * @param { int } v - the `int` value to test
  * @returns { boolean } - true if the argument is less than Float.MAX_SAFE_INTEGER
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isSafeInteger(v: int): boolean {
     return v <= Float.MAX_SAFE_INTEGER.toInt();
@@ -305,8 +247,6 @@ export function isSafeInteger(v: int): boolean {
  *
  * @param { long } v - the `long` value to test
  * @returns { boolean } - true if the argument is less than Double.MAX_SAFE_INTEGER
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isSafeInteger(v: long): boolean {
     return v <= Double.MAX_SAFE_INTEGER.toLong();
@@ -317,8 +257,6 @@ export function isSafeInteger(v: long): boolean {
  *
  * @param { float } v - the `float` value to test
  * @returns { boolean } - true if the argument is integer and less than Float.MAX_SAFE_INTEGER
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isSafeInteger(v: float): boolean {
     return v.isSafeInteger();
@@ -329,8 +267,6 @@ export function isSafeInteger(v: float): boolean {
  *
  * @param { number } v - the `double` value to test
  * @returns { boolean } - true if the argument is integer and less than Double.MAX_SAFE_INTEGER
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isSafeInteger(v: number): boolean {
     return v.isSafeInteger();
@@ -341,8 +277,6 @@ export function isSafeInteger(v: number): boolean {
  *
  * @param { Function } func - the function to be executed on the next cycle.
  * @returns { int } - timer id
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function setTimeout(func: Function): int {
     return setTimeout(func, 0);
@@ -356,8 +290,6 @@ export function setTimeout(func: Function): int {
  *     if pass null or undefined will be treated as 0 milliseconds.
  * @param { FixedArray<Any> } args - parameters passed to func.
  * @returns { int } - timer id
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function setTimeout(func: Function, delayMs: int | null | undefined, ...args: FixedArray<Any>): int {
     if (delayMs) {
@@ -374,8 +306,6 @@ export function setTimeout(func: Function, delayMs: int | null | undefined, ...a
  * @param { int | null } [delayMs]- timeout in milliseconds,
  *     if pass empty or null or undefined will be treated as 0 milliseconds.
  * @returns { int } - timer id
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function setTimeout(msg: string, delayMs?: int | null): int {
     if (delayMs) {
@@ -394,8 +324,6 @@ export function setTimeout(msg: string, delayMs?: int | null): int {
  *
  * @param { int | null } [timerId] - the id of the timer returned from setTimeout,
  *     if pass empty or null or undefined will do nothing.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function clearTimeout(timerId?: int | null): void {
     if (timerId) {
@@ -411,8 +339,6 @@ export function clearTimeout(timerId?: int | null): void {
  *     if pass null or undefined will be treated as 0 milliseconds.
  * @param { FixedArray<Any> } args - parameters passed to func.
  * @returns { int } - timer id
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function setInterval(func: Function, delayMs: int | null | undefined, ...args: FixedArray<Any>): int {
     if (delayMs) {
@@ -429,8 +355,6 @@ export function setInterval(func: Function, delayMs: int | null | undefined, ...
  * @param { int | null } [delayMs] - timeout in milliseconds,
  *     if pass empty or null or undefined will be treated as 0 milliseconds.
  * @returns { int } - timer id
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function setInterval(msg: string, delayMs?: int | null): int {
     if (delayMs) {
@@ -449,8 +373,6 @@ export function setInterval(msg: string, delayMs?: int | null): int {
  *
  * @param { int | null } [timerId] - the id of the timer returned from setInterval,
  *     if pass empty or null or undefined will do nothing.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function clearInterval(timerId?: int | null): void {
     if (timerId) {

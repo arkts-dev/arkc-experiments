@@ -711,7 +711,6 @@ export class Math {
      *  Math.imul(NaN, 1) = 0
      *  Math.imul(2.5, 2.5) = 4
      *  Math.imul(-5, 5.05) = 25
-     *
      */
     public static imul(a: double, b: double): double {
         return imul(a, b);
@@ -966,7 +965,6 @@ export class Math {
      * @returns A floating-point, pseudo-random number that's greater than or equal to 0 and less than 1,
      * with approximately uniform distribution over that range — which you can then scale to your desired range.
      * Initial seed to the random number generator algorithm can be given using {@link seedRandom()} function.
-     *
      */
     public static native random(): double
 
@@ -992,7 +990,6 @@ export class Math {
      * @param x arbitrary number
      *
      * @returns -1 if `x` is negative, 1 if `x` is positive, 0 if `x` is close to zero (epsilon is 1e-13)
-     *
      */
     public static sign(x: double): double {
         if (isNaN(x)) {
@@ -1141,7 +1138,6 @@ export class Math {
      * If arg is +Infinity or -Infinity, it is returned unmodified.
      * If arg is +0 or -0, it is returned unmodified.
      * If arg is NaN, NaN is returned
-     *
      */
     public static trunc(x: double): double {
         return trunc(x);

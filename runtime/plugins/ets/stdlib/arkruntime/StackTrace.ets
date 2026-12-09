@@ -12,18 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the StackTrace for ArkTS
- * @kit ArkTS
- */
 
 package arkruntime;
 
 // synchronize with mirror class in runtime
 /**
  * synchronize with mirror class in runtime
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 @annotation.InternalAPI
 export class StackTraceElement {
@@ -41,8 +35,6 @@ export class StackTraceElement {
      * Formats the stack trace element information into a string.
      *
      * @returns { String } data in formatted string.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): String {
         return "\tat " + this.className + "." + this.methodName +
@@ -54,8 +46,6 @@ export class StackTraceElement {
 
 /**
  * Provides functionality to obtain the current call stack trace.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 @annotation.InternalAPI
 export class StackTrace {
@@ -63,9 +53,6 @@ export class StackTrace {
     * Method provides stack of methods at the place of a call
     *
     * @returns { FixedArray<StackTraceElement> } stack trace
-    * @static
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     */
     static native provisionStackTrace(): FixedArray<StackTraceElement>
 }

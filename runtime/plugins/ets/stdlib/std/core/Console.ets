@@ -41,7 +41,6 @@ class ColumnMap {
  * A Console class that provides access to standard output and error streams.
  * Supports printing various data types, timing operations, and indentation management.
  * @export
- * @final
  */
 export final class Console {
 
@@ -65,16 +64,12 @@ export final class Console {
     /**
      * Number of spaces used for each level of indentation
      * @private
-     * @static
-     * @readonly
      */
     private static readonly INDENT_SIZE: int = 2;
 
     /**
      * Represents the space creating the margin for indentation
      * @private
-     * @static
-     * @readonly
      */
     private static readonly INDENT_MARGIN: string = " ".repeat(Console.INDENT_SIZE)
 
@@ -149,7 +144,6 @@ export final class Console {
     /**
      * Implementations for printing primitive types
      * @param {string | boolean | byte | short | char | int | long | float | double | Any} i - The value to print
-     * @returns {void}
      * @public
      * @deprecated Will be removed in future. Please use log instead
      */
@@ -190,7 +184,6 @@ export final class Console {
 
     /**
      * Prints a newline
-     * @returns {void}
      * @public
      * @deprecated Will be removed in future. Please use log instead
      */
@@ -201,7 +194,6 @@ export final class Console {
     /**
      * Prints an object followed by a newline to stdout
      * @param {Any | string | boolean | byte | short | char | int | long | float | double} i - The value to print
-     * @returns {void}
      * @public
      * @deprecated Will be removed in future. Please use log instead
      */
@@ -253,7 +245,6 @@ export final class Console {
     /**
      * Implementations for log primitive types to stdout
      * @param {string | boolean | byte | short | char | int | long | Any} i - The value to print to stdout
-     * @returns {void}
      * @public
      */
     // NOTE(ivan-tyulyandin): overload are added for performance reasons
@@ -319,7 +310,6 @@ export final class Console {
      * Prints log-level messages
      * If first argument is a string it is treated as a format string
      * @param {...Any[]} vals - Variable number of values to be logged
-     * @returns {void}
      * @public
      */
     public log(...vals: Any[]): void {
@@ -330,7 +320,6 @@ export final class Console {
      * Prints debug-level messages
      * If first argument is a string it is treated as a format string
      * @param {...Any[]} vals - Variable number of values to be logged
-     * @returns {void}
      * @public
      */
     public debug(...vals: Any[]): void {
@@ -341,7 +330,6 @@ export final class Console {
      * Prints info-level messages
      * If first argument is a string it is treated as a format string
      * @param {...Any[]} vals - Variable number of values to be logged
-     * @returns {void}
      * @public
      */
     public info(...vals: Any[]): void {
@@ -352,7 +340,6 @@ export final class Console {
      * Prints warn-level messages
      * If first argument is a string it is treated as a format string
      * @param {...Any[]} vals - Variable number of values to be logged
-     * @returns {void}
      * @public
      */
     public warn(...vals: Any[]): void {
@@ -363,7 +350,6 @@ export final class Console {
      * Prints error-level messages
      * If first argument is a string it is treated as a format string
      * @param {...Any[]} vals - Variable number of values to be logged
-     * @returns {void}
      * @public
      */
     public error(...vals: Any[]): void {
@@ -374,7 +360,6 @@ export final class Console {
      * Conditionally prints an error message if the assertion condition is false
      * @param {...Any[]} vals - Values to be logged if condition is false.
      * Condition is the first value in vals (if exist)
-     * @returns {void}
      * @public
      */
     public assert(...vals: Any[]): void {
@@ -411,7 +396,6 @@ export final class Console {
     * Counts the number of times this method has been called with a specific label
     * Prints the current count to stdout
     * @param {string} [label='default'] - The label to identify this counter
-    * @returns {void}
     */
     public count(label?: string): void {
         const key = label ?? 'default'
@@ -423,7 +407,6 @@ export final class Console {
     /**
     * Resets the counter for a specific label
     * @param {string} [label='default'] - The label of the counter to reset
-    * @returns {void}
     */
     public countReset(label?: string): void {
         const key = label ?? 'default'
@@ -440,7 +423,6 @@ export final class Console {
     * Prints a formatted representation of an object to stdout
     * Filters out properties containing 'field#' in their keys
     * @param {Any} obj - The object to inspect
-    * @returns {void}
     */
     public dir(obj?: Any): void {
         if (obj == null || obj == undefined) {
@@ -474,7 +456,6 @@ export final class Console {
     * Prints an XML representation of an object to stdout
     * Currently outputs the object as-is
     * @param {Any} obj - The object to display as XML
-    * @returns {void}
     */
     public dirxml(...obj: Any[]): void {
         this.log(...obj)
@@ -490,7 +471,6 @@ export final class Console {
     * Starts a new logging group with optional label
     * Increases indentation level for subsequent log messages
     * @param {string} [objs] - Data to be printed without additional indent
-    * @returns {void}
     */
     public group(...objs: Any[]): void {
         if (objs.length != 0) {
@@ -502,7 +482,6 @@ export final class Console {
     /**
     * Ends the current logging group
     * Decreases indentation level for subsequent log messages
-    * @returns {void}
     */
     public groupEnd(): void {
         if (this.indentationLevel > 0) {
@@ -514,7 +493,6 @@ export final class Console {
     * Alias for group() method
     * Creates a collapsed group in environments that support it
     * @param {string} [objs] - Data to be printed without additional indent
-    * @returns {void}
     * @see group
     */
     public groupCollapsed(...objs: Any[]): void {
@@ -528,7 +506,6 @@ export final class Console {
     /**
     * Checks whether data can be represented as a table
     * @param { Any } data Instance to check
-    * @return { boolean }
     */
     private static isTabularData(data: Any): boolean {
         if (data == undefined) {
@@ -554,7 +531,6 @@ export final class Console {
     * Displays an array of objects in tabular format
     * Converts the data to a DataFrame and renders it
     * @param {Any[]} data - Array of objects to display as a table
-    * @returns {void}
     */
     public table(...data: Any[]): void {
         if (data.length == 0) {
@@ -592,7 +568,6 @@ export final class Console {
     * Starts a timer with an optional label
     * Used to track execution time between time() and timeEnd() calls
     * @param {string} [label='default'] - Label to identify the timer
-    * @returns {void}
     * @see timeEnd
     * @see timeLog
     */
@@ -611,7 +586,6 @@ export final class Console {
     * Logs the current duration of a running timer without stopping it
     * Prints a warning if the specified timer doesn't exist
     * @param {string} [label='default'] - Label of the timer to check
-    * @returns {void}
     * @see time
     */
     public timeLog(label?: string, ...arguments: Object[]): void {
@@ -637,7 +611,6 @@ export final class Console {
     * Stops a timer and logs its final duration
     * Removes the timer and prints a warning if it doesn't exist
     * @param {string} [label='default'] - Label of the timer to stop
-    * @returns {void}
     * @see time
     */
     public timeEnd(label?: string): void {
@@ -652,7 +625,6 @@ export final class Console {
     * Prints the current stack trace with an optional label
     * Skips the first stack frame (the trace call itself)
     * @param {Any[]} ...data - args to prints
-    * @returns {void}
     */
     public trace(...data: Any[]): void {
         this.log("Trace:", data)
@@ -1083,7 +1055,6 @@ class DataFrame {
 
     /**
      * Displays the DataFrame to the console
-     * @returns {void}
      */
     public display(): void {
         const rows = this.render();
@@ -1346,7 +1317,6 @@ class DataFrame {
     /**
      * Creates a DataFrame from an array of objects
      * @param {Any[]} data - Array of objects to convert
-     * @static
      */
     public static fromObjects(...data: Any[]): void {
         const columns = new Set<string>();

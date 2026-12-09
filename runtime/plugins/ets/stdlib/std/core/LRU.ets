@@ -20,8 +20,6 @@ package std.core;
  * Thread-safe operations using a mutex.
  * @template K - key type
  * @template V - value type
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 final class ConcurrentLRUCache<K, V> {
     private readonly capacity: int;
@@ -34,8 +32,6 @@ final class ConcurrentLRUCache<K, V> {
     /**
      * Constructs a new LRUCache with the given capacity.
      * @param { int } - maximum number of entries to cache (must be positive)
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(capacity: int) {
         if (capacity <= 0) {
@@ -53,8 +49,6 @@ final class ConcurrentLRUCache<K, V> {
      * Returns undefined if the key is not present.
      * @param { K } - the key to look up
      * @returns { V | undefined } the cached value or undefined
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get(key: K): V | undefined {
         ConcurrencyHelpers.mutexLock(this.mutex);
@@ -75,8 +69,6 @@ final class ConcurrentLRUCache<K, V> {
      * Does not affect the access order.
      * @param { K } - the key to check
      * @returns { true } if the key exists in the cache
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public has(key: K): boolean {
         ConcurrencyHelpers.mutexLock(this.mutex);
@@ -92,9 +84,6 @@ final class ConcurrentLRUCache<K, V> {
      * If the cache is at capacity, the least recently used entry is evicted.
      * @param { K } - the key
      * @param { V } - the value
-     * @returns { void }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public put(key: K, value: V): void {
         ConcurrencyHelpers.mutexLock(this.mutex);
@@ -124,8 +113,6 @@ final class ConcurrentLRUCache<K, V> {
      * Removes the entry for the given key, if present.
      * @param { K } - the key to remove
      * @returns { true } if an entry was removed, false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public remove(key: K): boolean {
         ConcurrencyHelpers.mutexLock(this.mutex);
@@ -145,9 +132,6 @@ final class ConcurrentLRUCache<K, V> {
 
     /**
      * Clears all entries from the cache.
-     * @returns { void }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public clear(): void {
         ConcurrencyHelpers.mutexLock(this.mutex);
@@ -164,8 +148,6 @@ final class ConcurrentLRUCache<K, V> {
     /**
      * Returns the current number of entries in the cache.
      * @returns { int } The current number of entries in the cache.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getSize(): int {
         ConcurrencyHelpers.mutexLock(this.mutex);
@@ -179,8 +161,6 @@ final class ConcurrentLRUCache<K, V> {
     /**
      * Returns the cache capacity.
      * @returns { int } The capacity of the cache.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getCapacity(): int {
         return this.capacity;
@@ -192,8 +172,6 @@ final class ConcurrentLRUCache<K, V> {
      * @param { K } - the key
      * @param { Function } - function that computes the value for the key
      * @returns { V } - the existing or newly computed value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public computeIfAbsent(key: K, producer: (key: K) => V): V {
         ConcurrencyHelpers.mutexLock(this.mutex);

@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the target for ArkTS
- * @kit ArkTS
- */
 
 
 package std.annotations;
@@ -23,8 +19,6 @@ package std.annotations;
 /**
  * Position enum of the target
  * @enum { int } AnnotationTargets
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export enum AnnotationTargets {
     // Top-Level Declarations
@@ -58,15 +52,10 @@ export enum AnnotationTargets {
 
 /**
  * Defines Target annotation
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export @interface Target {
     /**
      * Target positions
-     * @type { AnnotationTargets[] }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     targets: AnnotationTargets[]
 };

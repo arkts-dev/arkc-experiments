@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectInstanceMethod for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime;
@@ -23,19 +19,11 @@ package arkruntime;
 /**
  * Core namespace for reflection operations, providing access to metadata such as classes, interfaces,
  * methods, and properties at runtime.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
 /**
  * Represents an instance method of a class or interface.
- *
- * @extends Method
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class InstanceMethod extends Method {
     /**
@@ -48,8 +36,6 @@ export final class InstanceMethod extends Method {
      * Checks if the method is a final method.
      *
      * @returns { boolean } Returns true if the method is final, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isFinal(): boolean {
         return (this.attributes & Attributes.FINAL) != 0
@@ -59,8 +45,6 @@ export final class InstanceMethod extends Method {
      * Checks if the method is an async method.
      *
      * @returns { boolean } Returns true if the method is async, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isAsync(): boolean {
         return (this.attributes & Attributes.ASYNC) != 0
@@ -70,8 +54,6 @@ export final class InstanceMethod extends Method {
      * Checks if the method is an abstract method.
      *
      * @returns { boolean } Returns true if the method is abstract, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isAbstract(): boolean {
         return (this.attributes & Attributes.ABSTRACT) != 0
@@ -81,8 +63,6 @@ export final class InstanceMethod extends Method {
      * Checks if the method is a getter method.
      *
      * @returns { boolean } Returns true if the method is a getter, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isGetter(): boolean {
         return (this.attributes & Attributes.GETTER) != 0
@@ -92,8 +72,6 @@ export final class InstanceMethod extends Method {
      * Checks if the method is a setter method.
      *
      * @returns { boolean } Returns true if the method is a setter, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isSetter(): boolean {
         return (this.attributes & Attributes.SETTER) != 0
@@ -104,8 +82,6 @@ export final class InstanceMethod extends Method {
      *
      * @param { InstanceMethod } other Another instance method object used for comparison.
      * @returns { boolean } Returns true if the two methods are equal, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(other: InstanceMethod): boolean {
         return this.methodPtr == other.methodPtr
@@ -121,8 +97,6 @@ export final class InstanceMethod extends Method {
      * @throws { TypeError } Throws when the non-virtual instance method cannot be 
      *     retrieved under the class of the current instance.
      * @throws { TypeError } Throws when The number or type of `args` does not match the method signature.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public invoke(thisObj: Object, args?: FixedArray<Any>): Any {
         return super.invokeWithReceiver(thisObj, args)

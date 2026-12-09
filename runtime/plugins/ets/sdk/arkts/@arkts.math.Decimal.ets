@@ -1091,7 +1091,6 @@ export class Decimal {
      * @param { Value } n {double | string | Decimal} A value in radians.
      * @returns { Decimal } the Decimal type
      * @throws { Error } 10200060 - Precision limit exceeded.
-
      */
     static asinh(n: Value): Decimal {
         return new Decimal(n).asinh();
@@ -1283,7 +1282,6 @@ export class Decimal {
      *   modulo     {Modulo}
      *   crypto     {boolean}
      *   defaults   {true}
-     * @returns { void }
      * @throws { Error } 10200001 - The value of `DecimalConfig.properties` is out of range.
      * @throws { Error } 10200061 - Crypto unavailable
      */

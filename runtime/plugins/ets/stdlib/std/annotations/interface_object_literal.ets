@@ -14,7 +14,6 @@
  */
 /**
  * @file Defined annotations for interface object literals in ArkTS.
- * @kit ArkTS
  */
 
 
@@ -23,8 +22,6 @@ package std.annotations
 /**
  * Defines InterfaceObjectLiteral annotation
  * Mark an object which was initialized with a literal.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 @Retention("RUNTIME")
 export @interface InterfaceObjectLiteral {}

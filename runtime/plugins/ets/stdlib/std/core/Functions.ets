@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Functions for ArkTS
- * @kit ArkTS
- */
 
 
 package std.core
@@ -89,9 +85,6 @@ const uriArrayComponent: boolean[];
  * (URI) previously created by encodeURI() or a similar routine.
  *
  * @param { string } uri - The URI string that needs to be decoded
- * @returns { string }
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function decodeURI(uri: string): string {
     return unescapeImpl(
@@ -220,8 +213,6 @@ function encodeURIImpl(uri: string, ok: boolean[]): string {
  *
  * @param { string } uri - URI that needs to be encoded
  * @returns { string } - The encoded result
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function encodeURI(uri: string): string {
     return encodeURIImpl(uri, uriArray)
@@ -234,8 +225,6 @@ export function encodeURI(uri: string): string {
  *
  * @param { string } uriComponent - URI that needs to be encoded
  * @returns { string } - The encoded result
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function decodeURIComponent(uriComponent: string): string {
     return unescapeImpl(
@@ -258,8 +247,6 @@ export function decodeURIComponent(uriComponent: string): string {
  * @param { String | Number | Boolean } uriComponent - a string to be encoded as a URI component.
  *     (a path, query string, fragment, etc.). Other values are converted to strings.
  * @returns { string } - A new string representing the provided uriComponent encoded as a URI component.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function encodeURIComponent(uriComponent: String | Number | Boolean): string {
     if (uriComponent instanceof String) {
@@ -287,8 +274,6 @@ export function encodeURIComponent(uriComponent: String | Number | Boolean): str
  *
  * @param { string } str - a string to be encoded
  * @returns { string } - a new string in which certain characters have been replaced by hexadecimal escape sequences.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  * @deprecated since 24
  * @useinstead { encodeURIComponent, encodeURI }
  */
@@ -397,8 +382,6 @@ function unescapeImpl(str: string, push: (str: string, i: int, ret: StringBuilde
  * @param { string } str - a string to be decoded
  * @returns { string } - a new string in which hexadecimal escape sequences are replaced with
  *     the characters that they represent.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  * @deprecated since 24
  * @useinstead { decodeURIComponent, decodeURI }
  */

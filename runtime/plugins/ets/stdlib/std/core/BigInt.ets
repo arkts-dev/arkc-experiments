@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the BigInt for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
@@ -24,161 +20,91 @@ import { stub } from "arkruntime";
  * `bigint` is an alias for type `BigInt`
  *
  * @typedef { BigInt } bigint
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type bigint = BigInt
 
 /**
  * Options for BigInt.toLocaleString method.
- *
- * @interface BigIntToLocaleStringOptions
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface BigIntToLocaleStringOptions {
     /**
      * Decide whether to use compact display.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     compactDisplay?: string;
 
     /**
      * The currency to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     currency?: string;
 
     /**
      * The currency display to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     currencyDisplay?: string;
 
     /**
      * The locale matcher to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     localeMatcher?: string;
 
     /**
      * The maximum number of fraction digits to use.
-     *
-     * @type { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     maximumFractionDigits?: int;
 
     /**
      * The maximum number of significant digits to use.
-     *
-     * @type { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     maximumSignificantDigits?: int;
 
     /**
      * The minimum number of fraction digits to use.
-     *
-     * @type { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     minimumFractionDigits?: int;
 
     /**
      * The minimum number of integer digits to use.
-     *
-     * @type { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     minimumIntegerDigits?: int;
 
     /**
      * The minimum number of significant digits to use.
-     *
-     * @type { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     minimumSignificantDigits?: int;
 
     /**
      * The notation to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     notation?: string;
 
     /**
      * The numbering system to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     numberingSystem?: string;
 
     /**
      * The style to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     style?: string;
 
     /**
      * The unit to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     unit?: string;
 
     /**
      * The unit display to use.
-     *
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     unitDisplay?: string;
 
     /**
      * Whether to use grouping.
-     *
-     * @type { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     useGrouping?: boolean;
 }
 
 /**
  * JS BigInt API-compatible class.
- *
- * @class BigInt
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class BigInt {
 
@@ -204,54 +130,26 @@ export final class BigInt {
 
     /**
      * Creates a new `BigInt` instance with value 0.
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor() {
         this(0, [])
     }
 
-    /**
-     * Creates a new `BigInt` instance from a byte value.
-     *
-     * @param { byte } d The byte value to convert.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     constructor(d: byte) {
         this(d.toLong())
     }
 
-    /**
-     * Creates a new `BigInt` instance from a short value.
-     *
-     * @param { short } d The short value to convert.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     constructor(d: short) {
         this(d.toLong())
     }
 
     /**
      * Creates a new `BigInt` instance from an int value.
-     *
-     * @param { int } d The int value to convert.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(d: int) {
         this(d.toLong())
     }
 
-    /**
-     * Creates a new `BigInt` instance from a long value.
-     *
-     * @param { long } d The long value to convert.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     constructor(d: long) {
         // Long.MIN_VALUE wraps to its unsigned magnitude (2^63).
         this(d < 0 ? -1 : 1, BigInt.fromUnsignedLong(d < 0 ? -d : d))
@@ -262,8 +160,6 @@ export final class BigInt {
      *
      * @param { double } d The double value to convert to BigInt. Must be an integer.
      * @throws { RangeError } Throw RangeError when d is not a finite integer.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(d: double) {
         if (!Number.isFinite(d) || !d.isInteger()) {
@@ -274,13 +170,6 @@ export final class BigInt {
         this.sign = a.sign
     }
 
-    /**
-     * Creates a new `BigInt` instance from a string value.
-     *
-     * @param { string } d The string value to convert to BigInt.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     constructor(d: string) {
         const parsed = BigInt.parseFromString(d.trim())
         this.bytes = parsed[0]
@@ -291,8 +180,6 @@ export final class BigInt {
      * Creates a new `BigInt` instance from a boolean value.
      *
      * @param { boolean } d The boolean value (true=1, false=0).
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(d: boolean) {
         this(d ? 1 : 0)
@@ -300,10 +187,6 @@ export final class BigInt {
 
     /**
      * Creates a new `BigInt` instance by copying another BigInt.
-     *
-     * @param { BigInt } d The BigInt object to copy.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(d: BigInt) {
         this.bytes = d.bytes
@@ -315,8 +198,6 @@ export final class BigInt {
      *
      * @param { FixedArray<int> } v The array of digits.
      * @param { int } sign The sign of the number.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(v: FixedArray<int>, sign: int) {
         this(sign, stub.toValueArray(v))
@@ -327,8 +208,6 @@ export final class BigInt {
      *
      * @param { ValueArray<int> } v The array of digits.
      * @param { int } sign The sign of the number.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(v: ValueArray<int>, sign: int) {
         this(sign, BigInt.copyDigits(v))
@@ -345,9 +224,6 @@ export final class BigInt {
      *
      * @param { long } val The unsigned long value.
      * @returns { BigInt } The new BigInt instance.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static fromULong(val: long): BigInt {
         return new BigInt(1, BigInt.fromUnsignedLong(val))
@@ -358,8 +234,6 @@ export final class BigInt {
      *
      * @param { BigInt } to The BigInt to compare with.
      * @returns { boolean } True if equal, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(to: BigInt): boolean {
         if (this.bytes.length != to.bytes.length) {
@@ -379,10 +253,7 @@ export final class BigInt {
     /**
      * Checks if this BigInt is equal to another value.
      *
-     * @param { Any } other The value to compare with.
      * @returns { boolean } true if the value is a BigInt and equal to this BigInt, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     equals(other: Any): boolean {
         if (!(other instanceof BigInt)) {
@@ -400,8 +271,6 @@ export final class BigInt {
      * @param { BigIntToLocaleStringOptions } [options] An object with some or all of the properties of the
      *     Intl.NumberFormat options.
      * @returns { string } A string representing the BigInt formatted according to the locale and options.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleString(locales?: Intl.LocalesArgument, options?: BigIntToLocaleStringOptions): string {
         const numFmtOptions = BigInt.toNumberFormatOptions(options)
@@ -417,8 +286,6 @@ export final class BigInt {
      * @param { object } [options] An object with some or all of the properties of the
      *     Intl.NumberFormat options.
      * @returns { string } A string representing the BigInt formatted according to the locale and options.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         if (options instanceof BigIntToLocaleStringOptions) {
@@ -503,8 +370,6 @@ export final class BigInt {
      * Converts the BigInt to a string in base 10.
      *
      * @returns { string } A string representation of the BigInt in base 10.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): string {
         return this.toString(10)
@@ -517,8 +382,6 @@ export final class BigInt {
      *     values.
      * @returns { string } A string representing the specified BigInt object.
      * @throws { RangeError } Throw RangeError when radix is not between 2 and 36
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toString(radix: int): string {
         if (radix < 2 || radix > 36) {
@@ -581,8 +444,6 @@ export final class BigInt {
      * Returns the primitive value of the specified BigInt object.
      *
      * @returns { BigInt } The primitive value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public valueOf(): BigInt {
         return this
@@ -595,9 +456,6 @@ export final class BigInt {
      * @param { BigInt } num The BigInt value to clamp.
      * @returns { BigInt } A BigInt value clamped to the specified number of bits as a signed integer.
      * @throws { RangeError } Throw RangeError when bits is less than 0 or greater than Double.MAX_SAFE_INTEGER
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static asIntN(bits: long, num: BigInt): BigInt {
         if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
@@ -627,9 +485,6 @@ export final class BigInt {
      * @param { BigInt } num The BigInt value to clamp.
      * @returns { BigInt } A BigInt value clamped to the specified number of bits as an unsigned integer.
      * @throws { RangeError } Throw RangeError when bits is less than 0 or greater than Double.MAX_SAFE_INTEGER
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static asUintN(bits: long, num: BigInt): BigInt {
         if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
@@ -648,8 +503,6 @@ export final class BigInt {
      * Returns whether the BigInt is negative.
      *
      * @returns { boolean } True if negative, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public negative(): boolean {
         return this.sign < 0
@@ -659,8 +512,6 @@ export final class BigInt {
      * Returns whether the BigInt is positive.
      *
      * @returns { boolean } True if positive (including zero), false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public positive(): boolean {
         return this.sign >= 0
@@ -688,14 +539,6 @@ export final class BigInt {
         return result
     }
 
-    /**
-     * Adds another BigInt to this one.
-     *
-     * @param { BigInt } other The value to add.
-     * @returns { BigInt } The result of the addition.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorAdd(other: BigInt): BigInt {
         if (this.sign == other.sign) {
             return new BigInt(this.sign, BigInt.addMagnitude(this.bytes, other.bytes))
@@ -707,27 +550,11 @@ export final class BigInt {
         return new BigInt(other.sign, BigInt.subtractMagnitude(other.bytes, this.bytes))
     }
 
-    /**
-     * Subtracts another BigInt from this one.
-     *
-     * @param { BigInt } other The value to subtract.
-     * @returns { BigInt } The result of the subtraction.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorSubtract(other: BigInt): BigInt {
         let rhs = other.negate()
         return this.operatorAdd(rhs)
     }
 
-    /**
-     * Multiplies this BigInt by another.
-     *
-     * @param { BigInt } other The multiplier.
-     * @returns { BigInt } The result of the multiplication.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorMultiply(other: BigInt): BigInt {
         if (this.isZero() || other.isZero()) {
             return new BigInt()
@@ -867,8 +694,6 @@ export final class BigInt {
      *
      * @param { BigInt } other The divisor.
      * @returns { BigInt } The quotient of the division.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public operatorDivide(other: BigInt): BigInt {
         return (this.operatorDivideInternal(other))[0]
@@ -879,8 +704,6 @@ export final class BigInt {
      *
      * @param { BigInt } other The divisor.
      * @returns { BigInt } The remainder.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public operatorModule(other: BigInt): BigInt {
         return (this.operatorDivideInternal(other))[1]
@@ -907,50 +730,18 @@ export final class BigInt {
         return new BigInt(sign, res)
     }
 
-    /**
-     * Performs bitwise OR operation with another BigInt.
-     *
-     * @param { BigInt } other The other BigInt.
-     * @returns { BigInt } The result of the bitwise OR.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorBitwiseOr(other: BigInt): BigInt {
         return this.bitwiseHelper(other, (a:int, b:int) => {return (a | b)})
     }
 
-    /**
-     * Performs bitwise AND operation with another BigInt.
-     *
-     * @param { BigInt } other The other BigInt.
-     * @returns { BigInt } The result of the bitwise AND.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorBitwiseAnd(other: BigInt): BigInt {
         return this.bitwiseHelper(other, (a:int, b:int) => {return (a & b)})
     }
 
-    /**
-     * Performs bitwise XOR operation with another BigInt.
-     *
-     * @param { BigInt } other The other BigInt.
-     * @returns { BigInt } The result of the bitwise XOR.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorBitwiseXor(other: BigInt): BigInt {
         return this.bitwiseHelper(other, (a:int, b:int) => {return (a ^ b)})
     }
 
-    /**
-     * Checks if this BigInt is greater than another.
-     *
-     * @param { BigInt } other The value to compare with.
-     * @returns { boolean } True if this is greater than other, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorGreaterThan(other: BigInt): boolean {
         if (this.sign != other.sign) {
             return this.sign > other.sign
@@ -958,38 +749,14 @@ export final class BigInt {
         return this.sign * BigInt.compareMagnitude(this.bytes, other.bytes) > 0
     }
 
-    /**
-     * Checks if this BigInt is less than another.
-     *
-     * @param { BigInt } other The value to compare with.
-     * @returns { boolean } True if this is less than other, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorLessThan(other: BigInt): boolean {
         return other > this
     }
 
-    /**
-     * Checks if this BigInt is greater than or equal to another.
-     *
-     * @param { BigInt } other The value to compare with.
-     * @returns { boolean } True if this is greater than or equal to other, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorGreaterThanEqual(other: BigInt): boolean {
         return !(other > this)
     }
 
-    /**
-     * Checks if this BigInt is less than or equal to another.
-     *
-     * @param { BigInt } other The value to compare with.
-     * @returns { boolean } True if this is less than or equal to other, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorLessThanEqual(other: BigInt): boolean {
         return !(other < this)
     }
@@ -1000,8 +767,6 @@ export final class BigInt {
      * @param { BigInt } other The number of bits to shift.
      * @returns { BigInt } The shifted BigInt.
      * @throws { Error } Throw Error when the positive shift exceeds the supported digit limit.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public operatorLeftShift(other: BigInt): BigInt {
         if (other.negative()) {
@@ -1039,8 +804,6 @@ export final class BigInt {
      *
      * @param { BigInt } other The number of bits to shift.
      * @returns { BigInt } The shifted BigInt.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public operatorRightShift(other: BigInt): BigInt {
         if (other.negative()) {
@@ -1067,35 +830,14 @@ export final class BigInt {
         return new BigInt(this.sign, this.negative() ? BigInt.to2sComplement(result) : result)
     }
 
-    /**
-     * Increments the BigInt value by 1.
-     *
-     * @returns { BigInt } The incremented value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorIncrement(): BigInt {
         return new BigInt(1) + this
     }
 
-    /**
-     * Decrements the BigInt value by 1.
-     *
-     * @returns { BigInt } The decremented value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorDecrement(): BigInt {
         return this - new BigInt(1)
     }
 
-    /**
-     * Performs bitwise NOT operation on the BigInt.
-     *
-     * @returns { BigInt } The result of the bitwise NOT.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public operatorBitwiseNot(): BigInt {
         return this.negate().operatorSubtract(new BigInt(1))
     }
@@ -1106,8 +848,6 @@ export final class BigInt {
      * @param { BigInt } exponent The exponent value.
      * @returns { BigInt } The result of base^exponent.
      * @throws { RangeError } Throw RangeError when exponent is negative.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public pow(exponent: BigInt): BigInt {
         if (exponent.negative()) {
@@ -1132,8 +872,6 @@ export final class BigInt {
      * Returns the negation of the BigInt.
      *
      * @returns { BigInt } The negated value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public negate(): BigInt {
         return new BigInt(-this.sign, this.bytes)
@@ -1291,8 +1029,6 @@ export final class BigInt {
      * Returns the value of an object as a double
      *
      * @returns { double } The double value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public doubleValue(): double {
         if (this.isZero()) {
@@ -1329,8 +1065,6 @@ export final class BigInt {
      * Returns the value of an object as a long
      *
      * @returns { long } The long value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getLong(): long {
         let buff = 0 as long
@@ -1346,87 +1080,31 @@ export final class BigInt {
      * Return current value clipped to unsigned long
      *
      * @returns { long } The unsigned long value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getULong(): long {
         return this.getLong()
     }
 
-    /**
-     * Creates a new instance of BigInt from existing BigInt number
-     *
-     * @param { BigInt } value BigInt value
-     * @returns { BigInt } A new BigInt instance from existing BigInt number
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     static $_invoke(value: BigInt): BigInt {
         return new BigInt(value)
     }
 
-    /**
-     * Creates a new instance of BigInt from existing Long number
-     *
-     * @param { Long } value BigInt value
-     * @returns { BigInt } A new BigInt instance from existing Long number
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     static $_invoke(value: long): BigInt {
         return new BigInt(value)
     }
 
-    /**
-     * Creates a new instance of BigInt from number instance
-     *
-     * @param { number } value number value
-     * @returns { BigInt } A new BigInt instance from number instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     static $_invoke(value: Double): BigInt {
         return new BigInt(value)
     }
 
-    /**
-     * Creates a new instance of BigInt from string
-     *
-     * @param { string } value string value
-     * @returns { BigInt } A new BigInt instance from string
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     static $_invoke(value: string): BigInt {
         return new BigInt(value)
     }
 
-    /**
-     * Creates a new instance of BigInt from boolean
-     *
-     * @param { boolean } value boolean value
-     * @returns { BigInt } A new BigInt instance from boolean
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     static $_invoke(value: boolean): BigInt {
         return new BigInt(value)
     }
 
-    /**
-     * Creates a new instance of BigInt from union of bigint/number/string/boolean
-     *
-     * @param { BigInt | Number | String | Boolean } value source value
-     * @returns { BigInt } A new BigInt instance from union of bigint/number/string/boolean
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     static $_invoke(value: BigInt | Double | String | Boolean): BigInt {
         if (value instanceof BigInt) {
             return new BigInt(value as BigInt)

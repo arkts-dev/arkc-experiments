@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ArrayBuffer for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
@@ -23,39 +19,20 @@ import { Type, getBootLinker, stub } from "arkruntime";
 
 /**
  * Interface representing a view of an ArrayBuffer.
- *
- * @interface ArrayBufferView
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface ArrayBufferView {
     /**
      * The ArrayBuffer instance referenced by the array.
-     *
-     * @type { ArrayBuffer }
-     * @readonly
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     readonly buffer: ArrayBuffer
 
     /**
      * The length in bytes of the array.
-     *
-     * @type { int }
-     * @readonly
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     readonly byteLength: int
 
     /**
      * The offset in bytes of the array.
-     *
-     * @type { int }
-     * @readonly
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     readonly byteOffset: int
 }
@@ -63,10 +40,6 @@ export interface ArrayBufferView {
 /**
  * JS ArrayBuffer API-compatible class.
  * Used to represent a generic, fixed-length raw binary data buffer.
- *
- * @class ArrayBuffer
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class ArrayBuffer
 {
@@ -74,8 +47,6 @@ export class ArrayBuffer
      * Returns the string representation of the ArrayBuffer.
      *
      * @returns { String } The string representation of the ArrayBuffer.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): String {
         return "[object ArrayBuffer]";
@@ -87,8 +58,6 @@ export class ArrayBuffer
      * @param { int } length The size of the ArrayBuffer in bytes.
      * @param { int } [maxByteLength] Optional maximum size the ArrayBuffer can be resized to.
      * @throws { RangeError } Throws if length or maxByteLength is negative, or length > maxByteLength.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(length: int, maxByteLength?: int)
     {
@@ -115,8 +84,6 @@ export class ArrayBuffer
      *
      * @param { number } length The size of the ArrayBuffer in bytes.
      * @param { number } [maxByteLength] Optional maximum size the ArrayBuffer can be resized to.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(length: number, maxByteLength?: number)
     {
@@ -128,9 +95,6 @@ export class ArrayBuffer
      *
      * @param { Object } obj The object to check.
      * @returns { boolean } Returns true if the object is a view; otherwise false.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isView(obj: Object): boolean
     {
@@ -154,8 +118,6 @@ export class ArrayBuffer
      * @param { int } begin Starting index.
      * @param { int } end Ending index.
      * @returns { ArrayBuffer } A new ArrayBuffer containing the sliced data.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private sliceInternal(begin: int, end: int): ArrayBuffer {
         const byteLength = this.getByteLength()
@@ -183,8 +145,6 @@ export class ArrayBuffer
      * @param { int } [end] An exclusive index to stop copying.
      * @returns { ArrayBuffer } The new ArrayBuffer.
      * @throws { TypeError } Throws if the ArrayBuffer is detached.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public slice(begin: int, end?: int): ArrayBuffer {
         if (this.detached) {
@@ -200,8 +160,6 @@ export class ArrayBuffer
      * @param { number } begin An inclusive index to start copying from.
      * @param { number } [end] An exclusive index to stop copying.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public slice(begin: number, end?: number): ArrayBuffer {
         if (end == undefined) return this.slice(begin.toInt())
@@ -214,8 +172,6 @@ export class ArrayBuffer
      * @param { int } pos The position in the buffer.
      * @returns { byte } The byte value.
      * @throws { IndexOutOfBoundsError } Throws if pos is out of bounds.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public final at(pos: int): byte {
         if (this.data !== undefined) {
@@ -232,8 +188,6 @@ export class ArrayBuffer
      *
      * @param { int } pos The position in the buffer.
      * @param { byte } val The byte value to set.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public final set(pos: int, val: byte): void {
         if (this.data !== undefined) {
@@ -250,8 +204,6 @@ export class ArrayBuffer
      * Returns the length of the ArrayBuffer in bytes.
      *
      * @returns { int } The byte length.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getByteLength(): int {
         return this._byteLength
@@ -261,8 +213,6 @@ export class ArrayBuffer
      * Read-only property for the byte length of the ArrayBuffer.
      *
      * @returns { int } The byte length.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get byteLength(): int {
         return this._byteLength
@@ -272,8 +222,6 @@ export class ArrayBuffer
      * Returns true if the ArrayBuffer has been detached.
      *
      * @returns { boolean } True if the ArrayBuffer has been detached.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get detached(): boolean {
         return this.data != undefined ? false : this.dataAddress == 0
@@ -283,8 +231,6 @@ export class ArrayBuffer
      * Returns true if the ArrayBuffer can be resized.
      *
      * @returns { boolean } True if the ArrayBuffer can be resized.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get resizable(): boolean {
         return this.isResizable
@@ -331,8 +277,6 @@ export class ArrayBuffer
      * @param { int } newLen The new byte length.
      * @throws { TypeError, RangeError } Throws TypeError if the buffer is detached or not resizable,
      *     RangeError if the new length is invalid.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public resize(newLen : int): void {
         if (this.detached) {
@@ -364,9 +308,6 @@ export class ArrayBuffer
      *
      * @param { ValueArray<byte> } arr Source byte array.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from(arr: ValueArray<byte>): ArrayBuffer {
         const bf = new ArrayBuffer(arr.length)
@@ -379,9 +320,6 @@ export class ArrayBuffer
      *
      * @param { FixedArray<byte> } arr Source byte array.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from(arr: FixedArray<byte>): ArrayBuffer {
         const bf = new ArrayBuffer(arr.length)
@@ -394,9 +332,6 @@ export class ArrayBuffer
      *
      * @param { Uint8Array } u8arr Source typed array.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from(u8arr: Uint8Array): ArrayBuffer {
         const arrBuff = u8arr.buffer as ArrayBuffer
@@ -413,9 +348,6 @@ export class ArrayBuffer
      *
      * @param { double[] } array Source number array.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from(array: double[]): ArrayBuffer {
         const buf = new ArrayBuffer(array.length)
@@ -431,9 +363,6 @@ export class ArrayBuffer
      * @param { string } str Source string.
      * @param { string } encoding String encoding (e.g., "utf8").
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native from(str: string, encoding: string): ArrayBuffer;
 
@@ -444,9 +373,6 @@ export class ArrayBuffer
      * @param { int } byteOffset Start offset in source.
      * @param { int } length Number of bytes to copy.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native from(buff: ArrayBuffer, byteOffset: int, length: int): ArrayBuffer;
 
@@ -457,9 +383,6 @@ export class ArrayBuffer
      * @param { number } [byteOffset] Start offset.
      * @param { number } [length] Byte length.
      * @returns { ArrayBuffer } The new ArrayBuffer.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from(buffer: ArrayBuffer, byteOffset?: number, length?: number): ArrayBuffer {
         const resolvedByteOffset: number = byteOffset ?? 0;
@@ -477,9 +400,6 @@ export class ArrayBuffer
      * @param { int } length Length to copy.
      * @returns { ArrayBuffer } The new ArrayBuffer.
      * @throws { Error } Throws if arguments are incorrect.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static fromObject(obj: Object, byteOffsetOrEncoding: int | string, length: int): ArrayBuffer {
         if (obj instanceof string) {
@@ -513,9 +433,6 @@ export class ArrayBuffer
      * @param { string } text Source string.
      * @param { string } encoding Encoding type.
      * @returns { int } Calculated byte length.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native bytesLength(text: string, encoding: string): int;
 
@@ -527,8 +444,6 @@ export class ArrayBuffer
      * @param { int } start Start index.
      * @param { int } end End index.
      * @returns { string } Decoded string.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native stringify(buffer: ArrayBuffer, encoding: string, start: int, end: int): string;
 
@@ -607,860 +522,637 @@ export class ArrayBuffer
      *     performed atomically.
      * @returns { long } The value at the target location before the atomic addition operation. 
      * @throws { RangeError } If the calculated byte offset is out of bounds for the ArrayBuffer.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically performs a bitwise AND operation on an 8-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically compares and exchanges an 8-bit signed integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } expectedValue The expected current value.
      * @param { byte } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeI8(index: int, byteOffset: int, expectedValue: byte, replacementValue: byte): long;
 
     /**
      * Atomically exchanges an 8-bit signed integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { byte } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically loads an 8-bit signed integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadI8(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on an 8-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically stores an 8-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically subtracts a byte value from the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically performs a bitwise XOR operation on an 8-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorI8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically adds a short value to the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically performs a bitwise AND operation on a 16-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically compares and exchanges a 16-bit signed integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } expectedValue The expected current value.
      * @param { short } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeI16(index: int, byteOffset: int, expectedValue: short, replacementValue: short): long;
 
     /**
      * Atomically exchanges a 16-bit signed integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { short } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically loads a 16-bit signed integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadI16(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on a 16-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically stores a 16-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically subtracts a short value from the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically performs a bitwise XOR operation on a 16-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorI16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically adds an int value to the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically performs a bitwise AND operation on a 32-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically compares and exchanges a 32-bit signed integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } expectedValue The expected current value.
      * @param { int } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeI32(index: int, byteOffset: int, expectedValue: int, replacementValue: int): long;
 
     /**
      * Atomically exchanges a 32-bit signed integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { int } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically loads a 32-bit signed integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadI32(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on a 32-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically stores a 32-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically subtracts an int value from the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically performs a bitwise XOR operation on a 32-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorI32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically adds a long value to the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically performs a bitwise AND operation on a 64-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically compares and exchanges a 64-bit signed integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } expectedValue The expected current value.
      * @param { long } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeI64(index: int, byteOffset: int, expectedValue: long, replacementValue: long): long;
 
     /**
      * Atomically exchanges a 64-bit signed integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { long } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically loads a 64-bit signed integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadI64(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on a 64-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically stores a 64-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically subtracts a long value from the current value at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically performs a bitwise XOR operation on a 64-bit signed integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorI64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically adds a byte value to the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically performs a bitwise AND operation on an 8-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically compares and exchanges an 8-bit unsigned integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } expectedValue The expected current value.
      * @param { byte } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeU8(index: int, byteOffset: int, expectedValue: byte, replacementValue: byte): long;
 
     /**
      * Atomically exchanges an 8-bit unsigned integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { byte } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically loads an 8-bit unsigned integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadU8(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on an 8-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically stores an 8-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically subtracts a byte value from the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically performs a bitwise XOR operation on an 8-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { byte } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorU8(index: int, byteOffset: int, value: byte): long;
 
     /**
      * Atomically adds a short value to the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically performs a bitwise AND operation on a 16-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically compares and exchanges a 16-bit unsigned integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } expectedValue The expected current value.
      * @param { short } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeU16(index: int, byteOffset: int, expectedValue: short, replacementValue: short): long;
 
     /**
      * Atomically exchanges a 16-bit unsigned integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { short } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically loads a 16-bit unsigned integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadU16(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on a 16-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically stores a 16-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically subtracts a short value from the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically performs a bitwise XOR operation on a 16-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { short } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorU16(index: int, byteOffset: int, value: short): long;
 
     /**
      * Atomically adds an int value to the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically performs a bitwise AND operation on a 32-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically compares and exchanges a 32-bit unsigned integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } expectedValue The expected current value.
      * @param { int } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeU32(index: int, byteOffset: int, expectedValue: int, replacementValue: int): long;
 
     /**
      * Atomically exchanges a 32-bit unsigned integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { int } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically loads a 32-bit unsigned integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadU32(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on a 32-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically stores a 32-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically subtracts an int value from the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically performs a bitwise XOR operation on a 32-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { int } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorU32(index: int, byteOffset: int, value: int): long;
 
     /**
      * Atomically adds a long value to the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to add to the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAddU64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically performs a bitwise AND operation on a 64-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to AND with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicAndU64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically compares and exchanges a 64-bit unsigned integer if the current value matches the expected value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } expectedValue The expected current value.
      * @param { long } replacementValue The new value to set if the comparison succeeds.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicCompareExchangeU64(index: int, byteOffset: int, expectedValue: long, replacementValue: long): long;
 
     /**
      * Atomically exchanges a 64-bit unsigned integer with a new value.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
-     * @param { long } value The new value to set.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicExchangeU64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically loads a 64-bit unsigned integer from the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @returns { long } The value at the target location.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicLoadU64(index: int, byteOffset: int): long;
 
     /**
      * Atomically performs a bitwise OR operation on a 64-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to OR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicOrU64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically stores a 64-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to store.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicStoreU64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically subtracts a long value from the current value at the specified position (unsigned).
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to subtract from the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicSubU64(index: int, byteOffset: int, value: long): long;
 
     /**
      * Atomically performs a bitwise XOR operation on a 64-bit unsigned integer at the specified position.
      *
-     * @param { int } index The index of the element.
      * @param { int } byteOffset The byte offset from the start of the ArrayBuffer.
      * @param { long } value The value to XOR with the current value.
      * @returns { long } The value before the operation.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native atomicXorU64(index: int, byteOffset: int, value: long): long;
 }
@@ -1469,7 +1161,5 @@ export class ArrayBuffer
  * Define the alias ArrayBufferLike on ArrayBuffer
  *
  * @typedef { ArrayBuffer } ArrayBufferLike
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type ArrayBufferLike = ArrayBuffer

@@ -17,19 +17,11 @@ package std.containers;
 
 /**
  * The containers.stackless module provides concurrent queue APIs for stackless coroutines.
- *
- * @namespace containers.stackless
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace containers.stackless {
 
     /**
     * Defines the concurrent queue contract for stackless coroutine containers.
-     *
-     * @interface ConcurrentQueue
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export interface ConcurrentQueue<T> {
         /**
@@ -39,8 +31,6 @@ export namespace containers.stackless {
          * @param { T } element The element to append to the ConcurrentQueue.
          * @returns { Promise<void> } A promise that resolves after the element is appended,
          *     and after capacity becomes available when the queue is full.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         push(element: T): Promise<void>;
 
@@ -50,8 +40,6 @@ export namespace containers.stackless {
          *
          * @returns { Promise<T> } A promise that resolves with the removed head element,
          *     and after an element becomes available when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         pop(): Promise<Awaited<T>>;
 
@@ -62,8 +50,6 @@ export namespace containers.stackless {
          * @param { T } element The element to insert into the ConcurrentQueue.
          * @returns { boolean } True when the element is inserted successfully,
          *     else false when no space is currently available.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         add(element: T): boolean;
 
@@ -73,8 +59,6 @@ export namespace containers.stackless {
          *
          * @returns { T | undefined } The removed head element when the queue is not empty,
          *     else undefined when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         poll(): T | undefined;
 
@@ -84,8 +68,6 @@ export namespace containers.stackless {
          *
          * @returns { T | undefined } The current head element when the queue is not empty,
          *     else undefined when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         getFirst(): T | undefined;
 
@@ -95,8 +77,6 @@ export namespace containers.stackless {
          *
          * @returns { boolean } True when the ConcurrentQueue contains no elements,
          *     else false when at least one element is present.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         isEmpty(): boolean;
 
@@ -106,8 +86,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The number of elements currently stored in the ConcurrentQueue,
          *     else returns 0 when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         get size(): int;
 
@@ -117,8 +95,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The configured capacity of the ConcurrentQueue,
          *     else returns the implementation maximum when the queue is unbounded.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         get capacity(): int;
 
@@ -128,8 +104,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The remaining capacity that can be accepted without waiting,
          *     else returns 0 when the queue is already full.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         remainingCapacity(): int;
     }

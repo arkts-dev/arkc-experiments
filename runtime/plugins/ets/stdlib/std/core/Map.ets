@@ -836,8 +836,6 @@ export class Map<K, V> implements ReadonlyMap<K, V> {
      * Returns map keys as set
      *
      * @returns { Set<K> } A new set instance containing all of the keys
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public keySet(): Set<K> {
         let res = new Set<K>()

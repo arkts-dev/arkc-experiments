@@ -12,29 +12,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Byte for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * Represents boxed byte value and related operations
- *
- * @extends Integral
- * @implements Comparable<Byte>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Byte extends Integral implements Comparable<Byte> {
     private value: byte;
 
     /**
      * Constructs a new Byte instance with initial value zero
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor() {
         this.value = 0;
@@ -42,10 +30,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
 
     /**
      * Constructs a new Byte instance with provided initial value
-     *
-     * @param { byte } value the initial value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(value: byte) {
         this.value = value;
@@ -53,196 +37,64 @@ export final class Byte extends Integral implements Comparable<Byte> {
 
     /**
      * Minimal value that this type can have as an integral
-     *
-     * @type {byte}
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static MIN_VALUE: byte = -128;
 
     /**
      * Maximal value that this type can have as an integral
-     *
-     * @type {byte}
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static MAX_VALUE: byte = 127;
 
     /**
      * Size of this type in bits
-     *
-     * @type {byte}
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static BIT_SIZE: byte = 8;
 
     /**
      * Size of this type in bytes
-     *
-     * @type {byte}
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static BYTE_SIZE: byte = 1;
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { byte }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toByte(): byte {
         return this.value;
     }
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { short }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toShort(): short {
         return this.value.toShort();
     }
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toInt(): int {
         return this.value.toInt();
     }
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { long }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toLong(): long {
         return this.value.toLong();
     }
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { float }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toFloat(): float {
         return this.value.toFloat();
     }
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { double }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toDouble(): double {
         return this.value.toDouble();
     }
 
-    /**
-     * Returns value of this instance
-     *
-     * @returns { char }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public toChar(): char {
         return this.value.toChar();
     }
 
-    /**
-     * Returns the primitive as short value
-     *
-     * @param { byte } value value to cast
-     * @returns { short }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toShort(value: byte): short;
 
-    /**
-     * Returns the primitive as int value
-     *
-     * @param { byte } value value to cast
-     * @returns { int }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toInt(value: byte): int;
 
-    /**
-     * Returns the primitive as long value
-     *
-     * @param { byte } value value to cast
-     * @returns { long }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toLong(value: byte): long;
 
-    /**
-     * Returns the primitive as float value
-     *
-     * @param { byte } value value to cast
-     * @returns { float }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toFloat(value: byte): float;
 
-    /**
-     * Returns the primitive as double value
-     *
-     * @param { byte } value value to cast
-     * @returns { double }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toDouble(value: byte): double;
 
-    /**
-     * Returns the primitive as char value
-     *
-     * @param { byte } value value to cast
-     * @returns { char }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toChar(value: byte): char;
 
-    /**
-     * Returns the primitive as byte value
-     *
-     * @param { byte } value value to cast
-     * @returns { byte }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static toByte(value: byte): byte {
         return value;
     }
@@ -252,9 +104,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * object 0 if they are equal and greater than 0 otherwise.
      *
      * @param { Byte } other Byte object to compare with
-     * @returns { int }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override compareTo(other: Byte): int {
         if (this.value < other) {
@@ -266,26 +115,10 @@ export final class Byte extends Integral implements Comparable<Byte> {
         return 1;
     }
 
-    /**
-     * Converts this object to a string
-     *
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public override toString(): String {
         return StringBuilder.toString(this.value);
     }
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { byte } v value to be converted
-     * @returns { string }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static toString(v: byte): string {
         return StringBuilder.toString(v);
     }
@@ -294,9 +127,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Converts this object to a string
      *
      * @param { int } radix the radix base for string representation
-     * @returns { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toString(radix: int): string {
         return (new Long(this.value)).toString(radix);
@@ -307,9 +137,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * object is not the same as this type
      *
      * @param { Any } other object to be checked against
-     * @returns { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
 
     public equals(other: Any): boolean {
@@ -332,8 +159,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * @param { Intl.NumberFormatOptions } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): String {
         const formatter = new Intl.NumberFormat(Intl.intlLocalesToLanguageTags(locales), options)
@@ -348,8 +173,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * @param { object } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         if (options instanceof Intl.NumberFormatOptions) {
@@ -362,9 +185,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Performs integral addition of this instance with provided one, returns the result as new instance
      *
      * @param { Byte } other Right hand side of the addition
-     * @returns { Byte }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public add(other: Byte): Byte {
         return (this.value + other.toByte()).toByte()
@@ -374,9 +194,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Performs integral subtraction of this instance with provided one, returns the result as new instance
      *
      * @param { Byte } other Right hand side of the subtraction
-     * @returns { Byte }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public sub(other: Byte): Byte {
         return (this.value - other.toByte()).toByte()
@@ -386,9 +203,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Performs integral multiplication of this instance with provided one, returns the result as new instance
      *
      * @param { Byte } other Right hand side of the multiplication
-     * @returns { Byte }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public mul(other: Byte): Byte {
         return (this.value * other.toByte()).toByte()
@@ -398,9 +212,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Performs integral division of this instance with provided one, returns the result as new instance
      *
      * @param { Byte } other Right hand side of the division
-     * @returns { Byte }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public div(other: Byte): Byte {
         return (this.value / other.toByte()).toByte()
@@ -410,9 +221,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Checks if this instance value is less than value of provided instance
      *
      * @param { Byte } other Right hand side of the comparison
-     * @returns { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isLessThan(other: Byte): boolean {
         return this.value < other.toByte();
@@ -422,9 +230,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Checks if this instance value is less than or equal to value of provided instance
      *
      * @param { Byte } other Right hand side of the comparison
-     * @returns { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isLessEqualThan(other: Byte): boolean {
         return this.value <= other.toByte();
@@ -434,9 +239,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Checks if this instance value is greater than value of provided instance
      *
      * @param { Byte } other Right hand side of the comparison
-     * @returns { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isGreaterThan(other: Byte): boolean {
         return this.value > other.toByte();
@@ -446,9 +248,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * Checks if this instance value is greater than or equal to value of provided instance
      *
      * @param { Byte } other Right hand side of the comparison
-     * @returns { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isGreaterEqualThan(other: Byte): boolean {
         return this.value >= other.toByte();
@@ -460,9 +259,6 @@ export final class Byte extends Integral implements Comparable<Byte> {
      * @param { String } s The string to parse.
      * @param { int } r The radix of the string.
      * @returns { byte } The parsed byte value.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native parseInt(s: String, r: int): byte;
 }

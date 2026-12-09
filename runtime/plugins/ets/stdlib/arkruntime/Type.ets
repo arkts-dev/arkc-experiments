@@ -13,10 +13,6 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines the Type for ArkTS
- * @kit ArkTS
- */
 
 package arkruntime;
 
@@ -25,8 +21,6 @@ export native function getInstanceFieldsInternal(cls: Type, publicOnly: boolean)
 
 /**
  * Type used to describe runtime types
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Type {
     private name: string | undefined
@@ -39,111 +33,56 @@ export final class Type {
     // The primitive constants use a placeholder until initializeStatics installs the VM roots.
     /**
      * Store Type of boolean primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_BOOLEAN: Type = Type.from<undefined>()
 
     /**
      * Store Type of byte primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_BYTE: Type = Type.from<undefined>()
 
     /**
      * Store Type of byte primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_CHAR: Type = Type.from<undefined>()
 
     /**
      * Store Type of short primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_SHORT: Type = Type.from<undefined>()
 
     /**
      * Store Type of int primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_INT: Type = Type.from<undefined>()
 
     /**
      * Store Type of long primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_LONG: Type = Type.from<undefined>()
 
     /**
      * Store Type of float primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_FLOAT: Type = Type.from<undefined>()
 
     /**
      * Store Type of double primitive type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_DOUBLE: Type = Type.from<undefined>()
 
     /**
      * Store Type of number primitive type (same as double)
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_NUMBER: Type = Type.from<undefined>()
 
     /**
      * Store Type of void type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_VOID: Type = Type.from<undefined>()
 
     /**
      * Store Type of primitive never type
-     * @type { Type }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRIMITIVE_NEVER: Type = Type.from<undefined>()
 
@@ -159,8 +98,6 @@ export final class Type {
      * Get the name of a class in assembly
      *
      * @returns { string } return class name
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getName(): string {
         if (this.name === undefined) {
@@ -173,8 +110,6 @@ export final class Type {
      * Get the super class of a class
      *
      * @returns { Type | undefined } return the super class
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getSuper(): Type | undefined {
         return this.superClass
@@ -185,8 +120,6 @@ export final class Type {
      *
      * @param { Type } other The class to check against.
      * @returns { boolean } Returns true if this class is a subtype of the other class, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native final isSubtypeOf(other: Type): boolean
 
@@ -194,8 +127,6 @@ export final class Type {
      * Get the runtime linker associated with this class.
      *
      * @returns { Linker } the runtime linker for this class
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getLinker(): Linker {
         if (this.linker == undefined) {
@@ -209,7 +140,6 @@ export final class Type {
      * Check if this class represents a namespace.
      *
      * @returns { boolean } true if this class is a namespace, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
      */
     public native isNamespace(): boolean;
 
@@ -220,7 +150,6 @@ export final class Type {
      * Get the component type of this class if it is a fixed array.
      *
      * @returns { Type | undefined } the component type of the fixed array, or undefined if this class is not a fixed array.
-     * @syscap SystemCapability.Utils.Lang
      */
     public native getFixedArrayComponentType(): Type | undefined
 
@@ -228,14 +157,11 @@ export final class Type {
      * Get the interfaces implemented by this class.
      *
      * @returns { FixedArray<Type> } a fixed array of interfaces implemented by the class.
-     * @syscap SystemCapability.Utils.Lang
      */
     public native getInterfaces(): FixedArray<Type>
 
     /**
      * Invoke class initializer once if class is not initialized.
-     *
-     * @syscap SystemCapability.Utils.Lang
      */
     public native initialize(): void
 
@@ -246,8 +172,6 @@ export final class Type {
      *
      * @param { Any } obj The object to get the class from.
      * @returns { Type | undefined } the class of the object, or undefined if the object is not a class instance.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
      */
     public static ofAny(obj: Any): Type | undefined {
         if (obj instanceof Object) {
@@ -264,8 +188,6 @@ export final class Type {
      *
      * @param { Object | null } obj The object to get the class from.
      * @returns { Type } the class of the object.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
      */
     public static of(obj: Object | null): Type {
         if (obj instanceof Object) {
@@ -282,8 +204,6 @@ export final class Type {
      * Get current class.
      *
      * @returns { Type } the current class.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
      */
     public static native current(): Type
 
@@ -291,8 +211,6 @@ export final class Type {
      * Get class of caller.
      *
      * @returns { Type | undefined } the class of the caller, or undefined if there is no caller managed frame.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
      */
     public static native ofCaller(): Type | undefined
     /**
@@ -303,8 +221,6 @@ export final class Type {
      * @throws { Error } if class was not previously initialized and initialization fails.
      * @throws { Error } if constructor throws.
      * @throws { OutOfMemoryError } if there is not enough memory to allocate the object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native createInstance(): Object
 
@@ -313,24 +229,18 @@ export final class Type {
      * Check if this class is an enum.
      *
      * @returns { boolean } true if this class is an enum, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isEnum(): boolean
     /**
      * Check if this class is an interface.
      *
      * @returns { boolean } true if this class is an interface, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isInterface(): boolean
     /**
      * Check if this class is a fixed array.
      *
      * @returns { boolean } true if this class is a fixed array, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isFixedArray(): boolean
 
@@ -338,8 +248,6 @@ export final class Type {
      * Check if this class is a union type.
      *
      * @returns { boolean } true if this class is a union type, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isUnion(): boolean
 
@@ -347,7 +255,6 @@ export final class Type {
      * Get instance methods (including default methods from implemented interfaces) declared in the class.
      *
      * @returns { FixedArray<reflect.InstanceMethod> } a fixed array of instance methods.
-     * @syscap SystemCapability.Utils.Lang
      */
     public getInstanceMethods(): FixedArray<reflect.InstanceMethod> {
         return this.getInstanceMethodsInternal(true)
@@ -361,7 +268,6 @@ export final class Type {
      * @param { FixedArray<Type> | undefined } [ signature ] Array of parameter classes defining the method signature.
      * @returns { reflect.InstanceMethod | undefined } the found instance method, or undefined if not found.
      * @throws { Error } When signature is omitted and multiple overloads exist
-     * @syscap SystemCapability.Utils.Lang
      */
     public getInstanceMethod(name: string, signature?: FixedArray<Type>): reflect.InstanceMethod | undefined {
         // The native lookup reads each slot as a Type, including for arrays
@@ -378,7 +284,6 @@ export final class Type {
      * Get static methods declared in the class.
      *
      * @returns { FixedArray<reflect.StaticMethod> } a fixed array of static methods.
-     * @syscap SystemCapability.Utils.Lang
      */
     public getStaticMethods(): FixedArray<reflect.StaticMethod> {
         if (this.isInterface()) {
@@ -394,7 +299,6 @@ export final class Type {
      * @param { FixedArray<Type> | undefined } [ signature ] Array of parameter classes defining the method signature.
      * @returns { reflect.StaticMethod | undefined } the found static method, or undefined if not found.
      * @throws {Error} When signature is omitted and multiple overloads exist
-     * @syscap SystemCapability.Utils.Lang
      */
     public getStaticMethod(name: string, signature?: FixedArray<Type>): reflect.StaticMethod | undefined {
         let methods = this.getStaticMethods()
@@ -411,8 +315,6 @@ export final class Type {
      * Get instance fields declared in the class.
      *
      * @returns { FixedArray<reflect.InstanceField> } a fixed array of instance fields.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getInstanceFields(): FixedArray<reflect.InstanceField> {
         if (this.isInterface()) {
@@ -426,8 +328,6 @@ export final class Type {
      *
      * @param { string } name The field name to search for.
      * @returns { reflect.InstanceField | undefined } the found instance field, or undefined if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getInstanceField(name: string): reflect.InstanceField | undefined {
         return getInstanceFieldByNameInternal(this, name, true)
@@ -437,8 +337,6 @@ export final class Type {
      * Get static fields declared in this class.
      *
      * @returns { FixedArray<reflect.StaticField> } a fixed array of static fields.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getStaticFields(): FixedArray<reflect.StaticField> {
         if (this.isInterface()) {
@@ -452,8 +350,6 @@ export final class Type {
      *
      * @param { string } name The field name to search for.
      * @returns { reflect.StaticField | undefined } the found static field, or undefined if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getStaticField(name: string): reflect.StaticField | undefined {
         return this.getStaticFieldByNameInternal(name, true)
@@ -463,8 +359,6 @@ export final class Type {
      * Get all constructors of a class.
      *
      * @returns { FixedArray<reflect.Constructor> } a fixed array of constructors.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getConstructors(): FixedArray<reflect.Constructor> {
         return this.getConstructorsInternal(true)
@@ -475,8 +369,6 @@ export final class Type {
      *
      * @returns { FixedArray<Type> | undefined } a fixed array of constituent types,
      * or undefined if this is not a union class.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getUnionConstituentTypes(): FixedArray<Type> | undefined {
         if (!this.isUnion()) {
@@ -489,8 +381,6 @@ export final class Type {
      * Check the class is final
      *
      * @returns { boolean } true if the class is fianl
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isFinal(): boolean
 
@@ -498,8 +388,6 @@ export final class Type {
      * Check the class is abstract
      *
      * @returns { boolean } true if the class is abstract
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isAbstract(): boolean
 
@@ -507,8 +395,6 @@ export final class Type {
      * Check if class is primitive type
      *
      * @returns { boolean } true if the class corresponds to a primitive type
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isPrimitive(): boolean
 

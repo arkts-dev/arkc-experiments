@@ -891,25 +891,15 @@ export namespace taskpool {
     /**
      * @typedef Configs
      * Provides configs that can be set for the task to execute.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export interface Configs {
         /**
          * The priority of the task. The default value is taskpool.Priority.MEDIUM.
-         *
-         * @type { ?Priority }
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         priority?: Priority;
 
         /**
          * The timeout for the task in ms. The default value is Infinity.
-         *
-         * @type { ?number }
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         timeout?: number;
     }
@@ -1828,7 +1818,6 @@ export namespace taskpool {
     /**
      * @class LongTask provides an interface to create a long executing task.
      * The such task can be executed only once
-     * @extends Task
      */
     export class LongTask extends Task {
         /**
@@ -2215,7 +2204,6 @@ export namespace taskpool {
          * Execute a concurrent function.
          * @param task The task to be executed
          * @param priority Task execution priority, MEDIUM is default.
-         * @returns
          */
         execute(task: Task, priority?: Priority): Promise<Any> {
             initWorkerPoolSync();
@@ -2413,8 +2401,6 @@ export namespace taskpool {
      * @param { Task } task - Task to be executed.
      * @param { Configs } configs - Configs of the task.
      * @returns { Promise<Any> } - Promise for result of executed task
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export function execute(task: Task, configs: Configs): Promise<Any>{
         let timeout: number = configs.timeout ?? Infinity;
@@ -2500,8 +2486,6 @@ export namespace taskpool {
      * @param { TaskGroup } group - Task group to be executed.
      * @param { Configs } configs - Configs of each task in the TaskGroup.
      * @returns { Promise<Array<Any>> } Promise for array of results of executed tasks from the group
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export function execute(group: TaskGroup, configs: Configs): Promise<Array<Any>> {
         let timeout: number = configs.timeout ?? Infinity;

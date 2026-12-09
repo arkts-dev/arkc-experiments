@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Error for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
@@ -23,28 +19,18 @@ import { StackTrace, StackTraceElement } from "arkruntime"
 
 /**
  * Defines ErrorOptions interface
- *
- * @interface ErrorOptions
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface ErrorOptions {
     /**
      * Specifies cause of an Error
      *
-     * @type { Object | undefined }
      * @default undefined
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     cause?: Object
 }
 
 /**
  * Defines Error class
- *
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class Error {
     private name_: string
@@ -60,8 +46,6 @@ export class Error {
      * @param { int } code - Error code
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(code: int, message?: String, options?: ErrorOptions) {
         this("Error", code, message, options)
@@ -72,8 +56,6 @@ export class Error {
      *
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(message?: String, options?: ErrorOptions) {
         this("Error", 0, message, options)
@@ -86,8 +68,6 @@ export class Error {
      * @param { int } code - Error code
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(name: String, code: int, message?: String, options?: ErrorOptions) {
         this.code_ = code
@@ -103,8 +83,6 @@ export class Error {
      * @param { String } name - Error name
      * @param { String | undefined } message - Error text
      * @param { ErrorOptions } [options] - Error options
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(name: String, message: String | undefined, options?: ErrorOptions) {
         this(name, 0, message, options)
@@ -114,8 +92,6 @@ export class Error {
      * Gets the name of the error.
      *
      * @returns { string } - Current error name
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get name(): string {
         return this.name_
@@ -125,8 +101,6 @@ export class Error {
      * Sets the name of the error.
      *
      * @param { string } val - New name for the Error
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set name(val: string) {
         this.name_ = val
@@ -136,8 +110,6 @@ export class Error {
      * Gets the code of the error.
      *
      * @returns { int } - Current error code
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get code(): int {
         return this.code_
@@ -147,8 +119,6 @@ export class Error {
      * Sets the code of the error.
      *
      * @param { int } val - New code for the Error
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set code(val: int) {
         this.code_ = val
@@ -158,8 +128,6 @@ export class Error {
      * Gets the message of the error.
      *
      * @returns { string } - Current error message
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get message(): string {
         return this.message_
@@ -169,8 +137,6 @@ export class Error {
      * Sets the message of the error.
      *
      * @param { string } val - New message for the Error
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set message(val: string) {
         this.message_ = val
@@ -180,8 +146,6 @@ export class Error {
      * Gets the cause of the error.
      *
      * @returns { Object | undefined } - Current error cause
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get cause(): Object | undefined {
         return this.cause_
@@ -191,8 +155,6 @@ export class Error {
      * Sets the cause of the error.
      *
      * @param { Object | undefined } val - New cause for the Error
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set cause(val: Object | undefined) {
         this.cause_ = val
@@ -204,9 +166,6 @@ export class Error {
      * @param { String } [message] - Error text
      * @param { ErrorOptions } [options] - Error options
      * @returns { Error } - Newly created Error instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(message?: String, options?: ErrorOptions): Error {
         return new Error(message, options)
@@ -216,8 +175,6 @@ export class Error {
      * Converts this error to a string
      *
      * @returns { String } - String representation of the Error
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     override toString(): String {
         return this.name + ((this.name !== "" && this.message) ? ": " + this.message : this.message);
@@ -227,8 +184,6 @@ export class Error {
      * Forms stack and returns it
      *
      * @returns { String | undefined } - Current error stacktrace
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get stack(): String | undefined {
         this.formStack()
@@ -239,8 +194,6 @@ export class Error {
      * Does stack replacement and clears previously collected stack info
      *
      * @param { String | undefined } newStack - New stacktrace for the error
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set stack(newStack: String | undefined) {
         this.stack_ = newStack

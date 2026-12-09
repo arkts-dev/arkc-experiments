@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectInstanceField for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime;
@@ -23,19 +19,11 @@ package arkruntime;
 /**
  * Core namespace for reflection operations, providing access to metadata such as classes, interfaces,
  * methods, and properties at runtime.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
 /**
  * Represents an instance field of a class or interface.
- *
- * @extends Field
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class InstanceField extends Field {
     /**
@@ -49,8 +37,6 @@ export final class InstanceField extends Field {
      *
      * @param { InstanceField } other Another InstanceField object to compare with.
      * @returns { boolean } Returns true if the two instance fields are equal, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(other: InstanceField): boolean {
         return this.fieldPtr == other.fieldPtr
@@ -63,8 +49,6 @@ export final class InstanceField extends Field {
      * @returns { Any } Returns the value read from the instance field.
      * @throws { NullPointerError } Throws when `thisObj` is undefined.
      * @throws { TypeError } Throws when `thisObj` is incompatible with the field.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getValue(thisObj: Object | undefined): Any {
         return super.getValueInternal(thisObj)
@@ -77,8 +61,6 @@ export final class InstanceField extends Field {
      * @param { Any } value The value to write.
      * @throws { TypeError } Throws when `thisObj` is incompatible with the field or the value type doesn't match.
      * @throws { TypeError } Throws when the field is readonly.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setValue(thisObj: Object | undefined, value: Any): void {
         if (this.isReadonly()) {

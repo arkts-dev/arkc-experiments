@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectField for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime;
@@ -23,16 +19,11 @@ package arkruntime;
 /**
  * Core namespace for reflection operations, providing access to metadata such as classes, interfaces,
  * methods, and properties at runtime.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
 /**
  * Represents field of class or interface
- *
  */
 class Field {
     protected name: string | undefined
@@ -43,7 +34,6 @@ class Field {
 
     /**
      * Protected native constructor for the Field class.
-     *
      */
     protected native constructor()
 
@@ -51,7 +41,6 @@ class Field {
      * Checks if the field is readonly.
      *
      * @returns { boolean } Returns true if the field is readonly; otherwise returns false.
-     *
      */
     public isReadonly(): boolean {
         return (this.attributes & Attributes.READONLY) != 0
@@ -61,7 +50,6 @@ class Field {
      * Checks if the field has public access permission.
      *
      * @returns { boolean } Returns true if the field is public; otherwise returns false.
-     *
      */
     public isPublic(): boolean {
         return (this.accessMod == AccessModifier.PUBLIC)
@@ -71,7 +59,6 @@ class Field {
      * Checks if the field has private access permission.
      *
      * @returns { boolean } Returns true if the field is private; otherwise returns false.
-     *
      */
     public isPrivate(): boolean {
         return (this.accessMod == AccessModifier.PRIVATE)
@@ -81,7 +68,6 @@ class Field {
      * Checks if the field has protected access permission.
      *
      * @returns { boolean } Returns true if the field is protected; otherwise returns false.
-     *
      */
     public isProtected(): boolean {
         return (this.accessMod == AccessModifier.PROTECTED)
@@ -91,7 +77,6 @@ class Field {
      * Gets the type of this field.
      *
      * @returns { Type } Returns the Type object representing the type of this field.
-     *
      */
     public getType(): Type {
         return Field.getTypeInternal(this.fieldPtr)
@@ -101,7 +86,6 @@ class Field {
      * Gets the class or interface that declares this field.
      *
      * @returns { Type } Returns the Type object representing the owner of this field.
-     *
      */
     public getOwner(): Type {
         return this.ownerType
@@ -111,7 +95,6 @@ class Field {
      * Gets the name of this field.
      *
      * @returns { string } Returns the name of the field.
-     *
      */
     public getName(): string {
         return this.name ?? Field.getNameInternal(this.fieldPtr)
@@ -132,7 +115,6 @@ class Field {
      *
      * @param { Object | undefined } thisObj The object instance to set the field value for; should be undefined for static fields.
      * @param { Any } value The new value to set for the field.
-     *
      */
     protected native setValueInternal(thisObj: Object | undefined, value: Any): void
     /**
@@ -140,7 +122,6 @@ class Field {
      *
      * @param { Object | undefined } thisObj The object instance to get the field value from; should be undefined for static fields.
      * @returns { Any } Returns the current value of the field.
-     *
      */
     protected native getValueInternal(thisObj: Object | undefined): Any
 
@@ -150,7 +131,6 @@ class Field {
      *
      * @param { long } fieldPtr The internal native pointer pointing to the field.
      * @returns { string } The name of the field.
-     *
      */
     private static native getNameInternal(fieldPtr: long): string
 }

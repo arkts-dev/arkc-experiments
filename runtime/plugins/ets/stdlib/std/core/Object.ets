@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Object for ArkTS
- * @kit ArkTS
- */
 
 
 package std.core;
@@ -26,8 +22,6 @@ import { Runtime, Type, getInstanceFieldByNameInternal, getInstanceFieldsInterna
  * Type used to represent object property keys, typically strings.
  *
  * @typedef { string } PropertyKey
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type PropertyKey = string
 
@@ -42,23 +36,15 @@ type NullishEntryType = EntryType | null | undefined
  * `object` is an alias for type `Object`
  *
  * @typedef { Object } object
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type object = Object;
 
 /**
  * Common ancestor amongst all other classes
- *
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class Object {
     /**
      * Constructs a new blank Object
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor () {};
 
@@ -67,8 +53,6 @@ export class Object {
      *
      * @returns { String } A string representing the object.
      * @throws { TypeError } The object is an unexpected fixedarray.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toString(): String {
         const thisObj = this
@@ -123,8 +107,6 @@ export class Object {
      *     array of such strings.
      * @param { object } [ options ] An object with configuration properties.
      * @returns { string } A locale-specific string representing the object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         return this.toString()
@@ -134,8 +116,6 @@ export class Object {
     * Returns a hash code (integer representation) for this instance
     *
     * @returns { int } The hash code value of this instance.
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     */
     public final $_hashCode(): int {
         return Runtime.getHashCode(this);
@@ -511,11 +491,7 @@ export class Object {
     /**
      * Transforms key-value pairs into a Record.
      *
-     * @static
      * @param { Iterable<[PropertyKey, T]> } entries an Iterable object that contains key-value pairs
-     * @returns { Record<PropertyKey, T> }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static fromEntries<T = Any>(entries: Iterable<[PropertyKey, T]>): Record<PropertyKey, T> {
         const result = new Record<PropertyKey, T>()

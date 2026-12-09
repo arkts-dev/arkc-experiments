@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectInternals for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime;
@@ -45,20 +41,12 @@ export class AccessModifier {
 
 /**
  * Namespace for ArkTS reflection-related internal unstable APIs, including type operations, conversions, and checks.
- *
- * @namespace reflect.internals
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect.internals {
 
 /**
  * Unstable APIs, for internal use by the standard library only, Not recommended for developers to use.
  * Contains various methods for type operations, conversions, and checks.
- *
- * @extends Types
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Types {
     private readonly static BOXED_DOUBLE = Type.from<Double>()
@@ -75,11 +63,8 @@ export final class Types {
     /**
      * Performs identity conversion, directly returns the input array-like object.
      *
-     * @static
      * @param { ArrayLike<T> } array The array-like object to be converted.
      * @returns { ArrayLike<T> } The same array-like object as the input.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static identity_cast<T>(array: ArrayLike<T>): ArrayLike<T> {
         return array
@@ -88,11 +73,8 @@ export final class Types {
     /**
      * Casts an object to FixedArray type.
      *
-     * @static
      * @param { object } obj The object to be converted.
      * @returns { FixedArray<E> } The converted FixedArray instance with element type `E`.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static asFixedArray<E>(obj: object): FixedArray<E> {
         // @SuppressWarnings("W369037")
@@ -103,12 +85,9 @@ export final class Types {
      * Checks if a type can be assigned from another type. This includes subtype relationships,
      * assignment compatibility between numeric types, between boolean types, and between character types.
      *
-     * @static
      * @param { Type } lhsType The target type.
      * @param { Type } rhsType The source type.
      * @returns { boolean } Returns true if rhsType can be assigned to lhsType; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isAssignableFrom(lhsType: Type, rhsType: Type): boolean {
         return (rhsType.isSubtypeOf(lhsType))
@@ -120,11 +99,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a double type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a double type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isDoubleType(type: Type): boolean {
         return type === Types.BOXED_DOUBLE || type === Type.PRIMITIVE_DOUBLE
@@ -133,11 +109,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a boolean type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a boolean type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isBooleanType(type: Type): boolean {
         return type === Types.BOXED_BOOLEAN || type === Type.PRIMITIVE_BOOLEAN
@@ -146,11 +119,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents an int type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's an int type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isIntType(type: Type): boolean {
         return type === Types.BOXED_INT || type === Type.PRIMITIVE_INT
@@ -159,11 +129,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a long type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a long type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isLongType(type: Type): boolean {
         return type === Types.BOXED_LONG || type === Type.PRIMITIVE_LONG
@@ -172,11 +139,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a byte type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a byte type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isByteType(type: Type): boolean {
         return type === Types.BOXED_BYTE || type === Type.PRIMITIVE_BYTE
@@ -185,11 +149,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a short type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a short type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isShortType(type: Type): boolean {
         return type === Types.BOXED_SHORT || type === Type.PRIMITIVE_SHORT
@@ -198,11 +159,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a float type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a float type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isFloatType(type: Type): boolean {
         return type === Types.BOXED_FLOAT || type === Type.PRIMITIVE_FLOAT
@@ -211,11 +169,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a char type (including boxed and primitive types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a char type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isCharType(type: Type): boolean {
         return type === Types.BOXED_CHAR || type === Type.PRIMITIVE_CHAR
@@ -224,11 +179,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a primitive type (numeric or boolean types).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a primitive type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isPrimitiveType(type: Type): boolean {
         return Types.isNumericType(type) || Types.isBooleanType(type)
@@ -237,11 +189,8 @@ export final class Types {
     /**
      * Checks if the given Type object represents a numeric type (including double, int, long, byte, short, float).
      *
-     * @static
      * @param { Type } type The Type object to be checked.
      * @returns { boolean } Returns true if it's a numeric type; otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isNumericType(type: Type): boolean {
         return Types.isDoubleType(type)
@@ -259,8 +208,6 @@ export final class Types {
  * @param { Type } component The element type of the fixed array.
  * @param { int } length The length of the fixed array.
  * @returns { Object } The created fixed array object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function createFixedArray(component: Type, length: int): Object
 

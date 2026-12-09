@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ArrayLike for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
@@ -36,11 +32,6 @@ class ArrayLikeIterator<T> implements IterableIterator<T> {
 }
 /**
  * Represents an object that has a length property and can be indexed.
- *
- * @extends Iterable<T>
- * @interface ArrayLike
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface ArrayLike<out T> extends Iterable<T> {
     /**
@@ -48,8 +39,6 @@ export interface ArrayLike<out T> extends Iterable<T> {
      *
      * @param { int } index The zero-based index of the element to get.
      * @returns { T } The element at the specified index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     $_get(index: int): T
 
@@ -59,8 +48,6 @@ export interface ArrayLike<out T> extends Iterable<T> {
      * Returns an iterator for the elements in the ArrayLike object.
      *
      * @returns { IterableIterator<T> } An iterator instance.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     $_iterator(): IterableIterator<T> {
         return new ArrayLikeIterator<T>(this)

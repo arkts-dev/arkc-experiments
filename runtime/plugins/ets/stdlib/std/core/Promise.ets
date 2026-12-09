@@ -689,8 +689,6 @@ export final class Promise<out T> implements PromiseLike<T> {
      * same worker, a deadlock will occur.
      *
      * @returns { T } promise completion value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native awaitSync(): T;
 

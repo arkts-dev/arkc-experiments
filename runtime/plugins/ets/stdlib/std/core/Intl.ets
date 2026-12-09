@@ -2527,7 +2527,6 @@ export class DateTimeFormat {
         }
 
         /**
-        *
         * Returns resolved options
         *
         * @return resolved options

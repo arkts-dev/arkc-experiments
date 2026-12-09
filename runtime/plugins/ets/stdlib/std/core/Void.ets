@@ -12,26 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Void for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 /**
  * Represents a singleton class for the void type.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Void {
     /**
      * The unique instance of the Void class.
-     * 
-     * @type {Void}
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static readonly void_instance: Void = new Void();
     private constructor() { }

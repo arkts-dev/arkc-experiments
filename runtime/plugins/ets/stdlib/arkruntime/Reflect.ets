@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Reflect for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime
@@ -26,10 +22,6 @@ native function isFuncObjAsyncImpl(target: Object): boolean
 /**
  * Core namespace for reflection operations, providing access to metadata such as classes, interfaces,
  * methods, and properties at runtime.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
@@ -38,9 +30,7 @@ export namespace reflect {
 *
 * @param { Object } target The object to check.
 * @returns { boolean } Returns true if `target` is an interface initialized with a literal; otherwise returns false.
-* @syscap SystemCapability.Utils.Lang
-* @FaAndStageModel
-*/
+ */
 export function isLiteralInitializedInterface(target: Object): boolean {
     return isLiteralInitializedInterfaceImpl(target)
 }
@@ -48,12 +38,9 @@ export function isLiteralInitializedInterface(target: Object): boolean {
 /**
 *  Determines if a functional object was lowered
  * from an async function
- * @namespace reflect
  * @param { Function } target The functional object to check
  * @returns a boolean indicating whether or not the target class annotated
  *          with `std.core.AsyncFunctionObject` annotation
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function isFuncObjAsync(target: Function): boolean {
     return isFuncObjAsyncImpl(target)
@@ -64,8 +51,6 @@ export function isFuncObjAsync(target: Function): boolean {
  *
  * @param { Class } targetClass Class to get fields from
  * @returns { Array<InstanceMethod> } A new array instance filled with all the class getters
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function getInstanceGettersRecursive(targetClass: Type): Array<InstanceMethod> {
     let res = new Array<InstanceMethod>()
@@ -86,8 +71,6 @@ export function getInstanceGettersRecursive(targetClass: Type): Array<InstanceMe
  *
  * @param { Class } targetClass Class to get fields from
  * @returns { Array<InstanceField> } A new array instance filled with all the class fields
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function getInstanceFieldsRecursive(targetClass: Type): Array<InstanceField> {
     let res = new Array<InstanceField>()
@@ -105,8 +88,6 @@ export function getInstanceFieldsRecursive(targetClass: Type): Array<InstanceFie
  * @param { Class } targetClass The class to start the search from.
  * @param { string } name The name of the instance field to search for.
  * @returns { InstanceField | undefined } The instance field with the specified name, or undefined if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
 */
 export function getInstanceFieldsRecursiveByName(targetClass: Type, name: string): reflect.InstanceField | undefined {
     let currClass: Type | undefined = targetClass
@@ -126,8 +107,6 @@ export function getInstanceFieldsRecursiveByName(targetClass: Type, name: string
  * @param { Class } targetClass The class to start the search from.
  * @param { string } name The name of the instance method to search for.
  * @returns { InstanceMethod | undefined } The instance method with the specified name, or undefined if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
 */
 export function getInstanceMethodsRecursiveByName(targetClass: Type, name: string): reflect.InstanceMethod | undefined {
     let currClass: Type | undefined = targetClass

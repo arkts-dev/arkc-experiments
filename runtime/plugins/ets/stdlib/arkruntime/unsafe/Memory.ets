@@ -23,24 +23,16 @@ package arkruntime.unsafe
   the GC in the managed one) is the user's sole reponsibility.
 */
 
-/**
- * @file Defines the Unsafe for ArkTS
- * @kit ArkTS
- */
 
 /**
  * Provides an unsafe native memory operation interface, allowing direct 
  * read and write of data at specified memory addresses.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace memory {
     /**
      * Writes an 8-bit signed integer to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { byte } value - The 8-bit signed integer value to write.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeInt8(address: long, value: byte) : void;
 
@@ -48,8 +40,6 @@ export namespace memory {
      * Write a boolean value to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { boolean } value - The boolean value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeBoolean(address: long, value: boolean) : void;
 
@@ -57,8 +47,6 @@ export namespace memory {
      * Write a 16-bit signed integer to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { short } value - The 16-bit signed integer value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeInt16(address: long, value: short) : void;
 
@@ -66,8 +54,6 @@ export namespace memory {
      * Write a 32-bit signed integer to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { int } value - The 32-bit signed integer value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeInt32(address: long, value: int) : void;
 
@@ -75,8 +61,6 @@ export namespace memory {
      * Write a 32-bit single-precision floating-point value to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { float } value - The 32-bit single-precision floating-point value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeFloat32(address: long, value: float) : void;
 
@@ -84,8 +68,6 @@ export namespace memory {
      * Write a 64-bit signed integer to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { long } value - The 64-bit signed integer value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeInt64(address: long, value: long) : void;
 
@@ -93,8 +75,6 @@ export namespace memory {
      * Write a 64-bit double-precision floating-point value to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { double } value - The 64-bit double-precision floating-point value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeFloat64(address: long, value: double) : void;
 
@@ -102,8 +82,6 @@ export namespace memory {
      * Write a number to the specified memory address.
      * @param { long } address - The memory address to write to.
      * @param { number } value - The numeric value to be written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeNumber(address: long, value: number) : void;
 
@@ -112,8 +90,6 @@ export namespace memory {
      * @param { long } address - The memory address to write to.
      * @param { String } value - The string value to be written.
      * @returns { int } The number of bytes written.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function writeString(address: long, value: String) : int;
 
@@ -121,8 +97,6 @@ export namespace memory {
      * Read an 8-bit signed integer from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { byte } The 8-bit signed integer value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readInt8(address: long) : byte;
 
@@ -130,8 +104,6 @@ export namespace memory {
      * Read a boolean value from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { boolean } The boolean value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readBoolean(address: long) : boolean;
 
@@ -139,8 +111,6 @@ export namespace memory {
      * Read a 16-bit signed integer from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { short } The 16-bit signed integer value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readInt16(address: long) : short;
 
@@ -148,8 +118,6 @@ export namespace memory {
      * Read a 32-bit signed integer from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { int } The 32-bit signed integer value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readInt32(address: long) : int;
 
@@ -157,8 +125,6 @@ export namespace memory {
      * Read a 64-bit signed integer from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { long } The 64-bit signed integer value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readInt64(address: long) : long;
 
@@ -166,8 +132,6 @@ export namespace memory {
      * Read a 32-bit single-precision floating-point value from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { float } The 32-bit single-precision floating-point value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readFloat32(address: long) : float;
 
@@ -175,8 +139,6 @@ export namespace memory {
      * Read a 64-bit double-precision floating-point value from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { double } The 64-bit double-precision floating-point value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readFloat64(address: long) : double;
 
@@ -184,8 +146,6 @@ export namespace memory {
      * Read a number from the specified memory address.
      * @param { long } address - The memory address to read from.
      * @returns { number } The numeric value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readNumber(address: long) : number;
 
@@ -194,8 +154,6 @@ export namespace memory {
      * @param { long } address - The memory address to read from.
      * @param { int } size - The number of bytes to read.
      * @returns { String } The string value read.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function readString(address: long, size: int) : String;
 
@@ -203,8 +161,6 @@ export namespace memory {
      * Get the number of bytes a specified string occupies in memory.
      * @param { string } value - The string whose size is to be calculated.
      * @returns { int } The number of bytes occupied by the string.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export native function getStringSizeInBytes(value: string): int;
 }

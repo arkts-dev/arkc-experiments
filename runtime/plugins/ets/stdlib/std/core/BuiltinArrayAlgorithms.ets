@@ -20,11 +20,6 @@ import { stub } from "arkruntime"
 
 /**
  * The key not found constant.
- *
- * @constant
- * @type { int }
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export const KEY_NOT_FOUND: int = -1;
 
@@ -46,8 +41,6 @@ export const KEY_NOT_FOUND: int = -1;
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<boolean>, key: boolean, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -80,8 +73,6 @@ export function lowerBoundSearch(arr: FixedArray<boolean>, key: boolean, startIn
  * @param { FixedArray<boolean> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { boolean } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<boolean>, key: boolean): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -97,8 +88,6 @@ export function lowerBoundSearch(arr: FixedArray<boolean>, key: boolean): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<boolean>, key: boolean, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -131,8 +120,6 @@ export function upperBoundSearch(arr: FixedArray<boolean>, key: boolean, startIn
  * @param { FixedArray<boolean> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { boolean } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<boolean>, key: boolean): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -143,8 +130,6 @@ export function upperBoundSearch(arr: FixedArray<boolean>, key: boolean): int {
  *
  * @param { FixedArray<boolean> } src The array to copy
  * @returns { FixedArray<boolean> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<boolean>): FixedArray<boolean> {
     const r = __alloc_array<boolean>(src.length, src);
@@ -161,8 +146,6 @@ export function copyOf(src: FixedArray<boolean>): FixedArray<boolean> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<boolean>, dst: ValueArray<boolean>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -175,8 +158,6 @@ export native function copyTo(src: ValueArray<boolean>, dst: ValueArray<boolean>
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<boolean>, dst: FixedArray<boolean>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -211,8 +192,6 @@ export function copyTo(src: FixedArray<boolean>, dst: FixedArray<boolean>, dstSt
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<byte>, key: byte, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -245,8 +224,6 @@ export function lowerBoundSearch(arr: FixedArray<byte>, key: byte, startIndex: i
  * @param { FixedArray<byte> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { byte } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<byte>, key: byte): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -262,8 +239,6 @@ export function lowerBoundSearch(arr: FixedArray<byte>, key: byte): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<byte>, key: byte, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -296,8 +271,6 @@ export function upperBoundSearch(arr: FixedArray<byte>, key: byte, startIndex: i
  * @param { FixedArray<byte> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { byte } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<byte>, key: byte): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -308,8 +281,6 @@ export function upperBoundSearch(arr: FixedArray<byte>, key: byte): int {
  *
  * @param { FixedArray<byte> } src The array to copy
  * @returns { FixedArray<byte> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<byte>): FixedArray<byte> {
     const r = __alloc_array<byte>(src.length, src);
@@ -326,8 +297,6 @@ export function copyOf(src: FixedArray<byte>): FixedArray<byte> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<byte>, dst: ValueArray<byte>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -340,8 +309,6 @@ export native function copyTo(src: ValueArray<byte>, dst: ValueArray<byte>, dstS
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<byte>, dst: FixedArray<byte>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -376,8 +343,6 @@ export function copyTo(src: FixedArray<byte>, dst: FixedArray<byte>, dstStart: i
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<short>, key: short, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -410,8 +375,6 @@ export function lowerBoundSearch(arr: FixedArray<short>, key: short, startIndex:
  * @param { FixedArray<short> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { short } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<short>, key: short): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -427,8 +390,6 @@ export function lowerBoundSearch(arr: FixedArray<short>, key: short): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<short>, key: short, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -461,8 +422,6 @@ export function upperBoundSearch(arr: FixedArray<short>, key: short, startIndex:
  * @param { FixedArray<short> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { short } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<short>, key: short): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -473,8 +432,6 @@ export function upperBoundSearch(arr: FixedArray<short>, key: short): int {
  *
  * @param { FixedArray<short> } src The array to copy
  * @returns { FixedArray<short> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<short>): FixedArray<short> {
     const r = __alloc_array<short>(src.length, src);
@@ -491,8 +448,6 @@ export function copyOf(src: FixedArray<short>): FixedArray<short> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<short>, dst: ValueArray<short>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -505,8 +460,6 @@ export native function copyTo(src: ValueArray<short>, dst: ValueArray<short>, ds
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<short>, dst: FixedArray<short>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -541,8 +494,6 @@ export function copyTo(src: FixedArray<short>, dst: FixedArray<short>, dstStart:
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<int>, key: int, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -575,8 +526,6 @@ export function lowerBoundSearch(arr: FixedArray<int>, key: int, startIndex: int
  * @param { FixedArray<int> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { int } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<int>, key: int): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -592,8 +541,6 @@ export function lowerBoundSearch(arr: FixedArray<int>, key: int): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<int>, key: int, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -626,8 +573,6 @@ export function upperBoundSearch(arr: FixedArray<int>, key: int, startIndex: int
  * @param { FixedArray<int> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { int } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<int>, key: int): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -638,8 +583,6 @@ export function upperBoundSearch(arr: FixedArray<int>, key: int): int {
  *
  * @param { FixedArray<int> } src The array to copy
  * @returns { FixedArray<int> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<int>): FixedArray<int> {
     const r = __alloc_array<int>(src.length, src);
@@ -656,8 +599,6 @@ export function copyOf(src: FixedArray<int>): FixedArray<int> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<int>, dst: ValueArray<int>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -670,8 +611,6 @@ export native function copyTo(src: ValueArray<int>, dst: ValueArray<int>, dstSta
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<int>, dst: FixedArray<int>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -706,8 +645,6 @@ export function copyTo(src: FixedArray<int>, dst: FixedArray<int>, dstStart: int
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<long>, key: long, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -740,8 +677,6 @@ export function lowerBoundSearch(arr: FixedArray<long>, key: long, startIndex: i
  * @param { FixedArray<long> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { long } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<long>, key: long): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -757,8 +692,6 @@ export function lowerBoundSearch(arr: FixedArray<long>, key: long): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<long>, key: long, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -791,8 +724,6 @@ export function upperBoundSearch(arr: FixedArray<long>, key: long, startIndex: i
  * @param { FixedArray<long> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { long } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<long>, key: long): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -803,8 +734,6 @@ export function upperBoundSearch(arr: FixedArray<long>, key: long): int {
  *
  * @param { FixedArray<long> } src The array to copy
  * @returns { FixedArray<long> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<long>): FixedArray<long> {
     const r = __alloc_array<long>(src.length, src);
@@ -821,8 +750,6 @@ export function copyOf(src: FixedArray<long>): FixedArray<long> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<long>, dst: ValueArray<long>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -835,8 +762,6 @@ export native function copyTo(src: ValueArray<long>, dst: ValueArray<long>, dstS
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<long>, dst: FixedArray<long>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -871,8 +796,6 @@ export function copyTo(src: FixedArray<long>, dst: FixedArray<long>, dstStart: i
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<float>, key: float, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -905,8 +828,6 @@ export function lowerBoundSearch(arr: FixedArray<float>, key: float, startIndex:
  * @param { FixedArray<float> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { float } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<float>, key: float): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -922,8 +843,6 @@ export function lowerBoundSearch(arr: FixedArray<float>, key: float): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<float>, key: float, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -956,8 +875,6 @@ export function upperBoundSearch(arr: FixedArray<float>, key: float, startIndex:
  * @param { FixedArray<float> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { float } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<float>, key: float): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -968,8 +885,6 @@ export function upperBoundSearch(arr: FixedArray<float>, key: float): int {
  *
  * @param { FixedArray<float> } src The array to copy
  * @returns { FixedArray<float> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<float>): FixedArray<float> {
     const r = __alloc_array<float>(src.length, src);
@@ -986,8 +901,6 @@ export function copyOf(src: FixedArray<float>): FixedArray<float> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<float>, dst: ValueArray<float>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -1000,8 +913,6 @@ export native function copyTo(src: ValueArray<float>, dst: ValueArray<float>, ds
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<float>, dst: FixedArray<float>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -1036,8 +947,6 @@ export function copyTo(src: FixedArray<float>, dst: FixedArray<float>, dstStart:
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<double>, key: double, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -1070,8 +979,6 @@ export function lowerBoundSearch(arr: FixedArray<double>, key: double, startInde
  * @param { FixedArray<double> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { double } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<double>, key: double): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -1087,8 +994,6 @@ export function lowerBoundSearch(arr: FixedArray<double>, key: double): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<double>, key: double, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -1121,8 +1026,6 @@ export function upperBoundSearch(arr: FixedArray<double>, key: double, startInde
  * @param { FixedArray<double> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { double } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<double>, key: double): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -1133,8 +1036,6 @@ export function upperBoundSearch(arr: FixedArray<double>, key: double): int {
  *
  * @param { FixedArray<double> } src The array to copy
  * @returns { FixedArray<double> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<double>): FixedArray<double> {
     const r = __alloc_array<double>(src.length, src);
@@ -1151,8 +1052,6 @@ export function copyOf(src: FixedArray<double>): FixedArray<double> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<double>, dst: ValueArray<double>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -1165,8 +1064,6 @@ export native function copyTo(src: ValueArray<double>, dst: ValueArray<double>, 
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<double>, dst: FixedArray<double>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -1201,8 +1098,6 @@ export function copyTo(src: FixedArray<double>, dst: FixedArray<double>, dstStar
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than endIndex
  * @throws { RangeError } Throws if the bounds verification failed
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<char>, key: char, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)){
@@ -1235,8 +1130,6 @@ export function lowerBoundSearch(arr: FixedArray<char>, key: char, startIndex: i
  * @param { FixedArray<char> } arr The array to find a lower bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { char } key The value to find lower bound of
  * @returns { int } The index such (arr[index] < key) is false. If no such index is found than arr.length
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lowerBoundSearch(arr: FixedArray<char>, key: char): int {
     return lowerBoundSearch(arr, key, 0, arr.length);
@@ -1252,8 +1145,6 @@ export function lowerBoundSearch(arr: FixedArray<char>, key: char): int {
  * @param { int } startIndex The index of arr to begin search with
  * @param { int } endIndex The last index to stop search in arr, i.e. arr[endIndex] is not checked
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<char>, key: char, startIndex: int, endIndex: int): int {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -1286,8 +1177,6 @@ export function upperBoundSearch(arr: FixedArray<char>, key: char, startIndex: i
  * @param { FixedArray<char> } arr The array to find an upper bound of a key. Has to be sorted, otherwise the answer is implementation-defined and may be incorrect
  * @param { char } key The value to find upper bound of
  * @returns { int } The index such (key < arr[index]) is true. If no such index is found than endIndex
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function upperBoundSearch(arr: FixedArray<char>, key: char): int {
     return upperBoundSearch(arr, key, 0, arr.length);
@@ -1298,8 +1187,6 @@ export function upperBoundSearch(arr: FixedArray<char>, key: char): int {
  *
  * @param { FixedArray<char> } src The array to copy
  * @returns { FixedArray<char> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<char>): FixedArray<char> {
     const r = __alloc_array<char>(src.length, src);
@@ -1316,8 +1203,6 @@ export function copyOf(src: FixedArray<char>): FixedArray<char> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: ValueArray<char>, dst: ValueArray<char>, dstStart: int, srcStart: int, srcEnd: int): void;
 
@@ -1330,8 +1215,6 @@ export native function copyTo(src: ValueArray<char>, dst: ValueArray<char>, dstS
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyTo(src: FixedArray<char>, dst: FixedArray<char>, dstStart: int, srcStart: int, srcEnd: int): void {
     if (srcStart < 0 || srcStart > srcEnd || srcEnd > src.length) {
@@ -1353,8 +1236,6 @@ export function copyTo(src: FixedArray<char>, dst: FixedArray<char>, dstStart: i
  *
  * @param { FixedArray<Any> } src The array to copy
  * @returns { FixedArray<Any> } The copy of `src`
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyOf(src: FixedArray<Any>): FixedArray<Any> {
     const r = new FixedArray<Any>(src.length);
@@ -1371,7 +1252,5 @@ export function copyOf(src: FixedArray<Any>): FixedArray<Any> {
  * @param { int } dstStart The index of dst to start from
  * @param { int } srcStart The index of src to start from
  * @param { int } srcEnd The last index of src to copy, exclusive, i.e. src[srcEnd] is not copied
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function copyTo(src: FixedArray<Any>, dst: FixedArray<Any>, dstStart: int, srcStart: int, srcEnd: int): void;

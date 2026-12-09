@@ -82,8 +82,6 @@ class BuiltinArrayKeysIterator implements IterableIterator<int> {
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { boolean | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<boolean | undefined>, index: int): boolean | undefined {
     let len = self.length;
@@ -108,8 +106,6 @@ export function at(self: FixedArray<boolean | undefined>, index: int): boolean |
      * @param { FixedArray<boolean> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<boolean>, target: int): FixedArray<boolean> {
     copyWithin(self, target, 0, self.length);
@@ -124,8 +120,6 @@ export function copyWithin(self: FixedArray<boolean>, target: int): FixedArray<b
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<boolean>, target: int, start: int): FixedArray<boolean> {
     copyWithin(self, target, start, self.length);
@@ -141,8 +135,6 @@ export function copyWithin(self: FixedArray<boolean>, target: int, start: int): 
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<boolean>, target: int, start: int, end?: int): FixedArray<boolean> {
     target = normalizeIndex(target, self.length)
@@ -180,8 +172,6 @@ export function copyWithin(self: FixedArray<boolean>, target: int, start: int, e
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<boolean>, value: boolean, start?: int, end?: int): FixedArray<boolean> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -200,8 +190,6 @@ export function fill(self: FixedArray<boolean>, value: boolean, start?: int, end
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Boolean | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<boolean>, predicate: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): Boolean | undefined {
     const res = findIndex(self, predicate)
@@ -217,8 +205,6 @@ export function find(self: FixedArray<boolean>, predicate: (value: boolean, inde
      * @param { FixedArray<boolean> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<boolean>, predicate: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -236,8 +222,6 @@ export function findIndex(self: FixedArray<boolean>, predicate: (value: boolean,
      * @param { FixedArray<boolean> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Boolean | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<boolean>, predicate: (elem: boolean, index: int, array: FixedArray<boolean>) => boolean): Boolean | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -257,8 +241,6 @@ export function findLast(self: FixedArray<boolean>, predicate: (elem: boolean, i
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<boolean>, predicate: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -277,8 +259,6 @@ export function every(self: FixedArray<boolean>, predicate: (value: boolean, ind
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<boolean>, predicate: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -296,8 +276,6 @@ export function some(self: FixedArray<boolean>, predicate: (value: boolean, inde
      * @param { FixedArray<boolean> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<boolean>, predicate: (element: boolean, index: int, array: FixedArray<boolean>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -315,10 +293,7 @@ export function findLastIndex(self: FixedArray<boolean>, predicate: (element: bo
      * @param { FixedArray<boolean> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { boolean } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<boolean>, callbackfn: (previousValue: boolean, currentValue: boolean, index: int, array: FixedArray<boolean>) => boolean): boolean {
     if (self.length == 0) {
@@ -339,9 +314,6 @@ export function reduce(self: FixedArray<boolean>, callbackfn: (previousValue: bo
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = boolean>(self: FixedArray<boolean>, callbackfn: (previousValue: U, currentValue: boolean, index: int, array: FixedArray<boolean>) => U, initialValue: U): U {
     let acc = initialValue
@@ -359,9 +331,6 @@ export function reduce<U = boolean>(self: FixedArray<boolean>, callbackfn: (prev
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<boolean>, callbackfn: (previousValue: U, currentValue: boolean, index: int, array: FixedArray<boolean>) => U, initialValue: U): U {
     let acc = initialValue
@@ -377,8 +346,6 @@ export function reduceRight<U>(self: FixedArray<boolean>, callbackfn: (previousV
      * @param { FixedArray<boolean> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<boolean>, callbackfn: (value: boolean, index: int, array: FixedArray<boolean>) => void): void {
     const len0 = self.length;
@@ -396,8 +363,6 @@ export function forEach(self: FixedArray<boolean>, callbackfn: (value: boolean, 
      * @param { FixedArray<boolean> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<boolean> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<boolean>, start: int): FixedArray<boolean> {
     return slice(self, start, Int.MAX_VALUE);
@@ -411,8 +376,6 @@ export function slice(self: FixedArray<boolean>, start: int): FixedArray<boolean
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<boolean> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<boolean>, start?: int, end?: int): FixedArray<boolean> {
     const len: int = self.length;
@@ -435,8 +398,6 @@ export function slice(self: FixedArray<boolean>, start?: int, end?: int): FixedA
      * @param { FixedArray<boolean> } self The array to operate `lastIndexOf` on.
  * @param { boolean } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<boolean>, element: boolean, fromIndex?: int): int {
     if (self.length == 0) {
@@ -467,8 +428,6 @@ export function lastIndexOf(self: FixedArray<boolean>, element: boolean, fromInd
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<boolean>, sep?: String): string {
     if (self.length == 0) {
@@ -490,8 +449,6 @@ export function join(self: FixedArray<boolean>, sep?: String): string {
  *
      * @param { FixedArray<boolean> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<boolean>): string {
     return join(self, ",");
@@ -506,8 +463,6 @@ export function toString(self: FixedArray<boolean>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<boolean>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -520,8 +475,6 @@ export function toLocaleString(self: FixedArray<boolean>, locales: Object, optio
      * @param { FixedArray<boolean> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<boolean>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -533,8 +486,6 @@ export function toLocaleString(self: FixedArray<boolean>, locales: Object): stri
  *
      * @param { FixedArray<boolean> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<boolean>): string {
     const sb = new StringBuilder()
@@ -557,8 +508,6 @@ export function toLocaleString(self: FixedArray<boolean>): string {
      * @param { FixedArray<boolean> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<boolean>, start: int): FixedArray<boolean> {
     return toSpliced(self, start, self.length)
@@ -572,8 +521,6 @@ export function toSpliced(self: FixedArray<boolean>, start: int): FixedArray<boo
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<boolean> } items The elements to add to the array.
  * @returns { FixedArray<boolean> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<boolean>, start: int, delete: int, ...items: FixedArray<boolean>): FixedArray<boolean> {
     const len = self.length;
@@ -606,8 +553,6 @@ export function toSpliced(self: FixedArray<boolean>, start: int, delete: int, ..
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<boolean> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<boolean>, start?: int, delete?: int): FixedArray<boolean> {
     const len = self.length;
@@ -621,8 +566,6 @@ export function toSpliced(self: FixedArray<boolean>, start?: int, delete?: int):
  * @param { boolean } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<boolean>, val: boolean, fromIndex?: int): boolean {
     const len = self.length;
@@ -641,8 +584,6 @@ export function includes(self: FixedArray<boolean>, val: boolean, fromIndex?: in
      * @param { FixedArray<boolean> } self The array to operate `indexOf` on.
  * @param { boolean } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<boolean>, val: boolean, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -659,8 +600,6 @@ export function indexOf(self: FixedArray<boolean>, val: boolean, fromIndex?: int
  *
      * @param { FixedArray<boolean> } self The array to operate `toSorted` on.
  * @returns { FixedArray<boolean> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<boolean>): FixedArray<boolean> {
     let arr = copyOf(self);
@@ -674,8 +613,6 @@ export function toSorted(self: FixedArray<boolean>): FixedArray<boolean> {
      * @param { FixedArray<boolean> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<boolean> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<boolean>, comparator: (a: boolean, b: boolean) => int): FixedArray<boolean> {
     let arr = copyOf(self);
@@ -689,8 +626,6 @@ export function toSorted(self: FixedArray<boolean>, comparator: (a: boolean, b: 
  *
      * @param { FixedArray<boolean> } self The array to operate `reverse` on.
  * @returns { FixedArray<boolean> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<boolean>): FixedArray<boolean> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -708,8 +643,6 @@ export function reverse(self: FixedArray<boolean>): FixedArray<boolean> {
  *
      * @param { FixedArray<boolean> } self The array to operate `toReversed` on.
  * @returns { FixedArray<boolean> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<boolean>): FixedArray<boolean> {
     let arr : FixedArray<boolean> = __alloc_array<boolean>(self.length, self)
@@ -727,8 +660,6 @@ export function toReversed(self: FixedArray<boolean>): FixedArray<boolean> {
  * @param { boolean } value The new value to insert at the given index.
  * @returns { FixedArray<boolean> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<boolean>, index: int, value: boolean): FixedArray<boolean> {
     if (index < 0) {
@@ -747,8 +678,6 @@ export function with(self: FixedArray<boolean>, index: int, value: boolean): Fix
  *
      * @param { FixedArray<boolean> } self The array to operate `values` on.
  * @returns { IterableIterator<boolean> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<boolean>): IterableIterator<boolean> {
     return new ArrayValuesIterator_boolean_FixedArray(self);
@@ -759,8 +688,6 @@ export function values(self: FixedArray<boolean>): IterableIterator<boolean> {
  *
      * @param { FixedArray<boolean> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<boolean>): IterableIterator<[int, boolean]> {
     return new ArrayEntriesIterator_boolean_FixedArray(self);
@@ -773,7 +700,6 @@ export function entries(self: FixedArray<boolean>): IterableIterator<[int, boole
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<boolean> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<boolean>, callbackfn: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): FixedArray<boolean> {
     const len = self.length;
@@ -794,7 +720,6 @@ export function map(self: FixedArray<boolean>, callbackfn: (value: boolean, inde
  * callbackfn function one time for each element in the array.
  * @returns { boolean } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<boolean>, callbackfn: (previousValue: boolean, currentValue: boolean, index: int, array: FixedArray<boolean>) => boolean): boolean {
     if (self.length == 0) {
@@ -973,8 +898,6 @@ class ArrayEntriesIterator_boolean_FixedArray implements IterableIterator<[int, 
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { byte | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<byte | undefined>, index: int): byte | undefined {
     let len = self.length;
@@ -999,8 +922,6 @@ export function at(self: FixedArray<byte | undefined>, index: int): byte | undef
      * @param { FixedArray<byte> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<byte>, target: int): FixedArray<byte> {
     copyWithin(self, target, 0, self.length);
@@ -1015,8 +936,6 @@ export function copyWithin(self: FixedArray<byte>, target: int): FixedArray<byte
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<byte>, target: int, start: int): FixedArray<byte> {
     copyWithin(self, target, start, self.length);
@@ -1032,8 +951,6 @@ export function copyWithin(self: FixedArray<byte>, target: int, start: int): Fix
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<byte>, target: int, start: int, end?: int): FixedArray<byte> {
     target = normalizeIndex(target, self.length)
@@ -1071,8 +988,6 @@ export function copyWithin(self: FixedArray<byte>, target: int, start: int, end?
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<byte>, value: byte, start?: int, end?: int): FixedArray<byte> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -1091,8 +1006,6 @@ export function fill(self: FixedArray<byte>, value: byte, start?: int, end?: int
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Byte | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<byte>, predicate: (value: byte, index: int, array: FixedArray<byte>) => boolean): Byte | undefined {
     const res = findIndex(self, predicate)
@@ -1108,8 +1021,6 @@ export function find(self: FixedArray<byte>, predicate: (value: byte, index: int
      * @param { FixedArray<byte> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<byte>, predicate: (value: byte, index: int, array: FixedArray<byte>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -1127,8 +1038,6 @@ export function findIndex(self: FixedArray<byte>, predicate: (value: byte, index
      * @param { FixedArray<byte> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Byte | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<byte>, predicate: (elem: byte, index: int, array: FixedArray<byte>) => boolean): Byte | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -1148,8 +1057,6 @@ export function findLast(self: FixedArray<byte>, predicate: (elem: byte, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<byte>, predicate: (value: byte, index: int, array: FixedArray<byte>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -1168,8 +1075,6 @@ export function every(self: FixedArray<byte>, predicate: (value: byte, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<byte>, predicate: (value: byte, index: int, array: FixedArray<byte>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -1187,8 +1092,6 @@ export function some(self: FixedArray<byte>, predicate: (value: byte, index: int
      * @param { FixedArray<byte> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<byte>, predicate: (element: byte, index: int, array: FixedArray<byte>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -1206,10 +1109,7 @@ export function findLastIndex(self: FixedArray<byte>, predicate: (element: byte,
      * @param { FixedArray<byte> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { byte } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<byte>, callbackfn: (previousValue: byte, currentValue: byte, index: int, array: FixedArray<byte>) => byte): byte {
     if (self.length == 0) {
@@ -1230,9 +1130,6 @@ export function reduce(self: FixedArray<byte>, callbackfn: (previousValue: byte,
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = byte>(self: FixedArray<byte>, callbackfn: (previousValue: U, currentValue: byte, index: int, array: FixedArray<byte>) => U, initialValue: U): U {
     let acc = initialValue
@@ -1250,9 +1147,6 @@ export function reduce<U = byte>(self: FixedArray<byte>, callbackfn: (previousVa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<byte>, callbackfn: (previousValue: U, currentValue: byte, index: int, array: FixedArray<byte>) => U, initialValue: U): U {
     let acc = initialValue
@@ -1268,8 +1162,6 @@ export function reduceRight<U>(self: FixedArray<byte>, callbackfn: (previousValu
      * @param { FixedArray<byte> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<byte>, callbackfn: (value: byte, index: int, array: FixedArray<byte>) => void): void {
     const len0 = self.length;
@@ -1287,8 +1179,6 @@ export function forEach(self: FixedArray<byte>, callbackfn: (value: byte, index:
      * @param { FixedArray<byte> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<byte> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<byte>, start: int): FixedArray<byte> {
     return slice(self, start, Int.MAX_VALUE);
@@ -1302,8 +1192,6 @@ export function slice(self: FixedArray<byte>, start: int): FixedArray<byte> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<byte> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<byte>, start?: int, end?: int): FixedArray<byte> {
     const len: int = self.length;
@@ -1326,8 +1214,6 @@ export function slice(self: FixedArray<byte>, start?: int, end?: int): FixedArra
      * @param { FixedArray<byte> } self The array to operate `lastIndexOf` on.
  * @param { byte } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<byte>, element: byte, fromIndex?: int): int {
     if (self.length == 0) {
@@ -1358,8 +1244,6 @@ export function lastIndexOf(self: FixedArray<byte>, element: byte, fromIndex?: i
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<byte>, sep?: String): string {
     if (self.length == 0) {
@@ -1381,8 +1265,6 @@ export function join(self: FixedArray<byte>, sep?: String): string {
  *
      * @param { FixedArray<byte> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<byte>): string {
     return join(self, ",");
@@ -1397,8 +1279,6 @@ export function toString(self: FixedArray<byte>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<byte>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -1411,8 +1291,6 @@ export function toLocaleString(self: FixedArray<byte>, locales: Object, options:
      * @param { FixedArray<byte> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<byte>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -1424,8 +1302,6 @@ export function toLocaleString(self: FixedArray<byte>, locales: Object): string 
  *
      * @param { FixedArray<byte> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<byte>): string {
     const sb = new StringBuilder()
@@ -1448,8 +1324,6 @@ export function toLocaleString(self: FixedArray<byte>): string {
      * @param { FixedArray<byte> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<byte>, start: int): FixedArray<byte> {
     return toSpliced(self, start, self.length)
@@ -1463,8 +1337,6 @@ export function toSpliced(self: FixedArray<byte>, start: int): FixedArray<byte> 
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<byte> } items The elements to add to the array.
  * @returns { FixedArray<byte> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<byte>, start: int, delete: int, ...items: FixedArray<byte>): FixedArray<byte> {
     const len = self.length;
@@ -1497,8 +1369,6 @@ export function toSpliced(self: FixedArray<byte>, start: int, delete: int, ...it
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<byte> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<byte>, start?: int, delete?: int): FixedArray<byte> {
     const len = self.length;
@@ -1512,8 +1382,6 @@ export function toSpliced(self: FixedArray<byte>, start?: int, delete?: int): Fi
  * @param { byte } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<byte>, val: byte, fromIndex?: int): boolean {
     const len = self.length;
@@ -1532,8 +1400,6 @@ export function includes(self: FixedArray<byte>, val: byte, fromIndex?: int): bo
      * @param { FixedArray<byte> } self The array to operate `indexOf` on.
  * @param { byte } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<byte>, val: byte, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -1550,8 +1416,6 @@ export function indexOf(self: FixedArray<byte>, val: byte, fromIndex?: int): int
  *
      * @param { FixedArray<byte> } self The array to operate `toSorted` on.
  * @returns { FixedArray<byte> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<byte>): FixedArray<byte> {
     let arr = copyOf(self);
@@ -1565,8 +1429,6 @@ export function toSorted(self: FixedArray<byte>): FixedArray<byte> {
      * @param { FixedArray<byte> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<byte> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<byte>, comparator: (a: byte, b: byte) => int): FixedArray<byte> {
     let arr = copyOf(self);
@@ -1580,8 +1442,6 @@ export function toSorted(self: FixedArray<byte>, comparator: (a: byte, b: byte) 
  *
      * @param { FixedArray<byte> } self The array to operate `reverse` on.
  * @returns { FixedArray<byte> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<byte>): FixedArray<byte> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -1599,8 +1459,6 @@ export function reverse(self: FixedArray<byte>): FixedArray<byte> {
  *
      * @param { FixedArray<byte> } self The array to operate `toReversed` on.
  * @returns { FixedArray<byte> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<byte>): FixedArray<byte> {
     let arr : FixedArray<byte> = __alloc_array<byte>(self.length, self)
@@ -1618,8 +1476,6 @@ export function toReversed(self: FixedArray<byte>): FixedArray<byte> {
  * @param { byte } value The new value to insert at the given index.
  * @returns { FixedArray<byte> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<byte>, index: int, value: byte): FixedArray<byte> {
     if (index < 0) {
@@ -1638,8 +1494,6 @@ export function with(self: FixedArray<byte>, index: int, value: byte): FixedArra
  *
      * @param { FixedArray<byte> } self The array to operate `values` on.
  * @returns { IterableIterator<byte> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<byte>): IterableIterator<byte> {
     return new ArrayValuesIterator_byte_FixedArray(self);
@@ -1650,8 +1504,6 @@ export function values(self: FixedArray<byte>): IterableIterator<byte> {
  *
      * @param { FixedArray<byte> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<byte>): IterableIterator<[int, byte]> {
     return new ArrayEntriesIterator_byte_FixedArray(self);
@@ -1664,7 +1516,6 @@ export function entries(self: FixedArray<byte>): IterableIterator<[int, byte]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<byte> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<byte>, callbackfn: (value: byte, index: int, array: FixedArray<byte>) => byte): FixedArray<byte> {
     const len = self.length;
@@ -1685,7 +1536,6 @@ export function map(self: FixedArray<byte>, callbackfn: (value: byte, index: int
  * callbackfn function one time for each element in the array.
  * @returns { byte } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<byte>, callbackfn: (previousValue: byte, currentValue: byte, index: int, array: FixedArray<byte>) => byte): byte {
     if (self.length == 0) {
@@ -1864,8 +1714,6 @@ class ArrayEntriesIterator_byte_FixedArray implements IterableIterator<[int, byt
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { short | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<short | undefined>, index: int): short | undefined {
     let len = self.length;
@@ -1890,8 +1738,6 @@ export function at(self: FixedArray<short | undefined>, index: int): short | und
      * @param { FixedArray<short> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<short>, target: int): FixedArray<short> {
     copyWithin(self, target, 0, self.length);
@@ -1906,8 +1752,6 @@ export function copyWithin(self: FixedArray<short>, target: int): FixedArray<sho
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<short>, target: int, start: int): FixedArray<short> {
     copyWithin(self, target, start, self.length);
@@ -1923,8 +1767,6 @@ export function copyWithin(self: FixedArray<short>, target: int, start: int): Fi
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<short>, target: int, start: int, end?: int): FixedArray<short> {
     target = normalizeIndex(target, self.length)
@@ -1962,8 +1804,6 @@ export function copyWithin(self: FixedArray<short>, target: int, start: int, end
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<short>, value: short, start?: int, end?: int): FixedArray<short> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -1982,8 +1822,6 @@ export function fill(self: FixedArray<short>, value: short, start?: int, end?: i
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Short | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<short>, predicate: (value: short, index: int, array: FixedArray<short>) => boolean): Short | undefined {
     const res = findIndex(self, predicate)
@@ -1999,8 +1837,6 @@ export function find(self: FixedArray<short>, predicate: (value: short, index: i
      * @param { FixedArray<short> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<short>, predicate: (value: short, index: int, array: FixedArray<short>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -2018,8 +1854,6 @@ export function findIndex(self: FixedArray<short>, predicate: (value: short, ind
      * @param { FixedArray<short> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Short | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<short>, predicate: (elem: short, index: int, array: FixedArray<short>) => boolean): Short | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -2039,8 +1873,6 @@ export function findLast(self: FixedArray<short>, predicate: (elem: short, index
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<short>, predicate: (value: short, index: int, array: FixedArray<short>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -2059,8 +1891,6 @@ export function every(self: FixedArray<short>, predicate: (value: short, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<short>, predicate: (value: short, index: int, array: FixedArray<short>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -2078,8 +1908,6 @@ export function some(self: FixedArray<short>, predicate: (value: short, index: i
      * @param { FixedArray<short> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<short>, predicate: (element: short, index: int, array: FixedArray<short>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -2097,10 +1925,7 @@ export function findLastIndex(self: FixedArray<short>, predicate: (element: shor
      * @param { FixedArray<short> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { short } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<short>, callbackfn: (previousValue: short, currentValue: short, index: int, array: FixedArray<short>) => short): short {
     if (self.length == 0) {
@@ -2121,9 +1946,6 @@ export function reduce(self: FixedArray<short>, callbackfn: (previousValue: shor
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = short>(self: FixedArray<short>, callbackfn: (previousValue: U, currentValue: short, index: int, array: FixedArray<short>) => U, initialValue: U): U {
     let acc = initialValue
@@ -2141,9 +1963,6 @@ export function reduce<U = short>(self: FixedArray<short>, callbackfn: (previous
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<short>, callbackfn: (previousValue: U, currentValue: short, index: int, array: FixedArray<short>) => U, initialValue: U): U {
     let acc = initialValue
@@ -2159,8 +1978,6 @@ export function reduceRight<U>(self: FixedArray<short>, callbackfn: (previousVal
      * @param { FixedArray<short> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<short>, callbackfn: (value: short, index: int, array: FixedArray<short>) => void): void {
     const len0 = self.length;
@@ -2178,8 +1995,6 @@ export function forEach(self: FixedArray<short>, callbackfn: (value: short, inde
      * @param { FixedArray<short> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<short> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<short>, start: int): FixedArray<short> {
     return slice(self, start, Int.MAX_VALUE);
@@ -2193,8 +2008,6 @@ export function slice(self: FixedArray<short>, start: int): FixedArray<short> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<short> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<short>, start?: int, end?: int): FixedArray<short> {
     const len: int = self.length;
@@ -2217,8 +2030,6 @@ export function slice(self: FixedArray<short>, start?: int, end?: int): FixedArr
      * @param { FixedArray<short> } self The array to operate `lastIndexOf` on.
  * @param { short } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<short>, element: short, fromIndex?: int): int {
     if (self.length == 0) {
@@ -2249,8 +2060,6 @@ export function lastIndexOf(self: FixedArray<short>, element: short, fromIndex?:
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<short>, sep?: String): string {
     if (self.length == 0) {
@@ -2272,8 +2081,6 @@ export function join(self: FixedArray<short>, sep?: String): string {
  *
      * @param { FixedArray<short> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<short>): string {
     return join(self, ",");
@@ -2288,8 +2095,6 @@ export function toString(self: FixedArray<short>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<short>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -2302,8 +2107,6 @@ export function toLocaleString(self: FixedArray<short>, locales: Object, options
      * @param { FixedArray<short> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<short>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -2315,8 +2118,6 @@ export function toLocaleString(self: FixedArray<short>, locales: Object): string
  *
      * @param { FixedArray<short> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<short>): string {
     const sb = new StringBuilder()
@@ -2339,8 +2140,6 @@ export function toLocaleString(self: FixedArray<short>): string {
      * @param { FixedArray<short> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<short>, start: int): FixedArray<short> {
     return toSpliced(self, start, self.length)
@@ -2354,8 +2153,6 @@ export function toSpliced(self: FixedArray<short>, start: int): FixedArray<short
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<short> } items The elements to add to the array.
  * @returns { FixedArray<short> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<short>, start: int, delete: int, ...items: FixedArray<short>): FixedArray<short> {
     const len = self.length;
@@ -2388,8 +2185,6 @@ export function toSpliced(self: FixedArray<short>, start: int, delete: int, ...i
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<short> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<short>, start?: int, delete?: int): FixedArray<short> {
     const len = self.length;
@@ -2403,8 +2198,6 @@ export function toSpliced(self: FixedArray<short>, start?: int, delete?: int): F
  * @param { short } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<short>, val: short, fromIndex?: int): boolean {
     const len = self.length;
@@ -2423,8 +2216,6 @@ export function includes(self: FixedArray<short>, val: short, fromIndex?: int): 
      * @param { FixedArray<short> } self The array to operate `indexOf` on.
  * @param { short } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<short>, val: short, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -2441,8 +2232,6 @@ export function indexOf(self: FixedArray<short>, val: short, fromIndex?: int): i
  *
      * @param { FixedArray<short> } self The array to operate `toSorted` on.
  * @returns { FixedArray<short> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<short>): FixedArray<short> {
     let arr = copyOf(self);
@@ -2456,8 +2245,6 @@ export function toSorted(self: FixedArray<short>): FixedArray<short> {
      * @param { FixedArray<short> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<short> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<short>, comparator: (a: short, b: short) => int): FixedArray<short> {
     let arr = copyOf(self);
@@ -2471,8 +2258,6 @@ export function toSorted(self: FixedArray<short>, comparator: (a: short, b: shor
  *
      * @param { FixedArray<short> } self The array to operate `reverse` on.
  * @returns { FixedArray<short> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<short>): FixedArray<short> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -2490,8 +2275,6 @@ export function reverse(self: FixedArray<short>): FixedArray<short> {
  *
      * @param { FixedArray<short> } self The array to operate `toReversed` on.
  * @returns { FixedArray<short> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<short>): FixedArray<short> {
     let arr : FixedArray<short> = __alloc_array<short>(self.length, self)
@@ -2509,8 +2292,6 @@ export function toReversed(self: FixedArray<short>): FixedArray<short> {
  * @param { short } value The new value to insert at the given index.
  * @returns { FixedArray<short> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<short>, index: int, value: short): FixedArray<short> {
     if (index < 0) {
@@ -2529,8 +2310,6 @@ export function with(self: FixedArray<short>, index: int, value: short): FixedAr
  *
      * @param { FixedArray<short> } self The array to operate `values` on.
  * @returns { IterableIterator<short> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<short>): IterableIterator<short> {
     return new ArrayValuesIterator_short_FixedArray(self);
@@ -2541,8 +2320,6 @@ export function values(self: FixedArray<short>): IterableIterator<short> {
  *
      * @param { FixedArray<short> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<short>): IterableIterator<[int, short]> {
     return new ArrayEntriesIterator_short_FixedArray(self);
@@ -2555,7 +2332,6 @@ export function entries(self: FixedArray<short>): IterableIterator<[int, short]>
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<short> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<short>, callbackfn: (value: short, index: int, array: FixedArray<short>) => short): FixedArray<short> {
     const len = self.length;
@@ -2576,7 +2352,6 @@ export function map(self: FixedArray<short>, callbackfn: (value: short, index: i
  * callbackfn function one time for each element in the array.
  * @returns { short } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<short>, callbackfn: (previousValue: short, currentValue: short, index: int, array: FixedArray<short>) => short): short {
     if (self.length == 0) {
@@ -2755,8 +2530,6 @@ class ArrayEntriesIterator_short_FixedArray implements IterableIterator<[int, sh
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { int | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<int | undefined>, index: int): int | undefined {
     let len = self.length;
@@ -2781,8 +2554,6 @@ export function at(self: FixedArray<int | undefined>, index: int): int | undefin
      * @param { FixedArray<int> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<int>, target: int): FixedArray<int> {
     copyWithin(self, target, 0, self.length);
@@ -2797,8 +2568,6 @@ export function copyWithin(self: FixedArray<int>, target: int): FixedArray<int> 
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<int>, target: int, start: int): FixedArray<int> {
     copyWithin(self, target, start, self.length);
@@ -2814,8 +2583,6 @@ export function copyWithin(self: FixedArray<int>, target: int, start: int): Fixe
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<int>, target: int, start: int, end?: int): FixedArray<int> {
     target = normalizeIndex(target, self.length)
@@ -2853,8 +2620,6 @@ export function copyWithin(self: FixedArray<int>, target: int, start: int, end?:
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<int>, value: int, start?: int, end?: int): FixedArray<int> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -2873,8 +2638,6 @@ export function fill(self: FixedArray<int>, value: int, start?: int, end?: int):
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Int | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<int>, predicate: (value: int, index: int, array: FixedArray<int>) => boolean): Int | undefined {
     const res = findIndex(self, predicate)
@@ -2890,8 +2653,6 @@ export function find(self: FixedArray<int>, predicate: (value: int, index: int, 
      * @param { FixedArray<int> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<int>, predicate: (value: int, index: int, array: FixedArray<int>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -2909,8 +2670,6 @@ export function findIndex(self: FixedArray<int>, predicate: (value: int, index: 
      * @param { FixedArray<int> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Int | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<int>, predicate: (elem: int, index: int, array: FixedArray<int>) => boolean): Int | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -2930,8 +2689,6 @@ export function findLast(self: FixedArray<int>, predicate: (elem: int, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<int>, predicate: (value: int, index: int, array: FixedArray<int>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -2950,8 +2707,6 @@ export function every(self: FixedArray<int>, predicate: (value: int, index: int,
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<int>, predicate: (value: int, index: int, array: FixedArray<int>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -2969,8 +2724,6 @@ export function some(self: FixedArray<int>, predicate: (value: int, index: int, 
      * @param { FixedArray<int> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<int>, predicate: (element: int, index: int, array: FixedArray<int>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -2988,10 +2741,7 @@ export function findLastIndex(self: FixedArray<int>, predicate: (element: int, i
      * @param { FixedArray<int> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { int } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<int>, callbackfn: (previousValue: int, currentValue: int, index: int, array: FixedArray<int>) => int): int {
     if (self.length == 0) {
@@ -3012,9 +2762,6 @@ export function reduce(self: FixedArray<int>, callbackfn: (previousValue: int, c
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = int>(self: FixedArray<int>, callbackfn: (previousValue: U, currentValue: int, index: int, array: FixedArray<int>) => U, initialValue: U): U {
     let acc = initialValue
@@ -3032,9 +2779,6 @@ export function reduce<U = int>(self: FixedArray<int>, callbackfn: (previousValu
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<int>, callbackfn: (previousValue: U, currentValue: int, index: int, array: FixedArray<int>) => U, initialValue: U): U {
     let acc = initialValue
@@ -3050,8 +2794,6 @@ export function reduceRight<U>(self: FixedArray<int>, callbackfn: (previousValue
      * @param { FixedArray<int> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<int>, callbackfn: (value: int, index: int, array: FixedArray<int>) => void): void {
     const len0 = self.length;
@@ -3069,8 +2811,6 @@ export function forEach(self: FixedArray<int>, callbackfn: (value: int, index: i
      * @param { FixedArray<int> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<int> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<int>, start: int): FixedArray<int> {
     return slice(self, start, Int.MAX_VALUE);
@@ -3084,8 +2824,6 @@ export function slice(self: FixedArray<int>, start: int): FixedArray<int> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<int> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<int>, start?: int, end?: int): FixedArray<int> {
     const len: int = self.length;
@@ -3108,8 +2846,6 @@ export function slice(self: FixedArray<int>, start?: int, end?: int): FixedArray
      * @param { FixedArray<int> } self The array to operate `lastIndexOf` on.
  * @param { int } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<int>, element: int, fromIndex?: int): int {
     if (self.length == 0) {
@@ -3140,8 +2876,6 @@ export function lastIndexOf(self: FixedArray<int>, element: int, fromIndex?: int
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<int>, sep?: String): string {
     if (self.length == 0) {
@@ -3163,8 +2897,6 @@ export function join(self: FixedArray<int>, sep?: String): string {
  *
      * @param { FixedArray<int> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<int>): string {
     return join(self, ",");
@@ -3179,8 +2911,6 @@ export function toString(self: FixedArray<int>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<int>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -3193,8 +2923,6 @@ export function toLocaleString(self: FixedArray<int>, locales: Object, options: 
      * @param { FixedArray<int> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<int>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -3206,8 +2934,6 @@ export function toLocaleString(self: FixedArray<int>, locales: Object): string {
  *
      * @param { FixedArray<int> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<int>): string {
     const sb = new StringBuilder()
@@ -3230,8 +2956,6 @@ export function toLocaleString(self: FixedArray<int>): string {
      * @param { FixedArray<int> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<int>, start: int): FixedArray<int> {
     return toSpliced(self, start, self.length)
@@ -3245,8 +2969,6 @@ export function toSpliced(self: FixedArray<int>, start: int): FixedArray<int> {
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<int> } items The elements to add to the array.
  * @returns { FixedArray<int> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<int>, start: int, delete: int, ...items: FixedArray<int>): FixedArray<int> {
     const len = self.length;
@@ -3279,8 +3001,6 @@ export function toSpliced(self: FixedArray<int>, start: int, delete: int, ...ite
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<int> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<int>, start?: int, delete?: int): FixedArray<int> {
     const len = self.length;
@@ -3294,8 +3014,6 @@ export function toSpliced(self: FixedArray<int>, start?: int, delete?: int): Fix
  * @param { int } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<int>, val: int, fromIndex?: int): boolean {
     const len = self.length;
@@ -3314,8 +3032,6 @@ export function includes(self: FixedArray<int>, val: int, fromIndex?: int): bool
      * @param { FixedArray<int> } self The array to operate `indexOf` on.
  * @param { int } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<int>, val: int, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -3332,8 +3048,6 @@ export function indexOf(self: FixedArray<int>, val: int, fromIndex?: int): int {
  *
      * @param { FixedArray<int> } self The array to operate `toSorted` on.
  * @returns { FixedArray<int> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<int>): FixedArray<int> {
     let arr = copyOf(self);
@@ -3347,8 +3061,6 @@ export function toSorted(self: FixedArray<int>): FixedArray<int> {
      * @param { FixedArray<int> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<int> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<int>, comparator: (a: int, b: int) => int): FixedArray<int> {
     let arr = copyOf(self);
@@ -3362,8 +3074,6 @@ export function toSorted(self: FixedArray<int>, comparator: (a: int, b: int) => 
  *
      * @param { FixedArray<int> } self The array to operate `reverse` on.
  * @returns { FixedArray<int> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<int>): FixedArray<int> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -3381,8 +3091,6 @@ export function reverse(self: FixedArray<int>): FixedArray<int> {
  *
      * @param { FixedArray<int> } self The array to operate `toReversed` on.
  * @returns { FixedArray<int> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<int>): FixedArray<int> {
     let arr : FixedArray<int> = __alloc_array<int>(self.length, self)
@@ -3400,8 +3108,6 @@ export function toReversed(self: FixedArray<int>): FixedArray<int> {
  * @param { int } value The new value to insert at the given index.
  * @returns { FixedArray<int> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<int>, index: int, value: int): FixedArray<int> {
     if (index < 0) {
@@ -3420,8 +3126,6 @@ export function with(self: FixedArray<int>, index: int, value: int): FixedArray<
  *
      * @param { FixedArray<int> } self The array to operate `values` on.
  * @returns { IterableIterator<int> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<int>): IterableIterator<int> {
     return new ArrayValuesIterator_int_FixedArray(self);
@@ -3432,8 +3136,6 @@ export function values(self: FixedArray<int>): IterableIterator<int> {
  *
      * @param { FixedArray<int> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<int>): IterableIterator<[int, int]> {
     return new ArrayEntriesIterator_int_FixedArray(self);
@@ -3446,7 +3148,6 @@ export function entries(self: FixedArray<int>): IterableIterator<[int, int]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<int> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<int>, callbackfn: (value: int, index: int, array: FixedArray<int>) => int): FixedArray<int> {
     const len = self.length;
@@ -3467,7 +3168,6 @@ export function map(self: FixedArray<int>, callbackfn: (value: int, index: int, 
  * callbackfn function one time for each element in the array.
  * @returns { int } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<int>, callbackfn: (previousValue: int, currentValue: int, index: int, array: FixedArray<int>) => int): int {
     if (self.length == 0) {
@@ -3646,8 +3346,6 @@ class ArrayEntriesIterator_int_FixedArray implements IterableIterator<[int, int]
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { long | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<long | undefined>, index: int): long | undefined {
     let len = self.length;
@@ -3672,8 +3370,6 @@ export function at(self: FixedArray<long | undefined>, index: int): long | undef
      * @param { FixedArray<long> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<long>, target: int): FixedArray<long> {
     copyWithin(self, target, 0, self.length);
@@ -3688,8 +3384,6 @@ export function copyWithin(self: FixedArray<long>, target: int): FixedArray<long
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<long>, target: int, start: int): FixedArray<long> {
     copyWithin(self, target, start, self.length);
@@ -3705,8 +3399,6 @@ export function copyWithin(self: FixedArray<long>, target: int, start: int): Fix
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<long>, target: int, start: int, end?: int): FixedArray<long> {
     target = normalizeIndex(target, self.length)
@@ -3744,8 +3436,6 @@ export function copyWithin(self: FixedArray<long>, target: int, start: int, end?
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<long>, value: long, start?: int, end?: int): FixedArray<long> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -3764,8 +3454,6 @@ export function fill(self: FixedArray<long>, value: long, start?: int, end?: int
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Long | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<long>, predicate: (value: long, index: int, array: FixedArray<long>) => boolean): Long | undefined {
     const res = findIndex(self, predicate)
@@ -3781,8 +3469,6 @@ export function find(self: FixedArray<long>, predicate: (value: long, index: int
      * @param { FixedArray<long> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<long>, predicate: (value: long, index: int, array: FixedArray<long>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -3800,8 +3486,6 @@ export function findIndex(self: FixedArray<long>, predicate: (value: long, index
      * @param { FixedArray<long> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Long | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<long>, predicate: (elem: long, index: int, array: FixedArray<long>) => boolean): Long | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -3821,8 +3505,6 @@ export function findLast(self: FixedArray<long>, predicate: (elem: long, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<long>, predicate: (value: long, index: int, array: FixedArray<long>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -3841,8 +3523,6 @@ export function every(self: FixedArray<long>, predicate: (value: long, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<long>, predicate: (value: long, index: int, array: FixedArray<long>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -3860,8 +3540,6 @@ export function some(self: FixedArray<long>, predicate: (value: long, index: int
      * @param { FixedArray<long> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<long>, predicate: (element: long, index: int, array: FixedArray<long>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -3879,10 +3557,7 @@ export function findLastIndex(self: FixedArray<long>, predicate: (element: long,
      * @param { FixedArray<long> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { long } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<long>, callbackfn: (previousValue: long, currentValue: long, index: int, array: FixedArray<long>) => long): long {
     if (self.length == 0) {
@@ -3903,9 +3578,6 @@ export function reduce(self: FixedArray<long>, callbackfn: (previousValue: long,
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = long>(self: FixedArray<long>, callbackfn: (previousValue: U, currentValue: long, index: int, array: FixedArray<long>) => U, initialValue: U): U {
     let acc = initialValue
@@ -3923,9 +3595,6 @@ export function reduce<U = long>(self: FixedArray<long>, callbackfn: (previousVa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<long>, callbackfn: (previousValue: U, currentValue: long, index: int, array: FixedArray<long>) => U, initialValue: U): U {
     let acc = initialValue
@@ -3941,8 +3610,6 @@ export function reduceRight<U>(self: FixedArray<long>, callbackfn: (previousValu
      * @param { FixedArray<long> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<long>, callbackfn: (value: long, index: int, array: FixedArray<long>) => void): void {
     const len0 = self.length;
@@ -3960,8 +3627,6 @@ export function forEach(self: FixedArray<long>, callbackfn: (value: long, index:
      * @param { FixedArray<long> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<long> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<long>, start: int): FixedArray<long> {
     return slice(self, start, Int.MAX_VALUE);
@@ -3975,8 +3640,6 @@ export function slice(self: FixedArray<long>, start: int): FixedArray<long> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<long> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<long>, start?: int, end?: int): FixedArray<long> {
     const len: int = self.length;
@@ -3999,8 +3662,6 @@ export function slice(self: FixedArray<long>, start?: int, end?: int): FixedArra
      * @param { FixedArray<long> } self The array to operate `lastIndexOf` on.
  * @param { long } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<long>, element: long, fromIndex?: int): int {
     if (self.length == 0) {
@@ -4031,8 +3692,6 @@ export function lastIndexOf(self: FixedArray<long>, element: long, fromIndex?: i
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<long>, sep?: String): string {
     if (self.length == 0) {
@@ -4054,8 +3713,6 @@ export function join(self: FixedArray<long>, sep?: String): string {
  *
      * @param { FixedArray<long> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<long>): string {
     return join(self, ",");
@@ -4070,8 +3727,6 @@ export function toString(self: FixedArray<long>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<long>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -4084,8 +3739,6 @@ export function toLocaleString(self: FixedArray<long>, locales: Object, options:
      * @param { FixedArray<long> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<long>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -4097,8 +3750,6 @@ export function toLocaleString(self: FixedArray<long>, locales: Object): string 
  *
      * @param { FixedArray<long> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<long>): string {
     const sb = new StringBuilder()
@@ -4121,8 +3772,6 @@ export function toLocaleString(self: FixedArray<long>): string {
      * @param { FixedArray<long> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<long>, start: int): FixedArray<long> {
     return toSpliced(self, start, self.length)
@@ -4136,8 +3785,6 @@ export function toSpliced(self: FixedArray<long>, start: int): FixedArray<long> 
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<long> } items The elements to add to the array.
  * @returns { FixedArray<long> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<long>, start: int, delete: int, ...items: FixedArray<long>): FixedArray<long> {
     const len = self.length;
@@ -4170,8 +3817,6 @@ export function toSpliced(self: FixedArray<long>, start: int, delete: int, ...it
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<long> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<long>, start?: int, delete?: int): FixedArray<long> {
     const len = self.length;
@@ -4185,8 +3830,6 @@ export function toSpliced(self: FixedArray<long>, start?: int, delete?: int): Fi
  * @param { long } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<long>, val: long, fromIndex?: int): boolean {
     const len = self.length;
@@ -4205,8 +3848,6 @@ export function includes(self: FixedArray<long>, val: long, fromIndex?: int): bo
      * @param { FixedArray<long> } self The array to operate `indexOf` on.
  * @param { long } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<long>, val: long, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -4223,8 +3864,6 @@ export function indexOf(self: FixedArray<long>, val: long, fromIndex?: int): int
  *
      * @param { FixedArray<long> } self The array to operate `toSorted` on.
  * @returns { FixedArray<long> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<long>): FixedArray<long> {
     let arr = copyOf(self);
@@ -4238,8 +3877,6 @@ export function toSorted(self: FixedArray<long>): FixedArray<long> {
      * @param { FixedArray<long> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<long> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<long>, comparator: (a: long, b: long) => int): FixedArray<long> {
     let arr = copyOf(self);
@@ -4253,8 +3890,6 @@ export function toSorted(self: FixedArray<long>, comparator: (a: long, b: long) 
  *
      * @param { FixedArray<long> } self The array to operate `reverse` on.
  * @returns { FixedArray<long> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<long>): FixedArray<long> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -4272,8 +3907,6 @@ export function reverse(self: FixedArray<long>): FixedArray<long> {
  *
      * @param { FixedArray<long> } self The array to operate `toReversed` on.
  * @returns { FixedArray<long> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<long>): FixedArray<long> {
     let arr : FixedArray<long> = __alloc_array<long>(self.length, self)
@@ -4291,8 +3924,6 @@ export function toReversed(self: FixedArray<long>): FixedArray<long> {
  * @param { long } value The new value to insert at the given index.
  * @returns { FixedArray<long> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<long>, index: int, value: long): FixedArray<long> {
     if (index < 0) {
@@ -4311,8 +3942,6 @@ export function with(self: FixedArray<long>, index: int, value: long): FixedArra
  *
      * @param { FixedArray<long> } self The array to operate `values` on.
  * @returns { IterableIterator<long> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<long>): IterableIterator<long> {
     return new ArrayValuesIterator_long_FixedArray(self);
@@ -4323,8 +3952,6 @@ export function values(self: FixedArray<long>): IterableIterator<long> {
  *
      * @param { FixedArray<long> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<long>): IterableIterator<[int, long]> {
     return new ArrayEntriesIterator_long_FixedArray(self);
@@ -4337,7 +3964,6 @@ export function entries(self: FixedArray<long>): IterableIterator<[int, long]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<long> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<long>, callbackfn: (value: long, index: int, array: FixedArray<long>) => long): FixedArray<long> {
     const len = self.length;
@@ -4358,7 +3984,6 @@ export function map(self: FixedArray<long>, callbackfn: (value: long, index: int
  * callbackfn function one time for each element in the array.
  * @returns { long } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<long>, callbackfn: (previousValue: long, currentValue: long, index: int, array: FixedArray<long>) => long): long {
     if (self.length == 0) {
@@ -4537,8 +4162,6 @@ class ArrayEntriesIterator_long_FixedArray implements IterableIterator<[int, lon
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { float | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<float | undefined>, index: int): float | undefined {
     let len = self.length;
@@ -4563,8 +4186,6 @@ export function at(self: FixedArray<float | undefined>, index: int): float | und
      * @param { FixedArray<float> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<float>, target: int): FixedArray<float> {
     copyWithin(self, target, 0, self.length);
@@ -4579,8 +4200,6 @@ export function copyWithin(self: FixedArray<float>, target: int): FixedArray<flo
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<float>, target: int, start: int): FixedArray<float> {
     copyWithin(self, target, start, self.length);
@@ -4596,8 +4215,6 @@ export function copyWithin(self: FixedArray<float>, target: int, start: int): Fi
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<float>, target: int, start: int, end?: int): FixedArray<float> {
     target = normalizeIndex(target, self.length)
@@ -4635,8 +4252,6 @@ export function copyWithin(self: FixedArray<float>, target: int, start: int, end
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<float>, value: float, start?: int, end?: int): FixedArray<float> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -4655,8 +4270,6 @@ export function fill(self: FixedArray<float>, value: float, start?: int, end?: i
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Float | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<float>, predicate: (value: float, index: int, array: FixedArray<float>) => boolean): Float | undefined {
     const res = findIndex(self, predicate)
@@ -4672,8 +4285,6 @@ export function find(self: FixedArray<float>, predicate: (value: float, index: i
      * @param { FixedArray<float> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<float>, predicate: (value: float, index: int, array: FixedArray<float>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -4691,8 +4302,6 @@ export function findIndex(self: FixedArray<float>, predicate: (value: float, ind
      * @param { FixedArray<float> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Float | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<float>, predicate: (elem: float, index: int, array: FixedArray<float>) => boolean): Float | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -4712,8 +4321,6 @@ export function findLast(self: FixedArray<float>, predicate: (elem: float, index
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<float>, predicate: (value: float, index: int, array: FixedArray<float>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -4732,8 +4339,6 @@ export function every(self: FixedArray<float>, predicate: (value: float, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<float>, predicate: (value: float, index: int, array: FixedArray<float>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -4751,8 +4356,6 @@ export function some(self: FixedArray<float>, predicate: (value: float, index: i
      * @param { FixedArray<float> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<float>, predicate: (element: float, index: int, array: FixedArray<float>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -4770,10 +4373,7 @@ export function findLastIndex(self: FixedArray<float>, predicate: (element: floa
      * @param { FixedArray<float> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { float } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<float>, callbackfn: (previousValue: float, currentValue: float, index: int, array: FixedArray<float>) => float): float {
     if (self.length == 0) {
@@ -4794,9 +4394,6 @@ export function reduce(self: FixedArray<float>, callbackfn: (previousValue: floa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = float>(self: FixedArray<float>, callbackfn: (previousValue: U, currentValue: float, index: int, array: FixedArray<float>) => U, initialValue: U): U {
     let acc = initialValue
@@ -4814,9 +4411,6 @@ export function reduce<U = float>(self: FixedArray<float>, callbackfn: (previous
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<float>, callbackfn: (previousValue: U, currentValue: float, index: int, array: FixedArray<float>) => U, initialValue: U): U {
     let acc = initialValue
@@ -4832,8 +4426,6 @@ export function reduceRight<U>(self: FixedArray<float>, callbackfn: (previousVal
      * @param { FixedArray<float> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<float>, callbackfn: (value: float, index: int, array: FixedArray<float>) => void): void {
     const len0 = self.length;
@@ -4851,8 +4443,6 @@ export function forEach(self: FixedArray<float>, callbackfn: (value: float, inde
      * @param { FixedArray<float> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<float> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<float>, start: int): FixedArray<float> {
     return slice(self, start, Int.MAX_VALUE);
@@ -4866,8 +4456,6 @@ export function slice(self: FixedArray<float>, start: int): FixedArray<float> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<float> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<float>, start?: int, end?: int): FixedArray<float> {
     const len: int = self.length;
@@ -4890,8 +4478,6 @@ export function slice(self: FixedArray<float>, start?: int, end?: int): FixedArr
      * @param { FixedArray<float> } self The array to operate `lastIndexOf` on.
  * @param { float } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<float>, element: float, fromIndex?: int): int {
     if (self.length == 0) {
@@ -4922,8 +4508,6 @@ export function lastIndexOf(self: FixedArray<float>, element: float, fromIndex?:
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<float>, sep?: String): string {
     if (self.length == 0) {
@@ -4945,8 +4529,6 @@ export function join(self: FixedArray<float>, sep?: String): string {
  *
      * @param { FixedArray<float> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<float>): string {
     return join(self, ",");
@@ -4961,8 +4543,6 @@ export function toString(self: FixedArray<float>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<float>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -4975,8 +4555,6 @@ export function toLocaleString(self: FixedArray<float>, locales: Object, options
      * @param { FixedArray<float> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<float>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -4988,8 +4566,6 @@ export function toLocaleString(self: FixedArray<float>, locales: Object): string
  *
      * @param { FixedArray<float> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<float>): string {
     const sb = new StringBuilder()
@@ -5012,8 +4588,6 @@ export function toLocaleString(self: FixedArray<float>): string {
      * @param { FixedArray<float> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<float>, start: int): FixedArray<float> {
     return toSpliced(self, start, self.length)
@@ -5027,8 +4601,6 @@ export function toSpliced(self: FixedArray<float>, start: int): FixedArray<float
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<float> } items The elements to add to the array.
  * @returns { FixedArray<float> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<float>, start: int, delete: int, ...items: FixedArray<float>): FixedArray<float> {
     const len = self.length;
@@ -5061,8 +4633,6 @@ export function toSpliced(self: FixedArray<float>, start: int, delete: int, ...i
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<float> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<float>, start?: int, delete?: int): FixedArray<float> {
     const len = self.length;
@@ -5076,8 +4646,6 @@ export function toSpliced(self: FixedArray<float>, start?: int, delete?: int): F
  * @param { float } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<float>, val: float, fromIndex?: int): boolean {
     const len = self.length;
@@ -5104,8 +4672,6 @@ export function includes(self: FixedArray<float>, val: float, fromIndex?: int): 
      * @param { FixedArray<float> } self The array to operate `indexOf` on.
  * @param { float } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<float>, val: float, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -5122,8 +4688,6 @@ export function indexOf(self: FixedArray<float>, val: float, fromIndex?: int): i
  *
      * @param { FixedArray<float> } self The array to operate `toSorted` on.
  * @returns { FixedArray<float> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<float>): FixedArray<float> {
     let arr = copyOf(self);
@@ -5137,8 +4701,6 @@ export function toSorted(self: FixedArray<float>): FixedArray<float> {
      * @param { FixedArray<float> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<float> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<float>, comparator: (a: float, b: float) => int): FixedArray<float> {
     let arr = copyOf(self);
@@ -5152,8 +4714,6 @@ export function toSorted(self: FixedArray<float>, comparator: (a: float, b: floa
  *
      * @param { FixedArray<float> } self The array to operate `reverse` on.
  * @returns { FixedArray<float> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<float>): FixedArray<float> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -5171,8 +4731,6 @@ export function reverse(self: FixedArray<float>): FixedArray<float> {
  *
      * @param { FixedArray<float> } self The array to operate `toReversed` on.
  * @returns { FixedArray<float> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<float>): FixedArray<float> {
     let arr : FixedArray<float> = __alloc_array<float>(self.length, self)
@@ -5190,8 +4748,6 @@ export function toReversed(self: FixedArray<float>): FixedArray<float> {
  * @param { float } value The new value to insert at the given index.
  * @returns { FixedArray<float> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<float>, index: int, value: float): FixedArray<float> {
     if (index < 0) {
@@ -5210,8 +4766,6 @@ export function with(self: FixedArray<float>, index: int, value: float): FixedAr
  *
      * @param { FixedArray<float> } self The array to operate `values` on.
  * @returns { IterableIterator<float> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<float>): IterableIterator<float> {
     return new ArrayValuesIterator_float_FixedArray(self);
@@ -5222,8 +4776,6 @@ export function values(self: FixedArray<float>): IterableIterator<float> {
  *
      * @param { FixedArray<float> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<float>): IterableIterator<[int, float]> {
     return new ArrayEntriesIterator_float_FixedArray(self);
@@ -5236,7 +4788,6 @@ export function entries(self: FixedArray<float>): IterableIterator<[int, float]>
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<float> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<float>, callbackfn: (value: float, index: int, array: FixedArray<float>) => float): FixedArray<float> {
     const len = self.length;
@@ -5257,7 +4808,6 @@ export function map(self: FixedArray<float>, callbackfn: (value: float, index: i
  * callbackfn function one time for each element in the array.
  * @returns { float } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<float>, callbackfn: (previousValue: float, currentValue: float, index: int, array: FixedArray<float>) => float): float {
     if (self.length == 0) {
@@ -5436,8 +4986,6 @@ class ArrayEntriesIterator_float_FixedArray implements IterableIterator<[int, fl
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { double | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<double | undefined>, index: int): double | undefined {
     let len = self.length;
@@ -5462,8 +5010,6 @@ export function at(self: FixedArray<double | undefined>, index: int): double | u
      * @param { FixedArray<double> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<double>, target: int): FixedArray<double> {
     copyWithin(self, target, 0, self.length);
@@ -5478,8 +5024,6 @@ export function copyWithin(self: FixedArray<double>, target: int): FixedArray<do
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<double>, target: int, start: int): FixedArray<double> {
     copyWithin(self, target, start, self.length);
@@ -5495,8 +5039,6 @@ export function copyWithin(self: FixedArray<double>, target: int, start: int): F
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<double>, target: int, start: int, end?: int): FixedArray<double> {
     target = normalizeIndex(target, self.length)
@@ -5534,8 +5076,6 @@ export function copyWithin(self: FixedArray<double>, target: int, start: int, en
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<double>, value: double, start?: int, end?: int): FixedArray<double> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -5554,8 +5094,6 @@ export function fill(self: FixedArray<double>, value: double, start?: int, end?:
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Double | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<double>, predicate: (value: double, index: int, array: FixedArray<double>) => boolean): Double | undefined {
     const res = findIndex(self, predicate)
@@ -5571,8 +5109,6 @@ export function find(self: FixedArray<double>, predicate: (value: double, index:
      * @param { FixedArray<double> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<double>, predicate: (value: double, index: int, array: FixedArray<double>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -5590,8 +5126,6 @@ export function findIndex(self: FixedArray<double>, predicate: (value: double, i
      * @param { FixedArray<double> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Double | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<double>, predicate: (elem: double, index: int, array: FixedArray<double>) => boolean): Double | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -5611,8 +5145,6 @@ export function findLast(self: FixedArray<double>, predicate: (elem: double, ind
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<double>, predicate: (value: double, index: int, array: FixedArray<double>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -5631,8 +5163,6 @@ export function every(self: FixedArray<double>, predicate: (value: double, index
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<double>, predicate: (value: double, index: int, array: FixedArray<double>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -5650,8 +5180,6 @@ export function some(self: FixedArray<double>, predicate: (value: double, index:
      * @param { FixedArray<double> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<double>, predicate: (element: double, index: int, array: FixedArray<double>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -5669,10 +5197,7 @@ export function findLastIndex(self: FixedArray<double>, predicate: (element: dou
      * @param { FixedArray<double> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { double } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<double>, callbackfn: (previousValue: double, currentValue: double, index: int, array: FixedArray<double>) => double): double {
     if (self.length == 0) {
@@ -5693,9 +5218,6 @@ export function reduce(self: FixedArray<double>, callbackfn: (previousValue: dou
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = double>(self: FixedArray<double>, callbackfn: (previousValue: U, currentValue: double, index: int, array: FixedArray<double>) => U, initialValue: U): U {
     let acc = initialValue
@@ -5713,9 +5235,6 @@ export function reduce<U = double>(self: FixedArray<double>, callbackfn: (previo
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<double>, callbackfn: (previousValue: U, currentValue: double, index: int, array: FixedArray<double>) => U, initialValue: U): U {
     let acc = initialValue
@@ -5731,8 +5250,6 @@ export function reduceRight<U>(self: FixedArray<double>, callbackfn: (previousVa
      * @param { FixedArray<double> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<double>, callbackfn: (value: double, index: int, array: FixedArray<double>) => void): void {
     const len0 = self.length;
@@ -5750,8 +5267,6 @@ export function forEach(self: FixedArray<double>, callbackfn: (value: double, in
      * @param { FixedArray<double> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<double> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<double>, start: int): FixedArray<double> {
     return slice(self, start, Int.MAX_VALUE);
@@ -5765,8 +5280,6 @@ export function slice(self: FixedArray<double>, start: int): FixedArray<double> 
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<double> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<double>, start?: int, end?: int): FixedArray<double> {
     const len: int = self.length;
@@ -5789,8 +5302,6 @@ export function slice(self: FixedArray<double>, start?: int, end?: int): FixedAr
      * @param { FixedArray<double> } self The array to operate `lastIndexOf` on.
  * @param { double } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<double>, element: double, fromIndex?: int): int {
     if (self.length == 0) {
@@ -5821,8 +5332,6 @@ export function lastIndexOf(self: FixedArray<double>, element: double, fromIndex
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<double>, sep?: String): string {
     if (self.length == 0) {
@@ -5844,8 +5353,6 @@ export function join(self: FixedArray<double>, sep?: String): string {
  *
      * @param { FixedArray<double> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<double>): string {
     return join(self, ",");
@@ -5860,8 +5367,6 @@ export function toString(self: FixedArray<double>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<double>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -5874,8 +5379,6 @@ export function toLocaleString(self: FixedArray<double>, locales: Object, option
      * @param { FixedArray<double> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<double>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -5887,8 +5390,6 @@ export function toLocaleString(self: FixedArray<double>, locales: Object): strin
  *
      * @param { FixedArray<double> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<double>): string {
     const sb = new StringBuilder()
@@ -5911,8 +5412,6 @@ export function toLocaleString(self: FixedArray<double>): string {
      * @param { FixedArray<double> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<double>, start: int): FixedArray<double> {
     return toSpliced(self, start, self.length)
@@ -5926,8 +5425,6 @@ export function toSpliced(self: FixedArray<double>, start: int): FixedArray<doub
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<double> } items The elements to add to the array.
  * @returns { FixedArray<double> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<double>, start: int, delete: int, ...items: FixedArray<double>): FixedArray<double> {
     const len = self.length;
@@ -5960,8 +5457,6 @@ export function toSpliced(self: FixedArray<double>, start: int, delete: int, ...
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<double> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<double>, start?: int, delete?: int): FixedArray<double> {
     const len = self.length;
@@ -5975,8 +5470,6 @@ export function toSpliced(self: FixedArray<double>, start?: int, delete?: int): 
  * @param { double } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<double>, val: double, fromIndex?: int): boolean {
     const len = self.length;
@@ -6003,8 +5496,6 @@ export function includes(self: FixedArray<double>, val: double, fromIndex?: int)
      * @param { FixedArray<double> } self The array to operate `indexOf` on.
  * @param { double } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<double>, val: double, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -6021,8 +5512,6 @@ export function indexOf(self: FixedArray<double>, val: double, fromIndex?: int):
  *
      * @param { FixedArray<double> } self The array to operate `toSorted` on.
  * @returns { FixedArray<double> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<double>): FixedArray<double> {
     let arr = copyOf(self);
@@ -6036,8 +5525,6 @@ export function toSorted(self: FixedArray<double>): FixedArray<double> {
      * @param { FixedArray<double> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<double> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<double>, comparator: (a: double, b: double) => int): FixedArray<double> {
     let arr = copyOf(self);
@@ -6051,8 +5538,6 @@ export function toSorted(self: FixedArray<double>, comparator: (a: double, b: do
  *
      * @param { FixedArray<double> } self The array to operate `reverse` on.
  * @returns { FixedArray<double> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<double>): FixedArray<double> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -6070,8 +5555,6 @@ export function reverse(self: FixedArray<double>): FixedArray<double> {
  *
      * @param { FixedArray<double> } self The array to operate `toReversed` on.
  * @returns { FixedArray<double> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<double>): FixedArray<double> {
     let arr : FixedArray<double> = __alloc_array<double>(self.length, self)
@@ -6089,8 +5572,6 @@ export function toReversed(self: FixedArray<double>): FixedArray<double> {
  * @param { double } value The new value to insert at the given index.
  * @returns { FixedArray<double> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<double>, index: int, value: double): FixedArray<double> {
     if (index < 0) {
@@ -6109,8 +5590,6 @@ export function with(self: FixedArray<double>, index: int, value: double): Fixed
  *
      * @param { FixedArray<double> } self The array to operate `values` on.
  * @returns { IterableIterator<double> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<double>): IterableIterator<double> {
     return new ArrayValuesIterator_double_FixedArray(self);
@@ -6121,8 +5600,6 @@ export function values(self: FixedArray<double>): IterableIterator<double> {
  *
      * @param { FixedArray<double> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<double>): IterableIterator<[int, double]> {
     return new ArrayEntriesIterator_double_FixedArray(self);
@@ -6135,7 +5612,6 @@ export function entries(self: FixedArray<double>): IterableIterator<[int, double
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<double> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<double>, callbackfn: (value: double, index: int, array: FixedArray<double>) => double): FixedArray<double> {
     const len = self.length;
@@ -6156,7 +5632,6 @@ export function map(self: FixedArray<double>, callbackfn: (value: double, index:
  * callbackfn function one time for each element in the array.
  * @returns { double } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<double>, callbackfn: (previousValue: double, currentValue: double, index: int, array: FixedArray<double>) => double): double {
     if (self.length == 0) {
@@ -6335,8 +5810,6 @@ class ArrayEntriesIterator_double_FixedArray implements IterableIterator<[int, d
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { char | undefined } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: FixedArray<char | undefined>, index: int): char | undefined {
     let len = self.length;
@@ -6361,8 +5834,6 @@ export function at(self: FixedArray<char | undefined>, index: int): char | undef
      * @param { FixedArray<char> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { FixedArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<char>, target: int): FixedArray<char> {
     copyWithin(self, target, 0, self.length);
@@ -6377,8 +5848,6 @@ export function copyWithin(self: FixedArray<char>, target: int): FixedArray<char
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { FixedArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<char>, target: int, start: int): FixedArray<char> {
     copyWithin(self, target, start, self.length);
@@ -6394,8 +5863,6 @@ export function copyWithin(self: FixedArray<char>, target: int, start: int): Fix
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { FixedArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: FixedArray<char>, target: int, start: int, end?: int): FixedArray<char> {
     target = normalizeIndex(target, self.length)
@@ -6433,8 +5900,6 @@ export function copyWithin(self: FixedArray<char>, target: int, start: int, end?
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { FixedArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: FixedArray<char>, value: char, start?: int, end?: int): FixedArray<char> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -6453,8 +5918,6 @@ export function fill(self: FixedArray<char>, value: char, start?: int, end?: int
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Char | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: FixedArray<char>, predicate: (value: char, index: int, array: FixedArray<char>) => boolean): Char | undefined {
     const res = findIndex(self, predicate)
@@ -6470,8 +5933,6 @@ export function find(self: FixedArray<char>, predicate: (value: char, index: int
      * @param { FixedArray<char> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: FixedArray<char>, predicate: (value: char, index: int, array: FixedArray<char>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -6489,8 +5950,6 @@ export function findIndex(self: FixedArray<char>, predicate: (value: char, index
      * @param { FixedArray<char> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Char | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: FixedArray<char>, predicate: (elem: char, index: int, array: FixedArray<char>) => boolean): Char | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -6510,8 +5969,6 @@ export function findLast(self: FixedArray<char>, predicate: (elem: char, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: FixedArray<char>, predicate: (value: char, index: int, array: FixedArray<char>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -6530,8 +5987,6 @@ export function every(self: FixedArray<char>, predicate: (value: char, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: FixedArray<char>, predicate: (value: char, index: int, array: FixedArray<char>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -6549,8 +6004,6 @@ export function some(self: FixedArray<char>, predicate: (value: char, index: int
      * @param { FixedArray<char> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: FixedArray<char>, predicate: (element: char, index: int, array: FixedArray<char>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -6568,10 +6021,7 @@ export function findLastIndex(self: FixedArray<char>, predicate: (element: char,
      * @param { FixedArray<char> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { char } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: FixedArray<char>, callbackfn: (previousValue: char, currentValue: char, index: int, array: FixedArray<char>) => char): char {
     if (self.length == 0) {
@@ -6592,9 +6042,6 @@ export function reduce(self: FixedArray<char>, callbackfn: (previousValue: char,
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = char>(self: FixedArray<char>, callbackfn: (previousValue: U, currentValue: char, index: int, array: FixedArray<char>) => U, initialValue: U): U {
     let acc = initialValue
@@ -6612,9 +6059,6 @@ export function reduce<U = char>(self: FixedArray<char>, callbackfn: (previousVa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: FixedArray<char>, callbackfn: (previousValue: U, currentValue: char, index: int, array: FixedArray<char>) => U, initialValue: U): U {
     let acc = initialValue
@@ -6630,8 +6074,6 @@ export function reduceRight<U>(self: FixedArray<char>, callbackfn: (previousValu
      * @param { FixedArray<char> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: FixedArray<char>, callbackfn: (value: char, index: int, array: FixedArray<char>) => void): void {
     const len0 = self.length;
@@ -6649,8 +6091,6 @@ export function forEach(self: FixedArray<char>, callbackfn: (value: char, index:
      * @param { FixedArray<char> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { FixedArray<char> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<char>, start: int): FixedArray<char> {
     return slice(self, start, Int.MAX_VALUE);
@@ -6664,8 +6104,6 @@ export function slice(self: FixedArray<char>, start: int): FixedArray<char> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { FixedArray<char> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: FixedArray<char>, start?: int, end?: int): FixedArray<char> {
     const len: int = self.length;
@@ -6688,8 +6126,6 @@ export function slice(self: FixedArray<char>, start?: int, end?: int): FixedArra
      * @param { FixedArray<char> } self The array to operate `lastIndexOf` on.
  * @param { char } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: FixedArray<char>, element: char, fromIndex?: int): int {
     if (self.length == 0) {
@@ -6720,8 +6156,6 @@ export function lastIndexOf(self: FixedArray<char>, element: char, fromIndex?: i
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: FixedArray<char>, sep?: String): string {
     if (self.length == 0) {
@@ -6743,8 +6177,6 @@ export function join(self: FixedArray<char>, sep?: String): string {
  *
      * @param { FixedArray<char> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: FixedArray<char>): string {
     return join(self, ",");
@@ -6759,8 +6191,6 @@ export function toString(self: FixedArray<char>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<char>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -6773,8 +6203,6 @@ export function toLocaleString(self: FixedArray<char>, locales: Object, options:
      * @param { FixedArray<char> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<char>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -6786,8 +6214,6 @@ export function toLocaleString(self: FixedArray<char>, locales: Object): string 
  *
      * @param { FixedArray<char> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: FixedArray<char>): string {
     const sb = new StringBuilder()
@@ -6810,8 +6236,6 @@ export function toLocaleString(self: FixedArray<char>): string {
      * @param { FixedArray<char> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<char>, start: int): FixedArray<char> {
     return toSpliced(self, start, self.length)
@@ -6825,8 +6249,6 @@ export function toSpliced(self: FixedArray<char>, start: int): FixedArray<char> 
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<char> } items The elements to add to the array.
  * @returns { FixedArray<char> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<char>, start: int, delete: int, ...items: FixedArray<char>): FixedArray<char> {
     const len = self.length;
@@ -6859,8 +6281,6 @@ export function toSpliced(self: FixedArray<char>, start: int, delete: int, ...it
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { FixedArray<char> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: FixedArray<char>, start?: int, delete?: int): FixedArray<char> {
     const len = self.length;
@@ -6874,8 +6294,6 @@ export function toSpliced(self: FixedArray<char>, start?: int, delete?: int): Fi
  * @param { char } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: FixedArray<char>, val: char, fromIndex?: int): boolean {
     const len = self.length;
@@ -6894,8 +6312,6 @@ export function includes(self: FixedArray<char>, val: char, fromIndex?: int): bo
      * @param { FixedArray<char> } self The array to operate `indexOf` on.
  * @param { char } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: FixedArray<char>, val: char, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -6912,8 +6328,6 @@ export function indexOf(self: FixedArray<char>, val: char, fromIndex?: int): int
  *
      * @param { FixedArray<char> } self The array to operate `toSorted` on.
  * @returns { FixedArray<char> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<char>): FixedArray<char> {
     let arr = copyOf(self);
@@ -6927,8 +6341,6 @@ export function toSorted(self: FixedArray<char>): FixedArray<char> {
      * @param { FixedArray<char> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { FixedArray<char> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: FixedArray<char>, comparator: (a: char, b: char) => int): FixedArray<char> {
     let arr = copyOf(self);
@@ -6942,8 +6354,6 @@ export function toSorted(self: FixedArray<char>, comparator: (a: char, b: char) 
  *
      * @param { FixedArray<char> } self The array to operate `reverse` on.
  * @returns { FixedArray<char> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: FixedArray<char>): FixedArray<char> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -6961,8 +6371,6 @@ export function reverse(self: FixedArray<char>): FixedArray<char> {
  *
      * @param { FixedArray<char> } self The array to operate `toReversed` on.
  * @returns { FixedArray<char> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: FixedArray<char>): FixedArray<char> {
     let arr : FixedArray<char> = __alloc_array<char>(self.length, self)
@@ -6980,8 +6388,6 @@ export function toReversed(self: FixedArray<char>): FixedArray<char> {
  * @param { char } value The new value to insert at the given index.
  * @returns { FixedArray<char> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: FixedArray<char>, index: int, value: char): FixedArray<char> {
     if (index < 0) {
@@ -7000,8 +6406,6 @@ export function with(self: FixedArray<char>, index: int, value: char): FixedArra
  *
      * @param { FixedArray<char> } self The array to operate `values` on.
  * @returns { IterableIterator<char> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: FixedArray<char>): IterableIterator<char> {
     return new ArrayValuesIterator_char_FixedArray(self);
@@ -7012,8 +6416,6 @@ export function values(self: FixedArray<char>): IterableIterator<char> {
  *
      * @param { FixedArray<char> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: FixedArray<char>): IterableIterator<[int, char]> {
     return new ArrayEntriesIterator_char_FixedArray(self);
@@ -7026,7 +6428,6 @@ export function entries(self: FixedArray<char>): IterableIterator<[int, char]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { FixedArray<char> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: FixedArray<char>, callbackfn: (value: char, index: int, array: FixedArray<char>) => char): FixedArray<char> {
     const len = self.length;
@@ -7047,7 +6448,6 @@ export function map(self: FixedArray<char>, callbackfn: (value: char, index: int
  * callbackfn function one time for each element in the array.
  * @returns { char } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: FixedArray<char>, callbackfn: (previousValue: char, currentValue: char, index: int, array: FixedArray<char>) => char): char {
     if (self.length == 0) {
@@ -7225,8 +6625,6 @@ class ArrayEntriesIterator_char_FixedArray implements IterableIterator<[int, cha
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Boolean } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<boolean>, index: int): Boolean {
     let len = self.length;
@@ -7251,8 +6649,6 @@ export function at(self: ValueArray<boolean>, index: int): Boolean {
      * @param { ValueArray<boolean> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<boolean>, target: int): ValueArray<boolean> {
     copyWithin(self, target, 0, self.length);
@@ -7267,8 +6663,6 @@ export function copyWithin(self: ValueArray<boolean>, target: int): ValueArray<b
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<boolean>, target: int, start: int): ValueArray<boolean> {
     copyWithin(self, target, start, self.length);
@@ -7284,8 +6678,6 @@ export function copyWithin(self: ValueArray<boolean>, target: int, start: int): 
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<boolean>, target: int, start: int, end?: int): ValueArray<boolean> {
     target = normalizeIndex(target, self.length)
@@ -7323,8 +6715,6 @@ export function copyWithin(self: ValueArray<boolean>, target: int, start: int, e
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<boolean> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<boolean>, value: boolean, start?: int, end?: int): ValueArray<boolean> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -7343,8 +6733,6 @@ export function fill(self: ValueArray<boolean>, value: boolean, start?: int, end
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Boolean | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<boolean>, predicate: (value: boolean, index: int, array: ValueArray<boolean>) => boolean): Boolean | undefined {
     const res = findIndex(self, predicate)
@@ -7360,8 +6748,6 @@ export function find(self: ValueArray<boolean>, predicate: (value: boolean, inde
      * @param { ValueArray<boolean> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<boolean>, predicate: (value: boolean, index: int, array: ValueArray<boolean>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -7379,8 +6765,6 @@ export function findIndex(self: ValueArray<boolean>, predicate: (value: boolean,
      * @param { ValueArray<boolean> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Boolean | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<boolean>, predicate: (elem: boolean, index: int, array: ValueArray<boolean>) => boolean): Boolean | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -7400,8 +6784,6 @@ export function findLast(self: ValueArray<boolean>, predicate: (elem: boolean, i
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<boolean>, predicate: (value: boolean, index: int, array: ValueArray<boolean>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -7420,8 +6802,6 @@ export function every(self: ValueArray<boolean>, predicate: (value: boolean, ind
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<boolean>, predicate: (value: boolean, index: int, array: ValueArray<boolean>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -7439,8 +6819,6 @@ export function some(self: ValueArray<boolean>, predicate: (value: boolean, inde
      * @param { ValueArray<boolean> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<boolean>, predicate: (element: boolean, index: int, array: ValueArray<boolean>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -7458,10 +6836,7 @@ export function findLastIndex(self: ValueArray<boolean>, predicate: (element: bo
      * @param { ValueArray<boolean> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { boolean } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<boolean>, callbackfn: (previousValue: boolean, currentValue: boolean, index: int, array: ValueArray<boolean>) => boolean): boolean {
     if (self.length == 0) {
@@ -7482,9 +6857,6 @@ export function reduce(self: ValueArray<boolean>, callbackfn: (previousValue: bo
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = boolean>(self: ValueArray<boolean>, callbackfn: (previousValue: U, currentValue: boolean, index: int, array: ValueArray<boolean>) => U, initialValue: U): U {
     let acc = initialValue
@@ -7502,9 +6874,6 @@ export function reduce<U = boolean>(self: ValueArray<boolean>, callbackfn: (prev
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<boolean>, callbackfn: (previousValue: U, currentValue: boolean, index: int, array: ValueArray<boolean>) => U, initialValue: U): U {
     let acc = initialValue
@@ -7520,8 +6889,6 @@ export function reduceRight<U>(self: ValueArray<boolean>, callbackfn: (previousV
      * @param { ValueArray<boolean> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<boolean>, callbackfn: (value: boolean, index: int, array: ValueArray<boolean>) => void): void {
     const len0 = self.length;
@@ -7539,8 +6906,6 @@ export function forEach(self: ValueArray<boolean>, callbackfn: (value: boolean, 
      * @param { ValueArray<boolean> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<boolean> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<boolean>, start: int): ValueArray<boolean> {
     return slice(self, start, Int.MAX_VALUE);
@@ -7554,8 +6919,6 @@ export function slice(self: ValueArray<boolean>, start: int): ValueArray<boolean
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<boolean> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<boolean>, start?: int, end?: int): ValueArray<boolean> {
     const len: int = self.length;
@@ -7578,8 +6941,6 @@ export function slice(self: ValueArray<boolean>, start?: int, end?: int): ValueA
      * @param { ValueArray<boolean> } self The array to operate `lastIndexOf` on.
  * @param { boolean } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<boolean>, element: boolean, fromIndex?: int): int {
     if (self.length == 0) {
@@ -7610,8 +6971,6 @@ export function lastIndexOf(self: ValueArray<boolean>, element: boolean, fromInd
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<boolean>, sep?: String): string {
     if (self.length == 0) {
@@ -7633,8 +6992,6 @@ export function join(self: ValueArray<boolean>, sep?: String): string {
  *
      * @param { ValueArray<boolean> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<boolean>): string {
     return join(self, ",");
@@ -7649,8 +7006,6 @@ export function toString(self: ValueArray<boolean>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<boolean>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -7663,8 +7018,6 @@ export function toLocaleString(self: ValueArray<boolean>, locales: Object, optio
      * @param { ValueArray<boolean> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<boolean>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -7676,8 +7029,6 @@ export function toLocaleString(self: ValueArray<boolean>, locales: Object): stri
  *
      * @param { ValueArray<boolean> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<boolean>): string {
     const sb = new StringBuilder()
@@ -7700,8 +7051,6 @@ export function toLocaleString(self: ValueArray<boolean>): string {
      * @param { ValueArray<boolean> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<boolean>, start: int): ValueArray<boolean> {
     return toSpliced(self, start, self.length)
@@ -7715,8 +7064,6 @@ export function toSpliced(self: ValueArray<boolean>, start: int): ValueArray<boo
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<boolean> } items The elements to add to the array.
  * @returns { ValueArray<boolean> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<boolean>, start: int, delete: int, ...items: FixedArray<boolean>): ValueArray<boolean> {
     const len = self.length;
@@ -7749,8 +7096,6 @@ export function toSpliced(self: ValueArray<boolean>, start: int, delete: int, ..
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<boolean> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<boolean>, start?: int, delete?: int): ValueArray<boolean> {
     const len = self.length;
@@ -7764,8 +7109,6 @@ export function toSpliced(self: ValueArray<boolean>, start?: int, delete?: int):
  * @param { boolean } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<boolean>, val: boolean, fromIndex?: int): boolean {
     const len = self.length;
@@ -7784,8 +7127,6 @@ export function includes(self: ValueArray<boolean>, val: boolean, fromIndex?: in
      * @param { ValueArray<boolean> } self The array to operate `indexOf` on.
  * @param { boolean } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<boolean>, val: boolean, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -7802,8 +7143,6 @@ export function indexOf(self: ValueArray<boolean>, val: boolean, fromIndex?: int
  *
      * @param { ValueArray<boolean> } self The array to operate `toSorted` on.
  * @returns { ValueArray<boolean> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<boolean>): ValueArray<boolean> {
     let arr = slice(self, 0);
@@ -7817,8 +7156,6 @@ export function toSorted(self: ValueArray<boolean>): ValueArray<boolean> {
      * @param { ValueArray<boolean> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<boolean> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<boolean>, comparator: (a: boolean, b: boolean) => int): ValueArray<boolean> {
     let arr = slice(self, 0);
@@ -7832,8 +7169,6 @@ export function toSorted(self: ValueArray<boolean>, comparator: (a: boolean, b: 
  *
      * @param { ValueArray<boolean> } self The array to operate `reverse` on.
  * @returns { ValueArray<boolean> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<boolean>): ValueArray<boolean> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -7851,8 +7186,6 @@ export function reverse(self: ValueArray<boolean>): ValueArray<boolean> {
  *
      * @param { ValueArray<boolean> } self The array to operate `toReversed` on.
  * @returns { ValueArray<boolean> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<boolean>): ValueArray<boolean> {
     let arr : ValueArray<boolean> = new ValueArray<boolean>(self.length)
@@ -7870,8 +7203,6 @@ export function toReversed(self: ValueArray<boolean>): ValueArray<boolean> {
  * @param { boolean } value The new value to insert at the given index.
  * @returns { ValueArray<boolean> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<boolean>, index: int, value: boolean): ValueArray<boolean> {
     if (index < 0) {
@@ -7890,8 +7221,6 @@ export function with(self: ValueArray<boolean>, index: int, value: boolean): Val
  *
      * @param { ValueArray<boolean> } self The array to operate `values` on.
  * @returns { IterableIterator<boolean> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<boolean>): IterableIterator<boolean> {
     return new ArrayValuesIterator_boolean_ValueArray(self);
@@ -7902,8 +7231,6 @@ export function values(self: ValueArray<boolean>): IterableIterator<boolean> {
  *
      * @param { ValueArray<boolean> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<boolean>): IterableIterator<[int, boolean]> {
     return new ArrayEntriesIterator_boolean_ValueArray(self);
@@ -7916,7 +7243,6 @@ export function entries(self: ValueArray<boolean>): IterableIterator<[int, boole
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<boolean> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<boolean>, callbackfn: (value: boolean, index: int, array: ValueArray<boolean>) => boolean): ValueArray<boolean> {
     const len = self.length;
@@ -7937,7 +7263,6 @@ export function map(self: ValueArray<boolean>, callbackfn: (value: boolean, inde
  * callbackfn function one time for each element in the array.
  * @returns { boolean } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<boolean>, callbackfn: (previousValue: boolean, currentValue: boolean, index: int, array: ValueArray<boolean>) => boolean): boolean {
     if (self.length == 0) {
@@ -8115,8 +7440,6 @@ class ArrayEntriesIterator_boolean_ValueArray implements IterableIterator<[int, 
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Byte } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<byte>, index: int): Byte {
     let len = self.length;
@@ -8141,8 +7464,6 @@ export function at(self: ValueArray<byte>, index: int): Byte {
      * @param { ValueArray<byte> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<byte>, target: int): ValueArray<byte> {
     copyWithin(self, target, 0, self.length);
@@ -8157,8 +7478,6 @@ export function copyWithin(self: ValueArray<byte>, target: int): ValueArray<byte
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<byte>, target: int, start: int): ValueArray<byte> {
     copyWithin(self, target, start, self.length);
@@ -8174,8 +7493,6 @@ export function copyWithin(self: ValueArray<byte>, target: int, start: int): Val
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<byte>, target: int, start: int, end?: int): ValueArray<byte> {
     target = normalizeIndex(target, self.length)
@@ -8213,8 +7530,6 @@ export function copyWithin(self: ValueArray<byte>, target: int, start: int, end?
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<byte> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<byte>, value: byte, start?: int, end?: int): ValueArray<byte> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -8233,8 +7548,6 @@ export function fill(self: ValueArray<byte>, value: byte, start?: int, end?: int
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Byte | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<byte>, predicate: (value: byte, index: int, array: ValueArray<byte>) => boolean): Byte | undefined {
     const res = findIndex(self, predicate)
@@ -8250,8 +7563,6 @@ export function find(self: ValueArray<byte>, predicate: (value: byte, index: int
      * @param { ValueArray<byte> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<byte>, predicate: (value: byte, index: int, array: ValueArray<byte>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -8269,8 +7580,6 @@ export function findIndex(self: ValueArray<byte>, predicate: (value: byte, index
      * @param { ValueArray<byte> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Byte | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<byte>, predicate: (elem: byte, index: int, array: ValueArray<byte>) => boolean): Byte | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -8290,8 +7599,6 @@ export function findLast(self: ValueArray<byte>, predicate: (elem: byte, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<byte>, predicate: (value: byte, index: int, array: ValueArray<byte>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -8310,8 +7617,6 @@ export function every(self: ValueArray<byte>, predicate: (value: byte, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<byte>, predicate: (value: byte, index: int, array: ValueArray<byte>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -8329,8 +7634,6 @@ export function some(self: ValueArray<byte>, predicate: (value: byte, index: int
      * @param { ValueArray<byte> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<byte>, predicate: (element: byte, index: int, array: ValueArray<byte>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -8348,10 +7651,7 @@ export function findLastIndex(self: ValueArray<byte>, predicate: (element: byte,
      * @param { ValueArray<byte> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { byte } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<byte>, callbackfn: (previousValue: byte, currentValue: byte, index: int, array: ValueArray<byte>) => byte): byte {
     if (self.length == 0) {
@@ -8372,9 +7672,6 @@ export function reduce(self: ValueArray<byte>, callbackfn: (previousValue: byte,
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = byte>(self: ValueArray<byte>, callbackfn: (previousValue: U, currentValue: byte, index: int, array: ValueArray<byte>) => U, initialValue: U): U {
     let acc = initialValue
@@ -8392,9 +7689,6 @@ export function reduce<U = byte>(self: ValueArray<byte>, callbackfn: (previousVa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<byte>, callbackfn: (previousValue: U, currentValue: byte, index: int, array: ValueArray<byte>) => U, initialValue: U): U {
     let acc = initialValue
@@ -8410,8 +7704,6 @@ export function reduceRight<U>(self: ValueArray<byte>, callbackfn: (previousValu
      * @param { ValueArray<byte> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<byte>, callbackfn: (value: byte, index: int, array: ValueArray<byte>) => void): void {
     const len0 = self.length;
@@ -8429,8 +7721,6 @@ export function forEach(self: ValueArray<byte>, callbackfn: (value: byte, index:
      * @param { ValueArray<byte> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<byte> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<byte>, start: int): ValueArray<byte> {
     return slice(self, start, Int.MAX_VALUE);
@@ -8444,8 +7734,6 @@ export function slice(self: ValueArray<byte>, start: int): ValueArray<byte> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<byte> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<byte>, start?: int, end?: int): ValueArray<byte> {
     const len: int = self.length;
@@ -8468,8 +7756,6 @@ export function slice(self: ValueArray<byte>, start?: int, end?: int): ValueArra
      * @param { ValueArray<byte> } self The array to operate `lastIndexOf` on.
  * @param { byte } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<byte>, element: byte, fromIndex?: int): int {
     if (self.length == 0) {
@@ -8500,8 +7786,6 @@ export function lastIndexOf(self: ValueArray<byte>, element: byte, fromIndex?: i
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<byte>, sep?: String): string {
     if (self.length == 0) {
@@ -8523,8 +7807,6 @@ export function join(self: ValueArray<byte>, sep?: String): string {
  *
      * @param { ValueArray<byte> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<byte>): string {
     return join(self, ",");
@@ -8539,8 +7821,6 @@ export function toString(self: ValueArray<byte>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<byte>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -8553,8 +7833,6 @@ export function toLocaleString(self: ValueArray<byte>, locales: Object, options:
      * @param { ValueArray<byte> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<byte>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -8566,8 +7844,6 @@ export function toLocaleString(self: ValueArray<byte>, locales: Object): string 
  *
      * @param { ValueArray<byte> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<byte>): string {
     const sb = new StringBuilder()
@@ -8590,8 +7866,6 @@ export function toLocaleString(self: ValueArray<byte>): string {
      * @param { ValueArray<byte> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<byte>, start: int): ValueArray<byte> {
     return toSpliced(self, start, self.length)
@@ -8605,8 +7879,6 @@ export function toSpliced(self: ValueArray<byte>, start: int): ValueArray<byte> 
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<byte> } items The elements to add to the array.
  * @returns { ValueArray<byte> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<byte>, start: int, delete: int, ...items: FixedArray<byte>): ValueArray<byte> {
     const len = self.length;
@@ -8639,8 +7911,6 @@ export function toSpliced(self: ValueArray<byte>, start: int, delete: int, ...it
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<byte> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<byte>, start?: int, delete?: int): ValueArray<byte> {
     const len = self.length;
@@ -8654,8 +7924,6 @@ export function toSpliced(self: ValueArray<byte>, start?: int, delete?: int): Va
  * @param { byte } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<byte>, val: byte, fromIndex?: int): boolean {
     const len = self.length;
@@ -8674,8 +7942,6 @@ export function includes(self: ValueArray<byte>, val: byte, fromIndex?: int): bo
      * @param { ValueArray<byte> } self The array to operate `indexOf` on.
  * @param { byte } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<byte>, val: byte, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -8692,8 +7958,6 @@ export function indexOf(self: ValueArray<byte>, val: byte, fromIndex?: int): int
  *
      * @param { ValueArray<byte> } self The array to operate `toSorted` on.
  * @returns { ValueArray<byte> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<byte>): ValueArray<byte> {
     let arr = slice(self, 0);
@@ -8707,8 +7971,6 @@ export function toSorted(self: ValueArray<byte>): ValueArray<byte> {
      * @param { ValueArray<byte> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<byte> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<byte>, comparator: (a: byte, b: byte) => int): ValueArray<byte> {
     let arr = slice(self, 0);
@@ -8722,8 +7984,6 @@ export function toSorted(self: ValueArray<byte>, comparator: (a: byte, b: byte) 
  *
      * @param { ValueArray<byte> } self The array to operate `reverse` on.
  * @returns { ValueArray<byte> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<byte>): ValueArray<byte> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -8741,8 +8001,6 @@ export function reverse(self: ValueArray<byte>): ValueArray<byte> {
  *
      * @param { ValueArray<byte> } self The array to operate `toReversed` on.
  * @returns { ValueArray<byte> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<byte>): ValueArray<byte> {
     let arr : ValueArray<byte> = new ValueArray<byte>(self.length)
@@ -8760,8 +8018,6 @@ export function toReversed(self: ValueArray<byte>): ValueArray<byte> {
  * @param { byte } value The new value to insert at the given index.
  * @returns { ValueArray<byte> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<byte>, index: int, value: byte): ValueArray<byte> {
     if (index < 0) {
@@ -8780,8 +8036,6 @@ export function with(self: ValueArray<byte>, index: int, value: byte): ValueArra
  *
      * @param { ValueArray<byte> } self The array to operate `values` on.
  * @returns { IterableIterator<byte> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<byte>): IterableIterator<byte> {
     return new ArrayValuesIterator_byte_ValueArray(self);
@@ -8792,8 +8046,6 @@ export function values(self: ValueArray<byte>): IterableIterator<byte> {
  *
      * @param { ValueArray<byte> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<byte>): IterableIterator<[int, byte]> {
     return new ArrayEntriesIterator_byte_ValueArray(self);
@@ -8806,7 +8058,6 @@ export function entries(self: ValueArray<byte>): IterableIterator<[int, byte]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<byte> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<byte>, callbackfn: (value: byte, index: int, array: ValueArray<byte>) => byte): ValueArray<byte> {
     const len = self.length;
@@ -8827,7 +8078,6 @@ export function map(self: ValueArray<byte>, callbackfn: (value: byte, index: int
  * callbackfn function one time for each element in the array.
  * @returns { byte } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<byte>, callbackfn: (previousValue: byte, currentValue: byte, index: int, array: ValueArray<byte>) => byte): byte {
     if (self.length == 0) {
@@ -9005,8 +8255,6 @@ class ArrayEntriesIterator_byte_ValueArray implements IterableIterator<[int, byt
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Short } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<short>, index: int): Short {
     let len = self.length;
@@ -9031,8 +8279,6 @@ export function at(self: ValueArray<short>, index: int): Short {
      * @param { ValueArray<short> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<short>, target: int): ValueArray<short> {
     copyWithin(self, target, 0, self.length);
@@ -9047,8 +8293,6 @@ export function copyWithin(self: ValueArray<short>, target: int): ValueArray<sho
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<short>, target: int, start: int): ValueArray<short> {
     copyWithin(self, target, start, self.length);
@@ -9064,8 +8308,6 @@ export function copyWithin(self: ValueArray<short>, target: int, start: int): Va
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<short>, target: int, start: int, end?: int): ValueArray<short> {
     target = normalizeIndex(target, self.length)
@@ -9103,8 +8345,6 @@ export function copyWithin(self: ValueArray<short>, target: int, start: int, end
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<short> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<short>, value: short, start?: int, end?: int): ValueArray<short> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -9123,8 +8363,6 @@ export function fill(self: ValueArray<short>, value: short, start?: int, end?: i
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Short | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<short>, predicate: (value: short, index: int, array: ValueArray<short>) => boolean): Short | undefined {
     const res = findIndex(self, predicate)
@@ -9140,8 +8378,6 @@ export function find(self: ValueArray<short>, predicate: (value: short, index: i
      * @param { ValueArray<short> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<short>, predicate: (value: short, index: int, array: ValueArray<short>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -9159,8 +8395,6 @@ export function findIndex(self: ValueArray<short>, predicate: (value: short, ind
      * @param { ValueArray<short> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Short | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<short>, predicate: (elem: short, index: int, array: ValueArray<short>) => boolean): Short | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -9180,8 +8414,6 @@ export function findLast(self: ValueArray<short>, predicate: (elem: short, index
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<short>, predicate: (value: short, index: int, array: ValueArray<short>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -9200,8 +8432,6 @@ export function every(self: ValueArray<short>, predicate: (value: short, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<short>, predicate: (value: short, index: int, array: ValueArray<short>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -9219,8 +8449,6 @@ export function some(self: ValueArray<short>, predicate: (value: short, index: i
      * @param { ValueArray<short> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<short>, predicate: (element: short, index: int, array: ValueArray<short>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -9238,10 +8466,7 @@ export function findLastIndex(self: ValueArray<short>, predicate: (element: shor
      * @param { ValueArray<short> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { short } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<short>, callbackfn: (previousValue: short, currentValue: short, index: int, array: ValueArray<short>) => short): short {
     if (self.length == 0) {
@@ -9262,9 +8487,6 @@ export function reduce(self: ValueArray<short>, callbackfn: (previousValue: shor
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = short>(self: ValueArray<short>, callbackfn: (previousValue: U, currentValue: short, index: int, array: ValueArray<short>) => U, initialValue: U): U {
     let acc = initialValue
@@ -9282,9 +8504,6 @@ export function reduce<U = short>(self: ValueArray<short>, callbackfn: (previous
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<short>, callbackfn: (previousValue: U, currentValue: short, index: int, array: ValueArray<short>) => U, initialValue: U): U {
     let acc = initialValue
@@ -9300,8 +8519,6 @@ export function reduceRight<U>(self: ValueArray<short>, callbackfn: (previousVal
      * @param { ValueArray<short> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<short>, callbackfn: (value: short, index: int, array: ValueArray<short>) => void): void {
     const len0 = self.length;
@@ -9319,8 +8536,6 @@ export function forEach(self: ValueArray<short>, callbackfn: (value: short, inde
      * @param { ValueArray<short> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<short> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<short>, start: int): ValueArray<short> {
     return slice(self, start, Int.MAX_VALUE);
@@ -9334,8 +8549,6 @@ export function slice(self: ValueArray<short>, start: int): ValueArray<short> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<short> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<short>, start?: int, end?: int): ValueArray<short> {
     const len: int = self.length;
@@ -9358,8 +8571,6 @@ export function slice(self: ValueArray<short>, start?: int, end?: int): ValueArr
      * @param { ValueArray<short> } self The array to operate `lastIndexOf` on.
  * @param { short } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<short>, element: short, fromIndex?: int): int {
     if (self.length == 0) {
@@ -9390,8 +8601,6 @@ export function lastIndexOf(self: ValueArray<short>, element: short, fromIndex?:
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<short>, sep?: String): string {
     if (self.length == 0) {
@@ -9413,8 +8622,6 @@ export function join(self: ValueArray<short>, sep?: String): string {
  *
      * @param { ValueArray<short> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<short>): string {
     return join(self, ",");
@@ -9429,8 +8636,6 @@ export function toString(self: ValueArray<short>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<short>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -9443,8 +8648,6 @@ export function toLocaleString(self: ValueArray<short>, locales: Object, options
      * @param { ValueArray<short> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<short>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -9456,8 +8659,6 @@ export function toLocaleString(self: ValueArray<short>, locales: Object): string
  *
      * @param { ValueArray<short> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<short>): string {
     const sb = new StringBuilder()
@@ -9480,8 +8681,6 @@ export function toLocaleString(self: ValueArray<short>): string {
      * @param { ValueArray<short> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<short>, start: int): ValueArray<short> {
     return toSpliced(self, start, self.length)
@@ -9495,8 +8694,6 @@ export function toSpliced(self: ValueArray<short>, start: int): ValueArray<short
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<short> } items The elements to add to the array.
  * @returns { ValueArray<short> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<short>, start: int, delete: int, ...items: FixedArray<short>): ValueArray<short> {
     const len = self.length;
@@ -9529,8 +8726,6 @@ export function toSpliced(self: ValueArray<short>, start: int, delete: int, ...i
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<short> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<short>, start?: int, delete?: int): ValueArray<short> {
     const len = self.length;
@@ -9544,8 +8739,6 @@ export function toSpliced(self: ValueArray<short>, start?: int, delete?: int): V
  * @param { short } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<short>, val: short, fromIndex?: int): boolean {
     const len = self.length;
@@ -9564,8 +8757,6 @@ export function includes(self: ValueArray<short>, val: short, fromIndex?: int): 
      * @param { ValueArray<short> } self The array to operate `indexOf` on.
  * @param { short } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<short>, val: short, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -9582,8 +8773,6 @@ export function indexOf(self: ValueArray<short>, val: short, fromIndex?: int): i
  *
      * @param { ValueArray<short> } self The array to operate `toSorted` on.
  * @returns { ValueArray<short> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<short>): ValueArray<short> {
     let arr = slice(self, 0);
@@ -9597,8 +8786,6 @@ export function toSorted(self: ValueArray<short>): ValueArray<short> {
      * @param { ValueArray<short> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<short> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<short>, comparator: (a: short, b: short) => int): ValueArray<short> {
     let arr = slice(self, 0);
@@ -9612,8 +8799,6 @@ export function toSorted(self: ValueArray<short>, comparator: (a: short, b: shor
  *
      * @param { ValueArray<short> } self The array to operate `reverse` on.
  * @returns { ValueArray<short> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<short>): ValueArray<short> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -9631,8 +8816,6 @@ export function reverse(self: ValueArray<short>): ValueArray<short> {
  *
      * @param { ValueArray<short> } self The array to operate `toReversed` on.
  * @returns { ValueArray<short> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<short>): ValueArray<short> {
     let arr : ValueArray<short> = new ValueArray<short>(self.length)
@@ -9650,8 +8833,6 @@ export function toReversed(self: ValueArray<short>): ValueArray<short> {
  * @param { short } value The new value to insert at the given index.
  * @returns { ValueArray<short> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<short>, index: int, value: short): ValueArray<short> {
     if (index < 0) {
@@ -9670,8 +8851,6 @@ export function with(self: ValueArray<short>, index: int, value: short): ValueAr
  *
      * @param { ValueArray<short> } self The array to operate `values` on.
  * @returns { IterableIterator<short> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<short>): IterableIterator<short> {
     return new ArrayValuesIterator_short_ValueArray(self);
@@ -9682,8 +8861,6 @@ export function values(self: ValueArray<short>): IterableIterator<short> {
  *
      * @param { ValueArray<short> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<short>): IterableIterator<[int, short]> {
     return new ArrayEntriesIterator_short_ValueArray(self);
@@ -9696,7 +8873,6 @@ export function entries(self: ValueArray<short>): IterableIterator<[int, short]>
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<short> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<short>, callbackfn: (value: short, index: int, array: ValueArray<short>) => short): ValueArray<short> {
     const len = self.length;
@@ -9717,7 +8893,6 @@ export function map(self: ValueArray<short>, callbackfn: (value: short, index: i
  * callbackfn function one time for each element in the array.
  * @returns { short } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<short>, callbackfn: (previousValue: short, currentValue: short, index: int, array: ValueArray<short>) => short): short {
     if (self.length == 0) {
@@ -9895,8 +9070,6 @@ class ArrayEntriesIterator_short_ValueArray implements IterableIterator<[int, sh
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Int } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<int>, index: int): Int {
     let len = self.length;
@@ -9921,8 +9094,6 @@ export function at(self: ValueArray<int>, index: int): Int {
      * @param { ValueArray<int> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<int>, target: int): ValueArray<int> {
     copyWithin(self, target, 0, self.length);
@@ -9937,8 +9108,6 @@ export function copyWithin(self: ValueArray<int>, target: int): ValueArray<int> 
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<int>, target: int, start: int): ValueArray<int> {
     copyWithin(self, target, start, self.length);
@@ -9954,8 +9123,6 @@ export function copyWithin(self: ValueArray<int>, target: int, start: int): Valu
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<int>, target: int, start: int, end?: int): ValueArray<int> {
     target = normalizeIndex(target, self.length)
@@ -9993,8 +9160,6 @@ export function copyWithin(self: ValueArray<int>, target: int, start: int, end?:
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<int> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<int>, value: int, start?: int, end?: int): ValueArray<int> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -10013,8 +9178,6 @@ export function fill(self: ValueArray<int>, value: int, start?: int, end?: int):
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Int | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<int>, predicate: (value: int, index: int, array: ValueArray<int>) => boolean): Int | undefined {
     const res = findIndex(self, predicate)
@@ -10030,8 +9193,6 @@ export function find(self: ValueArray<int>, predicate: (value: int, index: int, 
      * @param { ValueArray<int> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<int>, predicate: (value: int, index: int, array: ValueArray<int>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -10049,8 +9210,6 @@ export function findIndex(self: ValueArray<int>, predicate: (value: int, index: 
      * @param { ValueArray<int> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Int | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<int>, predicate: (elem: int, index: int, array: ValueArray<int>) => boolean): Int | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -10070,8 +9229,6 @@ export function findLast(self: ValueArray<int>, predicate: (elem: int, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<int>, predicate: (value: int, index: int, array: ValueArray<int>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -10090,8 +9247,6 @@ export function every(self: ValueArray<int>, predicate: (value: int, index: int,
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<int>, predicate: (value: int, index: int, array: ValueArray<int>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -10109,8 +9264,6 @@ export function some(self: ValueArray<int>, predicate: (value: int, index: int, 
      * @param { ValueArray<int> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<int>, predicate: (element: int, index: int, array: ValueArray<int>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -10128,10 +9281,7 @@ export function findLastIndex(self: ValueArray<int>, predicate: (element: int, i
      * @param { ValueArray<int> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { int } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<int>, callbackfn: (previousValue: int, currentValue: int, index: int, array: ValueArray<int>) => int): int {
     if (self.length == 0) {
@@ -10152,9 +9302,6 @@ export function reduce(self: ValueArray<int>, callbackfn: (previousValue: int, c
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = int>(self: ValueArray<int>, callbackfn: (previousValue: U, currentValue: int, index: int, array: ValueArray<int>) => U, initialValue: U): U {
     let acc = initialValue
@@ -10172,9 +9319,6 @@ export function reduce<U = int>(self: ValueArray<int>, callbackfn: (previousValu
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<int>, callbackfn: (previousValue: U, currentValue: int, index: int, array: ValueArray<int>) => U, initialValue: U): U {
     let acc = initialValue
@@ -10190,8 +9334,6 @@ export function reduceRight<U>(self: ValueArray<int>, callbackfn: (previousValue
      * @param { ValueArray<int> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<int>, callbackfn: (value: int, index: int, array: ValueArray<int>) => void): void {
     const len0 = self.length;
@@ -10209,8 +9351,6 @@ export function forEach(self: ValueArray<int>, callbackfn: (value: int, index: i
      * @param { ValueArray<int> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<int> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<int>, start: int): ValueArray<int> {
     return slice(self, start, Int.MAX_VALUE);
@@ -10224,8 +9364,6 @@ export function slice(self: ValueArray<int>, start: int): ValueArray<int> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<int> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<int>, start?: int, end?: int): ValueArray<int> {
     const len: int = self.length;
@@ -10248,8 +9386,6 @@ export function slice(self: ValueArray<int>, start?: int, end?: int): ValueArray
      * @param { ValueArray<int> } self The array to operate `lastIndexOf` on.
  * @param { int } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<int>, element: int, fromIndex?: int): int {
     if (self.length == 0) {
@@ -10280,8 +9416,6 @@ export function lastIndexOf(self: ValueArray<int>, element: int, fromIndex?: int
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<int>, sep?: String): string {
     if (self.length == 0) {
@@ -10303,8 +9437,6 @@ export function join(self: ValueArray<int>, sep?: String): string {
  *
      * @param { ValueArray<int> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<int>): string {
     return join(self, ",");
@@ -10319,8 +9451,6 @@ export function toString(self: ValueArray<int>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<int>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -10333,8 +9463,6 @@ export function toLocaleString(self: ValueArray<int>, locales: Object, options: 
      * @param { ValueArray<int> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<int>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -10346,8 +9474,6 @@ export function toLocaleString(self: ValueArray<int>, locales: Object): string {
  *
      * @param { ValueArray<int> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<int>): string {
     const sb = new StringBuilder()
@@ -10370,8 +9496,6 @@ export function toLocaleString(self: ValueArray<int>): string {
      * @param { ValueArray<int> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<int>, start: int): ValueArray<int> {
     return toSpliced(self, start, self.length)
@@ -10385,8 +9509,6 @@ export function toSpliced(self: ValueArray<int>, start: int): ValueArray<int> {
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<int> } items The elements to add to the array.
  * @returns { ValueArray<int> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<int>, start: int, delete: int, ...items: FixedArray<int>): ValueArray<int> {
     const len = self.length;
@@ -10419,8 +9541,6 @@ export function toSpliced(self: ValueArray<int>, start: int, delete: int, ...ite
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<int> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<int>, start?: int, delete?: int): ValueArray<int> {
     const len = self.length;
@@ -10434,8 +9554,6 @@ export function toSpliced(self: ValueArray<int>, start?: int, delete?: int): Val
  * @param { int } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<int>, val: int, fromIndex?: int): boolean {
     const len = self.length;
@@ -10454,8 +9572,6 @@ export function includes(self: ValueArray<int>, val: int, fromIndex?: int): bool
      * @param { ValueArray<int> } self The array to operate `indexOf` on.
  * @param { int } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<int>, val: int, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -10472,8 +9588,6 @@ export function indexOf(self: ValueArray<int>, val: int, fromIndex?: int): int {
  *
      * @param { ValueArray<int> } self The array to operate `toSorted` on.
  * @returns { ValueArray<int> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<int>): ValueArray<int> {
     let arr = slice(self, 0);
@@ -10487,8 +9601,6 @@ export function toSorted(self: ValueArray<int>): ValueArray<int> {
      * @param { ValueArray<int> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<int> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<int>, comparator: (a: int, b: int) => int): ValueArray<int> {
     let arr = slice(self, 0);
@@ -10502,8 +9614,6 @@ export function toSorted(self: ValueArray<int>, comparator: (a: int, b: int) => 
  *
      * @param { ValueArray<int> } self The array to operate `reverse` on.
  * @returns { ValueArray<int> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<int>): ValueArray<int> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -10521,8 +9631,6 @@ export function reverse(self: ValueArray<int>): ValueArray<int> {
  *
      * @param { ValueArray<int> } self The array to operate `toReversed` on.
  * @returns { ValueArray<int> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<int>): ValueArray<int> {
     let arr : ValueArray<int> = new ValueArray<int>(self.length)
@@ -10540,8 +9648,6 @@ export function toReversed(self: ValueArray<int>): ValueArray<int> {
  * @param { int } value The new value to insert at the given index.
  * @returns { ValueArray<int> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<int>, index: int, value: int): ValueArray<int> {
     if (index < 0) {
@@ -10560,8 +9666,6 @@ export function with(self: ValueArray<int>, index: int, value: int): ValueArray<
  *
      * @param { ValueArray<int> } self The array to operate `values` on.
  * @returns { IterableIterator<int> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<int>): IterableIterator<int> {
     return new ArrayValuesIterator_int_ValueArray(self);
@@ -10572,8 +9676,6 @@ export function values(self: ValueArray<int>): IterableIterator<int> {
  *
      * @param { ValueArray<int> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<int>): IterableIterator<[int, int]> {
     return new ArrayEntriesIterator_int_ValueArray(self);
@@ -10586,7 +9688,6 @@ export function entries(self: ValueArray<int>): IterableIterator<[int, int]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<int> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<int>, callbackfn: (value: int, index: int, array: ValueArray<int>) => int): ValueArray<int> {
     const len = self.length;
@@ -10607,7 +9708,6 @@ export function map(self: ValueArray<int>, callbackfn: (value: int, index: int, 
  * callbackfn function one time for each element in the array.
  * @returns { int } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<int>, callbackfn: (previousValue: int, currentValue: int, index: int, array: ValueArray<int>) => int): int {
     if (self.length == 0) {
@@ -10785,8 +9885,6 @@ class ArrayEntriesIterator_int_ValueArray implements IterableIterator<[int, int]
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Long } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<long>, index: int): Long {
     let len = self.length;
@@ -10811,8 +9909,6 @@ export function at(self: ValueArray<long>, index: int): Long {
      * @param { ValueArray<long> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<long>, target: int): ValueArray<long> {
     copyWithin(self, target, 0, self.length);
@@ -10827,8 +9923,6 @@ export function copyWithin(self: ValueArray<long>, target: int): ValueArray<long
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<long>, target: int, start: int): ValueArray<long> {
     copyWithin(self, target, start, self.length);
@@ -10844,8 +9938,6 @@ export function copyWithin(self: ValueArray<long>, target: int, start: int): Val
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<long>, target: int, start: int, end?: int): ValueArray<long> {
     target = normalizeIndex(target, self.length)
@@ -10883,8 +9975,6 @@ export function copyWithin(self: ValueArray<long>, target: int, start: int, end?
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<long> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<long>, value: long, start?: int, end?: int): ValueArray<long> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -10903,8 +9993,6 @@ export function fill(self: ValueArray<long>, value: long, start?: int, end?: int
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Long | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<long>, predicate: (value: long, index: int, array: ValueArray<long>) => boolean): Long | undefined {
     const res = findIndex(self, predicate)
@@ -10920,8 +10008,6 @@ export function find(self: ValueArray<long>, predicate: (value: long, index: int
      * @param { ValueArray<long> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<long>, predicate: (value: long, index: int, array: ValueArray<long>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -10939,8 +10025,6 @@ export function findIndex(self: ValueArray<long>, predicate: (value: long, index
      * @param { ValueArray<long> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Long | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<long>, predicate: (elem: long, index: int, array: ValueArray<long>) => boolean): Long | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -10960,8 +10044,6 @@ export function findLast(self: ValueArray<long>, predicate: (elem: long, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<long>, predicate: (value: long, index: int, array: ValueArray<long>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -10980,8 +10062,6 @@ export function every(self: ValueArray<long>, predicate: (value: long, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<long>, predicate: (value: long, index: int, array: ValueArray<long>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -10999,8 +10079,6 @@ export function some(self: ValueArray<long>, predicate: (value: long, index: int
      * @param { ValueArray<long> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<long>, predicate: (element: long, index: int, array: ValueArray<long>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -11018,10 +10096,7 @@ export function findLastIndex(self: ValueArray<long>, predicate: (element: long,
      * @param { ValueArray<long> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { long } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<long>, callbackfn: (previousValue: long, currentValue: long, index: int, array: ValueArray<long>) => long): long {
     if (self.length == 0) {
@@ -11042,9 +10117,6 @@ export function reduce(self: ValueArray<long>, callbackfn: (previousValue: long,
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = long>(self: ValueArray<long>, callbackfn: (previousValue: U, currentValue: long, index: int, array: ValueArray<long>) => U, initialValue: U): U {
     let acc = initialValue
@@ -11062,9 +10134,6 @@ export function reduce<U = long>(self: ValueArray<long>, callbackfn: (previousVa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<long>, callbackfn: (previousValue: U, currentValue: long, index: int, array: ValueArray<long>) => U, initialValue: U): U {
     let acc = initialValue
@@ -11080,8 +10149,6 @@ export function reduceRight<U>(self: ValueArray<long>, callbackfn: (previousValu
      * @param { ValueArray<long> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<long>, callbackfn: (value: long, index: int, array: ValueArray<long>) => void): void {
     const len0 = self.length;
@@ -11099,8 +10166,6 @@ export function forEach(self: ValueArray<long>, callbackfn: (value: long, index:
      * @param { ValueArray<long> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<long> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<long>, start: int): ValueArray<long> {
     return slice(self, start, Int.MAX_VALUE);
@@ -11114,8 +10179,6 @@ export function slice(self: ValueArray<long>, start: int): ValueArray<long> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<long> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<long>, start?: int, end?: int): ValueArray<long> {
     const len: int = self.length;
@@ -11138,8 +10201,6 @@ export function slice(self: ValueArray<long>, start?: int, end?: int): ValueArra
      * @param { ValueArray<long> } self The array to operate `lastIndexOf` on.
  * @param { long } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<long>, element: long, fromIndex?: int): int {
     if (self.length == 0) {
@@ -11170,8 +10231,6 @@ export function lastIndexOf(self: ValueArray<long>, element: long, fromIndex?: i
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<long>, sep?: String): string {
     if (self.length == 0) {
@@ -11193,8 +10252,6 @@ export function join(self: ValueArray<long>, sep?: String): string {
  *
      * @param { ValueArray<long> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<long>): string {
     return join(self, ",");
@@ -11209,8 +10266,6 @@ export function toString(self: ValueArray<long>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<long>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -11223,8 +10278,6 @@ export function toLocaleString(self: ValueArray<long>, locales: Object, options:
      * @param { ValueArray<long> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<long>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -11236,8 +10289,6 @@ export function toLocaleString(self: ValueArray<long>, locales: Object): string 
  *
      * @param { ValueArray<long> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<long>): string {
     const sb = new StringBuilder()
@@ -11260,8 +10311,6 @@ export function toLocaleString(self: ValueArray<long>): string {
      * @param { ValueArray<long> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<long>, start: int): ValueArray<long> {
     return toSpliced(self, start, self.length)
@@ -11275,8 +10324,6 @@ export function toSpliced(self: ValueArray<long>, start: int): ValueArray<long> 
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<long> } items The elements to add to the array.
  * @returns { ValueArray<long> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<long>, start: int, delete: int, ...items: FixedArray<long>): ValueArray<long> {
     const len = self.length;
@@ -11309,8 +10356,6 @@ export function toSpliced(self: ValueArray<long>, start: int, delete: int, ...it
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<long> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<long>, start?: int, delete?: int): ValueArray<long> {
     const len = self.length;
@@ -11324,8 +10369,6 @@ export function toSpliced(self: ValueArray<long>, start?: int, delete?: int): Va
  * @param { long } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<long>, val: long, fromIndex?: int): boolean {
     const len = self.length;
@@ -11344,8 +10387,6 @@ export function includes(self: ValueArray<long>, val: long, fromIndex?: int): bo
      * @param { ValueArray<long> } self The array to operate `indexOf` on.
  * @param { long } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<long>, val: long, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -11362,8 +10403,6 @@ export function indexOf(self: ValueArray<long>, val: long, fromIndex?: int): int
  *
      * @param { ValueArray<long> } self The array to operate `toSorted` on.
  * @returns { ValueArray<long> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<long>): ValueArray<long> {
     let arr = slice(self, 0);
@@ -11377,8 +10416,6 @@ export function toSorted(self: ValueArray<long>): ValueArray<long> {
      * @param { ValueArray<long> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<long> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<long>, comparator: (a: long, b: long) => int): ValueArray<long> {
     let arr = slice(self, 0);
@@ -11392,8 +10429,6 @@ export function toSorted(self: ValueArray<long>, comparator: (a: long, b: long) 
  *
      * @param { ValueArray<long> } self The array to operate `reverse` on.
  * @returns { ValueArray<long> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<long>): ValueArray<long> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -11411,8 +10446,6 @@ export function reverse(self: ValueArray<long>): ValueArray<long> {
  *
      * @param { ValueArray<long> } self The array to operate `toReversed` on.
  * @returns { ValueArray<long> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<long>): ValueArray<long> {
     let arr : ValueArray<long> = new ValueArray<long>(self.length)
@@ -11430,8 +10463,6 @@ export function toReversed(self: ValueArray<long>): ValueArray<long> {
  * @param { long } value The new value to insert at the given index.
  * @returns { ValueArray<long> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<long>, index: int, value: long): ValueArray<long> {
     if (index < 0) {
@@ -11450,8 +10481,6 @@ export function with(self: ValueArray<long>, index: int, value: long): ValueArra
  *
      * @param { ValueArray<long> } self The array to operate `values` on.
  * @returns { IterableIterator<long> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<long>): IterableIterator<long> {
     return new ArrayValuesIterator_long_ValueArray(self);
@@ -11462,8 +10491,6 @@ export function values(self: ValueArray<long>): IterableIterator<long> {
  *
      * @param { ValueArray<long> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<long>): IterableIterator<[int, long]> {
     return new ArrayEntriesIterator_long_ValueArray(self);
@@ -11476,7 +10503,6 @@ export function entries(self: ValueArray<long>): IterableIterator<[int, long]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<long> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<long>, callbackfn: (value: long, index: int, array: ValueArray<long>) => long): ValueArray<long> {
     const len = self.length;
@@ -11497,7 +10523,6 @@ export function map(self: ValueArray<long>, callbackfn: (value: long, index: int
  * callbackfn function one time for each element in the array.
  * @returns { long } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<long>, callbackfn: (previousValue: long, currentValue: long, index: int, array: ValueArray<long>) => long): long {
     if (self.length == 0) {
@@ -11675,8 +10700,6 @@ class ArrayEntriesIterator_long_ValueArray implements IterableIterator<[int, lon
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Float } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<float>, index: int): Float {
     let len = self.length;
@@ -11701,8 +10724,6 @@ export function at(self: ValueArray<float>, index: int): Float {
      * @param { ValueArray<float> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<float>, target: int): ValueArray<float> {
     copyWithin(self, target, 0, self.length);
@@ -11717,8 +10738,6 @@ export function copyWithin(self: ValueArray<float>, target: int): ValueArray<flo
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<float>, target: int, start: int): ValueArray<float> {
     copyWithin(self, target, start, self.length);
@@ -11734,8 +10753,6 @@ export function copyWithin(self: ValueArray<float>, target: int, start: int): Va
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<float>, target: int, start: int, end?: int): ValueArray<float> {
     target = normalizeIndex(target, self.length)
@@ -11773,8 +10790,6 @@ export function copyWithin(self: ValueArray<float>, target: int, start: int, end
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<float> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<float>, value: float, start?: int, end?: int): ValueArray<float> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -11793,8 +10808,6 @@ export function fill(self: ValueArray<float>, value: float, start?: int, end?: i
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Float | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<float>, predicate: (value: float, index: int, array: ValueArray<float>) => boolean): Float | undefined {
     const res = findIndex(self, predicate)
@@ -11810,8 +10823,6 @@ export function find(self: ValueArray<float>, predicate: (value: float, index: i
      * @param { ValueArray<float> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<float>, predicate: (value: float, index: int, array: ValueArray<float>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -11829,8 +10840,6 @@ export function findIndex(self: ValueArray<float>, predicate: (value: float, ind
      * @param { ValueArray<float> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Float | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<float>, predicate: (elem: float, index: int, array: ValueArray<float>) => boolean): Float | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -11850,8 +10859,6 @@ export function findLast(self: ValueArray<float>, predicate: (elem: float, index
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<float>, predicate: (value: float, index: int, array: ValueArray<float>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -11870,8 +10877,6 @@ export function every(self: ValueArray<float>, predicate: (value: float, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<float>, predicate: (value: float, index: int, array: ValueArray<float>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -11889,8 +10894,6 @@ export function some(self: ValueArray<float>, predicate: (value: float, index: i
      * @param { ValueArray<float> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<float>, predicate: (element: float, index: int, array: ValueArray<float>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -11908,10 +10911,7 @@ export function findLastIndex(self: ValueArray<float>, predicate: (element: floa
      * @param { ValueArray<float> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { float } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<float>, callbackfn: (previousValue: float, currentValue: float, index: int, array: ValueArray<float>) => float): float {
     if (self.length == 0) {
@@ -11932,9 +10932,6 @@ export function reduce(self: ValueArray<float>, callbackfn: (previousValue: floa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = float>(self: ValueArray<float>, callbackfn: (previousValue: U, currentValue: float, index: int, array: ValueArray<float>) => U, initialValue: U): U {
     let acc = initialValue
@@ -11952,9 +10949,6 @@ export function reduce<U = float>(self: ValueArray<float>, callbackfn: (previous
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<float>, callbackfn: (previousValue: U, currentValue: float, index: int, array: ValueArray<float>) => U, initialValue: U): U {
     let acc = initialValue
@@ -11970,8 +10964,6 @@ export function reduceRight<U>(self: ValueArray<float>, callbackfn: (previousVal
      * @param { ValueArray<float> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<float>, callbackfn: (value: float, index: int, array: ValueArray<float>) => void): void {
     const len0 = self.length;
@@ -11989,8 +10981,6 @@ export function forEach(self: ValueArray<float>, callbackfn: (value: float, inde
      * @param { ValueArray<float> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<float> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<float>, start: int): ValueArray<float> {
     return slice(self, start, Int.MAX_VALUE);
@@ -12004,8 +10994,6 @@ export function slice(self: ValueArray<float>, start: int): ValueArray<float> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<float> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<float>, start?: int, end?: int): ValueArray<float> {
     const len: int = self.length;
@@ -12028,8 +11016,6 @@ export function slice(self: ValueArray<float>, start?: int, end?: int): ValueArr
      * @param { ValueArray<float> } self The array to operate `lastIndexOf` on.
  * @param { float } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<float>, element: float, fromIndex?: int): int {
     if (self.length == 0) {
@@ -12060,8 +11046,6 @@ export function lastIndexOf(self: ValueArray<float>, element: float, fromIndex?:
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<float>, sep?: String): string {
     if (self.length == 0) {
@@ -12083,8 +11067,6 @@ export function join(self: ValueArray<float>, sep?: String): string {
  *
      * @param { ValueArray<float> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<float>): string {
     return join(self, ",");
@@ -12099,8 +11081,6 @@ export function toString(self: ValueArray<float>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<float>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -12113,8 +11093,6 @@ export function toLocaleString(self: ValueArray<float>, locales: Object, options
      * @param { ValueArray<float> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<float>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -12126,8 +11104,6 @@ export function toLocaleString(self: ValueArray<float>, locales: Object): string
  *
      * @param { ValueArray<float> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<float>): string {
     const sb = new StringBuilder()
@@ -12150,8 +11126,6 @@ export function toLocaleString(self: ValueArray<float>): string {
      * @param { ValueArray<float> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<float>, start: int): ValueArray<float> {
     return toSpliced(self, start, self.length)
@@ -12165,8 +11139,6 @@ export function toSpliced(self: ValueArray<float>, start: int): ValueArray<float
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<float> } items The elements to add to the array.
  * @returns { ValueArray<float> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<float>, start: int, delete: int, ...items: FixedArray<float>): ValueArray<float> {
     const len = self.length;
@@ -12199,8 +11171,6 @@ export function toSpliced(self: ValueArray<float>, start: int, delete: int, ...i
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<float> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<float>, start?: int, delete?: int): ValueArray<float> {
     const len = self.length;
@@ -12214,8 +11184,6 @@ export function toSpliced(self: ValueArray<float>, start?: int, delete?: int): V
  * @param { float } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<float>, val: float, fromIndex?: int): boolean {
     const len = self.length;
@@ -12242,8 +11210,6 @@ export function includes(self: ValueArray<float>, val: float, fromIndex?: int): 
      * @param { ValueArray<float> } self The array to operate `indexOf` on.
  * @param { float } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<float>, val: float, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -12260,8 +11226,6 @@ export function indexOf(self: ValueArray<float>, val: float, fromIndex?: int): i
  *
      * @param { ValueArray<float> } self The array to operate `toSorted` on.
  * @returns { ValueArray<float> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<float>): ValueArray<float> {
     let arr = slice(self, 0);
@@ -12275,8 +11239,6 @@ export function toSorted(self: ValueArray<float>): ValueArray<float> {
      * @param { ValueArray<float> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<float> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<float>, comparator: (a: float, b: float) => int): ValueArray<float> {
     let arr = slice(self, 0);
@@ -12290,8 +11252,6 @@ export function toSorted(self: ValueArray<float>, comparator: (a: float, b: floa
  *
      * @param { ValueArray<float> } self The array to operate `reverse` on.
  * @returns { ValueArray<float> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<float>): ValueArray<float> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -12309,8 +11269,6 @@ export function reverse(self: ValueArray<float>): ValueArray<float> {
  *
      * @param { ValueArray<float> } self The array to operate `toReversed` on.
  * @returns { ValueArray<float> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<float>): ValueArray<float> {
     let arr : ValueArray<float> = new ValueArray<float>(self.length)
@@ -12328,8 +11286,6 @@ export function toReversed(self: ValueArray<float>): ValueArray<float> {
  * @param { float } value The new value to insert at the given index.
  * @returns { ValueArray<float> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<float>, index: int, value: float): ValueArray<float> {
     if (index < 0) {
@@ -12348,8 +11304,6 @@ export function with(self: ValueArray<float>, index: int, value: float): ValueAr
  *
      * @param { ValueArray<float> } self The array to operate `values` on.
  * @returns { IterableIterator<float> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<float>): IterableIterator<float> {
     return new ArrayValuesIterator_float_ValueArray(self);
@@ -12360,8 +11314,6 @@ export function values(self: ValueArray<float>): IterableIterator<float> {
  *
      * @param { ValueArray<float> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<float>): IterableIterator<[int, float]> {
     return new ArrayEntriesIterator_float_ValueArray(self);
@@ -12374,7 +11326,6 @@ export function entries(self: ValueArray<float>): IterableIterator<[int, float]>
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<float> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<float>, callbackfn: (value: float, index: int, array: ValueArray<float>) => float): ValueArray<float> {
     const len = self.length;
@@ -12395,7 +11346,6 @@ export function map(self: ValueArray<float>, callbackfn: (value: float, index: i
  * callbackfn function one time for each element in the array.
  * @returns { float } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<float>, callbackfn: (previousValue: float, currentValue: float, index: int, array: ValueArray<float>) => float): float {
     if (self.length == 0) {
@@ -12573,8 +11523,6 @@ class ArrayEntriesIterator_float_ValueArray implements IterableIterator<[int, fl
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Double } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<double>, index: int): Double {
     let len = self.length;
@@ -12599,8 +11547,6 @@ export function at(self: ValueArray<double>, index: int): Double {
      * @param { ValueArray<double> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<double>, target: int): ValueArray<double> {
     copyWithin(self, target, 0, self.length);
@@ -12615,8 +11561,6 @@ export function copyWithin(self: ValueArray<double>, target: int): ValueArray<do
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<double>, target: int, start: int): ValueArray<double> {
     copyWithin(self, target, start, self.length);
@@ -12632,8 +11576,6 @@ export function copyWithin(self: ValueArray<double>, target: int, start: int): V
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<double>, target: int, start: int, end?: int): ValueArray<double> {
     target = normalizeIndex(target, self.length)
@@ -12671,8 +11613,6 @@ export function copyWithin(self: ValueArray<double>, target: int, start: int, en
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<double> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<double>, value: double, start?: int, end?: int): ValueArray<double> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -12691,8 +11631,6 @@ export function fill(self: ValueArray<double>, value: double, start?: int, end?:
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Double | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<double>, predicate: (value: double, index: int, array: ValueArray<double>) => boolean): Double | undefined {
     const res = findIndex(self, predicate)
@@ -12708,8 +11646,6 @@ export function find(self: ValueArray<double>, predicate: (value: double, index:
      * @param { ValueArray<double> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<double>, predicate: (value: double, index: int, array: ValueArray<double>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -12727,8 +11663,6 @@ export function findIndex(self: ValueArray<double>, predicate: (value: double, i
      * @param { ValueArray<double> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Double | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<double>, predicate: (elem: double, index: int, array: ValueArray<double>) => boolean): Double | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -12748,8 +11682,6 @@ export function findLast(self: ValueArray<double>, predicate: (elem: double, ind
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<double>, predicate: (value: double, index: int, array: ValueArray<double>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -12768,8 +11700,6 @@ export function every(self: ValueArray<double>, predicate: (value: double, index
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<double>, predicate: (value: double, index: int, array: ValueArray<double>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -12787,8 +11717,6 @@ export function some(self: ValueArray<double>, predicate: (value: double, index:
      * @param { ValueArray<double> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<double>, predicate: (element: double, index: int, array: ValueArray<double>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -12806,10 +11734,7 @@ export function findLastIndex(self: ValueArray<double>, predicate: (element: dou
      * @param { ValueArray<double> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { double } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<double>, callbackfn: (previousValue: double, currentValue: double, index: int, array: ValueArray<double>) => double): double {
     if (self.length == 0) {
@@ -12830,9 +11755,6 @@ export function reduce(self: ValueArray<double>, callbackfn: (previousValue: dou
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = double>(self: ValueArray<double>, callbackfn: (previousValue: U, currentValue: double, index: int, array: ValueArray<double>) => U, initialValue: U): U {
     let acc = initialValue
@@ -12850,9 +11772,6 @@ export function reduce<U = double>(self: ValueArray<double>, callbackfn: (previo
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<double>, callbackfn: (previousValue: U, currentValue: double, index: int, array: ValueArray<double>) => U, initialValue: U): U {
     let acc = initialValue
@@ -12868,8 +11787,6 @@ export function reduceRight<U>(self: ValueArray<double>, callbackfn: (previousVa
      * @param { ValueArray<double> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<double>, callbackfn: (value: double, index: int, array: ValueArray<double>) => void): void {
     const len0 = self.length;
@@ -12887,8 +11804,6 @@ export function forEach(self: ValueArray<double>, callbackfn: (value: double, in
      * @param { ValueArray<double> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<double> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<double>, start: int): ValueArray<double> {
     return slice(self, start, Int.MAX_VALUE);
@@ -12902,8 +11817,6 @@ export function slice(self: ValueArray<double>, start: int): ValueArray<double> 
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<double> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<double>, start?: int, end?: int): ValueArray<double> {
     const len: int = self.length;
@@ -12926,8 +11839,6 @@ export function slice(self: ValueArray<double>, start?: int, end?: int): ValueAr
      * @param { ValueArray<double> } self The array to operate `lastIndexOf` on.
  * @param { double } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<double>, element: double, fromIndex?: int): int {
     if (self.length == 0) {
@@ -12958,8 +11869,6 @@ export function lastIndexOf(self: ValueArray<double>, element: double, fromIndex
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<double>, sep?: String): string {
     if (self.length == 0) {
@@ -12981,8 +11890,6 @@ export function join(self: ValueArray<double>, sep?: String): string {
  *
      * @param { ValueArray<double> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<double>): string {
     return join(self, ",");
@@ -12997,8 +11904,6 @@ export function toString(self: ValueArray<double>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<double>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -13011,8 +11916,6 @@ export function toLocaleString(self: ValueArray<double>, locales: Object, option
      * @param { ValueArray<double> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<double>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -13024,8 +11927,6 @@ export function toLocaleString(self: ValueArray<double>, locales: Object): strin
  *
      * @param { ValueArray<double> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<double>): string {
     const sb = new StringBuilder()
@@ -13048,8 +11949,6 @@ export function toLocaleString(self: ValueArray<double>): string {
      * @param { ValueArray<double> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<double>, start: int): ValueArray<double> {
     return toSpliced(self, start, self.length)
@@ -13063,8 +11962,6 @@ export function toSpliced(self: ValueArray<double>, start: int): ValueArray<doub
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<double> } items The elements to add to the array.
  * @returns { ValueArray<double> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<double>, start: int, delete: int, ...items: FixedArray<double>): ValueArray<double> {
     const len = self.length;
@@ -13097,8 +11994,6 @@ export function toSpliced(self: ValueArray<double>, start: int, delete: int, ...
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<double> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<double>, start?: int, delete?: int): ValueArray<double> {
     const len = self.length;
@@ -13112,8 +12007,6 @@ export function toSpliced(self: ValueArray<double>, start?: int, delete?: int): 
  * @param { double } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<double>, val: double, fromIndex?: int): boolean {
     const len = self.length;
@@ -13140,8 +12033,6 @@ export function includes(self: ValueArray<double>, val: double, fromIndex?: int)
      * @param { ValueArray<double> } self The array to operate `indexOf` on.
  * @param { double } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<double>, val: double, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -13158,8 +12049,6 @@ export function indexOf(self: ValueArray<double>, val: double, fromIndex?: int):
  *
      * @param { ValueArray<double> } self The array to operate `toSorted` on.
  * @returns { ValueArray<double> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<double>): ValueArray<double> {
     let arr = slice(self, 0);
@@ -13173,8 +12062,6 @@ export function toSorted(self: ValueArray<double>): ValueArray<double> {
      * @param { ValueArray<double> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<double> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<double>, comparator: (a: double, b: double) => int): ValueArray<double> {
     let arr = slice(self, 0);
@@ -13188,8 +12075,6 @@ export function toSorted(self: ValueArray<double>, comparator: (a: double, b: do
  *
      * @param { ValueArray<double> } self The array to operate `reverse` on.
  * @returns { ValueArray<double> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<double>): ValueArray<double> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -13207,8 +12092,6 @@ export function reverse(self: ValueArray<double>): ValueArray<double> {
  *
      * @param { ValueArray<double> } self The array to operate `toReversed` on.
  * @returns { ValueArray<double> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<double>): ValueArray<double> {
     let arr : ValueArray<double> = new ValueArray<double>(self.length)
@@ -13226,8 +12109,6 @@ export function toReversed(self: ValueArray<double>): ValueArray<double> {
  * @param { double } value The new value to insert at the given index.
  * @returns { ValueArray<double> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<double>, index: int, value: double): ValueArray<double> {
     if (index < 0) {
@@ -13246,8 +12127,6 @@ export function with(self: ValueArray<double>, index: int, value: double): Value
  *
      * @param { ValueArray<double> } self The array to operate `values` on.
  * @returns { IterableIterator<double> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<double>): IterableIterator<double> {
     return new ArrayValuesIterator_double_ValueArray(self);
@@ -13258,8 +12137,6 @@ export function values(self: ValueArray<double>): IterableIterator<double> {
  *
      * @param { ValueArray<double> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<double>): IterableIterator<[int, double]> {
     return new ArrayEntriesIterator_double_ValueArray(self);
@@ -13272,7 +12149,6 @@ export function entries(self: ValueArray<double>): IterableIterator<[int, double
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<double> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<double>, callbackfn: (value: double, index: int, array: ValueArray<double>) => double): ValueArray<double> {
     const len = self.length;
@@ -13293,7 +12169,6 @@ export function map(self: ValueArray<double>, callbackfn: (value: double, index:
  * callbackfn function one time for each element in the array.
  * @returns { double } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<double>, callbackfn: (previousValue: double, currentValue: double, index: int, array: ValueArray<double>) => double): double {
     if (self.length == 0) {
@@ -13471,8 +12346,6 @@ class ArrayEntriesIterator_double_ValueArray implements IterableIterator<[int, d
  * @param { int } index Zero-based index of the array element to be returned.
  * @returns { Char } The element at the given index.
  * @throws { RangeError } Throws a RangeError if the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function at(self: ValueArray<char>, index: int): Char {
     let len = self.length;
@@ -13497,8 +12370,6 @@ export function at(self: ValueArray<char>, index: int): Char {
      * @param { ValueArray<char> } self The array to operate `copyWithin` on.
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @returns { ValueArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<char>, target: int): ValueArray<char> {
     copyWithin(self, target, 0, self.length);
@@ -13513,8 +12384,6 @@ export function copyWithin(self: ValueArray<char>, target: int): ValueArray<char
  * @param { int } target Zero-based index at which to copy the sequence to.
  * @param { int } start Zero-based index at which to start copying elements from.
  * @returns { ValueArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<char>, target: int, start: int): ValueArray<char> {
     copyWithin(self, target, start, self.length);
@@ -13530,8 +12399,6 @@ export function copyWithin(self: ValueArray<char>, target: int, start: int): Val
  * @param { int } start Zero-based index at which to start copying elements from.
  * @param { int } [end] Zero-based index at which to end copying elements from.
  * @returns { ValueArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function copyWithin(self: ValueArray<char>, target: int, start: int, end?: int): ValueArray<char> {
     target = normalizeIndex(target, self.length)
@@ -13569,8 +12436,6 @@ export function copyWithin(self: ValueArray<char>, target: int, start: int, end?
  * @param { int } [start] The index at which to start filling (optional).
  * @param { int } [end] The index at which to end filling (optional, not included).
  * @returns { ValueArray<char> } The modified array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function fill(self: ValueArray<char>, value: char, start?: int, end?: int): ValueArray<char> {
     start = normalizeIndex(start ?? 0, self.length);
@@ -13589,8 +12454,6 @@ export function fill(self: ValueArray<char>, value: char, start?: int, end?: int
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Char | undefined } The value of the first element that satisfies the provided testing function;
  *     otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function find(self: ValueArray<char>, predicate: (value: char, index: int, array: ValueArray<char>) => boolean): Char | undefined {
     const res = findIndex(self, predicate)
@@ -13606,8 +12469,6 @@ export function find(self: ValueArray<char>, predicate: (value: char, index: int
      * @param { ValueArray<char> } self The array to operate `findIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findIndex(self: ValueArray<char>, predicate: (value: char, index: int, array: ValueArray<char>) => boolean): int {
     for (let i = 0; i < self.length; i++) {
@@ -13625,8 +12486,6 @@ export function findIndex(self: ValueArray<char>, predicate: (value: char, index
      * @param { ValueArray<char> } self The array to operate `findLast` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { Char | undefined } The value of the element if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLast(self: ValueArray<char>, predicate: (elem: char, index: int, array: ValueArray<char>) => boolean): Char | undefined {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -13646,8 +12505,6 @@ export function findLast(self: ValueArray<char>, predicate: (elem: char, index: 
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value false, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function every(self: ValueArray<char>, predicate: (value: char, index: int, array: ValueArray<char>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -13666,8 +12523,6 @@ export function every(self: ValueArray<char>, predicate: (value: char, index: in
  *     function for each element in the array until the predicate returns a value which is
  *     coercible to the Boolean value true, or until the end of the array.
  * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function some(self: ValueArray<char>, predicate: (value: char, index: int, array: ValueArray<char>) => boolean): boolean {
     for (let i = 0; i < self.length; i++) {
@@ -13685,8 +12540,6 @@ export function some(self: ValueArray<char>, predicate: (value: char, index: int
      * @param { ValueArray<char> } self The array to operate `findLastIndex` on.
  * @param { function } predicate A function to execute on each value in the array.
  * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function findLastIndex(self: ValueArray<char>, predicate: (element: char, index: int, array: ValueArray<char>) => boolean): int {
     for (let i = self.length - 1; i >= 0; i--) {
@@ -13704,10 +12557,7 @@ export function findLastIndex(self: ValueArray<char>, predicate: (element: char,
      * @param { ValueArray<char> } self The array to operate `reduce` on.
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
- * @returns { char } The accumulated result.
  * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce(self: ValueArray<char>, callbackfn: (previousValue: char, currentValue: char, index: int, array: ValueArray<char>) => char): char {
     if (self.length == 0) {
@@ -13728,9 +12578,6 @@ export function reduce(self: ValueArray<char>, callbackfn: (previousValue: char,
  * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduce<U = char>(self: ValueArray<char>, callbackfn: (previousValue: U, currentValue: char, index: int, array: ValueArray<char>) => U, initialValue: U): U {
     let acc = initialValue
@@ -13748,9 +12595,6 @@ export function reduce<U = char>(self: ValueArray<char>, callbackfn: (previousVa
  * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
  *     callbackfn function one time for each element in the array.
  * @param { U } initialValue The initial value of the accumulator.
- * @returns { U } The accumulated result.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reduceRight<U>(self: ValueArray<char>, callbackfn: (previousValue: U, currentValue: char, index: int, array: ValueArray<char>) => U, initialValue: U): U {
     let acc = initialValue
@@ -13766,8 +12610,6 @@ export function reduceRight<U>(self: ValueArray<char>, callbackfn: (previousValu
      * @param { ValueArray<char> } self The array to operate `forEach` on.
  * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
  *     function one time for each element in the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function forEach(self: ValueArray<char>, callbackfn: (value: char, index: int, array: ValueArray<char>) => void): void {
     const len0 = self.length;
@@ -13785,8 +12627,6 @@ export function forEach(self: ValueArray<char>, callbackfn: (value: char, index:
      * @param { ValueArray<char> } self The array to operate `slice` on.
  * @param { int } start The beginning index of the specified portion of the array.
  * @returns { ValueArray<char> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<char>, start: int): ValueArray<char> {
     return slice(self, start, Int.MAX_VALUE);
@@ -13800,8 +12640,6 @@ export function slice(self: ValueArray<char>, start: int): ValueArray<char> {
  * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
  *     including the end index.
  * @returns { ValueArray<char> } A new Array object containing the extracted elements.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function slice(self: ValueArray<char>, start?: int, end?: int): ValueArray<char> {
     const len: int = self.length;
@@ -13824,8 +12662,6 @@ export function slice(self: ValueArray<char>, start?: int, end?: int): ValueArra
      * @param { ValueArray<char> } self The array to operate `lastIndexOf` on.
  * @param { char } searchElement The element to locate in the array.
  * @returns { int } The last index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function lastIndexOf(self: ValueArray<char>, element: char, fromIndex?: int): int {
     if (self.length == 0) {
@@ -13856,8 +12692,6 @@ export function lastIndexOf(self: ValueArray<char>, element: char, fromIndex?: i
  * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
  *     elements are separated with a comma.
  * @returns { string } A string with all array elements joined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function join(self: ValueArray<char>, sep?: String): string {
     if (self.length == 0) {
@@ -13879,8 +12713,6 @@ export function join(self: ValueArray<char>, sep?: String): string {
  *
      * @param { ValueArray<char> } self The array to operate `stringify` on.
  * @returns { string } A string representing the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toString(self: ValueArray<char>): string {
     return join(self, ",");
@@ -13895,8 +12727,6 @@ export function toString(self: ValueArray<char>): string {
  * @param { Object } options An object with configuration properties.
  * @returns { string } A string representing the elements of the array.
  * @throws { Error } Throws an Error if the method is not implemented.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<char>, locales: Object, options: Object): string {
     throw new Error("Array.toLocaleString: not implemented")
@@ -13909,8 +12739,6 @@ export function toLocaleString(self: ValueArray<char>, locales: Object, options:
      * @param { ValueArray<char> } self The array to operate `toLocaleString` on.
  * @param { Object } locales A string with a BCP 47 language tag, or an array of such strings.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<char>, locales: Object): string {
     return toLocaleString(self, new Object(), new Object())
@@ -13922,8 +12750,6 @@ export function toLocaleString(self: ValueArray<char>, locales: Object): string 
  *
      * @param { ValueArray<char> } self The array to operate `toLocaleString` on.
  * @returns { string } A string representing the elements of the array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toLocaleString(self: ValueArray<char>): string {
     const sb = new StringBuilder()
@@ -13946,8 +12772,6 @@ export function toLocaleString(self: ValueArray<char>): string {
      * @param { ValueArray<char> } self The array to operate `toSpliced` on.
  * @param { int } start The zero-based index at which to start changing the array.
  * @returns { Array<T> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<char>, start: int): ValueArray<char> {
     return toSpliced(self, start, self.length)
@@ -13961,8 +12785,6 @@ export function toSpliced(self: ValueArray<char>, start: int): ValueArray<char> 
  * @param { int } delete The number of elements to remove.
  * @param { FixedArray<char> } items The elements to add to the array.
  * @returns { ValueArray<char> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<char>, start: int, delete: int, ...items: FixedArray<char>): ValueArray<char> {
     const len = self.length;
@@ -13995,8 +12817,6 @@ export function toSpliced(self: ValueArray<char>, start: int, delete: int, ...it
  * @param { int } [start] The zero-based index at which to start changing the array.
  * @param { int } [delete] The number of elements to remove.
  * @returns { ValueArray<char> } A new array with the changes applied.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSpliced(self: ValueArray<char>, start?: int, delete?: int): ValueArray<char> {
     const len = self.length;
@@ -14010,8 +12830,6 @@ export function toSpliced(self: ValueArray<char>, start?: int, delete?: int): Va
  * @param { char } val The value to search for.
  * @param { int } [fromIndex] The position in this array at which to begin searching for value.
  * @returns { boolean } True if the value is found, false otherwise.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function includes(self: ValueArray<char>, val: char, fromIndex?: int): boolean {
     const len = self.length;
@@ -14030,8 +12848,6 @@ export function includes(self: ValueArray<char>, val: char, fromIndex?: int): bo
      * @param { ValueArray<char> } self The array to operate `indexOf` on.
  * @param { char } val The element to locate in the array.
  * @returns { int } The first index of the element in the array; -1 if not found.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function indexOf(self: ValueArray<char>, val: char, fromIndex?: int): int {
     const normFromIndex = normalizeIndex(asIntOrDefault(fromIndex, 0), self.length)
@@ -14048,8 +12864,6 @@ export function indexOf(self: ValueArray<char>, val: char, fromIndex?: int): int
  *
      * @param { ValueArray<char> } self The array to operate `toSorted` on.
  * @returns { ValueArray<char> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<char>): ValueArray<char> {
     let arr = slice(self, 0);
@@ -14063,8 +12877,6 @@ export function toSorted(self: ValueArray<char>): ValueArray<char> {
      * @param { ValueArray<char> } self The array to operate `toSorted` on.
  * @param { function } comparator A function that defines the sort order.
  * @returns { ValueArray<char> } A new sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toSorted(self: ValueArray<char>, comparator: (a: char, b: char) => int): ValueArray<char> {
     let arr = slice(self, 0);
@@ -14078,8 +12890,6 @@ export function toSorted(self: ValueArray<char>, comparator: (a: char, b: char) 
  *
      * @param { ValueArray<char> } self The array to operate `reverse` on.
  * @returns { ValueArray<char> } The reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function reverse(self: ValueArray<char>): ValueArray<char> {
     for (let i = 0; i < self.length / 2; i++) {
@@ -14097,8 +12907,6 @@ export function reverse(self: ValueArray<char>): ValueArray<char> {
  *
      * @param { ValueArray<char> } self The array to operate `toReversed` on.
  * @returns { ValueArray<char> } A new reversed array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function toReversed(self: ValueArray<char>): ValueArray<char> {
     let arr : ValueArray<char> = new ValueArray<char>(self.length)
@@ -14116,8 +12924,6 @@ export function toReversed(self: ValueArray<char>): ValueArray<char> {
  * @param { char } value The new value to insert at the given index.
  * @returns { ValueArray<char> } A new array with the element replaced.
  * @throws { RangeError } If the index is out of bounds.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function with(self: ValueArray<char>, index: int, value: char): ValueArray<char> {
     if (index < 0) {
@@ -14136,8 +12942,6 @@ export function with(self: ValueArray<char>, index: int, value: char): ValueArra
  *
      * @param { ValueArray<char> } self The array to operate `values` on.
  * @returns { IterableIterator<char> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function values(self: ValueArray<char>): IterableIterator<char> {
     return new ArrayValuesIterator_char_ValueArray(self);
@@ -14148,8 +12952,6 @@ export function values(self: ValueArray<char>): IterableIterator<char> {
  *
      * @param { ValueArray<char> } self The array to operate `entries` on.
  * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function entries(self: ValueArray<char>): IterableIterator<[int, char]> {
     return new ArrayEntriesIterator_char_ValueArray(self);
@@ -14162,7 +12964,6 @@ export function entries(self: ValueArray<char>): IterableIterator<[int, char]> {
  * @param { function } callbackfn A function that accepts up to three arguments. The map method calls the callbackfn
  * function one time for each element in the array.
  * @returns { ValueArray<char> } An array instance, constructed from `this` and given function.
- * @syscap SystemCapability.Utils.Lang
  */
 export function map(self: ValueArray<char>, callbackfn: (value: char, index: int, array: ValueArray<char>) => char): ValueArray<char> {
     const len = self.length;
@@ -14183,7 +12984,6 @@ export function map(self: ValueArray<char>, callbackfn: (value: char, index: int
  * callbackfn function one time for each element in the array.
  * @returns { char } A result after applying callbackfn over all elements of the Array.
  * @throws { TypeError } Throws if the array is empty and no initial value is provided.
- * @syscap SystemCapability.Utils.Lang
  */
 export function reduceRight(self: ValueArray<char>, callbackfn: (previousValue: char, currentValue: char, index: int, array: ValueArray<char>) => char): char {
     if (self.length == 0) {

@@ -12,19 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ErrorHandler for ArkTS
- * @kit ArkTS
- */
 package std.core;
 
 type UncaughtErrorListener = StdProcess.UncaughtErrorListener;
 
 /**
  * Error handler class for uncaught exceptions. It calls registered listeners when an unhandled exception occurs.
- * 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class ProcessErrorHandler {
     private constructor() {}
@@ -33,8 +26,6 @@ export class ProcessErrorHandler {
      * Constructs a ProcessErrorHandler instance with the provided uncaught error listener.
      * 
      * @param { UncaughtErrorListener } cb - The callback function for handling uncaught errors.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(cb: UncaughtErrorListener) {
         this.callback = cb;
@@ -45,8 +36,6 @@ export class ProcessErrorHandler {
      * if handling fails or the error type is invalid.
      * 
      * @param { Object } error - The uncaught error object that occurred.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public handleUncaughtError(error: Object): void {
         if (error instanceof Error) {
@@ -70,8 +59,6 @@ export class ProcessErrorHandler {
     /**
      * Resets the internal error handling callback function.
      * @param { UncaughtErrorListener } cb - The new error handling callback function.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public reset(cb: UncaughtErrorListener): void {
         ConcurrencyHelpers.lockGuard(this.mutex, () => {

@@ -38,9 +38,6 @@ export @interface JSONParseIgnore {
 /**
  * Marks a zero-argument instance 'get' method to be called by JSON.stringifyWithGetters().
  * The method name is used as the JSON key and the return value as the corresponding value.
- * 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export @interface JSONStringifyGetter {
 }
@@ -780,9 +777,6 @@ export class JSON {
      * @param { Any } obj - An object to be converted.
      *
      * @returns String - JSON representation of Object, including annotated getter values
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static stringifyWithGetters(obj: Any): String {
         const replacerOpt: ((key: string, value: Any) => Any) | undefined = undefined
@@ -803,9 +797,6 @@ export class JSON {
      * (including indentation, line break characters, etc.) into the output JSON string for readability purposes.
      *
      * @returns String - JSON representation of Object, including annotated getter values
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static stringifyWithGetters(
                 obj: Any,
@@ -840,9 +831,6 @@ export class JSON {
      * (including indentation, line break characters, etc.) into the output JSON string for readability purposes.
      *
      * @returns String - JSON representation of Object, including annotated getter values
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static stringifyWithGetters(
                 obj: Any,
@@ -1072,9 +1060,6 @@ export class JSON {
      * @param { string } json - JSON string to parse
      * @param { T } instance - Existing instance whose fields will be populated
      * @returns The same instance after population
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static parseUpdate<T>(json: string, instance: T): T {
         return JSON.parseUpdate<T>(json, undefined, instance)
@@ -1092,9 +1077,6 @@ export class JSON {
      * @param { T } instance - Existing instance whose fields will be populated
      * @param { jsonx.ParseOptions } [options] - Optional ParseOptions (e.g. bigIntMode)
      * @returns The same instance after population
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static parseUpdate<T>(
         json: string,
@@ -1120,9 +1102,6 @@ export class JSON {
       * @param {jsonx.ParseOptions} [options] - BigInt parsing options
       * @returns {JsonElement} The parsed JSON element
       * @throws {JsonParseError} If the JSON string is invalid
-      * @static
-      * @syscap SystemCapability.Utils.Lang
-      * @FaAndStageModel
       */
     public static parseJsonElement(text: string, options?: jsonx.ParseOptions): jsonx.JsonElement {
         return new UnifiedJsonParser(text, options).parse()
@@ -1135,9 +1114,6 @@ export class JSON {
       * @param {jsonx.ParseOptions} [options] - BigInt parsing options
       * @returns {JsonElement} The parsed JSON element
       * @throws {JsonParseError} If the JSON string is invalid
-      * @static
-      * @syscap SystemCapability.Utils.Lang
-      * @FaAndStageModel
       */
     public static parseJsonElement(text: string, reviver: (key: string, value: jsonx.JsonElement) => jsonx.JsonElement,
         options?: jsonx.ParseOptions): jsonx.JsonElement {
@@ -1151,9 +1127,6 @@ export class JSON {
       * @param {jsonx.ParseOptions} [options] - BigInt parsing options
       * @returns {Record<string, JsonRecordType>} The parsed Record object
       * @throws {JsonParseError} If the JSON string is invalid
-      * @static
-      * @syscap SystemCapability.Utils.Lang
-      * @FaAndStageModel
       */
     public static parseJsonRecord(text: string, options?: jsonx.ParseOptions): Record<string, JsonRecordType> {
         return new UnifiedJsonParser(text, options).parseRecord()
@@ -2108,7 +2081,7 @@ class JSONWriter {
 * @param {number} depth - Current nesting depth for indentation
 * @returns {string} The JSON string representation
 * @private
-*/
+ */
 function stringifyElementRecursively(elem: jsonx.JsonElement, replacer?: (double | string)[], space?: int | string,
     depth: int = 0): string {
 
@@ -3612,7 +3585,6 @@ class JSONNull extends JSONValue {
  * Creates a Boolean instance based on JSONValue
  *
  * @param { Boolean } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Boolean } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid boolean literal
  */
@@ -3629,7 +3601,6 @@ function createBooleanFromJSONValue(json: JSONValue): Boolean {
  * Creates a Byte instance based on JSONValue
  *
  * @param { Byte } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Byte } - byte value decoded from JSON
  * @throws { JSONTypeError } if json does not encode a valid byte
  */
@@ -3647,7 +3618,6 @@ function createByteFromJSONValue(json: JSONValue): Byte {
  * Creates a Char instance based on JSONValue
  *
  * @param { Char } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Char } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid boolean literal
  */
@@ -3665,7 +3635,6 @@ function createCharFromJSONValue(json: JSONValue): Char {
  * Creates a Short instance based on JSONValue
  *
  * @param { Short } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Short } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid boolean literal
  */
@@ -3683,7 +3652,6 @@ function createShortFromJSONValue(json: JSONValue): Short {
  * Creates a Int instance based on JSONValue
  *
  * @param { Int } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Int } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid boolean literal
  */
@@ -3701,7 +3669,6 @@ function createIntFromJSONValue(json: JSONValue): Int {
  * Creates a Long instance based on JSONValue
  *
  * @param { Long } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Long } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid boolean literal
  */
@@ -3720,7 +3687,6 @@ function createLongFromJSONValue(json: JSONValue): Long {
  * Creates a Float instance based on JSONValue
  *
  * @param { Float } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { Float } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid boolean literal
  */
@@ -3754,7 +3720,6 @@ function createDoubleFromJSONValue(json: JSONValue): Double {
  * Creates a String instance based on JSONValue
  *
  * @param { String } this JSONValue - a JSON representation
- * @param { JSONValue } json
  * @returns { String } - true if JSON encodes true literal, false if JSON encodes false literal
  * @throws { JSONTypeError } if json does not encode a valid String
  */

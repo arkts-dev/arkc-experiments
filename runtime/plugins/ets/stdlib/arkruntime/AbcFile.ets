@@ -18,7 +18,7 @@ package arkruntime;
 /** 
   * @class Represents ABC file. 
   * Intended to be used by AbcLinker and other platform extensions.
-  */
+ */
 @annotation.InternalAPI
 export final class AbcFile {
     private fileHandlePtr: long

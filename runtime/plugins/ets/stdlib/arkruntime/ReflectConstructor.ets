@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectConstructor for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime;
@@ -23,19 +19,11 @@ package arkruntime;
 /**
  * Core namespace for reflection operations, providing access to metadata such as classes, interfaces,
  * methods, and properties at runtime.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
 /**
  * Represents a class constructor.
- *
- * @extends Method
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Constructor extends Method {
     /**
@@ -49,8 +37,6 @@ export final class Constructor extends Method {
      *
      * @param { Constructor } other Another constructor object to compare with.
      * @returns { boolean } Returns true if the two constructor objects are equal, otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(other: Constructor): boolean {
         return this.methodPtr == other.methodPtr
@@ -66,8 +52,6 @@ export final class Constructor extends Method {
      * @throws { TypeError } Throws when the non-virtual instance method cannot be 
      *     retrieved under the class of the current instance.
      * @throws { TypeError } Throws when The number or type of `args` does not match the method signature.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public createInstance(args?: FixedArray<Any>): Object {
         return this.createInstanceInternal(args);

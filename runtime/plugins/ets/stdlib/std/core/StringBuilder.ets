@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the StringBuilder for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
@@ -23,8 +19,6 @@ import { stub } from "arkruntime";
 
 /**
  * Performance-oriented class for string construction
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class StringBuilder {
     private static readonly INITIAL_BUF_SIZE: int = 16;
@@ -36,8 +30,6 @@ export final class StringBuilder {
 
     /**
      * Construct a new builder instance with the initial buffer of 16 chars
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor() {}
 
@@ -45,8 +37,6 @@ export final class StringBuilder {
      * Construct a new builder instance with the provided array of chars
      *
      * @param { FixedArray<char> } fromChars array that will be used to initialize the builder
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(fromChars: FixedArray<char>) {
         let s: String = new String(fromChars);
@@ -61,8 +51,6 @@ export final class StringBuilder {
      * Construct a new builder instance with the provided array of chars
      *
      * @param { ValueArray<char> } fromChars array that will be used to initialize the builder
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(fromChars: ValueArray<char>) {
         let s: String = new String(fromChars);
@@ -77,8 +65,6 @@ export final class StringBuilder {
      * Construct a new builder instance with the provided array of chars
      *
      * @param { char[] } fromChars array that will be used to initialize the builder
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(fromChars: char[]) {
         let s: String = new String(fromChars);
@@ -93,8 +79,6 @@ export final class StringBuilder {
      * Constructs a new builder instance with provided string
      *
      * @param { String } s string that will be used to initialize the builder
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor (s: String) {
         this.buf[this.index++] = s;
@@ -108,8 +92,6 @@ export final class StringBuilder {
      * Length of string accumulated so far
      *
      * @returns { int } length of string accumulated so far
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get stringLength(): int {
         return this.length;
@@ -121,9 +103,6 @@ export final class StringBuilder {
      * @param { String } lhs left string (prefix)
      * @param { String } rhs right string (suffix)
      * @returns { String } result of concatenation
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static concatStrings(lhs: String, rhs: String): String
     {
@@ -136,8 +115,6 @@ export final class StringBuilder {
      *
      * @param { String } s string to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(s: String): StringBuilder;
     private native append(s0: String, s1: String): StringBuilder;
@@ -149,8 +126,6 @@ export final class StringBuilder {
      *
      * @param { boolean } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: boolean): StringBuilder;
 
@@ -159,8 +134,6 @@ export final class StringBuilder {
      *
      * @param { byte } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: byte): StringBuilder;
 
@@ -169,8 +142,6 @@ export final class StringBuilder {
      *
      * @param { char } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: char): StringBuilder;
 
@@ -179,8 +150,6 @@ export final class StringBuilder {
      *
      * @param { short } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: short): StringBuilder;
 
@@ -189,8 +158,6 @@ export final class StringBuilder {
      *
      * @param { int } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: int): StringBuilder;
 
@@ -199,8 +166,6 @@ export final class StringBuilder {
      *
      * @param { long } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: long): StringBuilder;
 
@@ -209,8 +174,6 @@ export final class StringBuilder {
      *
      * @param { float } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: float): StringBuilder;
 
@@ -219,8 +182,6 @@ export final class StringBuilder {
      *
      * @param { double } i value to be appended
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native append(i: double): StringBuilder;
 
@@ -229,8 +190,6 @@ export final class StringBuilder {
      *
      * @param { object } o object that will be converted to a stringitg
      * @returns { StringBuilder } builder with updated internal buffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public append(o: Object): StringBuilder {
         this.append(o.toString());
@@ -240,99 +199,25 @@ export final class StringBuilder {
     /**
      * Returns the string that was formed as a result of all append operations
      * @returns { String } - builder's current buffer as string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native override toString(): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { boolean } i value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toString(i: boolean): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { byte } i value to be converted
-     * @returns result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toString(i: byte): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { char } i value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toString(i: char): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { short } i value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toString(i: short): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { int } i value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toString(i: int): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { long } i value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toString(i: long): String;
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { float } f value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static toString(f: float): String {
         return Float.toString(f);
     }
 
-    /**
-     * Converts the primitive to a string
-     *
-     * @param { double } d value to be converted
-     * @returns { String } result of the conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static toString(d: double): String {
         return Double.toString(d);
     }

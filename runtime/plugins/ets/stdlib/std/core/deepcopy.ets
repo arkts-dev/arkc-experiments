@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the deepcopy for ArkTS
- * @kit ArkTS
- */
 
 
 package std.core;
@@ -24,18 +20,10 @@ import { Type, reflect } from "arkruntime";
 
 /**
  * Defines Cloneable interface
- *
- * @interface Cloneable
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface Cloneable {
 	/**
 	 * Clone an object
-	 *
-	 * @returns { Cloneable }
-	 * @syscap SystemCapability.Utils.Lang
-	 * @FaAndStageModel
 	 */
 	clone(): Cloneable;
 }
@@ -51,9 +39,6 @@ export interface Cloneable {
  * @param { T | null | undefined } src - Data that requires deep copying
  * @param { int } [depth] - The maximum depth for recursive replication. The default value is -1,
  *     indicating that all nested types will undergo deep copying
- * @returns { T | null | undefined }
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function deepcopy<T>(src: T | null | undefined, depth: int = -1): T | null | undefined {
 	const maxDepth = (depth == -1) ? Int.MAX_VALUE : depth

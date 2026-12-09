@@ -12,26 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectStaticField for ArkTS
- * @kit ArkTS
- */
 
 package arkruntime;
 
 /**
  * Provide a namespace for reflection related functionality.
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
 /**
  * Represents static field of class
- * @extends Field
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class StaticField extends Field {
     private constructor() { throw new Error("StaticField constructor called") }
@@ -41,8 +31,6 @@ export final class StaticField extends Field {
      *
      * @param { StaticField } other Another Static Field object to compare.
      * @returns { boolean } If two objects are equal, return true; otherwise, return false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(other: StaticField): boolean {
         return this.fieldPtr == other.fieldPtr
@@ -53,8 +41,6 @@ export final class StaticField extends Field {
      *
      * @returns { Any } field value.
      * @throws { OutofMemoryError } if there is no memory to allocate return value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getValue(): Any {
         return super.getValue(undefined)
@@ -65,8 +51,6 @@ export final class StaticField extends Field {
      *
      * @param { Any } value value to write.
      * @throws { TypeError } if there is an incompatible value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public setValue(value: Any): void {
         if (this.isReadonly()) {

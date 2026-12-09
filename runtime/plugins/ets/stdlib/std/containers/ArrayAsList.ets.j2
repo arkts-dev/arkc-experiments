@@ -54,8 +54,6 @@ export namespace containers {
 
     /**
      * Pushes a value to the begin of the List
-     *
-     * @param e value to push
      */
     public override pushFront(e: {{T}}): void {
         let dst = this.data;
@@ -72,8 +70,6 @@ export namespace containers {
 
     /**
      * Pops a value from the begin of the List
-     *
-     * @returns popped value
      */
     public override popFront(): {{T}} {
         arktest.assertLT(0, this.curSize, "No data to popFront from ArrayAsList!")
@@ -85,11 +81,6 @@ export namespace containers {
         return res;
     }
 
-    /**
-     * Pushes a value to the end of the List
-     *
-     * @param e value to push
-     */
     public override pushBack(e: {{T}}): void {
         if (this.curSize == this.data.length) {
             let newData = new {{T}}[ArrayAsList{{T}}.getNewCapacity(this.data.length)];
@@ -102,11 +93,6 @@ export namespace containers {
         ++this.curSize;
     }
 
-    /**
-     * Pops a value from the end of the List
-     *
-     * @returns popped value
-     */
     public override popBack(): {{T}} {
         arktest.assertLT(0, this.curSize, "No data to popBack in ArrayAsList!")
         --this.curSize;
@@ -170,8 +156,6 @@ export namespace containers {
 
         /**
         * Constructs new ArrayAsList with required capacity
-        *
-        * @param capacity
         */
         constructor(capacity: int) {
             this.init(capacity, new {{T}}());
@@ -179,8 +163,6 @@ export namespace containers {
 
         /**
         * Increases capacity if passed argument is greater than current capacity
-        *
-        * @param capacity
         */
         public reserve(capacity: int): void {
             if (this.data.length < capacity) {
@@ -219,8 +201,6 @@ export namespace containers {
 
         /**
         * Pushes a value to the begin of the List
-        *
-        * @param e value to push
         */
         public override pushFront(e: {{T}}): void {
             let dst = this.data;
@@ -237,8 +217,6 @@ export namespace containers {
 
         /**
         * Pops a value from the begin of the List
-        *
-        * @returns popped value
         */
         public override popFront(): {{T}} {
             assertLT(0, this.curSize, "No data to popFront from ArrayAsList!")
@@ -250,11 +228,6 @@ export namespace containers {
             return res;
         }
 
-        /**
-        * Pushes a value to the end of the List
-        *
-        * @param e value to push
-        */
         public override pushBack(e: {{T}}): void {
             if (this.curSize == this.data.length) {
                 let newData = new {{T}}[ArrayAsList{{T}}.getNewCapacity(this.data.length)];
@@ -267,11 +240,6 @@ export namespace containers {
             ++this.curSize;
         }
 
-        /**
-        * Pops a value from the end of the List
-        *
-        * @returns popped value
-        */
         public override popBack(): {{T}} {
             assertLT(0, this.curSize, "No data to popBack in ArrayAsList!")
             --this.curSize;

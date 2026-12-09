@@ -13,37 +13,26 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines the UndefinableStringArray for ArkTS
- * @kit ArkTS
- */
 
 package std.containers
 
 /**
  * Container namespace providing implementations of various container classes
- * @namespace containers
- * @syscap SystemCapability.Utils.Lang
  */
 export namespace containers {
 
     /**
      * Represents a type that can be either String or undefined
      * @typedef { String | undefined } UndefinableString
-     * @syscap SystemCapability.Utils.Lang
      */
     type UndefinableString = String | undefined
 
     /**
      * A dynamic array class that can contain String or undefined elements
-     * @syscap SystemCapability.Utils.Lang
      */
     export class UndefinableStringArray {
         /**
          * Default initial capacity of the array
-         * @type { int }
-         * @static
-         * @syscap SystemCapability.Utils.Lang
          */
         /* const */ static ArrayInitSize : int = 16
 
@@ -59,7 +48,6 @@ export namespace containers {
          * Constructs new UndefinableStringArray with respect to capacity and initial value
          * @param { int } capacity - The initial capacity of the array
          * @param { UndefinableString } val - The initial value used to fill the array
-         * @syscap SystemCapability.Utils.Lang
          */
         constructor(capacity: int, val: UndefinableString) {
             this.init(capacity, val)
@@ -68,7 +56,6 @@ export namespace containers {
         /**
          * Constructs new UndefinableStringArray with required capacity
          * @param { int } capacity - The initial capacity of the array
-         * @syscap SystemCapability.Utils.Lang
          */
         constructor(capacity: int) {
             this.data = new FixedArray<UndefinableString>(capacity)
@@ -77,7 +64,6 @@ export namespace containers {
 
         /**
          * Constructs new empty UndefinableStringArray
-         * @syscap SystemCapability.Utils.Lang
          */
         constructor() {
             this(UndefinableStringArray.ArrayInitSize)
@@ -86,7 +72,6 @@ export namespace containers {
         /**
          * Increases capacity if passed argument is greater than current capacity
          * @param { int } capacity - The new capacity requirement
-         * @syscap SystemCapability.Utils.Lang
          */
         public reserve(capacity: int): void {
             if (this.data.length < capacity) {
@@ -101,7 +86,6 @@ export namespace containers {
         /**
          * Gets the underlying array
          * @returns { String[] } The underlying array containing all non-undefined elements
-         * @syscap SystemCapability.Utils.Lang
          */
         public toArray(): String[] {
             let newData = new (String)[this.curSize]("")
@@ -118,7 +102,6 @@ export namespace containers {
          * Converts UndefinableStringArray to a FixedArray of String
          * @returns { FixedArray<String> } A new FixedArray containing all strings
          * @throws { NullPointerError } If any element is undefined
-         * @syscap SystemCapability.Utils.Lang
          */
         public toFixedArray(): FixedArray<String> {
             let newData: FixedArray<UndefinableString> = new FixedArray<UndefinableString>(this.curSize)
@@ -133,7 +116,6 @@ export namespace containers {
         /**
          * Converts UndefinableStringArray to a standard (String | undefined) array
          * @returns { (String | undefined)[] } A new (String | undefined) array containing all elements
-         * @syscap SystemCapability.Utils.Lang
          */
         public toUndefinableArray(): (String | undefined)[] {
             let newData = new (String | undefined)[this.curSize](undefined)
@@ -157,8 +139,6 @@ export namespace containers {
 
         /**
          * Pushes a value to the end of the array
-         * @param { UndefinableString } e - Value to push
-         * @syscap SystemCapability.Utils.Lang
          */
         public pushBack(e: UndefinableString): void {
             if (this.curSize == this.data.length) {
@@ -174,9 +154,7 @@ export namespace containers {
 
         /**
          * Pops a value from the end of the List
-         * @returns { UndefinableString } Popped value
          * @throws { RangeError } When the array is empty
-         * @syscap SystemCapability.Utils.Lang
          */
         public popBack(): UndefinableString {
             if (this.curSize === 0) {
@@ -189,7 +167,6 @@ export namespace containers {
         /**
          * Returns number of elements in the List
          * @returns { int } The number of elements in the array
-         * @syscap SystemCapability.Utils.Lang
          */
         public size(): int {
             return this.curSize
@@ -206,7 +183,6 @@ export namespace containers {
          * @param { int } index - Element position
          * @returns { UndefinableString } An element at the specified index
          * @throws { RangeError } When index is out of bounds
-         * @syscap SystemCapability.Utils.Lang
          */
         public at(index: int): UndefinableString {
             this.checkIndex(index);
@@ -218,7 +194,6 @@ export namespace containers {
          * @param { int } index - Element position
          * @param { UndefinableString } e - New value
          * @throws { RangeError } When index is out of bounds
-         * @syscap SystemCapability.Utils.Lang
          */
         public set(index: int, e: UndefinableString): void {
             this.checkIndex(index);

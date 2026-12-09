@@ -42,7 +42,6 @@ export class RejectedHandler {
      * Registers a new rejection handler.
      *
      * @param cb new callback
-     *
      */
     public register(cb: RejectedObjectListener): void {
         this.handlers.add(cb);
@@ -70,7 +69,6 @@ export class RejectedHandler {
      *
      * @param reason rejection result of an object
      * @param obj the object itself
-     *
      */
     public apply(reason: Error, obj: Object): void {
         for (const handler of this.handlers) {

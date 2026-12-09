@@ -64,7 +64,6 @@ export namespace collections {
      * If multiple threads access a BitVector instance concurrently,
      * and at least one of the threads modifies the array structurally,
      * it must be synchronized externally.
-     *
      */
     export class BitVector implements Iterable<int> {
         static readonly BIT_SET_LENGTH: int = 32;    // ArkTS Specification, Release 1.1.0 <Integer Types and Operations>
@@ -204,9 +203,6 @@ export namespace collections {
          * @returns { IterableIterator<int> }  A new iterable iterator object.
          * @throws { Error } 10200011 - The values method cannot be bound.
          * @throws { Error } 10200201 - Concurrent modification error.
-         * @syscap SystemCapability.Utils.Lang
-         * @crossplatform
-         * @atomicservice
          * @since 20
          * @arkts 1.2
          */

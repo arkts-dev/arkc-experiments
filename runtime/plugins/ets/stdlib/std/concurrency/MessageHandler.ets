@@ -22,7 +22,7 @@ type Task = () => void;
 
 /**
 * @enum defines the message status
-*/
+ */
 enum MessageStatus {
     NOT_EXECUTED = 0,
     EXECUTED = 1,

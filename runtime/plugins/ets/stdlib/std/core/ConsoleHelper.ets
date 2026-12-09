@@ -214,7 +214,6 @@ export class Formatter {
 
     /**
       * Remove html tag, css, js of html string to extract the contents
-      * @param {String} html
       * @return {String} contents of the html
       */
     private static extractContents(html: string): string {

@@ -17,18 +17,12 @@ package std.concurrency;
 
 /**
 * The concurrency.stackless module provides APIs for stackless coroutines.
-*
-* @namespace concurrency.stackless
-* @syscap SystemCapability.Utils.Lang
-*/
+ */
 export namespace concurrency.stackless {
 
 /**
  * Condition variable, that allows coroutines to wait for a specific condition
  * to become true and be notified by other coroutines when the condition changes.
- *
- * @class AsyncCondVar
- * @syscap SystemCapability.Utils.Lang
  */
 export class AsyncCondVar {
     constructor() {
@@ -45,7 +39,6 @@ export class AsyncCondVar {
      * @param { AsyncMutex } mutex - The mutex that must be locked when calling,
      * it will be unlocked before waiting and re-locked after wakeup
      * @returns { Promise<void> } A promise that resolves after wakeup and re-acquisition of the mutex
-     * @syscap SystemCapability.Utils.Lang
      *
      * pre-condition: mutex is locked.
      * post-condition: mutex is locked.
@@ -63,7 +56,6 @@ export class AsyncCondVar {
      *
      * @param { AsyncMutex } mutex - The mutex associated with the condition,
      * must be locked when calling to ensure correct synchronization
-     * @syscap SystemCapability.Utils.Lang
      *
      * pre-condition: mutex is locked.
      * post-condition: mutex is locked.
@@ -81,7 +73,6 @@ export class AsyncCondVar {
      *
      * @param { AsyncMutex } mutex - The mutex associated with the condition,
      * must be locked when calling to ensure correct synchronization
-     * @syscap SystemCapability.Utils.Lang
      *
      * pre-condition: mutex is locked.
      * post-condition: mutex is locked.

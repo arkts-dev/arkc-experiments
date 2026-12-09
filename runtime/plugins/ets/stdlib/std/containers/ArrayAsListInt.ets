@@ -29,10 +29,6 @@ export namespace containers {
 
         /**
         * Constructs new ArrayAsList with respect to capacity and initial value
-        *
-        * @param capacity
-        *
-        * @param val
         */
         constructor(capacity: int, val: Int) {
             this.init(capacity, val);
@@ -47,8 +43,6 @@ export namespace containers {
 
         /**
         * Constructs new ArrayAsList with required capacity
-        *
-        * @param capacity
         */
         constructor(capacity: int) {
             this.init(capacity, new Int());
@@ -56,8 +50,6 @@ export namespace containers {
 
         /**
         * Increases capacity if passed argument is greater than current capacity
-        *
-        * @param capacity
         */
         public reserve(capacity: int): void {
             if (this.data.length < capacity) {
@@ -96,8 +88,6 @@ export namespace containers {
 
         /**
         * Pushes a value to the begin of the List
-        *
-        * @param e value to push
         */
         public override pushFront(e: Int): void {
             let dst = this.data;
@@ -114,8 +104,6 @@ export namespace containers {
 
         /**
         * Pops a value from the begin of the List
-        *
-        * @returns popped value
         */
         public override popFront(): Int {
             if (this.curSize === 0) {
@@ -129,11 +117,6 @@ export namespace containers {
             return res;
         }
 
-        /**
-        * Pushes a value to the end of the List
-        *
-        * @param e value to push
-        */
         public override pushBack(e: Int): void {
             if (this.curSize == this.data.length) {
                 let newData : ValueArray<int> = new ValueArray<int>(ArrayAsListInt.getNewCapacity(this.data.length));
@@ -146,11 +129,6 @@ export namespace containers {
             ++this.curSize;
         }
 
-        /**
-        * Pops a value from the end of the List
-        *
-        * @returns popped value
-        */
         public override popBack(): Int {
             if (this.curSize === 0) {
                 throw new RangeError("No data to popBack from ArrayAsList!")

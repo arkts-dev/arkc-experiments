@@ -12,18 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the DataView for ArkTS
- * @kit ArkTS
- */
 package std.core;
 
 /**
  * DataView
- * 
- * @implements ArrayBufferView
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class DataView implements ArrayBufferView {
     /** Underlying buffer */
@@ -37,8 +29,6 @@ export final class DataView implements ArrayBufferView {
      * buffer
      * 
      * @returns { ArrayBuffer } get the dateview's arraybuffer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get buffer(): ArrayBuffer {
         return this.buffer_
@@ -48,8 +38,6 @@ export final class DataView implements ArrayBufferView {
      * byteLength
      * 
      * @returns { int } return the dateview's length
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get byteLength(): int {
         return this.byteLength_
@@ -59,8 +47,6 @@ export final class DataView implements ArrayBufferView {
      * byteOffset
      * 
      * @returns { int } return the dateview's byteoffset
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get byteOffset(): int {
         return this.byteOffset_
@@ -75,8 +61,6 @@ export final class DataView implements ArrayBufferView {
      * @param { int } [ byteOffset ] offset to start from
      * @param { int } [ byteLength ] lenth of bytes to take
      * @throws { RangeError } RangeError if provided indicies are invalid
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(buffer: ArrayBuffer, byteOffset?: int, byteLength?: int) {
         this.buffer_ = buffer
@@ -123,8 +107,6 @@ export final class DataView implements ArrayBufferView {
      * @param { int } byteOffset zero index to read
      * @returns { int } return byteOffset's {{methodName}} value
      * @throws { RangeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get{{methodName}}(byteOffset: int): {{returnType[bit]}} {
         return this.get{{methodName}}Big(byteOffset)
@@ -134,10 +116,7 @@ export final class DataView implements ArrayBufferView {
      * Sets bytes as they represent given type
      *
      * @param { int } byteOffset zero index to write (big endian)
-     * @param { {{type2name[bit]}} } value 
      * @throws { RangeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public set{{methodName}}(byteOffset: int, value: {{type2name[bit]}}): void {
         this.set{{methodName}}Big(byteOffset, value)
@@ -149,10 +128,7 @@ export final class DataView implements ArrayBufferView {
      * Sets bytes as they represent given type
      *
      * @param { int } byteOffset zero index to write (big endian)
-     * @param { {{type2nameCompat[bit]}} } value 
      * @throws { RangeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public set{{methodName}}(byteOffset: int, value: {{type2nameCompat[bit]}}): void {
         this.set{{methodName}}Big(byteOffset, value)
@@ -166,10 +142,7 @@ export final class DataView implements ArrayBufferView {
      * Sets bytes as they represent given type
      *
      * @param { int } byteOffset zero index to write
-     * @param { {{type2name[bit]}} } value 
      * @param { boolean } littleEndian read as little or big endian
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public set{{methodName}}(byteOffset: int, value: {{type2name[bit]}}, littleEndian: boolean): void {
         if (littleEndian) {
@@ -184,11 +157,8 @@ export final class DataView implements ArrayBufferView {
      * Sets bytes as they represent given type
      *
      * @param { int } byteOffset zero index to write
-     * @param { {{type2nameCompat[bit]}} } value 
      * @param { boolean } [ littleEndian ] read as little or big endian
      * @throws { RangeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public set{{methodName}}(byteOffset: int, value: {{type2nameCompat[bit]}}, littleEndian?: boolean): void {
         if (littleEndian !== undefined && littleEndian.valueOf() == true) {
@@ -203,10 +173,7 @@ export final class DataView implements ArrayBufferView {
      *
      * @param { int } byteOffset zero index to read
      * @param { boolean } [ littleEndian ] read as little or big endian
-     * @returns { {{returnType[bit]}} }
      * @throws { RangeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get{{methodName}}(byteOffset: int, littleEndian?: boolean): {{returnType[bit]}} {
         if (littleEndian !== undefined && littleEndian.valueOf() == true) {

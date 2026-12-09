@@ -17,26 +17,19 @@ package std.containers;
 
 /**
 * The containers.stackless module provides concurrent containers for stackless coroutines.
-*
-* @namespace containers.stackless
-* @syscap SystemCapability.Utils.Lang
-*/
+ */
 export namespace containers.stackless {
 
     /**
     * ArrayConcurrentQueue is a bounded, thread-safe concurrent queue backed by a fixed-size array;
     * ArrayConcurrentQueue supports both asynchronous and non-blocking
     * insertion and removal operations.
-    *
-    * @class ArrayConcurrentQueue
-    * @syscap SystemCapability.Utils.Lang
     */
     export class ArrayConcurrentQueue<T extends Object> implements ConcurrentQueue<T> {
         /**
         * Constructs a ArrayConcurrentQueue with provided capacity.
         *
         * @param { int } capacity the capacity of the ArrayConcurrentQueue
-        * @syscap SystemCapability.Utils.Lang
         */
         constructor(capacity: int) {
             if (capacity <= 0) {
@@ -54,7 +47,6 @@ export namespace containers.stackless {
         *
         * @param { int } capacity the capacity of the ArrayConcurrentQueue
         * @param { Iterable<T> } iterable the iterable instance to initialize ArrayConcurrentQueue
-        * @syscap SystemCapability.Utils.Lang
         */
         constructor(capacity: int, iterable: Iterable<T>) {
             this(capacity)
@@ -74,7 +66,6 @@ export namespace containers.stackless {
         *
         * @param { T } el Adds an element to the queue, waiting asynchronously if full.
         * @returns { Promise<void> } A Promise that resolves when the element has been successfully added to the queue.
-        * @syscap SystemCapability.Utils.Lang
         */
         public async push(el: T): Promise<void> {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -89,7 +80,6 @@ export namespace containers.stackless {
         * Removes and returns the first element in the ConcurrentQueue. If the queue is empty, waiting asynchronously.
         *
         * @returns { Promise<T> } A Promise that resolves when the element has been successfully removed from the queue.
-        * @syscap SystemCapability.Utils.Lang
         */
         public async pop(): Promise<Awaited<T>> {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -110,7 +100,6 @@ export namespace containers.stackless {
         *
         * @param { T } element the element inserted to the ConcurrentQueue
         * @returns { boolean } True upon success and false if no space is currently available.
-        * @syscap SystemCapability.Utils.Lang
         */
         public override add(element: T): boolean {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -132,7 +121,6 @@ export namespace containers.stackless {
         * Returns undefined when the queue is empty. Non-blocking.
         *
         * @returns { T | undefined } the deleted element or undefined when the queue is empty.
-        * @syscap SystemCapability.Utils.Lang
         */
         public override poll(): T | undefined {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -154,7 +142,6 @@ export namespace containers.stackless {
         * Returns the first element in a ConcurrentQueue.
         *
         * @returns { T | undefined } the first element or undefined when the queue is empty.
-        * @syscap SystemCapability.Utils.Lang
         */
         public override getFirst(): T | undefined {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -173,7 +160,6 @@ export namespace containers.stackless {
         * Returns the end element in a ArrayConcurrentQueue.
         *
         * @returns { T | undefined } the end element or undefined when the queue is empty.
-        * @syscap SystemCapability.Utils.Lang
         */
         public getEnd(): T | undefined {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -196,7 +182,6 @@ export namespace containers.stackless {
         * Returns the size of an ArrayConcurrentQueue.
         *
         * @returns { int } size
-        * @syscap SystemCapability.Utils.Lang
         */
         public override get size(): int {
             ConcurrencyHelpers.mutexLock(this.mutex);
@@ -217,7 +202,6 @@ export namespace containers.stackless {
         * Checks if the ConcurrentQueue is empty.
         *
         * @returns { boolean } True if a ConcurrentQueue has no elements, otherwise false.
-        * @syscap SystemCapability.Utils.Lang
         */
         public override isEmpty(): boolean {
             return this.size == 0;
@@ -227,7 +211,6 @@ export namespace containers.stackless {
         * Returns the capacity of a ConcurrentQueue.
         *
         * @returns { int } the capacity of the ConcurrentQueue.
-        * @syscap SystemCapability.Utils.Lang
         */
         public override get capacity(): int {
             return this.capacitySize;
@@ -237,7 +220,6 @@ export namespace containers.stackless {
         * Returns the number of additional elements that this queue can ideally accept without blocking.
         *
         * @returns { int } the remaining capacity of the ConcurrentQueue.
-        * @syscap SystemCapability.Utils.Lang
         */
         public override remainingCapacity(): int {
             return this.capacitySize - this.size;

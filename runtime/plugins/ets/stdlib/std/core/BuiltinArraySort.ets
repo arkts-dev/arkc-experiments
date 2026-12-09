@@ -81,8 +81,6 @@ function arr_perform_merge(arr: FixedArray<Byte>, startIndex: int, midIndex: int
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: FixedArray<Byte>, startIndex: int, endIndex: int, comp: (lhs: byte, rhs: byte) => int): void {
     if (endIndex <= startIndex) {
@@ -118,8 +116,6 @@ export function arr_sort_stable(arr: FixedArray<Byte>, startIndex: int, endIndex
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: ValueArray<byte>, startIndex: int, endIndex: int, comp: (lhs: byte, rhs: byte) => int): void {
     const fixedArr = stub.toFixedArray(arr)
@@ -190,8 +186,6 @@ function arr_perform_merge(arr: FixedArray<Short>, startIndex: int, midIndex: in
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: FixedArray<Short>, startIndex: int, endIndex: int, comp: (lhs: short, rhs: short) => int): void {
     if (endIndex <= startIndex) {
@@ -227,8 +221,6 @@ export function arr_sort_stable(arr: FixedArray<Short>, startIndex: int, endInde
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: ValueArray<short>, startIndex: int, endIndex: int, comp: (lhs: short, rhs: short) => int): void {
     const fixedArr = stub.toFixedArray(arr)
@@ -299,8 +291,6 @@ function arr_perform_merge(arr: FixedArray<Int>, startIndex: int, midIndex: int,
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: FixedArray<Int>, startIndex: int, endIndex: int, comp: (lhs: int, rhs: int) => int): void {
     if (endIndex <= startIndex) {
@@ -336,8 +326,6 @@ export function arr_sort_stable(arr: FixedArray<Int>, startIndex: int, endIndex:
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: ValueArray<int>, startIndex: int, endIndex: int, comp: (lhs: int, rhs: int) => int): void {
     const fixedArr = stub.toFixedArray(arr)
@@ -408,8 +396,6 @@ function arr_perform_merge(arr: FixedArray<Long>, startIndex: int, midIndex: int
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: FixedArray<Long>, startIndex: int, endIndex: int, comp: (lhs: long, rhs: long) => int): void {
     if (endIndex <= startIndex) {
@@ -445,8 +431,6 @@ export function arr_sort_stable(arr: FixedArray<Long>, startIndex: int, endIndex
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: ValueArray<long>, startIndex: int, endIndex: int, comp: (lhs: long, rhs: long) => int): void {
     const fixedArr = stub.toFixedArray(arr)
@@ -517,8 +501,6 @@ function arr_perform_merge(arr: FixedArray<Float>, startIndex: int, midIndex: in
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: FixedArray<Float>, startIndex: int, endIndex: int, comp: (lhs: float, rhs: float) => int): void {
     if (endIndex <= startIndex) {
@@ -554,8 +536,6 @@ export function arr_sort_stable(arr: FixedArray<Float>, startIndex: int, endInde
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: ValueArray<float>, startIndex: int, endIndex: int, comp: (lhs: float, rhs: float) => int): void {
     const fixedArr = stub.toFixedArray(arr)
@@ -626,8 +606,6 @@ function arr_perform_merge(arr: FixedArray<Double>, startIndex: int, midIndex: i
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: FixedArray<Double>, startIndex: int, endIndex: int, comp: (lhs: double, rhs: double) => int): void {
     if (endIndex <= startIndex) {
@@ -663,8 +641,6 @@ export function arr_sort_stable(arr: FixedArray<Double>, startIndex: int, endInd
  * @param { int } startIndex The index to start sorting from.
  * @param { int } endIndex The index to end sorting at.
  * @param { function } comp The comparator function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function arr_sort_stable(arr: ValueArray<double>, startIndex: int, endIndex: int, comp: (lhs: double, rhs: double) => int): void {
     const fixedArr = stub.toFixedArray(arr)
@@ -712,8 +688,6 @@ function insertionSort(arr: FixedArray<boolean>, startIndex: int, endIndex: int,
  * @param { FixedArray<boolean> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<boolean>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -730,8 +704,6 @@ export function sort(arr: FixedArray<boolean>, startIndex: int, endIndex: int): 
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<boolean>, startIndex: int, endIndex: int): void {
@@ -748,8 +720,6 @@ export function sort(arr: ValueArray<boolean>, startIndex: int, endIndex: int): 
  * @param { FixedArray<boolean> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<boolean>, i: int, j: int): void {
     let temp = arr[i]
@@ -801,8 +771,6 @@ function insertionSort(arr: FixedArray<boolean>, startIndex: int, endIndex: int,
  * @param { FixedArray<boolean> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<boolean>, startIndex: int, endIndex: int, mustPrecede: (lhs: boolean, rhs: boolean) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -825,8 +793,6 @@ export function sort_subarray(arr: FixedArray<boolean>, startIndex: int, endInde
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<boolean>, startIndex: int, endIndex: int, mustPrecede: (lhs: boolean, rhs: boolean) => boolean): void {
@@ -842,8 +808,6 @@ export function sort_subarray(arr: ValueArray<boolean>, startIndex: int, endInde
  *
  * @param { FixedArray<boolean> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<boolean>, mustPrecede: (lhs: boolean, rhs: boolean) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -863,8 +827,6 @@ export function sort_subarray(arr: ValueArray<boolean>, mustPrecede: (lhs: boole
  * @param { FixedArray<boolean> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<boolean>, startIndex: int, mustPrecede: (lhs: boolean, rhs: boolean) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -944,8 +906,6 @@ function merge(left: FixedArray<byte>, right: FixedArray<byte>, cmp: (lhs: byte,
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { FixedArray<byte> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function mergeSort(array: FixedArray<byte>, cmp: (lhs: byte, rhs: byte) => int, begin: int = 0, end: int = 0): FixedArray<byte> {
     if (end == 0) {
@@ -975,8 +935,6 @@ export function mergeSort(array: FixedArray<byte>, cmp: (lhs: byte, rhs: byte) =
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { ValueArray<byte> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function mergeSort(array: ValueArray<byte>, cmp: (lhs: byte, rhs: byte) => int, begin: int = 0, end: int = 0): ValueArray<byte> {
@@ -1204,8 +1162,6 @@ function quickSort(arr: FixedArray<byte>, startIndex: int, endIndex: int): void 
  * @param { FixedArray<byte> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<byte>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -1225,8 +1181,6 @@ export function sort(arr: FixedArray<byte>, startIndex: int, endIndex: int): voi
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<byte>, startIndex: int, endIndex: int): void {
@@ -1243,8 +1197,6 @@ export function sort(arr: ValueArray<byte>, startIndex: int, endIndex: int): voi
  * @param { FixedArray<byte> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<byte>, i: int, j: int): void {
     let temp = arr[i]
@@ -1470,8 +1422,6 @@ function quickSort(arr: FixedArray<byte>, startIndex: int, endIndex: int, mustPr
  * @param { FixedArray<byte> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<byte>, startIndex: int, endIndex: int, mustPrecede: (lhs: byte, rhs: byte) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -1490,8 +1440,6 @@ export function sort_subarray(arr: FixedArray<byte>, startIndex: int, endIndex: 
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<byte>, startIndex: int, endIndex: int, mustPrecede: (lhs: byte, rhs: byte) => boolean): void {
@@ -1507,8 +1455,6 @@ export function sort_subarray(arr: ValueArray<byte>, startIndex: int, endIndex: 
  *
  * @param { FixedArray<byte> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<byte>, mustPrecede: (lhs: byte, rhs: byte) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -1528,8 +1474,6 @@ export function sort_subarray(arr: ValueArray<byte>, mustPrecede: (lhs: byte, rh
  * @param { FixedArray<byte> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<byte>, startIndex: int, mustPrecede: (lhs: byte, rhs: byte) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -1593,8 +1537,6 @@ function merge(left: FixedArray<short>, right: FixedArray<short>, cmp: (lhs: sho
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { FixedArray<short> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function mergeSort(array: FixedArray<short>, cmp: (lhs: short, rhs: short) => int, begin: int = 0, end: int = 0): FixedArray<short> {
     if (end == 0) {
@@ -1624,8 +1566,6 @@ export function mergeSort(array: FixedArray<short>, cmp: (lhs: short, rhs: short
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { ValueArray<short> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function mergeSort(array: ValueArray<short>, cmp: (lhs: short, rhs: short) => int, begin: int = 0, end: int = 0): ValueArray<short> {
@@ -1853,8 +1793,6 @@ function quickSort(arr: FixedArray<short>, startIndex: int, endIndex: int): void
  * @param { FixedArray<short> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<short>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -1871,8 +1809,6 @@ export function sort(arr: FixedArray<short>, startIndex: int, endIndex: int): vo
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<short>, startIndex: int, endIndex: int): void {
@@ -1889,8 +1825,6 @@ export function sort(arr: ValueArray<short>, startIndex: int, endIndex: int): vo
  * @param { FixedArray<short> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<short>, i: int, j: int): void {
     let temp = arr[i]
@@ -2116,8 +2050,6 @@ function quickSort(arr: FixedArray<short>, startIndex: int, endIndex: int, mustP
  * @param { FixedArray<short> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<short>, startIndex: int, endIndex: int, mustPrecede: (lhs: short, rhs: short) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -2136,8 +2068,6 @@ export function sort_subarray(arr: FixedArray<short>, startIndex: int, endIndex:
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<short>, startIndex: int, endIndex: int, mustPrecede: (lhs: short, rhs: short) => boolean): void {
@@ -2153,8 +2083,6 @@ export function sort_subarray(arr: ValueArray<short>, startIndex: int, endIndex:
  *
  * @param { FixedArray<short> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<short>, mustPrecede: (lhs: short, rhs: short) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -2174,8 +2102,6 @@ export function sort_subarray(arr: ValueArray<short>, mustPrecede: (lhs: short, 
  * @param { FixedArray<short> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<short>, startIndex: int, mustPrecede: (lhs: short, rhs: short) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -2226,8 +2152,6 @@ function merge(left: FixedArray<int>, right: FixedArray<int>, cmp: (lhs: int, rh
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { FixedArray<int> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function mergeSort(array: FixedArray<int>, cmp: (lhs: int, rhs: int) => int, begin: int = 0, end: int = 0): FixedArray<int> {
     if (end == 0) {
@@ -2257,8 +2181,6 @@ export function mergeSort(array: FixedArray<int>, cmp: (lhs: int, rhs: int) => i
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { ValueArray<int> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function mergeSort(array: ValueArray<int>, cmp: (lhs: int, rhs: int) => int, begin: int = 0, end: int = 0): ValueArray<int> {
@@ -2486,8 +2408,6 @@ function quickSort(arr: FixedArray<int>, startIndex: int, endIndex: int): void {
  * @param { FixedArray<int> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<int>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -2504,8 +2424,6 @@ export function sort(arr: FixedArray<int>, startIndex: int, endIndex: int): void
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<int>, startIndex: int, endIndex: int): void {
@@ -2522,8 +2440,6 @@ export function sort(arr: ValueArray<int>, startIndex: int, endIndex: int): void
  * @param { FixedArray<int> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<int>, i: int, j: int): void {
     let temp = arr[i]
@@ -2749,8 +2665,6 @@ function quickSort(arr: FixedArray<int>, startIndex: int, endIndex: int, mustPre
  * @param { FixedArray<int> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<int>, startIndex: int, endIndex: int, mustPrecede: (lhs: int, rhs: int) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -2769,8 +2683,6 @@ export function sort_subarray(arr: FixedArray<int>, startIndex: int, endIndex: i
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<int>, startIndex: int, endIndex: int, mustPrecede: (lhs: int, rhs: int) => boolean): void {
@@ -2786,8 +2698,6 @@ export function sort_subarray(arr: ValueArray<int>, startIndex: int, endIndex: i
  *
  * @param { FixedArray<int> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<int>, mustPrecede: (lhs: int, rhs: int) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -2807,8 +2717,6 @@ export function sort_subarray(arr: ValueArray<int>, mustPrecede: (lhs: int, rhs:
  * @param { FixedArray<int> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<int>, startIndex: int, mustPrecede: (lhs: int, rhs: int) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -2859,8 +2767,6 @@ function merge(left: FixedArray<long>, right: FixedArray<long>, cmp: (lhs: long,
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { FixedArray<long> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function mergeSort(array: FixedArray<long>, cmp: (lhs: long, rhs: long) => int, begin: int = 0, end: int = 0): FixedArray<long> {
     if (end == 0) {
@@ -2890,8 +2796,6 @@ export function mergeSort(array: FixedArray<long>, cmp: (lhs: long, rhs: long) =
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { ValueArray<long> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function mergeSort(array: ValueArray<long>, cmp: (lhs: long, rhs: long) => int, begin: int = 0, end: int = 0): ValueArray<long> {
@@ -3119,8 +3023,6 @@ function quickSort(arr: FixedArray<long>, startIndex: int, endIndex: int): void 
  * @param { FixedArray<long> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<long>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -3137,8 +3039,6 @@ export function sort(arr: FixedArray<long>, startIndex: int, endIndex: int): voi
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<long>, startIndex: int, endIndex: int): void {
@@ -3155,8 +3055,6 @@ export function sort(arr: ValueArray<long>, startIndex: int, endIndex: int): voi
  * @param { FixedArray<long> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<long>, i: int, j: int): void {
     let temp = arr[i]
@@ -3382,8 +3280,6 @@ function quickSort(arr: FixedArray<long>, startIndex: int, endIndex: int, mustPr
  * @param { FixedArray<long> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<long>, startIndex: int, endIndex: int, mustPrecede: (lhs: long, rhs: long) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -3402,8 +3298,6 @@ export function sort_subarray(arr: FixedArray<long>, startIndex: int, endIndex: 
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<long>, startIndex: int, endIndex: int, mustPrecede: (lhs: long, rhs: long) => boolean): void {
@@ -3419,8 +3313,6 @@ export function sort_subarray(arr: ValueArray<long>, startIndex: int, endIndex: 
  *
  * @param { FixedArray<long> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<long>, mustPrecede: (lhs: long, rhs: long) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -3440,8 +3332,6 @@ export function sort_subarray(arr: ValueArray<long>, mustPrecede: (lhs: long, rh
  * @param { FixedArray<long> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<long>, startIndex: int, mustPrecede: (lhs: long, rhs: long) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -3492,8 +3382,6 @@ function merge(left: FixedArray<float>, right: FixedArray<float>, cmp: (lhs: flo
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { FixedArray<float> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function mergeSort(array: FixedArray<float>, cmp: (lhs: float, rhs: float) => int, begin: int = 0, end: int = 0): FixedArray<float> {
     if (end == 0) {
@@ -3523,8 +3411,6 @@ export function mergeSort(array: FixedArray<float>, cmp: (lhs: float, rhs: float
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { ValueArray<float> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function mergeSort(array: ValueArray<float>, cmp: (lhs: float, rhs: float) => int, begin: int = 0, end: int = 0): ValueArray<float> {
@@ -3752,8 +3638,6 @@ function quickSort(arr: FixedArray<float>, startIndex: int, endIndex: int): void
  * @param { FixedArray<float> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<float>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -3770,8 +3654,6 @@ export function sort(arr: FixedArray<float>, startIndex: int, endIndex: int): vo
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<float>, startIndex: int, endIndex: int): void {
@@ -3788,8 +3670,6 @@ export function sort(arr: ValueArray<float>, startIndex: int, endIndex: int): vo
  * @param { FixedArray<float> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<float>, i: int, j: int): void {
     let temp = arr[i]
@@ -4015,8 +3895,6 @@ function quickSort(arr: FixedArray<float>, startIndex: int, endIndex: int, mustP
  * @param { FixedArray<float> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<float>, startIndex: int, endIndex: int, mustPrecede: (lhs: float, rhs: float) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -4035,8 +3913,6 @@ export function sort_subarray(arr: FixedArray<float>, startIndex: int, endIndex:
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<float>, startIndex: int, endIndex: int, mustPrecede: (lhs: float, rhs: float) => boolean): void {
@@ -4052,8 +3928,6 @@ export function sort_subarray(arr: ValueArray<float>, startIndex: int, endIndex:
  *
  * @param { FixedArray<float> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<float>, mustPrecede: (lhs: float, rhs: float) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -4073,8 +3947,6 @@ export function sort_subarray(arr: ValueArray<float>, mustPrecede: (lhs: float, 
  * @param { FixedArray<float> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<float>, startIndex: int, mustPrecede: (lhs: float, rhs: float) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -4125,8 +3997,6 @@ function merge(left: FixedArray<double>, right: FixedArray<double>, cmp: (lhs: d
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { FixedArray<double> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function mergeSort(array: FixedArray<double>, cmp: (lhs: double, rhs: double) => int, begin: int = 0, end: int = 0): FixedArray<double> {
     if (end == 0) {
@@ -4156,8 +4026,6 @@ export function mergeSort(array: FixedArray<double>, cmp: (lhs: double, rhs: dou
  * @param { int } begin The index to start sorting from.
  * @param { int } end The index to end sorting at.
  * @returns { ValueArray<double> } The sorted array.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function mergeSort(array: ValueArray<double>, cmp: (lhs: double, rhs: double) => int, begin: int = 0, end: int = 0): ValueArray<double> {
@@ -4385,8 +4253,6 @@ function quickSort(arr: FixedArray<double>, startIndex: int, endIndex: int): voi
  * @param { FixedArray<double> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<double>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -4403,8 +4269,6 @@ export function sort(arr: FixedArray<double>, startIndex: int, endIndex: int): v
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<double>, startIndex: int, endIndex: int): void {
@@ -4421,8 +4285,6 @@ export function sort(arr: ValueArray<double>, startIndex: int, endIndex: int): v
  * @param { FixedArray<double> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<double>, i: int, j: int): void {
     let temp = arr[i]
@@ -4648,8 +4510,6 @@ function quickSort(arr: FixedArray<double>, startIndex: int, endIndex: int, must
  * @param { FixedArray<double> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<double>, startIndex: int, endIndex: int, mustPrecede: (lhs: double, rhs: double) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -4668,8 +4528,6 @@ export function sort_subarray(arr: FixedArray<double>, startIndex: int, endIndex
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<double>, startIndex: int, endIndex: int, mustPrecede: (lhs: double, rhs: double) => boolean): void {
@@ -4685,8 +4543,6 @@ export function sort_subarray(arr: ValueArray<double>, startIndex: int, endIndex
  *
  * @param { FixedArray<double> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<double>, mustPrecede: (lhs: double, rhs: double) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -4706,8 +4562,6 @@ export function sort_subarray(arr: ValueArray<double>, mustPrecede: (lhs: double
  * @param { FixedArray<double> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<double>, startIndex: int, mustPrecede: (lhs: double, rhs: double) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -4942,8 +4796,6 @@ function quickSort(arr: FixedArray<char>, startIndex: int, endIndex: int): void 
  * @param { FixedArray<char> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort(arr: FixedArray<char>, startIndex: int, endIndex: int): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -4960,8 +4812,6 @@ export function sort(arr: FixedArray<char>, startIndex: int, endIndex: int): voi
  * @param { int } startIndex The index to start sorting, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort(arr: ValueArray<char>, startIndex: int, endIndex: int): void {
@@ -4978,8 +4828,6 @@ export function sort(arr: ValueArray<char>, startIndex: int, endIndex: int): voi
  * @param { FixedArray<char> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap(arr: FixedArray<char>, i: int, j: int): void {
     let temp = arr[i]
@@ -5205,8 +5053,6 @@ function quickSort(arr: FixedArray<char>, startIndex: int, endIndex: int, mustPr
  * @param { FixedArray<char> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<char>, startIndex: int, endIndex: int, mustPrecede: (lhs: char, rhs: char) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -5225,8 +5071,6 @@ export function sort_subarray(arr: FixedArray<char>, startIndex: int, endIndex: 
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 export function sort_subarray(arr: ValueArray<char>, startIndex: int, endIndex: int, mustPrecede: (lhs: char, rhs: char) => boolean): void {
@@ -5242,8 +5086,6 @@ export function sort_subarray(arr: ValueArray<char>, startIndex: int, endIndex: 
  *
  * @param { FixedArray<char> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<char>, mustPrecede: (lhs: char, rhs: char) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -5263,8 +5105,6 @@ export function sort_subarray(arr: ValueArray<char>, mustPrecede: (lhs: char, rh
  * @param { FixedArray<char> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray(arr: FixedArray<char>, startIndex: int, mustPrecede: (lhs: char, rhs: char) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)
@@ -5284,8 +5124,6 @@ export function sort_subarray(arr: ValueArray<char>, startIndex: int, mustPreced
  * @param { FixedArray<T> } arr The array to swap elements in.
  * @param { int } i The index of the first element to swap.
  * @param { int } j The index of the second element to swap.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function swap<T>(arr: FixedArray<T>, i: int, j: int): void {
     let temp = arr[i]
@@ -5505,8 +5343,6 @@ function quickSort<T>(arr: FixedArray<T>, startIndex: int, endIndex: int, mustPr
  * @param { FixedArray<T> } arr The array to sort.
  * @param { int } startIndex The index to start sorting with, inclusive.
  * @param { int } endIndex The index to end sorting, exclusive.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray<T>(arr: FixedArray<T>, startIndex: int, endIndex: int, mustPrecede: (lhs: T, rhs: T) => boolean): void {
     if (!checkRange(arr.length, startIndex, endIndex)) {
@@ -5525,8 +5361,6 @@ export function sort_subarray<T>(arr: FixedArray<T>, startIndex: int, endIndex: 
 
  * @param { function } mustPrecede The must precede function.
 
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 
 /**
@@ -5534,8 +5368,6 @@ export function sort_subarray<T>(arr: FixedArray<T>, startIndex: int, endIndex: 
  *
  * @param { FixedArray<T> } arr The array to sort.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray<T>(arr: FixedArray<T>, mustPrecede: (lhs: T, rhs: T) => boolean): void {
     sort_subarray(arr, 0, arr.length, mustPrecede);
@@ -5547,8 +5379,6 @@ export function sort_subarray<T>(arr: FixedArray<T>, mustPrecede: (lhs: T, rhs: 
  * @param { FixedArray<T> } arr The array to sort.
  * @param { int } startIndex The index to start sorting from.
  * @param { function } mustPrecede The must precede function.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function sort_subarray<T>(arr: FixedArray<T>, startIndex: int, mustPrecede: (lhs: T, rhs: T) => boolean): void {
     sort_subarray(arr, startIndex, arr.length, mustPrecede)

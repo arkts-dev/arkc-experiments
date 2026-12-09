@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the System for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
@@ -23,7 +19,5 @@ package std.core;
  * Exits the current program or script with the specified exit code.
  * @param { int } code The exit code of the program. Typically, 0 indicates normal exit,
  *     non-zero values indicate abnormal exit.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function exit(code: int): void

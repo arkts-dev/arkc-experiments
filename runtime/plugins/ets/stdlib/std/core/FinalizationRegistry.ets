@@ -49,7 +49,7 @@ final class FinRegNode<T> extends BaseWeakRef<Any> {
   * - Runtime calls the callback after the object is garbage collected at some point
   * during execution.
   * - The callback may be called in any coroutine.
-  */
+ */
 export final class FinalizationRegistry<T> {
     /**
      * Create FinalizationRegistry object with the specific callback function.

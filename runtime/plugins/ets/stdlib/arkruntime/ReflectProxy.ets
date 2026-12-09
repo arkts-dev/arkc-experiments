@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectProxy for ArkTS
- * @kit ArkTS
- */
 
 package arkruntime;
 
@@ -23,9 +19,6 @@ import { AtomicLong } from "std/concurrency";
 
 /**
  * A namespace that provides reflection and proxy functionality.
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
@@ -33,8 +26,6 @@ export namespace reflect {
  * Interface for handling method invocations on a proxy object.
  * Defines methods to manage property access, assignment, and method invocation.
  * @typedef { InvocationHandler }
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface InvocationHandler {
     /**
@@ -43,8 +34,6 @@ export interface InvocationHandler {
      * @param { Proxy } proxy - The proxy object being accessed.
      * @param { InstanceMethod } method - Intercepted method.
      * @returns { Any } The value of the attribute.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     get(proxy: Proxy, method: InstanceMethod): Any
 
@@ -54,8 +43,6 @@ export interface InvocationHandler {
      * @param { Proxy } proxy - The proxy object being modified.
      * @param { InstanceMethod } method - Intercepted method.
      * @param { Any } value - The value that has been passed to assign through the setter.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set(proxy: Proxy, method: InstanceMethod, value: Any): void
 
@@ -66,8 +53,6 @@ export interface InvocationHandler {
      * @param { InstanceMethod } method - Intercepted method.
      * @param { FixedArray<Any> } args - An array of arguments that has been passed to the method.
      * @returns { Any } The result of the method call.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     invoke(proxy: Proxy, method: InstanceMethod, args: FixedArray<Any>): Any
 }
@@ -76,8 +61,6 @@ export interface InvocationHandler {
  * A base class for creating proxy objects that delegate method calls and property access
  *     to an `InvocationHandler`. Provides static methods for generating proxy classes and
  *     instantiating proxy objects dynamically at runtime.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class Proxy {
     /**
@@ -119,8 +102,6 @@ export class Proxy {
     /**
      * Retrieves the invocation handler associated with this proxy.
      * @returns { InvocationHandler } The `InvocationHandler` used by this proxy.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getHandler(): InvocationHandler {
         return this.handler
@@ -134,9 +115,6 @@ export class Proxy {
      * @param { InvocationHandler } handler - The `InvocationHandler` to handle method and property operations.
      * @returns { Proxy } A new proxy instance as an `Proxy`.
      * @throws { Error } - Expected constructor does not exists on given class
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static create(linker: Linker, interfaces: FixedArray<Type>, handler: InvocationHandler): Proxy {
         let proxyClass = Proxy.createClass(linker, interfaces)
@@ -153,9 +131,6 @@ export class Proxy {
      *
      * @param { Class } klass - The class to check for proxy status.
      * @returns { boolean } `true` if the class is a proxy class, `false` otherwise.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isProxyClass(klass: Type): boolean {
         return klass.isSubtypeOf(Type.from<Proxy>()) && Proxy.hasProxyFlag(klass)
@@ -166,9 +141,6 @@ export class Proxy {
      *
      * @param { Class } klass - The class to check for proxy status.
      * @returns { boolean } `true` if the class contains the proxy flag, `false` otherwise.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private static native hasProxyFlag(klass: Type): boolean
 

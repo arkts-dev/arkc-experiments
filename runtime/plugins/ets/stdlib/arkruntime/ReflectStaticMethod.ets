@@ -12,26 +12,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectStaticMethod for ArkTS
- * @kit ArkTS
- */
 
 package arkruntime;
 /**
  * A namespace that provides reflection related functionality, primarily used for manipulating static methods of classes.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
 /**
  * Represents static method of class
- * @extends Method
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class StaticMethod extends Method {
     private constructor() { throw new Error("StaticMethod constructor called") }
@@ -39,8 +28,6 @@ export final class StaticMethod extends Method {
     /**
      * Determine whether the static method is an asynchronous method.
      * @returns { boolean } If it is an asynchronous method, return true; otherwise, return false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isAsync(): boolean {
         return (this.attributes & Attributes.ASYNC) != 0
@@ -49,8 +36,6 @@ export final class StaticMethod extends Method {
     /**
      * Determine whether the static method is a getter visitor for a property.
      * @returns { boolean } If it is a getter visitor, return true; otherwise, return false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isGetter(): boolean {
         return (this.attributes & Attributes.GETTER) != 0
@@ -59,8 +44,6 @@ export final class StaticMethod extends Method {
     /**
      * Determine whether the static method is a setter visitor for a property.
      * @returns { boolean } If it is a setter visitor, return true; otherwise, return false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isSetter(): boolean {
         return (this.attributes & Attributes.SETTER) != 0
@@ -70,8 +53,6 @@ export final class StaticMethod extends Method {
      * Compare whether the current Static Method object is equal to another object.
      * @param { StaticMethod } other - Another Static Method object used for comparison.
      * @returns { boolean } If two objects point to the same method, return true; otherwise, return false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(other: StaticMethod): boolean {
         return this.methodPtr == other.methodPtr
@@ -83,8 +64,6 @@ export final class StaticMethod extends Method {
      * @returns { Any } method return value. `undefined` for `void`.
      * @throws { OutofMemoryError } if there is no memory to allocate return value.
      * @throws { TypeError } if there is mismatch in arguments number or types
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public invoke(args?: FixedArray<Any>): Any {
         return super.invokeWithReceiver(undefined, args)

@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the String for ArkTS
- * @kit ArkTS
- */
 package std.core;
 
 const MAX_CODE_POINT = 0x10FFFF // Unicode maximum allowed code points
@@ -37,25 +33,17 @@ const SURROGATE_BASE = 0x10000;      // Base value for supplementary Unicode pla
 /**
  * Unicode string
  * @typedef { String | RegExp } StringOrRegExp
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 type StringOrRegExp = String | RegExp
 
 /**
  * Unicode string
- * @extends Object
- * @implements Comparable<String>, Iterable<String>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class String extends Object implements Comparable<String>, Iterable<String> {
 
     // The constructors below are implemented via initobj instruction
     /**
      * Constructs an empty String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native constructor()
 
@@ -64,8 +52,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Constructs String from chars array initializer (FixedArray)
      *
      * @param { FixedArray<char> } data initializer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native constructor(data: FixedArray<char>)
 
@@ -73,8 +59,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Constructs String from chars array initializer (ValueArray)
      *
      * @param { ValueArray<char> } data initializer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native constructor(data: ValueArray<char>)
 
@@ -84,8 +68,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Constructs String from another String
      *
      * @param { String } otherStr initializer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native constructor(otherStr: String)
 
@@ -93,8 +75,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Constructs String from Any
      *
      * @param { Any } object initializer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native constructor(object: Any)
 
@@ -102,9 +82,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Creates a new instance of a String
      *
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(): string {
         return new String();
@@ -115,9 +92,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { boolean } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: boolean): string {
         return new String(value);
@@ -128,9 +102,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { byte } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: byte): string {
         return new String(value);
@@ -141,9 +112,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { char } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: char): string {
         return new String(value);
@@ -154,9 +122,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { short } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: short): string {
         return new String(value);
@@ -167,9 +132,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { int } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: int): string {
         return new String(value);
@@ -180,9 +142,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { long } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: long): string {
         return new String(value);
@@ -193,9 +152,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { float } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: float): string {
         return new String(value);
@@ -206,9 +162,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { double } value The value to be converted to a string.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: double): string {
         return new String(value);
@@ -220,9 +173,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { Any } value The value to be converted to a string. Can be an Object or null.
      * @returns { string } A new String instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: Any): string {
         return new String(value);
@@ -234,8 +184,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } index index to look at
      * @returns { string } String value at index
      * @throws { Error } StringIndexOutOfBoundsError if index is negative or >= length
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native $_get(index: int): String;
 
@@ -244,8 +192,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { Any } to another object to compare
      * @returns { boolean } true if strings are equal and false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native equals(to: Any): boolean;
 
@@ -253,8 +199,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Length of this string
      *
      * @returns { int } length of this string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native getLength(): int;
 
@@ -262,8 +206,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Length of this string
      *
      * @returns { int } length of this string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public get length(): int {
         return this.getLength()
@@ -276,8 +218,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @returns { char } char value at index
      * @throws { StringIndexOutOfBoundsError } if index is negative or >= length
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native charAt(index: int): char;
 
@@ -285,8 +225,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Checks if this string is empty
      *
      * @returns { boolean } true if empty and false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isEmpty(): boolean;
 
@@ -299,8 +237,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { int } index index of the potential surrogate pair
      * @returns { int | undefined } the codepoint at the specified index
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public codePointAt(index: int): int | undefined {
         if (index < 0 || index >= this.getLength() || this.getLength() == 0) {
@@ -327,7 +263,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { StringIndexOutOfBoundsError } if begin is negative or >= length, if end >= length
      * @throws { RangeError } if begin > end
      * @returns { int } the amount of completed codepoints
-     * @syscap SystemCapability.Utils.Lang
      */
     public codePointCount(begin: int, end: int): int {
         if (begin > end) {
@@ -355,8 +290,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { StringIndexOutOfBoundsError } if begin is negative or >= length, if end >= length
      * @throws { RangeError } if begin > end
      * @returns { number } the amount of completed codepoints
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public codePointCount(begin: number, end: number): number {
         return this.codePointCount(begin.toInt(), end.toInt())
@@ -366,8 +299,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Gets the full char sequence that is representing this string.
      *
      * @returns { char[] } char[] array
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getChars(): char[] {
         return this.getChars(0, this.getLength());
@@ -383,8 +314,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { StringIndexOutOfBoundsError } if begin > end, if begin is negative or >= length
      *     if end > length
      * @returns { char[] } char[] array
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getChars(begin: int, end: int): char[] {
         // #24515: Need to remove the following function call after primitive type refactoring
@@ -407,8 +336,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { StringIndexOutOfBoundsError } if begin is negative or >= length, if end >= length
      * @throws { RangeError } if begin > end
      * @returns { byte[] } byte[] array
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getBytes(begin: int, end: int): byte[] {
         const bytes = this.getBytesImpl(begin, end);
@@ -425,8 +352,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { StringBuilder } sb StringBuilder to compare to
      * @throws { NullPointerError } if sb param is null
      * @returns { boolean } true if StringBuilder has the same String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public contentEquals(sb: StringBuilder): boolean {
         return this.equals(sb.toString());
@@ -440,8 +365,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } other String to compare with
      * @throws { NullPointerError } if to param is null
      * @returns { int } the comparison result
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native override compareTo(other: String): int;
 
@@ -621,8 +544,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { RangeError } if the locale tag is invalid or not found
      * @throws { NullPointerError } if another or locale is undefined
      * @returns { int } the comparison result
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public localeCompare(that: String, locale?: string | string[], options?: Intl.CollatorOptions): int {
         if (locale == undefined && options == undefined) {
@@ -646,8 +567,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } prefix prefix string
      * @param { int } fromIndex index to start from
      * @returns { boolean } true if the substring begins with prefix
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private native startsWithImpl(prefix: String, fromIndex: int): boolean;
 
@@ -660,8 +579,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } prefix prefix string
      * @param { int } [fromIndex] index to start from
      * @returns { boolean } true if the substring begins with prefix
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public startsWith(prefix: String, fromIndex?: int): boolean {
         if (fromIndex == undefined) {
@@ -687,9 +604,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { String } suffix suffix string
      * @param { int } [endPosition] at which suffix is expected to be found. Defaults to str.length.
-     * @returns { boolean }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public endsWith(suffix: String, endPosition?: int): boolean {
         return this.endsWithImpl(suffix, endPosition ?? this.getLength());
@@ -700,8 +614,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { char } ch to find
      * @returns { int } index of the character from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native indexOf(ch: char): int;
 
@@ -712,8 +624,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char } ch to find
      * @param { int } fromIndex to start searching from
      * @returns { int } index of the character from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native indexOf(ch: char, fromIndex: int): int;
 
@@ -723,8 +633,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } str to find
      * @param { int } [fromIndex] to start searching from
      * @returns { int } index of the str from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public indexOf(str: String, fromIndex?: int): int {
         return this.indexOfImpl(str, fromIndex ?? 0)
@@ -737,8 +645,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } str to find
      * @param { int } fromIndex to start searching from
      * @returns { int } index of the str from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native indexOfImpl(str: String, fromIndex: int): int;
 
@@ -749,8 +655,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char } ch to find
      * @param { int } fromIndex to start searching from
      * @returns { int } index of the character from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native lastIndexOf(ch: char, fromIndex: int): int;
 
@@ -759,8 +663,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { char } ch to find
      * @returns { int } index of the character from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public lastIndexOf(ch: char): int {
         return this.lastIndexOf(ch, this.getLength());
@@ -773,8 +675,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } [fromIndex] to start searching from
      * @throws { NullPointerError } if str param is null
      * @returns { int } index of the str from the beginning of this string, or -1 if not found
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public lastIndexOf(str: String, fromIndex?: int): int {
         if (fromIndex == undefined) {
@@ -801,8 +701,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     If 'begin' > this.length, then 'begin' is assumed to be equal to the this.length.
      * @param { int } begin to start substring
      * @returns { String } new String which is a substring of this String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public substring(begin: int): String {
         return this.substring(begin, this.getLength());
@@ -820,8 +718,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } begin to start substring
      * @param { int } end to end before at
      * @returns { String } new String which is a substring of this String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     // NOTE(zaytsevaekaterina): fix num-> int & intrinsic tests #31034
     public native substring(begin: int, end: int): String;
@@ -831,44 +727,24 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { String } s strings to concat with
      * @returns { String } new String which is a concatenation of this + strings[0] + ... + strings[string.length - 1]
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public concat(s: String): String {
         return String.concat2(this, s);
     }
     /**
      * concat
-     *
-     * @param { String } s1
-     * @param { String } s2
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public concat(s1: String, s2: String): String {
         return String.concat3(this, s1, s2);
     }
     /**
      * concat
-     *
-     * @param { String } s1
-     * @param { String } s2
-     * @param { String } s3
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public concat(s1: String, s2: String, s3: String): String {
         return String.concat4(this, s1, s2, s3);
     }
     /**
      * concat
-     *
-     * @param { String[] } strings
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public concat(...strings: String[]): String {
         let length = strings.length
@@ -907,8 +783,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char } oldCh character which occurrences will be replaced
      * @param { char }newCh character to replace
      * @returns { String } new String with replaced characters
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceChar(oldCh: char, newCh: char): String {
         let newChars: ValueArray<char> = this.getCharsImpl(0, this.getLength());
@@ -929,8 +803,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { NullPointerError } if str param is null
      * @throws { StringIndexOutOfBoundsError } if fromIndex param is negative or >= length
      * @returns { boolean } true if this String contains str and false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public contains(str: String, fromIndex: int): boolean {
         return this.indexOf(str, fromIndex) != -1;
@@ -945,8 +817,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { number } fromIndex index to start search from
      * @throws { NullPointerError } if str param is null
      * @returns { boolean } true if this String contains str and false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public contains(str: String, fromIndex: number): boolean {
         return this.contains(str, fromIndex.toInt());
@@ -962,8 +832,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param limit - max length of the returned array. Int.MAX_VALUE if it's negative.
      *
      * @returns string array contains substrings from this String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private split(separator: Char, limit: Int): String[] {
         if (limit == 0) {
@@ -1044,8 +912,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } [limit] - max length of the returned array. Int.MAX_VALUE if it's negative.
      * @throws { NullPointerError } if pattern param is null
      * @returns { RegExp } string array contains substrings from this String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public split(separator: String, limit?: int): String[] {
         let maxSize = limit == undefined ? Int.MAX_VALUE : limit.toInt();
@@ -1061,8 +927,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { RegExp } separator RegExp to split by
      * @param { int } [limit] max length of the returned array. If it's negative then there is no limit.
      * @returns { String[] } string array contains substrings from this String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public split(separator: RegExp, limit?: int): String[] {
         return separator.split(this, limit);
@@ -1074,8 +938,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { StringOrRegExp } separator String or RegExp to split by
      * @param { int } [limit] max length of the returned array. If it's negative then there is no limit.
      * @returns { String[] } string array contains substrings from this String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public split(separator: StringOrRegExp, limit?: int): String[] {
         if (separator instanceof RegExp) {
@@ -1092,9 +954,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } delim separator between all elements
      * @throws { NullPointerError } if strings param is null, if delim param is null
      * @returns newly created string from string array and delimiter
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static join(strings: String[], delim: String): String {
         return String.join(strings, delim, '', '');
@@ -1113,9 +972,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @throws { NullPointerError } if strings param is null , if delim param is null
      *     if prefix param is null, if suffix param is null
      * @returns { String } newly created string from string array, prefix, suffix and delimiter
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static join(strings: String[], delim: String, prefix: String, suffix: String): String {
         let resStr: String = '';
@@ -1133,8 +989,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     all characters in lower case.
      *
      * @returns { String } new string with all characters in lower case
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native toLowerCase(): String;
 
@@ -1143,8 +997,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     all characters in upper case.
      *
      * @returns { String } new string with all characters in upper case
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native toUpperCase(): String;
 
@@ -1152,8 +1004,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Trims all whitespaces from the beginning and end of this String.
      *
      * @returns { String } new trimmed string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native trim(): String;
 
@@ -1161,8 +1011,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Trims all whitespaces from the beginning of this String.
      *
      * @returns { String } new left trimmed string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native trimLeft(): String;
 
@@ -1170,8 +1018,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Trims all whitespaces from the end of this String.
      *
      * @returns { String } new right trimmed string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native trimRight(): String;
 
@@ -1182,8 +1028,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param data char array to search in
      * @throws { NullPointerError } if data param is null
      * @returns true if ch is in the data and false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private static isCharOneOf(ch: char, data: char[]): boolean {
         for (let i: int = 0; i < data.length; i++) {
@@ -1200,8 +1044,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char[] } remove that contains the characters to trim
      * @throws { NullPointerError } if remove param is null
      * @returns { String } new trimmed string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public trim(remove: char[]): String {
         if (this.isEmpty()) {
@@ -1239,8 +1081,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char[] } remove that contains the characters to trim
      * @throws { NullPointerError } if remove param is null
      * @returns { String } new left trimmed string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public trimLeft(remove: char[]): String {
         if (this.isEmpty() || !String.isCharOneOf(this.charAt(0), remove)) {
@@ -1262,8 +1102,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char[] } remove that contains the characters to trim
      * @throws { NullPointerError } if remove param is null
      * @returns { String } new right trimmed string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public trimRight(remove: char[]): String {
         let last: int = this.getLength() - 1;
@@ -1289,8 +1127,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char } pad to repeat
      * @param { int } count of characters in the resulting string
      * @returns { String } new string with padding at the beginning
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padLeft(pad: char, count: int): String {
         return this.padStart(count, pad)
@@ -1305,8 +1141,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { char } pad to repeat
      * @param { int } count of characters in the resulting string
      * @returns { String } new string with padding at the end
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padRight(pad: char, count: int): String {
         return this.padEnd(count, pad)
@@ -1320,8 +1154,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     * @param { int } count number of repetitions of this String
     * @throws { ArgumentOutOfRangeError } if count < 0
     * @returns { String } this string that is repeated count times
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     */
     public native repeat(count: int): String;
 
@@ -1330,8 +1162,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     in the form of a copy of the original object.
      *
      * @returns { String } a copy of the original String
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): String {
         return this;
@@ -1342,11 +1172,8 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     at the specified offset. This method allows for positive and negative integers.
      *     Negative integers count back from the last string character.
      *
-     * @param { int } index
      * @returns { string | undefined } A String consisting of the single UTF-16 code unit located
      *     at the specified position. Returns undefined if the given index can not be found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public at(index: int): string | undefined {
         const n = this.getLength();
@@ -1366,11 +1193,8 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The anchor() method creates a string that embeds a string in an <a> element with a name (<a name="...">str</a>)
      *
-     * @param { String } name
      * @returns { String }A string beginning with an <a name="name"> start tag (double quotes in name are
      *     replaced with &quot;), then the text str, and then an </a> end tag.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public anchor(name: String): String {
         return this.CreateHTMLString('a', ' name=\"' + name + '\"')
@@ -1379,9 +1203,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The big() method creates a string that embeds a string in a <big> element (<big>str</big>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public big(): String{
         return this.CreateHTMLString('big', '')
@@ -1391,9 +1212,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The small() method creates a string that embeds a string in a <small> element (<small>str</small>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public small(): String{
         return this.CreateHTMLString('small', '')
@@ -1402,9 +1220,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The blink() method creates a string that embeds a string in a <blink> element (<blink>str</blink>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public blink(): String{
         return this.CreateHTMLString('blink', '')
@@ -1413,9 +1228,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The bold() method creates a string that embeds a string in a <bold> element (<b>str</b>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public bold(): String{
         return this.CreateHTMLString('b', '')
@@ -1424,9 +1236,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The italics() method creates a string that embeds a string in a <i> element (<i>str</i>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public italics(): String{
         return this.CreateHTMLString('i', '')
@@ -1435,9 +1244,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The strike() method creates a string that embeds a string in a <strike> element (<strike>str</strike>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public strike(): String{
         return this.CreateHTMLString('strike', '')
@@ -1446,9 +1252,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The sub() method creates a string that embeds a string in a <sub> element (<sub>str</sub>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public sub(): String{
         return this.CreateHTMLString('sub', '')
@@ -1457,9 +1260,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The sup() method creates a string that embeds a string in a <sup> element (<sup>str</sup>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public sup(): String{
         return this.CreateHTMLString('sup', '')
@@ -1468,9 +1268,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The fixed() method creates a string that embeds a string in a <tt> element (<tt>str</tt>),
      *     which causes a string to be displayed in a big font.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public fixed(): String{
         return this.CreateHTMLString('tt', '')
@@ -1479,10 +1276,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The fontcolor() method creates a string that embeds a string in a <font> element (<font color="...">str</font>),
      *     which causes a string to be displayed in the specified font color.
-     * @param { String } color
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public fontcolor(color: String): String{
         return this.CreateHTMLString('font', ' color=\"' + color + '\"')
@@ -1491,10 +1284,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The fontsize() method creates a string that embeds a string in a <font> element (<font size="...">str</font>),
      *     which causes a string to be displayed in the specified font size.
-     * @param { int } size
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public fontsize(size: int): String{
         return this.CreateHTMLString('font', ' size=\"' + size + '\"')
@@ -1503,10 +1292,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The fontsize() method creates a string that embeds a string in a <font> element (<font size="...">str</font>),
      *     which causes a string to be displayed in the specified font size.
-     * @param { String } size
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public fontsize(size: String): String {
         return this.CreateHTMLString('font', ' size=\"' + size.replaceAll('\"', '&quot;') + '\"')
@@ -1515,10 +1300,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The link() method creates a string that embeds a string in an <a> element (<a href="...">str</a>), to be
      *     used as a hypertext link to another URL.
-     * @param { String } link
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public link(link: String): String{
         return this.CreateHTMLString('a', ' href=\"' + link + '\"')
@@ -1527,11 +1308,7 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The charCodeAt() method returns an integer between 0 and 65535 representing the UTF-16 code
      *     unit at the given index.
-     * @param { int } index
-     * @returns { int }
      * @throws { RangeError } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public charCodeAt(index: int): int {
         if (index < 0 || index >= this.getLength()) {
@@ -1546,9 +1323,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { Array<int> } codes is a number between 0 and 65535 (0xFFFF) representing a UTF-16 code unit or NaN
      * @returns { String } consisting of the specified UTF-16 code unit.
      * @throws { NegativeArraySizeError } - Input parameter error.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private static native fromCharCodeImpl(codes: Array<int>): String;
     /**
@@ -1556,9 +1330,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *
      * @param { int } code is a number between 0 and 65535 (0xFFFF) representing a UTF-16 code unit or NaN
      * @returns { String } string consisting of the specified UTF-16 code unit.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native fromCharCode(code: int): String;
 
@@ -1568,9 +1339,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int[] } codes are numbers between 0 and 65535 (0xFFFF) representing a UTF-16 code unit or NaN
      * @returns { String } string consisting of the specified UTF-16 code units.
      * @throws { NegativeArraySizeError } - Input parameter error.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static fromCharCode(...codes: int[]): String {
         if (codes.length < 0) {
@@ -1581,9 +1349,6 @@ export final class String extends Object implements Comparable<String>, Iterable
 
     /**
      * The valueOf() method returns the primitive value of a String object.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public valueOf(): String {
         return this;
@@ -1597,8 +1362,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } [position] within the string at which to begin searching for searchString
      * @returns { boolean } true if the search string is found anywhere within the given string,
      *     including when searchString is an empty string; otherwise, false
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public includes(searchString: String, position?: int): boolean {
         return this.indexOf(searchString, position) != -1
@@ -1611,8 +1374,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } end int
      * @param { char } ch char
      * @returns { String } string with the padString applied at the end of the current str
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padEnd(end: int): String {
         return this.padEnd(end, ' ')
@@ -1625,8 +1386,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } end int
      * @param { String } str string
      * @returns { String } string with the padString applied at the end of the current str
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padEnd(end: int, ch: char): String {
         if (this.getLength() >= end) {
@@ -1650,8 +1409,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } end of the resulting string once the current str has been padded
      * @param { String } [fillString] to pad the current str with
      * @returns { String } string with the padString applied at the end of the current str
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padEnd(end: int, fillString?: String): String {
         const str = fillString ?? '\u0020'
@@ -1679,9 +1436,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     The padding is applied from the start of the current string.
      * @param { int } end int
      * @param { char } ch char
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padStart(end: int, ch: char): String {
         let padLen = end - this.getLength();
@@ -1702,9 +1456,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * The padStart.
      * @param { int } end int
      * @param { String } [fillString] fillString
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public padStart(end: int, fillString?: String): String {
         const str = (fillString == undefined) ? '\u0020' : fillString
@@ -1733,8 +1484,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int } begin is index of the first character to include in the returned substring
      * @param { int } [length] is number of characters to extract
      * @returns { String } new string containing the specified part of the given string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public substr(begin: int, length?: int): String {
         begin = normalizeIndex(begin, this.getLength());
@@ -1753,9 +1502,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The trimEnd() method removes whitespace from the end of a string and returns a new string,
      *     without modifying the original string. trimRight() is an alias of this method.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public trimEnd(): String {
         return this.trimRight()
@@ -1764,9 +1510,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The trimStart() method removes whitespace from the beginning of a string and returns a new string,
      *     without modifying the original string. trimLeft() is an alias of this method.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public trimStart(): String {
         return this.trimLeft()
@@ -1777,9 +1520,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     without modifying the original string.
      * @param { int } [begin] Start index
      * @param { int } [end] End index
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public slice(begin?: int, end?: int): String {
         begin = normalizeIndex(begin ?? 0, this.getLength())
@@ -1800,9 +1540,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { Record<String, String | undefined> | undefined } namedCaptures captures
      * @param { String } replacement string
      * @throws { StringIndexOutOfBoundsError } - Input parameter error.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static getSubstitution(matched: String, str: String, position: int, captures: String[], namedCaptures: Record<String, String | undefined> | undefined, replacement: String): string {
         let matchLength = matched.getLength()
@@ -1912,8 +1649,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { RegExp } searchValue is pattern which can be a RegExp
      * @param { String } replaceValue is replacement String
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replace(searchValue: RegExp, replaceValue: String) : String {
         return searchValue.replace(this, replaceValue)
@@ -1925,8 +1660,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } searchValue is pattern which can be a String
      * @param { String } replaceValue is replacement String
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replace(searchValue: String, replaceValue: String) : String {
         let searchLength = searchValue.getLength()
@@ -1946,8 +1679,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { StringOrRegExp } searchValue is pattern which can be a String or RegExp
      * @param { String } replaceValue is replacement String
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replace(searchValue: StringOrRegExp, replaceValue: String) : String {
         if (searchValue instanceof RegExp) {
@@ -1962,8 +1693,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { RegExp } searchValue is pattern which can be a String or RegExp
      * @param { function } replacer is replacement function
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replace(searchValue: RegExp, replacer: (substr: String, args: Object[]) => String): String {
         return searchValue.replace(this, replacer)
@@ -1975,8 +1704,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } searchValue is pattern which can be a String or RegExp
      * @param { function } replacer is replacement function
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replace(searchValue: String, replacer: (substr: String, args: Object[]) => String): String {
         let searchLength = searchValue.getLength()
@@ -1996,8 +1723,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { StringOrRegExp } searchValue is pattern which can be a String or RegExp
      * @param { function } replacer is replacement function
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replace(searchValue: StringOrRegExp, replacer: (substr: String, args: Object[]) => String): String {
         if (searchValue instanceof RegExp) {
@@ -2012,8 +1737,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { RegExp } searchValue is pattern which can be a String or RegExp
      * @param { String } replaceValue is replacement String
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceAll(searchValue: RegExp, replaceValue: String): String {
         if (!searchValue.global) {
@@ -2028,8 +1751,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } searchValue is pattern which can be a String or RegExp
      * @param { String } replaceValue is replacement String
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceAll(searchValue: String, replaceValue: String): String {
         let searchLength = searchValue.getLength()
@@ -2069,8 +1790,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } replaceValue is replacement String
      * @returns { String } a new replaced string
      * @throws { Error } Global flag expected for regexp
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceAll(searchValue: StringOrRegExp, replaceValue: String): String {
         if (searchValue instanceof RegExp) {
@@ -2090,8 +1809,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param  { function } replacer is replacement function
      * @returns { String } a new replaced string
      * @throws { Error } Global flag expected for regexp
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceAll(searchValue: RegExp, replacer: (substr: String, args: Object[]) => String): String {
         if (!searchValue.global) {
@@ -2106,8 +1823,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param  { String } searchValue is pattern which can be a String or RegExp
      * @param  { function } replacer is replacement function
      * @returns { String } a new replaced string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceAll(searchValue: String, replacer: (substr: String, args: Object[]) => String): String {
         let searchLength = searchValue.getLength()
@@ -2144,8 +1859,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param  { function } replacer is replacement function
      * @returns { String } a new replaced string
      * @throws { Error } Global flag expected for regexp
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public replaceAll(searchValue: StringOrRegExp, replacer: (substr: String, args: Object[]) => String): String {
         if (searchValue instanceof RegExp) {
@@ -2164,8 +1877,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } regexp a regular expression object or implicit regular expression
      * @returns { int } the index of the first match between the regular expression and the given string,
      *     or -1 if no match was found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public search(implicitRegExp: String): int {
         return new RegExp(implicitRegExp).search(this)
@@ -2177,8 +1888,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { RegExp } regexp a regular expression object or implicit regular expression
      * @returns { int } the index of the first match between the regular expression and the given string,
      *     or -1 if no match was found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public search(regexp: RegExp): int {
         return regexp.search(this)
@@ -2190,8 +1899,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { StringOrRegExp } regexp a regular expression object or implicit regular expression
      * @returns { int } the index of the first match between the regular expression and the given string,
      *     or -1 if no match was found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public search(regexp: StringOrRegExp): int {
         if (regexp instanceof String) {
@@ -2204,9 +1911,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * The toLocaleLowerCase() method returns the calling string value converted to lower case,
      *     according to any locale-specific case mappings.
      * @param { String } locale string
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native toLocaleLowerCase(locale: String): String;
 
@@ -2214,9 +1918,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * toLocaleLowerCase
      *
      * @param { String[] } locale sting array
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleLowerCase(locale: String[]): String {
         if (locale.length != 0) {
@@ -2227,10 +1928,6 @@ export final class String extends Object implements Comparable<String>, Iterable
 
     /**
      * toLocaleLowerCase
-     *
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleLowerCase(): String {
         return this.toLocaleLowerCase('');
@@ -2240,9 +1937,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * The toLocaleUpperCase() method returns the calling string value converted to upper case,
      *     according to any locale-specific case mappings.
      * @param { String } locale string
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native toLocaleUpperCase(locale: String): String;
 
@@ -2250,9 +1944,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * The toLocaleUpperCase() method returns the calling string value converted to upper case,
      *     according to any locale-specific case mappings.
      * @param { String[] } locale string array
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleUpperCase(locale: String[]): String {
         if (locale.length != 0) {
@@ -2264,9 +1955,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The toLocaleUpperCase() method returns the calling string value converted to upper case,
      *     according to any locale-specific case mappings.
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleUpperCase(): String {
         return this.toLocaleUpperCase('');
@@ -2278,10 +1966,7 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     Otherwise, only the first complete match and its related capturing groups are returned
      *
      * @param { String } implicitRegExp string
-     * @returns { RegExpMatchArray | null }
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public match(implicitRegExp: String): RegExpMatchArray | null {
         return new RegExp(implicitRegExp).match(this)
@@ -2291,10 +1976,7 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Retrieves the result of matching a string against a regular expression
      *
      * @param { RegExp } regexp a regular expression object
-     * @returns { RegExpMatchArray | null }
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public match(regexp: RegExp): RegExpMatchArray | null {
         return regexp.match(this)
@@ -2304,10 +1986,7 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Retrieves the result of matching a string against a regular expression
      *
      * @param { StringOrRegExp } regexp string or regexp
-     * @returns { RegExpMatchArray | null }
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public match(regexp: StringOrRegExp): RegExpMatchArray | null {
         if (regexp instanceof String) {
@@ -2322,10 +2001,7 @@ export final class String extends Object implements Comparable<String>, Iterable
      *     including capturing groups
      *
      * @param { RegExp } reg regexp
-     * @returns { IterableIterator<RegExpMatchArray> }
      * @throws { Error } - Input parameter error.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public matchAll(reg: RegExp): IterableIterator<RegExpMatchArray> {
         let flags = reg.flags;
@@ -2349,8 +2025,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { String } [form] is 'NFC' or 'NFD' or 'NFKC' or 'NFKD'
      * @throws { RangeError } if form is not 'NFC' or 'NFD' or 'NFKC' or 'NFKD'
      * @returns { String } the Unicode Normalization Form of the string
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public normalize(form?: String): String {
         const f = (form == undefined) ? 'NFC' : form
@@ -2397,9 +2071,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The toWellFormed() method of String values returns a string where all lone surrogates of
      *     this string are replaced with the Unicode replacement character U+FFFD.
-     * @returns { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toWellFormed(): string {
         let res = new StringBuilder();
@@ -2437,8 +2108,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param { int[] } codePoints are integers between 0 and 0x10FFFF (inclusive) representing a Unicode code point
      * @throws { RangeError } if codePoints[i] is less than 0, or is greater than 0x10FFFF
      * @returns { string } string created by using the specified sequence of code points
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static fromCodePoint(...codePoints: int[]): String {
         let res = new StringBuilder();
@@ -2459,10 +2128,7 @@ export final class String extends Object implements Comparable<String>, Iterable
     /**
      * The isWellFormed() method of String values returns a boolean indicating whether this string
      *     contains any lone surrogates.
-     * @returns { boolean }
      * @throws { RangeError } RangeError if codePoints[i] is less than 0, or is greater than 0x10FFFF
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isWellFormed(): boolean;
 
@@ -2470,8 +2136,6 @@ export final class String extends Object implements Comparable<String>, Iterable
      * Check if a string is compressed
      *
      * @returns { boolean } true - if s is compressed, false - otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native isCompressed(): boolean;
 
@@ -2479,8 +2143,6 @@ export final class String extends Object implements Comparable<String>, Iterable
     * Iterator implementation.
     *
     * @returns {IterableIterator<String>} Iterator for String elements.
-    * @syscap SystemCapability.Utils.Lang
-    * @FaAndStageModel
     */
     public override $_iterator(): IterableIterator<String> {
         return new StringIterator(this)
@@ -2489,9 +2151,6 @@ export final class String extends Object implements Comparable<String>, Iterable
 
 /**
  * StringIterator
- * @implements IterableIterator<String>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 class StringIterator implements IterableIterator<String> {
     private s: String
@@ -2503,10 +2162,6 @@ class StringIterator implements IterableIterator<String> {
 
     /**
      * next
-     *
-     * @returns { IteratorResult<String> }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override next(): IteratorResult<String> {
         if (this.idx == this.s.getLength()) {
@@ -2529,7 +2184,5 @@ class StringIterator implements IterableIterator<String> {
 /**
  * `string` is an alias for type `String`
  * @typedef String string
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type string = String;

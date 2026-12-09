@@ -12,20 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReflectMethod for ArkTS
- * @kit ArkTS
- */
 
 
 package arkruntime;
 
 /**
  * Core namespace for reflection-related functionality, mainly used to obtain class and method information.
- *
- * @namespace reflect
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace reflect {
 
@@ -41,7 +33,6 @@ class Method {
 
     /**
      * Protected native constructor of the Method class.
-     *
      */
     protected native constructor()
 
@@ -49,7 +40,6 @@ class Method {
      * Checks if the method is a native method.
      *
      * @returns { boolean } Returns true if it is a native method, otherwise returns false.
-     * 
      */
     public isNative(): boolean {
         return (this.attributes & Attributes.NATIVE) != 0
@@ -59,7 +49,6 @@ class Method {
      * Checks if the method is a public method.
      *
      * @returns { boolean } Returns true if it is a public method, otherwise returns false.
-     * 
      */
     public isPublic(): boolean {
         return (this.accessMod == AccessModifier.PUBLIC)
@@ -69,7 +58,6 @@ class Method {
      * Checks if the method is a private method.
      *
      * @returns { boolean } Returns true if it is a private method, otherwise returns false.
-     * 
      */
     public isPrivate(): boolean {
         return (this.accessMod == AccessModifier.PRIVATE)
@@ -79,7 +67,6 @@ class Method {
      * Checks if the method is a protected method.
      *
      * @returns { boolean } Returns true if it is a protected method, otherwise returns false.
-     * 
      */
     public isProtected(): boolean {
         return (this.accessMod == AccessModifier.PROTECTED)
@@ -89,7 +76,6 @@ class Method {
      * Gets the name of the method.
      *
      * @returns { string } Returns the name string of the method.
-     * 
      */
     public getName(): string {
         return this.name ?? Method.getNameInternal(this.methodPtr)
@@ -99,7 +85,6 @@ class Method {
      * Gets the class or interface that declares this method.
      *
      * @returns { Type } Returns the Type object that declares this method.
-     * 
      */
     public getOwner(): Type {
         return this.ownerType
@@ -109,7 +94,6 @@ class Method {
      * Gets the return type of the method.
      *
      * @returns { Type } Returns the Type object representing the method's return type.
-     *
      */
     public getReturnType(): Type {
         return Method.getReturnTypeImpl(this.methodPtr)!
@@ -119,7 +103,6 @@ class Method {
      * Gets the types of all parameters.
      *
      * @returns { FixedArray<Type> } Returns a FixedArray containing all parameter types.
-     *
      */
     public getParameterTypes(): FixedArray<Type> {
         return Method.getParameterTypesImpl(this.methodPtr)
@@ -131,7 +114,6 @@ class Method {
      * @param { int } idx Index position of the parameter.
      * @returns { Type | undefined } Returns the Type object of the parameter type at the specified index,
      * returns undefined if the index is invalid.
-     *
      */
     public getParameterType(idx: int): Type | undefined {
         return Method.getParameterTypeByIdxImpl(this.methodPtr, idx)
@@ -141,7 +123,6 @@ class Method {
      * Gets the number of method parameters.
      *
      * @returns { int } Returns the number of method parameters.
-     * 
      */
     public getParametersNum(): int {
         return Method.getParametersNumImpl(this.methodPtr)
@@ -154,7 +135,6 @@ class Method {
      * should be undefined for static methods.
      * @param { FixedArray<Any> } args The array of arguments passed when calling the method.
      * @returns { Any } Returns the result of method execution.
-     * 
      */
     protected invokeWithReceiver(thisObj: Object | undefined, args?: FixedArray<Any>): Any {
         this.ownerType.initialize()

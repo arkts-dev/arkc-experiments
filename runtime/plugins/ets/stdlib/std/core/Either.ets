@@ -13,18 +13,11 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines Either for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * Represents Either class that holds one of Left or Right value
- *
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export abstract class Either<L, R> {
     protected Ldata: L
@@ -35,9 +28,6 @@ export abstract class Either<L, R> {
      * Checks if Either is Left
      *
      * @returns { boolean } If Either is Left
-     * @syscap SystemCapability.Utils.Lang
-     * @final
-     * @FaAndStageModel
      */
     public final isLeft(): boolean {
         return this.isLeft_
@@ -47,9 +37,6 @@ export abstract class Either<L, R> {
      * Checks if Either is Right
      *
      * @returns { boolean } If Either is Right
-     * @syscap SystemCapability.Utils.Lang
-     * @final
-     * @FaAndStageModel
      */
     public final isRight(): boolean {
         return !this.isLeft()
@@ -60,9 +47,6 @@ export abstract class Either<L, R> {
      *
      * @returns { L } Left data of Either
      * @throws { TypeError } If Either is not Left
-     * @syscap SystemCapability.Utils.Lang
-     * @final
-     * @FaAndStageModel
      */
     public final get left(): L {
         if (this.isLeft()) {
@@ -76,9 +60,6 @@ export abstract class Either<L, R> {
      *
      * @returns { R } Right data of Either
      * @throws { Error } If Either is not Right
-     * @syscap SystemCapability.Utils.Lang
-     * @final
-     * @FaAndStageModel
      */
     public final get right(): R {
         if (this.isRight()) {
@@ -90,11 +71,6 @@ export abstract class Either<L, R> {
 
 /**
  * Represents Left class of Either
- *
- * @extends Either<L, R>
- * @syscap SystemCapability.Utils.Lang
- * @final
- * @FaAndStageModel
  */
 export final class Left<L, R> extends Either<L, R> {
     private constructor(data: L) {
@@ -107,9 +83,6 @@ export final class Left<L, R> extends Either<L, R> {
      *
      * @param { L } data for Left
      * @returns { Left<L,R> } A new Left instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static $_invoke<L, R>(data: L): Left<L, R> {
         return new Left<L,R>(data)
@@ -118,11 +91,6 @@ export final class Left<L, R> extends Either<L, R> {
 
 /**
  * Represents Right class of Either
- *
- * @extends Either<L, R>
- * @syscap SystemCapability.Utils.Lang
- * @final
- * @FaAndStageModel
  */
 export final class Right<L, R> extends Either<L, R> {
     private constructor(data: R) {
@@ -135,9 +103,6 @@ export final class Right<L, R> extends Either<L, R> {
      *
      * @param { R } data for Right
      * @returns { Right<L,R> } A new Right instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static $_invoke<L, R>(data: R): Right<L, R> {
         return new Right<L,R>(data)

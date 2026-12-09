@@ -12,19 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Exceptions for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * Represents an error thrown when data is expected but not provided.
- * 
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class NoDataError extends Error {
     // NOTE(kparshukov): #28318 move to std/core/Errors.ets
@@ -36,18 +28,12 @@ export final class NoDataError extends Error {
 
 /**
  * Represents exception that is thrown when provided argument have value outside the allowable range
- * 
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class ArgumentOutOfRangeError extends Error {
     /**
      * Constructs an ArgumentOutOfRangeError instance.
      * @param { String } [ message ] The error message.
      * @param { ErrorOptions } [ options ] Error options, usually containing the error stack information.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("ArgumentOutOfRangeError", message, options)
@@ -56,10 +42,6 @@ export final class ArgumentOutOfRangeError extends Error {
 
 /**
  * Represents error that is thrown when a method has been invoked at an illegal or inappropriate time.
- * 
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class IllegalStateError extends Error {
     /**
@@ -67,8 +49,6 @@ export class IllegalStateError extends Error {
      * @param { String } [ message ] The error message.
      * @param { ErrorOptions } [ options ] Error options, 
      * usually containing the error stack information.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("IllegalStateError", message, options)
@@ -77,10 +57,6 @@ export class IllegalStateError extends Error {
 
 /**
  * Represents error that is thrown when the requested operation is not supported.
- * 
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class UnsupportedOperationError extends Error {
     /**
@@ -88,8 +64,6 @@ export final class UnsupportedOperationError extends Error {
      * @param { String } [ message ] The error message.
      * @param { ErrorOptions } [ options ] Error options, 
      * usually containing the error stack information.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("UnsupportedOperationError", message, options)
@@ -98,10 +72,6 @@ export final class UnsupportedOperationError extends Error {
 
 /**
  * Represents an error thrown when a method is passed an illegal argument.
- * 
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class IllegalArgumentError extends Error {
     /**
@@ -109,8 +79,6 @@ export final class IllegalArgumentError extends Error {
      * @param { String } [ message ] The error message.
      * @param { ErrorOptions } [ options ] Error options, 
      * usually containing the error stack information.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("IllegalArgumentError", message, options)
@@ -119,10 +87,6 @@ export final class IllegalArgumentError extends Error {
 
 /**
  * Represents an error that occurs during runtime.
- * 
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class RuntimeError extends Error {
     /**
@@ -130,8 +94,6 @@ export final class RuntimeError extends Error {
      * @param { String } [ message ] The error message.
      * @param { ErrorOptions } [ options ] Error options, 
      * usually containing the error stack information.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("RuntimeError", message, options)

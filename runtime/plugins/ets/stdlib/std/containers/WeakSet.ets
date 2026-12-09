@@ -13,10 +13,6 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines the WeakSet for ArkTS
- * @kit ArkTS
- */
 
 package std.containers;
 
@@ -24,7 +20,6 @@ package std.containers;
  * A WeakSet is a collection of garbage-collectable values. A value
  * in the WeakSet may only occur once. It is unique in the WeakSet's
  * collection
- * @syscap SystemCapability.Utils.Lang
  */
 export final class WeakSet<K extends Object> {
     // NOTE(cheezzario) move creation to constructor
@@ -38,7 +33,6 @@ export final class WeakSet<K extends Object> {
      * The WeakSet() constructor creates WeakSet objects
      *
      * @param { K[] | null } [elements] - Optional initial object array to initialize the WeakSet
-     * @syscap SystemCapability.Utils.Lang
      */
     constructor(elements?: K[] | null) {
         if (elements != null) {
@@ -52,7 +46,6 @@ export final class WeakSet<K extends Object> {
      * The WeakSet() constructor creates WeakSet objects
      *
      * @param { Iterable<K> } elements - An iterable object whose elements will be added to the new WeakSet
-     * @syscap SystemCapability.Utils.Lang
      */
     constructor(elements: Iterable<K>) {
         iteratorForEach<K>(elements.$_iterator(), (elem: K) => {
@@ -65,7 +58,6 @@ export final class WeakSet<K extends Object> {
      *
      * @param { K } v - The object to add
      * @returns { WeakSet<K> } Returns the WeakSet instance itself, supporting chaining
-     * @syscap SystemCapability.Utils.Lang
      */
     add(v: K): WeakSet<K>{
         this.elements.set(v, undefined)
@@ -77,7 +69,6 @@ export final class WeakSet<K extends Object> {
      *
      * @param { K } v - The object to check
      * @returns { boolean } Returns true if the object exists, otherwise returns false
-     * @syscap SystemCapability.Utils.Lang
      */
     has(v: K): boolean {
         return this.elements.has(v)
@@ -89,7 +80,6 @@ export final class WeakSet<K extends Object> {
      * @param { K } v - The object to remove
      * @returns { boolean } Returns true if the object was successfully removed,
      *     returns false if the object does not exist or removal failed
-     * @syscap SystemCapability.Utils.Lang
      */
     delete(v: K): boolean {
         return this.elements.delete(v)

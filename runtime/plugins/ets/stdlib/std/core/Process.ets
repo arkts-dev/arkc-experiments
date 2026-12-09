@@ -110,7 +110,6 @@ export namespace StdProcess {
          * Send a signal to the child process
          *
          * @param { int | string } signal int or string indicating a kill signal
-         *
          */
         kill(signal: int | string): void {
             let killSignal: int;
@@ -202,7 +201,6 @@ export namespace StdProcess {
         /**
          * Determine if a given uid belongs to an app
          *
-         * @param { int } uid
          *
          * @returns { boolean } resulting boolean
          */
@@ -248,7 +246,6 @@ export namespace StdProcess {
          * Exit the program
          *
          * @param { int } code exit code
-         *
          */
         native exit(code: int): void;
 
@@ -260,7 +257,6 @@ export namespace StdProcess {
          * @param { int } pid pid of receiving process
          *
          * @returns { boolean } value indicating if the signal was sent succesfully
-         *
          */
         native kill(signal: int, pid: int): boolean;
     }
@@ -362,7 +358,6 @@ export namespace StdProcess {
     * @param { ConditionType } [options] specifies timeout, kill signal and maximum buffer size for child process created
     *
     * @returns { ChildProcess } instance of ChildProcess
-    *
     */
     export function runCmd(command: string, options?: ConditionType): ChildProcess {
         let args: int[] = getCmdOptions(options);
@@ -381,7 +376,6 @@ export namespace StdProcess {
     *
     * @param { string } type type of storage event
     * @param { EventListener } listener callback for event handling
-    *
     */
     export function on(type: "unhandledPromiseRejection" | "uncaughtError", listener: EventListener): void {
         if (type == "unhandledPromiseRejection") {
@@ -426,7 +420,6 @@ export namespace StdProcess {
     * Get the current working directory of the program
     *
     * @returns { string } current working directory as string
-    *
     */
     export native function cwd(): string;
 
@@ -434,7 +427,6 @@ export namespace StdProcess {
     * Change the current working directory of the program
     *
     * @param { string } path working directory
-    *
     */
     export native function chdir(path: string): void;
 
@@ -442,7 +434,6 @@ export namespace StdProcess {
     * Get the system uptime
     *
     * @returns { long } uptime in milliseconds as long
-    *
     */
     export native function uptime(): long;
 
@@ -492,7 +483,6 @@ export namespace StdProcess {
     * unhandled rejected promises at the program exit
     *
     * @param { RejectedObjectListener } listener user-provided handler
-    *
     */
     function setRejectedPromiseHandler(listener: RejectedObjectListener): void {
         rejectedPromiseHandler.register(listener);
@@ -578,7 +568,6 @@ export namespace StdProcess {
     * all unhandled rejected promise results
     *
     * @param { Object[][] } objs array of pairs of rejection results and rejected promises
-    *
     */
     function listUnhandledPromises(objs: Object[][], defaultHandlerMode: int): void {
         for (let objAndReason of objs) {
@@ -587,24 +576,20 @@ export namespace StdProcess {
     }
 
     /**
-     *
      * Thist is noreturn function.
      * Applies default or user-provided handler to an uncaught error and exits the program.
      *
      * @param { Object } error Uncaught error
-     *
      */
     function HandleUncaughtError(error: Object): void {
         errorHandler.handleUncaughtError(error);
     }
 
     /**
-     *
      * This is a function with no return value
      * Report the uncaught error to vm and use DFX's ability to handle it
      *
      * @param { Error } error Uncaught error
-     *
      */
     native function reportUncaughtError(error: Error): void;
 

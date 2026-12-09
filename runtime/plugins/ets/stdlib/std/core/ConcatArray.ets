@@ -13,20 +13,11 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines the ConcatArray for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * this is a concatArray interface
- * 
- * @extends ArrayLike<T>
- * @interface ConcatArray
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface ConcatArray<out T> extends ArrayLike<T> {
 
@@ -35,8 +26,6 @@ export interface ConcatArray<out T> extends ArrayLike<T> {
      *
      * @param { int } index The index of the element to return.
      * @returns { T | undefined } The element at the specified index, or undefined if the index is out of bounds.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     at(index: int): T | undefined;
 
@@ -46,8 +35,6 @@ export interface ConcatArray<out T> extends ArrayLike<T> {
      * @param { String } [ separator ] A string used to separate one element of the array from the next in the 
      * resulting string. If omitted, the array elements are separated with a comma.
      * @returns { string } A string containing all the elements of the array joined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     join(separator?: String): string;
 
@@ -57,8 +44,6 @@ export interface ConcatArray<out T> extends ArrayLike<T> {
      * @param { int } [ start ] The beginning of the specified portion of the array.
      * @param { int } [ end ] The end of the specified portion of the array.
      * @returns { Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> } A new array containing the extracted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     slice(start?: int, end?: int): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
 }

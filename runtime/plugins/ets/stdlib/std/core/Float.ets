@@ -30,8 +30,6 @@ export final class Float extends Floating implements Comparable<Float> {
 
     /**
      * Constructs a new Float instance with provided initial value
-     *
-     * @param value the initial value
      */
     public constructor(value: float) {
         this.value = value;
@@ -39,8 +37,6 @@ export final class Float extends Floating implements Comparable<Float> {
 
     /**
      * Constructs a new Float instance with provided initial value (`double` type literal)
-     *
-     * @param value the initial value
      */
     public constructor(value: double) {
         this.value = Double.toFloat(value);
@@ -157,60 +153,18 @@ export final class Float extends Floating implements Comparable<Float> {
         return this.value.toDouble();
     }
 
-    /**
-     * Returns the primitive as byte value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toByte(value: float): byte;
 
-    /**
-     * Returns the primitive as short value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toShort(value: float): short;
 
-    /**
-     * Returns the primitive as int value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toInt(value: float): int;
 
-    /**
-     * Returns the primitive as long value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toLong(value: float): long;
 
-    /**
-     * Returns the primitive as double value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static toFloat(value: float): float {
         return value;
     }
 
-    /**
-     * Returns the primitive as double value
-     *
-     * @param value value to cast
-     *
-     * @returns casted value
-     */
     public static native toDouble(value: float): double;
 
     /**
@@ -271,8 +225,6 @@ export final class Float extends Floating implements Comparable<Float> {
      * @param { Intl.NumberFormatOptions } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): String {
         return this.value.toDouble().toLocaleString(locales, options)
@@ -286,8 +238,6 @@ export final class Float extends Floating implements Comparable<Float> {
      * @param { object } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         if (options instanceof Intl.NumberFormatOptions) {

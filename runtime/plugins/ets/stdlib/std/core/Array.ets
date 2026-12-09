@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Array for ArkTS
- * @kit ArkTS
- */
 
 // @SuppressWarnings("W163154")
 package std.core;
@@ -54,18 +50,11 @@ const FROM_BUFFER: FromBuffer;
  * Defines arrType for Array
  *
  * @typedef { String | undefined } arrType
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 type arrType = String | undefined;
 
 /**
  * Represents a Array.
- *
- * @class Array
- * @implements ReadonlyArray<T>, Iterable<T>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
     private buffer: FixedArray<Any>
@@ -76,8 +65,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Get the length of the array.
      *
      * @returns { int } The length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     override get length(): int {
         return this.actualLength
@@ -87,9 +74,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Set the length of the array.
      *
      * @param { int } newLen The new length of the array.
-     * @returns { void }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     set length(newLen: int) {
         const len = newLen
@@ -110,8 +94,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { int } idx The index of the element to get.
      * @returns { T } The element at the specified index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override native $_get(idx: int): T;
 
@@ -122,8 +104,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { int } idx The index of the element to set.
      * @param { T } val The value to set at the specified index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native $_set(idx: int, val: T): void;
 
@@ -133,8 +113,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Creates a new instance of Array with the specified initial length.
      *
      * @param { int } arrayLen The initial length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private constructor(arrayLen: int) {
         this.buffer = new FixedArray<Any>(arrayLen)
@@ -148,9 +126,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
     /**
      * Creates a new empty instance of Array.
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor() {
         this.buffer = new FixedArray<Any>(Array.INIT_CAPACITY)
@@ -162,8 +137,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { int } arrayLen The amount of elements in the array.
      * @param { function } initializer A function that generates an element for a given index.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(arrayLen: int, initializer: (index: int) => T) {
         this.buffer = new FixedArray<Any>(arrayLen)
@@ -178,8 +151,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { T } first The first element of the array.
      * @param { T[] } d The rest of the elements to initialize the array with.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(first: T, ...d: T[]) {
         this.buffer = new FixedArray<Any>(d.length + 1)
@@ -197,9 +168,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } arrayLength The amount of elements in the new array.
      * @param { T } initialValue The value to fill the array with.
      * @returns { Array<T> } A new Array instance filled with the initial value.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static create<T>(arrayLength: int, initialValue: T): Array<T> {
         let other = new Array<T>(arrayLength)
@@ -213,8 +181,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } arrayLength The new length of the array.
      * @param { T } initialValue The initial value for the added elements.
      * @throws { RangeError } Throws a RangeError if the array length is negative.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public extendTo(arrayLength: int, initialValue: T): void {
         if(arrayLength < 0){
@@ -236,8 +202,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { int } arrayLength The length at which to shrink the array.
      * @throws { RangeError } Throws a RangeError if the array length is negative.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public shrinkTo(arrayLength: int): void {
         if(arrayLength < 0){
@@ -261,9 +225,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { T[] } items The elements to initialize the array with.
      * @returns { Array<T> } A new Array instance with the given elements.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      * @example
      * ```arkts
      * // Constructor form
@@ -285,9 +246,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { FixedArray<T> } arr The source primitive array.
      * @returns { Array<T> } A new Array instance containing the elements from the source array.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T>(arr: FixedArray<T>): Array<T> {
         const len: int = arr.length
@@ -303,9 +261,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { ArrayLike<T> } arr An array-like object to convert to an array.
      * @returns { Array<T> } A new Array instance containing the elements from the array-like object.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T>(arr: ArrayLike<T>): Array<T> {
         const ret: Array<T> = new Array<T>(arr.length)
@@ -322,9 +277,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { ArrayLike<T> | Iterable<T> } iterable An iterable or array-like object to convert to an array.
      * @returns { Array<T> } A new Array instance containing the elements from the iterable.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T>(iterable: ArrayLike<T> | Iterable<T>): Array<T> {
         const ret = new Array<T>()
@@ -340,9 +292,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { FixedArray<T> } values The source primitive array.
      * @param { function } mapfn A mapping function to call on every element of the array.
      * @returns { Array<U> } A new Array instance with the mapped values.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T, U>(values: FixedArray<T>, mapfn: (v: T, k: int) => U): Array<U> {
         const length: int = values.length
@@ -361,9 +310,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { ArrayLike<T> | Iterable<T> } iterable An iterable or array-like object to convert to an array.
      * @param { function } mapfn A mapping function to call on every element of the array.
      * @returns { Array<U> } A new Array instance with the mapped values.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static from<T, U>(iterable: ArrayLike<T> | Iterable<T>, mapfn: (v: T, k: int) => U): Array<U> {
         const ret: Array<U> = new Array<U>()
@@ -622,8 +568,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } [comparator] Optional. A function that defines the sort order. If omitted, the array is sorted
      *     according to each character's Unicode code point value, according to the string conversion of each element.
      * @returns { this } The sorted array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public sort(comparator?: (a: T, b: T) => int): this {
         if (this.actualLength <= 1)
@@ -647,8 +591,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Removes the first element from an array and returns that removed element. This method changes the length of the array.
      *
      * @returns { T | undefined } The removed element from the array; undefined if the array is empty.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public shift(): T | undefined {
         const len: int = this.actualLength
@@ -665,8 +607,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Removes the last element from an array and returns that element. This method changes the length of the array.
      *
      * @returns { T | undefined } The removed element from the array; undefined if the array is empty.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public pop(): T | undefined {
         const len: int = this.actualLength
@@ -689,8 +629,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { T[] } val The elements to add to the end of the array.
      * @returns { int } The new length of the array upon which the method was called.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public pushArray(...val: T[]): int {
         const length: int = val.length
@@ -707,8 +645,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { T } val The element to add to the end of the array.
      * @returns { int } The new length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public pushOne(val: T): int {
         this.ensureUnusedCapacity(1)
@@ -737,8 +673,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int | undefined } delete The number of items to remove after the start index.
      * @param { T[] } items The elements to add to the array, beginning from start.
      * @returns { Array<T> } An array containing the deleted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public splice(start: int, delete: int | undefined, ...items: T[]): Array<T> {
         if (delete === undefined) {
@@ -798,8 +732,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { int } start The index at which to start changing the array.
      * @returns { Array<T> } An array containing the deleted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public splice(start: int): Array<T> {
         return this.splice(start, this.actualLength)
@@ -810,9 +742,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { Any } o The value to be checked.
      * @returns { boolean } True if the value is an Array; otherwise, false.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isArray(o: Any): boolean {
         return o instanceof Array
@@ -823,9 +752,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { T[] } values Elements of which to create the array.
      * @returns { Array<T> } A new Array instance.
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static of<T>(...values: T[]): Array<T> {
         const ret = new Array<T>()
@@ -842,8 +768,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { T[] } values The elements to add to the front of the array.
      * @returns { int } The new length of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public unshift(...values: T[]): int {
         const length: int = this.buffer.length
@@ -865,8 +789,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Returns a new Array Iterator object that contains the keys for each index in the array.
      *
      * @returns { IterableIterator<number> } A new Array Iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override keys(): IterableIterator<int> {
         return new ArrayKeysIterator<T>(this)
@@ -876,8 +798,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Returns an iterator over all values
      *
      * @returns { IterableIterator<T> } An iterator over all values.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override $_iterator(): IterableIterator<T> {
         return this.values()
@@ -890,8 +810,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } predicate A function that accepts up to three arguments. The filter method calls the
      *     predicate function one time for each element in the array.
      * @returns { Array<T> } A new array with the elements that pass the test.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override filter(predicate: (value: T, index: int, array: Array<T>) => boolean): Array<T> {
         const res = new Array<T>()
@@ -910,8 +828,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { int } depth The depth level specifying how deep a nested array structure should be flattened.
      * @returns { Array<U> } A new array with the sub-array elements concatenated into it.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public flat<U = T>(depth: int): Array<U> {
         let ret = new Array<U>()
@@ -928,8 +844,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { FixedArray<ConcatArray<T>> } items Arrays and/or values to concatenate into a new array.
      * @returns { Array<T> } A new Array instance.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public concat(...items: FixedArray<ConcatArray<T>>): Array<T> {
         let totalAdd = this.actualLength;
@@ -976,8 +890,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * Creates a new Array with all sub-array elements concatenated into it recursively with a default depth of 1.
      *
      * @returns { Array<U> } A new array with the sub-array elements concatenated into it.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public flat<U = T>(): Array<U> {
         return this.flat<U>(1)
@@ -989,8 +901,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { function } fn A function that produces an element of the new Array.
      * @returns { Array<U> } A new array with each element being the result of the callback function and flattened.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public flatMap<U = T>(fn: (v: T, k: int, arr: Array<T>) => U | ReadonlyArray<U>): Array<U> {
         const result = new Array<U>();
@@ -1021,8 +931,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } index Zero-based index of the array element to be returned.
      * @returns { T } The element at the given index.
      * @throws { RangeError } Throws a RangeError if the index is out of bounds.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override at(index: int): T {
         let len = this.actualLength;
@@ -1047,8 +955,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { int } target Zero-based index at which to copy the sequence to.
      * @returns { this } The modified array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public copyWithin(target: int): this {
         this.copyWithin(target, 0, this.actualLength);
@@ -1063,8 +969,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } target Zero-based index at which to copy the sequence to.
      * @param { int } start Zero-based index at which to start copying elements from.
      * @returns { this } The modified array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public copyWithin(target: int, start: int): this {
         this.copyWithin(target, start, this.actualLength);
@@ -1080,8 +984,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } start Zero-based index at which to start copying elements from.
      * @param { int } [end] Zero-based index at which to end copying elements from.
      * @returns { this } The modified array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public copyWithin(target: int, start: int, end?: int): this {
         target = normalizeIndex(target, this.actualLength)
@@ -1119,8 +1021,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } [start] The index at which to start filling (optional).
      * @param { int } [end] The index at which to end filling (optional, not included).
      * @returns { this } The modified array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public fill(value: T, start?: int, end?: int): this {
         Array.fillImpl(this.buffer, this.actualLength, value, start ?? 0, end ?? this.actualLength)
@@ -1136,8 +1036,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { T | undefined } The value of the first element that satisfies the provided testing function;
      *     otherwise, undefined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override find(predicate: (value: T, index: int, array: Array<T>) => boolean): T | undefined {
         const len = this.actualLength
@@ -1156,8 +1054,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override findIndex(predicate: (value: T, index: int, array: Array<T>) => boolean): int {
         const len = this.actualLength
@@ -1176,8 +1072,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { T | undefined } The value of the element if found; otherwise, undefined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override findLast(predicate: (elem: T, index: int, array: Array<T>) => boolean): T | undefined {
         for (let i = this.actualLength - 1; i >= 0 && i < this.actualLength; i--) {
@@ -1197,8 +1091,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     function for each element in the array until the predicate returns a value which is
      *     coercible to the Boolean value false, or until the end of the array.
      * @returns { boolean } True if the predicate returns true for all elements in the array; otherwise, false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override every(predicate: (value: T, index: int, array: Array<T>) => boolean): boolean {
         let curArrLength = this.actualLength
@@ -1218,8 +1110,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     function for each element in the array until the predicate returns a value which is
      *     coercible to the Boolean value true, or until the end of the array.
      * @returns { boolean } True if the predicate returns true for at least one element in the array; otherwise, false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override some(predicate: (value: T, index: int, array: Array<T>) => boolean): boolean {
         const len = this.actualLength
@@ -1238,8 +1128,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { function } predicate A function to execute on each value in the array.
      * @returns { int } The index of the first element that satisfies the provided testing function; otherwise, -1.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override findLastIndex(predicate: (element: T, index: int, array: Array<T>) => boolean): int {
         for (let i = this.actualLength - 1; i >= 0 && i < this.actualLength; i--) {
@@ -1257,10 +1145,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
      *     callbackfn function one time for each element in the array.
-     * @returns { T } The accumulated result.
      * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override reduce(callbackfn: (previousValue: T, currentValue: T, index: int, array: Array<T>) => T): T {
         if (this.actualLength == 0) {
@@ -1282,9 +1167,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } callbackfn A function that accepts up to four arguments. The reduce method calls the
      *     callbackfn function one time for each element in the array.
      * @param { U } initialValue The initial value of the accumulator.
-     * @returns { U } The accumulated result.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override reduce<U = T>(callbackfn: (previousValue: U, currentValue: T, index: int, array: Array<T>) => U, initialValue: U): U {
         let acc = initialValue
@@ -1303,9 +1185,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
      *     callbackfn function one time for each element in the array.
      * @param { U } initialValue The initial value of the accumulator.
-     * @returns { U } The accumulated result.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, index: int, array: Array<T>) => U, initialValue: U): U {
         let acc = initialValue
@@ -1323,8 +1202,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { function } callbackfn A function that accepts up to three arguments. forEach calls the callbackfn
      *     function one time for each element in the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override forEach(callbackfn: (value: T, index: int, array: Array<T>) => void): void {
         const len0 = this.actualLength;
@@ -1342,8 +1219,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { int } start The beginning index of the specified portion of the array.
      * @returns { Array<T> } A new Array object containing the extracted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public slice(start: int): Array<T> {
         return this.slice(start, Int.MAX_VALUE);
@@ -1357,8 +1232,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } [end] The end index of the specified portion of the array. The slice includes elements up to but not
      *     including the end index.
      * @returns { Array<T> } A new Array object containing the extracted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public slice(start?: int, end?: int): Array<T> {
         const len: int = this.actualLength;
@@ -1402,8 +1275,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { T } searchElement The element to locate in the array.
      * @returns { int } The last index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public lastIndexOf(searchElement: T): int {
         return Array.lastIndexOfImpl(this.buffer, this.actualLength, searchElement, this.actualLength - 1)
@@ -1417,8 +1288,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { T } searchElement The element to locate in the array.
      * @param { int } [fromIndex] The index at which to start searching backwards.
      * @returns { int } The last index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public lastIndexOf(searchElement: T, fromIndex?: int): int {
         return Array.lastIndexOfImpl(this.buffer, this.actualLength, searchElement, fromIndex ?? 0)
@@ -1476,8 +1345,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { String } [sep] A string to separate each pair of adjacent elements of the array. If omitted, the array
      *     elements are separated with a comma.
      * @returns { string } A string with all array elements joined.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override join(sep?: String): string {
         if (this.actualLength == 0) {
@@ -1508,8 +1375,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
 
      * @returns { string } A string representing the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): string {
         return this.join(",");
@@ -1523,8 +1388,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *     array of such strings.
      * @param { object } [ options ] An object with configuration properties.
      * @returns { string } A string representing the elements of the array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): string {
         const len = this.actualLength;
@@ -1552,8 +1415,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { int } start The zero-based index at which to start changing the array.
      * @returns { Array<T> } A new array with the changes applied.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSpliced(start: int): Array<T> {
         return this.copyWithSplice(start, this.actualLength)
@@ -1567,8 +1428,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } delete The number of elements to remove.
      * @param { FixedArray<T> } items The elements to add to the array.
      * @returns { Array<T> } A new array with the changes applied.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSpliced(start: int, delete: int, ...items: FixedArray<T>): Array<T> {
         return this.copyWithSplice(start, delete, items)
@@ -1605,8 +1464,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { int } [start] The zero-based index at which to start changing the array.
      * @param { int } [delete] The number of elements to remove.
      * @returns { Array<T> } A new array with the changes applied.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSpliced(start?: int, delete?: int): Array<T> {
         const len = this.actualLength;
@@ -1620,8 +1477,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { T } val The value to search for.
      * @param { int } [fromIndex] The position in this array at which to begin searching for value.
      * @returns { boolean } True if the value is found, false otherwise.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override includes(val: T, fromIndex?: int): boolean {
         const len = this.actualLength;
@@ -1651,8 +1506,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { T } val The element to locate in the array.
      * @returns { int } The first index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private static native indexOfImpl<T>(buffer: FixedArray<Any>, actualLength: int, val: T, fromIndex: int): int;
 
@@ -1667,8 +1520,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { T } val The element to locate in the array.
      * @param { int } [fromIndex] The index to start the search at.
      * @returns { int } The first index of the element in the array; -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override indexOf(val: T, fromIndex?: int): int {
         return Array.indexOfImpl(this.buffer, this.actualLength, val, asIntOrDefault(fromIndex, 0))
@@ -1679,8 +1530,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
 
      * @returns { Array<T> } A new sorted array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSorted(): Array<T> {
         let arr = new Array<T>(FROM_BUFFER, this.copyArray());
@@ -1694,8 +1543,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
 
      * @param { function } comparator A function that defines the sort order.
      * @returns { Array<T> } A new sorted array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toSorted(comparator: (a: T, b: T) => int): Array<T> {
         let arr = new Array<T>(FROM_BUFFER, this.copyArray());
@@ -1709,8 +1556,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
 
      * @returns { this } The reversed array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public reverse(): this {
     /* otherwise the result will be exactly the same as it is */
@@ -1728,8 +1573,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
 
      * @returns { Array<T> } A new reversed array.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toReversed(): Array<T> {
         let arr : FixedArray<Any> = new FixedArray<Any>(this.actualLength)
@@ -1747,8 +1590,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { T } value The new value to insert at the given index.
      * @returns { Array<T> } A new array with the element replaced.
      * @throws { RangeError } If the index is out of bounds.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public with(index: int, value: T): Array<T> {
         if (index < 0) {
@@ -1767,8 +1608,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
 
      * @returns { IterableIterator<T> } A new Array Iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override values(): IterableIterator<T> {
         return new ArrayValuesIterator_T<T>(this);
@@ -1779,8 +1618,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
 
      * @returns {IterableIterator<[number, T]> } A new Array Iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override entries(): IterableIterator<[int, T]> {
         return new ArrayEntriesIterator_T<T>(this);
@@ -1793,8 +1630,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      * @param { function } callbackfn Function that is called for every element of the array. Each time callbackfn
      *     executes, the returned value is added to the new array.
      * @returns { Array<U> } A new array with each element being the result of the callback function.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override map<U>(callbackfn: (value: T, index: int, array: Array<T>) => U): Array<U> {
         const len = this.actualLength;
@@ -1812,10 +1647,7 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
      *
      * @param { function } callbackfn A function that accepts up to four arguments. The reduceRight method calls the
      *     callbackfn function one time for each element in the array.
-     * @returns { T } The accumulated result.
      * @throws { TypeError } Throws a TypeError if the array is empty and no initial value is provided.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override reduceRight(callbackfn: (previousValue: T, currentValue: T, index: int, array: Array<T>) => T): T {
         if (this.actualLength == 0) {
@@ -1841,8 +1673,6 @@ export class Array<T> implements ReadonlyArray<T>, Iterable<T> {
  * @param { int } dstStart Index of dst to start from.
  * @param { int } srcStart Index of src to start from.
  * @param { int } srcEnd Last index of src to copy, exclusive (src[srcEnd] is not copied).
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  * @example
  * ```arkts
  * copyToFast(src, dst, 0, 0, src.length)
@@ -1859,8 +1689,6 @@ native function copyToFast(src: FixedArray<Any>, dst: FixedArray<Any>, dstStart:
  * @param { int } dstStart Index of dst to start from.
  * @param { int } srcStart Index of src to start from.
  * @param { int } srcEnd Last index of src to copy, exclusive (src[srcEnd] is not copied).
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  * @example
  * ```arkts
  * copyToFastWithBarriers(src, dst, 0, 1, src.length)
@@ -1873,8 +1701,6 @@ native function copyToFastWithBarriers(src: FixedArray<Any>, dst: FixedArray<Any
  *
  * @param { Object } obj The object to check for an iterator length.
  * @returns { int | undefined } The length of the iterator if found; otherwise, undefined.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function tryGetIteratorLength(obj: Object): int | undefined {
     const objCls = Type.of(obj)

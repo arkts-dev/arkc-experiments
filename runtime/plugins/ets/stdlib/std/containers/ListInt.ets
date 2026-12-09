@@ -16,36 +16,19 @@
 package std.containers;
 
 export namespace containers {
-    /**
-    * List interface
-    */
     export interface ListInt {
         /**
         * Pushes a value to the begin of the List
-        *
-        * @param e value to push
         */
         pushFront(e: Int): void;
 
         /**
         * Pops a value from the begin of the List
-        *
-        * @returns popped value
         */
         popFront(): Int;
 
-        /**
-        * Pushes a value to the end of the List
-        *
-        * @param e value to push
-        */
         pushBack(e: Int): void;
 
-        /**
-        * Pops a value from the end of the List
-        *
-        * @returns popped value
-        */
         popBack(): Int;
 
         /**

@@ -12,21 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the ReadonlyArray for ArkTS
- * @kit ArkTS
- */
 
 
 package std.core;
 
 /**
  * Describes a read-only array that does not allow modifying elements by index or changing the array length.
- *
- * @extends ConcatArray<T>
- * @interface ReadonlyArray<out T>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export interface ReadonlyArray<out T> extends ConcatArray<T> {
     /**
@@ -36,8 +27,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     items Arrays or values to be merged into the current read-only array.
      * @returns { Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> }
      *     A new array containing the merged elements of the current read-only array and all specified arrays.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     concat(...items: FixedArray<ConcatArray<@types.SkipVarianceCheckDontUseItWillBeRemoved T>>): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
     // Typing and previous overload have to cover it
@@ -47,8 +36,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *
      * @returns { IterableIterator<[number, @types.SkipVarianceCheckDontUseItWillBeRemoved T]> }
      *     A new array iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     entries(): IterableIterator<[int, @types.SkipVarianceCheckDontUseItWillBeRemoved T]>;
 
@@ -61,8 +48,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and obj (the current array object being traversed).
      * @returns { boolean } Returns true if the callback function returns true for every element;
      *     otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     every(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean;
 
@@ -75,8 +60,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and obj (the current array object being traversed).
      * @returns { Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> }
      *     A new array containing all elements that pass the test.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     filter(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
 
@@ -90,8 +73,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and obj (the current array object being traversed).
      * @returns { T | undefined } The value of the first element in the array that satisfies the testing function,
      *     or undefined if none.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     find(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined;
 
@@ -105,8 +86,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and obj (the current array object being traversed).
      * @returns { T | undefined } The value of the last element in the array that satisfies the testing function,
      *     or undefined if none.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     findLast(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): T | undefined;
 
@@ -120,8 +99,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and obj (the current array object being traversed).
      * @returns { int } The index of the first element in the array that satisfies the testing function,
      *     or -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     findIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int;
 
@@ -135,8 +112,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     and obj (the current array object being traversed).
      * @returns { int } The index of the last element in the array that satisfies the testing function,
      *     or -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     findLastIndex(predicate: (value: T, index: int, obj: ReadonlyArray<T>) => boolean): int;
 
@@ -147,9 +122,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     The function receives three parameters:
      *     value (the value of the current element), index (the index of the current element),
      *     and array (the current array object being traversed).
-     * @returns { void } No return value.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     forEach(action: (value: T, index: int, array: ReadonlyArray<T>) => void): void;
 
@@ -158,8 +130,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *
      * @param { string } separator Specifies a string to separate each element of the array.
      * @returns { string } A string formed by joining all array elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     join(separator?: string): string;
 
@@ -176,8 +146,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     If fromIndex is less than -array.length or fromIndex is omitted, 0 is used,
      *     causing the entire array to be searched.
      * @returns { boolean } Returns true if the specified value is found, otherwise false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     includes(searchElement: @types.SkipVarianceCheckDontUseItWillBeRemoved T, fromIndex?: int): boolean;
 
@@ -193,8 +161,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     If fromIndex is less than -array.length or fromIndex is omitted, 0 is used,
      *     causing the entire array to be searched.
      * @returns { int } The index of the first found element in the array, or -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     indexOf(searchElement: @types.SkipVarianceCheckDontUseItWillBeRemoved T, fromIndex?: int): int;
 
@@ -202,8 +168,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * Returns an iterator that contains each index key in the array.
      *
      * @returns { IterableIterator<int> } A new array iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     keys(): IterableIterator<int>;
 
@@ -214,8 +178,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * @param { @types.SkipVarianceCheckDontUseItWillBeRemoved T } searchElement The element to search for.
      *     Start searching backward from the end of the array, the entire array is searched.
      * @returns { int } The index of the last specified element in the array, or -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     lastIndexOf(searchElement: @types.SkipVarianceCheckDontUseItWillBeRemoved T): int;
 
@@ -230,8 +192,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     If negative, it is treated as an offset from the end of the array.
      *     If fromIndex < -array.length, the array is not searched and -1 is returned.
      * @returns { int } The index of the last specified element in the array, or -1 if not found.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     lastIndexOf(searchElement: @types.SkipVarianceCheckDontUseItWillBeRemoved T, fromIndex?: int): int;
 
@@ -243,8 +203,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     value (the value of the current element), index (the index of the current element),
      *     array (the current array object being traversed).
      * @returns { Array<U> } A new array where each element is the result of the callback function.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     map<U>(mapper: (value: T, index: int, array: ReadonlyArray<T>) => U): Array<U>;
 
@@ -257,8 +215,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     currentValue (the current element), currentIndex (the index of the current element),
      *     and array (the array itself).
      * @returns { T } The accumulated result of the function's processing.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     reduce(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
 
@@ -273,8 +229,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * @param { U } initialValue The value to use as the first argument to the first call of the callback function.
      *     If no initial value is supplied, the first element of the array will be used.
      * @returns { U } The accumulated result of the reducer function processing.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     reduce<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U;
 
@@ -287,8 +241,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     currentValue (the current element), currentIndex (the index of the current element),
      *     and array (the array itself).
      * @returns { T } The accumulated result of the function's processing.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     reduceRight(reducer: (previousValue: T, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => @types.SkipVarianceCheckDontUseItWillBeRemoved T): T;
 
@@ -305,8 +257,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     when the callback function is called for the first time.
      *     If no initial value is provided, the last element of the array will be used.
      * @returns { U } The accumulated result of the function's processing.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     reduceRight<U>(reducer: (previousValue: U, currentValue: T, currentIndex: int, array: ReadonlyArray<T>) => U, initialValue: U): U;
 
@@ -324,8 +274,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     If omitted, slice will extract to the end of the original array.
      * @returns { Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T> }
      *     A new array containing the extracted elements.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     slice(start?: int, end?: int): Array<@types.SkipVarianceCheckDontUseItWillBeRemoved T>;
 
@@ -339,8 +287,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      *     index (the index of the current element), and array (the current array object being traversed).
      * @returns { boolean } Returns true if the callback function returns true for at least one element;
      *     otherwise returns false.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     some(predicate: (value: T, index: int, array: ReadonlyArray<T>) => boolean): boolean;
 
@@ -348,8 +294,6 @@ export interface ReadonlyArray<out T> extends ConcatArray<T> {
      * Returns a new array iterator object that contains the values for each index in the array.
      *
      * @returns { IterableIterator<T> } A new array iterator object.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     values(): IterableIterator<T>;
 }

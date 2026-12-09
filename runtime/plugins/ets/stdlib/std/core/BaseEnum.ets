@@ -12,19 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the BaseEnum for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * Base class for all enum types in ArkTS.
- *
- * @class BaseEnum
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class BaseEnum<T extends byte | short | int | long | float | double | string> {
     /**
@@ -32,8 +24,6 @@ export class BaseEnum<T extends byte | short | int | long | float | double | str
      *
      * @param { T } value The underlying value of the enum constant.
      * @param { string } name The name of the enum constant.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     constructor(value: T, name: string) {
         this.name = name
@@ -44,8 +34,6 @@ export class BaseEnum<T extends byte | short | int | long | float | double | str
      * Returns the value of the enum constant.
      *
      * @returns { T } The value of the enum constant.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public valueOf(): T {
         return this.value
@@ -55,8 +43,6 @@ export class BaseEnum<T extends byte | short | int | long | float | double | str
      * Returns the name of the enum constant.
      *
      * @returns { string } The name of the enum constant.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public getName(): string {
         return this.name
@@ -66,8 +52,6 @@ export class BaseEnum<T extends byte | short | int | long | float | double | str
      * Returns a string representation of the enum constant.
      *
      * @returns { string } A string representation of the enum constant.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): string {
         return (this.value as Object).toString()

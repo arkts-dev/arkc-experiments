@@ -12,25 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the retention for ArkTS
- * @kit ArkTS
- */
 
 
 package std.annotations;
 
 /**
  * Defines Retention annotation
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export @interface Retention {
     /**
      * Retention policy
-     * @type { string }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     policy: string
 };

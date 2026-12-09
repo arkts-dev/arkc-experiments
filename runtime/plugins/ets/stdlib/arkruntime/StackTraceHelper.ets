@@ -17,17 +17,12 @@ package arkruntime;
 
 /**
  * Provides functionality to obtain the current call stack trace.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export class StackTraceHelper {
     /**
      * Method provides main thread stack of methods at the place of a call
      *
      * @returns { String } stack trace
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      * @since 24
      */
     static native getMainThreadStackTrace(): String
@@ -35,8 +30,6 @@ export class StackTraceHelper {
 
 /**
  * Prints current call stack information to standard error output.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export native function printStackTrace(): void
 
@@ -44,8 +37,6 @@ export native function printStackTrace(): void
  * Gets current call stack information and returns it as a string array.
  * @returns { FixedArray<String> } A string array containing call stack information,
  *     where each string represents one line of the call stack.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function stackTraceLines(): FixedArray<String> {
     return [];

@@ -12,10 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * @file Defines the Runtime for ArkTS
- * @kit ArkTS
- */
 
 package arkruntime;
 
@@ -23,8 +19,6 @@ import { __lambdaUnsafeCallStub } from "std/core";
 
 /**
  * Provides core functionality of ArkTS runtime.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Runtime {
 
@@ -33,9 +27,6 @@ export final class Runtime {
      *
      * @param { Object } o The object to calculate hash code for
      * @returns { int } The hash code of the object
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native getHashCode(o: Object): int;
 
@@ -47,9 +38,6 @@ export final class Runtime {
      *
      * @param { Object } o The object to calculate hash code for
      * @returns { long } The hash code of the object
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native getHashCodeByValue(o: Any): long;
 
@@ -57,9 +45,6 @@ export final class Runtime {
      * Check if the current platform is little-endian.
      *
      * @returns { boolean } Return true if it's a little-endian platform, otherwise return false
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native static isLittleEndianPlatform(): boolean;
 
@@ -73,9 +58,6 @@ export final class Runtime {
      * @param { FixedArray<Any> } original The original FixedArray
      * @param { FixedArray<Any> } front The FixedArray to prepend
      * @returns { FixedArray<Any> } A new FixedArray containing the prepended elements
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static addFrontElementsStub(original: FixedArray<Any>, front: FixedArray<Any>): FixedArray<Any> {
         let res = Runtime.allocSameTypeArray<FixedArray<Any>>(Type.of(original), original.length + front.length)
@@ -96,9 +78,6 @@ export final class Runtime {
      * @param { FixedArray<Any> } original The original FixedArray
      * @param { int } count The number of elements to remove from the front
      * @returns { FixedArray<Any> } A new FixedArray with the specified elements removed
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static removeFrontElementsStub(original: FixedArray<Any>, count: int): FixedArray<Any> {
         let res = Runtime.allocSameTypeArray<FixedArray<Any>>(Type.of(original), original.length - count)
@@ -115,9 +94,6 @@ export final class Runtime {
      * @param { FixedArray<Any> } rest The FixedArray of rest arguments
      * @param { int } required The required minimum number of arguments
      * @returns { FixedArray<Any> } A FixedArray with length at least required
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static restArgumentsUnderapplicationStub(rest: FixedArray<Any>, required: int): FixedArray<Any> {
         if (rest.length >= required) {
@@ -140,9 +116,6 @@ export final class Runtime {
      * @param { Function } fn The function to call
      * @param { FixedArray<Any> } r The FixedArray containing call arguments
      * @returns { Any } The result of the function call
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static lambdaUnsafeCallStub(fn: Function, r: FixedArray<Any>): Any {
         return __lambdaUnsafeCallStub(fn, r)
@@ -173,8 +146,6 @@ class ErrorOptionsImpl implements ErrorOptions {
  *
  * @param { Any } v The value to narrow the type for
  * @returns { T } The value with type T
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export function __narrowAny<T = (object | null | undefined)>(v: Any): T {
     // @SuppressWarnings("W369037")

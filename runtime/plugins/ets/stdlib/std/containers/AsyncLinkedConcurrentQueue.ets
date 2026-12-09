@@ -17,10 +17,6 @@ package std.containers;
 
 /**
  * The containers.stackless module provides concurrent containers for stackless coroutines.
- *
- * @namespace containers.stackless
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export namespace containers.stackless {
 
@@ -30,8 +26,6 @@ export namespace containers.stackless {
 
         /**
         * Constructs an empty list node.
-        *
-        * @syscap SystemCapability.Utils.Lang
         */
         public constructor() { }
 
@@ -39,7 +33,6 @@ export namespace containers.stackless {
         * Constructs a list node with provided element.
         *
         * @param { T } element the element stored in the node
-        * @syscap SystemCapability.Utils.Lang
         */
         public constructor(element: T) {
             this.element = element;
@@ -49,19 +42,12 @@ export namespace containers.stackless {
     /**
      * Stores elements in a thread-safe linked queue for stackless coroutines.
      * Supports both asynchronous blocking operations and immediate non-blocking operations.
-     *
-    * @class LinkedConcurrentQueue
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     export final class LinkedConcurrentQueue<T extends Object> implements ConcurrentQueue<T> {
 
         /**
          * Creates a LinkedConcurrentQueue with the default capacity.
          * Uses the implementation maximum capacity for an unbounded queue.
-         *
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public constructor() {
             this.actualCapacity = Int.MAX_VALUE;
@@ -73,8 +59,6 @@ export namespace containers.stackless {
          * Throws a RangeError when the provided capacity is not positive.
          *
          * @param { int } capacity The maximum number of elements accepted by the queue.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public constructor(capacity: int) {
             if (capacity <= 0) {
@@ -90,8 +74,6 @@ export namespace containers.stackless {
          * Appends each defined element from the iterable in iteration order.
          *
          * @param { Iterable<T> } iterable The iterable source used to initialize the queue.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public constructor(iterable: Iterable<T>) {
             this.actualCapacity = Int.MAX_VALUE;
@@ -105,8 +87,6 @@ export namespace containers.stackless {
          *
          * @param { int } capacity The maximum number of elements accepted by the queue.
          * @param { Iterable<T> } iterable The iterable source used to initialize the queue.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public constructor(capacity: int, iterable: Iterable<T>) {
             this(capacity);
@@ -120,8 +100,6 @@ export namespace containers.stackless {
          * @param { T } element The element to append to the LinkedConcurrentQueue.
          * @returns { Promise<void> } A promise that resolves after the element is appended,
          *     and after capacity becomes available when the queue is full.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public async push(element: T): Promise<void> {
             const newNode = new ListNode<T>(element);
@@ -142,8 +120,6 @@ export namespace containers.stackless {
          *
          * @returns { Promise<T> } A promise that resolves with the removed head element,
          *     and after an element becomes available when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public async pop(): Promise<Awaited<T>> {
             let previousSize: int = -1;
@@ -167,8 +143,6 @@ export namespace containers.stackless {
          * @param { T } element The element to insert into the LinkedConcurrentQueue.
          * @returns { boolean } True when the element is inserted successfully,
          *     else false when no space is currently available.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public add(element: T): boolean {
             if (this.atomicsGetSize() == this.actualCapacity) {
@@ -196,8 +170,6 @@ export namespace containers.stackless {
          *
          * @returns { T | undefined } The removed head element when the queue is not empty,
          *     else undefined when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public poll(): T | undefined {
             if (this.atomicsGetSize() == 0) {
@@ -225,8 +197,6 @@ export namespace containers.stackless {
          *
          * @returns { T | undefined } The current head element when the queue is not empty,
          *     else undefined when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public getFirst(): T | undefined {
             ConcurrencyHelpers.mutexLock(this.pushMutex);
@@ -246,8 +216,6 @@ export namespace containers.stackless {
          *
          * @returns { T | undefined } The current tail element when the queue is not empty,
          *     else undefined when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public getEnd(): T | undefined {
             ConcurrencyHelpers.mutexLock(this.pushMutex);
@@ -267,8 +235,6 @@ export namespace containers.stackless {
          *
          * @returns { boolean } True when the LinkedConcurrentQueue contains no elements,
          *     else false when at least one element is present.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public isEmpty(): boolean {
             return this.atomicsGetSize() == 0;
@@ -280,8 +246,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The number of elements currently stored in the LinkedConcurrentQueue,
          *     else returns 0 when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public get size(): int {
             return this.atomicsGetSize();
@@ -293,8 +257,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The configured capacity of the LinkedConcurrentQueue,
          *     else returns the implementation maximum when the queue is unbounded.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public get capacity(): int {
             return this.actualCapacity;
@@ -306,8 +268,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The remaining capacity that can be accepted without waiting,
          *     else returns 0 when the queue is already full.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         public remainingCapacity(): int {
             return this.actualCapacity - this.atomicsGetSize();
@@ -319,8 +279,6 @@ export namespace containers.stackless {
          *
          * @returns { Promise<void> } A promise that resolves after free space becomes available,
          *     and after the waiting coroutine is resumed.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private async waitFullQueue(): Promise<void> {
             while (this.atomicsGetSize() == this.actualCapacity) {
@@ -334,8 +292,6 @@ export namespace containers.stackless {
          *
          * @returns { Promise<void> } A promise that resolves after an element becomes available,
          *     and after the waiting coroutine is resumed.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private async waitEmptyQueue(): Promise<void> {
             while (this.atomicsGetSize() == 0) {
@@ -346,10 +302,6 @@ export namespace containers.stackless {
         /**
          * Wakes one coroutine waiting to remove an element from the queue.
          * Performs the notification while holding the pop-side mutex.
-         *
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private resumePopQueue(): void {
             ConcurrencyHelpers.mutexLock(this.popMutex);
@@ -360,10 +312,6 @@ export namespace containers.stackless {
         /**
          * Wakes one coroutine waiting to insert an element into the queue.
          * Performs the notification while holding the push-side mutex.
-         *
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private resumePushQueue(): void {
             ConcurrencyHelpers.mutexLock(this.pushMutex);
@@ -377,8 +325,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The previous queue size before the increment is applied,
          *     and before the new element count becomes visible.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private fetchAndAddSize(): int {
             return this.actualSize.fetchAdd(1);
@@ -390,8 +336,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The previous queue size before the decrement is applied,
          *     and before the new element count becomes visible.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private fetchAndSubSize(): int {
             return this.actualSize.fetchSub(1);
@@ -403,8 +347,6 @@ export namespace containers.stackless {
          *
          * @returns { int } The current queue size observed from the atomic counter,
          *     else returns 0 when the queue is empty.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private atomicsGetSize(): int {
             return this.actualSize.load();
@@ -412,10 +354,6 @@ export namespace containers.stackless {
 
         /**
          * Initializes the queue sentinel state used by all constructors.
-         *
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private initializeQueueState(): void {
             const sentinel = new ListNode<T>();
@@ -428,9 +366,6 @@ export namespace containers.stackless {
          * Centralizes constructor iteration so the undefined filtering rule is documented once.
          *
          * @param { Iterable<T> } iterable The iterable source used to initialize the queue.
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private appendIterable(iterable: Iterable<T>): void {
             const entriesIter = iterable.$_iterator();
@@ -451,8 +386,6 @@ export namespace containers.stackless {
          *
          * @param { ListNode<T> } newNode The node appended to the linked queue.
          * @returns { int } The queue size observed before the node was appended.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private completeEnqueueLocked(newNode: ListNode<T>): int {
             this.pushListNode(newNode);
@@ -466,8 +399,6 @@ export namespace containers.stackless {
          * The caller must hold the pop-side mutex while invoking this helper.
          *
          * @returns { T } The removed head element.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private dequeueElementLocked(): T {
             const firstNode = this.requireFirstNodeLocked();
@@ -481,8 +412,6 @@ export namespace containers.stackless {
          * The caller must hold the pop-side mutex while invoking this helper.
          *
          * @returns { int } The queue size observed before the dequeue completed.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private completeDequeueLocked(): int {
             const previousSize = this.fetchAndSubSize();
@@ -495,8 +424,6 @@ export namespace containers.stackless {
          * Throws when the queue invariants are broken while the queue is expected to be non-empty.
          *
          * @returns { ListNode<T> } The first linked node after the sentinel head.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private requireFirstNodeLocked(): ListNode<T> {
             const firstNode = this.head.next;
@@ -512,8 +439,6 @@ export namespace containers.stackless {
          *
          * @param { ListNode<T> } node The node that should carry an element.
          * @returns { T } The element stored in the node.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private requireNodeElement(node: ListNode<T>): T {
             const element = node.element;
@@ -528,9 +453,6 @@ export namespace containers.stackless {
          * The caller must hold the push-side mutex while invoking this helper.
          *
          * @param { int } previousSize The queue size before the append.
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private notifyPendingProducersLocked(previousSize: int): void {
             if (previousSize + 1 < this.actualCapacity) {
@@ -543,9 +465,6 @@ export namespace containers.stackless {
          * The caller must hold the pop-side mutex while invoking this helper.
          *
          * @param { int } previousSize The queue size before the dequeue.
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private notifyPendingConsumersLocked(previousSize: int): void {
             if (previousSize - 1 > 0) {
@@ -558,9 +477,6 @@ export namespace containers.stackless {
          * This notification is performed after releasing the push-side mutex.
          *
          * @param { int } previousSize The queue size before the append.
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private resumeConsumersIfQueueWasEmpty(previousSize: int): void {
             if (previousSize == 0) {
@@ -573,9 +489,6 @@ export namespace containers.stackless {
          * This notification is performed after releasing the pop-side mutex.
          *
          * @param { int } previousSize The queue size before the dequeue.
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private resumeProducersIfQueueWasFull(previousSize: int): void {
             if (previousSize == this.actualCapacity) {
@@ -588,9 +501,6 @@ export namespace containers.stackless {
          * Updates the tail pointer to reference the appended node.
          *
          * @param { ListNode<T> } newNode The node to append at the tail of the queue.
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private pushListNode(newNode: ListNode<T>): void {
             this.tail.next = newNode;
@@ -601,10 +511,6 @@ export namespace containers.stackless {
         /**
          * Removes the first node from the linked queue.
          * Advances the sentinel head node to the next linked node.
-         *
-         * @returns { void } No return value.
-         * @syscap SystemCapability.Utils.Lang
-         * @FaAndStageModel
          */
         private popListNode(firstNode: ListNode<T>): void {
             let h = this.head;

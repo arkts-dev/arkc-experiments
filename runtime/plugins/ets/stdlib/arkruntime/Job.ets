@@ -21,15 +21,12 @@ export final class Job {
      * Retrieves the id of the current job.
      *
      * @returns { long } The id value of the current job
-     * @syscap SystemCapability.Utils.Lang
      */
     static native getId(): long;
 }
 
 /**
  * Represents the error that is thrown when invalid operation is called on coroutine
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
  */
 export class InvalidJobOperationError extends Error {
     /**
@@ -37,7 +34,6 @@ export class InvalidJobOperationError extends Error {
      *
      * @param { String | undefined } message - Error text
      * @param { ErrorOptions | undefined } options - Error options
-     * @syscap SystemCapability.Utils.Lang
      */
     constructor(message?: String, options?: ErrorOptions) {
         super("InvalidJobOperationError", message, options)

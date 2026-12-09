@@ -13,29 +13,17 @@
  * limitations under the License.
  */
 
-/**
- * @file Defines the Double for ArkTS
- * @kit ArkTS
- */
 
 package std.core;
 
 /**
  * Represents boxed double value and related operations
- *
- * @extends Floating
- * @implements Comparable<Double>
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export final class Double extends Floating implements Comparable<Double> {
     private value: double;
 
     /**
      * Constructs a new Double instance with initial value zero
-     *
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor() {
         this.value = 0.0;
@@ -43,10 +31,6 @@ export final class Double extends Floating implements Comparable<Double> {
 
     /**
      * Constructs a new Double instance with provided initial value
-     *
-     * @param { double } value the initial value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(value: double) {
         this.value = value;
@@ -54,10 +38,6 @@ export final class Double extends Floating implements Comparable<Double> {
 
     /**
      * Constructs a new Double instance from BigInt
-     *
-     * @param { BigInt } value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(value: BigInt) {
         this.value = value.doubleValue()
@@ -67,8 +47,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Constructs a new Double instance from string
      *
      * @param { String } value string that may contain a number
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public constructor(value: String) {
         this.value = Double.numberFromString(value);
@@ -78,9 +56,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Creates a new instance of a Double
      *
      * @returns { Number }A new Double instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(): Number {
         return new Double();
@@ -92,9 +67,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { String | Number | BigInt | undefined | null } value The value to be converted to a number.
      * Can be a string, number, or BigInt (optional).
      * @returns { Number } A new Double instance
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     static $_invoke(value: String | Number | BigInt | undefined | null): Number {
         if (value instanceof String) {
@@ -114,8 +86,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns boxed representation of the primitive
      *
      * @returns { number } boxed value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public valueOf(): number {
         return this.value as number;
@@ -124,134 +94,62 @@ export final class Double extends Floating implements Comparable<Double> {
     /**
      * Minimal value that this type can have as a double
      * the workarond for libc's double literal parsing bug
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly MIN_VALUE: double = 4.9e-300 / 1.e+24;
 
     /**
      * Maximal value that this type can have as a double
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly MAX_VALUE: double = 1.7976931348623157e+308;
 
     /**
      * Maximal integer value that can be used as a double without loss of precision
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly MAX_SAFE_INTEGER: double = 9007199254740991;
 
     /**
      * Minimal integer value that can be used as a double without loss of precision
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly MIN_SAFE_INTEGER: double = -9007199254740991;
 
     /**
      * Size of this type in bits
-     *
-     * @type { byte }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly BIT_SIZE: byte = 64;
 
     /**
      * Size of this type in bytes
-     *
-     * @type { byte }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly BYTE_SIZE: byte = 8;
 
     /**
      * Represents the NaN value according to IEEE-754 specification
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly NaN: double = 0.0 / 0.0;
 
     /**
      * Represents the +Infinity value according to IEEE-754 specification
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly POSITIVE_INFINITY: double = 1.0 / 0.0;
 
     /**
      * Represents the -Infinity value according to IEEE-754 specification
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly NEGATIVE_INFINITY: double = -1.0 / 0.0;
 
     /**
      * Number of significant precision bits in this floating type
-     *
-     * @type { byte }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly PRECISION: byte = 53;
 
     /**
      * Minimal possible difference between two double values.
      * For double (IEEE-754 binary64) it is 2^(-52) and its bit representation is 0x3cb0000000000000.
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly DELTA: double = Double.bitCastFromLong(0x3cb0000000000000);
 
     /**
      * Minimal possible difference between two double values
-     *
-     * @type { double }
-     * @readonly
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static readonly EPSILON: double = Double.DELTA;
 
@@ -260,8 +158,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns value of this instance
      *
      * @returns { byte } return the current value convert byte value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toByte(): byte {
         return this.value.toByte();
@@ -271,8 +167,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns value of this instance
      *
      * @returns { short } return the current value convert short value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toShort(): short {
         return this.value.toShort();
@@ -282,8 +176,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns value of this instance
      *
      * @returns { int } return the current value convert int value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toInt(): int {
         return this.value.toInt();
@@ -293,8 +185,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns value of this instance
      *
      * @returns { long } return the current value convert long value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLong(): long {
         return this.value.toLong();
@@ -304,8 +194,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns value of this instance
      *
      * @returns { float } return the current value convert float value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toFloat(): float {
         return this.value.toFloat();
@@ -315,79 +203,23 @@ export final class Double extends Floating implements Comparable<Double> {
      * Returns value of this instance
      *
      * @returns { double } return the current value convert double value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toDouble(): double {
         return this.value;
     }
 
-    /**
-     * Returns the primitive as double value
-     *
-     * @param { double } value value to cast
-     * @returns { double }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static toDouble(value: double): double {
         return value;
     }
 
-    /**
-     * Returns the primitive as byte value
-     *
-     * @param { double } value value to cast
-     * @returns { byte }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toByte(value: double): byte;
 
-    /**
-     * Returns the primitive as short value
-     *
-     * @param { double } value value to cast
-     * @returns { short }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toShort(value: double): short;
 
-    /**
-     * Returns the primitive as int value
-     *
-     * @param { double } value value to cast
-     * @returns { int }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toInt(value: double): int;
 
-    /**
-     * Returns the primitive as long value
-     *
-     * @param { double } value value to cast
-     * @returns { long }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toLong(value: double): long;
 
-    /**
-     * Returns the primitive as float value
-     *
-     * @param { double } value value to cast
-     * @returns { float }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
     public static native toFloat(value: double): float;
 
     /**
@@ -398,8 +230,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Double object to compare with
      * @returns { int } if the cur value > the other reutrn 0,otherwise return -1
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override compareTo(other: Double): int {
         if ((this.isNaN() && other.isNaN()) || (Math.abs(this.value - other) < Double.EPSILON)) {
@@ -414,12 +244,7 @@ export final class Double extends Floating implements Comparable<Double> {
     /**
      * toString(d: double, r: int): String -- returns a string representation of d by radix r
      *
-     * @param { double } d
-     * @param { int } r
      * @returns { String } return the string value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native toString(d: double, r: int): String;
 
@@ -427,10 +252,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * toString
      *
      * @param { double } d  return the string value
-     * @returns { String }
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static toString(d: double): String {
         return Double.toString(d, 10);
@@ -439,11 +260,7 @@ export final class Double extends Floating implements Comparable<Double> {
     /**
      * toString
      *
-     * @param { int } r
      * @returns { String } return the string value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toString(r: int): String {
         return Double.toString(this.value, r);
@@ -453,8 +270,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Converts this object to a string
      *
      * @returns { String } return the string value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toString(): String {
         return Double.toString(this.value, 10);
@@ -468,8 +283,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { Intl.NumberFormatOptions } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): String {
         const formatter = new Intl.NumberFormat(Intl.intlLocalesToLanguageTags(locales), options)
@@ -484,8 +297,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { object } [ options ] An object with some or all of the properties of the
      *     Intl.NumberFormat options
      * @returns { String } result of the locale-specific conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): String {
         if (options instanceof Intl.NumberFormatOptions) {
@@ -500,9 +311,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { double } lhs left-hand side double for comparison
      * @param { double } rhs right-hand side double for comparison
      * @returns { boolean } true if lhs and rhs are equal with respect to Double.DELTA
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static compare(lhs: double, rhs: double): boolean {
         return (abs(lhs - rhs) <= Double.DELTA)
@@ -515,8 +323,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { Any } other object to be checked against
      * @returns { boolean } true if provided object and this instance have same value, false otherwise
      *     Returns false if type of provided object is not the same as this type
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public equals(other: Any): boolean {
         if (this === other) {
@@ -535,9 +341,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } v the double to test
      * @returns { boolean } true if the argument is NaN
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isNaN(v: double): boolean {
         // IEEE-754 feature
@@ -548,8 +351,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * isNaN() checks if the underlying double is NaN (not a number)
      *
      * @returns { boolean } true if the underlying double is NaN
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isNaN(): boolean {
         return Double.isNaN(this.value);
@@ -560,9 +361,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } v the double to test
      * @returns { boolean } true if the argument is a floating point value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isFinite(v: double): boolean {
         return !(Double.isNaN(v) || (v == Double.POSITIVE_INFINITY) || (v == Double.NEGATIVE_INFINITY));
@@ -572,8 +370,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * isFinite() checks if the underlying double is a floating point value (not a NaN or infinity)
      *
      * @returns { boolean } true if the underlying double is a floating point value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isFinite(): boolean {
         return Double.isFinite(this.value);
@@ -584,9 +380,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } v the double to test
      * @returns { boolean } true if the argument is similar to an integer value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isInteger(v: double): boolean {
         // In the language % works as C fmod that differs with IEEE-754 % definition
@@ -597,8 +390,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Checks if the underlying double is similar to an integer value
      *
      * @returns { boolean } true if the underlying double is similar to an integer value
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isInteger(): boolean {
         return Double.isInteger(this.value);
@@ -609,9 +400,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } v the double to test
      * @returns { boolean } true if the argument is integer ans less than MAX_SAFE_INTEGER
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static isSafeInteger(v: double): boolean {
         return Double.isInteger(v) && (abs(v) <= Double.MAX_SAFE_INTEGER);
@@ -621,8 +409,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * Checks if double is a safe integer value
      *
      * @returns { boolean } true if the underlying double is a safe integer
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isSafeInteger(): boolean {
         return Double.isSafeInteger(this.value);
@@ -634,8 +420,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the addition
      * @returns { Double } Result of the addition
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public add(other: Double): Double {
         return new Double((this.value + other.toDouble()) as double)
@@ -646,8 +430,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the subtraction
      * @returns { Double } Result of the subtraction
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public sub(other: Double): Double {
         return new Double((this.value - other.toDouble()) as double)
@@ -658,8 +440,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the multiplication
      * @returns { Double } Result of the multiplication
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public mul(other: Double): Double {
         return new Double((this.value * other.toDouble()) as double)
@@ -670,8 +450,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the division
      * @returns { Double } Result of the division
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public div(other: Double): Double {
         return new Double((this.value / other.toDouble()) as double)
@@ -682,8 +460,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the comparison
      * @returns { boolean } true if this value is less than provided, false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isLessThan(other: Double): boolean {
         return this.value < other.toDouble();
@@ -694,8 +470,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the comparison
      * @returns { boolean } true if this value is less than or equal to provided, false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isLessEqualThan(other: Double): boolean {
         return this.value <= other.toDouble();
@@ -706,8 +480,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the comparison
      * @returns { boolean } true if this value is greater than provided, false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isGreaterThan(other: Double): boolean {
         return this.value > other.toDouble();
@@ -718,8 +490,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { Double } other Right hand side of the comparison
      * @returns { boolean } true if this value is greater than or equal to provided, false otherwise
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public isGreaterEqualThan(other: Double): boolean {
         return this.value >= other.toDouble();
@@ -736,9 +506,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { String } s the string to convert
      * @returns { double } the result of conversion
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native parseFloat(s: String): double;
 
@@ -753,9 +520,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { String } s the string to convert
      * @param { int } r the radix of conversion; should be [2, 36]; 0 assumed to be 10
      * @returns { double } the result of parsing
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native parseIntCore(s: String, r: int): double;
 
@@ -765,9 +529,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @returns the result of parsing
      * @param { String } s the string to convert
      * @returns { double } the result of parsing
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static parseInt(s: String): double {
         return Double.parseIntCore(s, 0);
@@ -784,9 +545,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { String } s the string to convert
      * @param { int } r the radix of conversion; should be [2, 36]; 0 assumed to be 10
      * @returns { double } the result of parsing
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static parseInt(s: String, r: int): double {
         if ((r < 2 || r > 36) && r != 0.0) {
@@ -807,9 +565,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * @param { String } s the string to convert
      * @param { double } r the radix of conversion; should be [2, 36]; 0 assumed to be 10
      * @returns { double } the result of parsing
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static parseInt(s: String, r: double): double {
         if (!Double.isFinite(r)) {
@@ -832,8 +587,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * If d = new Double(Double.POSITIVE_INFINITY); d.toExponential(10) -> 'Infinity';
      *     '-Infinity' for negative
      * @returns { String } the result of conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     private native toExponentialImpl(d: double): String;
     public native toExponentialWithNoDigit(): String;
@@ -842,8 +595,6 @@ export final class Double extends Floating implements Comparable<Double> {
      * toExponential() returns std.core.String representing the underlying double in exponential notation
      *
      * @returns { String } the result of conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toExponential(): String {
         return this.toExponentialWithNoDigit();
@@ -852,10 +603,7 @@ export final class Double extends Floating implements Comparable<Double> {
     /**
      * toExponential() returns std.core.String representing the underlying double in exponential notation
      *
-     * @param { double } [ d ]
      * @returns { String } the result of conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toExponential(d?: double): String {
         if (d == undefined) {
@@ -873,8 +621,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } d precision (rounded to nearest integer); must be in [1, 100]
      * @returns { String } the result of conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native toPrecision(d: double): String;
 
@@ -883,8 +629,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *     basically, if toPrecision called with no argument it's just toString according to spec
      *
      * @returns { String } the result of conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toPrecision(): String {
         return this.toString();
@@ -902,17 +646,11 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } d fixed size (integer part); must be in [0, 100]
      * @returns { String } the result of conversion
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public native toFixedImpl(d: double): String;
 
     /**
      * toFixed(double) returns std.core.String representing the underlying double using fixed-point notation
-     *
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toFixed(): String {
         return this.toFixed(0);
@@ -920,11 +658,6 @@ export final class Double extends Floating implements Comparable<Double> {
 
     /**
      * toFixed(double) returns std.core.String representing the underlying double using fixed-point notation
-     *
-     * @param { double } [ d ]
-     * @returns { String }
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public toFixed(d?: double): String {
         if (d == undefined) {
@@ -938,9 +671,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { long } bits bits to convert
      * @returns { double } converted value
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native bitCastFromLong(bits: long): double
 
@@ -949,9 +679,6 @@ export final class Double extends Floating implements Comparable<Double> {
      *
      * @param { double } val value to convert
      * @returns { long } bit representation
-     * @static
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
      */
     public static native bitCastToLong(val: double): long
 
@@ -980,8 +707,6 @@ export final class Double extends Floating implements Comparable<Double> {
  * `Number' values represent floating-point numbers like 6 or -3.14
  *
  * @typedef { Double } Number
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type Number = Double;
 
@@ -989,7 +714,5 @@ export type Number = Double;
  Number is a synonym for type number
  *
  * @typedef { double } number
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
  */
 export type number = double;
