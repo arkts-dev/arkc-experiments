@@ -111,6 +111,18 @@ TEST_F(PublicApiRegressionTest, CheckedOptionalSelectors)
     }));
 }
 
+TEST_F(PublicApiRegressionTest, RebindClassCall)
+{
+    auto *source = SourceProgram();
+    ASSERT_NE(source, nullptr);
+    source->SetProgramModified(true);
+
+    api_->AstNodeRecheck(context_, api_->ProgramAst(context_, api_->ContextProgram(context_)));
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+}
+
 TEST_F(PublicApiRegressionTest, BlockStatementArrayRoundTripsInOrder)
 {
     auto *first = api_->CreateBlockStatement(context_, nullptr, 0U);

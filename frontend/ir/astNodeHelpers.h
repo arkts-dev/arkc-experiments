@@ -18,6 +18,10 @@
 
 #include "ir/astNode.h"
 
+namespace ark::es2panda::checker {
+class ObjectType;
+}
+
 namespace ark::es2panda::ir {
 
 class ClassElement;
@@ -38,6 +42,8 @@ bool IsBindingWrite(Identifier const *identifier) noexcept;
 
 Expression *GetExtensionReceiver(CallExpression *call);
 Expression const *GetExtensionReceiver(CallExpression const *call);
+checker::ObjectType *GetFactoryClass(CallExpression const *call);
+void SetFactoryClass(CallExpression *call, checker::ObjectType *type);
 
 inline const AstNode *ExportOwner(const AstNode *node) noexcept
 {

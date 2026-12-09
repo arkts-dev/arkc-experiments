@@ -1281,7 +1281,9 @@ static bool CheckCallRestArrayClass(Checker *checker, Signature const *signature
     if (!signature->HasRestParameter()) {
         return true;
     }
-    ES2PANDA_ASSERT(signature->ArgCount() >= implicitArguments);
+    if (signature->ArgCount() < implicitArguments) {
+        return CheckRestArrayClass(checker, signature, call);
+    }
     auto const prefix = signature->ArgCount() - implicitArguments;
     // LEGACY: collect<T>(...xs) packs the erased bound and may return an array of the wrong class.
     // Copying xs's class instead could reject writes through a wider rest parameter.
@@ -3686,6 +3688,73 @@ static ir::MemberExpression::ComponentAccessorView UnionCallBindings(ir::CallExp
                : ir::MemberExpression::ComponentAccessorView {};
 }
 
+static ir::Identifier *ClassCallIdentifier(ir::Expression *callee)
+{
+    ir::Identifier *identifier = nullptr;
+    if (callee->IsIdentifier()) {
+        identifier = callee->AsIdentifier();
+    } else if (callee->IsMemberExpression() && !callee->AsMemberExpression()->IsComputed()) {
+        identifier = callee->AsMemberExpression()->Property()->AsIdentifier();
+    }
+    auto *binding = identifier != nullptr ? identifier->Variable() : nullptr;
+    return binding != nullptr && (binding->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM) ||
+                                  IsClassStaticAccessTarget(binding))
+               ? identifier
+               : nullptr;
+}
+
+static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectType *target)
+{
+    auto *ident = ClassCallIdentifier(call->Callee());
+    if (ident == nullptr) {
+        return nullptr;
+    }
+
+    constexpr auto search = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
+                            PropertySearchFlags::SEARCH_STATIC_METHOD;
+    auto *member = target->GetProperty(checker, compiler::Signatures::STATIC_INSTANTIATE_METHOD, search);
+    bool const constructs = member != nullptr;
+    if (!constructs) {
+        member = target->GetProperty(checker, compiler::Signatures::STATIC_INVOKE_METHOD, search);
+    }
+    if (member == nullptr) {
+        checker->LogError(diagnostic::NO_STATIC_INVOKE,
+                          {compiler::Signatures::STATIC_INVOKE_METHOD, compiler::Signatures::STATIC_INSTANTIATE_METHOD,
+                           ident->Name(), ident->Name()},
+                          ident->Start());
+        return nullptr;
+    }
+    auto *method = checker->GetTypeOfVariable(member);
+    if (method->IsTypeError()) {
+        return method;
+    }
+    ES2PANDA_ASSERT(method->IsMethodType());
+    ObjectType *factoryClass = nullptr;
+    Type *factory = nullptr;
+    if (constructs) {
+        // A type alias already supplied its class arguments. A class name
+        // uses the same default arguments as its ordinary type reference.
+        auto *constructed = ident->Variable()->HasFlag(varbinder::VariableFlags::TYPE_ALIAS)
+                                ? target
+                                : InstantiateType(checker, target, nullptr, ident->Start());
+        if (constructed->IsTypeError()) {
+            return constructed;
+        }
+        factoryClass = constructed->AsObjectType();
+        auto *info = checker->Allocator()->New<SignatureInfo>(checker->Types());
+        factory = checker->CreateArrowType(checker->Allocator()->New<Signature>(info, factoryClass));
+    }
+    auto match = MatchClassCall(checker, method->AsMethodType(), call, factory);
+    if (!match.has_value() || !CheckCallRestArrayClass(checker, match->applied, call, call->Arguments(),
+                                                       factory != nullptr ? 1U : 0U)) {
+        return checker->GlobalTypeError();
+    }
+    checker->ValidateSignatureAccessibility(target, match->applied, call);
+    call->SetSignature(match->applied);
+    ir::SetFactoryClass(call, factoryClass);
+    return match->applied->ReturnType();
+}
+
 static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
     if (calleeType->IsTypeError()) {
@@ -3693,6 +3762,11 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     }
 
     auto arrows = checker->Relation()->GetArrowTypes(expr->Callee()->TsType());
+    if (arrows.empty() && calleeType->IsObjectType() && !expr->IsConstructorCall()) {
+        if (auto *result = CheckClassCall(checker, expr, calleeType->AsObjectType()); result != nullptr) {
+            return result;
+        }
+    }
     if (arrows.empty() && !calleeType->IsMethodType() && !expr->IsConstructorCall() &&
         !calleeType->IsExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
@@ -3861,18 +3935,12 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
     ES2PANDA_ASSERT(!expr->IsOptional());
     expr->SetSignature(nullptr);
     expr->SetArrowView(nullptr);
+    ir::SetFactoryClass(expr, nullptr);
     expr->SetUncheckedType(nullptr);
 
-    auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));
     if (calleeType->IsTypeError()) {
         return checker->InvalidateType(expr);
-    }
-
-    if (expr->Callee() != oldCallee) {
-        // If it is a static invoke, the callee will be transformed from an identifier to a member expression
-        // Type check the callee again for member expression
-        calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));
     }
 
     CheckCallee(checker, expr);

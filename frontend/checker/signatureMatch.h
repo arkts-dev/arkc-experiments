@@ -20,13 +20,16 @@
 #include "libarkbase/utils/span.h"
 
 #include <cstddef>
+#include <optional>
 
 namespace ark::es2panda::ir {
+class CallExpression;
 class Expression;
 }
 
 namespace ark::es2panda::checker {
 class Checker;
+class MethodType;
 class Signature;
 class Type;
 
@@ -47,6 +50,9 @@ struct SignatureMatch final {
     // The borrowed storage belongs to the checker arena, not the source AST.
     Span<Type *const> const typeArguments {};
 };
+
+std::optional<SignatureMatch> MatchClassCall(Checker *checker, MethodType *method, ir::CallExpression *call,
+                                             Type *factory);
 }  // namespace ark::es2panda::checker
 
 #endif  // ES2PANDA_CHECKER_SIGNATURE_MATCH_H

@@ -23,7 +23,15 @@ class A {
     }
 }
 
+class B extends A {
+    static overload $_invoke { $_invoke1, $_invoke2, $_invoke3 }
+    static $_invoke3(a: boolean): string { return "invoke3"; }
+}
+
 function main(): void {
     arktest.assertEQ(A(123), "invoke1")
     arktest.assertEQ(A("abc"), "invoke2")
+    arktest.assertEQ(B(123), "invoke1");
+    arktest.assertEQ(B("abc"), "invoke2");
+    arktest.assertEQ(B(true), "invoke3");
 }

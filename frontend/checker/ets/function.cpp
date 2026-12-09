@@ -192,12 +192,17 @@ static Substitution ComposeTemporarySubstitution(Checker *checker, Substitution 
 namespace {
 struct CallOperands final {
     ArenaVector<ir::Expression *> const &syntax;
-    // Implicit operands, such as a destructured element, have already been
-    // evaluated. They supply type evidence and take part in arity checking.
+    // Implicit operands supply their type without a source expression. The
+    // class factory precedes the source operands. Extracted values follow them.
     Span<Type *const> values {};
+    Type *first {nullptr};
 
-    size_t Size() const { return syntax.size() + values.Size(); }
-    ir::Expression *ExpressionAt(size_t index) const { return index < syntax.size() ? syntax[index] : nullptr; }
+    size_t Prefix() const { return first != nullptr ? 1U : 0U; }
+    size_t Size() const { return Prefix() + syntax.size() + values.Size(); }
+    ir::Expression *ExpressionAt(size_t index) const
+    {
+        return index >= Prefix() && index - Prefix() < syntax.size() ? syntax[index - Prefix()] : nullptr;
+    }
     bool IsSpreadAt(size_t index) const
     {
         auto *operand = ExpressionAt(index);
@@ -205,8 +210,11 @@ struct CallOperands final {
     }
     Type *ValueAt(size_t index) const
     {
-        ES2PANDA_ASSERT(index >= syntax.size());
-        return values[index - syntax.size()];
+        if (index < Prefix()) {
+            return first;
+        }
+        ES2PANDA_ASSERT(index >= Prefix() + syntax.size());
+        return values[index - Prefix() - syntax.size()];
     }
 };
 }  // namespace
@@ -422,7 +430,8 @@ static std::optional<Substitution> InferLiteralContext(Checker *checker, Signatu
     bool needsLiteralContext = false;
     for (size_t i = 0; i < arguments.syntax.size(); ++i) {
         if (arguments.syntax[i]->IsObjectExpression() &&
-            ContainsLocalParameter(GetCallParameterType(checker, signature, i, false), signature->TypeParams())) {
+            ContainsLocalParameter(GetCallParameterType(checker, signature, i + arguments.Prefix(), false),
+                                   signature->TypeParams())) {
             needsLiteralContext = true;
             break;
         }
@@ -1469,7 +1478,8 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
         // in arrow subtyping and the generated invoke adapter. A single tuple
         // spread supplies the same positions through the existing spread path.
         bool tupleSpread = argumentCount == commonArity + 1U && arguments.IsSpreadAt(commonArity);
-        auto const sourcePrefix = std::min(commonArity, arguments.syntax.size());
+        auto const sourcePrefix = std::min(commonArity - std::min(commonArity, arguments.Prefix()),
+                                           arguments.syntax.size());
         bool hasSpread = std::any_of(arguments.syntax.begin() + sourcePrefix, arguments.syntax.end(),
                                      [](auto *argument) { return argument->IsSpreadElement(); });
         if ((!tupleSpread && hasSpread) ||
@@ -1545,7 +1555,8 @@ static void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression 
 
 static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> signatures,
                                ArenaVector<ir::Expression *> const &arguments, lexer::SourcePosition const &pos,
-                               std::string_view signatureKind, util::StringView sourceName = util::StringView())
+                               std::string_view signatureKind, util::StringView sourceName = util::StringView(),
+                               bool hasFactory = false)
 {
     std::string name = sourceName.Mutf8();
     if (name.empty()) {
@@ -1561,8 +1572,11 @@ static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> s
         }
     }
     name += '(';
+    if (hasFactory) {
+        name += "...";
+    }
     for (size_t i = 0; i < arguments.size(); ++i) {
-        if (i != 0) {
+        if (i != 0 || hasFactory) {
             name += ", ";
         }
         auto *argument = arguments[i];
@@ -2282,12 +2296,11 @@ static util::StringView GetInvocationTargetName(const ir::Expression *expr)
 }
 
 static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Signature const *const> signatures,
-                                                      const ArenaVector<ir::Expression *> &arguments,
-                                                      const ir::Expression *expr, CallMode validateFlags,
-                                                      std::string_view signatureKind,
-                                                      ir::CallExpression *trailingCall = nullptr,
-                                                      CallCheck check = CallCheck::SELECT,
-                                                      Span<Type *const> values = {})
+                                                     CallOperands source, ir::Expression const *expr,
+                                                     CallMode validateFlags, std::string_view signatureKind,
+                                                     ir::CallExpression *trailingCall = nullptr,
+                                                     CallCheck check = CallCheck::SELECT,
+                                                     util::StringView name = util::StringView())
 {
     Signature const *notVisibleSignature = nullptr;
     bool hasArityMatch = false;
@@ -2298,6 +2311,8 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     const lexer::SourcePosition &pos = expr->Start();
     auto const signaturesNumber = signatures.Size();
     auto *owner = util::Helpers::GetContainingObjectType(expr);
+    auto const sourceArity = source.Size();
+    auto const &arguments = source.syntax;
     ir::ArrowFunctionExpression *lambdaWithReceiver = nullptr;
     util::DiagnosticStorage failedLiteralDiagnostics;
 
@@ -2313,8 +2328,8 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner, checker->Relation())) {
             continue;
         }
-        if (trailingCall != nullptr && (sig->HasRestParameter() || arguments.size() >= sig->ArgCount() ||
-                                       arguments.size() < std::min<size_t>(sig->MinArgCount(), sig->ArgCount() - 1U))) {
+        if (trailingCall != nullptr && (sig->HasRestParameter() || sourceArity >= sig->ArgCount() ||
+                                       sourceArity < std::min<size_t>(sig->MinArgCount(), sig->ArgCount() - 1U))) {
             continue;
         }
         std::optional<FlowState> entry;
@@ -2332,7 +2347,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                 lambda = lambdaWithReceiver;
             }
             withTrailing.emplace(arguments);
-            while (withTrailing->size() + 1U < sig->ArgCount()) {
+            while (withTrailing->size() + source.Prefix() + 1U < sig->ArgCount()) {
                 auto *missing = checker->ProgramAllocNode<ir::UndefinedLiteral>();
                 missing->SetRange(lambda->Range());
                 missing->SetParent(trailingCall);
@@ -2341,7 +2356,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             withTrailing->push_back(lambda);
         }
         auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
-        CallOperands callOperands {operands, values};
+        CallOperands callOperands {operands, source.values, source.first};
         std::optional<SignatureApplication> match;
         if (ValidateCallArity(checker, sig, callOperands, pos)) {
             hasArityMatch = true;
@@ -2411,11 +2426,11 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     }
 
     if (!signatureKind.empty()) {
-        util::StringView name = GetInvocationTargetName(expr);
         if (hasArityMatch) {
             CheckRejectedArguments(checker, arguments);
         }
-        LogOverloadMismatch(checker, signatures, arguments, pos, signatureKind, name);
+        LogOverloadMismatch(checker, signatures, arguments, pos, signatureKind,
+                            name.Empty() ? GetInvocationTargetName(expr) : name, source.first != nullptr);
     }
 
     return std::nullopt;
@@ -2426,15 +2441,14 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
                                                             const ir::Expression *expr, CallMode mode,
                                                             std::string_view signatureKind)
 {
-    return MatchSignatures(this, signatures, arguments, expr, mode, signatureKind);
+    return MatchSignatures(this, signatures, {arguments}, expr, mode, signatureKind);
 }
 
 Signature const *MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
                                           const ArenaVector<ir::Expression *> &syntax, Span<Type *const> values,
                                           ir::Expression *use)
 {
-    auto match = MatchSignatures(checker, signatures, syntax, use, CallMode::NORMAL, {}, nullptr, CallCheck::SELECT,
-                                 values);
+    auto match = MatchSignatures(checker, signatures, {syntax, values}, use, CallMode::NORMAL, {});
     return match ? match->applied : nullptr;
 }
 
@@ -2444,9 +2458,21 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
 {
     auto mode = IsOverloadDeclaration(expr->Callee()) ? CallMode::OVERLOAD : CallMode::NORMAL;
     if (expr->TrailingLambda() == nullptr) {
-        return MatchSignatures(this, signatures, arguments, expr, mode, "call", nullptr, check);
+        return MatchSignatures(this, signatures, {arguments}, expr, mode, "call", nullptr, check);
     }
-    return MatchSignatures(this, signatures, arguments, expr, mode, {}, expr, check);
+    return MatchSignatures(this, signatures, {arguments}, expr, mode, {}, expr, check);
+}
+
+std::optional<SignatureMatch> MatchClassCall(Checker *checker, MethodType *method, ir::CallExpression *call,
+                                             Type *factory)
+{
+    auto signatures = Span<Signature const *const>(method->CallSignatures());
+    auto *binding = method->Variable();
+    auto mode = binding != nullptr && binding->HasFlag(varbinder::VariableFlags::OVERLOAD) ? CallMode::OVERLOAD
+                                                                                          : CallMode::NORMAL;
+    auto *trailing = call->TrailingLambda() != nullptr ? call : nullptr;
+    return MatchSignatures(checker, signatures, {call->Arguments(), {}, factory}, call, mode,
+                           trailing == nullptr ? "call" : "", trailing, CallCheck::SELECT, method->Name());
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,

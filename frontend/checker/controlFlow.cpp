@@ -346,7 +346,11 @@ static bool CallArgumentBoundaryCanThrow(Checker *checker, ir::CallExpression co
     }
     auto const &arguments = call->Arguments();
     auto *receiver = ir::GetExtensionReceiver(call);
-    auto offset = receiver != nullptr ? 1U : 0U;
+    bool const hasFactory = ir::GetFactoryClass(call) != nullptr;
+    auto offset = receiver != nullptr || hasFactory ? 1U : 0U;
+    if (hasFactory && nextArgument == 0) {
+        return true;  // Materialize the factory before evaluating the first source argument.
+    }
     if (PacksRestBeforeArgument(signature, arguments, nextArgument, offset)) {
         return true;
     }

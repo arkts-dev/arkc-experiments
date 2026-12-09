@@ -21,12 +21,14 @@ function a()
 {
 
 }
+let text = "a";
 function main()
 {
     let b: int = 5
     /* @@ label */b(1, 2)
+    /* @@ string_value */text();
 }
 
 
-/* @@@ label Error Semantic error ESE0172: No static $_invoke method and static $_instantiate method in b. b() is not allowed. */
 /* @@@ label Error Semantic error ESE0002: Type 'Int' has no call signatures. */
+/* @@@ string_value Error Semantic error ESE0002: Type 'String' has no call signatures. */

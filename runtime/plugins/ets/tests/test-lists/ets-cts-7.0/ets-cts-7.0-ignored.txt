@@ -1773,3 +1773,7 @@
 
 # The helper promises Object, but awaiting an Object can produce null or undefined.
 09.classes/06.field_declarations/05.fields_with_late_initialization/fields_with_late_initialization_rte_163.ets
+
+# Ordinary calls through these fields are rejected on the field's type.
+07.expressions/04.named_reference/01.function_reference/static_field_as_ref_n.ets
+09.classes/06.field_declarations/01.static_and_instance_fields/static_field_declaration_n3.ets

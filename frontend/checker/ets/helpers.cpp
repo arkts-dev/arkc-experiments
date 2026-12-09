@@ -40,8 +40,6 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -89,6 +87,7 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
+#include "parser/program/program.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
@@ -1935,113 +1934,6 @@ void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *co
             ModifyPreferredType(element->AsArrayExpression(), nullptr);
         }
     }
-}
-
-static ir::Expression *GenerateImplicitInstantiateArg(Checker *checker, parser::Program *program,
-                                                      const std::string &className)
-{
-    auto context = checker->Binder()->GetContext();
-    auto parser = context->parser;
-    std::string implicitInstantiateArgument = "()=>{return new " + className + "()}";
-
-    auto *argExpr = parser->CreateExpression(implicitInstantiateArgument);
-    // NOTE(kaskov): #23399 We temporary delete SourceRange of all artificially created nodes (not from original
-    // Lexer()), because all errors, which created by this code, will got a segfault. That caused because Program exist
-    // till the end this function, and not avaible in diagnosticEngine. Now errors printed, but whitout position
-    // because it doesn't actually exist). PS.Previously written competely wrong positons and file, so situation
-    // isn't changed.
-    compiler::SetSourceRangesRecursively(argExpr, lexer::SourceRange());
-    argExpr->IterateRecursively([](ir::AstNode *node) -> void { node->SetRange(lexer::SourceRange()); });
-    compiler::ScopesInitPhase::RunExternalNode(argExpr, program);
-
-    return argExpr;
-}
-
-static void CreateTransformedCallee(Checker *checker, ir::Identifier *ident, ir::Identifier *classId,
-                                    ir::Identifier *methodId, ir::CallExpression *callExpr)
-{
-    checker->Analyzer().InvalidateControlFlow(callExpr);
-    ir::MemberExpression *transformedCallee = nullptr;
-    classId->SetRange(ident->Range());
-    if (ident->Parent()->IsMemberExpression()) {
-        transformedCallee = checker->ProgramAllocNode<ir::MemberExpression>(
-            ident->Parent()->AsMemberExpression(), methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-        ident->Parent()->AsMemberExpression()->SetParent(transformedCallee);
-    } else {
-        transformedCallee = checker->ProgramAllocNode<ir::MemberExpression>(
-            classId, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-        transformedCallee->SetParent(callExpr);
-    }
-
-    methodId->SetRange(ident->Range());
-    transformedCallee->SetRange(ident->Range());
-    // Note: Should not modify the AST
-    // Related issue: #issue27122
-    callExpr->SetCallee(transformedCallee);
-}
-
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-bool Checker::TryTransformingToStaticInvoke(ir::Identifier *const ident, const Type *resolvedType)
-{
-    ir::CallExpression *callExpr = nullptr;
-    if (ident->Parent()->IsMemberExpression()) {
-        callExpr = ident->Parent()->Parent()->AsCallExpression();
-    } else {
-        ES2PANDA_ASSERT(ident->Parent()->IsCallExpression());
-        ES2PANDA_ASSERT(ident->Parent()->AsCallExpression()->Callee() == ident);
-        callExpr = ident->Parent()->AsCallExpression();
-    }
-
-    if (!resolvedType->IsObjectType() || IsVariableGetterSetter(ident->Variable())) {
-        return false;
-    }
-
-    auto className = ident->Name();
-    std::string_view propertyName;
-
-    PropertySearchFlags searchFlag = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
-                                     PropertySearchFlags::SEARCH_STATIC_METHOD;
-    auto *instantiateMethod =
-        resolvedType->AsObjectType()->GetProperty(this, compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
-    auto *invokeMethod =
-        resolvedType->AsObjectType()->GetProperty(this, compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
-    if (instantiateMethod != nullptr) {
-        propertyName = compiler::Signatures::STATIC_INSTANTIATE_METHOD;
-    } else if (invokeMethod != nullptr) {
-        propertyName = compiler::Signatures::STATIC_INVOKE_METHOD;
-    } else {
-        LogError(diagnostic::NO_STATIC_INVOKE,
-                 {compiler::Signatures::STATIC_INVOKE_METHOD, compiler::Signatures::STATIC_INSTANTIATE_METHOD,
-                  className, className},
-                 ident->Start());
-        return true;
-    }
-
-    auto *classId = ProgramAllocNode<ir::Identifier>(className, Allocator());
-
-    auto *methodId = ProgramAllocNode<ir::Identifier>(propertyName, Allocator());
-    if (propertyName == compiler::Signatures::STATIC_INSTANTIATE_METHOD) {
-        methodId->SetVariable(instantiateMethod);
-    } else if (propertyName == compiler::Signatures::STATIC_INVOKE_METHOD) {
-        methodId->SetVariable(invokeMethod);
-    }
-
-    CreateTransformedCallee(this, ident, classId, methodId, callExpr);
-    if (instantiateMethod != nullptr) {
-        auto lexScope {varbinder::LexicalScope<varbinder::Scope>::Enter(Binder(), compiler::NearestScope(callExpr))};
-
-        auto *argExpr = GenerateImplicitInstantiateArg(this, Program(), std::string(className));
-
-        argExpr->SetParent(callExpr);
-        argExpr->SetRange(ident->Range());
-
-        Binder()->HandleCustomNodes(argExpr);
-
-        auto &arguments = callExpr->Arguments();
-        arguments.insert(arguments.begin(), argExpr);
-    }
-
-    return true;
 }
 
 static void AddImportNamespacePropertyToObjectType(Checker *checker, ir::ReExportDeclaration *reExportDecl,

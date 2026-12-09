@@ -144,7 +144,8 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
         return;
     }
 
-    if (TryTransformingToStaticInvoke(ident, type)) {
+    // Object callees are resolved together with their arguments.
+    if (type->IsObjectType() && !IsVariableGetterSetter(ident->Variable())) {
         return;
     }
 

@@ -23,6 +23,7 @@
 
 namespace ark::es2panda::checker {
 class NodeChecker;
+class ObjectType;
 class Signature;
 class ArrowType;
 }  // namespace ark::es2panda::checker
@@ -174,16 +175,21 @@ public:
         AstNode::CleanUp();
         signature_ = nullptr;
         arrowView_ = nullptr;
+        factoryClass_ = nullptr;
         uncheckedType_ = nullptr;
     }
 
 protected:
+    friend checker::ObjectType *GetFactoryClass(CallExpression const *call);
+    friend void SetFactoryClass(CallExpression *call, checker::ObjectType *type);
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     EPtr<Expression> callee_;
     EPtr<TSTypeParameterInstantiation> typeParams_;
     ArenaVector<Expression *> arguments_;
     EPtr<const checker::Signature> signature_ {};
     EPtr<const checker::ArrowType> arrowView_ {};
+    // The class constructed by an implicit factory argument of a class call.
+    EPtr<checker::ObjectType> factoryClass_ {};
     // for trailing lambda feature in ets
     EPtr<ArrowFunctionExpression> trailingLambda_ {};
     EPtr<checker::Type> uncheckedType_ {};

@@ -19,4 +19,3 @@ function main() { Test() }
 
 
 /* @@? 18:19 Error Semantic error ESE0295: Namespace style identifier Test is not callable. */
-/* @@? 18:19 Error Semantic error ESE0172: No static $_invoke method and static $_instantiate method in Test. Test() is not allowed. */

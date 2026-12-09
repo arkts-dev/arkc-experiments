@@ -18,15 +18,39 @@
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
+#include "checker/signatureMatch.h"
+#include "checker/types/ets/objectType.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/opaqueTypeNode.h"
+#include "parser/parser.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::compiler {
+
+static void SetStaticCallee(public_lib::Context *context, ir::CallExpression *call)
+{
+    auto *binding = call->Signature()->OwnerVar();
+    ES2PANDA_ASSERT(binding != nullptr);
+    auto *allocator = context->Allocator();
+    // The checked call already selects the declaration. Bind the reference
+    // directly so a lexical lookup at the call site cannot replace it.
+    auto *callee = allocator->New<ir::Identifier>(binding->Name(), allocator);
+    callee->SetVariable(binding);
+    auto *source = call->Callee();
+    callee->SetRange(source->IsMemberExpression() ? source->AsMemberExpression()->Property()->Range() : source->Range());
+    call->SetCallee(callee);
+
+    auto *checker = context->GetChecker();
+    checker::ScopeContext scope(checker, ir::EnclosingScope(call));
+    checker->Analyzer().CheckNode(callee);
+}
 
 static void LowerExtensionCall(public_lib::Context *context, ir::CallExpression *call)
 {
@@ -34,29 +58,51 @@ static void LowerExtensionCall(public_lib::Context *context, ir::CallExpression 
     if (receiver == nullptr || call->TsType() == nullptr) {
         return;
     }
-    auto *binding = call->Signature()->OwnerVar();
-    ES2PANDA_ASSERT(binding != nullptr);
-    auto *allocator = context->Allocator();
-    // The source checker selected the declaration and checked all operands,
-    // receiver first. Bind this reference to that declaration so a lexical
-    // name lookup cannot select a different function at the call site.
-    auto *callee = allocator->New<ir::Identifier>(binding->Name(), allocator);
-    callee->SetVariable(binding);
-    callee->SetRange(call->Callee()->AsMemberExpression()->Property()->Range());
-    call->SetCallee(callee);
+    SetStaticCallee(context, call);
     call->Arguments().insert(call->Arguments().begin(), receiver);
     receiver->SetParent(call);
-
-    auto *checker = context->GetChecker();
-    checker::ScopeContext scope(checker, ir::EnclosingScope(call));
-    checker->Analyzer().CheckNode(callee);
 }
 
-bool ExtensionCallPhase::PerformForProgram(parser::Program *program)
+static void LowerClassCall(public_lib::Context *context, ir::CallExpression *call)
+{
+    auto *checker = context->GetChecker();
+    auto *signature = call->Signature();
+    auto *calleeType = call->Callee()->TsType();
+    if (signature == nullptr || !signature->HasSignatureFlag(checker::SignatureFlags::STATIC) ||
+        call->ArrowView() != nullptr || calleeType == nullptr || !checker->GetMemberLookupType(calleeType)->IsObjectType()) {
+        return;
+    }
+    auto *source = call->Callee();
+    auto *constructed = ir::GetFactoryClass(call);
+    auto name = constructed == nullptr ? Signatures::STATIC_INVOKE_METHOD : Signatures::STATIC_INSTANTIATE_METHOD;
+    auto *property = context->AllocNode<ir::Identifier>(name, context->Allocator());
+    property->SetRange(source->Range());
+    // Keep the callable group intact for plugin rechecking. The selected
+    // signature can name an inherited implementation of that group.
+    auto *callee = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
+        context->Allocator(), source, property, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    callee->SetRange(source->Range());
+    call->SetCallee(callee);
+    checker::ScopeContext scope(checker, ir::EnclosingScope(call));
+    checker->Analyzer().CheckNode(callee);
+    if (constructed != nullptr) {
+        auto *type = context->AllocNode<ir::OpaqueTypeNode>(constructed, context->Allocator());
+        auto *factory = context->parser->CreateFormattedExpression("() => { return new @@T1(); }", type);
+        factory->SetParent(call);
+        factory->SetRange(call->Callee()->Range());
+        factory->SetPreferredType(checker::GetCallParameterType(checker, signature, 0, false));
+        CheckLoweredNode(checker->Binder(), checker, factory);
+        call->Arguments().insert(call->Arguments().begin(), factory);
+        ir::SetFactoryClass(call, nullptr);
+    }
+}
+
+bool CallTargetPhase::PerformForProgram(parser::Program *program)
 {
     program->Ast()->IterateRecursively([context = Context()](ir::AstNode *node) {
         if (node->IsCallExpression()) {
             LowerExtensionCall(context, node->AsCallExpression());
+            LowerClassCall(context, node->AsCallExpression());
         }
     });
     return true;

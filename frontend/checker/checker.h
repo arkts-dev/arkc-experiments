@@ -585,11 +585,6 @@ private:
 
     void CheckProgram(parser::Program *program, bool runAnalysis = false);
 
-    // Static invoke
-    bool SetStaticInvokeValues(ir::Identifier *const ident, ir::Identifier *classId, ir::Identifier *methodId,
-                               varbinder::LocalVariable *instantiateMethod);
-    bool TryTransformingToStaticInvoke(ir::Identifier *ident, const Type *resolvedType);
-
     std::unordered_map<std::string, checker::StringType *> stringLiteralTypes_;
 };
 

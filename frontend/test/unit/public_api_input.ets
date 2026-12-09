@@ -17,3 +17,5 @@ function main() { let value: int = 1; }
 
 function lengthOf(x: string | null): int | undefined { return x?.length; }
 function absent(x: null): undefined { return x?.absentMember; }
+
+function stringify(value: Object): string { return String(value); }
