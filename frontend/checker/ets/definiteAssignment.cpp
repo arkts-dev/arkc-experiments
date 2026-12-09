@@ -17,6 +17,7 @@
 #include "checker/controlFlow.h"
 #include "checker/ets/definiteAssignment.h"
 #include "checker/flowAnalysis.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
 #include "generated/signatures.h"
@@ -829,7 +830,7 @@ void AssignmentAnalysis::AnalyzeId(const ir::Identifier *id, const ir::AstNode *
 
     if (id->Parent()->IsMemberExpression()) {
         const ir::MemberExpression *membExpr = id->Parent()->AsMemberExpression();
-        if (id == membExpr->Property() && !membExpr->Object()->IsThisExpression() &&
+        if (id == membExpr->Property() && !IsInstanceThis(membExpr->Object()) &&
             membExpr->HasMemberKind(ir::MemberExpressionKind::PROPERTY_ACCESS)) {
             return;  // something.property
         }
@@ -1310,7 +1311,7 @@ void AssignmentAnalysis::AnalyzeGraph(ir::AstNode const *root, ir::AstNode const
             if (source->IsIdentifier()) {
                 AnalyzeId(source->AsIdentifier(), initializer);
             } else if (inStaticFieldInit_ ||
-                       (source->IsMemberExpression() && source->AsMemberExpression()->Object()->IsThisExpression())) {
+                       (source->IsMemberExpression() && IsInstanceThis(source->AsMemberExpression()->Object()))) {
                 CheckInit(source, initializer);
             }
         } else if (operation == FlowOperation::WRITE) {

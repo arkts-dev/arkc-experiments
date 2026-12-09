@@ -21,6 +21,7 @@
 #include "checker/objectMembers.h"
 #include "checker/queryCacheScope.h"
 #include "checker/scopeContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -152,7 +153,7 @@ static const ir::AstNode *FindThisOrSuperInExplicitConstructorArg(const ir::AstN
             return;
         }
 
-        if (current->IsThisExpression() || current->IsSuperExpression()) {
+        if (IsInstanceThis(current) || current->IsSuperExpression()) {
             found = current;
             return;
         }
@@ -2101,7 +2102,7 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
     ArenaVector<const ir::Expression *> expressions =
         ArenaVector<const ir::Expression *>(checker->Allocator()->Adapter());
 
-    if (arg->IsThisExpression() || arg->IsSuperExpression()) {
+    if (IsInstanceThis(arg) || arg->IsSuperExpression()) {
         const auto what = (arg->IsSuperExpression() ? "super" : "this");
         checker->LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, arg->Start());
     } else if (arg->IsArrowFunctionExpression()) {
@@ -2111,7 +2112,7 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
         }
     } else if (arg->IsMemberExpression()) {
         if ((arg->AsMemberExpression()->Object()->IsSuperExpression() ||
-             arg->AsMemberExpression()->Object()->IsThisExpression())) {
+             IsInstanceThis(arg->AsMemberExpression()->Object()))) {
             const auto what = (arg->AsMemberExpression()->Object()->IsSuperExpression() ? "super" : "this");
             checker->LogError(diagnostic::THIS_OR_SUPER_IN_CTOR, {what}, arg->Start());
         }
@@ -2124,7 +2125,7 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
 
         if (arg->AsCallExpression()->Callee()->IsMemberExpression() &&
             (arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsSuperExpression() ||
-             arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsThisExpression()) &&
+             IsInstanceThis(arg->AsCallExpression()->Callee()->AsMemberExpression()->Object())) &&
             !arg->AsCallExpression()->Callee()->AsMemberExpression()->Property()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
             const auto what =
                 (arg->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsSuperExpression() ? "super"
@@ -2631,7 +2632,7 @@ static varbinder::Variable *ResolveMemberAccessPropertyVariable(checker::Checker
 
 void Checker::WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *const memberExpr)
 {
-    if (!memberExpr->Object()->IsThisExpression() || memberExpr->Property() == nullptr ||
+    if (!IsInstanceThis(memberExpr->Object()) || memberExpr->Property() == nullptr ||
         !memberExpr->Property()->IsIdentifier()) {
         return;
     }

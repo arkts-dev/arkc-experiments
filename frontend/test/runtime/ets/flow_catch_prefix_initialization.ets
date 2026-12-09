@@ -114,6 +114,16 @@ function trailingCaptureAfterStore(): int {
     return invoke() { return value.read(); };
 }
 
+function invokeWithReceiver(receiver: Item, offset: int = 2, read?: (this: Item) => int): int {
+    return offset + read!(receiver);
+}
+
+function receiverCaptureAfterStore(item: Item): int {
+    let value: Object = new Object();
+    value = item;
+    return invokeWithReceiver(item) { return value.read() + this.read(); };
+}
+
 function main() {
     arktest.assertEQ(explicitThrow(new Item()), 7);
     arktest.assertEQ(normalOrCatch(new Item(), true), 7);
@@ -129,4 +139,5 @@ function main() {
     arktest.assertTrue(staticCall(item) === item);
     arktest.assertTrue(extensionCall(item) === item);
     arktest.assertEQ(trailingCaptureAfterStore(), 7);
+    arktest.assertEQ(receiverCaptureAfterStore(item), 16);
 }

@@ -19,6 +19,7 @@
 #include "checker/flowTypes.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/typeRelation.h"
@@ -172,8 +173,8 @@ CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const 
             }
         };
         auto const &node = nodes[point];
-        if (node.operation == FlowOperation::READ && node.source->IsIdentifier()) {
-            addInput(node.source->AsIdentifier()->Variable());
+        if (node.operation == FlowOperation::READ) {
+            addInput(ReadBinding(node.source));
         } else if (node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) {
             // Checking the nested body can use the reaching types of captured
             // locals. Its reads belong to its own graph, so add the capture
@@ -796,8 +797,7 @@ FlowTransfer CheckedOperations::TransferExpression(Checker *checker, ir::Express
     auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
     auto alternative = graph != nullptr && operand != nullptr ? graph->EvaluationOf(operand) : std::nullopt;
     if (!evaluation.has_value() || (operand != nullptr && !alternative.has_value())) {
-        // LEGACY standalone lowering checks and source rewrites can require
-        // a graph of the expression in its current form.
+        // Standalone lowering can check an expression outside the body graph.
         graph = &detached.emplace(expression);
         evaluation = graph->EvaluationOf(expression);
         alternative = operand != nullptr ? graph->EvaluationOf(operand) : std::nullopt;
@@ -834,7 +834,7 @@ ControlFlowGraph const *CheckedOperations::BoundBody(Checker *checker, ir::Scrip
     }
     if (auto *graphs = checker->Analyzer().bodyGraphs_; graphs != nullptr) {
         auto *body = function->Body();
-        return graphs->IsInvalidated(body) ? nullptr : &graphs->Bound(body);
+        return &graphs->Bound(body);
     }
     auto *frame = FunctionFrame(checker, function);
     return frame != nullptr ? &frame->BoundGraph() : nullptr;
@@ -848,20 +848,23 @@ static bool WritesBinding(ir::AstNode const *node, varbinder::Variable const *va
     });
 }
 
-CheckedOperations *CheckedOperations::ReadFrame(Checker *checker, ir::Identifier const *read)
+CheckedOperations *CheckedOperations::ReadFrame(Checker *checker, ir::Expression const *read)
 {
     auto *variable = read->Variable();
     if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->Declaration()->Node() == nullptr) {
         return nullptr;
     }
     auto *function = util::Helpers::GetContainingFunction(read);
-    if (function == nullptr || util::Helpers::GetContainingFunction(variable->Declaration()->Node()) != function) {
+    auto *declaration = variable->Declaration()->Node();
+    auto *owner = declaration->IsScriptFunction() ? declaration->AsScriptFunction()
+                                                 : util::Helpers::GetContainingFunction(declaration);
+    if (function == nullptr || owner != function) {
         return nullptr;
     }
     return FunctionFrame(checker, function);
 }
 
-bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard)
+bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Expression const *read, ConditionObservation const &guard)
 {
     auto *variable = read->Variable();
     auto *frame = ReadFrame(checker, read);
@@ -870,7 +873,7 @@ bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Identifier const *
 }
 
 std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
-    Checker *checker, ir::Identifier const *read, varbinder::Variable const *binding,
+    Checker *checker, ir::Expression const *read, varbinder::Variable const *binding,
     varbinder::Variable const *preserved, ControlFlowGraph::BranchFilter const &possible)
 {
     auto *frame = ReadFrame(checker, read);
@@ -1016,11 +1019,7 @@ FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
         return exits;
     }
 
-    auto *graphs = checker_->Analyzer().bodyGraphs_;
-    std::optional<ControlFlowGraph> rewritten;
-    auto const *graph = graphs != nullptr && graphs->IsInvalidated(function->Body())
-                            ? &rewritten.emplace(function->Body())
-                            : &BoundGraph();
+    auto const *graph = &BoundGraph();
     auto reachable = graph->CheckedReachability(checker_, function->Body());
     exits.canFallThrough = reachable[graph->NormalExit()];
     for (FlowPoint point = 0; point < graph->Nodes().size(); ++point) {

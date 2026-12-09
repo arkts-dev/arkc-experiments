@@ -196,22 +196,39 @@ struct CallOperands final {
     // class factory precedes the source operands. Extracted values follow them.
     Span<Type *const> values {};
     Type *first {nullptr};
+    size_t omittedCount {0};
 
     size_t Prefix() const { return first != nullptr ? 1U : 0U; }
-    size_t Size() const { return Prefix() + syntax.size() + values.Size(); }
+    size_t Size() const { return Prefix() + syntax.size() + values.Size() + omittedCount; }
     ir::Expression *ExpressionAt(size_t index) const
     {
-        return index >= Prefix() && index - Prefix() < syntax.size() ? syntax[index - Prefix()] : nullptr;
+        if (index < Prefix()) {
+            return nullptr;
+        }
+        auto const sourceIndex = index - Prefix();
+        if (omittedCount == 0) {
+            return sourceIndex < syntax.size() ? syntax[sourceIndex] : nullptr;
+        }
+        // Missing optional operands precede the trailing callback.
+        ES2PANDA_ASSERT(!syntax.empty() && values.Empty());
+        if (sourceIndex + 1U < syntax.size()) {
+            return syntax[sourceIndex];
+        }
+        return sourceIndex + 1U == syntax.size() + omittedCount ? syntax.back() : nullptr;
     }
     bool IsSpreadAt(size_t index) const
     {
         auto *operand = ExpressionAt(index);
         return operand != nullptr && operand->IsSpreadElement();
     }
-    Type *ValueAt(size_t index) const
+    Type *ValueAt(Checker *checker, size_t index) const
     {
         if (index < Prefix()) {
             return first;
+        }
+        if (omittedCount != 0) {
+            ES2PANDA_ASSERT(index >= Prefix() + syntax.size() - 1U && index < Size() - 1U);
+            return checker->GlobalUndefinedType();
         }
         ES2PANDA_ASSERT(index >= Prefix() + syntax.size());
         return values[index - Prefix() - syntax.size()];
@@ -1309,7 +1326,7 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
             }
             Type *type = nullptr;
             if (argument == nullptr) {
-                type = arguments.ValueAt(i);
+                type = arguments.ValueAt(checker, i);
             } else {
                 auto *preferred = parameter->Substitute(checker->Relation(), substitution);
                 if (argument->IsObjectExpression()) {
@@ -1496,7 +1513,7 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
                                          : restParamType->AsTupleType()->GetTypeAtIndex(index - commonArity))
                                   : checker->GetElementTypeOfArray(restParamType);
         if (argument == nullptr) {
-            auto *type = arguments.ValueAt(index);
+            auto *type = arguments.ValueAt(checker, index);
             if (!InvocationContext(checker->Relation(), nullptr, type, preferredType, position,
                                    {{diagnostic::REST_PARAM_INCOMPAT_AT, {type, preferredType, index + 1}}})
                      .IsInvocable()) {
@@ -2214,38 +2231,6 @@ ir::MethodDefinition *Checker::CreateMethod(const util::StringView &name, ir::Mo
     return method;
 }
 
-static bool LastParameterHasReceiver(Checker *checker, Signature const *signature)
-{
-    auto *type = checker->GetNormalizedType(signature->Params().back()->TsType());
-    if (type->IsUnionType()) {
-        type = checker->RemoveUndefinedType(type);
-    }
-    return type->IsArrowType() && type->AsArrowType()->ArrowSignature()->IsExtensionFunction();
-}
-
-static ir::ArrowFunctionExpression *BindTrailingLambdaWithReceiver(Checker *checker, ir::CallExpression *call)
-{
-    auto *source = call->TrailingLambda()->Function();
-    auto *allocator = checker->Allocator();
-    auto *body = source->Body()->Clone(allocator, nullptr);
-    compiler::ClearTypesVariablesAndScopes(body);
-    ArenaVector<ir::Expression *> params(allocator->Adapter());
-    auto *id = checker->ProgramAllocNode<ir::Identifier>(varbinder::Binder::MANDATORY_PARAM_THIS, allocator);
-    params.push_back(util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator));
-    auto *function = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
-        allocator, allocator,
-        ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr, true),
-                                                source->Flags()});
-    auto *lambda = util::NodeAllocator::ForceSetParent<ir::ArrowFunctionExpression>(allocator, function, allocator);
-    lambda->SetRange(body->Range());
-    function->SetRange(body->Range());
-    lambda->SetParent(call);
-    auto *binder = checker->Binder();
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, ir::EnclosingScope(call));
-    compiler::BindLoweredNode(binder, lambda);
-    return lambda;
-}
-
 std::vector<ConstraintCheckRecord> &Checker::PendingConstraintCheckRecords()
 {
     return root_.pendingConstraintCheckRecords_;
@@ -2313,7 +2298,13 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     auto *owner = util::Helpers::GetContainingObjectType(expr);
     auto const sourceArity = source.Size();
     auto const &arguments = source.syntax;
-    ir::ArrowFunctionExpression *lambdaWithReceiver = nullptr;
+    std::optional<ArenaVector<ir::Expression *>> withTrailing;
+    auto *trailing = trailingCall != nullptr ? trailingCall->TrailingLambda() : nullptr;
+    if (trailing != nullptr) {
+        withTrailing.emplace(arguments);
+        withTrailing->push_back(trailing);
+    }
+    auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
     util::DiagnosticStorage failedLiteralDiagnostics;
 
     for (size_t i = 0; i < signaturesNumber; ++i) {
@@ -2337,26 +2328,8 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             entry.emplace(checker->Analyzer().State().ForkForTrial());
         }
         InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
-        std::optional<ArenaVector<ir::Expression *>> withTrailing;
-        if (trailingCall != nullptr) {
-            auto *lambda = trailingCall->TrailingLambda();
-            if (LastParameterHasReceiver(checker, sig)) {
-                if (lambdaWithReceiver == nullptr) {
-                    lambdaWithReceiver = BindTrailingLambdaWithReceiver(checker, trailingCall);
-                }
-                lambda = lambdaWithReceiver;
-            }
-            withTrailing.emplace(arguments);
-            while (withTrailing->size() + source.Prefix() + 1U < sig->ArgCount()) {
-                auto *missing = checker->ProgramAllocNode<ir::UndefinedLiteral>();
-                missing->SetRange(lambda->Range());
-                missing->SetParent(trailingCall);
-                withTrailing->push_back(missing);
-            }
-            withTrailing->push_back(lambda);
-        }
-        auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
-        CallOperands callOperands {operands, source.values, source.first};
+        const auto omitted = trailing != nullptr ? sig->ArgCount() - sourceArity - 1U : 0U;
+        CallOperands callOperands {operands, source.values, source.first, omitted};
         std::optional<SignatureApplication> match;
         if (ValidateCallArity(checker, sig, callOperands, pos)) {
             hasArityMatch = true;
@@ -2367,17 +2340,8 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                 if (check == CallCheck::SELECT) {
                     ApplyNumberArgumentWidths(checker, operands);
                 }
-                if (trailingCall != nullptr && check == CallCheck::SELECT) {
-                    // A receiver adaptation uses its own bound lambda. The
-                    // plain lambda retains the graph point built from source.
-                    if (operands.back() != trailingCall->TrailingLambda()) {
-                        checker->Analyzer().InvalidateControlFlow(trailingCall);
-                    }
-                    trailingCall->Arguments().insert(trailingCall->Arguments().end(),
-                                                     operands.begin() + arguments.size(), operands.end());
-                    trailingCall->SetTrailingLambda(nullptr);
-                } else if (trailingCall != nullptr) {
-                    checker->Analyzer().DiscardUnreachableChecks(operands.back());
+                if (trailing != nullptr && check == CallCheck::PROBE) {
+                    DiscardExpressionTrial(checker, trailing);
                 }
                 // Only the selected declaration can supply the call's result.
                 // Applicability and visibility depend on its header.
@@ -2502,16 +2466,16 @@ static SignatureMatch CompleteSignatureMatch(Checker *checker, Signature const *
 namespace {
 struct CallSite final {
     ir::Expression *const source;
-    ArenaVector<ir::Expression *> const &arguments;
+    CallOperands operands;
     ir::TSTypeParameterInstantiation const *const typeParams;
     bool const trailingLambda;
 
     std::optional<SignatureMatch> Match(Checker *checker, Span<Signature const *const> signatures) const
     {
         if (source->IsCallExpression()) {
-            return checker->FirstMatchSignatures(signatures, arguments, source->AsCallExpression());
+            return checker->FirstMatchSignatures(signatures, operands.syntax, source->AsCallExpression());
         }
-        return checker->MatchOrderSignatures(signatures, arguments, source, CallMode::NORMAL, "indexing");
+        return checker->MatchOrderSignatures(signatures, operands.syntax, source, CallMode::NORMAL, "indexing");
     }
 };
 }  // namespace
@@ -2530,12 +2494,12 @@ static std::optional<Substitution> InferCheckedCallArguments(Checker *checker, S
     Substitution substitution;
     ArgumentConstraints constraints(checker, fresh->TypeParams(), substitution);
     for (size_t i = 0; i < arguments.Size(); ++i) {
-        bool const spread = call.arguments[i]->IsSpreadElement();
-        auto *parameter = GetCallParameterType(checker, fresh, i, spread);
+        auto *expression = call.operands.ExpressionAt(i);
+        auto *parameter = GetCallParameterType(checker, fresh, i, call.operands.IsSpreadAt(i));
         if (parameter == nullptr) {
             return std::nullopt;
         }
-        if (!AddCallArgumentConstraint(checker, constraints, fresh, parameter, arguments[i], call.arguments[i], i)) {
+        if (!AddCallArgumentConstraint(checker, constraints, fresh, parameter, arguments[i], expression, i)) {
             return std::nullopt;
         }
     }
@@ -2570,12 +2534,12 @@ static bool CanContextualizeUnionCall(Checker *checker, Signature const *candida
     } else if (!candidate->TypeParams().empty()) {
         return false;
     }
-    size_t const count = call.arguments.size() + (call.trailingLambda ? 1U : 0U);
+    size_t const count = call.operands.Size() + (call.trailingLambda ? 1U : 0U);
     if (count < candidate->MinArgCount() || (!candidate->HasRestParameter() && count > candidate->ArgCount())) {
         return false;
     }
     for (size_t i = 0; i < count; ++i) {
-        bool const spread = i < call.arguments.size() && call.arguments[i]->IsSpreadElement();
+        bool const spread = call.operands.IsSpreadAt(i);
         auto *input = GetCallParameterType(checker, candidate, i, spread);
         auto *required = GetCallParameterType(checker, other, i, spread);
         if (input == nullptr || required == nullptr || !checker->Relation()->IsSubtypeOf(input, required)) {
@@ -2594,14 +2558,14 @@ struct UnionCallApplication final {
 
 static bool ValidateCheckedCallArity(Checker *checker, Signature const *signature, CallSite const &call)
 {
-    if (!ValidateCallArity(checker, signature, {call.arguments}, call.source->Start())) {
+    if (!ValidateCallArity(checker, signature, call.operands, call.source->Start())) {
         return false;
     }
     if (!signature->HasRestParameter() || !signature->RestVar()->TsType()->IsTupleType()) {
         return true;
     }
-    auto const count = call.arguments.size();
-    bool const tupleSpread = count == signature->ArgCount() + 1U && call.arguments.back()->IsSpreadElement();
+    auto const count = call.operands.Size();
+    bool const tupleSpread = count == signature->ArgCount() + 1U && call.operands.IsSpreadAt(count - 1U);
     auto const prefixCount = std::min(count, signature->ArgCount());
     return tupleSpread || count - prefixCount == signature->RestVar()->TsType()->AsTupleType()->GetTupleSize();
 }
@@ -2613,14 +2577,14 @@ static bool AcceptsCheckedArguments(Checker *checker, Signature const *signature
         return false;
     }
     for (size_t i = 0; i < arguments.Size(); ++i) {
-        bool const spread = call.arguments[i]->IsSpreadElement();
+        bool const spread = call.operands.IsSpreadAt(i);
         if (spread && (signature->RestVar() == nullptr || i < signature->ArgCount())) {
             return false;
         }
         auto *target = GetCallParameterType(checker, signature, i, spread);
         auto *operand = arguments[i];
         if (spread && util::Helpers::IsArrayType(signature->RestVar()->TsType())) {
-            operand = GetCallSpreadElementType(checker, operand, call.arguments[i]);
+            operand = GetCallSpreadElementType(checker, operand, call.operands.ExpressionAt(i));
         }
         if (target == nullptr || !checker->Relation()->IsAssignableTo(operand, target)) {
             return false;
@@ -2691,13 +2655,13 @@ static bool ValidateUnionCallInputs(Checker *checker, CallSite const &call,
 
     }
     for (size_t i = 0; i < arguments.size(); ++i) {
-        bool const spread = call.arguments[i]->IsSpreadElement();
+        bool const spread = call.operands.IsSpreadAt(i);
         if (spread && (first->RestVar() == nullptr || i < first->ArgCount())) {
             return false;
         }
         auto *operand = arguments[i];
         if (spread && util::Helpers::IsArrayType(first->RestVar()->TsType())) {
-            operand = GetCallSpreadElementType(checker, operand, call.arguments[i]);
+            operand = GetCallSpreadElementType(checker, operand, call.operands.ExpressionAt(i));
         }
         if (context != nullptr) {
             auto *converted = GetCallParameterType(checker, context, i, spread);
@@ -2730,7 +2694,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
 {
     ES2PANDA_ASSERT(!methods.Empty());
     auto *invocation = use->IsCallExpression() ? use->AsCallExpression() : nullptr;
-    CallSite call {use, operands, invocation != nullptr ? invocation->TypeParams() : nullptr,
+    CallSite call {use, {operands}, invocation != nullptr ? invocation->TypeParams() : nullptr,
                    invocation != nullptr && invocation->TrailingLambda() != nullptr};
     if (call.typeParams != nullptr) {
         // Resolve source type arguments once with their diagnostics enabled.
@@ -2787,10 +2751,9 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
     std::optional<SignatureMatch> checked;
     size_t const checkedGroup = context != candidates.end() ? context->group : methods.Size();
     if (context != candidates.end()) {
-        // LEGACY boundary: ordinary ordered overload resolution still has
-        // contextual lambda backtracking and checker-side trailing-block
-        // transformations. Invoke it once for one source group. Other receiver
-        // selections must not clear/recheck operands or repeat those AST effects.
+        // LEGACY contextual checking still backtracks over the source
+        // lambda. The other receiver groups see only the completed operands
+        // and cannot clear their types or replay their effects.
         auto const &signatures = methods[checkedGroup].second->CallSignatures();
         auto match = call.Match(checker, Span<Signature const *const>(signatures));
         if (!match.has_value()) {
@@ -2800,14 +2763,26 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
     } else if (call.trailingLambda) {
         return nullptr;
     }
+    std::optional<ArenaVector<ir::Expression *>> withTrailing;
+    size_t omitted = 0;
+    if (call.trailingLambda) {
+        withTrailing.emplace(operands);
+        withTrailing->push_back(invocation->TrailingLambda());
+        omitted = checked->applied->ArgCount() - withTrailing->size();
+    }
+    auto const &syntax = withTrailing.has_value() ? *withTrailing : operands;
+    const CallSite completed {use, {syntax, {}, nullptr, omitted}, call.typeParams,
+                              call.trailingLambda};
     std::vector<Type *> arguments;
-    arguments.reserve(operands.size());
-    for (auto *argument : operands) {
-        auto *type = checked.has_value() ? argument->TsType() : checker->Analyzer().CheckNode(argument);
+    arguments.reserve(completed.operands.Size());
+    for (size_t i = 0; i < completed.operands.Size(); ++i) {
+        auto *argument = completed.operands.ExpressionAt(i);
+        auto *type = argument == nullptr ? completed.operands.ValueAt(checker, i)
+                                        : (checked.has_value() ? argument->TsType() : checker->Analyzer().CheckNode(argument));
         if (ContainsTypeError(type)) {
             return nullptr;
         }
-        if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
+        if (argument != nullptr && argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
             checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return nullptr;
         }
@@ -2821,13 +2796,13 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
             continue;
         }
         auto application = SelectCheckedUnionOverload(checker, group, methods[group].second,
-                                                       Span<Type *const>(arguments), call);
+                                                       Span<Type *const>(arguments), completed);
         if (!application.has_value()) {
             return nullptr;
         }
         applications.push_back(std::move(*application));
     }
-    if (!ValidateUnionCallInputs(checker, call, applications, arguments,
+    if (!ValidateUnionCallInputs(checker, completed, applications, arguments,
                                  checked.has_value() ? checked->applied : nullptr)) {
         return nullptr;
     }
@@ -2917,7 +2892,7 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
         auto *targetType = substitutedSig->Params()[index]->TsType();
         Type *argumentType = nullptr;
         if (argument == nullptr) {
-            argumentType = arguments.ValueAt(index);
+            argumentType = arguments.ValueAt(checker, index);
         } else {
             if (!SetPreferredTypeBeforeValidate(checker, argument, checker->GetNonNullishType(targetType))) {
                 return false;

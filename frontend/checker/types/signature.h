@@ -53,10 +53,13 @@ public:
     }
 
 private:
+    friend varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *parameter);
     varbinder::LocalVariable *const binding_;
     Type *const type_;
     const varbinder::VariableFlags flags_;
 };
+
+varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *parameter);
 
 class SignatureInfo final {
 public:

@@ -55,6 +55,11 @@ util::StringView const &SignatureParameter::Name() const
     return binding_->Name();
 }
 
+varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *parameter)
+{
+    return parameter->binding_;
+}
+
 SignatureInfo::SignatureInfo(const SignatureInfo *other) : SignatureInfo(other->Domain())
 {
     typeParams = other->typeParams;

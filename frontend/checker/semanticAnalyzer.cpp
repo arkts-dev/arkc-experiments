@@ -585,7 +585,7 @@ static bool CheckFieldInitializationInBody(ir::AstNode *body, ir::ClassProperty 
 
         if (left->IsMemberExpression()) {
             auto *member = left->AsMemberExpression();
-            if (member->Object() && member->Object()->IsThisExpression() && member->Property() &&
+            if (member->Object() && IsInstanceThis(member->Object()) && member->Property() &&
                 member->Property()->IsIdentifier() && member->Property()->AsIdentifier()->Name() == st->Id()->Name()) {
                 isInitialized = true;
             }
@@ -1993,7 +1993,8 @@ static void CheckArrowFunctionAfterSignatureBuild(checker::Checker *checker, ir:
     if (expr->Function()->ReturnTypeAnnotation() != nullptr) {
         CheckAsyncFunctionReturnType(checker, expr->Function());
     }
-    if (expr->Function()->HasReceiver()) {
+    auto *header = expr->Function()->Signature();
+    if (header != nullptr && header->IsExtensionFunction()) {
         CheckExtensionMethod(checker, expr->Function(), expr);
     }
 
@@ -2025,9 +2026,21 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
 {
     ES2PANDA_ASSERT(preferredType->IsUnionType() || preferredType->IsArrowType());
 
+    auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
+    bool const trailing = call != nullptr && call->TrailingLambda() == expr && !expr->Function()->HasReceiver();
+    if (trailing && preferredType->IsUnionType()) {
+        auto *withoutUndefined = checker->RemoveUndefinedType(preferredType);
+        if (withoutUndefined->IsArrowType()) {
+            preferredType = withoutUndefined;
+        }
+    }
     if (preferredType->IsArrowType()) {
-        ApplyLambdaContext(checker, expr->Function(), preferredType->AsArrowType()->ArrowSignature());
-        checker::BuildFunctionSignature(checker, expr->Function());
+        auto *context = preferredType->AsArrowType()->ArrowSignature();
+        ApplyLambdaContext(checker, expr->Function(), context);
+        auto *implicitReceiver = trailing && context->IsExtensionFunction() && !context->Params().empty()
+                                     ? context->Params().front()
+                                     : nullptr;
+        checker::BuildFunctionSignature(checker, expr->Function(), implicitReceiver);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         return true;
     }
@@ -2057,27 +2070,58 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
     return false;
 }
 
-static Type *FindExtensionReceiverType(ir::AstNode const *node)
+ir::ScriptFunction const *FindExtensionReceiverFunction(ir::AstNode const *use)
 {
-    for (auto *function = util::Helpers::GetContainingFunction(node); function != nullptr;
-         function = util::Helpers::GetContainingFunction(function)) {
+    for (auto *owner = use->Parent(); owner != nullptr; owner = owner->Parent()) {
+        if (owner->IsClassDefinition() || owner->IsTSInterfaceDeclaration()) {
+            break;
+        }
+        if (!owner->IsScriptFunction()) {
+            continue;
+        }
+        auto *function = owner->AsScriptFunction();
         auto const *expression = function->Parent();
         auto const *declaration = expression != nullptr ? expression->Parent() : nullptr;
         // Generated invocation methods can accept an extension receiver as
         // an argument. Their own `this` still denotes the generated object.
         bool const extensionMethod = declaration != nullptr && declaration->IsMethodDefinition() &&
                                      declaration->AsMethodDefinition()->IsExtensionMethod();
-        if (function->HasReceiver() && (function->IsArrow() || extensionMethod)) {
-            auto const &parameters = function->Params();
-            if (parameters.empty()) {
-                return nullptr;
-            }
-            auto const *receiver = parameters.front()->AsParameterExpression()->Variable();
-            return receiver != nullptr ? receiver->TsType() : nullptr;
+        auto *signature = function->Signature();
+        bool const hasReceiver = function->HasReceiver() ||
+                                 (signature != nullptr && signature->IsExtensionFunction() &&
+                                  !signature->Params().empty());
+        if ((function->IsArrow() || extensionMethod) && hasReceiver) {
+            return function;
         }
         if (!function->IsArrow() || (declaration != nullptr && declaration->IsProperty() &&
                                      declaration->AsProperty()->IsMethod())) {
             break;
+        }
+    }
+    return nullptr;
+}
+
+bool IsInstanceThis(ir::AstNode const *use)
+{
+    return use->IsThisExpression() && FindExtensionReceiverFunction(use) == nullptr;
+}
+
+static varbinder::Variable *ExtensionReceiverBinding(ir::ScriptFunction const *function)
+{
+    if (function->HasReceiver()) {
+        return function->Params().front()->AsParameterExpression()->Variable();
+    }
+    return GetParameterBinding(function->Signature()->Params().front());
+}
+
+varbinder::Variable const *ReadBinding(ir::AstNode const *use)
+{
+    if (use->IsIdentifier()) {
+        return use->AsIdentifier()->IsReference() ? use->Variable() : nullptr;
+    }
+    if (use->IsThisExpression()) {
+        if (auto *function = FindExtensionReceiverFunction(use); function != nullptr) {
+            return ExtensionReceiverBinding(function);
         }
     }
     return nullptr;
@@ -2102,6 +2146,9 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         AssignedVariables captures;
         for (auto *variable : varbinder::FindCaptured(checker->Allocator(), expr)) {
             captures.insert(GetRefinementOrigin(state, variable));
+        }
+        if (auto *receiver = FindExtensionReceiverFunction(expr); receiver != nullptr) {
+            captures.insert(ExtensionReceiverBinding(receiver));
         }
         auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
         bool const invokedHere = call != nullptr && call->Callee() == expr && !expr->Function()->IsAsyncFunc();
@@ -5215,30 +5262,16 @@ checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
         return expr->TsType();
     }
 
-    /*
-    example code:
-    ```
-        class A {
-            prop
-        }
-        function A.method() {
-            let a = () => {
-                console.println(this.prop)
-            }
-        }
-        is identical to
-        function method(this: A) {
-            let a = () => {
-                console.println(this.prop)
-            }
-        }
-    ```
-    here when "this" is used inside an extension function, we need to bind "this" to the first
-    parameter(MANDATORY_PARAM_THIS), and capture the parameter's variable other than containing class's variable
-    */
-    if (auto *receiver = FindExtensionReceiverType(expr); receiver != nullptr) {
-        expr->SetTsType(receiver);
+    // Extension receivers are local parameters. Ordinary arrows can capture
+    // that binding, and a candidate can give a trailing arrow its own receiver.
+    if (auto *function = FindExtensionReceiverFunction(expr); function != nullptr) {
+        auto *binding = ExtensionReceiverBinding(function);
+        ES2PANDA_ASSERT(binding != nullptr);
+        expr->SetVariable(binding);
+        auto *narrowed = checker->Analyzer().State().GetSmartCast(expr);
+        expr->SetTsType(narrowed != nullptr ? narrowed : binding->TsType());
     } else {
+        expr->SetVariable(nullptr);
         auto *thisContextType = util::Helpers::GetContainingObjectType(expr);
         if (auto *objectLiteralThisType = GetObjectLiteralMethodThisType(expr); objectLiteralThisType != nullptr) {
             // In object literal methods, ArkTS spec requires `this` to be the object literal type.
@@ -5938,8 +5971,7 @@ static FlowTransfer TransferStatement(Checker *checker, ir::Statement const *sta
     auto begin = graph != nullptr ? entryPoint(*graph) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!begin.has_value()) {
-        // LEGACY bound-source rewrites and standalone generated nodes can
-        // require rebuilding the affected source region.
+        // Standalone lowering can check a statement outside the body graph.
         graph = &detached.emplace(statement);
         begin = entryPoint(*graph);
     }
@@ -6263,8 +6295,7 @@ static std::unordered_map<ir::SwitchCaseStatement const *, std::vector<FlowTrans
     auto entry = graph != nullptr ? graph->FindPoint(statement, FlowOperation::STATEMENT) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!entry.has_value()) {
-        // LEGACY call checking can rewrite a label and invalidate the bound
-        // body during the search. Use the resolved source for this projection.
+        // Standalone lowering can check a switch outside the body graph.
         graph = &detached.emplace(statement);
         entry = graph->FindPoint(statement, FlowOperation::STATEMENT);
     }
@@ -6658,9 +6689,8 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
                                    expression->Start());
         }
     }
-    if (expression->IsIdentifier() && HasLocalStorage(expression->Variable())) {
-        checker->Analyzer().State().RefineByPredicate(expression->Variable(),
-                                                       NarrowByCast(checker, source, target, accepted));
+    if (auto *binding = ReadBinding(expression); HasLocalStorage(binding)) {
+        checker->Analyzer().State().RefineByPredicate(binding, NarrowByCast(checker, source, target, accepted));
     }
 }
 
@@ -6743,15 +6773,15 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
         return expr->SetTsType(checker->GlobalNeverType());
     }
 
+    auto *binding = ReadBinding(expr->Expr());
     bool nullish = checker->Relation()->IsNullishOnly(exprType);
     if (nullish) {
         checker->LogDiagnostic(diagnostic::NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
         // Check a following member or call against the binding's declared
         // read type. CanCompleteNormally uses the checked operand type to
         // determine whether the assertion throws before that use.
-        auto *operand = expr->Expr();
-        if (operand->IsIdentifier() && HasLocalStorage(operand->Variable())) {
-            exprType = operand->Variable()->TsType();
+        if (HasLocalStorage(binding)) {
+            exprType = binding->TsType();
         }
     } else if (checker->Relation()->IsDisjointFromNullish(exprType)) {
         checker->LogDiagnostic(diagnostic::NON_NULLISH_OPERAND, {"ensure-not-nullish"}, expr->Expr()->Start());
@@ -6761,8 +6791,8 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     // form: X extends short implies NonNullable<X> = X, without replacing X by
     // short or mutating the deferred operator stored in a type annotation.
     auto *result = checker->GetNormalizedType(checker->GetNonNullishType(exprType));
-    if (expr->Expr()->IsIdentifier() && HasLocalStorage(expr->Expr()->Variable()) && !nullish) {
-        checker->Analyzer().State().RefineByPredicate(expr->Expr()->Variable(), result);
+    if (HasLocalStorage(binding) && !nullish) {
+        checker->Analyzer().State().RefineByPredicate(binding, result);
     }
     return expr->SetTsType(result);
 }
@@ -6987,16 +7017,6 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
         owner->RecordStore(node, type);
     }
     return {node, type};
-}
-
-void SemanticAnalyzer::InvalidateControlFlow(ir::AstNode const *source)
-{
-    if (bodyGraphs_ == nullptr) {
-        return;
-    }
-    if (auto *function = util::Helpers::GetContainingFunction(source); function != nullptr && function->HasBody()) {
-        bodyGraphs_->Invalidate(function->Body());
-    }
 }
 
 bool SemanticAnalyzer::IsCheckingUnreachable() const

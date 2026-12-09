@@ -156,52 +156,6 @@ varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypePara
     return lexicalScope.GetScope();
 }
 
-static bool HasExtensionReceiver(ir::ScriptFunction const *function)
-{
-    if (!function->HasReceiver()) {
-        return false;
-    }
-    auto *expression = function->Parent();
-    auto *declaration = expression != nullptr ? expression->Parent() : nullptr;
-    return function->IsArrow() || (declaration != nullptr && declaration->IsMethodDefinition() &&
-                                   declaration->AsMethodDefinition()->IsExtensionMethod());
-}
-
-static void LowerExtensionReceiverReferences(ir::AstNode *root, ArenaAllocator *allocator)
-{
-    root->TransformChildren([allocator](ir::AstNode *node) -> ir::AstNode * {
-        if (node == nullptr || node->IsClassDefinition()) {
-            return node;
-        }
-        if (node->IsScriptFunction()) {
-            auto *nested = node->AsScriptFunction();
-            // An ordinary arrow inherits the receiver. A method, including
-            // one in an object literal, and an arrow with its own receiver
-            // start a different binding scope.
-            auto *expression = nested->Parent();
-            auto *declaration = expression != nullptr ? expression->Parent() : nullptr;
-            bool const objectMethod = declaration != nullptr && declaration->IsProperty() &&
-                                      declaration->AsProperty()->IsMethod();
-            if (!nested->IsArrow() || nested->HasReceiver() || objectMethod) {
-                return node;
-            }
-        }
-        if (node->IsThisExpression()) {
-            auto *parent = node->Parent();
-            if ((parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == node) ||
-                (parent->IsUpdateExpression() && parent->AsUpdateExpression()->Argument() == node)) {
-                return node;
-            }
-            auto *reference = allocator->New<ir::Identifier>(varbinder::Binder::MANDATORY_PARAM_THIS, allocator);
-            reference->SetParent(parent);
-            reference->SetRange(node->Range());
-            return reference;
-        }
-        LowerExtensionReceiverReferences(node, allocator);
-        return node;
-    });
-}
-
 void ScopesInitPhase::HandleFunction(ir::ScriptFunction *function)
 {
     CallNode(function->Id());
@@ -216,9 +170,6 @@ void ScopesInitPhase::HandleFunction(ir::ScriptFunction *function)
     auto *functionScope = functionCtx.GetScope();
     BindFunctionScopes(functionScope, funcParamScope);
 
-    if (function->Body() != nullptr && HasExtensionReceiver(function)) {
-        LowerExtensionReceiverReferences(function, Allocator());
-    }
     if (function->Body() != nullptr && function->Body()->IsBlockStatement()) {
         HandleBlockStmt(function->Body()->AsBlockStatement(), functionScope);
     } else {

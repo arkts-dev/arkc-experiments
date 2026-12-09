@@ -616,8 +616,8 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
     auto [params, vMap] = CreateLambdaCalleeParameters(ctx, lambda, *info->capturedVars, paramScope, &substitution);
     auto varMap = std::move(vMap);
 
-    auto arrowReturnType = lambda->TsType()->AsArrowType()->ArrowSignature()->ReturnType();
-    auto *alternative = arrowReturnType->Substitute(checker->Relation(), &substitution);
+    auto *arrowSignature = lambda->TsType()->AsArrowType()->ArrowSignature();
+    auto *alternative = arrowSignature->ReturnType()->Substitute(checker->Relation(), &substitution);
     auto *returnType = cmInfo->forcedReturnType != nullptr ? cmInfo->forcedReturnType : alternative;
     auto returnTypeAnnotation = allocator->New<ir::OpaqueTypeNode>(returnType, allocator);
 
@@ -628,7 +628,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
         allocator, allocator,
         ISS {cmInfo->body,
              ir::FunctionSignature(newTypeParams, std::move(params), returnTypeAnnotation,
-                                   lambda->Function()->HasReceiver()),
+                                   arrowSignature->IsExtensionFunction()),
              ir::ScriptFunctionFlags::METHOD | cmInfo->auxFunctionFlags, modifierFlags});
     auto *funcScope = cmInfo->body == nullptr ? allocator->New<varbinder::FunctionScope>(allocator, paramScope)
                                               : cmInfo->body->Scope()->AsFunctionScope();

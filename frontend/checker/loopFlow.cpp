@@ -74,7 +74,7 @@ bool LoopFlow::Enter(FlowOperation operation) const
     auto header = graph != nullptr ? graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER) : std::nullopt;
     std::optional<ControlFlowGraph> region;
     if (!header.has_value()) {
-        // LEGACY source rewriting may replace a loop after the bound graph was built.
+        // A newly generated loop can be checked outside the body graph.
         graph = &region.emplace(checker_, &loop_);
         header = graph->FindPoint(&loop_, FlowOperation::LOOP_HEADER);
     }

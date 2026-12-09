@@ -61,12 +61,17 @@ namespace ark::es2panda::checker {
 
 // Predicate extraction describes membership of a local value. Publishing the
 // result separately requires a proof that replacement writes preserve it.
+static bool IsBindingRead(ir::Expression const *expression)
+{
+    return expression->IsIdentifier() || (expression->IsThisExpression() && expression->Variable() != nullptr);
+}
+
 static varbinder::Variable const *GetRefinableVariable(ir::Expression const *value, AssignedVariables const &changed)
 {
-    if (!value->IsIdentifier() || value->TsType() == nullptr || ContainsTypeError(value->TsType())) {
+    if (!IsBindingRead(value) || value->TsType() == nullptr || ContainsTypeError(value->TsType())) {
         return nullptr;
     }
-    auto *variable = value->AsIdentifier()->Variable();
+    auto *variable = value->Variable();
     if (!HasLocalStorage(variable) || changed.count(variable) != 0 || variable->TsType() == nullptr ||
         variable->TsType()->IsMethodType()) {
         return nullptr;
@@ -360,8 +365,8 @@ varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder
 template <class Predicate>
 static bool ValueComesFromRead(Checker *checker, ir::Expression const *expression, Predicate const &matches)
 {
-    if (expression->IsIdentifier()) {
-        return matches(expression->AsIdentifier());
+    if (IsBindingRead(expression)) {
+        return matches(expression);
     }
     if (!expression->IsConditionalExpression()) {
         return false;
@@ -409,7 +414,7 @@ class StableConditions final {
 public:
     enum class Use { REFINEMENT, EVALUATION };
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
-                     ir::Identifier const *read = nullptr,
+                     ir::Expression const *read = nullptr,
                      Span<CheckedOperations::StoredValue const> copiedFrom = {},
                      AssignedVariables const *diagnosticWrites = nullptr)
         : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use),
@@ -450,7 +455,7 @@ public:
         return diagram_.And(path, no) == 0 ? std::optional<bool>(true) : std::nullopt;
     }
 
-    Type *StoredType(ir::Identifier const *read, std::vector<ConditionObservation> const &conditions, Type *current)
+    Type *StoredType(ir::Expression const *read, std::vector<ConditionObservation> const &conditions, Type *current)
     {
         auto *variable = read->Variable();
         auto *frame = CheckedOperations::ReadFrame(checker_, read);
@@ -865,7 +870,7 @@ private:
         return truth.at(expression);
     }
 
-    bool CopiesRead(ir::Identifier const *source, ir::Identifier const *tested, CheckedOperations *frame,
+    bool CopiesRead(ir::Expression const *source, ir::Expression const *tested, CheckedOperations *frame,
                     ConditionAlias const *later = nullptr)
     {
         auto *binding = source->Variable();
@@ -882,7 +887,7 @@ private:
                                   [&](auto *input) { return CopiesRead(input, tested, frame, alias); });
     }
 
-    varbinder::Variable const *ObservedBinding(ir::Identifier const *identifier)
+    varbinder::Variable const *ObservedBinding(ir::Expression const *identifier)
     {
         auto *variable = identifier->Variable();
         if (variable == nullptr) {
@@ -929,7 +934,8 @@ private:
         }
         auto *declaration = variable->Declaration();
         auto *node = declaration->Node();
-        auto *function = node != nullptr ? util::Helpers::GetContainingFunction(node) : nullptr;
+        auto *function = node == nullptr ? nullptr
+                         : node->IsScriptFunction() ? node->AsScriptFunction() : util::Helpers::GetContainingFunction(node);
         auto *scope = variable->GetScope();
         auto *scopeOwner = scope != nullptr ? scope->Node() : nullptr;
         auto *scopeFunction = scopeOwner == nullptr ? nullptr
@@ -964,8 +970,7 @@ private:
         if (auto *graph = CheckedOperations::BoundBody(checker_, function); graph != nullptr) {
             return graph->Assigns(variable);
         }
-        // LEGACY rewriting can invalidate a body's graph while it is being
-        // checked. Retain the lexical write check for the rewritten region.
+        // Generated fragments may be checked outside a function body.
         return function->IsAnyChild([&](auto const *node) {
             return node->IsIdentifier() && (node->Variable() == variable || node->Variable() == nullptr) &&
                    ir::IsBindingWrite(node->AsIdentifier());
@@ -1090,7 +1095,7 @@ private:
             (kind != TestKind::INSTANCEOF && !target->IsStringLiteralType())) {
             return std::nullopt;
         }
-        auto *variable = value->IsIdentifier() ? ObservedBinding(value->AsIdentifier()) : nullptr;
+        auto *variable = IsBindingRead(value) ? ObservedBinding(value) : nullptr;
         if (variable == nullptr) {
             return std::nullopt;
         }
@@ -1159,9 +1164,9 @@ private:
             step.atom = static_cast<Formula>(yes);
             return step;
         }
-        if (expression->IsIdentifier()) {
-            auto *binding = expression->AsIdentifier()->Variable();
-            auto *variable = ObservedBinding(expression->AsIdentifier());
+        if (IsBindingRead(expression)) {
+            auto *binding = expression->Variable();
+            auto *variable = ObservedBinding(expression);
             if (variable != nullptr) {
                 if (literal != nullptr) {
                     step.atom = PredicateForTest(expression, *literal, TestKind::EQUAL);
@@ -1179,7 +1184,7 @@ private:
                        (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         definition != inputs_.aliases.end())) {
                 step.stores =
-                    CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), binding, readBinding);
+                    CheckedOperations::ReachingValues(checker_, expression, binding, readBinding);
                 if (step.stores.size() == 1) {
                     forward(step.stores.front().expression, query);
                 } else if (!step.stores.empty()) {
@@ -1277,19 +1282,19 @@ private:
         bool const typeOf = value->IsTypeofExpression();
         if (typeOf) {
             value = value->AsTypeofExpression()->Argument();
-        } else if (!value->IsIdentifier()) {
+        } else if (!IsBindingRead(value)) {
             std::swap(value, marker);
         }
-        if (!value->IsIdentifier() || marker->TsType() == nullptr || ContainsTypeError(marker->TsType())) {
+        if (!IsBindingRead(value) || marker->TsType() == nullptr || ContainsTypeError(marker->TsType())) {
             return step;
         }
-        auto *variable = ObservedBinding(value->AsIdentifier());
+        auto *variable = ObservedBinding(value);
         if (variable == nullptr) {
             return step;
         }
         bool const markerTypeOf = marker->IsTypeofExpression();
         auto *other = markerTypeOf ? marker->AsTypeofExpression()->Argument() : marker;
-        auto *otherVariable = other->IsIdentifier() ? ObservedBinding(other->AsIdentifier()) : nullptr;
+        auto *otherVariable = IsBindingRead(other) ? ObservedBinding(other) : nullptr;
         if (otherVariable != nullptr && !variable->TsType()->IsPrimitiveType() && other->TsType() != nullptr &&
             !other->TsType()->IsPrimitiveType()) {
             ComparedValue left {variable, typeOf};
@@ -1322,7 +1327,7 @@ private:
 
     Checker *const checker_;
     ConditionInputs &inputs_;
-    ir::Identifier const *const read_;
+    ir::Expression const *const read_;
     Span<CheckedOperations::StoredValue const> const copiedFrom_;
     Use const use_;
     AssignedVariables const *const diagnosticWrites_;
@@ -1510,7 +1515,7 @@ void ApplyConditionObservations(Checker *checker, Span<ConditionObservation cons
     }
 }
 
-Type *FlowState::GetSmartCast(ir::Identifier const *read) const
+Type *FlowState::GetSmartCast(ir::Expression const *read) const
 {
     auto *variable = read->Variable();
     auto *type = GetSmartCast(variable);

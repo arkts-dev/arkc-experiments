@@ -104,7 +104,7 @@ public:
     void RefineByPredicate(varbinder::Variable const *variable, Type *type);
 
     [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
-    [[nodiscard]] checker::Type *GetSmartCast(ir::Identifier const *read) const;
+    [[nodiscard]] checker::Type *GetSmartCast(ir::Expression const *read) const;
     [[nodiscard]] FlowState ForkForTrial() const;
     [[nodiscard]] FlowFacts SaveFlowFacts() const
     {

@@ -170,7 +170,7 @@ public:
                                           varbinder::Variable const *preserved, BranchFilter const &possible) const;
     bool IsReadGuardedBy(ir::AstNode const *read, varbinder::Variable const *variable, ir::AstNode const *condition,
                          bool value) const;
-    bool ReadsSameValue(ir::Identifier const *left, ir::Identifier const *right) const;
+    bool ReadsSameValue(ir::Expression const *left, ir::Expression const *right) const;
 
 private:
     friend class ControlFlowBuilder;
@@ -232,14 +232,9 @@ private:
     friend class CheckedOperations;
     friend class SemanticAnalyzer;
     ControlFlowGraph const &Bound(ir::AstNode const *body);
-    void Invalidate(ir::AstNode const *body);
-    bool IsInvalidated(ir::AstNode const *body) const;
-
-    enum class State { BOUND, INVALIDATED, COMPLETE };
-
     struct Body {
         std::unique_ptr<ControlFlowGraph> graph;
-        State state {State::BOUND};
+        bool complete {false};
     };
 
     Checker *const checker_;

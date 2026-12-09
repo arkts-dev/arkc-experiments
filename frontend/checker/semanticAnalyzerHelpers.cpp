@@ -525,6 +525,9 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     for (auto *argument : expr->Arguments()) {
         DiscardExpressionTrial(checker, argument);
     }
+    if (auto *trailing = expr->TrailingLambda(); trailing != nullptr) {
+        DiscardExpressionTrial(checker, trailing);
+    }
     auto match = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
     if (!match.has_value()) {
         for (auto &diagnostic : methodErrors) {

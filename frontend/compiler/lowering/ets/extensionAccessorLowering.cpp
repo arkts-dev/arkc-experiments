@@ -18,16 +18,20 @@
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/types/ets/objectType.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/thisExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "parser/parser.h"
 #include "varbinder/variable.h"
@@ -97,13 +101,79 @@ static void LowerClassCall(public_lib::Context *context, ir::CallExpression *cal
     }
 }
 
+static void LowerTrailingArgument(public_lib::Context *context, ir::CallExpression *call)
+{
+    auto *trailing = call->TrailingLambda();
+    if (trailing == nullptr || call->Signature() == nullptr) {
+        return;
+    }
+    auto *checker = context->GetChecker();
+    auto &args = call->Arguments();
+    auto count = call->Signature()->ArgCount();
+    ES2PANDA_ASSERT(args.size() < count);
+    while (args.size() + 1U < count) {
+        auto *missing = context->AllocNode<ir::UndefinedLiteral>();
+        missing->SetParent(call);
+        missing->SetRange(trailing->Range());
+        checker->Analyzer().CheckNode(missing);
+        args.push_back(missing);
+    }
+    call->SetTrailingLambda(nullptr);
+    args.push_back(trailing);
+}
+
+static void MaterializeArrowReceiver(public_lib::Context *context, ir::ScriptFunction *function)
+{
+    auto *signature = function->Signature();
+    if (signature == nullptr || !signature->IsExtensionFunction() || !function->Params().empty()) {
+        return;
+    }
+    auto *allocator = context->Allocator();
+    auto *type = signature->Params().front()->TsType();
+    auto *annotation = context->AllocNode<ir::OpaqueTypeNode>(type, allocator);
+    auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(
+        allocator, varbinder::Binder::MANDATORY_PARAM_THIS, annotation, allocator);
+    auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
+    param->SetParent(function);
+    param->SetRange(function->Range());
+    auto *binder = context->GetChecker()->Binder();
+    auto scope = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(binder, function->Scope()->ParamScope());
+    auto *variable = binder->AddParamDecl(param);
+    variable->SetTsType(type);
+    param->SetVariable(variable);
+    id->SetTsType(type);
+    param->SetTsType(type);
+    function->EmplaceParams(param);
+}
+
+static ir::AstNode *LowerExtensionReceiverReference(public_lib::Context *context, ir::ThisExpression *node)
+{
+    auto *function = checker::FindExtensionReceiverFunction(node);
+    if (function == nullptr) {
+        return node;
+    }
+    auto *receiver = function->Params().front()->AsParameterExpression()->Variable();
+    auto *reference = context->AllocNode<ir::Identifier>(receiver->Name(), context->Allocator());
+    reference->SetParent(node->Parent());
+    reference->SetRange(node->Range());
+    reference->SetVariable(receiver);
+    reference->SetTsType(node->TsType());
+    return reference;
+}
+
 bool CallTargetPhase::PerformForProgram(parser::Program *program)
 {
-    program->Ast()->IterateRecursively([context = Context()](ir::AstNode *node) {
+    program->Ast()->TransformChildrenRecursivelyPreorder([context = Context()](ir::AstNode *node) -> ir::AstNode * {
         if (node->IsCallExpression()) {
             LowerExtensionCall(context, node->AsCallExpression());
             LowerClassCall(context, node->AsCallExpression());
+            LowerTrailingArgument(context, node->AsCallExpression());
+        } else if (node->IsArrowFunctionExpression()) {
+            MaterializeArrowReceiver(context, node->AsArrowFunctionExpression()->Function());
+        } else if (node->IsThisExpression()) {
+            return LowerExtensionReceiverReference(context, node->AsThisExpression());
         }
+        return node;
     });
     return true;
 }

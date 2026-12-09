@@ -831,6 +831,9 @@ private:
             auto *variable = identifier->Variable();
             return Complete(expression, next, context, !HasLocalStorage(variable), FlowOperation::READ);
         }
+        if (expression->IsThisExpression()) {
+            return Add(FlowOperation::READ, expression, {next});
+        }
         if (expression->IsAssignmentExpression()) {
             return Assignment(expression->AsAssignmentExpression(), next, context);
         }
@@ -1566,13 +1569,13 @@ bool ControlFlowGraph::IsReadGuardedBy(ir::AstNode const *read, varbinder::Varia
     });
 }
 
-bool ControlFlowGraph::ReadsSameValue(ir::Identifier const *left, ir::Identifier const *right) const
+bool ControlFlowGraph::ReadsSameValue(ir::Expression const *left, ir::Expression const *right) const
 {
     auto *binding = left->Variable();
     ES2PANDA_ASSERT(CanRefineVariable(binding) && binding == right->Variable());
     // Both observations must be reached on the same path with no replacement
     // between them. Equal sets of store sites would not suffice in a loop.
-    auto observes = [&](ir::Identifier const *later, ir::Identifier const *earlier) {
+    auto observes = [&](ir::Expression const *later, ir::Expression const *earlier) {
         return BeforeRead(later, [&](FlowPoint, Node const &node) -> std::optional<bool> {
             if (node.source == earlier && node.operation == FlowOperation::READ) {
                 return true;
@@ -1658,30 +1661,15 @@ ControlFlowGraph const &ControlFlowGraphs::Bound(ir::AstNode const *body)
     return *found->second.graph;
 }
 
-void ControlFlowGraphs::Invalidate(ir::AstNode const *body)
-{
-    if (auto found = bodies_.find(body); found != bodies_.end() && found->second.state == State::BOUND) {
-        // LEGACY call checking can change the source tree. Active bound
-        // queries keep their conservative graph until this body check ends.
-        found->second.state = State::INVALIDATED;
-    }
-}
-
-bool ControlFlowGraphs::IsInvalidated(ir::AstNode const *body) const
-{
-    auto found = bodies_.find(body);
-    return found != bodies_.end() && found->second.state == State::INVALIDATED;
-}
-
 ControlFlowGraph const &ControlFlowGraphs::For(ir::AstNode const *root)
 {
     auto &body = bodies_[root];
-    if (body.state == State::INVALIDATED || body.graph == nullptr) {
+    if (body.graph == nullptr) {
         body.graph = std::make_unique<ControlFlowGraph>(checker_, root);
-    } else if (body.state == State::BOUND) {
+    } else if (!body.complete) {
         body.graph->Complete(checker_, root);
     }
-    body.state = State::COMPLETE;
+    body.complete = true;
     return *body.graph;
 }
 }  // namespace ark::es2panda::checker

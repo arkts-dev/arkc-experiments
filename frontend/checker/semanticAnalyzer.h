@@ -43,7 +43,6 @@ class SemanticAnalyzer final {
 public:
     // Owns semantic dispatch; AST nodes carry syntax and checked metadata only.
     VerifiedType CheckNode(ir::AstNode *node);
-    void InvalidateControlFlow(ir::AstNode const *source);
     // The iterator source is checked separately; this operation validates and
     // publishes the type stored by each successful iteration binding.
     Type *CheckIterationBinding(ir::ForOfStatement *loop);

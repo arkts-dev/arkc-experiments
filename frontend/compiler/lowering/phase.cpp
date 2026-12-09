@@ -120,11 +120,12 @@ std::vector<Phase *> GetPhaseList()
         new CheckerPhase,
         // Checked-tree consumers require bound selectors, including on optional chains.
         new LowerCheckedOptionalChains,
-        new CallTargetPhase,
         new MetadataSerializationPhase,
         new DeclGenPhase,
         new InternalAPICheck,
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        // Rechecking plugins still see source calls and their bound operands.
+        new CallTargetPhase,
         new SwitchLoweringPhase,
         new ConstructorInitLowering,
         new AwaitLoweringPhase,

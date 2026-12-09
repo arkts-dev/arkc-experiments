@@ -20,6 +20,7 @@
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/semanticAnalyzer.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
@@ -66,9 +67,8 @@ static AssignedVariables ReadBindings(ir::AstNode const *root)
         if (node->IsArrowFunctionExpression() || node->IsScriptFunction() || node->IsClassDefinition()) {
             continue;
         }
-        if (node->IsIdentifier() && node->AsIdentifier()->IsReference() &&
-            HasLocalStorage(node->AsIdentifier()->Variable())) {
-            result.insert(node->AsIdentifier()->Variable());
+        if (auto *binding = ReadBinding(node); HasLocalStorage(binding)) {
+            result.insert(binding);
         }
         node->Iterate([&](auto *child) { work.push_back(child); });
     }
@@ -300,7 +300,7 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
         auto *expression = node.source->AsExpression();
         // A combined Boolean outcome records an observation. Its constituent
         // tests already contribute their type effects on the evaluated paths.
-        if (expression->IsIdentifier() ||
+        if (ReadBinding(expression) != nullptr ||
             (expression->IsBinaryExpression() &&
              (expression->AsBinaryExpression()->IsEquality() ||
               expression->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF))) {
@@ -313,10 +313,10 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
     }
     auto *cast = kind == FlowOperation::TYPE_CAST ? node.source->AsTSAsExpression() : nullptr;
     auto *operand = cast == nullptr ? node.source->AsExpression() : cast->Expr();
-    if (!operand->IsIdentifier() || operand->TsType() == nullptr || ContainsTypeError(operand->TsType())) {
+    if (operand->TsType() == nullptr || ContainsTypeError(operand->TsType())) {
         return {};
     }
-    auto *variable = operand->AsIdentifier()->Variable();
+    auto *variable = ReadBinding(operand);
     if (!HasLocalStorage(variable) || variable->TsType() == nullptr || variable->TsType()->IsMethodType() ||
         variable->TsType()->IsExtensionFuncHelperType()) {
         return {};

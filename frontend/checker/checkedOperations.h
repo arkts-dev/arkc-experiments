@@ -54,11 +54,11 @@ public:
         std::vector<ConditionObservation> guards;
     };
 
-    static std::vector<StoredValue> ReachingValues(Checker *checker, ir::Identifier const *read,
+    static std::vector<StoredValue> ReachingValues(Checker *checker, ir::Expression const *read,
                                                    varbinder::Variable const *binding,
                                                    varbinder::Variable const *preserved,
                                                    ControlFlowGraph::BranchFilter const &possible = {});
-    static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
+    static bool IsReadGuardedBy(Checker *checker, ir::Expression const *read, ConditionObservation const &guard);
     static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
     static FlowTransfer TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
                                            ir::Expression const *operand = nullptr);
@@ -68,7 +68,7 @@ public:
 private:
     ControlFlowGraph const &BoundGraph();
     FunctionExits Exits(ir::ScriptFunction *function);
-    static CheckedOperations *ReadFrame(Checker *checker, ir::Identifier const *read);
+    static CheckedOperations *ReadFrame(Checker *checker, ir::Expression const *read);
     static CheckedOperations *FunctionFrame(Checker *checker, ir::ScriptFunction const *function);
     friend class LoopFlow;
     friend class SemanticAnalyzer;

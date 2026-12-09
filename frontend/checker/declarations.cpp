@@ -67,10 +67,10 @@ static bool HasReturnValue(ir::AstNode const *body)
 }
 
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
-                            varbinder::Variable *nameVar)
+                                  varbinder::Variable *nameVar, bool implicitReceiver)
 {
     auto *owner = util::Helpers::GetContainingObjectType(func);
-    auto flags = SignatureFlags::NO_OPTS;
+    auto flags = implicitReceiver ? SignatureFlags::EXTENSION_FUNCTION : SignatureFlags::NO_OPTS;
     if (func->BridgeDeclaration() != nullptr) {
         flags |= SignatureFlags::BRIDGE;
     }
@@ -278,7 +278,8 @@ static void ValidateMainSignature(Checker *checker, ir::ScriptFunction *func)
     }
 }
 
-void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func)
+void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
+                            SignatureParameter const *implicitReceiver)
 {
     ES2PANDA_ASSERT(func != nullptr);
     bool isArrow = func->IsArrow();
@@ -305,7 +306,21 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func)
                            ? func->GetPreferredReturnType()
                            : ComposeReturnType(checker, func->ReturnTypeAnnotation(), func->IsAsyncFunc());
 
-    auto *signature = ComposeSignature(checker, func, signatureInfo, returnType, nameVar);
+    if (implicitReceiver != nullptr && signatureInfo != nullptr) {
+        ES2PANDA_ASSERT(isArrow && !func->HasReceiver() && signatureInfo->params.empty());
+        // The candidate owns this binding. Lowering registers the selected
+        // receiver as an ordinary parameter in the function's scope.
+        auto *allocator = checker->Allocator();
+        auto *declaration = allocator->New<varbinder::ParameterDecl>(varbinder::Binder::MANDATORY_PARAM_THIS);
+        declaration->BindNode(func);
+        auto *variable = allocator->New<varbinder::LocalVariable>(
+            declaration, varbinder::VariableFlags::LOCAL | varbinder::VariableFlags::VAR);
+        variable->SetScope(func->Scope()->ParamScope());
+        variable->SetTsType(implicitReceiver->TsType());
+        signatureInfo->params.push_back(allocator->New<SignatureParameter>(variable));
+        ++signatureInfo->minArgCount;
+    }
+    auto *signature = ComposeSignature(checker, func, signatureInfo, returnType, nameVar, implicitReceiver != nullptr);
     if (signature == nullptr) {  // #23134
         ES2PANDA_ASSERT(checker->IsAnyError());
         return;

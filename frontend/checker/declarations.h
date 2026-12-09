@@ -35,6 +35,7 @@ class Type;
 class ObjectType;
 class MethodType;
 class Signature;
+class SignatureParameter;
 class SignatureInfo;
 
 // An active body cannot supply its own inferred result to a recursive use.
@@ -61,11 +62,12 @@ private:
 // Checker still supplies inference, diagnostics and storage; those lifetimes are
 // not owned by this module.
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
-                            varbinder::Variable *nameVar);
+                                  varbinder::Variable *nameVar, bool implicitReceiver = false);
 Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isAsync);
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params);
-void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func);
+void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
+                            SignatureParameter const *implicitReceiver = nullptr);
 MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
 Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
 [[nodiscard]] Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature);
