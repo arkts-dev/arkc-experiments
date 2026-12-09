@@ -36,8 +36,9 @@ final class FinalizableWeakRef<T extends Object> extends BaseWeakRef<T> {
         super(target);
     }
 
-    private prevRef: FinalizableWeakRef<T> | null = null;
-    private nextRef: FinalizableWeakRef<T> | null = null;
+    // The native list uses nullptr for absent links (ArkTS undefined).
+    private prevRef: FinalizableWeakRef<T> | undefined = undefined;
+    private nextRef: FinalizableWeakRef<T> | undefined = undefined;
     private finalizerPtr: long;
     private finalizerArgPtr: long;
 }

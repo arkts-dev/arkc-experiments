@@ -2375,23 +2375,23 @@ export final class String extends Object implements Comparable<String>, Iterable
      * @param highSurrogateCode Symbol value of high-level proxy term
      * @param totalLength Total length of string
      *
-     * @returns If pairing is successful, return valid characters; otherwise, return null
+     * @returns If pairing is successful, return valid characters; otherwise, return undefined
      */
-    private processHighSurrogatePair(currentIndex: int, highSurrogateCode: int, totalLength: int): string | null {
+    private processHighSurrogatePair(currentIndex: int, highSurrogateCode: int, totalLength: int): string | undefined {
         // Check if low level proxy items are paired
         if (currentIndex + 1 >= totalLength) {
-            return null;
+            return undefined;
         }
         const nextCodeUnit = this.charCodeAt(currentIndex + 1);
         if (nextCodeUnit < LOW_SURROGATE_MIN || nextCodeUnit > LOW_SURROGATE_MAX) {
-            return null;
+            return undefined;
         }
         // Calculate joint code points
         const codePoint = SURROGATE_BASE +
             (highSurrogateCode - HIGH_SURROGATE_MIN) * SURROGATE_OFFSET +
             (nextCodeUnit - LOW_SURROGATE_MIN);
         // Verify whether the joint code points are legal
-        return Char.isValidCodePoint(codePoint.toInt()) ? String.fromCodePoint(codePoint) : null;
+        return Char.isValidCodePoint(codePoint.toInt()) ? String.fromCodePoint(codePoint) : undefined;
     }
 
     /**
@@ -2410,7 +2410,7 @@ export final class String extends Object implements Comparable<String>, Iterable
             if (codeUnit >= HIGH_SURROGATE_MIN && codeUnit <= HIGH_SURROGATE_MAX) {
                 // Check if low level proxy items are paired
                 const processedChar = this.processHighSurrogatePair(i, codeUnit, length);
-                if (processedChar !== null) {
+                if (processedChar !== undefined) {
                     res.append(processedChar);
                     i++; // Skip processed low-level proxy items
                     continue;

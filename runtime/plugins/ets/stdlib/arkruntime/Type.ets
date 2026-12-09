@@ -36,6 +36,7 @@ export final class Type {
     private typeMetaData: long
     private methodsNum: int
 
+    // The primitive constants use a placeholder until initializeStatics installs the VM roots.
     /**
      * Store Type of boolean primitive type
      * @type { Type }
@@ -44,7 +45,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_BOOLEAN: Type = Type.of(null)
+    public static readonly PRIMITIVE_BOOLEAN: Type = Type.from<undefined>()
 
     /**
      * Store Type of byte primitive type
@@ -54,7 +55,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_BYTE: Type = Type.of(null)
+    public static readonly PRIMITIVE_BYTE: Type = Type.from<undefined>()
 
     /**
      * Store Type of byte primitive type
@@ -64,7 +65,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_CHAR: Type = Type.of(null)
+    public static readonly PRIMITIVE_CHAR: Type = Type.from<undefined>()
 
     /**
      * Store Type of short primitive type
@@ -74,7 +75,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_SHORT: Type = Type.of(null)
+    public static readonly PRIMITIVE_SHORT: Type = Type.from<undefined>()
 
     /**
      * Store Type of int primitive type
@@ -84,7 +85,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_INT: Type = Type.of(null)
+    public static readonly PRIMITIVE_INT: Type = Type.from<undefined>()
 
     /**
      * Store Type of long primitive type
@@ -94,7 +95,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_LONG: Type = Type.of(null)
+    public static readonly PRIMITIVE_LONG: Type = Type.from<undefined>()
 
     /**
      * Store Type of float primitive type
@@ -104,7 +105,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_FLOAT: Type = Type.of(null)
+    public static readonly PRIMITIVE_FLOAT: Type = Type.from<undefined>()
 
     /**
      * Store Type of double primitive type
@@ -114,7 +115,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_DOUBLE: Type = Type.of(null)
+    public static readonly PRIMITIVE_DOUBLE: Type = Type.from<undefined>()
 
     /**
      * Store Type of number primitive type (same as double)
@@ -124,7 +125,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_NUMBER: Type = Type.of(null)
+    public static readonly PRIMITIVE_NUMBER: Type = Type.from<undefined>()
 
     /**
      * Store Type of void type
@@ -134,7 +135,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_VOID: Type = Type.of(null)
+    public static readonly PRIMITIVE_VOID: Type = Type.from<undefined>()
 
     /**
      * Store Type of primitive never type
@@ -144,7 +145,7 @@ export final class Type {
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    public static readonly PRIMITIVE_NEVER: Type = Type.of(null)
+    public static readonly PRIMITIVE_NEVER: Type = Type.from<undefined>()
 
     static {
         Type.initializeStatics()

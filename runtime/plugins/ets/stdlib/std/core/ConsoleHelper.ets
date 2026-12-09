@@ -201,7 +201,7 @@ export class Formatter {
 
     private static getValue(key: string, obj: Object): Any {
         if (!obj) {
-            return null
+            return undefined
         }
         let cls = Type.of(obj)
         for (const field of reflect.getInstanceFieldsRecursive(cls)) {
@@ -209,7 +209,7 @@ export class Formatter {
                 return field.getValue(key)
             }
         }
-        return null
+        return undefined
     }
 
     /**

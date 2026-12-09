@@ -78,7 +78,7 @@ export final class WeakMap<K extends Object, V> {
      * @syscap SystemCapability.Utils.Lang
      */
     constructor(entries: Iterable<[K, V]>) {
-        this(null)
+        this(undefined)
 
         iteratorForEach<[K, V]>(entries.$_iterator(), (entry: [K, V]) => {
             this.set(entry[0] as K, entry[1] as V)

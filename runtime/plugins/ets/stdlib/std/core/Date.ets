@@ -2855,7 +2855,7 @@ class LegacyDateParser {
         this.dateStr = dateStr
     }
 
-    private parseLegacyDateString(dateStr: string): LegacyDateResult | null {
+    private parseLegacyDateString(dateStr: string): LegacyDateResult | undefined {
         const reader = new DateStringReader(dateStr);
         const dateLexer = new DateLexer(reader);
         const dayValue = new DayValue();
@@ -2863,7 +2863,7 @@ class LegacyDateParser {
         const timeZone = new TimeZone();
         const result = this.parseLegacyDates(dateLexer, dayValue, timeValue, timeZone);
         if (!result) {
-            return null;
+            return undefined;
         }
         let legacyDateResult = new LegacyDateResult(dayValue, timeValue, timeZone)
         try {
@@ -2871,7 +2871,7 @@ class LegacyDateParser {
             legacyDateResult.setTimeValue();
             legacyDateResult.setDayValue();
         } catch (e) {
-            return null
+            return undefined
         }
         return legacyDateResult;
     }
@@ -2993,7 +2993,7 @@ class LegacyDateParser {
 
     public parseDate(): long {
         const time = this.parseLegacyDateString(this.dateStr);
-        if (time == null) {
+        if (time === undefined) {
             return INVALID_DATE;
         }
         if (time.year_ > maxDateYears || time.year_ < -maxDateYears) {

@@ -28,7 +28,7 @@ package std.containers;
  */
 export final class WeakSet<K extends Object> {
     // NOTE(cheezzario) move creation to constructor
-    private readonly elements: WeakMap<K, null> = new WeakMap<K, null>()
+    private readonly elements: WeakMap<K, undefined> = new WeakMap<K, undefined>()
 
     public override toString(): String {
         return "[object WeakSet]";
@@ -68,7 +68,7 @@ export final class WeakSet<K extends Object> {
      * @syscap SystemCapability.Utils.Lang
      */
     add(v: K): WeakSet<K>{
-        this.elements.set(v, null)
+        this.elements.set(v, undefined)
         return this
     }
 

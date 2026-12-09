@@ -198,7 +198,7 @@ export namespace containers {
                     return undefined;
                 }
                 const mutex = this.bucketMutex[idx];
-                if (mutex === undefined || mutex === null) {
+                if (mutex === undefined) {
                     const newMutex = ConcurrencyHelpers.mutexCreate();
                     this.bucketMutex[idx] = newMutex;
                     return newMutex;
@@ -236,15 +236,15 @@ export namespace containers {
             ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
         }
 
-        private atomicBucketAt(idx: int, bucket: Array<MapNode<K, V>>, i: int): MapNode<K, V> | null {
+        private atomicBucketAt(idx: int, bucket: Array<MapNode<K, V>>, i: int): MapNode<K, V> | undefined {
             const mutex = this.getOrCreateBucketMutex(idx);
             if (mutex === undefined) {
-                return null;
+                return undefined;
             }
             ConcurrencyHelpers.mutexLock(mutex);
             try {
                 if (i >= bucket.length || i < 0) {
-                    return null;
+                    return undefined;
                 }
                 return bucket[i];
             } finally {
@@ -341,7 +341,7 @@ export namespace containers {
             let entriesIterRes = entriesIter.next();
             while (!entriesIterRes.done) {
                 const entry = entriesIterRes.value;
-                if (!(entry === undefined) && !(entry === null)) {
+                if (entry !== undefined) {
                     strBuf.append(entry!);
                 }
 
@@ -375,7 +375,7 @@ export namespace containers {
             const buckSize = buck.length;
             for (let i = 0; i < buckSize; i++) {
                 const node = this.atomicBucketAt(buckIndex, buck, i);
-                if (node === null) {
+                if (node === undefined) {
                     continue;
                 }
                 if (ConcurrentHashMap.sameValueZero(node.key, key)) {
@@ -426,7 +426,7 @@ export namespace containers {
                 ConcurrencyHelpers.mutexLock(this.mutex);
                 for (let i = 0; i < buckSize; i++) {
                     const node = this.atomicBucketAt(buckIndex, buck, i);
-                    if (node === null) {
+                    if (node === undefined) {
                         continue;
                     }
                     if (ConcurrentHashMap.sameValueZero(node.key, key)) {
@@ -457,7 +457,7 @@ export namespace containers {
                 ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
                 for (let i = 0; i < buckSize; i++) {
                     const node = this.atomicBucketAt(buckIndex, buck, i);
-                    if (node === null) {
+                    if (node === undefined) {
                         continue;
                     }
                     if (ConcurrentHashMap.sameValueZero(node.key, key)) {
@@ -518,7 +518,7 @@ export namespace containers {
             const buckSize = buck.length;
             for (let i = 0; i < buckSize; i++) {
                 const node = this.atomicBucketAt(buckIndex, buck, i);
-                if (node === null) {
+                if (node === undefined) {
                     continue;
                 }
                 if (!ConcurrentHashMap.sameValueZero(node.key, key)) {
@@ -600,7 +600,7 @@ export namespace containers {
                 ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
                 for (let i = 0; i < buckSize; i++) {
                     const node = this.atomicBucketAt(buckIndex, buck, i);
-                    if (node === null) {
+                    if (node === undefined) {
                         continue;
                     }
                     if (ConcurrentHashMap.sameValueZero(node.key, key)) {

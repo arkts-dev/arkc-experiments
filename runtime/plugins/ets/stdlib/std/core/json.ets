@@ -3426,7 +3426,7 @@ class JSONValueParser {
         return existingObj
     }
 
-    private parseArray(jVal: JSONArray, aType: Type): Object | null {
+    private parseArray(jVal: JSONArray, aType: Type): Object {
         const len = jVal.values.length
         const componentType = aType.getFixedArrayComponentType()!
 

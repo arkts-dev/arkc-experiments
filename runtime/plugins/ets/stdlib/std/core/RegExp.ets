@@ -738,7 +738,7 @@ export class RegExp extends Object {
         return this.exec(str, this.lastIndex)
     }
 
-    private matchInternal(str: String, index: int): RegExpMatchArray | null {
+    private matchInternal(str: String, index: int): RegExpMatchArray | undefined {
         const res = this.matchImpl(this.pattern_, this.flags_, str, this.pattern_.length, str.length, index,
             this.requiresUtf16Execution_)
         if (res.isCorrect) {
@@ -746,7 +746,7 @@ export class RegExp extends Object {
             res.postExecProcessing(res, str, res.index!, this.hasIndices)
             return res
         } else {
-            return null
+            return undefined
         }
     }
 
@@ -754,11 +754,11 @@ export class RegExp extends Object {
      * Internal method, executes match starting from lastIndex.
      *
      * @param { String } str The string to match.
-     * @returns { RegExpMatchArray | null } If match succeeds, returns a match result array, otherwise returns null.
+     * @returns { RegExpMatchArray | undefined } If match succeeds, returns a match result array, otherwise undefined.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
-    private matchInternal(str: String): RegExpMatchArray | null {
+    private matchInternal(str: String): RegExpMatchArray | undefined {
         return this.matchInternal(str, this.lastIndex)
     }
 
@@ -927,7 +927,7 @@ export class RegExp extends Object {
      */
     public match(str: String): RegExpMatchArray | null {
         if (!this.global) {
-            return this.matchInternal(str)
+            return this.matchInternal(str) ?? null
         }
         this.lastIndex = 0;
         let matches = new containers.UndefinableStringArray();
@@ -936,7 +936,7 @@ export class RegExp extends Object {
         let n = 0
         while (true) {
             let result = this.matchInternal(str)
-            if (result == null) {
+            if (result === undefined) {
                 if (n == 0) {
                     return null
                 }
