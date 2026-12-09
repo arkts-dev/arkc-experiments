@@ -22,6 +22,4 @@ let a = new C(12,)
 
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 20:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
-/* @@? 20:9 Error Semantic error ESE0127: No matching construct signature for trailing_comma_2.C(Int) */
-/* @@? 20:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
-/* @@? 20:9 Error Semantic error ESE0127: No matching construct signature for trailing_comma_2.C(Int) */
+/* @@? 20:9 Error Semantic error ESE0127: No matching construct signature for trailing_comma_2.C(12) */

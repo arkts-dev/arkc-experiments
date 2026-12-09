@@ -32,4 +32,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo1(Array<Int>) */
+/* @@@ label Error Semantic error ESE0127: No matching call signature for foo1(...an_array) */

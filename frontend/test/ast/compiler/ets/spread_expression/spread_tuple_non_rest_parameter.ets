@@ -32,4 +32,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo2([Double, String]) */
+/* @@@ label Error Semantic error ESE0127: No matching call signature for foo2(...a_tuple) */

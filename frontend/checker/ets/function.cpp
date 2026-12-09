@@ -65,6 +65,7 @@
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
+#include "ir/srcDump.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
@@ -1528,25 +1529,49 @@ bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingCla
     return false;
 }
 
-static void LogOverloadMismatch(Checker *checker, std::string name,
-                                const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
-                                std::string_view signatureKind)
+static void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression *> const &arguments)
 {
+    // LEGACY rejected trials can discard independent diagnostics, such as a
+    // bad assignment in a constructor's callback. Run recovery outside the
+    // executable flow until trials can retain those diagnostics themselves.
     auto &analyzer = checker->Analyzer();
-    // LEGACY mismatch diagnostics check operands omitted by a rejected
-    // candidate. Keep this recovery out of the body's executable flow.
-    FlowScope diagnosticFlow(analyzer, analyzer.State().ForkForTrial());
+    FlowScope flow(analyzer, analyzer.State().ForkForTrial());
+    for (auto *argument : arguments) {
+        if (!argument->IsArrowFunctionExpression()) {
+            analyzer.CheckNode(argument);
+        }
+    }
+}
+
+static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> signatures,
+                               ArenaVector<ir::Expression *> const &arguments, lexer::SourcePosition const &pos,
+                               std::string_view signatureKind, util::StringView sourceName = util::StringView())
+{
+    std::string name = sourceName.Mutf8();
+    if (name.empty()) {
+        if (arguments.empty() || signatures.Empty()) {
+            checker->LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
+            return;
+        }
+        auto *signature = signatures[0];
+        if (signature->HasFunction()) {
+            auto *function = signature->Function();
+            name = function->IsConstructor() ? util::Helpers::GetClassDefinition(function)->InternalName().Utf8()
+                                             : function->Id()->Name().Utf8();
+        }
+    }
     name += '(';
     for (size_t i = 0; i < arguments.size(); ++i) {
         if (i != 0) {
             name += ", ";
         }
         auto *argument = arguments[i];
-        // A callback whose contextual type was discarded has no completed
-        // signature to print. Checking it without the rejected parameter
-        // would invent an inference error while formatting the mismatch.
-        Type const *type = argument->IsArrowFunctionExpression() ? argument->TsType() : analyzer.CheckNode(argument);
-        name += type != nullptr && !ContainsTypeError(type) ? TypePrinter::ToString(type) : argument->ToString();
+        auto *type = argument->TsType();
+        if (type != nullptr && !ContainsTypeError(type)) {
+            name += TypePrinter::ToString(type);
+        } else {
+            name += argument->IsStringLiteral() ? ir::SrcDumper::DumpEtsSrc(argument) : argument->ToString();
+        }
     }
     name += ')';
     checker->LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, name.c_str()}, pos);
@@ -1556,18 +1581,10 @@ void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
                                    const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                    std::string_view signatureKind)
 {
-    if (arguments.empty() || signatures.Empty()) {
-        LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
-        return;
+    if (!signatures.Empty()) {
+        CheckRejectedArguments(this, arguments);
     }
-    auto *signature = signatures[0];
-    std::string name;
-    if (signature->HasFunction()) {
-        auto *function = signature->Function();
-        name = function->IsConstructor() ? util::Helpers::GetClassDefinition(function)->InternalName().Utf8()
-                                         : function->Id()->Name().Utf8();
-    }
-    LogOverloadMismatch(this, std::move(name), arguments, pos, signatureKind);
+    LogOverloadMismatch(this, signatures, arguments, pos, signatureKind);
 }
 
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
@@ -2273,6 +2290,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                                                       Span<Type *const> values = {})
 {
     Signature const *notVisibleSignature = nullptr;
+    bool hasArityMatch = false;
 
     const ir::TSTypeParameterInstantiation *typeArguments =
         expr->IsCallExpression() ? expr->AsCallExpression()->TypeParams() : nullptr;
@@ -2323,7 +2341,12 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             withTrailing->push_back(lambda);
         }
         auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
-        auto match = ValidateOrderSignature(checker, sig, typeArguments, {operands, values}, expr->Range(), diagnostics);
+        CallOperands callOperands {operands, values};
+        std::optional<SignatureApplication> match;
+        if (ValidateCallArity(checker, sig, callOperands, pos)) {
+            hasArityMatch = true;
+            match = ValidateOrderSignature(checker, sig, typeArguments, callOperands, expr->Range(), diagnostics);
+        }
         if (match.has_value()) {
             if (IsSignatureAccessible(sig, owner, checker->Relation())) {
                 if (check == CallCheck::SELECT) {
@@ -2389,11 +2412,10 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
 
     if (!signatureKind.empty()) {
         util::StringView name = GetInvocationTargetName(expr);
-        if (!name.Empty()) {
-            LogOverloadMismatch(checker, name.Mutf8(), arguments, pos, signatureKind);
-        } else {
-            checker->LogSignatureMismatch(Span<Signature const *const>(signatures), arguments, pos, signatureKind);
+        if (hasArityMatch) {
+            CheckRejectedArguments(checker, arguments);
         }
+        LogOverloadMismatch(checker, signatures, arguments, pos, signatureKind, name);
     }
 
     return std::nullopt;
@@ -2808,11 +2830,6 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
                                                                   const lexer::SourceRange &range,
                                                                   InferMatchContext &diagnostics)
 {
-    // The declaration determines arity before the checker applies type arguments.
-    if (!ValidateCallArity(checker, baseSignature, arguments, range.start)) {
-        return std::nullopt;
-    }
-
     auto substitution = BuildSignatureSubstitution(checker, baseSignature, typeArguments, arguments, range);
     if (!substitution.has_value()) {
         return std::nullopt;

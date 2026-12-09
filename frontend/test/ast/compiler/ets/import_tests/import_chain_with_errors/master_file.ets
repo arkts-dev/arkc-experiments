@@ -25,6 +25,4 @@ let b = new B(10);
 /* @@? import_2.ets:20:5 Error Syntax error ESY0297: 'var' keyword is not supported. Use 'let' instead. */
 
 /* @@? master_file.ets:18:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
-/* @@? master_file.ets:18:9 Error Semantic error ESE0127: No matching construct signature for import_2.B(Int) */
-/* @@? master_file.ets:18:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
-/* @@? master_file.ets:18:9 Error Semantic error ESE0127: No matching construct signature for import_2.B(Int) */
+/* @@? master_file.ets:18:9 Error Semantic error ESE0127: No matching construct signature for import_2.B(10) */

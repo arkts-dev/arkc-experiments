@@ -24,4 +24,4 @@ function main() {
 }
 
 /* @@? 22:3 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@? 22:3 Error Semantic error ESE0127: No matching call signature for foo([Double, String]) */
+/* @@? 22:3 Error Semantic error ESE0127: No matching call signature for foo(tuple1) */

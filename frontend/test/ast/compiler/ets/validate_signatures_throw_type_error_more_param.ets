@@ -17,4 +17,4 @@ function main() : void {
     let e: Float = /* @@ label */new Float(6,"3");
 }
 
-/* @@? 17:34 Error Semantic error ESE0127: No matching construct signature for std.core.Float(Int, "3") */
+/* @@? 17:34 Error Semantic error ESE0127: No matching construct signature for std.core.Float(6, "3") */

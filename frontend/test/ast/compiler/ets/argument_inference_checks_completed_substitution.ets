@@ -27,4 +27,4 @@ function main(): void {
 /* @@@ call Error Semantic error ESE0127: No matching call signature for apply(..., Int) */
 /* @@@ result Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'String' */
 /* @@@ missing Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@@ missing Error Semantic error ESE0127: No matching call signature for first(Int) */
+/* @@@ missing Error Semantic error ESE0127: No matching call signature for first(1) */

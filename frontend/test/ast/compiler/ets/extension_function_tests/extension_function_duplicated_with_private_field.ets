@@ -31,5 +31,5 @@ function main() {
 /* @@? 28:5 Error Semantic error ESE0127: No matching call signature for println(...) */
 /* @@? 28:34 Error Semantic error ESE0139: Signature name(id: Int): Int is not visible here. */
 /* @@? 28:34 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 28:34 Error Semantic error ESE0127: No matching call signature for name(Banana, Int) */
+/* @@? 28:34 Error Semantic error ESE0127: No matching call signature for name(Banana, 2) */
 /* @@? 28:34 Error Semantic error ESE0127: No matching call signature for name(Int) */

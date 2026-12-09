@@ -28,8 +28,8 @@ function nullable(): void {
 }
 
 /* @@? 18:5 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 18:5 Error Semantic error ESE0127: No matching call signature for (Int, Int) */
+/* @@? 18:5 Error Semantic error ESE0127: No matching call signature for (1, 2) */
 /* @@? 23:5 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for (Int, Int) */
+/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for (1, 2) */
 /* @@? 27:32 Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@? 27:32 Error Semantic error ESE0127: No matching call signature for (Int, Int) */
+/* @@? 27:32 Error Semantic error ESE0127: No matching call signature for (1, 2) */

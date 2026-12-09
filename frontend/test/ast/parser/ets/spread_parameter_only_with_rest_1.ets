@@ -23,6 +23,6 @@ let args_array: number[] = [2, 3]
 
 
 /* @@@ label1 Error Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for foo(Int, [Double, Double]) */
+/* @@@ label1 Error Semantic error ESE0127: No matching call signature for foo(1, ...args_tuple) */
 /* @@@ label2 Error Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for foo(Int, Array<Double>) */
+/* @@@ label2 Error Semantic error ESE0127: No matching call signature for foo(4, ...args_array) */
