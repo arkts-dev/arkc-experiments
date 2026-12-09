@@ -25,8 +25,6 @@ static {
     NaN = Double.NaN;
     Infinity = Double.POSITIVE_INFINITY;
 
-    MAX_REGULAR_INTEGER = new BigInt(Number.MAX_SAFE_INTEGER)
-
     dayNames = [
         "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
     ];

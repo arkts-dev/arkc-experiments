@@ -21,6 +21,7 @@
 #include "plugins/ets/runtime/types/ets_box_primitive.h"
 #include "plugins/ets/runtime/types/ets_box_primitive-inl.h"
 #include "plugins/ets/runtime/types/ets_class.h"
+#include "plugins/ets/tests/runtime/types/ets_test_mirror_classes.h"
 #include "runtime/include/runtime_options.h"
 #include "runtime/include/runtime.h"
 #include "common_interfaces/objects/base_type.h"
@@ -251,6 +252,29 @@ TEST_F(StaticTypeConverterTest, WrapBoxed_Test2)
         ark::mem::BoxedValue result = stcTypeConverter.WrapBoxed(value);
         EXPECT_EQ(result, std::get<ark::common_vm::BaseObject *>(value));
     }
+}
+
+TEST_F(StaticTypeConverterTest, NormalizeBigInt)
+{
+    auto *klass = PlatformTypes(GetCoroutine())->coreBigInt;
+    MirrorFieldInfo::CompareMemberOffsets(
+        klass, {{"bytes", EtsBigInt::GetBytesOffset()}, {"sign", EtsBigInt::GetSignOffset()}});
+    StaticTypeConverter converter;
+    ark::mem::BaseBigInt padded {3, true, {42, 0, 0}};
+    auto *value = EtsBigInt::FromEtsObject(reinterpret_cast<EtsObject *>(converter.WrapBoxed(padded)));
+    ASSERT_EQ(value->GetBytes()->GetLength(), 1U);
+    EXPECT_EQ(value->GetBytes()->Get(0), 42);
+    EXPECT_EQ(value->GetSign(), -1);
+    const auto hash = value->GetHashCode();
+    ark::mem::BaseBigInt canonical {1, true, {42}};
+    auto *expected = EtsBigInt::FromEtsObject(reinterpret_cast<EtsObject *>(converter.WrapBoxed(canonical)));
+    EXPECT_EQ(hash, expected->GetHashCode());
+
+    ark::mem::BaseBigInt zero {2, true, {0, 0}};
+    auto *normalizedZero = EtsBigInt::FromEtsObject(reinterpret_cast<EtsObject *>(converter.WrapBoxed(zero)));
+    EXPECT_EQ(normalizedZero->GetBytes()->GetLength(), 0U);
+    EXPECT_EQ(normalizedZero->GetSign(), 0);
+    EXPECT_EQ(normalizedZero->GetHashCode(), 0U);
 }
 
 TEST_F(StaticTypeConverterTest, UnWrapBoxed_Boolean)

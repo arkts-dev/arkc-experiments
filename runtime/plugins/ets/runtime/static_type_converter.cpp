@@ -64,6 +64,11 @@ ark::mem::BoxedValue StaticTypeConverter::WrapBoxed(ark::mem::BaseType value)
             } else if constexpr (std::is_same_v<T, ark::mem::BaseBigInt>) {
                 uint32_t len = arg.length;
                 bool sign = arg.sign;
+                // Match the managed BigInt invariant, including the empty-array zero.
+                ASSERT(len <= arg.data.size());
+                while (len > 0 && arg.data[len - 1] == 0) {
+                    --len;
+                }
                 auto etsIntArray = EtsIntArray::Create(len);
                 for (uint32_t i = 0; i < len; i++) {
                     etsIntArray->Set(i, static_cast<int32_t>(arg.data[i]));
@@ -72,7 +77,7 @@ ark::mem::BoxedValue StaticTypeConverter::WrapBoxed(ark::mem::BaseType value)
                 VMHandle<EtsIntArray> arrHandle(executionCtx->GetMT(), etsIntArray->GetCoreType());
                 auto bigInt = EtsBigInt::FromEtsObject(EtsObject::Create(ptypes->coreBigInt));
                 bigInt->SetFieldObject(EtsBigInt::GetBytesOffset(), reinterpret_cast<EtsObject *>(arrHandle.GetPtr()));
-                bigInt->SetFieldPrimitive(EtsBigInt::GetSignOffset(), arg.data.empty() ? 0 : sign == 0 ? 1 : -1);
+                bigInt->SetFieldPrimitive(EtsBigInt::GetSignOffset(), len == 0 ? 0 : sign ? -1 : 1);
                 etsObject = reinterpret_cast<EtsObject *>(bigInt);
             } else if constexpr (std::is_same_v<T, ark::common_vm::BaseObject *>) {
                 etsObject = reinterpret_cast<EtsObject *>(arg);

@@ -20,6 +20,7 @@
 #include "intrinsics/helpers/reflection_helpers.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/ets_utils.h"
+#include "plugins/ets/runtime/types/ets_bigint.h"
 #include "plugins/ets/runtime/types/ets_reflect_field.h"
 #include "types/ets_class.h"
 #include "types/ets_field.h"
@@ -118,7 +119,23 @@ extern "C" EtsObject *ReflectFieldGetValueInternal(ark::ObjectHeader *thisField,
         return GetBoxedValue(executionCtx, val, fieldEtsType);
     }
 
-    return helpers::ReflectFieldGetReference(thisObjH.GetPtr(), field);
+    auto *value = helpers::ReflectFieldGetReference(thisObjH.GetPtr(), field);
+    // Object enumeration also uses this path. Keep BigInt's immutable limbs private
+    // while preserving the field's observable type and value.
+    if (value != nullptr && !field->IsStatic() && field->GetOffset() == EtsBigInt::GetBytesOffset() &&
+        field->GetDeclaringClass() == PlatformTypes(executionCtx)->coreBigInt) {
+        EtsHandle<EtsIntArray> digits(executionCtx, EtsIntArray::FromEtsObject(value));
+        auto length = static_cast<uint32_t>(digits->GetLength());
+        auto *copy = EtsIntArray::Create(length);
+        if (copy == nullptr) {
+            return nullptr;
+        }
+        for (uint32_t i = 0; i < length; ++i) {
+            copy->Set(i, digits->Get(i));
+        }
+        return copy->AsObject();
+    }
+    return value;
 }
 
 }  // namespace ark::ets::intrinsics

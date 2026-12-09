@@ -29,11 +29,6 @@ import { stub } from "arkruntime";
  */
 export type bigint = BigInt
 
-type ToStringHandlerMap = Record<int, (instance: BigInt) => string>
-
-// initialized in _initializerBlock_.ets
-const MAX_REGULAR_INTEGER: BigInt;
-
 /**
  * Options for BigInt.toLocaleString method.
  *
@@ -187,41 +182,24 @@ export interface BigIntToLocaleStringOptions {
  */
 export final class BigInt {
 
+    // VM layout: unsigned base-2^32 limbs, least significant first. Published
+    // arrays are never changed; zero has no limbs and sign 0.
     private readonly bytes: ValueArray<int>
     private readonly sign: int
 
     private static readonly shiftSys: long = 32 as long
     private static readonly baseSys: long = (1 as long) << BigInt.shiftSys
-    private static readonly maskSys: long = BigInt.baseSys - (1 as long)
+    private static readonly maskSys: long = BigInt.baseSys - 1
     private static readonly INVALID_RADIX_MESSAGE: string = "toString() radix argument must be between 2 and 36"
-    private static readonly BITS_PER_1024_DEC = 3402
-    private static readonly BIGINT64_MASK = new BigInt("0xffffffffffffffff")
-    private static readonly FAST_TO_STRING_HANDLER_MAP: ToStringHandlerMap = BigInt.createFastToStringHandlerMap()
 
-    private static resetBytes(b: ValueArray<int>):void {
-        for (let i = 0; i<b.length; i++) {
-            b[i] = 0
-        }
+    // Only for fresh or already immutable digits. The public array constructors copy first.
+    private constructor(sign: int, digits: ValueArray<int>) {
+        this.bytes = sign == 0 ? [] as ValueArray<int> : BigInt.stripLeadingZeros(digits)
+        this.sign = this.bytes.length == 0 ? 0 : (sign < 0 ? -1 : 1)
     }
 
-    private static fromLongHelper(val: long, bitLen: int, sign: int): ValueArray<int> {
-        // get required array of Ints' size to store whole value
-        // split by suported mode (baseSys)
-        let size: int = ((bitLen + BigInt.shiftSys - 1) / BigInt.shiftSys).toInt()
-
-        let digits: ValueArray<int> = new ValueArray<int>(size)
-        for (let i = 0; i < size; i++) {
-            let d: long = val & BigInt.maskSys
-            val = val >> BigInt.shiftSys
-            digits[i] = d.toInt()
-        }
-
-        if (sign < 0) {
-            digits = BigInt.to2sComplement(digits)
-        }
-
-        // remove leading zeroes
-        return BigInt.stripLeadingZeros(digits)
+    private static fromUnsignedLong(val: long): ValueArray<int> {
+        return [val.toInt(), (val >>> 32).toInt()]
     }
 
     /**
@@ -231,7 +209,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor() {
-        this([], 0)
+        this(0, [])
     }
 
     /**
@@ -242,8 +220,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: byte) {
-        this.sign = d < 0 ? -1 : (d == 0 ? 0 : 1)
-        this.bytes = this.sign == 0 ? [] as ValueArray<int> : BigInt.fromLongHelper(d.toLong(), 8, this.sign)
+        this(d.toLong())
     }
 
     /**
@@ -254,8 +231,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: short) {
-        this.sign = d < 0 ? -1 : (d == 0 ? 0 : 1)
-        this.bytes = this.sign == 0 ? [] as ValueArray<int> : BigInt.fromLongHelper(d.toLong(), 16, this.sign)
+        this(d.toLong())
     }
 
     /**
@@ -266,8 +242,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: int) {
-        this.sign = d < 0 ? -1 : (d == 0 ? 0 : 1)
-        this.bytes = this.sign == 0 ? [] as ValueArray<int> : BigInt.fromLongHelper(d.toLong(), 32, this.sign)
+        this(d.toLong())
     }
 
     /**
@@ -278,32 +253,25 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: long) {
-        this.sign = d < 0 ? -1 : (d == 0 ? 0 : 1)
-        this.bytes = this.sign == 0 ? [] as ValueArray<int> : BigInt.fromLongHelper(d, 64, this.sign)
+        // Long.MIN_VALUE wraps to its unsigned magnitude (2^63).
+        this(d < 0 ? -1 : 1, BigInt.fromUnsignedLong(d < 0 ? -d : d))
     }
 
     /**
      * Creates a new `BigInt` instance from a double value.
      *
      * @param { double } d The double value to convert to BigInt. Must be an integer.
-     * @throws { RangeError } Throw RangeError when d is not an integer or d is not a safe integer.
+     * @throws { RangeError } Throw RangeError when d is not a finite integer.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
     constructor(d: double) {
-        // should we cast it to long at then use internal helper?
-        // i.e. like this: this.bytes = BigInt.fromLongHelper(d as long, 64)
-        if (!d.isInteger()) {
+        if (!Number.isFinite(d) || !d.isInteger()) {
             throw new RangeError(`the Double value ${d} cannot be converted to a BigInt because it is not an integer`)
         }
-        if (!d.isSafeInteger()) {
-            let a = BigInt.fromDoubleInteger(d);
-            this.bytes = a.bytes;
-            this.sign = a.sign;
-            return
-        }
-        this.sign = d < 0 ? -1 : (d == 0 ? 0 : 1)
-        this.bytes = this.sign == 0 ? [] as ValueArray<int> : BigInt.fromLongHelper(d.toLong(), 64, this.sign)
+        const a = d.isSafeInteger() ? new BigInt(d.toLong()) : BigInt.fromDoubleInteger(d)
+        this.bytes = a.bytes
+        this.sign = a.sign
     }
 
     /**
@@ -314,10 +282,9 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: string) {
-        let trimmed = d.trim()
-        let a = BigInt.parseFromString(trimmed)
-        this.bytes = a[0] as ValueArray<int>
-        this.sign = a[1] as int
+        const parsed = BigInt.parseFromString(d.trim())
+        this.bytes = parsed[0]
+        this.sign = parsed[1]
     }
 
     /**
@@ -328,11 +295,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: boolean) {
-        const oz = d ? 1 : 0
-        this.sign = oz
-        this.bytes = this.sign == 0
-            ? [] as ValueArray<int>
-            : BigInt.fromLongHelper(oz.toLong(), 1, this.sign)
+        this(d ? 1 : 0)
     }
 
     /**
@@ -343,7 +306,8 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(d: BigInt) {
-        this(d.bytes, d.sign)
+        this.bytes = d.bytes
+        this.sign = d.sign
     }
 
     /**
@@ -355,7 +319,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(v: FixedArray<int>, sign: int) {
-        this(stub.toValueArray(v), sign)
+        this(sign, stub.toValueArray(v))
     }
 
     /**
@@ -367,8 +331,13 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(v: ValueArray<int>, sign: int) {
-        this.bytes = BigInt.stripLeadingZeros(v)
-        this.sign = this.bytes.length == 0 ? 0 : sign
+        this(sign, BigInt.copyDigits(v))
+    }
+
+    private static copyDigits(v: ValueArray<int>): ValueArray<int> {
+        const copy = new ValueArray<int>(v.length)
+        copyTo(v, copy, 0, 0, v.length)
+        return copy
     }
 
     /**
@@ -381,8 +350,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public static fromULong(val: long): BigInt {
-        let ret = val == 0 ? new BigInt([], 0) : new BigInt(BigInt.fromLongHelper(val, 64, 1), 1)
-        return ret
+        return new BigInt(1, BigInt.fromUnsignedLong(val))
     }
 
     /**
@@ -559,117 +527,54 @@ export final class BigInt {
         if (this.isZero()) {
             return "0"
         }
-        let fastToStringHandler = BigInt.FAST_TO_STRING_HANDLER_MAP[radix]
-        if (fastToStringHandler != undefined) {
-            return fastToStringHandler(this)
+        if ((radix & (radix - 1)) == 0) {
+            return this.toStringPowerOfTwo(radix)
         }
-        return this.addSignToString(this.toStringAsGenericRadix(radix))
-    }
-
-    private static createFastToStringHandlerMap(): ToStringHandlerMap {
-        let result = new ToStringHandlerMap
-        result[2] = (instance: BigInt): string => { return instance.toStringAsBinary() }
-        result[4] = (instance: BigInt): string => { return instance.toStringAsPowerOfTwoRadix(4) }
-        result[8] = (instance: BigInt): string => { return instance.toStringAsPowerOfTwoRadix(8) }
-        result[10] = (instance: BigInt): string => { return instance.toStringAsDecimal() }
-        result[16] = (instance: BigInt): string => { return instance.toStringAsPowerOfTwoRadix(16) }
-        result[32] = (instance: BigInt): string => { return instance.toStringAsPowerOfTwoRadix(32) }
-        return result
-    }
-
-    /**
-     * Converts the BigInt to a binary string representation.
-     *
-     * @returns { string } A binary string representation of the BigInt.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
-    private toStringAsBinary(): string {
-        if (this.isZero()) {
-            return "0"
+        // Other radices use the same unsigned single-limb division as arithmetic.
+        let digits = this.bytes
+        // Group as many radix digits as fit in one unsigned limb.
+        let divisor = radix.toLong()
+        let width = 1
+        while (divisor * radix <= BigInt.maskSys) {
+            divisor *= radix
+            ++width
         }
-        return this.addSignToString(this.toStringAsUnsignedBinary())
-    }
-
-    private toStringAsUnsignedBinary(): string {
-        let reversedInts = BigInt.reverse(this.bytes)
-        let intToBinaryString = (value: Long) => { return value.toString(2) }
-        const str = (i: int) => { return intToBinaryString((reversedInts[i]).toLong() & BigInt.maskSys) }
-        let result = new StringBuilder(str(0))
-        for (let i = 1; i < reversedInts.length; ++i) {
-            result = result.append(str(i).padStart(BigInt.shiftSys.toInt(), '0'))
+        const chunks = new Array<string>()
+        while (digits.length != 0) {
+            const qr = BigInt.divideByDigit(digits, divisor)
+            digits = qr[0]
+            const chunk = qr[1].toString(radix)
+            chunks.push(digits.length == 0 ? chunk : chunk.padStart(width, '0'))
+        }
+        const result = new StringBuilder()
+        if (this.negative()) {
+            result.append(c'-')
+        }
+        for (let i = chunks.length - 1; i >= 0; --i) {
+            result.append(chunks[i])
         }
         return result.toString()
     }
 
-    /**
-     * Converts the BigInt to a decimal string representation.
-     *
-     * @returns { string } A decimal string representation of the BigInt.
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
-    private toStringAsDecimal(): string {
-        if (this.isZero()) {
-            return "0"
+    private toStringPowerOfTwo(radix: int): string {
+        const width = 31 - Math.clz32(radix)
+        const bits = (this.length() - 1).toLong() * 32 + 32 - Math.clz32(this.bytes[this.length() - 1])
+        const chars = "0123456789abcdefghijklmnopqrstuvwxyz"
+        const result = new StringBuilder()
+        if (this.negative()) {
+            result.append(c'-')
         }
-        let digits = this.bytesToDigits(this.bytes)
-        let result = new StringBuilder
-        for (let i = 0; i < digits.length; i++) {
-            result = result.append(digits[i])
-        }
-        return this.addSignToString(result.toString())
-    }
-
-    private toStringAsGenericRadix(radix: int): string {
-        const radixBigInt = new BigInt(radix)
-        let result: string = ""
-        let dividend = this.abs()
-        while (dividend > 0n) {
-            if (dividend < MAX_REGULAR_INTEGER) {
-                result = StringBuilder.concatStrings(Long.toDouble(dividend.getLong()).toString(radix), result)
-                break
+        // Each output digit reads at most two adjacent limbs, including radix 8 and 32.
+        for (let bit = ((bits - 1) / width) * width; bit >= 0; bit -= width) {
+            const word = (bit / 32).toInt()
+            const offset = (bit % 32).toInt()
+            let digit = this.bytes[word] >>> offset
+            if (offset + width > 32 && word + 1 < this.length()) {
+                digit |= this.bytes[word + 1] << (32 - offset)
             }
-            // NOTE(@aendrewpolyakov, #18313): Rewrite once destructuring assignment got support
-            let divisionResult = dividend.operatorDivideInternal(radixBigInt)
-            let quotent = divisionResult[0], remainder = divisionResult[1]
-            result = StringBuilder.concatStrings(Long.toDouble(remainder.getLong()).toString(radix), result)
-            dividend = quotent
+            result.append(chars.charAt(digit & (radix - 1)))
         }
         return result.toString()
-    }
-
-    /**
-     * Converts the BigInt to a string representation in a power-of-two radix.
-     *
-     * @param { int } radix The radix (must be a power of two).
-     * @returns { string } The string representation.
-     * @throws { Error } Throw RangeError when radix is not between 2 and 36
-     * @syscap SystemCapability.Utils.Lang
-     * @FaAndStageModel
-     */
-    private toStringAsPowerOfTwoRadix(radix: int): string {
-        if (radix < 2 || radix > 36 || (radix & (radix - 1)) != 0) {
-            throw new Error("BigInt::toStringAsPowerOfTwoRadix(): invalid radix: " + radix)
-        }
-        if (this.isZero()) {
-            return "0"
-        }
-        const chunkSize = Math.ceil(Math.log2(radix)).toInt()
-        const bits = this.toStringAsUnsignedBinary()
-        let width = (bits.length - 1) % chunkSize + 1
-        const result = new StringBuilder
-        for (let start: int = 0; start < bits.length;) {
-            const end = start + width
-            result.append(parseInt(bits.substring(start, end), 2).toString(radix))
-            start = end
-            width = chunkSize
-        }
-        return this.addSignToString(result.toString())
-    }
-
-    private addSignToString(value: string): string {
-        return (this.negative() ? "-" : "").concat(value)
     }
 
     /**
@@ -695,18 +600,15 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public static asIntN(bits: long, num: BigInt): BigInt {
-        if (bits == 0 || num.isZero()) {
-            return 0n
-        }
         if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
             throw new RangeError('bits < 0 or bits > Double.MAX_SAFE_INTEGER')
+        }
+        if (bits == 0 || num.isZero()) {
+            return 0n
         }
         if (bits > num.length() * BigInt.shiftSys) {
             return num
         }
-        // operatorLeftShift temporary has limitations to 255 on rhs
-        // in this case must be bits <= 255
-        // please check `operatorLeftShift` implementation
 
         // 2^(bits-1)
         const half = 1n << new BigInt(bits-1)
@@ -730,18 +632,15 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public static asUintN(bits: long, num: BigInt): BigInt {
-        if (bits == 0 || num.isZero()) {
-            return 0n
-        }
         if (bits < 0 || bits > Double.MAX_SAFE_INTEGER) {
             throw new RangeError('bits < 0 or bits > Double.MAX_SAFE_INTEGER')
+        }
+        if (bits == 0 || num.isZero()) {
+            return 0n
         }
         if (bits >= num.length() * BigInt.shiftSys && num.positive()) {
             return num
         }
-        // operatorLeftShift temporary has limitations to 255 on rhs
-        // in this case must be bits <= 255
-        // please check `operatorLeftShift` implementation
         return num & ((1n << (new BigInt(bits))) - 1n)
     }
 
@@ -767,38 +666,25 @@ export final class BigInt {
         return this.sign >= 0
     }
 
-    private getSign(): boolean {
-        return this.positive()
-    }
-
     private length(): int {
-        return this.bytes.length as int
+        return this.bytes.length
     }
 
     private isZero(): boolean {
-         return this.sign == 0
-    }
-
-    private clone(): BigInt {
-        return new BigInt(this.asBytes(), this.sign)
+        return this.sign == 0
     }
 
     // remove leading 0x0
     private static stripLeadingZeros(d: ValueArray<int>): ValueArray<int> {
-        let i = d.length - 1
-
-        if (i < 0 || d[i] != 0) {
-           return d
+        let length = d.length
+        while (length > 0 && d[length - 1] == 0) {
+            --length
         }
-
-        for (; i >= 0 && d[i] == 0; --i) {}
-
-        let result: ValueArray<int> = new ValueArray<int>(i+1)
-
-        for (; i >= 0; --i) {
-            result[i] = d[i]
+        if (length == d.length) {
+            return d
         }
-
+        const result = new ValueArray<int>(length)
+        copyTo(d, result, 0, 0, length)
         return result
     }
 
@@ -811,49 +697,14 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public operatorAdd(other: BigInt): BigInt {
-        let max_len = max(this.length(), other.length()) as int + 1
-        let lhs: ValueArray<int> = this.bytes
-        let rhs: ValueArray<int> = other.bytes
-
-        if (this.negative() != other.negative()) {
-           if (this.negative()) {
-              lhs = this.as2sComplementBytes(max_len - this.length())
-           }
-           else {
-              rhs = other.as2sComplementBytes(max_len - other.length())
-           }
+        if (this.sign == other.sign) {
+            return new BigInt(this.sign, BigInt.addMagnitude(this.bytes, other.bytes))
         }
-
-        let carry: long = 0
-        let sum: long = 0
-        let res: ValueArray<int> = new ValueArray<int>(max_len)
-        for (let i = 0; i < max_len; i++) {
-            sum = carry
-            carry = 0
-            if (i < lhs.length) {
-                sum += lhs[i].toLong() & BigInt.maskSys
-            }
-            if (i < rhs.length) {
-                sum += rhs[i].toLong() & BigInt.maskSys
-            }
-            carry = sum >> BigInt.shiftSys
-            res[i] = (sum & BigInt.maskSys).toInt()
+        const cmp = BigInt.compareMagnitude(this.bytes, other.bytes)
+        if (cmp >= 0) {
+            return new BigInt(this.sign, BigInt.subtractMagnitude(this.bytes, other.bytes))
         }
-
-        let sign: int = 1
-
-        if (this.negative() != other.negative()) {
-           if (res[res.length - 1] == -1) {
-              res = BigInt.to2sComplement(res)
-              sign = -1
-           }
-        } else {
-           if (this.negative()) {
-              sign = -1
-           }
-        }
-
-        return new BigInt(res, sign)
+        return new BigInt(other.sign, BigInt.subtractMagnitude(other.bytes, this.bytes))
     }
 
     /**
@@ -881,136 +732,125 @@ export final class BigInt {
         if (this.isZero() || other.isZero()) {
             return new BigInt()
         }
-
-        let result = new BigInt(0)
-        let lhs = this
-        let rhs = other
-
-        // we're little endian, means digits at our vector
-        // are stored as little-endian manner
-        let product: ValueArray<int> = new ValueArray<int>(lhs.bytes.length + rhs.bytes.length + 1)
-        for (let i = 0; i < lhs.bytes.length; i++) {
-            BigInt.resetBytes(product)
-            let div: long = 0
-            let l: long = lhs.bytes[i].toLong() & BigInt.maskSys
-            for (let j = 0; j < rhs.bytes.length; j++) {
-                let r: long = rhs.bytes[j].toLong() & BigInt.maskSys
-                let mul: long = l * r + div
-
-                product[i + j] = (mul & BigInt.maskSys).toInt()
-
-                div = mul >>> BigInt.shiftSys
-            }
-
-            if (div > 0) {
-                product[i + rhs.bytes.length] = div.toInt()
-            }
-
-            result = result + new BigInt(product, 1)
+        const product = new ValueArray<int>(this.length() + other.length())
+        for (let i = 0; i < this.length(); ++i) {
+            const l = this.bytes[i].toLong() & BigInt.maskSys
+            BigInt.accumulateProduct(product, i, other.bytes, l, 0)
         }
+        return new BigInt(this.sign * other.sign, product)
+    }
 
-        if (this.negative() != other.negative()) {
-            result = result.negate()
+    private static compareMagnitude(lhs: ValueArray<int>, rhs: ValueArray<int>): int {
+        if (lhs.length != rhs.length) {
+            return lhs.length < rhs.length ? -1 : 1
         }
+        for (let i = lhs.length - 1; i >= 0; --i) {
+            const l = lhs[i].toLong() & BigInt.maskSys
+            const r = rhs[i].toLong() & BigInt.maskSys
+            if (l != r) {
+                return l < r ? -1 : 1
+            }
+        }
+        return 0
+    }
 
+    private static addMagnitude(lhs: ValueArray<int>, rhs: ValueArray<int>): ValueArray<int> {
+        const len = max(lhs.length, rhs.length)
+        const result = new ValueArray<int>(len + 1)
+        let carry: long = 0
+        for (let i = 0; i < len; ++i) {
+            const l = i < lhs.length ? lhs[i].toLong() & BigInt.maskSys : (0 as long)
+            const r = i < rhs.length ? rhs[i].toLong() & BigInt.maskSys : (0 as long)
+            const sum = l + r + carry
+            result[i] = sum.toInt()
+            carry = sum >>> 32
+        }
+        result[len] = carry.toInt()
         return result
     }
 
-    private static getCnt(from: long, to:long): long {
-        return (from + ((to - from)/(2 as long)))
+    // lhs >= rhs, both normalized magnitudes.
+    private static subtractMagnitude(lhs: ValueArray<int>, rhs: ValueArray<int>): ValueArray<int> {
+        const result = new ValueArray<int>(lhs.length)
+        let borrow: long = 0
+        for (let i = 0; i < lhs.length; ++i) {
+            const r = i < rhs.length ? rhs[i].toLong() & BigInt.maskSys : (0 as long)
+            const diff = (lhs[i].toLong() & BigInt.maskSys) - r - borrow
+            result[i] = diff.toInt()
+            borrow = diff < 0 ? (1 as long) : (0 as long)
+        }
+        return BigInt.stripLeadingZeros(result)
     }
 
-    private getNearestDivider(divident: BigInt, divisor: BigInt): [Long, BigInt] {
-        let sub = divident - divisor
-        if (sub.negative()) {
-            // i.e. divisor is greater than divident, so the latter is a remainder
-            return [0, divident]
+    // Multiply by one unsigned limb and add a limb (also used by parsing).
+    private static multiplyAddDigit(lhs: ValueArray<int>, digit: long, carry: long): ValueArray<int> {
+        const result = new ValueArray<int>(lhs.length + 1)
+        BigInt.accumulateProduct(result, 0, lhs, digit, carry)
+        return BigInt.stripLeadingZeros(result)
+    }
+
+    private static accumulateProduct(result: ValueArray<int>, offset: int, lhs: ValueArray<int>,
+                                     digit: long, carry: long): void {
+        for (let i = 0; i < lhs.length; ++i) {
+            // The unsigned sum fits in 64 bits, including the accumulated limb and carry.
+            const sum = (lhs[i].toLong() & BigInt.maskSys) * digit +
+                (result[offset + i].toLong() & BigInt.maskSys) + carry
+            result[offset + i] = sum.toInt()
+            carry = sum >>> 32
         }
-        if (divident < MAX_REGULAR_INTEGER) {
-            let dividentLong: long = divident.getLong()
-            let divisorLong: long = divisor.getLong()
-            let quotent: long = dividentLong / divisorLong
-            let remainder: long = dividentLong % divisorLong
-            return [quotent, new BigInt(remainder)]
+        result[offset + lhs.length] = carry.toInt()
+    }
+
+    private static divideByDigit(lhs: ValueArray<int>, divisor: long): [ValueArray<int>, long] {
+        const result = new ValueArray<int>(lhs.length)
+        let remainder: long = 0
+        for (let i = lhs.length - 1; i >= 0; --i) {
+            // Two half limbs keep the intermediate in the positive signed-long range.
+            let n = (remainder << 16) | (lhs[i] >>> 16).toLong()
+            const hi = n / divisor
+            n = ((n % divisor) << 16) | (lhs[i] & 0xffff).toLong()
+            result[i] = ((hi << 16) | (n / divisor)).toInt()
+            remainder = n % divisor
         }
-        let from: long = 1
-        let to: long = BigInt.baseSys - (1 as long)
-        let cnt: long = BigInt.getCnt(from, to)
-        let res2: BigInt
-
-        let done = false
-        do {
-            let res1 = divident - ((new BigInt(cnt)) * divisor)
-            let b1: boolean = res1.negative()
-            if (res1.isZero())
-            {
-                return [cnt, res1]
-            }
-            res2 = divident - ((new BigInt(cnt - 1)) * divisor)
-            let b2: boolean = res2.positive()
-            if (res2.isZero())
-            {
-                cnt--
-                done = true
-                return [cnt, res2]
-            }
-
-            if (b1 && b2)
-            {
-                cnt--
-                done = true
-            }
-            if (!b1) {
-                from = cnt
-                cnt = BigInt.getCnt(from, to)
-
-            }
-            if (!b2) {
-                to = cnt
-                cnt = BigInt.getCnt(from, to)
-            }
-        } while (!done)
-
-        return [cnt, res2]
+        return [BigInt.stripLeadingZeros(result), remainder]
     }
 
     private doDivide(other: BigInt): [ValueArray<int>, ValueArray<int>] {
-        let divisor = other.negative() ? other.negate() : other
-
-        let bytes: ValueArray<int> = new ValueArray<int>(divisor.bytes.length)
-        let idx = this.bytes.length - 1
-        let res: ValueArray<int> = new ValueArray<int>(this.bytes.length)
-        for (let i=0; i < divisor.bytes.length && idx >= 0; i++, idx--) {
-            bytes[divisor.bytes.length - i - 1] = this.bytes[idx]
+        const divisor = other.bytes
+        if (BigInt.compareMagnitude(this.bytes, divisor) < 0) {
+            return [[] as ValueArray<int>, this.bytes]
         }
-
-        let div = new BigInt(bytes, 1)
-
-        let position = 0
-
-        do {
-            let ret: [Long, BigInt]
-            ret = this.getNearestDivider(div, divisor)
-            res[position++] = ret[0].toInt()
-            if (idx >= 0) {
-                let size = (ret[1] as BigInt).bytes.length + 1
-                bytes = new ValueArray<int>(size)
-                bytes[0] = this.bytes[idx]
-                for (let i=0; i < (ret[1] as BigInt).bytes.length; i++) {
-                    bytes[i + 1] = (ret[1] as BigInt).bytes[i]
-                }
-                div = new BigInt(bytes, 1)
-            } else {
-               div = ret[1] as BigInt
+        if (divisor.length == 1) {
+            const qr = BigInt.divideByDigit(this.bytes, divisor[0].toLong() & BigInt.maskSys)
+            return [qr[0], BigInt.stripLeadingZeros(BigInt.fromUnsignedLong(qr[1]))]
+        }
+        const quotient = new ValueArray<int>(this.length())
+        let remainder: ValueArray<int> = []
+        for (let i = this.length() - 1; i >= 0; --i) {
+            const next = new ValueArray<int>(remainder.length + 1)
+            next[0] = this.bytes[i]
+            copyTo(remainder, next, 1, 0, remainder.length)
+            remainder = BigInt.stripLeadingZeros(next)
+            if (BigInt.compareMagnitude(remainder, divisor) < 0) {
+                continue
             }
-        } while(idx-- >= 0)
-
-        let result: ValueArray<int> = new ValueArray<int>(position)
-        for (let i = 0; i < position; i++) {
-           result[i] = res[position - i - 1]
+            // Select the largest limb whose product fits. The inclusive interval
+            // shrinks on every iteration, even at the maximum unsigned limb.
+            let low: long = 1
+            let high = BigInt.maskSys
+            while (low <= high) {
+                const mid = low + (high - low) / 2
+                const product = BigInt.multiplyAddDigit(divisor, mid, 0)
+                if (BigInt.compareMagnitude(product, remainder) <= 0) {
+                    low = mid + 1
+                } else {
+                    high = mid - 1
+                }
+            }
+            quotient[i] = high.toInt()
+            remainder = BigInt.subtractMagnitude(remainder, BigInt.multiplyAddDigit(divisor, high, 0))
         }
-
-        return [result, div.bytes]
+        return [quotient, remainder]
     }
 
     private operatorDivideInternal(other: BigInt): [BigInt, BigInt] {
@@ -1018,18 +858,8 @@ export final class BigInt {
             throw new Error("BigInt: division by zero")
         }
 
-        if (this.isZero()) {
-            return [new BigInt(0), new BigInt(0)]
-        }
-
-        let div_res = this.doDivide(other)
-        let quot: ValueArray<int> = div_res[0]
-        let rem: ValueArray<int> = div_res[1]
-
-        let quotent: BigInt = new BigInt(quot, this.negative() != other.negative() ? -1 : 1)
-        let remainder: BigInt = new BigInt(rem, this.negative() ? -1 : 1)
-
-        return [quotent, remainder]
+        const qr = this.doDivide(other)
+        return [new BigInt(this.sign * other.sign, qr[0]), new BigInt(this.sign, qr[1])]
     }
 
     /**
@@ -1074,7 +904,7 @@ export final class BigInt {
             res = BigInt.to2sComplement(res)
         }
 
-        return new BigInt(res, sign)
+        return new BigInt(sign, res)
     }
 
     /**
@@ -1122,21 +952,10 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public operatorGreaterThan(other: BigInt): boolean {
-        if (this.positive() && other.negative()) {
-            return true
+        if (this.sign != other.sign) {
+            return this.sign > other.sign
         }
-
-        if (this.negative() && other.positive()) {
-            return false
-        }
-
-        let sub = this.operatorSubtract(other)
-
-        if (sub.negative() || sub.isZero()) {
-            return false
-        }
-
-        return true
+        return this.sign * BigInt.compareMagnitude(this.bytes, other.bytes) > 0
     }
 
     /**
@@ -1180,7 +999,7 @@ export final class BigInt {
      *
      * @param { BigInt } other The number of bits to shift.
      * @returns { BigInt } The shifted BigInt.
-     * @throws { Error } Throw Error when other is negative or other is greater than BigInt.baseSys - 1.
+     * @throws { Error } Throw Error when the positive shift exceeds the supported digit limit.
      * @syscap SystemCapability.Utils.Lang
      * @FaAndStageModel
      */
@@ -1188,47 +1007,31 @@ export final class BigInt {
         if (other.negative()) {
             return this.operatorRightShift(other.negate())
         }
-
-        // we can't shift more than container can hold
-        let max_shift = new BigInt(BigInt.baseSys - 1)
-        if (other.abs() > max_shift) {
+        if (this.isZero() || other.isZero()) {
+            return this
+        }
+        // Retain the supported shift limit and check before narrowing or allocating.
+        if (other > new BigInt(BigInt.maskSys)) {
             throw new Error("BigInt: too many digits in integer")
         }
-
-        let lhs = this
-        if (other.isZero()) {
-            return lhs
+        const count = other.getLong()
+        const wordShift = (count / 32).toInt()
+        const bitShift = (count % 32).toInt()
+        const len = this.length().toLong() + wordShift + (bitShift == 0 ? 0 : 1)
+        if (len > Int.MAX_VALUE) {
+            throw new Error("BigInt: too many digits in integer")
         }
-
-        let limit:long = other.getLong()
-
-        let wordSize:int = 32
-
-        let wordShift: int = ((limit / wordSize).toInt());
-        let bitShift: int = ((limit % wordSize).toInt());
-
-        let oldLength: int = this.bytes.length;
-        let newLength: int = oldLength + wordShift + (bitShift > 0 ? 1 : 0);
-        let newBytes: ValueArray<int> = new ValueArray<int>(newLength)
-
-        if (bitShift > 0) {
-            let carry: int = 0;
-            let rightShift = wordSize - bitShift;
-            for (let i: int = 0; i < oldLength; i++) {
-                let currentWord: int = this.bytes[i];
-                let newWord: int = (((currentWord << bitShift) | carry) & 0xFFFFFFFF).toInt();
-                carry = (currentWord >>> rightShift);
-                newBytes[i + wordShift] = newWord;
-            }
-            if (carry > 0) {
-                newBytes[newLength - 1] = carry;
-            }
-        } else {
-            copyTo(this.bytes, newBytes, wordShift, 0, oldLength);
+        const result = new ValueArray<int>(len.toInt())
+        let carry: long = 0
+        for (let i = 0; i < this.length(); ++i) {
+            const shifted = ((this.bytes[i].toLong() & BigInt.maskSys) << bitShift) | carry
+            result[i + wordShift] = shifted.toInt()
+            carry = shifted >>> 32
         }
-
-        return new BigInt(newBytes, this.sign);
-
+        if (bitShift != 0) {
+            result[result.length - 1] = carry.toInt()
+        }
+        return new BigInt(this.sign, result)
     }
 
     /**
@@ -1243,47 +1046,25 @@ export final class BigInt {
         if (other.negative()) {
             return this.operatorLeftShift(other.negate())
         }
-
-        if (other.isZero()) {
+        if (this.isZero() || other.isZero()) {
             return this
         }
-
-        let lhs = this.as2sComplementBytes()
-
-        // consider shifting limits, as we can not shift more
-        // than stored at the BigInt object
-        let bit: long = (1 << (BigInt.shiftSys - 1))
-        // it is equal to  len * 8 or len * log2(baseSys)
-        let limit: long = this.length() * BigInt.shiftSys
-        let lval: long = other.getLong()
-        limit = limit >= lval ? lval : limit
-
-        let last: long = 0x0
-        for (let i: long = 0; i < limit; i++) {
-
-            let first: long = this.negative() ? 1 : 0
-            for (let j: int = (lhs.length as int) - 1; j>=0; j--) {
-
-                let a: long = lhs[j].toLong() & BigInt.maskSys
-                last = a & 0x1
-                a = (a >> 1) & BigInt.maskSys
-                if (first) {
-                    a = a | bit
-                }
-
-                lhs[j] = (a & BigInt.maskSys).toInt()
-                first = last
-            }
+        // Compare the full count before converting to long (which truncates).
+        if (other >= new BigInt(this.length().toLong() * 32)) {
+            return this.negative() ? new BigInt(-1) : new BigInt()
         }
-
-        let sign = 1
-
-        if (lhs[lhs.length - 1] == -1) {
-            lhs = BigInt.to2sComplement(lhs)
-            sign = -1
+        const count = other.getLong()
+        const wordShift = (count / 32).toInt()
+        const bitShift = (count % 32).toInt()
+        const source = this.as2sComplementBytes(0)
+        const result = new ValueArray<int>(source.length - wordShift)
+        let carry = this.negative() ? -1 : 0
+        for (let i = source.length - 1; i >= wordShift; --i) {
+            result[i - wordShift] = bitShift == 0 ? source[i] :
+                (source[i] >>> bitShift) | (carry << (32 - bitShift))
+            carry = source[i]
         }
-
-        return new BigInt(lhs, sign)
+        return new BigInt(this.sign, this.negative() ? BigInt.to2sComplement(result) : result)
     }
 
     /**
@@ -1294,7 +1075,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public operatorIncrement(): BigInt {
-        return new BigInt("1") + this
+        return new BigInt(1) + this
     }
 
     /**
@@ -1305,13 +1086,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public operatorDecrement(): BigInt {
-        return this - new BigInt("1")
-    }
-
-    private static invertBytes(bytes: ValueArray<int>): void{
-        for (let i = 0; i < bytes.length; i++) {
-            bytes[i] = (~bytes[i]) & BigInt.maskSys.toInt()
-        }
+        return this - new BigInt(1)
     }
 
     /**
@@ -1322,27 +1097,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public operatorBitwiseNot(): BigInt {
-        let len = this.length() + 1
-        let res: ValueArray<int> = new ValueArray<int>(len)
-
-        for (let i = 0; i<len; i++) {
-            res[i] = i < this.length() ? this.bytes[i] : 0
-        }
-
-        if (this.negative()) {
-           res = BigInt.to2sComplement(res)
-        }
-
-        BigInt.invertBytes(res)
-
-        let sign = 1
-
-        if (res[res.length - 1] == -1) {
-           res = BigInt.to2sComplement(res)
-           sign = -1
-        }
-
-        return new BigInt(res, sign)
+        return this.negate().operatorSubtract(new BigInt(1))
     }
 
     /**
@@ -1358,46 +1113,18 @@ export final class BigInt {
         if (exponent.negative()) {
             throw new RangeError("Exponent must be non-negative")
         }
-        if (exponent.isZero()) {
-            return 1n
-        }
-        if (this.isZero()) {
-            return 0n
-        }
-
-        const one = 1n
-        if (exponent === one) {
-            return new BigInt(this)
-        }
-
-        let trailingZeros = 0n
-        let temp = new BigInt(exponent)
-        while((temp & one).isZero()) {
-            trailingZeros++
-            temp = temp >> one
-        }
-
-        const shiftedExp = exponent >> trailingZeros
-
-        let result: BigInt = 1n
-        let base: BigInt = this
-        let exp: BigInt = shiftedExp
-
+        let result = new BigInt(1)
+        let base = this
+        let exp = exponent
         while (!exp.isZero()) {
-            if ((exp & one) === one) {
+            if ((exp.bytes[0] & 1) != 0) {
                 result = result * base
-                if (exp === one) {
-                    break;
-                }
             }
-            base = base * base
-            exp = exp >> one
+            exp = exp >> 1n
+            if (!exp.isZero()) {
+                base = base * base
+            }
         }
-
-        for (let i = 0; i < trailingZeros; i++) {
-            result = result * result
-        }
-
         return result
     }
 
@@ -1409,24 +1136,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public negate(): BigInt {
-        return new BigInt(this.bytes, this.sign * -1)
-    }
-
-    private abs(): BigInt {
-        return new BigInt(this.bytes, 1)
-    }
-
-    private asBytes(): ValueArray<int> {
-        let bytes: ValueArray<int> = new ValueArray<int>(this.length())
-        for (let i = 0; i < this.length(); i++) {
-            bytes[i] = this.bytes[i]
-        }
-
-        return bytes
-    }
-
-    private as2sComplementBytes(): ValueArray<int> {
-        return this.as2sComplementBytes(0)
+        return new BigInt(-this.sign, this.bytes)
     }
 
     private as2sComplementBytes(pad: int): ValueArray<int> {
@@ -1438,36 +1148,6 @@ export final class BigInt {
         }
 
         return this.negative() ? BigInt.to2sComplement(bytes) : bytes
-    }
-
-    private bytesToDigits(input: ValueArray<int>): ValueArray<int> {
-
-        let rbytes = BigInt.reverse(input)
-        let digits: ValueArray<int> = []
-        let mask: ValueArray<int> = []
-        if (BigInt.shiftSys == 8) {
-            mask = [2, 5, 6]
-        } else if (BigInt.shiftSys == 16) {
-            mask = [6, 5, 5, 3, 6]
-        } else if (BigInt.shiftSys == 24){
-            mask = [1, 6, 7, 7, 7, 2, 1, 6]
-        } else if (BigInt.shiftSys == 30) {
-            mask = [1, 0, 7, 3, 7, 4, 1, 8, 2, 4]
-        } else if (BigInt.shiftSys == 32) {
-            mask = [4, 2, 9, 4, 9, 6, 7, 2, 9, 6]
-        }
-        for (let i = 0; i < rbytes.length; i++) {
-            digits = BigInt.multiplyDigits(digits, mask)
-            let b = ((rbytes[i].toLong() & BigInt.maskSys) as Long).toString()
-            let temp: ValueArray<int> = new ValueArray<int>(b.length.toInt())
-            for (let j = 0; j < b.length; j++) {
-                temp[j] = b.charAt(j).toInt() - c'0'.toInt();
-            }
-
-            digits = BigInt.addDigits(digits, temp)
-        }
-
-        return digits
     }
 
     private static processRadixPrefix(s: string): [string, int] {
@@ -1485,300 +1165,114 @@ export final class BigInt {
         return [s, 10]
     }
 
-    private static multiplyDecimalArrayWithDigit(a: Array<int>, digit: int): Array<int> {
-        const lenA: int = a.length
-        const result: Array<int> = Array.create<int>(lenA + 1, 0)
-        let carry: int = 0
-
-        for (let i = lenA - 1; i >= 0; i--) {
-            const product: int = a[i] * digit + carry
-            result[i + 1] = product % 10
-            carry = product / 10
-        }
-
-        if (carry > 0) {
-            result[0] = carry
-            return result
-        }
-        return result.slice(1)
-
-    }
-
-    private static addDecimalArrayWithDigit(a: Array<int>, digit: int): Array<int> {
-        if (digit === 0) return a.slice()
-        const result: Array<int> = a.slice()
-        let carry = digit
-        let i: int = result.length - 1
-
-        while (i >= 0 && carry > 0) {
-            const sum: int = result[i] + carry
-            result[i] = sum % 10
-            carry = sum / 10
-            i--
-        }
-        if (carry > 0) {
-            result.unshift(carry)
-        }
-        return result
-    }
-
-    private static convertToDecimalArray(s: string, radix: int): Array<int> {
-        if (s.isEmpty()) {
-            return [0]
-        }
-
-        let result: Array<int> = [0]
-        for (let i = 0; i < s.length; i++) {
-            let currentChar: char = s.charAt(i)
-            if (currentChar == c'_') {
-                continue
-            }
-
-            let digitValue: int
-            let charCode = currentChar.toInt()
-
-            if (radix == 16) {
-                if (charCode >= c'0'.toInt() && charCode <= c'9'.toInt()) {
-                    digitValue = charCode - c'0'.toInt()
-                } else if (charCode >= c'a'.toInt() && charCode <= c'f'.toInt()) {
-                    digitValue = charCode - c'a'.toInt() + 10
-                } else {
-                    digitValue = charCode - c'A'.toInt() + 10
-                }
-            } else if (radix == 8) {
-                digitValue = charCode - c'0'.toInt()
-            } else if (radix == 2) {
-                digitValue = charCode - c'0'.toInt()
-            } else {
-                throw new IllegalArgumentError()
-            }
-
-            result = BigInt.multiplyDecimalArrayWithDigit(result, radix)
-            result = BigInt.addDecimalArrayWithDigit(result, digitValue)
-        }
-
-        return result
-    }
-
     private static parseFromString(s: string): [ValueArray<int>, int] {
         if (s.isEmpty()) {
-            // Return 0 when provided string is empty
-            s = "0"
+            return [[] as ValueArray<int>, 0]
         }
-
-        const processedStringRadix = BigInt.processRadixPrefix(s)
-        s = processedStringRadix[0]
-        let radix = processedStringRadix[1]
-
-        if (s.isEmpty() || !BigInt.validate(s,radix)) {
-            throw new Error("BigInt.parseFromString(): provided string is invalid")
+        const prefixed = BigInt.processRadixPrefix(s)
+        s = prefixed[0]
+        const radix = prefixed[1]
+        const invalid = "BigInt.parseFromString(): provided string is invalid"
+        if (s.isEmpty()) {
+            throw new Error(invalid)
         }
-
-        let firstChar = s.charAt(0)
-        let negative: boolean = (firstChar == c'-')
-        if (firstChar == c'-' || firstChar == c'+') {
-            s = s.substring(1)
+        let sign = 1
+        let start = 0
+        // Legacy radix strings allow a sign after the prefix, not before it.
+        if (s.charAt(0) == c'-' || s.charAt(0) == c'+') {
+            sign = s.charAt(0) == c'-' ? -1 : 1
+            start = 1
         }
-
-        if(radix != 10) {
-            s = BigInt.convertToDecimalArray(s,radix).join('')
-        }
-        let len: int = s.length.toInt()
-        let shift: int = 0
-        let expPosition: int = s.indexOf(c'e')
-        if (expPosition > 0) {
-            shift = BigInt.parseInt(s, expPosition + 1, len)
-            len = expPosition
-        }
-        let digits = new Array<Int>()
-        for (let i = 0; i < len; i++) {
-            if (s.charAt(i) == c'_') {
+        let digits = new Array<int>()
+        let fraction = -1
+        let i = start
+        for (; i < s.length; ++i) {
+            const c = s.charAt(i)
+            const digit = BigInt.digitValue(c)
+            if (digit >= 0 && digit < radix) {
+                digits.push(digit)
+            } else if (c == c'_' && i > start && i + 1 < s.length &&
+                BigInt.isDigit(s.charAt(i - 1), radix) && BigInt.isDigit(s.charAt(i + 1), radix)) {
                 continue
-            }
-
-            if (s.charAt(i) == c'.') {
-                shift -= len - i - 1; // Length of fraction part.
-                continue
-            }
-
-            if (i >= len + shift) { // Check the rest is zeros for negative shift.
-                if (s.charAt(i) != c'0') {
-                    throw new Error("Can't convert number " + s + " to BigInt because it's not an integer")
-                }
+            } else if (radix == 10 && c == c'.' && fraction < 0) {
+                fraction = digits.length
+            } else if (radix == 10 && (c == c'e' || c == c'E')) {
+                break
             } else {
-                digits.push(s.charAt(i).toInt() - c'0'.toInt())
+                throw new Error(invalid)
             }
         }
-
-        // In case of unnormalized float, e.g. 0e-3, append at least one 0.
-        for (let i = 0; i < shift || digits.length == 0; i++) {
-            digits.push(0)
+        // Preserve the legacy zero mantissa spelling ".e+4" accepted by ArkTS.
+        if (digits.length == 0 && fraction < 0) {
+            throw new Error(invalid)
         }
-
-        let bytes = BigInt.stripLeadingZeros(BigInt.toBytes(digits))
-        let sign = bytes.length == 0 ? 0 : negative ? -1 : 1
-
+        let exponent: long = 0
+        if (i < s.length) {
+            ++i
+            let expSign = 1
+            if (i < s.length && (s.charAt(i) == c'+' || s.charAt(i) == c'-')) {
+                expSign = s.charAt(i) == c'-' ? -1 : 1
+                ++i
+            }
+            if (i == s.length || !BigInt.isDigit(s.charAt(i), 10)) {
+                throw new Error(invalid)
+            }
+            for (; i < s.length; ++i) {
+                const c = s.charAt(i)
+                if (c == c'_' && i + 1 < s.length && BigInt.isDigit(s.charAt(i - 1), 10) &&
+                    BigInt.isDigit(s.charAt(i + 1), 10)) {
+                    continue
+                }
+                if (!BigInt.isDigit(c, 10)) {
+                    throw new Error(invalid)
+                }
+                // Saturate rather than overflow; an exponent this large cannot
+                // cancel a representable nonzero fraction or fit the digit array.
+                exponent = min(exponent * 10 + BigInt.digitValue(c), Int.MAX_VALUE.toLong() * 32)
+            }
+            exponent *= expSign
+        }
+        const shift = exponent - (fraction < 0 ? 0 : digits.length - fraction)
+        let first = 0
+        while (first < digits.length && digits[first] == 0) {
+            ++first
+        }
+        if (first == digits.length) {
+            return [[] as ValueArray<int>, 0]
+        }
+        const end = digits.length.toLong() + min(shift, (0 as long))
+        for (let j = digits.length - 1; j >= end; --j) {
+            if (digits[j] != 0) {
+                throw new Error("Can't convert number " + s + " to BigInt because it's not an integer")
+            }
+        }
+        if (end + max(shift, (0 as long)) > Int.MAX_VALUE) {
+            throw new Error("BigInt: too many digits in integer")
+        }
+        let bytes: ValueArray<int> = []
+        for (let j = first; j < end; ++j) {
+            bytes = BigInt.multiplyAddDigit(bytes, radix.toLong(), digits[j].toLong())
+        }
+        for (let j: long = 0; j < shift; ++j) {
+            bytes = BigInt.multiplyAddDigit(bytes, 10, 0)
+        }
         return [bytes, sign]
     }
 
-    private static parseInt(s: string, start: int, end: int): int {
-        let value: int = 0
-        let sign: int = 1
-        let firstChar = s.charAt(start)
-        if (firstChar == c'-' || firstChar == c'+') {
-            start += 1
-            if (firstChar == c'-') {
-                sign = -1
-            }
+    private static digitValue(c: char): int {
+        if (c >= c'0' && c <= c'9') {
+            return c.toInt() - c'0'.toInt()
         }
-
-        for (let i = start; i < end; ++i) {
-            value = value * 10 + (s.charAt(i).toInt() - c'0'.toInt())
+        const lower = c.toLowerCase()
+        if (lower >= c'a' && lower <= c'z') {
+            return lower.toInt() - c'a'.toInt() + 10
         }
-
-        return sign * value
+        return -1
     }
 
-    private static toBytes(digits: Array<Int>): ValueArray<int> {
-        // 3402 bits per each 1024 symbols for decimal number in string
-        let chunkSize = (((digits.length * BigInt.BITS_PER_1024_DEC) >>> 10) + BigInt.shiftSys) >>> 5
-        let bytes: ValueArray<int> = new ValueArray<int>(chunkSize.toInt())
-        let position = 0
-        while (!(digits.length == 0)) {
-            let carry: long = 0
-            for (let i = 0; i < digits.length; i++) {
-                let current: long = digits[i].toLong() + carry * (10 as long)
-                if (current < BigInt.baseSys) {
-                    carry = current
-                    digits[i] = 0
-                    continue
-                }
-
-                digits[i] = (current >>> BigInt.shiftSys).toInt()
-                carry = current & BigInt.maskSys
-            }
-
-            bytes[position++] = carry.toInt()
-            while (!(digits.length == 0)) {
-                if (digits[0] == 0) {
-                    digits.shift()
-                } else {
-                    break
-                }
-            }
-        }
-
-        return bytes
-    }
-
-    private static validate(s: string, radix: int = 10): boolean {
-        let expPosition = -1
-        let isDouble = false
-        for (let i = 0; i < s.length; i++) {
-            let c = s.charAt(i)
-            if (BigInt.isValidDigitForRadix(c, radix)) {
-            } else if ((c == c'_') && (i > 0) && (i < s.length - 1)) {
-                // Underscore, allowed only between digits
-            } else if ((i == 0 || i == expPosition) && (c == c'-' || c == c'+')) {
-                // Minus or plus sign, allowed at the beginning of the string
-                // or at the beggining of the scientific notation
-            } else if (c == c'.' && !isDouble && expPosition < 0 && radix == 10) {
-                // Fraction is not allowed in exponential part
-                isDouble = true
-            } else if ((c == c'e') && expPosition < 0) {
-                expPosition = i + 1
-            } else {
-                // Invalid character
-                return false
-            }
-        }
-
-        return true
-    }
-
-    private static isValidDigitForRadix(judgeChar: char, radix: int): boolean {
-        switch (radix) {
-            case 2:
-                return judgeChar == c'0' || judgeChar == c'1'
-
-            case 8:
-                return judgeChar >= c'0' && judgeChar <= c'7'
-
-            case 10:
-                return judgeChar >= c'0' && judgeChar <= c'9'
-
-            case 16:
-                return (judgeChar >= c'0' && judgeChar <= c'9') ||
-                       (judgeChar >= c'A' && judgeChar <= c'F') ||
-                       (judgeChar >= c'a' && judgeChar <= c'f')
-            default:
-                return false
-        }
-    }
-
-    private static multiplyDigits(lhs: ValueArray<int>, rhs: ValueArray<int>): ValueArray<int> {
-        if ((lhs.length == 0) || (rhs.length == 0)) {
-            let r: ValueArray<int> = new ValueArray<int>(1)
-            r[0] = 0
-            return r
-        }
-
-        if (lhs.length == 1 && lhs[0] == 0) {
-            let r: ValueArray<int> = new ValueArray<int>(1)
-            r[0] = 0
-            return r
-        }
-
-        if (rhs.length == 0 && rhs[0] == 0) {
-            let r: ValueArray<int> = new ValueArray<int>(1)
-            r[0] = 0
-            return r
-        }
-
-        let len1: int = lhs.length as int
-        let len2: int = rhs.length as int
-        let product: ValueArray<int> = new ValueArray<int>(len1 + len2)
-        BigInt.resetBytes(product)
-
-        for (let i = len1 - 1; i >= 0; i--) {
-            let mulflag: long = 0
-            let addflag: long = 0
-            for (let j = len2 - 1; j >= 0; j--) {
-                let l: long = lhs[i].toLong() & BigInt.maskSys
-                let r: long = rhs[j].toLong() & BigInt.maskSys
-                let temp1: long = l * r + mulflag
-
-                mulflag = temp1 / 10
-                temp1 = temp1 % 10
-                let temp2: long = product[i + j + 1] + temp1 + addflag
-                product[i + j + 1] = (temp2 % 10).toInt()
-                addflag = temp2 / 10
-            }
-
-            product[i] = (product[i] + mulflag + addflag).toInt()
-        }
-
-        if (!(product.length == 0)) {
-            if (product[0] == 0) {
-               let res: ValueArray<int> = new ValueArray<int>(product.length - 1)
-               for (let i = 1; i < product.length; i++ ) {
-                   res[i - 1] = product[i]
-               }
-               product = res
-            }
-        }
-
-        return product
-    }
-
-    private static reverse(input: ValueArray<int>): ValueArray<int> {
-        let result: ValueArray<int> = new ValueArray<int>(input.length)
-        let j = 0
-        for (let i = input.length - 1; i >= 0; --i) {
-            result[j++] = input[i]
-        }
-
-        return result
+    private static isDigit(c: char, radix: int): boolean {
+        const digit = BigInt.digitValue(c)
+        return digit >= 0 && digit < radix
     }
 
     private static to2sComplement(input: ValueArray<int>): ValueArray<int> {
@@ -1793,31 +1287,6 @@ export final class BigInt {
         return input
     }
 
-    private static addDigits(lhs: ValueArray<int>, rhs: ValueArray<int>): ValueArray<int> {
-        let max_len = max(lhs.length, rhs.length) as int
-        let result: ValueArray<int> = new ValueArray<int>(max_len)
-
-        let carry: int = 0
-        for (let i: int = 0; i < max_len; i++) {
-            let l: int = i < lhs.length ? lhs[lhs.length - i - 1] : 0
-            let r: int = i < rhs.length ? rhs[rhs.length - i - 1] : 0
-            let sum: int = l + r + carry
-            carry = sum / 10
-            result[result.length - i - 1] = ((sum % 10) as int)
-        }
-
-        if (carry > 0) {
-            let tmp = result
-            result = new ValueArray<int>(max_len + 1)
-            result[0] = carry
-            for (let i = 1; i <= max_len; i++) {
-                result[i] = tmp[i - 1]
-            }
-        }
-
-        return result
-    }
-
     /**
      * Returns the value of an object as a double
      *
@@ -1826,12 +1295,34 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public doubleValue(): double {
-        let buff = 0 as number
-        const bytes = this.bytes
-        for (let i = 0; i < bytes.length; ++i) {
-            buff += (bytes[i].toLong() & BigInt.maskSys).toDouble() * Math.pow(BigInt.baseSys, i)
+        if (this.isZero()) {
+            return 0.0
         }
-        return this.sign * buff
+        const bits = (this.length() - 1).toLong() * 32 + 32 - Math.clz32(this.bytes[this.length() - 1])
+        if (bits > 1024) {
+            return this.sign * Double.POSITIVE_INFINITY
+        }
+        // Take the leading 53 bits and round once, to nearest with ties to even.
+        const shift = max(bits - 53, (0 as long)).toInt()
+        let mantissa: long = 0
+        for (let bit = bits.toInt() - 1; bit >= shift; --bit) {
+            mantissa = (mantissa << 1) | ((this.bytes[bit / 32] >>> (bit % 32)) & 1).toLong()
+        }
+        if (shift > 0) {
+            const roundBit = shift - 1
+            const word = roundBit / 32
+            const bit = roundBit % 32
+            if (((this.bytes[word] >>> bit) & 1) != 0) {
+                let sticky = (this.bytes[word].toLong() & (((1 as long) << bit) - 1)) != 0
+                for (let i = 0; i < word && !sticky; ++i) {
+                    sticky = this.bytes[i] != 0
+                }
+                if (sticky || (mantissa & 1) != 0) {
+                    ++mantissa
+                }
+            }
+        }
+        return this.sign * mantissa.toDouble() * Math.pow(2.0, shift.toDouble())
     }
 
     /**
@@ -1844,18 +1335,11 @@ export final class BigInt {
     public getLong(): long {
         let buff = 0 as long
         const bytes = this.bytes
-        const num = Math.min(2, bytes.length)
+        const num = min(2, bytes.length)
         for (let i = 0; i < num; ++i) {
             buff += (bytes[i].toLong() & BigInt.maskSys) << i * BigInt.shiftSys
         }
         return this.sign * buff
-    }
-
-    /**
-     * Return clipped bigint num to 64 bits
-     */
-    private static asUint64(num: BigInt): BigInt {
-        return num & BigInt.BIGINT64_MASK
     }
 
     /**
@@ -1866,7 +1350,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     public getULong(): long {
-        return BigInt.asUint64(this).getLong()
+        return this.getLong()
     }
 
     /**
@@ -1958,53 +1442,12 @@ export final class BigInt {
     }
 
     private static fromDoubleInteger(d: double): BigInt {
-        if (!Number.isFinite(d)) {
-            throw new RangeError(`the Double value ${d} cannot be converted to a BigInt because it is not finite`);
-        }
-
-        if (d == 0) {
-            return new BigInt(0);
-        }
-
-        const buffer = new ArrayBuffer(8);
-        const view = new DataView(buffer);
-
-        // big-endian
-        view.setFloat64(0, d, false);
-
-        const hi = view.getUint32(0);
-        const lo = view.getUint32(4);
-
-        // IEEE-754
-        const signBit = hi >>> 31;
-        const exponentBits = (hi >>> 20) & 0x7FF;
-        const significandHi = hi & 0xFFFFF;
-        const significandLo = lo;
-
-        // Mantissa as integer val can hold upto 52 bit
-        let mantissaNum = significandHi * Math.pow(2, 32) + significandLo;
-
-        let exponent: int;
-        if (exponentBits === 0) {
-            // exponent = 1 - bias - 52
-            exponent = (1 - 1023 - 52) as int;
-        } else {
-            // (1.xxx... * 2^(exponentBits - bias))
-            mantissaNum += Math.pow(2, 52);  // hidden bit
-            exponent = (exponentBits - 1023 - 52).toInt();
-        }
-
-        // mantissaNum is integer <= 2^53-1
-        let result = new BigInt(mantissaNum as double);
-        if (exponent > 0) {
-            result = result.operatorLeftShift(new BigInt(exponent));
-        } else if (exponent < 0) {
-            result = result.operatorRightShift(new BigInt(-exponent));
-        }
-        if (signBit) {
-            result = result.negate();
-        }
-        return result;
+        // Called only for finite integral doubles outside the safe integer range.
+        const bits = Double.bitCastToLong(d)
+        const exponent = (((bits >>> 52) & 0x7ff) - 1023 - 52).toInt()
+        const mantissa = (bits & (((1 as long) << 52) - 1)) | ((1 as long) << 52)
+        const result = new BigInt(mantissa).operatorLeftShift(new BigInt(exponent))
+        return bits < 0 ? result.negate() : result
     }
 
 }

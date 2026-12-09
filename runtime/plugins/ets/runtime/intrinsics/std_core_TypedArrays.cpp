@@ -228,19 +228,19 @@ namespace {
 
 namespace unbox {
 
-constexpr uint64_t LONG_SHIFT = 32U;
-constexpr uint64_t LONG_MASK = (uint64_t {1} << LONG_SHIFT) - uint64_t {1U};
+constexpr uint32_t BIGINT_LIMB_BITS = 32U;
 
 [[nodiscard]] EtsLong GetLong(const EtsBigInt *bigint)
 {
     const auto *bytes = bigint->GetBytes();
     ASSERT(bytes != nullptr);
-    auto buff = EtsLong {0};
+    uint64_t buff = 0;
     const auto len = std::min(uint32_t {2U}, static_cast<uint32_t>(bytes->GetLength()));
     for (uint32_t i = 0; i < len; ++i) {
-        buff += static_cast<EtsLong>((static_cast<uint32_t>(bytes->Get(i)) & LONG_MASK) << i * LONG_SHIFT);
+        buff |= static_cast<uint64_t>(static_cast<uint32_t>(bytes->Get(i))) << (i * BIGINT_LIMB_BITS);
     }
-    return bigint->GetSign() * buff;
+    // Typed arrays truncate modulo 2^64, including negative magnitudes of 2^63.
+    return bit_cast<EtsLong>(bigint->GetSign() < 0 ? uint64_t {0} - buff : buff);
 }
 
 [[nodiscard]] EtsUlong GetULong(const EtsBigInt *bigint)

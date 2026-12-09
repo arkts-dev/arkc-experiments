@@ -6599,7 +6599,7 @@ class BigUint64ArrayIterator implements IterableIterator<BigInt> {
         if (this.idx < 0 || this.idx >= this.parent.length) {
             return new IteratorResult<BigInt>()
         }
-        return new IteratorResult<BigInt>(false, new BigInt(this.parent[this.idx++]))
+        return new IteratorResult<BigInt>(false, this.parent[this.idx++])
     }
 }
 
@@ -6621,7 +6621,7 @@ class BigUint64ArrayIteratorEntries implements IterableIterator<[int, BigInt]> {
         }
         return new IteratorResult<[int, BigInt]>(
             false,
-            [this.idx, new BigInt(this.parent[this.idx++])] as [int, BigInt]
+            [this.idx, this.parent[this.idx++]] as [int, BigInt]
         )
     }
 }
@@ -7785,10 +7785,10 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
     public override toLocaleString(locales?: Intl.LocalesArgument, options?: object): string {
         if (this.lengthInt > 0) {
             const res: StringBuilder = new StringBuilder()
-            res.append(new BigInt(this.getUnsafe(0)).toLocaleString(locales, options))
+            res.append(BigInt.fromULong(this.getUnsafe(0)).toLocaleString(locales, options))
             for (let i: int = 1; i < this.lengthInt; ++i) {
                 res.append(",")
-                res.append(new BigInt(this.getUnsafe(i)).toLocaleString(locales, options))
+                res.append(BigInt.fromULong(this.getUnsafe(i)).toLocaleString(locales, options))
             }
             return res.toString()
         }
@@ -7890,7 +7890,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public some(predicate: (element: BigInt, index: int, array: BigUint64Array) => boolean): boolean {
         for (let i = 0; i < this.lengthInt; i++) {
-            if (predicate(new BigInt(this.getUnsafe(i)), i, this)) {
+            if (predicate(BigInt.fromULong(this.getUnsafe(i)), i, this)) {
                 return true
             }
         }
@@ -7915,7 +7915,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
                 initialValue: U): U {
         let accumulatedValue = initialValue
         for (let i = 0; i < this.lengthInt; i++) {
-            accumulatedValue = callbackfn(accumulatedValue, new BigInt(this.getUnsafe(i)), i, this)
+            accumulatedValue = callbackfn(accumulatedValue, BigInt.fromULong(this.getUnsafe(i)), i, this)
         }
         return accumulatedValue
     }
@@ -7938,9 +7938,9 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
             throw new TypeError("Reduce of empty array with no initial value")
         }
 
-        let accumulatedValue = new BigInt(this.$_get(0))
+        let accumulatedValue = this.$_get(0)
         for (let i = 1; i < this.lengthInt; i++) {
-            accumulatedValue = callbackfn(accumulatedValue, new BigInt(this.getUnsafe(i)), i, this)
+            accumulatedValue = callbackfn(accumulatedValue, BigInt.fromULong(this.getUnsafe(i)), i, this)
         }
         return accumulatedValue
     }
@@ -7963,7 +7963,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
                 initialValue: U): U {
         let accumulatedValue = initialValue
         for (let i = this.lengthInt - 1; i >= 0; i--) {
-            accumulatedValue = callbackfn(accumulatedValue, new BigInt(this.getUnsafe(i)), i, this)
+            accumulatedValue = callbackfn(accumulatedValue, BigInt.fromULong(this.getUnsafe(i)), i, this)
         }
         return accumulatedValue
     }
@@ -7986,9 +7986,9 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
             throw new TypeError("Reduce of empty array with no initial value")
         }
 
-        let accumulatedValue: BigInt = new BigInt(this.$_get(this.lengthInt - 1))
+        let accumulatedValue: BigInt = this.$_get(this.lengthInt - 1)
         for (let i = this.lengthInt - 2; i >= 0; i--) {
-            accumulatedValue = callbackfn(accumulatedValue, new BigInt(this.getUnsafe(i)), i, this)
+            accumulatedValue = callbackfn(accumulatedValue, BigInt.fromULong(this.getUnsafe(i)), i, this)
         }
         return accumulatedValue
     }
@@ -8006,7 +8006,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
         let resBuf = new ArrayBuffer(this.lengthInt * BigUint64Array.BYTES_PER_ELEMENT)
         let res = new BigUint64Array(resBuf)
         for (let i = 0; i < this.lengthInt; i++) {
-            res.set(i, fn(new BigInt(this.getUnsafe(i)), i, this))
+            res.set(i, fn(BigInt.fromULong(this.getUnsafe(i)), i, this))
         }
         return res
     }
@@ -8024,7 +8024,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public every(predicate: (element: BigInt, index: int, array: BigUint64Array) => boolean): boolean {
         for (let i = 0; i < this.lengthInt; i++) {
-            if (!predicate(new BigInt(this.getUnsafe(i)), i, this)) {
+            if (!predicate(BigInt.fromULong(this.getUnsafe(i)), i, this)) {
                 return false
             }
         }
@@ -8043,7 +8043,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
         let markers : ValueArray<boolean> = new ValueArray<boolean>(this.lengthInt)
         let resLen = 0
         for (let i = 0; i < this.lengthInt; i++) {
-            markers[i] = fn(new BigInt(this.getUnsafe(i)), i, this)
+            markers[i] = fn(BigInt.fromULong(this.getUnsafe(i)), i, this)
             if (markers[i]) {
                 ++resLen
             }
@@ -8071,7 +8071,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public find(predicate: (value: BigInt, index: int, array: BigUint64Array) => boolean): BigInt | undefined {
         for (let i = 0; i < this.lengthInt; i++) {
-            let val = new BigInt(this.getUnsafe(i))
+            let val = BigInt.fromULong(this.getUnsafe(i))
             if (predicate(val, i, this)) {
                 return val
             }
@@ -8092,7 +8092,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public findIndex(predicate: (value: BigInt, index: int, obj: BigUint64Array) => boolean): int {
         for (let i = 0; i < this.lengthInt; i++) {
-            if (predicate(new BigInt(this.getUnsafe(i)), i, this)) {
+            if (predicate(BigInt.fromULong(this.getUnsafe(i)), i, this)) {
                 return i
             }
         }
@@ -8110,7 +8110,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public findLast(fn: (val: BigInt, index: int, array: BigUint64Array) => boolean): BigInt {
         for (let i = this.lengthInt - 1; i >= 0; i--) {
-            let val = new BigInt(this.getUnsafe(i))
+            let val = BigInt.fromULong(this.getUnsafe(i))
             if (fn(val, i, this)) {
                 return val
             }
@@ -8128,7 +8128,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public findLastIndex(fn: (val: BigInt, index: int, array: BigUint64Array) => boolean): int {
         for (let i = this.lengthInt - 1; i >= 0; i--) {
-            if (fn(new BigInt(this.getUnsafe(i)), i, this)) {
+            if (fn(BigInt.fromULong(this.getUnsafe(i)), i, this)) {
                 return i
             }
         }
@@ -8145,7 +8145,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      */
     public forEach(callbackfn: (value: BigInt, index: int, array: BigUint64Array) => void): void {
         for (let i = 0; i < this.lengthInt; i++) {
-            callbackfn(new BigInt(this.getUnsafe(i)), i, this)
+            callbackfn(BigInt.fromULong(this.getUnsafe(i)), i, this)
         }
     }
 
