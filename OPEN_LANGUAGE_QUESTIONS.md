@@ -955,11 +955,12 @@ The loop body `x = step(x)` requires `step(Root)`. In the loop body
 for the next iteration, so `step(A)` applies.
 
 **Implementation.** The saved guard in this example selects `tag(string)`.
-If `x` may be replaced between the test and the copy, the compiler uses
-`tag(Any)`. A copy that holds the tested value still narrows after a `break`
-or a `finally` block that replaces `x`. Copies whose value can only be
-tracked across loop iterations still need support. Both loop examples
-select the required overload.
+A declaration initializer and assignments on both incoming branches can
+establish the same copy, including through immutable aliases. If a branch
+can replace `x` before the copy, the compiler uses `tag(Any)`. A copy that
+holds the tested value still narrows after a `break` or a `finally` block
+that replaces `x`. Copies whose value can only be tracked across loop
+iterations still need support. Both loop examples select the required overload.
 
 ## 47. Does a trailing lambda select the same overload as a lambda argument?
 

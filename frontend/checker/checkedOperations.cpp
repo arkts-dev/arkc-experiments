@@ -870,16 +870,15 @@ bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Identifier const *
 }
 
 std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
-    Checker *checker, ir::Identifier const *read, varbinder::Variable const *preserved,
-    ControlFlowGraph::BranchFilter const &possible)
+    Checker *checker, ir::Identifier const *read, varbinder::Variable const *binding,
+    varbinder::Variable const *preserved, ControlFlowGraph::BranchFilter const &possible)
 {
     auto *frame = ReadFrame(checker, read);
     if (frame == nullptr) {
         return {};
     }
-    auto *variable = read->Variable();
     auto const &graph = frame->BoundGraph();
-    auto stores = graph.ReachingStores(read, variable, preserved, possible);
+    auto stores = graph.ReachingStores(read, binding, preserved, possible);
     // Guarded alternatives are needed only at a merge. Facts about a
     // replaceable input have a shorter lifetime, proved separately at its read.
     bool guarded = preserved == nullptr && stores.size() > 1;
@@ -914,7 +913,7 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
         if (value == nullptr || value->TsType() == nullptr || WritesBinding(value, preserved) ||
             ContainsTypeError(value->TsType()) ||
             !checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(value->TsType()),
-                                              checker->MaybeBoxType(variable->TsType()))) {
+                                              checker->MaybeBoxType(binding->TsType()))) {
             return {};
         }
         values.push_back({value, std::move(guards)});

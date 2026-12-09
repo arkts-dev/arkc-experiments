@@ -409,7 +409,8 @@ class StableConditions final {
 public:
     enum class Use { REFINEMENT, EVALUATION };
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
-                     varbinder::Variable const *read = nullptr, ir::Expression const *copiedFrom = nullptr,
+                     ir::Identifier const *read = nullptr,
+                     Span<CheckedOperations::StoredValue const> copiedFrom = {},
                      AssignedVariables const *diagnosticWrites = nullptr)
         : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use),
           diagnosticWrites_(diagnosticWrites)
@@ -472,7 +473,7 @@ public:
             }
             return true;
         };
-        auto stores = CheckedOperations::ReachingValues(checker_, read, nullptr, possible);
+        auto stores = CheckedOperations::ReachingValues(checker_, read, variable, nullptr, possible);
         if (!excluded || stores.empty()) {
             return current;
         }
@@ -527,6 +528,7 @@ public:
         }
         auto values = diagram_.ForcedValues(feasible, nextAtom_);
         auto &state = checker_->Analyzer().State();
+        auto *readBinding = read_ == nullptr ? nullptr : read_->Variable();
         // An observation about a replaceable value applies to this read only.
         // Other facts derived along the way are local to the query.
         std::unordered_map<varbinder::Variable const *, Type *> local;
@@ -539,7 +541,7 @@ public:
             if (declaredInputs) {
                 return variable->TsType();
             }
-            return variable == read_ && readType != nullptr ? readType : state.GetSmartCast(variable);
+            return variable == readBinding && readType != nullptr ? readType : state.GetSmartCast(variable);
         };
         auto publish = [&](auto *variable, Type *type) {
             if (read_ != nullptr || declaredInputs) {
@@ -583,7 +585,7 @@ public:
                 state.RefineByPredicate(variable, type);
             }
         }
-        auto result = local.find(read_);
+        auto result = local.find(readBinding);
         return result == local.end() ? nullptr : result->second;
     }
 
@@ -863,6 +865,23 @@ private:
         return truth.at(expression);
     }
 
+    bool CopiesRead(ir::Identifier const *source, ir::Identifier const *tested, CheckedOperations *frame,
+                    ConditionAlias const *later = nullptr)
+    {
+        auto *binding = source->Variable();
+        if (binding == tested->Variable()) {
+            return frame == CheckedOperations::ReadFrame(checker_, source) &&
+                   frame->BoundGraph().ReadsSameValue(source, tested);
+        }
+        auto found = inputs_.aliases.find(Canonical(binding));
+        if (found == inputs_.aliases.end() || (later != nullptr && found->second->depth >= later->depth)) {
+            return false;
+        }
+        auto *alias = found->second;
+        return ValueComesFromRead(checker_, alias->initializer,
+                                  [&](auto *input) { return CopiesRead(input, tested, frame, alias); });
+    }
+
     varbinder::Variable const *ObservedBinding(ir::Identifier const *identifier)
     {
         auto *variable = identifier->Variable();
@@ -872,22 +891,28 @@ private:
         if (diagnosticWrites_ != nullptr && diagnosticWrites_->count(variable) != 0) {
             return nullptr;
         }
-        if (variable == read_ || IsStable(variable) ||
+        bool const canTrack = CanRefineVariable(variable) && variable->TsType() != nullptr &&
+                              !ContainsTypeError(variable->TsType()) && !variable->TsType()->IsMethodType() &&
+                              !variable->TsType()->IsExtensionFuncHelperType();
+        if (read_ != nullptr && variable == read_->Variable()) {
+            auto *frame = CheckedOperations::ReadFrame(checker_, read_);
+            return frame != nullptr && CopiesRead(identifier, read_, frame) ? Canonical(variable) : nullptr;
+        }
+        if (canTrack && !copiedFrom_.Empty() &&
+            checker_->Relation()->IsIdenticalTo(read_->Variable()->TsType(), variable->TsType())) {
+            auto *frame = CheckedOperations::ReadFrame(checker_, identifier);
+            if (frame != nullptr && std::all_of(copiedFrom_.begin(), copiedFrom_.end(), [&](auto const &store) {
+                    return ValueComesFromRead(checker_, store.expression,
+                                              [&](auto *source) { return CopiesRead(source, identifier, frame); });
+                })) {
+                return read_->Variable();
+            }
+        }
+        if (IsStable(variable) ||
             (diagnosticWrites_ != nullptr && GetRefinableVariable(identifier, *diagnosticWrites_) != nullptr)) {
             return Canonical(variable);
         }
-        if (copiedFrom_ != nullptr && ValueComesFromRead(checker_, copiedFrom_, [&](auto *source) {
-                if (source->Variable() != variable) {
-                    return false;
-                }
-                auto *frame = CheckedOperations::ReadFrame(checker_, source);
-                return frame != nullptr && frame == CheckedOperations::ReadFrame(checker_, identifier) &&
-                       frame->BoundGraph().ReadsSameValue(source, identifier);
-            })) {
-            return read_;
-        }
-        if (CanRefineVariable(variable) && variable->TsType() != nullptr && !ContainsTypeError(variable->TsType()) &&
-            !variable->TsType()->IsMethodType() && !variable->TsType()->IsExtensionFuncHelperType()) {
+        if (canTrack) {
             inputs_.predicateInputs.insert(variable);
             usesMutableInput_ = true;
         }
@@ -1147,13 +1172,14 @@ private:
             // A closure can observe a completed initialization in its enclosing
             // activation. Only immutable inputs can explain a later captured read.
             auto definition = inputs_.aliases.find(Canonical(binding));
-            if (variable != nullptr && (read_ == nullptr || copiedFrom_ != nullptr) &&
-                definition != inputs_.aliases.end()) {
+            auto *readBinding = read_ == nullptr ? nullptr : read_->Variable();
+            if (variable != nullptr && definition != inputs_.aliases.end()) {
                 forward(definition->second->initializer, query);
-            } else if (diagnosticWrites_ == nullptr && binding != nullptr && binding != read_ &&
+            } else if (diagnosticWrites_ == nullptr && binding != nullptr && binding != readBinding &&
                        (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         definition != inputs_.aliases.end())) {
-                step.stores = CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), read_);
+                step.stores =
+                    CheckedOperations::ReachingValues(checker_, expression->AsIdentifier(), binding, readBinding);
                 if (step.stores.size() == 1) {
                     forward(step.stores.front().expression, query);
                 } else if (!step.stores.empty()) {
@@ -1296,8 +1322,8 @@ private:
 
     Checker *const checker_;
     ConditionInputs &inputs_;
-    varbinder::Variable const *const read_;
-    ir::Expression const *const copiedFrom_;
+    ir::Identifier const *const read_;
+    Span<CheckedOperations::StoredValue const> const copiedFrom_;
     Use const use_;
     AssignedVariables const *const diagnosticWrites_;
     bool usesMutableInput_ {false};
@@ -1444,8 +1470,8 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     state.conditionInputs_->Synchronize(state.facts_.aliases);
-    StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::REFINEMENT, nullptr,
-                               nullptr, &changed);
+    StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::REFINEMENT, nullptr, {},
+                               &changed);
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
@@ -1488,27 +1514,32 @@ Type *FlowState::GetSmartCast(ir::Identifier const *read) const
 {
     auto *variable = read->Variable();
     auto *type = GetSmartCast(variable);
-    if (facts_.conditions.empty() || conditionInputs_ == nullptr || diagnosticOnly_) {
+    if (facts_.conditions.empty() || conditionInputs_ == nullptr || diagnosticOnly_ ||
+        !CanRefineVariable(variable) || variable->TsType() == nullptr) {
         return type;
     }
     auto &inputs = *conditionInputs_;
     inputs.Synchronize(facts_.aliases);
     type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, facts_.conditions, type);
-    // The binding's immutable initializer can retain an earlier value of a
-    // replaceable local. Check its source read against the predicate's read.
-    ir::Expression const *copiedFrom = nullptr;
-    auto alias = inputs.aliases.find(GetRefinementOrigin(*this, variable));
-    if (alias != inputs.aliases.end() && ValueComesFromRead(parent_, alias->second->initializer, [&](auto *source) {
-            auto *binding = source->Variable();
-            return inputs.predicateInputs.count(binding) != 0 &&
-                   parent_->Relation()->IsIdenticalTo(variable->TsType(), binding->TsType());
-        })) {
-        copiedFrom = alias->second->initializer;
+    auto *origin = GetRefinementOrigin(*this, variable);
+    std::vector<CheckedOperations::StoredValue> copies;
+    auto canBeSource = [&](auto *input) {
+        return input != origin && parent_->Relation()->IsIdenticalTo(origin->TsType(), input->TsType());
+    };
+    // Immutable inputs already have a fact at the guard. Only replaceable
+    // inputs need to be recorded for a later check of their own reads.
+    if (!origin->TsType()->IsPrimitiveType() &&
+        (std::any_of(inputs.predicateInputs.begin(), inputs.predicateInputs.end(), canBeSource) ||
+         std::any_of(facts_.types.begin(), facts_.types.end(), [&](auto const &fact) { return canBeSource(fact.first); }))) {
+        // Every path to this read must supply the tested value. Immutable
+        // aliases share their origin's stores, including across a merge.
+        copies = CheckedOperations::ReachingValues(parent_, read, origin, origin);
     }
-    if (copiedFrom == nullptr && inputs.predicateInputs.count(variable) == 0) {
+    if (copies.empty() && inputs.predicateInputs.count(variable) == 0) {
         return type;
     }
-    StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, variable, copiedFrom);
+    StableConditions inference(parent_, inputs, StableConditions::Use::REFINEMENT, read,
+                               Span<CheckedOperations::StoredValue const>(copies));
     bool observed = false;
     for (auto const &condition : facts_.conditions) {
         if (CheckedOperations::IsReadGuardedBy(parent_, read, condition)) {

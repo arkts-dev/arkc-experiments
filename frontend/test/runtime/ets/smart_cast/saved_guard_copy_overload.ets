@@ -59,6 +59,63 @@ function conditionalAlias(x: string | undefined, first: boolean): int {
     return present ? new Tags().tag(copy) : 0;
 }
 
+function assignedCopy(x: string | undefined, first: boolean): int {
+    const present = x !== undefined;
+    const alias = x;
+    let copy: string | undefined;
+    if (first) {
+        copy = alias;
+    } else {
+        copy = x;
+    }
+    x = undefined;
+    return present ? new Tags().tag(copy) : 0;
+}
+
+function copyFromStableSource(x: string | undefined, first: boolean): int {
+    const present = x !== undefined;
+    let copy: string | undefined;
+    if (first) {
+        copy = x;
+    } else {
+        copy = x;
+    }
+    return present ? new Tags().tag(copy) : 0;
+}
+
+function copyGeneric<T extends string | undefined>(x: T, replacement: T, first: boolean): int {
+    const present = x !== undefined;
+    let copy: T;
+    if (first) {
+        copy = x;
+    } else {
+        copy = x;
+    }
+    x = replacement;
+    return present ? new Tags().tag(copy) : 0;
+}
+
+function assignedReplacement(x: string | undefined, first: boolean): int {
+    const present = x !== undefined;
+    let copy: string | undefined;
+    if (first) {
+        copy = x;
+    } else {
+        x = undefined;
+        copy = x;
+    }
+    x = undefined;
+    return present ? new Tags().tag(copy) : 0;
+}
+
+function chainedCopy(x: string | undefined): int {
+    const present = x !== undefined;
+    const copy = x;
+    const again = copy;
+    x = undefined;
+    return present ? new Tags().tag(again) : 0;
+}
+
 function main() {
     arktest.assertEQ(testedBeforeCopy("a"), 1);
     arktest.assertEQ(testedBeforeCopy(undefined), 0);
@@ -70,4 +127,12 @@ function main() {
     arktest.assertEQ(conditionalCopy(undefined, false), 0);
     arktest.assertEQ(conditionalReplacement("a", false), 2);
     arktest.assertEQ(conditionalAlias("a", false), 1);
+    arktest.assertEQ(assignedCopy("a", true), 1);
+    arktest.assertEQ(assignedCopy("a", false), 1);
+    arktest.assertEQ(copyFromStableSource("a", true), 1);
+    arktest.assertEQ(copyFromStableSource(undefined, false), 0);
+    arktest.assertEQ(copyGeneric<string | undefined>("a", undefined, true), 1);
+    arktest.assertEQ(copyGeneric<string | undefined>(undefined, "a", false), 0);
+    arktest.assertEQ(assignedReplacement("a", false), 2);
+    arktest.assertEQ(chainedCopy("a"), 1);
 }

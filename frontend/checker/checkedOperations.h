@@ -55,6 +55,7 @@ public:
     };
 
     static std::vector<StoredValue> ReachingValues(Checker *checker, ir::Identifier const *read,
+                                                   varbinder::Variable const *binding,
                                                    varbinder::Variable const *preserved,
                                                    ControlFlowGraph::BranchFilter const &possible = {});
     static bool IsReadGuardedBy(Checker *checker, ir::Identifier const *read, ConditionObservation const &guard);
