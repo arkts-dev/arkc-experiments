@@ -332,6 +332,18 @@ public:
     /// @brief print stack and exit the program
     void HandleUncaughtException() override;
 
+    void SetUncaughtExceptionCallback(std::function<void(ani_error)> callback)
+    {
+        uncaughtExceptionCallback_ = std::move(callback);
+    }
+
+    void NotifyUncaughtException(ani_error error)
+    {
+        if (uncaughtExceptionCallback_ != nullptr) {
+            uncaughtExceptionCallback_(error);
+        }
+    }
+
     void PostForkStart() override;
     void PostForkEnd() override;
     bool IsPostFork() const override
@@ -359,6 +371,7 @@ private:
     // Time to turn off GC for cold startup on PostFork
     static constexpr uint64_t DISABLE_GC_DURATION_MS = 2ULL * 1000;
 
+    std::function<void(ani_error)> uncaughtExceptionCallback_;
     Runtime *runtime_ {nullptr};
     mem::MemoryManager *mm_ {nullptr};
     PandaUniquePtr<EtsClassLinker> classLinker_;

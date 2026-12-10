@@ -30,7 +30,7 @@
 #include "libarkbase/os/time.h"
 #include "plugins/ets/stdlib/native/core/Process.h"
 #include "plugins/ets/stdlib/native/core/stdlib_ani_helpers.h"
-#include "runtime/include/runtime.h"
+#include "plugins/ets/runtime/integrate/ets_ani_expo.h"
 
 namespace ark::ets::stdlib {
 
@@ -550,7 +550,7 @@ static ani_long GetSystemUptime([[maybe_unused]] ani_env *env)
 
 static void ReportUncaughtErrorImpl([[maybe_unused]] ani_env *env, ani_error error)
 {
-    Runtime::GetCurrent()->HandleUncaughtException(error);
+    ETSAni::HandleUncaughtException(error);
 }
 
 void RegisterProcessNativeMethods(ani_env *env)

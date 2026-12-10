@@ -172,11 +172,11 @@ bool ETSAni::DestroyExclusiveWorkerForTaskpoolIfExists()
 
 PANDA_PUBLIC_API void ETSAni::RegisterETSUncaughtExceptionHandler(ETSUncaughtExceptionCallback callback)
 {
-    Runtime::GetCurrent()->SetUncaughtExceptionCallback(std::move(callback));
+    PandaEtsVM::GetCurrent()->SetUncaughtExceptionCallback(std::move(callback));
 }
 
 PANDA_PUBLIC_API void ETSAni::HandleUncaughtException(ani_error aniError)
 {
-    Runtime::GetCurrent()->HandleUncaughtException(aniError);
+    PandaEtsVM::GetCurrent()->NotifyUncaughtException(aniError);
 }
 }  // namespace ark::ets
