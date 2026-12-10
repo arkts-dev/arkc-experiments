@@ -16,7 +16,7 @@
 interface Entry { value: string | undefined }
 
 function pick<T>(entry: Entry, value: T): T { return value; }
-function contextual<S, T>(entry: S, context: S, value: T): T { return value; }
+function contextual<S, T>(context: S, entry: S, value: T): T { return value; }
 class Example { value: string | undefined = undefined }
 
 function clearedInline(): string {
@@ -30,11 +30,11 @@ function clearedBeforehand(): string {
     return /* @@ beforehand */pick(entry, value);
 }
 
-function clearedFromLaterContext(): string {
+function clearedFromEarlierContext(): string {
     let value: string | undefined = "ok";
-    return /* @@ later */contextual({value: (value = undefined)}, new Example(), value);
+    return /* @@ earlier */contextual(new Example(), {value: (value = undefined)}, value);
 }
 
 /* @@@ inline Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
 /* @@@ beforehand Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ later Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
+/* @@@ earlier Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */

@@ -440,6 +440,32 @@ static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node
     node->Iterate([&](ir::AstNode *child) { ReportUninferredLambdaParameters(checker, child); });
 }
 
+static Type *ObjectLiteralExpectedType(Checker *checker, Type *type, ArenaVector<Type *> const &parameters,
+                                       Substitution const &known)
+{
+    type = checker->GetNormalizedType(type);
+    if (type->IsTypeParameter() && ContainsLocalParameter(type, parameters)) {
+        auto *fallback = type->AsTypeParameter()->GetDefaultType();
+        if (fallback != nullptr) {
+            type = fallback->Substitute(checker->Relation(), &known);
+        }
+    }
+    return checker->GetNormalizedType(checker->GetNonNullishType(type));
+}
+
+static bool HasKnownObjectLiteralTarget(Type const *type, ArenaVector<Type *> const &parameters)
+{
+    if (type->IsObjectType()) {
+        return true;
+    }
+    if (!type->IsUnionType()) {
+        return false;
+    }
+    auto const &arms = type->AsUnionType()->ConstituentTypes();
+    return std::all_of(arms.begin(), arms.end(),
+                       [&](auto *arm) { return arm->IsObjectType() || !ContainsLocalParameter(arm, parameters); });
+}
+
 static std::optional<Substitution> InferLiteralContext(Checker *checker, Signature const *signature,
                                            CallOperands arguments,
                                            const lexer::SourceRange &range)
@@ -447,11 +473,19 @@ static std::optional<Substitution> InferLiteralContext(Checker *checker, Signatu
     if (!checker->IsCheckingSource()) {
         return std::nullopt;
     }
+    Substitution context;
     bool needsLiteralContext = false;
     for (size_t i = 0; i < arguments.syntax.size(); ++i) {
-        if (arguments.syntax[i]->IsObjectExpression() &&
-            ContainsLocalParameter(GetCallParameterType(checker, signature, i + arguments.Prefix(), false),
-                                   signature->TypeParams())) {
+        if (!arguments.syntax[i]->IsObjectExpression()) {
+            continue;
+        }
+        auto *parameter = GetCallParameterType(checker, signature, i + arguments.Prefix(), false);
+        if (!ContainsLocalParameter(parameter, signature->TypeParams())) {
+            continue;
+        }
+        auto *target = ObjectLiteralExpectedType(checker, parameter, signature->TypeParams(), context);
+        if (HasKnownObjectLiteralTarget(target, signature->TypeParams()) &&
+            ContainsLocalParameter(target, signature->TypeParams())) {
             needsLiteralContext = true;
             break;
         }
@@ -460,15 +494,16 @@ static std::optional<Substitution> InferLiteralContext(Checker *checker, Signatu
         return std::nullopt;
     }
 
-    // LEGACY candidate replay: when a composite needs a type from another
-    // operand, probe for its context first. Discard the probe's reads and
-    // effects. An initializer that clears a local affects subsequent
-    // inference even if a later operand supplied the class.
+    // LEGACY a later Short argument can supply the width of a property
+    // initializer in a direct object argument. The same literal in a ternary
+    // arm needs an explicit type argument. A regular contextual checker
+    // should defer the affected conversion until its target is known.
+    // Meanwhile, even this preliminary check must observe writes in source
+    // order so inference for later arguments sees the completed stores.
     auto &analyzer = checker->Analyzer();
     FlowScope flow(analyzer, analyzer.State().ForkForTrial());
     InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, range, false);
     ArgumentInferenceScope inference {analyzer, signature->TypeParams()};
-    Substitution context;
     InferArguments(signature, arguments, checker, &context, nullptr);
     for (auto *type : signature->TypeParams()) {
         auto *parameter = type->AsTypeParameter();
@@ -1343,16 +1378,17 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
                 auto *preferred = parameter->Substitute(checker->Relation(), substitution);
                 if (argument->IsObjectExpression()) {
                     bool const dependsOnInference = ContainsLocalParameter(parameter, parameters);
-                    if (dependsOnInference && literalContext == nullptr) {
-                        continue;
-                    }
-                    if (dependsOnInference && ContainsLocalParameter(preferred, parameters)) {
-                        preferred = preferred->Substitute(checker->Relation(), literalContext);
-                        if (ContainsLocalParameter(preferred, parameters)) {
-                            continue;
+                    preferred = ObjectLiteralExpectedType(checker, preferred, parameters, *substitution);
+                    if (ContainsLocalParameter(preferred, parameters)) {
+                        if (!HasKnownObjectLiteralTarget(preferred, parameters)) {
+                            // The literal needs a nominal target at this argument.
+                            // A later operand can complete its generic members, but
+                            // cannot choose its class or interface.
+                            preferred = nullptr;
+                        } else if (literalContext != nullptr) {
+                            preferred = preferred->Substitute(checker->Relation(), literalContext);
                         }
                     }
-                    preferred = checker->GetNonNullishType(preferred);
                     if (!dependsOnInference) {
                         argument->SetPreferredType(preferred);
                         checker->Analyzer().CheckNode(argument);

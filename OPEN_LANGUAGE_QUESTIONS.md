@@ -1087,3 +1087,25 @@ a compile-time error.
 **Implementation.** The checker rejects value receivers for these operations,
 including an enum constituent of an indexed union. Named static access also
 accepts aliases of the enum type.
+
+## 54. Can a later argument choose the class of an earlier object literal?
+
+```ets
+class Message { text: string = ""; }
+
+function first<T>(value: T, example: T): T { return value; }
+
+first({text: "ok"}, new Message());
+first<Message>({text: "ok"}, new Message());
+```
+
+**Decision.** The object literal needs a nominal target when the checker
+reaches it. The first call requires an explicit type argument or a typed
+local. An earlier argument or a declared default can also supply the target.
+When a parameter already names a class or interface, inference can complete
+its type arguments from the call.
+
+**Implementation.** Object literal checking uses the target available at
+the argument. The checker uses completed initializer writes when it infers
+from later arguments, including when a later argument determines the numeric
+width of a property of the known target.
