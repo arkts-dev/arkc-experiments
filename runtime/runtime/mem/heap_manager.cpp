@@ -29,9 +29,6 @@
 #include "runtime/mem/gc/epsilon-g1/epsilon-g1.h"
 #include "runtime/mem/gc/g1/g1-gc.h"
 #include "runtime/mem/gc/stw-gc/stw-gc.h"
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "runtime/mem/gc/cmc/cmc-gc.h"
-#endif
 
 namespace ark::mem {
 
@@ -59,14 +56,6 @@ bool HeapManager::Initialize(GCType gcType, MTModeT multithreadingMode, bool use
             ret = Initialize<GCType::G1_GC>(memStats, multithreadingMode, createPygoteSpace);
             break;
         }
-        case GCType::CMC_GC: {
-#if defined(ARK_USE_COMMON_RUNTIME)
-            ret = Initialize<GCType::CMC_GC>(memStats, multithreadingMode, createPygoteSpace);
-#else
-            LOG(FATAL, GC) << "cmc-gc is available with ARK_USE_COMMON_RUNTIME define only";
-#endif
-            break;
-        }
         default:
             LOG(FATAL, GC) << "Invalid init for gc_type = " << static_cast<int>(gcType);
             break;
@@ -81,7 +70,7 @@ bool HeapManager::Initialize(GCType gcType, MTModeT multithreadingMode, bool use
         isAdaptiveTlabSize_ = true;
     }
     // Now, USE_TLAB_FOR_ALLOCATIONS option is supported only for Generational GCs
-    ASSERT(IsGenerationalGCType(gcType) || gcType == GCType::CMC_GC || (!useTlabForAllocations_));
+    ASSERT(IsGenerationalGCType(gcType) || (!useTlabForAllocations_));
     return ret;
 }
 

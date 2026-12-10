@@ -359,31 +359,31 @@ static bool CheckForEquality(const FlatStringInfo &flat1, const FlatStringInfo &
     auto len2 = static_cast<int32_t>(flat2.GetLength());
 
     if (flat1.IsUtf8()) {
-        ark::common_vm::Span<const uint8_t> span1(flat1.GetDataUtf8(), len1);
+        Span<const uint8_t> span1(flat1.GetDataUtf8(), len1);
         // utf8, utf8
         if (flat2.IsUtf8()) {
-            ark::common_vm::Span<const uint8_t> span2(flat2.GetDataUtf8(), len2);
-            return ark::mem::BaseString::StringsAreEquals(span1, span2);
+            Span<const uint8_t> span2(flat2.GetDataUtf8(), len2);
+            return coretypes::String::StringsAreEquals(span1, span2);
         }
         // utf8, utf16
-        ark::common_vm::Span<const uint16_t> span2(flat2.GetDataUtf16(), len2);
-        return ark::mem::BaseString::StringsAreEquals(span1, span2);
+        Span<const uint16_t> span2(flat2.GetDataUtf16(), len2);
+        return coretypes::String::StringsAreEquals(span1, span2);
     }
-    ark::common_vm::Span<const uint16_t> span1(flat1.GetDataUtf16(), len1);
+    Span<const uint16_t> span1(flat1.GetDataUtf16(), len1);
     // utf16, utf16
     if (flat2.IsUtf16()) {
-        ark::common_vm::Span<const uint16_t> span2(flat2.GetDataUtf16(), len2);
-        return ark::mem::BaseString::StringsAreEquals(span1, span2);
+        Span<const uint16_t> span2(flat2.GetDataUtf16(), len2);
+        return coretypes::String::StringsAreEquals(span1, span2);
     }
     // utf16, utf8
-    ark::common_vm::Span<const uint8_t> span2(flat2.GetDataUtf8(), len2);
-    return ark::mem::BaseString::StringsAreEquals(span1, span2);
+    Span<const uint8_t> span2(flat2.GetDataUtf8(), len2);
+    return coretypes::String::StringsAreEquals(span1, span2);
 }
 
 bool EtsString::StringsAreEqualWithCache(String *str1, String *str2)
 {
-    DCHECK(str1 != nullptr);
-    DCHECK(str2 != nullptr);
+    ASSERT(str1 != nullptr);
+    ASSERT(str2 != nullptr);
 
     uint32_t str1Len = str1->GetLength();
     if (str1Len != str2->GetLength()) {
@@ -394,7 +394,7 @@ bool EtsString::StringsAreEqualWithCache(String *str1, String *str2)
     }
     uint32_t hash1;
     uint32_t hash2;
-    if (str1->ToString()->TryGetHashCode(&hash1) && str2->ToString()->TryGetHashCode(&hash2) && hash1 != hash2) {
+    if (str1->TryGetHashCode(&hash1) && str2->TryGetHashCode(&hash2) && hash1 != hash2) {
         return false;
     }
     FlatStringInfo flat1(nullptr, 0, 0);

@@ -47,8 +47,6 @@ public:
     void HandleReference(GC *gc, const BaseClass *cls, const ObjectHeader *object,
                          const ReferenceProcessorT &processor) final;
 
-    void EnqueueReference(const ObjectHeader *object);
-
     void ProcessReferences(bool concurrent, bool clearSoftReferences, GCPhase gcPhase,
                            const mem::GC::ReferenceClearPredicateT &pred) final;
     void ProcessReferencesAfterCompaction([[maybe_unused]] const mem::GC::ReferenceClearPredicateT &pred) final;
@@ -74,11 +72,9 @@ public:
     /// Process native finalizers of FinalizableWeakRef
     void ProcessFinalizers() final;
 
-    void ProcessClearedReferences();
-
-    void ProcessReferencesAfterCopy();
-
 private:
+    void EnqueueReference(const ObjectHeader *object);
+
     template <typename Handler>
     void ProcessReferences(const mem::GC::ReferenceClearPredicateT &pred, const Handler &handler);
 

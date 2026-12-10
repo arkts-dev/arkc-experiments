@@ -142,35 +142,6 @@ static void MemAtomicCopy(const T *srcAddr, T *dstAddr)
     dst->store(src->load(std::memory_order_relaxed), std::memory_order_relaxed);
 }
 
-template <typename T>
-static void MemAtomicCopyReadBarrier(mem::GCBarrierSet *barrierSet, T *srcAddr, T *dstAddr)
-{
-    auto *dst = reinterpret_cast<std::atomic<T> *>(dstAddr);
-    auto *src = barrierSet->ReadBarrier(reinterpret_cast<void **>(srcAddr));
-    // Atomic with relaxed order reason: use the relaxed memory order in hope the GC takes care
-    // of the memory ordering at a higher logical level
-    dst->store(reinterpret_cast<T>(src), std::memory_order_relaxed);
-}
-
-template <typename T>
-static auto GetCopy()
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    auto *readBarrierSet = Mutator::GetCurrent()->GetBarrierSet();
-    bool useReadBarrier = readBarrierSet->IsReadBarrierEnabled();
-
-    return [useReadBarrier, readBarrierSet](T *srcPtr, T *dstPtr) {
-        if (useReadBarrier) {
-            MemAtomicCopyReadBarrier<T>(readBarrierSet, srcPtr, dstPtr);
-        } else {
-            MemAtomicCopy<T>(srcPtr, dstPtr);
-        }
-    };
-#else
-    return [](T *srcPtr, T *dstPtr) { MemAtomicCopy<T>(srcPtr, dstPtr); };
-#endif
-}
-
 namespace {
 template <typename T>
 struct ObjectArrayHandle final {
@@ -248,7 +219,7 @@ static void RefCopy(ManagedThread *mThread, ObjectArrayHandle<T> srcArray, Objec
     auto *src = srcArray.GetStartPtr();
     auto *dst = dstArray.GetStartPtr();
     bool backwards = reinterpret_cast<uintptr_t>(src) < reinterpret_cast<uintptr_t>(dst);
-    auto copy = GetCopy<T>();
+    auto copy = [](T *srcPtr, T *dstPtr) { MemAtomicCopy<T>(srcPtr, dstPtr); };
 
     if constexpr (NEED_PRE_WRITE_BARRIER) {
         auto *barrierSet = mThread->GetBarrierSet();

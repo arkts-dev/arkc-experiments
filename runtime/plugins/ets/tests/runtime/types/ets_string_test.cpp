@@ -16,6 +16,7 @@
 #include "ets_coroutine.h"
 #include "include/mem/panda_string.h"
 #include "libarkbase/utils/utf.h"
+#include "runtime/include/class_linker_extension.h"
 #include "types/ets_array.h"
 #include "types/ets_string.h"
 #include <gtest/gtest.h>
@@ -79,6 +80,36 @@ private:
     RuntimeOptions options_;
     EtsCoroutine *coroutine_ = nullptr;
 };
+
+TEST_F(EtsStringTest, StringClassMetadata)
+{
+#if defined(PANDA_TARGET_64) && !defined(PANDA_32_BIT_MANAGED_POINTER)
+    constexpr uint32_t REFS_OFFSET = 24;
+    constexpr uint32_t SLICE_SIZE = 36;
+    constexpr uint32_t TREE_SIZE = 40;
+#else
+    constexpr uint32_t REFS_OFFSET = 16;
+    constexpr uint32_t SLICE_SIZE = 24;
+    constexpr uint32_t TREE_SIZE = 24;
+#endif
+    auto *ext = Runtime::GetCurrent()->GetClassLinker()->GetExtension(panda_file::SourceLang::ETS);
+    auto *line = ext->GetClassRoot(ClassRoot::LINE_STRING);
+    auto *slice = ext->GetClassRoot(ClassRoot::SLICED_STRING);
+    auto *tree = ext->GetClassRoot(ClassRoot::TREE_STRING);
+    ASSERT_NE(line, nullptr);
+    ASSERT_NE(slice, nullptr);
+    ASSERT_NE(tree, nullptr);
+    EXPECT_EQ(static_cast<uint32_t>(line->GetStringType()), 1U);
+    EXPECT_EQ(static_cast<uint32_t>(slice->GetStringType()), 2U);
+    EXPECT_EQ(static_cast<uint32_t>(tree->GetStringType()), 3U);
+    EXPECT_EQ(line->GetRefFieldsNum<false>(), 0U);
+    EXPECT_EQ(slice->GetRefFieldsNum<false>(), 1U);
+    EXPECT_EQ(tree->GetRefFieldsNum<false>(), 2U);
+    EXPECT_EQ(slice->GetRefFieldsOffset<false>(), REFS_OFFSET);
+    EXPECT_EQ(tree->GetRefFieldsOffset<false>(), REFS_OFFSET);
+    EXPECT_EQ(slice->GetObjectSize(), SLICE_SIZE);
+    EXPECT_EQ(tree->GetObjectSize(), TREE_SIZE);
+}
 
 TEST_F(EtsStringTest, CreateFromUtf16)
 {
@@ -769,8 +800,7 @@ TEST_F(EtsStringTest, CreateUncomressedString)
     EXPECT_TRUE(dottedIString->IsUtf16());
 
     // Only chars with codes from 0x01 to 0x7F is allowed for using in compressed strings, see the
-    // ark::mem::BaseString::IsASCIICharacter function from
-    // runtime_core/common_interfaces/objects/string/base_string-inl.h
+    // coretypes::String::IsASCIICharacter
     EtsString *fromLatin1Suppl = CreateString({0xcc, 0xcd});  // ÌÍ
     EXPECT_FALSE(fromLatin1Suppl->IsUtf8());
     EXPECT_TRUE(fromLatin1Suppl->IsUtf16());

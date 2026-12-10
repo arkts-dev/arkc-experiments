@@ -25,17 +25,6 @@ panda_ets_add_gtest(
     DEPS_TARGETS mock_stdlib
 )
 
-panda_ets_add_gtest(
-    NO_CORES
-    NAME static_object_accessor_runtime_test
-    SOURCES static_object_accessor_test.cpp
-    LIBRARIES arkbase arkfile arkruntime
-    INCLUDE_DIRS ${PANDA_ETS_PLUGIN_SOURCE}/runtime
-    SANITIZERS ${PANDA_SANITIZERS_LIST}
-    PANDA_STD_LIB "${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc"
-    DEPS_TARGETS etsstdlib
-)
-
 # NOTE(@srokashevich, #29164): enable with tsan after fix
 if (NOT PANDA_ENABLE_THREAD_SANITIZER)
     panda_add_gtest_with_ani(ets_vm_init_prealloc_runtime_test
@@ -72,17 +61,6 @@ if (NOT PANDA_QEMU_BUILD)
         TEST_GROUP ets_tests_runtime_gtests
     )
 endif()
-
-panda_ets_add_gtest(
-    NO_CORES
-    NAME static_type_converter_runtime_test
-    SOURCES static_type_converter_test.cpp
-    LIBRARIES arkbase arkfile arkruntime
-    INCLUDE_DIRS ${PANDA_ETS_PLUGIN_SOURCE}/runtime
-    SANITIZERS ${PANDA_SANITIZERS_LIST}
-    PANDA_STD_LIB "${PANDA_BINARY_ROOT}/plugins/ets/etsstdlib.abc"
-    DEPS_TARGETS etsstdlib
-)
 
 # Test checks IterCounter overflow. Cpp part set pre-overflowed value 
 # to IterCounter, then ets part check overflow. It requires cpp part,
@@ -151,8 +129,6 @@ panda_ets_add_gtest(
 
 add_dependencies(ets_tests_runtime_gtests
     ets_vm_runtime_test_gtests
-    static_object_accessor_runtime_test_gtests
-    static_type_converter_runtime_test_gtests
     name_converters_ets_runtime_test_gtests)
 
 add_subdirectory(types)

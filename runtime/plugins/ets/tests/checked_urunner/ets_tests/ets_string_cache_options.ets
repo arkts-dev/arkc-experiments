@@ -17,7 +17,7 @@
 //! RUN_FRONTEND            options: "--ets-strings-concat=false"
 
 //! CHECKER       AOT, check ets cache used by default
-//! SKIP_IF       @architecture == "arm32" || is_hybrid_config?
+//! SKIP_IF       @architecture == "arm32" || is_managed_ptr_64_bit_config?
 //! RUN_PAOC      options: "--compiler-regex='.*main*' --paoc-mode=aot --load-runtimes=ets"
 //! RUN           options: "--compiler-regex='.*main*' --compiler-enable-jit=false", compiler_enable_events: true,
 //!               entry: "ets_string_cache_options.ETSGLOBAL::main"
@@ -35,7 +35,7 @@
 
 
 //! CHECKER       JIT, check ets cache used by default
-//! SKIP_IF       @architecture == "arm32" || is_hybrid_config?
+//! SKIP_IF       @architecture == "arm32" || is_managed_ptr_64_bit_config?
 //! RUN           force_jit: true,
 //!               options: "--compiler-regex='.*main*'", compiler_enable_events: true,
 //!               entry: "ets_string_cache_options.ETSGLOBAL::main"
@@ -52,7 +52,7 @@
 
 
 //! CHECKER       INTERP-CPP, check ets cache used by default
-//! SKIP_IF       @architecture == "arm32" || is_hybrid_config?
+//! SKIP_IF       @architecture == "arm32" || is_managed_ptr_64_bit_config?
 //! RUN           options: "--compiler-regex='.*main*' --interpreter-type=cpp --compiler-enable-jit=false", 
 //!               compiler_enable_events: true,
 //!               entry: "ets_string_cache_options.ETSGLOBAL::main"
@@ -69,7 +69,7 @@
 
 
 //! CHECKER       INTERP-IRTOC, check ets cache used by default
-//! SKIP_IF       @architecture == "arm32" || is_hybrid_config?
+//! SKIP_IF       @architecture == "arm32" || is_managed_ptr_64_bit_config?
 //! RUN           options: "--compiler-regex='.*main*' --interpreter-type=irtoc --compiler-enable-jit=false", 
 //!               compiler_enable_events: true,
 //!               entry: "ets_string_cache_options.ETSGLOBAL::main"

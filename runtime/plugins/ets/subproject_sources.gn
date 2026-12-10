@@ -170,6 +170,7 @@ srcs_runtime = [
   "runtime/intrinsics/std_core_reflect_Method.cpp",
   "runtime/intrinsics/std_core_reflect_Field.cpp",
   "runtime/intrinsics/std_core_gc.cpp",
+  "runtime/intrinsics/std_core_default_gc.cpp",
   "runtime/intrinsics/std_core_weak_reference.cpp",
   "runtime/intrinsics/std_core_finalization_registry.cpp",
   "runtime/intrinsics/std_math.cpp",
@@ -214,8 +215,6 @@ srcs_runtime = [
   "runtime/types/ets_legacy_atomics.cpp",
   "runtime/types/ets_map.cpp",
   "runtime/ets_utils.cpp",
-  "runtime/static_object_accessor.cpp",
-  "runtime/static_type_converter.cpp",
   "runtime/entrypoints/ets_async_entrypoints.cpp",
   "runtime/entrypoints/ets_proxy_entrypoints.cpp",
   "stdlib/native/init_native_methods.cpp",
@@ -251,18 +250,6 @@ srcs_runtime = [
   "stdlib/native/core/IntlRelativeTimeFormatCache.cpp",
   "stdlib/native/core/IntlLanguageTag.cpp",
 ]
-
-if (ark_use_common_runtime) {
-  srcs_runtime += [
-    "runtime/intrinsics/std_core_common_gc.cpp",
-    "runtime/hybrid/mem/external-gc.cpp",
-    "runtime/hybrid/mem/static_object_operator.cpp",
-  ]
-} else {
-  srcs_runtime += [
-    "runtime/intrinsics/std_core_default_gc.cpp",
-  ]
-}
 
 if (is_ohos && is_standard_system && !ark_standalone_build) {
   srcs_runtime += [ "runtime/platform/ohos/logger.cpp" ]

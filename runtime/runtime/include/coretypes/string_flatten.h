@@ -139,20 +139,6 @@ public:
         return string_->GetDataUtf16Writable() + startIndex_;
     }
 
-    std::u16string ToU16String(uint32_t len = 0)
-    {
-        uint32_t length = len > 0 ? len : GetLength();
-        std::u16string result;
-        if (IsUtf16()) {
-            const uint16_t *data = this->GetDataUtf16();
-            result = ark::mem::Utf16ToU16String(data, length);
-        } else {
-            const uint8_t *data = this->GetDataUtf8();
-            result = ark::mem::Utf8ToU16String(data, length);
-        }
-        return result;
-    }
-
 private:
     String *string_ {nullptr};
     uint32_t startIndex_ {0};

@@ -33,8 +33,7 @@ enum class GCType {
     EPSILON_G1_GC,
     STW_GC,
     G1_GC,
-    CMC_GC,
-    GCTYPE_LAST = CMC_GC,
+    GCTYPE_LAST = G1_GC,
 };
 
 constexpr bool IsGenerationalGCType(const GCType gcType)
@@ -49,7 +48,6 @@ constexpr bool IsGenerationalGCType(const GCType gcType)
         case GCType::INVALID_GC:
         case GCType::EPSILON_GC:
         case GCType::STW_GC:
-        case GCType::CMC_GC:
             break;
         default:
             UNREACHABLE();
@@ -65,7 +63,7 @@ constexpr size_t ToIndex(GCType type)
 
 constexpr size_t GC_TYPE_SIZE = ToIndex(GCType::GCTYPE_LAST) + 1;
 constexpr std::array<char const *, GC_TYPE_SIZE> GC_NAMES = {"Invalid GC",        "Epsilon GC", "Epsilon-G1 GC",
-                                                             "Stop-The-World GC", "G1 GC",      "CMC GC"};
+                                                             "Stop-The-World GC", "G1 GC"};
 
 constexpr bool StringsEqual(char const *a, char const *b)
 {
@@ -77,7 +75,6 @@ static_assert(StringsEqual(GC_NAMES[ToIndex(GCType::EPSILON_GC)], "Epsilon GC"))
 static_assert(StringsEqual(GC_NAMES[ToIndex(GCType::EPSILON_G1_GC)], "Epsilon-G1 GC"));
 static_assert(StringsEqual(GC_NAMES[ToIndex(GCType::STW_GC)], "Stop-The-World GC"));
 static_assert(StringsEqual(GC_NAMES[ToIndex(GCType::G1_GC)], "G1 GC"));
-static_assert(StringsEqual(GC_NAMES[ToIndex(GCType::CMC_GC)], "CMC GC"));
 
 constexpr GCType GCTypeFromString(std::string_view gcTypeStr)
 {
@@ -92,9 +89,6 @@ constexpr GCType GCTypeFromString(std::string_view gcTypeStr)
     }
     if (gcTypeStr == "g1-gc") {
         return GCType::G1_GC;
-    }
-    if (gcTypeStr == "cmc-gc") {
-        return GCType::CMC_GC;
     }
     return GCType::INVALID_GC;
 }
@@ -112,9 +106,6 @@ constexpr std::string_view GCStringFromType(GCType gcType)
     }
     if (gcType == GCType::G1_GC) {
         return "g1-gc";
-    }
-    if (gcType == GCType::CMC_GC) {
-        return "cmc-gc";
     }
     return "invalid-gc";
 }

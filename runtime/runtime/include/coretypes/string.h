@@ -13,24 +13,46 @@
  * limitations under the License.
  */
 
-#ifndef PANDA_RUNTIME_CORETYPES_COMMON_STRING_H_
-#define PANDA_RUNTIME_CORETYPES_COMMON_STRING_H_
+#ifndef PANDA_RUNTIME_CORETYPES_STRING_H_
+#define PANDA_RUNTIME_CORETYPES_STRING_H_
 
 #include <cstdint>
-#include "common_interfaces/objects/string/base_string-inl.h"
-#include "common_interfaces/objects/string/line_string-inl.h"
-#include "common_interfaces/objects/base_class.h"
+#include <algorithm>
+#include <cstring>
+#include <vector>
+#include "libarkbase/utils/bit_field.h"
+#include "libarkbase/utils/span.h"
+#include "runtime/include/object_header.h"
 #include "libarkbase/utils/utf.h"
 #include "runtime/include/language_context.h"
 #include "runtime/include/exceptions.h"
 #include "runtime/include/object_accessor.h"
-#include "runtime/include/coretypes/line_string.h"
 #include "runtime/include/mem/panda_containers.h"
 
 namespace ark::coretypes {
+class LineString;
+class TreeString;
+class SlicedString;
+
 class String : public ObjectHeader {
 public:
-    static constexpr uint32_t STRING_LENGTH_SHIFT = ark::mem::BaseString::LengthBits::START_BIT;
+    static constexpr uint32_t STRING_LENGTH_BITS_NUM = 30;
+    static constexpr uint32_t MAX_STRING_LENGTH = (1U << STRING_LENGTH_BITS_NUM) - 1;
+    enum CompressedStatus { STRING_COMPRESSED, STRING_UNCOMPRESSED };
+    using CompressedStatusBit = BitField<CompressedStatus, 0>;
+    using IsInternBit = CompressedStatusBit::NextFlag;
+    using LengthBits = IsInternBit::NextField<uint32_t, STRING_LENGTH_BITS_NUM>;
+    static constexpr uint32_t STRING_LENGTH_SHIFT = LengthBits::START_BIT;
+    // The string fields immediately follow ObjectHeader in both managed pointer widths.
+    static constexpr uint32_t LENGTH_AND_FLAGS_OFFSET = sizeof(ObjectHeader);
+    static constexpr uint32_t MIX_HASHCODE_OFFSET = LENGTH_AND_FLAGS_OFFSET + sizeof(uint32_t);
+    static constexpr uint32_t SIZE = MIX_HASHCODE_OFFSET + sizeof(uint32_t);
+#if defined(PANDA_TARGET_64) && !defined(PANDA_32_BIT_MANAGED_POINTER)
+    static_assert(LENGTH_AND_FLAGS_OFFSET == 2 * sizeof(uint64_t));
+#else
+    static_assert(LENGTH_AND_FLAGS_OFFSET == sizeof(uint64_t));
+#endif
+    static_assert(LengthBits::START_BIT + LengthBits::SIZE == sizeof(uint32_t) * BITS_PER_BYTE);
 
     // The prefix-function is stored in the state and takes O(|pattern|) space. For patterns below this length, the
     // shift of KMP is too short to compensate for the time required to allocate/deallocate the prefix-function.
@@ -38,15 +60,9 @@ public:
     // Performance measurement on the device demonstrates that `KMP_MIN_PATTERN_LENGTH` it the correct threshold.
     static constexpr int32_t KMP_MIN_PATTERN_LENGTH = 10;
 
-    static void SetCompressedStringsEnabled(bool val)
-    {
-        LineString::SetCompressedStringsEnabled(val);
-    }
+    PANDA_PUBLIC_API static void SetCompressedStringsEnabled(bool val);
 
-    static bool GetCompressedStringsEnabled()
-    {
-        return LineString::GetCompressedStringsEnabled();
-    }
+    PANDA_PUBLIC_API static bool GetCompressedStringsEnabled();
 
     PANDA_PUBLIC_API static String *CreateFromMUtf8(const uint8_t *mutf8Data, size_t mutf8Length, uint32_t utf16Length,
                                                     bool canBeCompressed, const LanguageContext &ctx, PandaVM *vm,
@@ -190,22 +206,13 @@ public:
     static bool StringsAreEqualMUtf8(String *str1, const uint8_t *mutf8Data, uint32_t utf16Length,
                                      bool canBeCompressed);
 
-    PANDA_PUBLIC_API static bool StringsAreEqualUtf16(String *str1, const uint16_t *utf16Data, uint32_t utf16DataLength)
-    {
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        return ark::mem::BaseString::StringsAreEqualUtf16(readBarrier, str1->ToString(), utf16Data, utf16DataLength);
-    }
+    PANDA_PUBLIC_API static bool StringsAreEqualUtf16(String *str1, const uint16_t *utf16Data,
+                                                      uint32_t utf16DataLength);
 
     static bool IsMutf8EqualsUtf16(const uint8_t *utf8Data, const uint16_t *utf16Data, uint32_t utf16DataLength);
 
-    static uint32_t ComputeHashcodeMutf8(const uint8_t *mutf8Data, [[maybe_unused]] uint32_t utf16Length,
-                                         bool canBeCompressed)
-    {
-        return ark::mem::BaseString::ComputeHashcodeUtf8(mutf8Data, utf::Mutf8Size(mutf8Data), canBeCompressed);
-    }
+    PANDA_PUBLIC_API static uint32_t ComputeHashcodeMutf8(const uint8_t *mutf8Data, uint32_t utf16Length,
+                                                          bool canBeCompressed);
 
     static uint32_t ComputeHashcodeMutf8(const uint8_t *mutf8Data, uint32_t utf16Length)
     {
@@ -213,10 +220,7 @@ public:
         return ComputeHashcodeMutf8(mutf8Data, utf16Length, canBeCompressed);
     }
 
-    static uint32_t ComputeHashcodeUtf16(const uint16_t *utf16Data, uint32_t length)
-    {
-        return ark::mem::BaseString::ComputeHashcodeUtf16(utf16Data, length);
-    }
+    PANDA_PUBLIC_API static uint32_t ComputeHashcodeUtf16(const uint16_t *utf16Data, uint32_t length);
 
     static std::pair<int32_t, int32_t> NormalizeSubStringIndexes(int32_t beginIndex, int32_t endIndex,
                                                                  const coretypes::String *str)
@@ -264,24 +268,9 @@ public:
         return CopyDataRegionMUtf8(buf, 0, GetLength(), maxLength);
     }
 
-    size_t CopyDataRegionMUtf8(uint8_t *buf, size_t start, size_t length, size_t maxLength)
-    {
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        // check the difference between CopyDataRegionUtf8 and CopyDataRegionMUtf8
-        return ToString()->CopyDataRegionUtf8(std::move(readBarrier), buf, start, length, maxLength);
-    }
+    PANDA_PUBLIC_API size_t CopyDataRegionMUtf8(uint8_t *buf, size_t start, size_t length, size_t maxLength);
 
-    uint32_t CopyDataUtf16(uint16_t *buf, uint32_t maxLength)
-    {
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        return ToString()->CopyDataUtf16(std::move(readBarrier), buf, maxLength);
-    }
+    PANDA_PUBLIC_API uint32_t CopyDataUtf16(uint16_t *buf, uint32_t maxLength);
 
     /**
      * @brief copy data from this string to buf
@@ -291,60 +280,18 @@ public:
      * @param [in] maxLength : max chars of dest buf
      * @return how many bytes to copy
      */
-    uint32_t CopyDataRegionUtf16(uint16_t *buf, uint32_t start, uint32_t length, uint32_t maxLength)
-    {
-        if (length > maxLength) {
-            return 0;
-        }
-        uint32_t len = GetLength();
-        if (start + length > len) {
-            return 0;
-        }
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        if (IsUtf16()) {
-            std::vector<uint16_t> tmpBuf;
-            const uint16_t *data = ToString()->GetUtf16DataFlat(std::move(readBarrier), ToString(), tmpBuf);
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-            if (memcpy_s(buf, sizeof(uint16_t) * maxLength, data + start, ComputeDataSizeUtf16(length)) != EOK) {
-                LOG(FATAL, RUNTIME) << __func__ << " length is higher than buf size";
-            }
-        } else {
-            std::vector<uint8_t> tmpBuf;
-            const uint8_t *data = ToString()->GetUtf8DataFlat(std::move(readBarrier), ToString(), tmpBuf);
-            const uint8_t *src8 = data + start;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-            for (uint32_t i = 0; i < length; ++i) {
-                buf[i] = src8[i];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-            }
-        }
-        return length;
-    }
+    PANDA_PUBLIC_API uint32_t CopyDataRegionUtf16(uint16_t *buf, uint32_t start, uint32_t length, uint32_t maxLength);
 
     static String *Cast(ObjectHeader *object)
     {
         return static_cast<String *>(object);
     }
 
-    static String *Cast(ark::mem::BaseString *str)
-    {
-        return reinterpret_cast<String *>(str);
-    }
+    PANDA_PUBLIC_API static LineString *Cast(String *str);
 
-    static String *Cast(LineString *str)
+    static size_t ComputeSizeMUtf8(uint32_t length)
     {
-        return reinterpret_cast<String *>(str);
-    }
-
-    static LineString *Cast(String *str)
-    {
-        return reinterpret_cast<LineString *>(str);
-    }
-
-    static size_t ComputeSizeMUtf8(uint32_t mutf8Length)
-    {
-        return LineString::ComputeSizeMUtf8(mutf8Length);
+        return SIZE + length;
     }
 
     static size_t ComputeDataSizeUtf16(uint32_t length)
@@ -352,9 +299,9 @@ public:
         return length * sizeof(uint16_t);
     }
 
-    static size_t ComputeSizeUtf16(uint32_t utf16Length)
+    static size_t ComputeSizeUtf16(uint32_t length)
     {
-        return LineString::ComputeSizeUtf16(utf16Length);
+        return SIZE + ComputeDataSizeUtf16(length);
     }
 
     bool IsEmpty() const
@@ -363,44 +310,26 @@ public:
         return GetLength() == 0;
     }
 
-    uint32_t GetHashcode()
-    {
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-
-        return ToString()->GetHashcode(std::move(readBarrier));
-    }
-
-    ark::mem::BaseString *ToString()
-    {
-        return ark::mem::BaseString::Cast(reinterpret_cast<ark::mem::BaseObject *>(this));
-    }
-
-    const ark::mem::BaseString *ToStringConst() const
-    {
-        return ark::mem::BaseString::ConstCast(reinterpret_cast<const ark::mem::BaseObject *>(this));
-    }
+    PANDA_PUBLIC_API uint32_t GetHashcode();
 
     static constexpr uint32_t GetLengthOffset()
     {
-        return ark::mem::BaseString::LENGTH_AND_FLAGS_OFFSET;
+        return MEMBER_OFFSET(String, length_);
     }
 
     static constexpr uint32_t GetHashcodeOffset()
     {
-        return ark::mem::BaseString::MIX_HASHCODE_OFFSET;
+        return MEMBER_OFFSET(String, hashcode_);
     }
 
     static constexpr uint32_t GetDataOffset()
     {
-        return ark::mem::LineString::DATA_OFFSET;
+        return SIZE;
     }
 
     uint32_t GetLength() const
     {
-        return ToStringConst()->GetLength();
+        return LengthBits::Decode(length_);
     }
 
     size_t GetUtf16Length() const
@@ -408,29 +337,9 @@ public:
         return GetLength();
     }
 
-    size_t GetMUtf8Length()
-    {
-        if (!IsUtf16()) {
-            return GetLength() + 1;
-        }
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        return ToString()->GetUtf8Length(std::move(readBarrier), true, false);
-    }
+    PANDA_PUBLIC_API size_t GetMUtf8Length();
 
-    size_t GetUtf8Length()
-    {
-        if (!IsUtf16()) {
-            return GetLength();
-        }
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        return ToString()->GetUtf8Length(std::move(readBarrier), false, true) - 1;
-    }
+    PANDA_PUBLIC_API size_t GetUtf8Length();
 
     /**
      * @brief Check whether a UTF-16 code unit is an ASCII character.
@@ -442,12 +351,12 @@ public:
      */
     static bool IsASCIICharacter(uint16_t data)
     {
-        return ark::mem::BaseString::IsASCIICharacter(data);
+        return data != 0 && data <= utf::UTF8_1B_MAX;
     }
 
     bool IsUtf16() const
     {
-        return ToStringConst()->IsUtf16();
+        return CompressedStatusBit::Decode(length_) == STRING_UNCOMPRESSED;
     }
 
     bool IsUtf8() const
@@ -462,90 +371,45 @@ public:
 
     bool IsLineString() const
     {
-        return ToStringConst()->IsLineString();
+        return ClassAddr<BaseClass>()->IsLineStringClass();
     }
 
     bool IsTreeString() const
     {
-        return ToStringConst()->IsTreeString();
+        return ClassAddr<BaseClass>()->IsTreeStringClass();
     }
 
     bool IsSlicedString() const
     {
-        return ToStringConst()->IsSlicedString();
+        return ClassAddr<BaseClass>()->IsSlicedStringClass();
     }
 
-    ark::mem::LineString *ToLineString()
-    {
-        ASSERT(IsLineString());
-        return ark::mem::LineString::Cast(ToString());
-    }
+    PANDA_PUBLIC_API LineString *ToLineString();
+    PANDA_PUBLIC_API const LineString *ToLineString() const;
 
-    const ark::mem::SlicedString *ToSlicedString() const
-    {
-        ASSERT(IsSlicedString());
-        return ark::mem::SlicedString::ConstCast(ToStringConst());
-    }
+    PANDA_PUBLIC_API const SlicedString *ToSlicedString() const;
 
-    ark::mem::TreeString *ToTreeString()
-    {
-        ASSERT(IsTreeString());
-        return ark::mem::TreeString::Cast(ToString());
-    }
+    PANDA_PUBLIC_API TreeString *ToTreeString();
 
-    uint16_t *GetDataUtf16()
-    {
-        ASSERT_PRINT(IsUtf16(), "String: Read data as utf16 for mutf8 string");
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-        };
-        std::vector<uint16_t> tmpBuf;
-        return const_cast<uint16_t *>(
-            ark::mem::BaseString::GetUtf16DataFlat(std::move(readBarrier), ToStringConst(), tmpBuf));
-    }
+    // Raw data access is valid for flat strings only. Use GetTreeStringData* with
+    // a caller-owned buffer for trees that need materialization.
+    PANDA_PUBLIC_API uint16_t *GetDataUtf16();
 
     const uint16_t *GetDataUtf16() const
     {
         return const_cast<String *>(this)->GetDataUtf16();
     }
 
-    uint16_t *GetTreeStringDataUtf16(PandaVector<uint16_t> &buf)
-    {
-        ASSERT_PRINT(IsTreeString(), "TreeString: only treeString can use utf16 interface");
-        ASSERT_PRINT(IsUtf16(), "String: Read data as utf16 for mutf8 string");
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-        };
-        return const_cast<uint16_t *>(
-            ark::mem::BaseString::GetUtf16DataFlat(std::move(readBarrier), ToStringConst(), buf));
-    }
+    PANDA_PUBLIC_API uint16_t *GetTreeStringDataUtf16(PandaVector<uint16_t> &buf);
 
-    uint8_t *GetDataUtf8()
-    {
-        ASSERT_PRINT(IsUtf8(), "String: Read data as utf8 for utf16 string");
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-        };
-        std::vector<uint8_t> tmpBuf;
-        return const_cast<uint8_t *>(
-            ark::mem::BaseString::GetUtf8DataFlat(std::move(readBarrier), ToStringConst(), tmpBuf));
-    }
+    PANDA_PUBLIC_API uint8_t *GetDataUtf8();
 
     const uint8_t *GetDataUtf8() const
     {
         return const_cast<String *>(this)->GetDataUtf8();
     }
 
-    uint8_t *GetTreeStringDataUtf8(PandaVector<uint8_t> &buf)
-    {
-        ASSERT_PRINT(IsTreeString(), "TreeString: only treeString can use utf8 interface");
-        ASSERT_PRINT(IsUtf8(), "String: Read data as utf8 for utf16 string");
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-        };
-        return const_cast<uint8_t *>(
-            ark::mem::BaseString::GetUtf8DataFlat(std::move(readBarrier), ToStringConst(), buf));
-    }
+    PANDA_PUBLIC_API uint8_t *GetTreeStringDataUtf8(PandaVector<uint8_t> &buf);
 
     uint8_t *GetDataMUtf8()
     {
@@ -558,31 +422,11 @@ public:
         return GetTreeStringDataUtf8(buf);
     }
 
-    inline uint8_t *GetDataUtf8Writable()
-    {
-        ASSERT_PRINT(IsUtf8(), "String: Read data as utf8 for utf16 string");
-        return ToLineString()->GetDataUtf8Writable();
-    }
+    PANDA_PUBLIC_API uint8_t *GetDataUtf8Writable();
 
-    inline uint16_t *GetDataUtf16Writable()
-    {
-        ASSERT_PRINT(IsUtf16(), "String: Read data as utf16 for mutf8 string");
-        return ToLineString()->GetDataUtf16Writable();
-    }
+    PANDA_PUBLIC_API uint16_t *GetDataUtf16Writable();
 
-    size_t ObjectSize() const
-    {
-        if (IsLineString()) {
-            return ark::mem::LineString::ObjectSize(ToStringConst());
-        }
-        if (IsSlicedString()) {
-            return ark::mem::SlicedString::SIZE;
-        }
-        if (IsTreeString()) {
-            return ark::mem::TreeString::SIZE;
-        }
-        UNREACHABLE();
-    }
+    PANDA_PUBLIC_API size_t ObjectSize() const;
 
     /**
      * @brief extract char from this string positioned at index
@@ -592,10 +436,12 @@ public:
     template <bool VERIFY = true>
     uint16_t At(int32_t index)
     {
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-        };
-        return ToString()->At<VERIFY>(std::move(readBarrier), index);
+        if constexpr (VERIFY) {
+            if (index < 0 || index >= static_cast<int32_t>(GetLength())) {
+                return 0;
+            }
+        }
+        return AtUnchecked(index);
     }
 
     /**
@@ -605,15 +451,7 @@ public:
      * @param [in] destSize :  dest max size
      * @param [in] length : how many chars to copy
      */
-    void WriteData(String *src, uint32_t start, uint32_t destSize, uint32_t length)
-    {
-        ASSERT(IsLineString());
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        ToLineString()->WriteData(std::move(readBarrier), src->ToString(), start, destSize, length);
-    }
+    PANDA_PUBLIC_API void WriteData(String *src, uint32_t start, uint32_t destSize, uint32_t length);
 
     /**
      * @brief copy data from this string to buf
@@ -624,27 +462,35 @@ public:
      * @note if this string is utf16, then it will convert the whole string to buffer
      * @return how many bytes to copy
      */
-    size_t CopyDataRegionUtf8(uint8_t *buf, size_t start, size_t length, size_t maxLength)
+    PANDA_PUBLIC_API size_t CopyDataRegionUtf8(uint8_t *buf, size_t start, size_t length, size_t maxLength);
+
+    void InitLengthAndFlags(uint32_t length, bool compressed, bool isIntern = false)
     {
-        if (length > maxLength) {
-            return 0;
-        }
-        uint32_t len = GetUtf8Length();
-        if (start + length > len) {
-            return 0;
-        }
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        if (!IsUtf16()) {
-            return ToString()->CopyDataRegionUtf8(std::move(readBarrier), buf, start, length, maxLength);
-        }
-        length = this->GetUtf16Length();
-        std::vector<uint16_t> tmpBuf;
-        const uint16_t *data = ToString()->GetUtf16DataFlat(std::move(readBarrier), ToString(), tmpBuf);
-        return ark::utf::ConvertRegionUtf16ToUtf8(data, buf, length, maxLength, start, false);
+        ASSERT(length <= MAX_STRING_LENGTH);
+        length_ = LengthBits::Encode(length) | IsInternBit::Encode(isIntern) |
+                  CompressedStatusBit::Encode(compressed ? STRING_COMPRESSED : STRING_UNCOMPRESSED);
     }
+
+    void SetMixHashcode(uint32_t hashcode)
+    {
+        hashcode_ = hashcode;
+    }
+    PANDA_PUBLIC_API bool TryGetHashCode(uint32_t *hash) const;
+    PANDA_PUBLIC_API bool IsFlat() const;
+
+    template <class Char>
+    static void WriteToFlat(const String *src, Char *buf, uint32_t maxLength);
+    template <typename T, typename T1>
+    static bool StringsAreEquals(Span<const T> &str1, Span<const T1> &str2);
+    template <typename T>
+    static bool MemCopyChars(Span<T> &dst, size_t dstMax, Span<const T> &src, size_t count);
+    template <typename DstType, typename SrcType>
+    static void CopyChars(DstType *dst, SrcType *src, uint32_t count);
+    PANDA_PUBLIC_API static bool CanBeCompressed(const uint16_t *data, uint32_t length);
+    template <typename T1, typename T2>
+    static int32_t IndexOf(Span<const T1> &lhsSp, Span<const T2> &rhsSp, int32_t pos, int32_t max);
+    template <typename T1, typename T2>
+    static int32_t LastIndexOf(Span<const T1> &lhsSp, Span<const T2> &rhsSp, int32_t pos);
 
 protected:
     /**
@@ -662,11 +508,129 @@ protected:
                                          bool movable = true, bool pinned = false);
 
 private:
-    // In last bit of length_ we store if this string is compressed or not.
-    // In last second bit of length_ we store if this string is intern or not.
-    FIELD_UNUSED uint32_t length_;
-    FIELD_UNUSED uint32_t hashcode_;
+    template <class Char, class Vec>
+    static const Char *GetDataFlat(const String *src, Vec &buf);
+    template <class Char>
+    const Char *GetFlatData() const;
+    PANDA_PUBLIC_API uint16_t AtUnchecked(int32_t index) const;
+    uint32_t ComputeHashcode() const;
+    static uint32_t ComputeHashcodeUtf8(const uint8_t *utf8Data, size_t utf8Len, bool compressed);
+    static bool StringsAreEqualDiffUtfEncoding(String *left, String *right);
+    static bool IsUtf8EqualsUtf16(const uint8_t *utf8Data, size_t utf8Len, const uint16_t *utf16Data,
+                                  uint32_t utf16Len);
+    template <typename T>
+    static uint32_t ComputeStringHash(const T *data, size_t size, uint32_t hashSeed);
+#if !defined(PANDA_32_BIT_MANAGED_POINTER)
+    static constexpr uint32_t IS_INTEGER_MASK = 1U << 31U;
+    static constexpr uint32_t MAX_INTEGER_HASH_NUMBER = 0x3B9AC9FF;
+    static constexpr uint32_t MAX_ELEMENT_INDEX_LEN = 10;
+    enum IsIntegerStatus {NOT_INTEGER, IS_INTEGER};
+    static uint32_t MixHashcode(uint32_t hashcode, bool isInteger);
+    template <typename T>
+    static bool HashIntegerString(const T *data, size_t size, uint32_t *hash, uint32_t hashSeed);
+    std::pair<uint32_t, bool> ComputeRawHashcode() const;
+#else
+    uint32_t ComputeRawHashcode32bits() const;
+#endif
+    // Bits 0 and 1 store the compression and intern flags; bits 2..31 store length.
+    uint32_t length_;
+    uint32_t hashcode_;
 };
+
+template <typename T, typename T1>
+bool String::StringsAreEquals(Span<const T> &str1, Span<const T1> &str2)
+{
+    ASSERT(str1.Size() <= str2.Size());
+    size_t size = str1.Size();
+    if constexpr (std::is_same_v<T, T1>) {
+        return !memcmp(str1.data(), str2.data(), size * sizeof(T));
+    } else {
+        for (size_t i = 0; i < size; i++) {
+            auto left = static_cast<uint16_t>(str1[i]);
+            auto right = static_cast<uint16_t>(str2[i]);
+            if (left != right) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+template <typename DstType, typename SrcType>
+void String::CopyChars(DstType *dst, SrcType *src, uint32_t count)
+{
+    Span<SrcType> srcSp(src, count);
+    Span<DstType> dstSp(dst, count);
+    for (uint32_t i = 0; i < count; i++) {
+        dstSp[i] = srcSp[i];
+    }
+}
+
+template <typename T>
+bool String::MemCopyChars(Span<T> &dst, size_t dstMax, Span<const T> &src, size_t count)
+{
+    ASSERT(dstMax >= count);
+    ASSERT(dst.Size() >= src.Size());
+    if (memcpy_s(dst.data(), dstMax, src.data(), count) != EOK) {
+        // LOG_FULL(FATAL) << "memcpy_s failed";
+        UNREACHABLE();
+    }
+    return true;
+}
+
+template <typename T1, typename T2>
+int32_t String::LastIndexOf(Span<const T1> &lhsSp, Span<const T2> &rhsSp, int32_t pos)
+{
+    int rhsSize = static_cast<int>(rhsSp.size());
+    ASSERT(rhsSize > 0);
+    auto first = rhsSp[0];
+    for (int32_t i = pos; i >= 0; i--) {
+        if (lhsSp[i] != first) {
+            continue;
+        }
+        /* Found first character, now look at the rest of rhsSp */
+        int j = 1;
+        while (j < rhsSize) {
+            if (rhsSp[j] != lhsSp[i + j]) {
+                break;
+            }
+            j++;
+        }
+        if (j == rhsSize) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+template <typename T1, typename T2>
+int32_t String::IndexOf(Span<const T1> &lhsSp, Span<const T2> &rhsSp, int32_t pos, int32_t max)
+{
+    auto first = static_cast<int32_t>(rhsSp[0]);
+    for (int32_t i = pos; i <= max; i++) {
+        if (static_cast<int32_t>(lhsSp[i]) != first) {
+            i++;
+            while (i <= max && static_cast<int32_t>(lhsSp[i]) != first) {
+                i++;
+            }
+        }
+        /* Found first character, now look at the rest of rhsSp */
+        if (i <= max) {
+            int j = i + 1;
+            int end = j + static_cast<int>(rhsSp.size()) - 1;
+
+            for (int k = 1; j < end && static_cast<int32_t>(lhsSp[j]) == static_cast<int32_t>(rhsSp[k]); j++, k++) {
+            }
+            if (j == end) {
+                /* Found whole string. */
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+static_assert(sizeof(String) == String::SIZE);
 
 constexpr uint32_t STRING_LENGTH_OFFSET = sizeof(ObjectHeader);
 static_assert(STRING_LENGTH_OFFSET == ark::coretypes::String::GetLengthOffset());
@@ -676,10 +640,10 @@ static_assert(STRING_HASHCODE_OFFSET == ark::coretypes::String::GetHashcodeOffse
 
 constexpr uint32_t STRING_DATA_OFFSET = STRING_HASHCODE_OFFSET + sizeof(uint32_t);
 static_assert(STRING_DATA_OFFSET == ark::coretypes::String::GetDataOffset());
-constexpr uint32_t STRING_TYPE_LINE = static_cast<uint32_t>(ark::mem::ObjectType::LINE_STRING);
-constexpr uint32_t STRING_TYPE_SLICE = static_cast<uint32_t>(ark::mem::ObjectType::SLICED_STRING);
-constexpr uint32_t STRING_TYPE_TREE = static_cast<uint32_t>(ark::mem::ObjectType::TREE_STRING);
+constexpr uint32_t STRING_TYPE_LINE = static_cast<uint32_t>(StringType::LINE_STRING_CLASS);
+constexpr uint32_t STRING_TYPE_SLICE = static_cast<uint32_t>(StringType::SLICED_STRING_CLASS);
+constexpr uint32_t STRING_TYPE_TREE = static_cast<uint32_t>(StringType::TREE_STRING_CLASS);
 
 }  // namespace ark::coretypes
 
-#endif  // PANDA_RUNTIME_CORETYPES_COMMON_STRING_H_
+#endif  // PANDA_RUNTIME_CORETYPES_STRING_H_

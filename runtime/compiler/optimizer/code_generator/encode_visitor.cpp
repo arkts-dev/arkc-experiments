@@ -647,14 +647,8 @@ void EncodeVisitor::VisitLoadArray(GraphVisitor *visitor, Inst *inst)
     auto tmp = scopedTmp.GetReg();
     encoder->EncodeAdd(tmp, src0, Imm(offset));
     auto prevOffset = enc->GetEncoder()->GetCursorOffset();
-    if (instLoadArray->GetNeedReadBarrier()) {
-        // Create MemRef using upcasted index because MemRefToOffset arithmetic requires the same registers size
-        auto mem = MemRef(tmp, enc->GetCodegen()->Upcast(src1, src0.GetType(), true), shift);
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst);
-    } else {
-        auto mem = MemRef(tmp, src1, shift);
-        encoder->EncodeLdr(dst, IsTypeSigned(type), mem);
-    }
+    auto mem = MemRef(tmp, src1, shift);
+    encoder->EncodeLdr(dst, IsTypeSigned(type), mem);
     enc->GetCodegen()->TryInsertImplicitNullCheck(inst, prevOffset);
 }
 
@@ -935,14 +929,10 @@ void EncodeVisitor::VisitLoadObject(GraphVisitor *visitor, Inst *inst)
     size_t offset = GetObjectOffset(graph, loadObj->GetObjectType(), field, loadObj->GetTypeId());
     auto mem = MemRef(src, offset);
     auto prevOffset = enc->GetEncoder()->GetCursorOffset();
-    if (loadObj->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst, loadObj->GetVolatile());
+    if (loadObj->GetVolatile()) {
+        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
     } else {
-        if (loadObj->GetVolatile()) {
-            enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
-        } else {
-            enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
-        }
+        enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
     }
     enc->GetCodegen()->TryInsertImplicitNullCheck(inst, prevOffset);
 }
@@ -980,19 +970,13 @@ void EncodeVisitor::VisitResolveObjectField(GraphVisitor *visitor, Inst *inst)
 void EncodeVisitor::VisitLoadResolvedObjectField([[maybe_unused]] GraphVisitor *visitor, Inst *inst)
 {
     auto *enc = static_cast<EncodeVisitor *>(visitor);
-    auto load = inst->CastToLoadResolvedObjectField();
     auto type = inst->GetType();
     auto obj = enc->GetCodegen()->ConvertRegister(inst->GetSrcReg(0), DataType::REFERENCE);  // obj
     auto ofs = enc->GetCodegen()->ConvertRegister(inst->GetSrcReg(1), DataType::UINT32);     // field offset
     auto dst = enc->GetCodegen()->ConvertRegister(inst->GetDstReg(), type);                  // load value
-    if (load->GetNeedReadBarrier()) {
-        auto mem = MemRef(obj, ofs, 0);
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst, true);
-    } else {
-        ScopedTmpReg tmpReg(enc->GetEncoder());
-        enc->GetEncoder()->EncodeAdd(tmpReg, obj, ofs);
-        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), MemRef(tmpReg));
-    }
+    ScopedTmpReg tmpReg(enc->GetEncoder());
+    enc->GetEncoder()->EncodeAdd(tmpReg, obj, ofs);
+    enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), MemRef(tmpReg));
 }
 
 void EncodeVisitor::VisitLoad(GraphVisitor *visitor, Inst *inst)
@@ -1004,17 +988,16 @@ void EncodeVisitor::VisitLoad(GraphVisitor *visitor, Inst *inst)
     auto src1 = enc->GetCodegen()->ConvertRegister(inst->GetSrcReg(1U), DataType::UINT32);   // offset
     auto dst = enc->GetCodegen()->ConvertRegister(inst->GetDstReg(), type);                  // load value
 
+    // Preserve the unsigned offset used by the former read-barrier path's ordinary load fallback.
+    // Unmarked loads keep the target's signed index convention.
     if (loadByOffset->GetNeedReadBarrier()) {
-        // Create MemRef using upcasted index because MemRefToOffset arithmetic requires the same registers size
-        auto mem = MemRef(src0, enc->GetCodegen()->Upcast(src1, src0.GetType(), false), loadByOffset->GetScale());
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst, loadByOffset->GetVolatile());
+        src1 = enc->GetCodegen()->Upcast(src1, src0.GetType(), false);
+    }
+    auto mem = MemRef(src0, src1, loadByOffset->GetScale());
+    if (loadByOffset->GetVolatile()) {
+        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
     } else {
-        auto mem = MemRef(src0, src1, loadByOffset->GetScale());
-        if (loadByOffset->GetVolatile()) {
-            enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
-        } else {
-            enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
-        }
+        enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
     }
 }
 
@@ -1027,12 +1010,10 @@ void EncodeVisitor::VisitLoadI(GraphVisitor *visitor, Inst *inst)
     auto dst = enc->GetCodegen()->ConvertRegister(inst->GetDstReg(), type);                  // load value
     auto mem = MemRef(base, loadByOffset->GetImm());
 
-    if (loadByOffset->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst, loadByOffset->GetVolatile());
-    } else if (loadByOffset->GetVolatile()) {
-        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), MemRef(base, loadByOffset->GetImm()));
+    if (loadByOffset->GetVolatile()) {
+        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
     } else {
-        enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), MemRef(base, loadByOffset->GetImm()));
+        enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
     }
 }
 
@@ -1379,14 +1360,10 @@ void EncodeVisitor::VisitLoadStatic(GraphVisitor *visitor, Inst *inst)
     auto field = loadStatic->GetObjField();
     auto offset = graph->GetRuntime()->GetFieldOffset(field);
     auto mem = MemRef(src0, offset);
-    if (loadStatic->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst, loadStatic->GetVolatile());
+    if (loadStatic->GetVolatile()) {
+        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
     } else {
-        if (loadStatic->GetVolatile()) {
-            enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), mem);
-        } else {
-            enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
-        }
+        enc->GetEncoder()->EncodeLdr(dst, IsTypeSigned(type), mem);
     }
 }
 
@@ -1423,17 +1400,11 @@ void EncodeVisitor::VisitResolveObjectFieldStatic(GraphVisitor *visitor, Inst *i
 void EncodeVisitor::VisitLoadResolvedObjectFieldStatic(GraphVisitor *visitor, Inst *inst)
 {
     auto *enc = static_cast<EncodeVisitor *>(visitor);
-    auto load = inst->CastToLoadResolvedObjectFieldStatic();
-
     auto type = inst->GetType();
     auto fieldAddr = enc->GetCodegen()->ConvertRegister(inst->GetSrcReg(0), DataType::REFERENCE);
     auto dst = enc->GetCodegen()->ConvertRegister(inst->GetDstReg(), type);
     // Unknown load, assume it can be volatile
-    if (load->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadViaBarrier(inst, MemRef(fieldAddr), dst, true);
-    } else {
-        enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), MemRef(fieldAddr));
-    }
+    enc->GetEncoder()->EncodeLdrAcquire(dst, IsTypeSigned(type), MemRef(fieldAddr));
 }
 
 void EncodeVisitor::VisitStoreStatic(GraphVisitor *visitor, Inst *inst)
@@ -2128,14 +2099,8 @@ void EncodeVisitor::VisitLoadArrayI(GraphVisitor *visitor, Inst *inst)
     auto offset = dataOffset + (index << shift);
     auto mem = MemRef(arrayReg, offset);
     auto encoder = enc->GetEncoder();
-    auto arch = enc->GetArch();
-    ScopedTmpReg scopedTmp(encoder, Codegen::ConvertDataType(DataType::GetIntTypeForReference(arch), arch));
-    auto prevOffset = enc->GetEncoder()->GetCursorOffset();
-    if (instLoadArrayI->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadViaBarrier(inst, mem, dst, false);
-    } else {
-        encoder->EncodeLdr(dst, IsTypeSigned(type), mem);
-    }
+    auto prevOffset = encoder->GetCursorOffset();
+    encoder->EncodeLdr(dst, IsTypeSigned(type), mem);
     enc->GetCodegen()->TryInsertImplicitNullCheck(inst, prevOffset);
 }
 
@@ -2471,7 +2436,6 @@ void EncodeVisitor::VisitNegOverflowAndZeroCheck(GraphVisitor *visitor, Inst *in
 void EncodeVisitor::VisitLoadArrayPair(GraphVisitor *visitor, Inst *inst)
 {
     auto *enc = static_cast<EncodeVisitor *>(visitor);
-    auto *loadArr = inst->CastToLoadArrayPair();
     auto type = inst->GetType();
     auto array = enc->GetCodegen()->ConvertRegister(inst->GetSrcReg(0), DataType::REFERENCE);
     auto index = enc->GetCodegen()->ConvertRegister(inst->GetSrcReg(1), DataType::INT32);
@@ -2484,14 +2448,9 @@ void EncodeVisitor::VisitLoadArrayPair(GraphVisitor *visitor, Inst *inst)
     auto indexUpcasted = index.As(array.GetType());
     auto prevOffset = enc->GetEncoder()->GetCursorOffset();
 
-    if (loadArr->GetNeedReadBarrier()) {
-        auto mem = MemRef(array, indexUpcasted, scale, offset);
-        enc->GetCodegen()->CreateReadPairViaBarrier(inst, mem, dst0, dst1);
-    } else {
-        ScopedTmpReg tmp(enc->GetEncoder());
-        enc->GetEncoder()->EncodeAdd(tmp, array, Shift(indexUpcasted, scale));
-        enc->GetEncoder()->EncodeLdp(dst0, dst1, IsTypeSigned(type), MemRef(tmp, offset));
-    }
+    ScopedTmpReg tmp(enc->GetEncoder());
+    enc->GetEncoder()->EncodeAdd(tmp, array, Shift(indexUpcasted, scale));
+    enc->GetEncoder()->EncodeLdp(dst0, dst1, IsTypeSigned(type), MemRef(tmp, offset));
     enc->GetCodegen()->TryInsertImplicitNullCheck(inst, prevOffset);
 }
 
@@ -2510,11 +2469,7 @@ void EncodeVisitor::VisitLoadObjectPair(GraphVisitor *visitor, Inst *inst)
     auto mem = MemRef(src, offset0);
     auto prevOffset = enc->GetEncoder()->GetCursorOffset();
 
-    if (loadObj->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadPairViaBarrier(inst, mem, dst0, dst1);
-    } else {
-        enc->GetEncoder()->EncodeLdp(dst0, dst1, IsTypeSigned(type), mem);
-    }
+    enc->GetEncoder()->EncodeLdp(dst0, dst1, IsTypeSigned(type), mem);
     enc->GetCodegen()->TryInsertImplicitNullCheck(inst, prevOffset);
 }
 
@@ -2532,11 +2487,7 @@ void EncodeVisitor::VisitLoadArrayPairI(GraphVisitor *visitor, Inst *inst)
     auto mem = MemRef(src0, offset);
     auto prevOffset = enc->GetEncoder()->GetCursorOffset();
 
-    if (loadArr->GetNeedReadBarrier()) {
-        enc->GetCodegen()->CreateReadPairViaBarrier(inst, mem, dst0, dst1);
-    } else {
-        enc->GetEncoder()->EncodeLdp(dst0, dst1, IsTypeSigned(type), mem);
-    }
+    enc->GetEncoder()->EncodeLdp(dst0, dst1, IsTypeSigned(type), mem);
     enc->GetCodegen()->TryInsertImplicitNullCheck(inst, prevOffset);
 }
 

@@ -39,21 +39,21 @@ int32_t FastIndexOf(Str &subj, Str &pattern, int32_t pos, int32_t max)
     auto lhsCount = subj.GetLength();
     auto rhsCount = pattern.GetLength();
     if (pattern.IsUtf8() && subj.IsUtf8()) {
-        common_vm::Span<const uint8_t> lhsSp(subj.GetDataUtf8(), lhsCount);
-        common_vm::Span<const uint8_t> rhsSp(pattern.GetDataUtf8(), rhsCount);
-        return ark::mem::BaseString::IndexOf(lhsSp, rhsSp, pos, max);
+        Span<const uint8_t> lhsSp(subj.GetDataUtf8(), lhsCount);
+        Span<const uint8_t> rhsSp(pattern.GetDataUtf8(), rhsCount);
+        return String::IndexOf(lhsSp, rhsSp, pos, max);
     } else if (pattern.IsUtf16() && subj.IsUtf16()) {  // NOLINT(readability-else-after-return)
-        common_vm::Span<const uint16_t> lhsSp(subj.GetDataUtf16(), lhsCount);
-        common_vm::Span<const uint16_t> rhsSp(pattern.GetDataUtf16(), rhsCount);
-        return ark::mem::BaseString::IndexOf(lhsSp, rhsSp, pos, max);
+        Span<const uint16_t> lhsSp(subj.GetDataUtf16(), lhsCount);
+        Span<const uint16_t> rhsSp(pattern.GetDataUtf16(), rhsCount);
+        return String::IndexOf(lhsSp, rhsSp, pos, max);
     } else if (pattern.IsUtf16()) {  // NOLINT(readability-else-after-return)
-        common_vm::Span<const uint8_t> lhsSp(subj.GetDataUtf8(), lhsCount);
-        common_vm::Span<const uint16_t> rhsSp(pattern.GetDataUtf16(), rhsCount);
-        return ark::mem::BaseString::IndexOf(lhsSp, rhsSp, pos, max);
+        Span<const uint8_t> lhsSp(subj.GetDataUtf8(), lhsCount);
+        Span<const uint16_t> rhsSp(pattern.GetDataUtf16(), rhsCount);
+        return String::IndexOf(lhsSp, rhsSp, pos, max);
     } else {  // NOLINT(readability-else-after-return)
-        common_vm::Span<const uint16_t> lhsSp(subj.GetDataUtf16(), lhsCount);
-        common_vm::Span<const uint8_t> rhsSp(pattern.GetDataUtf8(), rhsCount);
-        return ark::mem::BaseString::IndexOf(lhsSp, rhsSp, pos, max);
+        Span<const uint16_t> lhsSp(subj.GetDataUtf16(), lhsCount);
+        Span<const uint8_t> rhsSp(pattern.GetDataUtf8(), rhsCount);
+        return String::IndexOf(lhsSp, rhsSp, pos, max);
     }
 }
 
@@ -64,21 +64,21 @@ int32_t FastLastIndexOf(Str &lhs, Str &rhs, int pos)
     auto rhsCount = rhs.GetLength();
     ASSERT(lhsCount >= rhsCount);
     if (rhs.IsUtf8() && lhs.IsUtf8()) {
-        common_vm::Span<const uint8_t> lhsSp(lhs.GetDataUtf8(), lhsCount);
-        common_vm::Span<const uint8_t> rhsSp(rhs.GetDataUtf8(), rhsCount);
-        return ark::mem::BaseString::LastIndexOf(lhsSp, rhsSp, pos);
+        Span<const uint8_t> lhsSp(lhs.GetDataUtf8(), lhsCount);
+        Span<const uint8_t> rhsSp(rhs.GetDataUtf8(), rhsCount);
+        return String::LastIndexOf(lhsSp, rhsSp, pos);
     } else if (rhs.IsUtf16() && lhs.IsUtf16()) {  // NOLINT(readability-else-after-return)
-        common_vm::Span<const uint16_t> lhsSp(lhs.GetDataUtf16(), lhsCount);
-        common_vm::Span<const uint16_t> rhsSp(rhs.GetDataUtf16(), rhsCount);
-        return ark::mem::BaseString::LastIndexOf(lhsSp, rhsSp, pos);
+        Span<const uint16_t> lhsSp(lhs.GetDataUtf16(), lhsCount);
+        Span<const uint16_t> rhsSp(rhs.GetDataUtf16(), rhsCount);
+        return String::LastIndexOf(lhsSp, rhsSp, pos);
     } else if (rhs.IsUtf16()) {  // NOLINT(readability-else-after-return)
-        common_vm::Span<const uint8_t> lhsSp(lhs.GetDataUtf8(), lhsCount);
-        common_vm::Span<const uint16_t> rhsSp(rhs.GetDataUtf16(), rhsCount);
-        return ark::mem::BaseString::LastIndexOf(lhsSp, rhsSp, pos);
+        Span<const uint8_t> lhsSp(lhs.GetDataUtf8(), lhsCount);
+        Span<const uint16_t> rhsSp(rhs.GetDataUtf16(), rhsCount);
+        return String::LastIndexOf(lhsSp, rhsSp, pos);
     } else {  // NOLINT(readability-else-after-return)
-        common_vm::Span<const uint16_t> lhsSp(lhs.GetDataUtf16(), lhsCount);
-        common_vm::Span<const uint8_t> rhsSp(rhs.GetDataUtf8(), rhsCount);
-        return ark::mem::BaseString::LastIndexOf(lhsSp, rhsSp, pos);
+        Span<const uint16_t> lhsSp(lhs.GetDataUtf16(), lhsCount);
+        Span<const uint8_t> rhsSp(rhs.GetDataUtf8(), rhsCount);
+        return String::LastIndexOf(lhsSp, rhsSp, pos);
     }
 }
 
@@ -91,7 +91,7 @@ int32_t TestTheKey(int i, Span<const S> &lhs, int32_t first, Span<const P> &rhs,
 
     /* Found first character, now look at the rest of rhsSp */
     auto end = static_cast<int>(rhs.size());
-    DCHECK(end > 0);
+    ASSERT(end > 0);
     int j = 1;
     int e = 0;
     int batches = (end - 1) / CMP_REST_BETWEEN_SAFEPOINTS_THRESHOLD;

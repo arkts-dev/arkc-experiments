@@ -23,7 +23,7 @@
 #include "plugins/ets/stdlib/native/core/regexp/regexp_string_accessor.h"
 #include "plugins/ets/stdlib/native/core/stdlib_ani_helpers.h"
 #include "plugins/ets/runtime/ani/scoped_objects_fix.h"
-#include "common_interfaces/objects/utils/utf_utils.h"
+#include "libarkbase/utils/utf.h"
 
 #include <ani.h>
 
@@ -222,10 +222,10 @@ int32_t AdvanceIndex(const CharT *data, int32_t size, int32_t pos, bool unicode)
         const auto indexAdv = pos + 1;
         // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
         uint16_t hi = data[pos];
-        if (ark::mem::UtfUtils::IsUTF16HighSurrogate(hi)) {
+        if (utf::IsUTF16SurrogatePair(hi)) {
             // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
             uint16_t lo = data[indexAdv];
-            if (ark::mem::UtfUtils::IsUTF16LowSurrogate(lo)) {
+            if (lo >= utf::DECODE_TRAIL_LOW && lo <= utf::DECODE_TRAIL_HIGH) {
                 return indexAdv + SKIP_ONE_SYM;
             }
         }

@@ -47,10 +47,6 @@
 #include "runtime/include/safepoint_timer.h"
 #include "runtime/mem/gc/gc_barrier_set.h"
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "common_interfaces/base_runtime.h"
-#endif  // ARK_USE_COMMON_RUNTIME
-
 namespace ark {
 
 using ark::compiler::TraceId;
@@ -154,9 +150,7 @@ extern "C" void WriteTlabStatsEntrypoint([[maybe_unused]] void const *mem, size_
     LOG(DEBUG, MM_OBJECT_EVENTS) << "Alloc object in compiled code at " << mem << " size: " << size;
     auto *thread = ManagedThread::GetCurrent();
     ASSERT(thread != nullptr);
-#ifndef ARK_USE_COMMON_RUNTIME
     ASSERT(size <= Runtime::GetOptions().GetMaxTlabSize());
-#endif
     // 1. Pointer to TLAB
     // 2. Pointer to allocated memory
     // 3. size
@@ -427,27 +421,6 @@ extern "C" ObjectHeader *CloneObjectEntrypoint(ObjectHeader *obj)
         return nullptr;
     }
     return ObjectHeader::Clone(obj);
-}
-
-extern "C" void *CmcReadViaBarrier([[maybe_unused]] ark::ObjectHeader *obj, [[maybe_unused]] uint32_t offset)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    auto **refAddr = reinterpret_cast<void **>(ToUintPtr(obj) + offset);
-    return Mutator::GetCurrent()->GetBarrierSet()->ReadBarrier(refAddr);
-#else
-    UNREACHABLE();
-    return nullptr;  // No-op
-#endif
-}
-
-extern "C" void *CmcAtomicReadViaBarrier([[maybe_unused]] ark::ObjectHeader *obj, [[maybe_unused]] uint32_t offset)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    return Mutator::GetCurrent()->GetBarrierSet()->AtomicReadBarrier(obj, offset, std::memory_order_acquire);
-#else
-    UNREACHABLE();
-    return nullptr;  // No-op
-#endif
 }
 
 extern "C" ObjectHeader *PostBarrierWriteEntrypoint(ObjectHeader *obj, size_t size)

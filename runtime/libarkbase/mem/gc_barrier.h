@@ -100,34 +100,6 @@ enum BarrierType : uint8_t {
         EncodeBarrierType(4U, BarrierPosition::BARRIER_POSITION_POST, BarrierActionType::WRITE_BARRIER),
     /* Note: cosider two-level card table for pre-barrier */
 
-    /**
-     * Post write barrier for CMC-GC. Will call the WriteBarrier func provided by CMC-GC.
-     * add more details about pseudocode (issue #26247)
-     * Pseudocode:
-     * store obj.field <- new_val // STORE for which barrier generated
-     * // Call Write Barrier
-     * call CMC_WRITE_BARRIER(obj, field, new_val);
-     *
-     * Runtime should provide these parameters:
-     * CMC_WRITE_BARRIER - CMC-GC Write Barrier function
-     */
-    POST_CMC_WRITE_BARRIER =
-        EncodeBarrierType(5U, BarrierPosition::BARRIER_POSITION_POST, BarrierActionType::WRITE_BARRIER),
-
-    /**
-     * Pre read barrier for CMC-GC. Will call the ReadBarrier func provided by CMC-GC.
-     * add more details about pseudocode (issue #26247)
-     * Pseudocode:
-     * // Call Read Barrier
-     * call CMC_READ_BARRIER(obj, field);
-     * load obj.field // LOAD for which barrier generated
-     *
-     * Runtime should provide these parameters:
-     * CMC_READ_BARRIER - CMC-GC Read Barrier function
-     */
-    CMC_READ_BARRIER = EncodeBarrierType(2U, BarrierPosition::BARRIER_POSITION_PRE, BarrierActionType::READ_BARRIER),
-    PRE_CMC_WRITE_BARRIER =
-        EncodeBarrierType(7U, BarrierPosition::BARRIER_POSITION_PRE, BarrierActionType::WRITE_BARRIER),
 };
 
 constexpr bool IsPreBarrier(BarrierType barrierType)
@@ -165,7 +137,6 @@ constexpr bool IsEmptyBarrier(BarrierType barrierType)
 }
 
 using ObjRefProcessFunc = void (*)(ObjectPointerType);
-using ObjFieldProcessFunc = void *(*)(ObjectPointerType *);
 using ObjTwoRefProcessFunc = void (*)(ObjectPointerType, ObjectPointerType);
 
 enum class BarrierOperandType {
@@ -176,11 +147,10 @@ enum class BarrierOperandType {
     FUNC_WITH_OBJ_REF_ADDRESS,        // contains address of function with this sig: void foo(void* );
     UINT8_LITERAL,                    // contains uint8_t value
     FUNC_WITH_TWO_OBJ_REF_ADDRESSES,  // contains address of function with this sig: void foo(void* , void* );
-    FUNC_WITH_OBJ_FIELD_ADDRESS       // contains address of function with this sig: void *foo(void **)
 };
 
 using BarrierOperandValue = std::variant<void *, bool *, std::atomic<ObjRefProcessFunc> *, uint8_t *, ObjRefProcessFunc,
-                                         uint8_t, ObjTwoRefProcessFunc, ObjFieldProcessFunc>;
+                                         uint8_t, ObjTwoRefProcessFunc>;
 
 class BarrierOperand {
 public:

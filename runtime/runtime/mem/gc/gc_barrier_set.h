@@ -22,19 +22,14 @@
 #include "runtime/mem/gc/card_table.h"
 #include "runtime/include/object_header.h"
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "common_interfaces/base_runtime.h"
-#endif  // ARK_USE_COMMON_RUNTIME
-
 namespace ark::mem {
 
 /// Base barrier set
 class GCBarrierSet {
 public:
     GCBarrierSet() = delete;
-    GCBarrierSet(mem::InternalAllocatorPtr allocator, BarrierType readType, BarrierType preType, BarrierType postType)
-        : readType_(readType),
-          preType_(preType),
+    GCBarrierSet(mem::InternalAllocatorPtr allocator, BarrierType preType, BarrierType postType)
+        : preType_(preType),
           postType_(postType),
           preOperands_(allocator->Adapter()),
           postOperands_(allocator->Adapter())
@@ -44,11 +39,6 @@ public:
     NO_COPY_SEMANTIC(GCBarrierSet);
     NO_MOVE_SEMANTIC(GCBarrierSet);
     virtual ~GCBarrierSet() = 0;
-
-    BarrierType GetReadType() const
-    {
-        return readType_;
-    }
 
     BarrierType GetPreType() const
     {
@@ -60,11 +50,6 @@ public:
     {
         ASSERT(IsPostBarrier(postType_));
         return postType_;
-    }
-
-    virtual bool IsReadBarrierEnabled()
-    {
-        return !mem::IsEmptyBarrier(readType_);
     }
 
     virtual bool IsPreBarrierEnabled()
@@ -104,23 +89,6 @@ public:
 
     BarrierOperand GetPostBarrierOperand(std::string_view name);
 
-    virtual void *ReadBarrier(const void *objAddr, size_t offset)
-    {
-        return *reinterpret_cast<void **>((ToUintPtr(objAddr) + offset));
-    }
-
-    virtual void *AtomicReadBarrier(const void *objAddr, size_t offset, std::memory_order order)
-    {
-        void *p = reinterpret_cast<void **>((ToUintPtr(objAddr) + offset));
-        // Atomic with parameterized order reason: memory order passed as argument
-        return reinterpret_cast<std::atomic<void *> *>(p)->load(order);
-    }
-
-    virtual void *ReadBarrier(void **refAddr)
-    {
-        return *refAddr;
-    }
-
 protected:
     /**
      * Add barrier operand if there are no operands with this name
@@ -141,22 +109,17 @@ protected:
     }
 
 private:
-    BarrierType readType_;  // Type of PRE-Read barrier
     BarrierType preType_;   // Type of PRE-Write barrier.
     BarrierType postType_;  // Type of POST-Write barrier.
     PandaMap<PandaString, BarrierOperand> preOperands_;
     PandaMap<PandaString, BarrierOperand> postOperands_;
-
-    virtual void WriteBarrier([[maybe_unused]] void *obj, [[maybe_unused]] void *field, [[maybe_unused]] void *newValue)
-    {
-    }
 };
 
 /// BarrierSet with barriers do nothing
 class GCDummyBarrierSet : public GCBarrierSet {
 public:
     explicit GCDummyBarrierSet(mem::InternalAllocatorPtr allocator)
-        : GCBarrierSet(allocator, BarrierType::PRE_RB_NONE, BarrierType::PRE_WRB_NONE, BarrierType::POST_WRB_NONE)
+        : GCBarrierSet(allocator, BarrierType::PRE_WRB_NONE, BarrierType::POST_WRB_NONE)
     {
     }
 
@@ -225,48 +188,6 @@ private:
     void *minAddr_ {nullptr};
     ThreadLocalCardQueues *updatedRefsQueue_;
     ark::os::memory::Mutex *queueLock_;
-};
-
-/// BarrierSet for hybird CMC GC
-class GCCMCBarrierSet : public GCBarrierSet {
-public:
-#if defined(ARK_USE_COMMON_RUNTIME)
-    static constexpr bool USE_READ_BARRIERS = true;
-#else
-    static constexpr bool USE_READ_BARRIERS = false;
-#endif
-    explicit GCCMCBarrierSet(mem::InternalAllocatorPtr allocator, uint8_t regionSizeBitsCount);
-
-    NO_COPY_SEMANTIC(GCCMCBarrierSet);
-    NO_MOVE_SEMANTIC(GCCMCBarrierSet);
-    ~GCCMCBarrierSet() override = default;
-
-    void UpdateRememberSet(void *obj, void *ref) const;
-
-    bool IsPreBarrierEnabled() override;
-
-    void PreBarrier(void *preValAddr) override;
-
-    void PostBarrier(const void *objAddr, size_t offset, void *storedValAddr) override;
-
-    void PostBarrier(const void *objAddr, size_t offset, size_t count) override;
-
-    bool IsReadBarrierEnabled() override;
-
-    void *AtomicReadBarrier(const void *objAddr, size_t offset, std::memory_order order) override;
-
-    void *ReadBarrier(void **refAddr) override;
-
-private:
-    class CMCWriteBarrierHandle;
-    /// Function which is called for the read barrier
-    ObjFieldProcessFunc readBarrierFunc_;
-    /// Function which is called for the pre write barrier
-    ObjRefProcessFunc preWriteBarrierFunc_;
-    /// How much bits needed for the region
-    uint8_t regionSizeBitsCount_ {0};
-
-    void WriteBarrier(void *obj, void *field, void *newValue) override;
 };
 
 }  // namespace ark::mem

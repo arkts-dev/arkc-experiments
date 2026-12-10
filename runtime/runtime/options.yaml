@@ -275,7 +275,6 @@ options:
     - epsilon-g1
     - stw
     - g1-gc
-    - cmc-gc
   description: Type of used GC
 
 - name: ic-enable
@@ -295,7 +294,6 @@ options:
     - debug
     - debug-never
     - pause-time-goal-trigger
-    - cmc-gc
   description: Type of used GC trigger
 
 - name: log-detailed-gc-info-enabled

@@ -14,9 +14,10 @@
  */
 
 #include "runtime/include/coretypes/string_flatten.h"
+#include "runtime/include/coretypes/line_string.h"
+#include "runtime/include/coretypes/tree_string.h"
+#include "runtime/include/coretypes/sliced_string.h"
 #include "runtime/include/object_header.h"
-#include "common_interfaces/objects/base_object.h"
-#include "common_interfaces/objects/string/base_string-inl.h"
 
 #include "libarkbase/utils/utf.h"
 #include "libarkbase/utils/hash.h"
@@ -45,17 +46,11 @@ String *FlatStringInfo::SlowFlatten(VMHandle<String> &str, const LanguageContext
     }
 
     VMHandle<String> resultHandle(thread, result);
-    auto readBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(
-            ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-    };
 
     if (compressed) {
-        ark::mem::BaseString::WriteToFlat(std::move(readBarrier), str->ToString(), resultHandle->GetDataUtf8Writable(),
-                                          length);
+        String::WriteToFlat(str.GetPtr(), resultHandle->GetDataUtf8Writable(), length);
     } else {
-        ark::mem::BaseString::WriteToFlat(std::move(readBarrier), str->ToString(), resultHandle->GetDataUtf16Writable(),
-                                          length);
+        String::WriteToFlat(str.GetPtr(), resultHandle->GetDataUtf16Writable(), length);
     }
     return resultHandle.GetPtr();
 }
@@ -67,15 +62,14 @@ String *FlatStringInfo::SlowFlattenWithNativeMemory(VMHandle<String> &str, const
     uint32_t length = str->GetLength();
     bool compressed = str->IsUtf8();
     auto stringClass = Runtime::GetCurrent()->GetClassLinker()->GetExtension(ctx)->GetClassRoot(ClassRoot::LINE_STRING);
-    size_t size =
-        compressed ? ark::mem::LineString::ComputeSizeUtf8(length) : ark::mem::LineString::ComputeSizeUtf16(length);
+    size_t size = compressed ? LineString::ComputeSizeMUtf8(length) : LineString::ComputeSizeUtf16(length);
     uint8_t *p =
         Runtime::GetCurrent()->GetInternalAllocator()->New<uint8_t[]>(size);  // NOLINT(modernize-avoid-c-arrays)
     if (p == nullptr) {
         return nullptr;
     }
 
-    auto pStr = reinterpret_cast<ark::mem::BaseString *>(p);
+    auto pStr = reinterpret_cast<String *>(p);
     // After setting length we should have a full barrier, so this write should happens-before barrier
     TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
     pStr->InitLengthAndFlags(length, compressed);
@@ -85,21 +79,14 @@ String *FlatStringInfo::SlowFlattenWithNativeMemory(VMHandle<String> &str, const
     // legth before it's set
     arch::FullMemoryBarrier();
 
-    reinterpret_cast<ObjectHeader *>(pStr)->SetClass(stringClass);
-    String *lineStr = String::Cast(pStr);
-    auto readBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(
-            ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-    };
+    pStr->SetClass(stringClass);
 
     if (compressed) {
-        ark::mem::BaseString::WriteToFlat(std::move(readBarrier), str->ToString(), lineStr->GetDataUtf8Writable(),
-                                          length);
+        String::WriteToFlat(str.GetPtr(), pStr->GetDataUtf8Writable(), length);
     } else {
-        ark::mem::BaseString::WriteToFlat(std::move(readBarrier), str->ToString(), lineStr->GetDataUtf16Writable(),
-                                          length);
+        String::WriteToFlat(str.GetPtr(), pStr->GetDataUtf16Writable(), length);
     }
-    return lineStr;
+    return pStr;
 }
 
 /* static */
@@ -114,17 +101,9 @@ FlatStringInfo FlatStringInfo::FlattenTreeString(VMHandle<String> &treeStr, cons
         return FlatStringInfo(cachedFlatStr, 0, cachedFlatStr->GetLength());
     }
 
-    ark::mem::TreeString *treeString = treeStr->ToTreeString();
-    auto readBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(
-            ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-    };
-    if (treeString->IsFlat(std::move(readBarrier))) {
-        auto readBarrierLeft = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        auto *first = String::Cast(treeString->GetLeftSubString<ark::mem::BaseString *>(std::move(readBarrierLeft)));
+    TreeString *treeString = treeStr->ToTreeString();
+    if (treeString->IsFlat()) {
+        auto *first = treeString->GetLeftSubString();
         FlattenedStringCache::Update(cache.GetPtr(), treeStr.GetPtr(), first);
         return FlatStringInfo(first, 0, treeString->GetLength());
     }
@@ -149,14 +128,10 @@ FlatStringInfo FlatStringInfo::FlattenTreeString(VMHandle<String> &treeStr, cons
 // So VMHandle is not needed here.
 FlatStringInfo FlatStringInfo::FlattenSlicedString(String *slicedStr)
 {
-    const ark::mem::SlicedString *slicedString = slicedStr->ToSlicedString();
-    auto readBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(
-            ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-    };
+    const SlicedString *slicedString = slicedStr->ToSlicedString();
     // NOLINTNEXTLINE(modernize-use-auto)
-    ark::mem::BaseString *parent = slicedString->GetParent<ark::mem::BaseString *>(std::move(readBarrier));
-    return FlatStringInfo(String::Cast(parent), slicedString->GetStartIndex(), slicedString->GetLength());
+    String *parent = slicedString->GetParent();
+    return FlatStringInfo(parent, slicedString->GetStartIndex(), slicedString->GetLength());
 }
 
 /* static */

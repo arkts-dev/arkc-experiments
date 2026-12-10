@@ -88,15 +88,4 @@ collections:
                 - "--run-gc-in-place"
             aot-args:
                 - "--compiler-inlining=false"
-    ets-common-tests/gc/weak_ref_test_cmc.ets:
-        parameters:
-            ark-test-suite-args:
-                - "--max-free=1"
-                - "--run-gc-in-place"
-            aot-args:
-                - "--compiler-inlining=false"
-    ets-common-tests/gc/concurrent_start_gc_cmc.ets: |-
-    ets-common-tests/gc/postpone_gc_test_cmc.ets: |-
-    ets-common-tests/gc/free_heap_size_test_cmc.ets: |-
-    ets-common-tests/gc/heap_info_test_cmc.ets: |-
     ets_test_suite/strings: |-

@@ -2048,7 +2048,9 @@ protected:
 };
 
 /**
- * Mixin for instructions requiring GC ReadBarrier.
+ * Retains the legacy read-barrier flag for IR/GC-entrypoint checks and existing IRTOC annotations.
+ * Standalone codegen does not emit a read barrier. For Opcode::Load in EncodeVisitor, a set flag
+ * preserves unsigned offset extension; unmarked loads retain the target's signed index convention.
  * @tparam T Base instruction class after which this mixin is injected
  */
 template <typename T>
@@ -4539,8 +4541,6 @@ using WithGCBarrierEntrypointInst = WithGCBarrierEntrypointMixin<LimitedInputsIn
 void SetInstGCBarrierEntrypoint(Inst *inst, Inst *entrypoint);
 void ResetInstGCBarrierEntrypoint(Inst *inst);
 Inst *GetInstGCBarrierEntrypoint(const Inst *inst);
-bool InstNeedGCBarrier(const Inst *inst);
-bool InstNeedReadBarrier(const Inst *inst);
 bool InstNeedWriteBarrier(const Inst *inst);
 bool InstNeedPreWriteBarrier(const Inst *inst);
 bool InstNeedPostWriteBarrier(const Inst *inst);

@@ -1634,11 +1634,6 @@ bool LLVMIrConstructor::EmitAtomicByteOr(Inst *inst)
     return EmitAtomicOrImpl(inst, builder_.getInt8Ty());
 }
 
-bool LLVMIrConstructor::EmitAtomicU64Or(Inst *inst)
-{
-    return EmitAtomicOrImpl(inst, builder_.getInt64Ty());
-}
-
 llvm::Value *LLVMIrConstructor::GetMappedValue(Inst *inst, DataType::Type type)
 {
     ASSERT(inputMap_.count(inst) == 1);
@@ -4129,7 +4124,6 @@ void LLVMIrConstructor::VisitLoadObject(GraphVisitor *v, Inst *inst)
     auto dataOff = ctor->GetGraph()->GetRuntime()->GetFieldOffset(field);
     auto ptrData = ctor->builder_.CreateConstInBoundsGEP1_32(ctor->builder_.getInt8Ty(), obj, dataOff);
 
-    // NOTE(nkholiavin, #33409): need to implement read barriers generation
     auto n = ctor->CreateLoadWithOrdering(inst, ptrData, ToAtomicOrdering(inst->CastToLoadObject()->GetVolatile()));
     ctor->ValueMapAdd(inst, n);
 }
@@ -5480,7 +5474,6 @@ void LLVMIrConstructor::VisitLoadGCEntrypoint(GraphVisitor *v, Inst *inst)
     auto *graph = ctor->GetGraph();
     switch (inst->CastToLoadGCEntrypoint()->GetBarrierType()) {
         case LoadGCEntrypointInst::BarrierType::READ:
-            // NOTE(howard, #33409): need to implement read barriers generation
             UNREACHABLE();
         case LoadGCEntrypointInst::BarrierType::PRE_WRITE:
             auto offset = graph->GetRuntime()->GetTlsPreWrbEntrypointOffset(graph->GetArch());

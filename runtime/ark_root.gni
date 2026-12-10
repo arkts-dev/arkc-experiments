@@ -17,9 +17,6 @@ if (!defined(ark_static_standalone_build)) {
 if (!defined(ark_standalone_build)) {
   ark_standalone_build = false
 }
-if (!defined(ark_use_common_runtime)) {
-  ark_use_common_runtime = false
-}
 if (!defined(support_jsapi)) {
   support_jsapi = false
 }
@@ -30,7 +27,6 @@ if (!defined(panda_with_lto)) {
 ark_root = "//arkcompiler/runtime_core/static_core"
 arkui_root = "//foundation/arkui"
 etsruntime_root = "//arkcompiler/ets_runtime"
-common_runtime_root = "//arkcompiler/runtime_core/static_core/runtime/mem/gc/cmc"
 
 ark_third_party_root = "//third_party"
 

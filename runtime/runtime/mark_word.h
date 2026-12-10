@@ -20,13 +20,13 @@
 // |-----------------------------------------------------|--------------------------------|--------------------|
 // |                 Mark Word (64 bits)                 |      Class Word (64 bits)      |                    |
 // |-----------------------------------------------------|--------------------------------|--------------------|
-// | state:00 | RB:1 | GC:1 |        nothing:60          |     OOP to metadata object     |       Unlock       |
+// | state:00 |  -:1 | GC:1 |        nothing:60          |     OOP to metadata object     |       Unlock       |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:00 | RB:1 | GC:1 |  tId:29   |   Lcount:31    |     OOP to metadata object     |  Lightweight Lock  |
+// | state:00 |  -:1 | GC:1 |  tId:29   |   Lcount:31    |     OOP to metadata object     |  Lightweight Lock  |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:01 | RB:1 | GC:1 |        Monitor:60          |     OOP to metadata object     |  Heavyweight Lock  |
+// | state:01 |  -:1 | GC:1 |        Monitor:60          |     OOP to metadata object     |  Heavyweight Lock  |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:10 | RB:1 | GC:1 |          Hash:60           |     OOP to metadata object     |       Hashed       |
+// | state:10 |  -:1 | GC:1 |          Hash:60           |     OOP to metadata object     |       Hashed       |
 // |----------|------------------------------------------|--------------------------------|--------------------|
 // | state:11 |           Forwarding address:62          |     OOP to metadata object     |         GC         |
 // |-----------------------------------------------------|--------------------------------|--------------------|
@@ -37,13 +37,13 @@
 // |-----------------------------------------------------|--------------------------------|--------------------|
 // |                 Mark Word (32 bits)                 |      Class Word (32 bits)      |                    |
 // |-----------------------------------------------------|--------------------------------|--------------------|
-// | state:00 | RB:1 | GC:1 |        nothing:28          |     OOP to metadata object     |       Unlock       |
+// | state:00 |  -:1 | GC:1 |        nothing:28          |     OOP to metadata object     |       Unlock       |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:00 | RB:1 | GC:1 |  tId:13   |   Lcount:15    |     OOP to metadata object     |  Lightweight Lock  |
+// | state:00 |  -:1 | GC:1 |  tId:13   |   Lcount:15    |     OOP to metadata object     |  Lightweight Lock  |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:01 | RB:1 | GC:1 |        Monitor:28          |     OOP to metadata object     |  Heavyweight Lock  |
+// | state:01 |  -:1 | GC:1 |        Monitor:28          |     OOP to metadata object     |  Heavyweight Lock  |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:10 | RB:1 | GC:1 |          Hash:28           |     OOP to metadata object     |       Hashed       |
+// | state:10 |  -:1 | GC:1 |          Hash:28           |     OOP to metadata object     |       Hashed       |
 // |----------|------------------------------------------|--------------------------------|--------------------|
 // | state:11 |           Forwarding address:30          |     OOP to metadata object     |         GC         |
 // |-----------------------------------------------------|--------------------------------|--------------------|
@@ -54,13 +54,13 @@
 // |-----------------------------------------------------|--------------------------------|--------------------|
 // |                 Mark Word (16 bits)                 |      Class Word (16 bits)      |                    |
 // |-----------------------------------------------------|--------------------------------|--------------------|
-// | state:00 | RB:1 | GC:1 |        nothing:12          |     OOP to metadata object     |       Unlock       |
+// | state:00 |  -:1 | GC:1 |        nothing:12          |     OOP to metadata object     |       Unlock       |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:00 | RB:1 | GC:1 |  tId:7    |   Lcount:4     |     OOP to metadata object     |  Lightweight Lock  |
+// | state:00 |  -:1 | GC:1 |  tId:7    |   Lcount:4     |     OOP to metadata object     |  Lightweight Lock  |
 // |----------|------------------------------------------|-------------------------------|---------------------|
-// | state:01 | RB:1 | GC:1 |        Monitor:12          |     OOP to metadata object     |  Heavyweight Lock  |
+// | state:01 |  -:1 | GC:1 |        Monitor:12          |     OOP to metadata object     |  Heavyweight Lock  |
 // |----------|------------------------------------------|--------------------------------|--------------------|
-// | state:10 | RB:1 | GC:1 |          Hash:12           |     OOP to metadata object     |       Hashed       |
+// | state:10 |  -:1 | GC:1 |          Hash:12           |     OOP to metadata object     |       Hashed       |
 // |-----------------------------------------------------|--------------------------------|--------------------|
 // | state:11 |         Forwarding address:14            |     OOP to metadata object     |         GC         |
 // |-----------------------------------------------------|--------------------------------|--------------------|
@@ -98,14 +98,14 @@ public:
     enum MarkWordRepresentation : MarkWordSize {
         STATUS_SIZE = 2UL,
         GC_STATUS_SIZE = 1UL,
-        RB_STATUS_SIZE = 1UL,
+        RESERVED_SIZE = 1UL,  // Preserve the existing hash, monitor, and GC bit layout.
         HASH_STATUS_SIZE = CONFIG_HASH_STATUS_SIZE,  // This parameter is used only in special memory model config
         MONITOR_POINTER_SIZE =
-            CONFIG_MARK_WORD_BIT_SIZE - STATUS_SIZE - GC_STATUS_SIZE - RB_STATUS_SIZE - HASH_STATUS_SIZE,
+            CONFIG_MARK_WORD_BIT_SIZE - STATUS_SIZE - GC_STATUS_SIZE - RESERVED_SIZE - HASH_STATUS_SIZE,
         // If we don't have Hash inside an object header, thisThread constant shouldn't be used
         HASH_SIZE = (CONFIG_HASH_STATUS_SIZE != 0UL)
                         ? 0UL
-                        : (CONFIG_MARK_WORD_BIT_SIZE - STATUS_SIZE - GC_STATUS_SIZE - RB_STATUS_SIZE),
+                        : (CONFIG_MARK_WORD_BIT_SIZE - STATUS_SIZE - GC_STATUS_SIZE - RESERVED_SIZE),
         FORWARDING_ADDRESS_SIZE = CONFIG_MARK_WORD_BIT_SIZE - STATUS_SIZE - HASH_STATUS_SIZE,
 
         // Unlocked state masks and shifts
@@ -159,11 +159,6 @@ public:
         GC_STATUS_SHIFT = MONITOR_POINTER_SIZE,
         GC_STATUS_MASK = (1UL << GC_STATUS_SIZE) - 1UL,
         GC_STATUS_MASK_IN_PLACE = GC_STATUS_MASK << GC_STATUS_SHIFT,
-
-        // Read barrier bit masks and shifts
-        RB_STATUS_SHIFT = GC_STATUS_SHIFT + GC_STATUS_SIZE,
-        RB_STATUS_MASK = (1UL << RB_STATUS_SIZE) - 1UL,
-        RB_STATUS_MASK_IN_PLACE = RB_STATUS_MASK << RB_STATUS_SHIFT,
     };
 
     enum ObjectState {
@@ -230,11 +225,6 @@ public:
         return (Value() & GC_STATUS_MASK_IN_PLACE) != 0U;
     }
 
-    bool IsReadBarrierSet() const
-    {
-        return (Value() & RB_STATUS_MASK_IN_PLACE) != 0U;
-    }
-
     bool IsHashed() const;
 
     MarkWord SetMarkedForGC()
@@ -245,16 +235,6 @@ public:
     MarkWord SetUnMarkedForGC()
     {
         return MarkWord(Value() & (~GC_STATUS_MASK_IN_PLACE));
-    }
-
-    MarkWord SetReadBarrier()
-    {
-        return MarkWord((Value() & (~RB_STATUS_MASK_IN_PLACE)) | RB_STATUS_MASK_IN_PLACE);
-    }
-
-    MarkWord ClearReadBarrier()
-    {
-        return MarkWord(Value() & (~RB_STATUS_MASK_IN_PLACE));
     }
 
     ObjectState GetState() const

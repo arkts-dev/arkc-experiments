@@ -192,7 +192,7 @@ if (panda_runtime_sdk_build) {
 
 if (current_os == "win" ||
     current_os == "mingw" || current_os == "winuwp" || current_os == "mac" ||
-    is_emulator || ark_use_common_runtime) {
+    is_emulator) {
   is_llvmbackend = false
   is_llvm_interpreter = false
   is_llvm_fastpath = false

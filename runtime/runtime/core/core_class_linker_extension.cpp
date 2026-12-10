@@ -15,6 +15,8 @@
 
 #include "runtime/core/core_class_linker_extension.h"
 
+#include "runtime/include/coretypes/sliced_string.h"
+#include "runtime/include/coretypes/tree_string.h"
 #include "include/class_root.h"
 #include "runtime/include/coretypes/class.h"
 #include "runtime/include/exceptions.h"
@@ -106,17 +108,17 @@ void CoreClassLinkerExtension::FillStringClass(Class *strCls, ClassRoot flag)
         case ClassRoot::SLICED_STRING: {
             // used for gc
             strCls->SetSlicedStringClass();
-            strCls->SetRefFieldsNum(ark::mem::SlicedString::REF_FIELDS_COUNT, false);
-            strCls->SetRefFieldsOffset(ark::mem::SlicedString::PARENT_OFFSET, false);
-            (static_cast<BaseClass *>(strCls))->SetObjectSize(ark::mem::SlicedString::SIZE);
+            strCls->SetRefFieldsNum(coretypes::SlicedString::REF_FIELDS_COUNT, false);
+            strCls->SetRefFieldsOffset(coretypes::SlicedString::PARENT_OFFSET, false);
+            (static_cast<BaseClass *>(strCls))->SetObjectSize(coretypes::SlicedString::SIZE);
             break;
         }
         case ClassRoot::TREE_STRING: {
             // used for gc
             strCls->SetTreeStringClass();
-            strCls->SetRefFieldsNum(ark::mem::TreeString::REF_FIELDS_COUNT, false);
-            strCls->SetRefFieldsOffset(ark::mem::TreeString::LEFT_OFFSET, false);
-            (static_cast<BaseClass *>(strCls))->SetObjectSize(ark::mem::TreeString::SIZE);
+            strCls->SetRefFieldsNum(coretypes::TreeString::REF_FIELDS_COUNT, false);
+            strCls->SetRefFieldsOffset(coretypes::TreeString::LEFT_OFFSET, false);
+            (static_cast<BaseClass *>(strCls))->SetObjectSize(coretypes::TreeString::SIZE);
             break;
         }
         default: {

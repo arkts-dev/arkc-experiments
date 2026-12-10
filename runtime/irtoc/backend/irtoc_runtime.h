@@ -94,31 +94,14 @@ public:
         return unit->GetArgsCount();
     }
 
-    ::ark::mem::BarrierType GetReadType() const override
-    {
-#if defined(ARK_USE_COMMON_RUNTIME)
-        return ::ark::mem::BarrierType::CMC_READ_BARRIER;
-#else
-        return ::ark::mem::BarrierType::PRE_RB_NONE;
-#endif
-    }
-
     ::ark::mem::BarrierType GetPreType() const override
     {
-#if defined(ARK_USE_COMMON_RUNTIME)
-        return ::ark::mem::BarrierType::PRE_CMC_WRITE_BARRIER;
-#else
         return ::ark::mem::BarrierType::PRE_SATB_BARRIER;
-#endif
     }
 
     ::ark::mem::BarrierType GetPostType() const override
     {
-#if defined(ARK_USE_COMMON_RUNTIME)
-        return ::ark::mem::BarrierType::POST_CMC_WRITE_BARRIER;
-#else
         return ::ark::mem::BarrierType::POST_INTERREGION_BARRIER;
-#endif
     }
 
     ::ark::mem::BarrierOperand GetBarrierOperand([[maybe_unused]] ::ark::mem::BarrierPosition barrierPosition,

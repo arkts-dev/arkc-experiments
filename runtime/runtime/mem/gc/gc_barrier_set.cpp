@@ -25,11 +25,6 @@
 #include "runtime/mem/object_helpers-inl.h"
 #include "runtime/entrypoints/entrypoints.h"
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "common_interfaces/heap/region_desc.h"
-#include "runtime/mem/gc/cmc/cmc-gc.h"
-#endif  // ARK_USE_COMMON_RUNTIME
-
 namespace ark::mem {
 
 GCBarrierSet::~GCBarrierSet() = default;
@@ -133,8 +128,7 @@ extern "C" void PostWrbUpdateCardFuncEntrypoint(ObjectPointerType from, ObjectPo
 
 GCG1BarrierSet::GCG1BarrierSet(mem::InternalAllocatorPtr allocator, uint8_t regionSizeBitsCount, CardTable *cardTable,
                                ThreadLocalCardQueues *updatedRefsQueue, os::memory::Mutex *queueLock)
-    : GCBarrierSet(allocator, BarrierType::PRE_RB_NONE, BarrierType::PRE_SATB_BARRIER,
-                   BarrierType::POST_INTERREGION_BARRIER),
+    : GCBarrierSet(allocator, BarrierType::PRE_SATB_BARRIER, BarrierType::POST_INTERREGION_BARRIER),
       preStoreFunc_(PreWrbFuncEntrypoint),
       postFunc_(PostWrbUpdateCardFuncEntrypoint),
       regionSizeBitsCount_(regionSizeBitsCount),
@@ -262,165 +256,6 @@ void GCG1BarrierSet::PostCardToQueue(CardTable::CardPtr card)
 {
     os::memory::LockHolder lock(*queueLock_);
     updatedRefsQueue_->push_back(card);
-}
-
-extern "C" void *ReadBarrierFuncEntrypoint([[maybe_unused]] ObjectPointerType *fieldPtr)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    auto *gc = static_cast<ark::mem::CmcGC<EtsLanguageConfig> *>(Mutator::GetCurrent()->GetVM()->GetGC());
-    auto &field = reinterpret_cast<ark::mem::RefField<false> &>(*fieldPtr);
-    do {
-        auto *targetObj = field.GetTargetObject();
-        if (LIKELY(!gc->IsFromObject(targetObj))) {
-            return targetObj;
-        }
-
-        ark::common_vm::BaseObject *toObj = nullptr;
-        if (gc->TryForwardRefField(nullptr, field, toObj)) {
-            return toObj;
-        }
-    } while (true);
-#else
-    UNREACHABLE();
-    return nullptr;
-#endif  // ARK_USE_COMMON_RUNTIME
-}
-
-extern "C" void PreWriteBarrierFuncEntrypoint([[maybe_unused]] ObjectPointerType preVal)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    if (preVal != 0) {
-        Mutator::GetCurrent()->RememberObjectInSatbBuffer(reinterpret_cast<ark::common_vm::BaseObject *>(preVal));
-        LOG(DEBUG, GC) << "pre-write barrier rememberedObject: " << preVal;
-    }
-#endif
-}
-
-GCCMCBarrierSet::GCCMCBarrierSet(mem::InternalAllocatorPtr allocator, uint8_t regionSizeBitsCount)
-    : GCBarrierSet(allocator, BarrierType::CMC_READ_BARRIER, BarrierType::PRE_CMC_WRITE_BARRIER,
-                   BarrierType::POST_CMC_WRITE_BARRIER),
-      regionSizeBitsCount_(regionSizeBitsCount)
-{
-    readBarrierFunc_ = &ReadBarrierFuncEntrypoint;
-    preWriteBarrierFunc_ = &PreWriteBarrierFuncEntrypoint;
-    ASSERT(readBarrierFunc_ != nullptr);
-    ASSERT(preWriteBarrierFunc_ != nullptr);
-    AddBarrierOperand(
-        BarrierPosition::BARRIER_POSITION_PRE, "CMC_READ_BARRIER",
-        BarrierOperand(BarrierOperandType::FUNC_WITH_OBJ_FIELD_ADDRESS, BarrierOperandValue(readBarrierFunc_)));
-    AddBarrierOperand(
-        BarrierPosition::BARRIER_POSITION_PRE, "PRE_CMC_WRITE_BARRIER",
-        BarrierOperand(BarrierOperandType::FUNC_WITH_OBJ_REF_ADDRESS, BarrierOperandValue(preWriteBarrierFunc_)));
-    // POST
-    AddBarrierOperand(BarrierPosition::BARRIER_POSITION_POST, "REGION_SIZE_BITS",
-                      BarrierOperand(BarrierOperandType::UINT8_LITERAL, BarrierOperandValue(regionSizeBitsCount_)));
-}
-
-bool GCCMCBarrierSet::IsPreBarrierEnabled()
-{
-    return Mutator::GetCurrent()->GetPreWrbEntrypoint() != nullptr;
-}
-
-void GCCMCBarrierSet::PreBarrier(void *preValAddr)
-{
-    ASSERT(Mutator::GetCurrent()->GetPreWrbEntrypoint() != nullptr);
-    LOG_IF(preValAddr != nullptr, DEBUG, GC) << "GC PreBarrier: with pre-value " << preValAddr;
-    auto *preWriteBarrier = Mutator::GetCurrent()->GetPreWrbEntrypoint();
-    ASSERT(preWriteBarrier != nullptr);
-    reinterpret_cast<ObjRefProcessFunc>(preWriteBarrier)(ToObjPtrType(preValAddr));
-}
-
-void GCCMCBarrierSet::PostBarrier([[maybe_unused]] const void *objAddr, [[maybe_unused]] size_t offset,
-                                  [[maybe_unused]] void *storedValAddr)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-#if defined(PANDA_ENABLE_DFX_MEMORY_CHECK)
-    ValidateObject(reinterpret_cast<const ObjectHeader *>(objAddr), reinterpret_cast<ObjectHeader *>(storedValAddr));
-#endif
-    WriteBarrier(const_cast<void *>(objAddr), ToVoidPtr(ToUintPtr(objAddr) + offset), storedValAddr);
-#endif  // ARK_USE_COMMON_RUNTIME
-}
-
-void GCCMCBarrierSet::PostBarrier([[maybe_unused]] const void *objAddr, [[maybe_unused]] size_t offset,
-                                  [[maybe_unused]] size_t count)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    auto *begin = reinterpret_cast<ObjectPointerType *>(ToUintPtr(objAddr) + offset);
-    auto *end = reinterpret_cast<ObjectPointerType *>(ToUintPtr(begin) + count);
-    while (begin < end) {
-        auto value = *begin;
-#if defined(PANDA_ENABLE_DFX_MEMORY_CHECK)
-        ValidateObject(reinterpret_cast<const ObjectHeader *>(objAddr),
-                       reinterpret_cast<ObjectHeader *>(ToVoidPtr(value)));
-#endif
-        WriteBarrier(const_cast<void *>(objAddr), static_cast<void *>(begin), ToVoidPtr(value));
-        ++begin;
-    }
-#endif  // ARK_USE_COMMON_RUNTIME
-}
-
-bool GCCMCBarrierSet::IsReadBarrierEnabled()
-{
-    return Mutator::GetCurrent()->GetReadBarrierEntrypoint() != nullptr;
-}
-
-void *GCCMCBarrierSet::AtomicReadBarrier([[maybe_unused]] const void *objAddr, [[maybe_unused]] size_t offset,
-                                         [[maybe_unused]] std::memory_order order)
-{
-    if constexpr (USE_READ_BARRIERS) {
-        auto *fieldPtr = reinterpret_cast<ObjectPointerType *>(ToUintPtr(objAddr) + offset);
-        auto &atomicField = reinterpret_cast<ark::mem::RefField<true> &>(*fieldPtr);
-        ark::mem::RefField<false> tmpField(atomicField.GetFieldValue(order));
-        return ReadBarrier(reinterpret_cast<void **>(&tmpField));
-    }
-    return nullptr;
-}
-
-void *GCCMCBarrierSet::ReadBarrier(void **refAddr)
-{
-    if constexpr (USE_READ_BARRIERS) {
-        auto *readBarrier = Mutator::GetCurrent()->GetReadBarrierEntrypoint();
-        if (readBarrier != nullptr) {
-            return reinterpret_cast<ObjFieldProcessFunc>(readBarrier)(reinterpret_cast<ObjectPointerType *>(refAddr));
-        }
-    }
-    auto *field = reinterpret_cast<ark::mem::RefField<true> *>(refAddr);
-    return field->GetTargetObject();
-}
-
-void GCCMCBarrierSet::UpdateRememberSet([[maybe_unused]] void *object, [[maybe_unused]] void *ref) const
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    ASSERT(object != nullptr);
-    RegionDesc::InlinedRegionMetaData *objMetaRegion =
-        RegionDesc::InlinedRegionMetaData::GetInlinedRegionMetaData(reinterpret_cast<uintptr_t>(object));
-    if (objMetaRegion->IsInCollectionSet()) {
-        return;
-    }
-    RegionDesc::InlinedRegionMetaData *refMetaRegion =
-        RegionDesc::InlinedRegionMetaData::GetInlinedRegionMetaData(reinterpret_cast<uintptr_t>(ref));
-    if (refMetaRegion->IsInYoungSpaceForWB()) {
-        if (objMetaRegion->MarkRSetCardTable(reinterpret_cast<ark::common_vm::BaseObject *>(object))) {
-            LOG(DEBUG, GC) << "update point-out remember set of region " << objMetaRegion->GetRegionDesc() << ", obj "
-                           << object << ", ref: " << ref << "<"
-                           << reinterpret_cast<ark::common_vm::BaseObject *>(ref)->GetTypeInfo() << ">";
-        }
-    }
-#endif  // ARK_USE_COMMON_RUNTIME
-}
-
-void GCCMCBarrierSet::WriteBarrier([[maybe_unused]] void *obj, [[maybe_unused]] void *field,
-                                   [[maybe_unused]] void *newValue)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    if (newValue == nullptr) {
-        return;
-    }
-    if (ark::mem::IsSameRegion(obj, newValue, regionSizeBitsCount_)) {
-        return;
-    }
-    UpdateRememberSet(obj, newValue);
-#endif  // ARK_USE_COMMON_RUNTIME
 }
 
 }  // namespace ark::mem

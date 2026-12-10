@@ -18,7 +18,7 @@
 
 #include "libarkbase/macros.h"
 #include "plugins/ets/runtime/ani/ani.h"
-#include "common_interfaces/base/mem.h"
+#include "libarkbase/mem/mem.h"
 
 namespace ark::ets::ani::verify {
 

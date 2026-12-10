@@ -3080,19 +3080,6 @@ void Aarch64Encoder::EncodeAtomicByteOr(Reg addr, Reg value, bool fastEncoding)
     EncodeAtomicOrImpl(addr, value, INT32_TYPE, BYTE_SIZE);
 }
 
-void Aarch64Encoder::EncodeAtomicU64Or(Reg addr, Reg value, bool fastEncoding)
-{
-    if (fastEncoding) {
-#ifndef NDEBUG
-        vixl::CPUFeaturesScope scope(GetMasm(), vixl::CPUFeatures::kAtomics);
-#endif
-        GetMasm()->Stset(VixlReg(value, DOUBLE_WORD_SIZE), MemOperand(VixlReg(addr)));
-        return;
-    }
-
-    EncodeAtomicOrImpl(addr, value, INT64_TYPE, DOUBLE_WORD_SIZE);
-}
-
 void Aarch64Encoder::EncodeCmp(Reg dst, Reg src0, Reg src1, Condition cc)
 {
     if (src0.IsFloat()) {

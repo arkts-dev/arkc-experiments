@@ -57,7 +57,6 @@ public:
     void EmitWriteTlabStatsSafeIntrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;
     void EmitExpandU8ToU16Intrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;
     void EmitAtomicByteOrIntrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;
-    void EmitAtomicU64OrIntrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;
     void EmitSaveOrRestoreRegsEpIntrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;
     void EmitTailCallIntrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;
     void EmitSlowPathEntryIntrinsic(IntrinsicInst *inst, Reg dst, SRCREGS src) override;

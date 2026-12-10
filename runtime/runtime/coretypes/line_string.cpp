@@ -21,7 +21,6 @@
 #include "libarkbase/utils/hash.h"
 #include "libarkbase/utils/span.h"
 #include "runtime/arch/memory_helpers.h"
-#include "runtime/common_interfaces/objects/string/base_string.h"
 #include "runtime/include/coretypes/array.h"
 #include "runtime/include/coretypes/line_string.h"
 #include "runtime/include/runtime.h"
@@ -141,7 +140,7 @@ LineString *LineString::CreatePaddedFromMutf8(uint16_t padChar, uint32_t padLeng
 {
     auto *thread = ManagedThread::GetCurrent();
     auto *klass = Runtime::GetCurrent()->GetClassLinker()->GetExtension(ctx)->GetClassRoot(ClassRoot::LINE_STRING);
-    bool compressed = padLength == 0 || ark::mem::BaseString::IsASCIICharacter(padChar);
+    bool compressed = padLength == 0 || LineString::IsASCIICharacter(padChar);
     auto strLength = padLength + mutf8Length;
     size_t size = compressed ? LineString::ComputeSizeMUtf8(strLength) : LineString::ComputeSizeUtf16(strLength);
     // We do not use AllocLineStringObject to avoid calling FullMemoryBarrier twice.
@@ -156,7 +155,7 @@ LineString *LineString::CreatePaddedFromMutf8(uint16_t padChar, uint32_t padLeng
     TSAN_ANNOTATE_IGNORE_WRITES_BEGIN();
     str->SetLength(strLength, compressed);
     str->SetHashcode(0);
-    common_vm::Span<const uint8_t> srcData(mutf8Data, mutf8Length);
+    Span<const uint8_t> srcData(mutf8Data, mutf8Length);
     if (compressed) {
         ASSERT(padLength <= strLength);
         auto *dst = str->GetDataMUtf8();
@@ -172,7 +171,7 @@ LineString *LineString::CreatePaddedFromMutf8(uint16_t padChar, uint32_t padLeng
         }
     } else {
         ASSERT(padLength <= strLength);
-        common_vm::Span<uint16_t> strData(str->GetDataUtf16(), strLength);
+        Span<uint16_t> strData(str->GetDataUtf16(), strLength);
         for (uint32_t i = 0; i < padLength; ++i) {
             strData[i] = padChar;
         }

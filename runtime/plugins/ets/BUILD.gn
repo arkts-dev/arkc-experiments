@@ -153,11 +153,6 @@ config("runtime") {
     "$ark_root/assembler:arkassembler_public_config",
     "$ark_root/libarkfile:arkfile_public_config",
   ]
-  if (defined(ark_static_standalone_build) && ark_static_standalone_build) {
-    include_dirs += [ "$ark_root/runtime/mem/gc/cmc" ]
-  } else {
-    configs += [ "$common_runtime_root:common_runtime_public_config" ]
-  }
 }
 
 config("runtime_interpreter_impl") {
@@ -208,58 +203,21 @@ if (with_stdlib) {
     } else {
       outputs = [ "$target_gen_dir/etsstdlib.abc" ]
     }
-    if (ark_use_common_runtime) {
-      if (is_win) {
-        delim = "\\"
-      } else {
-        delim = "/"
-      }
-      sdk_src_dir = rebase_path("./sdk")
-      etsgen_relative_path = "./gen/arkcompiler/runtime_core/static_core/plugins/ets"
-      json_array = [
-        "{",
-        "  \"compilerOptions\": {",
-        "    \"baseUrl\": \"../..\",",
-        "    \"cacheDir\": \"${etsgen_relative_path}/decls\",",
-        "    \"paths\": {",
-        "      \"@arkts.math.Decimal\": [\"${sdk_src_dir}${delim}arkts${delim}@arkts.math.Decimal.ets\"],",
-        "      \"@arkts.collections\": [\"${sdk_src_dir}${delim}arkts${delim}@arkts.collections.ets\"],",
-        "      \"import_tests\": [\"" + rebase_path("${ark_es2panda_root}/test/parser/ets/import_tests") + "\"]",
-        "    },",
-        "    \"dependencies\": {",
-        "      \"std/core\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/math\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/math/consts\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/containers\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/time\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/debug\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/debug/concurrency\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/testing\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/concurrency\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/annotations\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"arkruntime\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" }",
-        "    }",
-        "  }",
-        "}",
-      ]
-    } else {
-      abs_ark_root = rebase_path(ark_root)
-      json_array = [
-        "{",
-        "  \"compilerOptions\": {",
-        "    \"baseUrl\": \"$abs_ark_root\",",
-        "    \"paths\": {",
-        "      \"std\": [\"$abs_ark_root" + "/plugins/ets/stdlib/std\"],",
-        "      \"@arkts.math.Decimal\": [\"$abs_ark_root/plugins/ets/sdk/arkts/@arkts.math.Decimal.ets\"],",
-        "      \"@arkts.collections\": [\"$abs_ark_root/plugins/ets/sdk/arkts/@arkts.collections.ets\"],",
-        "      \"import_tests\": [\"$abs_ark_root" +
-            "$ark_es2panda_root/test/parser/ets/import_tests\"]",
-        "    },",
-        "    \"dependencies\": {}",
-        "  }",
-        "}",
-      ]
-    }
+    abs_ark_root = rebase_path(ark_root)
+    json_array = [
+      "{",
+      "  \"compilerOptions\": {",
+      "    \"baseUrl\": \"$abs_ark_root\",",
+      "    \"paths\": {",
+      "      \"std\": [\"$abs_ark_root" + "/plugins/ets/stdlib/std\"],",
+      "      \"arkts\": [\"$abs_ark_root" + "/plugins/ets/sdk/arkts\"],",
+      "      \"import_tests\": [\"$abs_ark_root" +
+          "$ark_es2panda_root/test/parser/ets/import_tests\"]",
+      "    },",
+      "    \"dependencies\": {}",
+      "  }",
+      "}",
+    ]
 
     default_arktsconfig =
         get_label_info("$ark_es2panda_root/aot:ets2panda(${host_toolchain})",
@@ -289,9 +247,6 @@ if (with_stdlib) {
       "--gen-stdlib=true",
       "--output=" + rebase_path(outputs[0], root_build_dir),
     ]
-    if (ark_use_common_runtime) {
-      args += [ "--arktsconfig=" + rebase_path("./stdlib/stdconfig.json") ]
-    }
   }
 
   if (!ark_standalone_build && !ark_static_standalone_build) {

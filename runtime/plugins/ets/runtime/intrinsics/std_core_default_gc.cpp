@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-// Default (G1) GC implementations of ETS GC intrinsics
-// For shared intrinsics see std_core_gc.cpp
-// For CMC GC (common_runtime) implementations see std_core_common_gc.cpp
+// ETS GC intrinsics; see std_core_gc.cpp for the shared implementations.
 
 #include "libarkbase/utils/utils.h"
 #include "plugins/ets/runtime/ets_exceptions.h"

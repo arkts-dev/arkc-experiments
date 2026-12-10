@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <array>
 #include <ctime>
+#include <string_view>
 
 #include "gtest/gtest.h"
 #include "libarkbase/utils/span.h"
@@ -24,6 +27,10 @@
 #include "runtime/include/class_linker_extension.h"
 #include "runtime/include/coretypes/array-inl.h"
 #include "runtime/include/coretypes/line_string.h"
+#include "runtime/include/coretypes/sliced_string.h"
+#include "runtime/include/coretypes/string_flatten.h"
+#include "runtime/include/coretypes/tree_string.h"
+#include "runtime/include/flattened_string_cache.h"
 #include "runtime/include/panda_vm.h"
 #include "runtime/include/runtime.h"
 
@@ -1843,6 +1850,129 @@ TEST_F(StringTest, CreateNewStingFromByteArray)
     ASSERT_EQ(String::StringsAreEqual(result, string1), true);
 }
 
+TEST_F(StringTest, StringMemoryLayout)
+{
+#if defined(PANDA_TARGET_64) && !defined(PANDA_32_BIT_MANAGED_POINTER)
+    constexpr uint32_t LENGTH_OFFSET = 16;
+    constexpr uint32_t HASH_OFFSET = 20;
+    constexpr uint32_t DATA_OFFSET = 24;
+    constexpr uint32_t SECOND_FIELD_OFFSET = 32;
+    constexpr uint32_t TREE_SIZE = 40;
+    constexpr uint32_t SLICE_SIZE = 36;
+    constexpr uint32_t SLICE_WRAPPER_SIZE = 40;
+#else
+    constexpr uint32_t LENGTH_OFFSET = 8;
+    constexpr uint32_t HASH_OFFSET = 12;
+    constexpr uint32_t DATA_OFFSET = 16;
+    constexpr uint32_t SECOND_FIELD_OFFSET = 20;
+    constexpr uint32_t TREE_SIZE = 24;
+    constexpr uint32_t SLICE_SIZE = 24;
+    constexpr uint32_t SLICE_WRAPPER_SIZE = 24;
+#endif
+    // Retained standalone string ABI; compare with independent historical byte offsets.
+    EXPECT_EQ(String::GetLengthOffset(), LENGTH_OFFSET);
+    EXPECT_EQ(String::GetHashcodeOffset(), HASH_OFFSET);
+    EXPECT_EQ(String::GetDataOffset(), DATA_OFFSET);
+    EXPECT_EQ(sizeof(String), DATA_OFFSET);
+    EXPECT_EQ(sizeof(LineString), DATA_OFFSET);
+    EXPECT_EQ(TreeString::GetLeftOffset(), DATA_OFFSET);
+    EXPECT_EQ(TreeString::GetRightOffset(), SECOND_FIELD_OFFSET);
+    EXPECT_EQ(TreeString::SIZE, TREE_SIZE);
+    EXPECT_EQ(sizeof(TreeString), TREE_SIZE);
+    EXPECT_EQ(SlicedString::GetParentOffset(), DATA_OFFSET);
+    EXPECT_EQ(SlicedString::GetStartIndexOffset(), SECOND_FIELD_OFFSET);
+    EXPECT_EQ(SlicedString::SIZE, SLICE_SIZE);
+    EXPECT_EQ(sizeof(SlicedString), SLICE_WRAPPER_SIZE);
+    EXPECT_EQ(String::CompressedStatusBit::START_BIT, 0U);
+    EXPECT_EQ(String::IsInternBit::START_BIT, 1U);
+    EXPECT_EQ(String::LengthBits::START_BIT, 2U);
+    EXPECT_EQ(String::LengthBits::SIZE, 30U);
+    EXPECT_EQ(SlicedString::StartIndexBits::START_BIT, 2U);
+    EXPECT_EQ(SlicedString::StartIndexBits::SIZE, 30U);
+
+    auto *ext = Runtime::GetCurrent()->GetClassLinker()->GetExtension(GetLanguageContext());
+    auto *line = ext->GetClassRoot(ClassRoot::LINE_STRING);
+    auto *slice = ext->GetClassRoot(ClassRoot::SLICED_STRING);
+    auto *tree = ext->GetClassRoot(ClassRoot::TREE_STRING);
+    ASSERT_NE(line, nullptr);
+    ASSERT_NE(slice, nullptr);
+    ASSERT_NE(tree, nullptr);
+    EXPECT_EQ(static_cast<uint32_t>(line->GetStringType()), 1U);
+    EXPECT_EQ(static_cast<uint32_t>(slice->GetStringType()), 2U);
+    EXPECT_EQ(static_cast<uint32_t>(tree->GetStringType()), 3U);
+    EXPECT_EQ(line->GetRefFieldsNum<false>(), 0U);
+    EXPECT_EQ(slice->GetRefFieldsNum<false>(), 1U);
+    EXPECT_EQ(tree->GetRefFieldsNum<false>(), 2U);
+    EXPECT_EQ(slice->GetRefFieldsOffset<false>(), DATA_OFFSET);
+    EXPECT_EQ(tree->GetRefFieldsOffset<false>(), DATA_OFFSET);
+    EXPECT_EQ(slice->GetObjectSize(), SLICE_SIZE);
+    EXPECT_EQ(tree->GetObjectSize(), TREE_SIZE);
+
+    auto *vm = Runtime::GetCurrent()->GetPandaVM();
+    auto *thread = ManagedThread::GetCurrent();
+    HandleScope<ObjectHeader *> scope(thread);
+    auto ctx = GetLanguageContext();
+    const uint16_t data[] = {'a', 0, 'b'};
+    VMHandle<String> wide(thread, String::CreateFromUtf16(data, std::size(data), ctx, vm));
+    VMHandle<String> narrow(thread, String::CreateFromMUtf8(utf::CStringAsMutf8("abc"), ctx, vm));
+    ASSERT_NE(wide.GetPtr(), nullptr);
+    ASSERT_NE(narrow.GetPtr(), nullptr);
+    EXPECT_EQ(ObjectAccessor::GetPrimitive<uint32_t>(wide.GetPtr(), LENGTH_OFFSET), 13U);
+    EXPECT_EQ(ObjectAccessor::GetPrimitive<uint32_t>(narrow.GetPtr(), LENGTH_OFFSET), 12U);
+    EXPECT_EQ(ObjectAccessor::GetPrimitive<uint32_t>(narrow.GetPtr(), HASH_OFFSET), 0U);
+    EXPECT_EQ(narrow->GetHashcode(), 96354U);  // Polynomial hash of "abc" in both reference widths.
+    EXPECT_EQ(ObjectAccessor::GetPrimitive<uint32_t>(narrow.GetPtr(), HASH_OFFSET), 96354U);
+    EXPECT_EQ(ToUintPtr(narrow->GetDataUtf8()) - ToUintPtr(narrow.GetPtr()), DATA_OFFSET);
+    EXPECT_EQ(ToUintPtr(wide->GetDataUtf16()) - ToUintPtr(wide.GetPtr()), DATA_OFFSET);
+    EXPECT_EQ(wide->ObjectSize(), DATA_OFFSET + 6U);
+    EXPECT_EQ(narrow->ObjectSize(), DATA_OFFSET + 3U);
+
+    VMHandle<String> sliceHandle(thread, String::GetSlicedString(narrow.GetPtr(), 1, 2, ctx, vm));
+    ASSERT_NE(sliceHandle.GetPtr(), nullptr);
+    ASSERT_TRUE(sliceHandle->IsSlicedString());
+    EXPECT_EQ(sliceHandle->ObjectSize(), SLICE_SIZE);
+    EXPECT_EQ(ObjectAccessor::GetObject(sliceHandle.GetPtr(), DATA_OFFSET), narrow.GetPtr());
+    EXPECT_EQ(ObjectAccessor::GetPrimitive<uint32_t>(sliceHandle.GetPtr(), SECOND_FIELD_OFFSET), 4U);
+}
+
+TEST_F(StringTest, BoundedMUtf8CopyCompleteUnits)
+{
+    auto *thread = ManagedThread::GetCurrent();
+    HandleScope<ObjectHeader *> scope(thread);
+    auto *vm = Runtime::GetCurrent()->GetPandaVM();
+    auto ctx = GetLanguageContext();
+    const uint16_t source[] = {'x', 'A', 0, 0xD801, 0xDC37, 0xD800, 'B', 'y'};
+    VMHandle<String> line(thread, String::CreateFromUtf16(source, std::size(source), ctx, vm));
+    ASSERT_NE(line.GetPtr(), nullptr);
+    VMHandle<String> slice(thread, String::GetSlicedString(line.GetPtr(), 1, 6, ctx, vm));
+    ASSERT_NE(slice.GetPtr(), nullptr);
+    VMHandle<String> prefix(thread, String::CreateFromMUtf8(utf::CStringAsMutf8("abcdefghijklmnop"), ctx, vm));
+    ASSERT_NE(prefix.GetPtr(), nullptr);
+    VMHandle<String> tree(thread, String::Concat(prefix.GetPtr(), slice.GetPtr(), ctx, vm));
+    ASSERT_NE(tree.GetPtr(), nullptr);
+    ASSERT_TRUE(slice->IsSlicedString());
+    ASSERT_TRUE(tree->IsTreeString());
+
+    // NUL, a valid surrogate pair, and an unpaired high surrogate retain their MUTF8 encodings.
+    const std::array<uint8_t, 11> expected {'A', 0xC0, 0x80, 0xF0, 0x90, 0x90, 0xB7, 0xED, 0xA0, 0x80, 'B'};
+    const std::array<size_t, 12> copied {0, 1, 1, 3, 3, 3, 3, 7, 7, 7, 10, 11};
+    auto checkRegion = [&](const VMHandle<String> &str, size_t start) {
+        constexpr uint8_t SENTINEL = 0xAA;
+        for (size_t capacity = 0; capacity < copied.size(); ++capacity) {
+            std::array<uint8_t, 12> output;
+            output.fill(SENTINEL);
+            auto written = str.GetPtr()->CopyDataRegionMUtf8(output.data(), start, 6, capacity);
+            ASSERT_EQ(written, copied[capacity]);
+            EXPECT_TRUE(std::equal(expected.begin(), expected.begin() + written, output.begin()));
+            EXPECT_TRUE(std::all_of(output.begin() + written, output.end(),
+                                    [](uint8_t byte) { return byte == SENTINEL; }));
+        }
+    };
+    checkRegion(line, 1);
+    checkRegion(slice, 0);
+    checkRegion(tree, prefix->GetLength());
+}
+
 TEST_F(StringTest, SlicedStringGC)
 {
     // 1. create SlicedString
@@ -1862,11 +1992,8 @@ TEST_F(StringTest, SlicedStringGC)
     ASSERT_EQ(stringHandle->IsLineString(), true);
     ASSERT_EQ(resultHandle->IsSlicedString(), true);
 
-    auto firstReadBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-    };
-    const ark::mem::SlicedString *slicedString = resultHandle->ToSlicedString();
-    String *parentString = String::Cast(slicedString->GetParent<ark::mem::BaseString *>(std::move(firstReadBarrier)));
+    const SlicedString *slicedString = resultHandle->ToSlicedString();
+    String *parentString = slicedString->GetParent();
     ASSERT_EQ(parentString->IsLineString(), true);
     ASSERT_EQ(slicedString->IsSlicedString(), true);
     ASSERT_EQ(String::StringsAreEqual(parentString, stringHandle.GetPtr()), true);
@@ -1876,11 +2003,8 @@ TEST_F(StringTest, SlicedStringGC)
     Runtime::GetCurrent()->GetPandaVM()->GetGC()->WaitForGCInManaged(GCTask(GCTaskCause::OOM_CAUSE));
 
     // 3. check SlicedString not changed
-    auto secondReadBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-    };
     slicedString = resultHandle->ToSlicedString();
-    parentString = String::Cast(slicedString->GetParent<ark::mem::BaseString *>(std::move(secondReadBarrier)));
+    parentString = slicedString->GetParent();
     ASSERT_EQ(parentString->IsLineString(), true);
     ASSERT_EQ(slicedString->IsSlicedString(), true);
     ASSERT_EQ(String::StringsAreEqual(parentString, stringHandle.GetPtr()), true);
@@ -1908,17 +2032,9 @@ TEST_F(StringTest, TreeStringGC)
     ASSERT_EQ(sub2Handle->IsLineString(), true);
     ASSERT_EQ(resultHandle->IsTreeString(), true);
 
-    auto leftFirstReadBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-    };
-
-    auto rightFirstReadBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-    };
-
-    ark::mem::TreeString *tree = resultHandle->ToTreeString();
-    String *left = String::Cast(tree->GetLeftSubString<ark::mem::BaseString *>(std::move(leftFirstReadBarrier)));
-    String *right = String::Cast(tree->GetRightSubString<ark::mem::BaseString *>(std::move(rightFirstReadBarrier)));
+    TreeString *tree = resultHandle->ToTreeString();
+    String *left = tree->GetLeftSubString();
+    String *right = tree->GetRightSubString();
     ASSERT_EQ(left->IsLineString(), true);
     ASSERT_EQ(right->IsLineString(), true);
     ASSERT_EQ(String::StringsAreEqual(left, sub1Handle.GetPtr()), true);
@@ -1928,21 +2044,180 @@ TEST_F(StringTest, TreeStringGC)
     Runtime::GetCurrent()->GetPandaVM()->GetGC()->WaitForGCInManaged(GCTask(GCTaskCause::OOM_CAUSE));
 
     // 3. check TreeString not changed
-    auto leftSecondReadBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-    };
-
-    auto rightSecondReadBarrier = [](void *obj, size_t offset) {
-        return reinterpret_cast<ark::mem::BaseString *>(ObjectAccessor::GetObject(obj, offset));
-    };
     tree = resultHandle->ToTreeString();
-    left = String::Cast(tree->GetLeftSubString<ark::mem::BaseString *>(std::move(leftSecondReadBarrier)));
-    right = String::Cast(tree->GetRightSubString<ark::mem::BaseString *>(std::move(rightSecondReadBarrier)));
+    left = tree->GetLeftSubString();
+    right = tree->GetRightSubString();
     ASSERT_EQ(left->IsLineString(), true);
     ASSERT_EQ(right->IsLineString(), true);
     ASSERT_EQ(String::StringsAreEqual(left, sub1Handle.GetPtr()), true);
     ASSERT_EQ(String::StringsAreEqual(right, sub2Handle.GetPtr()), true);
 }
+
+TEST_F(StringTest, MixedWidthTreeWithSlicedChild)
+{
+    auto *thread = ManagedThread::GetCurrent();
+    HandleScope<ObjectHeader *> scope(thread);
+    auto *vm = Runtime::GetCurrent()->GetPandaVM();
+    auto ctx = GetLanguageContext();
+    const uint16_t source[] = {'x', 0xD801, 0xDC37, 0, 'y'};
+    VMHandle<String> parent(thread, String::CreateFromUtf16(source, std::size(source), ctx, vm));
+    VMHandle<String> slice(thread, String::GetSlicedString(parent.GetPtr(), 1, 3, ctx, vm));
+    VMHandle<String> ascii(thread, String::CreateFromMUtf8(utf::CStringAsMutf8("abcdefghijklmnop"), ctx, vm));
+    VMHandle<String> tree(thread, String::Concat(ascii.GetPtr(), slice.GetPtr(), ctx, vm));
+    ASSERT_TRUE(tree->IsTreeString());
+    ASSERT_TRUE(tree->IsUtf16());
+    ASSERT_EQ(tree->At(ascii->GetLength()), source[1]);
+    ASSERT_EQ(tree->At(tree->GetLength() - 1), 0);
+
+    const std::vector<uint16_t> expectedUnits {'a', 'b', 'c', 'd', 'e', 'f', 'g',    'h',    'i', 'j',
+                                               'k', 'l', 'm', 'n', 'o', 'p', 0xD801, 0xDC37, 0};
+    VMHandle<String> line(thread, String::CreateFromUtf16(expectedUnits.data(), expectedUnits.size(), ctx, vm));
+    ASSERT_EQ(tree->Compare(line.GetPtr(), ctx), 0);  // Compare flattens into native memory.
+    ASSERT_TRUE(String::StringsAreEqual(tree.GetPtr(), line.GetPtr()));
+    ASSERT_EQ(tree->GetHashcode(), line->GetHashcode());
+    PandaVector<uint16_t> scratch;
+    auto *data = tree->GetTreeStringDataUtf16(scratch);
+    ASSERT_EQ(scratch.size(), expectedUnits.size());
+    ASSERT_TRUE(std::equal(expectedUnits.begin(), expectedUnits.end(), data));
+}
+
+class StringFlattenGCTest : public testing::TestWithParam<const char *> {
+public:
+    StringFlattenGCTest()
+    {
+        RuntimeOptions options;
+        options.SetLoadRuntimes({"core"});
+        options.SetGcType(GetParam());
+        options.SetRunGcInPlace(true);
+        options.SetGcWorkersCount(0);
+        options.SetGcTriggerType("debug-never");
+        options.SetExplicitConcurrentGcEnabled(false);
+        options.SetG1PromotionRegionAliveRate(100);  // Young regions must be evacuated, not promoted in place.
+        options.SetCompilerEnableJit(false);
+        options.SetShouldLoadBootPandaFiles(false);
+        options.SetShouldInitializeIntrinsics(false);
+        Runtime::Create(options);
+    }
+
+    ~StringFlattenGCTest() override
+    {
+        Runtime::Destroy();
+    }
+
+    NO_COPY_SEMANTIC(StringFlattenGCTest);
+    NO_MOVE_SEMANTIC(StringFlattenGCTest);
+
+    void SetUp() override
+    {
+        ManagedThread::GetCurrent()->ManagedCodeBegin();
+    }
+
+    void TearDown() override
+    {
+        auto *thread = ManagedThread::GetCurrent();
+        thread->SetFlattenedStringCache(nullptr);
+        thread->ManagedCodeEnd();
+    }
+};
+
+TEST_P(StringFlattenGCTest, CompressedTreeFlattenAndCacheGC)
+{
+    auto *thread = ManagedThread::GetCurrent();
+    HandleScope<ObjectHeader *> scope(thread);
+    auto *vm = Runtime::GetCurrent()->GetPandaVM();
+    auto ctx = vm->GetLanguageContext();
+
+    auto *cache = FlattenedStringCache::Create(vm);
+    ASSERT_NE(cache, nullptr);
+    thread->SetFlattenedStringCache(cache);
+    VMHandle<String> child(thread, String::CreateFromMUtf8(utf::CStringAsMutf8("abcdefgh"), ctx, vm));
+    ASSERT_NE(child.GetPtr(), nullptr);
+    // Identical children exercise the copy shortcut. A short right child exercises the asymmetric traversal.
+    VMHandle<String> repeated(thread, String::Concat(child.GetPtr(), child.GetPtr(), ctx, vm));
+    ASSERT_NE(repeated.GetPtr(), nullptr);
+    VMHandle<String> tail(thread, String::CreateFromMUtf8(utf::CStringAsMutf8("!"), ctx, vm));
+    ASSERT_NE(tail.GetPtr(), nullptr);
+    VMHandle<String> tree(thread, String::Concat(repeated.GetPtr(), tail.GetPtr(), ctx, vm));
+    ASSERT_NE(tree.GetPtr(), nullptr);
+    ASSERT_TRUE(repeated->IsTreeString());
+    ASSERT_TRUE(tree->IsTreeString());
+    ASSERT_TRUE(tree->IsUtf8());
+    EXPECT_EQ(repeated->ToTreeString()->GetLeftSubString(), repeated->ToTreeString()->GetRightSubString());
+    constexpr std::string_view EXPECTED = "abcdefghabcdefgh!";
+    auto checkFlat = [&](const FlatStringInfo &flat) {
+        ASSERT_NE(flat.GetString(), nullptr);
+        ASSERT_TRUE(flat.GetString()->IsLineString());
+        ASSERT_TRUE(flat.IsUtf8());
+        EXPECT_EQ(flat.GetStartIndex(), 0U);
+        ASSERT_EQ(flat.GetLength(), EXPECTED.size());
+        EXPECT_TRUE(std::equal(EXPECTED.begin(), EXPECTED.end(), flat.GetDataUtf8()));
+    };
+
+    PandaVector<uint8_t> scratch;
+    const auto *data = tree->GetTreeStringDataUtf8(scratch);
+    ASSERT_EQ(scratch.size(), EXPECTED.size());
+    EXPECT_TRUE(std::equal(EXPECTED.begin(), EXPECTED.end(), data));
+
+    // A native flatten on a cold cache must not put native storage in a managed array.
+    ASSERT_EQ(FlattenedStringCache::Get(Array::Cast(thread->GetFlattenedStringCache()), tree.GetPtr()), nullptr);
+    {
+        auto native = FlatStringInfo::FlattenAllString(tree, ctx, true);
+        checkFlat(native);
+        EXPECT_EQ(FlattenedStringCache::Get(Array::Cast(thread->GetFlattenedStringCache()), tree.GetPtr()), nullptr);
+    }
+
+    // Let the cache be the only root for the newly flattened value, to exercise its GC reference metadata.
+    uintptr_t oldFlatAddress;
+    {
+        HandleScope<ObjectHeader *> flattenScope(thread);
+        auto managed = FlatStringInfo::FlattenAllString(tree, ctx);
+        checkFlat(managed);
+        ASSERT_NE(managed.GetString(), nullptr);
+        oldFlatAddress = ToUintPtr(managed.GetString());
+        EXPECT_EQ(FlattenedStringCache::Get(Array::Cast(thread->GetFlattenedStringCache()), tree.GetPtr()),
+                  managed.GetString());
+        auto hit = FlatStringInfo::FlattenAllString(tree, ctx, true);
+        EXPECT_EQ(hit.GetString(), managed.GetString());
+        checkFlat(hit);
+    }
+    auto oldCacheAddress = ToUintPtr(thread->GetFlattenedStringCache());
+    auto oldTreeAddress = ToUintPtr(tree.GetPtr());
+    auto oldIndex = ((oldTreeAddress >> FlattenedStringCache::GetAddressShift()) &
+                     FlattenedStringCache::GetAddressMask()) * FlattenedStringCache::GetEntrySize();
+    vm->GetGC()->WaitForGCInManaged(GCTask(GCTaskCause::YOUNG_GC_CAUSE));
+    cache = Array::Cast(thread->GetFlattenedStringCache());
+    ASSERT_NE(cache, nullptr);
+
+    // Moving GC rewrites references in place; the address-derived lookup bucket can change.
+    // Inspect the old bucket before any cache refill rather than requiring a hit under the new hash.
+    EXPECT_EQ(cache->Get<String *>(oldIndex), tree.GetPtr());
+    auto *movedFlat = cache->Get<String *>(oldIndex + FlattenedStringCache::GetValueOffset());
+    ASSERT_NE(movedFlat, nullptr);
+    if (std::string_view(GetParam()) == "g1-gc") {
+        EXPECT_NE(ToUintPtr(cache), oldCacheAddress);
+        EXPECT_NE(ToUintPtr(tree.GetPtr()), oldTreeAddress);
+        EXPECT_NE(ToUintPtr(movedFlat), oldFlatAddress);
+    }
+    ASSERT_TRUE(movedFlat->IsLineString());
+    ASSERT_TRUE(movedFlat->IsUtf8());
+    ASSERT_EQ(movedFlat->GetLength(), EXPECTED.size());
+    EXPECT_TRUE(std::equal(EXPECTED.begin(), EXPECTED.end(), movedFlat->GetDataUtf8()));
+    EXPECT_EQ(tree->ToTreeString()->GetLeftSubString(), repeated.GetPtr());
+    EXPECT_EQ(tree->ToTreeString()->GetRightSubString(), tail.GetPtr());
+    EXPECT_EQ(repeated->ToTreeString()->GetLeftSubString(), child.GetPtr());
+    EXPECT_EQ(repeated->ToTreeString()->GetRightSubString(), child.GetPtr());
+
+    // Revalidate current-address lookup and refill if the tree moved to another cache bucket.
+    auto flat = FlatStringInfo::FlattenAllString(tree, ctx);
+    checkFlat(flat);
+    EXPECT_EQ(FlattenedStringCache::Get(Array::Cast(thread->GetFlattenedStringCache()), tree.GetPtr()),
+              flat.GetString());
+    auto hit = FlatStringInfo::FlattenAllString(tree, ctx);
+    EXPECT_EQ(hit.GetString(), flat.GetString());
+    checkFlat(hit);
+}
+
+INSTANTIATE_TEST_SUITE_P(RetainedCollectors, StringFlattenGCTest, ::testing::Values("g1-gc", "stw"));
 
 class StringOOMTest : public testing::Test {
 public:
@@ -1993,12 +2268,12 @@ TEST_F(StringOOMTest, AllocSlicedStringObjectWithOOM)
     auto ctx = GetLanguageContext();
     HandleScope<ObjectHeader *> scope(thread_);
 
-    String *src = mem::ObjectAllocator::AllocString(ark::mem::SlicedString::SIZE);
+    String *src = mem::ObjectAllocator::AllocString(SlicedString::SIZE);
     ASSERT_NE(src, nullptr);
 
     coretypes::String *objString;
     do {
-        objString = mem::ObjectAllocator::AllocString(ark::mem::SlicedString::SIZE);
+        objString = mem::ObjectAllocator::AllocString(SlicedString::SIZE);
     } while (objString != nullptr);
 
     String *slicedStr = String::GetSlicedString(src, 0, 1, ctx, vm, true, false);
@@ -2011,14 +2286,14 @@ TEST_F(StringOOMTest, AllocTreeStringObjectWithOOM)
     auto ctx = GetLanguageContext();
     HandleScope<ObjectHeader *> scope(thread_);
 
-    String *left = mem::ObjectAllocator::AllocString(ark::mem::TreeString::SIZE);
-    String *right = mem::ObjectAllocator::AllocString(ark::mem::TreeString::SIZE);
+    String *left = mem::ObjectAllocator::AllocString(TreeString::SIZE);
+    String *right = mem::ObjectAllocator::AllocString(TreeString::SIZE);
     ASSERT_NE(left, nullptr);
     ASSERT_NE(right, nullptr);
 
     coretypes::String *objString;
     do {
-        objString = mem::ObjectAllocator::AllocString(ark::mem::TreeString::SIZE);
+        objString = mem::ObjectAllocator::AllocString(TreeString::SIZE);
     } while (objString != nullptr);
 
     VMHandle<coretypes::String> leftHandle(thread_, left);

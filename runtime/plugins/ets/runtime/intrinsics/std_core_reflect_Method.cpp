@@ -35,7 +35,6 @@
 #include "plugins/ets/runtime/types/ets_object.h"
 #include "plugins/ets/runtime/types/ets_primitives.h"
 #include "plugins/ets/runtime/types/ets_reflect_method.h"
-#include "common_interfaces/objects/string/line_string.h"
 
 namespace ark::ets::intrinsics {
 

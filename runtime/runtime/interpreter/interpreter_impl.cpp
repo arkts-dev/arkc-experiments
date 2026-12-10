@@ -161,13 +161,6 @@ void ExecuteImpl(ManagedThread *thread, const uint8_t *pc, Frame *frame, bool ju
             interpreterType = InterpreterType::CPP;
         }
         auto gcType = thread->GetVM()->GetGC()->GetType();
-#if defined(ARK_USE_COMMON_RUNTIME)
-        if (gcType != mem::GCType::CMC_GC) {
-            LOG(FATAL, RUNTIME) << "--gc-type=" << mem::GCStringFromType(gcType) << " option is supported only with "
-                                << "--interpreter-type=cpp. Use --gc-type=cmc-gc instead.";
-            return;
-        }
-#else
         if (frame->IsDynamic()) {
             if (gcType != mem::GCType::G1_GC) {
                 LOG(FATAL, RUNTIME) << "For dynamic languages, --gc-type=" << mem::GCStringFromType(gcType)
@@ -178,15 +171,7 @@ void ExecuteImpl(ManagedThread *thread, const uint8_t *pc, Frame *frame, bool ju
                 LOG(INFO, RUNTIME) << "Dynamic types profiling disabled, use --interpreter-type=cpp to enable";
             }
         }
-#endif
     }
-#if defined(ARK_USE_COMMON_RUNTIME)
-    // CMC GC will be supported with LLVM interpreter with issue27125
-    if (interpreterType == InterpreterType::LLVM) {
-        LOG(FATAL, RUNTIME) << "CMC GC is only supported to be set with --interpreter-type=cpp or irtoc";
-        return;
-    }
-#endif  // ARK_USE_COMMON_RUNTIME
 #endif  // #if !defined(PANDA_TARGET_ARM32)
     ExecuteImplType(interpreterType, thread, pc, frame, jumpToEh);
 }

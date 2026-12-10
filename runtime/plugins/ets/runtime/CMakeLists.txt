@@ -13,12 +13,6 @@
 
 set(ETS_EXT_SOURCES ${PANDA_ETS_PLUGIN_SOURCE}/runtime)
 
-if(ARK_USE_COMMON_RUNTIME)
-    set(ETS_GC_INTRINSICS_SRC ${ETS_EXT_SOURCES}/intrinsics/std_core_common_gc.cpp)
-else()
-    set(ETS_GC_INTRINSICS_SRC ${ETS_EXT_SOURCES}/intrinsics/std_core_default_gc.cpp)
-endif()
-
 set(ETS_RUNTIME_SOURCES
     ${PANDA_ETS_PLUGIN_SOURCE}/dfx/heap_helpers.cpp
     ${ETS_EXT_SOURCES}/ani/ani_interaction_api.cpp
@@ -92,7 +86,7 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/intrinsics/std_core_StringBuilder.cpp
     ${ETS_EXT_SOURCES}/intrinsics/gc_task_tracker.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_gc.cpp
-    ${ETS_GC_INTRINSICS_SRC}
+    ${ETS_EXT_SOURCES}/intrinsics/std_core_default_gc.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_weak_reference.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_finalization_registry.cpp
     ${ETS_EXT_SOURCES}/intrinsics/std_core_Promise.cpp
@@ -152,8 +146,6 @@ set(ETS_RUNTIME_SOURCES
     ${ETS_EXT_SOURCES}/types/ets_legacy_atomics.cpp
     ${ETS_EXT_SOURCES}/ets_vm_api.cpp
     ${ETS_EXT_SOURCES}/ets_utils.cpp
-    ${ETS_EXT_SOURCES}/static_object_accessor.cpp
-    ${ETS_EXT_SOURCES}/static_type_converter.cpp
     ${ETS_EXT_SOURCES}/entrypoints/ets_async_entrypoints.cpp
     ${ETS_EXT_SOURCES}/entrypoints/ets_proxy_entrypoints.cpp
     ${PANDA_ETS_PLUGIN_SOURCE}/stdlib/native/init_native_methods.cpp
@@ -232,7 +224,6 @@ panda_target_include_directories(arkruntime_obj PUBLIC
     ${PANDA_BINARY_ROOT}/
     # The line below needed only for stdlib. It must be removed after stdlib separation from runtime is implemented(#18135).
     ${PANDA_ETS_PLUGIN_SOURCE}/runtime/ani/
-    ${PANDA_ROOT}/runtime/mem/gc/cmc
 )
 panda_target_link_libraries(arkruntime_obj arkassembler)
 

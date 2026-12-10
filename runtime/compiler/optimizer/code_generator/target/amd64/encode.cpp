@@ -2226,11 +2226,6 @@ void Amd64Encoder::EncodeAtomicByteOr(Reg addr, Reg value, [[maybe_unused]] bool
     GetMasm()->lock().or_(asmjit::x86::byte_ptr(ArchReg(addr)), ArchReg(value, ark::compiler::BYTE_SIZE));
 }
 
-void Amd64Encoder::EncodeAtomicU64Or(Reg addr, Reg value, [[maybe_unused]] bool fastEncoding)
-{
-    GetMasm()->lock().or_(asmjit::x86::qword_ptr(ArchReg(addr)), ArchReg(value, DOUBLE_WORD_SIZE));
-}
-
 void Amd64Encoder::EncodeCmp(Reg dst, Reg src0, Reg src1, Condition cc)
 {
     auto end = GetMasm()->newLabel();

@@ -1126,11 +1126,6 @@ public:
         if (IsAbcKit()) {
             SetAbcKitFlags(inst);
         }
-        if constexpr (inst_flags::HasFlags(OPCODE, inst_flags::GC_BARRIER | inst_flags::LOAD)) {
-            if (DataType::IsReference(inst->GetType()) && GetRuntime()->NeedsReadBarrier()) {
-                inst->SetNeedReadBarrier(true);
-            }
-        }
         if constexpr (inst_flags::HasFlags(OPCODE, inst_flags::GC_BARRIER | inst_flags::STORE)) {
             auto reference = DataType::IsReference(inst->GetType());
             if (reference && GetRuntime()->NeedsPreWriteBarrier()) {

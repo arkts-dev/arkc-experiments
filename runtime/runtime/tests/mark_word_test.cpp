@@ -149,50 +149,42 @@ protected:
     template <class Getter>
     class MarkWordWrapper {
     public:
-        explicit MarkWordWrapper(bool isMarkedForGc = false, bool isReadBarrierSet = false)
+        explicit MarkWordWrapper(bool isMarkedForGc = false)
         {
             if (isMarkedForGc) {
                 mw_ = mw_.SetMarkedForGC();
             }
-            if (isReadBarrierSet) {
-                mw_ = mw_.SetReadBarrier();
-            }
         };
 
-        void CheckUnlocked(bool isMarkedForGc = false, bool isReadBarrierSet = false)
+        void CheckUnlocked(bool isMarkedForGc = false)
         {
             ASSERT_EQ(mw_.GetState(), MarkWord::ObjectState::STATE_UNLOCKED) << " seed = " << paramGetter_.GetSeed();
             ASSERT_EQ(mw_.IsMarkedForGC(), isMarkedForGc) << " seed = " << paramGetter_.GetSeed();
-            ASSERT_EQ(mw_.IsReadBarrierSet(), isReadBarrierSet) << " seed = " << paramGetter_.GetSeed();
         }
 
-        void CheckLightweightLock(const ManagedThread::ThreadId tId, const uint32_t lockCount, bool isMarkedForGc,
-                                  bool isReadBarrierSet = false)
+        void CheckLightweightLock(const ManagedThread::ThreadId tId, const uint32_t lockCount, bool isMarkedForGc)
         {
             ASSERT_EQ(mw_.GetState(), MarkWord::ObjectState::STATE_LIGHT_LOCKED)
                 << " seed = " << paramGetter_.GetSeed();
             ASSERT_EQ(mw_.GetThreadId(), tId) << " seed = " << paramGetter_.GetSeed();
             ASSERT_EQ(mw_.GetLockCount(), lockCount) << " seed = " << paramGetter_.GetSeed();
             ASSERT_EQ(mw_.IsMarkedForGC(), isMarkedForGc) << " seed = " << paramGetter_.GetSeed();
-            ASSERT_EQ(mw_.IsReadBarrierSet(), isReadBarrierSet) << " seed = " << paramGetter_.GetSeed();
         }
 
-        void CheckHeavyweightLock(const Monitor::MonitorId mId, bool isMarkedForGc, bool isReadBarrierSet = false)
+        void CheckHeavyweightLock(const Monitor::MonitorId mId, bool isMarkedForGc)
         {
             ASSERT_EQ(mw_.GetState(), MarkWord::ObjectState::STATE_HEAVY_LOCKED)
                 << " seed = " << paramGetter_.GetSeed();
             ASSERT_EQ(mw_.GetMonitorId(), mId) << " seed = " << paramGetter_.GetSeed();
             ASSERT_EQ(mw_.IsMarkedForGC(), isMarkedForGc) << " seed = " << paramGetter_.GetSeed();
-            ASSERT_EQ(mw_.IsReadBarrierSet(), isReadBarrierSet) << " seed = " << paramGetter_.GetSeed();
         }
 
-        void CheckHashed(uint32_t hash, bool isMarkedForGc, bool isReadBarrierSet = false)
+        void CheckHashed(uint32_t hash, bool isMarkedForGc)
         {
             if (mw_.CONFIG_IS_HASH_IN_OBJ_HEADER) {
                 ASSERT_EQ(mw_.GetState(), MarkWord::ObjectState::STATE_HASHED) << " seed = " << paramGetter_.GetSeed();
                 ASSERT_EQ(mw_.GetHash(), hash) << " seed = " << paramGetter_.GetSeed();
                 ASSERT_EQ(mw_.IsMarkedForGC(), isMarkedForGc) << " seed = " << paramGetter_.GetSeed();
-                ASSERT_EQ(mw_.IsReadBarrierSet(), isReadBarrierSet) << " seed = " << paramGetter_.GetSeed();
             }
         }
 
@@ -222,26 +214,26 @@ protected:
             mw_ = mw_.DecodeFromForwardingAddress(fAddress);
         }
 
-        void DecodeAndCheckLightLock(bool isMarkedForGc = false, bool isReadBarrierSet = false)
+        void DecodeAndCheckLightLock(bool isMarkedForGc = false)
         {
             auto tId = paramGetter_.GetThreadId();
             auto lCount = paramGetter_.GetLockCount();
             DecodeLightLock(tId, lCount);
-            CheckLightweightLock(tId, lCount, isMarkedForGc, isReadBarrierSet);
+            CheckLightweightLock(tId, lCount, isMarkedForGc);
         }
 
-        void DecodeAndCheckHeavyLock(bool isMarkedForGc = false, bool isReadBarrierSet = false)
+        void DecodeAndCheckHeavyLock(bool isMarkedForGc = false)
         {
             auto mId = paramGetter_.GetMonitorId();
             DecodeHeavyLock(mId);
-            CheckHeavyweightLock(mId, isMarkedForGc, isReadBarrierSet);
+            CheckHeavyweightLock(mId, isMarkedForGc);
         }
 
-        void DecodeAndCheckHashed(bool isMarkedForGc = false, bool isReadBarrierSet = false)
+        void DecodeAndCheckHashed(bool isMarkedForGc = false)
         {
             auto hash = paramGetter_.GetHash();
             DecodeHash(hash);
-            CheckHashed(hash, isMarkedForGc, isReadBarrierSet);
+            CheckHashed(hash, isMarkedForGc);
         }
 
         void DecodeAndCheckGC()
@@ -256,138 +248,118 @@ protected:
             mw_ = mw_.SetMarkedForGC();
         }
 
-        void SetReadBarrier()
-        {
-            mw_ = mw_.SetReadBarrier();
-        }
-
     private:
         MarkWord mw_;
         Getter paramGetter_;
     };
 
     template <class Getter>
-    void CheckMakeHashed(bool isMarkedForGc, bool isReadBarrierSet);
+    void CheckMakeHashed(bool isMarkedForGc);
 
     template <class Getter>
-    void CheckMakeLightweightLock(bool isMarkedForGc, bool isReadBarrierSet);
+    void CheckMakeLightweightLock(bool isMarkedForGc);
 
     template <class Getter>
-    void CheckMakeHeavyweightLock(bool isMarkedForGc, bool isReadBarrierSet);
+    void CheckMakeHeavyweightLock(bool isMarkedForGc);
 
     template <class Getter>
     void CheckMakeGC();
 
     template <class Getter>
     void CheckMarkingWithGC();
-
-    template <class Getter>
-    void CheckReadBarrierSet();
 };
 
 template <class Getter>
-void MarkWordTest::CheckMakeHashed(bool isMarkedForGc, bool isReadBarrierSet)
+void MarkWordTest::CheckMakeHashed(bool isMarkedForGc)
 {
-    // nothing, gc = markedForGC, rb = readBarrierSet, state = unlocked
-    MarkWordWrapper<Getter> wrapper(isMarkedForGc, isReadBarrierSet);
+    // Start unlocked, with or without the GC mark.
+    MarkWordWrapper<Getter> wrapper(isMarkedForGc);
 
     // check new hash
-    wrapper.DecodeAndCheckHashed(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckHashed(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckHashed(isMarkedForGc);
+    wrapper.DecodeAndCheckHashed(isMarkedForGc);
 
     // check after lightweight lock
-    wrapper.DecodeAndCheckLightLock(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckHashed(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckLightLock(isMarkedForGc);
+    wrapper.DecodeAndCheckHashed(isMarkedForGc);
 
     // check after heavyweight lock
-    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckHashed(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc);
+    wrapper.DecodeAndCheckHashed(isMarkedForGc);
 }
 
 TEST_F(MarkWordTest, CreateHashedWithRandValues)
 {
-    CheckMakeHashed<RandomTestValuesGetter>(false, false);
-    CheckMakeHashed<RandomTestValuesGetter>(false, true);
-    CheckMakeHashed<RandomTestValuesGetter>(true, false);
-    CheckMakeHashed<RandomTestValuesGetter>(true, true);
+    CheckMakeHashed<RandomTestValuesGetter>(false);
+    CheckMakeHashed<RandomTestValuesGetter>(true);
 }
 
 TEST_F(MarkWordTest, CreateHashedWithMaxValues)
 {
-    CheckMakeHashed<MaxTestValuesGetter>(false, false);
-    CheckMakeHashed<MaxTestValuesGetter>(false, true);
-    CheckMakeHashed<MaxTestValuesGetter>(true, false);
-    CheckMakeHashed<MaxTestValuesGetter>(true, true);
+    CheckMakeHashed<MaxTestValuesGetter>(false);
+    CheckMakeHashed<MaxTestValuesGetter>(true);
 }
 
 template <class Getter>
-void MarkWordTest::CheckMakeLightweightLock(bool isMarkedForGc, bool isReadBarrierSet)
+void MarkWordTest::CheckMakeLightweightLock(bool isMarkedForGc)
 {
-    // nothing, gc = markedForGC, rb = readBarrierSet, state = unlocked
-    MarkWordWrapper<Getter> wrapper(isMarkedForGc, isReadBarrierSet);
+    // Start unlocked, with or without the GC mark.
+    MarkWordWrapper<Getter> wrapper(isMarkedForGc);
 
     // check new lightweight lock
-    wrapper.DecodeAndCheckLightLock(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckLightLock(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckLightLock(isMarkedForGc);
+    wrapper.DecodeAndCheckLightLock(isMarkedForGc);
 
     // check after hash
-    wrapper.DecodeAndCheckHashed(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckLightLock(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckHashed(isMarkedForGc);
+    wrapper.DecodeAndCheckLightLock(isMarkedForGc);
 
     // check after heavyweight lock
-    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckLightLock(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc);
+    wrapper.DecodeAndCheckLightLock(isMarkedForGc);
 }
 
 TEST_F(MarkWordTest, CreateLightweightLockWithRandValues)
 {
-    CheckMakeLightweightLock<RandomTestValuesGetter>(false, false);
-    CheckMakeLightweightLock<RandomTestValuesGetter>(false, true);
-    CheckMakeLightweightLock<RandomTestValuesGetter>(true, false);
-    CheckMakeLightweightLock<RandomTestValuesGetter>(true, true);
+    CheckMakeLightweightLock<RandomTestValuesGetter>(false);
+    CheckMakeLightweightLock<RandomTestValuesGetter>(true);
 }
 
 TEST_F(MarkWordTest, CreateLightweightLockWithMaxValues)
 {
-    CheckMakeLightweightLock<MaxTestValuesGetter>(false, false);
-    CheckMakeLightweightLock<MaxTestValuesGetter>(false, true);
-    CheckMakeLightweightLock<MaxTestValuesGetter>(true, false);
-    CheckMakeLightweightLock<MaxTestValuesGetter>(true, true);
+    CheckMakeLightweightLock<MaxTestValuesGetter>(false);
+    CheckMakeLightweightLock<MaxTestValuesGetter>(true);
 }
 
 template <class Getter>
-void MarkWordTest::CheckMakeHeavyweightLock(bool isMarkedForGc, bool isReadBarrierSet)
+void MarkWordTest::CheckMakeHeavyweightLock(bool isMarkedForGc)
 {
-    // nothing, gc = markedForGC, rb = readBarrierSet, state = unlocked
-    MarkWordWrapper<Getter> wrapper(isMarkedForGc, isReadBarrierSet);
+    // Start unlocked, with or without the GC mark.
+    MarkWordWrapper<Getter> wrapper(isMarkedForGc);
 
     // check new heavyweight lock
-    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc);
+    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc);
 
     // check after hash
-    wrapper.DecodeAndCheckHashed(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckHashed(isMarkedForGc);
+    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc);
 
     // check after lightweight lock
-    wrapper.DecodeAndCheckLightLock(isMarkedForGc, isReadBarrierSet);
-    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc, isReadBarrierSet);
+    wrapper.DecodeAndCheckLightLock(isMarkedForGc);
+    wrapper.DecodeAndCheckHeavyLock(isMarkedForGc);
 }
 
 TEST_F(MarkWordTest, CreateHeavyweightLockWithRandValues)
 {
-    CheckMakeHeavyweightLock<RandomTestValuesGetter>(false, false);
-    CheckMakeHeavyweightLock<RandomTestValuesGetter>(false, true);
-    CheckMakeHeavyweightLock<RandomTestValuesGetter>(true, false);
-    CheckMakeHeavyweightLock<RandomTestValuesGetter>(true, true);
+    CheckMakeHeavyweightLock<RandomTestValuesGetter>(false);
+    CheckMakeHeavyweightLock<RandomTestValuesGetter>(true);
 }
 
 TEST_F(MarkWordTest, CreateHeavyweightLockWithMaxValues)
 {
-    CheckMakeHeavyweightLock<MaxTestValuesGetter>(false, false);
-    CheckMakeHeavyweightLock<MaxTestValuesGetter>(false, true);
-    CheckMakeHeavyweightLock<MaxTestValuesGetter>(true, false);
-    CheckMakeHeavyweightLock<MaxTestValuesGetter>(true, true);
+    CheckMakeHeavyweightLock<MaxTestValuesGetter>(false);
+    CheckMakeHeavyweightLock<MaxTestValuesGetter>(true);
 }
 
 template <class Getter>
@@ -485,61 +457,6 @@ TEST_F(MarkWordTest, MarkWithGCWithRandValues)
 TEST_F(MarkWordTest, MarkWithGCWithMaxValues)
 {
     CheckMarkingWithGC<MaxTestValuesGetter>();
-}
-
-template <class Getter>
-void MarkWordTest::CheckReadBarrierSet()
-{
-    Getter paramGetter;
-
-    // with unlocked
-    {
-        MarkWordWrapper<Getter> wrapper;
-
-        wrapper.SetReadBarrier();
-        wrapper.CheckUnlocked(false, true);
-    }
-
-    // with lightweight locked
-    {
-        MarkWordWrapper<Getter> wrapper;
-        auto tId = paramGetter.GetThreadId();
-        auto lCount = paramGetter.GetLockCount();
-        wrapper.DecodeLightLock(tId, lCount);
-
-        wrapper.SetReadBarrier();
-        wrapper.CheckLightweightLock(tId, lCount, false, true);
-    }
-
-    // with heavyweight locked
-    {
-        MarkWordWrapper<Getter> wrapper;
-        auto mId = paramGetter.GetMonitorId();
-        wrapper.DecodeHeavyLock(mId);
-
-        wrapper.SetReadBarrier();
-        wrapper.CheckHeavyweightLock(mId, false, true);
-    }
-
-    // with hashed
-    {
-        MarkWordWrapper<Getter> wrapper;
-        auto hash = paramGetter.GetHash();
-        wrapper.DecodeHash(hash);
-
-        wrapper.SetReadBarrier();
-        wrapper.CheckHashed(hash, false, true);
-    }
-}
-
-TEST_F(MarkWordTest, ReadBarrierSetWithRandValues)
-{
-    CheckReadBarrierSet<RandomTestValuesGetter>();
-}
-
-TEST_F(MarkWordTest, ReadBarrierSetWithMaxValues)
-{
-    CheckReadBarrierSet<MaxTestValuesGetter>();
 }
 
 }  //  namespace ark

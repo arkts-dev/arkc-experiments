@@ -1839,12 +1839,6 @@ void GraphChecker::CheckMemoryInstruction([[maybe_unused]] GraphVisitor *v, [[ma
         CHECKER_DO_IF_NOT_AND_PRINT_VISITOR(v, needBarrier,
                                             (std::cerr << "This store should have barrier:\n", inst->Dump(&std::cerr)));
     }
-    if (DataType::IsReference(type) && inst->IsLoad()) {
-        if (static_cast<GraphChecker *>(v)->GetGraph()->GetRuntime()->NeedsReadBarrier()) {
-            CHECKER_DO_IF_NOT_AND_PRINT_VISITOR(
-                v, needBarrier, (std::cerr << "This load should have barrier:\n", inst->Dump(&std::cerr)));
-        }
-    }
 }
 
 /*

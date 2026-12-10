@@ -418,8 +418,6 @@ public:
 
     /**********************************************************************************/
     /// Thread information
-    ::ark::mem::BarrierType GetReadType() const override;
-
     ::ark::mem::BarrierType GetPreType() const override;
 
     ::ark::mem::BarrierType GetPostType() const override;

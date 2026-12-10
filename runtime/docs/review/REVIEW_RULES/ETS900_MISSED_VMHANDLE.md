@@ -14,10 +14,9 @@ A violation occurs when a raw pointer to a managed heap object (`ObjectHeader *`
 variable or field and then used **after an explicit GC point** (i.e. another heap allocation,
 `ThrowException`, `ClassLinker` operations, `Method::Invoke`, etc.).
 
-GC in moving mode (G1, CMC) relocates objects at allocation points (safepoints). A raw pointer
-obtained before a GC point becomes dangling after the collection because the GC only updates
-pointers registered through `HandleScope` / `VMHandle` / `EtsHandle`. Raw C++ local variables are
-invisible to the GC.
+G1 GC can relocate objects at safepoints. A raw pointer obtained before a GC point can become
+stale if the object moves. Raw C++ local variables are invisible to the GC; a scoped `VMHandle`
+or `EtsHandle` gives the GC a root it can update.
 
 **The necessary condition for a violation is:**
 > A heap allocation (safepoint) occurs **between** obtaining the raw pointer and its next use.

@@ -21,10 +21,6 @@
 #include "runtime/include/panda_vm.h"
 #include "runtime/include/mem/panda_containers.h"
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "runtime/mem/gc/cmc/cmc-gc.h"
-#endif
-
 namespace ark {
 
 std::ostream &operator<<(std::ostream &stream, Mutator::MutatorType type)
@@ -133,13 +129,6 @@ void Mutator::SetFlag(MutatorFlag flag)
     fms_.asAtomic.flags.fetch_or(flag, std::memory_order_seq_cst);
 }
 
-bool Mutator::ExchangeFlags(MutatorFlag oldFlag, MutatorFlag newFlag)
-{
-    uint16_t oldFlag16 = oldFlag;
-    uint16_t newFlag16 = newFlag;
-    return fms_.asAtomic.flags.compare_exchange_strong(oldFlag16, newFlag16, std::memory_order_seq_cst);
-}
-
 void Mutator::ClearFlag(MutatorFlag flag)
 {
     // Atomic with seq_cst order reason: data race with flags with requirement for sequentially consistent order
@@ -194,11 +183,7 @@ void Mutator::UpdateStatus(enum MutatorStatus status)
         // running we need to check suspension flag and counter so SafepointPoll has to be done before
         // acquiring mutator_lock.
         // StoreStatus acquires lock here
-#if !defined(ARK_USE_COMMON_RUNTIME)
         StoreStatus<CHECK_SAFEPOINT, READLOCK>(MutatorStatus::RUNNING);
-#else
-        TransitCMCMutatorToRunning();
-#endif
     } else if (oldStatus == MutatorStatus::NATIVE && status != MutatorStatus::IS_TERMINATED_LOOP &&
                IsRuntimeTerminated()) {
         // If a daemon thread with NATIVE status was deregistered, it should not access any managed object,
@@ -290,18 +275,12 @@ void Mutator::Safepoint()
     }
 #endif  // !NDEBUG
 
-#if !defined(ARK_USE_COMMON_RUNTIME)
     if (UNLIKELY(IsRuntimeTerminated())) {
         OnRuntimeTerminated();
     }
     if (IsSuspended()) {
         WaitSuspension();
     }
-#else
-    if (UNLIKELY(TestAllFlags())) {
-        WaitSuspension();
-    }
-#endif  // ARK_USE_COMMON_RUNTIME
 
 #if defined(SAFEPOINT_TIME_CHECKER_ENABLED)
     this->ResetSafepointTimer(false);
@@ -315,7 +294,6 @@ bool Mutator::IsUserSuspended() const
 
 void Mutator::WaitSuspension()
 {
-#if !defined(ARK_USE_COMMON_RUNTIME)
     constexpr int TIMEOUT = 100;
     auto oldStatus = GetStatus();
     PrintSuspensionStackIfNeeded();
@@ -338,42 +316,7 @@ void Mutator::WaitSuspension()
         ASSERT(!IsSuspended());
     }
     UpdateStatus(oldStatus);
-#else
-    ASSERT(GetStatus() == MutatorStatus::RUNNING);
-    ASSERT(mutatorLock_->HasLock());
-
-    StoreStatus(ark::MutatorStatus::NATIVE);
-    GetMutatorLock()->Unlock();
-    common_vm::Mutator::HandleSuspensionRequest();
-    StoreStatus(ark::MutatorStatus::NATIVE);
-    TransitCMCMutatorToRunning();
-#endif
 }
-
-#if defined(ARK_USE_COMMON_RUNTIME)
-void Mutator::TransitCMCMutatorToRunning()
-{
-    ASSERT(GetStatus() != MutatorStatus::RUNNING);
-    ASSERT(!mutatorLock_->HasLock());
-
-    while (true) {
-        if (UNLIKELY(TestAllFlags())) {
-            common_vm::Mutator::HandleSuspensionRequest();
-            StoreStatus(ark::MutatorStatus::NATIVE);
-            continue;
-        }
-        GetMutatorLock()->ReadLock();
-
-        if (UNLIKELY(TestAllFlags())) {
-            GetMutatorLock()->Unlock();
-            continue;
-        }
-        break;
-    }
-
-    StoreStatus(ark::MutatorStatus::RUNNING);
-}
-#endif
 
 void Mutator::InitCardTableData(mem::GCBarrierSet *barrier)
 {
@@ -391,15 +334,9 @@ void Mutator::InitCardTableData(mem::GCBarrierSet *barrier)
             break;
         case mem::POST_RB_NONE:
             break;
-        case ark::mem::BarrierType::POST_CMC_WRITE_BARRIER:
-            postWrbOneObject_ = reinterpret_cast<void *>(CmcPostWriteBarrierSingleFast);
-            postWrbTwoObjects_ = reinterpret_cast<void *>(CmcPostWriteBarrierPairFast);
-            break;
         case mem::PRE_WRB_NONE:
         case mem::PRE_RB_NONE:
         case mem::PRE_SATB_BARRIER:
-        case ark::mem::BarrierType::CMC_READ_BARRIER:
-        case ark::mem::BarrierType::PRE_CMC_WRITE_BARRIER:
             LOG(FATAL, RUNTIME) << "Post barrier expected";
             break;
     }
@@ -422,41 +359,9 @@ void Mutator::InitBuffers()
     }
 }
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-void Mutator::VisitMutatorRoots(const ark::mem::RefFieldVisitor &visitor)
-{
-    trace::ScopedTrace scopedTrace(__FUNCTION__);
-    auto *vm = ark::Runtime::GetCurrent()->GetPandaVM();
-    mem::RootManager<EtsLanguageConfig> rootManager(vm);
-    auto *managedThread = ManagedThread::CastFromMutator(this);
-    rootManager.VisitRootsForThread(managedThread, [&visitor](mem::GCRoot root) {
-        static_assert(sizeof(ObjectPointerType) == sizeof(uintptr_t));
-        visitor(reinterpret_cast<ark::mem::RefField<> &>(*root.GetObjectPointer()));
-    });
-}
-
-#endif
-
 void Mutator::MakeTSANHappyForThreadState()
 {
     TSAN_ANNOTATE_HAPPENS_AFTER(&fms_);
 }
-
-#if defined(ARK_USE_COMMON_RUNTIME)
-
-void Mutator::BindMutator()
-{
-    ark::common_vm::Mutator::BindMutator();
-}
-
-void Mutator::UnbindMutator()
-{
-    if (this != GetCurrent()) {
-        return;
-    }
-    ark::common_vm::Mutator::UnbindMutator();
-}
-
-#endif  // ARK_USE_COMMON_RUNTIME
 
 }  // namespace ark

@@ -31,13 +31,6 @@ declare_args() {
   is_llvmbackend = true
   is_ccache = false
   is_ohos = false
-  if (!defined(ark_use_common_runtime)) {
-    ark_use_common_runtime = false
-  }
-}
-
-if (ark_use_common_runtime) {
-  is_llvmbackend = false
 }
 
 is_linux = current_os == "linux"

@@ -298,39 +298,6 @@ static void MemAtomicSwap(T *aAddr, T *bAddr)
     b->store(v1, std::memory_order_relaxed);
 }
 
-template <typename T>
-static void MemAtomicSwapReadBarrier(mem::GCBarrierSet *barrierSet, T *aAddr, T *bAddr)
-{
-    auto *a1 = reinterpret_cast<std::atomic<T> *>(aAddr);
-    auto *a2 = reinterpret_cast<std::atomic<T> *>(bAddr);
-    auto v1 = reinterpret_cast<T>(barrierSet->ReadBarrier(reinterpret_cast<void **>(aAddr)));
-    auto v2 = reinterpret_cast<T>(barrierSet->ReadBarrier(reinterpret_cast<void **>(bAddr)));
-    // Atomic with relaxed order reason: use the relaxed memory order in hope the GC takes care
-    // of the memory ordering at a higher logical level
-    a2->store(v1, std::memory_order_relaxed);
-    // Atomic with relaxed order reason: use the relaxed memory order in hope the GC takes care
-    // of the memory ordering at a higher logical level
-    a1->store(v2, std::memory_order_relaxed);
-}
-
-template <typename T>
-static auto GetSwap([[maybe_unused]] mem::GCBarrierSet *readBarrierSet)
-{
-#if defined(ARK_USE_COMMON_RUNTIME)
-    bool useReadBarrier = readBarrierSet->IsReadBarrierEnabled();
-
-    return [useReadBarrier, readBarrierSet](T *aPtr, T *bPtr) {
-        if (useReadBarrier) {
-            MemAtomicSwapReadBarrier<T>(readBarrierSet, aPtr, bPtr);
-        } else {
-            MemAtomicSwap<T>(aPtr, bPtr);
-        }
-    };
-#else
-    return [](T *aPtr, T *bPtr) { MemAtomicSwap<T>(aPtr, bPtr); };
-#endif
-}
-
 // Performance measurement demonstrates that SWAPPED_BETWEEN_SAFEPOINT_THRESHOLD object pointers
 // are swapped in 0.20-0.40 ms.
 static constexpr size_t SWAPPED_BETWEEN_SAFEPOINT_THRESHOLD = 50000UL;
@@ -340,15 +307,14 @@ static void RefReverse(EtsExecutionContext *executionCtx, EtsHandle<EtsObjectArr
 {
     auto *arr = buffer->GetData<T>();
     auto *barrierSet = executionCtx->GetMT()->GetBarrierSet();
-    auto swap = GetSwap<T>(barrierSet);
     bool usePreBarrier = barrierSet->IsPreBarrierEnabled();
 
-    auto swapWithBarriers = [&swap, &usePreBarrier, barrierSet](T *aPtr, T *bPtr) {
+    auto swapWithBarriers = [&usePreBarrier, barrierSet](T *aPtr, T *bPtr) {
         if (usePreBarrier) {
             barrierSet->PreBarrier(reinterpret_cast<void *>(*aPtr));
             barrierSet->PreBarrier(reinterpret_cast<void *>(*bPtr));
         }
-        swap(aPtr, bPtr);
+        MemAtomicSwap<T>(aPtr, bPtr);
     };
     auto putSafepoint = [&usePreBarrier, barrierSet, &arr, executionCtx](size_t dstStart, size_t dstEndMirror,
                                                                          size_t count) {

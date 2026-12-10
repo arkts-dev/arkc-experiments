@@ -16,7 +16,8 @@
 #include <charconv>
 #include <algorithm>
 
-#include "common_interfaces/objects/string/line_string-inl.h"
+#include "runtime/include/coretypes/line_string.h"
+#include "libarkbase/utils/span.h"
 #include "intrinsics.h"
 #include "helpers/ets_intrinsics_helpers.h"
 #include "types/ets_primitives.h"
@@ -145,7 +146,7 @@ uint32_t HexCharToNum(T c)
 }
 
 template <typename T>
-uint32_t ConvertHexCharsToCharCodeStrict(const common_vm::Span<const T> &hex, uint32_t length)
+uint32_t ConvertHexCharsToCharCodeStrict(const Span<const T> &hex, uint32_t length)
 {
     ASSERT(0 < length && length <= HEX_DIGITS_IN_ETS_CHAR);
     ASSERT(hex.size() >= length);
@@ -166,7 +167,7 @@ uint32_t ConvertHexCharsToCharCodeStrict(const common_vm::Span<const T> &hex, ui
 }
 
 template <typename T>
-uint32_t ConvertHexCharsToCharCode(const common_vm::Span<const T> &hex)
+uint32_t ConvertHexCharsToCharCode(const Span<const T> &hex)
 {
     ASSERT(!hex.empty());
     const uint32_t count = std::min(hex.size(), static_cast<size_t>(HEX_DIGITS_IN_ETS_CHAR));
@@ -235,13 +236,13 @@ extern "C" EtsChar StdCoreCharFromHexImpl(EtsString *hexStr, int startIndex, int
     }
 
     if (flat.IsUtf16()) {
-        common_vm::Span<const uint16_t> hex(flat.GetDataUtf16(), remaining);
+        Span<const uint16_t> hex(flat.GetDataUtf16(), remaining);
         if (length == 0) {
             return static_cast<EtsChar>(ConvertHexCharsToCharCode(hex));
         }
         return static_cast<EtsChar>(ConvertHexCharsToCharCodeStrict(hex, static_cast<uint32_t>(length)));
     }
-    common_vm::Span<const uint8_t> hex(flat.GetDataUtf8(), remaining);
+    Span<const uint8_t> hex(flat.GetDataUtf8(), remaining);
     if (length == 0) {
         return static_cast<EtsChar>(ConvertHexCharsToCharCode(hex));
     }

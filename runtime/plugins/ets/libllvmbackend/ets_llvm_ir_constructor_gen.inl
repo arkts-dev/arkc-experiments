@@ -467,7 +467,7 @@ bool LLVMIrConstructor::EmitStringLastIndexOf(Inst *inst)
     builder_.CreateCondBr(startIndexNegative, retBb, chkEmptyBb);
     // Empty string implies no match, i.e. return -1
     SetCurrentBasicBlock(chkEmptyBb);
-    constexpr uint32_t LENGTH_BITS_NUM = ark::mem::BaseString::STRING_LENGTH_BITS_NUM;
+    constexpr uint32_t LENGTH_BITS_NUM = ark::coretypes::String::STRING_LENGTH_BITS_NUM;
     constexpr auto LENGTH_ZERO = (((uint32_t)0xFFFFFFFF) << LENGTH_BITS_NUM) >> LENGTH_BITS_NUM;
     auto offset = runtime->GetStringLengthOffset(arch);
     auto strLengthOffset = builder_.CreateConstInBoundsGEP1_32(builder_.getInt8Ty(), str, offset);
@@ -477,7 +477,7 @@ bool LLVMIrConstructor::EmitStringLastIndexOf(Inst *inst)
     builder_.CreateCondBr(strLengthZero, retBb, chkRangeBb);
     // Make startIndex = str.length - 1 if startIndex >= str.length
     SetCurrentBasicBlock(chkRangeBb);
-    constexpr auto LENGTH_START_BIT = ark::mem::BaseString::LengthBits::START_BIT;
+    constexpr auto LENGTH_START_BIT = ark::coretypes::String::LengthBits::START_BIT;
     auto strLength = builder_.CreateLShr(strLengthPacked, builder_.getInt32(LENGTH_START_BIT));
     builder_.CreateCondBr(builder_.CreateICmpULT(startIndex, strLength), callBb, fitBb);
     SetCurrentBasicBlock(fitBb);
@@ -574,8 +574,6 @@ static RuntimeInterface::EntrypointId GetArrayFastCopyToRefEntrypointId(mem::Bar
 {
     using EntrypointId = RuntimeInterface::EntrypointId;
     switch (barrierType) {
-        case mem::BarrierType::POST_CMC_WRITE_BARRIER:  // CMC GC
-            return EntrypointId::ARRAY_FAST_COPY_TO_REF_HYBRID;
         case mem::BarrierType::POST_INTERREGION_BARRIER:  // G1 GC
             return EntrypointId::ARRAY_FAST_COPY_TO_REF_ASYNC;
         default:  // STW GC
@@ -627,8 +625,6 @@ static RuntimeInterface::EntrypointId GetArrayFastReverseEntrypointId(mem::Barri
 {
     using EntrypointId = RuntimeInterface::EntrypointId;
     switch (barrierType) {
-        case mem::BarrierType::POST_CMC_WRITE_BARRIER:  // CMC GC
-            return EntrypointId::STD_CORE_ARRAY_REVERSE_HYBRID;
         case mem::BarrierType::POST_INTERREGION_BARRIER:  // G1 GC
             return EntrypointId::STD_CORE_ARRAY_REVERSE_ASYNC;
         default:  // STW GC

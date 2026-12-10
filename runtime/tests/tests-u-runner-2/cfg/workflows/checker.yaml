@@ -36,7 +36,6 @@ parameters:
     checker-paoc-options: "--load-runtimes=ets,--run-gc-in-place,--coroutine-workers-count=1,--boot-panda-files=${parameters.stdlib},${parameters.checker-compiler-check-final}"
     checker-test-dir: "${parameters.work-dir}/intermediate/${test-id}"
     checker-arch: x64
-    checker-build-config: Static
     checker-is-llvm: "false"
     checker-is-verbose: "true"
     checker-is-release: "false"
@@ -60,7 +59,6 @@ steps:
             - "--paoc-options ${parameters.checker-paoc-options}"
             - "${parameters.checker-test-suite-args}"
             - "--arch ${parameters.checker-arch}"
-            - "--build-config ${parameters.checker-build-config}"
             - "--is-release ${parameters.checker-is-release}"
             - "--test-dir ${parameters.checker-test-dir}"
             - "--is-llvm ${parameters.checker-is-llvm}"

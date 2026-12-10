@@ -65,11 +65,6 @@ def GenerateArrayFastReverse(sync_type)
           regalloc_set: $panda_mask,
           mode: [:FastPath]) {
 
-    if sync_type == :Hybrid && !defines.ARK_USE_COMMON_RUNTIME
-      ReturnVoid().void
-      next
-    end
-
     if Options.arch == :arm32
       Intrinsic(:UNREACHABLE).Terminator.void
       next
@@ -101,13 +96,8 @@ def GenerateArrayFastReverse(sync_type)
 
     elem_a := Load(data, offset_a).ref
     elem_b := Load(data, offset_b).ref
-    if sync_type == :Hybrid
-      Store(data, offset_a, elem_b).SetNeedWriteBarrier(true).ref
-      Store(data, offset_b, elem_a).SetNeedWriteBarrier(true).ref
-    else
-      Store(data, offset_a, elem_b).SetNeedWriteBarrier(false).ref
-      Store(data, offset_b, elem_a).SetNeedWriteBarrier(false).ref
-    end
+    Store(data, offset_a, elem_b).SetNeedWriteBarrier(false).ref
+    Store(data, offset_b, elem_a).SetNeedWriteBarrier(false).ref
 
     offset2_a := AddI(offset_a).Imm(EtsConstants::OBJ_PTR_SIZE).u32
     offset2_b := SubI(offset_b).Imm(EtsConstants::OBJ_PTR_SIZE).u32
@@ -127,4 +117,3 @@ end
 
 GenerateArrayFastReverse(:Sync)
 GenerateArrayFastReverse(:Async)
-GenerateArrayFastReverse(:Hybrid)

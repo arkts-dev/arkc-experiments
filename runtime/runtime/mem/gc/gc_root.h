@@ -87,11 +87,6 @@ public:
         return reinterpret_cast<ObjectHeader *>(*object_);
     }
 
-    ObjectPointerType *GetObjectPointer() const
-    {
-        return object_;
-    }
-
     ObjectHeader *GetFromObjectHeader() const
     {
         return fromObject_;

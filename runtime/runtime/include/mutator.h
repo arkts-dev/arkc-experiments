@@ -24,10 +24,6 @@
 #include "runtime/include/mutator_status.h"
 #include "runtime/mem/gc/gc_barrier_set.h"
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "common_interfaces/thread/mutator.h"
-#endif  // ARK_USE_COMMON_RUNTIME
-
 namespace ark {
 
 // Forward declarations
@@ -47,11 +43,7 @@ class ObjectHeader;
  * @note Mutator instances are associated with threads via thread-local storage (TLS).
  *       Use GetCurrent() and SetCurrent() to access the current thread's mutator.
  */
-#if defined(ARK_USE_COMMON_RUNTIME)
-class Mutator : public ark::common_vm::Mutator {
-#else
 class Mutator {
-#endif
 public:
     /// @enum Indicates the type of mutator
     enum class MutatorType {
@@ -112,11 +104,6 @@ public:
     {
         return MEMBER_OFFSET(Mutator, g1PostBarrierRingBuffer_);
     }
-    static constexpr uint32_t GetTlsReadBarrierEntrypointOffset()
-    {
-        return MEMBER_OFFSET(Mutator, readBarrierEntrypoint_);
-    }
-
     ALWAYS_INLINE MutatorLock *GetMutatorLock() const
     {
         return mutatorLock_;
@@ -178,16 +165,6 @@ public:
         return postBarrierType_;
     }
 
-    void *GetReadBarrierEntrypoint() const
-    {
-        return readBarrierEntrypoint_;
-    }
-
-    void SetReadBarrierEntrypoint(void *entry)
-    {
-        readBarrierEntrypoint_ = entry;
-    }
-
     virtual void OnRuntimeTerminated() {}
 
     virtual void PrintSuspensionStackIfNeeded() {}
@@ -246,26 +223,11 @@ public:
 
     PANDA_PUBLIC_API void WaitSuspension() NO_THREAD_SAFETY_ANALYSIS;
 
-#if defined(ARK_USE_COMMON_RUNTIME)
-    // CMC-GC specific transition: TestAllFlags + HandleSuspensionRequest
-    PANDA_PUBLIC_API void TransitCMCMutatorToRunning() NO_THREAD_SAFETY_ANALYSIS;
-#endif
-
-#if defined(ARK_USE_COMMON_RUNTIME)
-    void VisitMutatorRoots(const ark::mem::RefFieldVisitor &visitor) override;
-#endif
-
     void MakeTSANHappyForThreadState();
 
 #if defined(SAFEPOINT_TIME_CHECKER_ENABLED)
     virtual void ResetSafepointTimer([[maybe_unused]] bool needRecord) {}
 #endif  // SAFEPOINT_TIME_CHECKER_ENABLED
-
-#if defined(ARK_USE_COMMON_RUNTIME)
-    void BindMutator();
-
-    void UnbindMutator();
-#endif  // ARK_USE_COMMON_RUNTIME
 
 #if !defined(NDEBUG)
     MutatorLock::MutatorLockState GetLockState() const
@@ -295,9 +257,6 @@ private:
     // Separate functions for NO_THREAD_SANITIZE to suppress TSAN data race report
     NO_THREAD_SANITIZE uint32_t ReadFlagsAndMutatorStatusUnsafe();
 
-    // NOTE(ivagin): make these methods private once common_vm::Mutator is fully merged into ark::Mutator.
-    // They are public now because common_vm::Mutator accesses them via static_cast<ark::Mutator*>(this).
-public:
     // NO_THREAD_SANITIZE for invalid TSAN data race report
     NO_THREAD_SANITIZE bool ReadFlag(MutatorFlag flag) const
     {
@@ -309,7 +268,6 @@ public:
     NO_THREAD_SANITIZE uint32_t ReadFlagsUnsafe() const;
 
     void SetFlag(MutatorFlag flag);
-    bool ExchangeFlags(MutatorFlag oldFlag, MutatorFlag newFlag);
 
     void ClearFlag(MutatorFlag flag);
 
@@ -444,7 +402,6 @@ private:
     // Keep these here to speed up interpreter
     mem::BarrierType preBarrierType_ {mem::BarrierType::PRE_WRB_NONE};
     mem::BarrierType postBarrierType_ {mem::BarrierType::POST_WRB_NONE};
-    void *readBarrierEntrypoint_ {nullptr};
 };
 
 /**

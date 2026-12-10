@@ -10,7 +10,6 @@ This document covers only the error-prone boundaries in garbage collection and m
 | Epsilon-G1 | `EPSILON_G1_GC` | Yes | No | No | G1 allocator without collection |
 | STW | `STW_GC` | No | No | No | Simple mark-sweep |
 | G1 | `G1_GC` | Yes | Yes | Yes | Main production GC |
-| CMC | `CMC_GC` | No | No | Yes | Concurrent mark-sweep (common runtime) |
 
 `--gc-type` selects the GC, but note compatibility with interpreter type (see below).
 
@@ -18,12 +17,13 @@ This document covers only the error-prone boundaries in garbage collection and m
 
 | GC type | cpp | irtoc | llvm |
 |---------|-----|-------|------|
-| G1 | Supported | Supported (dynamic languages) | Supported |
-| CMC | Supported | Downgraded to cpp when not explicitly set | Not supported |
-| Epsilon | Supported | — | — |
-| STW | Supported | — | — |
+| G1 | Supported | Supported | Supported |
+| Epsilon | Supported | Static frames only | Static frames only |
+| Epsilon-G1 | Supported | Static frames only | Static frames only |
+| STW | Supported | Static frames only | Static frames only |
 
-Under `ARK_USE_COMMON_RUNTIME`, the CMC GC + llvm/irtoc interpreter combination **automatically downgrades when not explicitly set**. Always specify both explicitly when debugging.
+The generated interpreters require G1 for dynamic language frames and must be enabled in the build.
+Always specify both GC and interpreter type explicitly when debugging.
 
 ## Heap Space Model
 
@@ -195,26 +195,14 @@ if (obj is in old gen && new_val is in young gen) {
 }
 ```
 
-### Read Barrier
-
-Used during concurrent compaction to ensure reads resolve to to-space objects:
-
-```
-obj_ref = obj.field;
-if (obj_ref is forwarded) {
-    obj_ref = forwarding_address;      // read to-space copy
-}
-```
-
-### Do Not Mix Barrier Operations
+### Keep Write Barrier Operations Paired
 
 | Barrier | When it fires | Problem it solves |
 |---------|--------------|-------------------|
 | Pre write barrier | Before reference write | Concurrent marking missing live objects |
 | Post write barrier | After reference write | Cross-generational / cross-region reference tracking |
-| Read barrier | On reference read | Concurrent compaction to-space consistency |
 
-Do not use different barriers for read and write of the same field. For example, adding only a Pre write barrier but not handling concurrent compaction on the read side (or vice versa) will cause heap inconsistency.
+Use both write barriers when required by the collector. G1 moves objects during stop-the-world collection; mutator reference reads do not need a relocation read barrier.
 
 ## Safepoints
 
@@ -223,19 +211,16 @@ When GC needs STW, it pauses all mutator threads via safepoints.
 ### Mechanism
 
 ```
-RVState register -> ExecState -> Safepoint Page
-                                    |
-                          GC protects this page when it needs to pause
-                                    |
-                          All executing threads trigger SIGSEGV
-                                    |
-                          Signal handler -> prepare stack object info -> wait for STW to end
-                                    |
-                          Return to safepoint -> continue execution
+GC requests mutator suspension
+            |
+    Mutator polls thread flags at a safepoint
+            |
+    Runtime safepoint handler waits for suspension to end
+            |
+    Resume execution
 ```
 
 - Safepoints are inserted at method entry and at the head of every loop
-- On IoT devices without an MMU, explicit condition checks replace memory page protection
 - Interpreter frames already contain the stack object information the GC needs
 - JIT/compiler-generated code requires additional stack map information for GC use
 
@@ -244,15 +229,13 @@ RVState register -> ExecState -> Safepoint Page
 ```
 Compiled/JIT code
     |
-    Safepoint #X -> load [RVState, SPaddrOffset]
+    Safepoint #X -> load thread flags
     |
-    SIGSEGV (page is protected)
+    Flags set -> branch to safepoint slow path
     |
-    Signal handler -> modify return PC
+    Runtime safepoint handler (stack map identifies roots for GC)
     |
-    Stack map code (prepare object info for safepoint #X, wait for STW to end)
-    |
-    Jump back to safepoint #X -> normal execution resumes
+    Return from slow path -> normal execution resumes
 ```
 
 ## Mutator Model
@@ -312,7 +295,7 @@ Compiled/JIT code
 ## Pre-Change Checklist
 
 - Are correct Pre/Post barriers inserted on reference field writes?
-- Does the barrier type match the current GC configuration? (Epsilon needs none, G1 needs Pre+Post, concurrent compaction needs read barriers)
+- Does the barrier type match the current GC configuration? (Epsilon needs none, G1 needs Pre+Post)
 - Are safepoints present at method entry and loop heads? Does new compiler code have corresponding stack maps?
 - Are object header Mark Word state bits correctly maintained? Is the forwarding address set after GC moves an object?
 - Is the Remembered Set updated on cross-region reference writes?

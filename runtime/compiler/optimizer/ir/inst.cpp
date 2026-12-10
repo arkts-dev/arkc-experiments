@@ -243,33 +243,6 @@ void ResetInstGCBarrierEntrypoint(Inst *inst)
     });
 }
 
-bool InstNeedGCBarrier(const Inst *inst)
-{
-    return SwitchOverOpcodes(inst, [](auto traits, auto *typedInst) ALWAYS_INLINE -> std::optional<bool> {
-        if constexpr (inst_flags::HasFlags(traits.GetOpcode(), inst_flags::GC_BARRIER | inst_flags::LOAD)) {
-            return {typedInst->GetNeedReadBarrier()};
-        }
-        if constexpr (inst_flags::HasFlags(traits.GetOpcode(), inst_flags::GC_BARRIER | inst_flags::STORE)) {
-            return {typedInst->GetNeedWriteBarrier()};
-        }
-        if constexpr (inst_flags::HasFlag(traits.GetOpcode(), inst_flags::GC_BARRIER)) {
-            // Now only LOAD and STORE are expected to have GC_BARRIER flag.
-            UNREACHABLE();
-        }
-        return {false};
-    });
-}
-
-bool InstNeedReadBarrier(const Inst *inst)
-{
-    return SwitchOverOpcodes(inst, [](auto traits, auto *typedInst) ALWAYS_INLINE -> std::optional<bool> {
-        if constexpr (inst_flags::HasFlags(traits.GetOpcode(), inst_flags::GC_BARRIER | inst_flags::LOAD)) {
-            return {typedInst->GetNeedReadBarrier()};
-        }
-        return {false};
-    });
-}
-
 bool InstNeedWriteBarrier(const Inst *inst)
 {
     return SwitchOverOpcodes(inst, [](auto traits, auto *typedInst) ALWAYS_INLINE -> std::optional<bool> {

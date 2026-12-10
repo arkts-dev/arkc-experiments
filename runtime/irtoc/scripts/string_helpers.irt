@@ -57,8 +57,8 @@ end  # unpack_length_with_compression
 # is_string_uncompressed returns the inverted value of the `compressed` flag. The flag's value is encoded
 # as the least significant bit in the `length` field of the string object.
 #
-# More details may be found in the `bool BaseString::IsUtf8()` and `bool BaseString::IsUtf16()` method implementation
-# in the `runtime_core/common_interfaces/objects/string/base_string.h` header.
+# More details may be found in the `bool String::IsUtf8()` and `bool String::IsUtf16()` method implementation
+# in the `runtime/include/coretypes/string.h` header.
 #
 ["u32", "u64"].each do |ret_type|
   scoped_macro("is_string_uncompressed_#{ret_type}".to_sym) do |length|

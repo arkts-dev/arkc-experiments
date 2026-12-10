@@ -298,13 +298,6 @@ public:
     void CreatePostWRB(Inst *inst, MemRef mem, Reg reg1, Reg reg2 = INVALID_REGISTER, RegMask preserved = {});
     void CreatePostWRBImpl(Inst *inst, MemRef mem, Reg reg1, Reg reg2 = INVALID_REGISTER, RegMask preserved = {});
     void CreatePostWRBForDynamicImpl(Inst *inst, MemRef mem, Reg reg1, Reg reg2, RegMask preserved = {});
-    void CreateReadViaBarrier(Inst *inst, MemRef mem, Reg dstReg, bool isVolatile = false, RegMask preserved = {});
-    void CreateReadPairViaBarrier(Inst *inst, MemRef mem, Reg dstReg1, Reg dstReg2, RegMask preserved = {});
-    void CreateCmcPostWRB(Inst *inst, MemRef mem, Reg reg1, Reg reg2 = INVALID_REGISTER, RegMask preserved = {});
-    void CreateCmcPostWRBCall(Inst *inst, MemRef mem, Reg srcReg, RegMask preserved = {});
-    void CreateCmcPostWRBCallWithPair(Inst *inst, MemRef mem, Reg srcReg1, Reg srcReg2, RegMask preserved = {});
-    void CreateCmcReadViaBarrierCall(Inst *inst, MemRef mem, Reg dstReg, bool isVolatile = false,
-                                     RegMask preserved = {});
     template <typename... Args>
     void CallBarrier(RegMask liveRegs, VRegMask liveVregs, std::variant<EntrypointId, Reg> entrypoint, Reg dstReg,
                      Args &&...params);
@@ -407,8 +400,6 @@ protected:
     void EmitCallNative(CallInst *call);
     void FinalizeCall(CallInst *call);
 
-    void MemRefToOffset(Reg offsetReg, MemRef mem);
-
     uint32_t GetVtableShift();
     void CalculateCardIndex(Reg baseReg, ScopedTmpReg *tmp, ScopedTmpReg *tmp1);
     void CreateBuiltinIntrinsic(IntrinsicInst *inst);
@@ -451,8 +442,6 @@ private:
     void EmitAtomicByteOr(Reg addr, Reg value);
 
 private:
-    template <typename... Args>
-    void CreateCmcReadViaBarrierCall(Inst *inst, Reg dstReg, bool isVolatile, RegMask preserved, Args &&...params);
     ArenaAllocator *allocator_;
     ArenaAllocator *localAllocator_;
     // Register description
@@ -545,8 +534,6 @@ private:
     void EncodeOnlineIrtocBarrier(Args args);
     void EncodeOnlineIrtocRegionTwoRegsBarrier(Args args);
     void EncodeOnlineIrtocRegionOneRegBarrier(Args args);
-    void EncodeOnlineIrtocCMCRegionOneRegBarrier(Args args);
-    void EncodeOnlineIrtocCMCRegionTwoRegsBarrier(Args args);
 
     // Auxillary methods
     void EncodeCalculateCardIndex(Reg baseReg, ScopedTmpReg *tmp, ScopedTmpReg *tmp1);

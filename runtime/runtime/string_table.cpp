@@ -115,7 +115,7 @@ coretypes::String *StringTable::Table::GetString(coretypes::String *string, [[ma
 {
     ASSERT(string != nullptr);
     os::memory::ReadLockHolder holder(tableLock_);
-    auto hash = coretypes::String::Cast(string)->GetHashcode();
+    auto hash = string->GetHashcode();
     for (auto it = table_.find(hash); it != table_.end(); it++) {
         auto foundString = it->second;
         if (coretypes::String::StringsAreEqual(foundString, string)) {
@@ -128,14 +128,14 @@ coretypes::String *StringTable::Table::GetString(coretypes::String *string, [[ma
 void StringTable::Table::ForceInternString(coretypes::String *string, [[maybe_unused]] const LanguageContext &ctx)
 {
     os::memory::WriteLockHolder holder(tableLock_);
-    table_.insert(std::pair<uint32_t, coretypes::String *>(coretypes::String::Cast(string)->GetHashcode(), string));
+    table_.insert(std::pair<uint32_t, coretypes::String *>(string->GetHashcode(), string));
 }
 
 coretypes::String *StringTable::Table::InternString(coretypes::String *string,
                                                     [[maybe_unused]] const LanguageContext &ctx)
 {
     ASSERT(string != nullptr);
-    uint32_t hashCode = coretypes::String::Cast(string)->GetHashcode();
+    uint32_t hashCode = string->GetHashcode();
     os::memory::WriteLockHolder holder(tableLock_);
     // Check string is not present before actually creating and inserting
     for (auto it = table_.find(hashCode); it != table_.end(); it++) {

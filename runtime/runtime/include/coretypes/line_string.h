@@ -20,7 +20,7 @@
 #include <cstdint>
 #include <cstring>
 
-#include "common_interfaces/objects/string/base_string-inl.h"
+#include "runtime/include/coretypes/string.h"
 #include "libarkbase/utils/utf.h"
 #include "runtime/include/language_context.h"
 #include "runtime/include/object_header.h"
@@ -29,13 +29,12 @@
 namespace ark::coretypes {
 
 class Array;
-class LineString : public ObjectHeader {
+class LineString : public String {
 public:
-    static constexpr uint32_t STRING_LENGTH_SHIFT = ark::mem::BaseString::LengthBits::START_BIT;
 
     static LineString *Cast(ObjectHeader *object)
     {
-        // NOTE(linxiang) to do assert
+        ASSERT(object == nullptr || String::Cast(object)->IsLineString());
         return static_cast<LineString *>(object);
     }
 
@@ -93,21 +92,6 @@ public:
     static LineString *CreateNewLineStringFromBytes(uint32_t offset, uint32_t length, uint32_t highByte,
                                                     Array *bytearray, const LanguageContext &ctx, PandaVM *vm);
 
-    ark::mem::BaseString *ToString()
-    {
-        return ark::mem::BaseString::Cast(reinterpret_cast<ark::mem::BaseObject *>(this));
-    }
-
-    const ark::mem::BaseString *ToStringConst() const
-    {
-        return ark::mem::BaseString::ConstCast(reinterpret_cast<const ark::mem::BaseObject *>(this));
-    }
-
-    ark::mem::LineString *ToLineString()
-    {
-        return ark::mem::LineString::Cast(ToString());
-    }
-
     template <bool VERIFY = true>
     uint16_t At(int32_t index)
     {
@@ -119,7 +103,7 @@ public:
             }
         }
 
-        return ToLineString()->Get(index);
+        return String::IsUtf16() ? GetDataUtf16()[index] : GetDataUtf8()[index];
     }
 
     PANDA_PUBLIC_API int32_t Compare(LineString *rstr);
@@ -131,7 +115,7 @@ public:
 
     bool IsUtf16() const
     {
-        return compressedStringsEnabled_ ? ToStringConst()->IsUtf16() : true;
+        return compressedStringsEnabled_ ? String::IsUtf16() : true;
     }
 
     bool IsMUtf8() const
@@ -145,31 +129,35 @@ public:
     }
 
     /// Methods for uncompressed strings (UTF16)
-    static size_t ComputeSizeUtf16(uint32_t utf16Length)
-    {
-        return ark::mem::LineString::ComputeSizeUtf16(utf16Length);
-    }
 
     uint16_t *GetDataUtf16()
     {
-        return ToLineString()->GetDataUtf16Writable();
+        return const_cast<uint16_t *>(std::as_const(*this).GetDataUtf16());
+    }
+    const uint16_t *GetDataUtf16() const
+    {
+        ASSERT(IsLineString());
+        ASSERT(String::IsUtf16());
+        return reinterpret_cast<const uint16_t *>(ToUintPtr(this) + GetDataOffset());
     }
 
     /// Methods for compresses strings (MUTF8 or LATIN1)
-    static size_t ComputeSizeMUtf8(uint32_t mutf8Length)
-    {
-        return ark::mem::LineString::ComputeSizeUtf8(mutf8Length);
-    }
 
     uint8_t *GetDataUtf8()
     {
-        return ToLineString()->GetDataUtf8Writable();
+        return const_cast<uint8_t *>(std::as_const(*this).GetDataUtf8());
+    }
+    const uint8_t *GetDataUtf8() const
+    {
+        ASSERT(IsLineString());
+        ASSERT(String::IsUtf8());
+        return reinterpret_cast<const uint8_t *>(ToUintPtr(this) + GetDataOffset());
     }
 
     /// It's MUtf8 format, but without 0 in the end.
     uint8_t *GetDataMUtf8()
     {
-        return ToLineString()->GetDataUtf8Writable();
+        return GetDataUtf8();
     }
 
     size_t GetMUtf8Length()
@@ -281,11 +269,6 @@ public:
         return length;
     }
 
-    uint32_t GetLength() const
-    {
-        return ToStringConst()->GetLength();
-    }
-
     bool IsEmpty() const
     {
         // do not shift right length because it is always zero for empty string
@@ -294,35 +277,11 @@ public:
 
     size_t ObjectSize() const
     {
-        return ark::mem::LineString::ObjectSize(ToStringConst());
-    }
-
-    uint32_t GetHashcode()
-    {
-        auto readBarrier = [](void *obj, size_t offset) {
-            return reinterpret_cast<ark::mem::BaseString *>(
-                ObjectAccessor::GetObject(const_cast<const void *>(obj), offset));
-        };
-        return ToString()->GetHashcode(std::move(readBarrier));
+        return String::IsUtf16() ? ComputeSizeUtf16(GetLength()) : ComputeSizeMUtf8(GetLength());
     }
 
     int32_t IndexOf(LineString *rhs, int pos = 0);
     int32_t LastIndexOf(LineString *rhs, int pos = INT32_MAX);
-
-    static constexpr uint32_t GetLengthOffset()
-    {
-        return ark::mem::BaseString::LENGTH_AND_FLAGS_OFFSET;
-    }
-
-    static constexpr uint32_t GetDataOffset()
-    {
-        return ark::mem::LineString::DATA_OFFSET;
-    }
-
-    static constexpr uint32_t GetHashcodeOffset()
-    {
-        return ark::mem::BaseString::MIX_HASHCODE_OFFSET;
-    }
 
     static constexpr uint32_t GetStringCompressionMask()
     {
@@ -388,21 +347,15 @@ public:
 
     static bool CanBeCompressedMUtf8(const uint8_t *mutf8Data);
 
-    static bool IsASCIICharacter(uint16_t data)
-    {
-        // \0 is not considered ASCII in Modified-UTF8
-        return ark::mem::BaseString::IsASCIICharacter(data);
-    }
-
 protected:
     void SetLength(uint32_t length, bool compressed = false)
     {
-        return ToString()->InitLengthAndFlags(length, compressed, false);
+        InitLengthAndFlags(length, compressed);
     }
 
     void SetHashcode(uint32_t hashcode)
     {
-        ToString()->SetMixHashcode(hashcode);
+        SetMixHashcode(hashcode);
     }
 
     uint32_t ComputeHashcode();
@@ -412,17 +365,6 @@ protected:
 private:
     PANDA_PUBLIC_API static bool compressedStringsEnabled_;
     static constexpr uint32_t STRING_COMPRESSED_BIT = 0x1;
-    static constexpr uint32_t MAX_STRING_LENGTH = (1U << 30U) - 1U;  // reserve 30 free slots for length
-
-    enum CompressedStatus {
-        STRING_COMPRESSED,
-        STRING_UNCOMPRESSED,
-    };
-
-    enum InternStatus {
-        NON_INTERNED,
-        INTERNED,
-    };
 
     static bool CanBeCompressedMUtf8(const uint8_t *mutf8Data, uint32_t mutf8Length);
     static bool CanBeCompressedUtf16(const uint16_t *utf16Data, uint32_t utf16Length, uint16_t non);
@@ -442,6 +384,8 @@ private:
     /// Check that two spans are equal. Should have the same length.
     static bool LineStringsAreEquals(Span<const T> &str1, Span<const T> &str2);
 };
+
+static_assert(sizeof(LineString) == String::SIZE);
 
 }  // namespace ark::coretypes
 

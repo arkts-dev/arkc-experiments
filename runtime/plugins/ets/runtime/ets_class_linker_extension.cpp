@@ -14,7 +14,8 @@
  */
 
 #include "plugins/ets/runtime/ets_class_linker_extension.h"
-#include "common_interfaces/objects/string/base_string-inl.h"
+#include "runtime/include/coretypes/sliced_string.h"
+#include "runtime/include/coretypes/tree_string.h"
 #include "runtime/include/method.h"
 #include "runtime/include/thread_scopes.h"
 #include "plugins/ets/runtime/ets_execution_context.h"
@@ -179,18 +180,18 @@ Class *EtsClassLinkerExtension::CreateStringSubClass(const uint8_t *descriptor, 
         case ClassRoot::SLICED_STRING: {
             // used for gc
             subClass->SetSlicedStringClass();
-            subClass->SetRefFieldsNum(ark::mem::SlicedString::REF_FIELDS_COUNT, false);
-            subClass->SetRefFieldsOffset(ark::mem::SlicedString::PARENT_OFFSET, false);
-            (static_cast<BaseClass *>(subClass))->SetObjectSize(ark::mem::SlicedString::SIZE);
+            subClass->SetRefFieldsNum(coretypes::SlicedString::REF_FIELDS_COUNT, false);
+            subClass->SetRefFieldsOffset(coretypes::SlicedString::PARENT_OFFSET, false);
+            (static_cast<BaseClass *>(subClass))->SetObjectSize(coretypes::SlicedString::SIZE);
             break;
         }
 
         case ClassRoot::TREE_STRING: {
             // used for gc
             subClass->SetTreeStringClass();
-            subClass->SetRefFieldsNum(ark::mem::TreeString::REF_FIELDS_COUNT, false);
-            subClass->SetRefFieldsOffset(ark::mem::TreeString::LEFT_OFFSET, false);
-            (static_cast<BaseClass *>(subClass))->SetObjectSize(ark::mem::TreeString::SIZE);
+            subClass->SetRefFieldsNum(coretypes::TreeString::REF_FIELDS_COUNT, false);
+            subClass->SetRefFieldsOffset(coretypes::TreeString::LEFT_OFFSET, false);
+            (static_cast<BaseClass *>(subClass))->SetObjectSize(coretypes::TreeString::SIZE);
             break;
         }
 

@@ -131,8 +131,6 @@ static RuntimeInterface::EntrypointId GetArrayFastReverseEntrypointId(mem::Barri
 {
     using EntrypointId = RuntimeInterface::EntrypointId;
     switch (barrierType) {
-        case mem::BarrierType::POST_CMC_WRITE_BARRIER:  // CMC GC
-            return EntrypointId::STD_CORE_ARRAY_REVERSE_HYBRID;
         case mem::BarrierType::POST_INTERREGION_BARRIER:  // G1 GC
             return EntrypointId::STD_CORE_ARRAY_REVERSE_ASYNC;
         default:  // STW GC
@@ -246,12 +244,7 @@ static void EncodeSbAppendString(Codegen *cg, IntrinsicInst *inst, const SbAppen
     auto labelFastPathDone = enc->CreateLabel();
     auto labelIncIndex = enc->CreateLabel();
     // Jump to slowPath if buffer is full and needs to be reallocated
-    if (cg->GetRuntime()->NeedsReadBarrier()) {
-        cg->CreateReadViaBarrier(inst, args.SbBufferAddr(), reg0, false,
-                                 MakeMask(args.SbBufferAddr().GetBase().GetId(), args.Value().GetId()));
-    } else {
-        enc->EncodeLdr(reg0, false, args.SbBufferAddr());
-    }
+    enc->EncodeLdr(reg0, false, args.SbBufferAddr());
     enc->EncodeLdr(reg1, false, MemRef(reg0, coretypes::Array::GetLengthOffset()));
     enc->EncodeLdr(reg2, false, args.SbIndexAddr());
     enc->EncodeJump(labelSlowPath, reg2, reg1, Condition::HS);
@@ -600,8 +593,8 @@ void Codegen::CreateStringIndexOfString(IntrinsicInst *inst, Reg dst, SRCREGS sr
 void Codegen::CreateStringLastIndexOf(IntrinsicInst *inst, Reg dst, SRCREGS src)
 {
     ASSERT(IsCompressedStringsEnabled());
-    constexpr uint32_t LENGTH_START_BIT = ark::mem::BaseString::LengthBits::START_BIT;
-    constexpr uint32_t LENGTH_BITS_NUM = ark::mem::BaseString::STRING_LENGTH_BITS_NUM;
+    constexpr uint32_t LENGTH_START_BIT = ark::coretypes::String::LengthBits::START_BIT;
+    constexpr uint32_t LENGTH_BITS_NUM = ark::coretypes::String::STRING_LENGTH_BITS_NUM;
     constexpr auto LENGTH_ZERO = (((uint32_t)0xFFFFFFFF) << LENGTH_BITS_NUM) >> LENGTH_BITS_NUM;
     auto *enc = GetEncoder();
     auto str = src[FIRST_OPERAND];
@@ -847,8 +840,6 @@ static RuntimeInterface::EntrypointId GetArrayFastCopyToRefEntrypointId(mem::Bar
 {
     using EntrypointId = RuntimeInterface::EntrypointId;
     switch (barrierType) {
-        case mem::BarrierType::POST_CMC_WRITE_BARRIER:  // CMC GC
-            return EntrypointId::ARRAY_FAST_COPY_TO_REF_HYBRID;
         case mem::BarrierType::POST_INTERREGION_BARRIER:  // G1 GC
             return EntrypointId::ARRAY_FAST_COPY_TO_REF_ASYNC;
         default:  // STW GC

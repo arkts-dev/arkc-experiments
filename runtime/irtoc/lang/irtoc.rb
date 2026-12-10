@@ -41,11 +41,10 @@ FILE_BEGIN = %{
 #include "cross_values.h"
 #include "runtime/include/managed_thread.h"
 #include "runtime/include/coretypes/string.h"
+#include "runtime/include/coretypes/sliced_string.h"
+#include "runtime/include/coretypes/tree_string.h"
 #include "runtime/mem/gc/g1/g1-allocator.h"
 #include "libarkbase/mem/stack_like_allocator.h"
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "common_interfaces/heap/region_desc.h"
-#endif  // ARK_USE_COMMON_RUNTIME
 
 #ifndef __clang_analyzer__
 

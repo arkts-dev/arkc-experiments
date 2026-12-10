@@ -20,12 +20,13 @@ The runtime automatically downgrades; do not assume `--interpreter-type` always 
 |-----------|-------------|
 | `PANDA_LLVM_INTERPRETER` not defined | llvm → irtoc |
 | `PANDA_WITH_IRTOC` not defined | irtoc → cpp |
-| `ARK_USE_COMMON_RUNTIME` (CMC GC) | llvm/irtoc → cpp (when not explicitly set) |
 | `USE_HWASAN` | any → cpp |
 | `PANDA_SDK_LINUX_X64_FORCE_CPP_INTERPRETER` | any → cpp |
 | `PANDA_TARGET_ARM32` | fixed cpp, irtoc unavailable |
 | Dynamic language frame (`frame->IsDynamic()`) without explicit setting | defaults to cpp |
 | `--debug-mode=true` | only cpp supported |
+
+For dynamic language frames, non-G1 collectors require the cpp interpreter.
 
 When debugging, **always specify** `--interpreter-type=cpp|irtoc|llvm` explicitly; do not rely on implicit defaults.
 

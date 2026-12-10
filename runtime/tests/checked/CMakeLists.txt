@@ -112,10 +112,10 @@ function(panda_add_checked_test)
         set(ARCHITECTURE "arm32")
     endif()
 
-    if (ARK_USE_COMMON_RUNTIME OR NOT PANDA_32_BIT_MANAGED_POINTER)
-        set (CHECKER_BUILD_CONFIG "Hybrid")
+    if (PANDA_TARGET_64 AND NOT PANDA_32_BIT_MANAGED_POINTER)
+        set(CHECKER_USE_MANAGED_PTR_64_BIT "true")
     else()
-        set (CHECKER_BUILD_CONFIG "Static")
+        set(CHECKER_USE_MANAGED_PTR_64_BIT "false")
     endif()
 
     # Run checker
@@ -129,7 +129,7 @@ function(panda_add_checked_test)
                                          --paoc-options \"${OPTIONS}\"
                                          --command-token \"${COMMAND_TOKEN}\"
                                          --arch ${ARCHITECTURE}
-                                         --build-config ${CHECKER_BUILD_CONFIG}
+                                         --use-managed-ptr-64-bit ${CHECKER_USE_MANAGED_PTR_64_BIT}
                                          ${RELEASE_OPT}
                                          ${WITH_LLVM}
                       WORKING_DIRECTORY ${TEST_DIR}

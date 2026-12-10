@@ -2607,16 +2607,6 @@
     - ark::ObjectHeader*
     - int32_t
 
-- name: StdCoreArrayReverseHybrid
-  entrypoint: StdCoreArrayReverseHybrid
-  bridge: none
-  properties: [irtoc]
-  signature:
-    - void
-    - ark::ObjectHeader*
-    - ark::ObjectHeader*
-    - int32_t
-
 - name: ArrayFastCopyToRefSync
   entrypoint: ArrayFastCopyToRefSync
   bridge: none
@@ -2631,18 +2621,6 @@
 
 - name: ArrayFastCopyToRefAsync
   entrypoint: ArrayFastCopyToRefAsync
-  bridge: none
-  properties: [irtoc]
-  signature:
-    - void
-    - ark::ObjectHeader*
-    - ark::ObjectHeader*
-    - int32_t
-    - int32_t
-    - int32_t
-
-- name: ArrayFastCopyToRefHybrid
-  entrypoint: ArrayFastCopyToRefHybrid
   bridge: none
   properties: [irtoc]
   signature:

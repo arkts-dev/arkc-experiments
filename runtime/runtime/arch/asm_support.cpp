@@ -17,14 +17,12 @@
 #include "libarkbase/utils/arch.h"
 #include "runtime/include/coretypes/array.h"
 #include "runtime/include/coretypes/native_pointer.h"
+#include "runtime/include/coretypes/sliced_string.h"
 #include "runtime/include/coretypes/string.h"
 #include "runtime/include/method.h"
 #include "runtime/include/mtmanaged_thread.h"
 #include "runtime/include/flattened_string_cache.h"
 #include "runtime/jit/profiling_data.h"
-#if defined(ARK_USE_COMMON_RUNTIME)
-#include "runtime/common_interfaces/heap/region_desc.h"
-#endif
 #include "plugins_defines.h"
 
 namespace ark {

@@ -81,7 +81,6 @@ module Constants
     TLAB_CUR_FREE_POSITION_OFFSET = "cross_values::GetTlabCurFreePositionOffset(GetArch())"
     TLAB_MEMORY_END_ADDR_OFFSET = "cross_values::GetTlabMemoryEndAddrOffset(GetArch())"
     OBJECT_CLASS_OFFSET = "cross_values::GetObjectHeaderClassPointerOffset(GetArch())"
-    OBJECT_CLASS_MASK = "cross_values::GetObjectHeaderClassPointerMask(GetArch())"
     WRITE_TLAB_STATS_NO_BRIDGE = "cross_values::GetEntrypointOffset(GetArch(), EntrypointId::WRITE_TLAB_STATS_NO_BRIDGE)"
     ANNOTATE_SANITIZERS_NO_BRIDGE = "cross_values::GetEntrypointOffset(GetArch(), EntrypointId::ANNOTATE_SANITIZERS_NO_BRIDGE)"
     ANNOTATE_SANITIZERS_POISON_NO_BRIDGE = "cross_values::GetEntrypointOffset(GetArch(), EntrypointId::ANNOTATE_SANITIZERS_POISON_NO_BRIDGE)"
@@ -216,11 +215,11 @@ module Constants
     STRING_CLASS_SIZE_WITH_ALIGNMENT = "sizeof(coretypes::String) + TLAB_ALIGNMENT - 1"
     STRING_MUTF8_1B_MAX = "0x7f"
     STRING_MUTF8_1B_MIN = "0x01"
-    STRING_LENGTH_OFFSET = "ark::mem::BaseString::LENGTH_AND_FLAGS_OFFSET"
-    STRING_LENGTH_SHIFT = "ark::mem::BaseString::LengthBits::START_BIT"
-    STRING_U16_SIZE_SHIFT = "ark::mem::BaseString::IsInternBit::START_BIT"
-    STRING_DEFLAG_MASK="~((1 << ark::mem::BaseString::LengthBits::START_BIT) - 1)"
-    STRING_HASHCODE_OFFSET = "ark::mem::BaseString::MIX_HASHCODE_OFFSET"
+    STRING_LENGTH_OFFSET = "ark::coretypes::String::LENGTH_AND_FLAGS_OFFSET"
+    STRING_LENGTH_SHIFT = "ark::coretypes::String::LengthBits::START_BIT"
+    STRING_U16_SIZE_SHIFT = "ark::coretypes::String::IsInternBit::START_BIT"
+    STRING_DEFLAG_MASK="~((1 << ark::coretypes::String::LengthBits::START_BIT) - 1)"
+    STRING_HASHCODE_OFFSET = "ark::coretypes::String::MIX_HASHCODE_OFFSET"
     STRING_DATA_OFFSET = "ark::coretypes::STRING_DATA_OFFSET"
     STRING_TYPE_OFFSET = "cross_values::GetBaseClassStringTypeOffset(GetArch())"
     STRING_TYPE_LINE = "ark::coretypes::STRING_TYPE_LINE"
@@ -231,13 +230,13 @@ module Constants
     SLICED_STRING_PARENT_OFFSET = "cross_values::GetSlicedStringParentOffset(GetArch())"
     SLICED_STRING_STARTINDEX_AND_FLAGS_OFFSET = "cross_values::GetSlicedStringStartindexAndFlagsOffset(GetArch())"
     SLICED_STRING_STARTINDEX_SHIFT = "cross_values::GetSlicedStringStartindexShift(GetArch())"
-    SLICED_STRING_MIN_LENGTH = "ark::mem::SlicedString::MIN_SLICED_STRING_LENGTH"
-    SLICED_STRING_ALIGNED_OBJ_SIZE = "ark::mem::SlicedString::SIZE + TLAB_ALIGNMENT - 1"
+    SLICED_STRING_MIN_LENGTH = "ark::coretypes::SlicedString::MIN_SLICED_STRING_LENGTH"
+    SLICED_STRING_ALIGNED_OBJ_SIZE = "ark::coretypes::SlicedString::SIZE + TLAB_ALIGNMENT - 1"
     TREE_STRING_CLASS_OFFSET = "cross_values::GetPlatformTypesCoreTreeStringClassOffset(graph->GetArch())"
-    TREE_STRING_LEFT_OFFSET = "ark::mem::TreeString::LEFT_OFFSET"
-    TREE_STRING_RIGHT_OFFSET = "ark::mem::TreeString::RIGHT_OFFSET"
-    TREE_STRING_ALIGNED_OBJ_SIZE = "ark::mem::TreeString::SIZE + TLAB_ALIGNMENT - 1"
-    TREE_STRING_MIN_LENGTH = "ark::mem::TreeString::MIN_TREE_STRING_LENGTH"
+    TREE_STRING_LEFT_OFFSET = "ark::coretypes::TreeString::LEFT_OFFSET"
+    TREE_STRING_RIGHT_OFFSET = "ark::coretypes::TreeString::RIGHT_OFFSET"
+    TREE_STRING_ALIGNED_OBJ_SIZE = "ark::coretypes::TreeString::SIZE + TLAB_ALIGNMENT - 1"
+    TREE_STRING_MIN_LENGTH = "ark::coretypes::TreeString::MIN_TREE_STRING_LENGTH"
 
     ALIGNMENT_MASK = "~(TLAB_ALIGNMENT - 1)"
 
@@ -259,22 +258,6 @@ module Constants
     SB_LENGTH_OFFSET = "RuntimeInterface::GetSbLengthOffset()"
     SB_COMPRESS_OFFSET = "RuntimeInterface::GetSbCompressOffset()"
   end
-
-module CommonRuntimeConstants
-    INV_DEFAULT_REGION_UNIT_MASK = "~common_vm::RegionDesc::DEFAULT_REGION_UNIT_MASK"
-    INLINED_REGION_METADATA_REGION_TYPE_OFFSET = "cross_values::GetInlinedRegionMetadataRegionTypeOffset(GetArch())"
-    REGION_TYPE_FROM_REGION = "static_cast<uint64_t>(common_vm::RegionDesc::RegionType::FROM_REGION)"
-    FORWARD_STATE_SHIFT = "cross_values::GetForwardStateShift(GetArch())"
-    FORWARD_STATE_FORWARDED = "static_cast<uint64_t>(common_vm::BaseStateWord::ForwardState::FORWARDED)"
-    REGION_SIZE_BIT = "ark::helpers::math::GetIntLog2(ark::mem::RegionDesc::UNIT_SIZE)"
-    REGION_IS_COLLECTION_SET_OFFSET = "cross_values::GetRegionIsCollectionSetOffset(GetArch())"
-    REGION_TYPE_THREAD_LOCAL = "static_cast<uint64_t>(ark::mem::RegionDesc::RegionType::THREAD_LOCAL_REGION)"
-    REGION_RSET_OFFSET = "cross_values::GetRegionRsetOffset(GetArch())"
-    RSET_CARD_TABLE_OFFSET = "cross_values::GetRsetCardTableOffset(GetArch())"
-    MARKED_BYTES_PER_BIT = "ark::helpers::math::GetIntLog2(common_vm::kMarkedBytesPerBit)"
-    BITS_PER_WORD = "ark::helpers::math::GetIntLog2(common_vm::kBitsPerWord)"
-    BITS_PER_WORD_MASK = "common_vm::kBitsPerWord - 1u"
-end
 
 macro(:get_entry) { |entry_offset|
     table := LoadI(%tr).Imm("cross_values::GetManagedThreadEntrypointsTableOffset(GetArch())").ptr
@@ -398,22 +381,11 @@ macro(:load_class) do |obj|
   # Memory order is not required since memory barrier after class initialization
   # in class linker guarantees initialized class visibility
   # See class_linker.cpp:AvoidLoadedClassPointerLeak
-  if defines.ARK_USE_COMMON_RUNTIME && defines.PANDA_TARGET_64
-    klass_with_flags := LoadI(obj).Imm(Constants::OBJECT_CLASS_OFFSET).Volatile(false).u64
-    # Mask for class pointer
-    Bitcast(And(klass_with_flags, 0x0000ffffffffffff).u64).ref
-  else
-    LoadI(obj).Imm(Constants::OBJECT_CLASS_OFFSET).Volatile(false).ref
-  end
+  LoadI(obj).Imm(Constants::OBJECT_CLASS_OFFSET).Volatile(false).ref
 end
 
 macro(:load_base_class) do |klass|
-  if defines.ARK_USE_COMMON_RUNTIME && defines.PANDA_TARGET_64
-    base_klass = LoadI(klass).Imm(Constants::CLASS_BASE_OFFSET).Volatile.u64
-    Bitcast(And(base_klass, 0x0000ffffffffffff).u64).ref
-  else
-    LoadI(klass).Imm(Constants::CLASS_BASE_OFFSET).Volatile.ref
-  end
+  LoadI(klass).Imm(Constants::CLASS_BASE_OFFSET).Volatile.ref
 end
 
 macro(:store_class) do |obj, klass|
@@ -428,11 +400,7 @@ macro(:store_class) do |obj, klass|
   # Memory order is not required since memory barrier after class initialization
   # in class linker guarantees initialized class visibility
   # See class_linker.cpp:AvoidLoadedClassPointerLeak
-  if defines.ARK_USE_COMMON_RUNTIME && defines.PANDA_TARGET_64
-    StoreI(obj, OrI(Bitcast(klass).u64).Imm("0x1000000000000000UL").u64).Imm(Constants::OBJECT_CLASS_OFFSET).Volatile(false).u64
-  else
-    StoreI(obj, klass).Imm(Constants::OBJECT_CLASS_OFFSET).Volatile(false).ref
-  end
+  StoreI(obj, klass).Imm(Constants::OBJECT_CLASS_OFFSET).Volatile(false).ref
 end
 
 macro(:get_class) do |arg|
@@ -457,9 +425,5 @@ macro(:get_entrypoint_offset) do |entrypoint_id|
 end
 
 macro(:reftoptr) do |ref_val|
-  if defines.ARK_USE_COMMON_RUNTIME && defines.PANDA_TARGET_64
-    Bitcast(ref_val).ptr
-  else
-    Cast(ref_val).SrcType(Constants::COMPILER_REFERENCE).ptr
-  end
+  Cast(ref_val).SrcType(Constants::COMPILER_REFERENCE).ptr
 end

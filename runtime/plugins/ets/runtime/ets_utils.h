@@ -34,9 +34,6 @@ EtsObject *GetBoxedValue(EtsExecutionContext *executionCtx, Value value, EtsType
 
 Value GetUnboxedValue(EtsExecutionContext *executionCtx, EtsObject *obj);
 
-EtsObject *GetPropertyValue(EtsExecutionContext *executionCtx, const EtsObject *etsObj, EtsField *field);
-bool SetPropertyValue(EtsExecutionContext *executionCtx, EtsObject *etsObj, EtsField *field, EtsObject *valToSet);
-
 class LambdaUtils {
 public:
     PANDA_PUBLIC_API static void InvokeVoid(ManagedThread *mThread, EtsObject *lambda);

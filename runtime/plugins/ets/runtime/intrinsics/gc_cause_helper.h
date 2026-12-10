@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// Helper for GC cause integer conversion, shared between Default GC and CMC GC intrinsics
+// Helper for GC cause integer conversion, shared by GC intrinsics
 
 #ifndef PANDA_PLUGINS_ETS_RUNTIME_INTRINSICS_GC_CAUSE_HELPER_H
 #define PANDA_PLUGINS_ETS_RUNTIME_INTRINSICS_GC_CAUSE_HELPER_H
