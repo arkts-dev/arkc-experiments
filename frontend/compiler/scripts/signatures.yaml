@@ -728,6 +728,12 @@ signatures:
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_STRING_BUILDER_CTOR_STRING
 
+  - callee: BUILTIN_STRING_BUILDER
+    method_name: '%%get-stringLength'
+    params: []
+    return_type: PRIMITIVE_INT
+    ref: BUILTIN_STRING_BUILDER_STRING_LENGTH
+
   #26986
   - callee: BUILTIN_STRING_BUILDER
     method_name: append

@@ -122,15 +122,6 @@ static uint32_t TranslateModifierFlags(ir::ModifierFlags modifierFlags)
 
 namespace detail {
 
-// #29438
-// NOLINTNEXTLINE (fuchsia-statically-constructed-objects, cert-err58-cpp)
-static const std::unordered_set<std::string> ALWAYS_EMIT_RECORDS_LIST {
-    // Necessary for SimplifyStringBuilder optimization in BCO mode only.
-    // In JIT/AOT we use stringLength field instead of get-stringLength method
-    // We need to emit std.core.StringBuilder too because
-    // without it we can't emit methods of this object
-    "std.core.StringBuilder", "std.core.StringBuilder.%%get-stringLength:i32;"};
-
 // NOTE(aantipina): Issue #32028
 // The Null class has no methods or constructors.
 // NOLINTNEXTLINE (fuchsia-statically-constructed-objects, cert-err58-cpp)
@@ -138,11 +129,11 @@ static const std::set<std::string> RUNTIME_EMIT_IGNORELIST = {"std.core.Null.<ct
 
 class EmitterDependencies final {
 public:
-    explicit EmitterDependencies(int optLevel)
+    EmitterDependencies() = default;
+
+    bool HasDependence(std::string_view name) const
     {
-        if (optLevel != 0) {
-            reachable_ = ALWAYS_EMIT_RECORDS_LIST;
-        }
+        return reachable_.count(std::string(name)) != 0;
     }
     NO_COPY_SEMANTIC(EmitterDependencies);
     NO_MOVE_SEMANTIC(EmitterDependencies);
@@ -481,16 +472,6 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
     auto *varbinder = Context()->parserProgram->Binder();
 
     Program()->lang = EXTENSION;
-    if (Context()->config->options->GetOptLevel() != 0) {
-        // StringBuilder buffer optimization can introduce Object[] even when
-        // no source expression uses arrays. Register its runtime descriptor
-        // explicitly; incidental queries while checking or adapting imported
-        // signatures must not determine which optimizer dependencies are emitted.
-        auto *checker = Context()->GetChecker();
-        auto *buffer = checker->CreateArrayType(checker->GlobalObjectType());
-        auto const &view = checker::RuntimeTypeQuery(checker->Types()).GetForEmission(buffer);
-        dependencies->AddDependence(view.name.Mutf8());
-    }
     auto const traverseRecords = [this, dependencies, varbinder, isIncrementalBuild](bool traverseExternals) {
         EmitRecordTable(dependencies, varbinder->GetGlobalRecordTable(), false, traverseExternals);
 
@@ -533,6 +514,24 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
 
     // compile non-external dependencies
     traverseRecords(false);
+    const auto optLevel = Context()->config->options->GetOptLevel();
+    const bool usesBuilderToString = dependencies->HasDependence(Signatures::BUILTIN_STRING_BUILDER_TO_STRING);
+    if (optLevel != 0) {
+        // Runtime inlining can introduce concatenation or builders from another ABC.
+        // The enclosing method's file must provide the builder and buffer class IDs.
+        dependencies->AddDependence(std::string(Signatures::BUILTIN_STRING_BUILDER));
+        auto *checker = Context()->GetChecker();
+        auto *buffer = checker->CreateArrayType(checker->GlobalObjectType());
+        auto const &view = checker::RuntimeTypeQuery(checker->Types()).GetForEmission(buffer);
+        dependencies->AddDependence(view.name.Mutf8());
+    }
+    if (optLevel == 2 && usesBuilderToString) {
+        dependencies->AddDependence(std::string(Signatures::BUILTIN_STRING_BUILDER_STRING_LENGTH));
+        // BCO can turn the string argument of a cascading builder's constructor into an append call.
+        if (dependencies->HasDependence(Signatures::BUILTIN_STRING_BUILDER_CTOR_STRING)) {
+            dependencies->AddDependence(std::string(Signatures::BUILTIN_STRING_BUILDER_APPEND_BUILTIN_STRING));
+        }
+    }
     dependencies->ProcessToEmitExternal();
     // compile external dependencies
     traverseRecords(true);                        // initial pass, which contributes to the difference
@@ -777,7 +776,9 @@ void Emitter::GenInterfaceRecord(detail::EmitterDependencies *dependencies, cons
         return;
     }
 
-    interfaceRecord.metadata->SetAttributeValue(Signatures::EXTENDS_ATTRIBUTE, Signatures::BUILTIN_OBJECT);
+    auto *object = Context()->GetChecker()->GlobalObjectType();
+    interfaceRecord.metadata->SetAttributeValue(Signatures::EXTENDS_ATTRIBUTE,
+                                                AddDependence(dependencies, ToAssemblerType(object->GetDeclNode())));
 
     for (auto *it : interfaceDecl->TsType()->AsObjectType()->Interfaces()) {
         auto *declNode = it->GetDeclNode();
@@ -1259,8 +1260,7 @@ detail::EmitterDependencies *Emitter::DependenciesForProgram(const parser::Progr
         return it->second.get();
     }
 
-    return depMaps_.emplace(k, std::make_unique<detail::EmitterDependencies>(Context()->config->options->GetOptLevel()))
-        .first->second.get();
+    return depMaps_.emplace(k, std::make_unique<detail::EmitterDependencies>()).first->second.get();
 }
 
 pandasm::Program *Emitter::GetOrCreatePandasmProgram(const parser::Program *prg)

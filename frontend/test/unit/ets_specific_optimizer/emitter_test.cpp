@@ -26,7 +26,7 @@
 namespace ark::es2panda::compiler::test {
 class EmitterTest : public ::test::utils::AsmTest {};
 
-TEST_F(EmitterTest, check_emitted_items_with_different_opt_level)
+TEST_F(EmitterTest, unrelated_optimized_code_keeps_only_runtime_optimizer_dependencies)
 {
     using ::testing::Contains, ::testing::Key, ::testing::Eq, ::testing::Not;
 
@@ -36,59 +36,76 @@ TEST_F(EmitterTest, check_emitted_items_with_different_opt_level)
         }
     )";
 
-    std::vector<std::string_view> emitRecordsOnlyWithNonZeroOptLevelItems = {
-        "std.core.StringBuilder",
-        "std.core.Object[]",
-    };
+    for (auto opt : {"--opt-level=0", "--opt-level=1", "--opt-level=2"}) {
+        std::array args = {ES2PANDA_BIN_PATH, opt};
+        auto program = GetCurrentProgramWithArgs({args.data(), args.size()}, programSource);
+        ASSERT_NE(program, nullptr);
+        for (auto name : {"std.core.StringBuilder", "std.core.Object[]"}) {
+            if (std::string_view(opt) == "--opt-level=0") {
+                EXPECT_THAT(program->recordTable, Not(Contains(Key(Eq(name)))));
+            } else {
+                EXPECT_THAT(program->recordTable, Contains(Key(Eq(name))));
+            }
+        }
+        for (auto name : {"std.core.String", "std.core.String[]"}) {
+            EXPECT_THAT(program->recordTable, Not(Contains(Key(Eq(name)))));
+        }
+        EXPECT_THAT(program->functionInstanceTable,
+                    Not(Contains(Key(Eq("std.core.StringBuilder.%%get-stringLength:i32;")))));
+        EXPECT_THAT(program->functionInstanceTable,
+                    Not(Contains(Key(Eq("std.core.StringBuilder.append:std.core.String;std.core.StringBuilder;")))));
+    }
+}
 
-    std::vector<std::string_view> emitFunctionsOnlyWithNonZeroOptLevelItems = {
-        "std.core.StringBuilder.%%get-stringLength:i32;",
-    };
+TEST_F(EmitterTest, string_builder_optimizer_dependencies)
+{
+    using ::testing::Contains, ::testing::Key, ::testing::Eq, ::testing::Not;
+    std::string_view programSource = R"(
+        function buildString(): string {
+            return new StringBuilder("text").toString();
+        }
 
-    std::vector<std::string_view> noEmitRecordsByDefault = {
-        "std.core.String",
-        "std.core.String[]",
-    };
+        function main(): void {
+            buildString();
+        }
+    )";
+    for (auto opt : {"--opt-level=0", "--opt-level=1", "--opt-level=2"}) {
+        std::array args = {ES2PANDA_BIN_PATH, opt};
+        auto program = GetCurrentProgramWithArgs({args.data(), args.size()}, programSource);
+        ASSERT_NE(program, nullptr);
+        EXPECT_THAT(program->recordTable, Contains(Key(Eq("std.core.StringBuilder"))));
+        if (std::string_view(opt) == "--opt-level=0") {
+            EXPECT_THAT(program->recordTable, Not(Contains(Key(Eq("std.core.Object[]")))));
+        } else {
+            EXPECT_THAT(program->recordTable, Contains(Key(Eq("std.core.Object[]"))));
+        }
+        constexpr auto getter = "std.core.StringBuilder.%%get-stringLength:i32;";
+        constexpr auto append = "std.core.StringBuilder.append:std.core.String;std.core.StringBuilder;";
+        if (std::string_view(opt) == "--opt-level=2") {
+            EXPECT_THAT(program->functionInstanceTable, Contains(Key(Eq(getter))));
+            EXPECT_THAT(program->functionInstanceTable, Contains(Key(Eq(append))));
+        } else {
+            EXPECT_THAT(program->functionInstanceTable, Not(Contains(Key(Eq(getter)))));
+            EXPECT_THAT(program->functionInstanceTable, Not(Contains(Key(Eq(append)))));
+        }
+    }
+}
 
-    std::array args = {
-        ES2PANDA_BIN_PATH,
-        "--opt-level=0",
-    };
-
+TEST_F(EmitterTest, variadic_string_concat_keeps_runtime_optimizer_dependencies)
+{
+    using ::testing::Contains, ::testing::Key, ::testing::Eq;
+    std::string_view programSource = R"(
+        function concat(args: string[]): string {
+            return "".concat(...args);
+        }
+    )";
+    std::array args = {ES2PANDA_BIN_PATH, "--opt-level=2"};
     auto program = GetCurrentProgramWithArgs({args.data(), args.size()}, programSource);
     ASSERT_NE(program, nullptr);
-
-    for (auto item : emitFunctionsOnlyWithNonZeroOptLevelItems) {
-        EXPECT_THAT(program->functionInstanceTable, Not(Contains(Key(Eq(item)))));
-    }
-
-    for (auto item : emitRecordsOnlyWithNonZeroOptLevelItems) {
-        EXPECT_THAT(program->recordTable, Not(Contains(Key(Eq(item)))));
-    }
-
-    for (auto item : noEmitRecordsByDefault) {
-        EXPECT_THAT(program->recordTable, Not(Contains(Key(Eq(item)))));
-    }
-
-    args = {
-        ES2PANDA_BIN_PATH,
-        "--opt-level=2",
-    };
-
-    program = GetCurrentProgramWithArgs({args.data(), args.size()}, programSource);
-    ASSERT_NE(program, nullptr);
-
-    for (auto item : emitFunctionsOnlyWithNonZeroOptLevelItems) {
-        EXPECT_THAT(program->functionInstanceTable, Contains(Key(Eq(item))));
-    }
-
-    for (auto item : emitRecordsOnlyWithNonZeroOptLevelItems) {
-        EXPECT_THAT(program->recordTable, Contains(Key(Eq(item))));
-    }
-
-    for (auto item : noEmitRecordsByDefault) {
-        EXPECT_THAT(program->recordTable, Not(Contains(Key(Eq(item)))));
-    }
+    EXPECT_THAT(program->functionInstanceTable,
+                Contains(Key(Eq("std.core.String.concat:std.core.Array;std.core.String;"))));
+    EXPECT_THAT(program->recordTable, Contains(Key(Eq("std.core.StringBuilder"))));
+    EXPECT_THAT(program->recordTable, Contains(Key(Eq("std.core.Object[]"))));
 }
 
 }  // namespace ark::es2panda::compiler::test
