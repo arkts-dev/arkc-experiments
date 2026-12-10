@@ -936,7 +936,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                               operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
                               operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
     auto &state = Analyzer().State();
-    auto entry = shortCircuit ? state.SaveFlowFacts() : FlowFacts {};
+    auto entry = shortCircuit ? state.Facts() : FlowFacts {};
     Type *leftType = Analyzer().CheckNode(left);
     if (leftType == nullptr) {
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());

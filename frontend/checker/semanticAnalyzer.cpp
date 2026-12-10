@@ -2136,13 +2136,13 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     }
     checker::ScopeContext scopeCtx(checker, expr->Function()->Scope());
 
-    auto &state = checker->Analyzer().State();
-    auto lambdaFacts = state.SaveFlowFacts();
+    auto const &incoming = checker->Analyzer().State().Facts();
+    FlowFacts lambdaFacts {{}, incoming.conditions};
     auto *enclosing = util::Helpers::GetContainingFunction(expr);
-    auto const *caller = lambdaFacts.types.empty() ? nullptr : CheckedOperations::BoundBody(checker, enclosing);
+    auto const *caller = incoming.types.empty() ? nullptr : CheckedOperations::BoundBody(checker, enclosing);
     FlowScope flow(checker->Analyzer());
 
-    if (!lambdaFacts.types.empty()) {
+    if (!incoming.types.empty()) {
         AssignedVariables captures;
         for (auto *variable : varbinder::FindCaptured(checker->Allocator(), expr)) {
             captures.insert(GetRefinementOrigin(checker, variable));
@@ -2163,29 +2163,30 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         // creation finds the possible replacements in this activation.
         std::optional<AssignedVariables> futureWrites;
         if (!invokedHere && std::any_of(captures.begin(), captures.end(), [&](auto *binding) {
-                return lambdaFacts.types.count(binding) != 0 && localSlot(binding) && caller->Assigns(binding);
+                return incoming.types.count(binding) != 0 && localSlot(binding) && caller->Assigns(binding);
             })) {
             futureWrites = caller->AssignmentsAfter(expr, FlowOperation::FUNCTION);
         }
-        for (auto fact = lambdaFacts.types.begin(); fact != lambdaFacts.types.end();) {
-            if (captures.count(fact->first) == 0) {
-                fact = lambdaFacts.types.erase(fact);
+        for (auto *binding : captures) {
+            auto found = incoming.types.find(binding);
+            if (found == incoming.types.end()) {
                 continue;
             }
-            auto *binding = fact->first;
             bool replaces;
             if (invokedHere) {
                 // A direct call enters the closure only after its arguments.
                 replaces = FlowTypes::MayReplaceLocal(checker, call, binding, caller);
-            } else if (localSlot(binding) && futureWrites.has_value()) {
-                replaces = futureWrites->count(nullptr) != 0 || futureWrites->count(binding) != 0;
+            } else if (localSlot(binding) && futureWrites.has_value() && futureWrites->count(nullptr) == 0 &&
+                       futureWrites->count(binding) == 0) {
+                replaces = false;
             } else {
                 replaces = CheckedOperations::MayBeReplaced(checker, binding, expr->Function());
             }
-            fact = replaces ? lambdaFacts.types.erase(fact) : std::next(fact);
+            if (!replaces) {
+                lambdaFacts.types.emplace(*found);
+            }
         }
     }
-    lambdaFacts.reachable = true;
     checker->Analyzer().State().RestoreFlowFacts(std::move(lambdaFacts));
 
     bool bodyChecked = false;
@@ -3523,7 +3524,7 @@ checker::Type *NodeChecker::Check(ir::AwaitExpression *expr)
     }
 
     expr->SetTsType(checker->HandleAwaitedUtilityType(checker->Analyzer().CheckNode(expr->argument_)));
-    FlowTypes::ApplySuspension(checker, expr);
+    checker->Analyzer().State().ApplySuspension(util::Helpers::GetContainingFunction(expr));
     return expr->TsType();
 }
 
@@ -4094,9 +4095,9 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
 
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
-    auto entry = state.SaveFlowFacts();
+    auto entry = state.Facts();
     checker->CheckTruthinessOfType(expr->Test());
-    auto diagnosticFacts = state.SaveFlowFacts();
+    auto diagnosticFacts = state.Facts();
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
         if (expr->PreferredType() != nullptr) {
@@ -6002,9 +6003,9 @@ checker::Type *NodeChecker::Check(ir::IfStatement *st)
     auto *checker = GetChecker();
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
-    auto entry = state.SaveFlowFacts();
+    auto entry = state.Facts();
     checker->CheckTruthinessOfType(st->Test());
-    auto diagnosticFacts = state.SaveFlowFacts();
+    auto diagnosticFacts = state.Facts();
     auto visit = [&](ir::Statement *arm, bool whenTrue) {
         if (arm == nullptr) {
             return;
@@ -6040,7 +6041,7 @@ checker::Type *NodeChecker::Check(ir::LabelledStatement *st)
         // The loop graph includes both labelled and unlabelled breaks there.
         analyzer.CheckNode(st->Body());
     } else {
-        auto entry = analyzer.State().SaveFlowFacts();
+        auto entry = analyzer.State().Facts();
         analyzer.CheckNode(st->Body());
         ContinueAfterStatement(checker, st, std::move(entry));
     }
@@ -6329,7 +6330,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto &analyzer = checker->Analyzer();
     auto &state = analyzer.State();
-    auto input = state.SaveFlowFacts();
+    auto input = state.Facts();
     Type *domain = analyzer.CheckNode(st->Discriminant());
     auto *remaining = domain;
     bool const distinctStrings = HasDistinctStringCases(checker, st, domain);
@@ -6439,7 +6440,7 @@ checker::Type *NodeChecker::Check(ir::TryStatement *st)
     auto *checker = GetChecker();
     auto &state = checker->Analyzer().State();
     std::vector<checker::ObjectType *> exceptions {};
-    auto entry = state.SaveFlowFacts();
+    auto entry = state.Facts();
     auto *scope = ir::EnclosingScope(st);
 
     // A catch may observe any completed prefix of the try, not its normal exit.

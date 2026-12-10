@@ -33,6 +33,7 @@ namespace ark::es2panda::ir {
 class AstNode;
 class Expression;
 class Identifier;
+class ScriptFunction;
 }  // namespace ark::es2panda::ir
 namespace ark::es2panda::varbinder {
 class Variable;
@@ -97,11 +98,12 @@ public:
 
     void SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept;
     void RefineByPredicate(varbinder::Variable const *variable, Type *type);
+    void ApplySuspension(ir::ScriptFunction const *function);
 
     [[nodiscard]] checker::Type *GetSmartCast(varbinder::Variable const *const variable) const noexcept;
     [[nodiscard]] checker::Type *GetSmartCast(ir::Expression const *read) const;
     [[nodiscard]] FlowState ForkForTrial() const;
-    [[nodiscard]] FlowFacts SaveFlowFacts() const
+    [[nodiscard]] FlowFacts const &Facts() const
     {
         return facts_;
     }

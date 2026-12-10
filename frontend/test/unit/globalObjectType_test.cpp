@@ -2636,7 +2636,7 @@ TEST_F(GlobalObjectTypeTest, AnalyzerSurvivesDriverStackAndKeepsRootState)
     InitializeChecker("_.ets", "");
     auto *checker = Checker();
     auto &analyzer = checker->Analyzer();
-    auto entry = analyzer.State().SaveFlowFacts();
+    auto entry = analyzer.State().Facts();
     analyzer.State().EndPath();
     auto *literal = Allocator()->New<ir::BooleanLiteral>(true);
     auto type = analyzer.CheckNode(literal);

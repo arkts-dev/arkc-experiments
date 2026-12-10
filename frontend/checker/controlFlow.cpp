@@ -1484,6 +1484,50 @@ std::optional<std::unordered_set<varbinder::Variable const *>> ControlFlowGraph:
     return assigned;
 }
 
+bool ControlFlowGraph::MayWriteAfterCapture(ir::ScriptFunction const *function,
+                                            varbinder::Variable const *variable) const
+{
+    bool const fresh = !variable->Declaration()->IsVarDecl();
+    // The nearest enclosing creation in this graph can hold the slot and
+    // later pass it to a nested closure. A named function's declaration
+    // alone does not establish when the callable captures the slot.
+    std::vector<FlowPoint> pending;
+    for (auto *source = function->Parent(); source != nullptr && source != function_ && pending.empty();
+         source = source->Parent()) {
+        for (auto point : PointsFor(source)) {
+            auto const &node = nodes_[point];
+            if (IsReachable(point) &&
+                (node.operation == FlowOperation::CLASS ||
+                 (node.operation == FlowOperation::FUNCTION && source->IsArrowFunctionExpression()))) {
+                pending.insert(pending.end(), node.successors.begin(), node.successors.end());
+            }
+        }
+    }
+    if (pending.empty()) {
+        return true;
+    }
+    std::vector<bool> visited(nodes_.size());
+    while (!pending.empty()) {
+        auto point = pending.back();
+        pending.pop_back();
+        if (visited[point]) {
+            continue;
+        }
+        visited[point] = true;
+        auto const &node = nodes_[point];
+        if (node.MayWrite(variable)) {
+            // A new execution of a lexical declaration creates another slot.
+            // An assignment or a var initialization replaces the current slot.
+            if (fresh && node.operation == FlowOperation::DECLARATION) {
+                continue;
+            }
+            return true;
+        }
+        pending.insert(pending.end(), node.successors.begin(), node.successors.end());
+    }
+    return false;
+}
+
 // Walk every predecessor of a read until the visitor settles that path.
 // Reaching the function entry without evidence leaves the query unproved.
 template <class Visit>

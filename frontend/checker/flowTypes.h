@@ -26,7 +26,6 @@
 #include <vector>
 
 namespace ark::es2panda::ir {
-class AwaitExpression;
 class Expression;
 }
 
@@ -74,7 +73,6 @@ public:
                                                FlowFacts const &facts);
     static bool MayReplaceLocal(Checker *checker, ir::Expression const *expression,
                                  varbinder::Variable const *binding, ControlFlowGraph const *graph = nullptr);
-    static void ApplySuspension(Checker *checker, ir::AwaitExpression const *source);
 
 private:
     friend class CheckedOperations;

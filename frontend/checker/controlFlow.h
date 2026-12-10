@@ -149,6 +149,7 @@ public:
     // An absent result means the source operation has no reachable occurrence.
     std::optional<std::unordered_set<varbinder::Variable const *>> AssignmentsAfter(
         ir::AstNode const *source, FlowOperation operation) const;
+    bool MayWriteAfterCapture(ir::ScriptFunction const *function, varbinder::Variable const *variable) const;
 
     using BranchFilter = std::function<bool(ir::Expression const *, bool)>;
     using EdgeFilter = std::function<bool(FlowPoint, FlowPoint)>;

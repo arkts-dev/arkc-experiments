@@ -435,7 +435,7 @@ CheckedOperations::CheckedOperations(Checker *checker, ir::AstNode const &region
       function_(util::Helpers::GetContainingFunction(&region)),
       flow_(&checker->Analyzer().State()),
       previous_(checker->Analyzer().checkedOperations_),
-      entry_(checker->Analyzer().State().SaveFlowFacts())
+      entry_(checker->Analyzer().State().Facts())
 {
     checker_->Analyzer().checkedOperations_ = this;
 }
@@ -498,101 +498,6 @@ static bool HasFreshValues(ir::AstNode const *node)
     bool fresh = true;
     node->Iterate([&](auto *child) { fresh = fresh && HasFreshValues(child); });
     return fresh;
-}
-
-template <class Visit>
-static bool VisitBindingStores(ir::ScriptFunction const *function, varbinder::Variable const *variable, Visit visit)
-{
-    // Include nested bodies because they can write a captured local in the
-    // declaring activation. An unresolved write cannot certify preservation.
-    return !function->IsAnyChild([&](ir::AstNode const *node) {
-        if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsIdentifier() &&
-            node->AsVariableDeclarator()->Id()->AsIdentifier()->Variable() == variable) {
-            return !visit(node);
-        }
-        if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier())) {
-            auto *written = node->AsIdentifier()->Variable();
-            return written == nullptr || (written == variable && !visit(node));
-        }
-        return false;
-    });
-}
-
-// Source stores that finish before a closure/class is created, and cannot
-// execute again after that creation, cannot replace its captured slot while it
-// waits. Both conditions matter: a loop initializer can dominate creation and
-// still run again. This uses bound execution edges, never cached type metadata.
-static bool CompletesBeforeCapture(ControlFlowGraph const &graph, ir::AstNode const *store,
-                                   ir::ScriptFunction const *function)
-{
-    auto const &nodes = graph.Nodes();
-    std::unordered_set<FlowPoint> stores;
-    std::vector<FlowPoint> captures;
-    for (auto point : graph.PointsFor(store)) {
-        auto operation = nodes[point].operation;
-        if (operation == FlowOperation::WRITE || operation == FlowOperation::DEFAULT_INITIALIZATION) {
-            stores.insert(point);
-        }
-    }
-    if (stores.empty()) {
-        return false;
-    }
-    for (FlowPoint point = 0; point < nodes.size(); ++point) {
-        auto const &node = nodes[point];
-        if ((node.operation == FlowOperation::FUNCTION || node.operation == FlowOperation::CLASS) &&
-            ir::IsInSubtree(function, node.source) && graph.IsReachable(point)) {
-            captures.push_back(point);
-        }
-    }
-    if (captures.empty()) {
-        return false;
-    }
-    auto const &predecessors = graph.Predecessors();
-    for (auto capture : captures) {
-        std::vector<bool> visited(nodes.size());
-        std::vector<FlowPoint> work {capture};
-        while (!work.empty()) {
-            auto point = work.back();
-            work.pop_back();
-            if (visited[point]) {
-                continue;
-            }
-            visited[point] = true;
-            if (point == graph.Entry()) {
-                return false;  // A creation path that has not completed this store.
-            }
-            if (stores.count(point) == 0) {
-                for (auto previous : predecessors[point]) {
-                    if (graph.IsReachable(previous)) {
-                        work.push_back(previous);
-                    }
-                }
-            }
-        }
-        // Reexecuting a lexical declaration creates a new binding, not a
-        // replacement of this capture. A var initializer or an assignment can
-        // instead revisit the same storage and must also pass the recurrence check.
-        auto *binding = store->IsVariableDeclarator() ? store->AsVariableDeclarator()->Id()->Variable() : nullptr;
-        auto *declaration = binding != nullptr ? binding->Declaration() : nullptr;
-        if (declaration != nullptr && (declaration->IsLetOrConstDecl() || declaration->IsReadonlyDecl())) {
-            continue;
-        }
-        std::fill(visited.begin(), visited.end(), false);
-        work = {capture};
-        while (!work.empty()) {
-            auto point = work.back();
-            work.pop_back();
-            if (visited[point]) {
-                continue;
-            }
-            visited[point] = true;
-            if (stores.count(point) != 0) {
-                return false;  // The same binding can be initialized/replaced again.
-            }
-            work.insert(work.end(), nodes[point].successors.begin(), nodes[point].successors.end());
-        }
-    }
-    return true;
 }
 
 ControlFlowGraph const &CheckedOperations::BoundGraph()
@@ -768,49 +673,15 @@ bool CheckedOperations::MayBeReplaced(Checker *checker, varbinder::Variable cons
     if (declaringFunction == function) {
         return false;
     }
-    auto *graph = FunctionFrame(checker, declaringFunction) != nullptr ? BoundBody(checker, declaringFunction) : nullptr;
-    if (graph != nullptr && !declaration->IsVarDecl() && !graph->Assigns(variable)) {
-        // A lexical initialization creates a fresh slot. Its body graph and
-        // the binder together exclude later stores in any activation.
+    auto *graph = BoundBody(checker, declaringFunction);
+    std::optional<ControlFlowGraph> detached;
+    if (graph == nullptr) {
+        graph = &detached.emplace(declaringFunction->Body());
+    }
+    if (!declaration->IsVarDecl() && !graph->Assigns(variable)) {
         return false;
     }
-    std::vector<ir::AstNode const *> writes;
-    std::vector<ir::AstNode const *> initializers;
-    bool const known = VisitBindingStores(declaringFunction, variable, [&](auto *source) {
-        (source->IsVariableDeclarator() ? initializers : writes).push_back(source);
-        return true;
-    });
-    if (!known) {
-        return true;
-    }
-    // A lexical binding that is never assigned after initialization cannot be
-    // replaced. Repeated declarations in a loop create independent captures.
-    if (writes.empty() && !declaration->IsVarDecl()) {
-        return false;
-    }
-    if (graph == nullptr) {
-        graph = BoundBody(checker, declaringFunction);
-    }
-    std::unique_ptr<ControlFlowGraph const> temporary;
-    if (graph == nullptr) {
-        temporary = std::make_unique<ControlFlowGraph const>(declaringFunction->Body());
-        graph = temporary.get();
-    }
-    auto mayReplace = [&](ir::AstNode const *source) {
-        bool modelled = false;
-        bool reachable = false;
-        for (auto point : graph->PointsFor(source)) {
-            auto const &node = graph->Nodes()[point];
-            if (node.WrittenVariable() == variable && node.operation != FlowOperation::DECLARATION) {
-                modelled = true;
-                reachable = reachable || graph->IsReachable(point);
-            }
-        }
-        return (!modelled || reachable) && !CompletesBeforeCapture(*graph, source, function);
-    };
-    return std::any_of(writes.begin(), writes.end(), mayReplace) ||
-           std::any_of(initializers.begin(), initializers.end(), mayReplace) ||
-           (initializers.empty() && !declaration->IsParameterDecl());
+    return graph->MayWriteAfterCapture(function, variable);
 }
 
 FunctionExits CheckedOperations::Exits(ir::ScriptFunction *function)
@@ -864,7 +735,7 @@ std::optional<Type *> CheckedOperations::ApplyCheckedOperation(ir::AstNode *node
     auto const &effect = found->second;
     auto &state = checker_->Analyzer().State();
     if (effect.continues) {
-        state.RestoreFlowFacts(effect.Transfer(checker_, node, state.SaveFlowFacts()));
+        state.RestoreFlowFacts(effect.Transfer(checker_, node, state.Facts()));
     } else {
         state.EndPath();
     }

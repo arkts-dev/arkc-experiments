@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+#include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
-#include "checker/semanticAnalyzer.h"
 #include "checker/typeCreation.h"
 #include "varbinder/variable.h"
 
@@ -57,6 +57,23 @@ void FlowFacts::Refine(Checker *checker, varbinder::Variable const *variable, Ty
 void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *type)
 {
     facts_.Refine(parent_, variable, type);
+}
+
+void FlowState::ApplySuspension(ir::ScriptFunction const *function)
+{
+    if (!facts_.reachable || diagnosticOnly_) {
+        return;
+    }
+    for (auto fact = facts_.types.begin(); fact != facts_.types.end();) {
+        auto *binding = fact->first;
+        if (!CanRefineVariable(binding) || binding->TsType() == nullptr ||
+            CheckedOperations::MayBeReplaced(parent_, binding, function)) {
+            fact = facts_.types.erase(fact);
+        } else {
+            ++fact;
+        }
+    }
+    // Observations about unreplaced values remain valid at resumption.
 }
 
 void FlowState::JoinFacts(FlowFacts facts)

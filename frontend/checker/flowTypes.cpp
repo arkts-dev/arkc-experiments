@@ -19,7 +19,6 @@
 #include "checker/flowAnalysis.h"
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
-#include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
@@ -30,7 +29,6 @@
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/switchCaseStatement.h"
@@ -821,28 +819,6 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
         suspends |= node.operation == FlowOperation::SUSPEND;
     }
     return suspends && externallyReplaceable();
-}
-
-void FlowTypes::ApplySuspension(Checker *checker, ir::AwaitExpression const *source)
-{
-    auto &state = checker->Analyzer().State();
-    if (!state.HasNormalContinuation() || checker->Analyzer().IsCheckingUnreachable()) {
-        return;
-    }
-    auto facts = state.SaveFlowFacts();
-    auto *function = util::Helpers::GetContainingFunction(source);
-    for (auto fact = facts.types.begin(); fact != facts.types.end();) {
-        auto *binding = fact->first;
-        if (!CanRefineVariable(binding) || binding->TsType() == nullptr ||
-            CheckedOperations::MayBeReplaced(checker, binding, function)) {
-            fact = facts.types.erase(fact);
-        } else {
-            ++fact;
-        }
-    }
-    // Initialization equations and Boolean observations describe immutable,
-    // unreplaced values. Their stronger identity invariant survives suspension.
-    state.RestoreFlowFacts(std::move(facts));
 }
 
 }  // namespace ark::es2panda::checker

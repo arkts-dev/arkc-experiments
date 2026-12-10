@@ -66,8 +66,7 @@ DiagnosticChecks::~DiagnosticChecks()
 void DiagnosticChecks::Schedule(ir::AstNode *node)
 {
     auto id = state_->firstTask + state_->pending.size();
-    state_->pending.emplace_back(
-        State::Pending {node, analyzer_.State().SaveFlowFacts(), !analyzer_.IsCheckingUnreachable()});
+    state_->pending.emplace_back(State::Pending {node, analyzer_.State().Facts(), !analyzer_.IsCheckingUnreachable()});
     // Cancellation follows actual syntax ownership, not a diagnostic range.
     // Index ancestors once so a contextual retry does not scan unrelated dead
     // statements from every previously checked function in the program.
