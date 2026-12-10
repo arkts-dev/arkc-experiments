@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { Box, Type, getInstanceFieldByNameInternal } from "arkruntime";
+import { Box, Type } from "arkruntime";
 
 function checkContainers(): void {
     const key = new Object();
@@ -62,12 +62,13 @@ function checkParsing(): void {
     arktest.assertEQ(JSON.stringifyJsonElement(json), '{"value":null}');
 }
 
-function checkNativeLinks(): void {
+function checkFinalizableWeakRefConstructor(): void {
     const type = Type.from<Object>().getLinker().loadClass("std.core.FinalizableWeakRef");
     const target = new Object();
-    const instance = type.getConstructors()[0].createInstance([target] as FixedArray<Any>);
-    arktest.assertTrue(getInstanceFieldByNameInternal(type, "prevRef", false)!.getValue(instance) === undefined);
-    arktest.assertTrue(getInstanceFieldByNameInternal(type, "nextRef", false)!.getValue(instance) === undefined);
+    const constructors = type.getConstructors();
+    arktest.assertEQ(constructors.length, 1);
+    const instance = constructors[0].createInstance([target] as FixedArray<Any>);
+    arktest.assertEQ(Type.of(instance), type);
 }
 
 function checkBox(): void {
@@ -85,7 +86,7 @@ function main(): int {
     const suite = new arktest.ArkTestsuite("Stdlib internal absence");
     suite.addTest("Container absence and nullable values", checkContainers);
     suite.addTest("Parsing and public null results", checkParsing);
-    suite.addTest("Native weak-reference links start undefined", checkNativeLinks);
+    suite.addTest("FinalizableWeakRef retains its public constructor", checkFinalizableWeakRefConstructor);
     suite.addTest("Box preserves caller values", checkBox);
     return suite.run();
 }

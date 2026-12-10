@@ -13,31 +13,28 @@
  * limitations under the License.
  */
 
-import { Type, getInstanceFieldByNameInternal } from "arkruntime";
+import { Type } from "arkruntime";
 
-function checkReflectedDigits(): void {
+function checkPrivateRepresentation(): void {
     const key = new BigInt("8589934591");
     const map = new Map<bigint, string>();
     map.set(key, "original");
-    const field = getInstanceFieldByNameInternal(Type.from<BigInt>(), "bytes", false)!;
-    const copy = field.getValue(key) as ValueArray<int>;
-    arktest.assertEQ(copy[0], -1);
-    copy[0] = 0;
-    for (const value of Object.values(key)) {
-        if (value instanceof ValueArray<int>) {
-            arktest.assertEQ(value[0], -1);
-            value[0] = 0;
-        }
-    }
-    for (const entry of Object.entries(key)) {
-        if (entry !== undefined && entry !== null && entry[0] == "bytes") {
-            const digits = entry[1] as ValueArray<int>;
-            arktest.assertEQ(digits[0], -1);
-            digits[0] = 0;
-        }
-    }
+    arktest.assertEQ(Type.from<BigInt>().getInstanceField("bytes"), undefined);
+    arktest.assertEQ(Type.from<BigInt>().getInstanceFields().length, 0);
+    const alias = new BigInt(key);
     arktest.assertTrue(key === 8589934591n);
+    arktest.assertTrue(alias === 8589934591n);
     arktest.assertEQ(map.get(8589934591n), "original");
+}
+
+function checkDeepCopyValue(): void {
+    arktest.assertEQ(deepcopy(8589934591n), 8589934591n);
+
+    const values: FixedArray<Object> = [new BigInt("-18446744073709551617")];
+    const copied = deepcopy(values)!;
+    arktest.assertTrue(copied !== values);
+    arktest.assertTrue(copied[0] instanceof BigInt);
+    arktest.assertEQ(copied[0].toString(), "-18446744073709551617");
 }
 
 function checkDigitsAndHashing(): void {
@@ -162,7 +159,8 @@ function checkUnsignedCallbacks(): void {
 
 function main(): int {
     const suite = new arktest.ArkTestsuite("BigInt normalization");
-    suite.addTest("Reflected digit snapshots", checkReflectedDigits);
+    suite.addTest("Private representation and copy aliases", checkPrivateRepresentation);
+    suite.addTest("Deep copy retains BigInt values", checkDeepCopyValue);
     suite.addTest("Unsigned callback values", checkUnsignedCallbacks);
     suite.addTest("Digit snapshots and VM hashing", checkDigitsAndHashing);
     suite.addTest("Shift counts and double conversion", checkShiftsAndConversion);

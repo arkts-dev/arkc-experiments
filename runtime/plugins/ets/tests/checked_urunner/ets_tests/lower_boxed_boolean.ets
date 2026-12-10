@@ -166,9 +166,9 @@ function getAString(flag: Boolean = Boolean.FALSE): string {
 
 // Check that LowerBoxedBoolean safely skips optimization for SaveState with no users (preventing segfault).
 // CallStatic std.core.Boolean <- Phi <- SaveState <- None.
-function test8(obj: Object, flag: boolean = false): string {
+function test8(items: string[], flag: boolean = false): string {
     let s = new StringBuilder('A');
-    for (const i of Object.entries(obj)) {
+    for (const i of items) {
         s.append(getAString(flag));
     }
     return s.toString();
@@ -183,6 +183,6 @@ function main(): int {
     let result5: Boolean = test5(array, 5);
     let result6: Boolean = test6(array, 3);
     let result7: boolean = test7();
-    let result8: string = test8('A');
+    let result8: string = test8(['A']);
     return 0;
 }

@@ -388,7 +388,7 @@ EtsReflectMethod *StdCoreClassGetInstanceMethodInternal(EtsClass *cls, EtsString
     return EtsReflectMethod::CreateFromEtsMethod(executionCtx, method);
 }
 
-EtsReflectField *StdCoreClassGetInstanceFieldByNameInternal(EtsClass *cls, EtsString *name, EtsBoolean publicOnly)
+EtsReflectField *StdCoreClassGetInstanceFieldByNameInternal(EtsClass *cls, EtsString *name)
 {
     ASSERT(cls != nullptr);
     ASSERT(name != nullptr);
@@ -398,7 +398,7 @@ EtsReflectField *StdCoreClassGetInstanceFieldByNameInternal(EtsClass *cls, EtsSt
 
     PandaVector<uint8_t> tree8Buf;
     Field *field = cls->GetRuntimeClass()->GetDeclaredInstanceFieldByName(name->ConvertToStringView(&tree8Buf));
-    if (field == nullptr || (FromEtsBoolean(publicOnly) && !field->IsPublic())) {
+    if (field == nullptr || !field->IsPublic()) {
         return nullptr;
     }
 
@@ -499,7 +499,7 @@ static ObjectHeader *CreateEtsReflectFieldArray(EtsExecutionContext *executionCt
     return arrayH->AsObject()->GetCoreType();
 }
 
-ObjectHeader *StdCoreClassGetInstanceFieldsInternal(EtsClass *cls, EtsBoolean publicOnly)
+ObjectHeader *StdCoreClassGetInstanceFieldsInternal(EtsClass *cls)
 {
     ASSERT(cls != nullptr);
     ASSERT(!(cls->IsInterface()));
@@ -507,13 +507,11 @@ ObjectHeader *StdCoreClassGetInstanceFieldsInternal(EtsClass *cls, EtsBoolean pu
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     ASSERT(executionCtx != nullptr);
 
-    bool collectPublic = FromEtsBoolean(publicOnly);
-
     PandaVector<EtsField *> instanceFields;
     Span<Field> fields(cls->GetRuntimeClass()->GetInstanceFields());
 
     for (auto &field : fields) {
-        if (!collectPublic || field.IsPublic()) {
+        if (field.IsPublic()) {
             instanceFields.push_back(EtsField::FromRuntimeField(&field));
         }
     }

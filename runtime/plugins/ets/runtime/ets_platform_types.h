@@ -49,9 +49,7 @@ public:
 #define IM(descr, mname, msig, name) EtsMethod *name = nullptr;
 // CC-OFFNXT(G.PRE.09) macro expansion
 #define SM(descr, mname, msig, name) EtsMethod *name = nullptr;
-#define RESERVED(name) EtsClass *name = nullptr;
-    ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM, RESERVED)
-#undef RESERVED
+    ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM)
 #undef TP
 #undef AN
 #undef IM

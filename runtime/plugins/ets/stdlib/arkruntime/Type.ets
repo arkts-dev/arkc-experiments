@@ -16,9 +16,6 @@
 
 package arkruntime;
 
-export native function getInstanceFieldByNameInternal(cls: Type, name: string, publicOnly: boolean): reflect.InstanceField | undefined
-export native function getInstanceFieldsInternal(cls: Type, publicOnly: boolean): FixedArray<reflect.InstanceField>
-
 /**
  * Type used to describe runtime types
  */
@@ -320,8 +317,10 @@ export final class Type {
         if (this.isInterface()) {
             return []
         }
-        return getInstanceFieldsInternal(this, true)
+        return this.getInstanceFieldsInternal()
     }
+
+    private native getInstanceFieldsInternal(): FixedArray<reflect.InstanceField>
 
     /**
      * Look up a instance field by name among the fields declared in this class.
@@ -330,8 +329,10 @@ export final class Type {
      * @returns { reflect.InstanceField | undefined } the found instance field, or undefined if not found.
      */
     public getInstanceField(name: string): reflect.InstanceField | undefined {
-        return getInstanceFieldByNameInternal(this, name, true)
+        return this.getInstanceFieldByNameInternal(name)
     }
+
+    private native getInstanceFieldByNameInternal(name: string): reflect.InstanceField | undefined
 
     /**
      * Get static fields declared in this class.

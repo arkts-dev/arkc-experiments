@@ -20,7 +20,7 @@
 
 // ETS runtime type dependencies list. Each entry MUST follow the common naming schema.
 // CC-OFFNXT(G.PRE.06) macro list
-#define ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM, RESERVED)                                                                       \
+#define ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM)                                                                        \
     /* Core runtime type system */                                                                                    \
     TP("Lstd/core/Object;", coreObject)                                                                               \
     TP("Larkruntime/Type;", coreClass)                                                                               \
@@ -77,7 +77,7 @@
     /* Core error handling */                                                                                         \
     TP("Larkruntime/StackTraceElement;", arkruntimeStackTraceElement)                                                \
     TP("Lstd/core/ErrorOptions;", coreErrorOptions)                                                                   \
-    TP("Lstd/core/ErrorOptionsImpl;", coreErrorOptionsImpl)                                                        \
+    TP("Lstd/core/ErrorOptionsImpl;", coreErrorOptionsImpl)                                                          \
     TP("Lstd/core/OutOfMemoryError;", coreOutOfMemoryError)                                                           \
     TP("Lstd/core/StackOverflowError;", coreStackOverflowError)                                                       \
     TP("Lstd/core/IllegalArgumentError;", coreIllegalArgumentError)                                                   \
@@ -184,10 +184,7 @@
     TP("Lstd/core/ArrayKeysIterator;", coreArrayKeysIterator)                                                         \
     TP("Lstd/core/ArrayValuesIterator_T;", coreArrayValuesIteratorT)                                                  \
     TP("Lstd/core/IteratorResult;", coreIteratorResult)                                                               \
-    RESERVED(retiredCoreField)                                                                                        \
-    RESERVED(retiredCoreMethod)                                                                                       \
-    RESERVED(retiredCoreTypeAPIParameter)                                                                             \
-    RESERVED(retiredCoreClassType)                                                                                    \
+    /* Reflection */                                                                                                  \
     TP("Larkruntime/reflect/InstanceField;", coreReflectInstanceField)                                               \
     TP("Larkruntime/reflect/InstanceMethod;", coreReflectInstanceMethod)                                             \
     TP("Larkruntime/reflect/StaticField;", coreReflectStaticField)                                                   \

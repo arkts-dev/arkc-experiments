@@ -16,7 +16,7 @@
 
 package std.core;
 
-import { Type, reflect } from "arkruntime";
+import { Type, reflect, stub } from "arkruntime";
 
 /**
  * Defines Cloneable interface
@@ -45,7 +45,6 @@ export function deepcopy<T>(src: T | null | undefined, depth: int = -1): T | nul
 	return new DeepCloner().clone(src, maxDepth)
 }
 
-type Types = reflect.internals.Types
 type ObjectEntryType = [reflect.InstanceField, Any]
 
 class DeepCloner {
@@ -56,7 +55,8 @@ class DeepCloner {
 	private copies = new Map<Object, Object>()
 
 	clone<T>(src: T, depth: int): T {
-		if (src === null || src === undefined || src instanceof String) {
+		// Immutable scalar values do not need a reflective object copy.
+		if (src === null || src === undefined || src instanceof String || src instanceof BigInt) {
 			return src
 		} else if (src instanceof Boolean) {
             // @SuppressWarnings("W369037")
@@ -193,13 +193,27 @@ class DeepCloner {
 			const fieldValCopy = this.clone(objEntry[/*DeepCloner.OBJ_ENTRY_VALUE*/1], depth)
 			const fieldValCopyType = Type.ofAny(fieldValCopy)
 
-			if (fieldValCopyType !== undefined && reflect.internals.Types.isAssignableFrom(field.getType(), fieldValCopyType)) {
+			if (fieldValCopyType !== undefined && DeepCloner.canRestoreField(field.getType(), fieldValCopyType)) {
 				field.setValue(objCopy, fieldValCopy)
 			}
 		}
 
 		return objCopy
 	}
+
+    // Reflection boxes primitive field reads; writing them back requires the
+    // corresponding boxed type, not an arbitrary numeric conversion.
+    private static canRestoreField(target: Type, source: Type): boolean {
+        return source.isSubtypeOf(target) ||
+            (target === Type.PRIMITIVE_BOOLEAN && source === Type.from<Boolean>()) ||
+            (target === Type.PRIMITIVE_CHAR && source === Type.from<Char>()) ||
+            (target === Type.PRIMITIVE_BYTE && source === Type.from<Byte>()) ||
+            (target === Type.PRIMITIVE_SHORT && source === Type.from<Short>()) ||
+            (target === Type.PRIMITIVE_INT && source === Type.from<Int>()) ||
+            (target === Type.PRIMITIVE_LONG && source === Type.from<Long>()) ||
+            (target === Type.PRIMITIVE_FLOAT && source === Type.from<Float>()) ||
+            (target === Type.PRIMITIVE_DOUBLE && source === Type.from<Double>())
+    }
 
 	private cloneFixedArray(src: Object, component: Type, depth: int): Object {
 		if (component.isPrimitive()) {
@@ -209,9 +223,12 @@ class DeepCloner {
 		}
 
 		const array = src as FixedArray<Any>
-		const copy = reflect.internals.createFixedArray(component, array.length) as FixedArray<Any>
+		const copy = stub.allocateFixedArray(Type.of(array), array.length) as FixedArray<Any>
 		this.copies.set(src, copy)
-		if (Types.isPrimitiveType(component) || Types.isCharType(component) || component === Type.from<string>()) {
+		if (component === Type.from<string>() || component === Type.from<Boolean>() ||
+            component === Type.from<Char>() || component === Type.from<Byte>() ||
+            component === Type.from<Short>() || component === Type.from<Int>() ||
+            component === Type.from<Long>() || component === Type.from<Float>() || component === Type.from<Double>()) {
 			copyTo(array, copy, 0, 0, array.length)
 		} else {
 			for (let i = 0; i < array.length; ++i) {

@@ -8,7 +8,18 @@ Import `Type`, `reflect`, and the linker APIs from `"arkruntime"`. Use `Type.fro
 
 Source using the old API names needs updated imports and names. Existing ABCs that reference the old managed descriptors or moved member signatures must be rebuilt; the move does not change opcode encodings or the native mirror layouts. The runtime packages are loaded with the boot library, but their public names are not in the prelude.
 
-Reflection directly manipulates VM internal objects via intrinsics, making extensive use of boxing/unboxing (`EtsBoxPrimitive<T>`). Public `Type` field queries expose public fields. `Object` enumeration uses the same internal field metadata but includes inherited and non-public instance fields, in base-to-derived order.
+Reflection directly manipulates VM internal objects via intrinsics, making extensive use of boxing/unboxing (`EtsBoxPrimitive<T>`). Public `Type` field queries expose only public fields declared on the requested class. `reflect.getInstanceFieldsRecursive` explicitly includes public base-class declarations. Field reads return the actual field value, boxing primitive fields; no array copying policy is applied.
+
+`Object.keys`, `Object.values`, `Object.entries`, `Object.getOwnPropertyNames`
+(or `Object.ownPropertyNames`),
+`Object.hasOwnProperty`, `Object.hasOwn`, `Object.fromEntries`, and `Object.assign`
+are not supported. Use declared properties for class instances, length and
+indices for arrays and strings, and typed iterators and `has` for collections.
+Construct records with literals or insert entries using `set`. For intentional
+reflection use `Type.getInstanceFields` or `reflect.getInstanceFieldsRecursive`
+(public fields including base-class declarations). JSON and deep copy use public
+field reflection and the same internal exact-type array allocator. Existing ABCs
+that reference the removed Object methods must be rebuilt with migrated source.
 
 ```
 ETS application layer (Type.from<T>() / method.invoke() / field.getValue())

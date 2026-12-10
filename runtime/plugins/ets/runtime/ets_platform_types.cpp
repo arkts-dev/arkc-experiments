@@ -167,9 +167,7 @@ EtsPlatformTypes::EtsPlatformTypes([[maybe_unused]] EtsExecutionContext *executi
 #define IM(descr, mname, msig, name) M(descr, mname, msig, name, false)
 // CC-OFFNXT(G.PRE.02) macro expansion
 #define SM(descr, mname, msig, name) M(descr, mname, msig, name, true)
-#define RESERVED(name) updateOffset(&name);
-    ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM, RESERVED)
-#undef RESERVED
+    ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM)
 #undef TP
 #undef AN
 #undef M

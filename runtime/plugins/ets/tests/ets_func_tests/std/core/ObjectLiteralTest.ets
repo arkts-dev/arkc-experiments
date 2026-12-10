@@ -13,106 +13,25 @@
  * limitations under the License.
  */
 
-import { Type } from "arkruntime";
-
 class Obj {
     b: number = 4
     c: number = 5
     s: string = 'somestringTest'
 }
 
-function testObjectAssignKeys(): void {
-	const obj = new Obj()
-	const newObj = Object.assign({}, obj)
+function testRecordLiteral(): void {
+    const obj = new Obj()
+    const newObj: Record<string, Any> = { "b": obj.b, "c": obj.c, "s": obj.s }
+    arktest.assertEQ(newObj.size, 3)
+    arktest.assertEQ(newObj["b"], obj.b)
+    arktest.assertEQ(newObj["c"], obj.c)
+    arktest.assertEQ(newObj["s"], obj.s)
 
-	const objKeys = Object.keys(obj)
-	const newObjKeys = Object.keys(newObj)
- 	arktest.assertEQ(objKeys.length,  newObjKeys.length, "unexpected keys number")
-
-	for (let i = 0; i < objKeys.length; i++) {
-	 	arktest.assertEQ(objKeys[i],  newObjKeys[i], "unexpected property name: " + newObjKeys[i])
-
-		const propName = objKeys[i]
-
-		const propVal = newObj[propName]
-
-		arktest.assertEQ(Type.of(obj).getInstanceField(propName)!.getValue(obj),
-					      propVal, `unexpected '${propName}' property value: ${propVal}`)
-	}
-}
-
-function objEntriesComparator(l: [String, Any], r: [String, Any]): number {
-	const lname = l[0]
-	const rname = r[0]
-
-	if (lname < rname) {
-		return -1
-	} else if (lname == rname) {
-		return 0
-	} else {
-		return 1
-	}
-}
-
-function testObjectAssignEntries(): void {
-	const obj = new Obj()
-	const newObj = Object.assign({}, obj)
-
-	const objEntries = Object.entries(obj)
-	const newObjEntries = Object.entries(newObj)
- arktest.assertEQ(objEntries.length,  newObjEntries.length, "unexpected number of object entries")
-
-	for (let i = 0; i < objEntries.length; i++) {
-		const objEntryName = objEntries[i]![0]
-		const objEntryVal = objEntries[i]![1]
-
-		const newObjEntryName = newObjEntries[i]![0]
-		const newObjEntryVal = newObjEntries[i]![1]
-
-	 arktest.assertEQ(objEntryName,  newObjEntryName, "unexpected entry name: " + newObjEntryName)
-	 arktest.assertEQ(objEntryVal,  newObjEntryVal, `unexpected '${objEntryName}' property value: ${newObjEntryVal}`)
-	}
-}
-
-function testObjectAssignValues(): void {
-	const obj = new Obj()
-	const newObj = Object.assign({}, obj)
-
-	const objVals = Object.values(obj)
-	const newObjVals = Object.values(newObj)
- arktest.assertEQ(objVals.length,  newObjVals.length, "unexpected values number")
-
-	for (let i = 0; i < objVals.length; i++) {
-		const objVal = objVals[i]
-		const newObjVal = newObjVals[i]
-
-	 arktest.assertEQ(objVal,  newObjVal, `unexpected object property value: ${newObjVal} at index [${i}]`)
-	}
-}
-
-function testObjectAssignGetOwnPropNames(): void {
-	const obj = new Obj()
-	const  newObj = Object.assign({}, obj)
-
-	const objProps = Object.getOwnPropertyNames(obj)
-	const newObjProps = Object.getOwnPropertyNames(newObj)
- arktest.assertEQ(objProps.length,  newObjProps.length, "unexpected number of properties")
-
-	for (let i = 0; i < objProps.length; i++) {
-		const objProp = objProps[i]
-		const newObjProp = newObjProps[i]
-
-	 arktest.assertEQ(objProp,  newObjProp, "unexpected property name: " + newObjProp)
-	}
+    arktest.assertEQ(Array.from(newObj.keys()).join("|"), "b|c|s")
 }
 
 function main(): int {
-	const suite = new arktest.ArkTestsuite("Object literal of std.core.Record type tests")
-
-	suite.addTest("Object.assign(Record) result keys", testObjectAssignKeys)
-	suite.addTest("Object.assign(Record) result entries", testObjectAssignEntries)
-	suite.addTest("Object.assign(Record) result values", testObjectAssignValues)
-	suite.addTest("Object.assign(Record) result property names", testObjectAssignGetOwnPropNames)
-
-	return suite.run()
+    const suite = new arktest.ArkTestsuite("Object literal of std.core.Record type tests")
+    suite.addTest("Record literal contains declared values", testRecordLiteral)
+    return suite.run()
 }

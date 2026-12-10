@@ -68,6 +68,7 @@ panda_ets_add_gtest(
         ets_typed_arrays_test.cpp
         ets_typed_unsigned_arrays_test.cpp
         ets_map_test.cpp
+        ets_bigint_test.cpp
         ets_set_test.cpp
         ets_weakmap_test.cpp
         ets_null_test.cpp

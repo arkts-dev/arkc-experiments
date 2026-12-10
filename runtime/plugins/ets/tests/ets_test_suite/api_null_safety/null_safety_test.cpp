@@ -24,6 +24,21 @@ static ani_ref Leak(ani_env *env)
     return res;
 }
 
+// Exercise the internal allocator through the native test boundary, without
+// exposing it to managed applications.
+static ani_ref AllocateWithUndefinedType(ani_env *env)
+{
+    ani_namespace ns {};
+    ani_function fn {};
+    ani_ref result {};
+    if (env->FindNamespace("arkruntime.stub", &ns) != ANI_OK ||
+        env->Namespace_FindFunction(ns, "allocateFixedArray", "C{arkruntime.Type}i:C{std.core.Object}", &fn) != ANI_OK) {
+        return result;
+    }
+    env->Function_Call_Ref(fn, &result, Leak(env), static_cast<ani_int>(1));
+    return result;
+}
+
 ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 {
     ani_env *env = nullptr;
@@ -37,6 +52,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"leakLinker", ":C{arkruntime.Linker}", reinterpret_cast<void *>(Leak)},
         ani_native_function {"leakClassArray", ":A{C{arkruntime.Type}}", reinterpret_cast<void *>(Leak)},
         ani_native_function {"leakByteArray", ":A{b}", reinterpret_cast<void *>(Leak)},
+        ani_native_function {"allocateWithUndefinedType", ":C{std.core.Object}",
+                             reinterpret_cast<void *>(AllocateWithUndefinedType)},
     };
 
     ani_namespace ns {};

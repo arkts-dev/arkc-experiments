@@ -34,6 +34,8 @@ export namespace stub {
     export function createNeverError(): Error {
         return new NeverError("unreachable: never");
     }
+    // Allocate an array of the exact runtime array type. Callers initialize its elements.
+    export native function allocateFixedArray(type: Type, length: int): Object;
 
     export function toValueArray(arr: FixedArray<boolean>): ValueArray<boolean> {
         let result = new ValueArray<boolean>(arr.length)

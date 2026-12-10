@@ -470,8 +470,7 @@ export function getDeixisContext(storage: PersistentStorage): string {
     if (visionModel.length > 0) obj["visionModel"] = visionModel
     const imageGenModel = imageGenModelState(storage).value
     if (imageGenModel.length > 0) obj["imageGenModel"] = imageGenModel
-    const keys = Object.keys(obj)
-    if (keys.length === 0) {
+    if (obj.size === 0) {
         lastSentDeixisContext = undefined
         return ""
     }

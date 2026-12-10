@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { Type, reflect } from "arkruntime";
+import { Type } from "arkruntime";
 
 function main(): void {
     {% for array_size in item.array_sizes %}
@@ -23,21 +23,16 @@ function main(): void {
         arktest.assertTrue(type.isFixedArray());
         const component = type.getFixedArrayComponentType()!;
         arktest.assertEQ(component, Type.ofAny(array[0]));
-        const result = reflect.internals.createFixedArray(component, {{.array_size}});
+        const result = new FixedArray<{{.item.name}} | undefined>({{.array_size}});
         arktest.assertEQ(Type.of(result), type);
-        const values = Object.values(result);
-        arktest.assertEQ(values.length, {{.array_size}});
-        const typed = result as FixedArray<{{.item.name}}>;
-        arktest.assertEQ(typed.length, array.length);
-        for (let i = 0; i < values.length; i++) {
-            arktest.assertEQ(values[i], undefined);
-            typed[i] = array[i];
-            arktest.assertEQ(typed[i], array[i]);
-        }
-        const written = Object.values(result);
-        arktest.assertEQ(written.length, array.length);
-        for (let i = 0; i < written.length; i++) {
-            arktest.assertEQ(written[i], array[i]);
+        const erased: FixedArray<Any> = result;
+        arktest.assertEQ(erased.length, {{.array_size}});
+        arktest.assertEQ(result.length, array.length);
+        for (let i = 0; i < result.length; i++) {
+            arktest.assertEQ(erased[i], undefined);
+            result[i] = array[i];
+            arktest.assertEQ(result[i], array[i]);
+            arktest.assertEQ(erased[i], array[i]);
         }
     }
     {% endfor %}

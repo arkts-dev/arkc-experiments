@@ -19,6 +19,18 @@ import { Type, reflect, stub } from "arkruntime";
 
 const BigIntType: Type;
 
+// JSON's scalar conversion domain (not general reflection assignability).
+function isJsonNumericOrBooleanType(type: Type): boolean {
+    return type === Type.PRIMITIVE_BOOLEAN || type === Type.from<Boolean>() ||
+        type === Type.PRIMITIVE_BYTE || type === Type.from<Byte>() ||
+        type === Type.PRIMITIVE_SHORT || type === Type.from<Short>() ||
+        type === Type.PRIMITIVE_INT || type === Type.from<Int>() ||
+        type === Type.PRIMITIVE_LONG || type === Type.from<Long>() ||
+        type === Type.PRIMITIVE_FLOAT || type === Type.from<Float>() ||
+        type === Type.PRIMITIVE_DOUBLE || type === Type.from<Double>()
+}
+
+
 export type JsonRecordType = boolean | bigint | String | undefined | null | Double | Long | Record<string, JsonRecordType> | Array<JsonRecordType>
 
 export interface JsonReplacer {
@@ -984,7 +996,7 @@ export class JSON {
         }
         if (type === BigIntType ||
                 type === TypeColor.STRING_CLASS ||
-                reflect.internals.Types.isPrimitiveType(type) ||
+                isJsonNumericOrBooleanType(type) ||
                 type === TypeColor.NULL_CLASS) {
             return
         }
@@ -3139,19 +3151,19 @@ class JSONValueParser {
         if (type === BigIntType
             && (this.bigIntMode === 2 || (!Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.bigintValue
-        } else if ((Types.isDoubleType(type) || type.isEnum())
+        } else if (((type === Type.from<Double>() || type === Type.PRIMITIVE_DOUBLE) || type.isEnum())
             && (this.bigIntMode === 0 || (Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.value
-        } else if ((Types.isIntType(type) || type.isEnum())
+        } else if (((type === Type.from<Int>() || type === Type.PRIMITIVE_INT) || type.isEnum())
             && (this.bigIntMode === 0 || (Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.value.toInt()
-        } else if ((Types.isLongType(type) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if (((type === Type.from<Long>() || type === Type.PRIMITIVE_LONG) || type.isEnum()) && this.bigIntMode < 2) {
             return createLongFromJSONValue(value)
-        } else if ((Types.isShortType(type) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if (((type === Type.from<Short>() || type === Type.PRIMITIVE_SHORT) || type.isEnum()) && this.bigIntMode < 2) {
             return createShortFromJSONValue(value)
-        } else if ((Types.isFloatType(type) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if (((type === Type.from<Float>() || type === Type.PRIMITIVE_FLOAT) || type.isEnum()) && this.bigIntMode < 2) {
             return createFloatFromJSONValue(value)
-        } else if ((Types.isByteType(type) || type.isEnum()) && this.bigIntMode < 2) {
+        } else if (((type === Type.from<Byte>() || type === Type.PRIMITIVE_BYTE) || type.isEnum()) && this.bigIntMode < 2) {
             return createByteFromJSONValue(value)
         } else {
             throw new Error(`${type.getName()} is expected, but get ${Type.of(value.value).getName()}
@@ -3177,7 +3189,7 @@ class JSONValueParser {
             }
             return num
 
-        } else if (value instanceof JSONString && Types.isCharType(type)) {
+        } else if (value instanceof JSONString && (type === Type.from<Char>() || type === Type.PRIMITIVE_CHAR)) {
             return value.value.charAt(0)
         } else if (value instanceof JSONString && (type === TypeColor.STRING_CLASS || type.isEnum())) {
             const str = (value as JSONString).value
@@ -3190,9 +3202,9 @@ class JSONValueParser {
                 }
             }
             return str
-        } else if (value instanceof JSONTrue && Types.isBooleanType(type)) {
+        } else if (value instanceof JSONTrue && (type === Type.from<Boolean>() || type === Type.PRIMITIVE_BOOLEAN)) {
             return true
-        } else if (value instanceof JSONFalse && Types.isBooleanType(type)) {
+        } else if (value instanceof JSONFalse && (type === Type.from<Boolean>() || type === Type.PRIMITIVE_BOOLEAN)) {
             return false
         } else if (value instanceof JSONNull && type === TypeColor.NULL_CLASS) {
             return null
@@ -3206,8 +3218,8 @@ class JSONValueParser {
 
     private isParseableObjectType(type: Type): boolean {
         return !(type === TypeColor.STRING_CLASS ||
-                reflect.internals.Types.isPrimitiveType(type) ||
-                reflect.internals.Types.isCharType(type) ||
+                isJsonNumericOrBooleanType(type) ||
+                (type === Type.from<Char>() || type === Type.PRIMITIVE_CHAR) ||
                 type === TypeColor.NULL_CLASS ||
                 type.isSubtypeOf(TypeColor.ARRAY_CLASS) ||
                 type.isFixedArray() ||
@@ -3404,10 +3416,10 @@ class JSONValueParser {
         const componentType = aType.getFixedArrayComponentType()!
 
         if (componentType.isPrimitive()) {
-            return this.parsePrimitiveFixedArray(jVal, componentType, len)
+            return this.parsePrimitiveFixedArray(jVal, aType, componentType, len)
         }
 
-        const arr = reflect.internals.createFixedArray(componentType, len) as FixedArray<Any>
+        const arr = stub.allocateFixedArray(aType, len) as FixedArray<Any>
 
         let setArrayElementFn = (a: FixedArray<Any>, i: int, v: Any) => { a[i] = v }
 
@@ -3425,7 +3437,7 @@ class JSONValueParser {
         return arr
     }
 
-    private parsePrimitiveFixedArray(jVal: JSONArray, componentType: Type, len: int): Object {
+    private parsePrimitiveFixedArray(jVal: JSONArray, aType: Type, componentType: Type, len: int): Object {
         const parsed = new Array<Any>()
         for (let i = 0; i < len; i++) {
             let elem = this.parse(jVal.values.at(i), componentType)
@@ -3438,21 +3450,21 @@ class JSONValueParser {
             parsed.push(elem)
         }
 
-        const typedArr = reflect.internals.createFixedArray(componentType, len)
+        const typedArr = stub.allocateFixedArray(aType, len)
         for (let i = 0; i < len; i++) {
             const elem = parsed.at(i)
             if (elem instanceof Numeric) {
-                if (Types.isIntType(componentType)) {
+                if (componentType === Type.PRIMITIVE_INT) {
                     (typedArr as ValueArray<int>)[i] = elem.toInt()
-                } else if (Types.isDoubleType(componentType)) {
+                } else if (componentType === Type.PRIMITIVE_DOUBLE) {
                     (typedArr as ValueArray<double>)[i] = elem.toDouble()
-                } else if (Types.isLongType(componentType)) {
+                } else if (componentType === Type.PRIMITIVE_LONG) {
                     (typedArr as ValueArray<long>)[i] = elem.toLong()
-                } else if (Types.isFloatType(componentType)) {
+                } else if (componentType === Type.PRIMITIVE_FLOAT) {
                     (typedArr as ValueArray<float>)[i] = elem.toFloat()
-                } else if (Types.isShortType(componentType)) {
+                } else if (componentType === Type.PRIMITIVE_SHORT) {
                     (typedArr as ValueArray<short>)[i] = elem.toShort()
-                } else if (Types.isByteType(componentType)) {
+                } else if (componentType === Type.PRIMITIVE_BYTE) {
                     (typedArr as ValueArray<byte>)[i] = elem.toByte()
                 }
             } else if (elem instanceof Boolean) {

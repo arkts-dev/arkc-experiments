@@ -48,9 +48,6 @@ export final class Runtime {
      */
     public native static isLittleEndianPlatform(): boolean;
 
-    // Internal stub to create a FixedArray of the specified type and length
-    private native static allocSameTypeArray<T extends FixedArray<Any>>(type: Type, length: int): T;
-
     // Internal stub to create a FixedArray with elements prepended in front of the original array
     /**
      * Internal stub to create a new FixedArray with specified elements prepended to the front of the original array.
@@ -60,7 +57,7 @@ export final class Runtime {
      * @returns { FixedArray<Any> } A new FixedArray containing the prepended elements
      */
     static addFrontElementsStub(original: FixedArray<Any>, front: FixedArray<Any>): FixedArray<Any> {
-        let res = Runtime.allocSameTypeArray<FixedArray<Any>>(Type.of(original), original.length + front.length)
+        let res = stub.allocateFixedArray(Type.of(original), original.length + front.length) as FixedArray<Any>
         for (let i: int = 0; i < front.length; ++i) {
             res[i] = front[i]
         }
@@ -80,7 +77,7 @@ export final class Runtime {
      * @returns { FixedArray<Any> } A new FixedArray with the specified elements removed
      */
     static removeFrontElementsStub(original: FixedArray<Any>, count: int): FixedArray<Any> {
-        let res = Runtime.allocSameTypeArray<FixedArray<Any>>(Type.of(original), original.length - count)
+        let res = stub.allocateFixedArray(Type.of(original), original.length - count) as FixedArray<Any>
         for (let i: int = count; i < original.length; ++i) {
             res[i - count] = original[i]
         }

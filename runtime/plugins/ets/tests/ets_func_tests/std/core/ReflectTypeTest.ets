@@ -80,6 +80,11 @@ class B extends A {
     }
 }
 
+class OverloadedMethods {
+    public probe(key: string): void {}
+    public probe(index: number): void {}
+}
+
 class CtorsTest {
     foo: Number
     bla: String
@@ -236,7 +241,7 @@ function testGetStaticMethods() {
 
 function testGetStaticMethod() {
     let infoA = Type.of(new A())
-    let methodA1 = infoA.getStaticMethod("getOwnPropertyNames");
+    let methodA1 = Type.from<B>().getStaticMethod("stfoo1");
     arktest.assertEQ(methodA1, undefined) // look up only direct methods
     let methodA2 = infoA.getStaticMethod("stfoo1");
     arktest.assertNE(methodA2, undefined)
@@ -764,15 +769,9 @@ function suiteGetInstanceMethods() {
     testGetInterfaces(Type.from<DerivedDerivedIface>().getInterfaces(), ["ReflectTypeTest.DerivedIface"])
 
     // Test methods getters
-    let baseObjInstanceMethodsExpected =
-        [ "toString", "toLocaleString", "$_hashCode",
-         "hasOwnProperty", "hasOwnProperty" ]
-
-    let baseObjStaticMethodsExpected =
-        [ "keys", "keys", "assign", "hasOwn", "hasOwn", "values", "values", "entries",
-          "entries", "fromEntries", "getOwnPropertyNames", "getOwnPropertyNames" ]
-
+    let baseObjInstanceMethodsExpected = [ "toString", "toLocaleString", "$_hashCode" ]
     testGetInstanceMethods(typeBaseObj, baseObjInstanceMethodsExpected)
+    arktest.assertEQ(typeBaseObj.getStaticMethods().length, 0)
     testGetInstanceMethods(typeA, ["someDefaultMethod", "foo1", "foo2"])
     testGetInstanceMethods(typeB, ["boo1", "boo2"])
 
@@ -782,11 +781,14 @@ function suiteGetInstanceMethods() {
     testGetInstanceMethods(Type.from<DerivedDerivedIface>(), ["foo", "goo"])
 
     testGetInstanceMethodByName(typeBaseObj, ["toString", "$_hashCode"])
-    let hasOwnProperty1 = typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.from<string>() ])
-    let hasOwnProperty2 = typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.PRIMITIVE_DOUBLE ])
-    arktest.assertNE(hasOwnProperty1, undefined)
-    arktest.assertNE(hasOwnProperty2, undefined)
-    arktest.assertNE(hasOwnProperty1, hasOwnProperty2)
+    arktest.assertEQ(typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.from<string>() ]), undefined)
+    arktest.assertEQ(typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.PRIMITIVE_DOUBLE ]), undefined)
+    const overloaded = Type.from<OverloadedMethods>()
+    const stringMethod = overloaded.getInstanceMethod("probe", [ Type.from<string>() ])
+    const numberMethod = overloaded.getInstanceMethod("probe", [ Type.PRIMITIVE_DOUBLE ])
+    arktest.assertNE(stringMethod, undefined)
+    arktest.assertNE(numberMethod, undefined)
+    arktest.assertNE(stringMethod, numberMethod)
 
     testGetInstanceMethodByName(typeA, ["someDefaultMethod", "foo1", "foo2"])
     testGetInstanceMethodByName(typeB, ["boo1", "boo2"])

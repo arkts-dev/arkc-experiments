@@ -27,6 +27,8 @@ export native function leakClassArray(): FixedArray<Type>
 
 export native function leakByteArray(): ValueArray<byte>
 
+export native function allocateWithUndefinedType(): Object
+
 }
 
 function testClass() {
@@ -56,7 +58,7 @@ function testProxy() {
 }
 
 function testReflect() {
-    arktest.expectThrow(() => { reflect.internals.createFixedArray(unsafe.leakClass(), 1) },
+    arktest.expectThrow(() => { unsafe.allocateWithUndefinedType() },
         (e: Error): boolean => e instanceof NullPointerError)
 }
 

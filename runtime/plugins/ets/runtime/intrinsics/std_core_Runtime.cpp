@@ -55,14 +55,4 @@ EtsBoolean StdRuntimeSameValueZero(EtsObject *a, EtsObject *b)
     return ToEtsBoolean(ark::ets::intrinsics::helpers::SameValueZero(EtsExecutionContext::GetCurrent(), a, b));
 }
 
-ObjectHeader *StdCoreRuntimeAllocSameTypeArray(EtsClass *cls, int32_t length)
-{
-    if (UNLIKELY(!cls->IsArrayClass())) {
-        // should not appear for the optimized version of intrinsic, which is always inlined
-        ThrowEtsException(EtsExecutionContext::GetCurrent(), PlatformTypes()->coreError, "class is not an array");
-        return nullptr;
-    }
-    return coretypes::Array::Create(cls->GetRuntimeClass(), length);
-}
-
 }  // namespace ark::ets::intrinsics

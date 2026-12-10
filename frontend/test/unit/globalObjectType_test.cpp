@@ -3103,7 +3103,7 @@ TEST_F(GlobalObjectTypeTest, RuntimeNullIsRetainedUnlessTheErasedBoundIncludesIt
     auto *erased = checker::CreateUnionType(checker, {&parameter, nullType});
     EXPECT_EQ(&query.Get(erased), &query.Get(any));
     // Explicit nullable signatures retain Null. Collapsing it into Object would
-    // change intrinsic lookup keys, including __alloc_array's ofType parameter.
+    // change runtime signature identity.
     auto *nullableObject = checker::CreateUnionType(checker, {checker->GlobalObjectType(), nullType});
     EXPECT_EQ(query.Get(nullableObject).kind, checker::RuntimeType::Kind::UNION);
     EXPECT_EQ(query.Get(nullableObject).members.size(), 2U);

@@ -1068,11 +1068,18 @@ class DataFrame {
             return true
         }
         const valType = Type.of(val as object)
-        return reflect.internals.Types.isPrimitiveType(valType) || reflect.internals.Types.isCharType(valType)
+        return DataFrame.isElementaryType(valType)
     }
 
     public static isElementaryType(type: Type): boolean {
-        return reflect.internals.Types.isPrimitiveType(type) || reflect.internals.Types.isCharType(type) || type === Type.of(null)
+        return type === Type.PRIMITIVE_BOOLEAN || type === Type.from<Boolean>() ||
+            type === Type.PRIMITIVE_CHAR || type === Type.from<Char>() ||
+            type === Type.PRIMITIVE_BYTE || type === Type.from<Byte>() ||
+            type === Type.PRIMITIVE_SHORT || type === Type.from<Short>() ||
+            type === Type.PRIMITIVE_INT || type === Type.from<Int>() ||
+            type === Type.PRIMITIVE_LONG || type === Type.from<Long>() ||
+            type === Type.PRIMITIVE_FLOAT || type === Type.from<Float>() ||
+            type === Type.PRIMITIVE_DOUBLE || type === Type.from<Double>() || type === Type.of(null)
     }
 
     /**

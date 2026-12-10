@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-#include "ets_class_root.h"
-#include "ets_vm.h"
 #include "runtime/include/managed_thread.h"
+#include "runtime/include/runtime.h"
 #include "intrinsics.h"
 #include "interpreter/runtime_interface.h"
 #include "plugins/ets/runtime/ets_platform_types.h"
@@ -65,17 +64,24 @@ static void StdCoreCopyTo(coretypes::Array *src, coretypes::Array *dst, int32_t 
     }
 }
 
-extern "C" ObjectHeader *StdCoreAllocGenericArray(EtsInt len, EtsObject *sample)
+EtsObject *StdCoreRuntimeAllocSameTypeArray(EtsClass *cls, EtsInt length)
 {
-    EtsClass *klass;
-    if (sample != nullptr) {
-        klass = sample->GetClass()->GetComponentType();
-    } else {
-        klass = PandaEtsVM::GetCurrent()->GetClassLinker()->GetClassRoot(EtsClassRoot::OBJECT);
+    if (UNLIKELY(cls == nullptr)) {
+        ThrowNullPointerException();
+        return nullptr;
     }
-    auto *array = EtsObjectArray::Create(klass, len);
-    ASSERT(array != nullptr);
-    return array->GetCoreType();
+    if (UNLIKELY(!cls->IsArrayClass())) {
+        auto *executionCtx = EtsExecutionContext::GetCurrent();
+        ThrowEtsException(executionCtx, PlatformTypes(executionCtx)->coreError, "class is not an array");
+        return nullptr;
+    }
+    if (UNLIKELY(length < 0)) {
+        auto *executionCtx = EtsExecutionContext::GetCurrent();
+        ThrowEtsException(executionCtx, PlatformTypes(executionCtx)->coreIllegalArgumentError,
+                          "Array length can't be negative");
+        return nullptr;
+    }
+    return EtsObject::FromCoreType(coretypes::Array::Create(cls->GetRuntimeClass(), length));
 }
 
 extern "C" void StdCoreBoolCopyTo(EtsCharArray *src, EtsCharArray *dst, int32_t dstStart, int32_t srcStart,

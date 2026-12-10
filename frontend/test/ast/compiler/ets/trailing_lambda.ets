@@ -19,12 +19,14 @@ class Obb {
     public static foos<T = undefined>(a : A<T>) : A<T> {
         return a;
     }
+    public static collect(entries: Iterable<[string, Any]>): void {}
 }
 Obb.foos(){}
 
 
-Error().fromEntries() {}
+const obb = new Obb();
+obb.collect() {}
 
-/* @@? 23:11 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'A<undefined>' at index 1 */
-/* @@? 26:23 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'Iterable<[String, Any]>' at index 1 */
-/* @@? 26:9 Error Semantic error ESE0207: 'fromEntries' is a static property of 'Object' */
+/* @@? 24:11 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'A<undefined>' at index 1 */
+/* @@? 28:15 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type 'Iterable<[String, Any]>' at index 1 */
+/* @@? 28:5 Error Semantic error ESE0207: 'collect' is a static property of 'Obb' */

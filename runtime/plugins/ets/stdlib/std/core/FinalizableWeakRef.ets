@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,19 +16,14 @@
 package std.core;
 
 /**
- * FinalizableWeakRef - weak reference to object with finalizer.
- * This is an iternal class which is used only in napi and interop.
- * It's expected that finalizer is a native function that doesn't need managed scope
- * and used to finalize some native data via finalizerPtr.
- * A weak reference to an object is a reference that does not prevent the object
- * from being reclaimed by the GC.
- * @remark It's important to avoid relying on any specific GC behaviors.
- *
- * @tparam T Object type for weak reference
+ * Internal weak reference for native finalizers, including external ArrayBuffers.
+ * The VM allocates finalization nodes and initializes the referent and callback directly.
+ * The callback must not require a managed scope.
+ * A weak reference does not prevent its referent from being reclaimed by the GC.
  */
 final class FinalizableWeakRef<T extends Object> extends BaseWeakRef<T> {
     /**
-     * Constructs weak reference object referring to a given target object
+     * Constructs a weak reference referring to the given target object.
      *
      * @param target - target object for weak reference
      */

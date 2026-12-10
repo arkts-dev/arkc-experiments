@@ -13,86 +13,141 @@
  * limitations under the License.
  */
 
-import { Type } from "arkruntime";
+import { Type, reflect } from "arkruntime";
 
 class Base {
     private secret: int = 4;
     protected parent: string = "base";
+    baseValue: int = 5;
     static ignored: int = 7;
 }
 class Child extends Base {
     child: int = 3;
-    missing: null | undefined = undefined;
-    nil: Object | null = null;
 }
 class DerivedArray extends Array<int> {
     private label: string = "derived";
+    public tag: string = "public";
     constructor() { super(2, 5); }
 }
 
-function checkDerivedArray(): void {
-    const arr = new DerivedArray();
-    arktest.assertEQ(Object.keys(arr).join("|"), "0|1");
-    const entries = Object.entries(arr);
-    arktest.assertEQ(entries.length, 3);
-    arktest.assertEQ(entries[1]![0], "actualLength");
-    arktest.assertEQ(entries[1]![1], 2);
-    arktest.assertEQ(entries[0]![0], "buffer");
-    arktest.assertTrue(entries[0]![1] instanceof FixedArray<Any>);
-    arktest.assertEQ(entries[2]![0], "label");
-    arktest.assertEQ(entries[2]![1], "derived");
-}
-
-enum Color { Red, Blue }
 function named(x: int): int { return x; }
 
-function check(o: Object, keys: string[], values: Any[]): void {
-    arktest.assertEQ(Object.keys(o).join("|"), keys.join("|"));
-    const actual = Object.values(o);
-    const entries = Object.entries(o);
-    arktest.assertEQ(actual.length, values.length);
-    arktest.assertEQ(entries.length, keys.length);
-    for (let i = 0; i < keys.length; i++) {
-        arktest.assertEQ(actual[i], values[i]);
-        arktest.assertEQ(entries[i]![0], keys[i]);
-        arktest.assertEQ(entries[i]![1], values[i]);
-        arktest.assertTrue(Object.hasOwn(o, keys[i]));
-    }
-    arktest.assertFalse(Object.hasOwn(o, "nonexistent"));
+function checkFields(): void {
+    const o = new Child();
+    const cls = Type.of(o);
+    const base = Type.from<Base>();
+    arktest.assertEQ(cls.getInstanceFields().length, 1);
+    arktest.assertEQ(cls.getInstanceField("child")!.getValue(o), 3);
+    arktest.assertEQ(cls.getInstanceField("baseValue"), undefined);
+    arktest.assertEQ(base.getInstanceField("secret"), undefined);
+    arktest.assertEQ(base.getInstanceField("parent"), undefined);
+    arktest.assertEQ(base.getInstanceFields().length, 1);
+    arktest.assertEQ(base.getInstanceField("baseValue")!.getValue(o), 5);
+    const fields = reflect.getInstanceFieldsRecursive(cls);
+    arktest.assertEQ(fields.length, 2);
+    arktest.assertEQ(fields.map((field: reflect.InstanceField): string => field.getName()).join("|"), "baseValue|child");
+    arktest.assertEQ(fields[0].getValue(o), 5);
+    arktest.assertEQ(fields[1].getValue(o), 3);
+    arktest.assertEQ(reflect.getInstanceFieldsRecursiveByName(cls, "ignored"), undefined);
+    arktest.assertEQ(reflect.getInstanceFieldsRecursiveByName(cls, "secret"), undefined);
+    arktest.assertEQ(reflect.getInstanceFieldsRecursiveByName(cls, "parent"), undefined);
 }
 
-function checkArray(o: Object, values: Any[]): void {
-    check(o, ["0", "1"], values);
-    arktest.assertEQ(Object.getOwnPropertyNames(o).join("|"), "0|1|length");
-    arktest.assertTrue(Object.hasOwn(o, "length"));
-    arktest.assertTrue(Object.hasOwn(o, 0));
-    arktest.assertFalse(Object.hasOwn(o, -1));
-    arktest.assertFalse(Object.hasOwn(o, 2));
+class ArrayFields {
+    private readonly hidden: ValueArray<int> = [9, 10];
+    public readonly visible: ValueArray<int> = [11, 12];
+}
+
+function checkArrayFields(): void {
+    const obj = new ArrayFields();
+    const type = Type.of(obj);
+    arktest.assertEQ(type.getInstanceField("hidden"), undefined);
+    arktest.assertEQ(type.getInstanceFields().length, 1);
+    arktest.assertTrue(type.getInstanceField("visible")!.getValue(obj) === obj.visible);
+}
+
+function checkRecords(): void {
+    const rec = new Record<string, Any>();
+    rec.set("first", 4);
+    rec.set("second", "two");
+    arktest.assertEQ(rec.keys().next().value, "first");
+    arktest.assertEQ(rec.values().next().value, 4);
+    const entry = rec.entries().next().value!;
+    arktest.assertEQ(entry[0], "first");
+    arktest.assertEQ(entry[1], 4);
+    arktest.assertEQ(Array.from(rec.keys()).join("|"), "first|second");
+    arktest.assertEQ(rec.get("second"), "two");
+    arktest.assertTrue(rec.has("second"));
+    arktest.assertFalse(rec.has("missing"));
+    const copy = new Record<string, Any>();
+    for (const pair of rec.entries()) {
+        copy.set(pair[0], pair[1]);
+    }
+    arktest.assertEQ(copy.size, 2);
+    arktest.assertEQ(copy.get("second"), "two");
+}
+
+function checkArrayDomain(): void {
+    const arr = new DerivedArray();
+    const fields = reflect.getInstanceFieldsRecursive(Type.of(arr));
+    arktest.assertEQ(fields.length, 1);
+    arktest.assertEQ(fields[0].getName(), "tag");
+    arktest.assertEQ(fields[0].getValue(arr), "public");
+    arktest.assertEQ(arr.length, 2);
+    arktest.assertEQ(arr[0], 2);
+    arktest.assertEQ(arr[1], 5);
+
+    const array = new Array<int>(2, 5);
+    arktest.assertEQ(reflect.getInstanceFieldsRecursive(Type.of(array)).length, 0);
+    arktest.assertEQ(array.length, 2);
+    arktest.assertEQ(array[0], 2);
+    arktest.assertEQ(array[1], 5);
+}
+
+function checkTypedIndexing(): void {
+    const text = "xy";
+    arktest.assertEQ(text.length, 2);
+    arktest.assertEQ(text.charAt(0), c'x');
+    arktest.assertEQ(text.charAt(1), c'y');
+
+    const fixed: FixedArray<int | undefined> = [3, undefined];
+    arktest.assertEQ(fixed.length, 2);
+    arktest.assertEQ(fixed[0], 3);
+    arktest.assertEQ(fixed[1], undefined);
+
+    const booleanValues: ValueArray<boolean> = [true, false];
+    arktest.assertEQ(booleanValues.length, 2);
+    arktest.assertEQ(booleanValues[1], false);
+    const byteValues: ValueArray<byte> = [1, 2];
+    arktest.assertEQ(byteValues.length, 2);
+    arktest.assertEQ(byteValues[1], 2 as byte);
+    const charValues: ValueArray<char> = [c'x', c'y'];
+    arktest.assertEQ(charValues.length, 2);
+    arktest.assertEQ(charValues[1], c'y');
+    const shortValues: ValueArray<short> = [1, 2];
+    arktest.assertEQ(shortValues.length, 2);
+    arktest.assertEQ(shortValues[1], 2 as short);
+    const intValues: ValueArray<int> = [6, 8];
+    arktest.assertEQ(intValues.length, 2);
+    arktest.assertEQ(intValues[1], 8);
+    const longValues: ValueArray<long> = [1, 2];
+    arktest.assertEQ(longValues.length, 2);
+    arktest.assertEQ(longValues[1], 2 as long);
+    const floatValues: ValueArray<float> = [1, 2];
+    arktest.assertEQ(floatValues.length, 2);
+    arktest.assertEQ(floatValues[1], 2 as float);
+    const doubleValues: ValueArray<double> = [1, 2];
+    arktest.assertEQ(doubleValues.length, 2);
+    arktest.assertEQ(doubleValues[1], 2 as double);
 }
 
 function main(): void {
-    checkDerivedArray();
-    const o = new Child();
-    check(o, ["secret", "parent", "child", "missing", "nil"], [4, "base", 3, undefined, null]);
-    arktest.assertFalse(Object.hasOwn(o, "ignored"));
-    arktest.assertEQ(Type.of(o).getInstanceField("secret"), undefined);
-    arktest.assertEQ(Type.from<Base>().getInstanceField("secret"), undefined);
-    checkArray(new Array<int>(2, 5), [2, 5]);
-    checkArray([3, undefined] as FixedArray<int | undefined>, [3, undefined]);
-    checkArray([6, 8] as ValueArray<int>, [6, 8]);
-    checkArray([true, false] as ValueArray<boolean>, [true, false]);
-    checkArray([c'x', c'y'] as ValueArray<char>, [c'x', c'y']);
-    checkArray([1, 2] as ValueArray<byte>, [1 as byte, 2 as byte]);
-    checkArray([1, 2] as ValueArray<short>, [1 as short, 2 as short]);
-    checkArray([1, 2] as ValueArray<long>, [1 as long, 2 as long]);
-    checkArray([1, 2] as ValueArray<float>, [1 as float, 2 as float]);
-    checkArray([1, 2] as ValueArray<double>, [1 as double, 2 as double]);
-    checkArray("xy", ["x", "y"]);
-    check(new Int(2), [], []);
-    check(named, [], []);
-    arktest.assertEQ(Object.getOwnPropertyNames(named).join("|"), "length|name");
+    checkTypedIndexing();
+    checkFields();
+    checkArrayFields();
+    checkRecords();
+    checkArrayDomain();
     arktest.assertEQ(named.name, "named");
-    check(Color.Red, ["value", "name", "#ordinal"], [0, "Red", 0]);
     arktest.assertEQ(Type.ofAny(null), Type.from<null>());
     arktest.assertEQ(Type.ofAny(undefined), undefined);
 }

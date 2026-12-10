@@ -21,7 +21,7 @@ function main(): void {
         const value: {{.item.name}} = {{.init_value}};
         values[0] = value;
         arktest.assertEQ(checkTestResult(values[0], value), 0);
-        const elements = Object.values(values as Object);
+        const elements: FixedArray<Any> = values;
         arktest.assertEQ(elements.length, 1);
         arktest.assertEQ(checkTestResult(elements[0] as {{.item.name}}, value), 0);
     }

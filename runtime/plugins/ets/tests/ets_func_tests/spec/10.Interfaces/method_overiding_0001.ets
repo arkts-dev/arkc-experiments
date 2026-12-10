@@ -18,9 +18,9 @@ desc: 10.6.2 Inheritance and Overriding
 tags: [compile-only]
 ---*/
 
-type EntryType = [PropertyKey, Any]
+type EntryType = [string, Any]
 type __Record<K, V> = Map<K, V>
-type RecordForObject = Map<PropertyKey, Any>
+type RecordForObject = Map<string, Any>
 
 interface I {
     keys(o: Object): string[]
@@ -29,7 +29,7 @@ interface I {
     hasOwn(target: Object, key: string): boolean
     hasOwn(target: Object, index: number): boolean
     values__(o: Object): Any[]
-    fromEntries<T>(entries: Map<PropertyKey, T>): __Record<PropertyKey, T>
+    fromEntries<T>(entries: Map<string, T>): __Record<string, T>
     assign(target: RecordForObject,  ...source: Object[]): RecordForObject
 }
 

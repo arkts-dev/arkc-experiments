@@ -15,6 +15,8 @@
 
 package std.core;
 
+// The VM uses this non-exported base for weak references and finalization nodes.
+// Keep the deref method here: existing bytecode calls its original declaring class.
 class BaseWeakRef<T> {
     // Reference to target object
     private referent: T | undefined;

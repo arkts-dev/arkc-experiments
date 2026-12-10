@@ -162,7 +162,7 @@ function jsonStringify() {
     let json = JSON.stringify(obj)
     arktest.assertEQ(json, '{"__backing_user":"tester","nickname":"test123"}')
     let jsonObj: TestClass1 = JSON.parse<TestClass1>(json, Type.of(obj)) as TestClass1
-    arktest.assertEQ(Object.keys(jsonObj).length, 3)
+    arktest.assertEQ(Type.of(jsonObj).getInstanceFields().length, 3)
     arktest.assertEQ(jsonObj?.user, 'tester')
     arktest.assertEQ(jsonObj?.password, 0)
     arktest.assertEQ(jsonObj?.nickname, '')
@@ -210,11 +210,11 @@ function jsonParseThrow() {
     arktest.assertEQ(obj2!.nickname, 'test123')
     arktest.assertEQ(obj2!.password, 0)
     let jsonObj: TestClass4 = JSON.parse<TestClass4>(json3, Type.of(obj))!
-    arktest.assertEQ(Object.keys(jsonObj).length, 3)
+    arktest.assertEQ(Type.of(jsonObj).getInstanceFields().length, 3)
     arktest.assertEQ(jsonObj?.user, 'tester')
     arktest.assertEQ(jsonObj?.password, 123456)
     arktest.assertEQ(jsonObj?.nickname, 'test123')
-    arktest.assertEQ(Object.hasOwn(jsonObj, 'nickname1'), false)
+    arktest.assertEQ(Type.of(jsonObj).getInstanceField('nickname1'), undefined)
 }
 
 function jsonStringifyExtend() {
@@ -232,11 +232,11 @@ function jsonStringifyNest() {
     let json9 = JSON.stringify(obj9)
     arktest.assertEQ(json9, '{"name1":"TestClass9","nickname":{"name8":"TestClass8","nickname":"class8_nickname"}}')
     let jsonObj: TestClass9 = JSON.parse<TestClass9>(json9, Type.from<TestClass9>()) as TestClass9
-    arktest.assertEQ(Object.keys(jsonObj).length, 2)
+    arktest.assertEQ(Type.of(jsonObj).getInstanceFields().length, 2)
     arktest.assertEQ(jsonObj.name1, 'TestClass9')
     arktest.assertEQ(Type.ofAny(jsonObj.nickname) === Type.of(obj8), true)
     let obj3 = (jsonObj.nickname) as TestClass8
-    arktest.assertEQ(Object.hasOwn(obj3, 'name8'), false)
+    arktest.assertEQ(Type.of(obj3).getInstanceField('name8'), undefined)
     arktest.assertEQ(obj3.name1, 'TestClass8')
     arktest.assertEQ(obj3.nickname, 'class8_nickname')
 }

@@ -43,14 +43,10 @@ public:
         return GetFieldPrimitive<EtsInt>(GetSignOffset());
     }
 
+    // Native consumers of a published BigInt may only read its limbs.
     const EtsIntArray *GetBytes() const
     {
-        return const_cast<EtsBigInt *>(this)->GetBytes();
-    }
-
-    EtsIntArray *GetBytes()
-    {
-        return reinterpret_cast<EtsIntArray *>(GetFieldObject(GetBytesOffset()));
+        return reinterpret_cast<const EtsIntArray *>(GetFieldObject(GetBytesOffset(), false));
     }
 
     static constexpr size_t GetBytesOffset()
@@ -66,7 +62,7 @@ public:
     uint32_t GetHashCode() const
     {
         auto hashCode = static_cast<uint32_t>(GetSign());
-        auto *bytes = reinterpret_cast<const EtsIntArray *>(GetBytes());
+        const auto *bytes = GetBytes();
         if (bytes == nullptr) {
             return hashCode;
         }

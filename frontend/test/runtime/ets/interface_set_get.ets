@@ -13,10 +13,16 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 interface I {
     set foo(s: string)
     get foo(): string
 }
 
 let o: I = {foo: "1"};
-arktest.assertEQ(Object.hasOwn(o, "foo"), true, 'Object.hasOwn(o, "foo") != true');
+const field = Type.of(o).getInstanceField("foo")!;
+arktest.assertEQ(field.getValue(o), "1");
+o.foo = "2";
+arktest.assertEQ(field.getValue(o), "2");
+arktest.assertEQ(o.foo, "2");

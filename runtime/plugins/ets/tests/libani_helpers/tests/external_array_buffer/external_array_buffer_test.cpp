@@ -34,6 +34,12 @@ public:
 
 void TestFinalizer([[maybe_unused]] void *data, [[maybe_unused]] void *finalizerHint) {}
 
+static void CountFinalization([[maybe_unused]] void *data, void *hint)
+{
+    ++*static_cast<int *>(hint);
+}
+
+
 TEST_F(ExternalArrayBufferTest, CreateExternalArrayBuffer)
 {
     static constexpr int SIZE = 3U;
@@ -48,6 +54,35 @@ TEST_F(ExternalArrayBufferTest, CreateExternalArrayBuffer)
     status = CreateFinalizableArrayBuffer(env_, buffer.data(), SIZE, TestFinalizer, nullptr, &finalizableArrayBuffer);
     ASSERT_EQ(status, ANI_OK);
     CheckArrayBuffer(finalizableArrayBuffer, buffer.data(), SIZE);
+}
+
+class ExternalFinalizerTest : public ExternalArrayBufferTest {
+public:
+    void TearDown() override
+    {
+        ExternalArrayBufferTest::TearDown();
+        EXPECT_EQ(finalized_, 1);
+        EXPECT_EQ(detachedFinalized_, 0);
+    }
+
+protected:
+    // These are valid until VM destruction in TearDown.
+    alignas(uintptr_t) std::array<uint8_t, 8> liveStorage_ {};
+    alignas(uintptr_t) std::array<uint8_t, 8> detachedStorage_ {};
+    int finalized_ = 0;
+    int detachedFinalized_ = 0;
+};
+
+TEST_F(ExternalFinalizerTest, DetachCancelsOnlyItsFinalizer)
+{
+    ani_arraybuffer live {};
+    ASSERT_EQ(CreateFinalizableArrayBuffer(env_, liveStorage_.data(), liveStorage_.size(), CountFinalization,
+                                           &finalized_, &live), ANI_OK);
+    ani_arraybuffer detached {};
+    ASSERT_EQ(CreateFinalizableArrayBuffer(env_, detachedStorage_.data(), detachedStorage_.size(), CountFinalization,
+                                           &detachedFinalized_, &detached), ANI_OK);
+    ASSERT_EQ(DetachArrayBuffer(env_, detached), ANI_OK);
+    EXPECT_EQ(DetachArrayBuffer(env_, detached), ANI_INVALID_ARGS);
 }
 
 TEST_F(ExternalArrayBufferTest, CreateExternalArrayBufferInvalid)

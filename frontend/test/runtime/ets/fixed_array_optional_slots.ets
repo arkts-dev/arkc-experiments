@@ -17,7 +17,51 @@ import { Type } from "arkruntime";
 
 class WithMethod { method(x: int): void {} }
 
+function checkAllocationIdentity(): void {
+    const original = new FixedArray<int>(40, 0);
+    for (let i = 0; i < original.length; ++i) {
+        original[i] = original.length - i;
+    }
+    const copied = copyOf(original);
+    const sliced = slice(original, 2, 8);
+    arktest.assertEQ(Type.of(copied), Type.of(original));
+    arktest.assertEQ(Type.of(sliced), Type.of(original));
+    arktest.assertEQ(sliced.length, 6);
+    arktest.assertEQ(sliced[0], 38);
+    // Long enough to exercise the scratch allocations in both merge sorts.
+    arr_sort_stable(copied, 0, copied.length, (a: int, b: int): int => a - b);
+    sort_stable<int>(original, 0, original.length, (a: int, b: int): int => a - b);
+    for (let i = 0; i < original.length; ++i) {
+        arktest.assertEQ(copied[i], i + 1);
+        arktest.assertEQ(original[i], i + 1);
+    }
+}
+
+class ShrinkingConcatArray extends Array<int> {
+    private reads: int = 0;
+
+    constructor() { super(8, 9); }
+
+    override get length(): int { return this.reads++ == 0 ? 2 : 1; }
+}
+
+function checkConcatDoesNotPublishUnfilledArray(): void {
+    const source: FixedArray<int> = [7];
+    const shrinking: ConcatArray<int> = new ShrinkingConcatArray();
+    arktest.expectThrow(() => { concat(source, shrinking); },
+        (error: Error) => error instanceof RangeError && error.message === "ConcatArray length changed during concat");
+    const stable: ConcatArray<int> = new Array<int>(8, 9);
+    const result = concat(source, stable);
+    arktest.assertEQ(Type.of(result), Type.of(source));
+    arktest.assertEQ(result.length, 3);
+    arktest.assertEQ(result[0], 7);
+    arktest.assertEQ(result[1], 8);
+    arktest.assertEQ(result[2], 9);
+}
+
 function main(): void {
+    checkAllocationIdentity();
+    checkConcatDoesNotPublishUnfilledArray();
     const dense: FixedArray<int> = [2, 3];
     let sum = 0;
     forEach(dense, (n: int) => { sum += n; });
@@ -30,6 +74,15 @@ function main(): void {
     const primitiveType = Type.of(primitives);
     arktest.assertTrue(primitiveType.getFixedArrayComponentType()!.isPrimitive());
     const parsed = JSON.parse<ValueArray<int>>("[2,3]", primitiveType)!;
+    arktest.assertEQ(Type.of(parsed), primitiveType);
+    const parsedBoxed = JSON.parse<FixedArray<int>>("[2,3]", boxedType)!;
+    arktest.assertEQ(Type.of(parsedBoxed), boxedType);
+    arktest.assertEQ(parsedBoxed[0], 2);
+    arktest.assertEQ(parsedBoxed[1], 3);
+    const clonedPrimitive = deepcopy(primitives)!;
+    arktest.assertEQ(Type.of(clonedPrimitive), primitiveType);
+    arktest.assertTrue(clonedPrimitive !== primitives);
+    arktest.assertEQ(clonedPrimitive[1], 3);
     arktest.assertEQ(parsed[0], 2);
     arktest.assertEQ(parsed[1], 3);
     const values: FixedArray<int | undefined> = [2, undefined];
@@ -39,13 +92,14 @@ function main(): void {
     arktest.assertEQ(values[0], 2);
     const cloned = deepcopy(values)!;
     arktest.assertTrue(cloned instanceof FixedArray<int | undefined>);
+    arktest.assertEQ(Type.of(cloned), Type.of(values));
+    arktest.assertTrue(cloned !== values);
     arktest.assertEQ(cloned[1], undefined);
     arktest.assertEQ(at(values, 0), 2);
     arktest.assertEQ(at(values, 1), undefined);
-    const value = Object.values(values);
     arktest.assertTrue(!Type.of(values).getFixedArrayComponentType()!.isPrimitive());
-    arktest.assertEQ(value[0], 2);
-    arktest.assertEQ(value[1], undefined);
+    arktest.assertEQ(erased[0], 2);
+    arktest.assertEQ(erased[1], undefined);
     arktest.assertEQ(JSON.stringify(values), "[2,null]");
     const booleans: FixedArray<boolean | undefined> = [false, undefined, true];
     arktest.assertEQ(JSON.stringify(booleans), "[false,null,true]");

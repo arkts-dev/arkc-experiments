@@ -2269,9 +2269,9 @@ results when object structures change at runtime.
 Instead of ``for .. in``:
 
 1. For arrays, use the standard ``for`` loop with numeric indices;
-2. For object properties, use ``Object.keys()`` or ``Object.entries()``
-   with a ``for .. of`` loop;
-3. For iterating over collections, use the ``for .. of`` loop.
+2. For class instances, access their declared properties directly;
+3. For iterating over collections, use the ``for .. of`` loop and the typed
+   collection's iterator methods.
 
 
 |CB_BAD|
@@ -2304,8 +2304,12 @@ Instead of ``for .. in``:
     }
 
     let obj: CC = new CC()
-    for (let key: string of  Object.keys(obj)) {
-        console.log(key)
+    console.log(obj.f)
+    console.log(obj.q)
+
+    const rec: Record<string, int> = {"one": 1, "two": 2}
+    for (let entry of rec.entries()) {
+        console.log(entry[0], entry[1])
     }
 
 .. _R083:
@@ -4073,7 +4077,8 @@ APIs:
   ``__lookupGetter__``, ``__lookupSetter__``, ``create``, ``defineProperties``,
   ``defineProperty``, ``freeze``, ``getOwnPropertyDescriptor``,
   ``getOwnPropertyDescriptors``, ``getOwnPropertySymbols``, ``getPrototypeOf``,
-  ``hasOwnProperty``, ``is``, ``isExtensible``, ``isFrozen``, ``isPrototypeOf``,
+  ``getOwnPropertyNames``, ``keys``, ``values``, ``entries``, ``hasOwn``,
+  ``hasOwnProperty``, ``fromEntries``, ``assign``, ``is``, ``isExtensible``, ``isFrozen``, ``isPrototypeOf``,
   ``isSealed``, ``preventExtensions``, ``propertyIsEnumerable``, ``seal``,
   ``setPrototypeOf``;
 
@@ -4088,10 +4093,10 @@ APIs:
   ``handler.preventExtensions()``, ``handler.set()``,
   ``handler.setPrototypeOf()``.
 
-|LANG| supports the following APIs partially:
-
-``Object.assign(target: Record<string, Object | null | undefined>``,
-``...source: Object[]): Record<string, Object | null | undefined>``.
+Use declared properties for class instances, length and indices for arrays and
+strings, and typed collection iterators and ``has`` for maps and records.
+Construct records with literals or copy entries using the collection's ``set``
+method.
 
 |CB_SEE|
 ~~~~~~~~

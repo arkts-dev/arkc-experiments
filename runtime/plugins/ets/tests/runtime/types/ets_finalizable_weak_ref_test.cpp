@@ -123,6 +123,18 @@ TEST_F(EtsFinalizableWeakRefTest, FinalizableWeakRefMemoryLayout)
     CompareMemberOffsets(finalizableWeakRefClass, GetFinalizableWeakRefMembers());
 }
 
+TEST_F(EtsFinalizableWeakRefTest, NativeLinksStartUndefined)
+{
+    auto *coro = EtsCoroutine::GetCurrent();
+    ScopedManagedCodeThread managedScope(coro);
+    auto *executionCtx = EtsExecutionContext::FromMT(coro);
+    auto *node = EtsFinalizableWeakRef::Create(executionCtx);
+    ASSERT_NE(node, nullptr);
+    // Native list links represent ArkTS undefined as nullptr.
+    EXPECT_EQ(node->GetPrev(), nullptr);
+    EXPECT_EQ(node->GetNext(), nullptr);
+}
+
 template <size_t EVENT_COUNT>
 class TestEvent {
 public:

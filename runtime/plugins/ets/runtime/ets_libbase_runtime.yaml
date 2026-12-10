@@ -5296,21 +5296,6 @@ intrinsics:
 ############
 # std.core #
 ############
-  - name: StdCoreAllocGenericArray
-    space: ets
-    class_name: std.core.ETSGLOBAL
-    method_name: __alloc_array
-    static: true
-    signature:
-      ret: Y[]
-      args:
-        - i32
-        - U{std.core.Null,std.core.Object}
-      impl_args:
-        - i32
-        - Y
-    impl: ark::ets::intrinsics::StdCoreAllocGenericArray
-
   - name: StdCoreBoolCopyTo
     space: ets
     class_name: std.core.ETSGLOBAL
@@ -6983,11 +6968,11 @@ intrinsics:
 
   - name: StdCoreRuntimeAllocSameTypeArray
     space: ets
-    class_name: arkruntime.Runtime
-    method_name: allocSameTypeArray
+    class_name: arkruntime.stub
+    method_name: allocateFixedArray
     static: true
     signature:
-      ret: Y[]
+      ret: std.core.Object
       args: [ arkruntime.Type, i32 ]
     impl: ark::ets::intrinsics::StdCoreRuntimeAllocSameTypeArray
     clear_flags: [ ]
@@ -7113,20 +7098,6 @@ intrinsics:
       args:
         - std.core.Object
     impl: ark::ets::intrinsics::ReflectFieldGetValueInternal
-
-##############################
-# arkruntime.reflect.internals #
-##############################
-
-  - name: StdCoreReflectInternalsCreateFixedArray
-    space: ets
-    class_name: arkruntime.reflect.internals
-    method_name: createFixedArray
-    static: true
-    signature:
-      ret: std.core.Object
-      args: [ arkruntime.Type, i32 ]
-    impl: ark::ets::intrinsics::StdCoreReflectInternalsCreateFixedArray
 
 ##################
 # arkruntime.Type #
@@ -7256,12 +7227,12 @@ intrinsics:
 
   - name: StdCoreClassGetInstanceFieldByNameInternal
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime.Type
     method_name: getInstanceFieldByNameInternal
-    static: true
+    static: false
     signature:
       ret: arkruntime.reflect.InstanceField
-      args: [ arkruntime.Type, std.core.String, u1 ]
+      args: [ std.core.String ]
     impl: ark::ets::intrinsics::StdCoreClassGetInstanceFieldByNameInternal
 
   - name: StdCoreClassGetStaticFieldByNameInternal
@@ -7296,12 +7267,12 @@ intrinsics:
 
   - name: StdCoreClassGetInstanceFieldsInternal
     space: ets
-    class_name: arkruntime.ETSGLOBAL
+    class_name: arkruntime.Type
     method_name: getInstanceFieldsInternal
-    static: true
+    static: false
     signature:
       ret: arkruntime.reflect.InstanceField[]
-      args: [ arkruntime.Type, u1 ]
+      args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassGetInstanceFieldsInternal
 
   - name: StdCoreClassGetStaticFieldsInternal

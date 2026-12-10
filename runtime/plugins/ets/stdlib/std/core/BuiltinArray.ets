@@ -15,6 +15,8 @@
 
 package std.core;
 
+import { Type, stub } from "arkruntime";
+
 // Historically generated; maintained here. genlib.sh does not generate this file.
 
 function asIntOrDefault(n: int | undefined, def: int): int {
@@ -47,10 +49,6 @@ function checkRange(arrLen: int, startIndex: int, endIndex: int): boolean {
     // startIndex <= endIndex is used to cover empty array case
     return ((0 <= startIndex) && (startIndex <= endIndex) && (endIndex <= arrLen));
 }
-
-// Allocate a temporary array with the component class of the supplied array.
-// Callers initialize every element before returning it to source code.
-native function __alloc_array<T>(len: int, ofType: Object | null): FixedArray<T>
 
 class BuiltinArrayKeysIterator implements IterableIterator<int> {
     private len: int
@@ -386,7 +384,7 @@ export function slice(self: FixedArray<boolean>, start?: int, end?: int): FixedA
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<boolean> = __alloc_array<boolean>(count, self)
+    let res : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<boolean>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -533,7 +531,7 @@ export function toSpliced(self: FixedArray<boolean>, start: int, delete: int, ..
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<boolean> = __alloc_array<boolean>(len - delete + items.length, self);
+    const res : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<boolean>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -645,7 +643,7 @@ export function reverse(self: FixedArray<boolean>): FixedArray<boolean> {
  * @returns { FixedArray<boolean> } A new reversed array.
  */
 export function toReversed(self: FixedArray<boolean>): FixedArray<boolean> {
-    let arr : FixedArray<boolean> = __alloc_array<boolean>(self.length, self)
+    let arr : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<boolean>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -703,7 +701,7 @@ export function entries(self: FixedArray<boolean>): IterableIterator<[int, boole
  */
 export function map(self: FixedArray<boolean>, callbackfn: (value: boolean, index: int, array: FixedArray<boolean>) => boolean): FixedArray<boolean> {
     const len = self.length;
-    let res : FixedArray<boolean> = __alloc_array<boolean>(len, self);
+    let res : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<boolean>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -742,7 +740,7 @@ export function reduceRight(self: FixedArray<boolean>, callbackfn: (previousValu
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<boolean>, fn: (v: boolean, k: int, array: FixedArray<boolean>) => boolean): FixedArray<boolean> {
-    const selected = __alloc_array<boolean>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<boolean>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -759,7 +757,7 @@ export function concat(self: FixedArray<boolean>, fst: FixedArray<boolean>, ...m
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<boolean> = __alloc_array<boolean>(ln, self);
+    const r : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<boolean>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -787,7 +785,7 @@ export function concat(self: FixedArray<boolean>, ...items: FixedArray<ConcatArr
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<boolean> = __alloc_array<boolean>(totalAdd, self);
+    const buf : FixedArray<boolean> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<boolean>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -802,6 +800,11 @@ export function concat(self: FixedArray<boolean>, ...items: FixedArray<ConcatArr
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -1202,7 +1205,7 @@ export function slice(self: FixedArray<byte>, start?: int, end?: int): FixedArra
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<byte> = __alloc_array<byte>(count, self)
+    let res : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<byte>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -1349,7 +1352,7 @@ export function toSpliced(self: FixedArray<byte>, start: int, delete: int, ...it
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<byte> = __alloc_array<byte>(len - delete + items.length, self);
+    const res : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<byte>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -1461,7 +1464,7 @@ export function reverse(self: FixedArray<byte>): FixedArray<byte> {
  * @returns { FixedArray<byte> } A new reversed array.
  */
 export function toReversed(self: FixedArray<byte>): FixedArray<byte> {
-    let arr : FixedArray<byte> = __alloc_array<byte>(self.length, self)
+    let arr : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<byte>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -1519,7 +1522,7 @@ export function entries(self: FixedArray<byte>): IterableIterator<[int, byte]> {
  */
 export function map(self: FixedArray<byte>, callbackfn: (value: byte, index: int, array: FixedArray<byte>) => byte): FixedArray<byte> {
     const len = self.length;
-    let res : FixedArray<byte> = __alloc_array<byte>(len, self);
+    let res : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<byte>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -1558,7 +1561,7 @@ export function reduceRight(self: FixedArray<byte>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<byte>, fn: (v: byte, k: int, array: FixedArray<byte>) => boolean): FixedArray<byte> {
-    const selected = __alloc_array<byte>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<byte>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -1575,7 +1578,7 @@ export function concat(self: FixedArray<byte>, fst: FixedArray<byte>, ...more: F
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<byte> = __alloc_array<byte>(ln, self);
+    const r : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<byte>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -1603,7 +1606,7 @@ export function concat(self: FixedArray<byte>, ...items: FixedArray<ConcatArray<
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<byte> = __alloc_array<byte>(totalAdd, self);
+    const buf : FixedArray<byte> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<byte>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -1618,6 +1621,11 @@ export function concat(self: FixedArray<byte>, ...items: FixedArray<ConcatArray<
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -2018,7 +2026,7 @@ export function slice(self: FixedArray<short>, start?: int, end?: int): FixedArr
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<short> = __alloc_array<short>(count, self)
+    let res : FixedArray<short> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<short>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -2165,7 +2173,7 @@ export function toSpliced(self: FixedArray<short>, start: int, delete: int, ...i
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<short> = __alloc_array<short>(len - delete + items.length, self);
+    const res : FixedArray<short> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<short>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -2277,7 +2285,7 @@ export function reverse(self: FixedArray<short>): FixedArray<short> {
  * @returns { FixedArray<short> } A new reversed array.
  */
 export function toReversed(self: FixedArray<short>): FixedArray<short> {
-    let arr : FixedArray<short> = __alloc_array<short>(self.length, self)
+    let arr : FixedArray<short> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<short>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -2335,7 +2343,7 @@ export function entries(self: FixedArray<short>): IterableIterator<[int, short]>
  */
 export function map(self: FixedArray<short>, callbackfn: (value: short, index: int, array: FixedArray<short>) => short): FixedArray<short> {
     const len = self.length;
-    let res : FixedArray<short> = __alloc_array<short>(len, self);
+    let res : FixedArray<short> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<short>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -2374,7 +2382,7 @@ export function reduceRight(self: FixedArray<short>, callbackfn: (previousValue:
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<short>, fn: (v: short, k: int, array: FixedArray<short>) => boolean): FixedArray<short> {
-    const selected = __alloc_array<short>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<short>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -2391,7 +2399,7 @@ export function concat(self: FixedArray<short>, fst: FixedArray<short>, ...more:
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<short> = __alloc_array<short>(ln, self);
+    const r : FixedArray<short> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<short>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -2419,7 +2427,7 @@ export function concat(self: FixedArray<short>, ...items: FixedArray<ConcatArray
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<short> = __alloc_array<short>(totalAdd, self);
+    const buf : FixedArray<short> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<short>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -2434,6 +2442,11 @@ export function concat(self: FixedArray<short>, ...items: FixedArray<ConcatArray
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -2834,7 +2847,7 @@ export function slice(self: FixedArray<int>, start?: int, end?: int): FixedArray
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<int> = __alloc_array<int>(count, self)
+    let res : FixedArray<int> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<int>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -2981,7 +2994,7 @@ export function toSpliced(self: FixedArray<int>, start: int, delete: int, ...ite
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<int> = __alloc_array<int>(len - delete + items.length, self);
+    const res : FixedArray<int> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<int>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -3093,7 +3106,7 @@ export function reverse(self: FixedArray<int>): FixedArray<int> {
  * @returns { FixedArray<int> } A new reversed array.
  */
 export function toReversed(self: FixedArray<int>): FixedArray<int> {
-    let arr : FixedArray<int> = __alloc_array<int>(self.length, self)
+    let arr : FixedArray<int> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<int>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -3151,7 +3164,7 @@ export function entries(self: FixedArray<int>): IterableIterator<[int, int]> {
  */
 export function map(self: FixedArray<int>, callbackfn: (value: int, index: int, array: FixedArray<int>) => int): FixedArray<int> {
     const len = self.length;
-    let res : FixedArray<int> = __alloc_array<int>(len, self);
+    let res : FixedArray<int> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<int>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -3190,7 +3203,7 @@ export function reduceRight(self: FixedArray<int>, callbackfn: (previousValue: i
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<int>, fn: (v: int, k: int, array: FixedArray<int>) => boolean): FixedArray<int> {
-    const selected = __alloc_array<int>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<int>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -3207,7 +3220,7 @@ export function concat(self: FixedArray<int>, fst: FixedArray<int>, ...more: Fix
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<int> = __alloc_array<int>(ln, self);
+    const r : FixedArray<int> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<int>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -3235,7 +3248,7 @@ export function concat(self: FixedArray<int>, ...items: FixedArray<ConcatArray<i
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<int> = __alloc_array<int>(totalAdd, self);
+    const buf : FixedArray<int> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<int>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -3250,6 +3263,11 @@ export function concat(self: FixedArray<int>, ...items: FixedArray<ConcatArray<i
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -3650,7 +3668,7 @@ export function slice(self: FixedArray<long>, start?: int, end?: int): FixedArra
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<long> = __alloc_array<long>(count, self)
+    let res : FixedArray<long> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<long>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -3797,7 +3815,7 @@ export function toSpliced(self: FixedArray<long>, start: int, delete: int, ...it
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<long> = __alloc_array<long>(len - delete + items.length, self);
+    const res : FixedArray<long> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<long>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -3909,7 +3927,7 @@ export function reverse(self: FixedArray<long>): FixedArray<long> {
  * @returns { FixedArray<long> } A new reversed array.
  */
 export function toReversed(self: FixedArray<long>): FixedArray<long> {
-    let arr : FixedArray<long> = __alloc_array<long>(self.length, self)
+    let arr : FixedArray<long> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<long>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -3967,7 +3985,7 @@ export function entries(self: FixedArray<long>): IterableIterator<[int, long]> {
  */
 export function map(self: FixedArray<long>, callbackfn: (value: long, index: int, array: FixedArray<long>) => long): FixedArray<long> {
     const len = self.length;
-    let res : FixedArray<long> = __alloc_array<long>(len, self);
+    let res : FixedArray<long> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<long>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -4006,7 +4024,7 @@ export function reduceRight(self: FixedArray<long>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<long>, fn: (v: long, k: int, array: FixedArray<long>) => boolean): FixedArray<long> {
-    const selected = __alloc_array<long>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<long>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -4023,7 +4041,7 @@ export function concat(self: FixedArray<long>, fst: FixedArray<long>, ...more: F
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<long> = __alloc_array<long>(ln, self);
+    const r : FixedArray<long> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<long>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -4051,7 +4069,7 @@ export function concat(self: FixedArray<long>, ...items: FixedArray<ConcatArray<
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<long> = __alloc_array<long>(totalAdd, self);
+    const buf : FixedArray<long> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<long>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -4066,6 +4084,11 @@ export function concat(self: FixedArray<long>, ...items: FixedArray<ConcatArray<
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -4466,7 +4489,7 @@ export function slice(self: FixedArray<float>, start?: int, end?: int): FixedArr
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<float> = __alloc_array<float>(count, self)
+    let res : FixedArray<float> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<float>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -4613,7 +4636,7 @@ export function toSpliced(self: FixedArray<float>, start: int, delete: int, ...i
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<float> = __alloc_array<float>(len - delete + items.length, self);
+    const res : FixedArray<float> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<float>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -4733,7 +4756,7 @@ export function reverse(self: FixedArray<float>): FixedArray<float> {
  * @returns { FixedArray<float> } A new reversed array.
  */
 export function toReversed(self: FixedArray<float>): FixedArray<float> {
-    let arr : FixedArray<float> = __alloc_array<float>(self.length, self)
+    let arr : FixedArray<float> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<float>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -4791,7 +4814,7 @@ export function entries(self: FixedArray<float>): IterableIterator<[int, float]>
  */
 export function map(self: FixedArray<float>, callbackfn: (value: float, index: int, array: FixedArray<float>) => float): FixedArray<float> {
     const len = self.length;
-    let res : FixedArray<float> = __alloc_array<float>(len, self);
+    let res : FixedArray<float> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<float>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -4830,7 +4853,7 @@ export function reduceRight(self: FixedArray<float>, callbackfn: (previousValue:
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<float>, fn: (v: float, k: int, array: FixedArray<float>) => boolean): FixedArray<float> {
-    const selected = __alloc_array<float>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<float>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -4847,7 +4870,7 @@ export function concat(self: FixedArray<float>, fst: FixedArray<float>, ...more:
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<float> = __alloc_array<float>(ln, self);
+    const r : FixedArray<float> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<float>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -4875,7 +4898,7 @@ export function concat(self: FixedArray<float>, ...items: FixedArray<ConcatArray
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<float> = __alloc_array<float>(totalAdd, self);
+    const buf : FixedArray<float> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<float>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -4890,6 +4913,11 @@ export function concat(self: FixedArray<float>, ...items: FixedArray<ConcatArray
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -5290,7 +5318,7 @@ export function slice(self: FixedArray<double>, start?: int, end?: int): FixedAr
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<double> = __alloc_array<double>(count, self)
+    let res : FixedArray<double> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<double>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -5437,7 +5465,7 @@ export function toSpliced(self: FixedArray<double>, start: int, delete: int, ...
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<double> = __alloc_array<double>(len - delete + items.length, self);
+    const res : FixedArray<double> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<double>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -5557,7 +5585,7 @@ export function reverse(self: FixedArray<double>): FixedArray<double> {
  * @returns { FixedArray<double> } A new reversed array.
  */
 export function toReversed(self: FixedArray<double>): FixedArray<double> {
-    let arr : FixedArray<double> = __alloc_array<double>(self.length, self)
+    let arr : FixedArray<double> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<double>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -5615,7 +5643,7 @@ export function entries(self: FixedArray<double>): IterableIterator<[int, double
  */
 export function map(self: FixedArray<double>, callbackfn: (value: double, index: int, array: FixedArray<double>) => double): FixedArray<double> {
     const len = self.length;
-    let res : FixedArray<double> = __alloc_array<double>(len, self);
+    let res : FixedArray<double> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<double>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -5654,7 +5682,7 @@ export function reduceRight(self: FixedArray<double>, callbackfn: (previousValue
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<double>, fn: (v: double, k: int, array: FixedArray<double>) => boolean): FixedArray<double> {
-    const selected = __alloc_array<double>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<double>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -5671,7 +5699,7 @@ export function concat(self: FixedArray<double>, fst: FixedArray<double>, ...mor
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<double> = __alloc_array<double>(ln, self);
+    const r : FixedArray<double> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<double>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -5699,7 +5727,7 @@ export function concat(self: FixedArray<double>, ...items: FixedArray<ConcatArra
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<double> = __alloc_array<double>(totalAdd, self);
+    const buf : FixedArray<double> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<double>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -5714,6 +5742,11 @@ export function concat(self: FixedArray<double>, ...items: FixedArray<ConcatArra
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -6114,7 +6147,7 @@ export function slice(self: FixedArray<char>, start?: int, end?: int): FixedArra
     if (count < 0) {
         count = 0;
     }
-    let res : FixedArray<char> = __alloc_array<char>(count, self)
+    let res : FixedArray<char> = stub.allocateFixedArray(Type.of(self), count) as FixedArray<char>
     copyTo(self, res, 0, relStart, relStart + count);
     return res
 }
@@ -6261,7 +6294,7 @@ export function toSpliced(self: FixedArray<char>, start: int, delete: int, ...it
     if (start > len - delete) {
         delete = len - start
     }
-    const res : FixedArray<char> = __alloc_array<char>(len - delete + items.length, self);
+    const res : FixedArray<char> = stub.allocateFixedArray(Type.of(self), len - delete + items.length) as FixedArray<char>;
     for (let i = 0; i < start; i++) {
         res[i] = self[i]
     }
@@ -6373,7 +6406,7 @@ export function reverse(self: FixedArray<char>): FixedArray<char> {
  * @returns { FixedArray<char> } A new reversed array.
  */
 export function toReversed(self: FixedArray<char>): FixedArray<char> {
-    let arr : FixedArray<char> = __alloc_array<char>(self.length, self)
+    let arr : FixedArray<char> = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<char>
     for (let i = 0; i < self.length; i++) {
         arr[self.length - 1 - i] = self[i]
     }
@@ -6431,7 +6464,7 @@ export function entries(self: FixedArray<char>): IterableIterator<[int, char]> {
  */
 export function map(self: FixedArray<char>, callbackfn: (value: char, index: int, array: FixedArray<char>) => char): FixedArray<char> {
     const len = self.length;
-    let res : FixedArray<char> = __alloc_array<char>(len, self);
+    let res : FixedArray<char> = stub.allocateFixedArray(Type.of(self), len) as FixedArray<char>;
     for (let i = 0; i < len; i++) {
         res[i] = callbackfn(self[i], i, self);
     }
@@ -6470,7 +6503,7 @@ export function reduceRight(self: FixedArray<char>, callbackfn: (previousValue: 
  * @returns New `Array` instance constructed from `this` with elements filtered using test function `fn`.
  */
 export function filter(self: FixedArray<char>, fn: (v: char, k: int, array: FixedArray<char>) => boolean): FixedArray<char> {
-    const selected = __alloc_array<char>(self.length, self);
+    const selected = stub.allocateFixedArray(Type.of(self), self.length) as FixedArray<char>;
     let count = 0;
     for (let i = 0; i < self.length; ++i) {
         const value = self[i];
@@ -6487,7 +6520,7 @@ export function concat(self: FixedArray<char>, fst: FixedArray<char>, ...more: F
     for (let i = 0; i < more.length; i++) {
         ln += more[i].length
     }
-    const r : FixedArray<char> = __alloc_array<char>(ln, self);
+    const r : FixedArray<char> = stub.allocateFixedArray(Type.of(self), ln) as FixedArray<char>;
     try {
         copyTo(self, r, 0, 0, self.length);
         copyTo(fst, r, self.length, 0, fst.length);
@@ -6515,7 +6548,7 @@ export function concat(self: FixedArray<char>, ...items: FixedArray<ConcatArray<
         totalAdd += items[i].length
     }
 
-    const buf : FixedArray<char> = __alloc_array<char>(totalAdd, self);
+    const buf : FixedArray<char> = stub.allocateFixedArray(Type.of(self), totalAdd) as FixedArray<char>;
 
     for (let i = 0; i < self.length; i++) {
         buf[i] = self[i];
@@ -6530,6 +6563,11 @@ export function concat(self: FixedArray<char>, ...items: FixedArray<ConcatArray<
         }
     }
 
+    // A ConcatArray length getter can change between sizing and copying.
+    // Do not publish a non-nullable array with uninitialized elements.
+    if (insertTo != buf.length) {
+        throw new RangeError("ConcatArray length changed during concat");
+    }
     return buf;
 }
 
@@ -13176,8 +13214,8 @@ function perform_merge<T>(arr: FixedArray<T>, startIndex: int, midIndex: int, en
     const len1 = midIndex - startIndex + 1;
     const len2 = endIndex - midIndex;
     // Both scratch arrays use arr's component class and receive only elements copied from arr.
-    const left = __alloc_array<T>(len1, arr);
-    const right = __alloc_array<T>(len2, arr);
+    const left = stub.allocateFixedArray(Type.of(arr), len1) as FixedArray<T>;
+    const right = stub.allocateFixedArray(Type.of(arr), len2) as FixedArray<T>;
     copyTo(arr, left, 0, startIndex, startIndex + len1);
     copyTo(arr, right, 0, midIndex + 1, midIndex + 1 + len2);
     let i = 0;
