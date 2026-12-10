@@ -96,9 +96,6 @@
 
 namespace ark::es2panda::checker {
 
-static bool InferTypeArguments(Checker *checker, const ArenaVector<Type *> &typeParams, Type *paramType,
-                               Type *argumentType, Substitution *substitution);
-
 bool Checker::IsOverloadDeclaration(ir::Expression *expr)
 {
     while (expr->IsMemberExpression()) {
@@ -349,46 +346,16 @@ static bool ResolveInferredArguments(Checker *checker, Signature const *signatur
     return false;
 }
 
-static bool CompleteInferredConstraints(Checker *checker, Substitution *substitution, const lexer::SourcePosition &pos)
+static bool CheckInferredConstraints(Checker *checker, Substitution const *substitution, const lexer::SourcePosition &pos)
 {
-    // An inferred upper parameter must contain the arguments constrained below
-    // it. For <T extends D, D>(x: T, y: D), x and y supply lower bounds for D;
-    // two distinct string literal arguments therefore infer their union for D,
-    // rather than requiring the first literal to be the second one. These are
-    // call-local candidates. Propagate only direct parameter bounds and then
-    // prove every declared constraint normally, including D's own upper bound.
-    // An acyclic chain of N parameters reaches its fixed point within N passes.
-    for (size_t pass = 0; pass < substitution->size(); ++pass) {
-        bool changed = false;
-        for (auto const &[parameter, argument] : *substitution) {
-            auto *bound = parameter->GetConstraintType();
-            if (bound == nullptr || !bound->IsTypeParameter()) {
-                continue;
-            }
-            auto upper = substitution->find(bound->AsTypeParameter()->GetOriginal());
-            if (upper == substitution->end() || checker->Relation()->IsSubtypeOf(argument, upper->second)) {
-                continue;
-            }
-            upper->second = checker::CreateUnionType(checker, {upper->second, argument});
-            changed = true;
-        }
-        if (!changed) {
-            break;
-        }
-    }
-    for (auto it = substitution->begin(); it != substitution->end(); ++it) {
-        auto *constraintType = it->second;
-        auto *typeParameter = it->first->AsTypeParameter();
-
-        if (typeParameter->GetConstraintType() == nullptr) {
-            // Bound construction failed before this application. The owning
-            // declaration diagnosed it; an absent bound cannot be printed as
-            // a type or establish a successful application.
+    for (auto const &[parameter, argument] : *substitution) {
+        auto *bound = parameter->GetConstraintType();
+        if (bound == nullptr) {
+            // The declaration already diagnosed the invalid bound.
             return false;
         }
-        if (!IsCompatibleTypeArgument(checker, typeParameter, constraintType, substitution)) {
-            checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING,
-                              {constraintType, typeParameter->GetConstraintType()}, pos);
+        if (!IsCompatibleTypeArgument(checker, parameter, argument, substitution)) {
+            checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, bound}, pos);
             return false;
         }
     }
@@ -413,13 +380,13 @@ static bool CompleteCallTypeArguments(Checker *checker, Signature const *signatu
             }
             return false;
         }
-        if (!InferTypeArguments(checker, parameters, parameter, fallback->Substitute(checker->Relation(), arguments),
-                                arguments)) {
-            return false;
-        }
+        // A declared default completes this parameter. Only value arguments
+        // supply inference constraints for other omitted parameters.
+        auto *defaultType = fallback->Substitute(checker->Relation(), arguments);
+        checker->EmplaceSubstituted(arguments, parameter, defaultType);
     }
     return ResolveInferredArguments(checker, signature, arguments, pos) &&
-           CompleteInferredConstraints(checker, arguments, pos);
+           CheckInferredConstraints(checker, arguments, pos);
 }
 
 static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node)
@@ -1331,21 +1298,6 @@ static bool AddCallArgumentConstraint(Checker *checker, ArgumentConstraints &con
     auto *element = util::Helpers::IsArrayType(operand) ? checker->GetElementTypeOfArray(operand)
                                                         : checker->GetElementTypeOfSpreadType(operand, argument);
     return constraints.Add(parameter, element);
-}
-
-static bool InferTypeArguments(Checker *checker, ArenaVector<Type *> const &parameters, Type *parameter, Type *argument,
-                               Substitution *substitution)
-{
-    ArgumentConstraints constraints(checker, parameters, *substitution);
-    if (!constraints.Add(parameter, argument)) {
-        return false;
-    }
-    auto solution = constraints.Resolve();
-    if (!solution.has_value()) {
-        return false;
-    }
-    *substitution = std::move(solution->arguments);
-    return true;
 }
 
 static void InferArguments(Signature const *signature, CallOperands arguments, Checker *checker,
