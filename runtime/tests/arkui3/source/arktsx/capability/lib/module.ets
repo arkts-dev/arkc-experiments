@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { AbcLinker, InMemoryAbcLinker, Type } from "arkruntime";
+
 import { assemble } from "arktsx.assembler"
 import {
     DirectBuffer, ensureDirSync, existsSync, readFileBinarySync, readFileSync, writeBinarySync, writeFileSync,
@@ -130,9 +132,9 @@ export class Extension {
      * and re-parse the source a second time.
      */
     readonly module: ModuleAst | undefined
-    private cls: Class
+    private cls: Type
 
-    constructor(moduleName: string, recordName: string, functionNames: string[], cls: Class, module?: ModuleAst) {
+    constructor(moduleName: string, recordName: string, functionNames: string[], cls: Type, module?: ModuleAst) {
         this.moduleName = moduleName
         this.recordName = recordName
         this.functionNames = functionNames
@@ -275,7 +277,7 @@ export class ExtensionGenerator {
 
     /** Link an artifact's bytes in memory. The linker outlives this call. */
     load(artifact: ExtensionArtifact): Extension {
-        const linker = new MemoryRuntimeLinker(undefined, [artifact.bytes.toByteArray()])
+        const linker = new InMemoryAbcLinker(undefined, [artifact.bytes.toByteArray()])
         const cls = linker.loadClass(artifact.recordName, true)
         return new Extension(artifact.moduleName, artifact.recordName, artifact.functionNames, cls, artifact.module)
     }
@@ -359,7 +361,7 @@ export class ExtensionStore {
         const identity = identifyExtensionText(text)
         const ast = readExtensionModule(text, detectInput(text))
         this.verifyBytecode(moduleName)
-        const linker = new AbcRuntimeLinker(undefined, [this.bytecodePath(moduleName)])
+        const linker = new AbcLinker(undefined, [this.bytecodePath(moduleName)])
         const cls = linker.loadClass(identity.recordName, true)
         const functionNames: string[] = []
         for (const fn of ast.functions) functionNames.push(fn.name)

@@ -149,9 +149,15 @@ void EtsRuntimeLinkerInitializeContext(EtsRuntimeLinker *runtimeLinker)
 {
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     auto *ext = executionCtx->GetPandaVM()->GetEtsClassLinkerExtension();
-    if (UNLIKELY(runtimeLinker->IsInstanceOf(PlatformTypes(executionCtx)->coreBootRuntimeLinker))) {
-        // BootRuntimeLinker is a singletone, initialize it once
+    auto *pt = PlatformTypes(executionCtx);
+    if (runtimeLinker->IsInstanceOf(pt->coreBootRuntimeLinker)) {
         runtimeLinker->SetClassLinkerContext(ext->GetBootContext());
+        return;
+    }
+    if (!runtimeLinker->IsInstanceOf(pt->coreAbcRuntimeLinker)) {
+        // A direct subtype of Linker has no ABC files or parent context.
+        ThrowEtsException(executionCtx, pt->coreUnsupportedOperationError,
+                          "A Linker must use the boot or ABC loading policy");
         return;
     }
 
@@ -164,26 +170,44 @@ void EtsRuntimeLinkerInitializeContext(EtsRuntimeLinker *runtimeLinker)
     });
 }
 
-EtsClass *EtsBootRuntimeLinkerFindAndLoadClass(ObjectHeader *runtimeLinker, EtsString *clsName, EtsBoolean init)
+// The safe lookup returns undefined for a missing class, not for a linkage error.
+class LinkerLookupErrorHandler final : public ClassLinkerErrorHandler {
+public:
+    explicit LinkerLookupErrorHandler(ClassLinkerErrorHandler *handler) : handler_(handler) {}
+
+    void OnError(ClassLinker::Error error, const PandaString &message) override
+    {
+        if (error != ClassLinker::Error::CLASS_NOT_FOUND) {
+            handler_->OnError(error, message);
+        }
+    }
+
+private:
+    ClassLinkerErrorHandler *handler_;
+};
+
+EtsClass *EtsBootRuntimeLinkerFindAndLoadClass(EtsRuntimeLinker *runtimeLinker, EtsString *clsName, EtsBoolean init)
 {
+    if (UNLIKELY(clsName == nullptr)) {
+        ThrowNullPointerException();
+        return nullptr;
+    }
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     auto runtimeName = clsName->GetMutf8();
 
     PandaString descriptor;
     auto classDescriptor = ClassHelper::GetDescriptor(utf::CStringAsMutf8(runtimeName.c_str()), &descriptor);
     if (UNLIKELY(classDescriptor == nullptr)) {
-        PandaString msg = "Cannot find class ";
-        msg.append(runtimeName);
-        ThrowEtsException(executionCtx, PlatformTypes(executionCtx)->coreLinkerClassNotFoundError, msg);
         return nullptr;
     }
 
-    // Use core ClassLinker in order to pass nullptr as error handler,
-    // as exception is thrown in managed RuntimeLinker.loadClass
     auto *linker = Runtime::GetCurrent()->GetClassLinker();
-    auto *ctx = EtsRuntimeLinker::FromCoreType(runtimeLinker)->GetClassLinkerContext();
-    ASSERT(ctx->IsBootContext());
-    auto *klass = linker->GetClass(classDescriptor, true, ctx, nullptr);
+    auto *ctx = runtimeLinker->GetClassLinkerContext();
+    ASSERT(ctx != nullptr);
+    LinkerLookupErrorHandler handler(executionCtx->GetPandaVM()->GetEtsClassLinkerExtension()->GetErrorHandler());
+    // ABC lookup follows delegation and file definitions, not VM synthetic-type construction.
+    auto *klass = ctx->IsBootContext() ? linker->GetClass(classDescriptor, true, ctx, &handler)
+                                      : ctx->LoadClass(classDescriptor, true, &handler);
     if (klass == nullptr) {
         return nullptr;
     }

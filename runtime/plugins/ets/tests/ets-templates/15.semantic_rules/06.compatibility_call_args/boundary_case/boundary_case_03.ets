@@ -17,8 +17,10 @@
 desc: Verifying compatibility between any and null.
 ---*/
 
+import { Type } from "arkruntime";
+
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.ofAny(a as Any) === Class.ofAny(b as Any);
+    return Type.ofAny(a as Any) === Type.ofAny(b as Any);
 }
 
 function main(): void {

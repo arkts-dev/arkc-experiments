@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function doFullGC() : void
 {
     try {

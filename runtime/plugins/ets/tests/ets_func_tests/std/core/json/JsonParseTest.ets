@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class Point {
     static s = "s"
 
@@ -90,7 +92,7 @@ function jsonParseUsingRevivierWhichReturnsUndefined(): void {
     arktest.assertEQ(undefined, parsedPoint)
 }
 
-const STRING_ARRAY_TYPE = Class.of([] as FixedArray<string>)
+const STRING_ARRAY_TYPE = Type.of([] as FixedArray<string>)
 
 function jsonParseArrayUsingReviverWhichReturnsUndefined(): void {
     const parsedArray = JSON.parse<FixedArray<string | null | undefined>>(`["one","two"]`, newUndefiningReviver("0"), STRING_ARRAY_TYPE)
@@ -155,7 +157,7 @@ class BooleanTestClass {
 
 function jsonParseWithBoolean(): void {
     let str = '{"flag":true}'
-    let type = Class.from<BooleanTestClass>()
+    let type = Type.from<BooleanTestClass>()
     let ret = JSON.parse<BooleanTestClass>(str, type) as BooleanTestClass
     arktest.assertEQ(ret.flag, true)
 }
@@ -181,7 +183,7 @@ class interfaceTest {
 
 function jsonParseWithInterface(): void {
     let str = '{"name":"tester"}'
-    let type = Class.from<interfaceTest>()
+    let type = Type.from<interfaceTest>()
     let ret = JSON.parse<interfaceTest>(str, type) as interfaceTest
     arktest.assertEQ(ret.name, "tester")
 }
@@ -194,11 +196,11 @@ function jsonParseWithBigInt(): void {
     const integerStr = "{\"a\": 949491916515615615646465644892374983279473243480923840328049823094}"
     const integerStr2 = "{\"a\": 949491916515615615646465644892374983279473243480923840328049823094.0}"
     const nonIntergerStr = "{\"a\": 949491916515615615646465644892374983279473243480923840328049823094.1}"
-    const objI = JSON.parse<BigIntTest>(integerStr, undefined, Class.from<BigIntTest>(),
+    const objI = JSON.parse<BigIntTest>(integerStr, undefined, Type.from<BigIntTest>(),
         { bigIntMode: jsonx.BigIntMode.ALWAYS_PARSE_AS_BIGINT } as jsonx.ParseOptions) as BigIntTest
-    const objI2 = JSON.parse<BigIntTest>(integerStr2, undefined, Class.from<BigIntTest>(),
+    const objI2 = JSON.parse<BigIntTest>(integerStr2, undefined, Type.from<BigIntTest>(),
         { bigIntMode: jsonx.BigIntMode.ALWAYS_PARSE_AS_BIGINT } as jsonx.ParseOptions) as BigIntTest
-    const objNI = JSON.parse<BigIntTest>(nonIntergerStr, undefined, Class.from<BigIntTest>(),
+    const objNI = JSON.parse<BigIntTest>(nonIntergerStr, undefined, Type.from<BigIntTest>(),
         { bigIntMode: jsonx.BigIntMode.ALWAYS_PARSE_AS_BIGINT } as jsonx.ParseOptions) as BigIntTest
     arktest.assertEQ(objI.a, 949491916515615615646465644892374983279473243480923840328049823094n)
     arktest.assertEQ(objI2.a, 949491916515615615646465644892374983279473243480923840328049823094n)
@@ -216,13 +218,13 @@ class TokenTest {
 function jsonParseWithSpecialToken(): void {
     const jsonStr = '\t\r \n{\t\r \n' +
         '"property"\t\r \n:\t\r \n{\t\r"ele": \t "def"}\t\t \n}\t\t \n'
-    const obj = JSON.parse<TokenTest>(jsonStr, Class.from<TokenTest>()) as TokenTest
+    const obj = JSON.parse<TokenTest>(jsonStr, Type.from<TokenTest>()) as TokenTest
     arktest.assertEQ(obj.property.ele, "def")
 }
 
 function jsonParseUnicodeString(): void {
     let str = '"\\u4F60\\u597D"'
-    let type = Class.from<String>()
+    let type = Type.from<String>()
     arktest.assertEQ(JSON.parse<String>(str, type), '你好')
     str = '"\u4F60\u597D"'
     arktest.assertEQ(JSON.parse<String>(str, type), '你好')
@@ -249,7 +251,7 @@ function jsonParseUnicodeString(): void {
 }
 
 function jsonParseEscapedChar(): void {
-    let type = Class.from<String>()
+    let type = Type.from<String>()
     let arr: FixedArray<String> = ['"\\""', '"\\\\"', '"\\/"','"\\b"', '"\\f"', '"\\n"', '"\\r"', '"\\t"']
     let res: FixedArray<String> = ['"', '\\', '/', '\b', '\f', '\n', '\r', '\t']
     for (let i = 0; i < arr.length; i++) {
@@ -278,27 +280,27 @@ function checkSyntaxError(e: Error): string | boolean {
 
 function jsonParseEnd1(): void {
     arktest.expectThrow(() => {
-        JSON.parse<String>('"\\', Class.from<String>())
+        JSON.parse<String>('"\\', Type.from<String>())
     }, checkSyntaxError)
 
     arktest.expectThrow(() => {
-        JSON.parse<String>('"\\"', Class.from<String>())
+        JSON.parse<String>('"\\"', Type.from<String>())
     }, checkSyntaxError)
 
     arktest.expectThrow(() => {
-        JSON.parse<String>('"\\d"', Class.from<String>())
+        JSON.parse<String>('"\\d"', Type.from<String>())
     }, checkSyntaxError)
 
     arktest.expectThrow(() => {
-        JSON.parse<FixedArray<Test>>('[]]', Class.from<FixedArray<Test>>())
+        JSON.parse<FixedArray<Test>>('[]]', Type.from<FixedArray<Test>>())
     }, checkSyntaxError)
 
     arktest.expectThrow(() => {
-        JSON.parse<Test>('{}}', Class.from<Test>())
+        JSON.parse<Test>('{}}', Type.from<Test>())
     }, checkSyntaxError)
 
     arktest.expectThrow(() => {
-        JSON.parse<String>('"""', Class.from<String>())
+        JSON.parse<String>('"""', Type.from<String>())
     }, checkSyntaxError)
 }
 
@@ -316,7 +318,7 @@ function jsonParseEnd2(): void {
             ] \t
         } \t
     `
-    let obj = JSON.parse<TestObject>(str, Class.from<TestObject>()) as TestObject
+    let obj = JSON.parse<TestObject>(str, Type.from<TestObject>()) as TestObject
     arktest.assertEQ(obj.a, 100)
     arktest.assertEQ(obj.b, 15.5)
     arktest.assertEQ(obj.c, 'test123')
@@ -327,7 +329,7 @@ function jsonParseEnd2(): void {
 }
 
 function jsonParseString(): void {
-    let type = Class.from<String>()
+    let type = Type.from<String>()
     let str = '"test\\btest"'
     arktest.assertEQ(JSON.parse<string>(str, type), 'test\btest')
 
@@ -401,7 +403,7 @@ class TestClass {
 
 function jsonParseEmptyObjectString(): void {
     let str = '{}'
-    let addr = JSON.parse<Address>(str, Class.from<Address>())
+    let addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.country, '')
     arktest.assertEQ(addr!.city, undefined)
     arktest.assertEQ(addr!.street, undefined)
@@ -412,7 +414,7 @@ function jsonParseEmptyObjectString(): void {
     arktest.assertEQ(addr!.time, null)
     arktest.assertEQ(addr!.age, undefined)
 
-    let tc = JSON.parse<TestClass>(str, Class.from<TestClass>())
+    let tc = JSON.parse<TestClass>(str, Type.from<TestClass>())
     arktest.assertEQ(tc!.a, 1)
     arktest.assertEQ(tc!.c, 3)
     arktest.assertEQ(tc!.d, 4)
@@ -433,50 +435,50 @@ function jsonParseEmptyObjectString(): void {
 
 function jsonParseSingleField(): void {
     let str = '{"country":"country"}'
-    let addr = JSON.parse<Address>(str, Class.from<Address>())
+    let addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.country, 'country')
     str = '{"city":"city"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.city, 'city')
     str = '{"newCity":"new city"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.city, 'new city')
     str = '{"city":"city","newCity":"new city"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.city, 'city')
     str = '{"street":"street"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.street, 'street')
     str = '{"newStreet":"new street"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.street, 'new street')
     str = '{"street":"street","newStreet":"new street"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.street, 'street')
     str = '{"code":5}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.code, 5)
     str = '{"detail":"detail"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.detail, 'detail')
     str = '{"remark":"remark"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.remark, 'remark')
     str = '{"house":"house"}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.house, 'house')
     str = '{"time":1990}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.time, 1990)
     str = '{"age":30}'
-    addr = JSON.parse<Address>(str, Class.from<Address>())
+    addr = JSON.parse<Address>(str, Type.from<Address>())
     arktest.assertEQ(addr!.age, 30)
 }
 
 function jsonParseClass(): void {
     let str = '{"a":11,"c":12,"d":13,"e":14,"f":15,"g":16,"h":false,"addr":{"country":"country","newCity":"city",' +
               '"newStreet":"street","code":5,"detail":"detail","remark":"remark","house":"house","time":2000,"age":5}}'
-    let tc = JSON.parse<TestClass>(str, Class.from<TestClass>())
+    let tc = JSON.parse<TestClass>(str, Type.from<TestClass>())
     arktest.assertEQ(tc!.a, 11)
     arktest.assertEQ(tc!.c, 12)
     arktest.assertEQ(tc!.d, 13)
@@ -498,19 +500,19 @@ function jsonParseClass(): void {
 // cases from xts
 function jsonParseInvalid(): void {
     arktest.expectThrow(
-        (): void => {JSON.parse<String>('{key name: 1}', Class.of(new String()))},
+        (): void => {JSON.parse<String>('{key name: 1}', Type.of(new String()))},
         (e: Error): boolean => {
             return (e instanceof SyntaxError) && (e.message == 'Unterminated string at 13 at 2..13')
         }
     )
     arktest.expectThrow(
-        (): void => {JSON.parse<String>('{"num": a123}', Class.of(new String()))},
+        (): void => {JSON.parse<String>('{"num": a123}', Type.of(new String()))},
         (e: Error): boolean => {
             return (e instanceof SyntaxError) && (e.message == 'Unexpected character \'a\' at 8 at 8..8')
         }
     )
     arktest.expectThrow(
-        (): void => {JSON.parse<String>('{"valid": TRUE}', Class.of(new String()))},
+        (): void => {JSON.parse<String>('{"valid": TRUE}', Type.of(new String()))},
         (e: Error): boolean => {
             return (e instanceof SyntaxError) && (e.message == 'Unexpected character \'T\' at 10 at 10..10')
         }
@@ -544,6 +546,6 @@ function main(): int {
     return suite.run();
 }
 
-function typeFor<T>(a: FixedArray<T>): Class {
-    return Class.of(a).getFixedArrayComponentType()!
+function typeFor<T>(a: FixedArray<T>): Type {
+    return Type.of(a).getFixedArrayComponentType()!
 }

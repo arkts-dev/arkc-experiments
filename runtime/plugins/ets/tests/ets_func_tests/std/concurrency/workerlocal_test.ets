@@ -17,6 +17,8 @@
     tags: [no-warmup]
  ---*/
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 async function testInit(): Promise<void> {
     let str = 'workerLocal';
     let wl = new WorkerLocal<string>(() => str);

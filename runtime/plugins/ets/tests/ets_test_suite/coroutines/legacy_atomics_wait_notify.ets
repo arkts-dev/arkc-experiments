@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { Coroutine, GC } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 const BYTE_LENGTH: int = 128;
 const NUM_MS: int = 20;
 

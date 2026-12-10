@@ -67,6 +67,7 @@ cases:
 
     - doc: Let static initializer use variable before it was initialized
       decl: |-
+          import { LinkerUnresolvedClassError } from "arkruntime";
           namespace ns {
             export let i: Object
             export function foo(): Object { return i }

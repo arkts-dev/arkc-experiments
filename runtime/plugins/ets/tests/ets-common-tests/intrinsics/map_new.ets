@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Runtime } from "arkruntime";
+
 type KeyType = Number
 type ValType = String
 

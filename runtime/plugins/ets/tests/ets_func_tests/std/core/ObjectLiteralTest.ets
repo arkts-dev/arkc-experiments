@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class Obj {
     b: number = 4
     c: number = 5
@@ -34,7 +36,7 @@ function testObjectAssignKeys(): void {
 
 		const propVal = newObj[propName]
 
-		arktest.assertEQ(Class.of(obj).getInstanceField(propName)!.getValue(obj),
+		arktest.assertEQ(Type.of(obj).getInstanceField(propName)!.getValue(obj),
 					      propVal, `unexpected '${propName}' property value: ${propVal}`)
 	}
 }

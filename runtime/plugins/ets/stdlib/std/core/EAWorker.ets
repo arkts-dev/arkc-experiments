@@ -15,6 +15,8 @@
 
 package std.core;
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 type Task = () => void;
 type ErrorHandlerType = (error: Error) => void;
 

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 let mainWorkerId: int = -1;
 
 function callback(): int {

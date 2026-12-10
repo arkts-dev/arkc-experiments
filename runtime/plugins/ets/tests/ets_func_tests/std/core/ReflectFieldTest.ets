@@ -12,6 +12,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 interface Serializable {
     serialize(): String
 }
@@ -56,28 +58,28 @@ class NeverTestClass {
 }
 
 function testFieldAny(): void {
-    let anyType = Class.from<Any>()
-    let testClassType = Class.from<AnyTestClass>()
+    let anyType = Type.from<Any>()
+    let testClassType = Type.from<AnyTestClass>()
     let anyField = testClassType.getInstanceField("anyField")!
     arktest.assertEQ(anyField.getType(), anyType)
 }
 
 function testFieldNever(): void {
-    let neverType = Class.from<never>()
-    let testClassType = Class.from<NeverTestClass>()
+    let neverType = Type.from<never>()
+    let testClassType = Type.from<NeverTestClass>()
     let neverField = testClassType.getInstanceField("neverField")!
     arktest.assertEQ(neverField.getType(), neverType)
 }
 
 function testField(): void {
-    let typePoint = Class.from<Point>()
+    let typePoint = Type.from<Point>()
     let xf = typePoint.getInstanceField("x")!
     let yf = typePoint.getInstanceField("y")!
     arktest.assertEQ(typePoint.getInstanceField("xP"), undefined) // protected
 
     arktest.assertEQ(xf.getName(), "x")
     arktest.assertEQ(xf.getOwner(), typePoint)
-    arktest.assertEQ(xf.getType(), Class.PRIMITIVE_DOUBLE)
+    arktest.assertEQ(xf.getType(), Type.PRIMITIVE_DOUBLE)
     arktest.assertFalse(xf.isReadonly())
     arktest.assertTrue(xf.isPublic())
     arktest.assertFalse(xf.isProtected())
@@ -85,13 +87,13 @@ function testField(): void {
 
     arktest.assertEQ(yf.getName(), "y")
     arktest.assertEQ(yf.getOwner(), typePoint)
-    arktest.assertEQ(yf.getType(), Class.PRIMITIVE_DOUBLE)
+    arktest.assertEQ(yf.getType(), Type.PRIMITIVE_DOUBLE)
     arktest.assertFalse(yf.isReadonly())
     arktest.assertTrue(yf.isPublic())
     arktest.assertFalse(yf.isProtected())
     arktest.assertFalse(yf.isPrivate())
 
-    let typePoint3D = Class.from<Point3D>()
+    let typePoint3D = Type.from<Point3D>()
     let sf = typePoint3D.getInstanceField("state")!
     let rf = typePoint3D.getInstanceField("r")!
     let abilityf = typePoint3D.getInstanceField("ability")!
@@ -102,7 +104,7 @@ function testField(): void {
 
     arktest.assertEQ(sf.getName(), "state")
     arktest.assertEQ(sf.getOwner(), typePoint3D)
-    arktest.assertEQ(sf.getType(), Class.PRIMITIVE_INT)
+    arktest.assertEQ(sf.getType(), Type.PRIMITIVE_INT)
     arktest.assertFalse(sf.isReadonly())
     arktest.assertTrue(sf.isPublic())
     arktest.assertFalse(sf.isProtected())
@@ -110,7 +112,7 @@ function testField(): void {
 
     arktest.assertEQ(rf.getName(), "r")
     arktest.assertEQ(rf.getOwner(), typePoint3D)
-    arktest.assertEQ(rf.getType(), Class.PRIMITIVE_INT)
+    arktest.assertEQ(rf.getType(), Type.PRIMITIVE_INT)
     arktest.assertTrue(rf.isReadonly())
     arktest.assertTrue(rf.isPublic())
     arktest.assertFalse(rf.isProtected())
@@ -179,7 +181,7 @@ class Child extends Parent {
 
 function testInstanceGetSetPrimitive(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentIdFld = parentCls.getInstanceField('id')!
     const localStr = 'I\'m a string'
     const localNum = 3.14
@@ -191,7 +193,7 @@ function testInstanceGetSetPrimitive(): void {
     arktest.assertEQ(localNum, parentIdFld.getValue(parentInst))
 
     const childInst = new Child()
-    const childCls = Class.of(childInst)
+    const childCls = Type.of(childInst)
     const childIdFld = childCls.getSuper()!.getInstanceField('id')!
 
     arktest.assertNE(localNum, childInst.id)
@@ -203,7 +205,7 @@ function testInstanceGetSetPrimitive(): void {
 
 function testInstanceGetSetReference(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentStrFld = parentCls.getInstanceField('str')!
     const parentIdFld = parentCls.getInstanceField('id')!
     const localStr = 'I\'m a string'
@@ -221,7 +223,7 @@ function testInstanceGetSetReference(): void {
     parentInst.str = localStr
 
     const childInst = new Child()
-    const childCls = Class.of(childInst)
+    const childCls = Type.of(childInst)
     const childStrFld = childCls.getSuper()!.getInstanceField('str')!
 
     arktest.assertNE(localStr, childInst.str)
@@ -238,7 +240,7 @@ function testInstanceGetSetReference(): void {
 
 function testInstanceGetSetUnion(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentUnFld = parentCls.getInstanceField('un')!
     const localUA = new UClassA()
     const localUB = new UClassB()
@@ -269,7 +271,7 @@ function testInstanceGetSetUnion(): void {
 
 function testInstanceGetSetTuple(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentTpleFld = parentCls.getInstanceField('tple')!
     const localTuple: [int, string, Object] = [0, "local", "test"]
 
@@ -285,13 +287,13 @@ function testInstanceGetSetTuple(): void {
     arktest.assertEQ(undefTuple, parentTpleFld.getValue(parentInst))
 
     const childInst = new Child()
-    const childCls = Class.of(childInst)
+    const childCls = Type.of(childInst)
     arktest.assertEQ(childCls.getInstanceField('tple'), undefined) // parent field
 }
 
 function testInstanceGetSetEnum(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentEnmFld = parentCls.getInstanceField('enm')!
     const localEnum = TestFieldEnum.TWO
 
@@ -304,7 +306,7 @@ function testInstanceGetSetEnum(): void {
 
 function testInstanceGetSetPrimitiveNegative(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentStrFld = parentCls.getInstanceField('str')!
     const parentIdFld = parentCls.getInstanceField('id')!
     const parentRdonlyPrimFld = parentCls.getInstanceField('rdonlyPrim')!
@@ -334,7 +336,7 @@ function testInstanceGetSetPrimitiveNegative(): void {
     arktest.assertEQ(localNumParent, parentIdFld.getValue(parentInst))
 
     const childInst = new Child()
-    const childCls = Class.of(childInst)
+    const childCls = Type.of(childInst)
     const childIdFld = childCls.getSuper()!.getInstanceField('id')!
     const localNumChild = childInst.id
 
@@ -355,7 +357,7 @@ function testInstanceGetSetPrimitiveNegative(): void {
 
 function testInstanceGetSetReferenceNegative(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentStrFld = parentCls.getInstanceField('str')!
     const parentRdonlyStrFld = parentCls.getInstanceField('rdonlyStr')!
     const localStrParent = parentInst.str
@@ -376,7 +378,7 @@ function testInstanceGetSetReferenceNegative(): void {
     arktest.assertEQ(localStrParent, parentStrFld.getValue(parentInst))
 
     const childInst = new Child()
-    const childCls = Class.of(childInst)
+    const childCls = Type.of(childInst)
     const childStrFld = childCls.getSuper()!.getInstanceField('str')!
     const localStrChild = childInst.str
 
@@ -389,7 +391,7 @@ function testInstanceGetSetReferenceNegative(): void {
 
 function testInstanceGetSetUnionNegative(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentUnFld = parentCls.getInstanceField('un')!
     const localStr = 'I\'m a string'
 
@@ -404,7 +406,7 @@ function testInstanceGetSetUnionNegative(): void {
 
 function testInstanceGetSetTupleNegative(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentTpleFld = parentCls.getInstanceField('tple')!
     const localTuple: [number, Object] = [3.14, new Object()]
     const originalTuple = parentInst.tple
@@ -418,7 +420,7 @@ function testInstanceGetSetTupleNegative(): void {
 
 function testInstanceGetSetEnumNegative(): void {
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentEnmFld = parentCls.getInstanceField('enm')!
     const localEnum = WrongEnum.ONE
     const originalEnum = parentInst.enm
@@ -431,7 +433,7 @@ function testInstanceGetSetEnumNegative(): void {
 }
 
 function testStaticGetSetPrimitive(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentIdFld = parentCls.getStaticField('ID')!
     const localNum = 3.14
     const localNumMod = 2.7
@@ -442,7 +444,7 @@ function testStaticGetSetPrimitive(): void {
     arktest.assertEQ(localNumMod, Parent.ID)
     arktest.assertEQ(localNumMod, parentIdFld.getValue())
 
-    const childCls = Class.from<Child>()
+    const childCls = Type.from<Child>()
     const childIdFld = childCls.getStaticField('ID')!
 
     arktest.assertNE(localNum, Child.ID)
@@ -453,7 +455,7 @@ function testStaticGetSetPrimitive(): void {
 }
 
 function testStaticGetSetReference(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentStrFld = parentCls.getStaticField('STR')!
     const localStr = 'I\'m a string'
     const localStrMod = 'I\'m another string'
@@ -466,7 +468,7 @@ function testStaticGetSetReference(): void {
 }
 
 function testStaticGetSetUnion(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentUnFld = parentCls.getStaticField('UN')!
     const localUA = new UClassA()
     const localUB = new UClassB()
@@ -497,7 +499,7 @@ function testStaticGetSetUnion(): void {
 }
 
 function testStaticGetSetTuple(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentTpleFld = parentCls.getStaticField('TPLE')!
     const localTuple: [int, string, Point, number] = [0, "local", new Point3D(), 3.14]
     const originalTuple = Parent.TPLE
@@ -512,7 +514,7 @@ function testStaticGetSetTuple(): void {
 }
 
 function testStaticGetSetEnum(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentEnmFld = parentCls.getStaticField('ENM')!
     const localEnum = TestFieldEnum.TWO
     const localEnumMod = TestFieldEnum.THREE
@@ -525,7 +527,7 @@ function testStaticGetSetEnum(): void {
 }
 
 function testStaticGetSetPrimitiveNegative(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentIdFld = parentCls.getStaticField('ID')!
     const parentRdonlyPrimFld = parentCls.getStaticField('RDONLYPRIM')!
     const localNumMod = 2.7
@@ -547,7 +549,7 @@ function testStaticGetSetPrimitiveNegative(): void {
 }
 
 function testStaticGetSetReferenceNegative(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentStrFld = parentCls.getStaticField('STR')!
     const localNum = 3.14
     const localStrMod = 'I\'m another string'
@@ -562,7 +564,7 @@ function testStaticGetSetReferenceNegative(): void {
 }
 
 function testStaticGetSetUnionNegative(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentUnFld = parentCls.getStaticField('UN')!
     const localStr = 'I\'m a string'
     Parent.UN = 42
@@ -577,7 +579,7 @@ function testStaticGetSetUnionNegative(): void {
 }
 
 function testStaticGetSetTupleNegative(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentTpleFld = parentCls.getStaticField('TPLE')!
     const localTuple: [number, Object] = [3.14, new Object()]
     const originalTuple = Parent.TPLE
@@ -590,7 +592,7 @@ function testStaticGetSetTupleNegative(): void {
 }
 
 function testStaticGetSetEnumNegative(): void {
-    const parentCls = Class.from<Parent>()
+    const parentCls = Type.from<Parent>()
     const parentEnmFld = parentCls.getStaticField('ENM')!
     const localEnum = WrongEnum.TWO
     const originalEnum = Parent.ENM
@@ -615,23 +617,23 @@ function testInstanceField(): void {
     testInstanceGetSetEnumNegative()
 
     const parentInst = new Parent()
-    const parentCls = Class.of(parentInst)
+    const parentCls = Type.of(parentInst)
     const parentIdFld = parentCls.getInstanceField('id')!
     const parentStrFld = parentCls.getInstanceField('str')!
 
-    arktest.assertEQ(parentIdFld.getType(), Class.PRIMITIVE_NUMBER)
+    arktest.assertEQ(parentIdFld.getType(), Type.PRIMITIVE_NUMBER)
     arktest.assertEQ(parentIdFld.getOwner(), parentCls)
-    arktest.assertEQ(parentStrFld.getType(), Class.of(new String()))
+    arktest.assertEQ(parentStrFld.getType(), Type.of(new String()))
     arktest.assertEQ(parentStrFld.getOwner(), parentCls)
 
     const childInst = new Child()
-    const childCls = Class.of(childInst)
+    const childCls = Type.of(childInst)
     const childIdFld = childCls.getSuper()!.getInstanceField('id')!
     const childStrFld = childCls.getSuper()!.getInstanceField('str')!
 
-    arktest.assertEQ(childIdFld.getType(), Class.PRIMITIVE_NUMBER)
+    arktest.assertEQ(childIdFld.getType(), Type.PRIMITIVE_NUMBER)
     arktest.assertEQ(childIdFld.getOwner(), parentCls)
-    arktest.assertEQ(childStrFld.getType(), Class.of(new String()))
+    arktest.assertEQ(childStrFld.getType(), Type.of(new String()))
     arktest.assertEQ(childStrFld.getOwner(), parentCls)
 
     arktest.assertEQ(parentCls.getInstanceField('prop'), undefined)
@@ -651,7 +653,7 @@ function testInstanceField(): void {
     arktest.assertTrue(parentFldNames.has('id'))
 
     const bools: FixedArray<boolean> = [true]
-    const boolsCls = Class.of(bools)
+    const boolsCls = Type.of(bools)
     arktest.assertEQ(boolsCls.getInstanceField('length'), undefined)
 }
 
@@ -667,24 +669,24 @@ function testStaticField(): void {
     testStaticGetSetTupleNegative()
     testStaticGetSetEnumNegative()
 
-    const parentCls = Class.of(new Parent)
+    const parentCls = Type.of(new Parent)
     const parentIdFld = parentCls.getStaticField('ID')!
     const parentStrFld = parentCls.getStaticField('STR')!
 
-    arktest.assertEQ(parentIdFld.getType(), Class.PRIMITIVE_NUMBER)
+    arktest.assertEQ(parentIdFld.getType(), Type.PRIMITIVE_NUMBER)
     arktest.assertEQ(parentIdFld.getOwner(), parentCls)
-    arktest.assertEQ(parentStrFld.getType(), Class.of(new String()))
+    arktest.assertEQ(parentStrFld.getType(), Type.of(new String()))
     arktest.assertEQ(parentStrFld.getOwner(), parentCls)
     arktest.assertEQ(parentCls.getStaticField('EOL'), undefined)
 
-    const childCls = Class.of(new Child)
+    const childCls = Type.of(new Child)
     const childIdFld = childCls.getStaticField('ID')!
 
-    arktest.assertEQ(childIdFld.getType(), Class.PRIMITIVE_NUMBER)
+    arktest.assertEQ(childIdFld.getType(), Type.PRIMITIVE_NUMBER)
     arktest.assertEQ(childIdFld.getOwner(), childCls)
     arktest.assertEQ(childCls.getStaticField('STR'), undefined) // parent field
 
-    arktest.assertEQ(childCls.getStaticField('EOL')!.getType(), Class.PRIMITIVE_CHAR)
+    arktest.assertEQ(childCls.getStaticField('EOL')!.getType(), Type.PRIMITIVE_CHAR)
 
     arktest.assertEQ(parentCls.getStaticField('PROP'), undefined)
     arktest.assertEQ(childCls.getStaticField('PROP'), undefined)
@@ -714,13 +716,13 @@ class IfaceImpl implements Iface {
 }
 
 function testInterfaceField(): void {
-    const ifaceCls = Class.from<FixedArray<Iface>>().getFixedArrayComponentType()!
+    const ifaceCls = Type.from<FixedArray<Iface>>().getFixedArrayComponentType()!
 
     const idFld = ifaceCls.getInstanceField('id')
     arktest.assertEQ(idFld, undefined)
 
     const impl = new IfaceImpl()
-    const idFldImpl = Class.of(impl).getInstanceField('id')
+    const idFldImpl = Type.of(impl).getInstanceField('id')
     arktest.assertEQ(idFldImpl, undefined)
 
     arktest.assertEQ(ifaceCls.getInstanceFields().length, 0)

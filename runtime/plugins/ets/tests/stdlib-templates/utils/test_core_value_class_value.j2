@@ -13,19 +13,21 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class TestClass {
     field: {{.item.name}} = {{.item.init_values | first}};
 }
 
 function main(): void {
     const receiver = new TestClass();
-    const field = Class.of(receiver).getInstanceField("field")!;
-    arktest.assertEQ(field.getOwner(), Class.of(receiver));
+    const field = Type.of(receiver).getInstanceField("field")!;
+    arktest.assertEQ(field.getOwner(), Type.of(receiver));
     arktest.assertEQ(field.getName(), "field");
     {% if item.value_name in ["Boolean", "Byte", "Char", "Short", "Int", "Long", "Float", "Double"] %}
-    arktest.assertEQ(field.getType(), Class.PRIMITIVE_{{.item.value_name | upper}});
+    arktest.assertEQ(field.getType(), Type.PRIMITIVE_{{.item.value_name | upper}});
     {% else %}
-    arktest.assertEQ(field.getType(), Class.from<{{.item.name}}>());
+    arktest.assertEQ(field.getType(), Type.from<{{.item.name}}>());
     {% endif %}
     {% for init_value in item.init_values %}
     {

@@ -23,6 +23,8 @@ desc: "A string object is immutable, the value of a string object cannot be chan
 name: string_as_reference_6
 ---*/
 
+import { GC } from "arkruntime";
+
 class refC {
   field: string = ""
 }

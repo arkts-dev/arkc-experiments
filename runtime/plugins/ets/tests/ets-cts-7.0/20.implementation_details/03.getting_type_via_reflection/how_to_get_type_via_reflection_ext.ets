@@ -19,6 +19,8 @@
 desc: {{c.desc}}
 ---*/
 
+import { Type } from "arkruntime";
+
 class User {
     name: string;
     constructor(name: string) {

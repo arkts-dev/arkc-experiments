@@ -13,13 +13,15 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class LongHolder {
     public value: long = 0
     public constructor() {}
 }
 
-const longHolderClass = Class.from<LongHolder>()
-const longClass = Class.from<long>()
+const longHolderClass = Type.from<LongHolder>()
+const longClass = Type.from<long>()
 
 function testParseLongSafeInteger(): void {
     let result = JSON.parse<LongHolder>('{"value":12345}', longHolderClass)

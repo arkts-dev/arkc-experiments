@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 let mainId = CoroutineExtras.getWorkerId();
 
 async function testEworkerId(): Promise<void> {

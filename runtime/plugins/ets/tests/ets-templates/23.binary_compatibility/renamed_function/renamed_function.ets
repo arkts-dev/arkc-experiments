@@ -27,10 +27,10 @@ expected_error:
     - "E/verifier: Method verification failed: void renamed_function.ETSGLOBAL::main()"
     - "E/verifier: Class verification failed: 'renamed_function.ETSGLOBAL' method: void renamed_function.ETSGLOBAL::main()"
     - "E/runtime: Cannot initialize class 'renamed_function.ETSGLOBAL'"
-    - "Unhandled exception: std.core.LinkerVerificationError"
+    - "Unhandled exception: arkruntime.LinkerVerificationError"
     - "LinkerVerificationError: Lrenamed_function/ETSGLOBAL;"
-    - "at std.core.LinkerError.<ctor>"
-    - "at std.core.LinkerVerificationError.<ctor>"
+    - "at arkruntime.LinkerError.<ctor>"
+    - "at arkruntime.LinkerVerificationError.<ctor>"
 files: ['./renamed_function.libr.ets']
 ---*/
 

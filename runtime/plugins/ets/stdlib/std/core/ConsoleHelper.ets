@@ -15,6 +15,8 @@
 
 package std.core;
 
+import { Type, __narrowAny, reflect } from "arkruntime";
+
 export class Formatter {
     private static objectToString(obj: Object, full: boolean = false): string {
         return (new Formatter).stringifyObject(obj, '\n', 1, full)
@@ -61,7 +63,7 @@ export class Formatter {
     }
 
     private objectDescription(obj: Object, delimiter: string = '\n', depth: int = 1, full: boolean = false): string {
-        let fields = reflect.getInstanceFieldsRecursive(Class.of(obj))
+        let fields = reflect.getInstanceFieldsRecursive(Type.of(obj))
         if (fields.length == 0) {
             return JSON.stringify(obj)
         }
@@ -201,7 +203,7 @@ export class Formatter {
         if (!obj) {
             return null
         }
-        let cls = Class.of(obj)
+        let cls = Type.of(obj)
         for (const field of reflect.getInstanceFieldsRecursive(cls)) {
             if (field.getName() == key) {
                 return field.getValue(key)

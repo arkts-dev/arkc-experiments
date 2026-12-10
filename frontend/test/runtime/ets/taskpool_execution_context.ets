@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-import { CoroutineExtras } from "std/debug/concurrency";
+
+import { CoroutineExtras } from "arkruntime/debug";
 
 function main(): void {
     const limit = CoroutineExtras.getTaskPoolWorkersLimit();

@@ -17,6 +17,8 @@
  * Test registerNativeAllocation and registerNativeFree builtins.
  */
 
+import { GC } from "arkruntime";
+
 class NativeAllocationTest {
     public static allocate_object(): int
     {

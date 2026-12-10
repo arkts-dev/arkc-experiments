@@ -18,6 +18,8 @@
   arktsconfig: arktsconfig.json
 ---*/
 
+import { GC, Type, getBootLinker } from "arkruntime";
+
 import * as foo from "@foo/foo"
 import * as bar from "@bar/bar"
 import * as module2 from "./module2"
@@ -34,7 +36,7 @@ class UnionHolder {
 }
 
 function testLazyLoading() {
-    const appLinker = Class.current().getLinker();
+    const appLinker = Type.current().getLinker();
 
     // disabled as runtime verification is enabled
     const verifierEnabled: boolean = true;
@@ -53,7 +55,7 @@ function testLazyLoading() {
     }
 
     const instance = new bar.ClassLoadingChecker();
-    arktest.assertEQ(appLinker.findLoadedClass("@bar.bar.ClassLoadingChecker"), Class.of(instance));
+    arktest.assertEQ(appLinker.findLoadedClass("@bar.bar.ClassLoadingChecker"), Type.of(instance));
     arktest.assertTrue(bar.ClassLoadingChecker_init, "`@bar.bar.ClassLoadingChecker` must be initialized");
 }
 
@@ -68,7 +70,7 @@ function triggerGC() {
 }
 
 function getNameOfClass(o: Object): string {
-    return Class.of(o).getName();
+    return Type.of(o).getName();
 }
 
 function testClassLookup() {
@@ -76,8 +78,8 @@ function testClassLookup() {
     arktest.assertTrue(obj instanceof foo.Dummy);
     const objName = getNameOfClass(obj);
     arktest.assertEQ(objName, "@foo.foo.Dummy");
-    const cls = Class.of(obj);
-    arktest.assertEQ(cls, Class.from<foo.Dummy>());
+    const cls = Type.of(obj);
+    arktest.assertEQ(cls, Type.from<foo.Dummy>());
     arktest.assertEQ(cls.getLinker().loadClass(objName), cls);
     const method = cls.getInstanceMethod("foo");
     arktest.assertNE(method, undefined);
@@ -86,33 +88,33 @@ function testClassLookup() {
 
 function testArrayClass() {
     const arr: FixedArray<foo.Dummy> = [];
-    const arrClass = Class.of(arr);
+    const arrClass = Type.of(arr);
     arktest.assertNE(arrClass, undefined);
 
     const element = foo.dummy();
-    const elementClass = Class.of(element);
+    const elementClass = Type.of(element);
     arktest.assertNE(elementClass, undefined);
     arktest.assertEQ(arrClass.getLinker(), elementClass.getLinker());
 }
 
 function testUnionClass() {
-    const holder = Class.of(new UnionHolder())
+    const holder = Type.of(new UnionHolder())
 
     // May rewrite it with `Class.from<Dummy | foo.Dummy | string>` after implementation of the latter
     const bootUnionClass = holder.getInstanceMethod("bootUnionHolder")!.getReturnType()
     // Union is loaded into boot because it contains `std.core.String` as a constituent type
-    arktest.assertEQ(bootUnionClass.getLinker(), getBootRuntimeLinker())
+    arktest.assertEQ(bootUnionClass.getLinker(), getBootLinker())
 
     // May rewrite it with `Class.from<Dummy | UnionHolder>` after implementation of the latter
     const appUnionClass = holder.getInstanceMethod("appUnionHolder")!.getReturnType()
-    const appLinker = Class.of(dummy()).getLinker()
+    const appLinker = Type.of(dummy()).getLinker()
     arktest.assertEQ(appUnionClass.getLinker(), appLinker)
 }
 
 function testNames() {
     triggerGC()
 
-    arktest.assertEQ(Class.current().getName(), "@app.module1.ETSGLOBAL")
+    arktest.assertEQ(Type.current().getName(), "@app.module1.ETSGLOBAL")
 
     testLazyLoading()
 

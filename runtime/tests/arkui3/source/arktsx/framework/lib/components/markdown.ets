@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Runtime } from "arkruntime";
+
 import { memo } from 'arkui.incremental.runtime.annotations'
 import {
     RepeatByArray,

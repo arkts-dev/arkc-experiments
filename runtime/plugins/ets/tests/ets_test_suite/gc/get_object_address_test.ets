@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function main(): int {
     let obj = new Object();
     arktest.assertLT(0, GC.getObjectAddress(obj), "getObjectAddress for regular object must return value > 0");

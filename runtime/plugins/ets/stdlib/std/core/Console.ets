@@ -15,7 +15,7 @@
 
 package std.core;
 
-import { StackTrace } from "arkruntime"
+import { StackTrace, Type, reflect } from "arkruntime";
 
 /**
  * The maximum depth of printing nested objects
@@ -540,13 +540,13 @@ export final class Console {
         if (data instanceof String) {
             return false
         }
-        if (Array.isArray(data) || Class.of(data as Object).isFixedArray()) {
+        if (Array.isArray(data) || Type.of(data as Object).isFixedArray()) {
             return true
         }
         if (reflect.isLiteralInitializedInterface(data as Object)) {
             return true
         }
-        let fields = reflect.getInstanceFieldsRecursive(Class.of(data as Object))
+        let fields = reflect.getInstanceFieldsRecursive(Type.of(data as Object))
         return fields.length != 0
     }
 
@@ -678,7 +678,7 @@ export final class Console {
             let keyArray = new Array<string>();
             let valuesKeyArray:Array<string> = Array.create<string>(keyLength, '');
             for (let i = 0; i < keyLength; i++) {
-                const fieldVal: [string, Any, Class] = fieldVals[i]
+                const fieldVal: [string, Any, Type] = fieldVals[i]
 
                 const fieldName = fieldVal[0]
                 keyArray.push(fieldName);
@@ -756,7 +756,7 @@ export final class Console {
             return
         }
         const fieldVals = DataFrame.getAllInstanceFieldValues(value as object)
-        for (const fieldVal: [string, Any, Class] of fieldVals) {
+        for (const fieldVal: [string, Any, Type] of fieldVals) {
             const fieldName = fieldVal[0]
             keys.push(fieldName)
 
@@ -1096,12 +1096,12 @@ class DataFrame {
         if (val === undefined || val === null) {
             return true
         }
-        const valType = Class.of(val as object)
+        const valType = Type.of(val as object)
         return reflect.internals.Types.isPrimitiveType(valType) || reflect.internals.Types.isCharType(valType)
     }
 
-    public static isElementaryType(type: Class): boolean {
-        return reflect.internals.Types.isPrimitiveType(type) || reflect.internals.Types.isCharType(type) || type === Class.of(null)
+    public static isElementaryType(type: Type): boolean {
+        return reflect.internals.Types.isPrimitiveType(type) || reflect.internals.Types.isCharType(type) || type === Type.of(null)
     }
 
     /**
@@ -1141,13 +1141,13 @@ class DataFrame {
             if (DataFrame.isElementaryValue(obj)) {
                 mapping.set("Values", `${obj}`);
             } else if (obj instanceof object) {
-                const objType = Class.of(obj as object)
+                const objType = Type.of(obj as object)
                 if (objType.isFixedArray()) {
                     DataFrame.addArrayInfoToTableMapping(obj, mapping)
                 } else {
                     const fieldVals = DataFrame.getAllInstanceFieldValues(obj)
                     for (let i = 0; i < fieldVals.length; i++) {
-                        const fieldVal: [string, Any, Class] = fieldVals[i]
+                        const fieldVal: [string, Any, Type] = fieldVals[i]
                         const fieldName = (obj instanceof Tuple) ? `${i}` : fieldVal[0]
                         mapping.set(fieldName, DataFrame.toPrint(fieldVal[1], MAX_CONSOLE_PRINT_DEPTH));
                     }
@@ -1200,12 +1200,12 @@ class DataFrame {
         }
     }
 
-    public static getAllInstanceFieldValues(obj: object): Array<[string, Any, Class]> {
-        const fieldVals = new Array<[string, Any, Class]>()
+    public static getAllInstanceFieldValues(obj: object): Array<[string, Any, Type]> {
+        const fieldVals = new Array<[string, Any, Type]>()
 
         if (!reflect.isLiteralInitializedInterface(obj)) {
-            let curType = Class.of(obj)
-            const typeHierarchy = new Array<Class>()
+            let curType = Type.of(obj)
+            const typeHierarchy = new Array<Type>()
             while (curType.getSuper() !== undefined) {
                 typeHierarchy.push(curType)
                 curType = curType.getSuper()!
@@ -1215,13 +1215,13 @@ class DataFrame {
                 const curType = typeHierarchy[i]
                 const fields = curType.getInstanceFields()
                 for (const field of fields) {
-                    const fieldVal: [string, Any, Class] = [field.getName(), field.getValue(obj), field.getType()]
+                    const fieldVal: [string, Any, Type] = [field.getName(), field.getValue(obj), field.getType()]
                     fieldVals.push(fieldVal)
                 }
             }
         } else {
             const prefixLength = DataFrame.GETTER_METHOD_PREFIX.getLength()
-            const objType = Class.of(obj)
+            const objType = Type.of(obj)
             const objTypeMethods = objType.getInstanceMethods()
             for (const method of objTypeMethods) {
                 let methodName = method.getName()
@@ -1264,7 +1264,7 @@ class DataFrame {
         }
 
         const objVal = val as object
-        const valType = Class.of(objVal)
+        const valType = Type.of(objVal)
         if (valType.isFixedArray()) {
             return DataFrame.fixedArrayToPrint(objVal, depth - 1)
         }
@@ -1290,7 +1290,7 @@ class DataFrame {
 
         const lastFieldIdx = fieldVals.length - 1
         for (let fieldIdx = 0; fieldIdx < lastFieldIdx; fieldIdx++) {
-            const fieldVal: [string, Any, Class] = fieldVals[fieldIdx]
+            const fieldVal: [string, Any, Type] = fieldVals[fieldIdx]
             res.append(fieldVal[0]).append(": ").append(DataFrame.toPrint(fieldVal[1], depth - 1))
             res.append(", ")
         }
@@ -1377,7 +1377,7 @@ class DataFrame {
         } else if (val instanceof object) {
             return val.toString()
         } else {
-            throw new IllegalArgumentError("unsupported type: " + Class.ofAny(val)?.getName())
+            throw new IllegalArgumentError("unsupported type: " + Type.ofAny(val)?.getName())
         }
     }
 }

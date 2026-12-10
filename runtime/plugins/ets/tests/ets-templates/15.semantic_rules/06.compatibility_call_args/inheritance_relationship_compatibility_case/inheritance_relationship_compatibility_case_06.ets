@@ -17,6 +17,8 @@
 desc: The notion of the least upper bound (LUB) is used where a single type must be found that is a common supertype for a set of reference types.
 ---*/
 
+import { Type } from "arkruntime";
+
 class Base {
     methodOne(p: Base): string {
         return "value";
@@ -29,7 +31,7 @@ class Derived extends Base {
 }
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

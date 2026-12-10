@@ -1,0 +1,34 @@
+[
+    {
+        "file": "debug/RuntimeDebug.ets",
+        "interfaces": [
+            "RuntimeDebug"
+        ]
+    },
+    {
+        "file": "LinkerErrors.ets",
+        "interfaces": [
+            "LinkerVerificationError",
+            "LinkerUnresolvedClassError",
+            "LinkerUnresolvedFieldError",
+            "LinkerUnresolvedMethodError",
+            "LinkerBadSupertypeError",
+            "LinkerTypeCircularityError",
+            "LinkerMethodConflictError",
+            "LinkerAbstractMethodError",
+            "LinkerClassNotFoundError"
+        ]
+    },
+    {
+        "file": "Job.ets",
+        "interfaces": [
+            "InvalidJobOperationError"
+        ]
+    },
+    {
+        "file": "StackTraceHelper.ets",
+        "interfaces": [
+            "stackTraceLines"
+        ]
+    }
+]

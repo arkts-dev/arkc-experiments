@@ -17,6 +17,8 @@
 desc: Ensuring type identity in type guards.
 ---*/
 
+import { Type } from "arkruntime";
+
 enum Color {
   Red,
   Green,
@@ -24,7 +26,7 @@ enum Color {
 }
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

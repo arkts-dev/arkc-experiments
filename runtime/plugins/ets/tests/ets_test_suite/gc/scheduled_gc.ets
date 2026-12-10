@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function simpleTest(): void {
     GC.scheduleGcAfterNthAlloc(2, GC.Cause.YOUNG);
     new Object();

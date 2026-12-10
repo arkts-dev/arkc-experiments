@@ -14,6 +14,8 @@
  */
 
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 function returnAbc(): string {
     return (() => 'a')() + (() => 'b')() + (() => 'c')();
 }

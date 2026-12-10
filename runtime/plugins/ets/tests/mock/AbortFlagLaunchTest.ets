@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 function Failing(): int {
     throw new Error('Failed');
 }

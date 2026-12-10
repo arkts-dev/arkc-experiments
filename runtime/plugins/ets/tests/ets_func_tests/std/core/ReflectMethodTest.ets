@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 interface Serializable {
     serialize(): String
 }
@@ -103,19 +105,19 @@ class ReferenceValueHolder {
 }
 
 interface InvokeTester {
-    funcEmpty(): Class
-    funcObj(v: Object): Class
-    funcBoolean(v: boolean): Class
-    funcByte(v: byte): Class
-    funcChar(v: char): Class
-    funcShort(v: short): Class
-    funcInt(v: int): Class
-    funcLong(v: long): Class
-    funcFloat(v: float): Class
-    funcDouble(v: double): Class
-    funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Class
-    funcRestParams(...v: Object[]): Class
-    funcRestParamsObj(v?: Object, ...v1: Object[]): Class
+    funcEmpty(): Type
+    funcObj(v: Object): Type
+    funcBoolean(v: boolean): Type
+    funcByte(v: byte): Type
+    funcChar(v: char): Type
+    funcShort(v: short): Type
+    funcInt(v: int): Type
+    funcLong(v: long): Type
+    funcFloat(v: float): Type
+    funcDouble(v: double): Type
+    funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Type
+    funcRestParams(...v: Object[]): Type
+    funcRestParamsObj(v?: Object, ...v1: Object[]): Type
 }
 
 class CustomNeverError extends Error {}
@@ -152,54 +154,54 @@ class BaseInvokeTester implements InvokeTester {
         this.intVal = v1 + v2 + v2
     }
 
-    public funcEmpty(): Class { return Class.of(this) }
+    public funcEmpty(): Type { return Type.of(this) }
 
-    public funcObj(v: Object): Class {
+    public funcObj(v: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcBoolean(v: boolean): Class {
+    public funcBoolean(v: boolean): Type {
         arktest.assertEQ(v, ReferenceValueHolder.booleanReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcByte(v: byte): Class {
+    public funcByte(v: byte): Type {
         arktest.assertEQ(v, ReferenceValueHolder.byteReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcChar(v: char): Class {
+    public funcChar(v: char): Type {
         arktest.assertEQ(v, ReferenceValueHolder.charReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcShort(v: short): Class {
+    public funcShort(v: short): Type {
         arktest.assertEQ(v, ReferenceValueHolder.shortReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcInt(v: int): Class {
+    public funcInt(v: int): Type {
         arktest.assertEQ(v, ReferenceValueHolder.intReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcLong(v: long): Class {
+    public funcLong(v: long): Type {
         arktest.assertEQ(v, ReferenceValueHolder.longReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcFloat(v: float): Class {
+    public funcFloat(v: float): Type {
         arktest.assertEQ(v, ReferenceValueHolder.floatReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcDouble(v: double): Class {
+    public funcDouble(v: double): Type {
         arktest.assertEQ(v, ReferenceValueHolder.doubleReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Class {
+    public funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
         if (v1 != undefined) {
             arktest.assertEQ(v1, ReferenceValueHolder.objReference)
@@ -210,79 +212,79 @@ class BaseInvokeTester implements InvokeTester {
         if (v3 != undefined) {
             arktest.assertEQ(v3, ReferenceValueHolder.objReference)
         }
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcRestParams(...v: Object[]): Class {
+    public funcRestParams(...v: Object[]): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objArrReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcRestParamsObj(v?: Object, ...v1: Object[]): Class {
+    public funcRestParamsObj(v?: Object, ...v1: Object[]): Type {
         if (v != undefined) {
             arktest.assertEQ(v, ReferenceValueHolder.objReference)
         }
         arktest.assertEQ(v1, ReferenceValueHolder.objArrReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public get getter(): Class { return Class.of(this) }
+    public get getter(): Type { return Type.of(this) }
     public set setter(v: Object) {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
     }
 
-    private static funcTestStaticPrivate(): Class { return Class.of(new BaseInvokeTester()) }
+    private static funcTestStaticPrivate(): Type { return Type.of(new BaseInvokeTester()) }
 
-    public static funcTestStatic(): Class { return BaseInvokeTester.funcTestStaticPrivate() }
+    public static funcTestStatic(): Type { return BaseInvokeTester.funcTestStaticPrivate() }
 
-    public static funcEmpty(): Class { return Class.of(new BaseInvokeTester()) }
+    public static funcEmpty(): Type { return Type.of(new BaseInvokeTester()) }
 
-    public static funcObj(v: Object): Class {
+    public static funcObj(v: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcBoolean(v: boolean): Class {
+    public static funcBoolean(v: boolean): Type {
         arktest.assertEQ(v, ReferenceValueHolder.booleanReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcByte(v: byte): Class {
+    public static funcByte(v: byte): Type {
         arktest.assertEQ(v, ReferenceValueHolder.byteReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcChar(v: char): Class {
+    public static funcChar(v: char): Type {
         arktest.assertEQ(v, ReferenceValueHolder.charReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcShort(v: short): Class {
+    public static funcShort(v: short): Type {
         arktest.assertEQ(v, ReferenceValueHolder.shortReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcInt(v: int): Class {
+    public static funcInt(v: int): Type {
         arktest.assertEQ(v, ReferenceValueHolder.intReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcLong(v: long): Class {
+    public static funcLong(v: long): Type {
         arktest.assertEQ(v, ReferenceValueHolder.longReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcFloat(v: float): Class {
+    public static funcFloat(v: float): Type {
         arktest.assertEQ(v, ReferenceValueHolder.floatReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcDouble(v: double): Class {
+    public static funcDouble(v: double): Type {
         arktest.assertEQ(v, ReferenceValueHolder.doubleReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Class {
+    public static funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
         if (v1 != undefined) {
             arktest.assertEQ(v1, ReferenceValueHolder.objReference)
@@ -293,23 +295,23 @@ class BaseInvokeTester implements InvokeTester {
         if (v3 != undefined) {
             arktest.assertEQ(v3, ReferenceValueHolder.objReference)
         }
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcRestParams(...v: Object[]): Class {
+    public static funcRestParams(...v: Object[]): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objArrReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static funcRestParamsObj(v?: Object, ...v1: Object[]): Class {
+    public static funcRestParamsObj(v?: Object, ...v1: Object[]): Type {
         if (v != undefined) {
             arktest.assertEQ(v, ReferenceValueHolder.objReference)
         }
         arktest.assertEQ(v1, ReferenceValueHolder.objArrReference)
-        return Class.of(new BaseInvokeTester())
+        return Type.of(new BaseInvokeTester())
     }
 
-    public static get staticGetter(): Class { return Class.of(new BaseInvokeTester()) }
+    public static get staticGetter(): Type { return Type.of(new BaseInvokeTester()) }
     public static set staticSetter(v: Object) {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
     }
@@ -318,54 +320,54 @@ class BaseInvokeTester implements InvokeTester {
 class DerivedInvokeTester extends BaseInvokeTester {
     constructor() {}
 
-    public funcEmpty(): Class { return Class.of(this) }
+    public funcEmpty(): Type { return Type.of(this) }
 
-    public funcObj(v: Object): Class {
+    public funcObj(v: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcBoolean(v: boolean): Class {
+    public funcBoolean(v: boolean): Type {
         arktest.assertEQ(v, ReferenceValueHolder.booleanReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcByte(v: byte): Class {
+    public funcByte(v: byte): Type {
         arktest.assertEQ(v, ReferenceValueHolder.byteReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcChar(v: char): Class {
+    public funcChar(v: char): Type {
         arktest.assertEQ(v, ReferenceValueHolder.charReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcShort(v: short): Class {
+    public funcShort(v: short): Type {
         arktest.assertEQ(v, ReferenceValueHolder.shortReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcInt(v: int): Class {
+    public funcInt(v: int): Type {
         arktest.assertEQ(v, ReferenceValueHolder.intReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcLong(v: long): Class {
+    public funcLong(v: long): Type {
         arktest.assertEQ(v, ReferenceValueHolder.longReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcFloat(v: float): Class {
+    public funcFloat(v: float): Type {
         arktest.assertEQ(v, ReferenceValueHolder.floatReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcDouble(v: double): Class {
+    public funcDouble(v: double): Type {
         arktest.assertEQ(v, ReferenceValueHolder.doubleReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Class {
+    public funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
         if (v1 != undefined) {
             arktest.assertEQ(v1, ReferenceValueHolder.objReference)
@@ -376,81 +378,81 @@ class DerivedInvokeTester extends BaseInvokeTester {
         if (v3 != undefined) {
             arktest.assertEQ(v3, ReferenceValueHolder.objReference)
         }
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcRestParams(...v: Object[]): Class {
+    public funcRestParams(...v: Object[]): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objArrReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public funcRestParamsObj(v?: Object, ...v1: Object[]): Class {
+    public funcRestParamsObj(v?: Object, ...v1: Object[]): Type {
         if (v != undefined) {
             arktest.assertEQ(v, ReferenceValueHolder.objReference)
         }
         arktest.assertEQ(v1, ReferenceValueHolder.objArrReference)
-        return Class.of(this)
+        return Type.of(this)
     }
 
-    public get getter(): Class { return Class.of(this) }
+    public get getter(): Type { return Type.of(this) }
     public set setter(v: Object) {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
     }
 
     public notVirtualDerived(): void {}
 
-    private static funcTestStaticPrivate(): Class { return Class.of(new DerivedInvokeTester()) }
+    private static funcTestStaticPrivate(): Type { return Type.of(new DerivedInvokeTester()) }
 
-    public static funcTestStatic(): Class { return DerivedInvokeTester.funcTestStaticPrivate() }
+    public static funcTestStatic(): Type { return DerivedInvokeTester.funcTestStaticPrivate() }
 
-    public static funcEmpty(): Class { return Class.of(new DerivedInvokeTester()) }
+    public static funcEmpty(): Type { return Type.of(new DerivedInvokeTester()) }
 
-    public static funcObj(v: Object): Class {
+    public static funcObj(v: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcBoolean(v: boolean): Class {
+    public static funcBoolean(v: boolean): Type {
         arktest.assertEQ(v, ReferenceValueHolder.booleanReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcByte(v: byte): Class {
+    public static funcByte(v: byte): Type {
         arktest.assertEQ(v, ReferenceValueHolder.byteReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcChar(v: char): Class {
+    public static funcChar(v: char): Type {
         arktest.assertEQ(v, ReferenceValueHolder.charReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcShort(v: short): Class {
+    public static funcShort(v: short): Type {
         arktest.assertEQ(v, ReferenceValueHolder.shortReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcInt(v: int): Class {
+    public static funcInt(v: int): Type {
         arktest.assertEQ(v, ReferenceValueHolder.intReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcLong(v: long): Class {
+    public static funcLong(v: long): Type {
         arktest.assertEQ(v, ReferenceValueHolder.longReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcFloat(v: float): Class {
+    public static funcFloat(v: float): Type {
         arktest.assertEQ(v, ReferenceValueHolder.floatReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcDouble(v: double): Class {
+    public static funcDouble(v: double): Type {
         arktest.assertEQ(v, ReferenceValueHolder.doubleReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Class {
+    public static funcOptional(v: Object, v1?: Object, v2?: Object, v3?: Object): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
         if (v1 != undefined) {
             arktest.assertEQ(v1, ReferenceValueHolder.objReference)
@@ -461,23 +463,23 @@ class DerivedInvokeTester extends BaseInvokeTester {
         if (v3 != undefined) {
             arktest.assertEQ(v3, ReferenceValueHolder.objReference)
         }
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcRestParams(...v: Object[]): Class {
+    public static funcRestParams(...v: Object[]): Type {
         arktest.assertEQ(v, ReferenceValueHolder.objArrReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static funcRestParamsObj(v?: Object, ...v1: Object[]): Class {
+    public static funcRestParamsObj(v?: Object, ...v1: Object[]): Type {
         if (v != undefined) {
             arktest.assertEQ(v, ReferenceValueHolder.objReference)
         }
         arktest.assertEQ(v1, ReferenceValueHolder.objArrReference)
-        return Class.of(new DerivedInvokeTester())
+        return Type.of(new DerivedInvokeTester())
     }
 
-    public static get staticGetter(): Class { return Class.of(new DerivedInvokeTester()) }
+    public static get staticGetter(): Type { return Type.of(new DerivedInvokeTester()) }
     public static set staticSetter(v: Object) {
         arktest.assertEQ(v, ReferenceValueHolder.objReference)
     }
@@ -491,12 +493,12 @@ class ProtectedCtor {
     protected constructor() {}
 }
 
-function createInvokeExpectedErrorMsg(expectedType: Class, actualType: Class): string {
+function createInvokeExpectedErrorMsg(expectedType: Type, actualType: Type): string {
     return `Object type [${actualType.getName()}] is not compatible with method owner type [${expectedType.getName()}]`
 }
 
 function invokeByBaseTester(tester: BaseInvokeTester) {
-    let testerType = Class.of(tester)
+    let testerType = Type.of(tester)
 
     arktest.assertEQ(testerType.getInstanceMethod("funcEmpty")!.invoke(tester), testerType)
     arktest.assertEQ(testerType.getInstanceMethod("funcObj")!.invoke(tester, [ ReferenceValueHolder.objReference ]), testerType)
@@ -522,14 +524,14 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
 
     arktest.expectError(() => {
         testerType.getInstanceMethod("funcEmpty")!.invoke(new Object())
-    }, new TypeError(createInvokeExpectedErrorMsg(testerType, Class.from<Object>())))
+    }, new TypeError(createInvokeExpectedErrorMsg(testerType, Type.from<Object>())))
 
     let notVirtualDerived = testerType.getInstanceMethod("notVirtualDerived")
     if (notVirtualDerived == undefined) {
-        arktest.assertEQ(testerType, Class.of(new BaseInvokeTester()))
+        arktest.assertEQ(testerType, Type.of(new BaseInvokeTester()))
     } else {
         arktest.assertEQ(notVirtualDerived.invoke(tester), undefined)
-        arktest.assertEQ(testerType, Class.of(new DerivedInvokeTester))
+        arktest.assertEQ(testerType, Type.of(new DerivedInvokeTester))
     }
 
     let methods = testerType.getStaticMethods();
@@ -557,7 +559,7 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
 
     arktest.expectError(() => {
         testerType.getInstanceMethod("funcEmpty")!.invoke(new Object())
-    }, new TypeError(createInvokeExpectedErrorMsg(testerType, Class.from<Object>())))
+    }, new TypeError(createInvokeExpectedErrorMsg(testerType, Type.from<Object>())))
 
     let constructors = testerType.getConstructors()
     let constructorsNum = constructors.length
@@ -573,7 +575,7 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
             let inst = c.createInstance()!
             arktest.assertNE(inst, undefined)
             inst = inst as BaseInvokeTester
-            arktest.assertEQ(Class.ofAny!(inst), testerType)
+            arktest.assertEQ(Type.ofAny!(inst), testerType)
             arktest.assertEQ(inst.objVal, undefined)
             arktest.assertEQ(inst.intVal, undefined)
             ++created
@@ -581,7 +583,7 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
             let inst = c.createInstance([ ReferenceValueHolder.objReference ])!
             arktest.assertNE(inst, undefined)
             inst = inst as BaseInvokeTester
-            arktest.assertEQ(Class.ofAny!(inst), testerType)
+            arktest.assertEQ(Type.ofAny!(inst), testerType)
             arktest.assertEQ(inst.objVal, ReferenceValueHolder.objReference)
             arktest.assertEQ(inst.intVal, undefined)
             ++created
@@ -589,7 +591,7 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
             let inst = c.createInstance([ ReferenceValueHolder.objReference, ReferenceValueHolder.intReference ])!
             arktest.assertNE(inst, undefined)
             inst = inst as BaseInvokeTester
-            arktest.assertEQ(Class.ofAny!(inst), testerType)
+            arktest.assertEQ(Type.ofAny!(inst), testerType)
             arktest.assertEQ(inst.objVal, ReferenceValueHolder.objReference)
             arktest.assertEQ(inst.intVal, ReferenceValueHolder.intReference)
             ++created
@@ -597,7 +599,7 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
             let inst = c.createInstance([ ReferenceValueHolder.intReference, ReferenceValueHolder.intReference, ReferenceValueHolder.intReference ])!
             arktest.assertNE(inst, undefined)
             inst = inst as BaseInvokeTester
-            arktest.assertEQ(Class.ofAny!(inst), testerType)
+            arktest.assertEQ(Type.ofAny!(inst), testerType)
             arktest.assertEQ(inst.objVal, undefined)
             arktest.assertEQ(inst.intVal, ReferenceValueHolder.intReference + ReferenceValueHolder.intReference + ReferenceValueHolder.intReference)
             ++created
@@ -610,8 +612,8 @@ function invokeByBaseTester(tester: BaseInvokeTester) {
     arktest.assertEQ(constructorsNum, created)
 }
 
-function invokeByInterface(tester: InvokeTester, ifaceType: Class) {
-    let testerType = Class.of(tester)
+function invokeByInterface(tester: InvokeTester, ifaceType: Type) {
+    let testerType = Type.of(tester)
     arktest.assertTrue(testerType.isSubtypeOf(ifaceType))
 
     arktest.assertEQ(ifaceType.getInstanceMethod("funcEmpty")!.invoke(tester), testerType)
@@ -635,7 +637,7 @@ function invokeByInterface(tester: InvokeTester, ifaceType: Class) {
 
     arktest.expectError(() => {
         ifaceType.getInstanceMethod("funcEmpty")!.invoke(new Object())
-    }, new TypeError(createInvokeExpectedErrorMsg(ifaceType, Class.from<Object>())))
+    }, new TypeError(createInvokeExpectedErrorMsg(ifaceType, Type.from<Object>())))
 
     arktest.expectError(() => {
         ifaceType.getInstanceMethod("funcBoolean")!.invoke(tester, [ ReferenceValueHolder.floatReference ])
@@ -643,16 +645,16 @@ function invokeByInterface(tester: InvokeTester, ifaceType: Class) {
 
     let notVirtualDerived = testerType.getInstanceMethod("notVirtualDerived")
     if (notVirtualDerived == undefined) {
-        arktest.assertEQ(testerType, Class.of(new BaseInvokeTester()))
+        arktest.assertEQ(testerType, Type.of(new BaseInvokeTester()))
     } else {
         arktest.assertEQ(notVirtualDerived.invoke(tester), undefined)
-        arktest.assertEQ(testerType, Class.of(new DerivedInvokeTester))
+        arktest.assertEQ(testerType, Type.of(new DerivedInvokeTester))
     }
 }
 
 function invokeMethodWithNever(neverTester: NeverClass): void {
-    let neverTesterType = Class.of(neverTester)
-    let neverType = Class.from<never>()
+    let neverTesterType = Type.of(neverTester)
+    let neverType = Type.from<never>()
     let neverTesterMethod1 = neverTesterType.getInstanceMethod("funcGetNever1")!
     arktest.expectThrow(() => { neverTesterMethod1.invoke(neverTester, [new Object()]) }, (e) => e instanceof TypeError)
     arktest.expectThrow(() => { neverTesterMethod1.invoke(neverTester, [neverType]) }, (e) => e instanceof TypeError)
@@ -666,7 +668,7 @@ function testReflectMethodInvoke(): void {
     let baseTester = new BaseInvokeTester()
     let neverTester = new NeverClass()
     let derivedTester = new DerivedInvokeTester()
-    let ifaceType = Class.of(baseTester).getInterfaces()[0]
+    let ifaceType = Type.of(baseTester).getInterfaces()[0]
 
     invokeByBaseTester(baseTester)
     invokeByBaseTester(derivedTester)
@@ -683,8 +685,8 @@ class AnyTypeClass {
 }
 
 function testAnyMethods(): void{
-    let typeAny = Class.from<Any>()
-    let testAnyType = Class.from<AnyTypeClass>()
+    let typeAny = Type.from<Any>()
+    let testAnyType = Type.from<AnyTypeClass>()
 
     let returnAny = testAnyType.getInstanceMethod("returnAny")!
     let paramAny = testAnyType.getInstanceMethod("paramAny")!
@@ -700,9 +702,9 @@ class NeverTypeClass {
 }
 
 function testNeverMethods(): void{
-    let typePrimitiveNever = Class.PRIMITIVE_NEVER
-    let typeNever = Class.from<never>()
-    let testNeverType = Class.from<NeverTypeClass>()
+    let typePrimitiveNever = Type.PRIMITIVE_NEVER
+    let typeNever = Type.from<never>()
+    let testNeverType = Type.from<NeverTypeClass>()
 
     let returnNever = testNeverType.getInstanceMethod("returnNever")!
     let paramNever = testNeverType.getInstanceMethod("paramNever")!
@@ -711,8 +713,8 @@ function testNeverMethods(): void{
 }
 
 function testReflectMethod(): void {
-    let typePoint = Class.of(new Point())
-    let typeHWriter = Class.of(new HTMLWriter(10))
+    let typePoint = Type.of(new Point())
+    let typeHWriter = Type.of(new HTMLWriter(10))
     let typeWriter = typeHWriter.getSuper()!
 
     let serializeMethod = typePoint.getInstanceMethod("serialize")!
@@ -722,7 +724,7 @@ function testReflectMethod(): void {
     let setter = typeHWriter.getInstanceMethod("%%set-state")!
     let optionalParamsMethod = typePoint.getInstanceMethod("optionalParams")!
 
-    arktest.assertEQ(serializeMethod.getReturnType(), Class.of(""))
+    arktest.assertEQ(serializeMethod.getReturnType(), Type.of(""))
     arktest.assertEQ(serializeMethod.getOwner(), typePoint)
     arktest.assertEQ(serializeMethod.getParametersNum(), 0)
     arktest.assertEQ(addMethod.getParametersNum(), 1)
@@ -730,10 +732,10 @@ function testReflectMethod(): void {
     arktest.assertEQ(addMethod.getReturnType(), typePoint)
     arktest.assertEQ(addMethod.getOwner(), typePoint)
     arktest.assertEQ(getter.getParametersNum(), 0)
-    arktest.assertEQ(getter.getReturnType(), Class.PRIMITIVE_INT)
+    arktest.assertEQ(getter.getReturnType(), Type.PRIMITIVE_INT)
     arktest.assertEQ(getter.getOwner(), typeHWriter)
     arktest.assertEQ(setter.getParametersNum(), 1)
-    arktest.assertEQ(setter.getParameterType(0)!, Class.PRIMITIVE_INT)
+    arktest.assertEQ(setter.getParameterType(0)!, Type.PRIMITIVE_INT)
     arktest.assertEQ(setter.getReturnType().getName(), "void")
     arktest.assertEQ(setter.getOwner(), typeHWriter)
 
@@ -742,8 +744,8 @@ function testReflectMethod(): void {
 }
 
 function testMethodAttributes(): void {
-    let typePoint = Class.of(new Point())
-    let typeHWriter = Class.of(new HTMLWriter(10))
+    let typePoint = Type.of(new Point())
+    let typeHWriter = Type.of(new HTMLWriter(10))
     let typeWriter = typeHWriter.getSuper()!
 
     let getterMethod = typeHWriter.getInstanceMethod("%%get-state")!
@@ -757,10 +759,10 @@ function testMethodAttributes(): void {
     let constructors = typeHWriter.getConstructors()
     let constructorOfClass = constructors[0]
 
-    let isInherited = (m: reflect.InstanceMethod, type: Class): boolean => {
+    let isInherited = (m: reflect.InstanceMethod, type: Type): boolean => {
         return m.getOwner().getName() != type.getName()
     }
-    let isOverrided = (m: reflect.InstanceMethod, type: Class): boolean => {
+    let isOverrided = (m: reflect.InstanceMethod, type: Type): boolean => {
         if (m.getOwner().getName() != type.getName()) {
             return false
         }
@@ -872,7 +874,7 @@ function testMethodAttributes(): void {
 }
 
 function testParameters() {
-    let typePoint = Class.of(new Point())
+    let typePoint = Type.of(new Point())
 
     let optionalParamsMethod = typePoint.getInstanceMethod("optionalParams")!
     let restParamsMethod = typePoint.getInstanceMethod("restParams")!
@@ -887,7 +889,7 @@ function testParameters() {
 }
 
 function testInstanceMethodEquals(): void {
-    const pointCls = Class.of(new Point())
+    const pointCls = Type.of(new Point())
 
     const addMeth1 = pointCls.getInstanceMethod('add')!
     const addMeth2 = pointCls.getInstanceMethod('add')!
@@ -902,8 +904,8 @@ function testInstanceMethodEquals(): void {
 }
 
 function testOverriddenInstanceMethodEquals(): void {
-    const baseCls = Class.of(new Base())
-    const derivedCls = Class.of(new Derived())
+    const baseCls = Type.of(new Base())
+    const derivedCls = Type.of(new Derived())
 
     const baseFoo = baseCls.getInstanceMethod('foo')!
     const derivedFoo = derivedCls.getInstanceMethod('foo')!
@@ -923,7 +925,7 @@ function testOverriddenInstanceMethodEquals(): void {
 }
 
 function testConstructorEquals(): void {
-    const writerCls = Class.of(new HTMLWriter(0))
+    const writerCls = Type.of(new HTMLWriter(0))
 
     const ctor1 = writerCls.getConstructors()[0]
     const ctor2 = writerCls.getConstructors()[0]
@@ -933,8 +935,8 @@ function testConstructorEquals(): void {
 }
 
 function testReturn() {
-    let typePoint = Class.of(new Point())
-    let typeHWriter = Class.of(new HTMLWriter(10))
+    let typePoint = Type.of(new Point())
+    let typeHWriter = Type.of(new HTMLWriter(10))
     let typeWriter = typeHWriter.getSuper()!
 
     let getterMethod = typeHWriter.getInstanceMethod("%%get-state")!
@@ -947,23 +949,23 @@ function testReturn() {
     let constructors = typeHWriter.getConstructors()
     let constructorOfClass = constructors[0]
 
-    arktest.assertEQ(getterMethod.getReturnType(), Class.PRIMITIVE_INT)
-    arktest.assertEQ(setterMethod.getReturnType(), Class.PRIMITIVE_VOID)
-    arktest.assertEQ(abstractWriteMethod.getReturnType(), Class.PRIMITIVE_INT)
-    arktest.assertEQ(overrideWriteMethod.getReturnType(), Class.PRIMITIVE_INT)
-    arktest.assertEQ(closeMethod.getReturnType(), Class.PRIMITIVE_VOID)
-    arktest.assertEQ(finalMethod.getReturnType(), Class.PRIMITIVE_VOID)
-    arktest.assertEQ(nativeMethod.getReturnType(), Class.PRIMITIVE_BOOLEAN)
-    arktest.assertEQ(constructorOfClass.getReturnType(), Class.PRIMITIVE_VOID)
+    arktest.assertEQ(getterMethod.getReturnType(), Type.PRIMITIVE_INT)
+    arktest.assertEQ(setterMethod.getReturnType(), Type.PRIMITIVE_VOID)
+    arktest.assertEQ(abstractWriteMethod.getReturnType(), Type.PRIMITIVE_INT)
+    arktest.assertEQ(overrideWriteMethod.getReturnType(), Type.PRIMITIVE_INT)
+    arktest.assertEQ(closeMethod.getReturnType(), Type.PRIMITIVE_VOID)
+    arktest.assertEQ(finalMethod.getReturnType(), Type.PRIMITIVE_VOID)
+    arktest.assertEQ(nativeMethod.getReturnType(), Type.PRIMITIVE_BOOLEAN)
+    arktest.assertEQ(constructorOfClass.getReturnType(), Type.PRIMITIVE_VOID)
 }
 
 function testNonPublicCtor(): void {
     arktest.expectError(() => {
-        const instance = Class.from<PrivateCtor>().createInstance()
+        const instance = Type.from<PrivateCtor>().createInstance()
     }, "No default public constructor in LReflectMethodTest/PrivateCtor;")
 
     arktest.expectError(() => {
-        const instance = Class.from<ProtectedCtor>().createInstance()
+        const instance = Type.from<ProtectedCtor>().createInstance()
     }, "No default public constructor in LReflectMethodTest/ProtectedCtor;")
 }
 

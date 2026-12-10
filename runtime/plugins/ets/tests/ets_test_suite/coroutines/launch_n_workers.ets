@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 import {StdDebug} from "std/debug"
-import {CoroutineExtras} from "std/debug/concurrency"
 import { launch } from "std/concurrency"
 
 type L = StdDebug.Logger

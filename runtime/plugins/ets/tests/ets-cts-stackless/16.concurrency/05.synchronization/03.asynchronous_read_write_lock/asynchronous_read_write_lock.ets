@@ -19,6 +19,8 @@
 desc: {{c.desc}}
 ---*/
 
+import { Coroutine } from "arkruntime";
+
 {{c.logic}}
 
 async function main() {

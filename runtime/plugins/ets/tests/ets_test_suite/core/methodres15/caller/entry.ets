@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { LinkerAbstractMethodError, LinkerMethodConflictError } from "arkruntime";
+
 import * as Contracts from "@dep/contracts";
 
 export namespace test1 {

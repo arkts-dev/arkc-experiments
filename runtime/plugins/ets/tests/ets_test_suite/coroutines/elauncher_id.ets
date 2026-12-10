@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 async function testElauncherId(): Promise<void> {
     let resolveFn: (val: number) => void;
     let p = new Promise<number>((resolve: (val: number) => void) => {

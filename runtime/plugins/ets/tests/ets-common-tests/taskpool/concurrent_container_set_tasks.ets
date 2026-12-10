@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
-import { CoroutineExtras, AtomicFlag } from 'std/debug/concurrency';
+import { Coroutine } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
+import { AtomicFlag } from "std/debug/concurrency";
 
 let gSet: containers.ConcurrentSet<number> | undefined = undefined;
 let gValue: number = 0;

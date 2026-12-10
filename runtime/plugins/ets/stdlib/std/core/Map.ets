@@ -15,6 +15,8 @@
 
 package std.core;
 
+import { Runtime } from "arkruntime";
+
 export interface ReadonlyMap<K, V> extends Iterable<[K, V]> {
     /**
      * Returns number of Entries with unique keys in the Map

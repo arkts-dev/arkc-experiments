@@ -13,16 +13,18 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 function main(): void {
     {% for array_size in item.array_sizes %}
     {
         const array = new FixedArray<{{.item.name}}>({{.array_size}}, {{.item.init_value}});
-        const type = Class.of(array);
+        const type = Type.of(array);
         arktest.assertTrue(type.isFixedArray());
         const component = type.getFixedArrayComponentType()!;
-        arktest.assertEQ(component, Class.ofAny(array[0]));
+        arktest.assertEQ(component, Type.ofAny(array[0]));
         const result = reflect.internals.createFixedArray(component, {{.array_size}});
-        arktest.assertEQ(Class.of(result), type);
+        arktest.assertEQ(Type.of(result), type);
         const values = Object.values(result);
         arktest.assertEQ(values.length, {{.array_size}});
         const typed = result as FixedArray<{{.item.name}}>;

@@ -15,19 +15,13 @@
 
 #include "ets_platform_types.h"
 #include "runtime/include/managed_thread.h"
-#include "libarkfile/file.h"
 #include "include/object_header.h"
 #include "intrinsics.h"
 #include "libarkbase/os/mutex.h"
 #include "plugins/ets/runtime/ets_class_linker_context.h"
-#include "plugins/ets/runtime/ets_class_linker_extension.h"
-#include "plugins/ets/runtime/ets_exceptions.h"
-#include "plugins/ets/runtime/ets_platform_types.h"
 #include "plugins/ets/runtime/types/ets_abc_file.h"
 #include "plugins/ets/runtime/types/ets_abc_runtime_linker.h"
 #include "plugins/ets/runtime/types/ets_array.h"
-#include "plugins/ets/runtime/types/ets_primitives.h"
-#include "plugins/ets/runtime/types/ets_string.h"
 
 namespace ark::ets::intrinsics {
 
@@ -55,49 +49,6 @@ void EtsAbcRuntimeLinkerAddNewAbcFiles(EtsAbcRuntimeLinker *runtimeLinker, Objec
         resultAbcFilesHandle->Set(i, newAbcFilesHandle->Get(i - start));
     }
     linkerHandle->SetAbcFiles(resultAbcFilesHandle.GetPtr());
-}
-
-EtsClass *EtsAbcRuntimeLinkerLoadClassFromAbcFiles(EtsAbcRuntimeLinker *runtimeLinker, EtsString *clsName,
-                                                   EtsBoolean init)
-{
-    auto clsNameUtf8 = clsName->GetMutf8();
-    PandaString descriptor;
-    const auto *classDescriptor = ClassHelper::GetDescriptor(utf::CStringAsMutf8(clsNameUtf8.c_str()), &descriptor);
-    if (UNLIKELY(classDescriptor == nullptr)) {
-        return nullptr;
-    }
-
-    auto *executionCtx = EtsExecutionContext::GetCurrent();
-    auto *classLinker = Runtime::GetCurrent()->GetClassLinker();
-    auto *errorHandler = PandaEtsVM::GetCurrent()->GetEtsClassLinkerExtension()->GetErrorHandler();
-    auto *ctx = reinterpret_cast<EtsClassLinkerContext *>(runtimeLinker->GetClassLinkerContext());
-    os::memory::LockHolder rlock(ctx->GetAbcFilesMutex());
-
-    auto *abcFiles = runtimeLinker->GetAbcFiles();
-    for (size_t i = 0, end = abcFiles->GetLength(); i < end; ++i) {
-        auto *currentFile = abcFiles->Get(i);
-        ASSERT(currentFile != nullptr);
-        auto *pf = EtsAbcFile::FromEtsObject(currentFile)->GetPandaFile();
-        const auto classId = pf->GetClassId(classDescriptor);
-        if (!classId.IsValid() || pf->IsExternal(classId)) {
-            continue;
-        }
-
-        auto *klass = classLinker->LoadClass(*pf, classId, ctx, errorHandler, true);
-        if (UNLIKELY(klass == nullptr)) {
-            ASSERT(executionCtx->GetMT()->HasPendingException());
-            return nullptr;
-        }
-
-        if (UNLIKELY(init != 0 && !klass->IsInitialized())) {
-            if (UNLIKELY(!classLinker->InitializeClass(executionCtx->GetMT(), klass))) {
-                ASSERT(executionCtx->GetMT()->HasPendingException());
-                return nullptr;
-            }
-        }
-        return EtsClass::FromRuntimeClass(klass);
-    }
-    return nullptr;
 }
 
 }  // namespace ark::ets::intrinsics

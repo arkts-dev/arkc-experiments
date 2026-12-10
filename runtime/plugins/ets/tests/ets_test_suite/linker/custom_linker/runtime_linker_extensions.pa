@@ -1,0 +1,101 @@
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# This is the former subclass body compiled against the overridable API.
+# Keep record names, inheritance, constructor and override in sync with runtime_linker_extensions.ets.
+
+.language eTS
+
+.record arkruntime.Linker <external>
+.record arkruntime.Type <external>
+.record std.core.String <external>
+
+.record runtime_linker_extensions.DummyRuntimeLinker <ets.extends=arkruntime.Linker, access.record=public> {
+    arkruntime.Linker parent <access.field=private>
+    arkruntime.Type placeholderClass <access.field=private>
+}
+
+.function void runtime_linker_extensions.DummyRuntimeLinker._ctor_(runtime_linker_extensions.DummyRuntimeLinker a0, arkruntime.Type a1, arkruntime.Linker a2) <ctor, access.function=public> {
+    lda.obj a0
+    sta.obj v2
+    call.short arkruntime.Linker._ctor_, v2
+    lda.null
+    stobj.obj a0, runtime_linker_extensions.DummyRuntimeLinker.parent
+    lda.null
+    stobj.obj a0, runtime_linker_extensions.DummyRuntimeLinker.placeholderClass
+    lda.obj a2
+    sta.obj v2
+    lda.null
+    sta.obj v3
+    lda.obj v2
+    jne.obj v3, jump_label_0
+    jmp jump_label_1
+jump_label_0:
+    ldai 0x1
+    jmp jump_label_2
+jump_label_1:
+    ldai 0x0
+jump_label_2:
+    jeqz jump_label_3
+    lda.obj a2
+    checkcast.nonnull arkruntime.Linker
+    jmp jump_label_4
+jump_label_3:
+    lda.null
+jump_label_4:
+    sta.obj v1
+    lda.obj a0
+    sta.obj v2
+    lda.obj v1
+    stobj.obj v2, runtime_linker_extensions.DummyRuntimeLinker.parent
+    lda.obj a0
+    sta.obj v2
+    lda.obj a1
+    stobj.obj v2, runtime_linker_extensions.DummyRuntimeLinker.placeholderClass
+    return.void
+}
+
+.function arkruntime.Type runtime_linker_extensions.DummyRuntimeLinker.findAndLoadClass(runtime_linker_extensions.DummyRuntimeLinker a0, std.core.String a1, u1 a2) <access.function=public> {
+    lda.obj a0
+    sta.obj v3
+    ldobj.obj v3, runtime_linker_extensions.DummyRuntimeLinker.parent
+    sta.obj v3
+    ets.istrue v3
+    jeqz jump_label_0
+    lda.obj a0
+    sta.obj v6
+    ldobj.obj v6, runtime_linker_extensions.DummyRuntimeLinker.parent
+    ets.nullcheck
+    sta.obj v5
+    lda.obj a1
+    sta.obj v6
+    lda a2
+    sta v7
+    call.virt arkruntime.Linker.findAndLoadClass, v5, v6, v7
+    sta.obj v4
+    lda.obj v4
+    sta.obj v5
+    ets.istrue v5
+    jeqz jump_label_0
+    lda.obj v4
+    checkcast.nonnull arkruntime.Type
+    return.obj
+jump_label_0:
+    lda.obj a0
+    sta.obj v4
+    ldobj.obj v4, runtime_linker_extensions.DummyRuntimeLinker.placeholderClass
+    return.obj
+}
+
+.function void arkruntime.Linker._ctor_(arkruntime.Linker a0) <ctor, external, access.function=protected>
+.function arkruntime.Type arkruntime.Linker.findAndLoadClass(arkruntime.Linker a0, std.core.String a1, u1 a2) <external, access.function=protected>

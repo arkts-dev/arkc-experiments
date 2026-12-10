@@ -17,6 +17,8 @@
 desc: Two EAWorkers can execute jobs independently
 ---*/
 
+import { Coroutine } from "arkruntime";
+
 async function startTest() {
   let rwLock = new concurrency.stackless.AsyncReadWriteLock()
   let readLock = rwLock.readLock()

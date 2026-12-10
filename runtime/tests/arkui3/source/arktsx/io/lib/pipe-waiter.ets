@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { pointer, nullptr } from "@koalaui/interop"
 import { Libc, File } from "arktsx.libc"
 import { Out } from "arktsx.utils"

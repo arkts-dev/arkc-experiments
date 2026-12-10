@@ -26,20 +26,22 @@
 //! PASS_AFTER   "IrBuilder"
 //! RUN          options: "", entry: "type_propagation.ETSGLOBAL::main"
 
+import { Box, Type } from "arkruntime";
+
 class A {
     // NOTE: class literal is not yet supported
-    public static klass = Class.current()
+    public static klass = Type.current()
 }
 
 class B extends A {
-    public static klass = Class.current()
+    public static klass = Type.current()
 }
 
-let boxClass = Class.of(new Box<Int>(0))
+let boxClass = Type.of(new Box<Int>(0))
 
 function testNewObjSimple() {
     let b = new B()
-    let klass1 = Class.of(b)
+    let klass1 = Type.of(b)
     arktest.assertEQ(klass1, B.klass)
 }
 
@@ -50,17 +52,17 @@ function testNewObjPhi(x: boolean) {
     } else {
         a = new B()
     }
-    let klass1 = Class.of(a)
+    let klass1 = Type.of(a)
     arktest.assertEQ(klass1, x ? A.klass : B.klass)
 }
 
 function testNewObjStoreLoad() {
     let box = new Box<A>(new A())
     box.set(new B())
-    let klass1 = Class.of(box)
-    let klass2 = Class.of(box.get())
+    let klass1 = Type.of(box)
+    let klass2 = Type.of(box.get())
     box.set(new A())
-    let klass3 = Class.of(box.get())
+    let klass3 = Type.of(box.get())
 
     arktest.assertEQ(klass1, boxClass)
     arktest.assertEQ(klass2, B.klass)
@@ -78,9 +80,9 @@ function __noinline__blackBox() {
 function testInvalidateSimple() {
     let box = new Box<A>(new A())
     box.set(new B())
-    let klass1 = Class.of(box.get())
+    let klass1 = Type.of(box.get())
     __noinline__blackBox(box)
-    let klass2 = Class.of(box.get())
+    let klass2 = Type.of(box.get())
     arktest.assertEQ(klass1, B.klass)
     arktest.assertEQ(klass2, B.klass)
 }
@@ -91,21 +93,21 @@ function testInvalidateInTriangle(x: boolean) {
     if (x) {
         __noinline__blackBox(box)
     }
-    let klass1 = Class.of(box.get())
+    let klass1 = Type.of(box.get())
     arktest.assertEQ(klass1, B.klass)
 }
 
 function testInvalidateBeforeEdge(x: boolean) {
-    let klass1: Class|undefined = undefined
-    let klass2: Class|undefined = undefined
+    let klass1: Type|undefined = undefined
+    let klass2: Type|undefined = undefined
     let box = new Box<A>(new A())
     box.set(new B())
     if (x) {
-        klass1 = Class.of(box.get())
+        klass1 = Type.of(box.get())
     }
     __noinline__blackBox(box)
     if (x) {
-        klass2 = Class.of(box.get())
+        klass2 = Type.of(box.get())
     }
     arktest.assertEQ(klass1, B.klass)
     arktest.assertEQ(klass2, B.klass)
@@ -115,7 +117,7 @@ let gObj: Object | null = null
 class Holder {
     public obj: Object | null = null
 
-    public static klass = Class.current()
+    public static klass = Type.current()
 }
 let gHolder: Holder = new Holder()
 
@@ -124,9 +126,9 @@ function testEscapeToGObject(x: boolean) {
     box.set(new B())
     gObj = box
     if (x) {
-        let klass1 = Class.of(box.get())
+        let klass1 = Type.of(box.get())
         __noinline__blackBox()
-        let klass2 = Class.of(box.get())
+        let klass2 = Type.of(box.get())
         arktest.assertEQ(klass1, B.klass)
         arktest.assertEQ(klass2, B.klass)
     }
@@ -138,9 +140,9 @@ function testEscapeToGObjectField(x: boolean) {
     __noinline__blackBox()
     gHolder.obj = box
     if (x) {
-        let klass1 = Class.of(box.get())
+        let klass1 = Type.of(box.get())
         __noinline__blackBox()
-        let klass2 = Class.of(box.get())
+        let klass2 = Type.of(box.get())
         arktest.assertEQ(klass1, B.klass)
         arktest.assertEQ(klass2, B.klass)
     }
@@ -162,15 +164,15 @@ function testLongEscapeChain() {
     __noinline__blackBox() // h1 escapes
     h3.obj = h4
     h5.obj = h6
-    let klass1 = Class.of(h4.obj) // Holder
-    let klass2 = Class.of(h6.obj) // Holder
+    let klass1 = Type.of(h4.obj) // Holder
+    let klass2 = Type.of(h6.obj) // Holder
     __noinline__blackBox()
     h2.obj = h3
     h1.obj = h2 // h2,h3,h4 escape
-    let klass3 = Class.of(h4.obj) // Holder
+    let klass3 = Type.of(h4.obj) // Holder
     __noinline__blackBox() // h2-h4 are invalidated
-    let klass4 = Class.of(h4.obj) // Holder
-    let klass5 = Class.of(h6.obj) // Holder
+    let klass4 = Type.of(h4.obj) // Holder
+    let klass5 = Type.of(h6.obj) // Holder
     arktest.assertEQ(klass1, Holder.klass)
     arktest.assertEQ(klass2, Holder.klass)
     arktest.assertEQ(klass3, Holder.klass)
@@ -189,15 +191,15 @@ function testEscapeChainInTriangle(x: boolean) {
         h2.obj = h3
     }
     __noinline__blackBox(h2) // h3, h2, h1 escape and are invalidated
-    arktest.assertEQ(Class.of(h2.obj), Holder.klass)
-    arktest.assertEQ(Class.of(h2.obj), Holder.klass)
+    arktest.assertEQ(Type.of(h2.obj), Holder.klass)
+    arktest.assertEQ(Type.of(h2.obj), Holder.klass)
 }
 
 function testLoopPhi() {
     let a = new A()
     __noinline__blackBox(a) // doesn't affect anything
     for (let i = 0; i < 11; i++) {
-        arktest.assertEQ(Class.of(a), A.klass)
+        arktest.assertEQ(Type.of(a), A.klass)
         a = new A()
         __noinline__blackBox(a)
     }
@@ -207,7 +209,7 @@ function testLoopLoad() {
     let a = new A()
     gHolder.obj = a
     for (let i = 0; i < 5; i++) {
-        arktest.assertEQ(Class.of(gHolder.obj), A.klass)
+        arktest.assertEQ(Type.of(gHolder.obj), A.klass)
         gHolder.obj = new A()
     }
 }
@@ -223,7 +225,7 @@ function testDiamondEscape(x: boolean) {
     }
     // we consider `holder` escaped although it cannot escape on each beanch of `if`
     __noinline__blackBox()
-    let klass1 = Class.of(h2.obj)
+    let klass1 = Type.of(h2.obj)
     arktest.assertEQ(klass1, A.klass)
 }
 

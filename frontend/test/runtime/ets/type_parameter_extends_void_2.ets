@@ -12,9 +12,11 @@
  * See the License for the specific language governing permissions and
  */
 
+import { Type } from "arkruntime";
+
 type X<T> = T
 function foo<T extends void>(this: X<T>){
-    arktest.assertEQ(Class.ofAny(this), Class.ofAny(undefined))
+    arktest.assertEQ(Type.ofAny(this), Type.ofAny(undefined))
 }
 
 function main() {

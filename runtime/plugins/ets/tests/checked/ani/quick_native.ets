@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 export class ByteWrapper {
     constructor(value: byte) {
         this.value = value;

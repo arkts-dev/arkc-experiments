@@ -19,6 +19,7 @@
 
 package std.core;
 
+import { stub } from "arkruntime";
 /**
  * `bigint` is an alias for type `BigInt`
  *
@@ -354,7 +355,7 @@ export final class BigInt {
      * @FaAndStageModel
      */
     constructor(v: FixedArray<int>, sign: int) {
-        this(arkruntime.stub.toValueArray(v), sign)
+        this(stub.toValueArray(v), sign)
     }
 
     /**

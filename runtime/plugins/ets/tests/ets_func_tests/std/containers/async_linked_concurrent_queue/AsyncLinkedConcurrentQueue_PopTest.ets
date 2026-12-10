@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 const elementsNum: int = 10;
 const stressNum: int = 100;
 

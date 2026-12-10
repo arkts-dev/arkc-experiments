@@ -17,12 +17,14 @@
 desc: Verifying compatibility in multi-level inheritance.
 ---*/
 
+import { Type } from "arkruntime";
+
 class GrandParent {}
 class Parent extends GrandParent {}
 class Child extends Parent {}
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

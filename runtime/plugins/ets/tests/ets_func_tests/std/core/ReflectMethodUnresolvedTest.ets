@@ -18,6 +18,8 @@ expected_error:
     runtime: 'E/verifier: Verifier error 11: Cannot resolve field type'
 ---*/
 
+import { LinkerClassNotFoundError, Type } from "arkruntime";
+
 declare class NoImpClass {}
 
 interface classWithNoImplField {
@@ -30,7 +32,7 @@ class classWithNoImplField1 {
 }
 
 function testStaticUnresolvedReturnTypeMethod() {
-    const klass = Class.from<classWithNoImplField>()
+    const klass = Type.from<classWithNoImplField>()
     const bar = klass.getInstanceMethod("bar")
     arktest.expectThrow(() => {
         bar!.getReturnType()
@@ -38,7 +40,7 @@ function testStaticUnresolvedReturnTypeMethod() {
 }
 
 function testStaticUnresolvedArgumentMethodGetArgument() {
-    const klass = Class.from<classWithNoImplField1>()
+    const klass = Type.from<classWithNoImplField1>()
     const foo = klass.getStaticMethod("foo")
     arktest.expectThrow(() => {
         foo!.getParameterType(0)
@@ -50,7 +52,7 @@ function testStaticUnresolvedArgumentMethodGetArgument() {
 }
 
 function testStaticUnresolvedArgumentMethodInvoke() {
-    const klass = Class.from<classWithNoImplField1>()
+    const klass = Type.from<classWithNoImplField1>()
     const foo = klass.getStaticMethod("foo")
     arktest.expectThrow(() => {
         foo!.invoke([42])

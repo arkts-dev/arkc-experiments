@@ -12,9 +12,11 @@
   * See the License for the specific language governing permissions and
   * limitations under the License.
   */
-  function foo(){
-   let a  = Class.from<>();
+import { Type } from "arkruntime";
+
+function foo(){
+   let a  = Type.from<>();
   }
 
-/* @@? 16:13 Error Semantic error ESE0273: Expected 1 type arguments, got 0 . */
-/* @@? 16:13 Error Semantic error ESE0127: No matching call signature for from() */
+/* @@? 18:13 Error Semantic error ESE0273: Expected 1 type arguments, got 0 . */
+/* @@? 18:13 Error Semantic error ESE0127: No matching call signature for from() */

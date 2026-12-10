@@ -14,6 +14,8 @@
  */
 
 // Keep the public inherited receiver domain and erased native parameter types.
+import { Type, reflect } from "arkruntime";
+
 class Reflected {
     value: int = 1;
     read(): int { return this.value; }
@@ -37,7 +39,7 @@ function localize(value: Object): string {
 
 function main(): void {
     const value = new Reflected();
-    const field = Class.from<Reflected>().getInstanceField("value")!;
+    const field = Type.from<Reflected>().getInstanceField("value")!;
     arktest.assertEQ(field.getValue(value) as int, 1);
     field.setValue(value, 2);
     arktest.assertEQ(field.getValue(value) as int, 2);
@@ -48,19 +50,19 @@ function main(): void {
     arktest.expectThrow(() => { field.setValue(undefined, 3); }, (e: Error) => e instanceof TypeError);
     arktest.expectThrow(() => { readField(field, undefined); }, (e: Error) => e instanceof NullPointerError);
     arktest.expectThrow(() => { writeField(field, undefined, 3); }, (e: Error) => e instanceof TypeError);
-    const method = Class.from<Reflected>().getInstanceMethod("read")!;
+    const method = Type.from<Reflected>().getInstanceMethod("read")!;
     arktest.assertEQ(method.invoke(value) as int, 4);
-    const staticMethod = Class.from<Reflected>().getStaticMethod("readStatic")!;
+    const staticMethod = Type.from<Reflected>().getStaticMethod("readStatic")!;
     arktest.assertEQ(staticMethod.invoke() as int, 3);
-    const fieldRead = Class.from<reflect.InstanceField>().getInstanceMethod("getValue")!;
+    const fieldRead = Type.from<reflect.InstanceField>().getInstanceMethod("getValue")!;
     arktest.assertEQ(fieldRead.getParametersNum(), 1);
-    arktest.assertEQ(fieldRead.getParameterType(0), Class.from<Object>());
-    const fieldWrite = Class.from<reflect.InstanceField>().getInstanceMethod("setValue")!;
+    arktest.assertEQ(fieldRead.getParameterType(0), Type.from<Object>());
+    const fieldWrite = Type.from<reflect.InstanceField>().getInstanceMethod("setValue")!;
     arktest.assertEQ(fieldWrite.getParametersNum(), 2);
-    arktest.assertEQ(fieldWrite.getParameterType(0), Class.from<Object>());
-    const invoke = Class.from<reflect.InstanceMethod>().getInstanceMethod("invoke")!;
+    arktest.assertEQ(fieldWrite.getParameterType(0), Type.from<Object>());
+    const invoke = Type.from<reflect.InstanceMethod>().getInstanceMethod("invoke")!;
     arktest.assertEQ(invoke.getParametersNum(), 2);
-    arktest.assertEQ(invoke.getParameterType(0), Class.from<Object>());
+    arktest.assertEQ(invoke.getParameterType(0), Type.from<Object>());
     const array = new SparseArray<Named>();
     array.push(new Named());
     arktest.assertEQ(array.toLocaleString(), "value");

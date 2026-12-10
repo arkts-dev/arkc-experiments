@@ -13,11 +13,13 @@
  * limitations under the License.
  */
 
+import { LinkerClassNotFoundError, Type, getBootLinker } from "arkruntime";
+
 function cname(name: string) { return "runtime_linker." + name }
 
 class Other {
     static getCallerOfItself() {
-        return Class.current();
+        return Type.current();
     }
 }
 
@@ -50,17 +52,17 @@ class HasNoDefaultConstructor {
 class Test {
     static testRoots() {
         let obj = new Object();
-        let objCls = Class.of(obj);
-        let clsCls = Class.of(objCls);
-        arktest.assertEQ(Class.of(clsCls), clsCls);
+        let objCls = Type.of(obj);
+        let clsCls = Type.of(objCls);
+        arktest.assertEQ(Type.of(clsCls), clsCls);
         arktest.assertEQ(objCls.getSuper(), undefined, "std.core.Object must have no super class");
-        arktest.assertEQ(clsCls.getSuper(), objCls, "std.core.Class must extend std.core.Object");
+        arktest.assertEQ(clsCls.getSuper(), objCls, "arkruntime.Type must extend std.core.Object");
     }
 
     static testClassProps() {
-        const objcls = Class.of(new Object());
-        const acls = Class.of(new A());
-        const bcls = Class.of(new B());
+        const objcls = Type.of(new Object());
+        const acls = Type.of(new A());
+        const bcls = Type.of(new B());
         arktest.assertEQ(objcls.getName(), "std.core.Object");
         arktest.assertEQ(objcls.getSuper(), undefined);
         arktest.assertEQ(acls.getName(), cname("A"));
@@ -70,7 +72,7 @@ class Test {
     }
 
     static testCaller() {
-        let caller = Class.ofCaller();
+        let caller = Type.ofCaller();
         arktest.assertNE(caller, undefined);
         arktest.assertEQ(caller!.getName(), cname("Test"));
         arktest.assertNE(Other.getCallerOfItself(), caller);
@@ -78,18 +80,18 @@ class Test {
 
     static testRuntimeLinkerProperties() {
         // Check all booted Class refer to the same RuntimeLinker
-        let objectLinker = Class.of(new Object()).getLinker();
+        let objectLinker = Type.of(new Object()).getLinker();
         arktest.assertNE(objectLinker, undefined);
-        arktest.assertEQ(objectLinker, getBootRuntimeLinker());
-        let doubleLinker = Class.of(new Double(1.0)).getLinker();
+        arktest.assertEQ(objectLinker, getBootLinker());
+        let doubleLinker = Type.of(new Double(1.0)).getLinker();
         arktest.assertEQ(objectLinker, doubleLinker);
         // Check idempotence
-        let objectLinker2 = Class.of(new Object()).getLinker();
+        let objectLinker2 = Type.of(new Object()).getLinker();
         arktest.assertEQ(objectLinker, objectLinker2);
     }
 
     static testLoadClass() {
-        let linker = Class.ofCaller()!.getLinker();
+        let linker = Type.ofCaller()!.getLinker();
         let clsName = cname("LoadTarget");
 
         arktest.assertFalse(LoadTarget_init, "LoadTarget class must be lazily initialized");
@@ -107,7 +109,7 @@ class Test {
     }
 
     static testInitialize() {
-        let linker = Class.ofCaller()!.getLinker();
+        let linker = Type.ofCaller()!.getLinker();
         let clsName = cname("InitializeTarget");
 
         arktest.assertFalse(InitializeTarget_init, "InitializeTarget class must be lazily initialized");
@@ -118,10 +120,10 @@ class Test {
     }
 
     static testCreateInstance() {
-        let linker = Class.ofCaller()!.getLinker();
+        let linker = Type.ofCaller()!.getLinker();
 
-        let acls = Class.of(new A());
-        arktest.assertEQ(Class.of(acls.createInstance()), acls);
+        let acls = Type.of(new A());
+        arktest.assertEQ(Type.of(acls.createInstance()), acls);
 
         arktest.assertFalse(CreateInstanceTarget_init, "CreateInstanceTarget class must be lazily initialized");
         linker.loadClass(cname("CreateInstanceTarget"), false).createInstance();

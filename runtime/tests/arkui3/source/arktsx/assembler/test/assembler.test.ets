@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { InMemoryAbcLinker } from "arkruntime";
+
 import { Assert, suite, test } from "@koalaui/harness"
 import { assemble, ProgramBuilder, Builder, Opcode, Register } from "arktsx.assembler"
 import { DirectBuffer } from "arktsx.io"
@@ -23,7 +25,7 @@ import { DirectBuffer } from "arktsx.io"
 // result is typed Any, so call sites downcast it with `as int` / `as double` —
 // those are reflection-type downcasts, not numeric conversions.
 function loadAndInvoke(abc: DirectBuffer, methodName: string, args?: FixedArray<Any>): Any {
-    const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+    const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
     const cls = linker.loadClass("Test", true)
     const method = cls.getStaticMethod(methodName)
     Assert.isTrue(method !== undefined)
@@ -79,7 +81,7 @@ export function main(): void {
             p.getOutput(abc.address(), size)
 
             // 3. LOAD FROM MEM — feed the .abc bytes to the dynamic loader
-            const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+            const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
             const cls = linker.loadClass("Test", true)
 
             // 4. EXECUTE — reflectively invoke the static method
@@ -222,7 +224,7 @@ export function main(): void {
             Assert.isTrue(size > 0)
             const abc = new DirectBuffer(size)
             p.getOutput(abc.address(), size)
-            const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+            const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
             const cls = linker.loadClass("Test", true)
             Assert.isTrue(cls.getInstanceField("x") !== undefined)
             abc.close()
@@ -238,7 +240,7 @@ export function main(): void {
             Assert.isTrue(size > 0)
             const abc = new DirectBuffer(size)
             p.getOutput(abc.address(), size)
-            const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+            const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
             const cls = linker.loadClass("Test", true)
             Assert.isTrue(cls.getConstructors().length > 0)
             abc.close()
@@ -257,7 +259,7 @@ export function main(): void {
             Assert.isTrue(size > 0)
             const abc = new DirectBuffer(size)
             p.getOutput(abc.address(), size)
-            const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+            const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
             const cls = linker.loadClass("Derived", true)
             const method = cls.getStaticMethod("answer")
             Assert.isTrue(method !== undefined)

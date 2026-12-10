@@ -23,10 +23,10 @@ function bar<T extends B>(x: T): boolean {
     return x instanceof C
 }
 
-class Box<T> {}
-let b: Box<int> = new Box<int>()
-arktest.assertTrue(b instanceof Box)
+class Array<T> {}
+let b: Array<int> = new Array<int>()
+arktest.assertTrue(b instanceof Array)
 
 
 
-/* @@? 26:14 Error Semantic error ESE0349: Class 'Box' is already defined. */
+/* @@? 26:16 Error Semantic error ESE0349: Class 'Array' is already defined. */

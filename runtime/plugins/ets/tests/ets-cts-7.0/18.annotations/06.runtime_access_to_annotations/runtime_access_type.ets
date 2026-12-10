@@ -22,6 +22,8 @@ desc: >-
     The only way to get instance of an implicitly declared abstract class is to call the reflection library.
 ---*/
 
+import { Type } from "arkruntime";
+
 @Retention({{ p.decl }})
 @interface ClassAnnotation {
     name: string = "Bob"
@@ -30,10 +32,10 @@ desc: >-
 @ClassAnnotation({name: "Odenkirk"})
 class C {}
 
-type t = Class.from<ClassAnnotation>
+type t = Type.from<ClassAnnotation>
 
 @ClassAnnotation({name: "Test"})
-type d = Class.from<ClassAnnotation>
+type d = Type.from<ClassAnnotation>
 
 function foo(i: ClassAnnotation) {
   return i.name

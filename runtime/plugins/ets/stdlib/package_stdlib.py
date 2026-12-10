@@ -114,7 +114,7 @@ def copy_files_with_filter(
 
     for root, _, files in os.walk(std_lib_dir):
         relative_path = Path(root).relative_to(std_lib_dir)
-        target_sub_dir = target_dir / "std" / relative_path
+        target_sub_dir = target_dir / std_lib_dir.name / relative_path
 
         target_sub_dir.mkdir(parents=True, exist_ok=True)
 
@@ -127,13 +127,13 @@ def copy_files_with_filter(
                 shutil.copy2(source_file, target_sub_dir)
                 continue
 
-            hiddable_apis = hiddable_apis[relative_file_string]
+            file_apis = hiddable_apis[relative_file_string]
 
-            if not hiddable_apis:
+            if not file_apis:
                 continue
             target_file = target_sub_dir / file
             process_file_with_hiddable_interfaces(
-                source_file, target_file, hiddable_apis, api_pattern
+                source_file, target_file, file_apis, api_pattern
             )
 
 
@@ -187,14 +187,15 @@ def main():
     validate_templates(template_dir, std_lib_dir.parent)
     target_dir.mkdir(parents=True, exist_ok=True)
     hiddable_apis = read_hiddable_apis(std_lib_dir, json_file)
-    # Incremental packaging must not retain the retired interop package.
-    retired_interop = target_dir / "std" / "interop"
-    if retired_interop.exists():
-        shutil.rmtree(retired_interop)
-    copy_files_with_filter(std_lib_dir, target_dir, hiddable_apis)
-
     arkruntime_target_dir = target_dir / arkruntime_lib_dir.name
-    shutil.copytree(arkruntime_lib_dir, arkruntime_target_dir, dirs_exist_ok=True)
+    # Replace the two generated package trees so moved or retired sources cannot
+    # survive in an incremental SDK and become visible under their old names.
+    for package_dir in (target_dir / "std", arkruntime_target_dir):
+        if package_dir.exists():
+            shutil.rmtree(package_dir)
+    copy_files_with_filter(std_lib_dir, target_dir, hiddable_apis)
+    copy_files_with_filter(arkruntime_lib_dir, target_dir,
+                           read_hiddable_apis(arkruntime_lib_dir, json_file.name))
 
 
 if __name__ == "__main__":

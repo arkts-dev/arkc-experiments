@@ -15,6 +15,7 @@
 
 #include "globalTypesHolder.h"
 #include "checker/typeContext.h"
+#include "generated/signatures.h"
 
 #include "checker/types/typeError.h"
 #include "checker/types/ets/byteType.h"
@@ -106,7 +107,7 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace("Boolean", GlobalTypeId::BOOLEAN_BUILTIN);
     builtinNameMappings_.emplace("Byte", GlobalTypeId::BYTE_BUILTIN);
     builtinNameMappings_.emplace("Char", GlobalTypeId::CHAR_BUILTIN);
-    builtinNameMappings_.emplace("Class", GlobalTypeId::CLASS_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_CLASS, GlobalTypeId::CLASS_BUILTIN);
     builtinNameMappings_.emplace("Comparable", GlobalTypeId::COMPARABLE_BUILTIN);
     builtinNameMappings_.emplace("Console", GlobalTypeId::CONSOLE_BUILTIN);
     builtinNameMappings_.emplace("Double", GlobalTypeId::DOUBLE_BUILTIN);
@@ -118,32 +119,32 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace("Long", GlobalTypeId::LONG_BUILTIN);
     builtinNameMappings_.emplace("Numeric", GlobalTypeId::NUMERIC_BUILTIN);
     builtinNameMappings_.emplace("Object", GlobalTypeId::OBJECT_BUILTIN);
-    builtinNameMappings_.emplace("Runtime", GlobalTypeId::RUNTIME_BUILTIN);
-    builtinNameMappings_.emplace("RuntimeLinker", GlobalTypeId::RUNTIME_LINKER_BUILTIN);
+    builtinNameMappings_.emplace("arkruntime.Runtime", GlobalTypeId::RUNTIME_BUILTIN);
+    builtinNameMappings_.emplace("arkruntime.Linker", GlobalTypeId::RUNTIME_LINKER_BUILTIN);
     builtinNameMappings_.emplace("Short", GlobalTypeId::SHORT_BUILTIN);
-    builtinNameMappings_.emplace("StackTraceElement", GlobalTypeId::STACK_TRACE_ELEMENT_BUILTIN);
-    builtinNameMappings_.emplace("StackTrace", GlobalTypeId::STACK_TRACE_BUILTIN);
+    builtinNameMappings_.emplace("arkruntime.StackTraceElement", GlobalTypeId::STACK_TRACE_ELEMENT_BUILTIN);
+    builtinNameMappings_.emplace("arkruntime.StackTrace", GlobalTypeId::STACK_TRACE_BUILTIN);
     builtinNameMappings_.emplace("ArrayIndexOutOfBoundsError", GlobalTypeId::ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN);
     builtinNameMappings_.emplace("ArithmeticError", GlobalTypeId::ARITHMETIC_ERROR_BUILTIN);
     builtinNameMappings_.emplace("ClassCastError", GlobalTypeId::CLASS_CAST_ERROR_BUILTIN);
     builtinNameMappings_.emplace("String", GlobalTypeId::STRING_BUILTIN);
     builtinNameMappings_.emplace("BigInt", GlobalTypeId::BIG_INT_BUILTIN);
     builtinNameMappings_.emplace("StringBuilder", GlobalTypeId::STRING_BUILDER_BUILTIN);
-    builtinNameMappings_.emplace("Types", GlobalTypeId::TYPES_BUILTIN);
+    builtinNameMappings_.emplace("arkruntime.reflect.internals.Types", GlobalTypeId::TYPES_BUILTIN);
     builtinNameMappings_.emplace("Promise", GlobalTypeId::PROMISE_BUILTIN);
     builtinNameMappings_.emplace("Function", GlobalTypeId::FUNCTION_BUILTIN);
     builtinNameMappings_.emplace("Iterable", GlobalTypeId::ITERABLE_BUILTIN);
     builtinNameMappings_.emplace("Iterator", GlobalTypeId::ITERATOR_BUILTIN);
     builtinNameMappings_.emplace("IteratorResult", GlobalTypeId::ITERATOR_RESULT_BUILTIN);
-    builtinNameMappings_.emplace("Box", GlobalTypeId::BOX_BUILTIN);
-    builtinNameMappings_.emplace("BooleanBox", GlobalTypeId::BOOLEAN_BOX_BUILTIN);
-    builtinNameMappings_.emplace("ByteBox", GlobalTypeId::BYTE_BOX_BUILTIN);
-    builtinNameMappings_.emplace("CharBox", GlobalTypeId::CHAR_BOX_BUILTIN);
-    builtinNameMappings_.emplace("ShortBox", GlobalTypeId::SHORT_BOX_BUILTIN);
-    builtinNameMappings_.emplace("IntBox", GlobalTypeId::INT_BOX_BUILTIN);
-    builtinNameMappings_.emplace("LongBox", GlobalTypeId::LONG_BOX_BUILTIN);
-    builtinNameMappings_.emplace("FloatBox", GlobalTypeId::FLOAT_BOX_BUILTIN);
-    builtinNameMappings_.emplace("DoubleBox", GlobalTypeId::DOUBLE_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BOX, GlobalTypeId::BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BOOLEAN_BOX, GlobalTypeId::BOOLEAN_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BYTE_BOX, GlobalTypeId::BYTE_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_CHAR_BOX, GlobalTypeId::CHAR_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_SHORT_BOX, GlobalTypeId::SHORT_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_INT_BOX, GlobalTypeId::INT_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_LONG_BOX, GlobalTypeId::LONG_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_FLOAT_BOX, GlobalTypeId::FLOAT_BOX_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_DOUBLE_BOX, GlobalTypeId::DOUBLE_BOX_BUILTIN);
 }
 
 GlobalTypesHolder::GlobalTypesHolder(const GlobalTypeContext &types)

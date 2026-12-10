@@ -13,29 +13,11 @@
  * limitations under the License.
  */
 
+import { AbcLinker, GC, InMemoryAbcLinker, Linker, LinkerClassNotFoundError, LinkerMethodConflictError, LinkerUnresolvedClassError, LinkerVerificationError, Type, getBootLinker, loadLibrary } from "arkruntime";
+
 import { AbcFileNotFoundError } from "arkruntime"
 
 export class A { }
-
-class DummyRuntimeLinker extends RuntimeLinker {
-    private parent: RuntimeLinker | undefined = undefined;
-    private placeholderClass: Class;
-
-    public constructor(placeholderClass: Class, parent: RuntimeLinker | undefined = undefined) {
-        this.parent = parent;
-        this.placeholderClass = placeholderClass;
-    }
-
-    public override findAndLoadClass(clsName: string, init: boolean): Class {
-        if (this.parent) {
-            const optClass = this.parent!.findAndLoadClass(clsName, init);
-            if (optClass) {
-                return optClass;
-            }
-        }
-        return this.placeholderClass;
-    }
-}
 
 class Test {
     static stdCoreObjectName = "std.core.Object";
@@ -48,35 +30,33 @@ class Test {
     static additionalClass4Name = "additional4.AdditionalClass4";
 
     static testDummyLinker() {
-        const placeholderClass = Class.of(new A());
-        const testLoadObject = (runtimeLinker: RuntimeLinker) => {
-            const cls = runtimeLinker.loadClass(Test.stdCoreObjectName);
-            arktest.assertEQ(cls, placeholderClass, "dummy linker must always return class A");
-        };
-
-        const dummyLinker = new DummyRuntimeLinker(placeholderClass);
-        testLoadObject(dummyLinker);
-
-        const abcLinker = new AbcRuntimeLinker(dummyLinker, []);
-        testLoadObject(abcLinker);
+        const path = new StdProcess.ProcessManager().getEnvironmentVar("CUSTOM_LINKER_ABC");
+        arktest.assertLT(0, path.length);
+        const linker = new AbcLinker(undefined, [path]);
+        arktest.expectThrow(() => { linker.loadClass("runtime_linker_extensions.DummyRuntimeLinker", false); },
+            (e) => e instanceof LinkerMethodConflictError && e.message.startsWith("Method overrides final method")
+        );
+        arktest.assertEQ(linker.findLoadedClass("runtime_linker_extensions.DummyRuntimeLinker"), undefined);
+        // Rejection must not affect the supplied linkers.
+        Test.testEmptyLinker(new AbcLinker(undefined, []));
     }
 
-    private static testEmptyLinker(linker: RuntimeLinker) {
+    private static testEmptyLinker(linker: Linker) {
         const cls1 = linker.loadClass(Test.stdCoreObjectName);
-        arktest.assertEQ(cls1, Class.of(new Object()));
+        arktest.assertEQ(cls1, Type.of(new Object()));
         // Object must be returned from BootRuntimeLinker
-        arktest.assertEQ(cls1.getLinker(), getBootRuntimeLinker(), "std.core.Object must be loaded by BootRuntimeLinker");
-        const cls2 = getBootRuntimeLinker().loadClass(Test.stdCoreObjectName);
+        arktest.assertEQ(cls1.getLinker(), getBootLinker(), "std.core.Object must be loaded by BootRuntimeLinker");
+        const cls2 = getBootLinker().loadClass(Test.stdCoreObjectName);
         arktest.assertEQ(cls1, cls2, "loadClass must be idempotent");
     }
 
     static testEmptyAbcRuntimeLinker() {
-        const linker = new AbcRuntimeLinker(undefined, []);
+        const linker = new AbcLinker(undefined, []);
         Test.testEmptyLinker(linker);
     }
 
     static testEmptyMemoryRuntimeLinker() {
-        const linker = new MemoryRuntimeLinker(undefined, []);
+        const linker = new InMemoryAbcLinker(undefined, new Array<ValueArray<byte>>());
         Test.testEmptyLinker(linker);
     }
 
@@ -106,10 +86,10 @@ class Test {
         return rawFiles;
     }
 
-    private static testOnAdditionalFiles(linker: RuntimeLinker) {
+    private static testOnAdditionalFiles(linker: Linker) {
         const objectClass = linker.loadClass(Test.stdCoreObjectName);
-        arktest.assertEQ(objectClass, Class.of(new Object()));
-        arktest.assertEQ(objectClass.getLinker(), getBootRuntimeLinker(), "std.core.Object must be loaded by BootRuntimeLinker");
+        arktest.assertEQ(objectClass, Type.of(new Object()));
+        arktest.assertEQ(objectClass.getLinker(), getBootLinker(), "std.core.Object must be loaded by BootRuntimeLinker");
 
         // Load class from "additional1.ets"
         const cls1 = linker.loadClass(Test.additionalClass1Name, true);
@@ -123,7 +103,7 @@ class Test {
         arktest.assertEQ(cls2.getLinker(), linker, "AdditionalClass2 must be loaded by custom linker");
 
         // Check that RuntimeLinker loads into an isolated context
-        const abcLinker2 = new AbcRuntimeLinker(undefined, Test.getAdditionalFilesList());
+        const abcLinker2 = new AbcLinker(undefined, Test.getAdditionalFilesList());
         // Load firstly "AdditionalClass2", which must trigger load of "AdditionalClass1"
         const otherLinkerClass2 = abcLinker2.loadClass(Test.additionalClass2Name, true);
         arktest.assertNE(otherLinkerClass2, undefined);
@@ -136,12 +116,12 @@ class Test {
     }
 
     static testAbcRuntimeLinker() {
-        const linker = new AbcRuntimeLinker(undefined, Test.getAdditionalFilesList());
+        const linker = new AbcLinker(undefined, Test.getAdditionalFilesList());
         Test.testOnAdditionalFiles(linker);
     }
 
     static testMemoryRuntimeLinker() {
-        const linker = new MemoryRuntimeLinker(undefined, Test.loadRawFiles(Test.getAdditionalFilesList()));
+        const linker = new InMemoryAbcLinker(undefined, Test.loadRawFiles(Test.getAdditionalFilesList()));
         Test.testOnAdditionalFiles(linker);
     }
 
@@ -150,26 +130,24 @@ class Test {
         const reducedAbcFiles = Test.getAdditionalFilesList().slice(1);
         const abcFiles = new string[reducedAbcFiles.length]("");
         reducedAbcFiles.forEach((path, idx) => { abcFiles[idx.toInt()] = path; });
-        // Create linkers
-        const placeholderClass = Class.of(new A());
-        const baseLinker = new AbcRuntimeLinker(undefined, abcFiles);
-        const linker = new DummyRuntimeLinker(placeholderClass, baseLinker);
+        // Supplied linkers still support parent delegation and shared libraries.
+        const parent = new AbcLinker(undefined, [Test.getAdditionalFilesList()[0]]);
+        const child = new AbcLinker(parent, abcFiles);
+        const cls2 = child.loadClass(Test.additionalClass2Name, true);
+        arktest.assertEQ(cls2.getLinker(), child);
+        const cls1 = child.loadClass(Test.additionalClass1Name, true);
+        arktest.assertEQ(cls1.getLinker(), parent);
 
-        // Load firstly "AdditionalClass2", which must trigger load of "AdditionalClass1"
-        // - "A" must be loaded instead of "AdditionalClass1"
-        const cls2 = linker.loadClass(Test.additionalClass2Name, true);
-        arktest.assertNE(cls2, undefined);
-        arktest.assertEQ(cls2.getLinker(), baseLinker);
-        const cls1 = linker.loadClass(Test.additionalClass1Name, true);
-        arktest.assertEQ(cls1, placeholderClass);
-        arktest.assertEQ(cls1.getLinker(), getBootRuntimeLinker());
+        const shared = new AbcLinker(undefined, abcFiles, [parent]);
+        arktest.assertEQ(shared.loadClass(Test.additionalClass1Name, true), cls1);
+        arktest.assertEQ(shared.loadClass(Test.additionalClass2Name, true).getLinker(), shared);
     }
 
     static testClassInitializationFail() {
         // Cut out "additional1.ets" from the ABC files list
         const reducedAbcFiles = Test.getAdditionalFilesList().slice(1);
         // Create linker
-        const linker = new AbcRuntimeLinker(undefined, reducedAbcFiles);
+        const linker = new AbcLinker(undefined, reducedAbcFiles);
 
         // Load "AdditionalClass2" without initialization
         const cls2 = linker.loadClass(Test.additionalClass2Name, false);
@@ -193,14 +171,14 @@ class Test {
      * Notes:
      * Do not inline this method, otherwise local reference to `AbcRuntimeLinker` will survive and the test will fail.
      */
-    private static createUnreferencedLinker(): WeakRef<AbcRuntimeLinker> {
-        const abcLinker = new AbcRuntimeLinker(undefined, Test.getAdditionalFilesList())
+    private static createUnreferencedLinker(): WeakRef<AbcLinker> {
+        const abcLinker = new AbcLinker(undefined, Test.getAdditionalFilesList())
 
         const objectClass = abcLinker.loadClass(Test.stdCoreObjectName)
-        arktest.assertEQ(objectClass, Class.of(new Object()))
-        arktest.assertEQ(objectClass.getLinker(), getBootRuntimeLinker(), "std.core.Object must be loaded by BootRuntimeLinker")
+        arktest.assertEQ(objectClass, Type.of(new Object()))
+        arktest.assertEQ(objectClass.getLinker(), getBootLinker(), "std.core.Object must be loaded by BootRuntimeLinker")
 
-        return new WeakRef<AbcRuntimeLinker>(abcLinker)
+        return new WeakRef<AbcLinker>(abcLinker)
     }
 
     /*
@@ -212,12 +190,12 @@ class Test {
      * Notes:
      * Do not inline this method, otherwise local reference to `AbcRuntimeLinker` will survive and the test will fail.
      */
-    private static createReferencedLinker(): [WeakRef<AbcRuntimeLinker>, Class] {
-        const abcLinker = new AbcRuntimeLinker(undefined, Test.getAdditionalFilesList());
+    private static createReferencedLinker(): [WeakRef<AbcLinker>, Type] {
+        const abcLinker = new AbcLinker(undefined, Test.getAdditionalFilesList());
 
         const objectClass = abcLinker.loadClass(Test.stdCoreObjectName);
-        arktest.assertEQ(objectClass, Class.of(new Object()));
-        arktest.assertEQ(objectClass.getLinker(), getBootRuntimeLinker(), "std.core.Object must be loaded by BootRuntimeLinker");
+        arktest.assertEQ(objectClass, Type.of(new Object()));
+        arktest.assertEQ(objectClass.getLinker(), getBootLinker(), "std.core.Object must be loaded by BootRuntimeLinker");
 
         // Load class from "additional1.ets"
         const cls1 = abcLinker.loadClass(Test.additionalClass1Name, true);
@@ -225,7 +203,7 @@ class Test {
         arktest.assertEQ(cls1.getLinker(), abcLinker, "AdditionalClass1 must be loaded by custom linker");
 
         // Return `cls1` to ensure that `AbcRuntimeLinker` is referenced
-        return [new WeakRef<AbcRuntimeLinker>(abcLinker), cls1];
+        return [new WeakRef<AbcLinker>(abcLinker), cls1];
     }
 
     static testAbcRuntimeLinkerUnload() {
@@ -239,7 +217,7 @@ class Test {
         arktest.assertNE(referencedLinker.deref(), undefined, "Referenced AbcRuntimeLinker must NOT be collected")
     }
 
-    private static testAddAbcFiles(linker: AbcRuntimeLinker, newFiles: string[]) {
+    private static testAddAbcFiles(linker: AbcLinker, newFiles: string[]) {
         // Load "AdditionalClass2" without initialization
         const cls2 = linker.loadClass(Test.additionalClass2Name, false);
         arktest.assertNE(cls2, undefined);
@@ -259,12 +237,12 @@ class Test {
         const abcFiles = new string[reducedAbcFiles.length]("");
         reducedAbcFiles.forEach((path, idx) => { abcFiles[idx.toInt()] = path; });
         // Create linker
-        const linker = new AbcRuntimeLinker(undefined, abcFiles);
+        const linker = new AbcLinker(undefined, abcFiles);
         Test.testAddAbcFiles(linker, [allAbcFiles[0]]);
     }
 
     static testRuntimeLinkerAddHapFile() {
-        const linker = new AbcRuntimeLinker(undefined, []);
+        const linker = new AbcLinker(undefined, []);
         linker.addAbcFiles([Test.getAdditionalHapFile()]);
 
         const cls1 = linker.loadClass(Test.additionalClass1Name, true);
@@ -279,16 +257,16 @@ class Test {
         const abcFiles = new string[reducedAbcFiles.length]("");
         reducedAbcFiles.forEach((path, idx) => { abcFiles[idx.toInt()] = path; });
         // Create linker
-        const linker = new MemoryRuntimeLinker(undefined, Test.loadRawFiles(abcFiles));
+        const linker = new InMemoryAbcLinker(undefined, Test.loadRawFiles(abcFiles));
         Test.testAddAbcFiles(linker, [allAbcFiles[0]]);
     }
 
-    public static addSingleAbcFile(linker: AbcRuntimeLinker, path: string): void {
+    public static addSingleAbcFile(linker: AbcLinker, path: string): void {
         linker.addAbcFiles([path]);
     }
 
     static async testConcurrentAddAbcFiles() {
-        const linker = new AbcRuntimeLinker(undefined, []);
+        const linker = new AbcLinker(undefined, []);
         const allAbcFiles = Test.getAdditionalFilesList();
         const promises = new Array<Promise<void>>();
         // Add all files except "additional1.ets"
@@ -311,13 +289,13 @@ class Test {
 
     static testAbcRuntimeLinkerLoadErrorPath() {
         const path: string[] = ["null"];
-        arktest.expectThrow(() => { new AbcRuntimeLinker(undefined, path) },
+        arktest.expectThrow(() => { new AbcLinker(undefined, path) },
             (e) => e instanceof AbcFileNotFoundError
         );
     }
 
     static testWrongClassName() {
-        const linker = new AbcRuntimeLinker(undefined, []);
+        const linker = new AbcLinker(undefined, []);
 
         const errorCheck = (e: Error) => { return (e instanceof LinkerClassNotFoundError) }
         arktest.expectThrow(() => { linker.loadClass(Test.stdCoreObjectWrongName1) }, errorCheck);
@@ -325,7 +303,7 @@ class Test {
         arktest.expectThrow(() => { linker.loadClass(Test.stdCoreObjectWrongName3) }, errorCheck);
         arktest.expectThrow(() => { linker.loadClass(Test.stdCoreObjectWrongName4) }, errorCheck);
 
-        const memoryLinker = new MemoryRuntimeLinker(undefined, []);
+        const memoryLinker = new InMemoryAbcLinker(undefined, new Array<ValueArray<byte>>());
         arktest.expectThrow(() => { memoryLinker.loadClass(Test.stdCoreObjectWrongName1) }, errorCheck);
         arktest.expectThrow(() => { memoryLinker.loadClass(Test.stdCoreObjectWrongName2) }, errorCheck);
         arktest.expectThrow(() => { memoryLinker.loadClass(Test.stdCoreObjectWrongName3) }, errorCheck);
@@ -334,7 +312,7 @@ class Test {
 
     static testLinkerUnresolvedClassError() {
         const abcFiles = Test.getAdditionalFilesList();
-        const baseLinker = new AbcRuntimeLinker(undefined, abcFiles);
+        const baseLinker = new AbcLinker(undefined, abcFiles);
         arktest.expectThrow(() => { baseLinker.loadClass(Test.additionalClass4Name, true) },
             (e) => e instanceof LinkerUnresolvedClassError
         );
@@ -350,6 +328,7 @@ class Test {
         Test.testEmptyMemoryRuntimeLinker();
         Test.testAbcRuntimeLinker();
         Test.testMemoryRuntimeLinker();
+        Test.testCustomAbcRuntimeLinker();
         Test.testClassInitializationFail();
         Test.testAbcRuntimeLinkerUnload();
         Test.testAbcRuntimeLinkerLoadErrorPath();
@@ -369,6 +348,7 @@ function main(): int {
     testsuite.addTest('testEmptyMemoryRuntimeLinker', Test.testEmptyMemoryRuntimeLinker);
     testsuite.addTest('testAbcRuntimeLinker', Test.testAbcRuntimeLinker);
     testsuite.addTest('testMemoryRuntimeLinker', Test.testMemoryRuntimeLinker);
+    testsuite.addTest('testCustomAbcRuntimeLinker', Test.testCustomAbcRuntimeLinker);
     testsuite.addTest('testClassInitializationFail', Test.testClassInitializationFail);
     testsuite.addTest('testAbcRuntimeLinkerUnload', Test.testAbcRuntimeLinkerUnload);
     testsuite.addTest('testAbcRuntimeLinkerLoadErrorPath', Test.testAbcRuntimeLinkerLoadErrorPath);

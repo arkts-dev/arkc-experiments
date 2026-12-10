@@ -147,7 +147,17 @@ cases:
       body: |-
         arktest.expectError(() => { (new C() as I).m() }, new Error())
 
-    - desc: Runtime.createNeverError returns a NeverError instance
-      decl: ""
+    - desc: an exhausted switch reached with an out-of-domain value throws NeverError
+      decl: |-
+        type Choice = "yes" | "no"
+        function asBoolean(choice: Choice): boolean {
+            switch (choice) {
+                case "yes": return true
+                case "no": return false
+            }
+        }
       body: |-
-        arktest.assertTrue(Runtime.createNeverError() instanceof NeverError)
+        const outside: Any = "other"
+        // @SuppressWarnings("W369037")
+        const invalid = outside as Choice
+        arktest.expectThrow(() => { asBoolean(invalid) }, (e: Error): boolean => e instanceof NeverError)

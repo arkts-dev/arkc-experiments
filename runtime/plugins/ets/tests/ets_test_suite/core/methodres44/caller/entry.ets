@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { LinkerMethodConflictError } from "arkruntime";
+
 import { test3 as Contracts } from "@dep/contracts";
 import { test3 as Implementation } from "@dep/implementation";
 

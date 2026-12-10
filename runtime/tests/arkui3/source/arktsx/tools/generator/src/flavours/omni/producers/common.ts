@@ -60,7 +60,7 @@ export const KNOWN_PRIMITIVE_TYPES = new Map<IDLPrimitiveType, [LWType, LWType |
 export const DATA_CLASS_INTEROP_METHOD = 'toBuffer';
 export const DATA_CLASS_INTEROP_ALIAS_METHOD = 'toInterop';
 
-export const UNSAFE_MEMORY = E.v('unsafeMemory');
+export const UNSAFE_MEMORY = E.v('memory');
 export const UNSAFE_WRITE_INT8 = E.get(UNSAFE_MEMORY, 'writeInt8');
 export const UNSAFE_WRITE_INT16 = E.get(UNSAFE_MEMORY, 'writeInt16');
 export const UNSAFE_WRITE_INT32 = E.get(UNSAFE_MEMORY, 'writeInt32');

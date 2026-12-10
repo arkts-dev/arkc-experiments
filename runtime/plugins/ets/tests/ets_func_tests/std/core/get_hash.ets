@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Runtime } from "arkruntime";
+
 const etalon: long[] = [
 3609898888,
 2658912113,

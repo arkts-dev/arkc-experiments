@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 export namespace attach {
 
 export enum DebugSessionAttachErrorCode {
@@ -34,7 +36,7 @@ export native function attachViaAni(): int
 export native function throwErrorViaAni(): void
 
 export function attachViaReflection(): int {
-    const m = Class.current().getStaticMethod('attachImpl')!
+    const m = Type.current().getStaticMethod('attachImpl')!
     return m.invoke() as int
 }
 

@@ -33,6 +33,8 @@
 // — a null from division by zero, a number promoted to double, a string's
 // scalar-value ordering — the action is skipped rather than approximated.
 
+import { Type } from "arkruntime";
+
 import {
     Extension, ExtensionGenerator, ExtensionHost, HostFunction, ModuleAst, Expr, ExprKind, Stmt, StmtKind,
     FunctionDecl, ExternDecl, Param, ValueType, recordNameOfClass,
@@ -1036,7 +1038,7 @@ function simpleHash(text: string): string {
  * called ones are emitted).
  */
 export function runtimeExterns(): ExternDecl[] {
-    const record = recordNameOfClass(Class.of(new DealRuntime()))
+    const record = recordNameOfClass(Type.of(new DealRuntime()))
     const intText = new ExternDecl()
     intText.name = "intToString"
     intText.symbol = `${record}.intToString`
@@ -1071,7 +1073,7 @@ export function runtimeExterns(): ExternDecl[] {
  * asking the VM what they are called (their record name is a module path).
  */
 export function dealHost(): ExtensionHost {
-    const record = recordNameOfClass(Class.of(new DealRuntime()))
+    const record = recordNameOfClass(Type.of(new DealRuntime()))
     return new ExtensionHost([
         new HostFunction("stringLength", record, "stringLength", ["std.core.String"], "i64"),
         new HostFunction("concat", record, "concat", ["std.core.String", "std.core.String"], "std.core.String"),
@@ -1084,5 +1086,5 @@ export function dealHost(): ExtensionHost {
 }
 
 function emptyExtension(): Extension {
-    return new Extension("dealui_empty", "Cap_Dealui_Empty", [], Class.of(new DealRuntime()))
+    return new Extension("dealui_empty", "Cap_Dealui_Empty", [], Type.of(new DealRuntime()))
 }

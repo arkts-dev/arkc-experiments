@@ -15,7 +15,9 @@
 
 package std.core
 
-const BigIntType: Class;
+import { Type, reflect, stub } from "arkruntime";
+
+const BigIntType: Type;
 
 export type JsonRecordType = boolean | bigint | String | undefined | null | Double | Long | Record<string, JsonRecordType> | Array<JsonRecordType>
 
@@ -86,7 +88,7 @@ class CachedObjectLayoutEntry {
     }
 }
 
-function validateWritableFieldName(cls: Class, metadata: FieldMetadata, writtenNames: Set<string>): string {
+function validateWritableFieldName(cls: Type, metadata: FieldMetadata, writtenNames: Set<string>): string {
     const writableFieldName = metadata.rename!
     if (writtenNames.has(writableFieldName)) {
         throw new Error(`Cannot double rename ${writableFieldName} in keys of ${cls.getName()}`)
@@ -95,7 +97,7 @@ function validateWritableFieldName(cls: Class, metadata: FieldMetadata, writtenN
 }
 
 class ClassMetadata {
-    readonly cls: Class
+    readonly cls: Type
     readonly metadata: Array<FieldMetadata>
     readonly nameMap: Map<string, FieldMetadata>
     readonly hasRenames: boolean
@@ -103,7 +105,7 @@ class ClassMetadata {
     readonly fastObjectLayout: boolean
     readonly tupleEntries: Array<FieldMetadata>
 
-    private constructor(cls: Class, metadata: Array<FieldMetadata>, nameMap: Map<string, FieldMetadata>, hasRenames: boolean,
+    private constructor(cls: Type, metadata: Array<FieldMetadata>, nameMap: Map<string, FieldMetadata>, hasRenames: boolean,
         objectLayout: Array<CachedObjectLayoutEntry>, fastObjectLayout: boolean, tupleEntries: Array<FieldMetadata>) {
         this.cls = cls
         this.metadata = metadata
@@ -114,12 +116,12 @@ class ClassMetadata {
         this.tupleEntries = tupleEntries
     }
 
-    static createFastObjectLayout(cls: Class, metadata: Array<FieldMetadata>, nameMap: Map<string, FieldMetadata>,
+    static createFastObjectLayout(cls: Type, metadata: Array<FieldMetadata>, nameMap: Map<string, FieldMetadata>,
         objectLayout: Array<CachedObjectLayoutEntry>, tupleEntries: Array<FieldMetadata>): ClassMetadata {
         return new ClassMetadata(cls, metadata, nameMap, false, objectLayout, true, tupleEntries)
     }
 
-    static createObjectLayout(cls: Class, metadata: Array<FieldMetadata>, nameMap: Map<string, FieldMetadata>,
+    static createObjectLayout(cls: Type, metadata: Array<FieldMetadata>, nameMap: Map<string, FieldMetadata>,
         hasRenames: boolean, tupleEntries: Array<FieldMetadata>): ClassMetadata {
         const objectLayout = new Array<CachedObjectLayoutEntry>()
         const nameToIndex = new Map<string, int>()
@@ -153,10 +155,10 @@ class ClassMetadata {
 
 class FieldMetadataCache {
     private static readonly CACHE_CAPACITY: int = 200
-    private static readonly cache: ConcurrentLRUCache<Class, ClassMetadata> = new ConcurrentLRUCache<Class, ClassMetadata>(FieldMetadataCache.CACHE_CAPACITY)
+    private static readonly cache: ConcurrentLRUCache<Type, ClassMetadata> = new ConcurrentLRUCache<Type, ClassMetadata>(FieldMetadataCache.CACHE_CAPACITY)
 
-    private static getClassMetadata(cls: Class): ClassMetadata {
-        return FieldMetadataCache.cache.computeIfAbsent(cls, (c: Class): ClassMetadata => {
+    private static getClassMetadata(cls: Type): ClassMetadata {
+        return FieldMetadataCache.cache.computeIfAbsent(cls, (c: Type): ClassMetadata => {
             const fields = reflect.getInstanceFieldsRecursive(c)
             const metadata = new Array<FieldMetadata>(fields.length, (i) => {
                 const field = fields[i]
@@ -195,23 +197,23 @@ class FieldMetadataCache {
         })
     }
 
-    static getMetadataByName(cls: Class, name: string): FieldMetadata | undefined {
+    static getMetadataByName(cls: Type, name: string): FieldMetadata | undefined {
         return FieldMetadataCache.getClassMetadata(cls).nameMap.get(name)
     }
 
-    static hasMetadataByName(cls: Class, name: string): boolean {
+    static hasMetadataByName(cls: Type, name: string): boolean {
         return FieldMetadataCache.getClassMetadata(cls).nameMap.has(name)
     }
 
-    static getObjectLayout(cls: Class): Array<CachedObjectLayoutEntry> {
+    static getObjectLayout(cls: Type): Array<CachedObjectLayoutEntry> {
         return FieldMetadataCache.getClassMetadata(cls).objectLayout
     }
 
-    static hasFastObjectLayout(cls: Class): boolean {
+    static hasFastObjectLayout(cls: Type): boolean {
         return FieldMetadataCache.getClassMetadata(cls).fastObjectLayout
     }
 
-    static getTupleEntries(cls: Class): Array<FieldMetadata> {
+    static getTupleEntries(cls: Type): Array<FieldMetadata> {
         return FieldMetadataCache.getClassMetadata(cls).tupleEntries
     }
 
@@ -531,7 +533,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<byte>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -559,7 +561,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<char>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -584,7 +586,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<short>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -609,7 +611,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<int>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -634,7 +636,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<long>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -659,7 +661,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<float>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -684,7 +686,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<double>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     /**
@@ -712,7 +714,7 @@ export class JSON {
     }
 
     public static stringify(d: ValueArray<boolean>): String {
-        return JSON.stringify(arkruntime.stub.toFixedArray(d))
+        return JSON.stringify(stub.toFixedArray(d))
     }
 
     public static stringify(d: Array<Number>): String {
@@ -984,7 +986,7 @@ export class JSON {
     }
 
     // TODO(kirill-mitkin): Map<Long, Long> blocked by internal issue
-    private static checkType(type: Class, used: Map<Class, TypeColor>): void {
+    private static checkType(type: Type, used: Map<Type, TypeColor>): void {
         const tc = used.get(type)
         if (tc !== undefined) {
             if (tc.color == TypeColor.VISITED) {
@@ -1030,7 +1032,7 @@ export class JSON {
         }
     }
 
-    private static classHasDefaultCtor(cls: Class): boolean {
+    private static classHasDefaultCtor(cls: Type): boolean {
         for (const ctor of cls.getConstructors()) {
             if (ctor.getParametersNum() == 0) {
                 return true
@@ -1039,14 +1041,14 @@ export class JSON {
         return false
     }
 
-    public static parse<T = Any>(json: string, type: Class): T | null | undefined {
+    public static parse<T = Any>(json: string, type: Type): T | null | undefined {
         return JSON.parse<T>(json, undefined, type)
     }
 
-    public static parse<T = Any>(json: string, reviver: ((key: string, value: Any) => Any) | undefined, type: Class,
+    public static parse<T = Any>(json: string, reviver: ((key: string, value: Any) => Any) | undefined, type: Type,
         options?: jsonx.ParseOptions): T | null | undefined {
 
-        JSON.checkType(type, new Map<Class, TypeColor>())
+        JSON.checkType(type, new Map<Type, TypeColor>())
 
         let bigIntOpt: int = options ? options.bigIntMode : 0
         let jsonValue = UnifiedJsonParser.parseToJSONValue(json)
@@ -1163,7 +1165,7 @@ class JSONWriter {
     // Length of the bytecode getter prefix "%%get-" (GETTER_BEGIN in ets_type.h)
     private static readonly GETTER_PREFIX_LEN: int = 6
     private static readonly maxSpaceLength = 10
-    private static readonly getterMetadataCache = new Map<Class, Array<[string, reflect.InstanceMethod]>>()
+    private static readonly getterMetadataCache = new Map<Type, Array<[string, reflect.InstanceMethod]>>()
 
     private static truncateSpace(space: String | undefined): String | undefined {
         if (space !== undefined && space.length > JSONWriter.maxSpaceLength) {
@@ -1293,7 +1295,7 @@ class JSONWriter {
         } else if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
             this.buffer.append(JSONObject.EMPTY)
         } else if (obj instanceof Object) {
-            const objCls = Class.of(obj)
+            const objCls = Type.of(obj)
             if (objCls.isFixedArray()) {
                 this.writeFixedArrayObjectFast(obj as FixedArray<Any>)
             } else if (objCls.isEnum()) {
@@ -1485,7 +1487,7 @@ class JSONWriter {
         } else if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
             this.buffer.append(JSONObject.EMPTY)
         } else if (obj instanceof Object) {
-            const objCls = Class.of(obj)
+            const objCls = Type.of(obj)
             if (objCls.isFixedArray()) {
                 this.writeFixedArrayObject(obj as FixedArray<Any>)
             } else if (objCls.isEnum()) {
@@ -1494,13 +1496,13 @@ class JSONWriter {
                 this.writeClassValue(obj, objCls)
             }
         } else {
-            const objClass = Class.ofAny(obj)
+            const objClass = Type.ofAny(obj)
             const message = objClass ? objClass.getName() : 'value has no class metadata'
             throw new TypeError('Unsupported object type: ' + message)
         }
     }
 
-    private writeEnumValue(obj: Object, cls: Class) {
+    private writeEnumValue(obj: Object, cls: Type) {
         const valueOfMethod = reflect.getInstanceMethodsRecursiveByName(cls, "valueOf")
         if (valueOfMethod !== undefined) {
             const value: Object = valueOfMethod.invoke(obj) as Object
@@ -1521,7 +1523,7 @@ class JSONWriter {
             this.indentLevel += 1
         }
 
-        const tupleEntries = FieldMetadataCache.getTupleEntries(Class.of(obj))
+        const tupleEntries = FieldMetadataCache.getTupleEntries(Type.of(obj))
 
         let fieldDumped = false
         this.path.add(obj)
@@ -1630,7 +1632,7 @@ class JSONWriter {
         return this.writeField(entryName, replacedVal, entryDumped)
     }
 
-    private writeClassValue(obj: Object, objCls: Class): void {
+    private writeClassValue(obj: Object, objCls: Type): void {
         const currentBuffer = this.buffer
         // we need this local buffer to discard empty object prolog: '{','\n',<space> and replace it with '{}'
         this.buffer = new StringBuilder('{')
@@ -1792,7 +1794,7 @@ class JSONWriter {
         return fieldDumped
     }
 
-    private writeFilteredClassFields(cls: Class, obj: object, fieldDumped: boolean): boolean {
+    private writeFilteredClassFields(cls: Type, obj: object, fieldDumped: boolean): boolean {
         const writtenNames = this.writtenNamesBuf
         writtenNames.clear()
         const fieldsFilterLen = this.fieldsFilter.length
@@ -1830,7 +1832,7 @@ class JSONWriter {
     * AND has the `%%get-` bytecode name prefix (length 6) that identifies a `get` accessor.
     * The prefix is stripped to produce the JSON key (e.g. `%%get-area` → key `"area"`).
     */
-    private static getGetterKeyValuePairsAll(cls: Class, obj: Object, useFieldsFilter: boolean,
+    private static getGetterKeyValuePairsAll(cls: Type, obj: Object, useFieldsFilter: boolean,
         fieldsFilterSet: Set<string>): Array<[string, Any]> {
 
         const namesAndValues = new Array<[string, Any]>()
@@ -1848,14 +1850,14 @@ class JSONWriter {
         return namesAndValues
     }
 
-    private static getGetterMetadata(cls: Class): Array<[string, reflect.InstanceMethod]> {
+    private static getGetterMetadata(cls: Type): Array<[string, reflect.InstanceMethod]> {
         const cachedMetadata = JSONWriter.getterMetadataCache.get(cls)
         if (cachedMetadata !== undefined) {
             return cachedMetadata
         }
 
         const getterMetadata = new Array<[string, reflect.InstanceMethod]>()
-        let currentClass: Class | undefined = cls
+        let currentClass: Type | undefined = cls
         while (currentClass != undefined) {
             const clsMethods = currentClass.getInstanceMethods()
             for (const method of clsMethods) {
@@ -2321,15 +2323,15 @@ class TypeColor {
     public readonly static VISITED : int = 1
     public readonly static AT_STACK : int = 2
 
-    public readonly static STRING_CLASS = Class.of('')
+    public readonly static STRING_CLASS = Type.of('')
 
-    public readonly static OBJECT_CLASS = Class.from<Object>()
-    public readonly static NULL_CLASS = Class.from<null>()
-    public readonly static ARRAY_CLASS = Class.from<Array<object>>()
+    public readonly static OBJECT_CLASS = Type.from<Object>()
+    public readonly static NULL_CLASS = Type.from<null>()
+    public readonly static ARRAY_CLASS = Type.from<Array<object>>()
 
-    type: Class
+    type: Type
     color: int
-    public constructor(type: Class, color: int) {
+    public constructor(type: Type, color: int) {
         this.type = type
         this.color = color
     }
@@ -3160,7 +3162,7 @@ class JSONValueParser {
         this.bigIntMode = bigIntMode
     }
 
-    private createNumber(value: JSONNumber, type: Class): Any {
+    private createNumber(value: JSONNumber, type: Type): Any {
         if (type === BigIntType
             && (this.bigIntMode === 2 || (!Double.isSafeInteger(value.value) && this.bigIntMode === 1))) {
             return value.bigintValue
@@ -3179,12 +3181,12 @@ class JSONValueParser {
         } else if ((Types.isByteType(type) || type.isEnum()) && this.bigIntMode < 2) {
             return createByteFromJSONValue(value)
         } else {
-            throw new Error(`${type.getName()} is expected, but get ${Class.of(value.value).getName()}
+            throw new Error(`${type.getName()} is expected, but get ${Type.of(value.value).getName()}
                  with bigIntMode=${this.bigIntMode}`)
         }
     }
 
-    public parse(value: JSONValue, type: Class): Any {
+    public parse(value: JSONValue, type: Type): Any {
         if (value instanceof JSONObject && type.isUnion()) {
             // NOTE(lyupaanastasia) parse union #27136
             throw new Error('UnionType is not supported yet')
@@ -3224,12 +3226,12 @@ class JSONValueParser {
         } else if (value instanceof JSONObject && this.isParseableObjectType(type)) {
             return this.parseObject(value, type)
         } else {
-            const valueType = Class.of(value)
+            const valueType = Type.of(value)
             throw new Error(`${type.getName()} is expected, but get ${valueType.getName()}`)
         }
     }
 
-    private isParseableObjectType(type: Class): boolean {
+    private isParseableObjectType(type: Type): boolean {
         return !(type === TypeColor.STRING_CLASS ||
                 reflect.internals.Types.isPrimitiveType(type) ||
                 reflect.internals.Types.isCharType(type) ||
@@ -3239,7 +3241,7 @@ class JSONValueParser {
                 type.isInterface())
     }
 
-    private parseObject(jsonObj: JSONObject, classType: Class): Object {
+    private parseObject(jsonObj: JSONObject, classType: Type): Object {
         let setClassFieldFn = (field: reflect.InstanceField, obj: object, fieldVal: Any): void => {
             field.setValue(obj, fieldVal)
         }
@@ -3321,7 +3323,7 @@ class JSONValueParser {
         return value
     }
 
-    private static classGetDefaultCtor(cls: Class): reflect.Constructor {
+    private static classGetDefaultCtor(cls: Type): reflect.Constructor {
         for (const ctor of cls.getConstructors()) {
             if (ctor.getParametersNum() == 0) {
                 return ctor
@@ -3331,7 +3333,7 @@ class JSONValueParser {
     }
 
     public parseInto(value: JSONValue, instance: object): Any {
-        const classType = Class.of(instance)
+        const classType = Type.of(instance)
         if (value instanceof JSONObject && this.isParseableObjectType(classType)) {
             return this.parseObjectInto(value, instance)
         }
@@ -3339,7 +3341,7 @@ class JSONValueParser {
     }
 
     private parseObjectInto(jsonObj: JSONObject, existingObj: object): object {
-        const classType = Class.of(existingObj)
+        const classType = Type.of(existingObj)
 
         let setClassFieldFn = (field: reflect.InstanceField, obj: object, fieldVal: Any) => {
             field.setValue(obj, fieldVal)
@@ -3424,7 +3426,7 @@ class JSONValueParser {
         return existingObj
     }
 
-    private parseArray(jVal: JSONArray, aType: Class): Object | null {
+    private parseArray(jVal: JSONArray, aType: Type): Object | null {
         const len = jVal.values.length
         const componentType = aType.getFixedArrayComponentType()!
 
@@ -3450,7 +3452,7 @@ class JSONValueParser {
         return arr
     }
 
-    private parsePrimitiveFixedArray(jVal: JSONArray, componentType: Class, len: int): Object {
+    private parsePrimitiveFixedArray(jVal: JSONArray, componentType: Type, len: int): Object {
         const parsed = new Array<Any>()
         for (let i = 0; i < len; i++) {
             let elem = this.parse(jVal.values.at(i), componentType)

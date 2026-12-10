@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { AbcLinker, Linker, Type, reflect } from "arkruntime";
+
 function getAdditionalFilesList(): string[] {
     let procManager = new StdProcess.ProcessManager();
     const abcFiles = procManager.getEnvironmentVar("ADDITIONAL_ABC_FILES");
@@ -40,8 +42,8 @@ class Handler<T extends Object> implements reflect.InvocationHandler {
     }
 }
 
-function getTargetObject(linker: RuntimeLinker): Object {
-    let global: Class | undefined = linker.loadClass("myinterface.ETSGLOBAL", true)
+function getTargetObject(linker: Linker): Object {
+    let global: Type | undefined = linker.loadClass("myinterface.ETSGLOBAL", true)
     arktest.assertNE(global, undefined)
 
     let targetAsStaticField: reflect.StaticField | undefined = global!.getStaticField("instance")
@@ -50,8 +52,8 @@ function getTargetObject(linker: RuntimeLinker): Object {
     return targetAsStaticField!.getValue() as Object
 }
 
-function invokeTestMyInterfaceImpl(linker: RuntimeLinker, proxyObj: reflect.Proxy) {
-    let global: Class | undefined = linker.loadClass("myinterface.ETSGLOBAL", true)
+function invokeTestMyInterfaceImpl(linker: Linker, proxyObj: reflect.Proxy) {
+    let global: Type | undefined = linker.loadClass("myinterface.ETSGLOBAL", true)
     arktest.assertNE(global, undefined)
 
     let staticMethod: reflect.StaticMethod | undefined = global!.getStaticMethod("testMyInterface")
@@ -61,22 +63,22 @@ function invokeTestMyInterfaceImpl(linker: RuntimeLinker, proxyObj: reflect.Prox
 }
 
 function test1(abcFiles: Array<string>) {
-    let linker = new AbcRuntimeLinker(undefined, [ abcFiles[0] ])
-    let linker2 = new AbcRuntimeLinker(undefined, [ abcFiles[1] ])
-    arktest.assertNE(linker, Class.current().getLinker())
-    arktest.assertNE(linker, Class.current().getLinker())
+    let linker = new AbcLinker(undefined, [ abcFiles[0] ])
+    let linker2 = new AbcLinker(undefined, [ abcFiles[1] ])
+    arktest.assertNE(linker, Type.current().getLinker())
+    arktest.assertNE(linker, Type.current().getLinker())
 
-    let myInterfaceCls: Class | undefined = linker.loadClass("myinterface.MyInterface", true)
+    let myInterfaceCls: Type | undefined = linker.loadClass("myinterface.MyInterface", true)
     arktest.assertNE(myInterfaceCls, undefined)
 
-    let myInterface2Cls: Class | undefined = linker2.loadClass("myinterface2.MyInterface2", true)
+    let myInterface2Cls: Type | undefined = linker2.loadClass("myinterface2.MyInterface2", true)
     arktest.assertNE(myInterface2Cls, undefined)
 
-    let interfaces: FixedArray<Class> = [ myInterfaceCls!, myInterface2Cls! ]
+    let interfaces: FixedArray<Type> = [ myInterfaceCls!, myInterface2Cls! ]
     let target: Object = getTargetObject(linker)
     let handler = new Handler<Object>(target)
 
-    let proxyInstance = reflect.Proxy.create(Class.current().getLinker(), interfaces, handler)
+    let proxyInstance = reflect.Proxy.create(Type.current().getLinker(), interfaces, handler)
     invokeTestMyInterfaceImpl(linker, proxyInstance)
 }
 

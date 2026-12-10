@@ -17,6 +17,8 @@
 desc: Verifying that a class partially implementing an interface is not compatible.
 ---*/
 
+import { Type } from "arkruntime";
+
 interface MyInterface {
   method1(): void;
   method2(): void;
@@ -28,7 +30,7 @@ class MyClass implements MyInterface {
 }
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

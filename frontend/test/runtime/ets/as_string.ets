@@ -14,6 +14,8 @@
  */
 
 
+import { Type } from "arkruntime";
+
 function cast2str<T>(v: T): string {
     return v as string;
 }
@@ -24,17 +26,17 @@ class CastErrorTest {
         this.suite = new arktest.ArkTestsuite(name)
     }
     public pass<T>(name: string, from: T, expect?: string) {
-        const fromType = Class.ofAny(from)?.getName() ?? "undefined";
+        const fromType = Type.ofAny(from)?.getName() ?? "undefined";
         this.suite.addTest(`pass<${name}>(${fromType})`, () => {
             const value = cast2str(from);
-            arktest.assertEQ(Class.ofAny(value)!.getName(), Class.ofAny("")!.getName());
+            arktest.assertEQ(Type.ofAny(value)!.getName(), Type.ofAny("")!.getName());
             if (expect) {
                 arktest.assertEQ(value, expect);
             }
         });
     }
     public fail<T>(name: string, from: T): void {
-        const fromType = Class.ofAny(from)?.getName() ?? "undefined";
+        const fromType = Type.ofAny(from)?.getName() ?? "undefined";
         const errorFrom = from === null
             ? 'std.core.__NullValue'
             : fromType;

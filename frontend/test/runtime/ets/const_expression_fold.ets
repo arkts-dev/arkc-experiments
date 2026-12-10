@@ -13,15 +13,17 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function main() {
     const a : int = 1;
     const b : long = 1;
     const c : long = b as long;
     const d : float = 1;
     const e : number = 1;
-    arktest.assertEQ(Class.ofAny(a), Class.from<Int>());
-    arktest.assertEQ(Class.ofAny(b), Class.from<Long>());
-    arktest.assertEQ(Class.ofAny(c), Class.from<Long>());
-    arktest.assertEQ(Class.ofAny(d), Class.from<Float>());
-    arktest.assertEQ(Class.ofAny(e), Class.from<Double>());
+    arktest.assertEQ(Type.ofAny(a), Type.from<Int>());
+    arktest.assertEQ(Type.ofAny(b), Type.from<Long>());
+    arktest.assertEQ(Type.ofAny(c), Type.from<Long>());
+    arktest.assertEQ(Type.ofAny(d), Type.from<Float>());
+    arktest.assertEQ(Type.ofAny(e), Type.from<Double>());
 }

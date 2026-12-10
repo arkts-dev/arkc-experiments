@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function main() {
     testStringifyParseBigInt()
     testStringifyParseOptOne()
@@ -41,7 +43,7 @@ class SuperUser extends UserWithFields {
 const str1 = "{\"id\":10,\"g\":true,\"name\":\"Name\",\"users\":[{\"id\":12,\"g\":true,\"name\":\"Name1\"},{\"id\":13,\"g\":false,\"name\":\"Name2\"}]}"
 
 function doTest(mode: jsonx.BigIntMode, filter?: (k: string, v: Any) => Any) {
-    const classType = Class.of(new SuperUser() as Object)
+    const classType = Type.of(new SuperUser() as Object)
     return JSON.parse<SuperUser>(str1, filter, classType, {bigIntMode: mode} as jsonx.ParseOptions) as SuperUser
 }
 
@@ -80,7 +82,7 @@ class NumbersTest extends User {
 
 const str2 = "{\"val\":123444444421,\"str\":\"true\",\"bul\":false}"
 function doTest2(mode: jsonx.BigIntMode) {
-    let classType = Class.of(new NumbersTest())
+    let classType = Type.of(new NumbersTest())
     return JSON.stringify(JSON.parse<NumbersTest>(str2, undefined, classType, {bigIntMode: mode} as jsonx.ParseOptions) as NumbersTest)
 }
 

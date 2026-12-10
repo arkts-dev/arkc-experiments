@@ -30,6 +30,8 @@ four parts:
 
 Every module implicitly imports all exported entities from essential kernel packages of the standard library.
 All entities from these packages are accessible as simple names, like the console variable.
+The runtime packages are part of the boot library but not the source prelude. Import public runtime APIs explicitly,
+for example `import { Type } from "arkruntime"` or `import { memory } from "arkruntime/unsafe"`.
 
 ```
 // Hello, world! module

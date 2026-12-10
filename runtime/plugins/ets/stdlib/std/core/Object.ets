@@ -20,6 +20,8 @@
 
 package std.core;
 
+import { Runtime, Type, getInstanceFieldByNameInternal, getInstanceFieldsInternal, reflect } from "arkruntime";
+
 /**
  * Type used to represent object property keys, typically strings.
  *
@@ -74,7 +76,7 @@ export class Object {
             return "Cannot get source code of function"
         }
 
-        const thisType = Class.of(thisObj)
+        const thisType = Type.of(thisObj)
         if (thisType.isFixedArray()) {
             if (thisObj instanceof FixedArray<Any>) {
                 const len = thisObj.length
@@ -160,9 +162,9 @@ export class Object {
 
     // Object enumeration includes inherited and non-public instance fields,
     // unlike the public Class field APIs. Visit base classes first.
-    private static instanceFields(cls: Class): Array<reflect.InstanceField> {
+    private static instanceFields(cls: Type): Array<reflect.InstanceField> {
         let res = new Array<reflect.InstanceField>()
-        let current: Class | undefined = cls
+        let current: Type | undefined = cls
         while (current !== undefined) {
             res.unshift(...getInstanceFieldsInternal(current, false))
             current = current.getSuper()
@@ -190,7 +192,7 @@ export class Object {
         } else if (o instanceof ValueArray<double>) {
             return o.length
         }
-        throw new TypeError("unexpected FixedArray type: " + Class.of(o).getName())
+        throw new TypeError("unexpected FixedArray type: " + Type.of(o).getName())
     }
 
     private static fixedArrayElement(o: Object, index: int): Any {
@@ -213,7 +215,7 @@ export class Object {
         } else if (o instanceof ValueArray<double>) {
             return o[index]
         }
-        throw new TypeError("unexpected FixedArray type: " + Class.of(o).getName())
+        throw new TypeError("unexpected FixedArray type: " + Type.of(o).getName())
     }
 
     /**
@@ -259,7 +261,7 @@ export class Object {
         } else if (o instanceof Array) {
             return Object.generateKeyArray(o.length)
         }
-        const cls = Class.of(o)
+        const cls = Type.of(o)
         if (cls.isFixedArray()) {
             return Object.generateKeyArray(Object.fixedArrayLength(o))
         }
@@ -313,8 +315,8 @@ export class Object {
             }
             return res
         }
-        const cls = Class.of(o)
-        if (cls === Class.from<Array<Any>>()) {
+        const cls = Type.of(o)
+        if (cls === Type.from<Array<Any>>()) {
             const arr = o as ArrayLike<Any>
             let res = new Any[arr.length](undefined)
             for (let i = 0; i < arr.length; i++) {
@@ -343,8 +345,8 @@ export class Object {
         return res
     }
 
-    private static fieldValue(o: Object, cls: Class, name: string): Any {
-        let current: Class | undefined = cls
+    private static fieldValue(o: Object, cls: Type, name: string): Any {
+        let current: Type | undefined = cls
         while (current !== undefined) {
             const field = getInstanceFieldByNameInternal(current, name, false)
             if (field !== undefined) {
@@ -382,10 +384,10 @@ export class Object {
     * @returns array representation of key/value
     */
     public static entries(o: Object): NullishEntryType[] {
-        const cls = Class.of(o)
+        const cls = Type.of(o)
         // Array subclasses expose their instance fields here, rather than the
         // indexed elements of an ordinary Array.
-        if (o instanceof Array && cls !== Class.from<Array<Any>>()) {
+        if (o instanceof Array && cls !== Type.from<Array<Any>>()) {
             const fields = Object.instanceFields(cls)
             let res = new NullishEntryType[fields.length](undefined)
             for (let i = 0; i < fields.length; i++) {
@@ -425,7 +427,7 @@ export class Object {
             o instanceof Double) {
             return new string[0]("")
         }
-        if (o instanceof String || Class.of(o).isFixedArray() || o instanceof Array) {
+        if (o instanceof String || Type.of(o).isFixedArray() || o instanceof Array) {
             const keys = Object.keys(o)
             keys.push(ARRAY_LENGTH_MEMBER_NAME)
             return keys
@@ -450,11 +452,11 @@ export class Object {
             const len = sv.getLength()
             return (0 <= idx && idx < len)
         }
-        const cls = Class.of(this)
+        const cls = Type.of(this)
         if (cls.isFixedArray()) {
             const len = Object.fixedArrayLength(this)
             return (0 <= idx && idx < len)
-        } else if (cls.isSubtypeOf(Class.from<ArrayLike<Any>>())) {
+        } else if (cls.isSubtypeOf(Type.from<ArrayLike<Any>>())) {
             let arrLike = this as ArrayLike<Any>
             let len = arrLike.length
             return (0 <= idx && idx < len)

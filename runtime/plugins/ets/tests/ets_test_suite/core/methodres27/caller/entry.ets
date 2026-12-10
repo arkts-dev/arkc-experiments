@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { LinkerMethodConflictError } from "arkruntime";
+
 import * as LocalContracts from "@entry/contracts";
 import * as LocalImplementation from "@entry/implementation";
 import * as LocalSubclass from "@entry/subclass";

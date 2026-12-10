@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 type CHMap = containers.ConcurrentHashMap<int, int>;
 
 function addLaunch<T> (arr: Array<Promise<T>>, func: ()=>T): void {

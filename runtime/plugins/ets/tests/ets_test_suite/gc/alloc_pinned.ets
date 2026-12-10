@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function main() {
     let size = 10;
     let arr: ValueArray<boolean> = [];

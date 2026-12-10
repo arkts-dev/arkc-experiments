@@ -58,6 +58,8 @@
 //! INST         "LoadPairPart"
 //! INST_NOT     "StoreArrayPair"
 
+import { GC } from "arkruntime";
+
 class A {
     public a : int;
 }

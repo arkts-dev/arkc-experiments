@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
-import { CoroutineExtras } from 'std/debug/concurrency';
 
 // Temporary regression tests for blocked-worker special expansion.
 // Can be deleted after CI gate starts running common_tasks.ets.
+import { CoroutineExtras } from "arkruntime/debug";
+
 async function delay(ms: int): Promise<void> {
     await new Promise<void>((res, rej) => {
         setTimeout(() => {

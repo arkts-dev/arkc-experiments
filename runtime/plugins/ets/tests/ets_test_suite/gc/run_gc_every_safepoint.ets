@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function simpleTestCall(): void {
     let obj_array: FixedArray<Object> = new FixedArray<Object>(4);
     for (let i = 0; i < 4; i++) {

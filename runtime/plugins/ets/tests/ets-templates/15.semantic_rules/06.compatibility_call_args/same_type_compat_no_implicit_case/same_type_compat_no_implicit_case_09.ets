@@ -17,8 +17,10 @@
 desc: T1 is compatible with T2 if implicitly convertible. Class does not implement interface.
 ---*/
 
+import { Type } from "arkruntime";
+
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 type keyVal = Record<string, string>

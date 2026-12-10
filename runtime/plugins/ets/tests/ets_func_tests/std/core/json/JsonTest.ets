@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 const RESULT_SUCCESS = 0
 const RESULT_FAILURE = 1
 
@@ -26,18 +28,18 @@ function test(result: boolean, name: String): int {
 }
 
 function testNull(): int {
-    let nullType = Class.of(null)
+    let nullType = Type.of(null)
     return test(JSON.parse<Object>("null", nullType) == null, "Null")
 }
 
 function testBoolean(): int {
-    let booleanType = Class.of(new Boolean() as Object)
+    let booleanType = Type.of(new Boolean() as Object)
     return test((JSON.parse<Object>("true", booleanType) as Boolean) == true, "Boolean(true)") +
           test((JSON.parse<Object>("false", booleanType) as Boolean) == false, "Boolean(false)")
 }
 
 function testDouble(): int {
-    let doubleType = Class.of(new Double() as Object)
+    let doubleType = Type.of(new Double() as Object)
     return test((JSON.parse<Object>("0", doubleType) as Double) == 0, "Double(0)") +
         test((JSON.parse<Object>("1", doubleType) as Double) == 1, "Double(1)") +
         test((JSON.parse<Object>("-1", doubleType) as Double) == -1, "Double(-1)") +
@@ -46,7 +48,7 @@ function testDouble(): int {
 }
 
 function testStringWithEscape01(): int {
-    let stringType = Class.of(new String() as Object)
+    let stringType = Type.of(new String() as Object)
     let s = 'a\\\b\\c\\\\d'
     let s1 = '"a\\\\\\b\\\\c\\\\\\\\d"'
     let msg = 'String(a\\\b\\c\\\\d)'
@@ -55,7 +57,7 @@ function testStringWithEscape01(): int {
 }
 
 function testStringWithEscape02(): int {
-    let stringType = Class.of(new String() as Object)
+    let stringType = Type.of(new String() as Object)
     let s = '\"-\\-\/-\b-\f-\n-\r-\t'
     let s1 = '"\\"-\\\\-/-\\b-\\f-\\n-\\r-\\t"'
     let msg = 'String(\"-\\-\/-\b-\f-\n-\r-\t)'
@@ -64,13 +66,13 @@ function testStringWithEscape02(): int {
 }
 
 function testString(): int {
-    let stringType = Class.of(new String() as Object)
+    let stringType = Type.of(new String() as Object)
     return test(JSON.parse<Object>("\"Gracias\"", stringType) as String == "Gracias", "String(Gracias)") +
         test(JSON.parse<Object>("\"\"", stringType) as String == "", "String()")
 }
 
 function testString02(): int {
-    let stringType = Class.of(new String() as Object)
+    let stringType = Type.of(new String() as Object)
     let s = 'a/b//c///d////f'
     let s1 = '"a/b//c///d////f"'
     let msg = 'String(a/b//c///d////f)'
@@ -79,7 +81,7 @@ function testString02(): int {
 }
 
 function testString03(): int {
-    let stringType = Class.of(new String() as Object)
+    let stringType = Type.of(new String() as Object)
     let s = 'https://p3-sign'
     let s1 = '"https://p3-sign"'
     let msg = 'String(https://p3-sign)'
@@ -105,7 +107,7 @@ function testArrayBooleanParse(): int {
     let failures = 0
     const emptyArray: FixedArray<OptBool> = []
     const expectedArray: FixedArray<OptBool> = [false, true]
-    const booleanType = Class.of(emptyArray)
+    const booleanType = Type.of(emptyArray)
     const parsedArray = JSON.parse<FixedArray<OptBool>>("[false, true]", booleanType)!
     failures += test(fixedArrayEquals(parsedArray, expectedArray), "[false, true]")
     failures += test(fixedArrayEquals(JSON.parse<FixedArray<OptBool>>("[]", booleanType)!, emptyArray), "[]")
@@ -125,7 +127,7 @@ function testArrayDouble(): int {
     let failures = 0
     const emptyArray: FixedArray<OptDouble> = []
     const testArray: FixedArray<OptDouble> = [0, -1, 1, 2.72182, -2.72182]
-    const doubleType = Class.of(emptyArray)
+    const doubleType = Type.of(emptyArray)
     const parsedArray = JSON.parse<FixedArray<OptDouble>>("[0, -1, 1, 2.72182, -2.72182]", doubleType)!
     failures += test(fixedArrayEquals(parsedArray, testArray), "[0, -1, 1, 2.72182, -2.72182]")
     failures += test(fixedArrayEquals(JSON.parse<FixedArray<OptDouble>>("[]", doubleType)!, emptyArray), "[]")
@@ -135,7 +137,7 @@ function testArrayDouble(): int {
 function testArrayString(): int {
     let failures = 0
     const emptyArray: FixedArray<String> = []
-    const stringType = Class.of(emptyArray)
+    const stringType = Type.of(emptyArray)
     const strArrayJson = '["White", "Rabbit", "was running away", "from Alice"]'
     const testArray: FixedArray<String> = ["White", "Rabbit", "was running away", "from Alice"]
     failures += test(fixedArrayEquals(JSON.parse<FixedArray<String>>(strArrayJson, stringType)!, testArray), strArrayJson)
@@ -144,7 +146,7 @@ function testArrayString(): int {
 }
 
 function testObject(): int {
-    let objectType = Class.of(new Object())
+    let objectType = Type.of(new Object())
     return test(JSON.stringify(JSON.parse<Object>("{}", objectType) as Object) == "{}", "Object")
 }
 
@@ -161,7 +163,7 @@ class SuperUser extends UserWithFields {
 }
 
 function testStringifyParse(): int {
-    let classType = Class.of(new SuperUser() as Object)
+    let classType = Type.of(new SuperUser() as Object)
     let str = "{\"id\":10,\"g\":true,\"name\":\"Name\",\"users\":[{\"id\":12,\"g\":true,\"name\":\"Name1\"},{\"id\":13,\"g\":false,\"name\":\"Name2\"}]}";
     return test(JSON.stringify(JSON.parse<SuperUser>(str, classType) as SuperUser) == str, "SuperUser")
 }
@@ -462,7 +464,7 @@ class A {
 function testJSONParse(): int {
     let testResult: int = 0
     let text:string = `{\"integerValue\":12, \"longValue\": 2, \"appname\": \"test\", \"shortValue\":3, \"floatValue\":1.5, \"byteValue\": 7}`
-    let classType = Class.of(new A())
+    let classType = Type.of(new A())
     let parsingResult = JSON.parse<A>(text, classType) as A
     arktest.assertEQ(parsingResult.integerValue, 12)
     arktest.assertEQ(parsingResult.longValue, 2)

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function fillHeap(arr: Object[], numberOfIter: number): void
 {
     let globalIdx = 0;

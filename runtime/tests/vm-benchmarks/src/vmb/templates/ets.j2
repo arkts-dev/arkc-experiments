@@ -20,6 +20,8 @@
 {%- endif -%}
 
 {# import statements #}
+{% from "ets-launcher.j2" import runtime_imports with context %}
+{{runtime_imports()}}
 {{imports}}
 
 {# common code and includes #}

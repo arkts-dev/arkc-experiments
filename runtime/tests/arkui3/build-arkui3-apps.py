@@ -104,6 +104,55 @@ def prepare_sdk_source_compatibility(env,out):
              'fab457a57fdd3a5c4b9fe0aed9cbcb5e50431b83cbe24b5575a85bb939307e62'),
         ]),
     ]
+    # The pinned SDK predates explicit runtime imports. Keep these edits confined
+    # to its cached sources and check every file before applying a package patch.
+    runtime_patches = [
+        ('compat', 'koalaui-compat-arkruntime.patch', [
+            ('src/arkts/observable.ts',
+             '54fb8f2cb899f2316212337ee593b9b63c17a3e4743c1dc9d0f636b2b6bc0545',
+             '348632023a7590f6f0330184d30f08885be4497770aa4d5763f8aa5e47d8e7fe'),
+            ('src/arkts/ts-reflection.ts',
+             '15360e5151318b58c6887a8cd7c57c1a16510220278360578e8fdcce7a0db19e',
+             'b2329123eb4a90aa4ce7948d9080f762ac02bee9bdd364cbc2b1a120d1b60009'),
+            ('src/arkts/utils.ts',
+             'ef00d46857ef8d9b1c5f03ed9c3a7411790efe93fdc498eeead2e054f2a40a5f',
+             '9ac1c0659bc91860229e0fd2ae157f0e28a2a2b2093c5f32e4798e10185afbec'),
+        ]),
+        ('interop', 'koalaui-interop-arkruntime.patch', [
+            ('src/arkts/DeserializerBase.ts',
+             '7bd819080934219d1eeb38839a963e47cfedf286d72ee0f87fb8625e51f4013a',
+             'cc6f653c1bdf235c31cbac208fcd9a8c2887b83dffbc03929f122f070ae1b228'),
+            ('src/arkts/NativeBuffer.ts',
+             '0ea3e0697e4496686d0b2395fbaf5e471127d7edf4e0dd03f0f5bdca0425bfc3',
+             '94e04b8fc49ef316a3fa39701f18b75dec8e1968e4d50231802a126eb2e20afe'),
+            ('src/arkts/SerializerBase.ts',
+             '0200339a589bc08fb9936cad22681b0a8c2650efc550a05aa0b08c2472da294f',
+             '0408eeb9c3ca410a9b88e4da87089fd353c88681859e17b43ee61b858472fed6'),
+            ('src/arkts/loadLibraries.ts',
+             'c0347c6bbe63ad2e65da4ab8788ce4272383d9b7ae2461e7df6547b1db12dc66',
+             '4b7ea83d425b74f767220eb359c5f6a7e9d2da3af8541ee0aced5f078cf8ffff'),
+        ]),
+        ('runtime', 'koalaui-runtime-arkruntime.patch', [
+            ('src/common/MarkableQueue.ets',
+             'a92e8fc249db77f4eed960c42b1a8657774fa1db2208b2555aef4f1849bf72db',
+             '17f4d31d80783199bec0439113bfe7078f814facf2e98ab1bdbd4a64df84340b'),
+            ('src/core/State.ets',
+             '52c8ed7b05ba988a7c9e4eba558605ba092d942d11325156acc56c80a8680d1f',
+             'f5fb0679f9d350e649e3b036c61baf9259df994449c2d3050d70f9b4b0722c24'),
+            ('src/manager.ets',
+             'b897b3ca218db9705fea4bad85cca34f60c065c02e3d2c5d78e098145a9d02f2',
+             '7e0b9735fd2e598f65b6b836b321d6fea2a981d31c9e3207dc75a5215cc53db6'),
+            ('src/memo/node.ets',
+             'a8fc575de95dadaa2c78988cd32b42585acf822be1eb8ed37a2ff132f8a21b4f',
+             '62490032fcc45cfdad6f598f14a7423c1866b539a99d71095a9e2d874c78ee7f'),
+            ('src/tree/IncrementalNode.ets',
+             '902bd3b9c26fb71429bbe03f07a41214a0e70f94ff9b685df0264d232a73d302',
+             'e334566c954699170c7c504e0dfce7800278f71865458c5d9da35710d13dfa9e'),
+            ('src/tree/TreeNode.ets',
+             'b8d464a51edbd8ffebc14c71772a641a2de3fa202027f4809d71c2ed6dc477d8',
+             '7bc0d589ccc414bdaae5c643a1acabb137b8da8099abf524bb7ba51860d2bb71'),
+        ]),
+    ]
     report = []
     for name, file, edits in patches:
         package = ROOT/'build/arkts-cache/@koalaui'/name/version
@@ -119,10 +168,29 @@ def prepare_sdk_source_compatibility(env,out):
             actual = hashlib.sha256(source.read_bytes()).hexdigest()
             if actual != after:
                 raise RuntimeError(f'Patched SDK source checksum mismatch: {source}')
-        if actual != edits[-1][2]:
+        migrated = next((adapted for package_name, _, files in runtime_patches if package_name == name
+                         for path, _, adapted in files if path == file), None)
+        if actual not in (edits[-1][2], migrated):
             raise RuntimeError(f'Unexpected pinned SDK source: {source}')
         report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
                        'original_sha256': edits[0][1], 'adapted_sha256': actual})
+    for name, patch_name, edits in runtime_patches:
+        package = ROOT/'build/arkts-cache/@koalaui'/name/version
+        def hashes():
+            return [hashlib.sha256((package/file).read_bytes()).hexdigest() for file, _, _ in edits]
+
+        before = [original for _, original, _ in edits]
+        after = [adapted for _, _, adapted in edits]
+        if hashes() == before:
+            patch = pathlib.Path(__file__).resolve().parent/'patches'/patch_name
+            if call(['patch', '--batch', '--fuzz=0', '-p1', '--input', patch], package, env,
+                    out/'logs'/f'sdk-{patch.stem}.log'):
+                raise RuntimeError(f'Failed to migrate pinned SDK package: {package}')
+        if hashes() != after:
+            raise RuntimeError(f'Unexpected runtime imports in pinned SDK package: {package}')
+        for file, original, adapted in edits:
+            report.append({'package': f'@koalaui/{name}', 'version': version, 'file': file,
+                           'original_sha256': original, 'adapted_sha256': adapted})
     (out/'sdk-source-compatibility.json').write_text(json.dumps(report, indent=2)+'\n')
 
 

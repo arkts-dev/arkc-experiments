@@ -28,10 +28,10 @@ expected_error:
     - "E/verifier: Method verification failed: void renamed_namespace.ETSGLOBAL::main()"
     - "E/verifier: Class verification failed: 'renamed_namespace.ETSGLOBAL' method: void renamed_namespace.ETSGLOBAL::main()"
     - "E/runtime: Cannot initialize class 'renamed_namespace.ETSGLOBAL'"
-    - "Unhandled exception: std.core.LinkerVerificationError"
+    - "Unhandled exception: arkruntime.LinkerVerificationError"
     - "LinkerVerificationError: Lrenamed_namespace/ETSGLOBAL;"
-    - "at std.core.LinkerError.<ctor>"
-    - "at std.core.LinkerVerificationError.<ctor>"
+    - "at arkruntime.LinkerError.<ctor>"
+    - "at arkruntime.LinkerVerificationError.<ctor>"
 ---*/
 
 import { a as a } from './renamed_namespace.libr.ets';

@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { launch } from "std/concurrency"
 let isLaunchMigrated: AtomicFlag = new AtomicFlag(false);
 

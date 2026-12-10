@@ -14,12 +14,14 @@
  */
 
 // A user's declaration name must not select a builtin representation.
+import { Type } from "arkruntime";
+
 namespace LocalShadow {
     export class Void { value: int = 7; }
 }
 function main(): void {
-    let reflected = Class.from<LocalShadow.Void>();
-    arktest.assertEQ(reflected.getName(), Class.of(new LocalShadow.Void()).getName());
-    arktest.assertNE(reflected.getName(), Class.from<void>().getName());
+    let reflected = Type.from<LocalShadow.Void>();
+    arktest.assertEQ(reflected.getName(), Type.of(new LocalShadow.Void()).getName());
+    arktest.assertNE(reflected.getName(), Type.from<void>().getName());
     arktest.assertEQ(new LocalShadow.Void().value, 7);
 }

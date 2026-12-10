@@ -14,6 +14,8 @@
  */
 
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 let event_coro = new PromiseWithResolvers<int>()
 let event_main = new PromiseWithResolvers<int>()
 const cnt = 100

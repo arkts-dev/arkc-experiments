@@ -18,16 +18,16 @@ coretypes:
 - managed_class: Y
   mirror_class: ark::ets::EtsObject
 
-- managed_class: std.core.Class
+- managed_class: arkruntime.Type
   mirror_class: ark::ets::EtsClass
 
-- managed_class: std.core.RuntimeLinker
+- managed_class: arkruntime.Linker
   mirror_class: ark::ets::EtsRuntimeLinker
 
 - managed_class: arkruntime.AbcFile
   mirror_class: ark::ets::EtsAbcFile
 
-- managed_class: std.core.AbcRuntimeLinker
+- managed_class: arkruntime.AbcLinker
   mirror_class: ark::ets::EtsAbcRuntimeLinker
 
 - managed_class: std.core.String
@@ -43,19 +43,19 @@ coretypes:
 - managed_class: Array
   mirror_class: ark::ets::EtsCharArray
 
-- managed_class: std.core.reflect.InstanceField
+- managed_class: arkruntime.reflect.InstanceField
   mirror_class: ark::ets::EtsReflectField
 
-- managed_class: std.core.reflect.StaticField
+- managed_class: arkruntime.reflect.StaticField
   mirror_class: ark::ets::EtsReflectField
 
-- managed_class: std.core.reflect.InstanceMethod
+- managed_class: arkruntime.reflect.InstanceMethod
   mirror_class: ark::ets::EtsReflectMethod
 
-- managed_class: std.core.reflect.StaticMethod
+- managed_class: arkruntime.reflect.StaticMethod
   mirror_class: ark::ets::EtsReflectMethod
 
-- managed_class: std.core.reflect.Constructor
+- managed_class: arkruntime.reflect.Constructor
   mirror_class: ark::ets::EtsReflectMethod
 
 - managed_class: std.debug.concurrency.AtomicFlag
@@ -888,7 +888,7 @@ intrinsics:
 
   - name: StdCoreLoadLibrary
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: loadLibrary
     static: true
     signature:
@@ -898,7 +898,7 @@ intrinsics:
 
   - name: StdCoreLoadLibraryWithPermissionCheck
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: loadLibraryWithPermissionCheck
     static: true
     signature:
@@ -1720,7 +1720,7 @@ intrinsics:
     static: true
     signature:
       ret: u1
-      args: [ std.core.reflect.InstanceField ]
+      args: [ arkruntime.reflect.InstanceField ]
     impl: ark::ets::intrinsics::StdCoreJSONGetJSONStringifyIgnore
 
   - name: StdCoreJSONGetJSONParseIgnore
@@ -1730,7 +1730,7 @@ intrinsics:
     static: true
     signature:
       ret: u1
-      args: [ std.core.reflect.InstanceField ]
+      args: [ arkruntime.reflect.InstanceField ]
     impl: ark::ets::intrinsics::StdCoreJSONGetJSONParseIgnore
 
   - name: StdCoreJSONGetJSONRename
@@ -1740,7 +1740,7 @@ intrinsics:
     static: true
     signature:
       ret: std.core.String
-      args: [ std.core.reflect.InstanceField ]
+      args: [ arkruntime.reflect.InstanceField ]
     impl: ark::ets::intrinsics::StdCoreJSONGetJSONRename
 
   - name: StdCoreJSONGetJSONStringifyGetter
@@ -1750,7 +1750,7 @@ intrinsics:
     static: true
     signature:
       ret: u1
-      args: [ std.core.reflect.InstanceMethod ]
+      args: [ arkruntime.reflect.InstanceMethod ]
     impl: ark::ets::intrinsics::StdCoreJSONGetJSONStringifyGetter
 
 
@@ -5052,11 +5052,11 @@ intrinsics:
     safe_intrinsic: true
 
 ##############
-# std.core.unsafeMemory #
+# arkruntime.unsafe.memory #
 ##############
   - name: UnsafeMemoryWriteInt8
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeInt8
     static: true
     signature:
@@ -5069,7 +5069,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteInt16
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeInt16
     static: true
     signature:
@@ -5082,7 +5082,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteInt32
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeInt32
     static: true
     signature:
@@ -5095,7 +5095,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteInt64
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeInt64
     static: true
     signature:
@@ -5108,7 +5108,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteBoolean
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeBoolean
     static: true
     signature:
@@ -5121,7 +5121,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteFloat32
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeFloat32
     static: true
     signature:
@@ -5134,7 +5134,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteFloat64
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeFloat64
     static: true
     signature:
@@ -5147,7 +5147,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteNumber
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeNumber
     static: true
     signature:
@@ -5160,7 +5160,7 @@ intrinsics:
 
   - name: UnsafeMemoryWriteString
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: writeString
     static: true
     signature:
@@ -5174,7 +5174,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadBoolean
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readBoolean
     static: true
     signature:
@@ -5186,7 +5186,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadInt8
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readInt8
     static: true
     signature:
@@ -5198,7 +5198,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadInt16
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readInt16
     static: true
     signature:
@@ -5210,7 +5210,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadInt32
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readInt32
     static: true
     signature:
@@ -5222,7 +5222,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadInt64
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readInt64
     static: true
     signature:
@@ -5234,7 +5234,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadFloat32
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readFloat32
     static: true
     signature:
@@ -5246,7 +5246,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadFloat64
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readFloat64
     static: true
     signature:
@@ -5258,7 +5258,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadNumber
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readNumber
     static: true
     signature:
@@ -5270,7 +5270,7 @@ intrinsics:
 
   - name: UnsafeMemoryReadString
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: readString
     static: true
     signature:
@@ -5283,7 +5283,7 @@ intrinsics:
 
   - name: UnsafeMemoryGetStringSizeInBytes
     space: ets
-    class_name: std.core.unsafeMemory
+    class_name: arkruntime.unsafe.memory
     method_name: getStringSizeInBytes
     static: true
     signature:
@@ -5529,7 +5529,7 @@ intrinsics:
 ############
   - name: StdCorePrintStackTrace
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: printStackTrace
     static: true
     signature:
@@ -5539,7 +5539,7 @@ intrinsics:
 
   - name: StdCoreStackTraceLines
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: stackTraceLines
     static: true
     signature:
@@ -5561,7 +5561,7 @@ intrinsics:
 
   - name: StackTraceGetMainThreadStackTrace
     space: ets
-    class_name: std.dfx.StackTraceHelper
+    class_name: arkruntime.StackTraceHelper
     method_name: getMainThreadStackTrace
     static: true
     signature:
@@ -5602,11 +5602,11 @@ intrinsics:
     impl: ark::ets::intrinsics::StdCoreClearTimer
 
 ######################
-# std.core.GC #
+# arkruntime.GC #
 ######################
   - name: StdGCStartGC
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: startGCImpl
     static: true
     signature:
@@ -5616,7 +5616,7 @@ intrinsics:
 
   - name: StdGCWaitForFinishGC
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: waitForFinishGC
     static: true
     signature:
@@ -5626,7 +5626,7 @@ intrinsics:
 
   - name: StdGCScheduleGCAfterNthAlloc
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: scheduleGcAfterNthAllocImpl
     static: true
     signature:
@@ -5636,7 +5636,7 @@ intrinsics:
 
   - name: StdGCIsScheduledGCTriggered
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: isScheduledGCTriggered
     static: true
     signature:
@@ -5646,7 +5646,7 @@ intrinsics:
 
   - name: StdGCPostponeGCStart
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: postponeGCStart
     static: true
     signature:
@@ -5656,7 +5656,7 @@ intrinsics:
 
   - name: StdGCPostponeGCEnd
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: postponeGCEnd
     static: true
     signature:
@@ -5666,7 +5666,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedBooleanArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedBooleanArray
     static: true
     signature:
@@ -5676,7 +5676,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedByteArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedByteArray
     static: true
     signature:
@@ -5686,7 +5686,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedCharArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedCharArray
     static: true
     signature:
@@ -5696,7 +5696,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedShortArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedShortArray
     static: true
     signature:
@@ -5706,7 +5706,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedIntArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedIntArray
     static: true
     signature:
@@ -5716,7 +5716,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedLongArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedLongArray
     static: true
     signature:
@@ -5726,7 +5726,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedFloatArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedFloatArray
     static: true
     signature:
@@ -5736,7 +5736,7 @@ intrinsics:
 
   - name: StdGCAllocatePinnedDoubleArray
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: allocatePinnedDoubleArray
     static: true
     signature:
@@ -5746,7 +5746,7 @@ intrinsics:
 
   - name: StdGCGetObjectSpaceType
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: getObjectSpaceTypeImpl
     static: true
     signature:
@@ -5756,7 +5756,7 @@ intrinsics:
 
   - name: StdGCGetObjectAddress
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: getObjectAddress
     static: true
     signature:
@@ -5766,7 +5766,7 @@ intrinsics:
 
   - name: StdGetObjectSize
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: getObjectSize
     static: true
     signature:
@@ -5776,7 +5776,7 @@ intrinsics:
 
   - name: StdGCPinObject
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: pinObject
     static: true
     signature:
@@ -5786,7 +5786,7 @@ intrinsics:
 
   - name: StdGCUnpinObject
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: unpinObject
     static: true
     signature:
@@ -5796,7 +5796,7 @@ intrinsics:
 
   - name: StdGetFreeHeapSize
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: getFreeHeapSize
     static: true
     signature:
@@ -5806,7 +5806,7 @@ intrinsics:
 
   - name: StdGetUsedHeapSize
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: getUsedHeapSize
     static: true
     signature:
@@ -5816,7 +5816,7 @@ intrinsics:
 
   - name: StdGetReservedHeapSize
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: getReservedHeapSize
     static: true
     signature:
@@ -5826,7 +5826,7 @@ intrinsics:
 
   - name: StdGCRegisterNativeAllocation
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: registerNativeAllocation
     static: true
     signature:
@@ -5836,7 +5836,7 @@ intrinsics:
 
   - name: StdGCRegisterNativeFree
     space: ets
-    class_name: std.core.GC
+    class_name: arkruntime.GC
     method_name: registerNativeFree
     static: true
     signature:
@@ -5957,11 +5957,11 @@ intrinsics:
     impl: ark::ets::intrinsics::EtsAwaitPromiseSync
 
 ######################
-# std.core.Coroutine #
+# arkruntime.Coroutine #
 ######################
   - name: StdCoroutineSchedule
     space: ets
-    class_name: std.core.Coroutine
+    class_name: arkruntime.Coroutine
     method_name: Schedule
     static: true
     signature:
@@ -6829,12 +6829,12 @@ intrinsics:
     impl: ark::ets::intrinsics::ArrayBufferXorU64
 
 ############################################
-#   std.debug.concurrency.CoroutineExtras  #
+#   arkruntime.debug.CoroutineExtras  #
 ############################################
 
   - name: StdCoroutineGetWorkerId
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getWorkerId
     static: true
     signature:
@@ -6844,7 +6844,7 @@ intrinsics:
 
   - name: StdTaskPoolIsUsingLaunchMode
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: isTaskpoolUsingLaunchMode
     static: true
     signature:
@@ -6854,7 +6854,7 @@ intrinsics:
 
   - name: StdCoroutineSetSchedulingPolicy
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: setSchedulingPolicy
     static: true
     signature:
@@ -6864,7 +6864,7 @@ intrinsics:
 
   - name: StdCoroutineGetCoroutineId
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getCoroutineId
     static: true
     signature:
@@ -6874,7 +6874,7 @@ intrinsics:
 
   - name: StdCoroutineIsMainWorker
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: isMainWorker
     static: true
     signature:
@@ -6884,7 +6884,7 @@ intrinsics:
 
   - name: StdCoroutineWorkerHasExternalScheduler
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: workerHasExternalScheduler
     static: true
     signature:
@@ -6894,7 +6894,7 @@ intrinsics:
 
   - name: StdCoroutineScaleWorkersPool
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: scaleWorkersPool
     static: true
     signature:
@@ -6904,7 +6904,7 @@ intrinsics:
 
   - name: StdCoroutineStopTaskpool
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: stopTaskpool
     static: true
     signature:
@@ -6914,7 +6914,7 @@ intrinsics:
 
   - name: StdCoroutineIncreaseTaskpoolWorkersToN
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: increaseTaskpoolWorkersToN
     static: true
     signature:
@@ -6924,7 +6924,7 @@ intrinsics:
 
   - name: StdCoroutineSetTaskPoolTriggerShrinkInterval
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: setTaskPoolTriggerShrinkInterval
     static: true
     signature:
@@ -6934,7 +6934,7 @@ intrinsics:
 
   - name: StdCoroutineSetTaskPoolIdleThreshold
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: setTaskPoolIdleThreshold
     static: true
     signature:
@@ -6944,7 +6944,7 @@ intrinsics:
 
   - name: StdCoroutineSetTaskPoolBlockedWorkerThreshold
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: setTaskPoolBlockedWorkerThresholdDebug
     static: true
     signature:
@@ -6954,7 +6954,7 @@ intrinsics:
 
   - name: StdCoroutineSetTaskPoolBlockedWorkerMonitorInterval
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: setTaskPoolBlockedWorkerMonitorIntervalDebug
     static: true
     signature:
@@ -6964,7 +6964,7 @@ intrinsics:
 
   - name: StdCoroutineGetTaskPoolWorkersNum
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getTaskPoolWorkersNum
     static: true
     signature:
@@ -6974,7 +6974,7 @@ intrinsics:
 
   - name: StdCoroutineSetTaskPoolWorkersLimit
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: setTaskPoolWorkersLimit
     static: true
     signature:
@@ -6984,7 +6984,7 @@ intrinsics:
 
   - name: StdCoroutineRetriggerTaskPoolShrink
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: retriggerTaskPoolShrink
     static: true
     signature:
@@ -6994,7 +6994,7 @@ intrinsics:
 
   - name: StdCoroutineRetriggerTaskPoolBlockedExpandMonitor
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: retriggerTaskPoolBlockedExpandMonitorDebug
     static: true
     signature:
@@ -7004,7 +7004,7 @@ intrinsics:
 
   - name: StdCoroutineGetTaskPoolWorkersLimit
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getTaskPoolWorkersLimit
     static: true
     signature:
@@ -7014,7 +7014,7 @@ intrinsics:
 
   - name: StdCoroutineGetHardwareTaskPoolWorkersLimit
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getHardwareTaskPoolWorkersLimit
     static: true
     signature:
@@ -7024,7 +7024,7 @@ intrinsics:
 
   - name: StdCoroutineGetExclusiveWorkersLimit
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getExclusiveWorkersLimit
     static: true
     signature:
@@ -7034,7 +7034,7 @@ intrinsics:
 
   - name: StdCoroutineIsExternalTimerEnabled
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: isExternalTimerEnabled
     static: true
     signature:
@@ -7044,7 +7044,7 @@ intrinsics:
 
   - name: stdCoroutineGetCount
     space: ets
-    class_name: std.debug.concurrency.CoroutineExtras
+    class_name: arkruntime.debug.CoroutineExtras
     method_name: getCoroutineCount
     static: true
     signature:
@@ -7077,12 +7077,12 @@ intrinsics:
     impl: ark::ets::intrinsics::StdSystemAtomicFlagGet
 
 ####################
-# std.core.Runtime #
+# arkruntime.Runtime #
 ####################
 
   - name: StdIsLittleEndianPlatform
     space: ets
-    class_name: std.core.Runtime
+    class_name: arkruntime.Runtime
     method_name: isLittleEndianPlatform
     static: true
     signature:
@@ -7093,7 +7093,7 @@ intrinsics:
 
   - name: StdRuntimeGetHashCode
     space: ets
-    class_name: std.core.Runtime
+    class_name: arkruntime.Runtime
     method_name: getHashCode
     static: true
     signature:
@@ -7103,7 +7103,7 @@ intrinsics:
 
   - name: StdRuntimeGetHashCodeByValue
     space: ets
-    class_name: std.core.Runtime
+    class_name: arkruntime.Runtime
     method_name: getHashCodeByValue
     static: true
     signature:
@@ -7118,51 +7118,51 @@ intrinsics:
 
   - name: StdCoreRuntimeAllocSameTypeArray
     space: ets
-    class_name: std.core.Runtime
+    class_name: arkruntime.Runtime
     method_name: allocSameTypeArray
     static: true
     signature:
       ret: Y[]
-      args: [ std.core.Class, i32 ]
+      args: [ arkruntime.Type, i32 ]
     impl: ark::ets::intrinsics::StdCoreRuntimeAllocSameTypeArray
     clear_flags: [ ]
 
 ###########################
-# std.core.reflect.Method #
+# arkruntime.reflect.Method #
 ###########################
   - name: StdCoreReflectMethodGetReturnTypeImpl
     space: ets
-    class_name: std.core.reflect.Method
+    class_name: arkruntime.reflect.Method
     method_name: getReturnTypeImpl
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ i64 ]
     impl: ark::ets::intrinsics::ReflectMethodGetReturnTypeImpl
 
   - name: StdCoreReflectMethodGetParameterTypeByIdxImpl
     space: ets
-    class_name: std.core.reflect.Method
+    class_name: arkruntime.reflect.Method
     method_name: getParameterTypeByIdxImpl
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ i64, i32 ]
     impl: ark::ets::intrinsics::ReflectMethodGetParameterTypeByIdxImpl
 
   - name: StdCoreReflectMethodGetParameterTypesImpl
     space: ets
-    class_name: std.core.reflect.Method
+    class_name: arkruntime.reflect.Method
     method_name: getParameterTypesImpl
     static: true
     signature:
-      ret: std.core.Class[]
+      ret: arkruntime.Type[]
       args: [ i64 ]
     impl: ark::ets::intrinsics::ReflectMethodGetParameterTypesImpl
 
   - name: StdCoreReflectMethodGetParametersNumImpl
     space: ets
-    class_name: std.core.reflect.Method
+    class_name: arkruntime.reflect.Method
     method_name: getParametersNumImpl
     static: true
     signature:
@@ -7172,7 +7172,7 @@ intrinsics:
 
   - name: StdCoreReflectMethodGetNameInternal
     space: ets
-    class_name: std.core.reflect.Method
+    class_name: arkruntime.reflect.Method
     method_name: getNameInternal
     static: true
     signature:
@@ -7182,7 +7182,7 @@ intrinsics:
 
   - name: StdCoreReflectMethodInvokeInternal
     space: ets
-    class_name: std.core.reflect.Method
+    class_name: arkruntime.reflect.Method
     method_name: invokeInternal
     static: false
     signature:
@@ -7194,7 +7194,7 @@ intrinsics:
 
   - name: StdCoreReflectMethodCreateInstanceInternal
     space: ets
-    class_name: std.core.reflect.Constructor
+    class_name: arkruntime.reflect.Constructor
     method_name: createInstanceInternal
     static: false
     signature:
@@ -7204,11 +7204,11 @@ intrinsics:
     impl: ark::ets::intrinsics::ReflectMethodCreateInstanceInternal
 
 ##########################
-# std.core.reflect.Field #
+# arkruntime.reflect.Field #
 ##########################
   - name: StdCoreReflectFieldGetNameInternal
     space: ets
-    class_name: std.core.reflect.Field
+    class_name: arkruntime.reflect.Field
     method_name: getNameInternal
     static: true
     signature:
@@ -7218,17 +7218,17 @@ intrinsics:
 
   - name: StdCoreReflectFieldGetTypeInternal
     space: ets
-    class_name: std.core.reflect.Field
+    class_name: arkruntime.reflect.Field
     method_name: getTypeInternal
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ i64 ]
     impl: ark::ets::intrinsics::ReflectFieldGetTypeInternal
 
   - name: StdCoreReflectFieldSetValueInternal
     space: ets
-    class_name: std.core.reflect.Field
+    class_name: arkruntime.reflect.Field
     method_name: setValueInternal
     static: false
     signature:
@@ -7240,7 +7240,7 @@ intrinsics:
 
   - name: StdCoreReflectFieldGetValueInternal
     space: ets
-    class_name: std.core.reflect.Field
+    class_name: arkruntime.reflect.Field
     method_name: getValueInternal
     static: false
     signature:
@@ -7250,25 +7250,25 @@ intrinsics:
     impl: ark::ets::intrinsics::ReflectFieldGetValueInternal
 
 ##############################
-# std.core.reflect.internals #
+# arkruntime.reflect.internals #
 ##############################
 
   - name: StdCoreReflectInternalsCreateFixedArray
     space: ets
-    class_name: std.core.reflect.internals
+    class_name: arkruntime.reflect.internals
     method_name: createFixedArray
     static: true
     signature:
       ret: std.core.Object
-      args: [ std.core.Class, i32 ]
+      args: [ arkruntime.Type, i32 ]
     impl: ark::ets::intrinsics::StdCoreReflectInternalsCreateFixedArray
 
 ##################
-# std.core.Class #
+# arkruntime.Type #
 ##################
   - name: StdCoreClassGetNameInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getNameInternal
     static: false
     signature:
@@ -7278,17 +7278,17 @@ intrinsics:
 
   - name: StdCoreClassGetLinkerInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getLinkerInternal
     static: false
     signature:
-      ret: std.core.RuntimeLinker
+      ret: arkruntime.Linker
       args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassGetLinkerInternal
 
   - name: StdCoreClassIsNamespace
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isNamespace
     static: false
     signature:
@@ -7298,47 +7298,47 @@ intrinsics:
 
   - name: StdCoreClassGetFixedArrayComponentType
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getFixedArrayComponentType
     static: false
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassGetFixedArrayComponentType
 
   - name: StdCoreClassOf
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: ofObject
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ std.core.Object ]
     impl: ark::ets::intrinsics::StdCoreClassOf
 
   - name: StdCoreClassCurrent
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: current
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassCurrent
 
   - name: StdCoreClassOfCaller
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: ofCaller
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassOfCaller
 
   - name: StdCoreClassInitialize
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: initialize
     static: false
     signature:
@@ -7348,7 +7348,7 @@ intrinsics:
 
   - name: StdCoreClassCreateInstance
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: createInstance
     static: false
     signature:
@@ -7358,7 +7358,7 @@ intrinsics:
 
   - name: StdCoreClassGetDescriptor
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getDescriptor
     static: false
     signature:
@@ -7368,100 +7368,100 @@ intrinsics:
 
   - name: StdCoreClassGetInstanceMethodsInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getInstanceMethodsInternal
     static: false
     signature:
-      ret: std.core.reflect.InstanceMethod[]
+      ret: arkruntime.reflect.InstanceMethod[]
       args: [ u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetInstanceMethodsInternal
 
   - name: StdCoreClassGetInstanceMethodInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getInstanceMethodInternal
     static: false
     signature:
-      ret: std.core.reflect.InstanceMethod
+      ret: arkruntime.reflect.InstanceMethod
       args:
         - std.core.String
-        - std.core.Class[]
+        - arkruntime.Type[]
         - u1
     impl: ark::ets::intrinsics::StdCoreClassGetInstanceMethodInternal
 
   - name: StdCoreClassGetInstanceFieldByNameInternal
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: getInstanceFieldByNameInternal
     static: true
     signature:
-      ret: std.core.reflect.InstanceField
-      args: [ std.core.Class, std.core.String, u1 ]
+      ret: arkruntime.reflect.InstanceField
+      args: [ arkruntime.Type, std.core.String, u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetInstanceFieldByNameInternal
 
   - name: StdCoreClassGetStaticFieldByNameInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getStaticFieldByNameInternal
     static: false
     signature:
-      ret: std.core.reflect.StaticField
+      ret: arkruntime.reflect.StaticField
       args: [ std.core.String, u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetStaticFieldByNameInternal
 
   - name: StdCoreClassGetStaticMethodsInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getStaticMethodsInternal
     static: false
     signature:
-      ret: std.core.reflect.StaticMethod[]
+      ret: arkruntime.reflect.StaticMethod[]
       args: [ u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetStaticMethodsInternal
 
   - name: StdCoreClassGetConstructorsInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getConstructorsInternal
     static: false
     signature:
-      ret: std.core.reflect.Constructor[]
+      ret: arkruntime.reflect.Constructor[]
       args: [ u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetConstructorsInternal
 
   - name: StdCoreClassGetInstanceFieldsInternal
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: getInstanceFieldsInternal
     static: true
     signature:
-      ret: std.core.reflect.InstanceField[]
-      args: [ std.core.Class, u1 ]
+      ret: arkruntime.reflect.InstanceField[]
+      args: [ arkruntime.Type, u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetInstanceFieldsInternal
 
   - name: StdCoreClassGetStaticFieldsInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getStaticFieldsInternal
     static: false
     signature:
-      ret: std.core.reflect.StaticField[]
+      ret: arkruntime.reflect.StaticField[]
       args: [ u1 ]
     impl: ark::ets::intrinsics::StdCoreClassGetStaticFieldsInternal
 
   - name: StdCoreClassGetInterfaces
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getInterfaces
     static: false
     signature:
-      ret: std.core.Class[]
+      ret: arkruntime.Type[]
       args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassGetInterfaces
 
   - name: StdCoreClassIsEnum
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isEnum
     static: false
     signature:
@@ -7471,7 +7471,7 @@ intrinsics:
 
   - name: StdCoreClassIsInterface
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isInterface
     static: false
     signature:
@@ -7481,7 +7481,7 @@ intrinsics:
 
   - name: StdCoreClassIsFixedArray
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isFixedArray
     static: false
     signature:
@@ -7491,17 +7491,17 @@ intrinsics:
 
   - name: StdCoreClassIsSubtypeOf
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isSubtypeOf
     static: false
     signature:
       ret: u1
-      args: [ std.core.Class ]
+      args: [ arkruntime.Type ]
     impl: ark::ets::intrinsics::StdCoreClassIsSubtypeOf
 
   - name: StdCoreClassIsUnion
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isUnion
     static: false
     signature:
@@ -7511,17 +7511,17 @@ intrinsics:
 
   - name: StdCoreClassGetUnionConstituentTypesInternal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: getUnionConstituentTypesInternal
     static: false
     signature:
-      ret: std.core.Class[]
+      ret: arkruntime.Type[]
       args: [ ]
     impl: ark::ets::intrinsics::StdCoreClassGetUnionConstituentTypesInternal
 
   - name: StdCoreClassIsFinal
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isFinal
     static: false
     signature:
@@ -7531,7 +7531,7 @@ intrinsics:
 
   - name: StdCoreClassIsAbstract
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isAbstract
     static: false
     signature:
@@ -7541,7 +7541,7 @@ intrinsics:
 
   - name: StdCoreClassIsPrimitive
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: isPrimitive
     static: false
     signature:
@@ -7551,7 +7551,7 @@ intrinsics:
 
   - name: StdCoreClassInitializeStatics
     space: ets
-    class_name: std.core.Class
+    class_name: arkruntime.Type
     method_name: initializeStatics
     static: true
     signature:
@@ -7560,21 +7560,21 @@ intrinsics:
     impl: ark::ets::intrinsics::StdCoreClassInitializeStatics
 
 ##########################
-# std.core.RuntimeLinker #
+# arkruntime.Linker #
 ##########################
   - name: StdCoreRuntimeLinkerFindLoadedClass
     space: ets
-    class_name: std.core.RuntimeLinker
+    class_name: arkruntime.Linker
     method_name: findLoadedClass
     static: false
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ std.core.String ]
     impl: ark::ets::intrinsics::EtsRuntimeLinkerFindLoadedClass
 
   - name: StdCoreRuntimeLinkerInitializeContext
     space: ets
-    class_name: std.core.RuntimeLinker
+    class_name: arkruntime.Linker
     method_name: initializeContext
     static: false
     signature:
@@ -7583,25 +7583,25 @@ intrinsics:
     impl: ark::ets::intrinsics::EtsRuntimeLinkerInitializeContext
 
 ##############################
-# std.core.BootRuntimeLinker #
+# arkruntime.BootLinker #
 ##############################
   - name: StdCoreBootRuntimeLinkerFindAndLoadClass
     space: ets
-    class_name: std.core.BootRuntimeLinker
+    class_name: arkruntime.Linker
     method_name: findAndLoadClass
     static: false
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args: [ std.core.String, u1 ]
     impl: ark::ets::intrinsics::EtsBootRuntimeLinkerFindAndLoadClass
 
   - name: StdCoreGetNearestNonBootRuntimeLinker
     space: ets
-    class_name: std.core.ETSGLOBAL
-    method_name: getNearestNonBootRuntimeLinker
+    class_name: arkruntime.ETSGLOBAL
+    method_name: getNearestNonBootLinker
     static: true
     signature:
-      ret: std.core.RuntimeLinker
+      ret: arkruntime.Linker
       args: [ ]
     impl: ark::ets::intrinsics::EtsGetNearestNonBootRuntimeLinker
 
@@ -7615,7 +7615,7 @@ intrinsics:
     static: true
     signature:
       ret: arkruntime.AbcFile
-      args: [ std.core.RuntimeLinker, std.core.String ]
+      args: [ arkruntime.Linker, std.core.String ]
     impl: ark::ets::intrinsics::EtsAbcFileLoadAbcFile
 
   - name: ArkRuntimeAbcFileLoadFromMemory
@@ -7626,7 +7626,7 @@ intrinsics:
     signature:
       ret: arkruntime.AbcFile
       args:
-        - std.core.RuntimeLinker
+        - arkruntime.Linker
         - i8[]
     impl: ark::ets::intrinsics::EtsAbcFileLoadFromMemory
 
@@ -7636,8 +7636,8 @@ intrinsics:
     method_name: loadClass
     static: false
     signature:
-      ret: std.core.Class
-      args: [ std.core.RuntimeLinker, std.core.String, u1 ]
+      ret: arkruntime.Type
+      args: [ arkruntime.Linker, std.core.String, u1 ]
     impl: ark::ets::intrinsics::EtsAbcFileLoadClass
 
   - name: ArkRuntimeAbcFileGetFilename
@@ -7651,21 +7651,11 @@ intrinsics:
     impl: ark::ets::intrinsics::EtsAbcFileGetFilename
 
 #############################
-# std.core.AbcRuntimeLinker #
+# arkruntime.AbcLinker #
 #############################
-  - name: StdCoreAbcRuntimeLinkerLoadClassFromAbcFiles
-    space: ets
-    class_name: std.core.AbcRuntimeLinker
-    method_name: loadClassFromAbcFiles
-    static: false
-    signature:
-      ret: std.core.Class
-      args: [ std.core.String, u1 ]
-    impl: ark::ets::intrinsics::EtsAbcRuntimeLinkerLoadClassFromAbcFiles
-
   - name: StdCoreAbcRuntimeLinkerAddNewAbcFiles
     space: ets
-    class_name: std.core.AbcRuntimeLinker
+    class_name: arkruntime.AbcLinker
     method_name: addAbcFiles
     static: false
     signature:
@@ -8661,12 +8651,12 @@ intrinsics:
 
   - name: StdDebugCountInstancesOfClass
     space: ets
-    class_name: std.debug.RuntimeDebug
+    class_name: arkruntime.debug.RuntimeDebug
     method_name: countInstancesOfClass
     static: true
     signature:
       ret: i32
-      args: [ std.core.Class ]
+      args: [ arkruntime.Type ]
     impl: ark::ets::intrinsics::CountInstancesOfClass
 
 ###############################
@@ -8675,7 +8665,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalBoolean
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalBoolean
     static: true
     signature:
@@ -8686,7 +8676,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalByte
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalByte
     static: true
     signature:
@@ -8697,7 +8687,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalShort
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalShort
     static: true
     signature:
@@ -8708,7 +8698,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalChar
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalChar
     static: true
     signature:
@@ -8719,7 +8709,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalInt
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalInt
     static: true
     signature:
@@ -8730,7 +8720,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalFloat
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalFloat
     static: true
     signature:
@@ -8741,7 +8731,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalDouble
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalDouble
     static: true
     signature:
@@ -8752,7 +8742,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalLong
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalLong
     static: true
     signature:
@@ -8763,7 +8753,7 @@ intrinsics:
 
   - name: DebuggerAPIGetLocalObject
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: getLocalObject
     static: true
     signature:
@@ -8774,7 +8764,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalBoolean
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalBoolean
     static: true
     signature:
@@ -8786,7 +8776,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalByte
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalByte
     static: true
     signature:
@@ -8798,7 +8788,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalShort
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalShort
     static: true
     signature:
@@ -8810,7 +8800,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalChar
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalChar
     static: true
     signature:
@@ -8822,7 +8812,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalInt
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalInt
     static: true
     signature:
@@ -8834,7 +8824,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalFloat
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalFloat
     static: true
     signature:
@@ -8846,7 +8836,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalDouble
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalDouble
     static: true
     signature:
@@ -8858,7 +8848,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalLong
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalLong
     static: true
     signature:
@@ -8870,7 +8860,7 @@ intrinsics:
 
   - name: DebuggerAPISetLocalObject
     space: ets
-    class_name: std.debug.DebuggerAPI
+    class_name: arkruntime.debug.DebuggerAPI
     method_name: setLocalObject
     static: true
     signature:
@@ -8881,12 +8871,12 @@ intrinsics:
     impl: ark::ets::intrinsics::DebuggerAPISetLocalObject
 
 ##############################
-#      std.core.reflect      #
+#      arkruntime.reflect      #
 ##############################
 
   - name: stdCoreReflectIsInterfaceLiteral
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: isLiteralInitializedInterfaceImpl
     static: true
     signature:
@@ -8896,7 +8886,7 @@ intrinsics:
 
   - name: stdCoreReflectIsFuncObjAsync
     space: ets
-    class_name: std.core.ETSGLOBAL
+    class_name: arkruntime.ETSGLOBAL
     method_name: isFuncObjAsyncImpl
     static: true
     signature:
@@ -9558,25 +9548,25 @@ intrinsics:
 #####################
   - name: ReflectProxyGenerateProxy
     space: ets
-    class_name: std.core.reflect.Proxy
+    class_name: arkruntime.reflect.Proxy
     method_name: generateProxy
     static: true
     signature:
-      ret: std.core.Class
+      ret: arkruntime.Type
       args:
-        - std.core.RuntimeLinker
+        - arkruntime.Linker
         - std.core.String
-        - std.core.Class[]
+        - arkruntime.Type[]
     impl: ark::ets::intrinsics::ReflectProxyGenerateProxy
 
   - name: ReflectProxyHasProxyFlag
     space: ets
-    class_name: std.core.reflect.Proxy
+    class_name: arkruntime.reflect.Proxy
     method_name: hasProxyFlag
     static: true
     signature:
       ret: u1
-      args: [ std.core.Class ]
+      args: [ arkruntime.Type ]
     impl: ark::ets::intrinsics::ReflectProxyHasProxyFlag
 
 ####################################
@@ -9597,11 +9587,11 @@ intrinsics:
 
 
 ####################################
-# std.core.Job #
+# arkruntime.Job #
 ####################################
   - name: StdJobGetId
     space: ets
-    class_name: std.core.Job
+    class_name: arkruntime.Job
     method_name: getId
     static: true
     signature:

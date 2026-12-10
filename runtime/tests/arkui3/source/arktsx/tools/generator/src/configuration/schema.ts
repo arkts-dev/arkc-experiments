@@ -30,7 +30,7 @@ export const GeneratedSchema = Conf.object({
   native: Conf.default(Conf.array(GeneratedNativeSchema), []),
   // Internal switch for DataClass storage backend.
   // fixed-array: legacy FixedArray slot-based implementation (default)
-  // native-buffer: pointer + unsafeMemory read/write
+  // native-buffer: pointer + arkruntime/unsafe memory read/write
   dataClassBackend: Conf.default(
     Conf.union(Conf.literal.string('native-buffer'), Conf.literal.string('fixed-array')),
     'fixed-array'

@@ -103,6 +103,8 @@ defines:
     comment: Annotation retention type
   - name: arkruntime.annotation.InternalAPI
     ref: ARKRUNTIME_ANNOTATION_INTERNAL_API
+  - name: arkruntime.stub
+    ref: BUILTIN_STUB
   - name: arkruntime.annotation.Module
     ref: ARKRUNTIME_ANNOTATION_MODULE
   - name: arkruntime.annotation.FunctionReference
@@ -332,8 +334,8 @@ builtins:
   - name: Object
     package: PKG_STD_CORE
     ref: BUILTIN_OBJECT
-  - name: Class
-    package: PKG_STD_CORE
+  - name: Type
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_CLASS
   - name: String
     package: PKG_STD_CORE
@@ -402,34 +404,34 @@ builtins:
     package: PKG_STD_CORE
     ref: BUILTIN_ASSERTION_ERROR
   - name: Runtime
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_RUNTIME
   - name: Box
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_BOX
   - name: BooleanBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_BOOLEAN_BOX
   - name: ByteBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_BYTE_BOX
   - name: CharBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_CHAR_BOX
   - name: ShortBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_SHORT_BOX
   - name: IntBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_INT_BOX
   - name: LongBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_LONG_BOX
   - name: FloatBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_FLOAT_BOX
   - name: DoubleBox
-    package: PKG_STD_CORE
+    package: PKG_ARKRUNTIME
     ref: BUILTIN_DOUBLE_BOX
   - name: Function
     package: PKG_STD_CORE
@@ -723,17 +725,19 @@ signatures:
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_STRING_FROM_NULLISH_CTOR
 
-  - callee: BUILTIN_RUNTIME
-    method_name: toStringStub
+  - callee: BUILTIN_STUB
+    method_name: stringifyAny
     params: [ANY_ASSEMBLY_TYPE]
     return_type: BUILTIN_STRING
     ref: BUILTIN_RUNTIME_TO_STRING_STUB
+    external_static: true
 
-  - callee: BUILTIN_RUNTIME
+  - callee: BUILTIN_STUB
     method_name: createNeverError
     params: []
     return_type: BUILTIN_ERROR
     ref: BUILTIN_RUNTIME_CREATE_NEVER_ERROR
+    external_static: true
 
   - callee: BUILTIN_OBJECT
     method_name: toString
@@ -938,12 +942,6 @@ signatures:
     params: []
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_THROWABLE_CTOR
-
-  - callee: BUILTIN_RUNTIME
-    method_name: typeOf
-    params: [BUILTIN_OBJECT]
-    return_type: BUILTIN_STRING
-    ref: BUILTIN_RUNTIME_TYPEOF
 
   - callee: BUILTIN_NULLPOINTER_ERROR
     method_name: $CTOR

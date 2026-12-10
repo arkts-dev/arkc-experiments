@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class C {
     constructor(a: int) {
         this.a = a
@@ -23,7 +25,7 @@ class C {
 
 function main(): void {
     const c = new C(1)
-    const cType = Class.of(c)
+    const cType = Type.of(c)
     arktest.assertEQ( cType.getConstructors().length, 1)
     const m = cType.getConstructors()[0]
     const args : FixedArray<Any> = new FixedArray<Any>(1);

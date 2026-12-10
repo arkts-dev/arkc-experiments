@@ -31,10 +31,10 @@ expected_error:
     - "E/verifier: Method verification failed: void change_method_type_param_constraint_n.ETSGLOBAL::main()"
     - "E/verifier: Class verification failed: 'change_method_type_param_constraint_n.ETSGLOBAL' method: void change_method_type_param_constraint_n.ETSGLOBAL::main()"
     - "E/runtime: Cannot initialize class 'change_method_type_param_constraint_n.ETSGLOBAL'"
-    - "Unhandled exception: std.core.LinkerVerificationError"
+    - "Unhandled exception: arkruntime.LinkerVerificationError"
     - "LinkerVerificationError: Lchange_method_type_param_constraint_n/ETSGLOBAL;"
-    - "at std.core.LinkerError.<ctor> (RuntimeLinkerErrors.ets:20:0)"
-    - "at std.core.LinkerVerificationError.<ctor> (RuntimeLinkerErrors.ets:30:0)"
+    - "at arkruntime.LinkerError.<ctor> (LinkerErrors.ets:20:0)"
+    - "at arkruntime.LinkerVerificationError.<ctor> (LinkerErrors.ets:30:0)"
 ---*/
 
 import * as LIB from './change_method_type_param_constraint_n.libr.ets'

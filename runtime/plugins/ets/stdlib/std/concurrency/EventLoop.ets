@@ -14,6 +14,9 @@
  */
 package std.concurrency;
 
+import { Coroutine } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 type TimerId = int;
 type Callback = () => void;
 

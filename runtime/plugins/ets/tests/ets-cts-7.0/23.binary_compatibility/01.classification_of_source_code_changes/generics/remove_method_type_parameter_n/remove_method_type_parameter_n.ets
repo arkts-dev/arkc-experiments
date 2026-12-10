@@ -31,10 +31,10 @@ expected_error:
     - "E/verifier: Method verification failed: void remove_method_type_parameter_n.ETSGLOBAL::main()"
     - "E/verifier: Class verification failed: 'remove_method_type_parameter_n.ETSGLOBAL' method: void remove_method_type_parameter_n.ETSGLOBAL::main()"
     - "E/runtime: Cannot initialize class 'remove_method_type_parameter_n.ETSGLOBAL'"
-    - "Unhandled exception: std.core.LinkerVerificationError"
+    - "Unhandled exception: arkruntime.LinkerVerificationError"
     - "LinkerVerificationError: Lremove_method_type_parameter_n/ETSGLOBAL;"
-    - "at std.core.LinkerError.<ctor> (RuntimeLinkerErrors.ets:20:0)"
-    - "at std.core.LinkerVerificationError.<ctor> (RuntimeLinkerErrors.ets:30:0)"
+    - "at arkruntime.LinkerError.<ctor> (LinkerErrors.ets:20:0)"
+    - "at arkruntime.LinkerVerificationError.<ctor> (LinkerErrors.ets:30:0)"
 ---*/
 
 import * as LIB from './remove_method_type_parameter_n.libr.ets'

@@ -113,7 +113,29 @@ add_ets_project_test(ets_test_suite_linker_itf_resolution
     RUNTIME_PROJECTS contracts implementation MODES ${itf_resolution_modes})
 add_dependencies(ets_test_suite_linker ets_test_suite_linker_itf_resolution)
 
+# Compile the old override bodies as separate ABCs. The current compiler must
+# reject the corresponding source declarations; the VM must independently
+# reject the exact same superclass/method graph from older bytecode.
+function(prepare_custom_linker_fixture test)
+    set(fixture_dir "${linker_tests_in_dir}/custom_linker")
+    set(fixture_abc "${linker_tests_out_dir}/${test}-custom.abc")
+    add_custom_command(OUTPUT ${fixture_abc}
+        COMMAND ${PANDA_RUN_PREFIX} $<TARGET_FILE:ark_asm> ${fixture_dir}/${test}.pa ${fixture_abc}
+        DEPENDS ark_asm ${fixture_dir}/${test}.pa
+        VERBATIM)
+    add_custom_target(${test}-custom-linker-abc
+        COMMAND ${CMAKE_COMMAND}
+            -DCOMPILER=${es2panda_bin}
+            -DSOURCE=${fixture_dir}/${test}.ets
+            -DOUTPUT=${fixture_abc}.rejected
+            -P ${fixture_dir}/expect_final_override.cmake
+        DEPENDS ${fixture_abc} ${es2panda_target} etsstdlib ${fixture_dir}/${test}.ets
+        VERBATIM)
+    set(CUSTOM_LINKER_ABC ${fixture_abc} PARENT_SCOPE)
+endfunction()
+
 function(test_runtime_linker_extensions test)
+    prepare_custom_linker_fixture(${test})
     file(GLOB abc_runtime_linker_sources "${linker_tests_in_dir}/abc_runtime_linker_sources/*.ets")
     set(additional_abc_dir "${linker_tests_out_dir}/abc_runtime_linker_sources")
     set(additional_abc_files_list "")
@@ -171,9 +193,10 @@ function(test_runtime_linker_extensions test)
         LD_LIBRARY_PATH=${native_lib_dir}
         ADDITIONAL_ABC_FILES=${additional_abc_files}
         ADDITIONAL_HAP_FILE=${additional_hap_file}
+        CUSTOM_LINKER_ABC=${CUSTOM_LINKER_ABC}
         ${PANDA_RUN_PREFIX})
 
-    add_custom_target(${test}-add-deps DEPENDS ${compilations_targets_list} ${native_lib} ${additional_hap_file})
+    add_custom_target(${test}-add-deps DEPENDS ${compilations_targets_list} ${native_lib} ${additional_hap_file} ${test}-custom-linker-abc)
     # Note that some functions must be deliberately not inlined due to tests purposes.
     # For more information please refer to definitions of those methods
     add_linker_test(${test} ${test}-add-deps
@@ -215,8 +238,9 @@ endfunction()
 test_app_linker_context_exception(ets_app_linker_context_tests ${linker_tests_out_dir})
 add_dependencies(ets_tests ets_app_linker_context_tests)
 
-# Test case showing how AbcRuntimeLinker can be used for basic mocking
+# Keep the former mocking hierarchy to verify VM rejection of AbcLinker subclasses.
 function(test_mock_linker test)
+    prepare_custom_linker_fixture(${test})
     set(mock_app_sources
         "${linker_tests_in_dir}/mock_linker/app.ets"
         "${linker_tests_in_dir}/mock_linker/a.ets"
@@ -240,9 +264,10 @@ function(test_mock_linker test)
     list(JOIN app_abc_files_list ":" app_abc_files)
     set(PANDA_RUN_PREFIX
         APP_ABC_FILES=${app_abc_files}
+        CUSTOM_LINKER_ABC=${CUSTOM_LINKER_ABC}
         ${PANDA_RUN_PREFIX})
 
-    add_custom_target(${test}-add-deps DEPENDS ${compilations_targets_list})
+    add_custom_target(${test}-add-deps DEPENDS ${compilations_targets_list} ${test}-custom-linker-abc)
     add_linker_test(${test} ${test}-add-deps
         SKIP_ARM32_COMPILER
         RUNTIME_EXTRA_OPTIONS

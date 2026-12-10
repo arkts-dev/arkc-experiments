@@ -17,7 +17,7 @@ Class MyClass {
   compare((value: number, index:number, arr: Array<number>)) {}
 }
 
-/* @@? 16:1 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 16:1 Error Semantic error ESE0143: Unresolved reference Class */
 /* @@? 16:7 Error Syntax error ESY0227: Unexpected token 'MyClass'. */
 /* @@? 16:7 Error Semantic error ESE0143: Unresolved reference MyClass */
 /* @@? 16:15 Error Syntax error ESY0227: Unexpected token '{'. */

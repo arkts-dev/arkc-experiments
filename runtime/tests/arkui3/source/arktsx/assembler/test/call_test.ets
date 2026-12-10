@@ -1,3 +1,5 @@
+import { InMemoryAbcLinker } from "arkruntime";
+
 import { assemble } from "arktsx.assembler"
 
 // Call stdlib std.core.Math.max:(f64,f64) -> 42.0
@@ -18,7 +20,7 @@ const PA = ".language eTS\n\n" +
 
 export function main(): void {
     const abc = assemble(PA)
-    const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+    const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
     const cls = linker.loadClass("Test", true)
     const method = cls.getStaticMethod("answer")
     console.log("STDLIB=" + (method!.invoke() as double).toString())

@@ -23,6 +23,8 @@
 //! PASS_AFTER   "Inline"
 //! INST         /CallResolvedVirtual.*Calculator::add/
 
+import { GC, Type, reflect } from "arkruntime";
+
 const CHAIN_DEPTH: int = 5
 const WARMUP: int = 3000
 
@@ -54,8 +56,8 @@ class DelegatingHandler implements reflect.InvocationHandler {
 }
 
 function wrap(c: Calculator): Calculator {
-    let linker = Class.of(c as Object).getLinker()
-    let interfaces: FixedArray<Class> = [ Class.from<Calculator>() ]
+    let linker = Type.of(c as Object).getLinker()
+    let interfaces: FixedArray<Type> = [ Type.from<Calculator>() ]
     return reflect.Proxy.create(linker, interfaces, new DelegatingHandler(c)) as Calculator
 }
 

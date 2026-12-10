@@ -1,11 +1,5 @@
 [
     {
-        "file": "debug/RuntimeDebug.ets",
-        "interfaces": [
-            "RuntimeDebug"
-        ]
-    },
-    {
         "file": "debug/Logger.ets",
         "interfaces": [
             "Logger"
@@ -15,20 +9,6 @@
         "file": "core/Void.ets",
         "interfaces": [
             "Void"
-        ]
-    },
-    {
-        "file": "core/RuntimeLinkerErrors.ets",
-        "interfaces": [
-            "LinkerVerificationError",
-            "LinkerUnresolvedClassError",
-            "LinkerUnresolvedFieldError",
-            "LinkerUnresolvedMethodError",
-            "LinkerBadSupertypeError",
-            "LinkerTypeCircularityError",
-            "LinkerMethodConflictError",
-            "LinkerAbstractMethodError",
-            "LinkerClassNotFoundError"
         ]
     },
     {
@@ -46,7 +26,6 @@
         "interfaces": [
             "JSONTypeError",
             "CoroutinesLimitExceedError",
-            "InvalidJobOperationError",
             "InvalidAsyncOperationError"
         ]
     },
@@ -72,12 +51,6 @@
             "UnsupportedOperationError",
             "IllegalArgumentError",
             "RuntimeError"
-        ]
-    },
-    {
-        "file": "core/System.ets",
-        "interfaces": [
-            "stackTraceLines"
         ]
     },
     {

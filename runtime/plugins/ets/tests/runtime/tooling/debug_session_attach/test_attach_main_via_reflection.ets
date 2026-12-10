@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+import { Type, loadLibrary } from "arkruntime";
+
 import { attach, fns } from './utils'
 
 function attachViaReflection(): int {
-    const m = Class.current().getStaticMethod('attachImpl')!
+    const m = Type.current().getStaticMethod('attachImpl')!
     return m.invoke() as int
 }
 

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 const INT8_MAX: number = Byte.MAX_VALUE; //127
 const INT8_MIN: number = Byte.MIN_VALUE; //-128
 
@@ -159,7 +161,7 @@ function jsonStringify() {
     obj.setNickName('test123')
     let json = JSON.stringify(obj)
     arktest.assertEQ(json, '{"__backing_user":"tester","nickname":"test123"}')
-    let jsonObj: TestClass1 = JSON.parse<TestClass1>(json, Class.of(obj)) as TestClass1
+    let jsonObj: TestClass1 = JSON.parse<TestClass1>(json, Type.of(obj)) as TestClass1
     arktest.assertEQ(Object.keys(jsonObj).length, 3)
     arktest.assertEQ(jsonObj?.user, 'tester')
     arktest.assertEQ(jsonObj?.password, 0)
@@ -199,15 +201,15 @@ function jsonParseThrow() {
     let json1: string = '{"user":"tester","nickname":"test123"}'
     let json2: string = '{"nickname2":"tester","nickname":"test123"}'
     let json3: string = '{"nickname1":"tester","password":123456,"nickname":"test123"}'
-    let obj1 = JSON.parse<TestClass4>(json1, Class.of(obj))
+    let obj1 = JSON.parse<TestClass4>(json1, Type.of(obj))
     arktest.assertEQ(obj1!.user, 'tester')
     arktest.assertEQ(obj1!.nickname, 'test123')
     arktest.assertEQ(obj1!.password, 0)
-    let obj2 = JSON.parse<TestClass4>(json2, Class.of(obj))
+    let obj2 = JSON.parse<TestClass4>(json2, Type.of(obj))
     arktest.assertEQ(obj2!.user, '')
     arktest.assertEQ(obj2!.nickname, 'test123')
     arktest.assertEQ(obj2!.password, 0)
-    let jsonObj: TestClass4 = JSON.parse<TestClass4>(json3, Class.of(obj))!
+    let jsonObj: TestClass4 = JSON.parse<TestClass4>(json3, Type.of(obj))!
     arktest.assertEQ(Object.keys(jsonObj).length, 3)
     arktest.assertEQ(jsonObj?.user, 'tester')
     arktest.assertEQ(jsonObj?.password, 123456)
@@ -229,10 +231,10 @@ function jsonStringifyNest() {
     let obj8: TestClass8 = new TestClass8()
     let json9 = JSON.stringify(obj9)
     arktest.assertEQ(json9, '{"name1":"TestClass9","nickname":{"name8":"TestClass8","nickname":"class8_nickname"}}')
-    let jsonObj: TestClass9 = JSON.parse<TestClass9>(json9, Class.from<TestClass9>()) as TestClass9
+    let jsonObj: TestClass9 = JSON.parse<TestClass9>(json9, Type.from<TestClass9>()) as TestClass9
     arktest.assertEQ(Object.keys(jsonObj).length, 2)
     arktest.assertEQ(jsonObj.name1, 'TestClass9')
-    arktest.assertEQ(Class.ofAny(jsonObj.nickname) === Class.of(obj8), true)
+    arktest.assertEQ(Type.ofAny(jsonObj.nickname) === Type.of(obj8), true)
     let obj3 = (jsonObj.nickname) as TestClass8
     arktest.assertEQ(Object.hasOwn(obj3, 'name8'), false)
     arktest.assertEQ(obj3.name1, 'TestClass8')
@@ -275,7 +277,7 @@ function jsonIgnoreTest() {
     arktest.assertEQ(str, '{"addr":"addr","num":10}')
 
     str = '{"name":"test_name","addr":"test_addr","num":20}'
-    obj = JSON.parse<TestClass16>(str, Class.from<TestClass16>())!
+    obj = JSON.parse<TestClass16>(str, Type.from<TestClass16>())!
     arktest.assertEQ(obj.name, 'test_name')
     arktest.assertEQ(obj.addr, 'addr')
     arktest.assertEQ(obj.num, 20)

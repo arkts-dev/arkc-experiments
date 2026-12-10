@@ -15,6 +15,11 @@
  */
 #}
 
+{% macro runtime_imports() -%}
+import { GC as LauncherGC } from "arkruntime";
+import { CoroutineExtras as LauncherCoroutineExtras } from "arkruntime/debug";
+{%- endmacro %}
+
 {% if max_loop_count is not defined %}
     {% set max_loop_count = 10_000_000_000 %}
 {% endif %}
@@ -60,7 +65,7 @@ class VmbLauncher {
     static coroutinesTeardown(): long {
         let start = Chrono.nanoNow();
         VmbLauncher.log('Force Coroutines Teardown');
-        let currentCount = CoroutineExtras.getCoroutineCount();
+        let currentCount = LauncherCoroutineExtras.getCoroutineCount();
         let passBarrier = round((1 - VmbLauncher.CT) * VmbLauncher.CL);
         let no_change_counter: int = 0;
         VmbLauncher.log('Coroutines count before run: ' + VmbLauncher.beforeBenchCoroutinesCount);
@@ -72,7 +77,7 @@ class VmbLauncher {
             no_change_counter < COROUTINES_NO_CHANGE_LIMIT
         ) {
             let prevCount = currentCount;
-            currentCount = CoroutineExtras.getCoroutineCount();
+            currentCount = LauncherCoroutineExtras.getCoroutineCount();
             if (currentCount - prevCount === 0) {
                 no_change_counter++;
             }
@@ -82,11 +87,11 @@ class VmbLauncher {
 
     static forceGC(): void {
         VmbLauncher.log("Force GC");
-        let gc = GC.startGC(GC.Cause.THRESHOLD);
-        GC.waitForFinishGC(gc);
+        let gc = LauncherGC.startGC(LauncherGC.Cause.THRESHOLD);
+        LauncherGC.waitForFinishGC(gc);
         VmbLauncher.log("Force GC");
-        gc = GC.startGC(GC.Cause.THRESHOLD);
-        GC.waitForFinishGC(gc);
+        gc = LauncherGC.startGC(LauncherGC.Cause.THRESHOLD);
+        LauncherGC.waitForFinishGC(gc);
         // No sleep in ETS: sleep({{gc}})
     }
 
@@ -106,7 +111,7 @@ class VmbLauncher {
                 catch (error) {
                     if (error instanceof CoroutinesLimitExceedError) {
                         VmbLauncher.log('CoroutinesLimitExceedError: ' + error.toString());
-                        let actual_limit = CoroutineExtras.getCoroutineCount();
+                        let actual_limit = LauncherCoroutineExtras.getCoroutineCount();
                         if (actual_limit > VmbLauncher.CL) {
                             VmbLauncher.log('Discovered actual coroutines limit: ' + actual_limit);
                             VmbLauncher.CL = actual_limit;
@@ -175,7 +180,7 @@ class VmbLauncher {
     }
 
     static main(): void {
-        VmbLauncher.beforeBenchCoroutinesCount = CoroutineExtras.getCoroutineCount();
+        VmbLauncher.beforeBenchCoroutinesCount = LauncherCoroutineExtras.getCoroutineCount();
         let bench: {{state_name}} = new {{state_name}}();
         VmbLauncher.log("Startup execution started: " + Chrono.nanoNow());
         {{state_params}}

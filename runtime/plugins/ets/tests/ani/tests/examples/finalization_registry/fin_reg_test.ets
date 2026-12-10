@@ -16,6 +16,8 @@
 file_name: ani_test_example_fin_reg
 ---*/
 
+import { Coroutine, GC } from "arkruntime";
+
 final class CallbackHolder {
     private cbPtr: long = 0
 

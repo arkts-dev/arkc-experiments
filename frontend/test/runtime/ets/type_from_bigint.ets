@@ -12,10 +12,12 @@
    * See the License from the specific language governing permissions and
    * limitations under the License.
    */
- function main(){
-   let bigintA = Class.from<bigint>();
-   let bigintB = Class.from<bigint>();
-   let bigintC = Class.from<BigInt>();
+ import { Type } from "arkruntime";
+
+function main(){
+   let bigintA = Type.from<bigint>();
+   let bigintB = Type.from<bigint>();
+   let bigintC = Type.from<BigInt>();
    arktest.assertTrue(bigintA == bigintB);
    arktest.assertTrue(bigintA == bigintC);
  }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { DebuggerAPI } from "arkruntime/debug";
+
 import {A, B, C, test} from "../inheritance_1.base"
 
 class evalPatchFunction {

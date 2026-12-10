@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 function main(): int {
     loadLibrary("sampler_asm_test");
     

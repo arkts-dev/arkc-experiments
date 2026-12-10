@@ -117,6 +117,46 @@ TEST_F(EtsRuntimeLinkerTest, GetClassReturnsNullWhenErrorSuppressed)
     ASSERT_EQ(klass, nullptr);
 }
 
+TEST_F(EtsRuntimeLinkerTest, RejectLoadingPolicyOverrides)
+{
+    pandasm::Parser parser;
+    auto parsed = parser.Parse(
+        ".language eTS\n"
+        ".record arkruntime.Linker <external>\n"
+        ".record arkruntime.AbcLinker <ets.extends=arkruntime.Linker, access.record=public> {}\n"
+        ".record CustomLinker <ets.extends=arkruntime.Linker, access.record=public> {}\n"
+        ".record arkruntime.Type <external>\n"
+        ".record std.core.String <external>\n"
+        ".function arkruntime.Type arkruntime.AbcLinker.findAndLoadClass(arkruntime.AbcLinker a0, std.core.String a1, "
+        "u1 a2) <access.function=public> {\n"
+        "    lda.null\n"
+        "    return.obj\n"
+        "}\n"
+        ".function arkruntime.Type CustomLinker.findAndLoadClass(CustomLinker a0, std.core.String a1, "
+        "u1 a2) <access.function=public> {\n"
+        "    lda.null\n"
+        "    return.obj\n"
+        "}\n");
+    ASSERT_TRUE(parsed) << parser.ShowError().message;
+    auto file = pandasm::AsmEmitter::Emit(parsed.Value());
+    ASSERT_NE(file, nullptr);
+
+    auto *classLinker = Runtime::GetCurrent()->GetClassLinker();
+    auto *ext = classLinker->GetExtension(panda_file::SourceLang::ETS);
+    auto *boot = ext->GetBootContext();
+    auto *supplied = PlatformTypes(vm_)->coreAbcRuntimeLinker->GetRuntimeClass();
+    for (auto *name : {"Larkruntime/AbcLinker;", "LCustomLinker;"}) {
+        auto id = file->GetClassId(utf::CStringAsMutf8(name));
+        ASSERT_TRUE(id.IsValid());
+        SuppressErrorHandler handler;
+        // Even a definition with the same name cannot override the final operation.
+        EXPECT_EQ(classLinker->LoadClass(*file, id, boot, &handler), nullptr);
+        EXPECT_EQ(handler.GetMessage().find("Method overrides final method"), 0U);
+    }
+    EXPECT_EQ(boot->FindClass(utf::CStringAsMutf8("Larkruntime/AbcLinker;")), supplied);
+    EXPECT_EQ(boot->FindClass(utf::CStringAsMutf8("LCustomLinker;")), nullptr);
+}
+
 TEST_F(EtsRuntimeLinkerTest, CreateUnionClassNotRedecl)
 {
     pandasm::Parser p;

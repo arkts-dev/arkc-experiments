@@ -17,6 +17,9 @@
     tags: [no-warmup]
 ---*/
 
+import { Coroutine } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 const WORKER_COUNT: int = 16;
 const ITERATIONS_PER_WORKER: int = 64;
 

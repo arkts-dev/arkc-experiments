@@ -18,6 +18,8 @@ desc: invokeR0 failed
 tags: []
 ---*/
 
+import { Type } from "arkruntime";
+
 class TestObj {
         testFunction(callback:(...args: Array<Object | string | number | undefined | null>) => Any) {
                 callback('string', 123);
@@ -30,7 +32,7 @@ const methodArgs: FixedArray<Object> = [arg];
 
 let obj = new TestObj();
 
-let clsVal = Class.of(obj);
+let clsVal = Type.of(obj);
 
 let method = clsVal.getInstanceMethod('testFunction');
 

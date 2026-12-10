@@ -20,6 +20,8 @@ desc: >-
     assigned to any reference type, resulting in a null reference of that type.
 ---*/
 
+import { Type } from "arkruntime";
+
 function main(): void {
   {%- for t in case['types'] %}
   let v_{{t}}: {{t}}|null = null;

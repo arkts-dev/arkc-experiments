@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 async function asyncMutexStressTest() {
     let mutex = new concurrency.stackless.AsyncMutex()
     const tasks_counter = 5;

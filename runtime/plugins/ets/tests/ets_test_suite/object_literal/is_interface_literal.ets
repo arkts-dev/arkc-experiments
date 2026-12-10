@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { reflect } from "arkruntime";
+
 interface TestIface {
     str: string
     num: number

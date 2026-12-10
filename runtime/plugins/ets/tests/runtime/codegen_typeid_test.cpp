@@ -138,7 +138,7 @@ static constexpr auto MAIN_FILE_SOURCE = R"(
 .record pad10 { i32 v }
 .record pad11
 
-.record std.core.Class <external>
+.record arkruntime.Type <external>
 
 .record std.core.String <external>
 
@@ -156,7 +156,7 @@ static constexpr auto MAIN_FILE_SOURCE = R"(
     call.short f_ext.B.foo:()
     sta v1
     lda.type f_ext.B
-    call.acc.short std.core.Class.getName:(std.core.Class), v0, 0x0
+    call.acc.short arkruntime.Type.getName:(arkruntime.Type), v0, 0x0
     call.acc.short std.core.String.%%get-length:(std.core.String), v0, 0x0
     sta v2
     sub v1, v2
@@ -170,7 +170,7 @@ static constexpr auto MAIN_FILE_SOURCE = R"(
 
 .function i32 f_ext.B.foo() <external, static, access.function=public>
 
-.function std.core.String std.core.Class.getName(std.core.Class a0) <external, access.function=public>
+.function std.core.String arkruntime.Type.getName(arkruntime.Type a0) <external, access.function=public>
 
 .function i32 std.core.String.%%get-length(std.core.String a0) <external, access.function=public>
 )";
@@ -178,7 +178,7 @@ static constexpr auto MAIN_FILE_SOURCE = R"(
 static constexpr auto EXTERNAL_FILE_SOURCE = R"(
 .language eTS
 
-.record std.core.Class <external>
+.record arkruntime.Type <external>
 
 .record std.core.Int <external>
 
@@ -202,12 +202,12 @@ static constexpr auto EXTERNAL_FILE_SOURCE = R"(
 
 .function i32 f_ext.B.foo() <static, access.function=public> {
     lda.type f_ext.B
-    call.acc.short std.core.Class.getName:(std.core.Class), v0, 0x0
+    call.acc.short arkruntime.Type.getName:(arkruntime.Type), v0, 0x0
     call.acc.short std.core.String.%%get-length:(std.core.String), v0, 0x0
     return
 }
 
-.function std.core.String std.core.Class.getName(std.core.Class a0) <external, access.function=public>
+.function std.core.String arkruntime.Type.getName(arkruntime.Type a0) <external, access.function=public>
 
 .function void std.core.Object._ctor_(std.core.Object a0) <ctor, external, access.function=public>
 

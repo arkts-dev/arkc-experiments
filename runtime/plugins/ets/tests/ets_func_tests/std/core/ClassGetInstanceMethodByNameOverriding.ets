@@ -13,19 +13,21 @@
  * limitations under the License.
  */
 
-function checkExists(holder: Class, name: String, signature?: FixedArray<Class>) {
+import { Type } from "arkruntime";
+
+function checkExists(holder: Type, name: String, signature?: FixedArray<Type>) {
     arktest.assertNE(holder.getInstanceMethod(name, signature), undefined)
 }
 
-function checkError(holder: Class, name: String,  signature?: FixedArray<Class>) {
+function checkError(holder: Type, name: String,  signature?: FixedArray<Type>) {
     arktest.expectError(() => {holder.getInstanceMethod(name, signature)})
 }
 
-function checkNotExists(holder: Class, name: String, signature?: FixedArray<Class>) {
+function checkNotExists(holder: Type, name: String, signature?: FixedArray<Type>) {
     arktest.assertEQ(holder.getInstanceMethod(name, signature), undefined)
 }
 
-function checkReturnType(holder: Class, name: String, returnType: Class, signature?: FixedArray<Class>) {
+function checkReturnType(holder: Type, name: String, returnType: Type, signature?: FixedArray<Type>) {
     arktest.assertEQ(holder.getInstanceMethod(name, signature)!.getReturnType(), returnType)
 }
 
@@ -48,11 +50,11 @@ namespace Basic {
 }
 
 function testBasicOverriding() {
-    let bas = Class.from<Basic.Base>()
-    let der = Class.from<Basic.Derived>()
-    let baseArray: FixedArray<Class> = [bas]
-    let derivedArray: FixedArray<Class> = [der]
-    let cArray: FixedArray<Class> = [Class.from<Basic.C>()]
+    let bas = Type.from<Basic.Base>()
+    let der = Type.from<Basic.Derived>()
+    let baseArray: FixedArray<Type> = [bas]
+    let derivedArray: FixedArray<Type> = [der]
+    let cArray: FixedArray<Type> = [Type.from<Basic.C>()]
 
     checkExists(bas, "methodFromBaseButOverloadedInDerived")
     checkExists(bas, "methodFromBaseButOverloadedInDerived", [])
@@ -101,9 +103,9 @@ namespace Erasure {
 }
 
 function checkErasure() {
-    let bas = Class.from<Erasure.Base>()
-    let der = Class.from<Erasure.Derived>()
-    let und = Class.PRIMITIVE_VOID
+    let bas = Type.from<Erasure.Base>()
+    let der = Type.from<Erasure.Derived>()
+    let und = Type.PRIMITIVE_VOID
 
     checkExists(bas, "undefinedMethod")
     checkExists(der, "undefinedMethod")

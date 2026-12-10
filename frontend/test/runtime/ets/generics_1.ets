@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class B<T> {
     a: T;
 
-    init(klazz: Class<T>) : void {
+    init(klazz: Type<T>) : void {
         a = klazz.newInstance();
     }
 }
@@ -24,7 +26,7 @@ class B<T> {
 class A<T> {
     b: B<T>;
 
-    init(klazz: Class<B<T>>) : void {
+    init(klazz: Type<B<T>>) : void {
         b = klazz.newInstance();
     }
 }

@@ -19,6 +19,8 @@
    succeeded to figure out there is an unitialized value access.
 */ 
 
+import { LinkerUnresolvedClassError } from "arkruntime";
+
 class A {
     static x: object = B.getx()
     static getx() { return A.x }

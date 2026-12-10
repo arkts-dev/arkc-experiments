@@ -34,6 +34,8 @@
 //! CHECKER           INTERP-CPP: Compare getting hash code values
 //! RUN               options: "--interpreter-type=cpp --compiler-enable-jit=false", entry: "hash_enum.ETSGLOBAL::main"
 
+import { Runtime } from "arkruntime";
+
 const CONCAT_LHS = 'xyzasadasdsadasaaaa'; // longer than 13 chars
 class MyEnum extends BaseEnum<string> {
     constructor(c: string, n: string) {

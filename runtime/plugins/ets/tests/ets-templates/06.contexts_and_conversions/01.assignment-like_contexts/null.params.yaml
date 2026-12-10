@@ -33,5 +33,5 @@ cases:
         - Error
         - String
         - StringBuilder
-        - Class
+        - Type
         - Date

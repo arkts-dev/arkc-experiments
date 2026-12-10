@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 export function debugMain(): int {
     loadLibrary("sampler_ani_lib");
 

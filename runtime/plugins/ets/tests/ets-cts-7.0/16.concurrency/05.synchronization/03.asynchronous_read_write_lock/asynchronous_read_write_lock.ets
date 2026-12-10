@@ -20,6 +20,8 @@ desc: {{c.desc}}
 tags: [no-warmup]
 ---*/
 
+import { Coroutine } from "arkruntime";
+
 {{c.logic}}
 
 async function main(): Promise<void> {

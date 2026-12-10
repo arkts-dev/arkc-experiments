@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { reflect } from "arkruntime";
+
 class forTest {
     static async asyncStaticMethod() {}
     static notAsyncStaticMethod(): Object { return {} }

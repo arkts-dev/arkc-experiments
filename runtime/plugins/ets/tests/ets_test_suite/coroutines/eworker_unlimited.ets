@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 let mainId = CoroutineExtras.getWorkerId();
 
 // Using one worker in runtime options allows to use 127 free worker id's

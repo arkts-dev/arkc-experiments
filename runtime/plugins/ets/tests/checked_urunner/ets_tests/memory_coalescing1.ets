@@ -66,6 +66,8 @@
 //! INST_COUNT   /StoreObjectPair/, 1
 //! INST_COUNT   /LoadObjectPair/, 1
 
+import { GC } from "arkruntime";
+
 class A {
     public a : int;
     public f : int;

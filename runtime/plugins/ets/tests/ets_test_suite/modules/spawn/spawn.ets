@@ -19,6 +19,8 @@
   arktsconfig: arktsconfig.json
 ---*/
 
+import { AbcLinker, LinkerMethodConflictError, LinkerVerificationError, loadLibrary } from "arkruntime";
+
 import { Ability } from "./ability";
 
 native function getAppAbcFiles(): string[];
@@ -34,7 +36,7 @@ function getAppMainAbilityClassName(): string {
 }
 
 function loadAndInvokeAbility(mainAbilityClassName: string): void {
-    const appRuntimeLinker = new AbcRuntimeLinker(undefined, getAppAbcFiles());
+    const appRuntimeLinker = new AbcLinker(undefined, getAppAbcFiles());
     const mainAbilityClass = appRuntimeLinker.loadClass(mainAbilityClassName);
     const mainAbility = mainAbilityClass.createInstance() as Ability;
     mainAbility.invoke();

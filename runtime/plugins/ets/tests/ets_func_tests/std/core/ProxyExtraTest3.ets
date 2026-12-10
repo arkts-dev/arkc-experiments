@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 enum Event {
     NONE,
     GETTER_CALLED,
@@ -22,8 +24,8 @@ enum Event {
 
 let LATEST_EVENT: Event = Event.NONE
 
-function createProxy(ifaces: FixedArray<Class>, handle: reflect.InvocationHandler) : reflect.Proxy {
-    let linker = Class.current().getLinker()
+function createProxy(ifaces: FixedArray<Type>, handle: reflect.InvocationHandler) : reflect.Proxy {
+    let linker = Type.current().getLinker()
     return reflect.Proxy.create(linker, ifaces, handle)
 }
 
@@ -137,7 +139,7 @@ class BHandler implements reflect.InvocationHandler {
 
 // Test Array
 function createAProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<A>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<A>() ]
     let proxy1: A = createProxy(ifaces, new AHandler(new AImpl())) as A
     createAProxyTestBody(proxy1)
 
@@ -180,7 +182,7 @@ function createAProxyTestBody(proxy: A) {
 }
 
 function createBProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<B>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<B>() ]
     let proxy1: B = createProxy(ifaces, new BHandler(new BImpl())) as B
     createBProxyTestBody(proxy1)
 

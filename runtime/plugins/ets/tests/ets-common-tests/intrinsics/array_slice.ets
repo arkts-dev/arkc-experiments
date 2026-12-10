@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function checkElem<T>(elem: T, expected: T, idx: int): void {
     arktest.assertEQ(elem, expected, 'Unexpected element with index ' + idx + ': expected \'' + expected
         + '\' but was \'' + elem + '\'');

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC, Type, reflect } from "arkruntime";
+
 interface Calculator {
     add(a: int, b: int): int
 }
@@ -39,8 +41,8 @@ class DelegatingHandler implements reflect.InvocationHandler {
 }
 
 function wrap(c: Calculator): Calculator {
-    let linker = Class.of(c as Object).getLinker()
-    let interfaces: FixedArray<Class> = [ Class.from<Calculator>() ]
+    let linker = Type.of(c as Object).getLinker()
+    let interfaces: FixedArray<Type> = [ Type.from<Calculator>() ]
     return reflect.Proxy.create(linker, interfaces, new DelegatingHandler(c)) as Calculator
 }
 

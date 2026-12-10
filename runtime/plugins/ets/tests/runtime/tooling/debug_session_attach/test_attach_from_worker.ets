@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 import { attach, fns, Event } from './utils'
 
 function workerAttachImpl() {

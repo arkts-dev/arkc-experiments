@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { AbcLinker, Type, getBootLinker } from "arkruntime";
+
 function main() {
     const suite = new arktest.ArkTestsuite('Class.getName tests')
     suite.addTest('Class.getName FixedArray', testClassGetNameFixedArray)
@@ -27,7 +29,7 @@ function main() {
 class A {}
 
 function getName(obj: Object): string {
-    return Class.of(obj).getName()
+    return Type.of(obj).getName()
 }
 
 function testClassGetNameFixedArray() {
@@ -55,8 +57,8 @@ function testClassGetNameFixedArray() {
     arktest.assertEQ(getName(fobject), "std.core.Object[]")
     arktest.assertEQ(getName(fa), "ClassGetNameTest.A[]")
 
-    arktest.assertEQ(getBootRuntimeLinker().findLoadedClass(getName(fdouble))!.getName(), getName(fdouble))
-    arktest.assertEQ(getBootRuntimeLinker().findLoadedClass(getName(fobject))!.getName(), getName(fobject))
+    arktest.assertEQ(getBootLinker().findLoadedClass(getName(fdouble))!.getName(), getName(fdouble))
+    arktest.assertEQ(getBootLinker().findLoadedClass(getName(fobject))!.getName(), getName(fobject))
 }
 
 function testClassGetNameObjects() {
@@ -89,7 +91,7 @@ function testClassGetNameObjects() {
 
     arktest.assertEQ(className, "ClassGetNameTest.A")
 
-    let rl = getBootRuntimeLinker()
+    let rl = getBootLinker()
     arktest.assertEQ(rl.findLoadedClass(byteName)!.getName(), byteName)
     arktest.assertEQ(rl.findLoadedClass(shortName)!.getName(), shortName)
     arktest.assertEQ(rl.findLoadedClass(intName)!.getName(), intName)
@@ -106,7 +108,7 @@ function testClassGetNameObjects() {
     arktest.assertEQ(rl.loadClass(doubleName, true)!.getName(), doubleName)
     arktest.assertEQ(rl.loadClass(bigintName, true)!.getName(), bigintName)
 
-    let abcLinker = new AbcRuntimeLinker(undefined, [])
+    let abcLinker = new AbcLinker(undefined, [])
     arktest.assertEQ(abcLinker.loadClass(byteName, true)!.getName(), byteName)
     arktest.assertEQ(abcLinker.loadClass(shortName, true)!.getName(), shortName)
     arktest.assertEQ(abcLinker.loadClass(intName, true)!.getName(), intName)
@@ -128,7 +130,7 @@ function testClassGetNameUnion() {
 
 function testClassGetNameWithRuntimeLinker() {
     let x: FixedArray<int | string | FixedArray<string | LoLoLoLo>> = [1, "2", [new LoLoLoLo]]
-    let bootLinker = getBootRuntimeLinker()
+    let bootLinker = getBootLinker()
     let xName = getName(x)
     arktest.assertEQ(xName, "{Ustd.core.Int,std.core.String,{UClassGetNameTest.LoLoLoLo,std.core.String}[]}[]")
     arktest.assertEQ(bootLinker.findLoadedClass(xName)!.getName(), xName)
@@ -139,7 +141,7 @@ function testClassGetNameWithRuntimeLinker() {
     arktest.assertEQ(bootLinker.findLoadedClass(yName)!.getName(), yName)
     arktest.assertEQ(bootLinker.loadClass(yName, true)!.getName(), yName)
 
-    let abcLinker = new AbcRuntimeLinker(undefined, [])
+    let abcLinker = new AbcLinker(undefined, [])
     arktest.assertEQ(abcLinker.loadClass(yName, true)!.getName(), yName)
 }
 
@@ -154,15 +156,15 @@ function testClassGetNameLambda() {
 }
 
 function testGetNamePrimitives() {
-    arktest.assertEQ(Class.PRIMITIVE_VOID.getName(), "void")
-    arktest.assertEQ(Class.PRIMITIVE_INT.getName(), "i32")
-    arktest.assertEQ(Class.PRIMITIVE_BOOLEAN.getName(), "u1")
-    arktest.assertEQ(Class.PRIMITIVE_BYTE.getName(), "i8")
-    arktest.assertEQ(Class.PRIMITIVE_CHAR.getName(), "u16")
-    arktest.assertEQ(Class.PRIMITIVE_SHORT.getName(), "i16")
-    arktest.assertEQ(Class.PRIMITIVE_INT.getName(), "i32")
-    arktest.assertEQ(Class.PRIMITIVE_LONG.getName(), "i64")
-    arktest.assertEQ(Class.PRIMITIVE_FLOAT.getName(), "f32")
-    arktest.assertEQ(Class.PRIMITIVE_DOUBLE.getName(), "f64")
-    arktest.assertEQ(Class.PRIMITIVE_NEVER.getName(), "novalue")
+    arktest.assertEQ(Type.PRIMITIVE_VOID.getName(), "void")
+    arktest.assertEQ(Type.PRIMITIVE_INT.getName(), "i32")
+    arktest.assertEQ(Type.PRIMITIVE_BOOLEAN.getName(), "u1")
+    arktest.assertEQ(Type.PRIMITIVE_BYTE.getName(), "i8")
+    arktest.assertEQ(Type.PRIMITIVE_CHAR.getName(), "u16")
+    arktest.assertEQ(Type.PRIMITIVE_SHORT.getName(), "i16")
+    arktest.assertEQ(Type.PRIMITIVE_INT.getName(), "i32")
+    arktest.assertEQ(Type.PRIMITIVE_LONG.getName(), "i64")
+    arktest.assertEQ(Type.PRIMITIVE_FLOAT.getName(), "f32")
+    arktest.assertEQ(Type.PRIMITIVE_DOUBLE.getName(), "f64")
+    arktest.assertEQ(Type.PRIMITIVE_NEVER.getName(), "novalue")
 }

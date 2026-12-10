@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 class Simple {
     public a: int
     public b: int
@@ -184,7 +186,7 @@ class Impl12 implements Interface1, Interface2 {
     }
 }
 
-function check(cls: Class, names: Set<String>) {
+function check(cls: Type, names: Set<String>) {
     let getters = reflect.getInstanceGettersRecursive(cls)
     arktest.assertEQ(getters.length, names.size)
     for (let getter of getters) {
@@ -194,56 +196,56 @@ function check(cls: Class, names: Set<String>) {
 }
 
 function testBasic() {
-    let simple = Class.from<Simple>()
+    let simple = Type.from<Simple>()
     check(simple, new Set<String>([]))
 
-    let withGetters = Class.from<WithGetters>()
+    let withGetters = Type.from<WithGetters>()
     check(withGetters, new Set<String>(["b"]))
 
-    let withSetters = Class.from<WithSetters>()
+    let withSetters = Type.from<WithSetters>()
     check(withSetters, new Set<String>([]))
 
-    let withGettersAndSetters = Class.from<WithGettersAndSetters>()
+    let withGettersAndSetters = Type.from<WithGettersAndSetters>()
     check(withGettersAndSetters, new Set<String>(["b", "d"]))
 
-    let empty = Class.from<Empty>()
+    let empty = Type.from<Empty>()
     check(empty, new Set<String>([]))
 
-    let priv = Class.from<Private>()
+    let priv = Type.from<Private>()
     check(priv, new Set<String>([]))
 
-    let prot = Class.from<Protected>()
+    let prot = Type.from<Protected>()
     check(prot, new Set<String>([]))
 
-    let str = Class.from<Strings>()
+    let str = Type.from<Strings>()
     check(str, new Set<String>(["b"]))
 
-    let undef = Class.from<Undefined>()
+    let undef = Type.from<Undefined>()
     check(undef, new Set<String>(["b"]))
 }
 
 function testDerived() {
-    let der = Class.from<Derived>()
+    let der = Type.from<Derived>()
     check(der, new Set<String>(["b", "d"]))
 
-    let derder = Class.from<DerivedDerived>()
+    let derder = Type.from<DerivedDerived>()
     check(derder, new Set<String>(["b", "d", "f"]))
 }
 
 function testInterfaces() {
-    let int1 = Class.from<Interface1>()
+    let int1 = Type.from<Interface1>()
     check(int1, new Set<String>(["a", "getter1"]))
 
-    let int2 = Class.from<Interface2>()
+    let int2 = Type.from<Interface2>()
     check(int2, new Set<String>(["b", "getter2"]))
 
-    let impl1 = Class.from<Impl1>()
+    let impl1 = Type.from<Impl1>()
     check(impl1, new Set<String>(["a", "getter1", "getterImpl1"]))
 
-    let impl2 = Class.from<Impl2>()
+    let impl2 = Type.from<Impl2>()
     check(impl2, new Set<String>(["b", "getter2", "getterImpl2"]))
 
-    let impl12 = Class.from<Impl12>()
+    let impl12 = Type.from<Impl12>()
     check(impl12, new Set<String>(["a", "getter1", "b", "getter2"]))
 }
 

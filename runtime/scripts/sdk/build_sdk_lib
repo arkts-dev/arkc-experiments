@@ -280,9 +280,11 @@ function ts_linter() {
 
 function ets_std_lib() {
     echo "> Copying ets std lib into SDK..."
-    mkdir -p "$PANDA_SDK_PATH"/ets/stdlib
-    cp -r "$ARK_ROOT"/plugins/ets/stdlib/std "$PANDA_SDK_PATH"/ets/stdlib
-    cp -r "$ARK_ROOT"/plugins/ets/stdlib/arkruntime "$PANDA_SDK_PATH"/ets/stdlib
+    local target="$PANDA_SDK_PATH/ets/stdlib"
+    mkdir -p "$target"
+    # Do not keep old package sources when rebuilding an existing SDK.
+    rm -rf "$target/std" "$target/arkruntime"
+    cp -r "$ARK_ROOT/plugins/ets/stdlib/std" "$ARK_ROOT/plugins/ets/stdlib/arkruntime" "$target"
 }
 
 function ets_sdk() {

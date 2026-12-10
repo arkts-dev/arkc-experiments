@@ -19,6 +19,8 @@ desc: >-
     An abstract method can also override non-abstract methods inherited from base classes or base inferfaces
 ---*/
 
+import { LinkerAbstractMethodError } from "arkruntime";
+
 class A {
     run(): number {
         return 1

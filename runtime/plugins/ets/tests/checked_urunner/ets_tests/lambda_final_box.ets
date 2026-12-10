@@ -18,24 +18,24 @@
 //! RUN_PAOC        options: "--compiler-regex='.*main.*'"
 //! METHOD          "lambda_final_box.ETSGLOBAL::main"
 //! PASS_AFTER      "IrBuilder"
-//! INST_NOT        /CallVirtual.*std.core.Box/
-//! INST_NOT        /CallVirtual.*std.core.BooleanBox/
-//! INST_NOT        /CallVirtual.*std.core.ByteBox/
-//! INST_NOT        /CallVirtual.*std.core.ShortBox/
-//! INST_NOT        /CallVirtual.*std.core.CharBox/
-//! INST_NOT        /CallVirtual.*std.core.IntBox/
-//! INST_NOT        /CallVirtual.*std.core.LongBox/
-//! INST_NOT        /CallVirtual.*std.core.FloatBox/
-//! INST_NOT        /CallVirtual.*std.core.DoubleBox/
-//! INST            /CallStatic.*std.core.Box/
-//! INST            /CallStatic.*std.core.BooleanBox/
-//! INST            /CallStatic.*std.core.ByteBox/
-//! INST            /CallStatic.*std.core.ShortBox/
-//! INST            /CallStatic.*std.core.CharBox/
-//! INST            /CallStatic.*std.core.IntBox/
-//! INST            /CallStatic.*std.core.LongBox/
-//! INST            /CallStatic.*std.core.FloatBox/
-//! INST            /CallStatic.*std.core.DoubleBox/
+//! INST_NOT        /CallVirtual.*arkruntime.Box/
+//! INST_NOT        /CallVirtual.*arkruntime.BooleanBox/
+//! INST_NOT        /CallVirtual.*arkruntime.ByteBox/
+//! INST_NOT        /CallVirtual.*arkruntime.ShortBox/
+//! INST_NOT        /CallVirtual.*arkruntime.CharBox/
+//! INST_NOT        /CallVirtual.*arkruntime.IntBox/
+//! INST_NOT        /CallVirtual.*arkruntime.LongBox/
+//! INST_NOT        /CallVirtual.*arkruntime.FloatBox/
+//! INST_NOT        /CallVirtual.*arkruntime.DoubleBox/
+//! INST            /CallStatic.*arkruntime.Box/
+//! INST            /CallStatic.*arkruntime.BooleanBox/
+//! INST            /CallStatic.*arkruntime.ByteBox/
+//! INST            /CallStatic.*arkruntime.ShortBox/
+//! INST            /CallStatic.*arkruntime.CharBox/
+//! INST            /CallStatic.*arkruntime.IntBox/
+//! INST            /CallStatic.*arkruntime.LongBox/
+//! INST            /CallStatic.*arkruntime.FloatBox/
+//! INST            /CallStatic.*arkruntime.DoubleBox/
 
 function main(): int {
     let cBoolean: boolean = true;

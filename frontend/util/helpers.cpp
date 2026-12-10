@@ -699,14 +699,26 @@ std::string Helpers::UTF16toUTF8(const char16_t c)
     return std::string(reinterpret_cast<const char *>(utf8Ch.ch.data()), utf8Ch.n);
 }
 
+static constexpr Helpers::StdlibPackage STDLIB_PACKAGES[] = {
+#include "generated/stdlibPackages.inc"
+};
+
 std::vector<std::string> const &Helpers::StdLib()
 {
-    static std::vector<std::string> stdlib {
-        "std/core",        "std/math",        "std/containers",
-        "std/time",        "std/debug",       "std/debug/concurrency", "std/dfx",
-        "std/testing",     "std/concurrency", "std/annotations",
-        "std/math/consts", "arkruntime"};
-    return stdlib;
+    static const auto packages = [] {
+        std::vector<std::string> names;
+        for (const auto &package : STDLIB_PACKAGES) {
+            names.emplace_back(package.name);
+        }
+        return names;
+    }();
+    return packages;
+}
+
+bool Helpers::IsPreludePackage(std::string_view path)
+{
+    return std::any_of(std::begin(STDLIB_PACKAGES), std::end(STDLIB_PACKAGES),
+                       [path](const auto &package) { return package.name == path && package.prelude; });
 }
 
 varbinder::Scope *Helpers::NearestScope(const ir::AstNode *ast)

@@ -17,6 +17,24 @@ package arkruntime;
 
 @annotation.InternalAPI
 export namespace stub {
+    // String concatenation accepts the full Any domain, including null and undefined.
+    export function stringifyAny(a: Any): String {
+        if (a instanceof Object) {
+            return a.toString();
+        }
+        if (a === undefined) {
+            return "undefined";
+        }
+        if (a === null) {
+            return "null";
+        }
+        throw createNeverError();
+    }
+
+    export function createNeverError(): Error {
+        return new NeverError("unreachable: never");
+    }
+
     export function toValueArray(arr: FixedArray<boolean>): ValueArray<boolean> {
         let result = new ValueArray<boolean>(arr.length)
         for (let i = 0; i < arr.length; ++i) {

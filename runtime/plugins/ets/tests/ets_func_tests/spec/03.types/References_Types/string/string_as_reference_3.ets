@@ -23,6 +23,8 @@ desc: "A string object is immutable, the value of a string object cannot be chan
 name: string_as_reference_3
 ---*/
 
+import { GC } from "arkruntime";
+
 function refStr(s: string, addr: long): long {
   arktest.assertEQ( GC.getObjectAddress(s), addr)
   s += "d"

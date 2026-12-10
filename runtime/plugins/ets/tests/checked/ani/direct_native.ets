@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 export class NativeModule {
     static {
         loadLibrary("checked_test_direct_native")

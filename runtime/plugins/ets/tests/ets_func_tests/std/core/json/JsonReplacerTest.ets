@@ -12,6 +12,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function dummyReplacer(key: string, value: Any): Any {
     return value
 }
@@ -116,7 +118,7 @@ function arrayReverser(key: string, value: Any): Any {
         return (value as Array<Any>).reverse()
     }
 
-    const valueType = Class.ofAny(value)
+    const valueType = Type.ofAny(value)
     if (valueType !== undefined && valueType.isFixedArray()) {
         return Array.from<Any>(value as FixedArray<Any>).reverse()
     }

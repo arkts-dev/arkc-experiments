@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 native function callStepArkByNativeFrame(useExtractor: boolean): int;
 
 function __noinline__Test_StaticArk_Backtrace():int {

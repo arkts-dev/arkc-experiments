@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 class CoroutineLimit {
     coroCount: int;
     static readonly MAX_COROUTINE_COUNT: int = 7000;

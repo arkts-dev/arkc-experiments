@@ -15,6 +15,8 @@
 
 {%- for parameter in default_arg_sets -%}
 
+import { Type } from "arkruntime";
+
 {%- set arg_sets = [] %}
 {%- set return_types = [] %}
 {%- for arg in return_only_arg_sets %}
@@ -64,7 +66,7 @@ export class DerivedClass extends BaseClass {}
 {%- for cls in ['BaseClass', 'DerivedClass'] %}
 {%- for access in find_access_type %}
 function find_{{.access}}_in_{{.cls}}_without_signature__{{.signature[1].prefix}}To_{{.signature[0].prefix}}() {
-    let cls = Class.from<{{.cls}}>()
+    let cls = Type.from<{{.cls}}>()
     {%- if access == 'public' and cls == 'BaseClass' %}
     arktest.assertNE(cls.getInstanceMethod("{{.access}}_{{.signature[1].prefix}}To_{{.signature[0].prefix}}"), undefined)
     {%- else %}
@@ -73,7 +75,7 @@ function find_{{.access}}_in_{{.cls}}_without_signature__{{.signature[1].prefix}
 }
 
 function find_{{.access}}_in_{{.cls}}_with_signature__{{.signature[1].prefix}}To_{{.signature[0].prefix}}() {
-    let cls = Class.from<{{.cls}}>()
+    let cls = Type.from<{{.cls}}>()
     let signatureCls = {{.signature[1].class_object}}
     {%- if access == 'public' and cls == 'BaseClass'  %}
     arktest.assertNE(cls.getInstanceMethod("{{.access}}_{{.signature[1].prefix}}To_{{.signature[0].prefix}}", [signatureCls]), undefined)

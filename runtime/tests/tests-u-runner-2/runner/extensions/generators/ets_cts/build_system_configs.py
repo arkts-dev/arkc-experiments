@@ -63,10 +63,11 @@ class BuildSystemConfigs:
         if self._config.general.gn_build:
             build_dir /= "gen/arkcompiler/runtime_core/static_core"
         abc = build_dir / "plugins/ets/etsstdlib.abc"
-        packages = (self._plugin / "stdlib-packages.txt").read_text(encoding="utf-8").splitlines()
+        lines = (self._plugin / "stdlib-packages.txt").read_text(encoding="utf-8").splitlines()
+        packages = [line.split()[0] for line in lines if line.strip()]
         # Preserve the metadata fixtures' legacy module mappings, which differ
-        # from the compiler defaults by this alias and the absence of std/dfx.
-        packages = [package for package in packages if package != "std/dfx"] + ["escompat"]
+        # from the compiler defaults by this alias.
+        packages = packages + ["escompat"]
         return {name: {"language": "ets", "path": str(abc), "ohmUrl": name} for name in packages}
 
     def generate_for_test(self, source: Path, output: Path) -> bool:

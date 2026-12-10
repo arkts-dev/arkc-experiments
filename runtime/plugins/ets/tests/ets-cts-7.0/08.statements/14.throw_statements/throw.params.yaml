@@ -130,6 +130,7 @@ cases:
       arktest.assertTrue(false, "No expected error")
 
   - defs: |-
+      import { LinkerUnresolvedClassError } from "arkruntime";
       let rc: int = 0      
       let scc: int = 0
       class StaticThrow extends Error {}

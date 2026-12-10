@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Box, IntBox } from "arkruntime";
+
 function snapshot(n: int): int {
     const increment = () => { n += 1; };
     increment();

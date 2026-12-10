@@ -17,11 +17,13 @@
 desc: Verifying compatibility in generic class inheritance.
 ---*/
 
+import { Type } from "arkruntime";
+
 class Parent<T> {}
 class Child<T> extends Parent<T> {}
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

@@ -451,6 +451,31 @@ std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> Emitter:
     return outProgsHolder;
 }
 
+static void EmitGeneratedStaticCalls(detail::EmitterDependencies *dependencies, pandasm::Program *program)
+{
+    const auto encodeType = [dependencies](std::string_view name) {
+        auto type = pandasm::Type::FromName(name);
+        if (type.IsObject() && !type.IsArray() && !type.IsUnion()) {
+            dependencies->AddDependence(type.GetName());
+        }
+        return type;
+    };
+    for (const auto &abi : Signatures::EXTERNAL_STATIC_SIGNATURES) {
+        const std::string name(abi.name);
+        if (dependencies->IsNotRequired(name) || program->functionStaticTable.count(name) != 0) {
+            continue;
+        }
+        auto function = pandasm::Function(name, EXTENSION);
+        for (auto param : abi.params) {
+            function.params.emplace_back(encodeType(param), EXTENSION);
+        }
+        function.returnType = encodeType(abi.returnType);
+        function.metadata->SetAccessFlags(ACC_PUBLIC | ACC_STATIC);
+        function.metadata->SetAttribute(Signatures::EXTERNAL);
+        program->AddToFunctionTable(std::move(function));
+    }
+}
+
 void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool isIncrementalBuild)
 {
     auto *varbinder = Context()->parserProgram->Binder();
@@ -490,6 +515,7 @@ void Emitter::EmitRecordsImpl(detail::EmitterDependencies *dependencies, bool is
         varbinder->SetRecordTable(saveRecordTable);
 
         if (traverseExternals) {
+            EmitGeneratedStaticCalls(dependencies, Program());
             const auto *checker = Context()->GetChecker();
             checker::RuntimeTypeQuery query(checker->Types());
             for (auto *view : query.Records()) {

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Runtime } from "arkruntime";
+
 function xassert(a: Any, b: Any) { return arktest.assertEQ(a, b) }
 
 function fakeLambdaInvoke(a: string, b: string | undefined): string {

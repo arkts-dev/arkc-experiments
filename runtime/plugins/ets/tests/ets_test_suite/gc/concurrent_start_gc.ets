@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function alloc(): void {
     for (let i = 0; i < 100; ++i) {
         new Object();

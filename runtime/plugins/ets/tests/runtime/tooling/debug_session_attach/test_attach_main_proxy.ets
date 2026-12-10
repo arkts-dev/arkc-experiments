@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, loadLibrary, reflect } from "arkruntime";
+
 import { attach, fns } from './utils'
 
 interface ProxyOps {
@@ -47,9 +49,9 @@ class ProxyHandler implements reflect.InvocationHandler {
 
 function createProxy(): ProxyOps {
     const target = new ProxyTarget()
-    const interfaces: FixedArray<Class> = [Class.from<ProxyOps>()]
-    const proxy = reflect.Proxy.create(Class.of(target).getLinker(), interfaces, new ProxyHandler(target))
-    arktest.assertTrue(reflect.Proxy.isProxyClass(Class.of(proxy)))
+    const interfaces: FixedArray<Type> = [Type.from<ProxyOps>()]
+    const proxy = reflect.Proxy.create(Type.of(target).getLinker(), interfaces, new ProxyHandler(target))
+    arktest.assertTrue(reflect.Proxy.isProxyClass(Type.of(proxy)))
     return proxy as ProxyOps
 }
 

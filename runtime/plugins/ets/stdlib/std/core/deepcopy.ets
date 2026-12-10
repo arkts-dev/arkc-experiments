@@ -20,6 +20,8 @@
 
 package std.core;
 
+import { Type, reflect } from "arkruntime";
+
 /**
  * Defines Cloneable interface
  *
@@ -125,7 +127,7 @@ class DeepCloner {
 
 				return src
 			} else if (src instanceof Object) {
-				const srcType = Class.of(src)
+				const srcType = Type.of(src)
 				const component = srcType.getFixedArrayComponentType()
 				if (component !== undefined) {
 					// @SuppressWarnings("W369037")
@@ -134,12 +136,12 @@ class DeepCloner {
 				// @SuppressWarnings("W369037")
 				return this.cloneObject(src, srcType, depth - 1) as T
 			} else {
-				throw new Error("unsupported source object type: " + Class.ofAny(src)?.getName())
+				throw new Error("unsupported source object type: " + Type.ofAny(src)?.getName())
 			}
 		}
 	}
 
-	private getEmptyConstructor(type: Class): reflect.Constructor | undefined {
+	private getEmptyConstructor(type: Type): reflect.Constructor | undefined {
 		for (const ctor of type.getConstructors()) {
 			if (ctor.getParametersNum() == 0) {
 				return ctor
@@ -148,7 +150,7 @@ class DeepCloner {
 		return undefined
 	}
 
-	private hasOverrideClone(type: Class): boolean {
+	private hasOverrideClone(type: Type): boolean {
 		for (const method of type.getInstanceMethods()) {
 			if (method.getName() == "clone") {
 				return true
@@ -160,8 +162,8 @@ class DeepCloner {
 	private getObjectEntries(obj: Object): ObjectEntryType[] {
 		const entries = new Array<ObjectEntryType>()
 
-		let cls = Class.of(obj)
-	    const classHierarchy = new Array<Class>()
+		let cls = Type.of(obj)
+	    const classHierarchy = new Array<Type>()
 	    while (cls.getSuper() !== undefined) {
 	        classHierarchy.push(cls)
 	        cls = cls.getSuper()!
@@ -180,7 +182,7 @@ class DeepCloner {
 		return entries
 	}
 
-	private cloneObject(obj: Object, objType: Class, depth: int): Object {
+	private cloneObject(obj: Object, objType: Type, depth: int): Object {
 		if (obj instanceof Cloneable) {
 			if (this.hasOverrideClone(objType)) {
 				let objClone = obj as Cloneable
@@ -204,7 +206,7 @@ class DeepCloner {
 		    // TODO #33602: replace with const enum
 			const field = objEntry![/*DeepCloner.OBJ_ENTRY_FIELD*/0]
 			const fieldValCopy = this.clone(objEntry[/*DeepCloner.OBJ_ENTRY_VALUE*/1], depth)
-			const fieldValCopyType = Class.ofAny(fieldValCopy)
+			const fieldValCopyType = Type.ofAny(fieldValCopy)
 
 			if (fieldValCopyType !== undefined && reflect.internals.Types.isAssignableFrom(field.getType(), fieldValCopyType)) {
 				field.setValue(objCopy, fieldValCopy)
@@ -214,7 +216,7 @@ class DeepCloner {
 		return objCopy
 	}
 
-	private cloneFixedArray(src: Object, component: Class, depth: int): Object {
+	private cloneFixedArray(src: Object, component: Type, depth: int): Object {
 		if (component.isPrimitive()) {
 			const copy = DeepCloner.copyValueArray(src)
 			this.copies.set(src, copy)
@@ -224,7 +226,7 @@ class DeepCloner {
 		const array = src as FixedArray<Any>
 		const copy = reflect.internals.createFixedArray(component, array.length) as FixedArray<Any>
 		this.copies.set(src, copy)
-		if (Types.isPrimitiveType(component) || Types.isCharType(component) || component === Class.from<string>()) {
+		if (Types.isPrimitiveType(component) || Types.isCharType(component) || component === Type.from<string>()) {
 			copyTo(array, copy, 0, 0, array.length)
 		} else {
 			for (let i = 0; i < array.length; ++i) {
@@ -259,7 +261,7 @@ class DeepCloner {
 		if (src instanceof ValueArray<double>) {
 			return slice(src, 0)
 		}
-		throw new TypeError("Unsupported primitive array type " + Class.of(src).getName())
+		throw new TypeError("Unsupported primitive array type " + Type.of(src).getName())
 	}
 
 	private cloneDynamicArray<E>(array: Array<E>, depth: int): Array<E> {

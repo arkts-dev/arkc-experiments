@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function main(): int {
     const suite = new arktest.ArkTestsuite('JSON stringify and parse Unicode reviver tests')
     suite.addTest('emoji string round-trip', unicodeEmojiRoundtrip)
@@ -138,7 +140,7 @@ class CubeRootCompare {
 function unicodeEmojiRoundtrip(): void {
     const originalStr: string = 'Hello 😊 World 🌟'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -151,7 +153,7 @@ function reviverReplaceContainer(): void {
         container: { value: '123' }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new RootNestedReplaceObj())
+    let typ: Type = Type.of(new RootNestedReplaceObj())
     const parsedObj: RootNestedReplaceObj = JSON.parse<RootNestedReplaceObj>(jsonStr, (key: string, value: Any) => {
         if (key === 'container') {
             return { value: 'replaced' } as ReplacedContainerValue
@@ -166,7 +168,7 @@ function reviverReplaceContainer(): void {
 function unicodeAccentRoundtrip(): void {
     const originalStr: string = 'é (e\u0301)'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -182,7 +184,7 @@ function reviverComputeSum(): void {
         b: 0,
         sum: 0
     }
-    let typ: Class = Class.of(new SumResultFields())
+    let typ: Type = Type.of(new SumResultFields())
     const parsedObj: SumResultFields = JSON.parse<SumResultFields>(jsonStr, (key: string, value: Any) => {
         if (key === 'a') {
             values.a = value as number
@@ -209,7 +211,7 @@ function reviverTruncateStr(): void {
         (key: string, value: Any) => typeof value === 'string' && (value as string).length > 10 ?
             (value as string).slice(0, 10) : value
     )
-    let typ: Class = Class.of(new StrTruncateObj())
+    let typ: Type = Type.of(new StrTruncateObj())
     const parsedObj: StrTruncateObj = JSON.parse<StrTruncateObj>(jsonStr, typ) as StrTruncateObj
 
     arktest.assertEQ(parsedObj.shortTest, 'hello')
@@ -222,7 +224,7 @@ function nestedNewlineRoundtrip(): void {
         level1: { level2: 'Line1\nLine2\nLine3' }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new NestedNewlineObj())
+    let typ: Type = Type.of(new NestedNewlineObj())
     const parsedObj: NestedNewlineObj = JSON.parse<NestedNewlineObj>(jsonStr, typ) as NestedNewlineObj
 
     arktest.assertEQ(parsedObj.level1.level2, 'Line1\nLine2\nLine3')
@@ -240,7 +242,7 @@ function reviverRenameKey(): void {
         }
         return value
     })
-    let typ: Class = Class.of(new RenamePropObj())
+    let typ: Type = Type.of(new RenamePropObj())
     const parsedObj: RenamePropObj = JSON.parse<RenamePropObj>(jsonStr, typ) as RenamePropObj
 
     arktest.assertEQ(parsedObj.newKey, 'value')
@@ -277,7 +279,7 @@ function multiLangRoundtrip(): void {
         ja: 'こんにちは'
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new MultiLangObj())
+    let typ: Type = Type.of(new MultiLangObj())
     const parsedObj: MultiLangObj = JSON.parse<MultiLangObj>(jsonStr, typ) as MultiLangObj
 
     arktest.assertEQ(parsedObj.en, 'Hello')
@@ -320,7 +322,7 @@ function reviverComputeProduct(): void {
 function zeroWidthJoinerRoundtrip(): void {
     const originalStr: string = 'a\u200Cb'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -360,7 +362,7 @@ function reviverDateConvert(): void {
 function familyEmojiRoundtrip(): void {
     const originalStr: string = '👨‍👩‍👧‍👦 Family: 👨‍💻 Developer'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
     arktest.assertEQ(parsedStr, originalStr)
     arktest.assertEQ(parsedStr.includes('👨‍👩‍👧‍👦'), true)
@@ -390,7 +392,7 @@ function reviverCubeRoot(): void {
 function crlfNewlineRoundtrip(): void {
     const originalStr: string = 'Line1\r\nLine2\nLine3'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -405,7 +407,7 @@ function reviverReverseEmail(): void {
     const jsonStr: string = JSON.stringify(originalObj,
         (key: string, value: Any) => key === 'email' ? (value as string).split('').reverse().join('') : value
     )
-    let typ: Class = Class.of(new EncryptedObj())
+    let typ: Type = Type.of(new EncryptedObj())
     const parsedObj: EncryptedObj = JSON.parse<EncryptedObj>(jsonStr,
         (key: string, value: Any) => key === 'email' ? (value as string).split('').reverse().join('') : value
         , typ) as EncryptedObj
@@ -422,7 +424,7 @@ function deepSpecialKeyRoundtrip(): void {
         }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new DeepSpecialCharObj())
+    let typ: Type = Type.of(new DeepSpecialCharObj())
     const parsedObj: DeepSpecialCharObj = JSON.parse<DeepSpecialCharObj>(jsonStr, typ) as DeepSpecialCharObj
 
     arktest.assertEQ(parsedObj.level1.key401, 'value$1')
@@ -451,7 +453,7 @@ function multiPunctRoundtrip(): void {
         fr: 'Bonjour! Comment allez-vous?'
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new MultiPunctObj())
+    let typ: Type = Type.of(new MultiPunctObj())
     const parsedObj: MultiPunctObj = JSON.parse<MultiPunctObj>(jsonStr, typ) as MultiPunctObj
 
     arktest.assertEQ(parsedObj.en, 'Hello! How are you?')

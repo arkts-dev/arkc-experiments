@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function main(): int {
     const suite = new arktest.ArkTestsuite('JSON stringify and parse text transform tests')
     suite.addTest('zero-width space round-trip', zeroWidthSpaceRoundtrip)
@@ -294,7 +296,7 @@ function numToStringReplacer(): void {
     const jsonStr: string = JSON.stringify(originalObj,
         (key: string, value: Any) => typeof value === 'number' ? (value as NumToStringObj).toString() : value
     )
-    let typ: Class = Class.of(new NumToStringObj())
+    let typ: Type = Type.of(new NumToStringObj())
     const parsedObj: NumToStringObj = JSON.parse<NumToStringObj>(jsonStr, typ) as NumToStringObj
 
     arktest.assertEQ(parsedObj.a, '10')
@@ -305,7 +307,7 @@ function numToStringReplacer(): void {
 function flagEmojiRoundtrip(): void {
     const originalStr: string = '🇨🇳 China 🇺🇸 USA'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -327,7 +329,7 @@ function replacerMaskPhoneEmail(): void {
         }
         return value
     })
-    let typ: Class = Class.of(new MaskedObj())
+    let typ: Type = Type.of(new MaskedObj())
     const parsedObj: MaskedObj = JSON.parse<MaskedObj>(jsonStr, typ) as MaskedObj
 
     arktest.assertEQ(parsedObj.phone, '138****8000')
@@ -337,7 +339,7 @@ function replacerMaskPhoneEmail(): void {
 function zwjRoundtrip(): void {
     const originalStr: string = 'a\u200Db'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
     arktest.assertEQ(parsedStr, originalStr)
     arktest.assertEQ(parsedStr.includes('\u200D'), true)
@@ -351,7 +353,7 @@ function nanInfToNull(): void {
         normal: 100
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new SpecialNumFilterObj())
+    let typ: Type = Type.of(new SpecialNumFilterObj())
     const parsedObj: SpecialNumFilterObj = JSON.parse<SpecialNumFilterObj>(jsonStr, typ) as SpecialNumFilterObj
 
     arktest.assertEQ(parsedObj.nan, null)
@@ -367,7 +369,7 @@ function deepNanInfToNull(): void {
         }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new DeepSpecialNumObj())
+    let typ: Type = Type.of(new DeepSpecialNumObj())
     const parsedObj: DeepSpecialNumObj = JSON.parse<DeepSpecialNumObj>(jsonStr, typ) as DeepSpecialNumObj
 
     arktest.assertEQ(parsedObj.level1.nan, null)
@@ -378,7 +380,7 @@ function deepNanInfToNull(): void {
 function skinToneEmojiRoundtrip(): void {
     const originalStr: string = '👨🏿‍💻 Dark skin developer'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -393,7 +395,7 @@ function mathSymbolRoundtrip(): void {
         }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new MathSymbolObj())
+    let typ: Type = Type.of(new MathSymbolObj())
     const parsedObj: MathSymbolObj = JSON.parse<MathSymbolObj>(jsonStr, typ) as MathSymbolObj
 
     arktest.assertEQ(parsedObj.formulas.axToBb, 'sum')
@@ -405,7 +407,7 @@ function multiBracketRoundtrip(): void {
         text: '中文（括号）、英文()、日文（かっこ）'
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new MultiBracketObj())
+    let typ: Type = Type.of(new MultiBracketObj())
     const parsedObj: MultiBracketObj = JSON.parse<MultiBracketObj>(jsonStr, typ) as MultiBracketObj
     arktest.assertEQ(parsedObj.text, '中文（括号）、英文()、日文（かっこ）')
     arktest.assertEQ(parsedObj.text.includes('（'), true)
@@ -423,7 +425,7 @@ function replacerClampValues(): void {
         }
         return value
     })
-    let typ: Class = Class.of(new ValueClampObj())
+    let typ: Type = Type.of(new ValueClampObj())
     const parsedObj: ValueClampObj = JSON.parse<ValueClampObj>(jsonStr, typ) as ValueClampObj
 
     arktest.assertEQ(parsedObj.score, 100)
@@ -433,7 +435,7 @@ function replacerClampValues(): void {
 function subflagEmojiRoundtrip(): void {
     const originalStr: string = '🏴󠁧󠁢󠁥󠁮󠁧󠁿 UK 🇪🇸 Spain'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -452,7 +454,7 @@ function replacerMaskCardNum(): void {
         }
         return value
     })
-    let typ: Class = Class.of(new PartialMaskObj())
+    let typ: Type = Type.of(new PartialMaskObj())
     const parsedObj: PartialMaskObj = JSON.parse<PartialMaskObj>(jsonStr, typ) as PartialMaskObj
     arktest.assertEQ(parsedObj.cardNumber, '6222********0123')
     arktest.assertEQ(parsedObj.phone, '13800138000')
@@ -463,7 +465,7 @@ function multiQuoteRoundtrip(): void {
         text: '中文“引号”、英文"引号"、日文「引用」'
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new MultiQuoteObj())
+    let typ: Type = Type.of(new MultiQuoteObj())
     const parsedObj: MultiQuoteObj = JSON.parse<MultiQuoteObj>(jsonStr, typ) as MultiQuoteObj
     arktest.assertEQ(parsedObj.text, '中文“引号”、英文"引号"、日文「引用」')
     arktest.assertEQ(parsedObj.text.includes('“'), true)
@@ -478,7 +480,7 @@ function deepZeroWidthRoundtrip(): void {
         }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new DeepZeroWidthObj())
+    let typ: Type = Type.of(new DeepZeroWidthObj())
     const parsedObj: DeepZeroWidthObj = JSON.parse<DeepZeroWidthObj>(jsonStr, typ) as DeepZeroWidthObj
 
     arktest.assertEQ(parsedObj.level1.keyy, 'value\u200C1')
@@ -491,7 +493,7 @@ function reviverValidateType(): void {
         data: { message: 'success', timestamp: Date.now() }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new ApiResponse())
+    let typ: Type = Type.of(new ApiResponse())
     const parsedObj: ApiResponse = JSON.parse<ApiResponse>(jsonStr, (key: string, value: Any) => {
         if (key === 'code' && typeof value !== 'number') {
             throw new Error('code must be number')
@@ -508,7 +510,7 @@ function reviverValidateType(): void {
 function foodEmojiRoundtrip(): void {
     const originalStr: string = '🍕 Pizza 🍟 Fries 🍔 Burger'
     const jsonStr: string = JSON.stringify(originalStr)
-    let typ: Class = Class.of(new String())
+    let typ: Type = Type.of(new String())
     const parsedStr: string = JSON.parse<string>(jsonStr, typ) as string
 
     arktest.assertEQ(parsedStr, originalStr)
@@ -524,7 +526,7 @@ function chemicalSymbolRoundtrip(): void {
         }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new ChemicalSymbolObj())
+    let typ: Type = Type.of(new ChemicalSymbolObj())
     const parsedObj: ChemicalSymbolObj = JSON.parse<ChemicalSymbolObj>(jsonStr, typ) as ChemicalSymbolObj
 
     arktest.assertEQ(parsedObj.elements.H2O, 'Water')
@@ -539,7 +541,7 @@ function musicSymbolRoundtrip(): void {
         }
     }
     const jsonStr: string = JSON.stringify(originalObj)
-    let typ: Class = Class.of(new MusicSymbolObj())
+    let typ: Type = Type.of(new MusicSymbolObj())
     const parsedObj: MusicSymbolObj = JSON.parse<MusicSymbolObj>(jsonStr, typ) as MusicSymbolObj
 
     arktest.assertEQ(parsedObj.notes.Cx23, 'Middle C Sharp')
@@ -564,7 +566,7 @@ function emojiNestedObject(): void {
     }
     const jsonStr: string = JSON.stringify(originalObj)
     const parsedObj: EmojiNestedObj = JSON.parse<EmojiNestedObj>(
-        jsonStr, Class.from<EmojiNestedObj>()) as EmojiNestedObj
+        jsonStr, Type.from<EmojiNestedObj>()) as EmojiNestedObj
 
     arktest.assertEQ(parsedObj.user.name, '😊 Alice')
     arktest.assertEQ(parsedObj.user.status, '🎉 Online')
@@ -586,7 +588,7 @@ function reviverDefaultValues(): void {
             return value ?? 3000
         }
         return value
-    }, Class.from<DefaultValueDeepObj>()) as DefaultValueDeepObj
+    }, Type.from<DefaultValueDeepObj>()) as DefaultValueDeepObj
     arktest.assertEQ(parsedObj.config.layout, '')
     arktest.assertEQ(parsedObj.config.nested.timeout, 0)
 }
@@ -600,7 +602,7 @@ function zeroWidthCharObjRoundtrip(): void {
     }
     const jsonStr: string = JSON.stringify(originalObj)
     const parsedObj: ZeroWidthCharObj = JSON.parse<ZeroWidthCharObj>(jsonStr,
-        Class.from<ZeroWidthCharObj>()) as ZeroWidthCharObj
+        Type.from<ZeroWidthCharObj>()) as ZeroWidthCharObj
 
     arktest.assertEQ(parsedObj.text.withJoiner, 'a\u200Db')
     arktest.assertEQ(parsedObj.text.withSpace, 'x\u200By')
@@ -616,7 +618,7 @@ function specialCharConfigRoundtrip(): void {
     }
     const jsonStr: string = JSON.stringify(originalObj)
     const parsedObj: SpecialCharConfigObj = JSON.parse<SpecialCharConfigObj>(jsonStr,
-        Class.from<SpecialCharConfigObj>()) as SpecialCharConfigObj
+        Type.from<SpecialCharConfigObj>()) as SpecialCharConfigObj
 
     arktest.assertEQ(parsedObj.settings.api_endpoint, 'https://api.example.com/v1')
     arktest.assertEQ(parsedObj.settings.nested.timeout_ms, 5000)
@@ -666,7 +668,7 @@ function zeroWidthNonJoinerRoundtrip(): void {
     }
     const jsonStr: string = JSON.stringify(originalObj)
     const parsedObj: ZeroWidthNonJoinerObj = JSON.parse<ZeroWidthNonJoinerObj>(jsonStr,
-        Class.from<ZeroWidthNonJoinerObj>()) as ZeroWidthNonJoinerObj
+        Type.from<ZeroWidthNonJoinerObj>()) as ZeroWidthNonJoinerObj
     arktest.assertEQ(parsedObj.texts.original, 'a\u200Cb')
     arktest.assertEQ(parsedObj.texts.nested.combined, 'x\u200Cy')
 }
@@ -681,7 +683,7 @@ function reviverClampRange(): void {
             return Math.max(0, Math.min(100, value as number))
         }
         return value
-    }, Class.from<ValueRangeCheckObj>()) as ValueRangeCheckObj
+    }, Type.from<ValueRangeCheckObj>()) as ValueRangeCheckObj
     arktest.assertEQ(parsedObj.settings.volume, 100)
     arktest.assertEQ(parsedObj.settings.brightness, 0)
 }

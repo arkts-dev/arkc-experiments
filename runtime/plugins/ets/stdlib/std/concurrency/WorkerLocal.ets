@@ -22,6 +22,8 @@ package std.concurrency;
  * returns undefined, if there are no value and Wrapper<T> with undefined if
  * one has stored an undefined value
  */
+import { CoroutineExtras } from "arkruntime/debug";
+
 class Wrapper <T> {
     constructor() {}
     constructor(value: T) {

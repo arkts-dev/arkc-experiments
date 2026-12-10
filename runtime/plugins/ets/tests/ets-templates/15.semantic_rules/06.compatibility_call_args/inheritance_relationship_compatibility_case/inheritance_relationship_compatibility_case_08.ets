@@ -17,11 +17,13 @@
 desc: Verifying compatibility between abstract class and child class.
 ---*/
 
+import { Type } from "arkruntime";
+
 abstract class AbstractClass {}
 class ConcreteClass extends AbstractClass {}
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

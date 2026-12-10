@@ -43,7 +43,7 @@
 
 .record std.core.Object <external>
 
-.record std.core.Runtime <external>
+.record arkruntime.Runtime <external>
 
 .record std.core.String <external>
 
@@ -201,7 +201,7 @@ jump_label_2:
 	jmp jump_label_2
 jump_label_1:
 	lda.str "Worker"
-	call.acc std.core.Runtime.failedTypeCastException:(std.core.Object,std.core.String,u1), v3, v0, v0, 0x1
+	call.acc arkruntime.Runtime.failedTypeCastException:(std.core.Object,std.core.String,u1), v3, v0, v0, 0x1
 	sta.obj v0
 	throw v0
 jump_label_0:
@@ -210,7 +210,7 @@ jump_label_0:
 	return.64
 }
 
-.function std.core.ClassCastError std.core.Runtime.failedTypeCastException(std.core.Object a0, std.core.String a1, u1 a2) <native, external, static, access.function=public>
+.function std.core.ClassCastError arkruntime.Runtime.failedTypeCastException(std.core.Object a0, std.core.String a1, u1 a2) <native, external, static, access.function=public>
 
 .function void dump_test.Adder._ctor_(dump_test.Adder a0) <ctor, access.function=public> {
 	call.short std.core.Object._ctor_:(std.core.Object), a0

@@ -33,9 +33,9 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 
     std::array functions = {
         ani_native_function {"leakString", ":C{std.core.String}", reinterpret_cast<void *>(Leak)},
-        ani_native_function {"leakClass", ":C{std.core.Class}", reinterpret_cast<void *>(Leak)},
-        ani_native_function {"leakLinker", ":C{std.core.RuntimeLinker}", reinterpret_cast<void *>(Leak)},
-        ani_native_function {"leakClassArray", ":A{C{std.core.Class}}", reinterpret_cast<void *>(Leak)},
+        ani_native_function {"leakClass", ":C{arkruntime.Type}", reinterpret_cast<void *>(Leak)},
+        ani_native_function {"leakLinker", ":C{arkruntime.Linker}", reinterpret_cast<void *>(Leak)},
+        ani_native_function {"leakClassArray", ":A{C{arkruntime.Type}}", reinterpret_cast<void *>(Leak)},
         ani_native_function {"leakByteArray", ":A{b}", reinterpret_cast<void *>(Leak)},
     };
 

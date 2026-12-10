@@ -17,11 +17,13 @@
 desc: Verifying compatibility between child interface and parent interface.
 ---*/
 
+import { Type } from "arkruntime";
+
 interface ParentInterface {}
 interface ChildInterface extends ParentInterface {}
 
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.of(a as Object) === Class.of(b as Object);
+    return Type.of(a as Object) === Type.of(b as Object);
 }
 
 function main(): void {

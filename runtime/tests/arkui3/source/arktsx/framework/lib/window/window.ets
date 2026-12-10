@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 import { memo } from 'arkui.incremental.runtime.annotations'
 import {
     NodeAttach,
@@ -1491,5 +1493,5 @@ export class WindowNode extends WindowFocusable implements WindowContext {
 }
 
 function className(object?: Object): string {
-    return object ? Class.of(object).getName() : 'null'
+    return object ? Type.of(object).getName() : 'null'
 }

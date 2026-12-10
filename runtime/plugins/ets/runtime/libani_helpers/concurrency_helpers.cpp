@@ -179,7 +179,7 @@ AniWorkerId GetWorkerId(ani_env *env)
     CHECK_RETURN_IF_EQ(env, nullptr, -1);
 
     ani_class cls = nullptr;
-    env->FindClass("std.debug.concurrency.CoroutineExtras", &cls);
+    env->FindClass("arkruntime.debug.CoroutineExtras", &cls);
     ani_static_method getWorkerId {};
     env->Class_FindStaticMethod(cls, "getWorkerId", nullptr, &getWorkerId);
     AniWorkerId id;

@@ -32,6 +32,8 @@ expected_error:
     ark-with-jit-repeats.ark: 'E/verifier: Method verification failed: void union_arg_unresolved.ETSGLOBAL::foo()'
 ---*/
 
+import { LinkerVerificationError } from "arkruntime";
+
 declare class NoImpl {}
 
 class classWithNoImplField {

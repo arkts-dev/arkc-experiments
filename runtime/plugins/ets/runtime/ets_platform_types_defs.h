@@ -23,7 +23,7 @@
 #define ETS_PLATFORM_TYPES_LIST(TP, AN, IM, SM, RESERVED)                                                                       \
     /* Core runtime type system */                                                                                    \
     TP("Lstd/core/Object;", coreObject)                                                                               \
-    TP("Lstd/core/Class;", coreClass)                                                                                 \
+    TP("Larkruntime/Type;", coreClass)                                                                               \
     TP("Lstd/core/Null;", coreNull)                                                                                   \
     TP("Lstd/core/String;", coreString)                                                                               \
     TP("Lstd/core/LineString;", coreLineString)                                                                       \
@@ -48,38 +48,36 @@
     TP("Lstd/core/TupleN;", coreTupleN)                                                                               \
     TP("Lstd/core/BaseEnum;", coreBaseEnum)                                                                           \
     /* Builtin language annotations */                                                                                \
-    AN("Larkruntime/annotation/InternalAPI;", arkruntimeAnnotationInternalAPI)                                        \
-    AN("Larkruntime/annotation/Module;", arkruntimeAnnotationModule)                                                  \
-    AN("Larkruntime/annotation/FunctionReference;", arkruntimeAnnotationFunctionReference)                            \
-    AN("Larkruntime/annotation/Async;", arkruntimeAnnotationAsync)                                                    \
+    AN("Larkruntime/annotation/InternalAPI;", arkruntimeAnnotationInternalAPI)                                       \
+    AN("Larkruntime/annotation/Module;", arkruntimeAnnotationModule)                                                 \
+    AN("Larkruntime/annotation/FunctionReference;", arkruntimeAnnotationFunctionReference)                           \
+    AN("Larkruntime/annotation/Async;", arkruntimeAnnotationAsync)                                                   \
     AN("Lstd/annotations/InterfaceObjectLiteral;", annotationsInterfaceObjectLiteral)                                 \
-    AN("Larkruntime/annotation/OptionalParametersAnnotation;",                                                        \
+    AN("Larkruntime/annotation/OptionalParametersAnnotation;",                                                       \
        arkruntimeAnnotationFunctionsOptionalParametersAnnotation)                                                     \
-    AN("Larkruntime/annotation/NamedFunctionObject;", arkruntimeAnnotationNamedFunctionObject)                        \
-    AN("Larkruntime/annotation/AsyncFunctionObject;", arkruntimeAnnotationAsyncFunctionObject)                        \
+    AN("Larkruntime/annotation/NamedFunctionObject;", arkruntimeAnnotationNamedFunctionObject)                       \
+    AN("Larkruntime/annotation/AsyncFunctionObject;", arkruntimeAnnotationAsyncFunctionObject)                       \
     /* ANI */                                                                                                         \
     AN("Lstd/annotations/ani/unsafe/Quick;", annotationsAniUnsafeQuick)                                               \
     AN("Lstd/annotations/ani/unsafe/Direct;", annotationsAniUnsafeDirect)                                             \
     /* Runtime linkage */                                                                                             \
-    TP("Lstd/core/RuntimeLinker;", coreRuntimeLinker)                                                                 \
-    IM("Lstd/core/RuntimeLinker;", "loadClass", "Lstd/core/String;Lstd/core/Boolean;:Lstd/core/Class;",               \
-       coreRuntimeLinkerLoadClass)                                                                                    \
-    TP("Lstd/core/BootRuntimeLinker;", coreBootRuntimeLinker)                                                         \
-    TP("Lstd/core/AbcRuntimeLinker;", coreAbcRuntimeLinker)                                                           \
-    TP("Lstd/core/MemoryRuntimeLinker;", coreMemoryRuntimeLinker)                                                     \
-    TP("Larkruntime/AbcFile;", arkruntimeAbcFile)                                                                     \
-    TP("Larkruntime/AbcFileNotFoundError;", arkruntimeAbcFileNotFoundError)                                           \
+    TP("Larkruntime/Linker;", coreRuntimeLinker)                                                                     \
+    TP("Larkruntime/BootLinker;", coreBootRuntimeLinker)                                                             \
+    TP("Larkruntime/AbcLinker;", coreAbcRuntimeLinker)                                                               \
+    TP("Larkruntime/InMemoryAbcLinker;", coreMemoryRuntimeLinker)                                                    \
+    TP("Larkruntime/AbcFile;", arkruntimeAbcFile)                                                                    \
+    TP("Larkruntime/AbcFileNotFoundError;", arkruntimeAbcFileNotFoundError)                                          \
     /* Linker errors */                                                                                               \
-    TP("Lstd/core/LinkerClassNotFoundError;", coreLinkerClassNotFoundError)                                           \
-    TP("Lstd/core/LinkerUnresolvedFieldError;", coreLinkerUnresolvedFieldError)                                       \
-    TP("Lstd/core/LinkerUnresolvedMethodError;", coreLinkerUnresolvedMethodError)                                     \
-    TP("Lstd/core/LinkerUnresolvedClassError;", coreLinkerUnresolvedClassError)                                       \
-    TP("Lstd/core/LinkerTypeCircularityError;", coreLinkerTypeCircularityError)                                       \
-    TP("Lstd/core/LinkerMethodConflictError;", coreLinkerMethodConflictError)                                         \
+    TP("Larkruntime/LinkerClassNotFoundError;", coreLinkerClassNotFoundError)                                        \
+    TP("Larkruntime/LinkerUnresolvedFieldError;", coreLinkerUnresolvedFieldError)                                    \
+    TP("Larkruntime/LinkerUnresolvedMethodError;", coreLinkerUnresolvedMethodError)                                  \
+    TP("Larkruntime/LinkerUnresolvedClassError;", coreLinkerUnresolvedClassError)                                    \
+    TP("Larkruntime/LinkerTypeCircularityError;", coreLinkerTypeCircularityError)                                    \
+    TP("Larkruntime/LinkerMethodConflictError;", coreLinkerMethodConflictError)                                      \
     /* Core error handling */                                                                                         \
-    TP("Larkruntime/StackTraceElement;", arkruntimeStackTraceElement)                                                 \
+    TP("Larkruntime/StackTraceElement;", arkruntimeStackTraceElement)                                                \
     TP("Lstd/core/ErrorOptions;", coreErrorOptions)                                                                   \
-    TP("Lstd/core/ErrorOptionsImpl;", coreErrorOptionsImpl)                                                           \
+    TP("Larkruntime/ErrorOptionsImpl;", coreErrorOptionsImpl)                                                        \
     TP("Lstd/core/OutOfMemoryError;", coreOutOfMemoryError)                                                           \
     TP("Lstd/core/StackOverflowError;", coreStackOverflowError)                                                       \
     TP("Lstd/core/IllegalArgumentError;", coreIllegalArgumentError)                                                   \
@@ -87,7 +85,7 @@
     TP("Lstd/core/IllegalLockStateError;", coreIllegalLockStateError)                                                 \
     TP("Lstd/core/UnsupportedOperationError;", coreUnsupportedOperationError)                                         \
     TP("Lstd/core/NegativeArraySizeError;", coreNegativeArraySizeError)                                               \
-    TP("Lstd/core/InvalidJobOperationError;", coreInvalidJobOperationError)                                           \
+    TP("Larkruntime/InvalidJobOperationError;", coreInvalidJobOperationError)                                        \
     TP("Lstd/core/InvalidAsyncOperationError;", coreInvalidAsyncOperationError)                                       \
     TP("Lstd/core/RangeError;", coreRangeError)                                                                       \
     TP("Lstd/core/SyntaxError;", coreSyntaxError)                                                                     \
@@ -121,7 +119,7 @@
     /* Object array */                                                                                                \
     TP("[Lstd/core/Object;", coreObjectArray)                                                                         \
     /* Concurrency */                                                                                                 \
-    TP("Larkruntime/AsyncContext;", arkruntimeAsyncContext)                                                           \
+    TP("Larkruntime/AsyncContext;", arkruntimeAsyncContext)                                                          \
     TP("Lstd/core/Promise;", corePromise)                                                                             \
     IM("Lstd/core/Promise;", "subscribeOnAnotherPromise", "Lstd/core/PromiseLike;:V",                                 \
        corePromiseSubscribeOnAnotherPromise)                                                                          \
@@ -190,20 +188,20 @@
     RESERVED(retiredCoreMethod)                                                                                       \
     RESERVED(retiredCoreTypeAPIParameter)                                                                             \
     RESERVED(retiredCoreClassType)                                                                                    \
-    TP("Lstd/core/reflect/InstanceField;", coreReflectInstanceField)                                                  \
-    TP("Lstd/core/reflect/InstanceMethod;", coreReflectInstanceMethod)                                                \
-    TP("Lstd/core/reflect/StaticField;", coreReflectStaticField)                                                      \
-    TP("Lstd/core/reflect/StaticMethod;", coreReflectStaticMethod)                                                    \
-    TP("Lstd/core/reflect/Constructor;", coreReflectConstructor)                                                      \
+    TP("Larkruntime/reflect/InstanceField;", coreReflectInstanceField)                                               \
+    TP("Larkruntime/reflect/InstanceMethod;", coreReflectInstanceMethod)                                             \
+    TP("Larkruntime/reflect/StaticField;", coreReflectStaticField)                                                   \
+    TP("Larkruntime/reflect/StaticMethod;", coreReflectStaticMethod)                                                 \
+    TP("Larkruntime/reflect/Constructor;", coreReflectConstructor)                                                   \
     /* Proxy */                                                                                                       \
-    TP("Lstd/core/reflect/Proxy;", coreReflectProxy)                                                                  \
-    IM("Lstd/core/reflect/Proxy;", "<ctor>", "Lstd/core/reflect/InvocationHandler;:V", coreReflectProxyConstructor)   \
-    IM("Lstd/core/reflect/Proxy;", "getHandler", ":Lstd/core/reflect/InvocationHandler;", coreReflectProxyGetHandler) \
-    SM("Lstd/core/reflect/Proxy;", "invoke", "Lstd/core/reflect/Proxy;Lstd/core/reflect/InstanceMethod;[LY;:LY;",     \
+    TP("Larkruntime/reflect/Proxy;", coreReflectProxy)                                                               \
+    IM("Larkruntime/reflect/Proxy;", "<ctor>", "Larkruntime/reflect/InvocationHandler;:V", coreReflectProxyConstructor)\
+    IM("Larkruntime/reflect/Proxy;", "getHandler", ":Larkruntime/reflect/InvocationHandler;", coreReflectProxyGetHandler)\
+    SM("Larkruntime/reflect/Proxy;", "invoke", "Larkruntime/reflect/Proxy;Larkruntime/reflect/InstanceMethod;[LY;:LY;",\
        coreReflectProxyInvoke)                                                                                        \
-    SM("Lstd/core/reflect/Proxy;", "invokeSet", "Lstd/core/reflect/Proxy;Lstd/core/reflect/InstanceMethod;LY;:V",     \
+    SM("Larkruntime/reflect/Proxy;", "invokeSet", "Larkruntime/reflect/Proxy;Larkruntime/reflect/InstanceMethod;LY;:V",\
        coreReflectProxyInvokeSet)                                                                                     \
-    SM("Lstd/core/reflect/Proxy;", "invokeGet", "Lstd/core/reflect/Proxy;Lstd/core/reflect/InstanceMethod;:LY;",      \
+    SM("Larkruntime/reflect/Proxy;", "invokeGet", "Larkruntime/reflect/Proxy;Larkruntime/reflect/InstanceMethod;:LY;",\
        coreReflectProxyInvokeGet)                                                                                     \
     /* Process */                                                                                                     \
     TP("Lstd/core/StdProcess;", coreStdProcess)                                                                       \

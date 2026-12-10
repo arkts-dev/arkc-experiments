@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class TestClass {}
 
 interface TestInterface {}
@@ -170,7 +172,7 @@ class UndefinedUnionTypeTestClass {
 
 function undefinedUnionTypeTest() {
     let obj = new UndefinedUnionTypeTestClass();
-    let ct = Class.from<UndefinedUnionTypeTestClass>();
+    let ct = Type.from<UndefinedUnionTypeTestClass>();
     for (const method of ct.getInstanceMethods()) {
         if (method.getName().contains('Undefined', 0)) {
             arktest.assertEQ(method.invoke(obj, [undefined]), 1);
@@ -299,7 +301,7 @@ class ReferenceTypeTestClass {
 
 function referenceTypeTest() {
     let obj = new ReferenceTypeTestClass();
-    let ct = Class.from<ReferenceTypeTestClass>();
+    let ct = Type.from<ReferenceTypeTestClass>();
     for (const method of ct.getInstanceMethods()) {
         if (method.getName().contains('Undefined', 0)) {
             arktest.assertEQ(method.invoke(obj, [undefined]), 1);

@@ -1,0 +1,54 @@
+--- a/src/arkts/observable.ts
++++ b/src/arkts/observable.ts
+@@ -12,6 +12,8 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++
++import { Type, reflect } from "arkruntime";
+ 
+ export function getObservableTarget(value: Object): Object {
+     // do not use proxy for own observables
+@@ -1115,8 +1117,8 @@
+ }
+ 
+ function createProxy<T extends Object>(object: T): reflect.Proxy {
+-    const ifaces = Class.of(object).getInterfaces()
+-    const linker = Class.current().getLinker()
++    const ifaces = Type.of(object).getInterfaces()
++    const linker = Type.current().getLinker()
+     const handler = new ProxyHandler(object)
+     return reflect.Proxy.create(linker, ifaces, handler)
+ }
+--- a/src/arkts/ts-reflection.ts
++++ b/src/arkts/ts-reflection.ts
+@@ -13,8 +13,10 @@
+  * limitations under the License.
+  */
+ 
++import { Type } from "arkruntime";
++
+ export function className(object?: Object): string {
+-    return object ? Class.of(object).getName() : 'null';
++    return object ? Type.of(object).getName() : 'null';
+ }
+ 
+ export function isFunction(object?: Object): boolean {
+@@ -29,5 +31,5 @@
+ }
+ 
+ export function isNotPrimitive(value: Object): boolean {
+-    return !Class.of(value).isPrimitive();
++    return !Type.of(value).isPrimitive();
+ }
+--- a/src/arkts/utils.ts
++++ b/src/arkts/utils.ts
+@@ -12,6 +12,8 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++
++import { Coroutine, GC } from "arkruntime";
+ 
+ export function errorAsString(error: Any): string {
+     if (error instanceof Error) {

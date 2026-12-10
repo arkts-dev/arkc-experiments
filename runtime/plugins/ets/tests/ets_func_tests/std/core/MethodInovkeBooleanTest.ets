@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class MethodTestClass {
     uppercaseBooleanTest(b: Boolean): Boolean {
         return b;
@@ -51,7 +53,7 @@ class MethodTestClass {
 
 function testBoolean(): void {
     let obj = new MethodTestClass();
-    let ct = Class.from<MethodTestClass>();
+    let ct = Type.from<MethodTestClass>();
     for (const method of ct.getInstanceMethods()) {
         if (method.getName().endsWith('BooleanTest') && !method.getName().startsWith('rest')) {
             let ret = method.invoke(obj, [false]);
@@ -72,7 +74,7 @@ function testBoolean(): void {
 
 function testRestBoolean(): void {
     let obj = new MethodTestClass();
-    let ct = Class.from<MethodTestClass>();
+    let ct = Type.from<MethodTestClass>();
     let args = [true, new Boolean(true), false, new Boolean(false)];
     let result = 'truetruefalsefalse';
     for (const method of ct.getInstanceMethods()) {

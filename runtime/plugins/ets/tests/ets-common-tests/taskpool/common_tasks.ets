@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
-import { CoroutineExtras, AtomicFlag } from 'std/debug/concurrency';
+import { Coroutine, GC, Type } from "arkruntime";
+import { CoroutineExtras, RuntimeDebug } from "arkruntime/debug";
+
+import { AtomicFlag } from "std/debug/concurrency";
 
 function returnAbc(): string {
     return (() => 'a')() + (() => 'b')() + (() => 'c')();
@@ -1332,7 +1335,7 @@ class TestFoo {
 async function useTestFoo() {
     let task = new taskpool.Task(TestFoo.create, 'test');
     let res = await taskpool.execute(task) as TestFoo;
-    let type = Class.from<TestFoo>();
+    let type = Type.from<TestFoo>();
     res.nums.push(1, 2, 3);
     arktest.assertEQ(res.describe(), 'test:0:true');
     arktest.assertEQ(RuntimeDebug.countInstancesOfClass(type), 1);
@@ -1341,7 +1344,7 @@ async function useTestFoo() {
 async function testTaskpoolReturnObjWithGC() {
     await useTestFoo();
 
-    let type = Class.from<TestFoo>();
+    let type = Type.from<TestFoo>();
     let instanceCount = RuntimeDebug.countInstancesOfClass(type);
     if (instanceCount != 0) {
         const gcId = GC.startGC(GC.Cause.FULL, GC.IN_PLACE_MODE);

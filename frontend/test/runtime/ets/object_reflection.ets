@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class Base {
     private secret: int = 4;
     protected parent: string = "base";
@@ -73,8 +75,8 @@ function main(): void {
     const o = new Child();
     check(o, ["secret", "parent", "child", "missing", "nil"], [4, "base", 3, undefined, null]);
     arktest.assertFalse(Object.hasOwn(o, "ignored"));
-    arktest.assertEQ(Class.of(o).getInstanceField("secret"), undefined);
-    arktest.assertEQ(Class.from<Base>().getInstanceField("secret"), undefined);
+    arktest.assertEQ(Type.of(o).getInstanceField("secret"), undefined);
+    arktest.assertEQ(Type.from<Base>().getInstanceField("secret"), undefined);
     checkArray(new Array<int>(2, 5), [2, 5]);
     checkArray([3, undefined] as FixedArray<int | undefined>, [3, undefined]);
     checkArray([6, 8] as ValueArray<int>, [6, 8]);
@@ -91,6 +93,6 @@ function main(): void {
     arktest.assertEQ(Object.getOwnPropertyNames(named).join("|"), "length|name");
     arktest.assertEQ(named.name, "named");
     check(Color.Red, ["value", "name", "#ordinal"], [0, "Red", 0]);
-    arktest.assertEQ(Class.ofAny(null), Class.from<null>());
-    arktest.assertEQ(Class.ofAny(undefined), undefined);
+    arktest.assertEQ(Type.ofAny(null), Type.from<null>());
+    arktest.assertEQ(Type.ofAny(undefined), undefined);
 }

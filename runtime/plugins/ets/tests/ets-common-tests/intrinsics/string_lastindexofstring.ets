@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 let Empty: String = '';
 let OneChar: String = 'x';
 let EscChars: String = '\f\n\r\t\v';

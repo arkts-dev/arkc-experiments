@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 import { launch } from 'std/concurrency'
 
 class Key {

@@ -15,6 +15,8 @@
 
 package std.core;
 
+import { Runtime } from "arkruntime";
+
 final class FinRegNode<T> extends BaseWeakRef<Any> {
     constructor(obj: Any, arg: T, token: WeakRef<Object> | undefined, finReg: FinalizationRegistry<T>) {
         super(obj);

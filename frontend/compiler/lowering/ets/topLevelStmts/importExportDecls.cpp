@@ -37,20 +37,23 @@
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
 #include "generated/diagnostic.h"
+#include "generated/signatures.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 
 static std::string GetArkruntimeImports()
 {
-    static std::array IMPORTED_NAMES = {std::string_view("stub"), std::string_view("annotation")};
-
     std::string importString = "import {";
-    for (const auto &name : IMPORTED_NAMES) {
-        importString +=
-            std::string(name) + " as " + std::string(ARKRUNTIME_IMPORT_ALIAS_PREFIX) + std::string(name) + ", ";
+    const auto append = [&importString](std::string_view name) {
+        importString.append(name).append(" as ").append(ARKRUNTIME_IMPORT_ALIAS_PREFIX).append(name).append(", ");
+    };
+    append("stub");
+    append("annotation");
+    for (auto name : Signatures::ARKRUNTIME_CLASS_IMPORTS) {
+        append(name);
     }
-    importString += "} from \'arkruntime\';";
+    importString += "} from 'arkruntime';";
     return importString;
 }
 
@@ -58,13 +61,6 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
 {
     std::string importStdlibFile;
     for (const auto &path : util::Helpers::StdLib()) {
-        if (path == "std/math/consts") {
-            // NOTE(dkofanov): for some reason, 'consts.ets' is imported manually in stdlib sources.
-            // Without this 'if', definitions from this file are emitted to each file, polluting global namespace.
-            // The 'math.ets' has the same problem, but due to it has tests which use, for instance, a global
-            // 'abs()' function, it is not skipped for now.
-            continue;
-        }
         if (path == "arkruntime") {
             /*
              * NOTE(knazarov): workaround to be able to work with arkruntime entities
@@ -77,6 +73,9 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
              * importStdlibFile += "import * as %%arkruntime%% from \'arkruntime\';";
              */
             importStdlibFile += GetArkruntimeImports();
+            continue;
+        }
+        if (!util::Helpers::IsPreludePackage(path) && !ctx_->config->options->IsGenStdlib()) {
             continue;
         }
         importStdlibFile += "import * from \"" + path + "\";";
@@ -93,13 +92,16 @@ void ImportExportDecls::IntroduceStdlibImportProgram()
     if (UNLIKELY(ctx_->config->options->IsGenStdlib())) {
         for (const auto *import : imports) {
             auto prog = importManager->SearchResolved(import->ImportInfo());
-            if (prog->GetModuleKind() == util::ModuleKind::CACHE_DECL) {
+            if (prog != nullptr && prog->GetModuleKind() == util::ModuleKind::CACHE_DECL) {
                 auto resolved = import->ResolvedSource();
                 ctx_->diagnosticEngine->LogDiagnostic(diagnostic::GEN_STDLIB_DECLS,
                                                       util::DiagnosticMessageParams {resolved}, import->Start());
             }
         }
     }
+    imports.erase(std::remove_if(imports.begin(), imports.end(),
+                                 [](const auto *import) { return !util::Helpers::IsPreludePackage(import->Source()->Str().Utf8()); }),
+                  imports.end());
     varbinder_->SetDefaultImports(std::move(imports));
 }
 

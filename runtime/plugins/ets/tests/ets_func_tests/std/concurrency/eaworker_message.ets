@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 class Event {
     constructor() {
         this.promise = new Promise<boolean>((resolve: (val: boolean) => void) => {

@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { Type } from "arkruntime";
+
 import { Serializer } from './serializer'
 
 /**
@@ -576,7 +578,7 @@ export namespace JsonConverter {
     export function resolve<Value>(value: Value): Converter<Value> {
         const converter = find(value)
         if (converter) { return converter }
-        const name = value instanceof object ? Class.of(value).getName() : typeof value
+        const name = value instanceof object ? Type.of(value).getName() : typeof value
         throw new Error('Could not resolve Converter for type: ' + name)
     }
 }
@@ -833,7 +835,7 @@ export namespace JsonSerializer {
     export function resolve<Value>(value: Value): Serializer<Value> {
         const serializer = find(value)
         if (serializer) { return serializer }
-        const name = value instanceof object ? Class.of(value).getName() : typeof value
+        const name = value instanceof object ? Type.of(value).getName() : typeof value
         throw new Error('Could not resolve Serializer for type: ' + name)
     }
 }

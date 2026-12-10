@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
-function createProxy(ifaces: FixedArray<Class>, handle: reflect.InvocationHandler) : reflect.Proxy {
-    let linker = Class.current().getLinker()
+import { Type, reflect } from "arkruntime";
+
+function createProxy(ifaces: FixedArray<Type>, handle: reflect.InvocationHandler) : reflect.Proxy {
+    let linker = Type.current().getLinker()
     return reflect.Proxy.create(linker, ifaces, handle)
 }
 
@@ -125,9 +127,9 @@ class BHandler implements reflect.InvocationHandler {
 
 // Test Array
 function createAProxyTest(){
-    let ifacesB: FixedArray<Class> =  [ Class.from<B>() ]
+    let ifacesB: FixedArray<Type> =  [ Type.from<B>() ]
     let proxyB1: B = createProxy(ifacesB, new BHandler(new BImpl())) as B
-    let ifacesA: FixedArray<Class> =  [ Class.from<A>() ]
+    let ifacesA: FixedArray<Type> =  [ Type.from<A>() ]
     let proxy1: A = createProxy(ifacesA, new AHandler(new AImpl(proxyB1))) as A
     createAProxyTestBody(proxy1)
     let proxyB2: B = createProxy(ifacesB, new BHandler(new BImpl())) as B

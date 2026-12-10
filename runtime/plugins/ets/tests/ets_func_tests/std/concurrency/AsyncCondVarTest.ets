@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 class Event {
     constructor() {
         this.mutex_ = new concurrency.stackless.AsyncMutex();

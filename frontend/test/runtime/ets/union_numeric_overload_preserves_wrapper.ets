@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function runtimeName(value: Float | Double): string {
-    return Class.ofAny(value)!.getName();
+    return Type.ofAny(value)!.getName();
 }
 
 arktest.assertEQ(runtimeName(new Float(1.0f)), "std.core.Float");

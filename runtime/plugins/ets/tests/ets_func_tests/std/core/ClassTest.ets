@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 namespace NameSpace {
     export class NormalClass {
         x: int
@@ -187,24 +189,24 @@ export class ClassExtendingAbstract extends AbstractClass {
 
 function checkClassIsNotEnumAndNotInterface() {
     for (let obj of [new NameSpace.classImplingInterface(), new NameSpace.NormalClass(), new classImplingInterface(), new NormalClass()]) {
-        arktest.assertFalse(Class.of(obj).isEnum())
-        arktest.assertFalse(Class.of(obj).isInterface())
+        arktest.assertFalse(Type.of(obj).isEnum())
+        arktest.assertFalse(Type.of(obj).isInterface())
     }
 }
 
 function checkEnumIsEnumAndNotInterface() {
     for (let obj of [NameSpace.NormalEnum.enumValue1, NormalEnum.enumValue1]) {
-        arktest.assertTrue(Class.of(obj).isEnum())
-        arktest.assertFalse(Class.of(obj).isInterface())
+        arktest.assertTrue(Type.of(obj).isEnum())
+        arktest.assertFalse(Type.of(obj).isInterface())
     }
-    arktest.assertTrue(Class.of(NameSpace.returnHiddenEnumValue()).isEnum())
-    arktest.assertFalse(Class.of(NameSpace.returnHiddenEnumValue()).isInterface())
+    arktest.assertTrue(Type.of(NameSpace.returnHiddenEnumValue()).isEnum())
+    arktest.assertFalse(Type.of(NameSpace.returnHiddenEnumValue()).isInterface())
 }
 
 function checkInterfaceIsInterfaceAndNotEnum() {
-    let cls1 = Class.of(new NameSpace.classImplingInterface())
+    let cls1 = Type.of(new NameSpace.classImplingInterface())
     let inf1 = cls1.getInterfaces()[0]
-    let cls2 = Class.of(new classImplingInterface())
+    let cls2 = Type.of(new classImplingInterface())
     let inf2 = cls2.getInterfaces()[0]
     for (let inf of [inf1, inf2]) {
         arktest.assertFalse(inf.isEnum())
@@ -221,18 +223,18 @@ function checkFixedArray() {
     let varObjectFixedArray: FixedArray<NormalClass> = [new NormalClass()]
     let varObject = new NormalClass()
     let varString = "abc"
-    arktest.assertFalse(Class.of(varInt).isFixedArray())
-    arktest.assertFalse(Class.of(varDouble).isFixedArray())
-    arktest.assertFalse(Class.of(varPrimitiveArray).isFixedArray())
-    arktest.assertFalse(Class.of(varObjectArray).isFixedArray())
-    arktest.assertTrue(Class.of(varPrimitiveFixedArray).isFixedArray())
-    arktest.assertTrue(Class.of(varObjectFixedArray).isFixedArray())
-    arktest.assertFalse(Class.of(varString).isFixedArray())
-    arktest.assertFalse(Class.of(varObject).isFixedArray())
-    arktest.assertFalse(Class.of(NormalEnum.enumValue1).isFixedArray())
-    arktest.assertFalse(Class.of(new classImplingInterface()).getInterfaces()[0].isFixedArray())
-    arktest.assertFalse(Class.of(faFunc).isFixedArray())
-    arktest.assertFalse(Class.of(new funcContainer().faFunc).isFixedArray())
+    arktest.assertFalse(Type.of(varInt).isFixedArray())
+    arktest.assertFalse(Type.of(varDouble).isFixedArray())
+    arktest.assertFalse(Type.of(varPrimitiveArray).isFixedArray())
+    arktest.assertFalse(Type.of(varObjectArray).isFixedArray())
+    arktest.assertTrue(Type.of(varPrimitiveFixedArray).isFixedArray())
+    arktest.assertTrue(Type.of(varObjectFixedArray).isFixedArray())
+    arktest.assertFalse(Type.of(varString).isFixedArray())
+    arktest.assertFalse(Type.of(varObject).isFixedArray())
+    arktest.assertFalse(Type.of(NormalEnum.enumValue1).isFixedArray())
+    arktest.assertFalse(Type.of(new classImplingInterface()).getInterfaces()[0].isFixedArray())
+    arktest.assertFalse(Type.of(faFunc).isFixedArray())
+    arktest.assertFalse(Type.of(new funcContainer().faFunc).isFixedArray())
 }
 
 function checkFunctions() {
@@ -244,7 +246,7 @@ function checkFunctions() {
     let ncList = [nc.voidFunc, nc.primFunc, nc.faFunc, nc.objectFunc]
     for (let funcList of [gList, gcList, nList, ncList]) {
         for (let func of funcList) {
-            let cls = Class.of(func)
+            let cls = Type.of(func)
             arktest.assertFalse(cls.isEnum())
             arktest.assertFalse(cls.isInterface())
             arktest.assertFalse(cls.isFixedArray())
@@ -269,11 +271,11 @@ class C3 implements I3 {}
 class Multi extends AA implements I1, I2 {}
 
 function checkSubTypeOf() {
-    let a = Class.of(new AA)
-    let b = Class.of(new BB)
-    let c = Class.of(new CC)
+    let a = Type.of(new AA)
+    let b = Type.of(new BB)
+    let c = Type.of(new CC)
 
-    arktest.assertTrue(c.isSubtypeOf(Class.of(new Object)), "C is subtype of object")
+    arktest.assertTrue(c.isSubtypeOf(Type.of(new Object)), "C is subtype of object")
 
     arktest.assertTrue(a.isSubtypeOf(a), "AA is subtype of AA")
     arktest.assertTrue(b.isSubtypeOf(a), "BB is subtype of AA")
@@ -311,7 +313,7 @@ class Gen<T> {
 }
 
 function checkSubTypeOfUnion() {
-    let u = Class.of(new MyUnion)
+    let u = Type.of(new MyUnion)
     let faStr = u.getInstanceMethod("f1")!.getReturnType()
     let faObj = u.getInstanceMethod("f2")!.getReturnType()
     arktest.assertTrue(faStr.isSubtypeOf(faObj))
@@ -319,13 +321,13 @@ function checkSubTypeOfUnion() {
     let f3 = u.getInstanceMethod("f3")!.getReturnType()
     let f4 = u.getInstanceMethod("f4")!.getReturnType()
 
-    let obj = Class.of(new Object)
-    let anyType = Class.from<Any>() 
+    let obj = Type.of(new Object)
+    let anyType = Type.from<Any>()
     arktest.assertTrue(f3.isSubtypeOf(obj))
-    arktest.assertTrue(Class.of("").isSubtypeOf(f3))
+    arktest.assertTrue(Type.of("").isSubtypeOf(f3))
     arktest.assertTrue(f3.isSubtypeOf(f4))
 
-    let g = Class.of(new Gen<int>())
+    let g = Type.of(new Gen<int>())
     let gen1 = g.getInstanceMethod("gen1")!.getReturnType()
     let gen2 = g.getInstanceMethod("gen2")!.getReturnType()
 
@@ -334,9 +336,9 @@ function checkSubTypeOfUnion() {
 }
 
 function checkSubTypeOfMultipleInterfaces() {
-    let a = Class.of(new AA)
-    let b = Class.of(new BB)
-    let m = Class.of(new Multi)
+    let a = Type.of(new AA)
+    let b = Type.of(new BB)
+    let m = Type.of(new Multi)
     let ifaces = m.getInterfaces()
     let i1 = ifaces[0]
     let i2 = ifaces[1]
@@ -348,8 +350,8 @@ function checkSubTypeOfMultipleInterfaces() {
 }
 
 function checkSubTypeOfInterfaces() {
-    let m = Class.of(new Multi)
-    let c3 = Class.of(new C3)
+    let m = Type.of(new Multi)
+    let c3 = Type.of(new C3)
     let ifaces = m.getInterfaces()
     let i1 = ifaces[0]
     let i2 = ifaces[1]
@@ -359,48 +361,48 @@ function checkSubTypeOfInterfaces() {
 }
 
 function checkClassOfAny() {
-    let clsObj: Class = Class.of(new Object)
-    let clsNull: Class = Class.of(null)
+    let clsObj: Type = Type.of(new Object)
+    let clsNull: Type = Type.of(null)
 
-    arktest.assertEQ(Class.ofAny(undefined), undefined)
-    arktest.assertEQ(Class.ofAny(new Object), clsObj)
-    arktest.assertEQ(Class.ofAny(null), clsNull)
+    arktest.assertEQ(Type.ofAny(undefined), undefined)
+    arktest.assertEQ(Type.ofAny(new Object), clsObj)
+    arktest.assertEQ(Type.ofAny(null), clsNull)
 
-    arktest.assertEQ(Class.ofAny(1), Class.ofAny(2))
-    arktest.assertEQ(Class.ofAny(1.0f), Class.ofAny(2.0f))
-    arktest.assertEQ(Class.ofAny(true), Class.ofAny(false))
-    arktest.assertEQ(Class.ofAny(1.0), Class.ofAny(2.0))
-    arktest.assertEQ(Class.ofAny("foo"), Class.ofAny("bar"))
-    arktest.assertEQ(Class.ofAny(c'a'), Class.ofAny(c'b'))
-    arktest.assertEQ(Class.ofAny([1,23]), Class.ofAny([1,2,3]))
+    arktest.assertEQ(Type.ofAny(1), Type.ofAny(2))
+    arktest.assertEQ(Type.ofAny(1.0f), Type.ofAny(2.0f))
+    arktest.assertEQ(Type.ofAny(true), Type.ofAny(false))
+    arktest.assertEQ(Type.ofAny(1.0), Type.ofAny(2.0))
+    arktest.assertEQ(Type.ofAny("foo"), Type.ofAny("bar"))
+    arktest.assertEQ(Type.ofAny(c'a'), Type.ofAny(c'b'))
+    arktest.assertEQ(Type.ofAny([1,23]), Type.ofAny([1,2,3]))
 }
 
 function checkClassOfObject() {
-    let clsObj: Class = Class.of(new Object)
-    let clsNull: Class = Class.of(null)
+    let clsObj: Type = Type.of(new Object)
+    let clsNull: Type = Type.of(null)
 
     arktest.assertNE(clsObj, clsNull)
     arktest.assertEQ(clsObj.getName(), "std.core.Object")
     arktest.assertEQ(clsNull.getName(), "std.core.Null")
 
-    arktest.assertEQ(Class.of(1), Class.of(2))
-    arktest.assertEQ(Class.of(1.0f), Class.of(2.0f))
-    arktest.assertEQ(Class.of(true), Class.of(false))
-    arktest.assertEQ(Class.of(1.0), Class.of(2.0))
-    arktest.assertEQ(Class.of("foo"), Class.of("bar"))
-    arktest.assertEQ(Class.of(c'a'), Class.of(c'b'))
-    arktest.assertEQ(Class.of([1,23]), Class.of([1,2,3]))
+    arktest.assertEQ(Type.of(1), Type.of(2))
+    arktest.assertEQ(Type.of(1.0f), Type.of(2.0f))
+    arktest.assertEQ(Type.of(true), Type.of(false))
+    arktest.assertEQ(Type.of(1.0), Type.of(2.0))
+    arktest.assertEQ(Type.of("foo"), Type.of("bar"))
+    arktest.assertEQ(Type.of(c'a'), Type.of(c'b'))
+    arktest.assertEQ(Type.of([1,23]), Type.of([1,2,3]))
 }
 
 function checkFinal() {
-    arktest.assertFalse(Class.of(new NormalClass()).isFinal())
-    arktest.assertTrue(Class.of(new FinalClass()).isFinal())
-    arktest.assertFalse(Class.of(new ClassExtendingAbstract()).getSuper()!.isFinal())
-    arktest.assertFalse(Class.of(new NameSpace.NormalClass()).isFinal())
-    arktest.assertTrue(Class.of(new NameSpace.FinalClass()).isFinal())
-    arktest.assertFalse(Class.of(new NameSpace.ClassExtendingAbstract()).getSuper()!.isFinal())
-    arktest.assertTrue(Class.of(NameSpace.returnHiddenFinalClassObject()).isFinal())
-    arktest.assertFalse(Class.of(NameSpace.returnHiddenClassExtendingAbstractClassObject()).getSuper()!.isFinal())
+    arktest.assertFalse(Type.of(new NormalClass()).isFinal())
+    arktest.assertTrue(Type.of(new FinalClass()).isFinal())
+    arktest.assertFalse(Type.of(new ClassExtendingAbstract()).getSuper()!.isFinal())
+    arktest.assertFalse(Type.of(new NameSpace.NormalClass()).isFinal())
+    arktest.assertTrue(Type.of(new NameSpace.FinalClass()).isFinal())
+    arktest.assertFalse(Type.of(new NameSpace.ClassExtendingAbstract()).getSuper()!.isFinal())
+    arktest.assertTrue(Type.of(NameSpace.returnHiddenFinalClassObject()).isFinal())
+    arktest.assertFalse(Type.of(NameSpace.returnHiddenClassExtendingAbstractClassObject()).getSuper()!.isFinal())
 
     let simpleString = "abc"
     let utf16String = "\uCCCC"
@@ -426,67 +428,67 @@ function checkFinal() {
         .concat("9876543210")
         .concat("9876543210")
 
-    arktest.assertTrue(Class.of(simpleString).isFinal())
-    arktest.assertTrue(Class.of(utf16String).isFinal())
-    arktest.assertTrue(Class.of(subString).isFinal())
-    arktest.assertTrue(Class.of(treeString).isFinal())
+    arktest.assertTrue(Type.of(simpleString).isFinal())
+    arktest.assertTrue(Type.of(utf16String).isFinal())
+    arktest.assertTrue(Type.of(subString).isFinal())
+    arktest.assertTrue(Type.of(treeString).isFinal())
 
     let il: NameSpace.InterfaceLiteral = {
         i: 5,
         str: "abc"
     }
-    arktest.assertFalse(Class.of(il).isFinal())
-    arktest.assertTrue(Class.of(il.i).isFinal())
-    arktest.assertTrue(Class.of(il.str).isFinal())
+    arktest.assertFalse(Type.of(il).isFinal())
+    arktest.assertTrue(Type.of(il.i).isFinal())
+    arktest.assertTrue(Type.of(il.str).isFinal())
 
     let ol: NameSpace.ObjectLiteral = {
         i: 5,
         str: "abc"
     }
-    arktest.assertFalse(Class.of(ol).isFinal())
-    arktest.assertTrue(Class.of(ol.i).isFinal())
-    arktest.assertTrue(Class.of(ol.str).isFinal())
+    arktest.assertFalse(Type.of(ol).isFinal())
+    arktest.assertTrue(Type.of(ol.i).isFinal())
+    arktest.assertTrue(Type.of(ol.str).isFinal())
 
     let cont = new NameSpace.Container()
-    arktest.assertTrue(Class.of(cont.i).isFinal())
-    arktest.assertTrue(Class.of(cont.str).isFinal())
-    arktest.assertFalse(Class.of(cont.hiddenAbstractClass).getSuper()!.isFinal())
-    arktest.assertTrue(Class.of(cont.hiddenFinalClass).isFinal())
-    arktest.assertFalse(Class.of(cont.normalClass).isFinal())
+    arktest.assertTrue(Type.of(cont.i).isFinal())
+    arktest.assertTrue(Type.of(cont.str).isFinal())
+    arktest.assertFalse(Type.of(cont.hiddenAbstractClass).getSuper()!.isFinal())
+    arktest.assertTrue(Type.of(cont.hiddenFinalClass).isFinal())
+    arktest.assertFalse(Type.of(cont.normalClass).isFinal())
 }
 
 function checkAbstract() {
-    arktest.assertFalse(Class.of(new NormalClass()).isAbstract())
-    arktest.assertFalse(Class.of(new FinalClass()).isAbstract())
-    arktest.assertTrue(Class.of(new ClassExtendingAbstract()).getSuper()!.isAbstract())
-    arktest.assertFalse(Class.of(new NameSpace.NormalClass()).isAbstract())
-    arktest.assertFalse(Class.of(new NameSpace.FinalClass()).isAbstract())
-    arktest.assertTrue(Class.of(new NameSpace.ClassExtendingAbstract()).getSuper()!.isAbstract())
-    arktest.assertFalse(Class.of(NameSpace.returnHiddenFinalClassObject()).isAbstract())
-    arktest.assertTrue(Class.of(NameSpace.returnHiddenClassExtendingAbstractClassObject()).getSuper()!.isAbstract())
+    arktest.assertFalse(Type.of(new NormalClass()).isAbstract())
+    arktest.assertFalse(Type.of(new FinalClass()).isAbstract())
+    arktest.assertTrue(Type.of(new ClassExtendingAbstract()).getSuper()!.isAbstract())
+    arktest.assertFalse(Type.of(new NameSpace.NormalClass()).isAbstract())
+    arktest.assertFalse(Type.of(new NameSpace.FinalClass()).isAbstract())
+    arktest.assertTrue(Type.of(new NameSpace.ClassExtendingAbstract()).getSuper()!.isAbstract())
+    arktest.assertFalse(Type.of(NameSpace.returnHiddenFinalClassObject()).isAbstract())
+    arktest.assertTrue(Type.of(NameSpace.returnHiddenClassExtendingAbstractClassObject()).getSuper()!.isAbstract())
 
     let il: NameSpace.InterfaceLiteral = {
         i: 5,
         str: "abc"
     }
-    arktest.assertFalse(Class.of(il).isAbstract())
-    arktest.assertFalse(Class.of(il.i).isAbstract())
-    arktest.assertFalse(Class.of(il.str).isAbstract())
+    arktest.assertFalse(Type.of(il).isAbstract())
+    arktest.assertFalse(Type.of(il.i).isAbstract())
+    arktest.assertFalse(Type.of(il.str).isAbstract())
 
     let ol: NameSpace.ObjectLiteral = {
         i: 5,
         str: "abc"
     }
-    arktest.assertFalse(Class.of(ol).isAbstract())
-    arktest.assertFalse(Class.of(ol.i).isAbstract())
-    arktest.assertFalse(Class.of(ol.str).isAbstract())
+    arktest.assertFalse(Type.of(ol).isAbstract())
+    arktest.assertFalse(Type.of(ol.i).isAbstract())
+    arktest.assertFalse(Type.of(ol.str).isAbstract())
 
     let cont = new NameSpace.Container()
-    arktest.assertFalse(Class.of(cont.i).isAbstract())
-    arktest.assertFalse(Class.of(cont.str).isAbstract())
-    arktest.assertTrue(Class.of(cont.hiddenAbstractClass).getSuper()!.isAbstract())
-    arktest.assertFalse(Class.of(cont.hiddenFinalClass).isAbstract())
-    arktest.assertFalse(Class.of(cont.normalClass).isAbstract())
+    arktest.assertFalse(Type.of(cont.i).isAbstract())
+    arktest.assertFalse(Type.of(cont.str).isAbstract())
+    arktest.assertTrue(Type.of(cont.hiddenAbstractClass).getSuper()!.isAbstract())
+    arktest.assertFalse(Type.of(cont.hiddenFinalClass).isAbstract())
+    arktest.assertFalse(Type.of(cont.normalClass).isAbstract())
 }
 
 function main(): int {

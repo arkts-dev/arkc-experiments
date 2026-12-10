@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class B {
 
 }
@@ -23,7 +25,7 @@ class C extends B {
 
 
 class A<T> {
-    foo(klazz: Class<T>) : T {
+    foo(klazz: Type<T>) : T {
         return klazz.newInstance();
     }
 }

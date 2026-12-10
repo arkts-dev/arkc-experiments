@@ -16,6 +16,8 @@
 /**
  *  Check if lock returns information about current execution state.
  */
+import { CoroutineExtras } from "arkruntime/debug";
+
 async function asyncLockQueryTest(): Promise<int> {
     let lock = AsyncLock.request("asyncLockQueryTest");
     let promise = lock.lockAsync((): int => {

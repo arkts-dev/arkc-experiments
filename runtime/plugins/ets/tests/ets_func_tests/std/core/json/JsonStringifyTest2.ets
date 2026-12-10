@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { reflect } from "arkruntime";
+
 function main(): int {
     const suite = new arktest.ArkTestsuite("JSON.stringify")
 

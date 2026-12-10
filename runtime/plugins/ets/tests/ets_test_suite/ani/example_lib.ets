@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 class Test {
     constructor(a: double, b: double) {
         this.a = a;

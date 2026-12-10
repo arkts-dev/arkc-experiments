@@ -19,6 +19,8 @@
 
 package std.testing;
 
+import { Type } from "arkruntime";
+
 type VoidFunc = () => void;
 type AsyncVoidFunc = () => Promise<void>;
 
@@ -313,8 +315,8 @@ export namespace arktest {
         if (typeof expected == "string") {
             return actual.message == expected
         }
-        const actualType = Class.of(actual)
-        const expectedType = Class.of(expected)
+        const actualType = Type.of(actual)
+        const expectedType = Type.of(expected)
         if (actualType !== expectedType) {
             return "Expected " + expectedType.getName() + ", got " + actualType.getName()
         }

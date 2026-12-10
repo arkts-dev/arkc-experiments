@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 interface I1 {
     fld: number
     foo()
@@ -95,31 +97,31 @@ class BasicHandler implements reflect.InvocationHandler {
     }
 }
 
-function createProxy(ifaces: FixedArray<Class>, handle: reflect.InvocationHandler) : reflect.Proxy {
-    let linker = Class.current().getLinker()
+function createProxy(ifaces: FixedArray<Type>, handle: reflect.InvocationHandler) : reflect.Proxy {
+    let linker = Type.current().getLinker()
     let proxy = reflect.Proxy.create(linker, ifaces, handle)
-    arktest.assertTrue(reflect.Proxy.isProxyClass(Class.of(proxy)))
+    arktest.assertTrue(reflect.Proxy.isProxyClass(Type.of(proxy)))
     return proxy
 }
 
 // Test proxyClass basic properties
 function createProxyBasicTest(){
-    let ifaces: FixedArray<Class> = [ Class.from<I1>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<I1>() ]
 
     let proxy1 = createProxy(ifaces, new BasicHandler())
-    arktest.assertFalse(Class.of(proxy1).isAbstract())
-    arktest.assertTrue(Class.of(proxy1).isFinal())
-    arktest.assertEQ(Class.of(proxy1).getSuper(), Class.from<reflect.Proxy>())
+    arktest.assertFalse(Type.of(proxy1).isAbstract())
+    arktest.assertTrue(Type.of(proxy1).isFinal())
+    arktest.assertEQ(Type.of(proxy1).getSuper(), Type.from<reflect.Proxy>())
 
     let proxy2 = createProxy(ifaces, new BasicHandler())
-    arktest.assertFalse(Class.of(proxy2).isAbstract())
-    arktest.assertTrue(Class.of(proxy2).isFinal())
-    arktest.assertEQ(Class.of(proxy2).getSuper(), Class.from<reflect.Proxy>())
+    arktest.assertFalse(Type.of(proxy2).isAbstract())
+    arktest.assertTrue(Type.of(proxy2).isFinal())
+    arktest.assertEQ(Type.of(proxy2).getSuper(), Type.from<reflect.Proxy>())
 }
 
 // Test example
 function exampleDispatchTest() {
-    let ifaces: FixedArray<Class> =  [ Class.from<I1>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<I1>() ]
     let proxy1: I1 = createProxy(ifaces, new BasicHandler()) as I1
     exampleDispatchTestBody(proxy1)
     LATEST_EVENT = Event.NONE
@@ -142,9 +144,9 @@ function exampleDispatchTestBody(proxy: I1) {
 /** The following section contains basic tests for dispatch */
 
 // init
-let i1 = Class.from<I1>()
-let i2 = Class.from<I2>()
-let i3 = Class.from<I3>()
+let i1 = Type.from<I1>()
+let i2 = Type.from<I2>()
+let i3 = Type.from<I3>()
 
 let i1foo = i1.getInstanceMethod('foo')
 let i1goo = i1.getInstanceMethod('goo')
@@ -160,28 +162,28 @@ let i3fldSetter = i3.getInstanceMethod('%%set-fld')
 let i3fldGetter = i3.getInstanceMethod('%%get-fld')
 
 // get proxy
-let ifaces1: FixedArray<Class> =  [ Class.from<I1>() ]
+let ifaces1: FixedArray<Type> =  [ Type.from<I1>() ]
 let proxyClass1: I1 = createProxy(ifaces1, new TestHandler1(new I1Impl())) as I1
 let proxy1: I1 = createProxy(ifaces1, new TestHandler1(new I1Impl())) as I1
 
 
-let ifaces2: FixedArray<Class> =  [ Class.from<I1>() ]
+let ifaces2: FixedArray<Type> =  [ Type.from<I1>() ]
 let proxyClass2: I1 = createProxy(ifaces2, new TestHandler2(new I1Impl())) as I1
 let proxy2: I1 = createProxy(ifaces2, new TestHandler2(new I1Impl())) as I1
 
-let ifaces3: FixedArray<Class> =  [ Class.from<I3>() ]
+let ifaces3: FixedArray<Type> =  [ Type.from<I3>() ]
 let proxyClass3: I3 = createProxy(ifaces3, new TestHandler3()) as I3
 let proxy3: I3 = createProxy(ifaces3, new TestHandler3()) as I3
 
 
 //dumplicate
-let ifaces4: FixedArray<Class> =  [ Class.from<I3>() ]
+let ifaces4: FixedArray<Type> =  [ Type.from<I3>() ]
 let proxyClass4: I1 = createProxy(ifaces4, new TestHandler4(new I3Impl())) as I1
 let proxy4: I1 = createProxy(ifaces4, new TestHandler4(new I3Impl())) as I1
 let proxyClass5: I3 = createProxy(ifaces4, new TestHandler5(new I3Impl())) as I3
 let proxy5: I3 = createProxy(ifaces4, new TestHandler5(new I3Impl())) as I3
 
-let ifaces5: FixedArray<Class> =  [ Class.from<I2>() ]
+let ifaces5: FixedArray<Type> =  [ Type.from<I2>() ]
 let proxyClass6: I2 = createProxy(ifaces5, new TestHandler6(new I2Impl())) as I2
 let proxy6: I2 = createProxy(ifaces5, new TestHandler6(new I2Impl())) as I2
 let proxyClass7: I2 = createProxy(ifaces5, new TestHandler7(new I2Impl())) as I2
@@ -480,11 +482,11 @@ class FE implements F, E {
     }
 }
 
-let iA = Class.from<A>()
-let iB = Class.from<B>()
-let iC = Class.from<C>()
-let iE = Class.from<E>()
-let iF = Class.from<F>()
+let iA = Type.from<A>()
+let iB = Type.from<B>()
+let iC = Type.from<C>()
+let iE = Type.from<E>()
+let iF = Type.from<F>()
 
 let fooA = iA.getInstanceMethod('foo')
 let goo = iA.getInstanceMethod('goo')
@@ -628,7 +630,7 @@ class ExtraHandler7 implements reflect.InvocationHandler {
 
 //Test different variant of interfaces three structure
 function extraDispatchTest1() {
-    let ifaces: FixedArray<Class> =  [ Class.from<C>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<C>() ]
     let proxy1: C = createProxy(ifaces, new ExtraHandler1()) as C
     extraDispatchTestBody1(proxy1)
     LATEST_EVENT = Event.NONE
@@ -647,7 +649,7 @@ function extraDispatchTestBody1(proxy: C) {
 
 //Check behavoior of proxy change if order of passing interfaces to creating proxy changed
 function extraDispatchTest2() {
-    let ifaces: FixedArray<Class> =  [ Class.from<C>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<C>() ]
     let proxy1: B = createProxy(ifaces, new ExtraHandler2()) as B
     extraDispatchTestBody2(proxy1)
 
@@ -660,7 +662,7 @@ function extraDispatchTestBody2(proxy: B) {
 }
 
 function extraDispatchTest3() {
-    let ifaces: FixedArray<Class> =  [ Class.from<C>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<C>() ]
     let proxy1: A = createProxy(ifaces, new ExtraHandler3()) as A
     extraDispatchTestBody3(proxy1)
 
@@ -674,7 +676,7 @@ function extraDispatchTestBody3(proxy: A) {
 
 //Test that default methods in interface can be proxied successfully
 function extraDispatchTest4() {
-    let ifaces: FixedArray<Class> =  [ Class.from<D>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<D>() ]
     let proxy1: D = createProxy(ifaces, new ExtraHandler4(new dImpl())) as D
     extraDispatchTestBody4(proxy1)
 
@@ -689,7 +691,7 @@ function extraDispatchTestBody4(proxy: D) {
 
 //Test for non-trivial handler that will obtain instance of interface and call method from it
 function extraDispatchTest5() {
-    let ifaces: FixedArray<Class> =  [ Class.from<AIface>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<AIface>() ]
     let proxy1: AIface = createProxy(ifaces, new ExtraHandler5(new AI())) as AIface
     extraDispatchTestBody5(proxy1)
     LATEST_EVENT = Event.NONE
@@ -706,7 +708,7 @@ function extraDispatchTestBody5(proxy: AIface) {
 
 //Test a scenario involving multiple interfaces
 function extraDispatchTest6() {
-    let ifaces: FixedArray<Class> =  [ Class.from<E>(), Class.from<F>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<E>(), Type.from<F>() ]
     let proxy1: E = createProxy(ifaces, new ExtraHandler6(new EF())) as E
     let proxy2: F = createProxy(ifaces, new ExtraHandler6(new EF())) as F
     extraDispatchTestBody6(proxy1)
@@ -727,7 +729,7 @@ function extraDispatchTestBody6(proxy: E) {
 
 //Test a scenario involving multiple interfaces
 function extraDispatchTest7() {
-    let ifaces: FixedArray<Class> =  [ Class.from<F>(), Class.from<E>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<F>(), Type.from<E>() ]
     let proxy1: F = createProxy(ifaces, new ExtraHandler7(new EF())) as F
     extraDispatchTestBody7(proxy1)
     LATEST_EVENT = Event.NONE
@@ -743,17 +745,17 @@ function extraDispatchTestBody7(proxy: F) {
 }
 
 function isProxyTestPrimitives() {
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_BOOLEAN))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_BYTE))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_CHAR))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_SHORT))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_INT))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_LONG))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_FLOAT))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_DOUBLE))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_NUMBER))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_VOID))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.PRIMITIVE_NEVER))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_BOOLEAN))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_BYTE))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_CHAR))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_SHORT))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_INT))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_LONG))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_FLOAT))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_DOUBLE))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_NUMBER))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_VOID))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.PRIMITIVE_NEVER))
 }
 
 class ProxyChild extends reflect.Proxy {
@@ -768,25 +770,25 @@ class ProxyChildChild extends ProxyChild {
 }
 
 function isProxyTestReference() {
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<String>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<Object>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<I1>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<I1Impl>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<Event>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<int>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<int | double>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<String | I1Impl>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<Promise<int>>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<Any>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<never>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<String>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<Object>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<I1>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<I1Impl>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<Event>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<int>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<int | double>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<String | I1Impl>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<Promise<int>>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<Any>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<never>()))
 
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<ProxyChild>()))
-    arktest.assertFalse(reflect.Proxy.isProxyClass(Class.from<ProxyChildChild>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<ProxyChild>()))
+    arktest.assertFalse(reflect.Proxy.isProxyClass(Type.from<ProxyChildChild>()))
 }
 
 //Test that exception thrown in invoke() carries correct ThrowEvent value
 function throwInInvokeTest() {
-    let ifaces: FixedArray<Class> = [ Class.from<I1>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<I1>() ]
     let proxy: I1 = createProxy(ifaces, new ThrowingHandler()) as I1
     arktest.expectThrow(() => { proxy.foo() }, (e) => {
         return (e as ProxyThrowError).event == ThrowEvent.INVOKE_THREW
@@ -795,7 +797,7 @@ function throwInInvokeTest() {
 
 //Test that exception thrown in get() carries correct ThrowEvent value
 function throwInGetTest() {
-    let ifaces: FixedArray<Class> = [ Class.from<I1>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<I1>() ]
     let proxy: I1 = createProxy(ifaces, new ThrowingHandler()) as I1
     arktest.expectThrow(() => { let _ = proxy.fld }, (e) => {
         return (e as ProxyThrowError).event == ThrowEvent.GET_THREW
@@ -804,7 +806,7 @@ function throwInGetTest() {
 
 //Test that exception thrown in set() carries correct ThrowEvent value
 function throwInSetTest() {
-    let ifaces: FixedArray<Class> = [ Class.from<I1>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<I1>() ]
     let proxy: I1 = createProxy(ifaces, new ThrowingHandler()) as I1
     arktest.expectThrow(() => { proxy.fld = 42.0 }, (e) => {
         return (e as ProxyThrowError).event == ThrowEvent.SET_THREW
@@ -813,7 +815,7 @@ function throwInSetTest() {
 
 //Test throw propagation with multiple interfaces [E, F]: invoke via E methods
 function throwMultipleIfacesInvokeTest1() {
-    let ifaces: FixedArray<Class> = [ Class.from<E>(), Class.from<F>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<E>(), Type.from<F>() ]
     let proxyE: E = createProxy(ifaces, new ThrowingHandler()) as E
     let proxyF: F = createProxy(ifaces, new ThrowingHandler()) as F
     arktest.expectThrow(() => { proxyE.hoo() }, (e) => {
@@ -829,7 +831,7 @@ function throwMultipleIfacesInvokeTest1() {
 
 //Test throw propagation with multiple interfaces [F, E]: invoke via F methods
 function throwMultipleIfacesInvokeTest2() {
-    let ifaces: FixedArray<Class> = [ Class.from<F>(), Class.from<E>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<F>(), Type.from<E>() ]
     let proxyF: F = createProxy(ifaces, new ThrowingHandler()) as F
     let proxyE: E = createProxy(ifaces, new ThrowingHandler()) as E
     arktest.expectThrow(() => { proxyF.ioo() }, (e) => {
@@ -845,7 +847,7 @@ function throwMultipleIfacesInvokeTest2() {
 
 //Test throw propagation with multiple interfaces [I1, I3]: get and set
 function throwMultipleIfacesGetSetTest() {
-    let ifaces: FixedArray<Class> = [ Class.from<I1>(), Class.from<I3>() ]
+    let ifaces: FixedArray<Type> = [ Type.from<I1>(), Type.from<I3>() ]
     let proxyI1: I1 = createProxy(ifaces, new ThrowingHandler()) as I1
     let proxyI3: I3 = createProxy(ifaces, new ThrowingHandler()) as I3
     arktest.expectThrow(() => { let _ = proxyI1.fld }, (e) => {

@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { wrapCallback, disposeCallback, CallbackType } from "@koalaui/interop"
 import { Libc } from "arktsx.libc"
 

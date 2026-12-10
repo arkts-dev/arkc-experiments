@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 import { pointer } from '@koalaui/interop'
 import { memo, memo_skip } from 'arkui.incremental.runtime.annotations'
 import {

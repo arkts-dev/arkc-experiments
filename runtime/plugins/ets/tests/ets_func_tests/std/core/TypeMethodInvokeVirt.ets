@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 abstract class A {
     abstract foo(): int;
 }
@@ -24,7 +26,7 @@ class C extends A {
 }
 
 function main(): void {
-    const a = Class.from<A>()
+    const a = Type.from<A>()
     let got = 0
     for (const m of a.getInstanceMethods()) {
         if (m.getName() != "foo") {

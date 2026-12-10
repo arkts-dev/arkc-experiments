@@ -27,10 +27,10 @@ expected_error:
         - "E/verifier: Method verification failed: void rename_enum_constants_2.ETSGLOBAL::main()"
         - "E/verifier: Class verification failed: 'rename_enum_constants_2.ETSGLOBAL' method: void rename_enum_constants_2.ETSGLOBAL::main()"
         - "E/runtime: Cannot initialize class 'rename_enum_constants_2.ETSGLOBAL'"
-        - "Unhandled exception: std.core.LinkerVerificationError"
+        - "Unhandled exception: arkruntime.LinkerVerificationError"
         - "LinkerVerificationError: Lrename_enum_constants_2/ETSGLOBAL;"
-        - "at std.core.LinkerError.<ctor> (RuntimeLinkerErrors.ets:20:0)"
-        - "at std.core.LinkerVerificationError.<ctor> (RuntimeLinkerErrors.ets:30:0)"
+        - "at arkruntime.LinkerError.<ctor> (LinkerErrors.ets:20:0)"
+        - "at arkruntime.LinkerVerificationError.<ctor> (LinkerErrors.ets:30:0)"
 files: ['./rename_enum_constants_2.libr.ets']
 ---*/
 

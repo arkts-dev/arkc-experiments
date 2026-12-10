@@ -13,15 +13,17 @@
    * limitations under the License.
    */
 
+import { Type } from "arkruntime";
+
 enum Color { Green = "red" , Red = "blue", Blue = "green" }
 enum ColorNumber { Green = 1 , Red = 2, Blue = 3 }
 
 
 
  function main(){
-   let enumColorA = Class.from<Color>();
-   let enumColorB = Class.from<Color>();
-   let enumColorC = Class.from<ColorNumber>();
+   let enumColorA = Type.from<Color>();
+   let enumColorB = Type.from<Color>();
+   let enumColorC = Type.from<ColorNumber>();
    arktest.assertTrue(enumColorA == enumColorB);
    arktest.assertTrue(enumColorA != enumColorC);
  }

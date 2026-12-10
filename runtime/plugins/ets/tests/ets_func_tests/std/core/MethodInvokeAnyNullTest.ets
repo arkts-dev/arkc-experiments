@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { Type } from "arkruntime";
+
 class AnyTestClass {
     public isNull(obj: Any): void {
         arktest.assertEQ(obj, null);
@@ -31,7 +33,7 @@ class AnyTestClass {
 }
 
 function anyNullTest() {
-    let ct = Class.from<AnyTestClass>();
+    let ct = Type.from<AnyTestClass>();
     let obj = new AnyTestClass();
     for (const method of ct.getInstanceMethods()) {
         if (method.getName() == 'isNull') {
@@ -74,7 +76,7 @@ class ObjectTestClass {
 }
 
 function objectNullTest() {
-    let ct = Class.from<ObjectTestClass>();
+    let ct = Type.from<ObjectTestClass>();
     let obj = new ObjectTestClass();
     for (const method of ct.getInstanceMethods()) {
         if (method.getName() == 'isNull') {

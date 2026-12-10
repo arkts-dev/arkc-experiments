@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 export interface I {
     checkPrimitives(b: boolean, by: byte, c: char, s: short, i: int, l: long, f: float, d: double): int
     checkReferences(s: string, i: int): string
@@ -66,5 +68,5 @@ class ProxyHandler implements reflect.InvocationHandler {
 }
 
 export function createProxy(): I {
-    return reflect.Proxy.create(Class.current().getLinker(), [Class.from<I>()], new ProxyHandler) as I
+    return reflect.Proxy.create(Type.current().getLinker(), [Type.from<I>()], new ProxyHandler) as I
 }

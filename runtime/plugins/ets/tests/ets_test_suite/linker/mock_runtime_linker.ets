@@ -13,19 +13,7 @@
  * limitations under the License.
  */
 
-class MockAbcRuntimeLinker extends AbcRuntimeLinker {
-    private originalToMock: Map<string, string>
-
-    constructor(paths: string[], originalToMock: Map<string, string>) {
-        super(undefined, paths)
-        this.originalToMock = originalToMock
-    }
-
-    protected final findAndLoadClass(clsName: string, init: boolean): Class | undefined {
-        const mockName = this.originalToMock.get(clsName)
-        return super.findAndLoadClass(mockName ?? clsName, init)
-    }
-}
+import { AbcLinker, LinkerMethodConflictError } from "arkruntime";
 
 function getAppFilesList(): string[] {
     let procManager = new StdProcess.ProcessManager();
@@ -35,12 +23,17 @@ function getAppFilesList(): string[] {
 }
 
 function main() {
-    const mockMap = new Map<string, string>()
-    mockMap.set("a.A", "mock_a.A")
-    mockMap.set("a.ETSGLOBAL", "mock_a.ETSGLOBAL")
-    const linker = new MockAbcRuntimeLinker(getAppFilesList(), mockMap)
+    const paths = getAppFilesList()
+    const path = new StdProcess.ProcessManager().getEnvironmentVar("CUSTOM_LINKER_ABC")
+    arktest.assertLT(0, path.length)
+    const ownLinker = new AbcLinker(undefined, [path])
+    arktest.expectThrow(() => { ownLinker.loadClass("mock_runtime_linker.MockAbcRuntimeLinker", false) },
+        (e) => e instanceof LinkerMethodConflictError && e.message.startsWith("Method overrides final method")
+    )
+    arktest.assertEQ(ownLinker.findLoadedClass("mock_runtime_linker.MockAbcRuntimeLinker"), undefined)
 
+    const linker = new AbcLinker(undefined, paths)
     const cls = linker.loadClass("app.ETSGLOBAL")
     const result = cls.getStaticMethod("app")!.invoke()
-    arktest.assertEQ(result, "mock class")
+    arktest.assertEQ(result, "original type")
 }

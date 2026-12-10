@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 const object_count = 20;
 const promise_count = 30;
 

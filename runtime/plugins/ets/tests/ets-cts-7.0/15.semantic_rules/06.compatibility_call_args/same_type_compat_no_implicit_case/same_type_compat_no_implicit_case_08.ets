@@ -17,8 +17,10 @@
 desc: T1 is compatible with T2 if implicitly convertible. Class does not implement interface.
 ---*/
 
+import { Type } from "arkruntime";
+
 function checkTypeIdentity(a: Any, b: Any): boolean {
-    return Class.ofAny(a as Any) === Class.ofAny(b as Any);
+    return Type.ofAny(a as Any) === Type.ofAny(b as Any);
 }
 
 function main(): void {

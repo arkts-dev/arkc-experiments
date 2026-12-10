@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Job } from "arkruntime";
+
 export native function isBlocked(jobId: long): boolean;
 
 async function asyncResolve42(): Promise<int> {

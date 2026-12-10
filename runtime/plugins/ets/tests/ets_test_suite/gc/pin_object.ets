@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 class PinningTestsuite extends arktest.ArkTestsuite {
     constructor() {
         super("PinObject");

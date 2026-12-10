@@ -101,6 +101,8 @@
 //! EVENT_NEXT   /TlabAlloc,.*,24/
 //! EVENT_NEXT   /TlabAlloc,.*,48/
 
+import { loadLibrary } from "arkruntime";
+
 native function compileMethod(str: String) : int;
 const UChars: char[] = [
     c'\u00b0',c'\u00b0',c'\u00b0',c'\u00b0',c'\u00b0',c'\u00b0',c'\u00b0',c'\u00b0',

@@ -22,7 +22,9 @@
  * "what is this symbol called?" into a fact rather than a convention: the
  * descriptor is `Larktsx/foo/bar/Baz;` and the record is `arktsx.foo.bar.Baz`.
  */
-export function recordNameOfClass(cls: Class): string {
+import { Type } from "arkruntime";
+
+export function recordNameOfClass(cls: Type): string {
     const descriptor = cls.getDescriptor()
     const body = descriptor.substring(1, descriptor.length - 1)
     return body.replaceAll("/", ".")

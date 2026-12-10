@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { Coroutine, GC, Job } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 let mainFinReg: FinalizationRegistry<undefined>|undefined = undefined;
 let workerFinReg: FinalizationRegistry<undefined>|undefined = undefined;
 let eaFinReg: FinalizationRegistry<undefined>|undefined = undefined;

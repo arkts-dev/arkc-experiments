@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 enum Event {
     NONE,
     METHOD_CALLED,
@@ -88,22 +90,22 @@ function __noinline__callStringFoo(proxy: StringDefaultIface): string {
 
 function createIntProxy(): IntDefaultIface {
     let target = new IntDefaultImpl()
-    let linker = Class.of(target).getLinker()
-    let interfaces: FixedArray<Class> = [ Class.from<IntDefaultIface>() ]
+    let linker = Type.of(target).getLinker()
+    let interfaces: FixedArray<Type> = [ Type.from<IntDefaultIface>() ]
     return reflect.Proxy.create(linker, interfaces, new IntSentinelHandler()) as IntDefaultIface
 }
 
 function createDoubleProxy(): DoubleDefaultIface {
     let target = new DoubleDefaultImpl()
-    let linker = Class.of(target).getLinker()
-    let interfaces: FixedArray<Class> = [ Class.from<DoubleDefaultIface>() ]
+    let linker = Type.of(target).getLinker()
+    let interfaces: FixedArray<Type> = [ Type.from<DoubleDefaultIface>() ]
     return reflect.Proxy.create(linker, interfaces, new DoubleSentinelHandler()) as DoubleDefaultIface
 }
 
 function createStringProxy(): StringDefaultIface {
     let target = new StringDefaultImpl()
-    let linker = Class.of(target).getLinker()
-    let interfaces: FixedArray<Class> = [ Class.from<StringDefaultIface>() ]
+    let linker = Type.of(target).getLinker()
+    let interfaces: FixedArray<Type> = [ Type.from<StringDefaultIface>() ]
     return reflect.Proxy.create(linker, interfaces, new StringSentinelHandler()) as StringDefaultIface
 }
 

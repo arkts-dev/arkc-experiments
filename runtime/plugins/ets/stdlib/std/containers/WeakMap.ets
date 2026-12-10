@@ -28,6 +28,8 @@ package std.containers;
  * its corresponding values in any WeakMap become candidates for garbage collection as well
  * @syscap SystemCapability.Utils.Lang
  */
+import { Runtime } from "arkruntime";
+
 export final class WeakMap<K extends Object, V> {
     private readonly keyRefToEntry = new Map<WeakRef<K>, WeakMapEntry<V>>
     private readonly keyHashToKeyRefs = new Map<Int, Array<WeakRef<K>>>()

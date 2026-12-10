@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 enum Event {
     NONE,
     GETTER_CALLED,
@@ -22,8 +24,8 @@ enum Event {
 
 let LATEST_EVENT: Event = Event.NONE
 
-function createProxy(ifaces: FixedArray<Class>, handle: reflect.InvocationHandler) : reflect.Proxy {
-    let linker = Class.current().getLinker()
+function createProxy(ifaces: FixedArray<Type>, handle: reflect.InvocationHandler) : reflect.Proxy {
+    let linker = Type.current().getLinker()
     return reflect.Proxy.create(linker, ifaces, handle)
 }
 
@@ -258,7 +260,7 @@ class ProxyTestHandler implements reflect.InvocationHandler {
 
 // Test Resource
 function createResourceProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<Resource>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<Resource>() ]
     let proxy1: Resource = createProxy(ifaces, new ResourceHandler(new ResourceImpl("test1", "test2", 1))) as Resource
     createResourceProxyTestBody(proxy1)
     LATEST_EVENT = Event.NONE
@@ -302,7 +304,7 @@ function createResourceProxyTestBody(proxy: Resource) {
 
 // Test Dimension
 function createDimensionProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<DimensionI>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<DimensionI>() ]
     let proxy1: DimensionI = createProxy(ifaces, new TestHandler1()) as DimensionI
     createDimensionProxyTestBody(proxy1)
     LATEST_EVENT = Event.NONE
@@ -325,7 +327,7 @@ function createDimensionProxyTestBody(proxy: DimensionI) {
 
 // Test SymbolGlyphModifier
 function createModifiernProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<AttributeModifier<SymbolGlyphAttribute>>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<AttributeModifier<SymbolGlyphAttribute>>() ]
     let proxy1: AttributeModifier<SymbolGlyphAttribute> = createProxy(ifaces, new TestHandler2(new SymbolGlyphModifier())) as AttributeModifier<SymbolGlyphAttribute>
     createModifierProxyTestBody(proxy1)
     LATEST_EVENT = Event.NONE
@@ -343,7 +345,7 @@ function createModifierProxyTestBody(proxy: AttributeModifier<SymbolGlyphAttribu
 
 // Test Base
 function createBaseProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<Base>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<Base>() ]
     let proxy1: Base = createProxy(ifaces, new BaseHandler(new BaseImpl())) as Base
     createBaseProxyTestBody(proxy1)
     LATEST_EVENT = Event.NONE
@@ -362,7 +364,7 @@ function createBaseProxyTestBody(proxy: Base) {
 
 // Test ProxyTest
 function createProxyTest(){
-    let ifaces: FixedArray<Class> =  [ Class.from<ProxyTest<Object>>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<ProxyTest<Object>>() ]
     let proxy1: ProxyTest<Object> = createProxy(ifaces, new ProxyTestHandler(new ProxyTestImpl<Object>())) as ProxyTest<Object>
     createProxyTestBody(proxy1)
     LATEST_EVENT = Event.NONE
@@ -479,7 +481,7 @@ function createProxyTestBody(proxy: ProxyTest<Object>) {
 
 // Test ProxyTest %%get- and %%set-
 function createProxyTestOpt(){
-    let ifaces: FixedArray<Class> =  [ Class.from<ProxyTest<Object>>() ]
+    let ifaces: FixedArray<Type> =  [ Type.from<ProxyTest<Object>>() ]
     let proxy1: ProxyTest<Object> = createProxy(ifaces, new ProxyTestHandler(new ProxyTestImpl<Object>())) as ProxyTest<Object>
     createProxyTestBody(proxy1)
     LATEST_EVENT = Event.NONE

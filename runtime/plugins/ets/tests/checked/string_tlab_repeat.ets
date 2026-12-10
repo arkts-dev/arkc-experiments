@@ -26,6 +26,8 @@
 //! RUN_PAOC     options: "--compiler-enable-tlab-events=true --compiler-regex=.*StringRepeat.*"
 //! RUN          options: "--compiler-enable-tlab-events=true", env: "LD_LIBRARY_PATH=../../../../../../lib", entry: "string_tlab_repeat.ETSGLOBAL::testStringRepeat"
 
+import { loadLibrary } from "arkruntime";
+
 native function compileMethod(str: String) : int;
 
 const Hello: String = 'Hello';

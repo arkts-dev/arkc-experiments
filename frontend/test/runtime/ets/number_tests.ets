@@ -13,30 +13,32 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ---*/
 
+import { Type } from "arkruntime";
+
 let ts = new arktest.ArkTestsuite('Limits')
 
 function assertByte(value: byte | int) {
-    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Byte')
+    arktest.assertEQ(Type.ofAny(value)!.getName(), 'std.core.Byte')
 }
 
 function assertShort(value: short | int) {
-    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Short')
+    arktest.assertEQ(Type.ofAny(value)!.getName(), 'std.core.Short')
 }
 
 function assertInt(value: int | long) {
-    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Int')
+    arktest.assertEQ(Type.ofAny(value)!.getName(), 'std.core.Int')
 }
 
 function assertLong(value: int | long) {
-    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Long')
+    arktest.assertEQ(Type.ofAny(value)!.getName(), 'std.core.Long')
 }
 
 function assertFloat(value: float | double) {
-    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Float')
+    arktest.assertEQ(Type.ofAny(value)!.getName(), 'std.core.Float')
 }
 
 function assertDouble(value: float | double) {
-    arktest.assertEQ(Class.ofAny(value)!.getName(), 'std.core.Double')
+    arktest.assertEQ(Type.ofAny(value)!.getName(), 'std.core.Double')
 }
 
 //  Byte

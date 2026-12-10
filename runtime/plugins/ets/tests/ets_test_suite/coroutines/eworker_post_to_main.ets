@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
- let mainId = CoroutineExtras.getWorkerId();
+ import { CoroutineExtras } from "arkruntime/debug";
+
+let mainId = CoroutineExtras.getWorkerId();
 
 async function testEworkerPost2Main(): Promise<void> {
     let p1 = EAWorker.postToMain<int>(():int => {

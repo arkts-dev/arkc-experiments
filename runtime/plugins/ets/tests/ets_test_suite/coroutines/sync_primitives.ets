@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 type callbackT = (id: int) => void;
 
 let event = new PromiseWithResolvers<void>();

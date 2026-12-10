@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class Item { value: int = 1; }
 
 function retainedFlow(values: int[]): int {
@@ -91,8 +93,8 @@ function nestedScopes(): void {
 function declaredStorage(): void {
     const values: Object[] = [];
     for (const value: Object of [1, 2]) values.push(value);
-    arktest.assertEQ(Class.of(values[0]), Class.from<Int>());
-    arktest.assertEQ(Class.of(values[1]), Class.from<Int>());
+    arktest.assertEQ(Type.of(values[0]), Type.from<Int>());
+    arktest.assertEQ(Type.of(values[1]), Type.from<Int>());
 }
 
 function returnInBody(values: int[]): int {

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 import {AtomicFlag} from "std/debug/concurrency"
 import { launch } from "std/concurrency"
 class Event {

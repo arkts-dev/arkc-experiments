@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function main(): void {
     {% for init_value in item.init_values %}
     {
@@ -20,9 +22,9 @@ function main(): void {
         const boxed: Any = value;
         arktest.assertEQ(checkTestResult(boxed as {{.item.name}}, value), 0);
         {% if item.primitive %}
-        arktest.assertEQ(Class.ofAny(boxed), Class.from<{{.item.value_name}}>());
+        arktest.assertEQ(Type.ofAny(boxed), Type.from<{{.item.value_name}}>());
         {% else %}
-        arktest.assertEQ(Class.ofAny(boxed), Class.from<{{.item.name}}>());
+        arktest.assertEQ(Type.ofAny(boxed), Type.from<{{.item.name}}>());
         {% endif %}
     }
     {% endfor %}

@@ -32,10 +32,10 @@ expected_error:
     - "E/verifier: Method verification failed: void effective_type_interface_method_n.ETSGLOBAL::main()"
     - "E/verifier: Class verification failed: 'effective_type_interface_method_n.ETSGLOBAL' method: void effective_type_interface_method_n.ETSGLOBAL::main()"
     - "E/runtime: Cannot initialize class 'effective_type_interface_method_n.ETSGLOBAL'"
-    - "Unhandled exception: std.core.LinkerVerificationError"
+    - "Unhandled exception: arkruntime.LinkerVerificationError"
     - "LinkerVerificationError: Leffective_type_interface_method_n/ETSGLOBAL;"
-    - "at std.core.LinkerError.<ctor>"
-    - "at std.core.LinkerVerificationError.<ctor>"
+    - "at arkruntime.LinkerError.<ctor>"
+    - "at arkruntime.LinkerVerificationError.<ctor>"
 files: ['./effective_type_interface_method_n.libr.ets']
 ---*/
 

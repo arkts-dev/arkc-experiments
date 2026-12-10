@@ -1,0 +1,75 @@
+# Copyright (c) 2025 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# This is the former subclass body compiled against the overridable API.
+# Keep record names, inheritance, constructor and override in sync with mock_runtime_linker.ets.
+
+.language eTS
+
+.record Y <external>
+.record arkruntime.AbcLinker <external>
+.record arkruntime.Linker <external>
+.record arkruntime.Type <external>
+.record std.core.Array <external>
+.record std.core.Map <external>
+.record std.core.String <external>
+
+.record mock_runtime_linker.MockAbcRuntimeLinker <ets.extends=arkruntime.AbcLinker, access.record=public> {
+    std.core.Map originalToMock <access.field=private>
+}
+
+.function void mock_runtime_linker.MockAbcRuntimeLinker._ctor_(mock_runtime_linker.MockAbcRuntimeLinker a0, std.core.Array a1, std.core.Map a2) <ctor, access.function=public> {
+    lda.obj a0
+    sta.obj v3
+    lda.null
+    sta.obj v4
+    lda.obj a1
+    sta.obj v5
+    call arkruntime.AbcLinker._ctor_, v3, v4, v5
+    lda.null
+    stobj.obj a0, mock_runtime_linker.MockAbcRuntimeLinker.originalToMock
+    lda.obj a0
+    sta.obj v3
+    lda.obj a2
+    stobj.obj v3, mock_runtime_linker.MockAbcRuntimeLinker.originalToMock
+    return.void
+}
+
+.function arkruntime.Type mock_runtime_linker.MockAbcRuntimeLinker.findAndLoadClass(mock_runtime_linker.MockAbcRuntimeLinker a0, std.core.String a1, u1 a2) <final, access.function=protected> {
+    lda.obj a0
+    sta.obj v5
+    ldobj.obj v5, mock_runtime_linker.MockAbcRuntimeLinker.originalToMock
+    sta.obj v4
+    lda.obj a1
+    sta.obj v5
+    call.virt.short std.core.Map.get, v4, v5
+    checkcast std.core.String
+    sta.obj v3
+    lda.obj a0
+    sta.obj v4
+    lda.obj v3
+    jeqz.obj jump_label_0
+    jmp jump_label_1
+jump_label_0:
+    lda.obj a1
+jump_label_1:
+    sta.obj v5
+    lda a2
+    sta v6
+    call arkruntime.Linker.findAndLoadClass, v4, v5, v6
+    return.obj
+}
+
+.function void arkruntime.AbcLinker._ctor_(arkruntime.AbcLinker a0, arkruntime.Linker a1, std.core.Array a2) <ctor, external, access.function=public>
+.function arkruntime.Type arkruntime.Linker.findAndLoadClass(arkruntime.Linker a0, std.core.String a1, u1 a2) <external, access.function=protected>
+.function Y std.core.Map.get(std.core.Map a0, Y a1) <external, access.function=public>

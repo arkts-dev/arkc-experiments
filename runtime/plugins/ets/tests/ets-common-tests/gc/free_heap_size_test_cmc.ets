@@ -17,6 +17,8 @@
 // Allocations < 256 KB stay in the TL-region and survive full GC
 // To guarantee GC collects the object, allocate > 256 KB so the TL-region
 // fills up, moves to recentFullRegionList_ and becomes eligible for GC
+import { GC } from "arkruntime";
+
 let savedRef: FixedArray<long | undefined> | null = null;
 
 function allocLargeAndReturnFreeHeapSize(): long {

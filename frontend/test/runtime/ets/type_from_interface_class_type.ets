@@ -12,6 +12,8 @@
  * See the License from the specific language governing permissions and
  * limitations under the License.
  */
+import { Type } from "arkruntime";
+
 class A{
 }
 class B{
@@ -22,15 +24,15 @@ interface C{
 interface D{
 }
 function main(){
-    let classA  = Class.from<A>();
-    let classB  = Class.from<B>();
-    let classC  = Class.from<A>();
+    let classA  = Type.from<A>();
+    let classB  = Type.from<B>();
+    let classC  = Type.from<A>();
     arktest.assertTrue(classA == classC)
     arktest.assertTrue(classA != classB)
 
-    let interfaceA  = Class.from<C>();
-    let interfaceB  = Class.from<D>();
-    let interfaceC  = Class.from<C>();
+    let interfaceA  = Type.from<C>();
+    let interfaceB  = Type.from<D>();
+    let interfaceC  = Type.from<C>();
     arktest.assertTrue(interfaceA == interfaceC)
     arktest.assertTrue(interfaceA != interfaceB)
 }

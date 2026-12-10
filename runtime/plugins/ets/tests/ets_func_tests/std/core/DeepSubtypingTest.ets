@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 type F<T> = FixedArray<T>;
 type F4<T> = FixedArray<FixedArray<FixedArray<FixedArray<T>>>>;
 type F10<T> = FixedArray<
@@ -50,44 +52,44 @@ function checkDeepSubtypingPositive() {
     const o256: F256<object> = [];
     const o257: F257<object> = [];
 
-    arktest.assertTrue(Class.of(s254).isSubtypeOf(Class.of(o254)),
+    arktest.assertTrue(Type.of(s254).isSubtypeOf(Type.of(o254)),
     'Error: type of the 254 times nested FixedArray of string must be a subtype \
 of the 254 times nested FixedArray of object');
-    arktest.assertTrue(Class.of(s255).isSubtypeOf(Class.of(o254)),
+    arktest.assertTrue(Type.of(s255).isSubtypeOf(Type.of(o254)),
     'Error: type of the 255 times nested FixedArray of string must be a subtype \
 of the 254 times nested FixedArray of object');
-    arktest.assertTrue(Class.of(s256).isSubtypeOf(Class.of(o254)),
+    arktest.assertTrue(Type.of(s256).isSubtypeOf(Type.of(o254)),
     'Error: type of the 256 times nested FixedArray of string must be a subtype \
 of the 254 times nested FixedArray of object');
-    arktest.assertTrue(Class.of(s257).isSubtypeOf(Class.of(o254)),
+    arktest.assertTrue(Type.of(s257).isSubtypeOf(Type.of(o254)),
     'Error: type of the 257 times nested FixedArray of string must be a subtype \
 of the 254 times nested FixedArray of object');
 
-    arktest.assertTrue(Class.of(s255).isSubtypeOf(Class.of(o255)),
+    arktest.assertTrue(Type.of(s255).isSubtypeOf(Type.of(o255)),
     'Error: type of the 255 times nested FixedArray of string must be a subtype \
 of the 255 times nested FixedArray of object');
-    arktest.assertTrue(Class.of(s256).isSubtypeOf(Class.of(o255)),
+    arktest.assertTrue(Type.of(s256).isSubtypeOf(Type.of(o255)),
     'Error: type of the 256 times nested FixedArray of string must be a subtype \
 of the 255 times nested FixedArray of object');
-    arktest.assertTrue(Class.of(s257).isSubtypeOf(Class.of(o255)),
+    arktest.assertTrue(Type.of(s257).isSubtypeOf(Type.of(o255)),
     'Error: type of the 257 times nested FixedArray of string must be a subtype \
 of the 255 times nested FixedArray of object');
 
-    arktest.assertTrue(Class.of(s256).isSubtypeOf(Class.of(o256)),
+    arktest.assertTrue(Type.of(s256).isSubtypeOf(Type.of(o256)),
     'Error: type of the 256 times nested FixedArray of string must be a subtype \
 of the 256 times nested FixedArray of object');
-    arktest.assertTrue(Class.of(s257).isSubtypeOf(Class.of(o256)),
+    arktest.assertTrue(Type.of(s257).isSubtypeOf(Type.of(o256)),
     'Error: type of the 257 times nested FixedArray of string must be a subtype \
 of the 256 times nested FixedArray of object');
 
-    arktest.assertTrue(Class.of(s257).isSubtypeOf(Class.of(o257)),
+    arktest.assertTrue(Type.of(s257).isSubtypeOf(Type.of(o257)),
     'Error: type of the 257 times nested FixedArray of string must be a subtype \
 of the 257 times nested FixedArray of object');
 
-    arktest.assertTrue(Class.of(s257).isSubtypeOf(Class.of(s257)),
+    arktest.assertTrue(Type.of(s257).isSubtypeOf(Type.of(s257)),
     'Error: type of the 257 times nested FixedArray of string must be a subtype \
 of the 257 times nested FixedArray of string');
-    arktest.assertTrue(Class.of(o257).isSubtypeOf(Class.of(o256)),
+    arktest.assertTrue(Type.of(o257).isSubtypeOf(Type.of(o256)),
     'Error: type of the 257 times nested FixedArray of object must be a subtype \
 of the 256 times nested FixedArray of object');
 }
@@ -101,49 +103,49 @@ function checkDeepSubtypingNegative () {
     const o256: F256<object> = [];
     const o257: F257<object> = [];
 
-    arktest.assertFalse(Class.of(o254).isSubtypeOf(Class.of(s254)),
+    arktest.assertFalse(Type.of(o254).isSubtypeOf(Type.of(s254)),
     'Error: type of the 254 times nested FixedArray of object must not be a subtype \
 of the 254 times nested FixedArray of string');
-    arktest.assertFalse(Class.of(o255).isSubtypeOf(Class.of(s254)),
+    arktest.assertFalse(Type.of(o255).isSubtypeOf(Type.of(s254)),
     'Error: type of the 255 times nested FixedArray of object must not be a subtype \
 of the 254 times nested FixedArray of string');
-    arktest.assertFalse(Class.of(o256).isSubtypeOf(Class.of(s254)),
+    arktest.assertFalse(Type.of(o256).isSubtypeOf(Type.of(s254)),
     'Error: type of the 256 times nested FixedArray of object must not be a subtype \
 of the 254 times nested FixedArray of string');
-    arktest.assertFalse(Class.of(o257).isSubtypeOf(Class.of(s254)),
+    arktest.assertFalse(Type.of(o257).isSubtypeOf(Type.of(s254)),
     'Error: type of the 257 times nested FixedArray of object must not be a subtype \
 of the 254 times nested FixedArray of string');
 
-    arktest.assertFalse(Class.of(o254).isSubtypeOf(Class.of(s255)),
+    arktest.assertFalse(Type.of(o254).isSubtypeOf(Type.of(s255)),
     'Error: type of the 254 times nested FixedArray of object must not be a subtype \
 of the 255 times nested FixedArray of string');
-    arktest.assertFalse(Class.of(o255).isSubtypeOf(Class.of(s255)),
+    arktest.assertFalse(Type.of(o255).isSubtypeOf(Type.of(s255)),
     'Error: type of the 255 times nested FixedArray of object must not be a subtype \
 of the 255 times nested FixedArray of string');
-    arktest.assertFalse(Class.of(o256).isSubtypeOf(Class.of(s255)),
+    arktest.assertFalse(Type.of(o256).isSubtypeOf(Type.of(s255)),
     'Error: type of the 256 times nested FixedArray of object must not be a subtype \
 of the 255 times nested FixedArray of string');
-    arktest.assertFalse(Class.of(o257).isSubtypeOf(Class.of(s255)),
+    arktest.assertFalse(Type.of(o257).isSubtypeOf(Type.of(s255)),
     'Error: type of the 257 times nested FixedArray of object must not be a subtype \
 of the 255 times nested FixedArray of string');
 
-    arktest.assertFalse(Class.of(o254).isSubtypeOf(Class.of(o255)),
+    arktest.assertFalse(Type.of(o254).isSubtypeOf(Type.of(o255)),
     'Error: type of the 254 times nested FixedArray of object must not be a subtype \
 of the 255 times nested FixedArray of object');
-    arktest.assertFalse(Class.of(o255).isSubtypeOf(Class.of(o256)),
+    arktest.assertFalse(Type.of(o255).isSubtypeOf(Type.of(o256)),
     'Error: type of the 255 times nested FixedArray of object must not be a subtype \
 of the 256 times nested FixedArray of object');
-    arktest.assertFalse(Class.of(o256).isSubtypeOf(Class.of(o257)),
+    arktest.assertFalse(Type.of(o256).isSubtypeOf(Type.of(o257)),
     'Error: type of the 256 times nested FixedArray of object must not be a subtype \
 of the 257 times nested FixedArray of object');
 
-    arktest.assertFalse(Class.of(s254).isSubtypeOf(Class.of(o255)),
+    arktest.assertFalse(Type.of(s254).isSubtypeOf(Type.of(o255)),
     'Error: type of the 254 times nested FixedArray of string must not be a subtype \
 of the 255 times nested FixedArray of object');
-    arktest.assertFalse(Class.of(s255).isSubtypeOf(Class.of(o256)),
+    arktest.assertFalse(Type.of(s255).isSubtypeOf(Type.of(o256)),
     'Error: type of the 255 times nested FixedArray of string must not be a subtype \
 of the 256 times nested FixedArray of object');
-    arktest.assertFalse(Class.of(s256).isSubtypeOf(Class.of(o257)),
+    arktest.assertFalse(Type.of(s256).isSubtypeOf(Type.of(o257)),
     'Error: type of the 256 times nested FixedArray of string must not be a subtype \
 of the 257 times nested FixedArray of object');
 }

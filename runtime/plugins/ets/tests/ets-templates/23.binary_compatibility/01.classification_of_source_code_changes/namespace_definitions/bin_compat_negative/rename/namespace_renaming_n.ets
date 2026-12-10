@@ -32,10 +32,10 @@ expected_error:
     - "E/verifier: Method verification failed: void namespace_renaming_n_{{loop.index0}}.ETSGLOBAL::main()"
     - "E/verifier: Class verification failed: 'namespace_renaming_n_{{loop.index0}}.ETSGLOBAL' method: void namespace_renaming_n_{{loop.index0}}.ETSGLOBAL::main()"
     - "E/runtime: Cannot initialize class 'namespace_renaming_n_{{loop.index0}}.ETSGLOBAL'"
-    - "Unhandled exception: std.core.LinkerVerificationError"
+    - "Unhandled exception: arkruntime.LinkerVerificationError"
     - "LinkerVerificationError: Lnamespace_renaming_n_{{loop.index0}}/ETSGLOBAL;"
-    - "at std.core.LinkerError.<ctor>"
-    - "at std.core.LinkerVerificationError.<ctor>"
+    - "at arkruntime.LinkerError.<ctor>"
+    - "at arkruntime.LinkerVerificationError.<ctor>"
 files: ['./namespace_renaming_n.libr_{{loop.index0}}.ets']
 ---*/
 

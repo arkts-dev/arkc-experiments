@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class ArrayDerived<T> extends Array<T> {
     public constructor(arr: Array<T>) {
         super()
@@ -57,8 +59,8 @@ function testArrayDerivedUnshift() {
 
 function testFromCharCodeWithArrayDerived() {
     // Using reflection to invoke the method on the overridden class instance
-    const stringClass = Class.from<string>();
-    const staticMethod = stringClass.getStaticMethod("fromCharCode", [Class.from<Array<number>>()])
+    const stringClass = Type.from<string>();
+    const staticMethod = stringClass.getStaticMethod("fromCharCode", [Type.from<Array<number>>()])
 
     let emptyArray = new ArrayDerived<number>([])
     arktest.assertEQ(staticMethod!.invoke([emptyArray]), "")

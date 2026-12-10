@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class ArrowParameters {
     optional(value: ((arg: int) => boolean) | undefined): int {
         return value === undefined ? 1 : 0;
@@ -30,7 +32,7 @@ class ArrowParameters {
 
 function main(): void {
     const receiver = new ArrowParameters();
-    const type = Class.from<ArrowParameters>();
+    const type = Type.from<ArrowParameters>();
     const instanceMethod = type.getInstanceMethod("optional")!;
     const staticMethod = type.getStaticMethod("optional")!;
     arktest.assertEQ(instanceMethod.invoke(receiver, [undefined]), 1);

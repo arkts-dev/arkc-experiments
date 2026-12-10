@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 enum Tag { FIRST, SECOND }
 enum Fraction: double { HALF = 0.5 }
 type Count = int;
@@ -32,12 +34,12 @@ class Explicit {}
 class Defaulted {}
 
 function main(): void {
-    const owner = Class.from<Explicit>();
+    const owner = Type.from<Explicit>();
     const name = owner.getName();
     const fields = owner.getLinker().loadClass(name.substring(0, name.lastIndexOf(".") + 1) + "Fields");
-    arktest.assertEQ(fields.getInstanceField("counts")!.getType().getFixedArrayComponentType(), Class.PRIMITIVE_INT);
-    arktest.assertEQ(fields.getInstanceField("longs")!.getType().getFixedArrayComponentType(), Class.PRIMITIVE_LONG);
-    arktest.assertEQ(fields.getInstanceField("chars")!.getType().getFixedArrayComponentType(), Class.PRIMITIVE_CHAR);
-    arktest.assertEQ(fields.getInstanceField("words")!.getType().getFixedArrayComponentType(), Class.from<string>());
-    arktest.assertEQ(fields.getInstanceField("tags")!.getType().getFixedArrayComponentType(), Class.from<Tag>());
+    arktest.assertEQ(fields.getInstanceField("counts")!.getType().getFixedArrayComponentType(), Type.PRIMITIVE_INT);
+    arktest.assertEQ(fields.getInstanceField("longs")!.getType().getFixedArrayComponentType(), Type.PRIMITIVE_LONG);
+    arktest.assertEQ(fields.getInstanceField("chars")!.getType().getFixedArrayComponentType(), Type.PRIMITIVE_CHAR);
+    arktest.assertEQ(fields.getInstanceField("words")!.getType().getFixedArrayComponentType(), Type.from<string>());
+    arktest.assertEQ(fields.getInstanceField("tags")!.getType().getFixedArrayComponentType(), Type.from<Tag>());
 }

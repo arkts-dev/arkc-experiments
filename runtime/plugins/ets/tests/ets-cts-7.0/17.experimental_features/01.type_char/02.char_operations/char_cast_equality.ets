@@ -21,6 +21,8 @@ desc: >-
     boxed types throws ClassCastError from the checkcast instruction.
 ---*/
 
+import { Type } from "arkruntime";
+
 function cmp(a: char, b: Any): boolean {
     return a == (b as char | undefined)
 }
@@ -31,7 +33,7 @@ function expectClassCastError(fn: () => void): void {
         arktest.failingAssertion("Expected ClassCastError but no exception was thrown")
     } catch (e) {
         arktest.assertTrue(e instanceof ClassCastError,
-            "Expected ClassCastError, got " + Class.of(e).getName())
+            "Expected ClassCastError, got " + Type.of(e).getName())
     }
 }
 

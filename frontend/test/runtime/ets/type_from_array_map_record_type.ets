@@ -13,18 +13,20 @@
   * limitations under the License.
   */
   
+import { Type } from "arkruntime";
+
 function main(){
-     let arrayA  = Class.from<Array<string>>();
-     let arrayB  = Class.from<Array<string>>();
-     let arrayC  = Class.from<string[]>();
+     let arrayA  = Type.from<Array<string>>();
+     let arrayB  = Type.from<Array<string>>();
+     let arrayC  = Type.from<string[]>();
      arktest.assertTrue(arrayA == arrayB)
      arktest.assertTrue(arrayA == arrayC)
 
-     let mapA  = Class.from<Map<string,string>>();
-     let mapB  = Class.from<Map<string,string>>();
+     let mapA  = Type.from<Map<string,string>>();
+     let mapB  = Type.from<Map<string,string>>();
      arktest.assertTrue(mapA == mapB)
 
-     let recordA  = Class.from<Record<string,string>>();
-     let recordB  = Class.from<Record<string,string>>();
+     let recordA  = Type.from<Record<string,string>>();
+     let recordB  = Type.from<Record<string,string>>();
      arktest.assertTrue(recordA == recordB)
 }

@@ -172,7 +172,12 @@ public:
     template <typename... Elements>
     static std::string AppendAll(Elements &&...elems);
 
+    struct StdlibPackage {
+        std::string_view name;
+        bool prelude;
+    };
     static std::vector<std::string> const &StdLib();
+    static bool IsPreludePackage(std::string_view path);
     static bool IsStdLib(const parser::Program *program);
     static bool IsStdLib(std::string_view path);
     [[nodiscard]] static checker::Type *CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,

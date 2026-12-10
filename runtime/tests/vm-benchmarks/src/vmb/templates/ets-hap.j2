@@ -25,6 +25,8 @@
 {%- set s2ms  = 250 -%}
 
 {# import statements #}
+{% from "ets-launcher.j2" import runtime_imports with context %}
+{{runtime_imports()}}
 {{imports}}
 import { info } from "@ohos.hilog";
 import { min } from "std/math";

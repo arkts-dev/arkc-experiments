@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { AbcLinker, Type } from "arkruntime";
+
 import { Ability } from "../interface/ability";
 
 function getAppAbcFiles(): string[] {
@@ -21,7 +23,7 @@ function getAppAbcFiles(): string[] {
 
 export class App implements Ability {
     override invoke(): void {
-        const appRuntimeLinker = new AbcRuntimeLinker(Class.of(this).getLinker(), getAppAbcFiles());
+        const appRuntimeLinker = new AbcLinker(Type.of(this).getLinker(), getAppAbcFiles());
         const pluginAbilityClass = appRuntimeLinker.loadClass("plugin.Plugin");
         const pluginAbility = pluginAbilityClass.createInstance() as Ability;
         pluginAbility.invoke();

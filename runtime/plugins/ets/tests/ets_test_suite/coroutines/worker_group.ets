@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 const TEST_ITERATIONS = 10;
 const MAX_WORKERS_COUNT = 128;
 

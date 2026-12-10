@@ -935,7 +935,7 @@ ClassLinkerContext *PandaEtsVM::CreateApplicationRuntimeLinker(const PandaVector
     std::array args {Value(linkerHandle->GetCoreType()), Value(nullptr), Value(pathsHandle->GetCoreType())};
 
     auto *ctor =
-        klass->GetDirectMethod(GetLanguageContext().GetCtorName(), "Lstd/core/RuntimeLinker;Lstd/core/Array;:V");
+        klass->GetDirectMethod(GetLanguageContext().GetCtorName(), "Larkruntime/Linker;Lstd/core/Array;:V");
     ASSERT(ctor != nullptr);
     ctor->GetPandaMethod()->InvokeVoid(executionCtx->GetMT(), args.data());
     if (executionCtx->GetMT()->HasPendingException()) {

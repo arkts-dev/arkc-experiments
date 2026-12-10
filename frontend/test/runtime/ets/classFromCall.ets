@@ -14,13 +14,15 @@
  */
 
 
+import { Type } from "arkruntime";
+
 function main(){
-  foo(Class.from<Int| String | null | undefined >());
-  foo(Class.from<String>());
-  foo(Class.from<int>());
-  foo(Class.from<undefined>());
-  foo(Class.from<never>());
-  foo(Class.from<void>());
+  foo(Type.from<Int| String | null | undefined >());
+  foo(Type.from<String>());
+  foo(Type.from<int>());
+  foo(Type.from<undefined>());
+  foo(Type.from<never>());
+  foo(Type.from<void>());
 
   InstanceTesting<Object>();
   ArrayInstanceTesting();
@@ -57,50 +59,50 @@ class A {
 }
 
 function InstanceTesting<T>(){
-  arktest.assertEQ(Class.from<C>(), Class.of(new C))
+  arktest.assertEQ(Type.from<C>(), Type.of(new C))
 
-  arktest.assertEQ(Class.from<null>(), Class.of(null))
-  arktest.assertEQ(Class.from<int | string>(), Class.from<C>().getInstanceMethod('retUnion')!.getReturnType())
-  arktest.assertEQ(Class.from<string | int>(), Class.from<int | string>())
-  arktest.assertEQ(Class.from<int | undefined>(), Class.from<int>())
-  arktest.assertEQ(Class.from<C | undefined>(), Class.from<C>())
-  arktest.assertNE(Class.from<int>(), Class.from<FixedArray<int | undefined>>())
-  arktest.assertNE(Class.from<int>(), Class.from<FixedArray<int>>())
-  arktest.assertEQ(Class.from<int>(), Class.from<FixedArray<int | undefined>>().getFixedArrayComponentType())
-  arktest.assertEQ(Class.from<int>(), Class.from<FixedArray<int>>().getFixedArrayComponentType())
-  arktest.assertEQ(Class.from<G<number>>(), Class.from<G<string>>())
-  arktest.assertEQ(Class.from<Array<G<string>>>(), Class.from<Array<int>>())
+  arktest.assertEQ(Type.from<null>(), Type.of(null))
+  arktest.assertEQ(Type.from<int | string>(), Type.from<C>().getInstanceMethod('retUnion')!.getReturnType())
+  arktest.assertEQ(Type.from<string | int>(), Type.from<int | string>())
+  arktest.assertEQ(Type.from<int | undefined>(), Type.from<int>())
+  arktest.assertEQ(Type.from<C | undefined>(), Type.from<C>())
+  arktest.assertNE(Type.from<int>(), Type.from<FixedArray<int | undefined>>())
+  arktest.assertNE(Type.from<int>(), Type.from<FixedArray<int>>())
+  arktest.assertEQ(Type.from<int>(), Type.from<FixedArray<int | undefined>>().getFixedArrayComponentType())
+  arktest.assertEQ(Type.from<int>(), Type.from<FixedArray<int>>().getFixedArrayComponentType())
+  arktest.assertEQ(Type.from<G<number>>(), Type.from<G<string>>())
+  arktest.assertEQ(Type.from<Array<G<string>>>(), Type.from<Array<int>>())
 
-  arktest.assertEQ(Class.from<undefined>(), Class.from<void>())
-  arktest.assertEQ(Class.from<undefined>(), Class.from<never>())
-  arktest.assertEQ(Class.from<void>(), Class.from<never>())
+  arktest.assertEQ(Type.from<undefined>(), Type.from<void>())
+  arktest.assertEQ(Type.from<undefined>(), Type.from<never>())
+  arktest.assertEQ(Type.from<void>(), Type.from<never>())
 
-  arktest.assertNE(Class.from<never>(), Class.PRIMITIVE_NEVER)
+  arktest.assertNE(Type.from<never>(), Type.PRIMITIVE_NEVER)
 
-  arktest.assertEQ(Class.from<T>(), Class.from<Any>())
+  arktest.assertEQ(Type.from<T>(), Type.from<Any>())
 
-  arktest.assertEQ(Class.PRIMITIVE_NEVER, Class.from<A>().getInstanceMethod("neverFunc")!.getReturnType())
-  arktest.assertEQ(Class.PRIMITIVE_NEVER, Class.from<A>().getStaticMethod("staticNeverFunc")!.getReturnType())
-  arktest.assertEQ(Class.from<never>(), Class.from<A>().getInstanceMethod("neverParam")!.getParameterType(0))
-  arktest.assertEQ(Class.from<never>(), Class.from<A>().getStaticMethod("staticNeverParam")!.getParameterType(0))
-  arktest.assertEQ(Class.from<never>(), Class.from<A>().getInstanceField("x")!.getType())
-  arktest.assertEQ(Class.from<never>(), Class.from<A>().getStaticField("y")!.getType())
+  arktest.assertEQ(Type.PRIMITIVE_NEVER, Type.from<A>().getInstanceMethod("neverFunc")!.getReturnType())
+  arktest.assertEQ(Type.PRIMITIVE_NEVER, Type.from<A>().getStaticMethod("staticNeverFunc")!.getReturnType())
+  arktest.assertEQ(Type.from<never>(), Type.from<A>().getInstanceMethod("neverParam")!.getParameterType(0))
+  arktest.assertEQ(Type.from<never>(), Type.from<A>().getStaticMethod("staticNeverParam")!.getParameterType(0))
+  arktest.assertEQ(Type.from<never>(), Type.from<A>().getInstanceField("x")!.getType())
+  arktest.assertEQ(Type.from<never>(), Type.from<A>().getStaticField("y")!.getType())
 }
 
 function ArrayInstanceTesting(){
-  arktest.assertEQ(Class.from<FixedArray<boolean>>(), Class.from<FixedArray<boolean|undefined>>())
-  arktest.assertEQ(Class.from<FixedArray<byte>>(), Class.from<FixedArray<byte|undefined>>())
-  arktest.assertEQ(Class.from<FixedArray<char>>(), Class.from<FixedArray<char|undefined>>())
-  arktest.assertEQ(Class.from<FixedArray<short>>(), Class.from<FixedArray<short|undefined>>())
-  arktest.assertEQ(Class.from<FixedArray<int>>(), Class.from<FixedArray<int|undefined>>())
-  arktest.assertNE(Class.from<FixedArray<long>>(), Class.from<FixedArray<int|undefined>>())
-  arktest.assertNE(Class.from<FixedArray<float>>(), Class.from<FixedArray<int|undefined>>())
-  arktest.assertEQ(Class.from<FixedArray<double>>(), Class.from<FixedArray<double|undefined>>())
-  arktest.assertEQ(Class.from<FixedArray<number>>(), Class.from<FixedArray<number|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<boolean>>(), Type.from<FixedArray<boolean|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<byte>>(), Type.from<FixedArray<byte|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<char>>(), Type.from<FixedArray<char|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<short>>(), Type.from<FixedArray<short|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<int>>(), Type.from<FixedArray<int|undefined>>())
+  arktest.assertNE(Type.from<FixedArray<long>>(), Type.from<FixedArray<int|undefined>>())
+  arktest.assertNE(Type.from<FixedArray<float>>(), Type.from<FixedArray<int|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<double>>(), Type.from<FixedArray<double|undefined>>())
+  arktest.assertEQ(Type.from<FixedArray<number>>(), Type.from<FixedArray<number|undefined>>())
 }
 
 function anyMethod(): Any {
   return undefined
 }
 
-function foo(a:Class){}
+function foo(a:Type){}

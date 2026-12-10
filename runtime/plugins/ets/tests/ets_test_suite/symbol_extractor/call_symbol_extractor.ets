@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 native function checkSymbolExtractor(): int;
 
 function main(): void {

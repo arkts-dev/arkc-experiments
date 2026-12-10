@@ -20,6 +20,8 @@ desc: {{c.desc}}
 tags: [no-warmup]
 ---*/
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 {{c.decl}}
 
 async function main() {

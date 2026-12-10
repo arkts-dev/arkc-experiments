@@ -20,8 +20,6 @@
 #include "plugins/ets/runtime/ets_vm.h"
 #include "plugins/ets/runtime/types/ets_abc_file.h"
 #include "plugins/ets/runtime/types/ets_abc_runtime_linker.h"
-#include "plugins/ets/runtime/types/ets_method.h"
-#include "plugins/ets/runtime/types/ets_string.h"
 
 namespace ark::ets {
 
@@ -97,9 +95,6 @@ Class *LoadFromBootContext(const uint8_t *descriptor, DecoratorErrorHandler &err
         if (errorHandler.GetErrorCode() == ClassLinker::Error::CLASS_NOT_FOUND) {
             // Clear the error in order to delegate resolution.
             errorHandler.ClearError();
-        } else {
-            // Report errors occurred during class loading.
-            errorHandler.PropagateError();
         }
     }
     return klass;
@@ -114,6 +109,10 @@ bool TryLoadingClassInChain(const uint8_t *descriptor, DecoratorErrorHandler &er
 
     // This lambda returns true if the class was found and either loaded correctly or failed to be loaded
     const auto isClassFound = [&errorHandler](const Class *cls) { return cls != nullptr || errorHandler.HasError(); };
+    *klass = ctx->FindClass(descriptor);
+    if (*klass != nullptr) {
+        return true;
+    }
     if (ctx->IsBootContext()) {
         // No need to load by managed code, even if error occurred during loading.
         *klass = LoadFromBootContext(descriptor, errorHandler, ctx);
@@ -124,11 +123,7 @@ bool TryLoadingClassInChain(const uint8_t *descriptor, DecoratorErrorHandler &er
     auto *etsLinkerContext = EtsClassLinkerContext::FromCoreType(ctx);
     auto *runtimeLinker = etsLinkerContext->GetRuntimeLinker();
     ASSERT(runtimeLinker != nullptr);
-    if (runtimeLinker->GetClass() != PlatformTypes()->coreAbcRuntimeLinker &&
-        runtimeLinker->GetClass() != PlatformTypes()->coreMemoryRuntimeLinker) {
-        // Must call managed implementation.
-        return false;
-    }
+    ASSERT(runtimeLinker->IsInstanceOf(PlatformTypes()->coreAbcRuntimeLinker));
 
     auto *abcRuntimeLinker = EtsAbcRuntimeLinker::FromEtsObject(runtimeLinker);
     auto *parentLinker = abcRuntimeLinker->GetParentLinker();
@@ -154,11 +149,6 @@ bool TryLoadingClassInChain(const uint8_t *descriptor, DecoratorErrorHandler &er
         // In fact, `sharedLibraryLoaders` is immutable, and constructor of `AbcRuntimeLinker`
         // verifies that all shared linkers are not undefined
         ASSERT(sharedLibraryRuntimeLinker != nullptr);
-        if (sharedLibraryRuntimeLinker->GetClass() != PlatformTypes()->coreAbcRuntimeLinker &&
-            sharedLibraryRuntimeLinker->GetClass() != PlatformTypes()->coreMemoryRuntimeLinker) {
-            // Must call managed implementation.
-            return false;
-        }
         auto *sharedLibraryContext = sharedLibraryRuntimeLinker->GetClassLinkerContext();
         if (!TryLoadingClassInChain(descriptor, errorHandler, sharedLibraryContext, klass)) {
             // Chain resolution failed, must call managed implementation.
@@ -221,39 +211,9 @@ Class *EtsClassLinkerContext::LoadClass(const uint8_t *descriptor, [[maybe_unuse
 
     ASSERT(!PandaVM::GetCurrent()->GetGC()->IsGCRunning() || PandaVM::GetCurrent()->GetMutatorLock()->HasLock());
 
-    // Try loading the class without invoking managed code.
-    auto succeeded = TryLoadingClassFromNative(descriptor, errorHandler, &klass);
-    if (succeeded) {
-        return klass;
-    }
-
-    auto *mThread = ManagedThread::GetCurrent();
-    if (mThread == nullptr || !mThread->IsManagedCode()) {
-        // Do not invoke managed code from non-managed threads (e.g. JIT or AOT).
-        ReportClassNotFound(descriptor, errorHandler);
-        return nullptr;
-    }
-
-    auto clsName = ClassHelper::GetName(descriptor);
-    auto etsClsName = EtsString::CreateFromMUtf8(clsName.c_str());
-    if (UNLIKELY(etsClsName == nullptr)) {
-        ASSERT(mThread->HasPendingException());
-        return nullptr;
-    }
-    const auto *runtimeLinker = GetRuntimeLinker();
-    ASSERT(runtimeLinker != nullptr);
-    // `nullptr` for default value.
-    std::array args {Value(runtimeLinker->GetCoreType()), Value(etsClsName->GetCoreType()), Value(nullptr)};
-
-    // Valid to use method from base class because `loadClass` is final.
-    auto *loadClass = PlatformTypes(mThread)->coreRuntimeLinkerLoadClass;
-    auto res = loadClass->GetPandaMethod()->Invoke(mThread, args.data());
-    if (!mThread->HasPendingException()) {
-        return Class::FromClassObject(res.GetAs<ObjectHeader *>());
-    }
-
-    ReportClassNotFound(descriptor, errorHandler);
-    return nullptr;
+    [[maybe_unused]] bool succeeded = TryLoadingClassFromNative(descriptor, errorHandler, &klass);
+    ASSERT(succeeded);
+    return klass;
 }
 
 void EtsClassLinkerContext::EnumeratePandaFilesImpl(const std::function<bool(const panda_file::File &)> &cb) const
@@ -289,18 +249,41 @@ void EtsClassLinkerContext::EnumeratePandaFilesInChain(const std::function<bool(
     ASSERT(succeeded);
 }
 
+// Once a definition has been selected, a missing dependency is not a lookup miss.
+class AbcDefinitionErrorHandler final : public ClassLinkerErrorHandler {
+public:
+    explicit AbcDefinitionErrorHandler(ClassLinkerErrorHandler *handler) : handler_(handler) {}
+
+    void OnError(ClassLinker::Error error, const PandaString &message) override
+    {
+        if (handler_ != nullptr) {
+            handler_->OnError(error == ClassLinker::Error::CLASS_NOT_FOUND ? ClassLinker::Error::NO_CLASS_DEF : error,
+                              message);
+        }
+    }
+
+private:
+    ClassLinkerErrorHandler *handler_;
+};
+
 Class *EtsClassLinkerContext::FindAndLoadClass(const uint8_t *descriptor, ClassLinkerErrorHandler *errorHandler)
 {
-    Class *klass = nullptr;
-    EnumeratePandaFilesImpl([this, &klass, descriptor, errorHandler](const auto &pf) {
-        auto classId = pf.GetClassId(descriptor);
-        if (!classId.IsValid() || pf.IsExternal(classId)) {
-            return true;
-        }
-        klass = Runtime::GetCurrent()->GetClassLinker()->LoadClass(pf, classId, this, errorHandler);
-        return false;
-    });
-    return klass;
+    const panda_file::File *file = nullptr;
+    panda_file::File::EntityId classId;
+    {
+        os::memory::LockHolder lock(GetAbcFilesMutex());
+        EnumeratePandaFilesImpl([&](const auto &pf) {
+            classId = pf.GetClassId(descriptor);
+            if (!classId.IsValid() || pf.IsExternal(classId)) {
+                return true;
+            }
+            file = &pf;
+            return false;
+        });
+    }
+    // Loading can resolve dependencies through this or another context.
+    AbcDefinitionErrorHandler handler(errorHandler);
+    return file == nullptr ? nullptr : Runtime::GetCurrent()->GetClassLinker()->LoadClass(*file, classId, this, &handler);
 }
 
 bool EtsClassLinkerContext::TryLoadingClassFromNative(const uint8_t *descriptor, ClassLinkerErrorHandler *errorHandler,

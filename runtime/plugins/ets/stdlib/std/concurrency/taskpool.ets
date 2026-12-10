@@ -15,6 +15,9 @@
 
 package std.concurrency;
 
+import { Coroutine } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { PromiseWithResolvers, WorkerPriority } from "std/core";
 
 export namespace taskpool {

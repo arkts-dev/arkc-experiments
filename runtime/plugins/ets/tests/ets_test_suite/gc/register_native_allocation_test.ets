@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function CreateWeakRefString(s: string): WeakRef<String>
 {
     let obj = "Hello " + s;

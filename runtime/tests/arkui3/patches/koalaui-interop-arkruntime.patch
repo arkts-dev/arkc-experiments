@@ -1,0 +1,253 @@
+--- a/src/arkts/DeserializerBase.ts
++++ b/src/arkts/DeserializerBase.ts
+@@ -13,6 +13,8 @@
+  * limitations under the License.
+  */
+ 
++import { memory } from "arkruntime/unsafe";
++
+ import { pointer, KUint8ArrayPtr, KSerializerBuffer, nullptr } from './InteropTypes'
+ import { NativeBuffer } from './NativeBuffer'
+ import { InteropNativeModule } from './InteropNativeModule'
+@@ -44,7 +46,7 @@
+             const newBuffer = InteropNativeModule._Malloc(length)
+             this._isOwnBuffer = true
+             for (let i = 0; i < length; i++) {
+-                unsafeMemory.writeInt8(newBuffer + i, buffer[i].toByte())
++                memory.writeInt8(newBuffer + i, buffer[i].toByte())
+             }
+             this._buffer = newBuffer
+         } else {
+@@ -86,7 +88,7 @@
+         }
+ 
+         this._position = newPos
+-        return unsafeMemory.readInt8(pos)
++        return memory.readInt8(pos)
+     }
+ 
+     final readInt32(): int {
+@@ -98,7 +100,7 @@
+         }
+ 
+         this._position = newPos
+-        return unsafeMemory.readInt32(pos)
++        return memory.readInt32(pos)
+     }
+ 
+     final readPointer(): pointer {
+@@ -110,7 +112,7 @@
+         }
+ 
+         this._position = newPos
+-        return unsafeMemory.readInt64(pos)
++        return memory.readInt64(pos)
+     }
+ 
+     final readInt64(): long {
+@@ -122,7 +124,7 @@
+         }
+ 
+         this._position = newPos
+-        return unsafeMemory.readInt64(pos)
++        return memory.readInt64(pos)
+     }
+ 
+     final readFloat32(): float {
+@@ -135,7 +137,7 @@
+ 
+ 
+         this._position = newPos
+-        return unsafeMemory.readFloat32(pos)
++        return memory.readFloat32(pos)
+     }
+ 
+     final readFloat64(): double {
+@@ -148,7 +150,7 @@
+ 
+ 
+         this._position = newPos
+-        return unsafeMemory.readFloat64(pos)
++        return memory.readFloat64(pos)
+     }
+ 
+     final readBoolean(): boolean {
+@@ -161,7 +163,7 @@
+ 
+ 
+         this._position = newPos
+-        const value: int = unsafeMemory.readInt8(pos);
++        const value: int = memory.readInt8(pos);
+         if (value === Tags.UNDEFINED) {
+             return false;
+         }
+@@ -187,7 +189,7 @@
+ 
+         this._position = newPos
+         // NOTE: skip null-terminated byte
+-        return unsafeMemory.readString(pos, encodedLength - 1)
++        return memory.readString(pos, encodedLength - 1)
+     }
+ 
+     final readCustomObject(kind: string): object {
+--- a/src/arkts/NativeBuffer.ts
++++ b/src/arkts/NativeBuffer.ts
+@@ -12,6 +12,8 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++
++import { memory } from "arkruntime/unsafe";
+ 
+ import { pointer, KSerializerBuffer, nullptr } from './InteropTypes'
+ import { InteropNativeModule } from './InteropNativeModule'
+@@ -34,11 +36,11 @@
+     }
+ 
+     public readByte(index:long): int {
+-        return unsafeMemory.readInt8(this.data + index)
++        return memory.readInt8(this.data + index)
+     }
+ 
+     public writeByte(index:long, value: int): void {
+-        unsafeMemory.writeInt8(this.data + index, value.toByte())
++        memory.writeInt8(this.data + index, value.toByte())
+     }
+ }
+ 
+@@ -73,9 +75,9 @@
+     }
+ 
+     public get(index: long): byte {
+-        return unsafeMemory.readInt8(this._buffer + index)
++        return memory.readInt8(this._buffer + index)
+     }
+     public set(index: long, value: byte): void {
+-        unsafeMemory.writeInt8(this._buffer + index, value)
++        memory.writeInt8(this._buffer + index, value)
+     }
+ }
+\ No newline at end of file
+--- a/src/arkts/SerializerBase.ts
++++ b/src/arkts/SerializerBase.ts
+@@ -12,6 +12,8 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++
++import { memory } from "arkruntime/unsafe";
+ import { pointer, nullptr, KSerializerBuffer } from './InteropTypes'
+ import { ResourceId, ResourceHolder, Disposable } from './ResourceManager'
+ import { NativeBuffer } from './NativeBuffer'
+@@ -217,7 +219,7 @@
+         const len = this.length()
+         const result = new FixedArray<byte | undefined>(len)
+         for (let i = 0; i < len; i++) {
+-            result[i] = unsafeMemory.readInt8(this._buffer + i)
++            result[i] = memory.readInt8(this._buffer + i)
+         }
+         // All slots contain bytes read from the buffer.
+         // @SuppressWarnings("W369037")
+@@ -235,8 +237,8 @@
+         let oldBuffer = this._buffer
+         let offset = this._position - oldBuffer;
+         for (let i = 0; i < offset; i++) {
+-            let val = unsafeMemory.readInt8(oldBuffer + i);
+-            unsafeMemory.writeInt8(resizedBuffer + i, val)
++            let val = memory.readInt8(oldBuffer + i);
++            memory.writeInt8(resizedBuffer + i, val)
+         }
+         this._buffer = resizedBuffer
+         this._position = this._position - oldBuffer + resizedBuffer
+@@ -359,7 +361,7 @@
+             newPos = pos + 1
+         }
+ 
+-        unsafeMemory.writeInt8(pos, value.toByte())
++        memory.writeInt8(pos, value.toByte())
+         this._position = newPos
+     }
+ 
+@@ -371,7 +373,7 @@
+             pos = this._position
+             newPos = pos + 4
+         }
+-        unsafeMemory.writeInt32(pos, value)
++        memory.writeInt32(pos, value)
+         this._position = newPos
+     }
+     final writeInt64(value: long): void {
+@@ -382,7 +384,7 @@
+             pos = this._position
+             newPos = pos + 8
+         }
+-        unsafeMemory.writeInt64(pos, value)
++        memory.writeInt64(pos, value)
+         this._position = newPos
+     }
+     final writeFloat32(value: float): void {
+@@ -393,7 +395,7 @@
+             pos = this._position
+             newPos = pos + 4
+         }
+-        unsafeMemory.writeFloat32(pos, value)
++        memory.writeFloat32(pos, value)
+         this._position = newPos
+     }
+     final writeFloat64(value: double): void {
+@@ -404,7 +406,7 @@
+             pos = this._position
+             newPos = pos + 8
+         }
+-        unsafeMemory.writeFloat64(pos, value)
++        memory.writeFloat64(pos, value)
+         this._position = newPos
+     }
+     final writePointer(value: pointer): void {
+@@ -421,15 +423,15 @@
+         this._position = newPos
+ 
+         if (value === undefined) {
+-            unsafeMemory.writeInt8(pos, Tags.UNDEFINED.valueOf().toByte());
++            memory.writeInt8(pos, Tags.UNDEFINED.valueOf().toByte());
+         } else if (value === true) {
+-            unsafeMemory.writeInt8(pos, VALUE_TRUE.toByte());
++            memory.writeInt8(pos, VALUE_TRUE.toByte());
+         } else if (value === false) {
+-            unsafeMemory.writeInt8(pos, VALUE_FALSE.toByte());
++            memory.writeInt8(pos, VALUE_FALSE.toByte());
+         }
+     }
+     final writeString(value: string): void {
+-        const encodedLength = unsafeMemory.getStringSizeInBytes(value)
++        const encodedLength = memory.getStringSizeInBytes(value)
+ 
+         let pos = this._position
+         if (pos + encodedLength + 5 > this._last) {
+@@ -438,12 +440,12 @@
+         }
+ 
+         if (encodedLength > 0) {
+-            unsafeMemory.writeString(pos + 4, value)
++            memory.writeString(pos + 4, value)
+         }
+         // NOTE: add \0 for supporting C char* reading from buffer for utf8-strings,
+         // need check native part fot utf16 cases and probably change this solution.
+-        unsafeMemory.writeInt8(pos + encodedLength + 4, 0)
+-        unsafeMemory.writeInt32(pos, encodedLength + 1)
++        memory.writeInt8(pos + encodedLength + 4, 0)
++        memory.writeInt32(pos, encodedLength + 1)
+         this._position = pos + encodedLength + 4 + 1
+     }
+     final writeBuffer(value: ArrayBuffer): void {
+--- a/src/arkts/loadLibraries.ts
++++ b/src/arkts/loadLibraries.ts
+@@ -12,6 +12,8 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++
++import { loadLibrary } from "arkruntime";
+ 
+ const nativeModuleLibraries = new containers.ConcurrentHashMap<string, string>();
+ 

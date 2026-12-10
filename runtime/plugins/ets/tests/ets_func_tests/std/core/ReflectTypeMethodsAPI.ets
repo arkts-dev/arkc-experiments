@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 class A {
     public foo() {}
     public foo(a: string) {}
@@ -96,7 +98,7 @@ class F extends E implements If5 {
     // dfboo(a: int | number) comes from If5
 }
 
-function compareTypes(lhs: FixedArray<Class>, rhs: FixedArray<Class>): boolean {
+function compareTypes(lhs: FixedArray<Type>, rhs: FixedArray<Type>): boolean {
     if (lhs.length != rhs.length) {
         return false
     }
@@ -108,17 +110,17 @@ function compareTypes(lhs: FixedArray<Class>, rhs: FixedArray<Class>): boolean {
     return true
 }
 
-function checkOwner(method: reflect.InstanceMethod, classType: Class) {
+function checkOwner(method: reflect.InstanceMethod, classType: Type) {
     arktest.assertNE(method.getOwner(), undefined)
     arktest.assertEQ(method.getOwner(), classType, `actual owner = '${method.getOwner()!.getName()}', expected '${classType.getName()}'`)
 }
 
-function checkOwner(method: reflect.StaticMethod, classType: Class) {
+function checkOwner(method: reflect.StaticMethod, classType: Type) {
     arktest.assertNE(method.getOwner(), undefined)
     arktest.assertEQ(method.getOwner(), classType, `actual owner = '${method.getOwner()!.getName()}', expected '${classType.getName()}'`)
 }
 
-function testGetInstanceMethods(classType: Class, expectedMethodsArr: Array<reflect.InstanceMethod>) {
+function testGetInstanceMethods(classType: Type, expectedMethodsArr: Array<reflect.InstanceMethod>) {
     let actualMethods = new Array<reflect.InstanceMethod>()
     for (let mtd of classType.getInstanceMethods()) {
         actualMethods.push(mtd)
@@ -138,7 +140,7 @@ function testGetInstanceMethods(classType: Class, expectedMethodsArr: Array<refl
     }
 }
 
-function testGetStaticMethods(classType: Class, expectedMethodsArr: Array<reflect.StaticMethod>) {
+function testGetStaticMethods(classType: Type, expectedMethodsArr: Array<reflect.StaticMethod>) {
     let actualMethods = new Array<reflect.StaticMethod>()
     for (let mtd of classType.getStaticMethods()) {
         actualMethods.push(mtd)
@@ -164,7 +166,7 @@ function getErrorMsgAmbiguousMethod(name: string) {
 }
 
 function singleClassSuite() {
-    let aKlass = Class.from<A>()
+    let aKlass = Type.from<A>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
     const expectedErrors = (e: Error): boolean => {
@@ -173,8 +175,8 @@ function singleClassSuite() {
     arktest.expectThrow(()=>{ aKlass.getInstanceMethod("foo")}, expectedErrors)
 
     let foo1 = aKlass.getInstanceMethod("foo", [])
-    let foo2 = aKlass.getInstanceMethod("foo", [ Class.from<string>() ])
-    let foo3 = aKlass.getInstanceMethod("foo", [ Class.from<number | char>() ])
+    let foo2 = aKlass.getInstanceMethod("foo", [ Type.from<string>() ])
+    let foo3 = aKlass.getInstanceMethod("foo", [ Type.from<number | char>() ])
     checkOwner(foo1!, aKlass)
     checkOwner(foo2!, aKlass)
     checkOwner(foo3!, aKlass)
@@ -183,38 +185,38 @@ function singleClassSuite() {
     errorMsg = getErrorMsgAmbiguousMethod("stfoo")
     arktest.expectThrow(()=>{ aKlass.getStaticMethod("stfoo")}, expectedErrors)
     let stfoo1 = aKlass.getStaticMethod("stfoo", [])
-    let stfoo2 = aKlass.getStaticMethod("stfoo", [ Class.PRIMITIVE_INT ])
+    let stfoo2 = aKlass.getStaticMethod("stfoo", [ Type.PRIMITIVE_INT ])
     checkOwner(stfoo1!, aKlass)
     checkOwner(stfoo2!, aKlass)
     testGetStaticMethods(aKlass, [stfoo1!, stfoo2!])
 
     let prfoo1 = aKlass.getInstanceMethod("prfoo", [])
-    let prfoo2 = aKlass.getInstanceMethod("prfoo", [ Class.from<string>() ])
+    let prfoo2 = aKlass.getInstanceMethod("prfoo", [ Type.from<string>() ])
     arktest.assertEQ(prfoo1, undefined)
     arktest.assertEQ(prfoo2, undefined)
     arktest.assertEQ(aKlass.getInstanceMethod("prfoo"), undefined)
 }
 
 function classInheritSuite() {
-    let bKlass = Class.from<B>()
+    let bKlass = Type.from<B>()
 
-    let foo1 = bKlass.getInstanceMethod("foo", [ Class.PRIMITIVE_INT ])
+    let foo1 = bKlass.getInstanceMethod("foo", [ Type.PRIMITIVE_INT ])
     checkOwner(foo1!, bKlass)
     arktest.assertTrue(foo1!.equals(bKlass.getInstanceMethod("foo")!))
     testGetInstanceMethods(bKlass, [ foo1! ])
 
-    let stfoo1 = bKlass.getStaticMethod("stfoo", [ Class.PRIMITIVE_DOUBLE ])
+    let stfoo1 = bKlass.getStaticMethod("stfoo", [ Type.PRIMITIVE_DOUBLE ])
     checkOwner(stfoo1!, bKlass)
     arktest.assertTrue(stfoo1!.equals(bKlass.getStaticMethod("stfoo")!))
     testGetStaticMethods(bKlass, [stfoo1!])
 
-    let prfoo1 = bKlass.getInstanceMethod("prfoo", [ Class.PRIMITIVE_FLOAT ])
+    let prfoo1 = bKlass.getInstanceMethod("prfoo", [ Type.PRIMITIVE_FLOAT ])
     arktest.assertEQ(prfoo1, undefined)
     arktest.assertEQ(bKlass.getInstanceMethod("prfoo"), undefined)
 }
 
 function classImplementSingleIfaceSuite() {
-    let cKlass = Class.from<C>()
+    let cKlass = Type.from<C>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
     const expectedErrors = (e: Error): boolean => {
@@ -223,18 +225,18 @@ function classImplementSingleIfaceSuite() {
     arktest.expectThrow(()=>{ cKlass.getInstanceMethod("foo")}, expectedErrors)
 
     let foo1 = cKlass.getInstanceMethod("foo", [])
-    let foo2 = cKlass.getInstanceMethod("foo", [ Class.from<string>() ])
+    let foo2 = cKlass.getInstanceMethod("foo", [ Type.from<string>() ])
     let dffoo1 = cKlass.getInstanceMethod("dffoo", [])
-    let dffoo2 = cKlass.getInstanceMethod("dffoo", [ Class.from<int | double>() ])
+    let dffoo2 = cKlass.getInstanceMethod("dffoo", [ Type.from<int | double>() ])
     checkOwner(foo1!, cKlass)
     checkOwner(foo2!, cKlass)
-    checkOwner(dffoo1!, Class.from<If1>())
+    checkOwner(dffoo1!, Type.from<If1>())
     checkOwner(dffoo2!, cKlass)
     testGetInstanceMethods(cKlass, [ foo1!, foo2!, dffoo1!, dffoo2! ])
 }
 
 function classInheritMultipleIfaceSuite() {
-    let dKlass = Class.from<D>()
+    let dKlass = Type.from<D>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
     const expectedErrors = (e: Error): boolean => {
@@ -245,22 +247,22 @@ function classInheritMultipleIfaceSuite() {
     arktest.expectThrow(()=>{ dKlass.getInstanceMethod("dffoo")}, expectedErrors)
 
     let foo1 = dKlass.getInstanceMethod("foo", [])
-    let foo2 = dKlass.getInstanceMethod("foo", [ Class.PRIMITIVE_INT ])
-    let foo3 = dKlass.getInstanceMethod("foo", [ Class.from<string>() ])
+    let foo2 = dKlass.getInstanceMethod("foo", [ Type.PRIMITIVE_INT ])
+    let foo3 = dKlass.getInstanceMethod("foo", [ Type.from<string>() ])
     let dffoo1 = dKlass.getInstanceMethod("dffoo", [])
-    let dffoo2 = dKlass.getInstanceMethod("dffoo", [ Class.from<string>() ])
-    let dffoo3 = dKlass.getInstanceMethod("dffoo", [ Class.from<int | double>() ])
+    let dffoo2 = dKlass.getInstanceMethod("dffoo", [ Type.from<string>() ])
+    let dffoo3 = dKlass.getInstanceMethod("dffoo", [ Type.from<int | double>() ])
     checkOwner(foo1!, dKlass)
     checkOwner(foo2!, dKlass)
     checkOwner(foo3!, dKlass)
-    checkOwner(dffoo1!, Class.from<If1>())
-    checkOwner(dffoo2!, Class.from<If2>())
-    checkOwner(dffoo3!, Class.from<If1>())
+    checkOwner(dffoo1!, Type.from<If1>())
+    checkOwner(dffoo2!, Type.from<If2>())
+    checkOwner(dffoo3!, Type.from<If1>())
     testGetInstanceMethods(dKlass, [ foo1!, foo2!, foo3!, dffoo1!, dffoo2!, dffoo3! ])
 }
 
 function classInheritClassAndImplementIfaceSuite() {
-    let fKlass = Class.from<F>()
+    let fKlass = Type.from<F>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("dfboo")
     const expectedErrors = (e: Error): boolean => {
@@ -268,21 +270,21 @@ function classInheritClassAndImplementIfaceSuite() {
     }
     arktest.expectThrow(()=>{ fKlass.getInstanceMethod("dfboo")}, expectedErrors)
 
-    let foo1 = fKlass.getInstanceMethod("foo", [ Class.PRIMITIVE_INT ])
-    let boo1 = fKlass.getInstanceMethod("boo", [ Class.from<string>() ])
-    let dfboo1 = fKlass.getInstanceMethod("dfboo", [ Class.PRIMITIVE_INT ])
+    let foo1 = fKlass.getInstanceMethod("foo", [ Type.PRIMITIVE_INT ])
+    let boo1 = fKlass.getInstanceMethod("boo", [ Type.from<string>() ])
+    let dfboo1 = fKlass.getInstanceMethod("dfboo", [ Type.PRIMITIVE_INT ])
     let dfboo2 = fKlass.getInstanceMethod("dfboo", [])
-    let dfboo3 = fKlass.getInstanceMethod("dfboo", [ Class.from<int | number>()])
+    let dfboo3 = fKlass.getInstanceMethod("dfboo", [ Type.from<int | number>()])
     checkOwner(foo1!, fKlass)
     checkOwner(boo1!, fKlass)
     checkOwner(dfboo1!, fKlass)
-    checkOwner(dfboo2!, Class.from<If4>())
-    checkOwner(dfboo3!, Class.from<If5>())
+    checkOwner(dfboo2!, Type.from<If4>())
+    checkOwner(dfboo3!, Type.from<If5>())
     testGetInstanceMethods(fKlass, [ foo1!, boo1!, dfboo1!, dfboo2!, dfboo3! ])
 }
 
 function singleInterfaceSuite() {
-    let if1Klass = Class.from<If1>()
+    let if1Klass = Type.from<If1>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
     const expectedErrors = (e: Error): boolean => {
@@ -293,9 +295,9 @@ function singleInterfaceSuite() {
     arktest.expectThrow(()=>{ if1Klass.getInstanceMethod("dffoo")}, expectedErrors)
 
     let foo1 = if1Klass.getInstanceMethod("foo", [])
-    let foo2 = if1Klass.getInstanceMethod("foo", [ Class.from<string>() ])
+    let foo2 = if1Klass.getInstanceMethod("foo", [ Type.from<string>() ])
     let dffoo1 = if1Klass.getInstanceMethod("dffoo", [])
-    let dffoo2 = if1Klass.getInstanceMethod("dffoo", [ Class.from<int | double>() ])
+    let dffoo2 = if1Klass.getInstanceMethod("dffoo", [ Type.from<int | double>() ])
     checkOwner(foo1!, if1Klass)
     checkOwner(foo2!, if1Klass)
     checkOwner(dffoo1!, if1Klass)
@@ -303,14 +305,14 @@ function singleInterfaceSuite() {
     testGetInstanceMethods(if1Klass, [foo1!, foo2!, dffoo1!, dffoo2!])
 
     let prfoo1 = if1Klass.getInstanceMethod("prfoo", [])
-    let prfoo2 = if1Klass.getInstanceMethod("prfoo", [ Class.from<number>() ])
+    let prfoo2 = if1Klass.getInstanceMethod("prfoo", [ Type.from<number>() ])
     arktest.assertEQ(prfoo1, undefined)
     arktest.assertEQ(prfoo2, undefined)
     arktest.assertEQ(if1Klass.getInstanceMethod("prfoo"), undefined)
 }
 
 function interfaceExtendsSuite() {
-    let if2Klass = Class.from<If2>()
+    let if2Klass = Type.from<If2>()
 
     let errorMsg = getErrorMsgAmbiguousMethod("foo")
     const expectedErrors = (e: Error): boolean => {
@@ -319,8 +321,8 @@ function interfaceExtendsSuite() {
     arktest.expectThrow(()=>{ if2Klass.getInstanceMethod("foo")}, expectedErrors)
 
     let foo1 = if2Klass.getInstanceMethod("foo", [])
-    let foo2 = if2Klass.getInstanceMethod("foo", [ Class.PRIMITIVE_INT ])
-    let dffoo1 = if2Klass.getInstanceMethod("dffoo", [ Class.from<string>() ])
+    let foo2 = if2Klass.getInstanceMethod("foo", [ Type.PRIMITIVE_INT ])
+    let dffoo1 = if2Klass.getInstanceMethod("dffoo", [ Type.from<string>() ])
     checkOwner(foo1!, if2Klass)
     checkOwner(foo2!, if2Klass)
     checkOwner(dffoo1!, if2Klass)
@@ -330,13 +332,13 @@ function interfaceExtendsSuite() {
 }
 
 function interfaceExtendsMultipleSuite() {
-    let if2Klass = Class.from<If3>()
+    let if2Klass = Type.from<If3>()
 
     arktest.assertEQ(if2Klass.getInstanceMethod("foo"), undefined)
     arktest.assertEQ(if2Klass.getInstanceMethod("dffoo"), undefined)
     arktest.assertEQ(if2Klass.getInstanceMethod("prfoo"), undefined)
 
-    let goo1 = if2Klass.getInstanceMethod("goo", [ Class.from<int | char>()])
+    let goo1 = if2Klass.getInstanceMethod("goo", [ Type.from<int | char>()])
     let dfgoo1 = if2Klass.getInstanceMethod("dfgoo", [])
     checkOwner(goo1!, if2Klass)
     checkOwner(dfgoo1!, if2Klass)

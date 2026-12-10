@@ -28,6 +28,8 @@
 // real model is the same one method — see `ExtensionModel` — and the line below
 // that prints the prompt shows exactly what one would be asked.
 
+import { Type } from "arkruntime";
+
 import { Process } from "arktsx.io"
 import {
     CapabilityRegistry, ExtensionHost, HostFunction, ScriptedModel,
@@ -73,7 +75,7 @@ fn cartTotal(subtotal: i64, percentOff: i64) -> i64 {
 `
 
 function appHost(): ExtensionHost {
-    const record = recordNameOfClass(Class.of(new DemoTools()))
+    const record = recordNameOfClass(Type.of(new DemoTools()))
     return new ExtensionHost([
         new HostFunction("absOf", record, "absOf", ["i64"], "i64"),
         new HostFunction("maxOf", record, "maxOf", ["i64", "i64"], "i64"),

@@ -240,10 +240,18 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
         }
 
         if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
+            auto *decl = var->Declaration()->Node();
+            // Select a moved builtin by its declared identity, not its local import alias.
+            auto builtinName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
+                                                         : decl->AsTSInterfaceDeclaration()->InternalName();
+            auto *globals = GetGlobalTypesHolder();
+            if (!globals->NameToId(builtinName).has_value()) {
+                builtinName = name;
+            }
             if (var->TsType() == nullptr) {
-                InitializeBuiltin(var, name);
+                InitializeBuiltin(var, builtinName);
             } else {
-                GetGlobalTypesHolder()->InitializeBuiltin(name, var->TsType());
+                globals->InitializeBuiltin(builtinName, var->TsType());
             }
         }
     }

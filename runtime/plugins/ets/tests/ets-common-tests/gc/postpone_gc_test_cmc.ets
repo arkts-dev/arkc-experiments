@@ -15,6 +15,8 @@
 
 // Both postponeGCStart() and postponeGCEnd() must throw UnsupportedOperationError.
 
+import { GC } from "arkruntime";
+
 function main(): void {
     let startErrorCaught: boolean = false;
     try {

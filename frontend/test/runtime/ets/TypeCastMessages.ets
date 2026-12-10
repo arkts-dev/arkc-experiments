@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function testExc(fn: () => Any, src: string, dst: string) {
     try {
         fn()
@@ -27,7 +29,7 @@ function testExc(fn: () => Any, src: string, dst: string) {
 }
 
 function getName(v: Any) {
-    return Class.of(v as object | null).getName()
+    return Type.of(v as object | null).getName()
 }
 
 class Something { }
@@ -35,8 +37,8 @@ class Something { }
 function test(v: Any) {
     const vname = getName(v)
 
-    testExc(() => v as undefined, vname, Class.from<never>().getName())
-    testExc(() => v as never | undefined, vname, Class.from<never>().getName())
+    testExc(() => v as undefined, vname, Type.from<never>().getName())
+    testExc(() => v as never | undefined, vname, Type.from<never>().getName())
     testExc(() => v as null, vname, getName(null))
     testExc(() => v as null | undefined, vname, getName(null))
 
@@ -45,7 +47,7 @@ function test(v: Any) {
 
     testExc(() => v as Something, vname, getName(new Something()))
 
-    testExc(() => v as string | Something, vname, Class.from<string | Something>().getName())
+    testExc(() => v as string | Something, vname, Type.from<string | Something>().getName())
 }
 
 function testUndefined(v: Any) {

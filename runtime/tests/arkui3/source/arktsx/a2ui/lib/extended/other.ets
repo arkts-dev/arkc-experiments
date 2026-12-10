@@ -18,6 +18,8 @@
  * Each uses ArkUI primitives wired through the A2UI dynamic value system.
  */
 
+import { Runtime } from "arkruntime";
+
 import { memo } from 'arkui.incremental.runtime.annotations'
 import { RepeatByArray, remember, memoBind, contextLocalScope, rememberMutableState, MutableState, toCallsiteID } from 'arkui.incremental.runtime'
 import {

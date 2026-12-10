@@ -21,7 +21,8 @@ desc: >-
 tags: [no-warmup]
 ---*/
 
-import { CoroutineExtras } from "std/debug/concurrency"
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { launch, WorkerDomain, WorkerGroup, LaunchParams } from "std/concurrency"
 import { EAWorker } from "std/core"
 

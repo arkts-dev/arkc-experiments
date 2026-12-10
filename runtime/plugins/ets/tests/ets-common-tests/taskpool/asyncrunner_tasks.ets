@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+import { LinkerUnresolvedClassError } from "arkruntime";
+import { CoroutineExtras } from "arkruntime/debug";
+
 function returnAbc() {
     return (() => 'a')() + (() => 'b')() + (() => 'c')();
 }

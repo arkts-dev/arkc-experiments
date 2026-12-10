@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine, GC } from "arkruntime";
+
 let removedObjectCallbacks: boolean[] = new boolean[5](false);
 // Make it global beacuse optimizer is free to kill local variables
 let object1: Object | null = null;

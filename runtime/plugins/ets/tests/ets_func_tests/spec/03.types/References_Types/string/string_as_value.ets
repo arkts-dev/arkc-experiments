@@ -23,6 +23,8 @@ desc: >-
     Equality Expressions, and String Relational Operators).
 ---*/
 
+import { GC } from "arkruntime";
+
 function main(): void {
   arktest.assertEQ( "abc", "ab" + "c")
   arktest.assertEQ( GC.getObjectAddress("abc"), GC.getObjectAddress("ab" + "c"))

@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 export class AbstractDaoSession{
     public async queryRaw<T,K>(entityClass: T,where: string, ...selectionArgs: dataRdb.ValueType[]):Promise<Any>{
-        let paramUse = Class.ofAny(entityClass)
+        let paramUse = Type.ofAny(entityClass)
         let dao:AbstractDao<Any,Any> = this.getDao(DbUtils.getEntityClassName(paramUse));
         return await dao.queryRaw(where, ...selectionArgs);
     }
@@ -23,6 +25,6 @@ export class AbstractDaoSession{
 
 /* @@? 1:4 Error Semantic error ESE0070: 'ValueType' type does not exist. */
 /* @@? 1:4 Error Semantic error ESE0371: Cannot find type 'dataRdb'. */
-/* @@? 17:62 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
-/* @@? 19:17 Error Semantic error ESE0371: Cannot find type 'AbstractDao'. */
-/* @@? 19:17 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
+/* @@? 19:62 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
+/* @@? 21:17 Error Semantic error ESE0371: Cannot find type 'AbstractDao'. */
+/* @@? 21:17 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */

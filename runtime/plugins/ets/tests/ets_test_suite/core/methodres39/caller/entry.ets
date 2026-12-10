@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { LinkerAbstractMethodError, LinkerMethodConflictError } from "arkruntime";
+
 import * as Contracts from "@dep/contracts";
 import * as Subclass from "@dep/subclass";
 

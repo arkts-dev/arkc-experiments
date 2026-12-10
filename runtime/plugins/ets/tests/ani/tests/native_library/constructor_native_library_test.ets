@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 class Calc {
     static { loadLibrary("ctor_test") }
 

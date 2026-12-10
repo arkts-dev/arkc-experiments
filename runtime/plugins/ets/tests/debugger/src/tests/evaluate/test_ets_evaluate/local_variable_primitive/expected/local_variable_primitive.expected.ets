@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { DebuggerAPI } from "arkruntime/debug";
+
 class evalPatchFunction {
     private static evalPatchFunction() {
         let a: int = DebuggerAPI.getLocalInt(0);

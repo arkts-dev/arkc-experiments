@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 class TestClass {}
 
 function __noinline__addData(arr: TestClass[]): WeakRef<TestClass> {

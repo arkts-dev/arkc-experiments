@@ -13,22 +13,24 @@
  * limitations under the License.
  */
 
+import { AbcLinker, Linker, Type, getBootLinker, loadLibrary, loadLibraryWithPermissionCheck, reflect } from "arkruntime";
+
 namespace unsafe {
 
 export native function leakString(): string
 
-export native function leakClass(): Class
+export native function leakClass(): Type
 
-export native function leakLinker(): RuntimeLinker
+export native function leakLinker(): Linker
 
-export native function leakClassArray(): FixedArray<Class>
+export native function leakClassArray(): FixedArray<Type>
 
 export native function leakByteArray(): ValueArray<byte>
 
 }
 
 function testClass() {
-    arktest.expectThrow(() => { Class.from<string>().isSubtypeOf(unsafe.leakClass()) },
+    arktest.expectThrow(() => { Type.from<string>().isSubtypeOf(unsafe.leakClass()) },
         (e: Error): boolean => e instanceof NullPointerError)
 }
 
@@ -49,7 +51,7 @@ function testProxy() {
     const handler = new MockHandler()
     arktest.expectThrow(() => { reflect.Proxy.create(unsafe.leakLinker(), [], handler) },
         (e: Error): boolean => e instanceof NullPointerError)
-    arktest.expectThrow(() => { reflect.Proxy.create(getBootRuntimeLinker(), unsafe.leakClassArray(), handler) },
+    arktest.expectThrow(() => { reflect.Proxy.create(getBootLinker(), unsafe.leakClassArray(), handler) },
         (e: Error): boolean => e instanceof NullPointerError)
 }
 
@@ -59,7 +61,7 @@ function testReflect() {
 }
 
 function testRuntimeLinker() {
-    const linker = new AbcRuntimeLinker(undefined, [])
+    const linker = new AbcLinker(undefined, [])
 
     arktest.expectThrow(() => { loadLibrary(unsafe.leakString()) },
         (e: Error): boolean => e instanceof NullPointerError)
@@ -68,7 +70,7 @@ function testRuntimeLinker() {
     arktest.expectThrow(() => { loadLibraryWithPermissionCheck(unsafe.leakString(), "test") },
         (e: Error): boolean => e instanceof NullPointerError)
 
-    arktest.expectThrow(() => { getBootRuntimeLinker().findLoadedClass(unsafe.leakString()) },
+    arktest.expectThrow(() => { getBootLinker().findLoadedClass(unsafe.leakString()) },
         (e: Error): boolean => e instanceof NullPointerError)
 }
 
@@ -77,10 +79,10 @@ function main(): int {
 
     let ts = new arktest.ArkTestsuite("Reflection API null safety test")
 
-    ts.addTest("std.core.Class", testClass)
-    ts.addTest("std.core.reflect.Proxy", testProxy)
-    ts.addTest("std.core.reflect", testReflect)
-    ts.addTest("std.core.RuntimeLinker", testRuntimeLinker)
+    ts.addTest("arkruntime.Type", testClass)
+    ts.addTest("arkruntime.reflect.Proxy", testProxy)
+    ts.addTest("arkruntime.reflect", testReflect)
+    ts.addTest("arkruntime.Linker", testRuntimeLinker)
 
     return ts.run();
 }

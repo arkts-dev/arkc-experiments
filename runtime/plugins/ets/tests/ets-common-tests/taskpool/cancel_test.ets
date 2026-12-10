@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-import { CoroutineExtras } from 'std/debug/concurrency';
+
+import { CoroutineExtras } from "arkruntime/debug";
 
 function sleep(duration: int): Promise<void> {
     return new Promise<void>((resolve) => {

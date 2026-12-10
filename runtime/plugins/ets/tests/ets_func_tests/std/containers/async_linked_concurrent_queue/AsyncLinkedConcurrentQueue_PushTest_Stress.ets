@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 const stressNum: int = 100;
 
 class QueueValue {

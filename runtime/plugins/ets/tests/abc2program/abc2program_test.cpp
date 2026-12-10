@@ -417,7 +417,7 @@ TEST_F(Abc2ProgramAnyTest, Any)
         "Any.NeverTypeTest._ctor_ Any.NeverTypeTest void",
         "std.core.Error._ctor_ std.core.Error std.core.String std.core.ErrorOptions void",
         "std.core.Object._ctor_ std.core.Object void",
-        "std.core.Runtime.createNeverError std.core.Error"};
+        "arkruntime.stub.createNeverError std.core.Error"};
     std::set<std::string> existingType {};
     for (auto &it : prog->functionInstanceTable) {
         std::stringstream str;

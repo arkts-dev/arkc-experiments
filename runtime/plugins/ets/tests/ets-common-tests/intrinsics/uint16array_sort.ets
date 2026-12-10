@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Runtime } from "arkruntime";
+
 const ARRAY_SIZE = 15;
 const AB_SIZE = ARRAY_SIZE * Short.BYTE_SIZE;
 const UNSORTED: Array<Double> = [5, 3, 127, 2, 4, 255, 99, 10, 7, 65535 as int, 45, 1, 88, 6, 0];

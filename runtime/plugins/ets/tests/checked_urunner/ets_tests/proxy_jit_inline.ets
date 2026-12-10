@@ -22,6 +22,8 @@
 //! PASS_AFTER   "Inline"
 //! INST         /CallResolvedVirtual.*IntDefaultIface::foo/
 
+import { Type, reflect } from "arkruntime";
+
 const INT_DEFAULT_BODY: int = 1
 const INT_SENTINEL: int = 777
 
@@ -45,8 +47,8 @@ function __noinline__callIntFoo(proxy: IntDefaultIface): int {
 
 function createIntProxy(): IntDefaultIface {
     let target = new IntDefaultImpl()
-    let linker = Class.of(target).getLinker()
-    let interfaces: FixedArray<Class> = [ Class.from<IntDefaultIface>() ]
+    let linker = Type.of(target).getLinker()
+    let interfaces: FixedArray<Type> = [ Type.from<IntDefaultIface>() ]
     return reflect.Proxy.create(linker, interfaces, new IntSentinelHandler()) as IntDefaultIface
 }
 

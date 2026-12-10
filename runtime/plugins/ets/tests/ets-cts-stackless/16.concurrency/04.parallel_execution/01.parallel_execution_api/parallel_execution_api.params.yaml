@@ -15,7 +15,6 @@
 cases:
   - desc: Checking Main Acoroutine id.
     decl: |-
-      import { CoroutineExtras } from "std/debug/concurrency"
       import { launch, WorkerDomain, WorkerGroup, LaunchParams } from "std/concurrency"
     logic: |-
       const params: LaunchParams = {
@@ -28,7 +27,6 @@ cases:
 
   - desc: Checking default Main worker id.
     decl: |-
-      import { CoroutineExtras } from "std/debug/concurrency"
       import { launch, WorkerDomain, WorkerGroup, LaunchParams } from "std/concurrency"
 
     logic: |-

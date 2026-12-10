@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 import { Assert, suite, test } from "@koalaui/harness"
 import {
     CapabilityRegistry, ExtensionStore, ScriptedModel, extensionPrompt, recordNameOfClass,
@@ -158,7 +160,7 @@ fn biggest(a: i32, b: i32) -> i32 {
             Assert.equal(feature.invoke("biggest", arg2(4, 9)) as int, 9)
             // The prompt it was written from names the symbol, by alias.
             Assert.isTrue(extensionPrompt(hostAuthority(), "the larger of two numbers").includes("extern maxOf("))
-            Assert.isTrue(recordNameOfClass(Class.of(new ScriptedModel())).includes("ScriptedModel"))
+            Assert.isTrue(recordNameOfClass(Type.of(new ScriptedModel())).includes("ScriptedModel"))
         }
     }
 }

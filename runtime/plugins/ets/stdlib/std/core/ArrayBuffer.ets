@@ -19,6 +19,8 @@
 
 package std.core;
 
+import { Type, getBootLinker, stub } from "arkruntime";
+
 /**
  * Interface representing a view of an ArrayBuffer.
  *
@@ -383,7 +385,7 @@ export class ArrayBuffer
      */
     public static from(arr: FixedArray<byte>): ArrayBuffer {
         const bf = new ArrayBuffer(arr.length)
-        copyTo(arkruntime.stub.toValueArray(arr), bf.data!, 0, 0, arr.length)
+        copyTo(stub.toValueArray(arr), bf.data!, 0, 0, arr.length)
         return bf
     }
 
@@ -532,8 +534,8 @@ export class ArrayBuffer
 
     private constructor createExternal(data: long, length: int) {
         // This constructor must be called only from boot
-        const callerClass = Class.ofCaller()
-        if (callerClass != undefined && callerClass.getLinker() != getBootRuntimeLinker()) {
+        const callerClass = Type.ofCaller()
+        if (callerClass != undefined && callerClass.getLinker() != getBootLinker()) {
             throw new RuntimeError("External ArrayBuffer can be instantiated only from boot context")
         }
         this.data = undefined
@@ -545,8 +547,8 @@ export class ArrayBuffer
 
     private constructor createFinalizable(data: long, length: int, finalizer: long, finalizerData: long) {
         // This constructor must be called only from boot
-        const callerClass = Class.ofCaller()
-        if (callerClass != undefined && callerClass.getLinker() != getBootRuntimeLinker()) {
+        const callerClass = Type.ofCaller()
+        if (callerClass != undefined && callerClass.getLinker() != getBootLinker()) {
             throw new RuntimeError("External ArrayBuffer can be instantiated only from boot context")
         }
         this.data = undefined
@@ -561,8 +563,8 @@ export class ArrayBuffer
      */
     private detach(): long {
         // This method must be called only from boot
-        const callerClass = Class.ofCaller()
-        if (callerClass != undefined && callerClass.getLinker() != getBootRuntimeLinker()) {
+        const callerClass = Type.ofCaller()
+        if (callerClass != undefined && callerClass.getLinker() != getBootLinker()) {
             throw new RuntimeError("ArrayBuffer can be detached only from boot context")
         }
         // Check that ArrayBuffer is external and was not detached yet

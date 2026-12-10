@@ -81,7 +81,7 @@ public:
 
     const uint8_t *GetClassClassDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/Class;");
+        return utf::CStringAsMutf8("Larkruntime/Type;");
     }
 
     const uint8_t *GetUniqueObjectClassDescriptor() const override
@@ -91,7 +91,7 @@ public:
 
     const uint8_t *GetClassArrayClassDescriptor() const override
     {
-        return utf::CStringAsMutf8("[Lstd/core/Class;");
+        return utf::CStringAsMutf8("[Larkruntime/Type;");
     }
 
     const uint8_t *GetStringArrayClassDescriptor() const override
@@ -160,7 +160,7 @@ public:
 
     const uint8_t *GetAbstractMethodErrorClassDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerAbstractMethodError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerAbstractMethodError;");
     }
 
     const uint8_t *GetArrayStoreExceptionClassDescriptor() const override
@@ -201,12 +201,12 @@ public:
 
     const uint8_t *GetNoClassDefFoundErrorDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerUnresolvedClassError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerUnresolvedClassError;");
     }
 
     const uint8_t *GetClassCircularityErrorDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerTypeCircularityError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerTypeCircularityError;");
     }
 
     const uint8_t *GetCoroutinesLimitExceedErrorDescriptor() const override
@@ -216,12 +216,12 @@ public:
 
     const uint8_t *GetNoSuchFieldErrorDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerUnresolvedFieldError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerUnresolvedFieldError;");
     }
 
     const uint8_t *GetNoSuchMethodErrorDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerUnresolvedMethodError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerUnresolvedMethodError;");
     }
 
     const uint8_t *GetExceptionInInitializerErrorDescriptor() const override
@@ -231,7 +231,7 @@ public:
 
     const uint8_t *GetClassNotFoundExceptionDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerClassNotFoundError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerClassNotFoundError;");
     }
 
     const uint8_t *GetInstantiationErrorDescriptor() const override
@@ -246,7 +246,7 @@ public:
 
     const uint8_t *GetVerifyErrorClassDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerVerificationError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerVerificationError;");
     }
 
     const uint8_t *GetErrorClassDescriptor() const override
@@ -256,7 +256,7 @@ public:
 
     const uint8_t *GetIncompatibleClassChangeErrorDescriptor() const override
     {
-        return utf::CStringAsMutf8("Lstd/core/LinkerMethodConflictError;");
+        return utf::CStringAsMutf8("Larkruntime/LinkerMethodConflictError;");
     }
 
     coretypes::TaggedValue GetInitialTaggedValue() const override
@@ -334,7 +334,7 @@ public:
 
     const char *GetVerificationTypeClass() const override
     {
-        return "std.core.Class";
+        return "arkruntime.Type";
     }
 
     const char *GetVerificationTypeObject() const override

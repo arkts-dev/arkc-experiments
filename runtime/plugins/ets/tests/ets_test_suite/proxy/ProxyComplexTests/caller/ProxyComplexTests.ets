@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Linker, Type, reflect } from "arkruntime";
+
 import { Base, Derived, A1, A2, A, E1, E2, E3, E4, E5, E6, K1, K2, K3, K4 } from "@proxy/interfaces";
 import { AImpl, AImplChild, EImpl, KImpl } from "@proxy/implementation";
 
@@ -608,7 +610,7 @@ class DualTargetsHandler<T1 extends Object, T2 extends Object> implements reflec
         return this.targetChooser(m)!
     }
 
-    public createTargetChooser(cls1: Class, cls2: Class) {
+    public createTargetChooser(cls1: Type, cls2: Type) {
         this.targetChooser = (method: reflect.InstanceMethod) => {
             let owner = method.getOwner()
             if (cls1.isSubtypeOf(owner)) {
@@ -627,7 +629,7 @@ class DualTargetsHandler<T1 extends Object, T2 extends Object> implements reflec
         this.target2 = t2
     }
 
-    constructor(t1: T1, t2: T2, c1: Class, c2: Class) {
+    constructor(t1: T1, t2: T2, c1: Type, c2: Type) {
         this.target1 = t1
         this.target2 = t2
         this.createTargetChooser(c1, c2)
@@ -649,9 +651,9 @@ class DualTargetsHandler<T1 extends Object, T2 extends Object> implements reflec
     }
 }
 
-function createProxy(interfaces: FixedArray<Class>, handler: reflect.InvocationHandler, linker: RuntimeLinker) {
+function createProxy(interfaces: FixedArray<Type>, handler: reflect.InvocationHandler, linker: Linker) {
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
-    arktest.assertTrue(reflect.Proxy.isProxyClass(Class.of(proxyInstance)))
+    arktest.assertTrue(reflect.Proxy.isProxyClass(Type.of(proxyInstance)))
     arktest.assertEQ(proxyInstance.getHandler(), handler)
     return proxyInstance
 }
@@ -710,7 +712,7 @@ function testAIfaceAImpl(proxyObj: A, val1: double, val2: double, val3: double) 
 
 function singleInterfaceTest1() {
     let target = new AImpl
-    let proxyObj = createProxy([ Class.from<A>() ], new Handler<A>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<A>() ], new Handler<A>(target), Type.of(target).getLinker())
     testAIfaceAImpl(proxyObj as A, 1.2, 100, -1.1)
     testA1IfaceAImpl(proxyObj as A1)
     testA2IfaceAImpl(proxyObj as A2, 100)
@@ -718,7 +720,7 @@ function singleInterfaceTest1() {
 
 function singleInterfaceTargetsChain() {
     let target = new AImplChild
-    let proxyObj = createProxy([ Class.from<A>() ], new Handler<A>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<A>() ], new Handler<A>(target), Type.of(target).getLinker())
     testAIfaceAImpl(proxyObj as A, 42, 42, -1.1)
     testA1IfaceAImpl(proxyObj as A1)
     testA2IfaceAImpl(proxyObj as A2, 42)
@@ -735,7 +737,7 @@ function testD2IFace(proxyObj: D2, val1: double, val2: double, val3: double) {
 
 function singleInterfaceTest2() {
     let target = new DImpl
-    let proxyObj = createProxy([ Class.from<D2>() ], new Handler<D2>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<D2>() ], new Handler<D2>(target), Type.of(target).getLinker())
     testD2IFace(proxyObj as D2, -511, 10000, 3)
 }
 
@@ -755,8 +757,8 @@ function multipleTargets1() {
     let target1 = new B1Impl
     let target2 = new B2Impl
 
-    let handler = new DualTargetsHandler<B1, B2>(target1, target2, Class.from<B1>(), Class.from<B2>())
-    let proxyObj = createProxy([ Class.from<B1>(), Class.from<B2>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<B1, B2>(target1, target2, Type.from<B1>(), Type.from<B2>())
+    let proxyObj = createProxy([ Type.from<B1>(), Type.from<B2>() ], handler, Type.of(target1).getLinker())
 
     // Proxy take only subtype foo, so in both cases B1.foo will passed in handler, and then traversed by handler to B1Impl
     testB1Iface(proxyObj as B1)
@@ -777,8 +779,8 @@ function multipleTargets2() {
     let target1 = new C1Impl
     let target2 = new C2Impl
 
-    let handler = new DualTargetsHandler<C1, C2>(target1, target2, Class.from<C1>(), Class.from<C2>())
-    let proxyObj = createProxy([ Class.from<C1>(), Class.from<C2>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<C1, C2>(target1, target2, Type.from<C1>(), Type.from<C2>())
+    let proxyObj = createProxy([ Type.from<C1>(), Type.from<C2>() ], handler, Type.of(target1).getLinker())
 
     testC1Iface(proxyObj as C1)
     testC2Iface(proxyObj as C2)
@@ -810,7 +812,7 @@ function testE6Iface(proxyObj: E6) {
 
 function singleTarget1() {
     let target = new EImpl
-    let proxyObj = createProxy([ Class.from<E4>(), Class.from<E6>() ], new Handler<EImpl>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<E4>(), Type.from<E6>() ], new Handler<EImpl>(target), Type.of(target).getLinker())
     testE4Iface(proxyObj as E4)
     testE6Iface(proxyObj as E6)
 }
@@ -840,9 +842,9 @@ function testN3Iface(proxyObj: N3) {
 
 function singleTarget2() {
     let target = new NTarget
-    let proxyObj = createProxy([ Class.from<N1>(), Class.from<N2>(), Class.from<N3>() ],
+    let proxyObj = createProxy([ Type.from<N1>(), Type.from<N2>(), Type.from<N3>() ],
                                new Handler<NTarget>(target),
-                               Class.of(target).getLinker())
+                               Type.of(target).getLinker())
     testN1Iface(proxyObj as N1)
     testN2Iface(proxyObj as N2)
     testN3Iface(proxyObj as N3)
@@ -875,9 +877,9 @@ function testQ3Iface(proxyObj: Q3) {
 
 function singleTarget3() {
     let target = new QTarget
-    let proxyObj = createProxy([ Class.from<Q1>(), Class.from<Q2>(), Class.from<Q3>() ],
+    let proxyObj = createProxy([ Type.from<Q1>(), Type.from<Q2>(), Type.from<Q3>() ],
                                new Handler<QTarget>(target),
-                               Class.of(target).getLinker())
+                               Type.of(target).getLinker())
     testQ1Iface(proxyObj as Q1)
     testQ2Iface(proxyObj as Q2)
     testQ3Iface(proxyObj as Q3)
@@ -908,9 +910,9 @@ function testT3Iface(proxyObj: T3) {
 
 function singleTarget4() {
     let target = new TTarget
-    let proxyObj = createProxy([ Class.from<T1>(), Class.from<T2>(), Class.from<T3>() ],
+    let proxyObj = createProxy([ Type.from<T1>(), Type.from<T2>(), Type.from<T3>() ],
                                new Handler<TTarget>(target),
-                               Class.of(target).getLinker())
+                               Type.of(target).getLinker())
     testT1Iface(proxyObj as T1)
     testT2Iface(proxyObj as T2)
     testT3Iface(proxyObj as T3)
@@ -931,7 +933,7 @@ function testF6IFace(proxyObj: F6, val1: Int, val2: Int, val3: Int) {
 
 function singleInterfaceTest3() {
     let target = new FImpl
-    let proxyObj = createProxy([ Class.from<F6>() ], new Handler<F6>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<F6>() ], new Handler<F6>(target), Type.of(target).getLinker())
     testF6IFace(proxyObj as F6, -511, 10000, 3)
 }
 
@@ -956,11 +958,11 @@ function testI7IFace(proxyObj: I7, val1: Int, val2: Int, val3: Int, val4: Int, v
 
 function singleInterfaceTest4() {
     let target1 = new IImpl1()
-    let proxyObj1 = createProxy([ Class.from<I7>() ], new Handler<I7>(target1), Class.of(target1).getLinker())
+    let proxyObj1 = createProxy([ Type.from<I7>() ], new Handler<I7>(target1), Type.of(target1).getLinker())
     testI7IFace(proxyObj1 as I7, 1, 2, 3, 4, 5, 6)
 
     let target2 = new IImpl2()
-    let proxyObj2 = createProxy([ Class.from<I7>() ], new Handler<I7>(target2), Class.of(target2).getLinker())
+    let proxyObj2 = createProxy([ Type.from<I7>() ], new Handler<I7>(target2), Type.of(target2).getLinker())
     testI7IFace(proxyObj2 as I7, 1, 21, 3, 41, 5, 6)
 }
 
@@ -979,7 +981,7 @@ function testG5IFace(proxyObj: G5, val1: double, val2: double, val3: double, val
 
 function singleInterfaceTest5() {
     let target = new GImpl
-    let proxyObj = createProxy([ Class.from<G5>() ], new Handler<G5>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<G5>() ], new Handler<G5>(target), Type.of(target).getLinker())
     testG5IFace(proxyObj as G5, 22, 2, 5, 6, 4)
 }
 
@@ -998,7 +1000,7 @@ function testH7IFace(proxyObj: H7, val1: double, val2: double, val3: double, val
 
 function singleInterfaceTest6() {
     let target = new HImpl
-    let proxyObj = createProxy([ Class.from<H7>() ], new Handler<H7>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<H7>() ], new Handler<H7>(target), Type.of(target).getLinker())
     testH7IFace(proxyObj as H7, 1, 2, 3, 4, 5)
 }
 
@@ -1015,7 +1017,7 @@ function testH7IFace(proxyObj: J6, val1: Int, val2: Int, val3: Int, val4: Int) {
 
 function singleInterfaceTest7() {
     let target = new JImpl
-    let proxyObj = createProxy([ Class.from<J6>() ], new Handler<J6>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<J6>() ], new Handler<J6>(target), Type.of(target).getLinker())
     testH7IFace(proxyObj as J6, 2, 4, 3, 5)
 }
 
@@ -1036,7 +1038,7 @@ function testK4IFace(proxyObj: K4, val1: Int, val2: Int) {
 
 function singleInterfaceTest8() {
     let target = new KImpl
-    let proxyObj = createProxy([ Class.from<K4>() ], new Handler<K4>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<K4>() ], new Handler<K4>(target), Type.of(target).getLinker())
     testK4IFace(proxyObj as K4, 1, 2)
 }
 
@@ -1055,7 +1057,7 @@ function testL6Face(proxyObj: L6, val1: Int, val2: Int, val3: Int) {
 
 function singleInterfaceTest9() {
     let target = new LImpl
-    let proxyObj = createProxy([ Class.from<L6>() ], new Handler<L6>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<L6>() ], new Handler<L6>(target), Type.of(target).getLinker())
     testL6Face(proxyObj as L6, 4, 2, 3)
 }
 
@@ -1072,7 +1074,7 @@ function testL6Face(proxyObj: M7, val1: Int, val2: Int, val3: Int, val4: Int) {
 
 function singleInterfaceTest10() {
     let target = new MImpl
-    let proxyObj = createProxy([ Class.from<M7>() ], new Handler<M7>(target), Class.of(target).getLinker())
+    let proxyObj = createProxy([ Type.from<M7>() ], new Handler<M7>(target), Type.of(target).getLinker())
     testL6Face(proxyObj as M7, 1, 2, 3, 4)
 }
 
@@ -1094,13 +1096,13 @@ function multipleInterfacesTest3() {
     let target1 = new LImpl2
     let target2 = new LImpl3
 
-    let handler = new DualTargetsHandler<L5, L4>(target2, target1, Class.from<L5>(), Class.from<L4>())
-    let proxyObj = createProxy([ Class.from<L5>(), Class.from<L4>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<L5, L4>(target2, target1, Type.from<L5>(), Type.from<L4>())
+    let proxyObj = createProxy([ Type.from<L5>(), Type.from<L4>() ], handler, Type.of(target1).getLinker())
     testL4Iface(proxyObj as L4, 5)
     testL5Iface(proxyObj as L5, 5, 2, 3)
 
-    let handler1 = new DualTargetsHandler<L4, L5>(target1, target2, Class.from<L4>(), Class.from<L5>())
-    let proxyObj1 = createProxy([ Class.from<L4>(), Class.from<L5>() ], handler1, Class.of(target1).getLinker())
+    let handler1 = new DualTargetsHandler<L4, L5>(target1, target2, Type.from<L4>(), Type.from<L5>())
+    let proxyObj1 = createProxy([ Type.from<L4>(), Type.from<L5>() ], handler1, Type.of(target1).getLinker())
     testL4Iface(proxyObj1 as L4, 1)
     testL5Iface(proxyObj1 as L5, 1, 6 , 3)
 }
@@ -1123,8 +1125,8 @@ function multipleInterfacesTest4() {
     let target1 = new OImpl1
     let target2 = new OImpl2
 
-    let handler = new DualTargetsHandler<O4, O5>(target1, target2, Class.from<O4>(), Class.from<O5>())
-    let proxyObj = createProxy([ Class.from<O4>(), Class.from<O5>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<O4, O5>(target1, target2, Type.from<O4>(), Type.from<O5>())
+    let proxyObj = createProxy([ Type.from<O4>(), Type.from<O5>() ], handler, Type.of(target1).getLinker())
     testO4Iface(proxyObj as O4)
     testO5Iface(proxyObj as O5)
 }
@@ -1165,8 +1167,8 @@ function multipleInterfacesTest5() {
     let target1 = new PImpl1
     let target2 = new PImpl2
 
-    let handler = new DualTargetsHandler<P4, P6>(target1, target2, Class.from<P4>(), Class.from<P6>())
-    let proxyObj = createProxy([ Class.from<P4>(), Class.from<P6>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<P4, P6>(target1, target2, Type.from<P4>(), Type.from<P6>())
+    let proxyObj = createProxy([ Type.from<P4>(), Type.from<P6>() ], handler, Type.of(target1).getLinker())
     testP4Iface(proxyObj as P4, 1)
     testP6Iface(proxyObj as P6, 2)
 }
@@ -1297,8 +1299,8 @@ function multipleInterfacesTest6() {
     let target1 = new RImpl1
     let target2 = new RImpl2
 
-    let handler = new DualTargetsHandler<R11, R12>(target1, target2, Class.from<R11>(), Class.from<R12>())
-    let proxyObj = createProxy([ Class.from<R11>(), Class.from<R12>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<R11, R12>(target1, target2, Type.from<R11>(), Type.from<R12>())
+    let proxyObj = createProxy([ Type.from<R11>(), Type.from<R12>() ], handler, Type.of(target1).getLinker())
     testR11Iface(proxyObj as R11, target1)
     testR12Iface(proxyObj as R12, target2)
 }
@@ -1347,8 +1349,8 @@ function multipleInterfacesTest7() {
     let target1 = new RImpl1
     let target2 = new RImpl2
 
-    let handler = new DualTargetsHandler<R11, R12>(target1, target2, Class.from<R11>(), Class.from<R12>())
-    let proxyObj = createProxy([ Class.from<R11>(), Class.from<R12>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<R11, R12>(target1, target2, Type.from<R11>(), Type.from<R12>())
+    let proxyObj = createProxy([ Type.from<R11>(), Type.from<R12>() ], handler, Type.of(target1).getLinker())
     testR11R12Iface(proxyObj as R11)
     testR11R12Iface(proxyObj as R12)
 }
@@ -1365,8 +1367,8 @@ function multipleInterfacesTest8() {
     let target1 = new SImpl1
     let target2 = new SImpl2
 
-    let handler = new DualTargetsHandler<S2, S3>(target1, target2, Class.from<S2>(), Class.from<S3>())
-    let proxyObj = createProxy([ Class.from<S2>(), Class.from<S3>() ], handler, Class.of(target1).getLinker())
+    let handler = new DualTargetsHandler<S2, S3>(target1, target2, Type.from<S2>(), Type.from<S3>())
+    let proxyObj = createProxy([ Type.from<S2>(), Type.from<S3>() ], handler, Type.of(target1).getLinker())
     testS2S3Iface(proxyObj as S2)
     testS2S3Iface(proxyObj as S3)
 }

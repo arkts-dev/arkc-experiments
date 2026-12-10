@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 import { random } from "std/math"
 
 function checkHeapInfo(): void {

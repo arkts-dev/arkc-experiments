@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function UseAndCheckScheduleGcTest(): void {
     let detected = false;
     try {

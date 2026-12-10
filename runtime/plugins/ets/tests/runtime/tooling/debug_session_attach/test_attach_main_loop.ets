@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 import { attach, fns } from './utils'
 
 function attachInLoop(): int {

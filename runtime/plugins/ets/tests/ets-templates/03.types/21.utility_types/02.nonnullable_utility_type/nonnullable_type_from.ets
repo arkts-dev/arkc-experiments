@@ -20,12 +20,14 @@ desc: Type NonNullable<T> constructs a type by excluding null and undefined type
       Class.from with NonNullable
 ---*/
 
+import { Type } from "arkruntime";
+
 {% if c.decl %}
 {{c.decl}}
 {% endif %}
 
 function main() {
-    arktest.assertTrue({{c.type}} == Class.from<{{c.check}}>())
+    arktest.assertTrue({{c.type}} == Type.from<{{c.check}}>())
 }
 
 {% endfor %}

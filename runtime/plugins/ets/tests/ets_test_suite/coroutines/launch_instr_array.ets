@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 import { launch } from "std/concurrency"
 // This test covers case of storing Promises returned from launch instruction
 // into array for different modes: INT, AOT, JIT

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine, GC } from "arkruntime";
+
 let resolve: ((value: String) => void) | null = null;
      
 let p = new Promise<String>((_resolve: (value: String) => void): void => {

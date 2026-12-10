@@ -22,6 +22,8 @@ package std.core;
 
 // Historically generated; maintained here. genlib.sh does not generate this file.
 
+import { Type } from "arkruntime";
+
 class ArrayKeysIterator<T> implements IterableIterator<int> {
     private parent: Array<T>
     private idx: int = 0
@@ -1875,7 +1877,7 @@ native function copyToFastWithBarriers(src: FixedArray<Any>, dst: FixedArray<Any
  * @FaAndStageModel
  */
 export function tryGetIteratorLength(obj: Object): int | undefined {
-    const objCls = Class.of(obj)
+    const objCls = Type.of(obj)
     for (const method of objCls.getInstanceMethods()) {
         if (method.getName() == "__Iterator_getLength" && method.getParametersNum() == 0) {
             return method.invoke(obj, []) as int

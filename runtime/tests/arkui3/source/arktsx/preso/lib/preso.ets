@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { InMemoryAbcLinker } from "arkruntime";
+
 import { safeEntryName, ZipReader, ZipWriter } from "arktsx.compress"
 import { ApplicationContext, ApplicationControl, DataLoader } from "arktsx.ui"
 import { DirectBuffer, ensureDirSync, readFileBinarySync, Process, writeBinarySync } from "arktsx.io"
@@ -292,7 +294,7 @@ export function loadDeckFromAbc(abcPath: string, manifest: PresoManifest): Preso
 
 /** Loads the deck and, when present, the deck's own [PresentationOptions]. */
 function loadPresentationFromAbc(abcBytes: DirectBuffer, manifest: PresoManifest): PresoBundle {
-    const linker = new MemoryRuntimeLinker(undefined, [abcBytes.toByteArray()])
+    const linker = new InMemoryAbcLinker(undefined, [abcBytes.toByteArray()])
     const entryClass = linker.loadClass(manifest.entryClass, true)
     const entryMethod = entryClass.getStaticMethod(manifest.entryMethod)
     if (entryMethod === undefined) {

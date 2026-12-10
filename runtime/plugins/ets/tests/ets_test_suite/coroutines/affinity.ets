@@ -13,7 +13,9 @@
  * limitations under the License.
  */
 
-import {CoroutineExtras, AtomicFlag} from "std/debug/concurrency"
+import { CoroutineExtras } from "arkruntime/debug";
+
+import { AtomicFlag} from "std/debug/concurrency";
 import {StdDebug} from "std/debug"
 import { launch } from "std/concurrency"
 

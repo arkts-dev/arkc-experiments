@@ -25,6 +25,8 @@ expected_out:
 tags: [no-warmup]
 ---*/
 
+import { Coroutine } from "arkruntime";
+
 async function startTest() {
   let rwLock = new concurrency.stackless.AsyncReadWriteLock()
   let readLock = rwLock.readLock()

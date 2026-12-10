@@ -784,8 +784,7 @@ ClassLinkerContext *EtsClassLinkerExtension::GetParentContext(ClassLinkerContext
     auto *etsLinkerContext = EtsClassLinkerContext::FromCoreType(ctx);
     auto *linker = etsLinkerContext->GetRuntimeLinker();
     ASSERT(linker != nullptr);
-    // NOTE(dslynko, #30466): remove this assertion after moving `parentLinker` to `RuntimeLinker`
-    ASSERT(linker->GetClass()->IsAssignableFrom(PlatformTypes()->coreAbcRuntimeLinker));
+    ASSERT(linker->IsInstanceOf(PlatformTypes()->coreAbcRuntimeLinker));
     auto *abcRuntimeLinker = EtsAbcRuntimeLinker::FromEtsObject(linker);
     auto *parentLinker = abcRuntimeLinker->GetParentLinker();
     return parentLinker->GetClassLinkerContext();

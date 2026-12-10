@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function check_errors(): void {
     let error_catched: boolean = false;
     try {

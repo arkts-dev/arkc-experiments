@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 class SomeObject {
     constructor(other: int) {
         this.point = other
@@ -279,7 +281,7 @@ class EmptyHandler implements reflect.InvocationHandler {
 }
 
 function checkIsProxy(proxyObj: reflect.Proxy) {
-    arktest.assertTrue(reflect.Proxy.isProxyClass(Class.of(proxyObj)))
+    arktest.assertTrue(reflect.Proxy.isProxyClass(Type.of(proxyObj)))
 }
 
 function testGetHandler(proxyHandler: reflect.InvocationHandler, proxy: reflect.Proxy, otherHandler: reflect.InvocationHandler) {
@@ -290,7 +292,7 @@ function testGetHandler(proxyHandler: reflect.InvocationHandler, proxy: reflect.
 function testEmpty() {
     let stubObj = new A()
     let handler = new Handler(stubObj)
-    let proxyInstance = reflect.Proxy.create(Class.of(stubObj).getLinker(), [], handler)
+    let proxyInstance = reflect.Proxy.create(Type.of(stubObj).getLinker(), [], handler)
     checkIsProxy(proxyInstance)
 
     testGetHandler(handler, proxyInstance, new Handler(stubObj))
@@ -333,9 +335,9 @@ function testSetGetAIface(proxyObj: AIface) {
 
 function testAIface() {
     let obj = new A()
-    let linker = Class.of(obj).getLinker()
-    let aIfaceClass = Class.from<AIface>()
-    let interfaces: FixedArray<Class> = [ aIfaceClass ]
+    let linker = Type.of(obj).getLinker()
+    let aIfaceClass = Type.from<AIface>()
+    let interfaces: FixedArray<Type> = [ aIfaceClass ]
     let handler = new Handler(obj)
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     let proxyAIface = proxyInstance as AIface
@@ -349,17 +351,17 @@ function testAIface() {
 
 function testInconsistentInput() {
     let obj = new A
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces1: FixedArray<Class> = [ Class.from<AIface | BIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<AIface | BIface>() ]
     const errorcheck1 = (e: Error) => {
         arktest.assertTrue(e instanceof TypeError)
         return e.message === "All given to Proxy classes must be an interface. But given class '{UProxyBasicTests.AIface,ProxyBasicTests.BIface} is not an interface"
     }
     arktest.expectThrow((): void => { let proxyInstance = reflect.Proxy.create(linker, interfaces1, handler) }, errorcheck1)
 
-    let interfaces2: FixedArray<Class> = [ Class.from<BIface>(), Class.from<string>(), Class.from<AIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<BIface>(), Type.from<string>(), Type.from<AIface>() ]
     const errorcheck2 = (e: Error) => {
         arktest.assertTrue(e instanceof TypeError)
         return e.message === "All given to Proxy classes must be an interface. But given class 'std.core.String is not an interface"
@@ -389,8 +391,8 @@ function testSetGetBIface(proxyObj: BIface) {
 
 function testABProxyClass() {
     let obj = new AB()
-    let linker = Class.of(obj).getLinker()
-    let interfaces1: FixedArray<Class> = [ Class.from<AIface>(), Class.from<BIface>() ]
+    let linker = Type.of(obj).getLinker()
+    let interfaces1: FixedArray<Type> = [ Type.from<AIface>(), Type.from<BIface>() ]
     let handler1 = new Handler(obj)
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler1)
 
@@ -401,7 +403,7 @@ function testABProxyClass() {
     testInvokeBIface(proxyInstance1 as BIface)
     testSetGetBIface(proxyInstance1 as BIface)
 
-    let interfaces2: FixedArray<Class> = [ Class.from<BIface>(), Class.from<AIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<BIface>(), Type.from<AIface>() ]
     let handler2 = new Handler(obj)
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler2)
 
@@ -431,8 +433,8 @@ function testInvokeDIface(proxyObj: DIface) {
 
 function testOverloads() {
     let obj = new CD()
-    let linker = Class.of(obj).getLinker()
-    let interfaces1: FixedArray<Class> = [ Class.from<CIface>(), Class.from<DIface>() ]
+    let linker = Type.of(obj).getLinker()
+    let interfaces1: FixedArray<Type> = [ Type.from<CIface>(), Type.from<DIface>() ]
     let handler1 = new Handler(obj)
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler1)
 
@@ -440,7 +442,7 @@ function testOverloads() {
     testInvokeCIface(proxyInstance1 as CIface)
     testInvokeDIface(proxyInstance1 as DIface) // owner type still CIface
 
-    let interfaces2: FixedArray<Class> = [ Class.from<DIface>(), Class.from<CIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<DIface>(), Type.from<CIface>() ]
     let handler2 = new Handler(obj)
     // even DIface passed foremost in Proxy.create, foo from CIface will be chosen as more basic.
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler2)
@@ -468,9 +470,9 @@ function testInvokeFIface(proxyObj: FIface) {
 
 function testTwoInterfacesWithSameMethod() {
     let obj = new EF
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
 
-    let interfaces1: FixedArray<Class> = [ Class.from<EIface>(), Class.from<FIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<EIface>(), Type.from<FIface>() ]
     let handler1 = new Handler(obj)
     // EIface passed foreword, so EIface.foo will be chosen
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler1)
@@ -479,7 +481,7 @@ function testTwoInterfacesWithSameMethod() {
     testInvokeEIface(proxyInstance1 as EIface)
     testInvokeFIface(proxyInstance1 as FIface) // owner still EIface
 
-    let interfaces2: FixedArray<Class> = [ Class.from<FIface>(), Class.from<EIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<FIface>(), Type.from<EIface>() ]
     let handler2 = new Handler(obj)
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler2)
 
@@ -508,9 +510,9 @@ function testTwoConflictingDefaultMethods() {
     let obj1 = new G
     let obj2 = new H
 
-    let linker = Class.from<GIface>().getLinker()
+    let linker = Type.from<GIface>().getLinker()
     let handler = new Handler(obj1)
-    let interfaces1: FixedArray<Class> = [ Class.from<GIface>(), Class.from<HIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<GIface>(), Type.from<HIface>() ]
 
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler)
     checkIsProxy(proxyInstance1)
@@ -537,11 +539,11 @@ function testDefaultMethods1InvokeHIface(proxyObj: HIface) {
 
 function testDefaultMethods1() {
     let obj = new EFGH
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     // in case of the same signature methods with and without default implmenetations, we take first method without default implementation
     // E.foo is foremost in passed array of interfaces.
     let handler1 = new Handler(obj)
-    let interfaces1: FixedArray<Class> = [ Class.from<EIface>(), Class.from<FIface>(), Class.from<GIface>(), Class.from<HIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<EIface>(), Type.from<FIface>(), Type.from<GIface>(), Type.from<HIface>() ]
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler1)
 
     checkIsProxy(proxyInstance1)
@@ -550,7 +552,7 @@ function testDefaultMethods1() {
     testDefaultMethods1InvokeGIface(proxyInstance1 as GIface)
     testDefaultMethods1InvokeHIface(proxyInstance1 as HIface)
 
-    let interfaces2: FixedArray<Class> = [ Class.from<GIface>(), Class.from<HIface>(), Class.from<EIface>(), Class.from<FIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<GIface>(), Type.from<HIface>(), Type.from<EIface>(), Type.from<FIface>() ]
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler1)
 
     checkIsProxy(proxyInstance2)
@@ -560,7 +562,7 @@ function testDefaultMethods1() {
     testDefaultMethods1InvokeHIface(proxyInstance1 as HIface)
 
     let handler3 = new Handler(obj)
-    let interfaces3: FixedArray<Class> = [ Class.from<GIface>(), Class.from<FIface>(), Class.from<HIface>(), Class.from<EIface>() ]
+    let interfaces3: FixedArray<Type> = [ Type.from<GIface>(), Type.from<FIface>(), Type.from<HIface>(), Type.from<EIface>() ]
     let proxyInstance3 = reflect.Proxy.create(linker, interfaces3, handler3)
 
     checkIsProxy(proxyInstance3)
@@ -588,16 +590,16 @@ function testInvokeJIface(proxyObj: JIface) {
 
 function testDefaultMethods2() {
     let obj = new IJ
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces1: FixedArray<Class> = [ Class.from<IIface>(), Class.from<JIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<IIface>(), Type.from<JIface>() ]
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler)
     checkIsProxy(proxyInstance1)
     testInvokeIIface(proxyInstance1 as IIface)
     testInvokeJIface(proxyInstance1 as JIface)
 
-    let interfaces2: FixedArray<Class> = [ Class.from<JIface>(), Class.from<IIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<JIface>(), Type.from<IIface>() ]
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler)
     checkIsProxy(proxyInstance2)
     testInvokeIIface(proxyInstance2 as IIface)
@@ -622,16 +624,16 @@ function testInvokeLIface(proxyObj: LIface) {
 
 function testDefaultMethods3() {
     let obj = new KL
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces1: FixedArray<Class> = [ Class.from<KIface>(), Class.from<LIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<KIface>(), Type.from<LIface>() ]
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler)
     checkIsProxy(proxyInstance1)
     testInvokeKIface(proxyInstance1 as KIface)
     testInvokeLIface(proxyInstance1 as LIface)
 
-    let interfaces2: FixedArray<Class> = [ Class.from<LIface>(), Class.from<KIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<LIface>(), Type.from<KIface>() ]
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler)
     checkIsProxy(proxyInstance2)
     testInvokeKIface(proxyInstance2 as KIface)
@@ -648,10 +650,10 @@ function testInvokeMIface(proxyObj: MIface) {
 
 function testDefaultMethods4() {
     let obj = new M
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces: FixedArray<Class> = [ Class.from<MIface>() ]
+    let interfaces: FixedArray<Type> = [ Type.from<MIface>() ]
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
 
@@ -677,10 +679,10 @@ function testInvokeOIface(proxyObj: OIface) {
 function testTwoInterfacesDifferentReturnTypes() {
     let obj1 = new N
     let obj2 = new O
-    let linker = Class.of(obj1).getLinker()
+    let linker = Type.of(obj1).getLinker()
 
     let handler = new Handler(obj1)
-    let interfaces: FixedArray<Class> = [ Class.from<NIface>(), Class.from<OIface>() ]
+    let interfaces: FixedArray<Type> = [ Type.from<NIface>(), Type.from<OIface>() ]
 
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
@@ -695,7 +697,7 @@ function testTwoInterfacesDifferentReturnTypes() {
     handler.setTarget(obj2)
     testInvokeOIface(proxyInstance as OIface)
 
-    let proxyClass = Class.of(proxyInstance)
+    let proxyClass = Type.of(proxyInstance)
     let methods = proxyClass.getInstanceMethods()
     arktest.assertEQ(methods.length, 3)
 
@@ -727,9 +729,9 @@ function testInvokeQIface(proxyObj: QIface) {
 function testTwoInterfacesDefaultDifferentReturnTypes() {
     let obj1 = new P
     let obj2 = new Q
-    let linker = Class.of(obj1).getLinker()
+    let linker = Type.of(obj1).getLinker()
     let handler = new Handler(obj1)
-    let interfaces: FixedArray<Class> = [ Class.from<PIface>(), Class.from<QIface>() ]
+    let interfaces: FixedArray<Type> = [ Type.from<PIface>(), Type.from<QIface>() ]
 
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
@@ -763,9 +765,9 @@ function testInvokeSIface(proxyObj: SIface) {
 
 function testTwoIntfOneDefaultImpl() {
     let obj = new RS
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
-    let interfaces1: FixedArray<Class> = [ Class.from<RIface>(), Class.from<SIface>() ]
+    let interfaces1: FixedArray<Type> = [ Type.from<RIface>(), Type.from<SIface>() ]
 
     let proxyInstance1 = reflect.Proxy.create(linker, interfaces1, handler)
     checkIsProxy(proxyInstance1)
@@ -773,7 +775,7 @@ function testTwoIntfOneDefaultImpl() {
     testInvokeRIface(proxyInstance1 as RIface)
     testInvokeSIface(proxyInstance1 as SIface)
 
-    let interfaces2: FixedArray<Class> = [ Class.from<SIface>(), Class.from<RIface>() ]
+    let interfaces2: FixedArray<Type> = [ Type.from<SIface>(), Type.from<RIface>() ]
 
     let proxyInstance2 = reflect.Proxy.create(linker, interfaces2, handler)
     checkIsProxy(proxyInstance2)
@@ -806,9 +808,9 @@ function testInvokeUIface(proxyObj: UIface) {
 
 function testTwoIntfOneDefaultImpl2() {
     let obj = new TU
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
-    let interfaces: FixedArray<Class> = [ Class.from<TIface>(), Class.from<UIface>() ]
+    let interfaces: FixedArray<Type> = [ Type.from<TIface>(), Type.from<UIface>() ]
 
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
@@ -819,10 +821,10 @@ function testTwoIntfOneDefaultImpl2() {
 
 function testGetHandlerProxy1() {
     let obj = new X
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces: FixedArray<Class> = [ Class.from<XIface>()]
+    let interfaces: FixedArray<Type> = [ Type.from<XIface>()]
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
 
@@ -837,10 +839,10 @@ function testGetHandlerProxy1() {
 
 function testGetHandlerProxy2() {
     let obj = new Y
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces: FixedArray<Class> = [ Class.from<YIface>()]
+    let interfaces: FixedArray<Type> = [ Type.from<YIface>()]
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
 
@@ -863,10 +865,10 @@ function testInvokeZIface(proxyObj: ZIface) {
 
 function testGetHandlerProxy3() {
     let obj = new Z
-    let linker = Class.of(obj).getLinker()
+    let linker = Type.of(obj).getLinker()
     let handler = new Handler(obj)
 
-    let interfaces: FixedArray<Class> = [ Class.from<ZIface>()]
+    let interfaces: FixedArray<Type> = [ Type.from<ZIface>()]
     let proxyInstance = reflect.Proxy.create(linker, interfaces, handler)
     checkIsProxy(proxyInstance)
 
@@ -875,7 +877,7 @@ function testGetHandlerProxy3() {
     arktest.assertEQ((proxyInstance as reflect.Proxy).getHandler(), handler)
     arktest.assertEQ((proxyInstance as ZIface).getHandler(), c'f')
 
-    arktest.assertEQ(Class.of(proxyInstance).getInstanceMethods().length, 2)
+    arktest.assertEQ(Type.of(proxyInstance).getInstanceMethods().length, 2)
 }
 
 function main() {

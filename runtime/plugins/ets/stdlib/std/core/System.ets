@@ -27,21 +27,3 @@ package std.core;
  * @FaAndStageModel
  */
 export native function exit(code: int): void
-
-/**
- * Prints current call stack information to standard error output.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
- */
-export native function printStackTrace(): void
-
-/**
- * Gets current call stack information and returns it as a string array.
- * @returns { FixedArray<String> } A string array containing call stack information,
- *     where each string represents one line of the call stack.
- * @syscap SystemCapability.Utils.Lang
- * @FaAndStageModel
- */
-export function stackTraceLines(): FixedArray<String> {
-    return [];
-}

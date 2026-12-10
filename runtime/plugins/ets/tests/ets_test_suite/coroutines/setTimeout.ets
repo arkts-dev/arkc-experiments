@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { launch } from "std/concurrency"
 
 let zeroTimeout = 0;

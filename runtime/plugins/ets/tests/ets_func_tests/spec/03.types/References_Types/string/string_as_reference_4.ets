@@ -23,6 +23,8 @@ desc: "A string object is immutable, the value of a string object cannot be chan
 name: string_as_reference_4
 ---*/
 
+import { GC } from "arkruntime";
+
 function main(): void {
   let a = "a"
     let refArr: string[] = [a, a]

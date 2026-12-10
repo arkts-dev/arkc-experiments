@@ -15,6 +15,8 @@
 
 package std.containers;
 
+import { Coroutine, Runtime } from "arkruntime";
+
 export namespace containers {
 
     final class MapNode<K extends Object, V extends Object> {

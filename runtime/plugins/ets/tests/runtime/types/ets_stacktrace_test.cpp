@@ -57,7 +57,7 @@ private:
 
 TEST_F(StackTraceTest, GetMainThreadStackTrace)
 {
-    static constexpr const char *CLASS_DESCRIPTOR = "std.dfx.StackTraceHelper";
+    static constexpr const char *CLASS_DESCRIPTOR = "arkruntime.StackTraceHelper";
     static constexpr const char *METHOD_NAME = "getMainThreadStackTrace";
     static constexpr const char *SIGNATURE = ":C{std.core.String}";
 

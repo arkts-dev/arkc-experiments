@@ -15,6 +15,8 @@
 
 package std.core;
 
+import { Type } from "arkruntime";
+
 export namespace StdProcess {
     const SIGNAL_MAP: Map<string, int> = {
         "SIGHUP": 1,
@@ -515,7 +517,7 @@ export namespace StdProcess {
     const NONE_PROMISE_HANDLER_CALLBACK: (reason: Error, promise: Object) => void = (reason: Error, promise: Object) => {}
 
     const DEFAULT_ERROR_HANDLER_CALLBACK: (error: Object) => void = (error: Object): void => {
-        console.error('Unhandled exception:', Class.of(error).getName());
+        console.error('Unhandled exception:', Type.of(error).getName());
         error = error as Error;
         reportUncaughtError(error);
         let out = new String();

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 function testIU8FromArrayWrongType() {
     let strings: Array<string> = Array.of(new string("hi"), new string("hello"), new string("new"));
     __noinline__Int8ArrayFromCheckException(strings, 'std.core.String');
@@ -596,7 +598,7 @@ function testIU64FromArrayLikeNumber() {
 
 function checkException<Arr extends Object>(creator: () => Arr, empty: Arr): void {
     arktest.expectThrow(() => {creator();}, (e: Error) => {
-        const arrayClassName: string = Class.of(empty).getName().substring('std.core.'.length);
+        const arrayClassName: string = Type.of(empty).getName().substring('std.core.'.length);
         return e.message == arrayClassName + '.from: not implemented';
     });
 }

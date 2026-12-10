@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 enum EnumTestIntegar:double {
     e1 = 2.0,
     e2 = 1.23,
@@ -42,8 +44,8 @@ function jsonParseEnumForClass(): void {
     strObj.t1.t1 = EnumTestIntegar.e3
     let integarJson = JSON.stringify(integarObj)
     let strJson = JSON.stringify(strObj)
-    let parsedIntegarObj = JSON.parse<TestIntegar>(integarJson, Class.from<TestIntegar>()) as TestIntegar
-    let parsedStrObj = JSON.parse<TestStr>(strJson, Class.from<TestStr>()) as TestStr
+    let parsedIntegarObj = JSON.parse<TestIntegar>(integarJson, Type.from<TestIntegar>()) as TestIntegar
+    let parsedStrObj = JSON.parse<TestStr>(strJson, Type.from<TestStr>()) as TestStr
     arktest.assertEQ(parsedIntegarObj.t1, EnumTestIntegar.e2)
     arktest.assertEQ(parsedIntegarObj.t2, EnumTestStr.s2)
     arktest.assertEQ(parsedStrObj.t1.t1, EnumTestIntegar.e3)
@@ -54,8 +56,8 @@ function jsonParseEnumForClass(): void {
 function jsonParseForPureEnum(): void {
     let enumIntJson = JSON.stringify(EnumTestIntegar.e1)
     let enumStrJson = JSON.stringify(EnumTestStr.s1)
-    let parsedEnumInt = JSON.parse<EnumTestIntegar>(enumIntJson, Class.from<EnumTestIntegar>()) as EnumTestIntegar
-    let parsedEnumStr = JSON.parse<EnumTestStr>(enumStrJson, Class.from<EnumTestStr>()) as EnumTestStr
+    let parsedEnumInt = JSON.parse<EnumTestIntegar>(enumIntJson, Type.from<EnumTestIntegar>()) as EnumTestIntegar
+    let parsedEnumStr = JSON.parse<EnumTestStr>(enumStrJson, Type.from<EnumTestStr>()) as EnumTestStr
     arktest.assertEQ(parsedEnumInt, EnumTestIntegar.e1)
     arktest.assertEQ(parsedEnumStr, EnumTestStr.s1)
 }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, getBootLinker, reflect } from "arkruntime";
+
 interface BaseIface {
     foo()
 }
@@ -148,11 +150,11 @@ final class P {
     foo() {}
 }
 
-function testGetName(type: Class, expected: string) {
+function testGetName(type: Type, expected: string) {
     arktest.assertEQ(type.getName(), expected)
 }
 
-function testGetInstanceMethods(classType: Class, expectedMethodsArrB: string[]) {
+function testGetInstanceMethods(classType: Type, expectedMethodsArrB: string[]) {
     let expectedMtdsSetB: Set<string> = new Set<string>(expectedMethodsArrB)
 
     let methods: FixedArray<reflect.InstanceMethod> = classType.getInstanceMethods()
@@ -163,7 +165,7 @@ function testGetInstanceMethods(classType: Class, expectedMethodsArrB: string[])
     }
 }
 
-function testGetInstanceMethodByName(classType: Class, methodsToFind: string[]) {
+function testGetInstanceMethodByName(classType: Type, methodsToFind: string[]) {
     for (let i = 0; i < methodsToFind.length; ++i) {
         let obtainedMethod = classType.getInstanceMethod(methodsToFind[i])
 
@@ -175,7 +177,7 @@ function testGetInstanceMethodByName(classType: Class, methodsToFind: string[]) 
     }
 }
 
-function tryGetPrivateInstanceMethodByName(classType: Class, methods: string[]) {
+function tryGetPrivateInstanceMethodByName(classType: Type, methods: string[]) {
     for (let i = 0; i < methods.length; ++i) {
         let obtainedMethod = classType.getInstanceMethod(methods[i])
         if (obtainedMethod != undefined) {
@@ -184,7 +186,7 @@ function tryGetPrivateInstanceMethodByName(classType: Class, methods: string[]) 
     }
 }
 
-function testGetInterfaces(intfs: FixedArray<Class>, expectedIntfs: string[]) {
+function testGetInterfaces(intfs: FixedArray<Type>, expectedIntfs: string[]) {
     arktest.assertEQ(intfs.length, expectedIntfs.length)
 
     let expectedIntfsSet = new Set<string>(expectedIntfs)
@@ -195,7 +197,7 @@ function testGetInterfaces(intfs: FixedArray<Class>, expectedIntfs: string[]) {
 }
 
 function testGetConstructors() {
-    let ctorTestType = Class.of(new CtorsTest(1))
+    let ctorTestType = Type.of(new CtorsTest(1))
     let ctors: FixedArray<reflect.Constructor> = ctorTestType.getConstructors()
     arktest.assertEQ(ctors.length, CtorsTest.numOfCtors)
 
@@ -213,18 +215,18 @@ function testGetStaticMethods() {
     let expectedMtdsSetB: Set<string> = new Set<string>(expectedMethodsArrB)
     let expectedMtdsSetD: Set<string> = new Set<string>(expectedMethodsArrD)
 
-    let infoA = Class.of(new A())
+    let infoA = Type.of(new A())
     let methodsA: FixedArray<reflect.StaticMethod> = infoA.getStaticMethods()
     arktest.assertEQ(methodsA.length, expectedMethodsArrA.length)
     for (let i = 0; i < methodsA.length; ++i) {
         arktest.assertTrue(expectedMtdsSetA.has(methodsA[i].getName()))
     }
 
-    let infoB = Class.of(new B())
+    let infoB = Type.of(new B())
     let methodsB: FixedArray<reflect.StaticMethod> = infoB.getStaticMethods()
     arktest.assertEQ(methodsB.length, expectedMethodsArrB.length)
 
-    let infoD = Class.of(new D())
+    let infoD = Type.of(new D())
     let methodsD: FixedArray<reflect.StaticMethod> = infoD.getStaticMethods()
     arktest.assertEQ(methodsD.length, expectedMethodsArrD.length)
     for (let i = 0; i < methodsD.length; ++i) {
@@ -233,14 +235,14 @@ function testGetStaticMethods() {
 }
 
 function testGetStaticMethod() {
-    let infoA = Class.of(new A())
+    let infoA = Type.of(new A())
     let methodA1 = infoA.getStaticMethod("getOwnPropertyNames");
     arktest.assertEQ(methodA1, undefined) // look up only direct methods
     let methodA2 = infoA.getStaticMethod("stfoo1");
     arktest.assertNE(methodA2, undefined)
     let methodA3 = infoA.getStaticMethod("stfoo3", []);
     arktest.assertNE(methodA3, undefined)
-    let methodA4 = infoA.getStaticMethod("stfoo3", [ Class.PRIMITIVE_INT, Class.PRIMITIVE_LONG ]);
+    let methodA4 = infoA.getStaticMethod("stfoo3", [ Type.PRIMITIVE_INT, Type.PRIMITIVE_LONG ]);
     arktest.assertNE(methodA4, undefined)
     let paramsMethodA4 = methodA4!.getParameterTypes()
     let methodA5 = infoA.getStaticMethod("stfoo3", paramsMethodA4);
@@ -248,16 +250,16 @@ function testGetStaticMethod() {
     let methodA6 = infoA.getStaticMethod("stboo1")
     arktest.assertEQ(methodA6, undefined) // not exist in A
 
-    let infoB = Class.of(new B())
+    let infoB = Type.of(new B())
     let methodB1 = infoB.getStaticMethod("stfoo2");
     arktest.assertEQ(methodB1, undefined) // look up only direct methods
-    let methodB2 = infoB.getStaticMethod("stboo2", [ Class.PRIMITIVE_INT ]);
+    let methodB2 = infoB.getStaticMethod("stboo2", [ Type.PRIMITIVE_INT ]);
     arktest.assertNE(methodB2, undefined)
     let methodB3 = infoB.getStaticMethod("stboo1");
     arktest.assertNE(methodB3, undefined)
     arktest.assertEQ(methodB3!.getOwner(), infoB) // owner is B
 
-    let infoD = Class.of(new D())
+    let infoD = Type.of(new D())
     let methodD1 = infoD.getStaticMethod("stbar1");
     arktest.assertEQ(methodD1, undefined) // private in D
     let methodD2 = infoD.getStaticMethod("stbar2");
@@ -276,7 +278,7 @@ function testGetStaticMethod() {
 }
 
 function testGetStaticFields() {
-    let info = Class.from<B>()
+    let info = Type.from<B>()
     let expectedFldSet: Set<string> = new Set<string>([ "stbooFld1", "stbooFld2"]);
 
     let fields: FixedArray<reflect.StaticField> = info.getStaticFields()
@@ -287,7 +289,7 @@ function testGetStaticFields() {
 }
 
 function testGetInstanceFields() {
-    let info = Class.from<B>()
+    let info = Type.from<B>()
     let expectedFldSet: Set<string> = new Set<string>([ "booFld1", "booFld2" ]);
 
     let fields: FixedArray<reflect.InstanceField> = info.getInstanceFields()
@@ -298,7 +300,7 @@ function testGetInstanceFields() {
 }
 
 function testInstanceFieldEquals(): void {
-    const aCls = Class.of(new A())
+    const aCls = Type.of(new A())
 
     const fld1 = aCls.getInstanceField("fooFld1")!
     const fld2 = aCls.getInstanceField("fooFld1")!
@@ -312,7 +314,7 @@ function testInstanceFieldEquals(): void {
     arktest.assertFalse(fld1.equals(fld3))
 }
 
-function classGetStaticFieldByName(cls: Class, name: string): reflect.StaticField | undefined {
+function classGetStaticFieldByName(cls: Type, name: string): reflect.StaticField | undefined {
     const fields = cls.getStaticFields()
     for (let i = 0; i < fields.length; i++) {
         const field = fields[i]
@@ -326,7 +328,7 @@ function classGetStaticFieldByName(cls: Class, name: string): reflect.StaticFiel
 }
 
 function testStaticFieldEquals(): void {
-    const aCls = Class.of(new A())
+    const aCls = Type.of(new A())
 
     const fld1 = classGetStaticFieldByName(aCls, "stfooFld1")!
     const fld2 = classGetStaticFieldByName(aCls, "stfooFld1")!
@@ -340,7 +342,7 @@ function testStaticFieldEquals(): void {
     arktest.assertFalse(fld1.equals(fld3))
 }
 
-function classGetStaticMethod(cls: Class, name: string): reflect.StaticMethod | undefined {
+function classGetStaticMethod(cls: Type, name: string): reflect.StaticMethod | undefined {
     const methods = cls.getStaticMethods()
     for (let i = 0; i < methods.length; i++) {
         const method = methods[i]
@@ -353,7 +355,7 @@ function classGetStaticMethod(cls: Class, name: string): reflect.StaticMethod | 
 }
 
 function testStaticMethodEquals(): void {
-    const aCls = Class.of(new A())
+    const aCls = Type.of(new A())
 
     const meth1 = classGetStaticMethod(aCls, 'stfoo1')!
     const meth2 = classGetStaticMethod(aCls, 'stfoo1')!
@@ -369,7 +371,7 @@ function testStaticMethodEquals(): void {
 
 function testIsUnion() {
     let clsC = new C<B>()
-    let classType = Class.of(clsC)
+    let classType = Type.of(clsC)
 
     let fldInfo1 = classType.getInstanceField('fld1')
     let uniInfo1 = fldInfo1!.getType()
@@ -467,7 +469,7 @@ function testIsUnion() {
 
 function testUnionField() {
     let clsC = new C<String>()
-    let classType = Class.of(clsC)
+    let classType = Type.of(clsC)
     let fldInfo = classType.getInstanceField('fld')
     let uniInfo = fldInfo!.getType()
     arktest.assertTrue(uniInfo!.isUnion())
@@ -482,7 +484,7 @@ function testUnionField() {
 
 function testUnionParameter() {
     let clsC = new C<String>()
-    let classType = Class.of(clsC)
+    let classType = Type.of(clsC)
     let methodInfo1 = classType.getInstanceMethod('foo')
     let paramType1 = methodInfo1!.getParameterType(0)
     arktest.assertTrue(paramType1!.isUnion())
@@ -510,7 +512,7 @@ function testUnionParameter() {
 
 function testUnionRet() {
     let clsC = new C<String>()
-    let classType = Class.of(clsC)
+    let classType = Type.of(clsC)
     let methodInfo = classType.getInstanceMethod('foo')
     let retClass = methodInfo!.getReturnType()
     arktest.assertTrue(retClass!.isUnion())
@@ -529,10 +531,10 @@ function testPrimitive() {
     let arr3: FixedArray<boolean> = [ true, false ]
     let arr4: FixedArray<boolean | undefined> = [ undefined, false ]
 
-    let classType1 = Class.of(arr1)
-    let classType2 = Class.of(arr2)
-    let classType3 = Class.of(arr3)
-    let classType4 = Class.of(arr4)
+    let classType1 = Type.of(arr1)
+    let classType2 = Type.of(arr2)
+    let classType3 = Type.of(arr3)
+    let classType4 = Type.of(arr4)
 
     arktest.assertFalse(classType1.isPrimitive())
     arktest.assertFalse(classType2.isPrimitive())
@@ -555,52 +557,52 @@ function testPrimitive() {
     arktest.assertEQ(componentType2.getName(), 'std.core.Int')
     arktest.assertEQ(componentType4.getName(), 'std.core.Boolean')
 
-    const pCls = Class.of(new P())
+    const pCls = Type.of(new P())
     const fld1 = pCls.getInstanceField('fldBoolean')!
     const fldType1 = fld1.getType()
     arktest.assertTrue(fldType1.isPrimitive())
-    arktest.assertEQ(fldType1, Class.PRIMITIVE_BOOLEAN)
+    arktest.assertEQ(fldType1, Type.PRIMITIVE_BOOLEAN)
     arktest.assertEQ(fldType1.getName(), 'u1')
     const fld2 = pCls.getInstanceField('fldByte')!
     const fldType2 = fld2.getType()
     arktest.assertTrue(fldType2.isPrimitive())
-    arktest.assertEQ(fldType2, Class.PRIMITIVE_BYTE)
+    arktest.assertEQ(fldType2, Type.PRIMITIVE_BYTE)
     arktest.assertEQ(fldType2.getName(), 'i8')
     const fld3 = pCls.getInstanceField('fldShort')!
     const fldType3 = fld3.getType()
     arktest.assertTrue(fldType3.isPrimitive())
-    arktest.assertEQ(fldType3, Class.PRIMITIVE_SHORT)
+    arktest.assertEQ(fldType3, Type.PRIMITIVE_SHORT)
     arktest.assertEQ(fldType3.getName(), 'i16')
     const fld4 = pCls.getInstanceField('fldChar')!
     const fldType4 = fld4.getType()
     arktest.assertTrue(fldType4.isPrimitive())
-    arktest.assertEQ(fldType4, Class.PRIMITIVE_CHAR)
+    arktest.assertEQ(fldType4, Type.PRIMITIVE_CHAR)
     arktest.assertEQ(fldType4.getName(), 'u16')
     const fld5 = pCls.getInstanceField('fldInt')!
     const fldType5 = fld5.getType()
     arktest.assertTrue(fldType5.isPrimitive())
-    arktest.assertEQ(fldType5, Class.PRIMITIVE_INT)
+    arktest.assertEQ(fldType5, Type.PRIMITIVE_INT)
     arktest.assertEQ(fldType5.getName(), 'i32')
     const fld6 = pCls.getInstanceField('fldLong')!
     const fldType6 = fld6.getType()
     arktest.assertTrue(fldType6.isPrimitive())
-    arktest.assertEQ(fldType6, Class.PRIMITIVE_LONG)
+    arktest.assertEQ(fldType6, Type.PRIMITIVE_LONG)
     arktest.assertEQ(fldType6.getName(), 'i64')
     const fld7 = pCls.getInstanceField('fldFloat')!
     const fldType7 = fld7.getType()
     arktest.assertTrue(fldType7.isPrimitive())
-    arktest.assertEQ(fldType7, Class.PRIMITIVE_FLOAT)
+    arktest.assertEQ(fldType7, Type.PRIMITIVE_FLOAT)
     arktest.assertEQ(fldType7.getName(), 'f32')
     const fld8 = pCls.getInstanceField('fldDouble')!
     const fldType8 = fld8.getType()
     arktest.assertTrue(fldType8.isPrimitive())
-    arktest.assertEQ(fldType8, Class.PRIMITIVE_DOUBLE)
-    arktest.assertEQ(fldType8, Class.PRIMITIVE_NUMBER)
+    arktest.assertEQ(fldType8, Type.PRIMITIVE_DOUBLE)
+    arktest.assertEQ(fldType8, Type.PRIMITIVE_NUMBER)
     arktest.assertEQ(fldType8.getName(), 'f64')
     const meth1 = pCls.getInstanceMethod('foo')!
     const methRetType1 = meth1.getReturnType()
     arktest.assertTrue(methRetType1.isPrimitive())
-    arktest.assertEQ(methRetType1, Class.PRIMITIVE_VOID)
+    arktest.assertEQ(methRetType1, Type.PRIMITIVE_VOID)
     arktest.assertEQ(methRetType1.getName(), 'void')
 
     arktest.assertTrue(fldType5.isFinal())
@@ -611,7 +613,7 @@ function testPrimitive() {
     arktest.assertFalse(fldType5.isUnion())
     arktest.assertFalse(fldType5.isFixedArray())
     arktest.assertEQ(fldType5.getSuper(), undefined)
-    arktest.assertEQ(fldType5.getLinker(), getBootRuntimeLinker())
+    arktest.assertEQ(fldType5.getLinker(), getBootLinker())
     arktest.assertEQ(fldType5.getFixedArrayComponentType(), undefined)
     arktest.assertEQ(fldType5.getInterfaces().length, 0)
     arktest.assertEQ(fldType5.getInstanceMethods().length, 0)
@@ -623,10 +625,10 @@ function testPrimitive() {
 }
 
 function testIsSubtypeOf() {
-    let ddi = Class.from<DerivedDerivedIface>()
-    let di = Class.from<DerivedIface>()
-    let bi = Class.from<BaseIface>()
-    let obj = Class.from<Object>()
+    let ddi = Type.from<DerivedDerivedIface>()
+    let di = Type.from<DerivedIface>()
+    let bi = Type.from<BaseIface>()
+    let obj = Type.from<Object>()
 
     arktest.assertTrue(ddi.isSubtypeOf(ddi))
     arktest.assertTrue(ddi.isSubtypeOf(di))
@@ -648,9 +650,9 @@ function testIsSubtypeOf() {
 
     arktest.assertFalse(obj.isSubtypeOf(bi))
 
-    let b = Class.from<B>()
-    let a = Class.from<A>()
-    let iface = Class.from<Iface>()
+    let b = Type.from<B>()
+    let a = Type.from<A>()
+    let iface = Type.from<Iface>()
 
     arktest.assertTrue(b.isSubtypeOf(a))
     arktest.assertTrue(b.isSubtypeOf(iface))
@@ -668,12 +670,12 @@ function testIsSubtypeOf() {
 }
 
 function testAnyClass() {
-    let anyType = Class.from<Any>()
+    let anyType = Type.from<Any>()
     testGetName(anyType, "Y")
     arktest.assertEQ(anyType.getSuper(), undefined)
 
-    let typeBaseObj = Class.of(new Object())
-    let neverType = Class.from<never>()
+    let typeBaseObj = Type.of(new Object())
+    let neverType = Type.from<never>()
     arktest.assertEQ(anyType.isSubtypeOf(neverType), false)
     arktest.assertEQ(typeBaseObj.isSubtypeOf(anyType), true)
     arktest.assertEQ(anyType.isSubtypeOf(typeBaseObj), false)
@@ -694,12 +696,12 @@ function testAnyClass() {
 }
 
 function testNeverClass() {
-    let neverType = Class.from<never>()
+    let neverType = Type.from<never>()
     testGetName(neverType, "N")
     arktest.assertEQ(neverType.getSuper(), undefined)
 
-    let typeBaseObj = Class.of(new Object())
-    let anyType = Class.from<Any>()
+    let typeBaseObj = Type.of(new Object())
+    let anyType = Type.from<Any>()
     arktest.assertEQ(neverType.isSubtypeOf(anyType), true)
     arktest.assertEQ(neverType.isSubtypeOf(typeBaseObj), true)
     arktest.assertEQ(typeBaseObj.isSubtypeOf(neverType), false)
@@ -726,23 +728,23 @@ class AnyTestClass {
 }
 
 function testFixedArrAnyClass() {
-    let classType = Class.from<AnyTestClass>()
+    let classType = Type.from<AnyTestClass>()
     let methodInfo = classType.getInstanceMethod('retArrayAny')
     let fixedArrAnyType = methodInfo!.getReturnType()
 
-    arktest.assertEQ(fixedArrAnyType.getFixedArrayComponentType(), Class.from<Any>())
+    arktest.assertEQ(fixedArrAnyType.getFixedArrayComponentType(), Type.from<Any>())
 }
 
 function suiteGetInstanceMethods() {
-    let typeBaseObj = Class.of(new Object())
+    let typeBaseObj = Type.of(new Object())
 
     testGetName(typeBaseObj, "std.core.Object")
 
-    let typeA = Class.of(new A())
+    let typeA = Type.of(new A())
 
     testGetName(typeA, "ReflectTypeTest.A")
 
-    let typeB = Class.of(new B())
+    let typeB = Type.of(new B())
 
     testGetName(typeB, "ReflectTypeTest.B")
 
@@ -751,15 +753,15 @@ function suiteGetInstanceMethods() {
     arktest.assertEQ(typeA.getSuper(), typeBaseObj)
     arktest.assertEQ(typeB.getSuper(), typeA)
 
-    arktest.assertEQ(Class.from<BaseIface>().getSuper(), undefined)
-    arktest.assertEQ(Class.from<DerivedIface>().getSuper(), undefined)
-    arktest.assertEQ(Class.from<DerivedDerivedIface>().getSuper(), undefined)
+    arktest.assertEQ(Type.from<BaseIface>().getSuper(), undefined)
+    arktest.assertEQ(Type.from<DerivedIface>().getSuper(), undefined)
+    arktest.assertEQ(Type.from<DerivedDerivedIface>().getSuper(), undefined)
 
     // GetInterfaces()
-    let emptyClass: Class[] = []
-    arktest.assertEQ(Class.from<BaseIface>().getInterfaces().length, 0)
-    testGetInterfaces(Class.from<DerivedIface>().getInterfaces(), ["ReflectTypeTest.BaseIface"])
-    testGetInterfaces(Class.from<DerivedDerivedIface>().getInterfaces(), ["ReflectTypeTest.DerivedIface"])
+    let emptyClass: Type[] = []
+    arktest.assertEQ(Type.from<BaseIface>().getInterfaces().length, 0)
+    testGetInterfaces(Type.from<DerivedIface>().getInterfaces(), ["ReflectTypeTest.BaseIface"])
+    testGetInterfaces(Type.from<DerivedDerivedIface>().getInterfaces(), ["ReflectTypeTest.DerivedIface"])
 
     // Test methods getters
     let baseObjInstanceMethodsExpected =
@@ -775,13 +777,13 @@ function suiteGetInstanceMethods() {
     testGetInstanceMethods(typeB, ["boo1", "boo2"])
 
     // Test instanceMethods for interfaces
-    testGetInstanceMethods(Class.from<BaseIface>(), ["foo"])
-    testGetInstanceMethods(Class.from<DerivedIface>(), ["boo", "defaultMethod"])
-    testGetInstanceMethods(Class.from<DerivedDerivedIface>(), ["foo", "goo"])
+    testGetInstanceMethods(Type.from<BaseIface>(), ["foo"])
+    testGetInstanceMethods(Type.from<DerivedIface>(), ["boo", "defaultMethod"])
+    testGetInstanceMethods(Type.from<DerivedDerivedIface>(), ["foo", "goo"])
 
     testGetInstanceMethodByName(typeBaseObj, ["toString", "$_hashCode"])
-    let hasOwnProperty1 = typeBaseObj.getInstanceMethod("hasOwnProperty", [ Class.from<string>() ])
-    let hasOwnProperty2 = typeBaseObj.getInstanceMethod("hasOwnProperty", [ Class.PRIMITIVE_DOUBLE ])
+    let hasOwnProperty1 = typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.from<string>() ])
+    let hasOwnProperty2 = typeBaseObj.getInstanceMethod("hasOwnProperty", [ Type.PRIMITIVE_DOUBLE ])
     arktest.assertNE(hasOwnProperty1, undefined)
     arktest.assertNE(hasOwnProperty2, undefined)
     arktest.assertNE(hasOwnProperty1, hasOwnProperty2)
@@ -812,8 +814,8 @@ function main(): int {
     suite.addTest('UnionParameter', testUnionParameter)
     suite.addTest('UnionRet', testUnionRet)
 
-    suite.addTest('Test Class of Any', testAnyClass)
-    suite.addTest('Test Class of never', testNeverClass)
+    suite.addTest('Test Type of Any', testAnyClass)
+    suite.addTest('Test Type of never', testNeverClass)
     suite.addTest('Test FixedArray<Any>', testFixedArrAnyClass)
 
     suite.addTest('Primitives', testPrimitive)

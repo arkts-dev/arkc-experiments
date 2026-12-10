@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { reflect } from "arkruntime";
+
 export class Base {}
 export class Derived extends Base {}
 

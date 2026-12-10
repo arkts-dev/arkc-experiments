@@ -14,12 +14,13 @@
  */
 
 package std.core;
+
+import { Runtime, Type } from "arkruntime";
 // Note: This file initialize all the `const` property that non-immediately initialized(spec-issue 217).
 static {
     FROM_BUFFER = new FromBuffer()
-    BigIntType = Class.from<BigInt>();
+    BigIntType = Type.from<BigInt>();
     console = Console.getInstance();
-    coroutine = new Coroutine();
     mainEAWorker = new MainEAWorker();
     NaN = Double.NaN;
     Infinity = Double.POSITIVE_INFINITY;

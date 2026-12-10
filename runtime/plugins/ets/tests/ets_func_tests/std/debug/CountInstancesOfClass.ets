@@ -13,11 +13,14 @@
  * limitations under the License.
  */
 
+import { GC, Type } from "arkruntime";
+import { RuntimeDebug } from "arkruntime/debug";
+
 let keepAlive: object[] = [];
 
 class TestClassA1 {}
 function testCountInstancesOfClass() {
-  const type = Class.from<TestClassA1>()
+  const type = Type.from<TestClassA1>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new TestClassA1());
   keepAlive.push(new TestClassA1());
@@ -29,7 +32,7 @@ function testCountInstancesOfClass() {
 class TestClassA2 {}
 class TestSubClassB2 extends TestClassA2 {}
 function testInheritanceBaseClassCount() {
-  const type = Class.from<TestClassA2>()
+  const type = Type.from<TestClassA2>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new TestClassA2());
   keepAlive.push(new TestClassA2());
@@ -42,7 +45,7 @@ function testInheritanceBaseClassCount() {
 class TestClassA3 {}
 class TestSubClassB3 extends TestClassA3 {}
 function testInheritanceSubClassCount() {
-  const type = Class.from<TestSubClassB3>()
+  const type = Type.from<TestSubClassB3>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new TestSubClassB3());
   keepAlive.push(new TestSubClassB3());
@@ -54,7 +57,7 @@ function testInheritanceSubClassCount() {
 
 class TestUnusedClassC4 {}
 function testZeroInstanceCase() {
-  const type = Class.from<TestUnusedClassC4>()
+  const type = Type.from<TestUnusedClassC4>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new TestUnusedClassC4());
   let count = RuntimeDebug.countInstancesOfClass(type);
@@ -65,8 +68,8 @@ function testZeroInstanceCase() {
 class IsolatedA {}
 class IsolatedB {}
 function testMultipleClassIsolation() {
-  const typeA = Class.from<IsolatedA>()
-  const typeB = Class.from<IsolatedB>()
+  const typeA = Type.from<IsolatedA>()
+  const typeB = Type.from<IsolatedB>()
   let initA = RuntimeDebug.countInstancesOfClass(typeA);
   let initB = RuntimeDebug.countInstancesOfClass(typeB);
   keepAlive.push(new IsolatedA());
@@ -89,7 +92,7 @@ class Outer {
 }
  
 function testNestedObjectCount() {
-  const type = Class.from<Inner>()
+  const type = Type.from<Inner>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new Outer());
   keepAlive.push(new Outer());
@@ -106,7 +109,7 @@ class Box1<T> {
 }
 
 function testGenericClassCount() {
-  const type = Class.from<Box1<string>>()
+  const type = Type.from<Box1<string>>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new Box1<string>('a'));
   keepAlive.push(new Box1<string>('b'));
@@ -117,7 +120,7 @@ function testGenericClassCount() {
 
 class NamedAnonymousLike {}
 function testAnonymousClassCount() {
-  const type = Class.from<NamedAnonymousLike>()
+  const type = Type.from<NamedAnonymousLike>()
   let init = RuntimeDebug.countInstancesOfClass(type);
   keepAlive.push(new NamedAnonymousLike());
   keepAlive.push(new NamedAnonymousLike());

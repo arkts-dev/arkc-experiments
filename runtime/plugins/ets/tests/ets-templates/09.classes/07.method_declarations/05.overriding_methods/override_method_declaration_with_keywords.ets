@@ -24,6 +24,10 @@ desc: >-
 tags: []
 ---*/
 
+{% if c.modifier == "native" %}
+import { LinkerUnresolvedMethodError } from "arkruntime";
+{% endif %}
+
 class A {
 {% if "async" in c.modifier %}
     async foo(): Promise<int> {

@@ -23,6 +23,8 @@ tags: [compile-only, negative]
 expected_out: "Semantic error ESE0159: Annotations cannot be used as a type."
 ---*/
 
+import { Type } from "arkruntime";
+
 @Retention({{ case.decl }})
 @interface ClassAnnotation {
     name: number

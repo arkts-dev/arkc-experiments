@@ -111,7 +111,7 @@ class D2 extends D1 {
 }
 function overrideUnionArrays() {
     let d = new D2()
-    let arr: FixedArray<string> = new FixedArray<string>(3)
+    let arr: FixedArray<string> = new FixedArray<string>(3, "")
     d.m(arr)
 }
 

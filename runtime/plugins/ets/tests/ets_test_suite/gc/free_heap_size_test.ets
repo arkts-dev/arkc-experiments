@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 function AllocMemoryAndReturnFreeHeapSize(): long {
     const ALLOC_SIZE: int = 10000;
     let mem: ValueArray<long> = new ValueArray<long>(ALLOC_SIZE);

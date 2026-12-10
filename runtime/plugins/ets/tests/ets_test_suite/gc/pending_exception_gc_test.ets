@@ -19,6 +19,8 @@
  * (in case of using objects they are wrapped with handles)
  */
 
+import { GC } from "arkruntime";
+
 function main(): void {
     // create object of exception class
     let e: Error = new Error("test");

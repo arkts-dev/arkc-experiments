@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 interface Generic<T extends Object> { read(value: T): int; }
 class Reader implements Generic<string> {
     read(value: string): int { return value.length; }
@@ -27,7 +29,7 @@ interface Specialized extends Input<B> {
 class Implementation implements Specialized { read(value: B): int { return 22; } }
 class Child extends Implementation { read(value: B): int { return 33; } }
 
-function checkMethods(type: Class, parameter: Class): void {
+function checkMethods(type: Type, parameter: Type): void {
     const methods = type.getInstanceMethods();
     arktest.assertEQ(methods.length, 1);
     arktest.assertEQ(methods[0].getName(), "read");
@@ -38,16 +40,16 @@ function checkMethods(type: Class, parameter: Class): void {
 function generic(value: Generic<string>): int { return value.read("value"); }
 function input(value: Input<B>): int { return value.read(new B()); }
 function main(): void {
-    checkMethods(Class.from<Reader>(), Class.from<string>());
-    arktest.assertEQ(Class.from<Reader>().getInstanceMethod("read", [Class.from<Object>()]), undefined);
+    checkMethods(Type.from<Reader>(), Type.from<string>());
+    arktest.assertEQ(Type.from<Reader>().getInstanceMethod("read", [Type.from<Object>()]), undefined);
     arktest.assertEQ(generic(new Reader()), 5);
-    const rootMethod = Class.from<Generic<string>>().getInstanceMethod("read")!;
+    const rootMethod = Type.from<Generic<string>>().getInstanceMethod("read")!;
     arktest.assertEQ(rootMethod.invoke(new Reader(), ["value"]) as int, 5);
-    checkMethods(Class.from<Specialized>(), Class.from<B>());
-    checkMethods(Class.from<Implementation>(), Class.from<B>());
-    arktest.assertEQ(Class.from<Specialized>().getInstanceMethod("read", [Class.from<A>()]), undefined);
+    checkMethods(Type.from<Specialized>(), Type.from<B>());
+    checkMethods(Type.from<Implementation>(), Type.from<B>());
+    arktest.assertEQ(Type.from<Specialized>().getInstanceMethod("read", [Type.from<A>()]), undefined);
     arktest.assertEQ(input(new Implementation()), 22);
     arktest.assertEQ(input(new Child()), 33);
-    const inputMethod = Class.from<Input<B>>().getInstanceMethod("read")!;
+    const inputMethod = Type.from<Input<B>>().getInstanceMethod("read")!;
     arktest.assertEQ(inputMethod.invoke(new Child(), [new B()]) as int, 33);
 }

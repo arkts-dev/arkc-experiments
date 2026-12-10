@@ -20,6 +20,8 @@
 
 package std.core;
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 /**
  * Defines NaN
  * Represents the NaN value according to IEEE-754 specification.

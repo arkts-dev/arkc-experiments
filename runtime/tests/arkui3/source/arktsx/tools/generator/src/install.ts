@@ -77,9 +77,9 @@ export function print(outDir: string, declarations: LWDeclaration[], packages: S
     knownReference: makeKnownReferences(),
     knownImports: makeKnownImports(),
     onUnknownImport: (name) => {
-      // stdlib
-      if (name === 'unsafeMemory') {
-        return undefined;
+      // Runtime APIs require explicit imports.
+      if (name === 'memory') {
+        return { source: 'arkruntime/unsafe', name };
       }
       // handwritten
       for (const pkg of packages) {

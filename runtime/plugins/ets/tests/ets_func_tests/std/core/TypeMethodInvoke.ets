@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Type, reflect } from "arkruntime";
+
 class C {
     getIsEvenPlusX(x: int): boolean {
         return (this.a + x) % 2 == 0
@@ -50,7 +52,7 @@ function testGetIsEvenPlusX(getIsEvenPlusX: reflect.InstanceMethod): void {
 
 function main(): void {
     const c = new C()
-    const cType = Class.of(c)
+    const cType = Type.of(c)
     testSum(cType.getStaticMethod("sum")!)
     testGetIsEvenPlusX(cType.getInstanceMethod("getIsEvenPlusX")!)
 }

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { AbcLinker, InMemoryAbcLinker, Type } from "arkruntime";
+
 import { Assert, suite, test } from "@koalaui/harness"
 import { assemble } from "arktsx.assembler"
 import { DirectBuffer, writeBinarySync, ensureDirSync, readFileBinarySync, existsSync } from "arktsx.io"
@@ -39,7 +41,7 @@ const HOST_RECORD = "arktsx.assembler.test.hostlib.HostMath"
 // program must declare is `<package>.<dirs>.<file>.<Class>`. Deriving it from
 // the descriptor makes the compile step verifiable against the live runtime
 // instead of against a hand-maintained table.
-function recordNameOf(cls: Class): string {
+function recordNameOf(cls: Type): string {
     const descriptor = cls.getDescriptor()   // e.g. Larktsx/assembler/test/hostlib/HostMath;
     const body = descriptor.substring(1, descriptor.length - 1)
     return body.replaceAll("/", ".")
@@ -103,7 +105,7 @@ const SPIKE_DIR = "/tmp/arktsx-cap-spike"
 // `as String` — reflection-type downcasts, not numeric conversions (the same
 // distinction assembler.test.ets documents).
 function invokeStatic(record: string, abc: DirectBuffer, methodName: string, args?: FixedArray<Any>): Any {
-    const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+    const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
     const cls = linker.loadClass(record, true)
     const method = cls.getStaticMethod(methodName)
     Assert.isTrue(method !== undefined)
@@ -126,8 +128,8 @@ function oneArg(a: Any): FixedArray<Any> {
 export function main(): void {
     suite("runtime synthesis (P0 spike)") {
         test("B: host record name is derivable from reflection") {
-            const derived = recordNameOf(Class.of(new HostMath()))
-            console.log("SPIKE recordNameOf -> " + derived + " (getName=" + Class.of(new HostMath()).getName() + ")")
+            const derived = recordNameOf(Type.of(new HostMath()))
+            console.log("SPIKE recordNameOf -> " + derived + " (getName=" + Type.of(new HostMath()).getName() + ")")
             Assert.equal(derived, HOST_RECORD)
         }
 
@@ -177,7 +179,7 @@ export function main(): void {
             Assert.isTrue(abc.length() > 0)   // the assembler is happy...
             let rejected = false
             try {
-                const linker = new MemoryRuntimeLinker(undefined, [abc.toByteArray()])
+                const linker = new InMemoryAbcLinker(undefined, [abc.toByteArray()])
                 linker.loadClass("Bad", true)
             } catch (error) {
                 rejected = true                  // ...the verifier is not
@@ -204,7 +206,7 @@ export function main(): void {
 
             // The durable half of the design: no assembler in the loop, just a
             // path — this is how a capability comes back on the next launch.
-            const linker = new AbcRuntimeLinker(undefined, [path])
+            const linker = new AbcLinker(undefined, [path])
             const cls = linker.loadClass(PERSIST_RECORD, true)
             const method = cls.getStaticMethod("answer")
             Assert.isTrue(method !== undefined)
@@ -223,8 +225,8 @@ export function main(): void {
             const second = assemble(".language eTS\n\n.record Dup {\n}\n\n" +
                 ".function i32 Dup.answer() <static, access.function=public> {\n    ldai 2\n    return\n}\n")
 
-            const a = new MemoryRuntimeLinker(undefined, [first.toByteArray()])
-            const b = new MemoryRuntimeLinker(undefined, [second.toByteArray()])
+            const a = new InMemoryAbcLinker(undefined, [first.toByteArray()])
+            const b = new InMemoryAbcLinker(undefined, [second.toByteArray()])
             const ma = a.loadClass("Dup", true).getStaticMethod("answer")
             const mb = b.loadClass("Dup", true).getStaticMethod("answer")
             Assert.equal(ma!.invoke() as int, 1)

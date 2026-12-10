@@ -234,7 +234,6 @@ if (with_stdlib) {
         "      \"std/time\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/debug\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/debug/concurrency\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
-        "      \"std/dfx\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/testing\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/concurrency\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",
         "      \"std/annotations\": { \"path\": \"${etsgen_relative_path}/etsstdlib.abc\" },",

@@ -13,28 +13,30 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 const OBJ_JSON =  '{"name":"foo"}'
 
 function testJsonParseObjectAsString(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<string>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<string>())
 	}, 'std.core.String is expected, but get std.core.JSONObject')
 }
 
 function testJsonParseObjectAsInt(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<Int>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<Int>())
 	}, 'std.core.Int is expected, but get std.core.JSONObject')
 }
 
 function testJsonParseObjectAsChar(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<Char>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<Char>())
 	}, 'std.core.Char is expected, but get std.core.JSONObject')
 }
 
 function testJsonParseObjectAsPlainObject(): void {
-	const obj = JSON.parse<object>(OBJ_JSON, Class.from<object>())
+	const obj = JSON.parse<object>(OBJ_JSON, Type.from<object>())
 	arktest.assertTrue(obj instanceof Object)
 }
 
@@ -44,7 +46,7 @@ interface Named {
 
 function testJsonParseObjectAsInterface(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<Named>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<Named>())
 	}, "Incorrect type: 'JsonParseObjectTest.Named' doesn't provide default public constructor")
 }
 
@@ -54,7 +56,7 @@ class NamedRef {
 
 function testJsonParseObjectAsClassWithInterfaceField(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<NamedRef>('{}', Class.from<NamedRef>())
+		const obj = JSON.parse<NamedRef>('{}', Type.from<NamedRef>())
 	}, "Incorrect field: 'JsonParseObjectTest.NamedRef.ref'. Incorrect type: 'JsonParseObjectTest.Named' doesn't provide default public constructor")
 }
 
@@ -62,33 +64,33 @@ class SubArray<T> extends Array<T> {}
 
 function testJsonParseObjectAsArray(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<Array<object>>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<Array<object>>())
 	}, 'std.core.Array is expected, but get std.core.JSONObject')
 
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<SubArray<object>>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<SubArray<object>>())
 	}, 'JsonParseObjectTest.SubArray is expected, but get std.core.JSONObject')
 }
 
 function testJsonParseObjectAsFixedArray(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<FixedArray<object>>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<FixedArray<object>>())
 	}, 'std.core.Object[] is expected, but get std.core.JSONObject')
 
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<FixedArray<int>>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<FixedArray<int>>())
 	}, 'std.core.Int[] is expected, but get std.core.JSONObject')
 }
 
 function testJsonParseObjectAsNull(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<null>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<null>())
 	}, 'std.core.Null is expected, but get std.core.JSONObject')
 }
 
 function testJsonObjectAsFunction(): void {
 	arktest.expectError(() => {
-		const obj = JSON.parse<object>(OBJ_JSON, Class.from<() => void>())
+		const obj = JSON.parse<object>(OBJ_JSON, Type.from<() => void>())
 	}, "Incorrect type: 'std.core.Function0' doesn't provide default public constructor")
 }
 

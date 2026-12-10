@@ -14,6 +14,8 @@
  */
 
 // check setTimeout in global context
+import { InvalidJobOperationError } from "arkruntime";
+
 let timeoutCheckPassed = false;
 arktest.expectThrow(() => {
     setTimeout(() => {}, 1);

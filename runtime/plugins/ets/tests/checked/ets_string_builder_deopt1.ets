@@ -62,6 +62,8 @@
 //! INST         "DeoptimizeIf"
 //! RUN          entry: "ets_string_builder_deopt1.ETSGLOBAL::main", env: "LD_LIBRARY_PATH=../../../../../../lib"
 
+import { loadLibrary } from "arkruntime";
+
 function throws(str: string, arg: int) {
   if (arg > 0) {
     // if:

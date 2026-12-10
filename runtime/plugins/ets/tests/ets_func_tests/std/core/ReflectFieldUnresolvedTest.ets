@@ -19,6 +19,8 @@ expected_error:
 ---*/
 
 
+import { LinkerUnresolvedClassError, Type } from "arkruntime";
+
 class ThrowOnInit {
     public static thrower: int = ((): int => {throw new Error('Class initialization;'); return 1 })()
     public static staticFld: Number = 42
@@ -32,7 +34,7 @@ class classWithNoImplField {
 }
 
 function testInstanceUnresolvedField() {
-    const klass = Class.from<classWithNoImplField>()
+    const klass = Type.from<classWithNoImplField>()
     const fld = klass.getInstanceField("fld") 
     const staticFld = klass.getStaticField("staticFld")
 
@@ -50,7 +52,7 @@ function testInstanceUnresolvedField() {
 }
 
 function testInitialization() {
-    const klass = Class.from<ThrowOnInit>()
+    const klass = Type.from<ThrowOnInit>()
     const staticFld = klass.getStaticField("staticFld")
 
     arktest.expectThrow(() => {

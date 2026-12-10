@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { GC } from "arkruntime";
+
 let globalWr: WeakRef<Object> | undefined;
 
 function check() {

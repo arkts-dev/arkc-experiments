@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { loadLibrary } from "arkruntime";
+
 native function callBacktrace(): int;
 
 function TestBacktrace_entry_simple(): int {

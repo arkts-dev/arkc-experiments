@@ -14,6 +14,8 @@
  */
 
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 async function delay(ms: int) {
     await new Promise<void>((res, rej) => {
         setTimeout(() => {

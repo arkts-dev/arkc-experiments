@@ -42,6 +42,8 @@
 //! RUN               options: "--interpreter-type=cpp --compiler-enable-jit=false",
 //!                   entry: "hash_code_double_float.ETSGLOBAL::main"
 
+import { Runtime } from "arkruntime";
+
 function testHashCodeByValueDouble(value: double) {
     return Runtime.getHashCodeByValue(value).toInt();
 }

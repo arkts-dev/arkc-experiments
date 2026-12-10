@@ -19,6 +19,7 @@ require 'delegate'
 module Signatures
   DEFINES = Hash.new()
   SIGNATURES = Hash.new()
+  EXTERNAL_STATIC_SIGNATURES = Hash.new()
   BUILTINS = Hash.new()
   PRIMITIVES = Hash.new()
   TYPEDESCRIPTORS = Hash.new()
@@ -66,6 +67,10 @@ module Signatures
         sig += "%s;" % [refs[signature.return_type]]
 
         Signatures::SIGNATURES[signature.ref] = sig
+        if signature.external_static
+            Signatures::EXTERNAL_STATIC_SIGNATURES[signature.ref] = [signature.params.map { |param| refs.fetch(param) },
+                                                                    refs.fetch(signature.return_type)]
+        end
     end
 
   end

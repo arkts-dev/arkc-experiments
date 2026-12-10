@@ -39,7 +39,7 @@ class BuildSystemConfigsTest(TestCase):
                 },
                 'pre/arktsconfig.json': {'baseUrl': 'pre', 'outDir': 'out'}
             }), encoding='utf-8')
-            (plugin / 'stdlib-packages.txt').write_text('std/core\nstd/dfx\nstd/new\n', encoding='utf-8')
+            (plugin / 'stdlib-packages.txt').write_text('std/core\narkruntime/debug explicit\narkruntime/unsafe explicit\nstd/new\n', encoding='utf-8')
             config = Mock(spec=Config)
             config.general = Mock(static_core_root=root, build=root / 'build', gn_build=False)
             config.test_suite = Mock(test_root=root / 'suite', work_dir=str(root / 'work'))
@@ -60,7 +60,8 @@ class BuildSystemConfigsTest(TestCase):
                 self.assertEqual(options['dependencies']['std/new'], {
                     'path': str(root / 'build/plugins/ets/etsstdlib.abc'),
                     'language': 'ets', 'ohmUrl': 'std/new'})
-                self.assertNotIn('std/dfx', options['dependencies'])
+                self.assertIn('arkruntime/debug', options['dependencies'])
+                self.assertIn('arkruntime/unsafe', options['dependencies'])
                 pre = json.loads((output.parent / 'arktsconfig.json').read_text(encoding='utf-8'))
                 self.assertNotIn('files', pre)
                 self.assertNotIn('package', pre['compilerOptions'])

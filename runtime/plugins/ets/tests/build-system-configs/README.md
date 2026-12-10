@@ -17,4 +17,4 @@ corresponding compiler-output directory.
 
 URunner adds the standard-library ABC mappings from `../../stdlib-packages.txt`,
 the inventory shared by the CMake and GN compiler config writers. The metadata
-fixtures preserve their historical `escompat` mapping and omit `std/dfx`.
+fixtures preserve their historical `escompat` mapping.

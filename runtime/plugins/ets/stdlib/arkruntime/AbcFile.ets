@@ -17,7 +17,7 @@ package arkruntime;
 
 /** 
   * @class Represents ABC file. 
-  * Intended to be used by AbcRuntimeLinker and other platform extensions. 
+  * Intended to be used by AbcLinker and other platform extensions.
   */
 @annotation.InternalAPI
 export final class AbcFile {
@@ -38,8 +38,7 @@ export final class AbcFile {
       * 
       * @throws errors happened on loading ABC file.
       */ 
-    public static native loadAbcFile(runtimeLinker: RuntimeLinker, path: string): AbcFile	 
-
+    public static native loadAbcFile(runtimeLinker: Linker, path: string): AbcFile
     /** 
      * Loads ABC file from memory. 
      * 
@@ -51,9 +50,9 @@ export final class AbcFile {
      * 
      * @throws errors happened on loading ABC file. 
      */ 
-    public static native loadFromMemory(runtimeLinker: RuntimeLinker, rawFile: ValueArray<byte>): AbcFile
+    public static native loadFromMemory(runtimeLinker: Linker, rawFile: ValueArray<byte>): AbcFile
 
-    public static loadFromMemory(runtimeLinker: RuntimeLinker, rawFile: FixedArray<byte>): AbcFile {
+    public static loadFromMemory(runtimeLinker: Linker, rawFile: FixedArray<byte>): AbcFile {
         return AbcFile.loadFromMemory(runtimeLinker, stub.toValueArray(rawFile))
     }
 
@@ -64,11 +63,11 @@ export final class AbcFile {
      * 
      * @param path to ABC file. 
      * 
-     * @returns loaded Class if it was found in the file, undefined otherwise. 
+     * @returns loaded Type if it was found in the file, undefined otherwise.
      * 
      * @throws errors happened during class initialization. 
      */
-    public native loadClass(runtimeLinker: RuntimeLinker, clsName: string, init: boolean): Class | undefined
+    public native loadClass(runtimeLinker: Linker, clsName: string, init: boolean): Type | undefined
 
     public native getFilename(): string
 }

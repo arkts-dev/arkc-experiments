@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 import { HttpClientInterface, WebSocketStreamInterface } from "arktsx.http-client"
 import { Base64, DirectBuffer, StringWriter, ByteStream, DataBuffer, Dispatcher } from "arktsx.io"
 import { OutI32 } from "arktsx.utils"

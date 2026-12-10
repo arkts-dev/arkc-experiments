@@ -15,6 +15,8 @@
 
 package std.concurrency;
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 type AsyncLockCallback<T> = () => Promise<T>|T;
 
 export enum AsyncLockMode {

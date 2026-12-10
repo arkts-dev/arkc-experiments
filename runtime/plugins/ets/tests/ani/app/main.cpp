@@ -106,7 +106,7 @@ static ani_object CreateAbcRuntimeLinker(ani_env *env, ani_class abcRuntimeLinke
 
     ani_method abcRuntimeLinkerCtor;
     status = env->Class_FindMethod(abcRuntimeLinkerClass, "<ctor>",
-                                   "C{std.core.RuntimeLinker}C{std.core.Array}:", &abcRuntimeLinkerCtor);
+                                   "C{arkruntime.Linker}C{std.core.Array}:", &abcRuntimeLinkerCtor);
     if (CheckAniStatus(status, "Cannot find abcRuntimeLinker constructor")) {
         return nullptr;
     }
@@ -148,7 +148,7 @@ static ani_object LoadMainAppClassInstance(ani_env *env, ani_class abcRuntimeLin
     ani_method loadClassMethod = nullptr;
     ani_status status =
         env->Class_FindMethod(abcRuntimeLinkerClass, "loadClass",
-                              "C{std.core.String}C{std.core.Boolean}:C{std.core.Class}", &loadClassMethod);
+                              "C{std.core.String}C{std.core.Boolean}:C{arkruntime.Type}", &loadClassMethod);
     if (CheckAniStatus(status, "Cannot find loadClass method")) {
         return nullptr;
     }
@@ -171,10 +171,10 @@ static ani_object LoadMainAppClassInstance(ani_env *env, ani_class abcRuntimeLin
         return nullptr;
     }
 
-    const std::string stdClass = "std.core.Class";
+    const std::string stdClass = "arkruntime.Type";
     ani_class stdClassClass = nullptr;
     status = env->FindClass(stdClass.c_str(), &stdClassClass);
-    if (CheckAniError(status, "Cannot find std.core.Class class", env)) {
+    if (CheckAniError(status, "Cannot find arkruntime.Type class", env)) {
         return nullptr;
     }
 
@@ -209,8 +209,8 @@ int RunApp(ani_vm *vm)
     }
 
     ani_class abcRuntimeLinkerClass = nullptr;
-    status = env->FindClass("std.core.AbcRuntimeLinker", &abcRuntimeLinkerClass);
-    if (CheckAniError(status, "Cannot find class std.core.AbcRuntimeLinker", env)) {
+    status = env->FindClass("arkruntime.AbcLinker", &abcRuntimeLinkerClass);
+    if (CheckAniError(status, "Cannot find class arkruntime.AbcLinker", env)) {
         return 1;
     }
 

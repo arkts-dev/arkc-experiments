@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { Coroutine } from "arkruntime";
+
 import { launch } from "std/concurrency"
 
 function noarg(): Object | null {

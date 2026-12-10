@@ -451,24 +451,6 @@ export class IllegalLockStateError extends Error {
 }
 
 /**
- * Represents the error that is thrown when invalid operation is called on coroutine
- * @extends Error
- * @syscap SystemCapability.Utils.Lang
- */
-export class InvalidJobOperationError extends Error {
-    /**
-     * Constructs a new InvalidJobOperationError instance with provided message and error specific information
-     *
-     * @param { String | undefined } message - Error text
-     * @param { ErrorOptions | undefined } options - Error options
-     * @syscap SystemCapability.Utils.Lang
-     */
-    constructor(message?: String, options?: ErrorOptions) {
-        super("InvalidJobOperationError", message, options)
-    }
-}
-
-/**
  * Represents the error that is thrown when invalid operation is called in the async context
  * @extends Error
  * @syscap SystemCapability.Utils.Lang

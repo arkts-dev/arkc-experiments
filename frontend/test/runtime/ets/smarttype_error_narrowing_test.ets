@@ -13,12 +13,14 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 class A {}
 let a = new A;
 let expects:Array<string> = ["A", "Object"];
 function Test(expects:Array<string>) {
     let index:int = 0;
-    for (let cls: Class|undefined = Class.of(a); cls !== undefined; cls = cls!.getSuper()) {
+    for (let cls: Type|undefined = Type.of(a); cls !== undefined; cls = cls!.getSuper()) {
         if (cls !== undefined) {
             arktest.assertTrue(cls.getName().contains(expects[index], 0));
             index += 1;

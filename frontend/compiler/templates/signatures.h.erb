@@ -21,6 +21,8 @@
 #include "util/diagnosticEngine.h"
 #include "util/ustring.h"
 
+#include <array>
+#include <initializer_list>
 #include <string_view>
 
 namespace ark::es2panda::compiler {
@@ -57,11 +59,37 @@ public:
     static constexpr std::string_view <%= ref %> = "<%= desc[0] %>";
 % end
 
+    // Compiler dependencies imported from arkruntime under internal aliases.
+    static constexpr std::array ARKRUNTIME_CLASS_IMPORTS = {
+% Signatures::BUILTINS.each do |ref, desc|
+%   next unless desc[0].start_with?("arkruntime.")
+        <%= ref %>_CLASS,
+% end
+    };
+
     // Builtin signatures
 % Signatures::SIGNATURES.each do |ref, name|
     static constexpr std::string_view <%= ref %> = "<%= name %>";
 % end
 
+    // Static ABI calls generated without a source call expression.
+    struct ExternalStaticSignature {
+        std::string_view name;
+        std::string_view returnType;
+        std::initializer_list<std::string_view> params;
+    };
+% Signatures::EXTERNAL_STATIC_SIGNATURES.each do |ref, (params, return_type)|
+    inline static constexpr std::initializer_list<std::string_view> <%= ref %>_PARAMS = {
+%   params.each do |param|
+        "<%= param %>",
+%   end
+    };
+% end
+    static constexpr std::array EXTERNAL_STATIC_SIGNATURES = {
+% Signatures::EXTERNAL_STATIC_SIGNATURES.each do |ref, (_, return_type)|
+        ExternalStaticSignature {<%= ref %>, "<%= return_type %>", <%= ref %>_PARAMS},
+% end
+    };
 };
 }  // namespace ark::es2panda::compiler
 

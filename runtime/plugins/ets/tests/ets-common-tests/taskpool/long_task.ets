@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 function sumFunc(): int {
     return (() => 10)() + (() => 20)();
 }

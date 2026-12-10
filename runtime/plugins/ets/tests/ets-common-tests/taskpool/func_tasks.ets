@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+import { CoroutineExtras } from "arkruntime/debug";
+
 function sumInt(value1: int, value2: int): int {
     return value1 + value2;
 }

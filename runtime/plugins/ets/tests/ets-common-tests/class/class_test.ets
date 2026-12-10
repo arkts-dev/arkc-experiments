@@ -13,29 +13,31 @@
  * limitations under the License.
  */
 
+import { Type } from "arkruntime";
+
 const globalClassName = "class_test.ETSGLOBAL"
 
 namespace Outer {
     export namespace Inner {
         export class C {}
 
-        export function getNamespace(): Class {
-            return Class.current()
+        export function getNamespace(): Type {
+            return Type.current()
         }
     }
 
-    export function getNamespace(): Class {
-        return Class.current()
+    export function getNamespace(): Type {
+        return Type.current()
     }
 }
 
 class Test {
     public testMethodsFromClass(): void {
-        const currentClass = Class.current()
+        const currentClass = Type.current()
         arktest.assertNE(currentClass, undefined)
         arktest.assertEQ(currentClass.getName(), "class_test.Test")
 
-        const callerClass = Class.ofCaller()
+        const callerClass = Type.ofCaller()
         arktest.assertNE(callerClass, undefined)
         arktest.assertEQ(callerClass!.getName(), globalClassName)
     }
@@ -54,55 +56,55 @@ class Test {
 
     private intArrayComponentType(): void {
         const ints: FixedArray<int> = [1, 2]
-        const compCls = Class.of(ints).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<int>())
+        const compCls = Type.of(ints).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<int>())
     }
 
     private longArrayComponentType(): void {
         const longs: FixedArray<long> = [1, 2]
-        const compCls = Class.of(longs).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<long>())
+        const compCls = Type.of(longs).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<long>())
     }
 
     private doubleArrayComponentType(): void {
         const doubles: FixedArray<double> = [1.0, 2.0]
-        const compCls = Class.of(doubles).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<double>())
+        const compCls = Type.of(doubles).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<double>())
     }
 
     private floatArrayComponentType(): void {
         const floats: FixedArray<float> = [1.0, 2.0]
-        const compCls = Class.of(floats).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<float>())
+        const compCls = Type.of(floats).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<float>())
     }
 
     private byteArrayComponentType(): void {
         const bytes: FixedArray<byte> = [1, 2]
-        const compCls = Class.of(bytes).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<byte>())
+        const compCls = Type.of(bytes).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<byte>())
     }
 
     private shortArrayComponentType(): void {
         const shorts: FixedArray<short> = [1, 2]
-        const compCls = Class.of(shorts).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<short>())
+        const compCls = Type.of(shorts).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<short>())
     }
 
     private charArrayComponentType(): void {
         const chars: FixedArray<char> = [c'A', c'B']
-        const compCls = Class.of(chars).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<char>())
+        const compCls = Type.of(chars).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<char>())
     }
 
     private booleanArrayComponentType(): void {
         const bools: FixedArray<boolean> = [true, false]
-        const compCls = Class.of(bools).getFixedArrayComponentType()
-        arktest.assertEQ(compCls, Class.from<boolean>())
+        const compCls = Type.of(bools).getFixedArrayComponentType()
+        arktest.assertEQ(compCls, Type.from<boolean>())
     }
 
     public testClassGetFixedArrayComponentType(): void {
         const obj = new Object()
-        const objCls = Class.of(obj)
+        const objCls = Type.of(obj)
         arktest.assertEQ(objCls.getFixedArrayComponentType(), undefined)
 
         this.intArrayComponentType()
@@ -114,21 +116,21 @@ class Test {
         this.charArrayComponentType()
 
         const arrays: FixedArray<FixedArray<int>> = [[1], [2]]
-        const arraysCompCls = Class.of(arrays).getFixedArrayComponentType()
+        const arraysCompCls = Type.of(arrays).getFixedArrayComponentType()
         arktest.assertNE(arraysCompCls, undefined)
         arktest.assertNE(arraysCompCls!.getFixedArrayComponentType(), undefined)
-        arktest.assertEQ(arraysCompCls!.getFixedArrayComponentType(), Class.from<int>())
+        arktest.assertEQ(arraysCompCls!.getFixedArrayComponentType(), Type.from<int>())
     }
 }
 
 function main(): void {
     // For the test purposes these checks must be located in the entrypoint function
-    const currentClass = Class.current()
+    const currentClass = Type.current()
     arktest.assertNE(currentClass, undefined)
     arktest.assertEQ(currentClass.getName(), globalClassName)
 
     // `main` is entrypoint, hence it does not have managed callers
-    const callerClass = Class.ofCaller()
+    const callerClass = Type.ofCaller()
     arktest.assertEQ(callerClass, undefined)
 
     const test = new Test()
