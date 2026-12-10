@@ -5023,7 +5023,7 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
      * @returns { boolean } - true if searchElement is in BigInt64Array, false otherwise
      */
     public includes(searchElement: long, fromIndex: int): boolean {
-        return this.indexOf(searchElement.toInt(), fromIndex) != -1
+        return this.indexOfImpl(searchElement, fromIndex) != -1
     }
 
     /**
@@ -5078,7 +5078,15 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
      * @returns { int } - index of element if it presents, -1 otherwise
      */
     public indexOf(searchElement: BigInt, fromIndex?: int): int {
+            if (!BigInt64Array.isSearchElementInRange(searchElement)) {
+                // The native search checks detachment before searching this empty range.
+                return this.indexOfImpl(0 as long, this.lengthInt)
+            }
             return this.indexOfImpl(searchElement.getLong(), fromIndex ?? 0)
+    }
+
+    private static isSearchElementInRange(value: BigInt): boolean {
+        return value >= -9223372036854775808n && value <= 9223372036854775807n
     }
 
     private final native indexOfImpl(searchElement: long, fromIndex: int): int
@@ -5150,6 +5158,10 @@ export final class BigInt64Array implements Iterable<BigInt>, ArrayLike<BigInt> 
      * @returns { int } - right-most index of searchElement. It must be less or equal than fromIndex. -1 if not found
      */
     public lastIndexOf(searchElement: BigInt, fromIndex: int | undefined): int {
+            if (!BigInt64Array.isSearchElementInRange(searchElement)) {
+                // The native search checks detachment before searching this empty range.
+                return this.lastIndexOfImpl(0 as long, -this.lengthInt - 1)
+            }
             return this.lastIndexOfImpl(searchElement.getLong(), fromIndex ?? 0)
     }
 

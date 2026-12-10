@@ -6404,10 +6404,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { boolean } - true if searchElement is in BigUint64Array, false otherwise
      */
     public includes(searchElement: long, fromIndex: int): boolean {
-        if (searchElement < 0) {
-            return false;
-        }
-        return this.indexOf(searchElement.toInt(), fromIndex) != -1
+        return searchElement >= 0 && this.indexOf(new BigInt(searchElement), fromIndex) != -1
     }
 
     /**
@@ -6417,10 +6414,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { boolean } - true if searchElement is in BigUint64Array, false otherwise
      */
     public includes(searchElement: long): boolean {
-        if (searchElement < 0) {
-            return false;
-        }
-        return this.indexOf(searchElement.toInt(), 0) != -1
+        return this.includes(searchElement, 0)
     }
 
     /**
@@ -6432,8 +6426,8 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { boolean } - true if searchElement is in BigUint64Array, false otherwise
      */
     public includes(searchElement: BigInt, fromIndex?: int): boolean {
-        if (searchElement < 0 || searchElement > BigUint64Array.unsignedLongMax) {
-            return false;
+        if (searchElement < 0n || searchElement > BigUint64Array.unsignedLongMax) {
+            return false
         }
         return this.indexOf(searchElement, asIntOrDefault(fromIndex, 0)) != -1
     }
@@ -6456,7 +6450,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { int } - index of element if it presents, -1 otherwise
      */
     public indexOf(searchElement: int, fromIndex: int): int {
-        return this.indexOfImpl(searchElement.toLong(), fromIndex)
+        return this.indexOf(new BigInt(searchElement), fromIndex)
     }
 
     /**
@@ -6468,6 +6462,10 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { int } - index of element if it presents, -1 otherwise
      */
     public indexOf(searchElement: BigInt, fromIndex?: int): int {
+            if (searchElement < 0n || searchElement > BigUint64Array.unsignedLongMax) {
+                // The native search checks detachment before searching this empty range.
+                return this.indexOfImpl(0 as long, this.lengthInt)
+            }
             return this.indexOfImpl(searchElement.getLong(), fromIndex ?? 0)
     }
 
@@ -6528,7 +6526,7 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { int } - right-most index of searchElement. It must be less or equal than fromIndex. -1 if not found.
      */
     public lastIndexOf(searchElement: int, fromIndex: int): int {
-        return this.lastIndexOfImpl(searchElement.toLong(), fromIndex)
+        return this.lastIndexOf(new BigInt(searchElement), fromIndex)
     }
 
     /**
@@ -6540,6 +6538,10 @@ export final class BigUint64Array implements Iterable<BigInt>, ArrayLike<BigInt>
      * @returns { int } - right-most index of searchElement. It must be less or equal than fromIndex. -1 if not found.
      */
     public lastIndexOf(searchElement: BigInt, fromIndex: int | undefined): int {
+            if (searchElement < 0n || searchElement > BigUint64Array.unsignedLongMax) {
+                // The native search checks detachment before searching this empty range.
+                return this.lastIndexOfImpl(0 as long, -this.lengthInt - 1)
+            }
             return this.lastIndexOfImpl(searchElement.getLong(), fromIndex ?? 0)
     }
 
