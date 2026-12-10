@@ -27,6 +27,7 @@
 #include <vector>
 
 namespace ark::es2panda::ir {
+class CallExpression;
 class Identifier;
 class ReturnStatement;
 }
@@ -43,6 +44,7 @@ struct FunctionExits final {
 
 // The caller enters the bound function scope and starts the body's flow state.
 FunctionExits CheckFunctionBody(Checker *checker, ir::ScriptFunction *function);
+ir::CallExpression const *DirectSynchronousCall(ir::ScriptFunction const *function);
 
 // Owns completed operations until their structured visit. Region lifetimes form
 // a stack; a nested body cannot consume another function's checked operation.
@@ -62,7 +64,7 @@ public:
     static ControlFlowGraph const *BoundBody(Checker *checker, ir::ScriptFunction const *function);
     static FlowFacts TransferExpression(Checker *checker, ir::Expression const *expression, FlowFacts entry,
                                         ir::Expression const *operand = nullptr);
-    // A closure can observe writes from its declaring function after creation.
+    // Whether execution outside this body can replace the slot while it runs.
     static bool MayBeReplaced(Checker *checker, varbinder::Variable const *variable,
                               ir::ScriptFunction const *function);
 

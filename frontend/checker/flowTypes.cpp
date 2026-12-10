@@ -139,17 +139,12 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
     }
     auto transfer = [&](FlowPoint point, std::vector<size_t> &output) {
         auto const &node = nodes[point];
-        bool const suspended = node.operation == FlowOperation::SUSPEND;
-        if (node.WrittenVariable() != nullptr || node.operation == FlowOperation::UNKNOWN_WRITE || suspended) {
-            auto changed = [&](varbinder::Variable const *variable) {
-                return node.MayWrite(variable) ||
-                       (suspended && (variable->TsType() == nullptr ||
-                                      CheckedOperations::MayBeReplaced(checker, variable, graph.Function())));
-            };
+        if (node.WrittenVariable() != nullptr || node.operation == FlowOperation::UNKNOWN_WRITE) {
             output.erase(std::remove_if(output.begin(), output.end(),
                                         [&](auto observation) {
                                             auto const &inputs = observations_[observation].inputs;
-                                            return std::any_of(inputs.begin(), inputs.end(), changed);
+                                            return std::any_of(inputs.begin(), inputs.end(),
+                                                               [&](auto *input) { return node.MayWrite(input); });
                                         }),
                          output.end());
         }
@@ -209,8 +204,8 @@ bool FlowConditions::ContradictsLocalTest(Checker *checker, FlowPoint point, ir:
         return false;
     }
     auto *binding = expression->AsIdentifier()->Variable();
-    if (!CanRefineVariable(binding) || binding->TsType() == nullptr ||
-        !checker->MaybeUnboxType(binding->TsType())->IsBooleanType()) {
+    if (CheckedOperations::MayBeReplaced(checker, binding, util::Helpers::GetContainingFunction(expression)) ||
+        binding->TsType() == nullptr || !checker->MaybeUnboxType(binding->TsType())->IsBooleanType()) {
         return false;
     }
     return std::any_of(input->begin(), input->end(), [&](size_t observation) {
@@ -273,8 +268,11 @@ static varbinder::Variable const *StoreTypeInput(Checker *checker, ControlFlowGr
     // readonly access. This copies a type cover, not a runtime value identity.
     // Subtype-preserving copies between different storage types require the
     // assignment qualification transfer before this domain can retain them.
-    return CanRefineVariable(target) && CanRefineVariable(source) && target->TsType() != nullptr &&
-                   source->TsType() != nullptr && checker->Relation()->IsIdenticalTo(target->TsType(), source->TsType())
+    return CanRefineVariable(target) &&
+                   !CheckedOperations::MayBeReplaced(checker, source,
+                                                     util::Helpers::GetContainingFunction(assignment)) &&
+                   target->TsType() != nullptr && source->TsType() != nullptr &&
+                   checker->Relation()->IsIdenticalTo(target->TsType(), source->TsType())
                ? source
                : nullptr;
 }
@@ -406,32 +404,21 @@ void FlowTypes::KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuar
     }
 }
 
-struct CaseEffects {
-    AssignedVariables writes;
-    bool suspends {false};
-};
-
-static std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects> CollectCaseEffects(
+static std::unordered_map<ir::SwitchCaseStatement const *, AssignedVariables> CollectCaseWrites(
     ControlFlowGraph const &graph, std::vector<FlowPoint> const &points)
 {
-    std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects> cases;
+    std::unordered_map<ir::SwitchCaseStatement const *, AssignedVariables> cases;
     for (auto point : points) {
         auto const &node = graph.Nodes()[point];
         auto *binding = node.WrittenVariable();
-        bool const suspends = node.operation == FlowOperation::SUSPEND;
-        if (binding == nullptr && !suspends) {
+        if (binding == nullptr && node.operation != FlowOperation::UNKNOWN_WRITE) {
             continue;
         }
         for (auto *child = node.source; child->Parent() != nullptr; child = child->Parent()) {
             auto *parent = child->Parent();
-            if (!parent->IsSwitchCaseStatement() || parent->AsSwitchCaseStatement()->Test() != child) {
-                continue;
+            if (parent->IsSwitchCaseStatement() && parent->AsSwitchCaseStatement()->Test() == child) {
+                cases[parent->AsSwitchCaseStatement()].insert(binding);
             }
-            auto &effects = cases[parent->AsSwitchCaseStatement()];
-            if (binding != nullptr) {
-                effects.writes.insert(binding);
-            }
-            effects.suspends |= suspends;
         }
     }
     return cases;
@@ -443,7 +430,7 @@ void FlowTypes::RecordBound(FlowPoint point, varbinder::Variable const *variable
         return;
     }
     variable = GetRefinementOrigin(checker_, variable);
-    if (!CanRefineVariable(variable)) {
+    if (CheckedOperations::MayBeReplaced(checker_, variable, graph_.Function())) {
         return;
     }
     typeBounds_[point].emplace_back(variable, type);
@@ -470,7 +457,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
     entryTypes_.insert(facts.types.begin(), facts.types.end());
     auto const &nodes = graph_.Nodes();
     std::unordered_set<ir::AstNode const *> switches;
-    std::optional<std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects>> caseEffects;
+    std::optional<std::unordered_map<ir::SwitchCaseStatement const *, AssignedVariables>> caseWrites;
     for (auto point : points_) {
         auto *input = StoreTypeInput(checker_, nodes[point]);
         if (input != nullptr) {
@@ -484,7 +471,7 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                 auto *clause = nodes[point].source->AsSwitchCaseStatement();
                 auto *statement = clause->Parent()->AsSwitchStatement();
                 auto *value = statement->Discriminant();
-                auto *binding = SwitchSubject(value);
+                auto *binding = SwitchSubject(checker_, value);
                 if (CanRefineVariable(binding)) {
                     auto const &prior = graph_.Predecessors()[point];
                     bool const literal = prior.size() == 1 &&
@@ -495,15 +482,13 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
                                                         ? GetCaseTypeBound(checker_, value, label, true)
                                                         : GetLiteralSwitchMissBound(checker_, statement));
                     } else if (switches.insert(statement).second) {
-                        if (!caseEffects.has_value()) {
-                            caseEffects = CollectCaseEffects(graph_, points_);
+                        if (!caseWrites.has_value()) {
+                            caseWrites = CollectCaseWrites(graph_, points_);
                         }
                         for (auto *test : statement->Cases()) {
-                            auto found = caseEffects->find(test);
-                            if (found != caseEffects->end() &&
-                                (found->second.writes.count(binding) != 0 ||
-                                 (found->second.suspends &&
-                                  CheckedOperations::MayBeReplaced(checker_, binding, graph_.Function())))) {
+                            auto found = caseWrites->find(test);
+                            if (found != caseWrites->end() &&
+                                (found->second.count(binding) != 0 || found->second.count(nullptr) != 0)) {
                                 // The dispatch still tests the saved value after a
                                 // replacement. Its outcomes no longer refine this local.
                                 break;
@@ -527,14 +512,12 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && input != written) {
             needsQuery_.insert(written);
         }
-        bool const suspends = nodes[point].operation == FlowOperation::SUSPEND;
         bool const unknownWrite =
             nodes[point].operation == FlowOperation::UNKNOWN_WRITE && nodes[point].WrittenVariable() == nullptr;
-        if (suspends || unknownWrite) {
+        if (unknownWrite) {
             for (auto const &[variable, type] : entryTypes_) {
                 (void)type;
-                if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
-                    (unknownWrite || CheckedOperations::MayBeReplaced(checker_, variable, graph_.Function()))) {
+                if (HasLocalStorage(variable) && variable->TsType() != nullptr) {
                     needsQuery_.insert(variable);
                 }
             }
@@ -629,10 +612,6 @@ void FlowTypes::ReachingTypes(Span<FlowPoint const> points, varbinder::Variable 
             }
             auto *bound = TypeBoundAt(predecessor, binding);
             auto const &node = nodes[predecessor];
-            if (node.operation == FlowOperation::SUSPEND &&
-                CheckedOperations::MayBeReplaced(checker_, binding, graph_.Function())) {
-                join(demands[i], binding->TsType(), bound);
-            }
             if (!node.MayWrite(binding)) {
                 demands[demand(predecessor, binding)].uses.emplace_back(i, bound);
                 continue;
@@ -769,8 +748,8 @@ void FlowTypes::PublishCover(FlowFacts &facts, varbinder::Variable const *variab
     // A reachable edge with an empty source cover uses the declared type.
     // An unchecked cast can still reach an explicit switch default after
     // all literals of the declared union have been excluded.
-    if (!CanRefineVariable(variable) || cover->IsNeverType() || ContainsTypeError(cover) ||
-        cover == variable->TsType()) {
+    if (CheckedOperations::MayBeReplaced(checker_, variable, graph_.Function()) || cover->IsNeverType() ||
+        ContainsTypeError(cover) || cover == variable->TsType()) {
         facts.types.erase(variable);
     } else {
         facts.types.insert_or_assign(variable, cover);
@@ -784,9 +763,10 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
     if (graph == nullptr) {
         graph = CheckedOperations::BoundBody(checker, function);
     }
-    auto externallyReplaceable = [&]() { return CheckedOperations::MayBeReplaced(checker, binding, function); };
-    if (graph != nullptr && !binding->Declaration()->IsVarDecl() && !graph->Assigns(binding) &&
-        !externallyReplaceable()) {
+    if (CheckedOperations::MayBeReplaced(checker, binding, function)) {
+        return true;
+    }
+    if (graph != nullptr && !binding->Declaration()->IsVarDecl() && !graph->Assigns(binding)) {
         return false;
     }
     auto evaluation = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
@@ -809,16 +789,9 @@ bool FlowTypes::MayReplaceLocal(Checker *checker, ir::Expression const *expressi
         return false;
     }
     values.KeepPathsTo(exits, false);
-    bool suspends = false;
     auto const &nodes = graph->Nodes();
-    for (auto point : values.points_) {
-        auto const &node = nodes[point];
-        if (node.MayWrite(binding)) {
-            return true;
-        }
-        suspends |= node.operation == FlowOperation::SUSPEND;
-    }
-    return suspends && externallyReplaceable();
+    return std::any_of(values.points_.begin(), values.points_.end(),
+                       [&](auto point) { return nodes[point].MayWrite(binding); });
 }
 
 }  // namespace ark::es2panda::checker

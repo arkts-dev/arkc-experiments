@@ -65,13 +65,14 @@ static bool IsBindingRead(ir::Expression const *expression)
     return expression->IsIdentifier() || (expression->IsThisExpression() && expression->Variable() != nullptr);
 }
 
-static varbinder::Variable const *GetRefinableVariable(ir::Expression const *value)
+static varbinder::Variable const *GetRefinableVariable(Checker *checker, ir::Expression const *value)
 {
     if (!IsBindingRead(value) || value->TsType() == nullptr || ContainsTypeError(value->TsType())) {
         return nullptr;
     }
     auto *variable = value->Variable();
-    if (!CanRefineVariable(variable) || variable->TsType() == nullptr || variable->TsType()->IsMethodType()) {
+    if (CheckedOperations::MayBeReplaced(checker, variable, util::Helpers::GetContainingFunction(value)) ||
+        variable->TsType() == nullptr || variable->TsType()->IsMethodType()) {
         return nullptr;
     }
     return value->TsType()->IsPrimitiveType() ? nullptr : variable;
@@ -104,29 +105,29 @@ struct ComparedOperand {
     }
 };
 
-static std::optional<ComparedOperand> GetComparedOperand(ir::Expression const *value, Type *tested)
+static std::optional<ComparedOperand> GetComparedOperand(Checker *checker, ir::Expression const *value, Type *tested)
 {
     if (tested == nullptr || ContainsTypeError(tested) || tested->IsMethodType() || tested->IsExtensionFuncHelperType()) {
         return std::nullopt;
     }
     bool typeOf = value->IsTypeofExpression();
     auto *operand = typeOf ? value->AsTypeofExpression()->Argument() : value;
-    auto *variable = GetRefinableVariable(operand);
+    auto *variable = GetRefinableVariable(checker, operand);
     if (variable == nullptr || (typeOf && !tested->IsStringLiteralType())) {
         return std::nullopt;
     }
     return ComparedOperand {variable, const_cast<Type *>(operand->TsType()), typeOf};
 }
 
-varbinder::Variable const *SwitchSubject(ir::Expression const *value)
+varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const *value)
 {
     auto *operand = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
-    return GetRefinableVariable(operand);
+    return GetRefinableVariable(checker, operand);
 }
 
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested)
 {
-    auto operand = GetComparedOperand(value, tested);
+    auto operand = GetComparedOperand(checker, value, tested);
     if (!operand) {
         return;
     }
@@ -136,10 +137,9 @@ void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested)
         return;
     }
     auto *missed = operand->Narrow(checker, tested, false, false, current);
-    state.RefineByPredicate(operand->variable,
-                            checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType())
-                                ? operand->variable->TsType()
-                                : missed);
+    state.RefineByPredicate(
+        operand->variable, value,
+        checker->Relation()->IsSubtypeOf(missed, checker->GlobalNeverType()) ? operand->variable->TsType() : missed);
 }
 
 // A written arm with no value in the declared input domain still receives
@@ -192,8 +192,8 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
                 op == lexer::TokenType::PUNCTUATOR_NOT_EQUAL || op == lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL;
             auto *leftType = const_cast<Type *>(binary->Left()->TsType());
             auto *rightType = const_cast<Type *>(binary->Right()->TsType());
-            auto left = GetComparedOperand(binary->Left(), rightType);
-            auto right = GetComparedOperand(binary->Right(), leftType);
+            auto left = GetComparedOperand(checker, binary->Left(), rightType);
+            auto right = GetComparedOperand(checker, binary->Right(), leftType);
             if (left.has_value()) {
                 add(left->variable, left->Narrow(checker, rightType, strict, value != negate));
             }
@@ -203,7 +203,7 @@ std::vector<std::pair<varbinder::Variable const *, Type *>> GetConditionTypeBoun
             return bounds;
         }
     }
-    auto *variable = GetRefinableVariable(operand);
+    auto *variable = GetRefinableVariable(checker, operand);
     if (variable == nullptr) {
         return {};
     }
@@ -225,7 +225,7 @@ bool HasOnlyLiteralCases(ir::SwitchStatement const *statement)
 
 Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, Type *label, bool matched)
 {
-    auto operand = GetComparedOperand(discriminant, label);
+    auto operand = GetComparedOperand(checker, discriminant, label);
     if (!operand.has_value()) {
         return nullptr;
     }
@@ -258,7 +258,7 @@ Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *sta
     if (source == nullptr) {
         return nullptr;
     }
-    auto *binding = SwitchSubject(value);
+    auto *binding = SwitchSubject(checker, value);
     if (HasDistinctStringCases(checker, statement, source)) {
         std::vector<Type *> labels;
         for (auto *clause : statement->Cases()) {
@@ -279,7 +279,7 @@ Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *sta
             continue;
         }
         auto *label = const_cast<Type *>(test->TsType());
-        if (auto operand = GetComparedOperand(value, label)) {
+        if (auto operand = GetComparedOperand(checker, value, label)) {
             remaining = operand->Narrow(checker, label, false, false, remaining);
         }
     }
@@ -318,23 +318,10 @@ static bool ValueComesFromRead(Checker *checker, ir::Expression const *expressio
            });
 }
 
-struct ConditionEffects final {
-    ir::ScriptFunction const *function;
-    AssignedVariables writes;
-    bool suspends {false};
-
-    bool MayReplace(Checker *checker, varbinder::Variable const *variable) const
-    {
-        return writes.count(variable) != 0 || writes.count(nullptr) != 0 ||
-               (suspends && HasLocalStorage(variable) &&
-                (variable->TsType() == nullptr || CheckedOperations::MayBeReplaced(checker, variable, function)));
-    }
-};
-
-static ConditionEffects DiagnosticConditionEffects(Checker *checker, ir::Expression const *expression)
+static AssignedVariables DiagnosticConditionWrites(Checker *checker, ir::Expression const *expression)
 {
-    ConditionEffects result {util::Helpers::GetContainingFunction(expression), {}};
-    auto *graph = CheckedOperations::BoundBody(checker, result.function);
+    AssignedVariables writes;
+    auto *graph = CheckedOperations::BoundBody(checker, util::Helpers::GetContainingFunction(expression));
     auto range = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
     std::optional<ControlFlowGraph> detached;
     if (!range.has_value()) {
@@ -348,11 +335,10 @@ static ConditionEffects DiagnosticConditionEffects(Checker *checker, ir::Express
         if (auto *binding = operation.WrittenVariable(); binding != nullptr ||
             operation.operation == FlowOperation::UNKNOWN_WRITE ||
             (operation.operation == FlowOperation::WRITE && operation.source->IsIdentifier())) {
-            result.writes.insert(binding);
+            writes.insert(binding);
         }
-        result.suspends |= operation.operation == FlowOperation::SUSPEND;
     }
-    return result;
+    return writes;
 }
 
 static bool AssignsBinding(Checker *checker, ir::ScriptFunction const *function,
@@ -507,11 +493,14 @@ class StableConditions final {
 public:
     enum class Use { REFINEMENT, EVALUATION };
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
-                     ir::Expression const *read = nullptr,
-                     Span<CheckedOperations::StoredValue const> copiedFrom = {},
-                     ConditionEffects const *diagnosticEffects = nullptr)
-        : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use),
-          diagnosticEffects_(diagnosticEffects)
+                     ir::Expression const *read = nullptr, Span<CheckedOperations::StoredValue const> copiedFrom = {},
+                     AssignedVariables const *diagnosticWrites = nullptr)
+        : checker_(checker),
+          inputs_(inputs),
+          read_(read),
+          copiedFrom_(copiedFrom),
+          use_(use),
+          diagnosticWrites_(diagnosticWrites)
     {
     }
 
@@ -961,7 +950,11 @@ private:
         if (variable == nullptr) {
             return nullptr;
         }
-        if (diagnosticEffects_ != nullptr && diagnosticEffects_->MayReplace(checker_, variable)) {
+        // A worker can observe a replacement between separate reads of a
+        // captured slot. A test of one value supplies no fact for the next.
+        if (CheckedOperations::MayBeReplaced(checker_, variable, util::Helpers::GetContainingFunction(identifier)) ||
+            (diagnosticWrites_ != nullptr &&
+             (diagnosticWrites_->count(variable) != 0 || diagnosticWrites_->count(nullptr) != 0))) {
             return nullptr;
         }
         bool const canTrack = CanRefineVariable(variable) && variable->TsType() != nullptr &&
@@ -982,7 +975,7 @@ private:
             }
         }
         if (IsStable(variable) ||
-            (diagnosticEffects_ != nullptr && GetRefinableVariable(identifier) != nullptr)) {
+            (diagnosticWrites_ != nullptr && GetRefinableVariable(checker_, identifier) != nullptr)) {
             return Canonical(variable);
         }
         if (canTrack) {
@@ -1170,7 +1163,7 @@ private:
             step.children[0] = {source, test};
         };
         if (auto truth = GetLiteralTruthiness(expression); truth.has_value()) {
-            if (diagnosticEffects_ != nullptr && testsTruth) {
+            if (diagnosticWrites_ != nullptr && testsTruth) {
                 return step;
             }
             if (literal != nullptr) {
@@ -1203,7 +1196,7 @@ private:
             auto *readBinding = read_ == nullptr ? nullptr : read_->Variable();
             if (variable != nullptr && initializer != nullptr) {
                 forward(initializer, query);
-            } else if (diagnosticEffects_ == nullptr && binding != nullptr && binding != readBinding &&
+            } else if (diagnosticWrites_ == nullptr && binding != nullptr && binding != readBinding &&
                        (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
                         initializer != nullptr)) {
                 step.stores =
@@ -1353,7 +1346,7 @@ private:
     ir::Expression const *const read_;
     Span<CheckedOperations::StoredValue const> const copiedFrom_;
     Use const use_;
-    ConditionEffects const *const diagnosticEffects_;
+    AssignedVariables const *const diagnosticWrites_;
     bool usesMutableInput_ {false};
     DecisionDiagram diagram_;
     size_t nextAtom_ {0};
@@ -1401,12 +1394,12 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // counterfactual covers belong only to the disposable diagnostic context.
     auto &state = checker->Analyzer().State();
     state.facts_.conditions.clear();
-    auto effects = DiagnosticConditionEffects(checker, expression);
+    auto writes = DiagnosticConditionWrites(checker, expression);
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
     StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::REFINEMENT, nullptr, {},
-                               &effects);
+                               &writes);
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
@@ -1447,9 +1440,11 @@ void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservat
 Type *FlowState::GetSmartCast(ir::Expression const *read) const
 {
     auto *variable = read->Variable();
+    if (!CanRefineVariable(variable)) {
+        return nullptr;
+    }
     auto *type = GetSmartCast(variable);
-    if (facts_.conditions.empty() || conditionInputs_ == nullptr || diagnosticOnly_ ||
-        !CanRefineVariable(variable) || variable->TsType() == nullptr) {
+    if (facts_.conditions.empty() || conditionInputs_ == nullptr || diagnosticOnly_ || variable->TsType() == nullptr) {
         return type;
     }
     auto &inputs = *conditionInputs_;

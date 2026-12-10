@@ -979,7 +979,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             auto *variable = left->IsIdentifier() ? left->AsIdentifier()->Variable() : nullptr;
             if (HasLocalStorage(variable) && variable->TsType() != nullptr) {
                 auto *partition = CreateIntersectionType(this, {variable->TsType(), GlobalUnionUndefinedNull()});
-                state.RefineByPredicate(variable, GetNormalizedType(partition));
+                state.RefineByPredicate(variable, left, GetNormalizedType(partition));
             }
         } else {
             ApplyDiagnosticConditionRefinements(this, left, operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND);

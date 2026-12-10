@@ -699,11 +699,15 @@ function setValue(x: string | undefined): string {
 **Decision.** Reject the return. A call through a local function value does
 not establish a type for the captured variable in the caller. A local
 that a nested function or class can write keeps its declared read type.
-To narrow the value, assign it to a local copy and test that copy.
+A callback also reads the declared type of a captured slot if its owner
+can still write the slot while the callback runs. To narrow the value,
+copy it into a local and test the copy.
 
-**Implementation.** The checker rejects direct narrowing of such a
-binding, including when every captured write has the same narrower type.
-A test of a local copy narrows the value read into that copy.
+**Implementation.** The checker requires a stable slot for facts from
+predicates, casts and nullish assertions. It checks which writes can
+follow callback creation in the owning body. A directly invoked
+synchronous arrow can inherit its caller's facts after checking the
+argument effects, since the caller waits for the arrow to return.
 
 ## 36. Which relationships between local variables survive a control-flow join?
 

@@ -1225,8 +1225,9 @@ function SimplifiedStatusBadge(surfaceId: string, hasError: boolean, orderedSurf
                         onEnd: (): void => {
                             console.log(`[StatusBadge] ${surfaceId} -> Idle (3s debounce)`)
                             isIdle.value = true
-                            if (animatorRef !== undefined) {
-                                animatorRef.parameter = 0
+                            const currentAnimator = animatorRef
+                            if (currentAnimator !== undefined) {
+                                currentAnimator.parameter = 0
                             }
                         },
                     },

@@ -74,9 +74,10 @@ async function completedBeforeCapture(input: Item | undefined): Promise<int> {
 function unreachableSuspension(signal: Promise<int>): Promise<int> {
     let value: Item | undefined = new Item(13);
     const child = async (): Promise<int> => {
-        if (value !== undefined) {
+        const current = value;
+        if (current !== undefined) {
             try { if (false) { await signal; } }
-            finally { return value.value; }
+            finally { return current.value; }
         }
         return 0;
     };
@@ -115,7 +116,8 @@ async function freshGuard(): Promise<int> {
     const child = async (): Promise<int> => {
         announce(1);
         await signal;
-        if (value !== undefined) { return value.value; }
+        const current = value;
+        if (current !== undefined) { return current.value; }
         return 0;
     };
     const pending = child();

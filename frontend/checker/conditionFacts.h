@@ -38,7 +38,7 @@ bool HasOnlyLiteralCases(ir::SwitchStatement const *statement);
 bool HasDistinctStringCases(Checker *checker, ir::SwitchStatement const *statement, Type const *type);
 Type *GetCaseTypeBound(Checker *checker, ir::Expression const *discriminant, Type *label, bool matched);
 Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *statement);
-varbinder::Variable const *SwitchSubject(ir::Expression const *value);
+varbinder::Variable const *SwitchSubject(Checker *checker, ir::Expression const *value);
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested);
 
 void RefineConditions(Checker *checker, FlowFacts &facts, Span<ConditionObservation const> observations);

@@ -19,6 +19,7 @@
 #include "checker/flowState.h"
 #include "checker/flowTypes.h"
 #include "checker/typeCreation.h"
+#include "util/helpers.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
@@ -54,26 +55,11 @@ void FlowFacts::Refine(Checker *checker, varbinder::Variable const *variable, Ty
     }
 }
 
-void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *type)
+void FlowState::RefineByPredicate(varbinder::Variable const *variable, ir::AstNode const *source, Type *type)
 {
-    facts_.Refine(parent_, variable, type);
-}
-
-void FlowState::ApplySuspension(ir::ScriptFunction const *function)
-{
-    if (!facts_.reachable || diagnosticOnly_) {
-        return;
+    if (!CheckedOperations::MayBeReplaced(parent_, variable, util::Helpers::GetContainingFunction(source))) {
+        facts_.Refine(parent_, variable, type);
     }
-    for (auto fact = facts_.types.begin(); fact != facts_.types.end();) {
-        auto *binding = fact->first;
-        if (!CanRefineVariable(binding) || binding->TsType() == nullptr ||
-            CheckedOperations::MayBeReplaced(parent_, binding, function)) {
-            fact = facts_.types.erase(fact);
-        } else {
-            ++fact;
-        }
-    }
-    // Observations about unreplaced values remain valid at resumption.
 }
 
 void FlowState::JoinFacts(FlowFacts facts)

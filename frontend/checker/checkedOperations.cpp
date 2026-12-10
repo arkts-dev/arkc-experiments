@@ -340,7 +340,9 @@ bool CheckedOperations::Preparation::Check(size_t index)
     auto &state = analyzer.State();
     state.RestoreFlowFacts(entry_);
     for (auto *input : operation.inputs) {
-        state.SetSmartCast(input, InputType(operation, input));
+        if (!MayBeReplaced(checker_, input, graph_.Function())) {
+            state.SetSmartCast(input, InputType(operation, input));
+        }
     }
     std::vector<ConditionObservation> observations;
     for (auto *observation : operation.guards) {
@@ -656,21 +658,41 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
     return values;
 }
 
+ir::CallExpression const *DirectSynchronousCall(ir::ScriptFunction const *function)
+{
+    auto *arrow = function->Parent();
+    if (arrow == nullptr || !arrow->IsArrowFunctionExpression() || function->IsDeclaredAsync() ||
+        function->IsGenerator()) {
+        return nullptr;
+    }
+    auto *call = arrow->Parent();
+    return call != nullptr && call->IsCallExpression() && call->AsCallExpression()->Callee() == arrow
+               ? call->AsCallExpression()
+               : nullptr;
+}
+
 bool CheckedOperations::MayBeReplaced(Checker *checker, varbinder::Variable const *variable,
                                       ir::ScriptFunction const *function)
 {
-    ES2PANDA_ASSERT(HasLocalStorage(variable));
-    auto *declaration = variable->Declaration();
-    auto *declaringFunction =
-        declaration->Node() != nullptr ? util::Helpers::GetContainingFunction(declaration->Node()) : nullptr;
-    if (!CanRefineVariable(variable) || function == nullptr || declaringFunction == nullptr ||
-        !declaringFunction->HasBody()) {
+    if (!CanRefineVariable(variable) || variable->Declaration()->Node() == nullptr) {
         return true;
     }
-    // Each activation owns its parameters and locals. Other activations of the
-    // same function cannot change those slots. The binder marks locals written
-    // across a function or class boundary.
+    auto *declaration = variable->Declaration();
+    auto *source = declaration->Node();
+    auto *declaringFunction =
+        source->IsScriptFunction() ? source->AsScriptFunction() : util::Helpers::GetContainingFunction(source);
+    // Each activation owns its locals, including lexical slots in a field
+    // initializer. The binder excludes slots a nested body can write.
     if (declaringFunction == function) {
+        return false;
+    }
+    if (function == nullptr || declaringFunction == nullptr || !declaringFunction->HasBody()) {
+        return true;
+    }
+    // A direct synchronous invocation must finish before its caller can
+    // write again. Its arguments have already executed at the body entry.
+    auto *call = DirectSynchronousCall(function);
+    if (call != nullptr && util::Helpers::GetContainingFunction(call) == declaringFunction) {
         return false;
     }
     auto *graph = BoundBody(checker, declaringFunction);

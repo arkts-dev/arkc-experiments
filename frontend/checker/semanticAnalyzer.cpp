@@ -2150,8 +2150,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         if (auto *receiver = FindExtensionReceiverFunction(expr); receiver != nullptr) {
             captures.insert(ExtensionReceiverBinding(receiver));
         }
-        auto *call = expr->Parent()->IsCallExpression() ? expr->Parent()->AsCallExpression() : nullptr;
-        bool const invokedHere = call != nullptr && call->Callee() == expr && !expr->Function()->IsAsyncFunc();
+        auto *call = DirectSynchronousCall(expr->Function());
         auto localSlot = [&](varbinder::Variable const *binding) {
             auto *declaration = binding->Declaration();
             auto *source = declaration->Node();
@@ -2162,7 +2161,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
         // For a lexical slot with no external writer, one walk after closure
         // creation finds the possible replacements in this activation.
         std::optional<AssignedVariables> futureWrites;
-        if (!invokedHere && std::any_of(captures.begin(), captures.end(), [&](auto *binding) {
+        if (call == nullptr && std::any_of(captures.begin(), captures.end(), [&](auto *binding) {
                 return incoming.types.count(binding) != 0 && localSlot(binding) && caller->Assigns(binding);
             })) {
             futureWrites = caller->AssignmentsAfter(expr, FlowOperation::FUNCTION);
@@ -2172,17 +2171,11 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
             if (found == incoming.types.end()) {
                 continue;
             }
-            bool replaces;
-            if (invokedHere) {
-                // A direct call enters the closure only after its arguments.
-                replaces = FlowTypes::MayReplaceLocal(checker, call, binding, caller);
-            } else if (localSlot(binding) && futureWrites.has_value() && futureWrites->count(nullptr) == 0 &&
-                       futureWrites->count(binding) == 0) {
-                replaces = false;
-            } else {
-                replaces = CheckedOperations::MayBeReplaced(checker, binding, expr->Function());
-            }
-            if (!replaces) {
+            bool const noLaterWrite = localSlot(binding) && futureWrites.has_value() &&
+                                      futureWrites->count(nullptr) == 0 && futureWrites->count(binding) == 0;
+            bool const stable = noLaterWrite || !CheckedOperations::MayBeReplaced(checker, binding, expr->Function());
+            // A direct call enters the closure only after its arguments.
+            if (stable && (call == nullptr || !FlowTypes::MayReplaceLocal(checker, call, binding, caller))) {
                 lambdaFacts.types.emplace(*found);
             }
         }
@@ -3523,9 +3516,7 @@ checker::Type *NodeChecker::Check(ir::AwaitExpression *expr)
         checker->LogError(diagnostic::AWAIT_IN_NON_ASYNC_DEPRECATED, {}, expr->Argument()->Start());
     }
 
-    expr->SetTsType(checker->HandleAwaitedUtilityType(checker->Analyzer().CheckNode(expr->argument_)));
-    checker->Analyzer().State().ApplySuspension(util::Helpers::GetContainingFunction(expr));
-    return expr->TsType();
+    return expr->SetTsType(checker->HandleAwaitedUtilityType(checker->Analyzer().CheckNode(expr->argument_)));
 }
 
 checker::Type *NodeChecker::Check(ir::BinaryExpression *expr)
@@ -6334,7 +6325,7 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     Type *domain = analyzer.CheckNode(st->Discriminant());
     auto *remaining = domain;
     bool const distinctStrings = HasDistinctStringCases(checker, st, domain);
-    auto *subject = SwitchSubject(st->Discriminant());
+    auto *subject = SwitchSubject(checker, st->Discriminant());
     bool hasDefault = false;
     std::vector<Type *> labels;
     for (auto *clause : st->Cases()) {
@@ -6686,7 +6677,8 @@ static void CheckTypeAssertion(Checker *checker, ir::Expression *expression, Typ
         }
     }
     if (auto *binding = ReadBinding(expression); HasLocalStorage(binding)) {
-        checker->Analyzer().State().RefineByPredicate(binding, NarrowByCast(checker, source, target, accepted));
+        checker->Analyzer().State().RefineByPredicate(binding, expression,
+                                                      NarrowByCast(checker, source, target, accepted));
     }
 }
 
@@ -6788,7 +6780,7 @@ checker::Type *NodeChecker::Check(ir::TSNonNullExpression *expr)
     // short or mutating the deferred operator stored in a type annotation.
     auto *result = checker->GetNormalizedType(checker->GetNonNullishType(exprType));
     if (HasLocalStorage(binding) && !nullish) {
-        checker->Analyzer().State().RefineByPredicate(binding, result);
+        checker->Analyzer().State().RefineByPredicate(binding, expr->Expr(), result);
     }
     return expr->SetTsType(result);
 }
