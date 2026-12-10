@@ -79,16 +79,16 @@ coretypes:
 - managed_class: std.core.Mutex
   mirror_class: ark::ets::EtsMutex
 
-- managed_class: std.core.Event
+- managed_class: arkruntime.SyncEvent
   mirror_class: ark::ets::EtsEvent
 
-- managed_class: std.core.CondVar
+- managed_class: arkruntime.SyncCondVar
   mirror_class: ark::ets::EtsCondVar
 
 - managed_class: std.core.OutOfMemoryError
   mirror_class: ark::ets::EtsOutOfMemoryError
 
-- managed_class: std.core.QueueSpinlock
+- managed_class: arkruntime.SyncQueueSpinlock
   mirror_class: ark::ets::EtsQueueSpinlock
 
 - managed_class: std.core.RWLock
@@ -5969,141 +5969,6 @@ intrinsics:
       args: []
     impl: ark::ets::intrinsics::StdSystemScheduleCoroutine
 
-######################
-# std.core.Mutex #
-######################
-  - name: StdMutexLock
-    space: ets
-    class_name: std.core.Mutex
-    method_name: lock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsMutexLock
-
-  - name: StdMutexUnlock
-    space: ets
-    class_name: std.core.Mutex
-    method_name: unlock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsMutexUnlock
-
-######################
-# std.core.Event #
-######################
-  - name: StdEventWait
-    space: ets
-    class_name: std.core.Event
-    method_name: wait
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsEventWait
-
-  - name: StdEventFire
-    space: ets
-    class_name: std.core.Event
-    method_name: fire
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsEventFire
-
-######################
-# std.core.CondVar #
-######################
-  - name: StdCondVarWait
-    space: ets
-    class_name: std.core.CondVar
-    method_name: wait
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsCondVarWait
-
-  - name: StdCondVarNotfiyOne
-    space: ets
-    class_name: std.core.CondVar
-    method_name: notifyOne
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsCondVarNotifyOne
-
-  - name: StdCondVarNotifyAll
-    space: ets
-    class_name: std.core.CondVar
-    method_name: notifyAll
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsCondVarNotifyAll
-
-######################
-# std.core.QueueSpinlock #
-######################
-  - name: StdQueueSpinlockGuard
-    space: ets
-    class_name: std.core.QueueSpinlock
-    method_name: guard
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsQueueSpinlockGuard
-
-######################
-# std.core.RWLock #
-######################
-  - name: StdReadLock
-    space: ets
-    class_name: std.core.ReadLock
-    method_name: lock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsReadLock
-
-  - name: StdReadUnlock
-    space: ets
-    class_name: std.core.ReadLock
-    method_name: unlock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsReadUnlock
-
-  - name: StdWriteLock
-    space: ets
-    class_name: std.core.WriteLock
-    method_name: lock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsWriteLock
-
-  - name: StdWriteUnlock
-    space: ets
-    class_name: std.core.WriteLock
-    method_name: unlock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsWriteUnlock
-
 ############################
 #   std.core.ArrayBuffer  #
 ############################
@@ -7833,129 +7698,129 @@ intrinsics:
     impl: ark::ets::intrinsics::StdCoreCharToHexImpl
     safe_intrinsic: false
 
-################################
-# std.containers.ConcurrencyHelpers #
-################################
+###############################
+# Synchronization primitives #
+###############################
 
-  - name: ConcurrencyHelpersMutexCreate
+  - name: StdSyncMutexLock
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: mutexCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsMutexCreate
-
-  - name: ConcurrencyHelpersMutexLock
-    space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: mutexLock
-    static: true
+    class_name: std.core.Mutex
+    method_name: lockImpl
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object ]
+      args: []
     impl: ark::ets::intrinsics::EtsMutexLock
 
-  - name: ConcurrencyHelpersMutexUnlock
+  - name: StdSyncMutexUnlock
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: mutexUnlock
-    static: true
+    class_name: std.core.Mutex
+    method_name: unlockImpl
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object ]
+      args: []
     impl: ark::ets::intrinsics::EtsMutexUnlock
 
-  - name: ConcurrencyHelpersEventCreate
+  - name: StdSyncEventWait
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: eventCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsEventCreate
-
-  - name: ConcurrencyHelpersEventWait
-    space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: eventWait
-    static: true
+    class_name: arkruntime.SyncEvent
+    method_name: wait
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object ]
+      args: []
     impl: ark::ets::intrinsics::EtsEventWait
 
-  - name: ConcurrencyHelpersEventFire
+  - name: StdSyncEventFire
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: eventFire
-    static: true
+    class_name: arkruntime.SyncEvent
+    method_name: fire
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object ]
+      args: []
     impl: ark::ets::intrinsics::EtsEventFire
 
-  - name: ConcurrencyHelpersCondVarCreate
+  - name: StdSyncCondVarWait
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: condVarCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsCondVarCreate
-
-  - name: ConcurrencyHelpersCondVarWait
-    space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: condVarWait
-    static: true
+    class_name: arkruntime.SyncCondVar
+    method_name: wait
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object, std.core.Object ]
+      args: [ std.core.Mutex ]
     impl: ark::ets::intrinsics::EtsCondVarWait
 
-  - name: ConcurrencyHelpersCondVarNotifyOne
+  - name: StdSyncCondVarNotifyOne
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: condVarNotifyOne
-    static: true
+    class_name: arkruntime.SyncCondVar
+    method_name: notifyOne
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object, std.core.Object ]
+      args: [ std.core.Mutex ]
     impl: ark::ets::intrinsics::EtsCondVarNotifyOne
 
-  - name: ConcurrencyHelpersCondVarNotifyAll
+  - name: StdSyncCondVarNotifyAll
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: condVarNotifyAll
-    static: true
+    class_name: arkruntime.SyncCondVar
+    method_name: notifyAll
+    static: false
     signature:
       ret: void
-      args: [ std.core.Object, std.core.Object ]
+      args: [ std.core.Mutex ]
     impl: ark::ets::intrinsics::EtsCondVarNotifyAll
 
-  - name: ConcurrencyHelpersSpinlockCreate
+  - name: StdSyncQueueSpinlockGuard
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: spinlockCreate
-    static: true
+    class_name: arkruntime.SyncQueueSpinlock
+    method_name: guard
+    static: false
     signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsQueueSpinlockCreate
+      ret: void
+      args: [ std.core.Function0 ]
+    impl: ark::ets::intrinsics::EtsQueueSpinlockGuard
 
-  - name: ConcurrencyHelpersSpinlockGuard
+  - name: StdSyncReadLock
     space: ets
-    class_name: std.containers.ConcurrencyHelpers
-    method_name: spinlockGuard
+    class_name: std.core.ReadLock
+    method_name: lock
     static: true
     signature:
       ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsQueueSpinlockGuard
+      args: [ std.core.RWLock ]
+    impl: ark::ets::intrinsics::EtsReadLock
+
+  - name: StdSyncReadUnlock
+    space: ets
+    class_name: std.core.ReadLock
+    method_name: unlock
+    static: true
+    signature:
+      ret: void
+      args: [ std.core.RWLock ]
+    impl: ark::ets::intrinsics::EtsReadUnlock
+
+  - name: StdSyncWriteLock
+    space: ets
+    class_name: std.core.WriteLock
+    method_name: lock
+    static: true
+    signature:
+      ret: void
+      args: [ std.core.RWLock ]
+    impl: ark::ets::intrinsics::EtsWriteLock
+
+  - name: StdSyncWriteUnlock
+    space: ets
+    class_name: std.core.WriteLock
+    method_name: unlock
+    static: true
+    signature:
+      ret: void
+      args: [ std.core.RWLock ]
+    impl: ark::ets::intrinsics::EtsWriteUnlock
 
 ################################
 # std.containers.AtomicReference #
@@ -8894,130 +8759,6 @@ intrinsics:
       args: [ std.core.Object ]
     impl: ark::ets::intrinsics::IsFuncObjAsyncImpl
 
-######################################
-# std.concurrency.ConcurrencyHelpers #
-######################################
-
-  - name: stdConcurrencyConcurrencyHelpersMutexCreate
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: mutexCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsMutexCreate
-
-  - name: stdConcurrencyConcurrencyHelpersMutexLock
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: mutexLock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsMutexLock
-
-  - name: stdConcurrencyConcurrencyHelpersMutexUnlock
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: mutexUnlock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsMutexUnlock
-
-  - name: stdConcurrencyHelpersEventCreate
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: eventCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsEventCreate
-
-  - name: stdConcurrencyHelpersEventWait
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: eventWait
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsEventWait
-
-  - name: stdConcurrencyHelpersEventFire
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: eventFire
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsEventFire
-
-  - name: stdConcurrencyHelpersSpinlockCreate
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: spinlockCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsQueueSpinlockCreate
-
-  - name: stdConcurrencyHelpersSpinlockGuard
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: spinlockGuard
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsQueueSpinlockGuard
-
-  - name: stdConcurrencyConcurrencyHelpersCondVarCreate
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: condVarCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsCondVarCreate
-
-  - name: stdConcurrencyHelpersCondVarWait
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: condVarWait
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsCondVarWait
-
-  - name: stdConcurrencyConcurrencyHelpersCondVarNotifyOne
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: condVarNotifyOne
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsCondVarNotifyOne
-
-  - name: stdConcurrencyConcurrencyHelpersCondVarNotifyAll
-    space: ets
-    class_name: std.concurrency.ConcurrencyHelpers
-    method_name: condVarNotifyAll
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object, std.core.Object ]
-    impl: ark::ets::intrinsics::EtsCondVarNotifyAll
-
 #########################################
 # std.concurrency.NativeAsyncWorkHelper #
 #########################################
@@ -9121,40 +8862,6 @@ intrinsics:
       ret: i32
       args: [std.core.ArrayBuffer, i32, i32]
     impl: ark::ets::intrinsics::AtomicsNotifyImplInt64
-
-###############################
-# std.core.ConcurrencyHelpers #
-###############################
-
-  - name: stdCoreConcurrencyHelpersMutexCreate
-    space: ets
-    class_name: std.core.ConcurrencyHelpers
-    method_name: mutexCreate
-    static: true
-    signature:
-      ret: std.core.Object
-      args: []
-    impl: ark::ets::intrinsics::EtsMutexCreate
-
-  - name: stdCoreConcurrencyHelpersMutexLock
-    space: ets
-    class_name: std.core.ConcurrencyHelpers
-    method_name: mutexLock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsMutexLock
-
-  - name: stdCoreConcurrencyHelpersMutexUnlock
-    space: ets
-    class_name: std.core.ConcurrencyHelpers
-    method_name: mutexUnlock
-    static: true
-    signature:
-      ret: void
-      args: [ std.core.Object ]
-    impl: ark::ets::intrinsics::EtsMutexUnlock
 
 ###############################
 # std.core.ExclusiveLauncher #

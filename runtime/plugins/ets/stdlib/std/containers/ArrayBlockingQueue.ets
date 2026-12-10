@@ -15,6 +15,8 @@
 
 package std.containers;
 
+import { SyncCondVar } from "arkruntime";
+
 export namespace containers {
 
     /**
@@ -32,8 +34,8 @@ export namespace containers {
             }
             this.capacitySize = capacity;
             this.array = Array.create<T | undefined>(this.capacitySize, undefined);
-            this.mutex = ConcurrencyHelpers.mutexCreate();
-            this.condVar = ConcurrencyHelpers.condVarCreate();
+            this.mutex = new Mutex();
+            this.condVar = new SyncCondVar();
         }
 
         /**
@@ -48,8 +50,8 @@ export namespace containers {
             }
             this.capacitySize = capacity;
             this.array = Array.create<T | undefined>(this.capacitySize, undefined);
-            this.mutex = ConcurrencyHelpers.mutexCreate();
-            this.condVar = ConcurrencyHelpers.condVarCreate();
+            this.mutex = new Mutex();
+            this.condVar = new SyncCondVar();
             if (iterable) {
                 const entriesIter = iterable.$_iterator();
                 for (let iterRes = entriesIter.next(); !iterRes.done; iterRes = entriesIter.next()) {
@@ -67,12 +69,12 @@ export namespace containers {
         * @param { T } el the element to insert
         */
         override push(el: T): void {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             this.waitUntilQueueIsNotFull();
             this.array[this.curTailIdx] = el;
             this.increaseTailIdx();
-            ConcurrencyHelpers.condVarNotifyOne(this.condVar, this.mutex);
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.condVar.notifyOne(this.mutex);
+            this.mutex.unlock();
         }
 
         /**
@@ -81,7 +83,7 @@ export namespace containers {
         * @returns { T } the fisrt element poped in the queue.
         */
         override pop(): T {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             this.waitUntilQueueIsNotEmpty();
             try {
                 const val = this.array[this.curHeadIdx];
@@ -89,8 +91,8 @@ export namespace containers {
                 // @SuppressWarnings("W369037")
                 return val as T;
             } finally {
-                ConcurrencyHelpers.condVarNotifyOne(this.condVar, this.mutex);
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.condVar.notifyOne(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -102,7 +104,7 @@ export namespace containers {
         * @returns { boolean } True upon success and false if no space is currently available.
         */
         override add(element: T): boolean {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueFull) {
                     return false;
@@ -111,8 +113,8 @@ export namespace containers {
                 this.increaseTailIdx();
                 return true;
             } finally {
-                ConcurrencyHelpers.condVarNotifyOne(this.condVar, this.mutex);
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.condVar.notifyOne(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -123,7 +125,7 @@ export namespace containers {
         * @returns { T | undefined } the deleted element or when the queue is empty.
         */
         override poll(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueEmpty) {
                     return undefined;
@@ -132,8 +134,8 @@ export namespace containers {
                 this.increaseHeadIdx();
                 return val;
             } finally {
-                ConcurrencyHelpers.condVarNotifyOne(this.condVar, this.mutex);
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.condVar.notifyOne(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -143,7 +145,7 @@ export namespace containers {
         * @returns { T | undefined } the first element or undefined when the queue is empty.
         */
         override getFirst(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueEmpty) {
                     return undefined;
@@ -151,7 +153,7 @@ export namespace containers {
                 const value = this.array[this.curHeadIdx];
                 return value;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -161,7 +163,7 @@ export namespace containers {
         * @returns { T | undefined } the end element or undefined when the queue is empty.
         */
         public getEnd(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueEmpty) {
                     return undefined;
@@ -173,7 +175,7 @@ export namespace containers {
                 const value = this.array[tailIdx - 1];
                 return value;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -183,7 +185,7 @@ export namespace containers {
         * @returns { int } size
         */
         override get size(): int {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 let size: int = 0;
                 if (this.curTailIdx >= this.curHeadIdx && !this.isQueueFull) {
@@ -193,7 +195,7 @@ export namespace containers {
                 }
                 return size;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -229,7 +231,7 @@ export namespace containers {
                 // Currently, the queue is empty. Need to await.
                 // This method is used for waiting until the ArrayBlockingQueue
                 // has at least one element.
-                ConcurrencyHelpers.condVarWait(this.condVar, this.mutex);
+                this.condVar.wait(this.mutex);
             }
         }
 
@@ -238,7 +240,7 @@ export namespace containers {
                 // Currently, the queue is full. Need to await.
                 // This method is used for waiting until the ArrayBlockingQueue
                 // is not full.
-                ConcurrencyHelpers.condVarWait(this.condVar, this.mutex);
+                this.condVar.wait(this.mutex);
             }
         }
 
@@ -267,8 +269,8 @@ export namespace containers {
         private array: Array<T | undefined>;            // Array, where all ArrayBlockingQueue elements will be located
         private curHeadIdx: int = 0;                    // Index of the first element in a ArrayBlockingQueue
         private curTailIdx: int = 0;                    // Index of the last element in a ArrayBlockingQueue
-        private mutex: Object;                          // push/pop Mutex
-        private condVar: Object;                        // push/pop CondVar
+        private mutex: Mutex;                          // push/pop Mutex
+        private condVar: SyncCondVar;                        // push/pop CondVar
         private capacitySize: int = 0;
         private isQueueFull: boolean = false;
         private isQueueEmpty: boolean = true;

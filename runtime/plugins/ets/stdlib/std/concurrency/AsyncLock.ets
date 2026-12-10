@@ -15,6 +15,8 @@
 
 package std.concurrency;
 
+import { SyncEvent } from "arkruntime";
+
 import { CoroutineExtras } from "arkruntime/debug";
 
 type AsyncLockCallback<T> = () => Promise<T>|T;
@@ -28,11 +30,11 @@ export enum AsyncLockMode {
 class PendingLockRequest {
     constructor(asyncLockInfo: AsyncLockInfo) {
         this.asyncLockInfo = asyncLockInfo;
-        this.event = ConcurrencyHelpers.eventCreate();
+        this.event = new SyncEvent();
     }
 
     public asyncLockInfo: AsyncLockInfo;
-    public event: Object;
+    public event: SyncEvent;
 }
 
 export class AsyncLock {
@@ -104,11 +106,11 @@ export class AsyncLock {
         let asyncLockInfo = new AsyncLockInfo(this.name, mode, callerCID);
         let wrapped = (l: AsyncLock) => { return l.syncwrapper<T, U>(callback, options, asyncLockInfo); }
         if (!this.canAcquireLock(mode, callerCID, asyncLockInfo)) {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             const pendingRequest = new PendingLockRequest(asyncLockInfo);
             this.pending.add(asyncLockInfo);
             this.pendingQueue.push(pendingRequest);
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
             wrapped = (l: AsyncLock) => {
                 return l.wrapper<T, U>(callback, callerCID, mode, options, asyncLockInfo, pendingRequest);
             }
@@ -117,7 +119,7 @@ export class AsyncLock {
     }
 
     private canAcquireLock(mode: AsyncLockMode, callerCID: int, asyncLockInfo: AsyncLockInfo) : boolean {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             if (this.holderCID == 0 && this.mode == AsyncLockMode.UNLOCKED) {
                 this.trimPendingQueueHeadUnsafe();
@@ -141,7 +143,7 @@ export class AsyncLock {
             }
             return false;
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -213,7 +215,7 @@ export class AsyncLock {
               }
               this.queryAllDeadlocks();
               isTimeoutExec.set(true);
-              ConcurrencyHelpers.eventFire(pendingRequest.event);
+              pendingRequest.event.fire();
            }, options.timeout);
         }
 
@@ -236,15 +238,15 @@ export class AsyncLock {
                     throw new Error('AsyncLock:: Lock is not available');
                 }
 
-                ConcurrencyHelpers.mutexLock(this.mutex);
+                this.mutex.lock();
                 if (this.tryAcquirePendingRequest(callerCID, mode, asyncLockInfo)) {
                     isDone.set(true);
                     this.dispatchPendingUnsafe();
                 }
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
 
                 if (isDone.get() == false) {
-                    ConcurrencyHelpers.eventWait(pendingRequest.event);
+                    pendingRequest.event.wait();
                 }
             }
         } finally {
@@ -254,13 +256,13 @@ export class AsyncLock {
 
     private fireCondEvent()
     {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         this.dispatchPendingUnsafe();
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
     }
 
     private unlock(asyncLockInfo: AsyncLockInfo): void {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         this.held.delete(asyncLockInfo);
         this.counter--;
         if (this.counter == 0) {
@@ -268,7 +270,7 @@ export class AsyncLock {
             this.mode = AsyncLockMode.UNLOCKED;
         }
         this.dispatchPendingUnsafe();
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
     }
 
     private dispatchPendingUnsafe(): void {
@@ -283,7 +285,7 @@ export class AsyncLock {
         let headInfo = this.pendingQueue[this.pendingQueueHead].asyncLockInfo;
         if (headInfo.mode == AsyncLockMode.EXCLUSIVE) {
             if (this.holderCID == 0) {
-                ConcurrencyHelpers.eventFire(this.pendingQueue[this.pendingQueueHead].event);
+                this.pendingQueue[this.pendingQueueHead].event.fire();
             }
             return;
         }
@@ -296,7 +298,7 @@ export class AsyncLock {
             if (req.asyncLockInfo.mode != AsyncLockMode.SHARED) {
                 break;
             }
-            ConcurrencyHelpers.eventFire(req.event);
+            req.event.fire();
         }
     }
 
@@ -342,9 +344,9 @@ export class AsyncLock {
     }
 
     private removePendingRequest(asyncLockInfo: AsyncLockInfo): void {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         this.removePendingRequestUnsafe(asyncLockInfo);
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
     }
 
     private removePendingRequestUnsafe(asyncLockInfo: AsyncLockInfo): void {
@@ -413,14 +415,14 @@ export class AsyncLock {
      * @returns { AsyncLockState } Returns an instance of AsyncLockState.
      */
     public query(): AsyncLockState {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         let state = new AsyncLockState(this.held, this.pending);
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
         return state;
     }
 
     private queryDeadlock(deadLockPrinter : DeadLockInfo) {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         this.held.forEach((v : AsyncLockInfo) => {
             this.pending.forEach((p : AsyncLockInfo) => {
                 if (v.contextId != p.contextId) {
@@ -428,7 +430,7 @@ export class AsyncLock {
                 }
             })
         });
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
     }
 
     private  queryAllDeadlocks() {
@@ -448,7 +450,7 @@ export class AsyncLock {
     private holderCID: int = 0;
     private mode: AsyncLockMode = AsyncLockMode.UNLOCKED;
     private counter: int = 0;
-    private mutex: Object = ConcurrencyHelpers.mutexCreate();
+    private mutex: Mutex = new Mutex();
     private held: Set<AsyncLockInfo> = new Set<AsyncLockInfo>();
     private pending: Set<AsyncLockInfo> = new Set<AsyncLockInfo>();
     private pendingQueue: Array<PendingLockRequest> = new Array<PendingLockRequest>();

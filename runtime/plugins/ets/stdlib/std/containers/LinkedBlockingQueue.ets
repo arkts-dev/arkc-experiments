@@ -15,6 +15,8 @@
 
 package std.containers;
 
+import { SyncCondVar } from "arkruntime";
+
 export namespace containers {
     
     /**
@@ -108,14 +110,14 @@ export namespace containers {
         */
         override push(element: T): void {
             let newNode = new ListNode<T>(element);
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
+            this.pushMutex.lock();
             this.waitFullQueue();
             this.pushListNode(newNode);
             let c = this.fetchAndAddSize();
             if (c + 1 < this.actualCapacity) {
-                ConcurrencyHelpers.condVarNotifyOne(this.pushCondVar, this.pushMutex);
+                this.pushCondVar.notifyOne(this.pushMutex);
             }
-            ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+            this.pushMutex.unlock();
             if (c == 0)
                 this.resumePopQueue();
         }
@@ -126,7 +128,7 @@ export namespace containers {
         * @returns { T } the fisrt element poped in the queue.
         */
         override pop(): T {
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.popMutex.lock();
             this.waitEmptyQueue();
             let c = -1;
             try {
@@ -135,12 +137,12 @@ export namespace containers {
                 this.popListNode();
                 c = this.fetchAndSubSize();
                 if (c - 1 > 0) {
-                    ConcurrencyHelpers.condVarNotifyOne(this.popCondVar, this.popMutex);
+                    this.popCondVar.notifyOne(this.popMutex);
                 }
                 // @SuppressWarnings("W369037")
                 return first as T;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
+                this.popMutex.unlock();
                 if (c == this.capacity)
                     this.resumePushQueue();
             }
@@ -159,20 +161,20 @@ export namespace containers {
             }
             let newNode = new ListNode<T>(element);
             let c: int = -1;
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
+            this.pushMutex.lock();
             try {
                 if (this.atomicsGetSize() < this.actualCapacity) {
                     this.pushListNode(newNode);
                     c = this.fetchAndAddSize();
                     if (c + 1 < this.actualCapacity) {
-                        ConcurrencyHelpers.condVarNotifyOne(this.pushCondVar, this.pushMutex);
+                        this.pushCondVar.notifyOne(this.pushMutex);
                     }
                     return true;
                 } else {
                     return false;
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+                this.pushMutex.unlock();
                 if (c == 0)
                     this.resumePopQueue();
             }
@@ -189,7 +191,7 @@ export namespace containers {
                 return undefined;
             }
             let c: int = -1;
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.popMutex.lock();
             try {
                 if (this.atomicsGetSize() > 0) {
                     let firstNode = this.head.next;
@@ -197,14 +199,14 @@ export namespace containers {
                     this.popListNode();
                     c = this.fetchAndSubSize();
                     if (c - 1 > 0) {
-                        ConcurrencyHelpers.condVarNotifyOne(this.popCondVar, this.popMutex);
+                        this.popCondVar.notifyOne(this.popMutex);
                     }
                     return first;
                 } else {
                     return undefined;
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
+                this.popMutex.unlock();
                 if (c == this.capacity)
                     this.resumePushQueue();
             }
@@ -216,11 +218,11 @@ export namespace containers {
         * @returns { T | undefined } the first element or undefined when the queue is empty.
         */
         override getFirst(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.popMutex.lock();
             try {
                 return this.head.next?.element;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
+                this.popMutex.unlock();
             }
         }
 
@@ -230,14 +232,14 @@ export namespace containers {
         * @returns { T | undefined } the end element or undefined when the queue is empty.
         */
         public getEnd(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
+            this.pushMutex.lock();
             try {
-                ConcurrencyHelpers.mutexLock(this.popMutex);
+                this.popMutex.lock();
                 let element = this.tail.element;
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
+                this.popMutex.unlock();
                 return element;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+                this.pushMutex.unlock();
             }
         }
 
@@ -279,26 +281,26 @@ export namespace containers {
 
         private waitFullQueue() {
             while (this.atomicsGetSize() == this.actualCapacity) {
-                ConcurrencyHelpers.condVarWait(this.pushCondVar, this.pushMutex);
+                this.pushCondVar.wait(this.pushMutex);
             }
         }
 
         private waitEmptyQueue() {
             while (this.atomicsGetSize() == 0) {
-                ConcurrencyHelpers.condVarWait(this.popCondVar, this.popMutex);
+                this.popCondVar.wait(this.popMutex);
             }
         }
 
         private resumePopQueue() {
-            ConcurrencyHelpers.mutexLock(this.popMutex);
-            ConcurrencyHelpers.condVarNotifyOne(this.popCondVar, this.popMutex);
-            ConcurrencyHelpers.mutexUnlock(this.popMutex);
+            this.popMutex.lock();
+            this.popCondVar.notifyOne(this.popMutex);
+            this.popMutex.unlock();
         }
 
         private resumePushQueue() {
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
-            ConcurrencyHelpers.condVarNotifyOne(this.pushCondVar, this.pushMutex);
-            ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+            this.pushMutex.lock();
+            this.pushCondVar.notifyOne(this.pushMutex);
+            this.pushMutex.unlock();
         }
 
         private fetchAndAddSize(): int {
@@ -329,10 +331,10 @@ export namespace containers {
         }
 
         // Mutexes and condition variables for synchronization
-        private pushMutex: Object = ConcurrencyHelpers.mutexCreate();      // push/add mutex
-        private popMutex: Object = ConcurrencyHelpers.mutexCreate();       // pop/remove mutex
-        private pushCondVar: Object = ConcurrencyHelpers.condVarCreate();  // push/add CondVar, notify when NotFull
-        private popCondVar: Object = ConcurrencyHelpers.condVarCreate();   // pop/remove CondVar, notify when NotEmpty
+        private pushMutex: Mutex = new Mutex();      // push/add mutex
+        private popMutex: Mutex = new Mutex();       // pop/remove mutex
+        private pushCondVar: SyncCondVar = new SyncCondVar();  // push/add CondVar, notify when NotFull
+        private popCondVar: SyncCondVar = new SyncCondVar();   // pop/remove CondVar, notify when NotEmpty
         // The actual capacity and size of the LinkedBlockingQueue
         private actualCapacity: int = Int.MAX_VALUE;        // the capacity of the LinkedBlockingQueue.
         private actualSize: AtomicInt = new AtomicInt(0);   // the size of the LinkedBlockingQueue.

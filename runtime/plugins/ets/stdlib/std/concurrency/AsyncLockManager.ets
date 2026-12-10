@@ -34,7 +34,7 @@ class AsyncLockManager {
     */
     public request(name: string): AsyncLock {
         let lock: AsyncLock | undefined;
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         let lck = this.locks.get(name);
         if (lck != undefined) {
             lock = lck.deref();
@@ -42,7 +42,7 @@ class AsyncLockManager {
         if (lock == undefined) {
             lock = (new AsyncLockHelper(name)) as AsyncLock;
         }
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
         return lock;
 
     }
@@ -55,7 +55,7 @@ class AsyncLockManager {
     */
     public query(name: string): AsyncLockState {
         try{
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             let lock = this.locks.get(name);
             if (lock == undefined) {
                 throw new Error('AsyncLock:: Lock \'' + name + '\' not found');
@@ -70,7 +70,7 @@ class AsyncLockManager {
             return target.query();
         }
         finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -80,7 +80,7 @@ class AsyncLockManager {
     * @returns { AsyncLockState[] } Returns an array of AsyncLockState.
     */
     public queryAll(): AsyncLockState[] {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         let result = new AsyncLockState[Double.toInt(this.locks.size)](new AsyncLockState());  // Statement "as int" to be removed after fixing issue 19773.
         let idx = 0;
         this.locks.forEach((val: WeakRef<AsyncLock>, key: String): void => {
@@ -89,7 +89,7 @@ class AsyncLockManager {
                 result[idx++] = l.query();
             }
         });
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
         return result;
     }
 
@@ -112,19 +112,19 @@ class AsyncLockManager {
     public queryAllLocks() : Array <AsyncLock>
     {
         let arr : Array<AsyncLock> = new Array<AsyncLock>();
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         this.locks.forEach((val) => {
             let a = val.deref();
             if (a != undefined) {
                  arr.push(a);
             }
         });
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
         return arr;
     }
 
     private locks: Map<string, WeakRef<AsyncLock>> = new Map<string, WeakRef<AsyncLock>>();
-    private mutex: Object = ConcurrencyHelpers.mutexCreate();
+    private mutex: Mutex = new Mutex();
     private finreg: FinalizationRegistry<String>
 }
 

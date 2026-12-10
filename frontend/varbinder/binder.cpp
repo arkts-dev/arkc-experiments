@@ -1441,12 +1441,17 @@ void Binder::InitImplicitThisParam()
 
 inline constexpr std::string_view STD_PREFIX = "std.";
 
-static void TraverseAST(Binder *binder, ArenaVector<ir::ResolvedImportDeclaration *> &defaultImports)
+static void BindImports(Binder *binder)
 {
-    for (auto *defaultImport : defaultImports) {
-        binder->BuildImportDeclaration(defaultImport);
+    for (auto *stmt : binder->Program()->Ast()->Statements()) {
+        if (stmt->IsResolvedImportDeclaration()) {
+            binder->BuildImportDeclaration(stmt->AsResolvedImportDeclaration());
+        }
     }
+}
 
+static void TraverseAST(Binder *binder)
+{
     auto &stmts = binder->Program()->Ast()->StatementsForUpdates();
     if (binder->Program()->GetImportInfo().ModuleName() == compiler::Signatures::SIMULT_MODULE_NAME) {
         stmts.clear();
@@ -1466,7 +1471,9 @@ static void TraverseAST(Binder *binder, ArenaVector<ir::ResolvedImportDeclaratio
     }
 
     for (auto *stmt : stmts) {
-        binder->ResolveReference(stmt);
+        if (!stmt->IsResolvedImportDeclaration()) {
+            binder->ResolveReference(stmt);
+        }
     }
 }
 
@@ -1474,20 +1481,36 @@ void Binder::BuildProgram()
 {
     // NOTE(dkofanov): remove from varbinder state:
     Program()->SetRecordTable(globalRecordTable_);
+    const auto bindImports = [this](parser::Program *program) {
+        if (program->IsASTLowered() || !program->IsProgramModified()) {
+            return;
+        }
+        GlobalScopeContext scope(this, program, program->GlobalScope());
+        for (auto *defaultImport : defaultImports_) {
+            BuildImportDeclaration(defaultImport);
+        }
+        BindImports(this);
+    };
+    const auto buildExternal = [this, &bindImports](parser::Program *program) {
+        // Package fractions share a global scope. Their merged declarations can use imports from any fraction.
+        program->MaybeIteratePackage(bindImports);
+        program->MaybeIteratePackage([this](auto *fraction) { BuildExternalProgram(fraction); });
+    };
     // A tmp solution caused by #23877, needs to check stdlib first to avoid a bug in std/math/math.ets
     // After the bug fixed, we can merge these 2 loop.
-    Program()->GetExternalDecls()->Visit([this](auto *extProg) {
+    Program()->GetExternalDecls()->Visit<false>([&buildExternal](auto *extProg) {
         if (extProg->ModuleName().substr(0, STD_PREFIX.length()) == STD_PREFIX) {
-            BuildExternalProgram(extProg);
+            buildExternal(extProg);
         }
     });
-    Program()->GetExternalDecls()->Visit([this](auto *extProg) {
+    Program()->GetExternalDecls()->Visit<false>([&buildExternal](auto *extProg) {
         if (extProg->ModuleName().substr(0, STD_PREFIX.length()) != STD_PREFIX) {
-            BuildExternalProgram(extProg);
+            buildExternal(extProg);
         }
     });
 
-    TraverseAST(this, defaultImports_);
+    bindImports(Program());
+    TraverseAST(this);
 
     // NOTE(dkofanov): For some reason, reexports from all the programs are stored in a single container.
     ValidateReexports();
@@ -1517,7 +1540,7 @@ void Binder::BuildExternalProgram(parser::Program *extProgram)
     if (extProgram->IsASTLowered() || !extProgram->IsProgramModified()) {
         extRecordTable->Merge(extProgram->Binder()->GetExternalRecordTable().at(extProgram));
     } else {
-        TraverseAST(this, defaultImports_);
+        TraverseAST(this);
     }
 
     ValidateReexports();

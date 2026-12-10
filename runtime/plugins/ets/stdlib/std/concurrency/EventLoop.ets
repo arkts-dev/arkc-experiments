@@ -14,7 +14,7 @@
  */
 package std.concurrency;
 
-import { Coroutine } from "arkruntime";
+import { Coroutine, SyncEvent, SyncQueueSpinlock } from "arkruntime";
 import { CoroutineExtras } from "arkruntime/debug";
 
 type TimerId = int;
@@ -29,7 +29,7 @@ native function launchSameWorker(callback: Object): void;
 class EventLoop {
     constructor(workerId: WorkerId) {
         this.workerId = workerId;
-        this.initEvent = ConcurrencyHelpers.eventCreate();
+        this.initEvent = new SyncEvent();
         this.timerQueue = new Array<Timer>();
     }
 
@@ -51,11 +51,11 @@ class EventLoop {
 
     public registerTimer(timer: Timer) {
         this.timerQueue.push(timer);
-        ConcurrencyHelpers.eventFire(this.initEvent);
+        this.initEvent.fire();
     }
 
     private pollLoop() {
-        ConcurrencyHelpers.eventWait(this.initEvent);
+        this.initEvent.wait();
         this.pollTimers();
         EventLoop.registry.removeEventLoop(this.workerId);
     }
@@ -89,7 +89,7 @@ class EventLoop {
     }
 
     private workerId: WorkerId;
-    private initEvent: Object;
+    private initEvent: SyncEvent;
     private timerQueue: Array<Timer>;
     private static registry = new Registry();
     private static timerTable = new TimerTable();
@@ -98,14 +98,14 @@ class EventLoop {
 class Registry {
     constructor() {
         this.eventLoops = new Map<WorkerId, EventLoop>();
-        this.registryLock = ConcurrencyHelpers.spinlockCreate();
+        this.registryLock = new SyncQueueSpinlock();
     }
 
     public getOrCreateEventLoop(): EventLoop {
         let workerId = CoroutineExtras.getWorkerId();
         let eLoop: EventLoop | undefined;
         let needInit = false;
-        ConcurrencyHelpers.spinlockGuard(this.registryLock, () => {
+        this.registryLock.guard(() => {
             eLoop = this.eventLoops.get(workerId);
             needInit = eLoop === undefined;
             if (needInit) {
@@ -120,13 +120,13 @@ class Registry {
     }
 
     public removeEventLoop(workerId: WorkerId) {
-        ConcurrencyHelpers.spinlockGuard(this.registryLock, () => {
+        this.registryLock.guard(() => {
             this.eventLoops.delete(workerId);
         });
     }
 
     private eventLoops: Map<WorkerId, EventLoop>;
-    private registryLock: Object;
+    private registryLock: SyncQueueSpinlock;
 };
 
 class Timer {
@@ -177,13 +177,13 @@ class TimerTable {
     constructor() {
         // IDs must be positive integers beginning at 1.
         this.nextFreeId = 1;
-        this.tableSpinlock = ConcurrencyHelpers.spinlockCreate();
+        this.tableSpinlock = new SyncQueueSpinlock();
         this.timers = new Map<TimerId, Timer>();
     }
 
     public createTimer(callback: Callback, delay: int, repeat: boolean): Timer {
         let timer: Timer | undefined;
-        ConcurrencyHelpers.spinlockGuard(this.tableSpinlock, () => {
+        this.tableSpinlock.guard(() => {
             let timerId = this.nextFreeId++;
             timer = new Timer(callback, delay, repeat, timerId);
             this.timers.set(timerId, timer!);
@@ -193,14 +193,14 @@ class TimerTable {
 
     public findTimer(id: TimerId): Timer | undefined {
         let timer: Timer | undefined;
-        ConcurrencyHelpers.spinlockGuard(this.tableSpinlock, () => {
+        this.tableSpinlock.guard(() => {
             timer = this.timers.get(id);
         });
         return timer;
     }
 
     public clearTimer(id: TimerId) {
-        ConcurrencyHelpers.spinlockGuard(this.tableSpinlock, () => {
+        this.tableSpinlock.guard(() => {
             this.timers.delete(id);
         });
     }
@@ -208,7 +208,7 @@ class TimerTable {
     public removeClearedTimers(timerQueue: Array<Timer>): Array<Timer> {
         let updatedTimers: Array<Timer> | undefined = undefined;
         let startIdx = 0;
-        ConcurrencyHelpers.spinlockGuard(this.tableSpinlock, () => {
+        this.tableSpinlock.guard(() => {
             for (let idx = 0; idx < timerQueue.length; ++idx) {
                 if (!this.timers.has(timerQueue[idx].getId())) {
                     if (updatedTimers === undefined) {
@@ -232,6 +232,6 @@ class TimerTable {
     }
 
     private nextFreeId: TimerId;
-    private tableSpinlock: Object;
+    private tableSpinlock: SyncQueueSpinlock;
     private timers: Map<TimerId, Timer>;
 };

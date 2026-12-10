@@ -562,6 +562,15 @@ add_ets_coroutines_test(FILE sync_primitives.ets
                         MODE "INT"
 )
 
+add_ets_coroutines_test(FILE sync_primitives_shared.ets
+                        SKIP_ARM32_COMPILER
+                        IMPL "STACKFUL" "STACKLESS"
+                        OPTION_SETS_STACKFUL "DEFAULT"
+                        OPTION_SETS_STACKLESS "DEFAULT"
+                        WORKERS "AUTO"
+                        MODE "INT"
+)
+
 add_ets_coroutines_test(FILE legacy_atomics_wait_notify.ets
                         SKIP_ARM32_COMPILER
                         IMPL "STACKFUL"

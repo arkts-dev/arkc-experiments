@@ -15,7 +15,7 @@
 
 package std.concurrency;
 
-import { Coroutine } from "arkruntime";
+import { Coroutine, SyncCondVar } from "arkruntime";
 import { CoroutineExtras } from "arkruntime/debug";
 
 import { PromiseWithResolvers, WorkerPriority } from "std/core";
@@ -112,7 +112,7 @@ export namespace taskpool {
         enqueue(event: ReceiveEvent): boolean {
             const shouldSchedule = this.pendingCount.fetchAdd(1) == 0;
             try {
-                ConcurrencyHelpers.lockGuard(this.queueMutex, () => {
+                this.queueMutex.lockGuard(() => {
                     this.queue.push(event);
                 });
             } catch (e) {
@@ -124,14 +124,14 @@ export namespace taskpool {
 
         poll(): ReceiveEvent | undefined {
             let event: ReceiveEvent | undefined = undefined;
-            ConcurrencyHelpers.lockGuard(this.queueMutex, () => {
+            this.queueMutex.lockGuard(() => {
                 event = this.queue.shift();
             });
             return event;
         }
 
         prepend(event: ReceiveEvent): void {
-            ConcurrencyHelpers.lockGuard(this.queueMutex, () => {
+            this.queueMutex.lockGuard(() => {
                 this.queue.unshift(event);
             });
         }
@@ -149,7 +149,7 @@ export namespace taskpool {
         }
 
         private readonly onProgress: () => void;
-        private readonly queueMutex: Object = ConcurrencyHelpers.mutexCreate();
+        private readonly queueMutex: Mutex = new Mutex();
         private readonly queue: Array<ReceiveEvent> = new Array<ReceiveEvent>();
         private readonly pendingCount: AtomicInt = new AtomicInt(0);
     }
@@ -343,7 +343,7 @@ export namespace taskpool {
                     this.currentPriority = taskPriority;
                 }
                 this.currentTasksCount.fetchAdd(1);
-                ConcurrencyHelpers.lockGuard(this.currentTasksMutex, () => {
+                this.currentTasksMutex.lockGuard(() => {
                     const curCount: int | undefined = this.currentTasks.get(task);
                     this.currentTasks.set(task, curCount == undefined ? 1 : curCount + 1);
                 });
@@ -376,10 +376,10 @@ export namespace taskpool {
 
         closeWorker(): void {
             this.setWorkerActive(false);
-            ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
+            globalTaskQueuesMutex.lockGuard(() => {
                 // notiy all to make sure the right one can be closed
                 // other workers' idle time will update
-                ConcurrencyHelpers.condVarNotifyAll(globalTaskCondVar, globalTaskQueuesMutex);
+                globalTaskCondVar.notifyAll(globalTaskQueuesMutex);
             });
             this.join();
         }
@@ -390,20 +390,20 @@ export namespace taskpool {
 
         public isWorkerActive(): boolean {
             let res: boolean = true;
-            ConcurrencyHelpers.lockGuard(this.isAliveMutex, () => {
+            this.isAliveMutex.lockGuard(() => {
                 res = this.isActive;
             });
             return res;
         }
         
         public setWorkerActive(active: boolean): void {
-            ConcurrencyHelpers.lockGuard(this.isAliveMutex, () => {
+            this.isAliveMutex.lockGuard(() => {
                 this.isActive = active;
             });
         }
         public notifyNewTask(): void {
-            ConcurrencyHelpers.lockGuard(this.isAliveMutex, () => {
-                ConcurrencyHelpers.condVarNotifyOne(this.newTaskCondVar, this.isAliveMutex);
+            this.isAliveMutex.lockGuard(() => {
+                this.newTaskCondVar.notifyOne(this.isAliveMutex);
             });
         }
 
@@ -436,7 +436,7 @@ export namespace taskpool {
             }
 
             let canRetire: boolean = false;
-            ConcurrencyHelpers.lockGuard(workersMutex, () => {
+            workersMutex.lockGuard(() => {
                 let readyWorkersNum: int = 0;
                 for (let w: GlobalQueueWorker of workers) {
                     if (w.isRetireReady()) {
@@ -462,7 +462,7 @@ export namespace taskpool {
 
         private hasLocalPendingWork(): boolean {
             let currentTasksSize: int = 0;
-            ConcurrencyHelpers.lockGuard(this.currentTasksMutex, () => {
+            this.currentTasksMutex.lockGuard(() => {
                 currentTasksSize = this.currentTasks.size.toInt();
             });
             if (currentTasksSize != 0 || this.executingTaskBodyStartTime.load() != 0) {
@@ -484,11 +484,11 @@ export namespace taskpool {
                 try {
                     // Take the queue snapshot before reading execution stats to avoid nested mutexes.
                     let queueSnap: int = 0;
-                    ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
+                    globalTaskQueuesMutex.lockGuard(() => {
                         queueSnap = getNewTaskTotalCount();
                     });
                     let targetNum: int = 0;
-                    ConcurrencyHelpers.lockGuard(taskCountMutex, () => {
+                    taskCountMutex.lockGuard(() => {
                         // Use a queue snapshot for the expansion target. waitingTasksNum is updated across
                         // enqueue/dequeue races and can briefly include tasks that are already running.
                         if (totalExecCount.load() == 0) {
@@ -502,7 +502,7 @@ export namespace taskpool {
                     if (targetNum == 0) {
                         return 0;
                     }
-                    ConcurrencyHelpers.lockGuard(workersMutex, () => {
+                    workersMutex.lockGuard(() => {
                         const workerCount: int = workers.size.toInt();
                         let runnableIdleWorkersNum: int = 0;
                         let runningWorkersNum: int = 0;
@@ -540,12 +540,12 @@ export namespace taskpool {
                     // Align with native DispatchAndTryExpandInner: re-check expansion while tasks remain.
                     if (!isTaskPoolUseLaunch) {
                         let poolSize: int = 0;
-                        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+                        workersMutex.lockGuard(() => {
                             poolSize = workers.size.toInt();
                         });
                         if (poolSize < workersLimit) {
                             let qRem: int = 0;
-                            ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
+                            globalTaskQueuesMutex.lockGuard(() => {
                                 qRem = getNewTaskTotalCount();
                             });
                             if (qRem > 0) {
@@ -562,7 +562,7 @@ export namespace taskpool {
 
         private tryMarkExpandJobPending(): boolean {
             let shouldRun: boolean = false;
-            ConcurrencyHelpers.lockGuard(this.expandJobMutex, () => {
+            this.expandJobMutex.lockGuard(() => {
                 if (!this.expandJobPending) {
                     this.expandJobPending = true;
                     shouldRun = true;
@@ -572,19 +572,19 @@ export namespace taskpool {
         }
 
         private finishExpandJob(): void {
-            ConcurrencyHelpers.lockGuard(this.expandJobMutex, () => {
+            this.expandJobMutex.lockGuard(() => {
                 this.expandJobPending = false;
             });
         }
 
         /// Debounced short retry so async expand does not miss one worker when races clear the queue snapshot.
         private scheduleExpandRetryIfNeeded(): void {
-            ConcurrencyHelpers.lockGuard(this.expandJobMutex, () => {
+            this.expandJobMutex.lockGuard(() => {
                 if (this.expandRetryTimerId != -1) {
                     return;
                 }
                 this.expandRetryTimerId = setTimeout((): void => {
-                    ConcurrencyHelpers.lockGuard(this.expandJobMutex, () => {
+                    this.expandJobMutex.lockGuard(() => {
                         this.expandRetryTimerId = -1;
                     });
                     this.triggerExpand();
@@ -598,11 +598,11 @@ export namespace taskpool {
                 this.timerId = setInterval(() => {
                     let runningWorkersNum: int = 0;
                     let retireRequests: int = 0;
-                    ConcurrencyHelpers.lockGuard(workersMutex, () => {
+                    workersMutex.lockGuard(() => {
                         this.cleanupReadyWorkersLocked();
                         for (let w: GlobalQueueWorker of workers) {
                             let currentTasksSize: int = 0;
-                            ConcurrencyHelpers.lockGuard(w.currentTasksMutex, () => {
+                            w.currentTasksMutex.lockGuard(() => {
                                 currentTasksSize = w.currentTasks.size.toInt();
                             });
                             if (currentTasksSize !== 0) {
@@ -611,7 +611,7 @@ export namespace taskpool {
                         }
                     });
                     let targetNum: int = runningWorkersNum;
-                    ConcurrencyHelpers.lockGuard(taskCountMutex, () => {
+                    taskCountMutex.lockGuard(() => {
                         if (totalExecCount.load() != 0) {
                             let averageDuration: number = totalExecTime.load() / totalExecCount.load();
                             let result: number = (averageDuration * waitingTasksNum.load()) / TASK_DURATION;
@@ -620,7 +620,7 @@ export namespace taskpool {
                             targetNum += min(2, waitingTasksNum.load());
                         }
                     });
-                    ConcurrencyHelpers.lockGuard(workersMutex, () => {
+                    workersMutex.lockGuard(() => {
                         if (workers.size > WORKERS_MINIMUM && workers.size > targetNum) {
                             targetNum = max(WORKERS_MINIMUM, targetNum);
                         } else {
@@ -658,7 +658,7 @@ export namespace taskpool {
                     const nowMsTick: int = (Chrono.nanoNow() / Chrono.NS_PER_MS).toInt();
                     const newlyBlockedWorkerIds: Array<int> = new Array<int>();
 
-                    ConcurrencyHelpers.lockGuard(workersMutex, () => {
+                    workersMutex.lockGuard(() => {
                         for (let w: GlobalQueueWorker of workers) {
                             let isBlocked: boolean = false;
                             const startMsTick: int = w.executingTaskBodyStartTime.load();
@@ -726,7 +726,7 @@ export namespace taskpool {
         }
 
         public cleanupReadyWorkers(): void {
-            ConcurrencyHelpers.lockGuard(workersMutex, () => {
+            workersMutex.lockGuard(() => {
                 this.cleanupReadyWorkersLocked();
             });
         }
@@ -756,7 +756,7 @@ export namespace taskpool {
                 clearInterval(this.blockedExpandTimerId);
                 this.blockedExpandTimerId = -1;
             }
-            ConcurrencyHelpers.lockGuard(this.expandJobMutex, () => {
+            this.expandJobMutex.lockGuard(() => {
                 if (this.expandRetryTimerId != -1) {
                     clearTimeout(this.expandRetryTimerId);
                     this.expandRetryTimerId = -1;
@@ -766,14 +766,14 @@ export namespace taskpool {
             this.join();
         }
 
-        public isAliveMutex: Object = ConcurrencyHelpers.mutexCreate();
-        public newTaskCondVar: Object = ConcurrencyHelpers.condVarCreate();
+        public isAliveMutex: Mutex = new Mutex();
+        public newTaskCondVar: SyncCondVar = new SyncCondVar();
 
         public isActive: boolean = true;
         public workerId: int = -1;
         public currentPriority?: Priority = Priority.HIGH;
         public currentTasks: Map<Task, int> = new Map<Task, int>();
-        public currentTasksMutex: Object = ConcurrencyHelpers.mutexCreate();
+        public currentTasksMutex: Mutex = new Mutex();
         public currentTasksCount: AtomicInt = new AtomicInt(0);
         public idleTime: long = 0;
         private retireRequested: AtomicFlag = new AtomicFlag(false);
@@ -792,7 +792,7 @@ export namespace taskpool {
         private expandRetryTimerId: int = -1;
         // managerWorker only: coalesce concurrent enqueue-triggered expansion jobs and guard expandRetryTimerId.
         private expandJobPending: boolean = false;
-        private expandJobMutex: Object = ConcurrencyHelpers.mutexCreate();
+        private expandJobMutex: Mutex = new Mutex();
         // managerWorker only: worker ids that already triggered a special expansion.
         private blockedExpandedWorkerIds: Set<int> = new Set<int>();
         private static getWorkerPriority(taskPriority: Priority): WorkerPriority {
@@ -906,8 +906,8 @@ export namespace taskpool {
 
     class InternalTask {
         constructor(task: Task) {
-            this.taskMutex = ConcurrencyHelpers.mutexCreate();
-            this.condVar = ConcurrencyHelpers.condVarCreate();
+            this.taskMutex = new Mutex();
+            this.condVar = new SyncCondVar();
             this.dependentTasks = new containers.ConcurrentSet<Task>();
             this.task = task;
             this.creatorWorkerId = CoroutineExtras.getWorkerId();
@@ -1033,41 +1033,41 @@ export namespace taskpool {
         }
 
         private waitForDependencies(): void {
-            ConcurrencyHelpers.mutexLock(this.taskMutex);
+            this.taskMutex.lock();
             while (this.taskDependenciesCount > 0) {
-                ConcurrencyHelpers.condVarWait(this.condVar, this.taskMutex);
+                this.condVar.wait(this.taskMutex);
             }
             // Only one instance of the task can be running
             if (this.isRunning) {
-                ConcurrencyHelpers.condVarWait(this.condVar, this.taskMutex);
+                this.condVar.wait(this.taskMutex);
             }
             this.isRunning = true;
-            ConcurrencyHelpers.mutexUnlock(this.taskMutex);
+            this.taskMutex.unlock();
         }
 
         notifyDependencies(): void {
             for (const dependentTask: Task of this.dependentTasks) {
                 let internalDepTask = InternalTask.of(dependentTask);
                 let shouldActivatePendingTask = false;
-                ConcurrencyHelpers.lockGuard(internalDepTask.taskMutex, () => {
+                internalDepTask.taskMutex.lockGuard(() => {
                     if (internalDepTask.taskDependenciesCount > 0) {
                         internalDepTask.taskDependenciesCount--;
                     }
                     shouldActivatePendingTask = (internalDepTask.taskDependenciesCount == 0);
-                    ConcurrencyHelpers.condVarNotifyOne(internalDepTask.condVar, internalDepTask.taskMutex);
+                    internalDepTask.condVar.notifyOne(internalDepTask.taskMutex);
                 });
                 if (shouldActivatePendingTask) {
                     if (!tryActivatePendingDependencyTask(dependentTask)) {
-                        ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
-                            ConcurrencyHelpers.condVarNotifyOne(globalTaskCondVar, globalTaskQueuesMutex);
+                        globalTaskQueuesMutex.lockGuard(() => {
+                            globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
                         });
                     }
                 }
             }
-            ConcurrencyHelpers.mutexLock(this.taskMutex);
+            this.taskMutex.lock();
             this.isRunning = false;
-            ConcurrencyHelpers.condVarNotifyOne(this.condVar, this.taskMutex);
-            ConcurrencyHelpers.mutexUnlock(this.taskMutex);
+            this.condVar.notifyOne(this.taskMutex);
+            this.taskMutex.unlock();
         }
 
         getDuration(): int {
@@ -1165,7 +1165,7 @@ export namespace taskpool {
                     allTasks.set(this.task, count - 1);
                 }
                 if (currentWorker !== undefined) {
-                    ConcurrencyHelpers.lockGuard(currentWorker.currentTasksMutex, () => {
+                    currentWorker.currentTasksMutex.lockGuard(() => {
                         const curCount: int | undefined = currentWorker.currentTasks.get(this.task);
                         if (curCount == undefined || curCount <= 1) {
                             currentWorker.currentTasks.delete(this.task);
@@ -1292,8 +1292,8 @@ export namespace taskpool {
                 waitingTasksNum.fetchAdd(1);
                 tryTriggerExpand();
                 // Notify waiting workers using condition variable
-                ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
-                    ConcurrencyHelpers.condVarNotifyOne(globalTaskCondVar, globalTaskQueuesMutex);
+                globalTaskQueuesMutex.lockGuard(() => {
+                    globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
                 });
             } 
             this.callUserCallback(this.onEnqueueCallback);
@@ -1304,7 +1304,7 @@ export namespace taskpool {
                 this.nextSubmissionId.fetchAdd(1),
                 () => this.tryTriggerSequenceRunner()
             );
-            ConcurrencyHelpers.lockGuard(this.taskMutex, () => {
+            this.taskMutex.lockGuard(() => {
                 if (this.currentExecutionRecord === undefined) {
                     this.currentExecutionRecord = executionRecord;
                 } else {
@@ -1316,7 +1316,7 @@ export namespace taskpool {
 
         /// Caller must not hold seqMutex, implInnerMutex, or other outer locks that may nest with taskMutex.
         finishExecutionRecord(executionRecord: ExecutionRecord): void {
-            ConcurrencyHelpers.lockGuard(this.taskMutex, () => {
+            this.taskMutex.lockGuard(() => {
                 if (this.currentExecutionRecord === executionRecord) {
                     this.currentExecutionRecord = undefined;
                     if (this.pendingExecutionRecords.length > 0) {
@@ -1332,13 +1332,13 @@ export namespace taskpool {
         }
 
         registerRunningExecutionRecord(executionRecord: ExecutionRecord): void {
-            ConcurrencyHelpers.lockGuard(this.taskMutex, () => {
+            this.taskMutex.lockGuard(() => {
                 this.executionRecordsBySubmissionId.set(executionRecord.submissionId, executionRecord);
             });
         }
 
         unregisterRunningExecutionRecord(executionRecord: ExecutionRecord): void {
-            ConcurrencyHelpers.lockGuard(this.taskMutex, () => {
+            this.taskMutex.lockGuard(() => {
                 const registeredRecord = this.executionRecordsBySubmissionId.get(executionRecord.submissionId);
                 if (registeredRecord === executionRecord) {
                     this.executionRecordsBySubmissionId.delete(executionRecord.submissionId);
@@ -1348,7 +1348,7 @@ export namespace taskpool {
 
         getExecutionRecordBySubmissionId(submissionId: int): ExecutionRecord | undefined {
             let executionRecord: ExecutionRecord | undefined = undefined;
-            ConcurrencyHelpers.lockGuard(this.taskMutex, () => {
+            this.taskMutex.lockGuard(() => {
                 executionRecord = this.executionRecordsBySubmissionId.get(submissionId);
             });
             return executionRecord;
@@ -1372,7 +1372,7 @@ export namespace taskpool {
             let nextTask: Task | undefined = undefined;
             const canceledExecutionRecords: Array<ExecutionRecord> = new Array<ExecutionRecord>();
             const canceledInternalTasks: Array<InternalTask> = new Array<InternalTask>();
-            ConcurrencyHelpers.lockGuard(this.runnerImpl.seqMutex, () => {
+            this.runnerImpl.seqMutex.lockGuard(() => {
                 if (this.runnerImpl.tasks.length == 0) {
                     this.runnerImpl.isRunning = false;
                 } else {
@@ -1489,8 +1489,8 @@ export namespace taskpool {
         isTimeout: AtomicBoolean = new AtomicBoolean(false);
 
         // NOTE(ipetrov, #19949): Change to private when bug in frontend will be fixed
-        taskMutex: Object;
-        condVar: Object;
+        taskMutex: Mutex;
+        condVar: SyncCondVar;
 
         currentExecutionRecord: ExecutionRecord | undefined = undefined;
         pendingExecutionRecords: Array<ExecutionRecord> = new Array<ExecutionRecord>();
@@ -1971,14 +1971,14 @@ export namespace taskpool {
             this.id = id;
             this.seqPromise = Promise.resolve<Any>(new Object());
             this.tasks = new Array<Task>();
-            this.seqMutex = ConcurrencyHelpers.mutexCreate();
+            this.seqMutex = new Mutex();
             this.isRunning = false;
         }
 
         priority: Priority;
         isRunning: boolean;
         tasks: Array<Task>;
-        seqMutex: Object;
+        seqMutex: Mutex;
 
         readonly id: int;
         seqPromise: Promise<Any>;
@@ -2029,7 +2029,7 @@ export namespace taskpool {
                 return executionRecord.promise;
             }
 
-            ConcurrencyHelpers.lockGuard(this.impl.seqMutex, () => {
+            this.impl.seqMutex.lockGuard(() => {
                 if (this.impl.isRunning) {
                     while(true) {
                         let curState = InternalTask.of(task).state.load();
@@ -2055,14 +2055,14 @@ export namespace taskpool {
             if (name == "") {
                 return new SeqRunnerImpl(SequenceRunner.generateSeqRunnerId());
             }
-            ConcurrencyHelpers.mutexLock(SequenceRunner.mutex);
+            SequenceRunner.mutex.lock();
             let impl: SeqRunnerImpl | undefined = SequenceRunner.namedRunners.get(name);
             if (impl === undefined) {
                 // No sequence runner with passed name, so create instance and set to named runners set
                 impl = new SeqRunnerImpl(SequenceRunner.generateSeqRunnerId());
                 SequenceRunner.namedRunners.set(name, impl);
             }
-            ConcurrencyHelpers.mutexUnlock(SequenceRunner.mutex);
+            SequenceRunner.mutex.unlock();
             return impl;
         }
 
@@ -2083,7 +2083,7 @@ export namespace taskpool {
         private impl: SeqRunnerImpl;
 
         static namedRunners: Map<string, SeqRunnerImpl> = new Map<string, SeqRunnerImpl>();
-        static mutex: Object = ConcurrencyHelpers.mutexCreate();
+        static mutex: Mutex = new Mutex();
     }
 
     class AsyncRunnerImpl {
@@ -2093,13 +2093,13 @@ export namespace taskpool {
             this.waitingCapacity = waitingCapacity;
             this.runningCount = 0;
             this.waitingQueue = new Array<Task>();
-            this.implInnerMutex = ConcurrencyHelpers.mutexCreate();
+            this.implInnerMutex = new Mutex();
         }
 
         static getAsyncRunnerById(id: int): AsyncRunnerImpl | undefined {
-            ConcurrencyHelpers.mutexLock(AsyncRunnerImpl.implMutex);
+            AsyncRunnerImpl.implMutex.lock();
             let r = AsyncRunnerImpl.asyncRunners.get(id);
-            ConcurrencyHelpers.mutexUnlock(AsyncRunnerImpl.implMutex);
+            AsyncRunnerImpl.implMutex.unlock();
             return r;
         }
 
@@ -2110,7 +2110,7 @@ export namespace taskpool {
             let toEnqueue: Array<Task> = new Array<Task>();
             const canceledExecutionRecords: Array<ExecutionRecord> = new Array<ExecutionRecord>();
             const canceledInternalTasks: Array<InternalTask> = new Array<InternalTask>();
-            ConcurrencyHelpers.mutexLock(this.implInnerMutex);
+            this.implInnerMutex.lock();
             try {
                 if (this.runningCount > 0) {
                     this.runningCount--;
@@ -2136,7 +2136,7 @@ export namespace taskpool {
                     toEnqueue.push(nextTask);
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.implInnerMutex);
+                this.implInnerMutex.unlock();
             }
 
             for (let i = 0; i < canceledExecutionRecords.length; i++) {
@@ -2157,8 +2157,8 @@ export namespace taskpool {
 
         runningCount: int;
         waitingQueue: Array<Task>;
-        implInnerMutex: Object;
-        static implMutex: Object = ConcurrencyHelpers.mutexCreate();
+        implInnerMutex: Mutex;
+        static implMutex: Mutex = new Mutex();
         // Find the corresponding asyncRunnerImpl by task.asyncID
         static asyncRunners: Map<number, AsyncRunnerImpl> = new Map<number, AsyncRunnerImpl>();
     }
@@ -2195,7 +2195,7 @@ export namespace taskpool {
             this.impl = AsyncRunner.getOrCreateAsyncRunnerImpl(name, rcap, wcap);
             this.priority = Priority.MEDIUM;
 
-            ConcurrencyHelpers.lockGuard(AsyncRunner.mutex, () => {
+            AsyncRunner.mutex.lockGuard(() => {
                 AsyncRunnerImpl.asyncRunners.set(this.impl.id, this.impl);
             });
         }
@@ -2222,7 +2222,7 @@ export namespace taskpool {
             let enqueuePriority: Priority = priority == undefined ? this.priority : priority;
             let droppedHeadExecutionRecord: ExecutionRecord | undefined = undefined;
             let droppedHeadInternalTask: InternalTask | undefined = undefined;
-            ConcurrencyHelpers.mutexLock(this.impl.implInnerMutex);
+            this.impl.implInnerMutex.lock();
             try {
                 if (this.impl.runningCount < this.impl.runningCapacity) {
                     this.impl.runningCount = this.impl.runningCount + 1;
@@ -2263,7 +2263,7 @@ export namespace taskpool {
                     }
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.impl.implInnerMutex);
+                this.impl.implInnerMutex.unlock();
             }
 
             if (droppedHeadInternalTask !== undefined && droppedHeadExecutionRecord !== undefined) {
@@ -2284,14 +2284,14 @@ export namespace taskpool {
             if (name == AsyncRunner.ANONYMOUS_NAME) {
                 return new AsyncRunnerImpl(AsyncRunner.generateAsyncRunnerId(), runningCapacity, waitingCapacity);
             }
-            ConcurrencyHelpers.mutexLock(AsyncRunner.mutex);
+            AsyncRunner.mutex.lock();
             let impl: AsyncRunnerImpl | undefined = AsyncRunner.namedRunners.get(name);
             if (impl === undefined) {
                 // No asyncRunner with passed name, so create instance and set to named runners map.
                 impl = new AsyncRunnerImpl(AsyncRunner.generateAsyncRunnerId(), runningCapacity, waitingCapacity);
                 AsyncRunner.namedRunners.set(name, impl);
             }
-            ConcurrencyHelpers.mutexUnlock(AsyncRunner.mutex);
+            AsyncRunner.mutex.unlock();
             return impl;
         }
 
@@ -2317,7 +2317,7 @@ export namespace taskpool {
 
         // Reuse AsyncRunner instance by a specified name
         private static namedRunners: Map<string | undefined, AsyncRunnerImpl> = new Map<string | undefined, AsyncRunnerImpl>();
-        private static mutex: Object = ConcurrencyHelpers.mutexCreate();
+        private static mutex: Mutex = new Mutex();
     }
 
     /**
@@ -2623,7 +2623,7 @@ export namespace taskpool {
         internalTask.checkExecutionForDelayedTask(delayTime);
         internalTask.captureAsyncStack();
         internalTask.isSubmitted = true;
-        ConcurrencyHelpers.lockGuard(mutex, () => {
+        mutex.lockGuard(() => {
             pendingDelayed.add(task);
         });
         while(true) {
@@ -2637,11 +2637,11 @@ export namespace taskpool {
         }
         return new Promise<Any>((resolve, reject) => {
             InternalTask.of(task).timerId = setTimeout(() => {
-                ConcurrencyHelpers.lockGuard(mutex, () => {
+                mutex.lockGuard(() => {
                     pendingDelayed.delete(task);
                 });
                 if (InternalTask.of(task).timerId == -1 || isCanceled(task)) {
-                    ConcurrencyHelpers.lockGuard(mutex, () => {
+                    mutex.lockGuard(() => {
                         pendingDelayedCanceled.delete(task);
                     });
                     reject(new Error("taskpool:: task has been canceled"));
@@ -2810,7 +2810,7 @@ export namespace taskpool {
         initWorkerPoolSync();
         const taskInfos: Array<TaskInfo> = new Array<TaskInfo>();
         const threadInfos: Array<ThreadInfo> = new Array<ThreadInfo>();
-        ConcurrencyHelpers.mutexLock(mutex);
+        mutex.lock();
         // collect all tasks waiting and running
         for (let task of allTasks.keys()) {
             if (InternalTask.of(task).state.load() == InternalState.FINISHED.valueOf()) {
@@ -2857,7 +2857,7 @@ export namespace taskpool {
                 const threadInfo: ThreadInfo = new ThreadInfo();
                 threadInfo.tid = worker.workerId;
                 threadInfo.priority = worker.currentPriority;
-                ConcurrencyHelpers.lockGuard(worker.currentTasksMutex, () => {
+                worker.currentTasksMutex.lockGuard(() => {
                     const tasksCount = worker.currentTasks.size.toInt();
                     if (tasksCount == 0) {
                         return;
@@ -2873,7 +2873,7 @@ export namespace taskpool {
                 threadInfos.push(threadInfo);
             })
         }
-        ConcurrencyHelpers.mutexUnlock(mutex);
+        mutex.unlock();
         const Info: TaskPoolInfo = new TaskPoolInfo();
         const taskInfosRes: TaskInfo[] = new TaskInfo[taskInfos.length](new TaskInfo());
         const threadInfosRes: ThreadInfo[] = new ThreadInfo[threadInfos.length](new ThreadInfo());
@@ -2952,13 +2952,13 @@ export namespace taskpool {
         let taskId = getTaskId();
         let workerId = CoroutineExtras.getWorkerId();
         let currentWorker:Array<GlobalQueueWorker> = [];
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             currentWorker = filter<GlobalQueueWorker>(workers, (worker: GlobalQueueWorker) => worker.workerId == workerId);
         });
         if (currentWorker.length == 0) {
             return task;
         }
-        ConcurrencyHelpers.lockGuard(currentWorker[0].currentTasksMutex, () => {
+        currentWorker[0].currentTasksMutex.lockGuard(() => {
             for (let t: Task of currentWorker[0].currentTasks.keys()) {
                 if (t.taskId == taskId) {
                     task = t;
@@ -2992,7 +2992,7 @@ export namespace taskpool {
 
     function finishCanceledPendingDependencyTask(task: Task): void {
         waitingTasksNum.fetchSub(1);
-        ConcurrencyHelpers.lockGuard(mutex, () => {
+        mutex.lockGuard(() => {
             const count = allTasks.get(task) ?? 0;
             if (count <= 1) {
                 allTasks.delete(task);
@@ -3003,7 +3003,7 @@ export namespace taskpool {
 
         let internalTask = InternalTask.of(task);
         let cancelError = getTaskCanceledError(internalTask);
-        ConcurrencyHelpers.lockGuard(internalTask.taskMutex, () => {
+        internalTask.taskMutex.lockGuard(() => {
             internalTask.currentExecutionRecord?.markCanceled();
             internalTask.currentExecutionRecord?.rejectPromise(cancelError);
             internalTask.currentExecutionRecord = undefined;
@@ -3017,7 +3017,7 @@ export namespace taskpool {
 
     function takePendingDependencyQueuedExecution(task: Task): QueuedExecution | undefined {
         let queuedExecution: QueuedExecution | undefined = undefined;
-        ConcurrencyHelpers.lockGuard(pendingDependencyTasksMutex, () => {
+        pendingDependencyTasksMutex.lockGuard(() => {
             queuedExecution = pendingDependencyTasks.get(task);
             if (queuedExecution != undefined) {
                 pendingDependencyTasks.delete(task);
@@ -3046,9 +3046,9 @@ export namespace taskpool {
     }
 
     function hasTask(task: Task): boolean {
-        ConcurrencyHelpers.mutexLock(mutex);
+        mutex.lock();
         const result: boolean = waitingTasks.has(task) || runningTasks.has(task);
-        ConcurrencyHelpers.mutexUnlock(mutex);
+        mutex.unlock();
         return result;
     }
 
@@ -3059,7 +3059,7 @@ export namespace taskpool {
         }
         managerWorker?.stopManagerWorker();
         
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             workers.forEach((worker: GlobalQueueWorker) => {
                 worker.closeWorker();
             });
@@ -3114,7 +3114,7 @@ export namespace taskpool {
      */
     function getTaskPoolWorkersNum(): int {
         let num = 0;
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             num = workers.size;
         });
         return num;
@@ -3164,7 +3164,7 @@ export namespace taskpool {
         if (isTaskPoolUseLaunch) {
             return;
         }
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             let workersNum = workers.size;
             if (workersNum > num) {
                 return;
@@ -3190,7 +3190,7 @@ export namespace taskpool {
         }
 
         launch() {
-            ConcurrencyHelpers.lockGuard(workersMutex, () => {
+            workersMutex.lockGuard(() => {
                 if (isWorkersInitialized.get() || isTaskPoolUseLaunch) {
                     return;
                 }
@@ -3210,8 +3210,8 @@ export namespace taskpool {
                     workers.add(w);
                 }
                 for(let i = 0; i < waitingTasksNum.load(); i++) {
-                    ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
-                        ConcurrencyHelpers.condVarNotifyOne(globalTaskCondVar, globalTaskQueuesMutex);
+                    globalTaskQueuesMutex.lockGuard(() => {
+                        globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
                     });
                 }
                 isWorkersInitialized.set(true);
@@ -3228,7 +3228,7 @@ export namespace taskpool {
         if (isWorkersInitialized.get() || isTaskPoolUseLaunch) {
                 return;
         }
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             if (isWorkersInitialized.get() || isTaskPoolUseLaunch) {
                 return;
             }
@@ -3266,7 +3266,7 @@ export namespace taskpool {
      * @see taskpool.TaskPoolWorker.performTask
      */
     function removeFromIdleWorkers(worker: GlobalQueueWorker): void {
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             removeFromIdleWorkersLocked(worker);
         });
     }
@@ -3283,7 +3283,7 @@ export namespace taskpool {
     }
 
     function addToIdleWorkers(worker: GlobalQueueWorker): void {
-        ConcurrencyHelpers.lockGuard(workersMutex, () => {
+        workersMutex.lockGuard(() => {
             addToIdleWorkersLocked(worker);
         });
     }
@@ -3338,7 +3338,7 @@ export namespace taskpool {
         if (!worker.isWorkerActive()) {
             return undefined;
         }
-        ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
+        globalTaskQueuesMutex.lockGuard(() => {
             // Double-check after acquiring lock to avoid race condition
             queuedExecution = getTaskWithAttempts();
         });
@@ -3354,12 +3354,12 @@ export namespace taskpool {
             return undefined;
         }
         addToIdleWorkers(worker);
-        ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
+        globalTaskQueuesMutex.lockGuard(() => {
             // Re-check after publishing idle state to avoid missing a wake-up.
             queuedExecution = getTaskWithAttempts();
             if (queuedExecution === undefined && worker.isWorkerActive() && !worker.hasRetireRequested()) {
                 Coroutine.Schedule();
-                ConcurrencyHelpers.condVarWait(globalTaskCondVar, globalTaskQueuesMutex);
+                globalTaskCondVar.wait(globalTaskQueuesMutex);
             }
         });
         // After waking up, try again (task might still be undefined due to spurious wakeup)
@@ -3432,11 +3432,11 @@ export namespace taskpool {
         let moved = false;
         const task = queuedExecution.task;
         let internalTask = InternalTask.of(task);
-        ConcurrencyHelpers.lockGuard(internalTask.taskMutex, () => {
+        internalTask.taskMutex.lockGuard(() => {
             if (internalTask.taskDependenciesCount == 0) {
                 return;
             }
-            ConcurrencyHelpers.lockGuard(pendingDependencyTasksMutex, () => {
+            pendingDependencyTasksMutex.lockGuard(() => {
                 pendingDependencyTasks.set(task, queuedExecution);
             });
             moved = true;
@@ -3445,7 +3445,7 @@ export namespace taskpool {
     }
 
     function removePendingDependencyTask(task: Task): void {
-        ConcurrencyHelpers.lockGuard(pendingDependencyTasksMutex, () => {
+        pendingDependencyTasksMutex.lockGuard(() => {
             pendingDependencyTasks.delete(task);
         });
     }
@@ -3453,7 +3453,7 @@ export namespace taskpool {
     function tryActivatePendingDependencyTask(task: Task): boolean {
         let isReady = false;
         let internalTask = InternalTask.of(task);
-        ConcurrencyHelpers.lockGuard(internalTask.taskMutex, () => {
+        internalTask.taskMutex.lockGuard(() => {
             isReady = (internalTask.taskDependenciesCount == 0);
         });
         if (!isReady) {
@@ -3472,8 +3472,8 @@ export namespace taskpool {
         while (!globalTaskQueue.get(normalizeTaskQueuePriority(queuedExecution.priority))?.add(queuedExecution)) {
             Coroutine.Schedule();
         }
-        ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
-            ConcurrencyHelpers.condVarNotifyOne(globalTaskCondVar, globalTaskQueuesMutex);
+        globalTaskQueuesMutex.lockGuard(() => {
+            globalTaskCondVar.notifyOne(globalTaskQueuesMutex);
         });
         return true;
     }
@@ -3533,8 +3533,8 @@ export namespace taskpool {
      * @brief Notify waiting workers that new tasks are available
      */
     function notifyNewTaskAvailable(): void {
-        ConcurrencyHelpers.lockGuard(globalTaskQueuesMutex, () => {
-            ConcurrencyHelpers.condVarNotifyAll(globalTaskCondVar, globalTaskQueuesMutex);
+        globalTaskQueuesMutex.lockGuard(() => {
+            globalTaskCondVar.notifyAll(globalTaskQueuesMutex);
         });
     }
 
@@ -3545,7 +3545,7 @@ export namespace taskpool {
      */
     function getTaskNum(): int {
         let tasksNum: int = 0;
-        ConcurrencyHelpers.lockGuard(taskQueuesMutex, () => {
+        taskQueuesMutex.lockGuard(() => {
             for (const taskQueue of taskQueues.values()) {
                 tasksNum += taskQueue.length;
             }
@@ -3596,7 +3596,7 @@ export namespace taskpool {
     native function setSubmitterStackId(stackId: long): void;
 
     // managed mutex for taskpool containers below
-    const mutex: Object = ConcurrencyHelpers.mutexCreate();
+    const mutex: Mutex = new Mutex();
     // value is count of tasks
     const waitingTasks: containers.ConcurrentHashMap<Task, int> = new containers.ConcurrentHashMap<Task, int>();
     const runningTasks: containers.ConcurrentHashMap<Task, int> = new containers.ConcurrentHashMap<Task, int>();
@@ -3604,23 +3604,23 @@ export namespace taskpool {
     const pendingDelayedCanceled: containers.ConcurrentSet<Task> = new containers.ConcurrentSet<Task>();
     const tasksToBeCanceled: containers.ConcurrentSet<Task> = new containers.ConcurrentSet<Task>();
 
-    const workersMutex: Object = ConcurrencyHelpers.mutexCreate();
+    const workersMutex: Mutex = new Mutex();
     let workers: Set<GlobalQueueWorker> = new Set<GlobalQueueWorker>();
     let idleWorkers: containers.ConcurrentSet<GlobalQueueWorker> = new containers.ConcurrentSet<GlobalQueueWorker>();
     let isWorkersInitialized: AtomicFlag = new AtomicFlag(false);
     let isInitTaskLaunched: AtomicFlag = new AtomicFlag(false);
 
-    const taskQueuesMutex: Object = ConcurrencyHelpers.mutexCreate();
+    const taskQueuesMutex: Mutex = new Mutex();
     let isGlobalTaskQueuesInitialized: AtomicFlag = new AtomicFlag(false);
     let taskQueues: Map<Priority, Array<Task>>;
     let globalTaskQueue: Map<Priority, containers.stackless.LinkedConcurrentQueue<QueuedExecution>>;
     let pendingDependencyTasks: Map<Task, QueuedExecution> = new Map<Task, QueuedExecution>();
 
     // New task queue management variables
-    const globalTaskQueuesMutex: Object = ConcurrencyHelpers.mutexCreate();
-    const globalTaskCondVar: Object = ConcurrencyHelpers.condVarCreate();
-    const globalTaskCounterMutex: Object = ConcurrencyHelpers.mutexCreate();
-    const pendingDependencyTasksMutex: Object = ConcurrencyHelpers.mutexCreate();
+    const globalTaskQueuesMutex: Mutex = new Mutex();
+    const globalTaskCondVar: SyncCondVar = new SyncCondVar();
+    const globalTaskCounterMutex: Mutex = new Mutex();
+    const pendingDependencyTasksMutex: Mutex = new Mutex();
     let globalHighTaskExecuteCount: AtomicInt = new AtomicInt(0);
     let globalMediumTaskExecuteCount: AtomicInt = new AtomicInt(0);
 
@@ -3635,7 +3635,7 @@ export namespace taskpool {
     const initialWorkersNumber: int = 2;
     const continuousExecutionCount: int = 5;
 
-    const taskCountMutex: Object = ConcurrencyHelpers.mutexCreate();
+    const taskCountMutex: Mutex = new Mutex();
     let waitingTasksNum: AtomicInt = new AtomicInt(0);
     let totalExecCount: AtomicInt = new AtomicInt(0);
     let totalExecTime: AtomicInt = new AtomicInt(0);

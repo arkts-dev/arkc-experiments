@@ -104,12 +104,12 @@ export namespace containers.stackless {
         public async push(element: T): Promise<void> {
             const newNode = new ListNode<T>(element);
             let previousSize: int = -1;
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
+            this.pushMutex.lock();
             try {
                 await this.waitFullQueue();
                 previousSize = this.completeEnqueueLocked(newNode);
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+                this.pushMutex.unlock();
             }
             this.resumeConsumersIfQueueWasEmpty(previousSize);
         }
@@ -124,13 +124,13 @@ export namespace containers.stackless {
         public async pop(): Promise<Awaited<T>> {
             let previousSize: int = -1;
             let first: T | undefined = undefined;
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.popMutex.lock();
             try {
                 await this.waitEmptyQueue();
                 first = this.dequeueElementLocked();
                 previousSize = this.completeDequeueLocked();
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
+                this.popMutex.unlock();
             }
             this.resumeProducersIfQueueWasFull(previousSize);
             return Promise.resolve(first);
@@ -150,7 +150,7 @@ export namespace containers.stackless {
             }
             const newNode = new ListNode<T>(element);
             let previousSize: int = -1;
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
+            this.pushMutex.lock();
             try {
                 if (this.atomicsGetSize() < this.actualCapacity) {
                     previousSize = this.completeEnqueueLocked(newNode);
@@ -159,7 +159,7 @@ export namespace containers.stackless {
                     return false;
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+                this.pushMutex.unlock();
                 this.resumeConsumersIfQueueWasEmpty(previousSize);
             }
         }
@@ -176,7 +176,7 @@ export namespace containers.stackless {
                 return undefined;
             }
             let previousSize: int = -1;
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.popMutex.lock();
             try {
                 if (this.atomicsGetSize() > 0) {
                     const first = this.dequeueElementLocked();
@@ -186,7 +186,7 @@ export namespace containers.stackless {
                     return undefined;
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
+                this.popMutex.unlock();
                 this.resumeProducersIfQueueWasFull(previousSize);
             }
         }
@@ -199,14 +199,14 @@ export namespace containers.stackless {
          *     else undefined when the queue is empty.
          */
         public getFirst(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.pushMutex.lock();
+            this.popMutex.lock();
             try {
                 let element = this.head.next?.element;
                 return element;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
-                ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+                this.popMutex.unlock();
+                this.pushMutex.unlock();
             }
         }
 
@@ -218,14 +218,14 @@ export namespace containers.stackless {
          *     else undefined when the queue is empty.
          */
         public getEnd(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.pushMutex.lock();
+            this.popMutex.lock();
             try {
                 let element = this.tail.element;
                 return element;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.popMutex);
-                ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+                this.popMutex.unlock();
+                this.pushMutex.unlock();
             }
         }
 
@@ -304,9 +304,9 @@ export namespace containers.stackless {
          * Performs the notification while holding the pop-side mutex.
          */
         private resumePopQueue(): void {
-            ConcurrencyHelpers.mutexLock(this.popMutex);
+            this.popMutex.lock();
             this.popCondVar.notifyOne();
-            ConcurrencyHelpers.mutexUnlock(this.popMutex);
+            this.popMutex.unlock();
         }
 
         /**
@@ -314,9 +314,9 @@ export namespace containers.stackless {
          * Performs the notification while holding the push-side mutex.
          */
         private resumePushQueue(): void {
-            ConcurrencyHelpers.mutexLock(this.pushMutex);
+            this.pushMutex.lock();
             this.pushCondVar.notifyOne();
-            ConcurrencyHelpers.mutexUnlock(this.pushMutex);
+            this.pushMutex.unlock();
         }
 
         /**
@@ -520,8 +520,8 @@ export namespace containers.stackless {
             return;
         }
 
-        private pushMutex: Object = ConcurrencyHelpers.mutexCreate();
-        private popMutex: Object = ConcurrencyHelpers.mutexCreate();
+        private pushMutex: Mutex = new Mutex();
+        private popMutex: Mutex = new Mutex();
         private pushCondVar: concurrency.stackless.AsyncCondVarBasedMutex = new concurrency.stackless.AsyncCondVarBasedMutex();
         private popCondVar: concurrency.stackless.AsyncCondVarBasedMutex = new concurrency.stackless.AsyncCondVarBasedMutex();
         private actualCapacity: int = Int.MAX_VALUE;

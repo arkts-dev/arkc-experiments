@@ -38,7 +38,7 @@ export namespace containers.stackless {
             }
             this.capacitySize = capacity;
             this.array = Array.create<T|undefined>(this.capacitySize, undefined);
-            this.mutex = ConcurrencyHelpers.mutexCreate();
+            this.mutex = new Mutex();
             this.condVar = new concurrency.stackless.AsyncCondVarBasedMutex();
         }
 
@@ -68,12 +68,12 @@ export namespace containers.stackless {
         * @returns { Promise<void> } A Promise that resolves when the element has been successfully added to the queue.
         */
         public async push(el: T): Promise<void> {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             await this.waitUntilQueueIsNotFull();
             this.array[this.curTailIdx] = el;
             this.increaseTailIdx();
             this.condVar.notifyOne();
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
 
         /**
@@ -82,7 +82,7 @@ export namespace containers.stackless {
         * @returns { Promise<T> } A Promise that resolves when the element has been successfully removed from the queue.
         */
         public async pop(): Promise<Awaited<T>> {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             await this.waitUntilQueueIsNotEmpty();
             try {
                 const val = this.array[this.curHeadIdx];
@@ -91,7 +91,7 @@ export namespace containers.stackless {
                 this.condVar.notifyOne();
                 return Promise.resolve(val!);
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -102,7 +102,7 @@ export namespace containers.stackless {
         * @returns { boolean } True upon success and false if no space is currently available.
         */
         public override add(element: T): boolean {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueFull) {
                     return false;
@@ -112,7 +112,7 @@ export namespace containers.stackless {
                 this.condVar.notifyOne();
                 return true;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -123,7 +123,7 @@ export namespace containers.stackless {
         * @returns { T | undefined } the deleted element or undefined when the queue is empty.
         */
         public override poll(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueEmpty) {
                     return undefined;
@@ -134,7 +134,7 @@ export namespace containers.stackless {
                 this.condVar.notifyOne();
                 return val;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -144,7 +144,7 @@ export namespace containers.stackless {
         * @returns { T | undefined } the first element or undefined when the queue is empty.
         */
         public override getFirst(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueEmpty) {
                     return undefined;
@@ -152,7 +152,7 @@ export namespace containers.stackless {
                 const value = this.array[this.curHeadIdx];
                 return value;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -162,7 +162,7 @@ export namespace containers.stackless {
         * @returns { T | undefined } the end element or undefined when the queue is empty.
         */
         public getEnd(): T | undefined {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 if (this.isQueueEmpty) {
                     return undefined;
@@ -174,7 +174,7 @@ export namespace containers.stackless {
                 const value = this.array[tailIdx - 1];
                 return value;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -184,7 +184,7 @@ export namespace containers.stackless {
         * @returns { int } size
         */
         public override get size(): int {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 let size: int = 0;
                 if (this.curTailIdx >= this.curHeadIdx && !this.isQueueFull) {
@@ -194,7 +194,7 @@ export namespace containers.stackless {
                 }
                 return size;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
@@ -269,7 +269,7 @@ export namespace containers.stackless {
         private array: Array<T|undefined>;                     // Array, where all ArrayConcurrentQueue elements will be located
         private curHeadIdx: int = 0;                           // Index of the first element in a ArrayConcurrentQueue
         private curTailIdx: int = 0;                           // Index of the last element in a ArrayConcurrentQueue
-        private mutex: Object;                                 // push/pop Mutex
+        private mutex: Mutex;                                 // push/pop Mutex
         private condVar: concurrency.stackless.AsyncCondVarBasedMutex; // push/pop CondVar
         private capacitySize: int = 0;
         private isQueueFull: boolean = false;

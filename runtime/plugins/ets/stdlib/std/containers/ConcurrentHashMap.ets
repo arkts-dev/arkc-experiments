@@ -43,9 +43,9 @@ export namespace containers {
         private node: MapNode<K, V>;
         private tail: MapNode<K, V>;
         private mapper: (e: MapNode<K, V>) => R;
-        private mutex: Object;
+        private mutex: Mutex;
 
-        constructor(mutex: Object, node: MapNode<K, V>, tail: MapNode<K, V>, mapper: (e: MapNode<K, V>) => R) {
+        constructor(mutex: Mutex, node: MapNode<K, V>, tail: MapNode<K, V>, mapper: (e: MapNode<K, V>) => R) {
             this.mutex = mutex;
             this.node = node;
             this.tail = tail;
@@ -53,7 +53,7 @@ export namespace containers {
         }
 
         override next(): IteratorResult<R> {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 const nextNode = this.node.next;
                 if (nextNode === this.tail) {
@@ -62,7 +62,7 @@ export namespace containers {
                 this.node = nextNode;
                 return new IteratorResult<R>(this.mapper(this.node));
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
 
         }
@@ -95,37 +95,37 @@ export namespace containers {
 
     final class AtomicsCounter {
         private count: int = 0;
-        private mutex: Object = ConcurrencyHelpers.mutexCreate();
+        private mutex: Mutex = new Mutex();
 
         constructor(val: int) {
             this.count = val;
         }
 
         public increase(): void {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             this.count++;
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
 
         public decrease(): void {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             this.count--;
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
 
         public get(): int {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 return this.count;
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 
         public set(val: int): void {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             this.count = val;
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -135,11 +135,11 @@ export namespace containers {
         private headNode: MapNode<K, V> | undefined = undefined;
 
         private buckets: ConcurrentHashMapBucket<K, V>[] = [];
-        private bucketMutex: (Object | undefined)[] = [];
-        private mutex: Object = ConcurrencyHelpers.mutexCreate();
-        private recreateMutex: Object = ConcurrencyHelpers.mutexCreate();
-        private bucketsMutex: Object = ConcurrencyHelpers.mutexCreate();
-        private delMutex: Object = ConcurrencyHelpers.mutexCreate();
+        private bucketMutex: (Mutex | undefined)[] = [];
+        private mutex: Mutex = new Mutex();
+        private recreateMutex: Mutex = new Mutex();
+        private bucketsMutex: Mutex = new Mutex();
+        private delMutex: Mutex = new Mutex();
         private sizeVal: AtomicsCounter = new AtomicsCounter(0);
         private setVal: AtomicsCounter = new AtomicsCounter(0);
 
@@ -171,11 +171,11 @@ export namespace containers {
         }
 
         private getBucket(k: K): ConcurrentHashMapBucket<K, V> {
-            ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+            this.bucketsMutex.lock();
             try {
                 return this.buckets[this.getBucketIndex(k)];
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
+                this.bucketsMutex.unlock();
             }
         }
 
@@ -191,30 +191,30 @@ export namespace containers {
             }
         }
 
-        private getOrCreateBucketMutex(idx: int): Object | undefined {
-            ConcurrencyHelpers.mutexLock(this.recreateMutex);
+        private getOrCreateBucketMutex(idx: int): Mutex | undefined {
+            this.recreateMutex.lock();
             try {
                 if (idx >= this.bucketMutex.length ) {
                     return undefined;
                 }
                 const mutex = this.bucketMutex[idx];
                 if (mutex === undefined) {
-                    const newMutex = ConcurrencyHelpers.mutexCreate();
+                    const newMutex = new Mutex();
                     this.bucketMutex[idx] = newMutex;
                     return newMutex;
                 } else {
                     return mutex;
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.recreateMutex);
+                this.recreateMutex.unlock();
             }
         }
 
         private rehash(): void {
-            ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+            this.bucketsMutex.lock();
             // constant load factor (entries / buckets < 0.75)
             if (this.sizeVal.get() * 4 < this.buckets.length * 3) {
-                ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
+                this.bucketsMutex.unlock();
                 return;
             }
             const newSize = this.buckets.length * 2;
@@ -226,14 +226,14 @@ export namespace containers {
             iteratorForEach<MapNode<K, V>>(entriesIter, (e: MapNode<K, V>): void => {
                 this.getOrCreateBucket(e.key).push(e)
             })
-            ConcurrencyHelpers.mutexLock(this.recreateMutex);
+            this.recreateMutex.lock();
             const oldBucketMutex = this.bucketMutex;
-            this.bucketMutex = new (Object | undefined)[newSize](undefined);
+            this.bucketMutex = new (Mutex | undefined)[newSize](undefined);
             for (let i = 0; i < oldBucketMutex.length; ++i) {
                 this.bucketMutex[i] = oldBucketMutex[i];
             }
-            ConcurrencyHelpers.mutexUnlock(this.recreateMutex);
-            ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
+            this.recreateMutex.unlock();
+            this.bucketsMutex.unlock();
         }
 
         private atomicBucketAt(idx: int, bucket: Array<MapNode<K, V>>, i: int): MapNode<K, V> | undefined {
@@ -241,14 +241,14 @@ export namespace containers {
             if (mutex === undefined) {
                 return undefined;
             }
-            ConcurrencyHelpers.mutexLock(mutex);
+            mutex.lock();
             try {
                 if (i >= bucket.length || i < 0) {
                     return undefined;
                 }
                 return bucket[i];
             } finally {
-                ConcurrencyHelpers.mutexUnlock(mutex);
+                mutex.unlock();
             }
         }
 
@@ -257,7 +257,7 @@ export namespace containers {
             if (mutex === undefined) {
                 return;
             }
-            ConcurrencyHelpers.mutexLock(mutex);
+            mutex.lock();
             try {
                 if (isPush) {
                     bucket.push(v);
@@ -265,7 +265,7 @@ export namespace containers {
                     bucket[i] = v;
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(mutex);
+                mutex.unlock();
             }
         }
 
@@ -274,7 +274,7 @@ export namespace containers {
         */
         constructor() {
             this.buckets = new ConcurrentHashMapBucket < K, V > [ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
-            this.bucketMutex = new (Object | undefined)[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
+            this.bucketMutex = new (Mutex | undefined)[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
         }
 
         /**
@@ -284,7 +284,7 @@ export namespace containers {
         constructor(entries: ArrayLike<[K, V]>) {
             const bucketsCount = this.getInitialBucketsCount(Double.toInt(entries.length));
             this.buckets = new ConcurrentHashMapBucket < K, V > [bucketsCount](undefined);
-            this.bucketMutex = new (Object | undefined)[bucketsCount](undefined);
+            this.bucketMutex = new (Mutex | undefined)[bucketsCount](undefined);
             for (let i = 0; i < entries.length; ++i) {
                 // TODO #33602: replace with const enum
                 this.set(entries[i][/*ConcurrentHashMap.ENTRY_KEY*/0], entries[i][/*ConcurrentHashMap.ENTRY_VAL*/1]);
@@ -306,7 +306,7 @@ export namespace containers {
             }
             const bucketsCount = this.getInitialBucketsCount(entriesBuf.length);
             this.buckets = new ConcurrentHashMapBucket<K, V>[bucketsCount](undefined);
-            this.bucketMutex = new (Object | undefined)[bucketsCount](undefined);
+            this.bucketMutex = new (Mutex | undefined)[bucketsCount](undefined);
 
             entriesBuf.forEach((e: [K, V]) => {
                 // TODO #33602: replace with const enum
@@ -322,7 +322,7 @@ export namespace containers {
         constructor(map: Map<K, V>) {
             const bucketsCount = this.getInitialBucketsCount(Double.toInt(map.size));
             this.buckets = new ConcurrentHashMapBucket<K, V>[bucketsCount](undefined);
-            this.bucketMutex = new (Object | undefined)[bucketsCount](undefined);
+            this.bucketMutex = new (Mutex | undefined)[bucketsCount](undefined);
 
             map.forEach((v: V, k: K) => {
                 this.set(k, v);
@@ -366,12 +366,12 @@ export namespace containers {
         */
         public set(key: K, val: V): this {
             // insert into buckets
-            ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+            this.bucketsMutex.lock();
             this.setVal.increase();
             const buck = this.getOrCreateBucket(key);
             const buckIndex = this.getBucketIndex(key);
-            ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.bucketsMutex.unlock();
+            this.mutex.lock();
             const buckSize = buck.length;
             for (let i = 0; i < buckSize; i++) {
                 const node = this.atomicBucketAt(buckIndex, buck, i);
@@ -381,7 +381,7 @@ export namespace containers {
                 if (ConcurrentHashMap.sameValueZero(node.key, key)) {
                     node.val = val;
                     this.setVal.decrease();
-                    ConcurrencyHelpers.mutexUnlock(this.mutex);
+                    this.mutex.unlock();
                     return this;
                 }
             }
@@ -401,7 +401,7 @@ export namespace containers {
 
             this.atomicSetBucketAt(buckIndex, buck, 0, newNode, true);
             this.setVal.decrease();
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
 
             this.rehash();
 
@@ -420,10 +420,10 @@ export namespace containers {
             const buck = this.getBucket(key);
             if (buck !== undefined) {
                 const buckSize = buck.length;
-                ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+                this.bucketsMutex.lock();
                 const buckIndex = this.getBucketIndex(key);
-                ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
-                ConcurrencyHelpers.mutexLock(this.mutex);
+                this.bucketsMutex.unlock();
+                this.mutex.lock();
                 for (let i = 0; i < buckSize; i++) {
                     const node = this.atomicBucketAt(buckIndex, buck, i);
                     if (node === undefined) {
@@ -431,11 +431,11 @@ export namespace containers {
                     }
                     if (ConcurrentHashMap.sameValueZero(node.key, key)) {
                         node.val = newValue;
-                        ConcurrencyHelpers.mutexUnlock(this.mutex);
+                        this.mutex.unlock();
                         return true;
                     }
                 }
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
 
             return false;
@@ -452,9 +452,9 @@ export namespace containers {
             const buck = this.getBucket(key);
             if (buck !== undefined) {
                 const buckSize = buck.length;
-                ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+                this.bucketsMutex.lock();
                 const buckIndex = this.getBucketIndex(key);
-                ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
+                this.bucketsMutex.unlock();
                 for (let i = 0; i < buckSize; i++) {
                     const node = this.atomicBucketAt(buckIndex, buck, i);
                     if (node === undefined) {
@@ -511,10 +511,10 @@ export namespace containers {
                 return undefined;
             }
 
-            ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+            this.bucketsMutex.lock();
             const buckIndex = this.getBucketIndex(key);
-            ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
-            ConcurrencyHelpers.mutexLock(this.delMutex);
+            this.bucketsMutex.unlock();
+            this.delMutex.lock();
             const buckSize = buck.length;
             for (let i = 0; i < buckSize; i++) {
                 const node = this.atomicBucketAt(buckIndex, buck, i);
@@ -525,30 +525,30 @@ export namespace containers {
                     continue;
                 }
 
-                ConcurrencyHelpers.mutexLock(this.mutex);
+                this.mutex.lock();
                 if (node.isDeleted) {
-                    ConcurrencyHelpers.mutexUnlock(this.mutex);
+                    this.mutex.unlock();
                     continue;
                 }
                 node.prev.next = node.next;
                 node.next.prev = node.prev;
                 node.isDeleted = true;
                 this.sizeVal.decrease();
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
 
                 const buckMutex = this.getOrCreateBucketMutex(buckIndex);
                 if (buckMutex !== undefined) {
-                    ConcurrencyHelpers.mutexLock(buckMutex);
+                    buckMutex.lock();
                     const popped = buck.pop()!;
                     if (i != buckSize - 1 || buck.length > buckSize) {
                         buck[i] = popped;
                     }
-                    ConcurrencyHelpers.mutexUnlock(buckMutex);
+                    buckMutex.unlock();
                 }
-                ConcurrencyHelpers.mutexUnlock(this.delMutex);
+                this.delMutex.unlock();
                 return node.val;
             }
-            ConcurrencyHelpers.mutexUnlock(this.delMutex);
+            this.delMutex.unlock();
             return undefined;
         }
 
@@ -568,18 +568,18 @@ export namespace containers {
                         this.delete(key as K);
                     }
                 }
-                ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+                this.bucketsMutex.lock();
                 while (this.setVal.get() != 0) {
                     Coroutine.Schedule();
                 }
                 this.buckets = new ConcurrentHashMapBucket<K, V>[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
-                ConcurrencyHelpers.mutexLock(this.recreateMutex);
-                this.bucketMutex = new (Object | undefined)[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
-                ConcurrencyHelpers.mutexUnlock(this.recreateMutex);
-                ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
-                ConcurrencyHelpers.mutexLock(this.mutex);
+                this.recreateMutex.lock();
+                this.bucketMutex = new (Mutex | undefined)[ConcurrentHashMap.MIN_BUCKETS_COUNT](undefined);
+                this.recreateMutex.unlock();
+                this.bucketsMutex.unlock();
+                this.mutex.lock();
                 this.headNode = undefined;
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
             this.sizeVal.set(0);
         }
@@ -595,9 +595,9 @@ export namespace containers {
             const buck = this.getBucket(key);
             if (buck !== undefined) {
                 const buckSize = buck.length;
-                ConcurrencyHelpers.mutexLock(this.bucketsMutex);
+                this.bucketsMutex.lock();
                 const buckIndex = this.getBucketIndex(key);
-                ConcurrencyHelpers.mutexUnlock(this.bucketsMutex);
+                this.bucketsMutex.unlock();
                 for (let i = 0; i < buckSize; i++) {
                     const node = this.atomicBucketAt(buckIndex, buck, i);
                     if (node === undefined) {
@@ -625,7 +625,7 @@ export namespace containers {
         }
 
         protected mappedIterator<R>(fn: (e: MapNode<K, V>) => R): IterableIterator<R> {
-            ConcurrencyHelpers.mutexLock(this.mutex);
+            this.mutex.lock();
             try {
                 const headNode = this.headNode;
                 if (headNode !== undefined) {
@@ -634,7 +634,7 @@ export namespace containers {
                     return new EmptyConcurrentHashMapIterator<R>();
                 }
             } finally {
-                ConcurrencyHelpers.mutexUnlock(this.mutex);
+                this.mutex.unlock();
             }
         }
 

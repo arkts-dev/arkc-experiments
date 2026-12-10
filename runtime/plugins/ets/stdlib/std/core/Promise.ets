@@ -15,6 +15,7 @@
 
 package std.core;
 
+import { SyncEvent } from "arkruntime";
 
 /**
  * PromiseWithResolvers class instance allows developer to explicitly resolve or reject promise.
@@ -708,7 +709,7 @@ export final class Promise<out T> implements PromiseLike<T> {
     // filling alignment holes
     private value: Any = undefined;
     private mutex = new Mutex();
-    private event = new Event();
+    private event = new SyncEvent();
     private callbackQueue?: Object[];
     private workerDomainQueue?: int[];
     private queueSize: int = 0;

@@ -277,8 +277,6 @@ public:
      */
     void NotifyAll([[maybe_unused]] EtsMutex *mutex);
 
-    static EtsCondVar *Create(EtsExecutionContext *executionCtx);
-
 private:
     EtsInt waiters_;
 

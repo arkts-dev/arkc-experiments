@@ -1437,7 +1437,7 @@ export class DateTimeFormat {
         // Using single entry keeps memory footprint minimal while covering most use cases
         private static lastParsedTag: string | undefined = undefined;
         private static lastParsedResult: ParsedLocaleData | undefined = undefined;
-        private static localeCacheMutex: Object = ConcurrencyHelpers.mutexCreate();
+        private static localeCacheMutex: Mutex = new Mutex();
 
         /**
          * Get cached locale data for a given tag
@@ -1446,7 +1446,7 @@ export class DateTimeFormat {
          */
         private static getCachedLocale(tag: string): ParsedLocaleData | undefined {
             let result: ParsedLocaleData | undefined = undefined;
-            ConcurrencyHelpers.lockGuard(Locale.localeCacheMutex, () => {
+            Locale.localeCacheMutex.lockGuard(() => {
                 if (Locale.lastParsedTag == tag && Locale.lastParsedResult != undefined) {
                     result = Locale.lastParsedResult;
                 }
@@ -1460,7 +1460,7 @@ export class DateTimeFormat {
          * @param data The parsed locale data to cache
          */
         private static setCachedLocale(tag: string, data: ParsedLocaleData): void {
-            ConcurrencyHelpers.lockGuard(Locale.localeCacheMutex, () => {
+            Locale.localeCacheMutex.lockGuard(() => {
                 Locale.lastParsedTag = tag;
                 Locale.lastParsedResult = data;
             });

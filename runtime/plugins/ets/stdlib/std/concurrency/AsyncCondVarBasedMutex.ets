@@ -21,7 +21,7 @@ package std.concurrency;
 export namespace concurrency.stackless {
 
 /**
- * Condition variable implementation for OS-based mutexes used by stackless containers.
+ * Condition variable implementation for coroutine mutexes used by stackless containers.
  */
 export final class AsyncCondVarBasedMutex {
     constructor() {
@@ -30,10 +30,10 @@ export final class AsyncCondVarBasedMutex {
     }
 
     /**
-     * Atomically releases the held OS mutex, suspends the current coroutine,
+     * Atomically releases the held mutex, suspends the current coroutine,
      * and then re-acquires the mutex after wakeup.
      *
-     * @param { Object } mutex The OS mutex object that must be locked before calling wait().
+     * @param { Object } mutex The Mutex instance that must be locked before calling wait().
      * @returns { Promise<void> } A promise that resolves after the coroutine is resumed,
      *     and after the mutex is re-acquired.
      *
@@ -41,10 +41,12 @@ export final class AsyncCondVarBasedMutex {
      * post-condition: mutex is locked.
      */
     public async wait(mutex: Object): Promise<void> {
+        // Preserve the public signature, but validate before changing the waiter count.
+        const lock = mutex as Mutex;
         ++this.waiters_;
-        ConcurrencyHelpers.mutexUnlock(mutex);
+        lock.unlock();
         await this.waitersList_.suspend();
-        ConcurrencyHelpers.mutexLock(mutex);
+        lock.lock();
     }
 
     /**

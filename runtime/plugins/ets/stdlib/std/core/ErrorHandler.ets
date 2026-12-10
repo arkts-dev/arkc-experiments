@@ -45,7 +45,7 @@ export class ProcessErrorHandler {
             let procManager = new StdProcess.ProcessManager();
             procManager.exit(1);
         }
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             this.callback(error);
         } catch (e) {
@@ -53,7 +53,7 @@ export class ProcessErrorHandler {
             let procManager = new StdProcess.ProcessManager();
             procManager.exit(1);
         }
-        ConcurrencyHelpers.mutexUnlock(this.mutex);
+        this.mutex.unlock();
     }
 
     /**
@@ -61,11 +61,11 @@ export class ProcessErrorHandler {
      * @param { UncaughtErrorListener } cb - The new error handling callback function.
      */
     public reset(cb: UncaughtErrorListener): void {
-        ConcurrencyHelpers.lockGuard(this.mutex, () => {
+        this.mutex.lockGuard(() => {
             this.callback = cb;
         });
     }
 
-    private mutex: Object = ConcurrencyHelpers.mutexCreate();
+    private mutex: Mutex = new Mutex();
     private callback: UncaughtErrorListener = (error: Object) => {};
 };

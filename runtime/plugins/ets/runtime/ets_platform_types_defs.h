@@ -124,11 +124,11 @@
     IM("Lstd/core/Promise;", "subscribeOnAnotherPromise", "Lstd/core/PromiseLike;:V",                                 \
        corePromiseSubscribeOnAnotherPromise)                                                                          \
     TP("Lstd/core/PromiseRef;", corePromiseRef)                                                                       \
-    TP("Lstd/core/WaitersList;", coreWaitersList)                                                                     \
+    TP("Larkruntime/SyncWaitersList;", coreWaitersList)                                                                  \
     TP("Lstd/core/Mutex;", coreMutex)                                                                                 \
-    TP("Lstd/core/Event;", coreEvent)                                                                                 \
-    TP("Lstd/core/CondVar;", coreCondVar)                                                                             \
-    TP("Lstd/core/QueueSpinlock;", coreQueueSpinlock)                                                                 \
+    TP("Larkruntime/SyncEvent;", coreEvent)                                                                             \
+    TP("Larkruntime/SyncCondVar;", coreCondVar)                                                                         \
+    TP("Larkruntime/SyncQueueSpinlock;", coreQueueSpinlock)                                                             \
     TP("Lstd/core/RWLock;", coreRWLock)                                                                               \
     /* Taskpool */                                                                                                    \
     TP("Lstd/concurrency/taskpool;", stdConcurrencyTaskpool)                                                          \

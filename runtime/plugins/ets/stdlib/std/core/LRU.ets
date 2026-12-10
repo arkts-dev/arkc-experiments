@@ -27,7 +27,7 @@ final class ConcurrentLRUCache<K, V> {
     private head: LRUNode<K, V> | undefined;
     private tail: LRUNode<K, V> | undefined;
     private size: int = 0;
-    private readonly mutex: Object;
+    private readonly mutex: Mutex;
 
     /**
      * Constructs a new LRUCache with the given capacity.
@@ -41,7 +41,7 @@ final class ConcurrentLRUCache<K, V> {
         this.map = new Map<K, LRUNode<K, V>>();
         this.head = undefined;
         this.tail = undefined;
-        this.mutex = ConcurrencyHelpers.mutexCreate();
+        this.mutex = new Mutex();
     }
 
     /**
@@ -51,7 +51,7 @@ final class ConcurrentLRUCache<K, V> {
      * @returns { V | undefined } the cached value or undefined
      */
     public get(key: K): V | undefined {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             const node = this.map.get(key);
             if (node !== undefined) {
@@ -60,7 +60,7 @@ final class ConcurrentLRUCache<K, V> {
             }
             return undefined;
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -71,11 +71,11 @@ final class ConcurrentLRUCache<K, V> {
      * @returns { true } if the key exists in the cache
      */
     public has(key: K): boolean {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             return this.map.has(key);
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -86,7 +86,7 @@ final class ConcurrentLRUCache<K, V> {
      * @param { V } - the value
      */
     public put(key: K, value: V): void {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             let node: LRUNode<K, V> | undefined = this.map.get(key);
             if (node !== undefined) {
@@ -105,7 +105,7 @@ final class ConcurrentLRUCache<K, V> {
                 }
             }
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -115,7 +115,7 @@ final class ConcurrentLRUCache<K, V> {
      * @returns { true } if an entry was removed, false otherwise
      */
     public remove(key: K): boolean {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             const node = this.map.get(key);
             if (node === undefined) {
@@ -126,7 +126,7 @@ final class ConcurrentLRUCache<K, V> {
             this.size--;
             return true;
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -134,14 +134,14 @@ final class ConcurrentLRUCache<K, V> {
      * Clears all entries from the cache.
      */
     public clear(): void {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             this.map.clear();
             this.head = undefined;
             this.tail = undefined;
             this.size = 0;
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -150,11 +150,11 @@ final class ConcurrentLRUCache<K, V> {
      * @returns { int } The current number of entries in the cache.
      */
     public getSize(): int {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             return this.size;
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 
@@ -174,7 +174,7 @@ final class ConcurrentLRUCache<K, V> {
      * @returns { V } - the existing or newly computed value
      */
     public computeIfAbsent(key: K, producer: (key: K) => V): V {
-        ConcurrencyHelpers.mutexLock(this.mutex);
+        this.mutex.lock();
         try {
             let node: LRUNode<K, V> | undefined = this.map.get(key);
             if (node !== undefined) {
@@ -191,7 +191,7 @@ final class ConcurrentLRUCache<K, V> {
             }
             return value;
         } finally {
-            ConcurrencyHelpers.mutexUnlock(this.mutex);
+            this.mutex.unlock();
         }
     }
 

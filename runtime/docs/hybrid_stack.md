@@ -107,7 +107,7 @@ Panda call stack:
    1: 0x7f000XXXX in std.core.Array::shift (managed)
    2: 0x7f000XXXX in std.concurrency.TimerTable::lambda_invoke-1 (managed)
    3: 0x7f000XXXX in std.concurrency.%%lambda-lambda_invoke-1::$_invoke (managed)
-   4: 0x7f000XXXX in std.concurrency.ConcurrencyHelpers::spinlockGuard (managed)
+   4: 0x7f000XXXX in arkruntime.SyncQueueSpinlock::guard (managed)
    5: 0x7f000XXXX in std.concurrency.TimerTable::removeClearedTimers (managed)
 ...
 ```

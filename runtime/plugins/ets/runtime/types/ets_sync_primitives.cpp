@@ -192,18 +192,6 @@ void EtsEvent::Fire()
     }
 }
 
-/* static */
-EtsCondVar *EtsCondVar::Create(EtsExecutionContext *executionCtx)
-{
-    EtsHandleScope scope(executionCtx);
-    auto *klass = PlatformTypes(executionCtx)->coreCondVar;
-    auto hCondVar = EtsHandle<EtsCondVar>(executionCtx, EtsCondVar::FromEtsObject(EtsObject::Create(klass)));
-    auto *waitersList = EtsWaitersList::Create(executionCtx);
-    ASSERT(hCondVar.GetPtr() != nullptr);
-    hCondVar->SetWaitersList(executionCtx, waitersList);
-    return hCondVar.GetPtr();
-}
-
 void EtsCondVar::Wait(EtsHandle<EtsMutex> &mutex)
 {
     ASSERT(mutex->IsHeld());

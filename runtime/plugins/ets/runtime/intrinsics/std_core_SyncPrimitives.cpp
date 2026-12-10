@@ -21,124 +21,104 @@
 
 namespace ark::ets::intrinsics {
 
-EtsObject *EtsMutexCreate()
-{
-    return EtsMutex::Create(EtsExecutionContext::GetCurrent());
-}
-
-void EtsMutexLock(EtsObject *mutex)
+void EtsMutexLock(EtsMutex *mutex)
 {
     ASSERT(mutex->GetClass() == PlatformTypes()->coreMutex);
-    EtsMutex::FromEtsObject(mutex)->Lock();
+    mutex->Lock();
 }
 
-void EtsMutexUnlock(EtsObject *mutex)
+void EtsMutexUnlock(EtsMutex *mutex)
 {
     ASSERT(mutex->GetClass() == PlatformTypes()->coreMutex);
-    if (!EtsMutex::FromEtsObject(mutex)->IsHeld()) {
+    if (!mutex->IsHeld()) {
         ThrowEtsException(EtsExecutionContext::GetCurrent(), PlatformTypes()->coreIllegalLockStateError,
                           "Unable to unlock Mutex: state is already unlocked");
         return;
     }
-    EtsMutex::FromEtsObject(mutex)->Unlock();
+    mutex->Unlock();
 }
 
-EtsObject *EtsEventCreate()
-{
-    return EtsEvent::Create(EtsExecutionContext::GetCurrent());
-}
-
-void EtsEventWait(EtsObject *event)
+void EtsEventWait(EtsEvent *event)
 {
     ASSERT(event->GetClass() == PlatformTypes()->coreEvent);
-    EtsEvent::FromEtsObject(event)->Wait();
+    event->Wait();
 }
 
-void EtsEventFire(EtsObject *event)
+void EtsEventFire(EtsEvent *event)
 {
     ASSERT(event->GetClass() == PlatformTypes()->coreEvent);
-    EtsEvent::FromEtsObject(event)->Fire();
+    event->Fire();
 }
 
-EtsObject *EtsCondVarCreate()
-{
-    return EtsCondVar::Create(EtsExecutionContext::GetCurrent());
-}
-
-void EtsCondVarWait(EtsObject *condVar, EtsObject *mutex)
+void EtsCondVarWait(EtsCondVar *condVar, EtsMutex *mutex)
 {
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     ASSERT(condVar->GetClass() == PlatformTypes(executionCtx)->coreCondVar);
     ASSERT(mutex->GetClass() == PlatformTypes(executionCtx)->coreMutex);
     EtsHandleScope scope(executionCtx);
-    EtsHandle<EtsMutex> hMutex(executionCtx, EtsMutex::FromEtsObject(mutex));
-    EtsCondVar::FromEtsObject(condVar)->Wait(hMutex);
+    EtsHandle<EtsMutex> hMutex(executionCtx, mutex);
+    condVar->Wait(hMutex);
 }
 
-void EtsCondVarNotifyOne(EtsObject *condVar, EtsObject *mutex)
+void EtsCondVarNotifyOne(EtsCondVar *condVar, EtsMutex *mutex)
 {
     ASSERT(condVar->GetClass() == PlatformTypes()->coreCondVar);
     ASSERT(mutex->GetClass() == PlatformTypes()->coreMutex);
-    EtsCondVar::FromEtsObject(condVar)->NotifyOne(EtsMutex::FromEtsObject(mutex));
+    condVar->NotifyOne(mutex);
 }
 
-void EtsCondVarNotifyAll(EtsObject *condVar, EtsObject *mutex)
+void EtsCondVarNotifyAll(EtsCondVar *condVar, EtsMutex *mutex)
 {
     ASSERT(condVar->GetClass() == PlatformTypes()->coreCondVar);
     ASSERT(mutex->GetClass() == PlatformTypes()->coreMutex);
-    EtsCondVar::FromEtsObject(condVar)->NotifyAll(EtsMutex::FromEtsObject(mutex));
+    condVar->NotifyAll(mutex);
 }
 
-EtsObject *EtsQueueSpinlockCreate()
-{
-    return EtsQueueSpinlock::Create(EtsExecutionContext::GetCurrent());
-}
-
-void EtsQueueSpinlockGuard(EtsObject *spinlock, EtsObject *callback)
+void EtsQueueSpinlockGuard(EtsQueueSpinlock *spinlock, ObjectHeader *callback)
 {
     ASSERT(spinlock->GetClass() == PlatformTypes()->coreQueueSpinlock);
     auto *executionCtx = EtsExecutionContext::GetCurrent();
     EtsHandleScope scope(executionCtx);
-    EtsHandle<EtsQueueSpinlock> hSpinlock(executionCtx, EtsQueueSpinlock::FromEtsObject(spinlock));
-    EtsHandle<EtsObject> hCallback(executionCtx, callback);
+    EtsHandle<EtsQueueSpinlock> hSpinlock(executionCtx, spinlock);
+    EtsHandle<EtsObject> hCallback(executionCtx, EtsObject::FromCoreType(callback));
     EtsQueueSpinlock::Guard guard(hSpinlock);
     LambdaUtils::InvokeVoid(executionCtx->GetMT(), hCallback.GetPtr());
 }
 
-void EtsReadLock(EtsObject *rwLock)
+void EtsReadLock(EtsRWLock *rwLock)
 {
     ASSERT(rwLock->GetClass() == PlatformTypes()->coreRWLock);
-    EtsRWLock::FromEtsObject(rwLock)->ReadLock();
+    rwLock->ReadLock();
 }
 
-void EtsReadUnlock(EtsObject *rwLock)
+void EtsReadUnlock(EtsRWLock *rwLock)
 {
     ASSERT(rwLock->GetClass() == PlatformTypes()->coreRWLock);
-    auto state = EtsRWLock::FromEtsObject(rwLock)->GetState();
+    auto state = rwLock->GetState();
     if (EtsRWLock::State::IsUnlocked(state) || EtsRWLock::State::HasWriteLock(state)) {
         ThrowEtsException(EtsExecutionContext::GetCurrent(), PlatformTypes()->coreIllegalLockStateError,
                           "Unable to unlock ReadLock: state is already unlocked or write-locked");
         return;
     }
-    EtsRWLock::FromEtsObject(rwLock)->Unlock();
+    rwLock->Unlock();
 }
 
-void EtsWriteLock(EtsObject *rwLock)
+void EtsWriteLock(EtsRWLock *rwLock)
 {
     ASSERT(rwLock->GetClass() == PlatformTypes()->coreRWLock);
-    EtsRWLock::FromEtsObject(rwLock)->WriteLock();
+    rwLock->WriteLock();
 }
 
-void EtsWriteUnlock(EtsObject *rwLock)
+void EtsWriteUnlock(EtsRWLock *rwLock)
 {
     ASSERT(rwLock->GetClass() == PlatformTypes()->coreRWLock);
-    auto state = EtsRWLock::FromEtsObject(rwLock)->GetState();
+    auto state = rwLock->GetState();
     if (EtsRWLock::State::IsUnlocked(state) || EtsRWLock::State::HasReadLock(state)) {
         ThrowEtsException(EtsExecutionContext::GetCurrent(), PlatformTypes()->coreIllegalLockStateError,
                           "Unable to unlock WriteLock: state is already unlocked or read-locked");
         return;
     }
-    EtsRWLock::FromEtsObject(rwLock)->Unlock();
+    rwLock->Unlock();
 }
 
 int64_t GetCoroutineCount()
