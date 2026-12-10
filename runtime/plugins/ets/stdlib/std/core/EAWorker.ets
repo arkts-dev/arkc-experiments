@@ -64,6 +64,7 @@ export class EAWorker {
     private initialTask: Task = () => {};
     private static workers = new containers.ConcurrentHashMap<int, EAWorker>();
     private static activeUserWorkers = new AtomicInt(0);
+    private static readonly mainWorker = new EAWorker(new MainWorker());
     private isTaskpool = false;
     private userWorkerSlotReserved = new AtomicInt(0);
 
@@ -100,8 +101,7 @@ export class EAWorker {
         this.initialTask = task;
     }
 
-    // NOTE(panferovi): make this constructor private
-    protected constructor(worker: MainWorker) {
+    private constructor(worker: MainWorker) {
         this.worker = worker;
         this.loopStarted.set(true);
         EAWorker.workers.set(this.worker.getWorkerId(), this);
@@ -243,7 +243,7 @@ export class EAWorker {
      * @returns { EAWorker } The main worker instance
      */
     public static main(): EAWorker {
-        return mainEAWorker;
+        return EAWorker.mainWorker;
     }
 
     /**
@@ -363,7 +363,7 @@ export class EAWorker {
     }
 };
 
-export abstract class InternalWorker {
+abstract class InternalWorker {
     private readonly name: string;
     protected workerId: int;
     private errorHandler: ErrorHandlerType | undefined = undefined;
@@ -454,13 +454,7 @@ class StaticWorker extends InternalWorker {
     }
 }
 
-class MainEAWorker extends EAWorker {
-    constructor() {
-        super(new MainWorker());
-    }
-}
-
-export class MainWorker extends InternalWorker {
+class MainWorker extends InternalWorker {
     constructor() {
         super("main", MAIN_WORKER_ID);
     }
@@ -485,5 +479,3 @@ export class MainWorker extends InternalWorker {
         return undefined;
     }
 }
-
-const mainEAWorker: EAWorker;

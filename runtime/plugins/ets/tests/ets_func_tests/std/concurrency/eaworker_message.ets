@@ -226,7 +226,10 @@ function testCommunication() {
 }
 
 async function testMain() {
+    let currentWorker = EAWorker.current();
     let mainWorker = EAWorker.main();
+    arktest.assertEQ(currentWorker, mainWorker);
+    arktest.assertEQ(EAWorker.main(), mainWorker);
     let workerId = CoroutineExtras.getWorkerId();
     await mainWorker.run<void>(()=>{
         let id = CoroutineExtras.getWorkerId();
