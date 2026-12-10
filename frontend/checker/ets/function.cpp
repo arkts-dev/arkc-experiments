@@ -283,7 +283,7 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
                 !call->Callee()->AsMemberExpression()->GetComponentTypeMemberAccessors().Empty()) {
                 // LEGACY contextual inference still checks lambda bodies with
                 // temporary parameters before checking the selected context.
-                // Union invocation bindings depend on argument types, even
+                // Member invocation bindings depend on argument types, even
                 // when the callee's declaration type contains no temporary
                 // parameter. Invalidating only the call result would let
                 // ResolveSignature reuse those old applications and leak a
@@ -2497,12 +2497,11 @@ std::optional<SignatureMatch> Checker::MatchOrderSignatures(Span<Signature const
     return MatchSignatures(this, signatures, {arguments}, expr, mode, signatureKind);
 }
 
-Signature const *MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
-                                          const ArenaVector<ir::Expression *> &syntax, Span<Type *const> values,
-                                          ir::Expression *use)
+std::optional<SignatureMatch> MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
+                                                       const ArenaVector<ir::Expression *> &syntax,
+                                                       Span<Type *const> values, ir::Expression *use)
 {
-    auto match = MatchSignatures(checker, signatures, {syntax, values}, use, CallMode::NORMAL, {});
-    return match ? match->applied : nullptr;
+    return MatchSignatures(checker, signatures, {syntax, values}, use, CallMode::NORMAL, {});
 }
 
 std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const *const> signatures,
@@ -2854,7 +2853,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
                          ? *checked
                          : CompleteSignatureMatch(checker, application.source, application.applied,
                                                     application.substitution);
-        member->AddComponentTypeMemberAccessor(methods[application.group].first,
+        member->AddComponentTypeMemberAccessor(checker->Allocator(), methods[application.group].first,
                                                checker->Allocator()->New<SignatureMatch>(match));
         return match.applied;
     };

@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_UTIL_H
 #define ES2PANDA_COMPILER_LOWERING_UTIL_H
 
+#include "libarkbase/utils/span.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
@@ -55,6 +56,10 @@ enum class MethodInvocation { DIRECT, VIRTUAL };
 ir::Expression *CreateMethodReference(public_lib::Context *ctx, MethodInvocation invocation,
                                       checker::ObjectType const *owner, checker::Signature const *method,
                                       ir::Expression *receiver);
+
+ir::CallExpression *CreateCallExpression(public_lib::Context *ctx, ir::Expression *callee,
+                                         ArenaVector<ir::Expression *> arguments,
+                                         Span<checker::Type *const> typeArguments);
 
 ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,
                                      ArenaVector<ir::Statement *> &statements, CheckedInitializers &initializers);

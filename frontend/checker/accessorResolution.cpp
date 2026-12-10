@@ -173,8 +173,9 @@ Signature const *ResolveOrdinarySetter(Checker *checker, MethodType const *metho
     // call; never choose a representative by vector order or fabricated types.
     ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
     if (auto *extracted = std::get_if<Type *>(&value)) {
-        return MatchArgumentsWithValues(checker, Span<Signature const *const>(candidates), arguments, {extracted, 1},
-                                        use);
+        auto match =
+            MatchArgumentsWithValues(checker, Span<Signature const *const>(candidates), arguments, {extracted, 1}, use);
+        return match ? match->applied : nullptr;
     }
     arguments.push_back(std::get<ir::Expression *>(value));
     auto match = checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use,

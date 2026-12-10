@@ -2578,9 +2578,9 @@ static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExp
     if (extracted != nullptr) {
         InferMatchContext diagnostics {checker, util::DiagnosticType::SEMANTIC, expression->Range(), reportErrors};
         const std::array<Type *, 2> operands {expression->Object()->TsType(), extracted};
-        auto *match = MatchArgumentsWithValues(checker, Span<Signature const *const>(candidates), arguments,
-                                               Span<Type *const>(operands), expression);
-        return match != nullptr && diagnostics.ValidMatchStatus() ? match : nullptr;
+        auto match = MatchArgumentsWithValues(checker, Span<Signature const *const>(candidates), arguments,
+                                              Span<Type *const>(operands), expression);
+        return match.has_value() && diagnostics.ValidMatchStatus() ? match->applied : nullptr;
     }
     arguments.push_back(expression->Object());
     if (kind == AccessorKind::SETTER) {
@@ -3635,7 +3635,12 @@ static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpre
     if (callee->IsIntrinsicNode()) {
         auto *reference = callee->AsIntrinsicNode();
         ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
-        return checker->GetMemberLookupType(reference->Arguments()[2]->TsType())->AsObjectType();
+        auto *receiver = checker->GetMemberLookupType(reference->Arguments()[2]->TsType());
+        if (receiver->IsObjectType()) {
+            return receiver->AsObjectType();
+        }
+        // An intersection may supply the checked receiver for a particular component method.
+        return reference->Arguments()[0]->TsType()->AsObjectType();
     }
     ES2PANDA_ASSERT(callee->IsIdentifier());
     return util::Helpers::GetContainingObjectType(expr);
@@ -3698,14 +3703,19 @@ static Type *WildcardReadType(Type *type)
     return type->IsWildcardType() ? type->AsWildcardType()->GetUnderlying()->GetConstraintType() : type;
 }
 
+static Type *MethodResultType(Type *receiver, Signature const *signature)
+{
+    return signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE) ? receiver
+                                                                         : WildcardReadType(signature->ReturnType());
+}
+
 static Type *UnionMethodResult(Checker *checker, Type *receiver, Signature const *signature, ir::Expression *use)
 {
     auto *owner = checker->GetMemberLookupType(receiver);
     if (owner->IsObjectType()) {
         checker->ValidateSignatureAccessibility(owner->AsObjectType(), signature, use);
     }
-    return signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE) ? receiver
-                                                                         : WildcardReadType(signature->ReturnType());
+    return MethodResultType(receiver, signature);
 }
 
 static ir::MemberExpression::ComponentAccessorView UnionCallBindings(ir::CallExpression const *call)
@@ -3861,17 +3871,15 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     return signature->ReturnType();
 }
 
-static void CheckAbstractCall(Checker *checker, ir::CallExpression *expr)
+static bool CheckSuperCall(Checker *checker, ir::Expression const *receiver, Signature const *signature,
+                           lexer::SourcePosition const &position)
 {
-    if (expr->Callee()->IsMemberExpression() && ir::GetExtensionReceiver(expr) == nullptr) {
-        auto obj = expr->Callee()->AsMemberExpression()->Object();
-        if (obj != nullptr && obj->IsSuperExpression()) {
-            if ((expr->Signature() != nullptr) && (expr->Signature()->HasSignatureFlag(SignatureFlags::ABSTRACT))) {
-                checker->LogError(diagnostic::ABSTRACT_CALL, {}, expr->Start());
-                expr->SetTsType(checker->GlobalTypeError());
-            }
-        }
+    if (receiver != nullptr && receiver->IsSuperExpression() && signature != nullptr &&
+        signature->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
+        checker->LogError(diagnostic::ABSTRACT_CALL, {}, position);
+        return false;
     }
+    return true;
 }
 
 static bool IsDirectlyInStaticInit(const ir::AstNode *node)
@@ -3993,7 +4001,10 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 
 
     CheckOverloadCall(checker, expr);
-    CheckAbstractCall(checker, expr);
+    if (expr->Callee()->IsMemberExpression() && ir::GetExtensionReceiver(expr) == nullptr &&
+        !CheckSuperCall(checker, expr->Callee()->AsMemberExpression()->Object(), expr->Signature(), expr->Start())) {
+        expr->SetTsType(checker->GlobalTypeError());
+    }
     CheckAsyncCallInStaticInit(checker, expr);
     return expr->TsType();
 }
@@ -4364,7 +4375,6 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
             // source selector so it can resolve again during call inference.
             owner = exporter;
             name = exportedName;
-            expr->SetObjectType(exporter);
             expr->SetReceiverType(exporter);
         }
     }
@@ -4453,7 +4463,7 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
         varbinder::LocalVariable *field = nullptr;
         expr->SetAccessors(nullptr);
         if (lookup->IsObjectType()) {
-            expr->SetObjectType(lookup->AsObjectType());
+            expr->SetReceiverType(lookup->AsObjectType());
             std::tie(member, field) = ResolveObjectMember(checker, expr, extracted);
         } else if (lookup->IsArrayType() && expr->Property()->AsIdentifier()->Name() == "length") {
             member = checker->GlobalIntBuiltinType();
@@ -4495,9 +4505,9 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
             }
             properties.push_back(writes ? member : WildcardReadType(member));
             if (expr->Accessors() != nullptr) {
-                expr->AddComponentTypeMemberAccessor(receiver, expr->Accessors());
+                expr->AddComponentTypeMemberAccessor(checker->Allocator(), receiver, expr->Accessors());
             } else {
-                expr->AddComponentTypeMemberAccessor(receiver, field);
+                expr->AddComponentTypeMemberAccessor(checker->Allocator(), receiver, field);
             }
         }
     }
@@ -4588,7 +4598,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
 static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *expr, checker::ObjectType *objectType,
                                        EPtr<checker::Type> &uncheckedType, Type *extracted)
 {
-    expr->SetObjectType(objectType);
+    expr->SetReceiverType(objectType);
     auto [resType, resVar] = ResolveObjectMember(checker, expr, extracted);
     if (resType == nullptr) {
         return checker->InvalidateType(expr);
@@ -4629,16 +4639,33 @@ static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
     return true;
 }
 
-static varbinder::Variable *FindIndexMethod(Checker *checker, ObjectType *object, std::string_view methodName)
+static Type *FindIndexMethod(Checker *checker, ObjectType *object, std::string_view methodName)
 {
-    checker::PropertySearchFlags searchFlag = checker::PropertySearchFlags::SEARCH_METHOD;
-    searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
-    // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
-
-    if (!object->TypeArguments().empty()) {
-        searchFlag |= checker::PropertySearchFlags::SEARCH_ALL;
+    // Include static methods so an invalid static index declaration gets its diagnostic.
+    auto flags = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_IN_BASE |
+                 PropertySearchFlags::SEARCH_IN_INTERFACES;
+    auto *method = object->GetProperty(checker, methodName, flags);
+    auto *type = method == nullptr ? nullptr : checker->GetTypeOfVariable(method);
+    if (type == nullptr || type->IsTypeError()) {
+        return type;
     }
-    return object->GetProperty(checker, methodName, searchFlag);
+
+    const size_t arity = methodName == compiler::Signatures::SET_INDEX_METHOD ? 2 : 1;
+    auto invalidIndexer = [arity](Signature const *signature) {
+        return !signature->HasFunction() || signature->HasRestParameter() || signature->ArgCount() != arity ||
+               signature->MinArgCount() != arity || signature->Function()->IsDeclaredAsync();
+    };
+    auto const &signatures = type->AsMethodType()->CallSignatures();
+    auto firstInvalid = std::find_if(signatures.begin(), signatures.end(), invalidIndexer);
+    if (firstInvalid == signatures.end()) {
+        return type;
+    }
+
+    // Only the required indexer parameters participate in the lookup.
+    // An overload alias can otherwise admit optional or rest arguments.
+    ArenaVector<Signature const *> indexers(signatures.begin(), firstInvalid, checker->Allocator()->Adapter());
+    std::remove_copy_if(std::next(firstInvalid), signatures.end(), std::back_inserter(indexers), invalidIndexer);
+    return indexers.empty() ? nullptr : type->AsMethodType()->WithSignatures(std::move(indexers));
 }
 
 static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr, Type *extracted)
@@ -4659,19 +4686,22 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         return nullptr;
     }
 
-    if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
+    if (method == nullptr) {
         checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
         return nullptr;
+    }
+    if (method->IsTypeError()) {
+        return method;
     }
 
     if (expr->ObjType()->IsResizableArrayType() && expr->Property()->IsNumberLiteral()) {
         CheckArrayIndexValue(checker, expr);
     }
 
-    auto const &signatures = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    auto const &signatures = method->AsMethodType()->CallSignatures();
     ArenaVector<ir::Expression *> arguments {checker->Allocator()->Adapter()};
     arguments.emplace_back(expr->Property());
-    auto *signature = [&]() -> Signature const * {
+    auto match = [&]() -> std::optional<SignatureMatch> {
         if (extracted != nullptr) {
             return MatchArgumentsWithValues(checker, Span<Signature const *const>(signatures), arguments,
                                             {&extracted, 1}, expr);
@@ -4681,16 +4711,19 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
             arguments.emplace_back(assignment->Right());
         }
         auto *source = assignment != nullptr ? static_cast<ir::Expression *>(assignment) : expr;
-        auto match = checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, source,
-                                                  CallMode::NORMAL, "indexing");
-        return match ? match->applied : nullptr;
+        return checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, source,
+                                             CallMode::NORMAL, "indexing");
     }();
-    if (signature == nullptr) {
+    if (!match.has_value()) {
         checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
         return nullptr;
     }
 
+    auto *signature = match->applied;
     checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr);
+    if (!CheckSuperCall(checker, expr->Object(), signature, expr->Start())) {
+        return nullptr;
+    }
     ES2PANDA_ASSERT(signature->Function() != nullptr);
 
     if ((writes || !enumReceiver) && checker->IsClassStaticMethod(expr->ObjType(), signature)) {
@@ -4699,7 +4732,12 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
             return nullptr;
         }
     }
-    return writes ? signature->Params()[1]->TsType() : signature->ReturnType();
+    if (!signature->HasSignatureFlag(SignatureFlags::STATIC)) {
+        expr->AddComponentTypeMemberAccessor(checker->Allocator(), expr->ObjType(),
+                                             checker->Allocator()->New<SignatureMatch>(*match));
+    }
+    return writes ? GetCallParameterType(checker, signature, 1, false)
+                  : MethodResultType(MethodReceiverType(expr), signature);
 }
 
 static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)
@@ -4722,17 +4760,21 @@ static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, U
             return checker->TypeError(expr, diagnostic::ENUM_INDEX_REQUIRES_TYPE_NAME, {}, expr->Object()->Start());
         } else if (receiver->IsObjectType()) {
             auto *method = FindIndexMethod(checker, receiver->AsObjectType(), compiler::Signatures::GET_INDEX_METHOD);
-            if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
+            if (method == nullptr) {
                 checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
                 return checker->GlobalTypeError();
             }
-            methods.emplace_back(receiver, checker->GetTypeOfVariable(method)->AsMethodType());
+            if (method->IsTypeError()) {
+                return method;
+            }
+            methods.emplace_back(receiver, method->AsMethodType());
             continue;
         } else {
             checker->LogError(diagnostic::INDEX_ON_INVALID_TYPE, {}, expr->Object()->Start());
             return checker->GlobalTypeError();
         }
-        expr->AddComponentTypeMemberAccessor(receiver, static_cast<varbinder::LocalVariable *>(nullptr));
+        expr->AddComponentTypeMemberAccessor(checker->Allocator(), receiver,
+                                             static_cast<varbinder::LocalVariable *>(nullptr));
     }
 
     if (methods.empty()) {
@@ -4784,47 +4826,28 @@ static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression
                                           Type *extracted)
 {
     if (baseType->IsArrayType()) {
-        auto *dflt = baseType->AsArrayType()->ElementType();
-        checker->Analyzer().CheckNode(expr->Property());
-        if (!checker->ValidateArrayIndex(expr->Property())) {
-            // error already reported to log
-            return dflt;
+        auto *index = expr->Property();
+        checker->Analyzer().CheckNode(index);
+        if (checker->ValidateArrayIndex(index) && index->IsNumberLiteral()) {
+            CheckArrayIndexValue(checker, expr);
         }
-
-        // Check if the index value is inside array bounds if it is defined explicitly
-        if (expr->Property()->IsNumberLiteral() && !CheckArrayIndexValue(checker, expr)) {
-            // error reported to log
-            return dflt;
-        }
-
-        return dflt;
+        return baseType->AsArrayType()->ElementType();
     }
-
     if (baseType->IsTupleType()) {
-        // Slot selection reads the literal value, but the index is still a source
-        // expression and must be checked even when lowering later removes it.
+        // Slot selection uses the index literal after checking it as source.
         checker->Analyzer().CheckNode(expr->Property());
         if (!checker->ValidateTupleIndex(baseType->AsTupleType(), expr)) {
-            // error reported to log
             return baseType;
         }
-
-        if (IsMemberAssignment(expr)) {
-            // NOTE (smartin): When an assignment to a tuple type happens, see it as the boxed (stored) type of the
-            // element. This can be removed, when generics without type erasure is possible
-            auto *typeOfTuple = GetTypeOfTupleElement(checker, expr, baseType);
-            auto *storedTupleType = checker->MaybeBoxType(typeOfTuple);
-            return storedTupleType;
+        auto *element = GetTypeOfTupleElement(checker, expr, baseType);
+        if (element == nullptr) {
+            return baseType;
         }
-
-
-        // NOTE: apply capture conversion on expr type
-        auto *res = GetTypeOfTupleElement(checker, expr, baseType);
-        return (res == nullptr) ? baseType : res;
+        // Tuple fields use the boxed element representation for stores.
+        return IsMemberAssignment(expr) ? checker->MaybeBoxType(element) : element;
     }
 
     if (baseType->IsObjectType()) {
-        expr->SetObjectType(baseType->AsObjectType());
         return CheckIndexAccessMethod(checker, expr, extracted);
     }
 
@@ -4899,15 +4922,16 @@ static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *
             return nullptr;
         }
         auto *object = receiver->AsObjectType();
-        auto *property =
-            expression->IsComputed()
-                ? FindIndexMethod(checker, object,
-                                  IsMemberAssignment(expression) ? compiler::Signatures::SET_INDEX_METHOD
-                                                                 : compiler::Signatures::GET_INDEX_METHOD)
-                : PreferPartialInheritedField(
-                      checker, object, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
-                      GetSearchFlags(expression, GetTargetRef(expression), object));
-        auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
+        Type *type;
+        if (expression->IsComputed()) {
+            type = FindIndexMethod(checker, object, IsMemberAssignment(expression) ? compiler::Signatures::SET_INDEX_METHOD
+                                                                                  : compiler::Signatures::GET_INDEX_METHOD);
+        } else {
+            auto *property = PreferPartialInheritedField(
+                checker, object, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
+                GetSearchFlags(expression, GetTargetRef(expression), object));
+            type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
+        }
         if (type == nullptr || !type->IsMethodType() || type->AsMethodType()->IsAccessor()) {
             return nullptr;
         }
@@ -5139,7 +5163,6 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     }
     if (expr->IsComputed()) {
         if (baseType->IsUnionType() && (GetInitialSearchFlags(expr) & PropertySearchFlags::IS_SETTER) == 0) {
-            expr->componentTypeMemberAccessors_.emplace(checker->Allocator()->Adapter());
             return AdjustMemberType(checker, expr, CheckUnionIndexRead(checker, expr, baseType->AsUnionType()),
                                     expr->uncheckedType_);
         }
@@ -5177,7 +5200,6 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     }
 
     if (baseType->IsUnionType()) {
-        expr->componentTypeMemberAccessors_.emplace(checker->Allocator()->Adapter());
         return AdjustMemberType(checker, expr, CheckUnionMember(checker, expr, baseType->AsUnionType(), extracted),
                                 expr->uncheckedType_);
     }

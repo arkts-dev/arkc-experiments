@@ -100,7 +100,7 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
         allocator, allocator->New<ir::OpaqueTypeNode>(calleeObjType, allocator), calleePropId,
         ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     newCallee->SetTsType(staticMethodVar->TsType());
-    newCallee->SetObjectType(calleeObjType->AsObjectType());
+    newCallee->SetReceiverType(calleeObjType->AsObjectType());
     auto *newCall =
         util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, newCallee, std::move(args), nullptr, false);
     newCall->SetParent(call->Parent());

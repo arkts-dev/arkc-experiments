@@ -40,6 +40,7 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
+#include "util/nodeAllocator.h"
 #include "util/perfMetrics.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
@@ -58,7 +59,10 @@ static ir::MemberExpression *UnionMember(ir::AstNode *node)
         return nullptr;
     }
     auto *member = node->AsMemberExpression();
-    return member->GetComponentTypeMemberAccessors().empty() ? nullptr : member;
+    return member->ReceiverType() != nullptr && member->ReceiverType()->IsUnionType() &&
+                   !member->GetComponentTypeMemberAccessors().empty()
+               ? member
+               : nullptr;
 }
 
 struct UnionDispatchArm final {
@@ -119,85 +123,6 @@ static checker::ObjectType *CommonOperationOwner(ir::MemberExpression::Component
     return nullptr;
 }
 
-static checker::Signature const *FindPublishedMethod(checker::Checker *checker, checker::ObjectType const *owner,
-                                                      ir::ScriptFunction const *function)
-{
-    auto const &methods = owner->InstanceMethods(checker);
-    auto member = methods.find(function->Id()->Name());
-    if (member == methods.end() || !member->second->TsType()->IsMethodType()) {
-        return nullptr;
-    }
-    auto const &group = member->second->TsType()->AsMethodType()->CallSignatures();
-    auto it = std::find_if(group.begin(), group.end(),
-                           [function](auto *sig) { return sig->HasFunction() && sig->Function() == function; });
-    return it == group.end() ? nullptr : *it;
-}
-
-static checker::Signature const *ApplyMethod(checker::Checker *checker, checker::Signature const *declaration,
-                                             Span<checker::Type *const> arguments)
-{
-    if (declaration->TypeParams().size() != arguments.size()) {
-        return nullptr;
-    }
-    checker::Substitution substitution;
-    for (size_t i = 0; i < arguments.size(); ++i) {
-        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter()->GetOriginal(),
-                                      arguments[i]);
-    }
-    for (size_t i = 0; i < arguments.size(); ++i) {
-        auto *bound = declaration->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
-        if (bound == nullptr || !checker->Relation()->IsSubtypeOf(
-                                    arguments[i], bound->Substitute(checker->Relation(), &substitution))) {
-            return nullptr;
-        }
-    }
-    return declaration->ApplyTypeArguments(checker->Relation(), &substitution);
-}
-
-static std::optional<checker::SignatureMatch> ProjectMethod(checker::Checker *checker, checker::ObjectType *owner,
-                                                            checker::SignatureMatch const &match)
-{
-    auto *declaration = FindPublishedMethod(checker, owner, match.source->Function());
-    if (declaration == nullptr || declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {
-        return std::nullopt;
-    }
-    auto *applied = ApplyMethod(checker, declaration, match.typeArguments);
-    return applied == nullptr ? std::nullopt
-                              : std::optional {checker::SignatureMatch {declaration, applied, match.typeArguments}};
-}
-
-static checker::MethodDeclaration FindSelectedMethod(checker::Checker *checker, checker::ObjectType const *receiver,
-                                                     checker::SignatureMatch const &match)
-{
-    auto *function = match.source->Function();
-    if (auto *method = FindPublishedMethod(checker, receiver, function); method != nullptr) {
-        return {receiver, method};
-    }
-    // The declaration owner contains its own binders. Inspect the actual
-    // inherited applications, so a selected Base<Int> member keeps Int even
-    // when the receiver inherits Base through multiple declarations.
-    auto *declaration = match.source->Owner()->GetDeclNode();
-    for (auto *base : checker::CollectSupertypes(receiver)) {
-        if (base->GetDeclNode() != declaration) {
-            continue;
-        }
-        auto *method = FindPublishedMethod(checker, base, function);
-        if (method == nullptr) {
-            continue;
-        }
-        if (method == match.source) {
-            return {base, method};
-        }
-        // Publishing an inferred result can replace the selected header in
-        // the member table. Match its completed application of the same declaration.
-        auto *applied = ApplyMethod(checker, method, match.typeArguments);
-        if (applied != nullptr && checker::SignatureIsIdenticalTo(checker->Relation(), applied, match.applied)) {
-            return {base, method};
-        }
-    }
-    ES2PANDA_UNREACHABLE();
-}
-
 static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker,
                                                        ir::MemberExpression::ComponentAccessorView bindings,
                                                        std::vector<size_t> const &candidates, bool store)
@@ -251,7 +176,7 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
     auto const &first = bindings[candidates.front()].second;
     auto *method = std::get_if<checker::SignatureMatch const *>(&first);
     UnionDispatchArm arm {candidates.front(), receiver, nullptr,
-                          method != nullptr ? ProjectMethod(checker, receiver->AsObjectType(), **method)
+                          method != nullptr ? checker::ProjectSelectedMethod(checker, receiver->AsObjectType(), **method)
                                             : std::nullopt};
     if (method != nullptr && !arm.projectedMethod) {
         return std::nullopt;
@@ -423,8 +348,6 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
 {
     auto *allocator = ctx->Allocator();
     auto *ref = receiver->CloneReference(allocator, nullptr);
-    std::vector<ir::AstNode *> nodes;
-    std::string source;
     if (member->IsComputed() && match == nullptr) {
         auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
         auto bindings = member->GetComponentTypeMemberAccessors();
@@ -444,40 +367,28 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         auto *receiverType = checker->GetMemberLookupType(branch.receiver)->AsObjectType();
         auto selected = branch.projectedMethod
                             ? checker::MethodDeclaration {receiverType, branch.projectedMethod->source}
-                            : FindSelectedMethod(checker, receiverType, *match);
+                            : checker::FindSelectedMethod(checker, receiverType, *match);
         auto *object = ctx->parser->CreateFormattedExpression("(@@I1 as @@T2)", ref, branch.receiver);
-        nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, selected.owner, selected.signature, object));
-        source = "@@E1";
-    } else {
-        auto *name = member->Property()->AsIdentifier();
-        nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), name->Clone(allocator, nullptr)};
-        source = "(@@I1 as @@T2).@@I3";
-    }
-    if (match != nullptr) {
-        if (!match->typeArguments.Empty()) {
-            source += "<";
-            bool first = true;
-            for (auto *argument : match->typeArguments) {
-                nodes.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(argument, allocator));
-                source += first ? "" : ", ";
-                first = false;
-                source += "@@T" + std::to_string(nodes.size());
-            }
-            source += ">";
-        }
-        source += "(";
+        auto *callee =
+            CreateMethodReference(ctx, MethodInvocation::VIRTUAL, selected.owner, selected.signature, object);
+        ArenaVector<ir::Expression *> operands(allocator->Adapter());
+        operands.reserve(arguments.size());
         for (size_t i = 0; i < arguments.size(); ++i) {
-            source += i == 0 ? "" : ", ";
-            source += call != nullptr && call->Arguments()[i]->IsSpreadElement() ? "..." : "";
-            nodes.push_back(arguments[i]->CloneReference(allocator, nullptr));
-            source += "@@I" + std::to_string(nodes.size());
+            ir::Expression *operand = arguments[i]->CloneReference(allocator, nullptr);
+            if (call != nullptr && call->Arguments()[i]->IsSpreadElement()) {
+                operand = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(
+                    allocator, ir::AstNodeType::SPREAD_ELEMENT, allocator, operand);
+            }
+            operands.push_back(operand);
         }
-        source += ")";
-    } else if (storedValue != nullptr) {
-        nodes.push_back(storedValue->CloneReference(allocator, nullptr));
-        source += " = @@I" + std::to_string(nodes.size());
+        return CreateCallExpression(ctx, callee, std::move(operands), match->typeArguments);
     }
-    return ctx->parser->CreateFormattedExpression(source, nodes);
+    auto *name = member->Property()->AsIdentifier()->Clone(allocator, nullptr);
+    if (storedValue != nullptr) {
+        return ctx->parser->CreateFormattedExpression("(@@I1 as @@T2).@@I3 = @@I4", ref, branch.receiver, name,
+                                                      storedValue->CloneReference(allocator, nullptr));
+    }
+    return ctx->parser->CreateFormattedExpression("(@@I1 as @@T2).@@I3", ref, branch.receiver, name);
 }
 
 static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *original, ir::MemberExpression *member,

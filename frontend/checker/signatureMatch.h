@@ -37,10 +37,6 @@ class Type;
 // element, or the element type of an array rest.
 Type *GetCallParameterType(Checker const *checker, Signature const *signature, size_t index, bool spread);
 
-Signature const *MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
-                                          const ArenaVector<ir::Expression *> &syntax, Span<Type *const> values,
-                                          ir::Expression *use);
-
 // Keep the selected source declaration independent of its call-local generic
 // application. Invocation lowering must retain the checked source protocol.
 struct SignatureMatch final {
@@ -50,6 +46,10 @@ struct SignatureMatch final {
     // The borrowed storage belongs to the checker arena, not the source AST.
     Span<Type *const> const typeArguments {};
 };
+
+std::optional<SignatureMatch> MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
+                                                       const ArenaVector<ir::Expression *> &syntax,
+                                                       Span<Type *const> values, ir::Expression *use);
 
 std::optional<SignatureMatch> MatchClassCall(Checker *checker, MethodType *method, ir::CallExpression *call,
                                              Type *factory);

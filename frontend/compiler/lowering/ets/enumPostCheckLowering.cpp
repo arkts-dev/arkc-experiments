@@ -321,7 +321,7 @@ static void AdjustEnumUses(public_lib::Context *ctx, ir::AstNode *node)
             auto bindings = member->GetComponentTypeMemberAccessors();
             if (member->ReceiverType()->IsArrayType() && IsNumericEnumObject(member->Property()->TsType())) {
                 member->SetProperty(ExtractValue(ctx, member->Property()));
-            } else if (!bindings.empty()) {
+            } else if (member->ReceiverType()->IsUnionType() && !bindings.empty()) {
                 // Every receiver admits the same index conversion. Apply it
                 // to the source operand before dispatch captures its value.
                 for (auto const &[receiver, binding] : bindings) {

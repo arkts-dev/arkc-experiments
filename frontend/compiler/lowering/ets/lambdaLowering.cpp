@@ -489,6 +489,9 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
         if (node->IsTyped() && node->AsTyped()->TsType() != nullptr) {
             node->AsTyped()->SetTsType(node->AsTyped()->TsType()->Substitute(checker->Relation(), substitution));
         }
+        if (node->IsMemberExpression()) {
+            node->AsMemberExpression()->SubstituteAccessTypes(checker->Relation(), *substitution);
+        }
         if (node->IsCallExpression()) {
             auto *call = node->AsCallExpression();
             call->SetSignature(call->Signature()->Substitute(checker->Relation(), substitution));

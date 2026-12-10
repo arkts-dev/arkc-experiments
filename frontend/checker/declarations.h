@@ -23,6 +23,7 @@
 #include "libarkbase/utils/span.h"
 #include "util/eheap.h"
 
+#include <optional>
 #include <vector>
 
 namespace ark::es2panda::varbinder {
@@ -92,6 +93,12 @@ struct MethodDeclaration final {
     ObjectType const *owner;
     Signature const *signature;
 };
+
+struct SignatureMatch;
+
+std::optional<SignatureMatch> ProjectSelectedMethod(Checker *checker, ObjectType const *owner,
+                                                    SignatureMatch const &match);
+MethodDeclaration FindSelectedMethod(Checker *checker, ObjectType const *receiver, SignatureMatch const &match);
 
 bool IsInterfaceDefaultMethod(Signature const *signature);
 

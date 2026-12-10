@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 
+#include "checker/signatureMatch.h"
 #include "checker/typeContext.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/signature.h"
+#include "checker/types/typeRelation.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
@@ -51,9 +54,40 @@ checker::ObjectType *MemberExpression::ObjType() const noexcept
                                         : nullptr;
 }
 
-void MemberExpression::SetObjectType(checker::ObjectType *type) noexcept
+void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, checker::Substitution const &substitution)
 {
-    receiverType_ = type;
+    if (receiverType_ != nullptr) {
+        receiverType_ = receiverType_->Substitute(relation, &substitution);
+    }
+    if (uncheckedType_ != nullptr) {
+        uncheckedType_ = uncheckedType_->Substitute(relation, &substitution);
+    }
+    if (!componentTypeMemberAccessors_.has_value()) {
+        return;
+    }
+    // Checked calls in the moved body use the new binders, including the
+    // receiver application and the arguments of a selected generic indexer.
+    for (auto &[type, binding] : *componentTypeMemberAccessors_) {
+        type = type->Substitute(relation, &substitution);
+        auto *selected = std::get_if<checker::SignatureMatch const *>(&binding);
+        if (selected == nullptr) {
+            continue;
+        }
+        auto const &match = **selected;
+        auto *allocator = match.source->Domain().Allocator();
+        Span<checker::Type *const> arguments;
+        if (!match.typeArguments.empty()) {
+            auto *types = allocator->New<ArenaVector<checker::Type *>>(allocator->Adapter());
+            types->reserve(match.typeArguments.size());
+            for (auto *typeArgument : match.typeArguments) {
+                types->push_back(typeArgument->Substitute(relation, &substitution));
+            }
+            arguments = {types->data(), types->size()};
+        }
+        auto *source = match.source->Substitute(relation, &substitution);
+        auto *applied = match.applied->Substitute(relation, &substitution);
+        binding = allocator->New<checker::SignatureMatch>(checker::SignatureMatch {source, applied, arguments});
+    }
 }
 
 bool MemberExpression::IsPrivateReference() const noexcept
@@ -155,9 +189,13 @@ std::string MemberExpression::ToString() const
     return str1 + '.' + str2;
 }
 
-void MemberExpression::AddComponentTypeMemberAccessor(checker::Type *t, MemberAccessor m)
+void MemberExpression::AddComponentTypeMemberAccessor(ArenaAllocator *allocator, checker::Type *type,
+                                                      MemberAccessor accessor)
 {
-    componentTypeMemberAccessors_->emplace_back(t, m);
+    if (!componentTypeMemberAccessors_.has_value()) {
+        componentTypeMemberAccessors_.emplace(allocator->Adapter());
+    }
+    componentTypeMemberAccessors_->emplace_back(type, accessor);
 }
 
 MemberExpression::ComponentAccessorView MemberExpression::GetComponentTypeMemberAccessors() const

@@ -13,77 +13,80 @@
  * limitations under the License.
  */
 
-//
-// desc: Object index access syntax is translated to the call of special setter (in case of assignment):
-//       "obj[i] = val; => obj.S_set(i, val);"
-//   	 or getter (in all the other cases):
-//   	 "...obj[i]... => ...obj.S_get(i)..."
-//      methods.
-//
-
 #include "checker/checker.h"
+#include "checker/declarations.h"
+#include "checker/signatureMatch.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/ets/enumPostCheckLowering.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/thisExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "objectIndexAccess.h"
 
+#include <cstddef>
+#include <string>
+#include <utility>
+
 namespace ark::es2panda::compiler {
-static ir::AstNode *ProcessIndexSetAccess(public_lib::Context *ctx, ir::AssignmentExpression *assignmentExpression)
+static ir::CallExpression *CreateIndexCall(public_lib::Context *ctx, ir::MemberExpression *member,
+                                           ir::Expression *value = nullptr)
 {
-    //  Note! We assume that parser and checker phase nave been already passed correctly, thus the class has
-    //  required accessible index method[s] and all the types are properly resolved.
-
-    auto *const parser = ctx->parser;
-    auto *const checker = ctx->GetChecker();
-    auto *const memberExpression = assignmentExpression->Left()->AsMemberExpression();
-
-    static std::string const CALL_EXPRESSION =
-        std::string {"@@E1."} + std::string {compiler::Signatures::SET_INDEX_METHOD} + "(@@E2, @@E3)";
-
-    ir::Expression *loweringResult = parser->CreateFormattedExpression(
-        CALL_EXPRESSION, memberExpression->Object(), memberExpression->Property(), assignmentExpression->Right());
-
-    ES2PANDA_ASSERT(loweringResult != nullptr);
-    loweringResult->SetParent(assignmentExpression->Parent());
-    loweringResult->SetRange(assignmentExpression->Range());
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(),
-                                                                  NearestScope(assignmentExpression->Parent()));
-    CheckLoweredNode(checker->Binder(), checker, loweringResult);
-    LowerEnumCallArguments(ctx, loweringResult->AsCallExpression());
-    loweringResult->AddModifiers(ir::ModifierFlags::SETTER);
-    return loweringResult;
+    auto bindings = member->GetComponentTypeMemberAccessors();
+    if (bindings.empty()) {
+        // Enum type names use a generated static index operation.
+        ES2PANDA_ASSERT(value == nullptr);
+        static const std::string source =
+            std::string {"@@E1."} + std::string {Signatures::GET_INDEX_METHOD} + "(@@E2)";
+        return ctx->parser->CreateFormattedExpression(source, member->Object(), member->Property())->AsCallExpression();
+    }
+    ES2PANDA_ASSERT(bindings.Size() == 1);
+    auto *match = std::get<checker::SignatureMatch const *>(bindings[0].second);
+    auto selected = checker::FindSelectedMethod(ctx->GetChecker(), member->ObjType(), *match);
+    auto *receiver = member->Object();
+    auto invocation = MethodInvocation::VIRTUAL;
+    if (receiver->IsSuperExpression()) {
+        invocation = MethodInvocation::DIRECT;
+        // A super invocation passes this to the selected base declaration.
+        receiver = ctx->AllocNode<ir::ThisExpression>();
+        receiver->SetRange(member->Object()->Range());
+    }
+    auto *allocator = ctx->Allocator();
+    auto *callee = CreateMethodReference(ctx, invocation, selected.owner, selected.signature, receiver);
+    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
+    arguments.push_back(member->Property());
+    if (value != nullptr) {
+        arguments.push_back(value);
+    }
+    return CreateCallExpression(ctx, callee, std::move(arguments), match->typeArguments);
 }
 
-static ir::AstNode *ProcessIndexGetAccess(public_lib::Context *ctx, ir::MemberExpression *memberExpression)
+static ir::CallExpression *LowerIndexAccess(public_lib::Context *ctx, ir::MemberExpression *member,
+                                            ir::AssignmentExpression *assignment = nullptr)
 {
-    auto *const parser = ctx->parser;
-    auto *const checker = ctx->GetChecker();
-
-    //  Note! We assume that parser and checker phase nave been already passed correctly, thus the class has
-    //  required accessible index method[s] and all the types are properly resolved.
-    static std::string const CALL_EXPRESSION =
-        std::string {"@@E1."} + std::string {Signatures::GET_INDEX_METHOD} + "(@@E2)";
-
-    // Parse ArkTS code string and create and process corresponding AST node(s)
-    auto *const loweringResult =
-        parser->CreateFormattedExpression(CALL_EXPRESSION, memberExpression->Object(), memberExpression->Property());
-    loweringResult->AddModifiers(ir::ModifierFlags::GETTER);
-    loweringResult->SetParent(memberExpression->Parent());
-    loweringResult->SetRange(memberExpression->Range());
-
-    CheckLoweredNode(checker->Binder(), checker, loweringResult);
-    LowerEnumCallArguments(ctx, loweringResult->AsCallExpression());
-    return loweringResult;
+    auto *checker = ctx->GetChecker();
+    auto *original = assignment == nullptr ? static_cast<ir::Expression *>(member) : assignment;
+    auto *call = CreateIndexCall(ctx, member, assignment == nullptr ? nullptr : assignment->Right());
+    call->SetParent(original->Parent());
+    call->SetRange(original->Range());
+    if (assignment == nullptr) {
+        call->AddModifiers(ir::ModifierFlags::GETTER);
+    }
+    auto *binder = checker->Binder();
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(original->Parent()));
+    CheckLoweredNode(binder, checker, call);
+    LowerEnumCallArguments(ctx, call);
+    if (assignment != nullptr) {
+        call->AddModifiers(ir::ModifierFlags::SETTER);
+    }
+    return call;
 }
 
 static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::AssignmentExpression *assignmentExpression)
@@ -95,11 +98,7 @@ static ir::AstNode *ProcessTupleSetAccess(public_lib::Context *ctx, ir::Assignme
     auto const tupleThreshold = checker->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
 
     std::size_t value = memberExpression->Property()->AsNumberLiteral()->Number().GetInt();
-    if (value < tupleThreshold) {
-        // This case will be processes in 'ProcessTupleGetAccess' method!
-        return assignmentExpression;
-    }
-
+    ES2PANDA_ASSERT(value >= tupleThreshold);
     value -= tupleThreshold;
 
     auto const code = "@@E1." + std::string {compiler::Signatures::TUPLE_ARRAY} + '.' +
@@ -154,52 +153,50 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
         return memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS && memberExpr->ObjType() != nullptr;
     };
 
-    const auto isTupleAccess =
-        [checker = Context()->GetChecker()](ir::MemberExpression *const memberExpr)
-        -> std::optional<checker::TupleType const *> {
-        if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            // Match the checker's receiver view, including reduced unions and
-            // declared tuple bounds. Keep the original checked receiver AST.
-            auto *type = memberExpr->ReceiverType();
-            if (type == nullptr) {
-                type = checker->GetMemberLookupType(memberExpr->Object()->TsType());
-            }
-            if (type->IsTupleType()) {
-                return std::make_optional(type->AsTupleType());
-            }
+    auto tupleReceiver =
+        [checker = Context()->GetChecker()](ir::MemberExpression *member) -> checker::TupleType const * {
+        if (member->Kind() != ir::MemberExpressionKind::ELEMENT_ACCESS) {
+            return nullptr;
         }
-        return std::nullopt;
+        // Prefer the checked receiver, including narrowed and generic tuple types.
+        auto *type = member->ReceiverType();
+        if (type == nullptr) {
+            type = checker->GetMemberLookupType(member->Object()->TsType());
+        }
+        return type->IsTupleType() ? type->AsTupleType() : nullptr;
     };
 
-    program->Ast()->TransformChildrenRecursively(
-        [ctx = Context(), &isGetSetExpression, &isTupleAccess](ir::AstNode *const ast) {
-            if (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->Left()->IsMemberExpression()) {
-                auto *const memberExpr = ast->AsAssignmentExpression()->Left()->AsMemberExpression();
-                if (isGetSetExpression(memberExpr)) {
-                    return ProcessIndexSetAccess(ctx, ast->AsAssignmentExpression());
-                }
-
-                if (isTupleAccess(memberExpr)) {
-                    return ProcessTupleSetAccess(ctx, ast->AsAssignmentExpression());
-                }
+    program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context(), &isGetSetExpression,
+                                                           &tupleReceiver](ir::AstNode *ast) -> ir::AstNode * {
+        if (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->Left()->IsMemberExpression()) {
+            auto *assignment = ast->AsAssignmentExpression();
+            auto *member = assignment->Left()->AsMemberExpression();
+            if (isGetSetExpression(member)) {
+                return LowerIndexAccess(ctx, member, assignment);
             }
-            return ast;
-        });
-
-    program->Ast()->TransformChildrenRecursively(
-        [ctx = Context(), &isGetSetExpression, &isTupleAccess](ir::AstNode *const ast) {
-            if (ast->IsMemberExpression()) {
-                auto *const memberExpr = ast->AsMemberExpression();
-                if (isGetSetExpression(memberExpr)) {
-                    return ProcessIndexGetAccess(ctx, memberExpr);
-                }
-
-                if (auto type = isTupleAccess(memberExpr); type.has_value()) {
-                    return ProcessTupleGetAccess(ctx, memberExpr, *type);
-                }
+            if (tupleReceiver(member) != nullptr) {
+                return ProcessTupleSetAccess(ctx, assignment);
             }
+        }
+        if (!ast->IsMemberExpression()) {
             return ast;
-        });
+        }
+        auto *member = ast->AsMemberExpression();
+        auto *parent = member->Parent();
+        bool const writes = parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member;
+        if (isGetSetExpression(member)) {
+            return writes ? ast : LowerIndexAccess(ctx, member);
+        }
+        if (auto *type = tupleReceiver(member); type != nullptr) {
+            // Direct tuple fields remain assignment references. Only
+            // writes to the variadic backing array need a separate call.
+            auto threshold = ctx->GetChecker()->GetGlobalTypesHolder()->VariadicTupleTypeThreshold();
+            if (!writes || static_cast<size_t>(member->Property()->AsNumberLiteral()->Number().GetInt()) < threshold) {
+                return ProcessTupleGetAccess(ctx, member, type);
+            }
+        }
+        return ast;
+    });
 
     return true;
 }
@@ -207,13 +204,9 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
 bool ObjectIndexLowering::PostconditionForProgram(const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) {
-        if (ast->IsMemberExpression() &&
-            ast->AsMemberExpression()->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            if (auto const *const objectType = ast->AsMemberExpression()->ObjType(); objectType != nullptr) {
-                return true;
-            }
-        }
-        return false;
+        return ast->IsMemberExpression() &&
+               ast->AsMemberExpression()->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS &&
+               ast->AsMemberExpression()->ObjType() != nullptr;
     });
 }
 

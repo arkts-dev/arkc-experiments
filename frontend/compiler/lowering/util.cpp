@@ -38,9 +38,11 @@
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/parser.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
+#include "util/nodeAllocator.h"
 #include "util/ustring.h"
 #include "varbinder/binder.h"
 
@@ -494,6 +496,25 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
         return nullptr;
     }
     return decl->Node();
+}
+
+ir::CallExpression *CreateCallExpression(public_lib::Context *ctx, ir::Expression *callee,
+                                         ArenaVector<ir::Expression *> arguments,
+                                         Span<checker::Type *const> typeArguments)
+{
+    auto *allocator = ctx->Allocator();
+    ir::TSTypeParameterInstantiation *typeArgumentNodes = nullptr;
+    if (!typeArguments.Empty()) {
+        ArenaVector<ir::TypeNode *> nodes(allocator->Adapter());
+        nodes.reserve(typeArguments.Size());
+        for (auto *type : typeArguments) {
+            nodes.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator));
+        }
+        typeArgumentNodes =
+            util::NodeAllocator::ForceSetParent<ir::TSTypeParameterInstantiation>(allocator, std::move(nodes));
+    }
+    return util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, callee, std::move(arguments),
+                                                                   typeArgumentNodes, false);
 }
 
 ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *input,

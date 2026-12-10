@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_IR_EXPRESSION_MEMBER_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_MEMBER_EXPRESSION_H
 
+#include "checker/types/type.h"
 #include "ir/expression.h"
 #include "libarkbase/utils/span.h"
 #include "varbinder/variable.h"
@@ -173,6 +174,8 @@ public:
         return receiverType_;
     }
 
+    void SubstituteAccessTypes(checker::TypeRelation *relation, checker::Substitution const &substitution);
+
     void SetReceiverType(checker::Type *type) noexcept
     {
         receiverType_ = type;
@@ -185,8 +188,6 @@ public:
         ES2PANDA_ASSERT(Property());
         Property()->SetVariable(propVar);
     }
-
-    void SetObjectType(checker::ObjectType *objType) noexcept;
 
     [[nodiscard]] checker::Type *UncheckedType() const noexcept
     {
@@ -202,8 +203,8 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 
-    void AddComponentTypeMemberAccessor(checker::Type *t, MemberAccessor m);
-    // Ordinary bound members have no component dispatch table.
+    void AddComponentTypeMemberAccessor(ArenaAllocator *allocator, checker::Type *type, MemberAccessor accessor);
+    // Union access records each alternative. An object indexer records its selected method.
     ComponentAccessorView GetComponentTypeMemberAccessors() const;
 
     std::string ToString() const override;

@@ -465,7 +465,7 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     HandleDeclarationNode(uctx, calleeMethod);
 
     mexpr->SetTsType(methodVar->TsType());
-    mexpr->SetObjectType(boxedType->AsObjectType());
+    mexpr->SetReceiverType(boxedType->AsObjectType());
     call->SetTsType(unboxedType);
     call->SetSignature(PrimitiveImplementation(uctx,
         Span<checker::Signature const *const>(methodVar->TsType()->AsMethodType()->CallSignatures()), {}, unboxedType));
@@ -504,7 +504,7 @@ static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, check
     HandleDeclarationNode(uctx, calleeMethod);
 
     memberExpr->SetTsType(methodVar->TsType());
-    memberExpr->SetObjectType(boxedExprType);
+    memberExpr->SetReceiverType(boxedExprType);
     call->SetTsType(toType);
     call->SetSignature(PrimitiveImplementation(uctx,
         Span<checker::Signature const *const>(methodVar->TsType()->AsMethodType()->CallSignatures()), {exprType}, toType));

@@ -19,6 +19,7 @@
 #include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeResolver.h"
@@ -766,6 +767,81 @@ static bool MethodCanOverride(Checker *checker, Signature const *base, Signature
     }
     auto *adapted = checker->AdjustForTypeParameters(base, derived);
     return adapted != nullptr && SignatureCanOverride(checker->Relation(), base, adapted);
+}
+
+static Signature const *FindPublishedMethod(Checker *checker, ObjectType const *owner, ir::ScriptFunction const *function)
+{
+    auto const &methods = owner->InstanceMethods(checker);
+    auto member = methods.find(function->Id()->Name());
+    if (member == methods.end() || !member->second->TsType()->IsMethodType()) {
+        return nullptr;
+    }
+    auto const &group = member->second->TsType()->AsMethodType()->CallSignatures();
+    auto it = std::find_if(group.begin(), group.end(),
+                           [function](auto *sig) { return sig->HasFunction() && sig->Function() == function; });
+    return it == group.end() ? nullptr : *it;
+}
+
+static Signature const *ApplyMethodTypeArguments(Checker *checker, Signature const *declaration, Span<Type *const> arguments)
+{
+    if (declaration->TypeParams().size() != arguments.size()) {
+        return nullptr;
+    }
+    Substitution substitution;
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        substitution.insert_or_assign(declaration->TypeParams()[i]->AsTypeParameter()->GetOriginal(), arguments[i]);
+    }
+    for (size_t i = 0; i < arguments.size(); ++i) {
+        auto *bound = declaration->TypeParams()[i]->AsTypeParameter()->GetConstraintType();
+        if (bound == nullptr ||
+            !checker->Relation()->IsSubtypeOf(arguments[i], bound->Substitute(checker->Relation(), &substitution))) {
+            return nullptr;
+        }
+    }
+    return declaration->ApplyTypeArguments(checker->Relation(), &substitution);
+}
+
+std::optional<SignatureMatch> ProjectSelectedMethod(Checker *checker, ObjectType const *owner,
+                                                    SignatureMatch const &match)
+{
+    auto *declaration = FindPublishedMethod(checker, owner, match.source->Function());
+    if (declaration == nullptr || declaration->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
+        return std::nullopt;
+    }
+    auto *applied = ApplyMethodTypeArguments(checker, declaration, match.typeArguments);
+    return applied == nullptr ? std::nullopt
+                              : std::optional {SignatureMatch {declaration, applied, match.typeArguments}};
+}
+
+MethodDeclaration FindSelectedMethod(Checker *checker, ObjectType const *receiver, SignatureMatch const &match)
+{
+    auto *function = match.source->Function();
+    if (auto *method = FindPublishedMethod(checker, receiver, function); method != nullptr) {
+        return {receiver, method};
+    }
+    // The declaration owner contains its own binders. Inspect the actual
+    // inherited applications, so a selected Base<Int> member keeps Int even
+    // when the receiver inherits Base through multiple declarations.
+    auto *declaration = match.source->Owner()->GetDeclNode();
+    for (auto *base : CollectSupertypes(receiver)) {
+        if (base->GetDeclNode() != declaration) {
+            continue;
+        }
+        auto *method = FindPublishedMethod(checker, base, function);
+        if (method == nullptr) {
+            continue;
+        }
+        if (method == match.source) {
+            return {base, method};
+        }
+        // Publishing an inferred result can replace the selected header in
+        // the member table. Match its completed application of the same declaration.
+        auto *applied = ApplyMethodTypeArguments(checker, method, match.typeArguments);
+        if (applied != nullptr && SignatureIsIdenticalTo(checker->Relation(), applied, match.applied)) {
+            return {base, method};
+        }
+    }
+    ES2PANDA_UNREACHABLE();
 }
 
 bool IsInterfaceDefaultMethod(Signature const *signature)
