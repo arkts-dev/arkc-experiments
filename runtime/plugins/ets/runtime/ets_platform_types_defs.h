@@ -77,7 +77,7 @@
     /* Core error handling */                                                                                         \
     TP("Larkruntime/StackTraceElement;", arkruntimeStackTraceElement)                                                \
     TP("Lstd/core/ErrorOptions;", coreErrorOptions)                                                                   \
-    TP("Larkruntime/ErrorOptionsImpl;", coreErrorOptionsImpl)                                                        \
+    TP("Lstd/core/ErrorOptionsImpl;", coreErrorOptionsImpl)                                                        \
     TP("Lstd/core/OutOfMemoryError;", coreOutOfMemoryError)                                                           \
     TP("Lstd/core/StackOverflowError;", coreStackOverflowError)                                                       \
     TP("Lstd/core/IllegalArgumentError;", coreIllegalArgumentError)                                                   \

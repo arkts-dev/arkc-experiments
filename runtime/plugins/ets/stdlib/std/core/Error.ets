@@ -18,18 +18,6 @@ package std.core;
 import { StackTrace, StackTraceElement } from "arkruntime"
 
 /**
- * Defines ErrorOptions interface
- */
-export interface ErrorOptions {
-    /**
-     * Specifies cause of an Error
-     *
-     * @default undefined
-     */
-    cause?: Object
-}
-
-/**
  * Defines Error class
  */
 export class Error {

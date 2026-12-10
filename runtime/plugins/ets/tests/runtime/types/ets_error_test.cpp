@@ -15,6 +15,8 @@
 
 #include <gtest/gtest.h>
 
+#include "plugins/ets/runtime/ets_exceptions.h"
+#include "runtime/include/thread_scopes.h"
 #include "types/ets_error.h"
 #include "plugins/ets/tests/runtime/types/ets_test_mirror_classes.h"
 
@@ -63,6 +65,11 @@ public:
         };
     }
 
+    static ObjectHeader *GetCause(EtsObject *error)
+    {
+        return ObjectAccessor::GetObject(error, MEMBER_OFFSET(EtsError, cause_));
+    }
+
 protected:
     PandaEtsVM *vm_ = nullptr;  // NOLINT(misc-non-private-member-variables-in-classes)
 };
@@ -73,6 +80,22 @@ TEST_F(EtsErrorTest, StdCoreErrorMemoryLayout)
 {
     EtsClass *errorClass = PlatformTypes(vm_)->coreError;
     MirrorFieldInfo::CompareMemberOffsets(errorClass, GetErrorMembers());
+}
+
+TEST_F(EtsErrorTest, NativeExceptionPreservesCause)
+{
+    auto *coro = EtsCoroutine::GetCurrent();
+    ScopedManagedCodeThread managedScope(coro);
+    auto *executionCtx = EtsExecutionContext::FromMT(coro);
+    EtsHandleScope scope(executionCtx);
+    auto *klass = PlatformTypes(executionCtx)->coreError;
+    EtsHandle<EtsObject> cause(executionCtx, SetupEtsException(executionCtx, klass, "original"));
+    ASSERT_NE(cause.GetPtr(), nullptr);
+    coro->SetException(cause.GetPtr()->GetCoreType());
+    auto *error = SetupEtsException(executionCtx, klass, "replacement");
+    ASSERT_NE(error, nullptr);
+    EXPECT_FALSE(coro->HasPendingException());
+    EXPECT_EQ(GetCause(error), cause.GetPtr()->GetCoreType());
 }
 
 }  // namespace ark::ets::test
