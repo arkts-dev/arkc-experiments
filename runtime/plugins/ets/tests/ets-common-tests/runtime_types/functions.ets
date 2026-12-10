@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import { Runtime } from "arkruntime";
-
 function xassert(a: Any, b: Any) { return arktest.assertEQ(a, b) }
 
 function fakeLambdaInvoke(a: string, b: string | undefined): string {
@@ -29,8 +27,7 @@ class FakeLambdaObject extends Lambda2<Any, Any, Any> implements Function1<Any, 
     }
 
     public invokeR1(a: Any, ...r: FixedArray<Any>): Any {
-        r = Runtime.restArgumentsUnderapplicationStub(r, 1)
-        return fakeLambdaInvoke(a as string, r[0] as string | undefined)
+        return fakeLambdaInvoke(a as string, r.length == 0 ? undefined : r[0] as string | undefined)
     }
 
     public invoke2(a: Any, b: Any): Any {

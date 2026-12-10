@@ -15,8 +15,6 @@
 
 package arkruntime;
 
-import { __lambdaUnsafeCallStub } from "std/core";
-
 /**
  * Provides core functionality of ArkTS runtime.
  */
@@ -48,75 +46,6 @@ export final class Runtime {
      */
     public native static isLittleEndianPlatform(): boolean;
 
-    // Internal stub to create a FixedArray with elements prepended in front of the original array
-    /**
-     * Internal stub to create a new FixedArray with specified elements prepended to the front of the original array.
-     *
-     * @param { FixedArray<Any> } original The original FixedArray
-     * @param { FixedArray<Any> } front The FixedArray to prepend
-     * @returns { FixedArray<Any> } A new FixedArray containing the prepended elements
-     */
-    static addFrontElementsStub(original: FixedArray<Any>, front: FixedArray<Any>): FixedArray<Any> {
-        let res = stub.allocateFixedArray(Type.of(original), original.length + front.length) as FixedArray<Any>
-        for (let i: int = 0; i < front.length; ++i) {
-            res[i] = front[i]
-        }
-        for (let i: int = 0; i < original.length; ++i) {
-            res[i + front.length] = original[i]
-        }
-        return res
-    }
-
-    // Internal stub to create a FixedArray with several elements removed from front of the original array
-    /**
-     * Internal stub to create a new FixedArray with specified number of elements removed from
-     * the front of the original array.
-     *
-     * @param { FixedArray<Any> } original The original FixedArray
-     * @param { int } count The number of elements to remove from the front
-     * @returns { FixedArray<Any> } A new FixedArray with the specified elements removed
-     */
-    static removeFrontElementsStub(original: FixedArray<Any>, count: int): FixedArray<Any> {
-        let res = stub.allocateFixedArray(Type.of(original), original.length - count) as FixedArray<Any>
-        for (let i: int = count; i < original.length; ++i) {
-            res[i - count] = original[i]
-        }
-        return res
-    }
-
-    // Internal stub to pad rest arguments array to handle possible argument underapplication
-    /**
-     * Internal stub to pad rest arguments array to handle possible argument underapplication.
-     *
-     * @param { FixedArray<Any> } rest The FixedArray of rest arguments
-     * @param { int } required The required minimum number of arguments
-     * @returns { FixedArray<Any> } A FixedArray with length at least required
-     */
-    static restArgumentsUnderapplicationStub(rest: FixedArray<Any>, required: int): FixedArray<Any> {
-        if (rest.length >= required) {
-            return rest
-        }
-        let newRest : FixedArray<Any> = new FixedArray<Any>(required)
-        for (let i: int = 0; i < rest.length; ++i) {
-            newRest[i] = rest[i]
-        }
-        for (let i: int = rest.length; i < required; ++i) {
-            newRest[i] = undefined
-        }
-        return newRest
-    }
-
-    // Internal stub to handle a generic case of unsafeCall for std.core.Lambda... helper classes
-    /**
-     * Internal stub to handle the generic case of unsafeCall for std.core.Lambda... helper classes.
-     *
-     * @param { Function } fn The function to call
-     * @param { FixedArray<Any> } r The FixedArray containing call arguments
-     * @returns { Any } The result of the function call
-     */
-    static lambdaUnsafeCallStub(fn: Function, r: FixedArray<Any>): Any {
-        return __lambdaUnsafeCallStub(fn, r)
-    }
 
 }
 

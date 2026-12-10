@@ -17,6 +17,42 @@ package arkruntime;
 
 @annotation.InternalAPI
 export namespace stub {
+    // Allocate an array of the exact runtime array type. Callers initialize its elements.
+    export native function allocateFixedArray(type: Type, length: int): Object;
+
+    /**
+     * Creates an array of the original type with the specified elements prepended.
+     *
+     * @param { FixedArray<Any> } original The original FixedArray
+     * @param { FixedArray<Any> } front The FixedArray to prepend
+     * @returns { FixedArray<Any> } A new FixedArray containing the prepended elements
+     */
+    export function prependElements(original: FixedArray<Any>, front: FixedArray<Any>): FixedArray<Any> {
+        let res = allocateFixedArray(Type.of(original), original.length + front.length) as FixedArray<Any>
+        for (let i: int = 0; i < front.length; ++i) {
+            res[i] = front[i]
+        }
+        for (let i: int = 0; i < original.length; ++i) {
+            res[i + front.length] = original[i]
+        }
+        return res
+    }
+
+    /**
+     * Creates an array of the original type with the specified elements removed from the front.
+     *
+     * @param { FixedArray<Any> } original The original FixedArray
+     * @param { int } count The number of elements to remove from the front
+     * @returns { FixedArray<Any> } A new FixedArray with the specified elements removed
+     */
+    export function dropFrontElements(original: FixedArray<Any>, count: int): FixedArray<Any> {
+        let res = allocateFixedArray(Type.of(original), original.length - count) as FixedArray<Any>
+        for (let i: int = count; i < original.length; ++i) {
+            res[i - count] = original[i]
+        }
+        return res
+    }
+
     // String concatenation accepts the full Any domain, including null and undefined.
     export function stringifyAny(a: Any): String {
         if (a instanceof Object) {
@@ -34,8 +70,6 @@ export namespace stub {
     export function createNeverError(): Error {
         return new NeverError("unreachable: never");
     }
-    // Allocate an array of the exact runtime array type. Callers initialize its elements.
-    export native function allocateFixedArray(type: Type, length: int): Object;
 
     export function toValueArray(arr: FixedArray<boolean>): ValueArray<boolean> {
         let result = new ValueArray<boolean>(arr.length)

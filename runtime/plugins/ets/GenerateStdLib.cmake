@@ -20,6 +20,8 @@ function(regenerate_and_check_stdlib)
         list(APPEND GEN_FILES "${STD_CORE}/${file}")
     endforeach()
 
+    list(APPEND GEN_FILES "stdlib/arkruntime/LambdaCall.ets")
+
     set(GEN_SCRIPTS "genlib.sh" )
 
     message(STATUS "Generating part of StdLib")

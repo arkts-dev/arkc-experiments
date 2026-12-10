@@ -140,6 +140,7 @@ def copy_files_with_filter(
 def validate_templates(template_dir: Path, stdlib_dir: Path):
     template_mapping = {
         "Function.ets.j2": stdlib_dir / "std" / "core" / "Function.ets",
+        "LambdaCall.ets.j2": stdlib_dir / "arkruntime" / "LambdaCall.ets",
         "DataView.ets.j2": stdlib_dir / "std" / "core" / "DataView.ets",
         "Tuple.ets.j2": stdlib_dir / "std" / "core" / "Tuple.ets",
         "typedArray.ets.j2": stdlib_dir / "std" / "core" / "TypedArrays.ets",
