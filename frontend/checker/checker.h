@@ -239,7 +239,6 @@ public:
 
     ObjectType *GlobalObjectType() const;
     UnionType *GlobalUnionUndefinedNull() const;
-    UnionType *GlobalUnionUndefinedNullObject() const;
     ObjectType *GlobalBuiltinClassType() const;
     ObjectType *GlobalBuiltinResizableArrayType() const;
     ObjectType *GlobalBuiltinStringType() const;

@@ -40,7 +40,6 @@
 #include "ir/base/templateElement.h"
 #include "ir/ets/module.h"
 #include "ir/expression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -1487,42 +1486,6 @@ void CodeGen::ResolveConditionalResultNumeric(const ir::AstNode *node, [[maybe_u
     }
 }
 
-template <typename CondCompare, bool BEFORE_LOGICAL_NOT>
-void CodeGen::ResolveConditionalResultReference(const ir::AstNode *node)
-{
-    auto const testString = [this, node]() {
-        LoadStringLength(node);
-        if constexpr (BEFORE_LOGICAL_NOT) {
-            Label *zeroLenth = AllocLabel();
-            BranchIfFalse(node, zeroLenth);
-            ToBinaryResult(node, zeroLenth);
-        }
-    };
-
-    auto type = GetAccumulatorType();
-    ES2PANDA_ASSERT(type != nullptr);
-    if (type->IsStringType()) {  // should also be valid for string|null|undefined
-        testString();
-        return;
-    }
-
-    Label *isString = AllocLabel();
-    Label *end = AllocLabel();
-    compiler::VReg objReg = AllocReg();
-    StoreAccumulator(node, objReg);
-
-    ES2PANDA_ASSERT(Checker()->GlobalBuiltinStringType() != nullptr);
-    EmitIsInstance(node, ToAssemblerType(Checker()->GlobalBuiltinStringType()));
-    BranchIfTrue(node, isString);
-    Sa().Emit<Ldai>(node, 1);
-    Branch(node, end);
-    SetLabel(node, isString);
-    LoadAccumulator(node, objReg);
-    EmitCheckCast(node, Signatures::BUILTIN_STRING, true);  // help verifier
-    testString();
-    SetLabel(node, end);
-}
-
 template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
 void CodeGen::ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse)
 {
@@ -1549,11 +1512,7 @@ void CodeGen::ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]]
             BranchIfNullish(node, ifNullish);
         }
     }
-    if (Checker()->Relation()->IsNullishOnly(type)) {
-        // skip
-    } else if (type->IsReferenceType()) {
-        ResolveConditionalResultReference<CondCompare, BEFORE_LOGICAL_NOT>(node);
-    } else {
+    if (!Checker()->Relation()->IsNullishOnly(type)) {
         ResolveConditionalResultNumeric<CondCompare, BEFORE_LOGICAL_NOT, USE_FALSE_LABEL>(node, ifFalse, &end);
     }
     if (ifNullish != nullptr) {
@@ -1729,29 +1688,6 @@ void CodeGen::EmitNeverError(const ir::AstNode *node)
     StoreAccumulator(node, exception);
     EmitThrow(node, exception);
     SetAccumulatorType(savedAccType);
-}
-
-void CodeGen::EmitClassCastException(const ir::AstNode *node, ark::es2panda::util::StringView err)
-{
-    RegScope rs(this);
-
-    VReg errString = AllocReg();
-    LoadAccumulatorString(node, err);
-    StoreAccumulator(node, errString);
-
-    VReg optionsReg = AllocReg();
-    LoadAccumulatorUndefined(node);
-    StoreAccumulator(node, optionsReg);
-
-    Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_CLASS_CAST_ERROR_CTOR), errString,
-                            optionsReg);
-    SetAccumulatorType(Checker()->GlobalObjectType());
-
-    VReg exception = AllocReg();
-    StoreAccumulator(node, exception);
-
-    EmitThrow(node, exception);
-    SetAccumulatorType(nullptr);
 }
 
 template <typename IntCompare, typename CondCompare, typename DynCompare, bool IS_STRICT>
@@ -2219,7 +2155,6 @@ void CodeGen::ToString(const ir::Expression *node, VReg arg)
             Checker()->Relation()->IsRuntimeSubtypeOf(regType, object)) {
             CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
         } else {
-            Emitter()->AddDependence(Dependencies(), Signatures::BUILTIN_RUNTIME_TO_STRING_STUB.data());
             CallExact(node, Signatures::BUILTIN_RUNTIME_TO_STRING_STUB, arg);
         }
         SetAccumulatorType(Checker()->GlobalBuiltinStringType());
@@ -2303,31 +2238,6 @@ void CodeGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
     SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalStringBuilderBuiltinType());
 }
 
-void CodeGen::AppendString(const ir::Expression *const expr, const VReg builder)
-{
-    ES2PANDA_ASSERT((expr->IsBinaryExpression() &&
-                     expr->AsBinaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_PLUS) ||
-                    (expr->IsAssignmentExpression() &&
-                     expr->AsAssignmentExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_PLUS_EQUAL));
-
-    if (expr->IsBinaryExpression()) {
-        StringBuilder(expr->AsBinaryExpression()->Left(), expr->AsBinaryExpression()->Right(), builder);
-    } else {
-        StringBuilder(expr->AsAssignmentExpression()->Left(), expr->AsAssignmentExpression()->Right(), builder);
-    }
-}
-
-void CodeGen::StringBuilder(const ir::Expression *const left, const ir::Expression *const right, const VReg builder)
-{
-    if (left->IsBinaryExpression() && left->TsType()->IsStringType()) {
-        AppendString(left->AsBinaryExpression(), builder);
-    } else {
-        StringBuilderAppend(left, builder);
-    }
-
-    StringBuilderAppend(right, builder);
-}
-
 void CodeGen::BuildString(const ir::BinaryExpression *node, VReg lhs)
 {
     // #26986 use concat instead of append
@@ -2360,13 +2270,6 @@ void CodeGen::CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VR
         StoreAccumulator(node, builder);
         StringBuilderAppend(node->Right(), builder);
     }
-}
-
-void CodeGen::CallBigIntUnaryOperator(const ir::Expression *node, VReg arg, const util::StringView signature)
-{
-    LoadAccumulator(node, arg);
-    CallExact(node, signature, arg);
-    SetAccumulatorType(Checker()->GlobalBigIntType());
 }
 
 void CodeGen::CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, const util::StringView signature)
@@ -2500,19 +2403,6 @@ void CodeGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg
     SetVRegType(arr, arrType);
 }
 
-void CodeGen::LoadResizableArrayLength(const ir::AstNode *node)
-{
-    Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_ARRAY_LENGTH), dummyReg_, 0);
-    SetAccumulatorType(Checker()->GlobalIntType());
-}
-
-void CodeGen::LoadResizableArrayElement(const ir::AstNode *node, const VReg arrObj, const VReg arrIndex)
-{
-    Ra().Emit<CallVirtShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_ARRAY_GET_ELEMENT), arrObj,
-                             arrIndex);
-    // #32345 - GuardUncheckedType is missing
-}
-
 void CodeGen::LoadArrayLength(const ir::AstNode *node, VReg arrayReg)
 {
     Ra().Emit<Lenarr>(node, arrayReg);
@@ -2615,12 +2505,6 @@ void CodeGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg in
     }
 }
 
-void CodeGen::LoadStringLength(const ir::AstNode *node)
-{
-    Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_LENGTH), dummyReg_, 0);
-    SetAccumulatorType(Checker()->GlobalIntType());
-}
-
 void CodeGen::FloatIsNaN(const ir::AstNode *node)
 {
     Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_FLOAT_IS_NAN), dummyReg_, 0);
@@ -2631,16 +2515,6 @@ void CodeGen::DoubleIsNaN(const ir::AstNode *node)
 {
     Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_DOUBLE_IS_NAN), dummyReg_, 0);
     SetAccumulatorType(Checker()->GlobalBooleanType());
-}
-
-void CodeGen::LoadStringChar(const ir::AstNode *node, const VReg stringObj, const VReg charIndex, bool needBox)
-{
-    Ra().Emit<CallShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_CHAR_AT), stringObj, charIndex);
-    SetAccumulatorType(Checker()->GlobalCharType());
-    if (needBox) {
-        Ra().Emit<CallAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_CHAR_VALUE_OF), dummyReg_, 0);
-        SetAccumulatorType(Checker()->GlobalCharBuiltinType());
-    }
 }
 
 void CodeGen::ThrowException(const ir::Expression *expr)

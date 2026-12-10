@@ -661,11 +661,6 @@ static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::
     return {node->AsAnnotationDeclaration()->GetBaseName()->Name(), node->AsAnnotationDeclaration()->InternalName()};
 }
 
-static bool IsStdCoreBuiltin(ir::AstNode *declNode, std::string_view internalName)
-{
-    return GetObjectTypeDeclNames(declNode).second.Utf8() == internalName;
-}
-
 static ObjectType *CreateBuiltinObjectType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags,
                                            ObjectFlags addFlags = ObjectFlags::NO_OPTS)
 {
@@ -679,8 +674,6 @@ static ObjectType *InitializeObjectBuiltinType(Checker *checker, ir::AstNode *de
         checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::OBJECT_BUILTIN, objectType)->AsObjectType();
     auto null = checker->GlobalNullType();
     auto undef = checker->GlobalUndefinedType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::UNION_UNDEFINED_NULL_OBJECT,
-                                                 checker::CreateUnionType(checker, {objType, null, undef}));
     checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::UNION_UNDEFINED_NULL,
                                                  checker::CreateUnionType(checker, {null, undef}));
     return objType;
@@ -705,62 +698,17 @@ static ObjectType *InitializeBigIntBuiltinType(Checker *checker, ir::AstNode *de
 
 static ObjectType *InitializeArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    if (declNode->AsClassDefinition()->InternalName().Utf8() != compiler::Signatures::STD_CORE_ARRAY) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-
+    ES2PANDA_ASSERT(declNode->IsClassDefinition());
     auto *arrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_ARRAY);
-    auto *arrayObj =
-        checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::ARRAY_BUILTIN, arrayType)->AsObjectType();
-    checker->GetGlobalTypesHolder()->SetIfAbsent(
-        GlobalTypeId::ARRAY,
-        checker->Allocator()->New<ResizableArrayType>(checker->Types(), checker->Allocator(), arrayObj));
-    return arrayObj;
+    return checker->GetGlobalTypesHolder()->SetIfAbsent(GlobalTypeId::ARRAY_BUILTIN, arrayType)->AsObjectType();
 }
 
 static ObjectType *InitializeReadonlyArrayBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
 {
-    if (declNode->IsClassDefinition() ||
-        declNode->AsTSInterfaceDeclaration()->InternalName().Utf8() != compiler::Signatures::STD_CORE_READONLYARRAY) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-
+    ES2PANDA_ASSERT(declNode->IsTSInterfaceDeclaration());
     auto *readonlyArrayType = CreateBuiltinObjectType(checker, declNode, flags, ObjectFlags::BUILTIN_READONLY_ARRAY);
     return checker->GetGlobalTypesHolder()
         ->SetIfAbsent(GlobalTypeId::READONLY_ARRAY, readonlyArrayType)
-        ->AsObjectType();
-}
-
-static ObjectType *InitializeIterableBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    if (!declNode->IsTSInterfaceDeclaration() || !IsStdCoreBuiltin(declNode, "std.core.Iterable")) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-
-    return checker->GetGlobalTypesHolder()
-        ->SetIfAbsent(GlobalTypeId::ITERABLE_BUILTIN, CreateBuiltinObjectType(checker, declNode, flags))
-        ->AsObjectType();
-}
-
-static ObjectType *InitializeIteratorBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    if (!declNode->IsTSInterfaceDeclaration() || !IsStdCoreBuiltin(declNode, "std.core.Iterator")) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-
-    return checker->GetGlobalTypesHolder()
-        ->SetIfAbsent(GlobalTypeId::ITERATOR_BUILTIN, CreateBuiltinObjectType(checker, declNode, flags))
-        ->AsObjectType();
-}
-
-static ObjectType *InitializeIteratorResultBuiltinType(Checker *checker, ir::AstNode *declNode, ObjectFlags flags)
-{
-    if (!declNode->IsClassDefinition() || !IsStdCoreBuiltin(declNode, "std.core.IteratorResult")) {
-        return checker->CreateObjectType(declNode, flags);
-    }
-
-    return checker->GetGlobalTypesHolder()
-        ->SetIfAbsent(GlobalTypeId::ITERATOR_RESULT_BUILTIN, CreateBuiltinObjectType(checker, declNode, flags))
         ->AsObjectType();
 }
 
@@ -779,11 +727,11 @@ static ObjectType *InitializeComplexGlobalBuiltinObjectType(Checker *checker, Gl
         case GlobalTypeId::READONLY_ARRAY:
             return InitializeReadonlyArrayBuiltinType(checker, declNode, flags);
         case GlobalTypeId::ITERABLE_BUILTIN:
-            return InitializeIterableBuiltinType(checker, declNode, flags);
         case GlobalTypeId::ITERATOR_BUILTIN:
-            return InitializeIteratorBuiltinType(checker, declNode, flags);
         case GlobalTypeId::ITERATOR_RESULT_BUILTIN:
-            return InitializeIteratorResultBuiltinType(checker, declNode, flags);
+            return checker->GetGlobalTypesHolder()
+                ->SetIfAbsent(globalId, CreateBuiltinObjectType(checker, declNode, flags))
+                ->AsObjectType();
         default:
             return nullptr;
     }
@@ -872,8 +820,7 @@ static ObjectType *CreateObjectTypeOrBuiltin(Checker *checker, ir::AstNode *decl
     if (LIKELY(checker->BuiltinsInitialized())) {
         return checker->CreateObjectType(declNode, flags);
     }
-    // Note (zengran): should be determined whether is a builtin type through InternalName instead of DeclName.
-    auto const globalId = checker->GetGlobalTypesHolder()->NameToId(GetObjectTypeDeclNames(declNode).first);
+    auto const globalId = checker->GetGlobalTypesHolder()->NameToId(GetObjectTypeDeclNames(declNode).second);
     if (!globalId.has_value()) {
         return checker->CreateObjectType(declNode, flags);
     }
@@ -920,7 +867,7 @@ ObjectType *Checker::CreateObjectType(ir::AstNode *declNode, ObjectFlags flags, 
     }
 
     ObjectType *objectType = nullptr;
-    if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
+    if ((flags & ObjectFlags::BUILTIN_ARRAY) != 0) {
         objectType =
             allocator->New<ResizableArrayType>(Types(), allocator, name, declNode, flags, projection, readonly, base);
         return objectType;

@@ -1833,6 +1833,29 @@ TEST_F(GlobalObjectTypeTest, PropertySpecializationDoesNotRebindSharedTypes)
     EXPECT_TRUE(checked);
 }
 
+TEST_F(GlobalObjectTypeTest, OrdinaryPreludeClassesDoNotOccupyGlobalSlots)
+{
+    bool checked = false;
+    InitializeChecker("ordinary_prelude.ets", R"(
+        function makeDate(): Date { return new Date(0 as long); }
+        function readArray(values: ReadonlyArray<int>): int { return values[0]; }
+    )",
+                      [&](public_lib::Context *context) {
+                          auto *checker = context->GetChecker();
+                          auto *globals = checker->GetGlobalTypesHolder();
+                          EXPECT_FALSE(globals->NameToId("std.core.Date").has_value());
+                          auto *date = checker->Binder()->TopScope()->Bindings().at("Date");
+                          EXPECT_FALSE(date->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE));
+                          ASSERT_NE(date->TsType(), nullptr);
+                          EXPECT_TRUE(date->TsType()->IsObjectType());
+                          auto *readonlyArray = checker->Binder()->TopScope()->Bindings().at("ReadonlyArray");
+                          ASSERT_NE(readonlyArray->TsType(), nullptr);
+                          EXPECT_TRUE(readonlyArray->TsType()->IsReadonlyArrayType());
+                          checked = true;
+                      });
+    EXPECT_TRUE(checked);
+}
+
 TEST_F(GlobalObjectTypeTest, DeclarationQueryRejectsAmbientInitializerWithoutCheckingIt)
 {
     bool queried = false;

@@ -44,11 +44,6 @@ public:
     static constexpr std::string_view <%= ref %> = "<%= name %>";
 % end
 
-    // TypeDescriptor primitives
-% Signatures::TYPEDESCRIPTORS.each do |ref, name|
-    static constexpr std::string_view <%= ref %> = "<%= name %>";
-% end
-
     // Builtin classes
 % Signatures::BUILTINS.each do |ref, desc|
     static constexpr std::string_view <%= ref %>_CLASS = "<%= desc[1] %>";

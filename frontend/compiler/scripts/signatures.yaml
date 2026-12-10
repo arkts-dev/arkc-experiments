@@ -12,8 +12,6 @@
 # limitations under the License.
 
 defines:
-  - name: '-'
-    ref: LAMBDA_SEPARATOR
   - name: <ctor>
     ref: CTOR
   - name: <cctor>
@@ -36,14 +34,8 @@ defines:
     ref: SET_INDEX_METHOD
   - name: $tupleValues
     ref: TUPLE_ARRAY
-  - name: '%%get-'
-    ref: GETTER_METHOD_BEGIN
-  - name: '%%set-'
-    ref: SETTER_METHOD_BEGIN
   - name: $_iterator
     ref: ITERATOR_METHOD
-  - name: Iterator
-    ref: ITERATOR_CLASS
   - name: 'ambient_indexer'
     ref: AMBIENT_INDEXER
   - name: 'ETSGLOBAL.main:'
@@ -68,41 +60,12 @@ defines:
   - name: ets.implements
     ref: IMPLEMENTS_ATTRIBUTE
     comment: ETS annotation type
-  - name: ets.annotation
-    ref: ANNOTATION_ATTRIBUTE
-    comment: ETS annotation type
-  - name: ets.annotation.type
-    ref: ANNOTATION_ATTRIBUTE_TYPE
-    comment: ETS annotation type
-  - name: ets.debug.import
-    ref: DEBUG_IMPORT_ATTRIBUTE
-    comment: ETS annotation type
-  - name: ets.debug.export
-    ref: DEBUG_EXPORT_ATTRIBUTE
-    comment: ETS annotation type
   - name: exported
     ref: ANNOTATION_KEY_EXPORTED
     comment: ETS annotation key
   - name: value
     ref: ANNOTATION_KEY_VALUE
     comment: ETS annotation key
-  - name: name
-    ref: ANNOTATION_KEY_NAME
-    comment: ETS annotation key
-  - name: accessFlags
-    ref: ANNOTATION_KEY_ACCESS_FLAGS
-    comment: ETS annotation key
-  - name: runtime
-    ref: RUNTIME_ANNOTATION
-    comment: Annotation retention type
-  - name: type
-    ref: TYPE_ANNOTATION
-    comment: Annotation retention type
-  - name: runtime_type
-    ref: RUNTIME_TYPE_ANNOTATION
-    comment: Annotation retention type
-  - name: arkruntime.annotation.InternalAPI
-    ref: ARKRUNTIME_ANNOTATION_INTERNAL_API
   - name: arkruntime.stub
     ref: BUILTIN_STUB
   - name: arkruntime.annotation.Module
@@ -111,24 +74,12 @@ defines:
     ref: ARKRUNTIME_ANNOTATION_FUNCTIONAL_REFERENCE
   - name: arkruntime.annotation.Async
     ref: ARKRUNTIME_ANNOTATION_ASYNC
-  - name: std.annotations.InterfaceObjectLiteral
-    ref: ARKRUNTIME_ANNOTATION_INTERFACE_OBJECT_LITERAL
-  - name: arkruntime.annotation.AsyncFunctionObject
-    ref: ARKRUNTIME_ANNOTATION_ASYNC_FUNCTION_OBJECT
-  - name: 'L'
-    ref: CLASS_REF_BEGIN
   - name: '<'
     ref: GENERIC_BEGIN
   - name: '>'
     ref: GENERIC_END
   - name: ctor
     ref: CONSTRUCTOR
-  - name: param0
-    ref: CTOR_PARAM0
-  - name: param1
-    ref: CTOR_PARAM1
-  - name: $lambdaobject
-    ref: LAMBDA_OBJECT
   - name: $_invoke
     ref: LAMBDA_OBJECT_INVOKE
   - name: $_invoke
@@ -185,18 +136,12 @@ defines:
     ref: BUILTIN_TARGET
   - name: 'Symbol'
     ref: SYMBOL
-  - name: 'std.core.Array'
-    ref: STD_CORE_ARRAY
   - name: 'std.core.ReadonlyArray'
     ref: STD_CORE_READONLYARRAY
   - name: 'from'
     ref: FROM
-  - name: 'Numeric'
-    ref: NUMERIC
   - name: 'SkipVarianceCheckDontUseItWillBeRemoved'
     ref: ANNO_UNSAFE_VARIANCE
-  - name: 'gensym%%_anonymous_const'
-    ref: EXPORT_DEFAULT_CONSTANT_ANONYMOUSLY
   - name: 'gensym%%_default_anonymous'
     ref: REEXPORT_DEFAULT_ANONYMOUSLY
   - name: 'toBoolean'
@@ -227,10 +172,6 @@ defines:
     ref: CONSTRUCTOR_NAME
   - name: 'delete'
     ref: DELETE
-  - name: 'default'
-    ref: DEFAULT
-  - name: 'load'
-    ref: LOAD
   - name: 'InvalidStoreAccessError'
     ref: INVALID_STOREACCESS_ERROR
   - name: 'awaitSync'
@@ -239,10 +180,6 @@ defines:
 packages:
   - name: 'std.core'
     ref: PKG_STD_CORE
-  - name: 'std.math'
-    ref: PKG_STD_MATH
-  - name: 'escompat'
-    ref: PKG_ESCOMPAT
   - name: 'arkruntime'
     ref: PKG_ARKRUNTIME
 
@@ -274,52 +211,6 @@ primitives:
   - name: void
     ref: PRIMITIVE_VOID
 
-typedescriptors:
-  - name: 'Z'
-    ref: TYPE_DESCRIPTOR_BOOLEAN
-
-  - name: 'B'
-    ref: TYPE_DESCRIPTOR_BYTE
-
-  - name: 'H'
-    ref: TYPE_DESCRIPTOR_UBYTE
-
-  - name: 'S'
-    ref: TYPE_DESCRIPTOR_SHORT
-
-  - name: 'C'
-    ref: TYPE_DESCRIPTOR_CHAR
-
-  - name: 'I'
-    ref: TYPE_DESCRIPTOR_INT
-
-  - name: 'U'
-    ref: TYPE_DESCRIPTOR_UINT
-
-  - name: 'F'
-    ref: TYPE_DESCRIPTOR_FLOAT
-
-  - name: 'D'
-    ref: TYPE_DESCRIPTOR_DOUBLE
-
-  - name: 'J'
-    ref: TYPE_DESCRIPTOR_LONG
-
-  - name: 'Q'
-    ref: TYPE_DESCRIPTOR_ULONG
-
-  - name: 'A'
-    ref: TYPE_DESCRIPTOR_TAGGED_VALUE
-
-  - name: 'V'
-    ref: TYPE_DESCRIPTOR_VOID
-
-  - name: 'Y'
-    ref: TYPE_DESCRIPTOR_ANY
-
-  - name: 'N'
-    ref: TYPE_DESCRIPTOR_NEVER
-
 builtins:
   - name: Object
     package: PKG_STD_CORE
@@ -333,15 +224,9 @@ builtins:
   - name: Exception
     package: PKG_STD_CORE
     ref: BUILTIN_EXCEPTION
-  - name: Throwable
-    package: PKG_STD_CORE
-    ref: BUILTIN_THROWABLE
   - name: NullPointerError
     package: PKG_STD_CORE
     ref: BUILTIN_NULLPOINTER_ERROR
-  - name: ClassCastError
-    package: PKG_STD_CORE
-    ref: BUILTIN_CLASS_CAST_ERROR
   - name: StringBuilder
     package: PKG_STD_CORE
     ref: BUILTIN_STRING_BUILDER
@@ -372,12 +257,6 @@ builtins:
   - name: Promise
     package: PKG_STD_CORE
     ref: BUILTIN_PROMISE
-  - name: Record
-    package: PKG_STD_CORE
-    ref: BUILTIN_RECORD
-  - name: Map
-    package: PKG_STD_CORE
-    ref: BUILTIN_MAP
   - name: Error
     package: PKG_STD_CORE
     ref: BUILTIN_ERROR
@@ -390,12 +269,6 @@ builtins:
   - name: Array
     package: PKG_STD_CORE
     ref: BUILTIN_ARRAY
-  - name: AssertionError
-    package: PKG_STD_CORE
-    ref: BUILTIN_ASSERTION_ERROR
-  - name: Runtime
-    package: PKG_ARKRUNTIME
-    ref: BUILTIN_RUNTIME
   - name: Box
     package: PKG_ARKRUNTIME
     ref: BUILTIN_BOX
@@ -423,10 +296,6 @@ builtins:
   - name: DoubleBox
     package: PKG_ARKRUNTIME
     ref: BUILTIN_DOUBLE_BOX
-  - name: Function
-    package: PKG_STD_CORE
-    ref: BUILTIN_FUNCTION
-
   - name: Function0
     package: PKG_STD_CORE
     ref: BUILTIN_FUNCTION0
@@ -697,24 +566,6 @@ builtins:
     ref: BUILTIN_TUPLEN
 
 signatures:
-  - callee: BUILTIN_OBJECT
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_OBJECT_CTOR
-
-  - callee: BUILTIN_STRING
-    method_name: $CTOR
-    params: [BUILTIN_STRING]
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_STRING_FROM_STRING_CTOR
-
-  - callee: BUILTIN_STRING
-    method_name: $CTOR
-    params: [ANY_ASSEMBLY_TYPE]
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_STRING_FROM_NULLISH_CTOR
-
   - callee: BUILTIN_STUB
     method_name: stringifyAny
     params: [ANY_ASSEMBLY_TYPE]
@@ -735,53 +586,9 @@ signatures:
     return_type: BUILTIN_STRING
     ref: BUILTIN_OBJECT_TO_STRING
 
-  - callee: BUILTIN_OBJECT
-    method_name: equals
-    params: [ANY_ASSEMBLY_TYPE]
-    return_type: PRIMITIVE_BOOLEAN
-    ref: BUILTIN_OBJECT_EQUALS
 
-  - callee: BUILTIN_STRING
-    method_name: equals
-    params: [ANY_ASSEMBLY_TYPE]
-    return_type: PRIMITIVE_BOOLEAN
-    ref: BUILTIN_STRING_EQUALS
 
-  - callee: BUILTIN_STRING
-    method_name: getLength
-    params: []
-    return_type: PRIMITIVE_INT
-    ref: BUILTIN_STRING_LENGTH
 
-  - callee: BUILTIN_STRING
-    method_name: charAt
-    params: [PRIMITIVE_INT]
-    return_type: PRIMITIVE_CHAR
-    ref: BUILTIN_STRING_CHAR_AT
-
-  - callee: BUILTIN_ARRAY
-    method_name: '%%get-length'
-    params: []
-    return_type: PRIMITIVE_INT
-    ref: BUILTIN_ARRAY_LENGTH
-
-  - callee: BUILTIN_ARRAY
-    method_name: $GET_INDEX_METHOD
-    params: [PRIMITIVE_INT]
-    return_type: ANY_ASSEMBLY_TYPE
-    ref: BUILTIN_ARRAY_GET_ELEMENT
-
-  - callee: BUILTIN_ASSERTION_ERROR
-    method_name: $CTOR
-    params: [BUILTIN_STRING, BUILTIN_ERROR_OPTIONS]
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_ASSERTION_ERROR_CTOR
-
-  - callee: BUILTIN_ERROR
-    method_name: $CTOR
-    params: [BUILTIN_STRING]
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_ERROR_CTOR
 
   - callee: BUILTIN_BIGINT
     method_name: $CTOR
@@ -794,18 +601,6 @@ signatures:
     params: [BUILTIN_BIGINT]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_BIGINT_CTOR_BIGINT
-
-  - callee: BUILTIN_BIGINT
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_BIGINT_CTOR_EMPTY
-
-  - callee: BUILTIN_BIGINT
-    method_name: equals
-    params: [BUILTIN_BIGINT]
-    return_type: PRIMITIVE_BOOLEAN
-    ref: BUILTIN_BIGINT_EQUALS
 
   - callee: BUILTIN_BIGINT
     method_name: negate
@@ -898,18 +693,6 @@ signatures:
     ref: BUILTIN_BIGINT_OPERATOR_RIGHT_SHIFT
 
   - callee: BUILTIN_BIGINT
-    method_name: operatorIncrement
-    params: []
-    return_type: BUILTIN_BIGINT
-    ref: BUILTIN_BIGINT_OPERATOR_INCREMENT
-
-  - callee: BUILTIN_BIGINT
-    method_name: operatorDecrement
-    params: []
-    return_type: BUILTIN_BIGINT
-    ref: BUILTIN_BIGINT_OPERATOR_DECREMENT
-
-  - callee: BUILTIN_BIGINT
     method_name: operatorBitwiseNot
     params: []
     return_type: BUILTIN_BIGINT
@@ -927,23 +710,11 @@ signatures:
     return_type: BUILTIN_BIGINT
     ref: BUILTIN_BIGINT_OPERATOR_EXPONENTIATION_EQUAL
 
-  - callee: BUILTIN_THROWABLE
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_THROWABLE_CTOR
-
   - callee: BUILTIN_NULLPOINTER_ERROR
     method_name: $CTOR
     params: [BUILTIN_STRING, BUILTIN_ERROR_OPTIONS]
     return_type: PRIMITIVE_VOID
     ref: BUILTIN_NULLPOINTER_ERROR_CTOR
-
-  - callee: BUILTIN_CLASS_CAST_ERROR
-    method_name: $CTOR
-    params: [BUILTIN_STRING, BUILTIN_ERROR_OPTIONS]
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_CLASS_CAST_ERROR_CTOR
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: $CTOR
@@ -1027,18 +798,6 @@ signatures:
 
   - callee: BUILTIN_STRING_BUILDER
     method_name: toString
-    params: [PRIMITIVE_SHORT]
-    return_type: BUILTIN_STRING
-    ref: BUILTIN_STRING_BUILDER_TO_STRING_SHORT
-
-  - callee: BUILTIN_STRING_BUILDER
-    method_name: toString
-    params: [PRIMITIVE_BYTE]
-    return_type: BUILTIN_STRING
-    ref: BUILTIN_STRING_BUILDER_TO_STRING_BYTE
-
-  - callee: BUILTIN_STRING_BUILDER
-    method_name: toString
     params: [PRIMITIVE_INT]
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_TO_STRING_INT
@@ -1067,53 +826,6 @@ signatures:
     return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_BUILDER_CONCAT_STRING
 
-  - callee: BUILTIN_BOOLEAN
-    method_name: valueOf
-    params: [PRIMITIVE_BOOLEAN]
-    return_type: BUILTIN_BOOLEAN
-    ref: BUILTIN_BOOLEAN_VALUE_OF
-
-  - callee: BUILTIN_CHAR
-    method_name: valueOf
-    params: [PRIMITIVE_CHAR]
-    return_type: BUILTIN_CHAR
-    ref: BUILTIN_CHAR_VALUE_OF
-
-  - callee: BUILTIN_BYTE
-    method_name: valueOf
-    params: [PRIMITIVE_BYTE]
-    return_type: BUILTIN_BYTE
-    ref: BUILTIN_BYTE_VALUE_OF
-
-  - callee: BUILTIN_SHORT
-    method_name: valueOf
-    params: [PRIMITIVE_SHORT]
-    return_type: BUILTIN_SHORT
-    ref: BUILTIN_SHORT_VALUE_OF
-
-  - callee: BUILTIN_INT
-    method_name: valueOf
-    params: [PRIMITIVE_INT]
-    return_type: BUILTIN_INT
-    ref: BUILTIN_INT_VALUE_OF
-
-  - callee: BUILTIN_LONG
-    method_name: valueOf
-    params: [PRIMITIVE_LONG]
-    return_type: BUILTIN_LONG
-    ref: BUILTIN_LONG_VALUE_OF
-
-  - callee: BUILTIN_FLOAT
-    method_name: valueOf
-    params: [PRIMITIVE_FLOAT]
-    return_type: BUILTIN_FLOAT
-    ref: BUILTIN_FLOAT_VALUE_OF
-
-  - callee: BUILTIN_DOUBLE
-    method_name: valueOf
-    params: [PRIMITIVE_DOUBLE]
-    return_type: BUILTIN_DOUBLE
-    ref: BUILTIN_DOUBLE_VALUE_OF
 
   - callee: BUILTIN_FLOAT
     method_name: isNaN
@@ -1127,218 +839,8 @@ signatures:
     return_type: PRIMITIVE_BOOLEAN
     ref: BUILTIN_DOUBLE_IS_NAN
 
-  - callee: BUILTIN_BOOLEAN
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_BOOLEAN
-    ref: BUILTIN_BOOLEAN_UNBOXED
-
-  - callee: BUILTIN_CHAR
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_CHAR
-    ref: BUILTIN_CHAR_UNBOXED
-
-  - callee: BUILTIN_BYTE
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_BYTE
-    ref: BUILTIN_BYTE_UNBOXED
-
-  - callee: BUILTIN_SHORT
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_SHORT
-    ref: BUILTIN_SHORT_UNBOXED
-
-  - callee: BUILTIN_INT
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_INT
-    ref: BUILTIN_INT_UNBOXED
-
-  - callee: BUILTIN_LONG
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_LONG
-    ref: BUILTIN_LONG_UNBOXED
-
-  - callee: BUILTIN_FLOAT
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_FLOAT
-    ref: BUILTIN_FLOAT_UNBOXED
-
-  - callee: BUILTIN_DOUBLE
-    method_name: unboxed
-    params: []
-    return_type: PRIMITIVE_DOUBLE
-    ref: BUILTIN_DOUBLE_UNBOXED
-
   - callee: BUILTIN_PROMISE
     method_name: awaitResolution
     params: []
     return_type: ANY_ASSEMBLY_TYPE
     ref: BUILTIN_PROMISE_AWAIT_RESOLUTION
-
-  - callee: BUILTIN_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_BOX_CTOR
-
-  - callee: BUILTIN_BOX
-    method_name: get
-    params: []
-    return_type: ANY_ASSEMBLY_TYPE
-    ref: BUILTIN_BOX_GET
-
-  - callee: BUILTIN_BOX
-    method_name: set
-    params: [ANY_ASSEMBLY_TYPE]
-    return_type: ANY_ASSEMBLY_TYPE
-    ref: BUILTIN_BOX_SET
-
-  - callee: BUILTIN_BOOLEAN_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_BOOLEAN_BOX_CTOR
-
-  - callee: BUILTIN_BOOLEAN_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_BOOLEAN
-    ref: BUILTIN_BOOLEAN_BOX_GET
-
-  - callee: BUILTIN_BOOLEAN_BOX
-    method_name: set
-    params: [PRIMITIVE_BOOLEAN]
-    return_type: PRIMITIVE_BOOLEAN
-    ref: BUILTIN_BOOLEAN_BOX_SET
-
-  - callee: BUILTIN_BYTE_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_BYTE_BOX_CTOR
-
-  - callee: BUILTIN_BYTE_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_BYTE
-    ref: BUILTIN_BYTE_BOX_GET
-
-  - callee: BUILTIN_BYTE_BOX
-    method_name: set
-    params: [PRIMITIVE_BYTE]
-    return_type: PRIMITIVE_BYTE
-    ref: BUILTIN_BYTE_BOX_SET
-
-  - callee: BUILTIN_CHAR_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_CHAR_BOX_CTOR
-
-  - callee: BUILTIN_CHAR_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_CHAR
-    ref: BUILTIN_CHAR_BOX_GET
-
-  - callee: BUILTIN_CHAR_BOX
-    method_name: set
-    params: [PRIMITIVE_CHAR]
-    return_type: PRIMITIVE_CHAR
-    ref: BUILTIN_CHAR_BOX_SET
-
-  - callee: BUILTIN_SHORT_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_SHORT_BOX_CTOR
-
-  - callee: BUILTIN_SHORT_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_SHORT
-    ref: BUILTIN_SHORT_BOX_GET
-
-  - callee: BUILTIN_SHORT_BOX
-    method_name: set
-    params: [PRIMITIVE_SHORT]
-    return_type: PRIMITIVE_SHORT
-    ref: BUILTIN_SHORT_BOX_SET
-
-  - callee: BUILTIN_INT_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_INT_BOX_CTOR
-
-  - callee: BUILTIN_INT_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_INT
-    ref: BUILTIN_INT_BOX_GET
-
-  - callee: BUILTIN_INT_BOX
-    method_name: set
-    params: [PRIMITIVE_INT]
-    return_type: PRIMITIVE_INT
-    ref: BUILTIN_INT_BOX_SET
-
-  - callee: BUILTIN_LONG_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_LONG_BOX_CTOR
-
-  - callee: BUILTIN_LONG_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_LONG
-    ref: BUILTIN_LONG_BOX_GET
-
-  - callee: BUILTIN_LONG_BOX
-    method_name: set
-    params: [PRIMITIVE_LONG]
-    return_type: PRIMITIVE_LONG
-    ref: BUILTIN_LONG_BOX_SET
-
-  - callee: BUILTIN_FLOAT_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_FLOAT_BOX_CTOR
-
-  - callee: BUILTIN_FLOAT_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_FLOAT
-    ref: BUILTIN_FLOAT_BOX_GET
-
-  - callee: BUILTIN_FLOAT_BOX
-    method_name: set
-    params: [PRIMITIVE_FLOAT]
-    return_type: PRIMITIVE_FLOAT
-    ref: BUILTIN_FLOAT_BOX_SET
-
-  - callee: BUILTIN_DOUBLE_BOX
-    method_name: $CTOR
-    params: []
-    return_type: PRIMITIVE_VOID
-    ref: BUILTIN_DOUBLE_BOX_CTOR
-
-  - callee: BUILTIN_DOUBLE_BOX
-    method_name: get
-    params: []
-    return_type: PRIMITIVE_DOUBLE
-    ref: BUILTIN_DOUBLE_BOX_GET
-
-  - callee: BUILTIN_DOUBLE_BOX
-    method_name: set
-    params: [PRIMITIVE_DOUBLE]
-    return_type: PRIMITIVE_DOUBLE
-    ref: BUILTIN_DOUBLE_BOX_SET

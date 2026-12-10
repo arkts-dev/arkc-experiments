@@ -18,24 +18,16 @@
 
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
-#include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
 
 class ResizableArrayType final : public ObjectType {
 public:
-    explicit ResizableArrayType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super)
-        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_ARRAY, nullptr,
-                     ObjectFlags::CLASS | ObjectFlags::BUILTIN_ARRAY | ObjectFlags::RESOLVED_SUPER)
-    {
-        SetSuperType(super);
-    }
-
     explicit ResizableArrayType(const GlobalTypeContext &types, ArenaAllocator *allocator, util::StringView name,
                                 ir::AstNode *declNode, ObjectFlags flags, UtilityProjection const *projection = nullptr,
                                 bool readonly = false, ObjectType *base = nullptr)
-        : ObjectType(types, allocator, name, compiler::Signatures::BUILTIN_ARRAY, declNode, flags, projection, readonly,
-                     TypeFlag::NONE, base)
+        : ObjectType(types, allocator, name, declNode->AsClassDefinition()->InternalName(), declNode, flags, projection,
+                     readonly, TypeFlag::NONE, base)
     {
     }
 

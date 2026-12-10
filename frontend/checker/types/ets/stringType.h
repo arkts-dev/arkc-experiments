@@ -17,15 +17,15 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_STRING_TYPE_H
 
 #include "checker/types/ets/objectType.h"
-#include "generated/signatures.h"
 
 namespace ark::es2panda::checker {
 class StringType final : public ObjectType {
 public:
     explicit StringType(const GlobalTypeContext &types, ArenaAllocator *allocator, ObjectType *super,
                         util::StringView value, bool readonly = false)
-        : ObjectType(types, allocator, "", compiler::Signatures::BUILTIN_STRING, super->GetDeclNode(),
-                     ObjectFlags::CLASS | ObjectFlags::STRING, nullptr, readonly, TypeFlag::STRING_LITERAL),
+        : ObjectType(types, allocator, "", super->GetDeclNode()->AsClassDefinition()->InternalName(),
+                     super->GetDeclNode(), ObjectFlags::CLASS | ObjectFlags::STRING, nullptr, readonly,
+                     TypeFlag::STRING_LITERAL),
           value_(value)
     {
         SetSuperType(super);

@@ -22,7 +22,6 @@ module Signatures
   EXTERNAL_STATIC_SIGNATURES = Hash.new()
   BUILTINS = Hash.new()
   PRIMITIVES = Hash.new()
-  TYPEDESCRIPTORS = Hash.new()
 
   def wrap_data(data)
     refs = Hash.new()
@@ -43,11 +42,6 @@ module Signatures
     data.primitives.each do |primitive|
         refs[primitive.ref] = primitive.name
         Signatures::PRIMITIVES[primitive.ref] = primitive.name
-    end
-
-    data.typedescriptors.each do |typedescriptor|
-      refs[typedescriptor.ref] = typedescriptor.name
-      Signatures::TYPEDESCRIPTORS[typedescriptor.ref] = typedescriptor.name
     end
 
     data.builtins.each do |builtin|

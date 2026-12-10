@@ -59,7 +59,10 @@ static util::StringView InitBuiltin(Checker *checker, std::string_view signature
             ES2PANDA_ASSERT(var->Declaration()->Node()->IsTSInterfaceDeclaration());
             type = checker->BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
         }
-        checker->GetGlobalTypesHolder()->InitializeBuiltin(iterator->first, type);
+        auto *decl = var->Declaration()->Node();
+        auto builtinName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
+                                                     : decl->AsTSInterfaceDeclaration()->InternalName();
+        checker->GetGlobalTypesHolder()->InitializeBuiltin(builtinName, type);
     }
     return iterator->first;
 }
@@ -97,18 +100,10 @@ void Checker::CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &proper
     }
 }
 
-static void SetupBuiltinMember(varbinder::Variable *var)
-{
-    auto *type = var->TsType();
-    if (type == nullptr || !type->IsObjectType()) {
-        return;
-    }
-}
-
 // clang-format off
 // NOLINTNEXTLINE(modernize-avoid-c-arrays)
 static constexpr std::string_view BUILTINS_TO_INIT[] = {
-    compiler::Signatures::BUILTIN_OBJECT_CLASS,
+    // Object is initialized separately before this sequence.
     compiler::Signatures::BUILTIN_STRING_CLASS,
     compiler::Signatures::BUILTIN_BIGINT_CLASS,
     compiler::Signatures::BUILTIN_ERROR_CLASS,
@@ -230,23 +225,18 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
     }
 
     for (const auto &[name, var] : varMap) {
-        (void)name;
-        SetupBuiltinMember(var);
-    }
-
-    for (const auto &[name, var] : varMap) {
         if (name == objectName) {
             continue;
         }
 
         if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
             auto *decl = var->Declaration()->Node();
-            // Select a moved builtin by its declared identity, not its local import alias.
+            // The holder is keyed by declared identity, not the local import alias.
             auto builtinName = decl->IsClassDefinition() ? decl->AsClassDefinition()->InternalName()
                                                          : decl->AsTSInterfaceDeclaration()->InternalName();
             auto *globals = GetGlobalTypesHolder();
             if (!globals->NameToId(builtinName).has_value()) {
-                builtinName = name;
+                continue;
             }
             if (var->TsType() == nullptr) {
                 InitializeBuiltin(var, builtinName);
@@ -507,12 +497,6 @@ ObjectType *Checker::GlobalObjectType() const
 UnionType *Checker::GlobalUnionUndefinedNull() const
 {
     auto *ret = (GetGlobalTypesHolder()->*&GlobalTypesHolder::GlobalUnionUndefinedNull)();
-    return ret != nullptr ? ret->AsUnionType() : nullptr;
-}
-
-UnionType *Checker::GlobalUnionUndefinedNullObject() const
-{
-    auto *ret = (GetGlobalTypesHolder()->*&GlobalTypesHolder::GlobalUnionUndefinedNullObject)();
     return ret != nullptr ? ret->AsUnionType() : nullptr;
 }
 

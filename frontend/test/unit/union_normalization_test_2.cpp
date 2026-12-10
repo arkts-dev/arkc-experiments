@@ -352,7 +352,10 @@ TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
 {
     InitializeChecker("array_element_truth.ets", "function main() {}");
     auto *checker = Checker();
-    auto *array = Allocator()->New<checker::ResizableArrayType>(Checker()->Types(), Allocator(), "", nullptr,
+    auto *generic = checker->GlobalBuiltinResizableArrayType()->AsResizableArrayType();
+    auto *decl = generic->GetDeclNode();
+    ASSERT_NE(decl, nullptr);
+    auto *array = Allocator()->New<checker::ResizableArrayType>(checker->Types(), Allocator(), generic->Name(), decl,
                                                                 checker::ObjectFlags::CLASS |
                                                                     checker::ObjectFlags::BUILTIN_ARRAY);
     auto *firstElement = checker->GlobalIntBuiltinType();
@@ -362,7 +365,7 @@ TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
     EXPECT_EQ(array->ElementType(), firstElement);
     EXPECT_EQ(constArray->ElementType(), firstElement);
 
-    auto *other = Allocator()->New<checker::ResizableArrayType>(Checker()->Types(), Allocator(), "", nullptr,
+    auto *other = Allocator()->New<checker::ResizableArrayType>(checker->Types(), Allocator(), generic->Name(), decl,
                                                                 checker::ObjectFlags::CLASS |
                                                                     checker::ObjectFlags::BUILTIN_ARRAY);
     other->SetTypeArguments(ArenaVector<checker::Type *>({secondElement}, Allocator()->Adapter()));
@@ -373,7 +376,6 @@ TEST_F(UnionNormalizationTest, ResizableArrayElementHasOneSourceOfTruth)
     other->Iterate([&visited](checker::Type const *type) { visited = type; });
     EXPECT_EQ(visited, secondElement);
 
-    auto *generic = checker->GlobalBuiltinResizableArrayType()->AsResizableArrayType();
     auto *parameter = generic->ElementType();
     auto *ints = checker->CreateResizableArrayType(firstElement);
     auto *doubles = checker->CreateResizableArrayType(secondElement);

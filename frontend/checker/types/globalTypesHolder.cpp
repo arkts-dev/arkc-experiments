@@ -34,22 +34,6 @@
 
 namespace ark::es2panda::checker {
 
-void GlobalTypesHolder::AddEscompatLayer()
-{
-    //  escompat layer
-    builtinNameMappings_.emplace("Array", GlobalTypeId::ARRAY_BUILTIN);
-    builtinNameMappings_.emplace("ReadonlyArray", GlobalTypeId::READONLY_ARRAY);
-    builtinNameMappings_.emplace("Date", GlobalTypeId::DATE_BUILTIN);
-    builtinNameMappings_.emplace("Error", GlobalTypeId::ERROR_BUILTIN);
-    builtinNameMappings_.emplace("DivideByZeroError", GlobalTypeId::DIVIDE_BY_ZERO_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("NullPointerError", GlobalTypeId::NULL_POINTER_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("UncaughtExceptionError", GlobalTypeId::UNCAUGHT_EXCEPTION_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("Map", GlobalTypeId::MAP_BUILTIN);
-    builtinNameMappings_.emplace("Record", GlobalTypeId::RECORD_BUILTIN);
-    builtinNameMappings_.emplace("RegExp", GlobalTypeId::REGEXP_BUILTIN);
-    builtinNameMappings_.emplace("Set", GlobalTypeId::SET_BUILTIN);
-}
-
 void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
 {
     auto addTypes = [this, allocator](const std::string &name, GlobalTypeId from, GlobalTypeId to) {
@@ -59,14 +43,14 @@ void GlobalTypesHolder::AddFunctionTypes(ArenaAllocator *allocator)
         }
     };
 
-    addTypes("Function", GlobalTypeId::FUNCTION0_CLASS, GlobalTypeId::FUNCTION16_CLASS);
-    addTypes("Lambda", GlobalTypeId::LAMBDA0_CLASS, GlobalTypeId::LAMBDA16_CLASS);
+    addTypes("std.core.Function", GlobalTypeId::FUNCTION0_CLASS, GlobalTypeId::FUNCTION16_CLASS);
+    addTypes("std.core.Lambda", GlobalTypeId::LAMBDA0_CLASS, GlobalTypeId::LAMBDA16_CLASS);
 
-    addTypes("FunctionR", GlobalTypeId::FUNCTIONR0_CLASS, GlobalTypeId::FUNCTIONR16_CLASS);
-    addTypes("LambdaR", GlobalTypeId::LAMBDAR0_CLASS, GlobalTypeId::LAMBDAR16_CLASS);
+    addTypes("std.core.FunctionR", GlobalTypeId::FUNCTIONR0_CLASS, GlobalTypeId::FUNCTIONR16_CLASS);
+    addTypes("std.core.LambdaR", GlobalTypeId::LAMBDAR0_CLASS, GlobalTypeId::LAMBDAR16_CLASS);
 
-    builtinNameMappings_.emplace("FunctionN", GlobalTypeId::FUNCTIONN_CLASS);
-    builtinNameMappings_.emplace("LambdaN", GlobalTypeId::LAMBDAN_CLASS);
+    builtinNameMappings_.emplace("std.core.FunctionN", GlobalTypeId::FUNCTIONN_CLASS);
+    builtinNameMappings_.emplace("std.core.LambdaN", GlobalTypeId::LAMBDAN_CLASS);
 }
 
 void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
@@ -78,8 +62,8 @@ void GlobalTypesHolder::AddTupleTypes(ArenaAllocator *allocator)
         }
     };
 
-    addTypes("Tuple", GlobalTypeId::TUPLE0_CLASS, GlobalTypeId::TUPLE16_CLASS);
-    builtinNameMappings_.emplace("TupleN", GlobalTypeId::TUPLEN_CLASS);
+    addTypes("std.core.Tuple", GlobalTypeId::TUPLE0_CLASS, GlobalTypeId::TUPLE16_CLASS);
+    builtinNameMappings_.emplace("std.core.TupleN", GlobalTypeId::TUPLEN_CLASS);
 }
 
 void GlobalTypesHolder::AddEtsSpecificTypes(const GlobalTypeContext &types, ArenaAllocator *allocator)
@@ -103,39 +87,34 @@ void GlobalTypesHolder::AddEtsSpecificTypes(const GlobalTypeContext &types, Aren
 
 void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
 {
-    builtinNameMappings_.emplace("Any", GlobalTypeId::ANY);
-    builtinNameMappings_.emplace("Boolean", GlobalTypeId::BOOLEAN_BUILTIN);
-    builtinNameMappings_.emplace("Byte", GlobalTypeId::BYTE_BUILTIN);
-    builtinNameMappings_.emplace("Char", GlobalTypeId::CHAR_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_ARRAY, GlobalTypeId::ARRAY_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::STD_CORE_READONLYARRAY, GlobalTypeId::READONLY_ARRAY);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_ERROR, GlobalTypeId::ERROR_BUILTIN);
+    // Nullish assertions emit this constructor without a source call to resolve.
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_NULLPOINTER_ERROR,
+                                 GlobalTypeId::NULL_POINTER_ERROR_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Map", GlobalTypeId::MAP_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Record", GlobalTypeId::RECORD_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BOOLEAN, GlobalTypeId::BOOLEAN_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BYTE, GlobalTypeId::BYTE_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_CHAR, GlobalTypeId::CHAR_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_CLASS, GlobalTypeId::CLASS_BUILTIN);
-    builtinNameMappings_.emplace("Comparable", GlobalTypeId::COMPARABLE_BUILTIN);
-    builtinNameMappings_.emplace("Console", GlobalTypeId::CONSOLE_BUILTIN);
-    builtinNameMappings_.emplace("Double", GlobalTypeId::DOUBLE_BUILTIN);
-    builtinNameMappings_.emplace("Exception", GlobalTypeId::EXCEPTION_BUILTIN);
-    builtinNameMappings_.emplace("Float", GlobalTypeId::FLOAT_BUILTIN);
-    builtinNameMappings_.emplace("Floating", GlobalTypeId::FLOATING_BUILTIN);
-    builtinNameMappings_.emplace("Int", GlobalTypeId::INT_BUILTIN);
-    builtinNameMappings_.emplace("Integral", GlobalTypeId::INTEGRAL_BUILTIN);
-    builtinNameMappings_.emplace("Long", GlobalTypeId::LONG_BUILTIN);
-    builtinNameMappings_.emplace("Numeric", GlobalTypeId::NUMERIC_BUILTIN);
-    builtinNameMappings_.emplace("Object", GlobalTypeId::OBJECT_BUILTIN);
-    builtinNameMappings_.emplace("arkruntime.Runtime", GlobalTypeId::RUNTIME_BUILTIN);
-    builtinNameMappings_.emplace("arkruntime.Linker", GlobalTypeId::RUNTIME_LINKER_BUILTIN);
-    builtinNameMappings_.emplace("Short", GlobalTypeId::SHORT_BUILTIN);
-    builtinNameMappings_.emplace("arkruntime.StackTraceElement", GlobalTypeId::STACK_TRACE_ELEMENT_BUILTIN);
-    builtinNameMappings_.emplace("arkruntime.StackTrace", GlobalTypeId::STACK_TRACE_BUILTIN);
-    builtinNameMappings_.emplace("ArrayIndexOutOfBoundsError", GlobalTypeId::ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("ArithmeticError", GlobalTypeId::ARITHMETIC_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("ClassCastError", GlobalTypeId::CLASS_CAST_ERROR_BUILTIN);
-    builtinNameMappings_.emplace("String", GlobalTypeId::STRING_BUILTIN);
-    builtinNameMappings_.emplace("BigInt", GlobalTypeId::BIG_INT_BUILTIN);
-    builtinNameMappings_.emplace("StringBuilder", GlobalTypeId::STRING_BUILDER_BUILTIN);
-    builtinNameMappings_.emplace("arkruntime.reflect.internals.Types", GlobalTypeId::TYPES_BUILTIN);
-    builtinNameMappings_.emplace("Promise", GlobalTypeId::PROMISE_BUILTIN);
-    builtinNameMappings_.emplace("Function", GlobalTypeId::FUNCTION_BUILTIN);
-    builtinNameMappings_.emplace("Iterable", GlobalTypeId::ITERABLE_BUILTIN);
-    builtinNameMappings_.emplace("Iterator", GlobalTypeId::ITERATOR_BUILTIN);
-    builtinNameMappings_.emplace("IteratorResult", GlobalTypeId::ITERATOR_RESULT_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_DOUBLE, GlobalTypeId::DOUBLE_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_FLOAT, GlobalTypeId::FLOAT_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_INT, GlobalTypeId::INT_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Integral", GlobalTypeId::INTEGRAL_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_LONG, GlobalTypeId::LONG_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Numeric", GlobalTypeId::NUMERIC_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_OBJECT, GlobalTypeId::OBJECT_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_SHORT, GlobalTypeId::SHORT_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_STRING, GlobalTypeId::STRING_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BIGINT, GlobalTypeId::BIG_INT_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_STRING_BUILDER, GlobalTypeId::STRING_BUILDER_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_PROMISE, GlobalTypeId::PROMISE_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Function", GlobalTypeId::FUNCTION_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Iterable", GlobalTypeId::ITERABLE_BUILTIN);
+    builtinNameMappings_.emplace("std.core.Iterator", GlobalTypeId::ITERATOR_BUILTIN);
+    builtinNameMappings_.emplace("std.core.IteratorResult", GlobalTypeId::ITERATOR_RESULT_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BOX, GlobalTypeId::BOX_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BOOLEAN_BOX, GlobalTypeId::BOOLEAN_BOX_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_BYTE_BOX, GlobalTypeId::BYTE_BOX_BUILTIN);
@@ -155,11 +134,6 @@ GlobalTypesHolder::GlobalTypesHolder(const GlobalTypeContext &types)
     AddEtsSpecificTypes(types, allocator);
 
     AddEtsSpecificBuiltinTypes();
-
-    //  escompat layer
-    AddEscompatLayer();
-
-    builtinNameMappings_.emplace("TYPE ERROR", GlobalTypeId::TYPE_ERROR);
 
     // Function types
     AddFunctionTypes(allocator);
@@ -238,11 +212,6 @@ Type *GlobalTypesHolder::GlobalNeverType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NEVER));
 }
 
-Type *GlobalTypesHolder::GlobalUnionUndefinedNullObject()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNION_UNDEFINED_NULL_OBJECT));
-}
-
 Type *GlobalTypesHolder::GlobalUnionUndefinedNull()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNION_UNDEFINED_NULL));
@@ -268,34 +237,14 @@ Type *GlobalTypesHolder::GlobalCharBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CHAR_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalComparableBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::COMPARABLE_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalConsoleBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CONSOLE_BUILTIN));
-}
-
 Type *GlobalTypesHolder::GlobalDoubleBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::DOUBLE_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalExceptionBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::EXCEPTION_BUILTIN));
-}
-
 Type *GlobalTypesHolder::GlobalFloatBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FLOAT_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalFloatingBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::FLOATING_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalIntegerBuiltinType()
@@ -333,64 +282,9 @@ Type *GlobalTypesHolder::GlobalErrorBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ERROR_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalRuntimeBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::RUNTIME_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalSetBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::SET_BUILTIN));
-}
-
 Type *GlobalTypesHolder::GlobalShortBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::SHORT_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalStackTraceElementBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STACK_TRACE_ELEMENT_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalStackTraceBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STACK_TRACE_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalArrayIndexOutOfBoundsErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalArithmeticErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARITHMETIC_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalClassCastErrorBuiltinType() const noexcept
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::CLASS_CAST_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalAssertionErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ASSERTION_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalDivideByZeroErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::DIVIDE_BY_ZERO_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalNullPointerErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::NULL_POINTER_ERROR_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalUncaughtExceptionErrorBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::UNCAUGHT_EXCEPTION_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalStringBuiltinType()
@@ -406,11 +300,6 @@ Type *GlobalTypesHolder::GlobalBigIntBuiltinType()
 Type *GlobalTypesHolder::GlobalStringBuilderBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::STRING_BUILDER_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalTypesBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::TYPES_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalPromiseBuiltinType()
@@ -438,19 +327,9 @@ Type *GlobalTypesHolder::GlobalIteratorResultBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ITERATOR_RESULT_BUILTIN));
 }
 
-Type *GlobalTypesHolder::GlobalRegExpBuiltinType()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::REGEXP_BUILTIN));
-}
-
 Type *GlobalTypesHolder::GlobalArrayBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARRAY_BUILTIN));
-}
-
-Type *GlobalTypesHolder::GlobalReadonlyArray()
-{
-    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::READONLY_ARRAY));
 }
 
 Type *GlobalTypesHolder::GlobalBoxBuiltinType()

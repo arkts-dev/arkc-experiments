@@ -310,9 +310,6 @@ public:
     template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
     void ResolveConditionalResultNumeric(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse, Label **end);
 
-    template <typename CondCompare, bool BEFORE_LOGICAL_NOT>
-    void ResolveConditionalResultReference(const ir::AstNode *node);
-
     template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
     void ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse);
 
@@ -378,7 +375,6 @@ public:
     }
 
     void EmitNullishException(const ir::AstNode *node);
-    void EmitClassCastException(const ir::AstNode *node, ark::es2panda::util::StringView err);
     void EmitNeverError(const ir::AstNode *node);
     void ThrowException(const ir::Expression *expr);
     bool ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode);
@@ -423,8 +419,6 @@ public:
     void SwapBinaryOpArgs(const ir::AstNode *node, VReg lhs);
     VReg MoveAccToReg(const ir::AstNode *node);
 
-    void LoadResizableArrayLength(const ir::AstNode *node);
-    void LoadResizableArrayElement(const ir::AstNode *node, const VReg arrObj, const VReg arrIndex);
     void LoadArrayLength(const ir::AstNode *node, VReg arrayReg);
     void LoadArrayElement(const ir::AstNode *node, VReg objectReg);
     void StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg index, const checker::Type *elementType);
@@ -437,9 +431,6 @@ public:
     {
         Ra().Emit<IntCompare>(node, lhs, ifFalse);
     }
-
-    void LoadStringLength(const ir::AstNode *node);
-    void LoadStringChar(const ir::AstNode *node, VReg stringObj, VReg charIndex, bool needBox = false);
 
     void FloatIsNaN(const ir::AstNode *node);
     void DoubleIsNaN(const ir::AstNode *node);
@@ -465,7 +456,6 @@ public:
     void BuildString(const ir::BinaryExpression *node, VReg lhs);
     void ConcatStrings(const ir::BinaryExpression *node, VReg lhs);
     void ToString(const ir::Expression *node, VReg arg);
-    void CallBigIntUnaryOperator(const ir::Expression *node, VReg arg, util::StringView signature);
     void CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void BuildTemplateString(const ir::TemplateLiteral *node);
@@ -608,8 +598,6 @@ private:
 
     void CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VReg builder);
     void StringBuilderAppend(const ir::AstNode *node, VReg builder);
-    void AppendString(const ir::Expression *binExpr, VReg builder);
-    void StringBuilder(const ir::Expression *left, const ir::Expression *right, VReg builder);
     void AppendTemplateString(const ir::TemplateLiteral *node);
     void ConcatTemplateString(const ir::TemplateLiteral *node);
     void UnaryMinus(const ir::AstNode *node);

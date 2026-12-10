@@ -36,18 +36,12 @@ enum class GlobalTypeId : std::size_t {
     UNION_UNDEFINED_NULL,
     ANY,
     NEVER,
-    UNION_UNDEFINED_NULL_OBJECT,
     BOOLEAN_BUILTIN,
     BYTE_BUILTIN,
     CLASS_BUILTIN,
     CHAR_BUILTIN,
-    COMPARABLE_BUILTIN,
-    CONSOLE_BUILTIN,
-    DATE_BUILTIN,
     DOUBLE_BUILTIN,
-    EXCEPTION_BUILTIN,
     FLOAT_BUILTIN,
-    FLOATING_BUILTIN,
     INT_BUILTIN,
     INTEGRAL_BUILTIN,
     LONG_BUILTIN,
@@ -55,29 +49,15 @@ enum class GlobalTypeId : std::size_t {
     MAP_BUILTIN,
     RECORD_BUILTIN,
     ERROR_BUILTIN,
-    RUNTIME_BUILTIN,
-    RUNTIME_LINKER_BUILTIN,
-    SET_BUILTIN,
     SHORT_BUILTIN,
-    STACK_TRACE_ELEMENT_BUILTIN,
-    STACK_TRACE_BUILTIN,
-    ARRAY_INDEX_OUT_OF_BOUNDS_ERROR_BUILTIN,
-    ARITHMETIC_ERROR_BUILTIN,
-    CLASS_CAST_ERROR_BUILTIN,
-    ASSERTION_ERROR_BUILTIN,
-    DIVIDE_BY_ZERO_ERROR_BUILTIN,
     NULL_POINTER_ERROR_BUILTIN,
-    UNCAUGHT_EXCEPTION_ERROR_BUILTIN,
     STRING_BUILTIN,
     STRING_BUILDER_BUILTIN,
-    TYPE_BUILTIN,  // Retired ABI slot.
-    TYPES_BUILTIN,
     PROMISE_BUILTIN,
     FUNCTION_BUILTIN,
     ITERABLE_BUILTIN,
     ITERATOR_BUILTIN,
     ITERATOR_RESULT_BUILTIN,
-    REGEXP_BUILTIN,
     ARRAY_BUILTIN,
     BOX_BUILTIN,
     BOOLEAN_BOX_BUILTIN,
@@ -89,7 +69,6 @@ enum class GlobalTypeId : std::size_t {
     FLOAT_BOX_BUILTIN,
     DOUBLE_BOX_BUILTIN,
     BIG_INT_BUILTIN,
-    ARRAY,
     READONLY_ARRAY,
 
     FUNCTION0_CLASS,
@@ -213,33 +192,21 @@ public:
     Type *GlobalAnyType();
     Type *GlobalNeverType();
     Type *GlobalUnionUndefinedNull();
-    Type *GlobalUnionUndefinedNullObject();
     Type *GlobalBooleanBuiltinType();
     Type *GlobalByteBuiltinType();
     Type *GlobalClassBuiltinType();
     Type *GlobalCharBuiltinType();
-    Type *GlobalComparableBuiltinType();
-    Type *GlobalConsoleBuiltinType();
     Type *GlobalDoubleBuiltinType();
-    Type *GlobalExceptionBuiltinType();
     Type *GlobalFloatBuiltinType();
-    Type *GlobalFloatingBuiltinType();
     Type *GlobalIntegerBuiltinType();
     Type *GlobalIntegralBuiltinType();
     Type *GlobalLongBuiltinType();
     Type *GlobalNumericBuiltinType();
     Type *GlobalErrorBuiltinType();
-    Type *GlobalRuntimeBuiltinType();
     Type *GlobalShortBuiltinType();
-    Type *GlobalStackTraceElementBuiltinType();
-    Type *GlobalStackTraceBuiltinType();
-    Type *GlobalArrayIndexOutOfBoundsErrorBuiltinType();
-    Type *GlobalArithmeticErrorBuiltinType();
-    [[nodiscard]] Type *GlobalClassCastErrorBuiltinType() const noexcept;
     Type *GlobalStringBuiltinType();
     Type *GlobalBigIntBuiltinType();
     Type *GlobalStringBuilderBuiltinType();
-    Type *GlobalTypesBuiltinType();
     Type *GlobalPromiseBuiltinType();
     Type *GlobalFunctionBuiltinType();
     Type *GlobalIterableBuiltinType();
@@ -264,17 +231,9 @@ public:
     [[nodiscard]] Type *GlobalTupleBuiltinType(size_t nargs) const noexcept;
     [[nodiscard]] size_t VariadicTupleTypeThreshold() const noexcept;
 
-    //  escompat layer
     Type *GlobalArrayBuiltinType();
-    Type *GlobalReadonlyArray();
-    Type *GlobalAssertionErrorBuiltinType();
-    Type *GlobalDivideByZeroErrorBuiltinType();
-    Type *GlobalNullPointerErrorBuiltinType();
-    Type *GlobalUncaughtExceptionErrorBuiltinType();
     Type *GlobalMapBuiltinType();
     Type *GlobalRecordBuiltinType();
-    Type *GlobalRegExpBuiltinType();
-    Type *GlobalSetBuiltinType();
 
     Type *GlobalTypeError();
 
@@ -298,7 +257,6 @@ public:
     }
 
 private:
-    void AddEscompatLayer();
     void AddEtsSpecificTypes(const GlobalTypeContext &types, ArenaAllocator *allocator);
     void AddEtsSpecificBuiltinTypes();
     void AddFunctionTypes(ArenaAllocator *allocator);

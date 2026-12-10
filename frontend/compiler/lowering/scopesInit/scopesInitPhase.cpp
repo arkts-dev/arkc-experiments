@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/types/globalTypesHolder.h"
 #include "compiler/lowering/scopesInit/savedBindingsCtx.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
@@ -1243,7 +1244,12 @@ void ScopesInitPhase::AddGlobalDeclaration(ir::AstNode *node)
     if (ident != nullptr && ident->Variable() != nullptr) {
         Binder()->TopScope()->InsertBinding(ident->Name(), ident->Variable());
         if (isBuiltin) {
-            ident->Variable()->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
+            // RecordTable assigns this same qualified name during identifier resolution.
+            std::string name(Program()->ModulePrefix());
+            name.append(ident->Name().Utf8());
+            if (Context()->GetChecker()->GetGlobalTypesHolder()->NameToId(util::StringView(name)).has_value()) {
+                ident->Variable()->AddFlag(varbinder::VariableFlags::BUILTIN_TYPE);
+            }
         }
     }
 }
