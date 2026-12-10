@@ -27,6 +27,7 @@
 #include "util/helpers.h"
 
 #include <utility>
+#include <variant>
 
 namespace ark::es2panda::checker {
 
@@ -107,6 +108,28 @@ static bool CheckArrayElementConversions(Checker *checker, ir::ArrayExpression *
     return valid;
 }
 
+static std::optional<util::DiagnosticWithParams> CompleteConversionDiagnostic(
+    std::optional<util::DiagnosticWithParams> const &diagnostic, Type const *source, Type const *target,
+    Type const *from, Type const *to)
+{
+    if (!diagnostic.has_value()) {
+        return std::nullopt;
+    }
+    util::DiagnosticMessageParams parameters;
+    parameters.reserve(diagnostic->params.size());
+    for (auto const &parameter : diagnostic->params) {
+        auto *type = std::get_if<Type const *const>(&parameter);
+        if (type != nullptr && *type == source) {
+            parameters.emplace_back(from);
+        } else if (type != nullptr && *type == target) {
+            parameters.emplace_back(to);
+        } else {
+            parameters.push_back(parameter);
+        }
+    }
+    return util::DiagnosticWithParams {diagnostic->kind, std::move(parameters)};
+}
+
 AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                                      const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag)
 {
@@ -116,7 +139,8 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
     auto *checker = relation->GetChecker();
     if (checker->Analyzer().DeferArgumentCheck(
             source, target, node, [=](Type *from, Type *to, ir::Expression *value) {
-                return AssignmentContext {relation, value, from, to, pos, diag}.IsAssignable();
+                return AssignmentContext {relation, value, from, to, pos,
+                                          CompleteConversionDiagnostic(diag, source, target, from, to)}.IsAssignable();
             })) {
         assignable_ = true;
         return;
@@ -143,7 +167,8 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
 {
     if (relation->GetChecker()->Analyzer().DeferArgumentCheck(
             source, target, node, [=](Type *from, Type *to, ir::Expression *value) {
-                return InvocationContext {relation, value, from, to, pos, diag}.IsInvocable();
+                return InvocationContext {relation, value, from, to, pos,
+                                          CompleteConversionDiagnostic(diag, source, target, from, to)}.IsInvocable();
             })) {
         invocable_ = true;
         return;

@@ -505,10 +505,12 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     util::DiagnosticStorage methodErrors;
     {
         auto entry = checker->Analyzer().State().ForkForTrial();
+        ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
         auto const &methods = type->ClassMethodType()->CallSignatures();
         auto match = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
         if (match.has_value() && context.ValidMatchStatus()) {
+            conversions.Commit();
             member->Property()->AsIdentifier()->SetVariable(type->ClassMethodType()->Variable());
             return match;
         }

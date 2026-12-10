@@ -121,6 +121,33 @@ private:
 // The call checker validates inferred arguments and bounds after substitution.
 class ArgumentInferenceScope final {
 public:
+    // Conversion obligations belong to the attempted argument context.
+    // Checking a different candidate must start with the original obligations.
+    class Trial final {
+    public:
+        explicit Trial(SemanticAnalyzer &analyzer)
+            : scope_(analyzer.argumentInference_), start_(scope_ != nullptr ? scope_->checks_.size() : 0U)
+        {
+        }
+        ~Trial()
+        {
+            if (scope_ != nullptr) {
+                ES2PANDA_ASSERT(scope_->checks_.size() >= start_);
+                scope_->checks_.resize(start_);
+            }
+        }
+        void Commit()
+        {
+            scope_ = nullptr;
+        }
+        NO_COPY_SEMANTIC(Trial);
+        NO_MOVE_SEMANTIC(Trial);
+
+    private:
+        ArgumentInferenceScope *scope_;
+        size_t const start_;
+    };
+
     ArgumentInferenceScope(SemanticAnalyzer &analyzer, ArenaVector<Type *> const &parameters)
         : analyzer_(analyzer), parent_(analyzer.argumentInference_), parameters_(parameters)
     {

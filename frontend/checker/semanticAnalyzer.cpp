@@ -177,6 +177,8 @@
 
 namespace ark::es2panda::checker {
 
+static Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
+
 bool SemanticAnalyzer::DeferArgumentCheck(Type *source, Type *target, ir::Expression *value,
                                           std::function<bool(Type *, Type *, ir::Expression *)> check)
 {
@@ -184,32 +186,50 @@ bool SemanticAnalyzer::DeferArgumentCheck(Type *source, Type *target, ir::Expres
         return false;
     }
     ES2PANDA_ASSERT(argumentInference_ != nullptr);
-    bool const branches = value != nullptr && value->IsConditionalExpression() && source->IsUnionType();
-    auto operands = branches ? GetConditionalValueOperands(checker_, value->AsConditionalExpression())
-                             : std::array<ir::Expression *, 2> {};
-    std::array<Type *, 2> types {operands[0] != nullptr ? operands[0]->TsType() : nullptr,
-                                 operands[1] != nullptr ? operands[1]->TsType() : nullptr};
+    bool const branches = value != nullptr && value->IsConditionalExpression();
+    std::vector<std::pair<ir::Expression *, Type *>> results;
+    if (branches) {
+        auto collect = [&](auto &self, ir::Expression *expression) -> void {
+            if (!expression->IsConditionalExpression()) {
+                results.emplace_back(expression, expression->TsType());
+                return;
+            }
+            for (auto *operand : GetConditionalValueOperands(checker_, expression->AsConditionalExpression())) {
+                if (operand != nullptr) {
+                    self(self, operand);
+                }
+            }
+        };
+        collect(collect, value);
+    }
     auto *scope = value != nullptr ? ir::EnclosingScope(value) : nullptr;
     // The expression has already been checked. Substitution completes its
     // pending conversion using those operand types and its lexical scope.
-    argumentInference_->checks_.push_back([=, check = std::move(check)](Substitution const &substitution) {
-        std::optional<ScopeContext> lexical;
-        if (scope != nullptr) {
-            lexical.emplace(checker_, scope);
-        }
-        auto *relation = checker_->Relation();
-        auto *applied = target->Substitute(relation, &substitution);
-        if (!branches) {
-            return check(source->Substitute(relation, &substitution), applied, value);
-        }
-        bool valid = true;
-        for (size_t i = 0; i < operands.size(); ++i) {
-            if (operands[i] != nullptr) {
-                valid = check(types[i]->Substitute(relation, &substitution), applied, operands[i]) && valid;
+    argumentInference_->checks_.push_back(
+        [=, results = std::move(results), check = std::move(check)](Substitution const &substitution) {
+            std::optional<ScopeContext> lexical;
+            if (scope != nullptr) {
+                lexical.emplace(checker_, scope);
             }
-        }
-        return valid;
-    });
+            auto *relation = checker_->Relation();
+            auto *applied = target->Substitute(relation, &substitution);
+            auto converted = [&](Type *type, ir::Expression *operand) {
+                // The literal has no evaluation effects. Its width follows the
+                // completed target without rechecking the enclosing argument.
+                auto *from = operand != nullptr && operand->IsNumberLiteral()
+                                 ? NumberLiteralType(checker_, operand->AsNumberLiteral(), applied)
+                                 : type->Substitute(relation, &substitution);
+                return check(from, applied, operand);
+            };
+            if (!branches) {
+                return converted(source, value);
+            }
+            bool valid = true;
+            for (auto [operand, type] : results) {
+                valid = converted(type, operand) && valid;
+            }
+            return valid;
+        });
     return true;
 }
 
@@ -1746,6 +1766,7 @@ static bool CheckArrayLiteralCandidate(Checker *checker, ir::ArrayExpression *li
 {
     auto &analyzer = checker->Analyzer();
     FlowScope trial(analyzer, analyzer.State().ForkForTrial());
+    ArgumentInferenceScope::Trial conversions(analyzer);
     InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, literal->Range(), false);
     literal->SetPreferredType(candidate);
     bool valid = CheckArrayClass(checker, candidate, literal) &&
@@ -2051,11 +2072,13 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         if (!ct->IsArrowType()) {
             continue;
         }
+        ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
         ApplyLambdaContext(checker, expr->Function(), ct->AsArrowType()->ArrowSignature());
         checker::BuildFunctionSignature(checker, expr->Function());
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         if (specificTypeMatchCtx.ValidMatchStatus()) {
+            conversions.Commit();
             return true;
         }
         specificTypeMatchCtx.Discard();
@@ -5421,7 +5444,7 @@ checker::Type *NodeChecker::Check(ir::NullLiteral *expr)
     return expr->TsType();
 }
 
-static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::NumberLiteral *expr)
+static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::NumberLiteral const *expr)
 {
     auto number = expr->Number();
     auto relation = checker->Relation();
@@ -5457,16 +5480,11 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
     return true;
 }
 
-checker::Type *NodeChecker::Check(ir::NumberLiteral *expr)
+static Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *expr, Type *expected)
 {
-    if (expr->TsType() != nullptr) {
-        return expr->TsType();
-    }
-
-    Checker *checker = GetChecker();
     Type *type;
 
-    if (auto *preferredType = GetAppropriatePreferredType(expr->PreferredType(), [&](Type *tp) {
+    if (auto *preferredType = GetAppropriatePreferredType(expected, [&](Type *tp) {
             // A numeric read bound does not make a fresh literal a value of T.
             // Contextualize only when the written type denotes that bound.
             return checker->CheckIfNumeric(tp) &&
@@ -5490,7 +5508,15 @@ checker::Type *NodeChecker::Check(ir::NumberLiteral *expr)
         return checker->GlobalTypeError();
     }
 
-    return expr->SetTsType(type);
+    return type;
+}
+
+checker::Type *NodeChecker::Check(ir::NumberLiteral *expr)
+{
+    if (expr->TsType() != nullptr) {
+        return expr->TsType();
+    }
+    return expr->SetTsType(NumberLiteralType(GetChecker(), expr, expr->PreferredType()));
 }
 
 checker::Type *NodeChecker::Check(ir::StringLiteral *expr)

@@ -38,6 +38,18 @@ function numericWidth(): Any {
     return readWidth({value: 1, effect: (source = undefined)}, source === undefined ? narrow : other);
 }
 
+function conditionalNumericWidth(flag: boolean): Any {
+    let source: string | undefined = "ok";
+    let narrow: short = 2;
+    let other: byte = 3;
+    return readWidth(flag ? {value: 1, effect: (source = undefined)} : {value: 2, effect: (source = undefined)},
+                     source === undefined ? narrow : other);
+}
+
+function nestedNumericWidth(flag: boolean, inside: boolean, narrow: short): short {
+    return readWidth({value: flag ? (inside ? 3 : 4) : 5, effect: undefined}, narrow);
+}
+
 class Message { text: string = ""; }
 
 function first<T>(value: T, example: T): T { return value; }
@@ -51,6 +63,15 @@ function main(): void {
     arktest.assertEQ(initialize(), "ok");
     arktest.assertEQ(clear(), undefined);
     const width = numericWidth();
+    const yes = conditionalNumericWidth(true);
+    const no = conditionalNumericWidth(false);
     arktest.assertTrue(width instanceof Short);
     arktest.assertEQ(width as Short, 1);
+    arktest.assertTrue(yes instanceof Short);
+    arktest.assertTrue(no instanceof Short);
+    arktest.assertEQ(yes as Short, 1);
+    arktest.assertEQ(no as Short, 2);
+    arktest.assertEQ(nestedNumericWidth(true, true, 6), 3);
+    arktest.assertEQ(nestedNumericWidth(true, false, 6), 4);
+    arktest.assertEQ(nestedNumericWidth(false, false, 6), 5);
 }

@@ -133,6 +133,7 @@ Type *GetCallParameterType(Checker const *checker, Signature const *signature, s
 static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Expression *arg)
 {
     if (arg->IsArrowFunctionExpression()) {
+        ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext inferMatchContext(checker, util::DiagnosticType::SEMANTIC, arg->Range(), false);
         Type *argType = checker->Analyzer().CheckNode(arg);
         if (argType->IsTypeError() || !inferMatchContext.ValidMatchStatus()) {
@@ -141,6 +142,7 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
             arg->CleanCheckInformation();
             return {nullptr, true};
         }
+        conversions.Commit();
         return {argType, false};
     }
 
@@ -237,10 +239,7 @@ static bool InferCheckedArguments(Checker *checker, Signature const *signature, 
                                   Span<Type *const> values, Substitution &substitution);
 
 static void InferArguments(Signature const *signature, CallOperands arguments, Checker *checker,
-                           Substitution *substitution, Substitution const *literalContext);
-
-static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam, Type *typeArgument,
-                                     const Substitution *substitution);
+                           Substitution *substitution);
 
 static bool ContainsLocalParameter(Type const *type, ArenaVector<Type *> const &parameters)
 {
@@ -263,7 +262,8 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
     auto *variable = typed->Variable();
     bool const provisionalVariable = variable != nullptr && ContainsLocalParameter(variable->TsType(), parameters);
     // An unused preferred-type hint must not discard a resolved overload.
-    invalid = invalid || provisionalType || provisionalVariable;
+    // A numeric literal can have a different width in its completed context.
+    invalid = invalid || provisionalType || provisionalVariable || (provisionalContext && node->IsNumberLiteral());
     // A stable result type can still cache work depending on a provisional
     // child. Invalidate the path to that child so ordinary checking revisits it.
     if (invalid) {
@@ -346,15 +346,41 @@ static bool ResolveInferredArguments(Checker *checker, Signature const *signatur
     return false;
 }
 
-static bool CheckInferredConstraints(Checker *checker, Substitution const *substitution, const lexer::SourcePosition &pos)
+static TypeParameter *ApplyTypeArgumentDefaults(Checker *checker, Signature const *signature, Substitution &arguments)
 {
-    for (auto const &[parameter, argument] : *substitution) {
+    for (auto *type : signature->TypeParams()) {
+        auto *parameter = type->AsTypeParameter();
+        if (arguments.count(parameter) != 0) {
+            continue;
+        }
+        auto *fallback = parameter->GetDefaultType();
+        if (fallback == nullptr) {
+            return parameter;
+        }
+        // A default completes this parameter. It does not infer a value for
+        // a different parameter mentioned by the constraint.
+        checker->EmplaceSubstituted(&arguments, parameter, fallback->Substitute(checker->Relation(), &arguments));
+    }
+    return nullptr;
+}
+
+static bool CheckCallTypeArgumentBounds(Checker *checker, Signature const *signature, Substitution const &arguments,
+                                       lexer::SourcePosition const &pos)
+{
+    auto *relation = checker->Relation();
+    for (auto *type : signature->TypeParams()) {
+        auto *parameter = type->AsTypeParameter();
+        auto *argument = arguments.at(parameter);
+        if (argument->IsTypeError()) {
+            continue;
+        }
         auto *bound = parameter->GetConstraintType();
         if (bound == nullptr) {
             // The declaration already diagnosed the invalid bound.
             return false;
         }
-        if (!IsCompatibleTypeArgument(checker, parameter, argument, substitution)) {
+        bound = bound->Substitute(relation, &arguments);
+        if (!relation->IsSubtypeOf(argument, bound)) {
             checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, bound}, pos);
             return false;
         }
@@ -363,30 +389,18 @@ static bool CheckInferredConstraints(Checker *checker, Substitution const *subst
 }
 
 static bool CompleteCallTypeArguments(Checker *checker, Signature const *signature, Substitution *arguments,
-                                      const lexer::SourcePosition &pos)
+                                      lexer::SourcePosition const &pos)
 {
-    auto const &parameters = signature->TypeParams();
-    for (auto *type : parameters) {
-        auto *parameter = type->AsTypeParameter();
-        if (arguments->count(parameter) != 0) {
-            continue;
+    if (auto *missing = ApplyTypeArgumentDefaults(checker, signature, *arguments); missing != nullptr) {
+        if (std::none_of(signature->Params().begin(), signature->Params().end(),
+                         [](auto *param) { return param->TsType()->IsNeverType(); })) {
+            checker->LogError(diagnostic::GENERIC_TYPE_PARAM_INFERENCE_FAILED,
+                              {missing, signature->Function()->Id()->Name()}, pos);
         }
-        auto *fallback = parameter->GetDefaultType();
-        if (fallback == nullptr) {
-            if (std::none_of(signature->Params().begin(), signature->Params().end(),
-                             [](auto *param) { return param->TsType()->IsNeverType(); })) {
-                checker->LogError(diagnostic::GENERIC_TYPE_PARAM_INFERENCE_FAILED,
-                                  {parameter, signature->Function()->Id()->Name()}, pos);
-            }
-            return false;
-        }
-        // A declared default completes this parameter. Only value arguments
-        // supply inference constraints for other omitted parameters.
-        auto *defaultType = fallback->Substitute(checker->Relation(), arguments);
-        checker->EmplaceSubstituted(arguments, parameter, defaultType);
+        return false;
     }
     return ResolveInferredArguments(checker, signature, arguments, pos) &&
-           CheckInferredConstraints(checker, arguments, pos);
+           CheckCallTypeArgumentBounds(checker, signature, *arguments, pos);
 }
 
 static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node)
@@ -433,63 +447,16 @@ static bool HasKnownObjectLiteralTarget(Type const *type, ArenaVector<Type *> co
                        [&](auto *arm) { return arm->IsObjectType() || !ContainsLocalParameter(arm, parameters); });
 }
 
-static std::optional<Substitution> InferLiteralContext(Checker *checker, Signature const *signature,
-                                           CallOperands arguments,
-                                           const lexer::SourceRange &range)
-{
-    if (!checker->IsCheckingSource()) {
-        return std::nullopt;
-    }
-    Substitution context;
-    bool needsLiteralContext = false;
-    for (size_t i = 0; i < arguments.syntax.size(); ++i) {
-        if (!arguments.syntax[i]->IsObjectExpression()) {
-            continue;
-        }
-        auto *parameter = GetCallParameterType(checker, signature, i + arguments.Prefix(), false);
-        if (!ContainsLocalParameter(parameter, signature->TypeParams())) {
-            continue;
-        }
-        auto *target = ObjectLiteralExpectedType(checker, parameter, signature->TypeParams(), context);
-        if (HasKnownObjectLiteralTarget(target, signature->TypeParams()) &&
-            ContainsLocalParameter(target, signature->TypeParams())) {
-            needsLiteralContext = true;
-            break;
-        }
-    }
-    if (!needsLiteralContext) {
-        return std::nullopt;
-    }
+namespace {
+struct CallTypeArguments final {
+    Substitution types;
+    bool conversionsValid;
+};
+}  // namespace
 
-    // LEGACY a later Short argument can supply the width of a property
-    // initializer in a direct object argument. The same literal in a ternary
-    // arm needs an explicit type argument. A regular contextual checker
-    // should defer the affected conversion until its target is known.
-    // Meanwhile, even this preliminary check must observe writes in source
-    // order so inference for later arguments sees the completed stores.
-    auto &analyzer = checker->Analyzer();
-    FlowScope flow(analyzer, analyzer.State().ForkForTrial());
-    InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, range, false);
-    ArgumentInferenceScope inference {analyzer, signature->TypeParams()};
-    InferArguments(signature, arguments, checker, &context, nullptr);
-    for (auto *type : signature->TypeParams()) {
-        auto *parameter = type->AsTypeParameter();
-        auto *fallback = parameter->GetDefaultType();
-        if (fallback != nullptr && context.count(parameter) == 0) {
-            context.emplace(parameter, fallback->Substitute(checker->Relation(), &context));
-        }
-    }
-    diagnostics.Discard();
-    for (auto *argument : arguments.syntax) {
-        DiscardExpressionTrial(checker, argument);
-    }
-    return context;
-}
-
-static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
-                                                                         CallOperands arguments,
-                                                                         const lexer::SourceRange &range,
-                                                                         std::optional<Span<Type *const>> checked)
+static std::optional<CallTypeArguments> BuildImplicitSubstitutionForArguments(
+    Checker *checker, Signature const *signature, CallOperands arguments, lexer::SourceRange const &range,
+    std::optional<Span<Type *const>> checked)
 {
     auto substitution = Substitution {};
     auto paramRenamer = RenameParameters(checker, signature);
@@ -500,12 +467,11 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             !CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start)) {
             return std::nullopt;
         }
-        return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
+        return CallTypeArguments {ComposeTemporarySubstitution(checker, &paramRenamer, &substitution), true};
     }
-    auto const literalContext = InferLiteralContext(checker, sigRenamed, arguments, range);
     ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
-    InferArguments(sigRenamed, arguments, checker, &substitution, literalContext ? &*literalContext : nullptr);
+    InferArguments(sigRenamed, arguments, checker, &substitution);
     bool const invalid = std::any_of(arguments.syntax.begin(), arguments.syntax.end(), [](auto *argument) {
         return argument->TsType() != nullptr && ContainsTypeError(argument->TsType());
     });
@@ -516,15 +482,13 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(Checker
             ReportUninferredLambdaParameters(checker, argument);
         }
     }
+    bool const complete = !invalid && CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start);
+    bool const conversionsValid = complete && inference.Check(substitution);
     DiscardProvisionalArgumentTypes(checker, arguments.syntax, sigParams);
-    if (invalid) {
+    if (!complete) {
         return std::nullopt;
     }
-
-    if (!CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start) || !inference.Check(substitution)) {
-        return std::nullopt;
-    }
-    return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
+    return CallTypeArguments {ComposeTemporarySubstitution(checker, &paramRenamer, &substitution), conversionsValid};
 }
 
 static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
@@ -532,75 +496,43 @@ static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker
                                                                          const lexer::SourcePosition &pos)
 {
     auto const &sigParams = signature->TypeParams();
-    auto substitution = Substitution {};
-    ArenaVector<Type *> instArgs {checker->Allocator()->Adapter()};
-
+    Substitution substitution;
     for (size_t ix = 0; ix < params.size(); ++ix) {
-        instArgs.push_back(checker::TypeResolver(checker).Resolve(params[ix]));
+        auto *type = checker::TypeResolver(checker).Resolve(params[ix]);
         if (ix < sigParams.size()) {
-            checker->EmplaceSubstituted(&substitution, sigParams[ix]->AsTypeParameter(), instArgs[ix]);
+            checker->EmplaceSubstituted(&substitution, sigParams[ix]->AsTypeParameter(), type);
         }
     }
-    for (size_t ix = instArgs.size(); ix < sigParams.size(); ++ix) {
-        auto typeParam = sigParams[ix]->AsTypeParameter();
-        auto *dflt = typeParam->GetDefaultType();
-        if (dflt == nullptr) {
-            break;
-        }
-
-        dflt = dflt->Substitute(checker->Relation(), &substitution);
-        instArgs.push_back(dflt);
-        checker->EmplaceSubstituted(&substitution, typeParam, instArgs[ix]);
-    }
-    if (sigParams.size() != instArgs.size()) {
-        checker->LogError(diagnostic::RTYPE_PARAM_COUNT_MISMATCH, {sigParams.size(), instArgs.size()}, pos);
+    if (params.size() > sigParams.size() || ApplyTypeArgumentDefaults(checker, signature, substitution) != nullptr) {
+        checker->LogError(diagnostic::RTYPE_PARAM_COUNT_MISMATCH,
+                          {sigParams.size(), std::max(params.size(), substitution.size())}, pos);
         return std::nullopt;
     }
-
-    for (size_t ix = 0; ix < sigParams.size(); ix++) {
-        if (!IsCompatibleTypeArgument(checker, sigParams[ix]->AsTypeParameter(), instArgs[ix],
-                                      &substitution)) {
-            auto *constraintType = sigParams[ix]->AsTypeParameter()->GetConstraintType()->Substitute(
-                checker->Relation(), &substitution);
-            checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {instArgs[ix], constraintType}, pos);
-
-            return std::nullopt;
-        }
+    if (!CheckCallTypeArgumentBounds(checker, signature, substitution, pos)) {
+        return std::nullopt;
     }
     return substitution;
 }
 
-static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
+static std::optional<CallTypeArguments> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
                                                              ir::TSTypeParameterInstantiation const *typeArguments,
                                                              CallOperands arguments,
                                                              const lexer::SourceRange &range,
                                                              std::optional<Span<Type *const>> checked = std::nullopt)
 {
     if (typeArguments != nullptr) {
-        return BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), range.start);
+        auto explicitArguments =
+            BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), range.start);
+        if (!explicitArguments.has_value()) {
+            return std::nullopt;
+        }
+        return CallTypeArguments {std::move(*explicitArguments), true};
     }
     if (signature->TypeParams().empty()) {
-        return Substitution {};
+        return CallTypeArguments {{}, true};
     }
 
     return BuildImplicitSubstitutionForArguments(checker, signature, arguments, range, checked);
-}
-
-// NOTE: #14993 share type-argument validation with declaration instantiation.
-static bool IsCompatibleTypeArgument(Checker *checker, TypeParameter *typeParam, Type *typeArgument,
-                                     const Substitution *substitution)
-{
-    if (typeArgument->IsTypeError()) {
-        return true;
-    }
-    ES2PANDA_ASSERT(Checker::IsReferenceType(typeArgument));
-    auto *bound = typeParam->GetConstraintType();
-    if (bound == nullptr) {
-        // An unfinished or invalid binder cannot prove an inference candidate.
-        return false;
-    }
-    auto *constraint = bound->Substitute(checker->Relation(), substitution);
-    return checker->Relation()->IsSubtypeOf(typeArgument->Substitute(checker->Relation(), substitution), constraint);
 }
 
 namespace {
@@ -1301,7 +1233,7 @@ static bool AddCallArgumentConstraint(Checker *checker, ArgumentConstraints &con
 }
 
 static void InferArguments(Signature const *signature, CallOperands arguments, Checker *checker,
-                           Substitution *substitution, Substitution const *literalContext)
+                           Substitution *substitution)
 {
     auto const &parameters = signature->TypeParams();
     ArgumentConstraints constraints(checker, parameters, *substitution);
@@ -1330,15 +1262,11 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
                                                      : parameter;
                 if (argument->IsObjectExpression()) {
                     preferred = ObjectLiteralExpectedType(checker, preferred, parameters, *substitution);
-                    if (ContainsLocalParameter(preferred, parameters)) {
-                        if (!HasKnownObjectLiteralTarget(preferred, parameters)) {
-                            // The literal needs a nominal target at this argument.
-                            // A later operand can complete its generic members, but
-                            // cannot choose its class or interface.
-                            preferred = nullptr;
-                        } else if (literalContext != nullptr) {
-                            preferred = preferred->Substitute(checker->Relation(), literalContext);
-                        }
+                    if (ContainsLocalParameter(preferred, parameters) &&
+                        !HasKnownObjectLiteralTarget(preferred, parameters)) {
+                        // A later operand can complete generic members of the
+                        // literal's class or interface, but cannot choose it.
+                        preferred = nullptr;
                     }
                 }
                 argument->SetPreferredType(preferred);
@@ -1599,6 +1527,7 @@ static void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression 
     // executable flow until trials can retain those diagnostics themselves.
     auto &analyzer = checker->Analyzer();
     FlowScope flow(analyzer, analyzer.State().ForkForTrial());
+    ArgumentInferenceScope::Trial conversions(analyzer);
     for (auto *argument : arguments) {
         if (!argument->IsArrowFunctionExpression()) {
             analyzer.CheckNode(argument);
@@ -2370,6 +2299,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             continue;
         }
         hasArityMatch = true;
+        ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
         std::optional<FlowState> entry;
         if (!reportErrorsWhileChecking) {
@@ -2379,6 +2309,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         if (match.has_value()) {
             if (IsSignatureAccessible(sig, owner, checker->Relation())) {
                 if (check == CallCheck::SELECT) {
+                    conversions.Commit();
                     ApplyNumberArgumentWidths(checker, operands);
                 }
                 if (trailing != nullptr && check == CallCheck::PROBE) {
@@ -2613,7 +2544,8 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
         if (!substitution.has_value()) {
             continue;
         }
-        auto *applied = source->ApplyTypeArguments(checker->Relation(), &*substitution);
+        ES2PANDA_ASSERT(substitution->conversionsValid);
+        auto *applied = source->ApplyTypeArguments(checker->Relation(), &substitution->types);
         if (!AcceptsCheckedArguments(checker, applied, arguments, call)) {
             continue;
         }
@@ -2621,7 +2553,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
             invisible = source;
             continue;
         }
-        return UnionCallApplication {group, source, applied, std::move(*substitution)};
+        return UnionCallApplication {group, source, applied, std::move(substitution->types)};
     }
     if (invisible != nullptr) {
         checker->LogError(diagnostic::SIG_INVISIBLE, {invisible->Function()->Id()->Name(), invisible},
@@ -2829,7 +2761,7 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
     if (!substitution.has_value()) {
         return std::nullopt;
     }
-    auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &substitution.value());
+    auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &substitution->types);
 
     size_t const argCount = arguments.Size();
     auto const hasRestParameter = signature->RestVar() != nullptr;
@@ -2837,8 +2769,10 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
     auto count = std::min(signature->ArgCount(), argCount);
     // Check all required formal parameter(s) first
 
+    // A failed deferred conversion still leaves a completed argument context
+    // for the ordinary argument check and its diagnostics.
     if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, range.start) ||
-        !diagnostics.ValidMatchStatus()) {
+        !substitution->conversionsValid || !diagnostics.ValidMatchStatus()) {
         return std::nullopt;
     }
 
@@ -2848,7 +2782,7 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
         return std::nullopt;
     }
 
-    return SignatureApplication {signature, std::move(*substitution)};
+    return SignatureApplication {signature, std::move(substitution->types)};
 }
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)

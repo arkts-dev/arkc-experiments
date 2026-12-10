@@ -473,22 +473,21 @@ static checker::Type *TryFindPublicBaseType(checker::Checker *checker,
 static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::ObjectExpression *expr,
                                                     checker::UnionType *preferredType)
 {
-    std::vector<checker::ObjectType *> candidateObjectTypes;
-    // Phase 1: Gather all ETSObjectTypes from the union
-    for (auto *constituentType : preferredType->ConstituentTypes()) {
-        if (constituentType->IsObjectType()) {
-            candidateObjectTypes.push_back(constituentType->AsObjectType());
-        }
-    }
-
+    auto &analyzer = checker->Analyzer();
     std::vector<checker::ObjectType *> matchingObjectTypes;
-    // Phase 2: Filter candidates using the helper function
-    for (auto *potentialObjType : candidateObjectTypes) {
+    for (auto *candidate : preferredType->ConstituentTypes()) {
+        if (!candidate->IsObjectType()) {
+            continue;
+        }
+        auto *potentialObjType = candidate->AsObjectType();
         if (!IsObjectTypeCompatibleWithLiteral(checker, expr, potentialObjType)) {
             continue;
         }
 
-        auto entry = checker->Analyzer().State();
+        // Each candidate is disposable. The selected object is checked
+        // below and supplies its own conversion obligations.
+        FlowScope flow(analyzer, analyzer.State().ForkForTrial());
+        ArgumentInferenceScope::Trial conversions(analyzer);
         expr->SetPreferredType(potentialObjType);
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
         CheckObjectExprBaseOnObjectType(checker, expr, potentialObjType);
@@ -502,12 +501,9 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         specificTypeMatchCtx.Discard();
         DiscardExpressionTrial(checker, expr);
         expr->SetPreferredType(preferredType);
-        checker->Analyzer().State() = std::move(entry);
     }
 
-    // Phase 3: Decide based on number of matches
     if (matchingObjectTypes.empty()) {
-        // No candidate ETSObjectType from the union matched all properties
         checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expr->PreferredType()}, expr->Start());
         return checker->GlobalTypeError();
     }
@@ -518,7 +514,6 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
             CheckObjectExprBaseOnObjectType(checker, expr, specificType->AsObjectType());
             return specificType;
         }
-        // Ambiguous
         checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {checker::TypePrinter::ToString(expr->PreferredType())},
                           expr->Start());
         return checker->GlobalTypeError();
