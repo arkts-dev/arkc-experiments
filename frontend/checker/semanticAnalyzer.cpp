@@ -2467,29 +2467,22 @@ static varbinder::Variable *ResolveInstanceExtension(Checker *checker, ir::Membe
     return globalFunctionVar;
 }
 
-static bool ShouldRemoveStaticSearchFlag(const ir::MemberExpression *const memberExpr,
-                                         const varbinder::Variable *targetRef)
+static bool ShouldRemoveStaticSearchFlag(ir::MemberExpression const *memberExpr)
 {
-    if ((targetRef != nullptr && targetRef->Declaration() != nullptr && targetRef->Declaration()->IsLetOrConstDecl()) ||
-        !memberExpr->Object()->TsType()->IsEnumType()) {
-        auto object = memberExpr->Object();
-        if (object->IsMemberExpression()) {
-            object = object->AsMemberExpression()->Property();
-        }
-        if (object->IsTypeNode()) {
-            return false;
-        }
-        if (!object->IsIdentifier() || (object->AsIdentifier()->Variable() == nullptr) ||
-            object->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED) ||
-            !object->AsIdentifier()->Variable()->TsType()->IsObjectType()) {
-            return true;
-        }
+    auto *object = memberExpr->Object();
+    if (object->IsMemberExpression()) {
+        object = object->AsMemberExpression()->Property();
     }
-    return false;
+    if (object->IsTypeNode()) {
+        return false;
+    }
+    return !object->IsIdentifier() || object->Variable() == nullptr ||
+           object->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED) ||
+           !object->Variable()->TsType()->IsObjectType();
 }
 
-static PropertySearchFlags GetSearchFlags(const ir::MemberExpression *const memberExpr,
-                                          const varbinder::Variable *targetRef)
+static PropertySearchFlags GetSearchFlags(ir::MemberExpression const *memberExpr,
+                                          varbinder::Variable const *targetRef, ObjectType const *receiver)
 {
     auto searchFlag = GetInitialSearchFlags(memberExpr);
     searchFlag |= PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES;
@@ -2501,12 +2494,12 @@ static PropertySearchFlags GetSearchFlags(const ir::MemberExpression *const memb
 
     if (targetRef != nullptr &&
         (targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM) ||
-         //  NOTE (DZ):  need to investigate when and why `targetRef->TsType()->Variable()` can be `nullptr`
-         //              (see ast/parser/ets/union_static_method.ets)
-         (targetRef->HasFlag(varbinder::VariableFlags::TYPE_ALIAS) && targetRef->TsType()->Variable() != nullptr &&
-          targetRef->TsType()->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)))) {
+         (targetRef->HasFlag(varbinder::VariableFlags::TYPE_ALIAS) &&
+          (receiver->IsEnumType() ||
+           (targetRef->TsType()->Variable() != nullptr &&
+            targetRef->TsType()->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)))))) {
         searchFlag &= ~PropertySearchFlags::SEARCH_INSTANCE;
-    } else if (ShouldRemoveStaticSearchFlag(memberExpr, targetRef)) {
+    } else if (receiver->IsEnumType() || ShouldRemoveStaticSearchFlag(memberExpr)) {
         searchFlag &= ~PropertySearchFlags::SEARCH_STATIC;
     }
     return searchFlag;
@@ -2877,7 +2870,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                                            util::StringView name, Type *extracted = nullptr)
 {
     const auto *const targetRef = GetTargetRef(memberExpr);
-    auto searchFlag = GetSearchFlags(memberExpr, targetRef);
+    auto searchFlag = GetSearchFlags(memberExpr, targetRef, target);
     auto searchName = target->GetReExportAliasValue(name);
     auto *prop = PreferPartialInheritedField(checker, target, searchName, searchFlag);
 
@@ -4659,6 +4652,13 @@ static varbinder::Variable *FindIndexMethod(Checker *checker, ObjectType *object
 
 static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpression *expr, Type *extracted)
 {
+    bool const enumReceiver = expr->ObjType()->IsEnumType();
+    if (enumReceiver) {
+        auto *binding = GetTargetRef(expr);
+        if (binding == nullptr || !binding->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM)) {
+            return checker->TypeError(expr, diagnostic::ENUM_INDEX_REQUIRES_TYPE_NAME, {}, expr->Object()->Start());
+        }
+    }
     bool const writes = IsMemberAssignment(expr);
     std::string_view const methodName =
         writes ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
@@ -4702,9 +4702,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr);
     ES2PANDA_ASSERT(signature->Function() != nullptr);
 
-    // Enum reads still use a static accessor.
-    if ((writes || !signature->Owner()->IsEnumType()) &&
-        checker->IsClassStaticMethod(expr->ObjType(), signature)) {
+    if ((writes || !enumReceiver) && checker->IsClassStaticMethod(expr->ObjType(), signature)) {
         checker->LogError(diagnostic::PROP_IS_STATIC, {methodName, expr->ObjType()->Name()}, expr->Property()->Start());
         if (!writes) {
             return nullptr;
@@ -4729,6 +4727,8 @@ static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, U
         } else if (receiver->IsArrayType()) {
             elements.push_back(WildcardReadType(receiver->AsArrayType()->ElementType()));
             arrayIndex = true;
+        } else if (receiver->IsEnumType()) {
+            return checker->TypeError(expr, diagnostic::ENUM_INDEX_REQUIRES_TYPE_NAME, {}, expr->Object()->Start());
         } else if (receiver->IsObjectType()) {
             auto *method = FindIndexMethod(checker, receiver->AsObjectType(), compiler::Signatures::GET_INDEX_METHOD);
             if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
@@ -4779,7 +4779,7 @@ static Type *CheckUnionIndexRead(Checker *checker, ir::MemberExpression *expr, U
             }
         }
         auto *owner = receiver->AsObjectType();
-        if (!owner->IsEnumType() && checker->IsClassStaticMethod(owner, signature)) {
+        if (checker->IsClassStaticMethod(owner, signature)) {
             checker->LogError(diagnostic::PROP_IS_STATIC, {compiler::Signatures::GET_INDEX_METHOD, owner->Name()},
                               index->Start());
             return checker->GlobalTypeError();
@@ -4869,7 +4869,7 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
                                             : nullptr;
     return object != nullptr &&
            PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
-                                       GetSearchFlags(expr, GetTargetRef(expr))) != nullptr;
+                                       GetSearchFlags(expr, GetTargetRef(expr), object)) != nullptr;
 }
 
 // Compare the contracts of applicable declarations without manufacturing an
@@ -4915,7 +4915,7 @@ static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *
                                                                  : compiler::Signatures::GET_INDEX_METHOD)
                 : PreferPartialInheritedField(
                       checker, object, object->GetReExportAliasValue(expression->Property()->AsIdentifier()->Name()),
-                      GetSearchFlags(expression, GetTargetRef(expression)));
+                      GetSearchFlags(expression, GetTargetRef(expression), object));
         auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         if (type == nullptr || !type->IsMethodType() || type->AsMethodType()->IsAccessor()) {
             return nullptr;
@@ -4969,7 +4969,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
         }
         auto *object = receiver->AsObjectType();
         auto *property = PreferPartialInheritedField(checker, object, object->GetReExportAliasValue(name),
-                                                     GetSearchFlags(expr, GetTargetRef(expr)));
+                                                     GetSearchFlags(expr, GetTargetRef(expr), object));
         auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         if (type == nullptr) {
             continue;

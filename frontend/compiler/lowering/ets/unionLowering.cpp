@@ -436,7 +436,8 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
                                                       arguments.front()->CloneReference(allocator, nullptr));
     }
     auto *checker = ctx->GetChecker();
-    if (match != nullptr && !match->source->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+    if (match != nullptr) {
+        ES2PANDA_ASSERT(!match->source->HasSignatureFlag(checker::SignatureFlags::STATIC));
         // Check the generated arguments against the selected virtual slot.
         // Resolving a method name again can change selection once earlier
         // lowerings have converted the source operands.
@@ -448,9 +449,7 @@ static ir::Expression *CreateArmOperation(public_lib::Context *ctx, ir::MemberEx
         nodes.push_back(CreateMethodReference(ctx, MethodInvocation::VIRTUAL, selected.owner, selected.signature, object));
         source = "@@E1";
     } else {
-        // LEGACY enum indexing can select a static accessor. Its checked
-        // signature is verified below, since a virtual reference cannot name it.
-        auto *name = member->IsComputed() ? match->source->Function()->Id() : member->Property()->AsIdentifier();
+        auto *name = member->Property()->AsIdentifier();
         nodes = {ref, ctx->AllocNode<ir::OpaqueTypeNode>(branch.receiver, allocator), name->Clone(allocator, nullptr)};
         source = "(@@I1 as @@T2).@@I3";
     }

@@ -480,6 +480,10 @@ semantic:
   id: 154289
   message: "Enum '{}' cannot be used as object"
 
+- name: ENUM_INDEX_REQUIRES_TYPE_NAME
+  id: 1473553
+  message: "Enum indexing requires an enum type name."
+
 - name: ERASED_TYPE_TEST
   id: 18871
   message: "Cannot check for an instance of erased type '{}'."

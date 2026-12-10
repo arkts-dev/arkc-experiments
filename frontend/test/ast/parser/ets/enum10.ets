@@ -17,6 +17,7 @@ enum Color { Red }
 
 function main(): void {
   let values: FixedArray<Color> = Color.values();
-  // Note(daizihan): values() becomes static method in enum, so no CTE
   let valuesFail: FixedArray<Color> = values[0].values();
 }
+
+/* @@? 20:49 Error Semantic error ESE0207: 'values' is a static property of 'Color' */

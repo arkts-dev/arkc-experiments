@@ -1067,3 +1067,23 @@ callable chosen by inference, a default, or an explicit type argument.
 **Implementation.** Call inference collects bounds from symbolic results.
 The type relation uses declared callable bounds to compare those results.
 The checker verifies the substituted result alongside the other argument types.
+
+## 53. Which enum operations require the enum type name?
+
+```ets
+enum Color { Red = 1, Blue = 2 }
+function makeColor(): Color { return Color.Red; }
+const name = Color[Color.Blue];
+const colors = Color.values();
+makeColor()[Color.Blue];
+makeColor().values();
+const blue = makeColor().Blue;
+```
+
+**Decision.** Enum indexing, static methods and enum constants require an enum
+type name. Qualified enum names are valid. Each use of `makeColor()` above is
+a compile-time error.
+
+**Implementation.** The checker rejects value receivers for these operations,
+including an enum constituent of an indexed union. Named static access also
+accepts aliases of the enum type.
