@@ -89,9 +89,9 @@ FlowTransfer CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode c
 class CheckedOperations::Preparation final {
 public:
     Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph, FlowPoint header,
-                FlowFacts const &entry, FlowTypes &values, FlowTypes::StoreTypes &stores, Records &checked,
+                FlowFacts const &entry, FlowTypes &values, FlowTypes::StoreTypes &stores, Records const &checked,
                 Records const *parent);
-    void CheckStores(AssignedVariables const &variables);
+    void CheckStores(AssignedVariables const &variables, CheckedOperations &owner);
 
 private:
     enum class State { NEW, ACTIVE, CHECKED, DECLARED };
@@ -126,7 +126,6 @@ private:
     FlowFacts const &entry_;
     FlowTypes &values_;
     FlowTypes::StoreTypes &stores_;
-    Records &checked_;
     std::unordered_map<ir::AstNode const *, size_t> owners_;
     std::vector<Operation> operations_;
     AssignedVariables replaced_;
@@ -135,15 +134,14 @@ private:
 
 CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph,
                                             FlowPoint header, FlowFacts const &entry, FlowTypes &values,
-                                            FlowTypes::StoreTypes &stores, Records &checked, Records const *parent)
+                                            FlowTypes::StoreTypes &stores, Records const &checked, Records const *parent)
     : checker_(checker),
       region_(region),
       graph_(graph),
       entry_(entry),
       values_(values),
       stores_(stores),
-      checked_(checked),
-      conditions_(checker, graph, header, &values, {}, nullptr, entry.aliases)
+      conditions_(checker, graph, header, &values)
 {
     auto const &nodes = graph_.Nodes();
     for (auto point : values_.points_) {
@@ -329,21 +327,17 @@ bool CheckedOperations::Preparation::Check(size_t index)
     if (!HasFreshValues(operation.source)) {
         return false;
     }
-    auto &state = checker_->Analyzer().State();
     for (auto *input : operation.inputs) {
         if (input->TsType() == nullptr) {
             return false;
         }
     }
-    struct RestoreFlow final {
-        FlowState &state;
-        FlowState saved;
-        ~RestoreFlow()
-        {
-            state = std::move(saved);
-        }
-    } restore {state, state};
-    // Only flow inputs change. The source node supplies lexical ownership.
+    // This operation is checked once with the input covers computed from the
+    // graph. Checking owns its temporary facts and cannot mutate the caller's
+    // current flow. The ordinary visit consumes the published graph effects.
+    auto &analyzer = checker_->Analyzer();
+    FlowScope flow(analyzer);
+    auto &state = analyzer.State();
     state.RestoreFlowFacts(entry_);
     for (auto *input : operation.inputs) {
         state.SetSmartCast(input, InputType(operation, input));
@@ -367,24 +361,7 @@ bool CheckedOperations::Preparation::Check(size_t index)
     }
     auto range = graph_.EvaluationOf(operation.source);
     ES2PANDA_ASSERT(range.has_value());
-    Effect effect {type, &graph_, *range, state.HasNormalContinuation(), {}};
-    for (auto point : operation.stores) {
-        auto const &node = graph_.Nodes()[point];
-        auto *binding = node.WrittenVariable();
-        if (binding == nullptr || !binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
-            continue;
-        }
-        auto accepted = state.stores_.find(node.source);
-        auto *stored = accepted != state.stores_.end() ? accepted->second : nullptr;
-        if (iteration != nullptr && stored == nullptr) {
-            // Iteration binding supplies the selected conversion directly.
-            stored = GetCompletedStoreType(checker_, type, binding);
-        }
-        if (stored != nullptr) {
-            effect.captures.push_back({node.source, binding, stored});
-        }
-    }
-    operation.checked = std::move(effect);
+    operation.checked = Effect {type, &graph_, *range, state.HasNormalContinuation()};
     return true;
 }
 
@@ -433,21 +410,37 @@ bool CheckedOperations::Preparation::Prepare(size_t operation, std::vector<State
     return false;
 }
 
-void CheckedOperations::Preparation::CheckStores(AssignedVariables const &variables)
+void CheckedOperations::Preparation::CheckStores(AssignedVariables const &variables, CheckedOperations &owner)
 {
     std::vector<State> states(operations_.size(), State::NEW);
     auto const &nodes = graph_.Nodes();
     for (auto point : values_.points_) {
         auto *variable = nodes[point].WrittenVariable();
-        auto owner = Owner(nodes[point].source);
-        if (owner != NO_OPERATION && variables.count(variable) != 0 && nodes[point].operation == FlowOperation::WRITE &&
+        auto index = Owner(nodes[point].source);
+        if (index != NO_OPERATION && variables.count(variable) != 0 && nodes[point].operation == FlowOperation::WRITE &&
             values_.TypeInputAt(point) != variable) {
-            (void)Prepare(owner, states);
+            (void)Prepare(index, states);
         }
     }
     for (auto const &operation : operations_) {
-        if (operation.checked.has_value()) {
-            checked_.emplace(operation.source, *operation.checked);
+        if (!operation.checked.has_value()) {
+            continue;
+        }
+        owner.checked_.emplace(operation.source, *operation.checked);
+        for (auto point : operation.stores) {
+            auto const &node = nodes[point];
+            auto *binding = node.WrittenVariable();
+            ES2PANDA_ASSERT(binding != nullptr);
+            if (!binding->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+                continue;
+            }
+            auto *stored = graph_.StoredTypeAt(checker_, point);
+            if (stored == nullptr && IterationFor(operation.source) != nullptr) {
+                stored = GetCompletedStoreType(checker_, operation.checked->type, binding);
+            }
+            if (stored != nullptr) {
+                owner.RecordStore(node.source, binding, stored);
+            }
         }
     }
 }
@@ -472,9 +465,8 @@ CheckedOperations::~CheckedOperations()
 FlowFacts::Types CheckedOperations::Prepare(ControlFlowGraph const &graph, FlowPoint entry,
                                             AssignedVariables const &variables)
 {
-    // Preparation borrows the active function's complete checking context.
-    // Another body's writes remain unknown; restoring flow facts alone would
-    // not restore its inference, catch or diagnostic context.
+    // A body's operation schedule belongs to its active source check.
+    // Select the graph and source scope before scheduling its stores.
     ES2PANDA_ASSERT(&checker_->Analyzer().State() == flow_);
     // A transfer outside this loop cannot contribute to its next iteration.
     // Keep an enclosing loop's writes out of this iteration's inputs.
@@ -500,13 +492,7 @@ FlowFacts::Types CheckedOperations::Prepare(ControlFlowGraph const &graph, FlowP
             }
         }
         Preparation preparation(checker_, region_, graph, entry, entry_, values, stores, checked_, parent);
-        preparation.CheckStores(variables);
-        for (auto const &[source, effect] : checked_) {
-            (void)source;
-            for (auto const &store : effect.captures) {
-                RecordStore(store.source, store.binding, store.type);
-            }
-        }
+        preparation.CheckStores(variables, *this);
     }
     FlowFacts::Types covers;
     for (auto *variable : variables) {
@@ -868,6 +854,10 @@ bool CheckedOperations::IsReadGuardedBy(Checker *checker, ir::Expression const *
 {
     auto *variable = read->Variable();
     auto *frame = ReadFrame(checker, read);
+    if (frame == nullptr && StableInitializer(checker, variable) != nullptr) {
+        // A captured immutable binding can be tested inside this closure.
+        frame = FunctionFrame(checker, util::Helpers::GetContainingFunction(read));
+    }
     return frame != nullptr && !WritesBinding(guard.expression, variable) &&
            frame->BoundGraph().IsReadGuardedBy(read, variable, guard.expression, guard.value);
 }
@@ -878,6 +868,14 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
 {
     auto *frame = ReadFrame(checker, read);
     if (frame == nullptr) {
+        // A captured store has no read point in its declaring graph. Its
+        // immutable initializer still supplies this activation's value.
+        if (binding == read->Variable()) {
+            if (auto *initializer = StableInitializer(checker, binding);
+                initializer != nullptr && !WritesBinding(initializer, preserved)) {
+                return {{initializer, {}}};
+            }
+        }
         return {};
     }
     auto const &graph = frame->BoundGraph();

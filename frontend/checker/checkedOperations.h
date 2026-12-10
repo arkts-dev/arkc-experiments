@@ -84,17 +84,10 @@ private:
     NO_MOVE_SEMANTIC(CheckedOperations);
 
     struct Effect {
-        struct Store {
-            ir::AstNode const *source;
-            varbinder::Variable const *binding;
-            Type const *type;
-        };
-
         Type *type;
         ControlFlowGraph const *graph;
         ControlFlowGraph::Evaluation range;
         bool continues;
-        std::vector<Store> captures;
 
         FlowTransfer Transfer(Checker *checker, ir::AstNode const *source, FlowFacts facts) const;
     };

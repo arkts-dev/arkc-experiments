@@ -31,10 +31,8 @@ FlowState::FlowState(Checker *checker) : parent_(checker) {}
 
 void FlowState::SetSmartCast(varbinder::Variable const *const variable, checker::Type *const smartType) noexcept
 {
-    // Immutable initialized copies denote the same value at this point.
-    auto *binding = GetRefinementOrigin(*this, variable);
-    if (CanRefineVariable(binding)) {
-        facts_.types.insert_or_assign(binding, smartType);
+    if (CanRefineVariable(variable)) {
+        facts_.types.insert_or_assign(variable, smartType);
     }
 }
 
@@ -44,7 +42,7 @@ void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *typ
     if (type == nullptr) {
         return;
     }
-    auto *binding = GetRefinementOrigin(*this, variable);
+    auto *binding = GetRefinementOrigin(parent_, variable);
     if (!HasLocalStorage(binding)) {
         return;
     }
@@ -61,18 +59,6 @@ void FlowState::RefineByPredicate(varbinder::Variable const *variable, Type *typ
     }
 }
 
-static ConditionAlias const *CommonAliases(ConditionAlias const *left, ConditionAlias const *right)
-{
-    while (left != right) {
-        if (left != nullptr && (right == nullptr || left->depth >= right->depth)) {
-            left = left->previous;
-        } else {
-            right = right->previous;
-        }
-    }
-    return left;
-}
-
 void FlowState::JoinTransfer(FlowTransfer transfer)
 {
     if (!transfer.facts.reachable) {
@@ -83,7 +69,6 @@ void FlowState::JoinTransfer(FlowTransfer transfer)
     if (!other.reachable) {
         return;
     }
-    facts_.aliases = CommonAliases(facts_.aliases, other.aliases);
     auto &conditions = facts_.conditions;
     conditions.erase(std::remove_if(conditions.begin(), conditions.end(),
                                     [&](auto const &condition) {
@@ -112,7 +97,10 @@ void FlowState::JoinTransfer(FlowTransfer transfer)
 
 checker::Type *FlowState::GetSmartCast(varbinder::Variable const *variable) const noexcept
 {
-    auto const it = facts_.types.find(GetRefinementOrigin(*this, variable));
+    if (facts_.types.empty()) {
+        return nullptr;
+    }
+    auto const it = facts_.types.find(GetRefinementOrigin(parent_, variable));
     return it == facts_.types.end() ? nullptr : it->second;
 }
 

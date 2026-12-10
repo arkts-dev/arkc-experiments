@@ -86,32 +86,6 @@ function replacedOnBreak(value: Item | undefined): int {
 /* @@@ readonly Error Semantic error ESE4002: Cannot assign to a readonly field field */
 /* @@@ readonly Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
 
-// Source order alone does not initialize a binding on another switch entry.
-function skippedValue(value: Item | undefined, which: int): int {
-    switch (which) {
-        case 0:
-            const other = value;
-            break;
-        case 1:
-            if (value != undefined) { return /* @@ skipped_value */other.read(); }
-            break;
-    }
-    return 0;
-}
-/* @@@ skipped_value Error Semantic error ESE0010: Value is possibly nullish. */
-function skippedBoolean(value: Item | undefined, which: int): undefined {
-    switch (which) {
-        case 0:
-            const present = value != undefined;
-            break;
-        case 1:
-            if (!present) { return /* @@ skipped_boolean */value; }
-            break;
-    }
-    return undefined;
-}
-/* @@@ skipped_boolean Error Semantic error ESE0091: Type 'Item|undefined' is not compatible with the enclosing method's return type 'undefined' */
-
 function closureAfterArgumentWrite(): int {
     let value: Item | undefined = new Item();
     return ((unused: Item | undefined): int => /* @@ replaced_capture */value.read())(value = undefined);
@@ -125,3 +99,12 @@ function closureBeforeValueReplacement(): int {
     return read();
 }
 /* @@@ replaced_later Error Semantic error ESE0010: Value is possibly nullish. */
+
+function guardBeforeReplacement(value: Item | undefined): int {
+    if (value instanceof Item && (value = undefined) === undefined && false) {
+        return /* @@ replaced_before_false */value.read();
+    }
+    return 0;
+}
+
+/* @@@ replaced_before_false Error Semantic error ESE0010: Value is possibly nullish. */

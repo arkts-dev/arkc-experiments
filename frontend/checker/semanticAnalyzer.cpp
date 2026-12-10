@@ -2145,7 +2145,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     if (!lambdaFacts.types.empty()) {
         AssignedVariables captures;
         for (auto *variable : varbinder::FindCaptured(checker->Allocator(), expr)) {
-            captures.insert(GetRefinementOrigin(state, variable));
+            captures.insert(GetRefinementOrigin(checker, variable));
         }
         if (auto *receiver = FindExtensionReceiverFunction(expr); receiver != nullptr) {
             captures.insert(ExtensionReceiverBinding(receiver));
@@ -6581,10 +6581,6 @@ checker::Type *NodeChecker::Check(ir::VariableDeclaration *st)
             continue;
         }
         analyzer.CheckNode(declaration);
-        if (analyzer.State().HasNormalContinuation() && declaration->Id()->IsIdentifier() &&
-            declaration->Init() != nullptr) {
-            RecordInitializedAlias(checker, declaration->Id()->AsIdentifier()->Variable(), declaration->Init());
-        }
     }
 
     return nullptr;

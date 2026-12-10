@@ -413,11 +413,7 @@ static bool HasAlternativeEntries(ir::AstNode const *source)
     if (parent == nullptr) {
         return false;
     }
-    if (parent->IsConditionalExpression()) {
-        auto *choice = parent->AsConditionalExpression();
-        return choice->Consequent() == source || choice->Alternate() == source;
-    }
-    return IsShortCircuit(parent) && parent->AsBinaryExpression()->Right() == source;
+    return parent->IsConditionalExpression() || IsShortCircuit(parent);
 }
 
 // Store preparation uses these ranges both for loop inputs and for captured
@@ -1573,20 +1569,55 @@ bool ControlFlowGraph::ReadsSameValue(ir::Expression const *left, ir::Expression
 {
     auto *binding = left->Variable();
     ES2PANDA_ASSERT(CanRefineVariable(binding) && binding == right->Variable());
-    // Both observations must be reached on the same path with no replacement
-    // between them. Equal sets of store sites would not suffice in a loop.
+    auto replaces = [binding](Node const &node) {
+        auto *written = node.WrittenVariable();
+        return written == binding || (written == nullptr && node.operation == FlowOperation::UNKNOWN_WRITE);
+    };
     auto observes = [&](ir::Expression const *later, ir::Expression const *earlier) {
         return BeforeRead(later, [&](FlowPoint, Node const &node) -> std::optional<bool> {
             if (node.source == earlier && node.operation == FlowOperation::READ) {
                 return true;
             }
-            if (node.WrittenVariable() == binding) {
+            if (replaces(node)) {
                 return false;
             }
             return std::nullopt;
         });
     };
-    return observes(left, right) || observes(right, left);
+    if (observes(left, right) || observes(right, left)) {
+        // Every path to the later read crosses the earlier read in the
+        // current value's lifetime. Prior loop iterations are irrelevant.
+        return true;
+    }
+    // A copy in one arm need not dominate a later test. Consider every
+    // path connecting the reads, including paths around a loop backedge.
+    bool connected = false;
+    auto preserves = [&](ir::Expression const *earlier, ir::Expression const *later) {
+        std::vector<FlowPoint> starts;
+        for (auto point : PointsFor(earlier)) {
+            if (nodes_[point].operation == FlowOperation::READ && reachable_[point]) {
+                starts.push_back(point);
+            }
+        }
+        auto after = Reachability(std::move(starts));
+        auto const &ends = PointsFor(later);
+        if (std::none_of(ends.begin(), ends.end(), [&](auto point) {
+                return nodes_[point].operation == FlowOperation::READ && after[point];
+            })) {
+            return true;
+        }
+        connected = true;
+        return BeforeRead(later, [&](FlowPoint point, Node const &node) -> std::optional<bool> {
+            if (!after[point]) {
+                return true;
+            }
+            if (replaces(node)) {
+                return false;
+            }
+            return point == entry_ ? std::optional<bool> {true} : std::nullopt;
+        });
+    };
+    return preserves(left, right) && preserves(right, left) && connected;
 }
 
 std::vector<FlowPoint> const &ControlFlowGraph::PointsFor(ir::AstNode const *source) const
@@ -1607,11 +1638,16 @@ std::unordered_set<FlowPoint> ControlFlowGraph::ReachableWithin(ir::AstNode cons
 {
     auto start = FindPoint(root, entry);
     ES2PANDA_ASSERT(start.has_value());
+    return ReachableWithin(root, *start);
+}
+
+std::unordered_set<FlowPoint> ControlFlowGraph::ReachableWithin(ir::AstNode const *root, FlowPoint entry) const
+{
     // Repeated finally entries differ in their external continuation. A
     // diagnostic enters its source once, without an incoming guard or a
     // destination outside the region.
-    std::unordered_set<FlowPoint> reached {*start};
-    std::vector<FlowPoint> work {*start};
+    std::unordered_set<FlowPoint> reached {entry};
+    std::vector<FlowPoint> work {entry};
     for (size_t i = 0; i < work.size(); ++i) {
         auto point = work[i];
         auto visit = [&](FlowPoint successor) {

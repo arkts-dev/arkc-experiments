@@ -55,8 +55,6 @@ static std::vector<size_t> CommonObservations(std::vector<size_t> const &left, s
     return result;
 }
 
-using AliasInitializers = std::unordered_map<varbinder::Variable const *, ir::Expression const *>;
-
 static AssignedVariables ReadBindings(ir::AstNode const *root)
 {
     AssignedVariables result;
@@ -75,19 +73,16 @@ static AssignedVariables ReadBindings(ir::AstNode const *root)
     return result;
 }
 
-static AssignedVariables InitializerInputs(AliasInitializers const &initializers, AssignedVariables const &inputs)
+static AssignedVariables InitializerInputs(Checker *checker, AssignedVariables const &inputs)
 {
-    if (initializers.empty()) {
-        return {};
-    }
     AssignedVariables dependencies;
     std::vector<varbinder::Variable const *> work(inputs.begin(), inputs.end());
     for (size_t i = 0; i < work.size(); ++i) {
-        auto found = initializers.find(work[i]);
-        if (found == initializers.end()) {
+        auto *initializer = StableInitializer(checker, work[i]);
+        if (initializer == nullptr) {
             continue;
         }
-        for (auto *variable : ReadBindings(found->second)) {
+        for (auto *variable : ReadBindings(initializer)) {
             if (inputs.count(variable) == 0 && dependencies.insert(variable).second) {
                 work.push_back(variable);
             }
@@ -104,18 +99,11 @@ bool FlowConditions::Guard::DependsOn(AssignedVariables const &variables) const
 
 FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                                FlowTypes const *values, ControlFlowGraph::EdgeFilter const &allowed,
-                               std::vector<FlowPoint> const *points, ConditionAlias const *initializers)
+                               std::vector<FlowPoint> const *points)
 {
     auto const *region = values != nullptr ? &values->points_ : points;
     ES2PANDA_ASSERT(region == nullptr || !region->empty());
     first_ = region != nullptr ? region->front() : 0;
-    // Preparation needs to schedule the operations that produced a saved
-    // predicate. Replacing an initializer input later changes neither the
-    // saved value nor a copy that still holds the value it tested.
-    AliasInitializers aliases;
-    for (auto *alias = initializers; alias != nullptr; alias = alias->previous) {
-        aliases.emplace(alias->variable, alias->initializer);
-    }
     auto const &nodes = graph.Nodes();
     std::map<std::pair<ir::AstNode const *, bool>, size_t> ids;
     auto const last = region != nullptr ? region->back() : nodes.size() - 1U;
@@ -133,7 +121,8 @@ FlowConditions::FlowConditions(Checker *checker, ControlFlowGraph const &graph, 
         auto [found, inserted] = ids.emplace(std::make_pair(expression, value), observations_.size());
         if (inserted) {
             auto inputs = ReadBindings(expression);
-            auto dependencies = InitializerInputs(aliases, inputs);
+            auto dependencies = values != nullptr && values->stores_ != nullptr
+                                    ? InitializerInputs(checker, inputs) : AssignedVariables {};
             observations_.push_back({expression, value, std::move(inputs), std::move(dependencies)});
         }
         generated[point - first_] = found->second;
@@ -464,9 +453,7 @@ void FlowTypes::RecordBound(FlowPoint point, varbinder::Variable const *variable
     if (type == nullptr) {
         return;
     }
-    if (auto alias = aliases_.find(variable); alias != aliases_.end()) {
-        variable = alias->second;
-    }
+    variable = GetRefinementOrigin(checker_, variable);
     typeBounds_[point].emplace_back(variable, type);
     needsQuery_.insert(variable);
     if (variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
@@ -492,23 +479,13 @@ void FlowTypes::RecordOperationBounds(FlowPoint point)
 void FlowTypes::CollectOperations(FlowFacts const &facts)
 {
     entryTypes_.insert(facts.types.begin(), facts.types.end());
-    // Preserve the existing stable initialization aliases at this entry. These
-    // origins were established by ordinary initialization checking, not by
-    // equal reaching-definition sets or by a repeated loop definition site.
-    for (auto *alias = facts.aliases; alias != nullptr; alias = alias->previous) {
-        if (aliases_.emplace(alias->variable, alias->origin).second) {
-            if (auto found = entryTypes_.find(alias->origin); found != entryTypes_.end()) {
-                entryTypes_.emplace(alias->variable, found->second);
-            }
-        }
-    }
     auto const &nodes = graph_.Nodes();
     std::unordered_set<ir::AstNode const *> switches;
     std::optional<std::unordered_map<ir::SwitchCaseStatement const *, CaseEffects>> caseEffects;
     for (auto point : points_) {
         auto *input = StoreTypeInput(checker_, nodes[point]);
         if (input != nullptr) {
-            typeInputs_.emplace(point, input);
+            typeInputs_.emplace(point, GetRefinementOrigin(checker_, input));
         }
         // Preparation supplies a store table for a bound graph. Only checked
         // operations supply type bounds on their normal edges.
@@ -579,7 +556,11 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
 
 Type *FlowTypes::EntryType(varbinder::Variable const *variable) const
 {
-    auto found = entryTypes_.find(variable);
+    auto *origin = GetRefinementOrigin(checker_, variable);
+    auto found = entryTypes_.find(origin);
+    if (found == entryTypes_.end() && origin != variable) {
+        found = entryTypes_.find(variable);
+    }
     return found != entryTypes_.end() ? found->second : variable->TsType();
 }
 

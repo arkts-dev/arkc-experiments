@@ -19,32 +19,14 @@
 #include "checker/flowState.h"
 #include "libarkbase/utils/span.h"
 
-#include <cstddef>
-#include <optional>
 #include <utility>
 #include <vector>
 
 namespace ark::es2panda::ir {
-class SwitchCaseStatement;
 class SwitchStatement;
 }
 
 namespace ark::es2panda::checker {
-
-// Persistent, immutable initialization equations. The checking arena owns the
-// nodes; snapshots retain a prefix, and joins retain their common ancestor.
-struct ConditionAlias final {
-    ConditionAlias(varbinder::Variable const *target, ir::Expression const *value,
-                   varbinder::Variable const *valueOrigin, ConditionAlias const *parent,
-                   ConditionAlias const *olderBinding);
-
-    varbinder::Variable const *const variable;
-    ir::Expression const *const initializer;
-    varbinder::Variable const *const origin;
-    ConditionAlias const *const previous;
-    ConditionAlias const *const previousBinding;
-    size_t const depth;
-};
 
 // Upper bounds on the values of local bindings after a checked predicate.
 // Read the completed operand types. The caller's current checking position
@@ -65,9 +47,9 @@ void ApplyConditionObservations(Checker *checker, Span<ConditionObservation cons
 void RecordConditionValue(Checker *checker, ir::Expression *expression);
 // Counterfactual predicate covers for a disposable, unselected source arm only.
 void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);
-// Ordinary source initialization only; a lazy initializer type query is not an execution.
-void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer);
-varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
+// An initialized local outside a loop can share an immutable input's value.
+varbinder::Variable const *GetRefinementOrigin(Checker *checker, varbinder::Variable const *variable);
+ir::Expression const *StableInitializer(Checker *checker, varbinder::Variable const *variable);
 }  // namespace ark::es2panda::checker
 
 #endif

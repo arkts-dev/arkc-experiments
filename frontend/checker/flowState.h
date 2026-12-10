@@ -43,7 +43,6 @@ namespace ark::es2panda::checker {
 class Type;
 class Checker;
 struct ConditionInputs;
-struct ConditionAlias;
 
 struct ConditionObservation final {
     ir::Expression const *expression;
@@ -60,13 +59,12 @@ struct FlowFacts final {
 
     static FlowFacts Unreachable()
     {
-        return {{}, {}, nullptr, false};
+        return {{}, {}, false};
     }
 
     Types types;
     // Only predicates of stable source values may enter this path environment.
     std::vector<ConditionObservation> conditions;
-    ConditionAlias const *aliases {nullptr};
     // A snapshot can carry bindings for diagnostic-only checking even when
     // there is no executable normal predecessor.
     bool reachable {true};
@@ -91,7 +89,6 @@ public:
     {
         facts_.types.clear();
         facts_.conditions.clear();
-        facts_.aliases = nullptr;
     }
 
     // Scope cleanup erases this binding's entry, never an outer alias origin.
@@ -135,9 +132,7 @@ private:
     Checker *parent_;
     FlowFacts facts_;
     mutable std::shared_ptr<ConditionInputs> conditionInputs_;
-    friend varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable);
-    friend void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable,
-                                       ir::Expression const *initializer);
+    friend varbinder::Variable const *GetRefinementOrigin(Checker *checker, varbinder::Variable const *variable);
     friend void ApplyConditionObservations(Checker *checker, Span<ConditionObservation const> observations);
     friend void RecordConditionValue(Checker *checker, ir::Expression *expression);
     friend void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value);

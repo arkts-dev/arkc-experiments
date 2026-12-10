@@ -41,6 +41,7 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/switchCaseStatement.h"
 #include "ir/statements/switchStatement.h"
+#include "ir/statements/variableDeclarator.h"
 #include "util/helpers.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -66,13 +67,13 @@ static bool IsBindingRead(ir::Expression const *expression)
     return expression->IsIdentifier() || (expression->IsThisExpression() && expression->Variable() != nullptr);
 }
 
-static varbinder::Variable const *GetRefinableVariable(ir::Expression const *value, AssignedVariables const &changed)
+static varbinder::Variable const *GetRefinableVariable(ir::Expression const *value)
 {
     if (!IsBindingRead(value) || value->TsType() == nullptr || ContainsTypeError(value->TsType())) {
         return nullptr;
     }
     auto *variable = value->Variable();
-    if (!HasLocalStorage(variable) || changed.count(variable) != 0 || variable->TsType() == nullptr ||
+    if (!HasLocalStorage(variable) || variable->TsType() == nullptr ||
         variable->TsType()->IsMethodType()) {
         return nullptr;
     }
@@ -113,7 +114,7 @@ static std::optional<ComparedOperand> GetComparedOperand(ir::Expression const *v
     }
     bool typeOf = value->IsTypeofExpression();
     auto *operand = typeOf ? value->AsTypeofExpression()->Argument() : value;
-    auto *variable = GetRefinableVariable(operand, {});
+    auto *variable = GetRefinableVariable(operand);
     if (variable == nullptr || (typeOf && !tested->IsStringLiteralType())) {
         return std::nullopt;
     }
@@ -123,7 +124,7 @@ static std::optional<ComparedOperand> GetComparedOperand(ir::Expression const *v
 varbinder::Variable const *SwitchSubject(ir::Expression const *value)
 {
     auto *operand = value->IsTypeofExpression() ? value->AsTypeofExpression()->Argument() : value;
-    return GetRefinableVariable(operand, {});
+    return GetRefinableVariable(operand);
 }
 
 void ApplyCaseMiss(Checker *checker, ir::Expression const *value, Type *tested)
@@ -187,7 +188,7 @@ static ConditionFacts ComputeConditionFacts(Checker *checker, ir::Expression con
             return facts;
         }
     }
-    auto *variable = GetRefinableVariable(operand, {});
+    auto *variable = GetRefinableVariable(operand);
     if (variable == nullptr) {
         return {};
     }
@@ -293,75 +294,21 @@ Type *GetLiteralSwitchMissBound(Checker *checker, ir::SwitchStatement const *sta
     return LocalTypeBound(checker, binding, remaining);
 }
 
-ConditionAlias::ConditionAlias(varbinder::Variable const *target, ir::Expression const *value,
-                               varbinder::Variable const *valueOrigin, ConditionAlias const *parent,
-                               ConditionAlias const *olderBinding)
-    : variable(target), initializer(value), origin(valueOrigin), previous(parent), previousBinding(olderBinding),
-      depth(parent == nullptr ? 1 : parent->depth + 1)
-{
-}
-
-// The index of initialized aliases and predicate inputs belongs to one source
-// check. A contextual trial builds its own index from the incoming facts.
 struct ConditionInputs final {
     AssignedVariables predicateInputs;
-    ConditionAlias const *head {nullptr};
-    std::unordered_map<varbinder::Variable const *, ConditionAlias const *> aliases;
-
-    void Synchronize(ConditionAlias const *next)
-    {
-        // A snapshot change rolls this lookup index to the common prefix and
-        // then applies the incoming suffix. No answer or initializer type is
-        // cached here; the immutable initialization equations own the facts.
-        std::vector<ConditionAlias const *> incoming;
-        while (head != next) {
-            if (next != nullptr && (head == nullptr || next->depth > head->depth)) {
-                incoming.push_back(next);
-                next = next->previous;
-            } else {
-                if (head->previousBinding == nullptr) {
-                    aliases.erase(head->variable);
-                } else {
-                    aliases.insert_or_assign(head->variable, head->previousBinding);
-                }
-                head = head->previous;
-            }
-        }
-        for (auto position = incoming.rbegin(); position != incoming.rend(); ++position) {
-            head = *position;
-            aliases.insert_or_assign(head->variable, head);
-        }
-    }
+    // Checked immutable copies, independent of the current path's predicates.
+    std::unordered_map<varbinder::Variable const *, varbinder::Variable const *> origins;
 };
 
 FlowState FlowState::ForkForTrial() const
 {
     auto trial = *this;
     if (conditionInputs_ != nullptr) {
-        trial.conditionInputs_ = std::make_shared<ConditionInputs>();
-        // Preserve the dependencies of incoming guards. The trial builds
-        // its own index from its current bindings.
-        trial.conditionInputs_->predicateInputs = conditionInputs_->predicateInputs;
+        trial.conditionInputs_ = std::make_shared<ConditionInputs>(*conditionInputs_);
     }
     return trial;
 }
 
-varbinder::Variable const *GetRefinementOrigin(FlowState const &state, varbinder::Variable const *variable)
-{
-    if (variable == nullptr || state.facts_.aliases == nullptr) {
-        return variable;
-    }
-    if (state.conditionInputs_ == nullptr) {
-        state.conditionInputs_ = std::make_shared<ConditionInputs>();
-    }
-    auto &inputs = *state.conditionInputs_;
-    inputs.Synchronize(state.facts_.aliases);
-    auto found = inputs.aliases.find(variable);
-    return found == inputs.aliases.end() ? variable : found->second->origin;
-}
-
-// A choice forwards the value of whichever operand completes. Keep a fact
-// about that value only when all completing operands establish it.
 template <class Predicate>
 static bool ValueComesFromRead(Checker *checker, ir::Expression const *expression, Predicate const &matches)
 {
@@ -377,6 +324,162 @@ static bool ValueComesFromRead(Checker *checker, ir::Expression const *expressio
            std::all_of(operands.begin(), operands.end(), [&](auto *operand) {
                return operand == nullptr || ValueComesFromRead(checker, operand, matches);
            });
+}
+
+struct ConditionEffects final {
+    ir::ScriptFunction const *function;
+    AssignedVariables writes;
+    bool suspends {false};
+
+    bool MayReplace(Checker *checker, varbinder::Variable const *variable) const
+    {
+        return writes.count(variable) != 0 || writes.count(nullptr) != 0 ||
+               (suspends && HasLocalStorage(variable) &&
+                (variable->TsType() == nullptr ||
+                 !checker->Relation()->IsSubtypeOf(CheckedOperations::ExternalReplacementType(checker, variable, function),
+                                                   checker->GlobalNeverType())));
+    }
+};
+
+static ConditionEffects DiagnosticConditionEffects(Checker *checker, ir::Expression const *expression)
+{
+    ConditionEffects result {util::Helpers::GetContainingFunction(expression), {}};
+    auto *graph = CheckedOperations::BoundBody(checker, result.function);
+    auto range = graph != nullptr ? graph->EvaluationOf(expression) : std::nullopt;
+    std::optional<ControlFlowGraph> detached;
+    if (!range.has_value()) {
+        graph = &detached.emplace(expression);
+    }
+    auto entry = range.has_value() ? range->entry : graph->Entry();
+    // Start at the predicate independently of the facts that made this arm
+    // unreachable. The graph still follows literal short-circuit evaluation.
+    for (auto point : graph->ReachableWithin(expression, entry)) {
+        auto const &operation = graph->Nodes()[point];
+        if (auto *binding = operation.WrittenVariable(); binding != nullptr ||
+            operation.operation == FlowOperation::UNKNOWN_WRITE ||
+            (operation.operation == FlowOperation::WRITE && operation.source->IsIdentifier())) {
+            result.writes.insert(binding);
+        }
+        result.suspends |= operation.operation == FlowOperation::SUSPEND;
+    }
+    return result;
+}
+
+static bool AssignsBinding(Checker *checker, ir::ScriptFunction const *function,
+                           varbinder::Variable const *variable)
+{
+    auto *graph = CheckedOperations::BoundBody(checker, function);
+    // There is no lifetime proof for a detached generated fragment.
+    return graph == nullptr || graph->Assigns(variable);
+}
+
+static bool IsStableBinding(Checker *checker, varbinder::Variable const *variable)
+{
+    if (!CanRefineVariable(variable)) {
+        return false;
+    }
+    auto *declaration = variable->Declaration();
+    auto *node = declaration->Node();
+    auto *function = node == nullptr ? nullptr
+                     : node->IsScriptFunction() ? node->AsScriptFunction() : util::Helpers::GetContainingFunction(node);
+    auto *scopeOwner = variable->GetScope()->Node();
+    auto *scopeFunction = scopeOwner == nullptr ? nullptr
+                          : scopeOwner->IsScriptFunction() ? scopeOwner->AsScriptFunction()
+                                                           : util::Helpers::GetContainingFunction(scopeOwner);
+    // Cloned/generated declarations must be attached to their actual body.
+    // An old declaration node is not evidence about a new binding's writes.
+    bool stable = function != nullptr && scopeFunction == function && variable->TsType() != nullptr &&
+                  !ContainsTypeError(variable->TsType()) && !variable->TsType()->IsMethodType() &&
+                  !variable->TsType()->IsExtensionFuncHelperType() &&
+                  (declaration->IsLetOrConstDecl() || declaration->IsParameterDecl()) &&
+                  (variable->HasFlag(varbinder::VariableFlags::LOCAL) || declaration->IsParameterDecl());
+    // LEGACY the initializer proof does not distinguish executions of a local
+    // declaration in a loop. A same-iteration copy needs a reaching-value proof.
+    for (auto *owner = node; stable && owner != nullptr && owner != function; owner = owner->Parent()) {
+        if (owner->IsWhileStatement() || owner->IsDoWhileStatement() || owner->IsForUpdateStatement() ||
+            owner->IsForOfStatement()) {
+            stable = false;
+        }
+    }
+    if (stable) {
+        stable = !AssignsBinding(checker, function, variable);
+    }
+    return stable;
+}
+
+ir::Expression const *StableInitializer(Checker *checker, varbinder::Variable const *variable)
+{
+    if (!HasLocalStorage(variable) || !variable->Declaration()->IsLetOrConstDecl()) {
+        return nullptr;
+    }
+    auto *name = variable->Declaration()->Node();
+    auto *declarator = name != nullptr ? name->Parent() : nullptr;
+    if (declarator == nullptr || !declarator->IsVariableDeclarator() ||
+        declarator->AsVariableDeclarator()->Id() != name || name->Variable() != variable) {
+        return nullptr;
+    }
+    auto *init = declarator->AsVariableDeclarator()->Init();
+    return init != nullptr && init->TsType() != nullptr && !ContainsTypeError(init->TsType()) &&
+                   IsStableBinding(checker, variable) &&
+                   checker->Relation()->IsSubtypeOf(checker->MaybeBoxType(init->TsType()),
+                                                     checker->MaybeBoxType(variable->TsType()))
+               ? init
+               : nullptr;
+}
+
+varbinder::Variable const *GetRefinementOrigin(Checker *checker, varbinder::Variable const *variable)
+{
+    if (!HasLocalStorage(variable) || !variable->Declaration()->IsLetOrConstDecl()) {
+        return variable;
+    }
+    auto &state = checker->Analyzer().State();
+    if (state.conditionInputs_ == nullptr) {
+        state.conditionInputs_ = std::make_shared<ConditionInputs>();
+    }
+    auto &origins = state.conditionInputs_->origins;
+    AssignedVariables active;
+    bool recursive = false;
+    auto findOrigin = [&](auto &self, varbinder::Variable const *binding) -> varbinder::Variable const * {
+        if (auto found = origins.find(binding); found != origins.end()) {
+            return found->second;
+        }
+        auto *init = StableInitializer(checker, binding);
+        if (init == nullptr) {
+            return binding;
+        }
+        if (!active.insert(binding).second) {
+            recursive = true;
+            return nullptr;
+        }
+        // Every syntactic value operand must forward the same immutable
+        // binding. A fact established by the current branch cannot determine
+        // this identity. This also keeps the answer independent of an
+        // initializer's provisional condition result during argument inference.
+        auto operandOrigin = [&](auto &from, ir::Expression const *expression) -> varbinder::Variable const * {
+            if (expression->IsConditionalExpression()) {
+                auto *choice = expression->AsConditionalExpression();
+                auto *yes = from(from, choice->Consequent());
+                return yes != nullptr && yes == from(from, choice->Alternate()) ? yes : nullptr;
+            }
+            if (!IsBindingRead(expression)) {
+                return nullptr;
+            }
+            auto *source = expression->Variable();
+            if (!IsStableBinding(checker, source) ||
+                !checker->Relation()->IsIdenticalTo(binding->TsType(), source->TsType())) {
+                return nullptr;
+            }
+            return self(self, source);
+        };
+        auto *origin = operandOrigin(operandOrigin, init);
+        active.erase(binding);
+        if (origin != nullptr && !recursive) {
+            origins.emplace(binding, origin);
+        }
+        return origin != nullptr ? origin : binding;
+    };
+    auto *origin = findOrigin(findOrigin, variable);
+    return recursive ? variable : origin;
 }
 
 // Observations identify values. An immutable copy preserves its source's
@@ -416,9 +519,9 @@ public:
     StableConditions(Checker *checker, ConditionInputs &inputs, Use use = Use::REFINEMENT,
                      ir::Expression const *read = nullptr,
                      Span<CheckedOperations::StoredValue const> copiedFrom = {},
-                     AssignedVariables const *diagnosticWrites = nullptr)
+                     ConditionEffects const *diagnosticEffects = nullptr)
         : checker_(checker), inputs_(inputs), read_(read), copiedFrom_(copiedFrom), use_(use),
-          diagnosticWrites_(diagnosticWrites)
+          diagnosticEffects_(diagnosticEffects)
     {
     }
 
@@ -459,7 +562,7 @@ public:
     {
         auto *variable = read->Variable();
         auto *frame = CheckedOperations::ReadFrame(checker_, read);
-        if (frame == nullptr || variable->TsType()->IsPrimitiveType() || !Assigns(frame->function_, variable)) {
+        if (frame == nullptr || variable->TsType()->IsPrimitiveType() || !AssignsBinding(checker_, frame->function_, variable)) {
             return current;
         }
         bool observed = false;
@@ -489,34 +592,6 @@ public:
         auto *cover = CreateUnionType(checker_, std::move(types));
         auto *prior = current == nullptr ? variable->TsType() : current;
         return checker_->Relation()->IsSubtypeOf(cover, prior) ? cover : current;
-    }
-
-    varbinder::Variable const *InitializedOrigin(varbinder::Variable const *variable, ir::Expression const *initializer)
-    {
-        if (!IsStable(variable)) {
-            return nullptr;
-        }
-        varbinder::Variable const *origin = nullptr;
-        if (ValueComesFromRead(checker_, initializer, [&](auto *id) {
-            auto *source = id->Variable();
-            if (!IsStable(source) || !checker_->Relation()->IsIdenticalTo(variable->TsType(), source->TsType())) {
-                return false;
-            }
-            auto *input = Canonical(source);
-            if (origin != nullptr && origin != input) {
-                return false;
-            }
-            origin = input;
-            return true;
-        })) {
-            return origin;
-        }
-        auto *value = const_cast<Type *>(initializer->TsType());
-        return value != nullptr && !ContainsTypeError(value) &&
-                       checker_->Relation()->IsSubtypeOf(checker_->MaybeBoxType(value),
-                                                         checker_->MaybeBoxType(variable->TsType()))
-                   ? variable
-                   : nullptr;
     }
 
     Type *Refine(bool declaredInputs, Type *readType = nullptr)
@@ -586,7 +661,7 @@ public:
         RefineComparisons(get, publish, values);
         if (declaredInputs) {
             for (auto [variable, type] : local) {
-                state.RemoveSmartCast(GetRefinementOrigin(state, variable));
+                state.RemoveSmartCast(Canonical(variable));
                 state.RefineByPredicate(variable, type);
             }
         }
@@ -870,21 +945,25 @@ private:
         return truth.at(expression);
     }
 
-    bool CopiesRead(ir::Expression const *source, ir::Expression const *tested, CheckedOperations *frame,
-                    ConditionAlias const *later = nullptr)
+    bool CopiesRead(ir::Expression const *source, ir::Expression const *tested, CheckedOperations *frame)
     {
-        auto *binding = source->Variable();
-        if (binding == tested->Variable()) {
-            return frame == CheckedOperations::ReadFrame(checker_, source) &&
-                   frame->BoundGraph().ReadsSameValue(source, tested);
-        }
-        auto found = inputs_.aliases.find(Canonical(binding));
-        if (found == inputs_.aliases.end() || (later != nullptr && found->second->depth >= later->depth)) {
-            return false;
-        }
-        auto *alias = found->second;
-        return ValueComesFromRead(checker_, alias->initializer,
-                                  [&](auto *input) { return CopiesRead(input, tested, frame, alias); });
+        AssignedVariables visiting;
+        auto copies = [&](auto &self, ir::Expression const *read) -> bool {
+            auto const *binding = read->Variable();
+            if (binding == tested->Variable()) {
+                return frame == CheckedOperations::ReadFrame(checker_, read) &&
+                       frame->BoundGraph().ReadsSameValue(read, tested);
+            }
+            binding = Canonical(binding);
+            auto *init = StableInitializer(checker_, binding);
+            if (init == nullptr || !visiting.insert(binding).second) {
+                return false;
+            }
+            bool const same = ValueComesFromRead(checker_, init, [&](auto *input) { return self(self, input); });
+            visiting.erase(binding);
+            return same;
+        };
+        return copies(copies, source);
     }
 
     varbinder::Variable const *ObservedBinding(ir::Expression const *identifier)
@@ -893,7 +972,7 @@ private:
         if (variable == nullptr) {
             return nullptr;
         }
-        if (diagnosticWrites_ != nullptr && diagnosticWrites_->count(variable) != 0) {
+        if (diagnosticEffects_ != nullptr && diagnosticEffects_->MayReplace(checker_, variable)) {
             return nullptr;
         }
         bool const canTrack = CanRefineVariable(variable) && variable->TsType() != nullptr &&
@@ -914,7 +993,7 @@ private:
             }
         }
         if (IsStable(variable) ||
-            (diagnosticWrites_ != nullptr && GetRefinableVariable(identifier, *diagnosticWrites_) != nullptr)) {
+            (diagnosticEffects_ != nullptr && GetRefinableVariable(identifier) != nullptr)) {
             return Canonical(variable);
         }
         if (canTrack) {
@@ -926,61 +1005,16 @@ private:
 
     bool IsStable(varbinder::Variable const *variable)
     {
-        if (variable == nullptr) {
-            return false;
+        auto [found, inserted] = stable_.try_emplace(variable, false);
+        if (inserted) {
+            found->second = IsStableBinding(checker_, variable);
         }
-        if (auto found = stable_.find(variable); found != stable_.end()) {
-            return found->second;
-        }
-        auto *declaration = variable->Declaration();
-        auto *node = declaration->Node();
-        auto *function = node == nullptr ? nullptr
-                         : node->IsScriptFunction() ? node->AsScriptFunction() : util::Helpers::GetContainingFunction(node);
-        auto *scope = variable->GetScope();
-        auto *scopeOwner = scope != nullptr ? scope->Node() : nullptr;
-        auto *scopeFunction = scopeOwner == nullptr ? nullptr
-                              : scopeOwner->IsScriptFunction() ? scopeOwner->AsScriptFunction()
-                                                               : util::Helpers::GetContainingFunction(scopeOwner);
-        // Cloned/generated declarations must be attached to their actual body.
-        // An old declaration node is not evidence about a new binding's writes.
-        bool local = scope != nullptr && !scope->IsGlobalScope() && !scope->IsModuleScope() &&
-                     (variable->HasFlag(varbinder::VariableFlags::LOCAL) || declaration->IsParameterDecl());
-        bool stable = local && function != nullptr && scopeFunction == function && variable->TsType() != nullptr &&
-                      !ContainsTypeError(variable->TsType()) && !variable->TsType()->IsMethodType() &&
-                      !variable->TsType()->IsExtensionFuncHelperType() &&
-                      (declaration->IsLetOrConstDecl() || declaration->IsParameterDecl()) &&
-                      !variable->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED);
-        // One source declaration inside a loop denotes multiple dynamic values.
-        // Source location alone is not a value identity for such bindings.
-        for (auto *owner = node; stable && owner != nullptr && owner != function; owner = owner->Parent()) {
-            if (owner->IsWhileStatement() || owner->IsDoWhileStatement() || owner->IsForUpdateStatement() ||
-                owner->IsForOfStatement()) {
-                stable = false;
-            }
-        }
-        if (stable) {
-            stable = !Assigns(function, variable);
-        }
-        stable_.emplace(variable, stable);
-        return stable;
-    }
-
-    bool Assigns(ir::ScriptFunction const *function, varbinder::Variable const *variable)
-    {
-        if (auto *graph = CheckedOperations::BoundBody(checker_, function); graph != nullptr) {
-            return graph->Assigns(variable);
-        }
-        // Generated fragments may be checked outside a function body.
-        return function->IsAnyChild([&](auto const *node) {
-            return node->IsIdentifier() && (node->Variable() == variable || node->Variable() == nullptr) &&
-                   ir::IsBindingWrite(node->AsIdentifier());
-        });
+        return found->second;
     }
 
     varbinder::Variable const *Canonical(varbinder::Variable const *variable)
     {
-        auto found = inputs_.aliases.find(variable);
-        return found == inputs_.aliases.end() ? variable : found->second->origin;
+        return GetRefinementOrigin(checker_, variable);
     }
 
     Formula Conjunction(std::vector<Formula> const &terms)
@@ -1147,7 +1181,7 @@ private:
             step.children[0] = {source, test};
         };
         if (auto truth = GetLiteralTruthiness(expression); truth.has_value()) {
-            if (diagnosticWrites_ != nullptr && testsTruth) {
+            if (diagnosticEffects_ != nullptr && testsTruth) {
                 return step;
             }
             if (literal != nullptr) {
@@ -1176,13 +1210,13 @@ private:
             }
             // A closure can observe a completed initialization in its enclosing
             // activation. Only immutable inputs can explain a later captured read.
-            auto definition = inputs_.aliases.find(Canonical(binding));
+            auto *initializer = StableInitializer(checker_, Canonical(binding));
             auto *readBinding = read_ == nullptr ? nullptr : read_->Variable();
-            if (variable != nullptr && definition != inputs_.aliases.end()) {
-                forward(definition->second->initializer, query);
-            } else if (diagnosticWrites_ == nullptr && binding != nullptr && binding != readBinding &&
+            if (variable != nullptr && initializer != nullptr) {
+                forward(initializer, query);
+            } else if (diagnosticEffects_ == nullptr && binding != nullptr && binding != readBinding &&
                        (variable == nullptr || (variable == binding && binding->Declaration()->IsLetOrConstDecl()) ||
-                        definition != inputs_.aliases.end())) {
+                        initializer != nullptr)) {
                 step.stores =
                     CheckedOperations::ReachingValues(checker_, expression, binding, readBinding);
                 if (step.stores.size() == 1) {
@@ -1330,7 +1364,7 @@ private:
     ir::Expression const *const read_;
     Span<CheckedOperations::StoredValue const> const copiedFrom_;
     Use const use_;
-    AssignedVariables const *const diagnosticWrites_;
+    ConditionEffects const *const diagnosticEffects_;
     bool usesMutableInput_ {false};
     DecisionDiagram diagram_;
     size_t nextAtom_ {0};
@@ -1359,7 +1393,6 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
         if (state.conditionInputs_ == nullptr) {
             state.conditionInputs_ = std::make_shared<ConditionInputs>();
         }
-        state.conditionInputs_->Synchronize(state.facts_.aliases);
         StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::EVALUATION);
         for (auto const &condition : state.facts_.conditions) {
             inference.Observe(condition.expression, condition.value);
@@ -1371,97 +1404,6 @@ void RecordConditionValue(Checker *checker, ir::Expression *expression)
     }
 }
 
-void RecordInitializedAlias(Checker *checker, varbinder::Variable const *variable, ir::Expression const *initializer)
-{
-    if (variable == nullptr || variable->TsType() == nullptr || ContainsTypeError(variable->TsType())) {
-        return;
-    }
-    auto &state = checker->Analyzer().State();
-    if (state.conditionInputs_ == nullptr) {
-        state.conditionInputs_ = std::make_shared<ConditionInputs>();
-    }
-    auto &inputs = *state.conditionInputs_;
-    inputs.Synchronize(state.facts_.aliases);
-    StableConditions inference(checker, inputs);
-    auto *origin = inference.InitializedOrigin(variable, initializer);
-    if (origin == nullptr) {
-        return;
-    }
-    auto previous = inputs.aliases.find(variable);
-    state.facts_.aliases = checker->Allocator()->New<ConditionAlias>(
-        variable, initializer, origin, state.facts_.aliases, previous == inputs.aliases.end() ? nullptr : previous->second);
-    // The origin already describes this successfully copied value. Keeping an
-    // independent initializer refinement on the copy could mask a later guard
-    // on the origin. Ordinary stores cannot replace either eligible binding.
-    if (origin != variable) {
-        state.facts_.types.erase(variable);
-    }
-    inputs.Synchronize(state.facts_.aliases);
-}
-
-static void CollectWrites(ir::AstNode const *node, AssignedVariables &variables, bool &hasAwait)
-{
-    if (node->IsAwaitExpression()) {
-        hasAwait = true;
-    } else if (node->IsIdentifier() && ir::IsBindingWrite(node->AsIdentifier()) && node->Variable() != nullptr) {
-        variables.insert(node->Variable());
-    }
-    node->Iterate([&](ir::AstNode *child) { CollectWrites(child, variables, hasAwait); });
-}
-
-static AssignedVariables DiagnosticConditionWrites(Checker *checker, ir::Expression const *expression,
-                                                  FlowFacts const &facts)
-{
-    AssignedVariables variables;
-    bool hasAwait = false;
-    CollectWrites(expression, variables, hasAwait);
-    if (!hasAwait) {
-        return variables;
-    }
-    // LEGACY summary: explicit writes in nested bodies are included too. The
-    // structured condition computers still consume this conservative
-    // inventory rather than a shared execution state. Suspension must be in
-    // that inventory, otherwise they can resurrect a pre-suspension guard.
-    auto *function = util::Helpers::GetContainingFunction(expression);
-    auto *body = function != nullptr ? CheckedOperations::BoundBody(checker, function) : nullptr;
-    ControlFlowGraph graph(expression);
-    bool suspended = false;
-    for (FlowPoint point = 0; point < graph.Nodes().size(); ++point) {
-        if (graph.Nodes()[point].operation == FlowOperation::SUSPEND && graph.IsReachable(point)) {
-            suspended = true;
-            break;
-        }
-    }
-    if (suspended) {
-        AssignedVariables candidates;
-        for (auto const &[variable, type] : facts.types) {
-            (void)type;
-            candidates.insert(variable);
-        }
-        if (function != nullptr && function->HasBody()) {
-            std::optional<ControlFlowGraph> detachedBody;
-            if (body == nullptr) {
-                detachedBody.emplace(function->Body());
-                body = &*detachedBody;
-            }
-            for (auto const &point : body->Nodes()) {
-                if (point.operation == FlowOperation::READ && point.source->IsIdentifier()) {
-                    candidates.insert(point.source->AsIdentifier()->Variable());
-                }
-            }
-        }
-        for (auto *variable : candidates) {
-            if (HasLocalStorage(variable) && variable->TsType() != nullptr &&
-                !checker->Relation()->IsSubtypeOf(
-                    CheckedOperations::ExternalReplacementType(checker, variable, function),
-                    checker->GlobalNeverType())) {
-                variables.insert(variable);
-            }
-        }
-    }
-    return variables;
-}
-
 void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expression, bool value)
 {
     // An unselected arm has no executable input. Check its predicate against the
@@ -1470,13 +1412,12 @@ void ApplyDiagnosticConditionRefinements(Checker *checker, ir::Expression *expre
     // counterfactual covers belong only to the disposable diagnostic context.
     auto &state = checker->Analyzer().State();
     state.facts_.conditions.clear();
-    auto changed = DiagnosticConditionWrites(checker, expression, state.facts_);
+    auto effects = DiagnosticConditionEffects(checker, expression);
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
-    state.conditionInputs_->Synchronize(state.facts_.aliases);
     StableConditions inference(checker, *state.conditionInputs_, StableConditions::Use::REFINEMENT, nullptr, {},
-                               &changed);
+                               &effects);
     if (inference.Observe(expression, value)) {
         // Alias implications are valid in this counterfactual declared domain,
         // but prefix observations and prefix-specific type covers are not inputs.
@@ -1494,7 +1435,6 @@ void ApplyConditionObservations(Checker *checker, Span<ConditionObservation cons
     if (state.conditionInputs_ == nullptr) {
         state.conditionInputs_ = std::make_shared<ConditionInputs>();
     }
-    state.conditionInputs_->Synchronize(state.facts_.aliases);
     StableConditions inference(checker, *state.conditionInputs_);
     auto &conditions = state.facts_.conditions;
     auto const previousCount = conditions.size();
@@ -1524,9 +1464,8 @@ Type *FlowState::GetSmartCast(ir::Expression const *read) const
         return type;
     }
     auto &inputs = *conditionInputs_;
-    inputs.Synchronize(facts_.aliases);
     type = StableConditions(parent_, inputs, StableConditions::Use::EVALUATION).StoredType(read, facts_.conditions, type);
-    auto *origin = GetRefinementOrigin(*this, variable);
+    auto *origin = GetRefinementOrigin(parent_, variable);
     std::vector<CheckedOperations::StoredValue> copies;
     auto canBeSource = [&](auto *input) {
         return input != origin && parent_->Relation()->IsIdenticalTo(origin->TsType(), input->TsType());

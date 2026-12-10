@@ -51,7 +51,7 @@ public:
 
     FlowConditions(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
                    FlowTypes const *values = nullptr, ControlFlowGraph::EdgeFilter const &allowed = {},
-                   std::vector<FlowPoint> const *points = nullptr, ConditionAlias const *initializers = nullptr);
+                   std::vector<FlowPoint> const *points = nullptr);
     std::vector<Guard const *> CommonAt(std::vector<FlowPoint> const &points) const;
     bool ContradictsLocalTest(Checker *checker, FlowPoint point, ir::Expression const *expression, bool value) const;
 
@@ -116,7 +116,6 @@ private:
     StoreTypes const *const stores_;
     ControlFlowGraph::EdgeFilter const allowed_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
-    std::unordered_map<varbinder::Variable const *, varbinder::Variable const *> aliases_;
     std::vector<FlowPoint> points_;
     std::vector<bool> reachable_;
     std::vector<bool> candidateObservations_;

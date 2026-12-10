@@ -140,6 +140,7 @@ public:
 
     bool IsReachable(ir::AstNode const *source, FlowOperation operation) const;
     std::unordered_set<FlowPoint> ReachableWithin(ir::AstNode const *root, FlowOperation entry) const;
+    std::unordered_set<FlowPoint> ReachableWithin(ir::AstNode const *root, FlowPoint entry) const;
     std::optional<FlowPoint> FindPoint(ir::AstNode const *source, FlowOperation operation) const;
     std::vector<FlowPoint> const &PointsFor(ir::AstNode const *source) const;
     std::vector<std::vector<FlowPoint>> const &Predecessors() const;
