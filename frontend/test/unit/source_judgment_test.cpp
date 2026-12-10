@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-#include "ast_verifier/helpers.h"
+#include "ast_verifier/ASTVerifier.h"
+#include "ast_verifier/invariants/modifierAccessValid.h"
 #include "checker/checker.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCreation.h"
@@ -401,54 +402,65 @@ TEST_F(GlobalObjectTypeTest, ReadonlyUnionNormalFormPreservesAccessView)
     EXPECT_EQ(checker->GetNormalizedType(either), readonly);
 }
 
-TEST_F(GlobalObjectTypeTest, UnionVisibilityVerificationDoesNotRewriteTheReceiver)
+TEST_F(GlobalObjectTypeTest, VerifyVisibilityOfBoundUnionMembers)
 {
     InitializeChecker(
         "union_visibility.ets", R"(
-        class UnionVisibleFirst {
-            exposed: int = 1;
+        class First {
+            field: int = 1;
             private hidden: int = 2;
-            get readable(): int { return 3; }
-            private get unreadable(): int { return 4; }
+            get value(): int { return 3; }
+            next(): int { return 4; }
+            private hiddenNext(): int { return 5; }
         }
-        class UnionVisibleSecond { exposed: int = 3; get readable(): int { return 5; } }
-        type FirstAccess = UnionVisibleFirst;
-        function read(value: UnionVisibleFirst | UnionVisibleSecond): int { return value.exposed + value.readable; }
-        function readSingle(value: UnionVisibleFirst): int { return value.readable; }
+        class Second { field: int = 6; get value(): int { return 7; } next(): int { return 8; } }
+        type FirstAccess = First;
+        function read(value: First | Second): int { return value.field + value.value + value.next(); }
     )",
         [this](auto *) {
+            namespace verifier = compiler::ast_verifier;
+            verifier::InvariantsRegistry registry;
+            auto *access = registry.Get<verifier::ModifierAccessValid>();
+            auto verify = [&](ir::AstNode *node) { return std::get<0>((*access)(Checker(), node)); };
+            auto findMember = [this](std::string_view name) {
+                auto *node = Program()->Ast()->FindChild([name](ir::AstNode *candidate) {
+                    return candidate->IsMemberExpression() && candidate->AsMemberExpression()->Property()->IsIdentifier() &&
+                           candidate->AsMemberExpression()->Property()->AsIdentifier()->Name().Is(name);
+                });
+                return node == nullptr ? nullptr : node->AsMemberExpression();
+            };
+            auto *field = findMember("field");
+            auto *getter = findMember("value");
+            auto *method = findMember("next");
+            ASSERT_NE(field, nullptr);
+            ASSERT_NE(getter, nullptr);
+            ASSERT_NE(method, nullptr);
+            ASSERT_EQ(field->GetComponentTypeMemberAccessors().size(), 2);
+            auto *sourceType = field->Object()->TsType();
+            auto *receiverType = field->ReceiverType();
+            EXPECT_TRUE(receiverType->IsUnionType());
+            EXPECT_EQ(field->ObjType(), nullptr);
+            EXPECT_EQ(verify(field), verifier::CheckDecision::CORRECT);
+            EXPECT_EQ(verify(getter), verifier::CheckDecision::CORRECT);
+            ASSERT_TRUE(method->Parent()->IsCallExpression());
+            EXPECT_EQ(verify(method->Parent()), verifier::CheckDecision::CORRECT);
+
             auto *checker = Checker();
-            auto *node = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
-                return candidate->IsMemberExpression() && candidate->AsMemberExpression()->Property()->IsIdentifier() &&
-                       candidate->AsMemberExpression()->Property()->AsIdentifier()->Name().Is("exposed");
-            });
-            ASSERT_NE(node, nullptr);
-            auto *member = node->AsMemberExpression();
-            ASSERT_EQ(member->GetComponentTypeMemberAccessors().size(), 2);
-            auto *receiverType = member->Object()->TsType();
-            auto *boundReceiver = member->ObjType();
+            auto *allocator = checker->Allocator();
             auto *first = FindTypeAlias(checker, "FirstAccess")->AsObjectType();
-            auto *visible =
-                first->GetProperty(checker, "exposed", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
-            auto *hidden =
-                first->GetProperty(checker, "hidden", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
-            EXPECT_TRUE(compiler::ast_verifier::ValidateVariableAccess(checker, visible, member));
-            EXPECT_FALSE(compiler::ast_verifier::ValidateVariableAccess(checker, hidden, member));
-            auto *readable =
-                first->GetProperty(checker, "readable", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
-            auto *unreadable =
-                first->GetProperty(checker, "unreadable", checker::PropertySearchFlags::SEARCH_ALL)->AsLocalVariable();
-            auto *getterNode = Program()->Ast()->FindChild([](ir::AstNode *candidate) {
-                return candidate->IsMemberExpression() && candidate->AsMemberExpression()->Property()->IsIdentifier() &&
-                       candidate->AsMemberExpression()->Property()->AsIdentifier()->Name().Is("readable") &&
-                       candidate->AsMemberExpression()->Object()->TsType()->IsObjectType();
-            });
-            ASSERT_NE(getterNode, nullptr);
-            auto *getterMember = getterNode->AsMemberExpression();
-            EXPECT_TRUE(compiler::ast_verifier::ValidateVariableAccess(checker, readable, getterMember));
-            EXPECT_FALSE(compiler::ast_verifier::ValidateVariableAccess(checker, unreadable, getterMember));
-            EXPECT_EQ(member->Object()->TsType(), receiverType);
-            EXPECT_EQ(member->ObjType(), boundReceiver);
+            auto *hidden = first->GetProperty(checker, "hidden", checker::PropertySearchFlags::SEARCH_ALL);
+            auto *badField = field->Clone(allocator, field->Parent());
+            badField->AddComponentTypeMemberAccessor(allocator, first, hidden->AsLocalVariable());
+            EXPECT_EQ(verify(badField), verifier::CheckDecision::INCORRECT);
+
+            auto *hiddenMethod = first->GetProperty(checker, "hiddenNext", checker::PropertySearchFlags::SEARCH_ALL);
+            auto *signature = hiddenMethod->TsType()->AsMethodType()->CallSignatures().front();
+            auto *badCall = method->Parent()->AsCallExpression()->Clone(allocator, method->Parent()->Parent());
+            badCall->Callee()->AsMemberExpression()->AddComponentTypeMemberAccessor(
+                allocator, first, allocator->New<checker::SignatureMatch>(checker::SignatureMatch {signature, signature}));
+            EXPECT_EQ(verify(badCall), verifier::CheckDecision::INCORRECT);
+            EXPECT_EQ(field->Object()->TsType(), sourceType);
+            EXPECT_EQ(field->ReceiverType(), receiverType);
         });
 }
 

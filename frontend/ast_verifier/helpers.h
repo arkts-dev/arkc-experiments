@@ -20,16 +20,6 @@
 #include "ir/expressions/identifier.h"
 #include "varbinder/variable.h"
 
-namespace ark::es2panda::checker {
-class Checker;
-class Type;
-}  // namespace ark::es2panda::checker
-
-namespace ark::es2panda::ir {
-class CallExpression;
-class MemberExpression;
-}  // namespace ark::es2panda::ir
-
 namespace ark::es2panda::compiler::ast_verifier {
 
 bool IsImportLike(const ir::AstNode *ast);
@@ -37,9 +27,6 @@ bool IsExportLike(const ir::AstNode *ast);
 bool IsBooleanType(const ir::AstNode *ast);
 bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise);
 bool IsStringType(const ir::AstNode *ast);
-bool ValidateVariableAccess(checker::Checker *checker, const varbinder::LocalVariable *propVar,
-                            const ir::MemberExpression *ast);
-bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir::CallExpression *ast);
 
 inline const varbinder::LocalVariable *TryGetLocalScopeVariable(const ir::Identifier *id)
 {

@@ -16,7 +16,6 @@
 #include "checker/signatureMatch.h"
 #include "checker/typeContext.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astDump.h"
@@ -42,16 +41,7 @@ MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpress
 
 checker::ObjectType *MemberExpression::ObjType() const noexcept
 {
-    if (receiverType_ == nullptr) {
-        return nullptr;
-    }
-    if (receiverType_->IsObjectType()) {
-        return receiverType_->AsObjectType();
-    }
-    // LEGACY union binding uses Object as the class-only visibility receiver;
-    // its exact per-constituent operations live in the component binding table.
-    return receiverType_->IsUnionType() ? receiverType_->Domain().GlobalTypes()->GlobalObjectType()->AsObjectType()
-                                        : nullptr;
+    return receiverType_ != nullptr && receiverType_->IsObjectType() ? receiverType_->AsObjectType() : nullptr;
 }
 
 void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, checker::Substitution const &substitution)

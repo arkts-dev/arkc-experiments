@@ -29,9 +29,6 @@ public:
     using Base::Base;
     [[nodiscard]] CheckResult operator()(checker::Checker *checker, const ir::AstNode *ast);
 
-private:
-    CheckResult HandleMethodExpression(checker::Checker *checker, const ir::AstNode *ast);
-    CheckResult HandleCallExpression(const ir::AstNode *ast);
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier
